@@ -88,6 +88,9 @@ function estadoDe(texto: string): EstadoPago | null {
   const t = texto.trim().toLowerCase();
   if (t === "aprobado" || t === "approved" || t === "pagado" || t === "paid") return "aprobado";
   if (t === "rechazado" || t === "rejected" || t === "declined" || t === "failed" || t === "cancelled" || t === "canceled") return "rechazado";
+  if (t === "anulado" || t === "voided" || t === "void") return "anulado";
+  if (t === "error") return "error";
+  if (t === "expirado" || t === "expired") return "expirado";
   if (t === "pendiente" || t === "pending" || t === "in_process" || t === "procesando") return "pendiente";
   return null;
 }
@@ -101,17 +104,17 @@ export function adaptadorSimulado(cfg: ConfigProveedor): ProveedorPago {
   return {
     nombre: "simulado",
     habilitado: true,
-    async crearIntento(intento: IntentoPago): Promise<ResultadoCrearIntento> {
+    crearIntento(intento: IntentoPago): Promise<ResultadoCrearIntento> {
       memoria.set(intento.referencia, { monto: intento.monto, estado: "pendiente" });
-      return { referencia: intento.referencia, url_pago: `https://simulado.local/pago/${intento.referencia}`, instrucciones: `Paga ${intento.monto} ${intento.moneda} en el enlace de prueba` };
+      return Promise.resolve({ referencia: intento.referencia, url_pago: `https://simulado.local/pago/${intento.referencia}`, instrucciones: `Paga ${intento.monto} ${intento.moneda} en el enlace de prueba` });
     },
-    async verificar(referencia: string): Promise<EstadoPago> {
+    verificar(referencia: string): Promise<EstadoPago> {
       const e = memoria.get(referencia);
-      if (!e) return "pendiente";
-      if (regla === "aprueba") return "aprobado";
-      if (regla === "rechaza") return "rechazado";
-      if (regla === "monto") return e.monto <= tope ? "aprobado" : "rechazado";
-      return e.estado;
+      if (!e) return Promise.resolve("pendiente");
+      if (regla === "aprueba") return Promise.resolve("aprobado");
+      if (regla === "rechaza") return Promise.resolve("rechazado");
+      if (regla === "monto") return Promise.resolve(e.monto <= tope ? "aprobado" : "rechazado");
+      return Promise.resolve(e.estado);
     },
     async webhook(request: Request): Promise<ResultadoWebhook | null> {
       const cuerpo = await request.text();
@@ -165,12 +168,22 @@ export function adaptadorWompi(cfg: ConfigProveedor): ProveedorPago {
       const cuerpo = await request.text();
       const datos = parsea(cuerpo);
       const firma = objetoDe(datos["signature"]);
-      const timestamp = textoDe(firma["timestamp"]) || (request.headers.get("x-wompi-timestamp") ?? "");
+      const timestamp = textoDe(firma["timestamp"]) || textoDe(datos["timestamp"]) || (request.headers.get("x-wompi-timestamp") ?? "");
       const checksum = textoDe(firma["checksum"]) || (request.headers.get("x-wompi-checksum") ?? "");
       if (!timestamp || !checksum) return null;
-      if (!mismaFirma(await sha256Hex(timestamp + secreto), checksum)) return null;
-      const evento = objetoDe(datos["data"]);
-      const transaccion = objetoDe(objetoDe(evento["data"])["transaction"]);
+      // Firma real de Wompi: SHA256(valores de signature.properties tomados de `data` + timestamp + secreto de eventos).
+      // Si el evento no trae `properties` se acepta la forma simple: SHA256(timestamp + secreto).
+      const propiedades = Array.isArray(firma["properties"]) ? (firma["properties"] as unknown[]).map((x) => textoDe(x)) : [];
+      const raiz = objetoDe(datos["data"]);
+      const valores = propiedades.map((ruta) => {
+        let actual: unknown = raiz;
+        for (const parte of ruta.split(".")) actual = objetoDe(actual)[parte];
+        return actual == null ? "" : String(actual);
+      }).join("");
+      if (!mismaFirma(await sha256Hex(valores + timestamp + secreto), checksum)) return null;
+      // El evento real trae `data.transaction`; la forma anidada antigua, `data.data.transaction`.
+      const directa = objetoDe(raiz["transaction"]);
+      const transaccion = Object.keys(directa).length ? directa : objetoDe(objetoDe(raiz["data"])["transaction"]);
       const referencia = textoDe(transaccion["reference"]);
       const estado = estadoDe(textoDe(transaccion["status"]));
       if (!referencia || !estado) return null;

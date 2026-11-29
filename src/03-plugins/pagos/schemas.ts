@@ -25,7 +25,7 @@ export const BANCOS_PAGO = ["nequi", "breb", "bancolombia", "daviplata", "otro"]
 export const PROVEEDORES_PAGO = ["simulado", "wompi", "stripe", "mercadopago", "manual"] as const;
 
 /** Estados de un intento de pago. */
-export const ESTADOS_PAGO = ["creado", "pendiente", "en_verificacion", "aprobado", "rechazado", "anulado"] as const;
+export const ESTADOS_PAGO = ["creado", "pendiente", "en_verificacion", "aprobado", "rechazado", "anulado", "error", "expirado"] as const;
 
 /** Los dos resultados de una verificacion (la de un admin o la de un webhook). */
 export const ESTADOS_VERIFICACION = ["aprobado", "rechazado"] as const;
@@ -35,12 +35,14 @@ export const REGLAS_SIMULADO = ["pendiente", "aprueba", "rechaza", "monto"] as c
 
 /** Transiciones permitidas del estado de un pago (la misma para todos los metodos). */
 export const TRANSICIONES_PAGO: Record<string, readonly string[]> = {
-  creado: ["pendiente", "en_verificacion", "aprobado", "rechazado", "anulado"],
-  pendiente: ["en_verificacion", "aprobado", "rechazado", "anulado"],
-  en_verificacion: ["aprobado", "rechazado", "pendiente", "anulado"],
+  creado: ["pendiente", "en_verificacion", "aprobado", "rechazado", "anulado", "error", "expirado"],
+  pendiente: ["en_verificacion", "aprobado", "rechazado", "anulado", "error", "expirado"],
+  en_verificacion: ["aprobado", "rechazado", "pendiente", "anulado", "error", "expirado"],
   aprobado: ["anulado"],
   rechazado: ["pendiente", "anulado"],
   anulado: [],
+  error: ["pendiente", "aprobado", "rechazado", "anulado"],
+  expirado: ["pendiente", "aprobado", "anulado"],
 };
 
 /** Metodo de pago. */

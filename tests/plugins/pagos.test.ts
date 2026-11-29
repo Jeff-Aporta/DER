@@ -168,6 +168,31 @@ Deno.test("pagos: un proveedor sin llave en la configuracion queda deshabilitado
   await cerrar();
 });
 
+Deno.test("pagos: webhook real de wompi (properties), VOIDED, ERROR y EXPIRED", async () => {
+  const { router, cerrar } = await montar();
+  const ts = Math.floor(Date.now() / 1000);
+  const evento = async (referencia: string, status: string, id: string) => ({
+    event: "transaction.updated",
+    data: { transaction: { id, status, amount_in_cents: 1500000, reference: referencia } },
+    signature: { properties: ["transaction.id", "transaction.status", "transaction.amount_in_cents"], checksum: await sha256Hex(`${id}${status}1500000${ts}wompi-secreto-de-pruebas`) },
+    timestamp: ts,
+  });
+  const a = await crear(router, { metodo: "transferencia", monto: 15000 });
+  const r1 = await call(router, "POST", "pagos/webhook/wompi", { body: await evento(a.referencia, "APPROVED", "t1") });
+  assertEquals(r1.status, 200, JSON.stringify(r1.data));
+  assertEquals((r1.data as RespuestaWebhook).estado, "aprobado");
+  const r2 = await call(router, "POST", "pagos/webhook/wompi", { body: await evento(a.referencia, "VOIDED", "t1") });
+  assertEquals((r2.data as RespuestaWebhook).estado, "anulado");
+  const b = await crear(router, { metodo: "transferencia", monto: 15000 });
+  assertEquals(((await call(router, "POST", "pagos/webhook/wompi", { body: await evento(b.referencia, "ERROR", "t2") })).data as RespuestaWebhook).estado, "error");
+  const c = await crear(router, { metodo: "transferencia", monto: 15000 });
+  assertEquals(((await call(router, "POST", "pagos/webhook/wompi", { body: await evento(c.referencia, "EXPIRED", "t3") })).data as RespuestaWebhook).estado, "expirado");
+  const mala = await evento(c.referencia, "APPROVED", "t4");
+  mala.signature.checksum = "0".repeat(64);
+  assertEquals((await call(router, "POST", "pagos/webhook/wompi", { body: mala })).status, 401);
+  await cerrar();
+});
+
 Deno.test("pagos: la firma del webhook (wompi, stripe y mercadopago): la valida mueve el pago y la invalida no", async () => {
   const { router, cerrar } = await montar();
   const ts = String(Math.floor(Date.now() / 1000));

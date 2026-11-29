@@ -3,7 +3,7 @@
  * publica (sin datos internos), el permiso `apps.administrar` y la purga en cascada de una app demo.
  */
 import { assert, assertEquals } from "@std/assert";
-import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import type { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { defineEntity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
@@ -242,7 +242,7 @@ Deno.test("apps: ambitoApp resuelve la cabecera, luego la sesion, y da 400 si no
   assertEquals(ambitoApp({ request: new Request("http://x/api/apps", { headers: { "x-app": "riogo24" } }) }), "riogo24");
   assertEquals(ambitoApp({ session: { id: "ana", claims: { iapp: "hotel-x" } } }), "hotel-x");
   assertEquals(ambitoApp({ request: new Request("http://x/api/apps", { headers: { "x-app": "riogo24" } }), session: { id: "ana", claims: { iapp: "hotel-x" } } }), "riogo24", "la cabecera manda");
-  const error = await falla(async () => ambitoApp({}));
+  const error = await falla(async () => await Promise.resolve(ambitoApp({})));
   assertEquals(error.status, 400);
   assert(error.message.includes("X-APP"), "el error dice que cabecera falta");
 });
