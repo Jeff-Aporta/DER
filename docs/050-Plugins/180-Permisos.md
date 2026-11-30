@@ -10,20 +10,24 @@ El transversal de **roles y permisos**: el codigo no conoce nombres de rol, solo
 (`usuarios.rol`, `tiquetes.ver`). Los roles, el catalogo de acciones y la matriz (rol x accion) viven **en la base**:
 cambiar un permiso es un `PUT`, no un despliegue.
 
-No confundir con el plugin de [seguridad](010-Seguridad.md) (`permissions`): aquel trae grupos, roles y un vector de
-acciones por verbo para las tablas del DER; este trae el catalogo de acciones del **negocio** (bandeja, chat, tiquetes,
-errores, empresa) con su matriz por rol, y es el que usa el CRM.
+Este es **EL** plugin de permisos de DER (fusiono el antiguo `permissions`, que traia grupos, roles y un vector de
+acciones por verbo): trae el catalogo de acciones del **negocio** (bandeja, chat, tiquetes, errores, empresa) con su
+matriz por rol, y ademas es la **puerta del registro** (`security.permissions`), de modo que el servidor decide con la
+misma matriz que ven los front.
+
+Los tres roles base son **root**, **admin** y **auditor** (mas los de trabajo: `gerente`, `agente`, `wrkr`, `lector`,
+`cliente`).
 
 ## Entidades
 
 | Tabla | Columnas |
 |---|---|
-| `rbac_roles` | `irol` (pk), `iempresa` (null = GLOBAL), `clave`, `nombre`, `descripcion`, `etiqueta`, `nivel`, `sistema`, `bactivo`, `fhcre` |
-| `rbac_acciones` | `clave` (pk), `grupo`, `descripcion`, `orden`, `sistema` |
-| `rbac_matriz` | `irol` + `clave` (pk), `permitido` — la matriz editable |
-| `rbac_usuarios_roles` | `iusuario` + `iempresa` + `irol` (pk), `fhcre`, `fhasigno` |
+| `id_roles` | `irol` (pk), `iempresa` (null = GLOBAL), `clave`, `nombre`, `descripcion`, `etiqueta`, `nivel`, `sistema`, `bactivo`, `fhcre` |
+| `id_acciones` | `clave` (pk), `grupo`, `descripcion`, `orden`, `sistema` |
+| `id_matriz` | `irol` + `clave` (pk), `permitido` — la matriz editable |
+| `id_asignaciones` | `iusuario` + `iempresa` + `irol` (pk), `fhcre`, `fhasigno` |
 
-- `irol`: la clave si el rol es global (`propietario`), `empresa:clave` si es de una empresa (`acme:supervisor`).
+- `irol`: la clave si el rol es global (`root`), `empresa:clave` si es de una empresa (`acme:supervisor`).
 - `iempresa` null = rol GLOBAL: aplica en cualquier empresa. La empresa global se escribe `*` (tambien valen "" y "todas").
 - `nivel` ordena y desempata (badge, rol principal); **no concede permisos**.
 - `sistema: true` = rol o accion de fabrica: no se borra, pero **su matriz se edita**.
@@ -33,13 +37,13 @@ errores, empresa) con su matriz por rol, y es el que usa el CRM.
 `seed()` inserta **solo lo que falta** (si el rol o la accion ya existe, no se toca: el dueno manda). Para anadir sin
 desplegar: `PUT permisos/acciones` (accion nueva) o `PUT permisos/roles/{irol}/matriz` (celdas).
 
-- **8 roles**: `propietario` (ROOT, todo), `gerente` (GERENTE, todo menos `permisos.editar`), `admin` (ADMN, opera sin
-  `permisos.*` ni `empresa.canales` ni `errores.gestionar`), `auditor` (AUDITOR, vigila), `agente` (AGENTE, atiende),
-  `wrkr` (WRKR, **solo tiquetes**: ver, adoptar, estado, comentar y cerrar), `lector` (LECTURA, solo lee) y `cliente`
-  (CLIENTE, cliente final sin permisos).
+- **8 roles**: `root` (ROOT, el dueno: el comodin), `gerente` (GERENTE, todo menos `permisos.editar`), `admin` (ADMN,
+  el administrador: el comodin, para que tambien pueda lo que la app declare), `auditor` (AUDITOR, vigila), `agente`
+  (AGENTE, atiende), `wrkr` (WRKR, **solo tiquetes**: ver, adoptar, estado, comentar y cerrar), `lector` (LECTURA, solo
+  lee) y `cliente` (CLIENTE, cliente final sin permisos).
 - **41 acciones** en 17 grupos (`permisos`, `inbox`, `chat`, `contactos`, `prospectos`, `metricas`, `usuarios`,
   `empresa`, `notificaciones`, `retencion`, `tiquetes`, `errores`, `salud`, `csat`, `entrenamientos`, `adjuntos`).
-- `errores.gestionar` queda **solo para propietario y gerente**; el admin tiene `errores.ver`.
+- `errores.gestionar` queda **para root y gerente** (los que no llevan el comodin): el resto solo lo ve.
 
 ## Rutas
 
@@ -74,6 +78,25 @@ desplegar: `PUT permisos/acciones` (accion nueva) o `PUT permisos/roles/{irol}/m
 | `rolesUsuario` / `asignarRoles` / `quitarRol` / `ponerRoles` | asignacion de roles a usuarios |
 | `exigirPermiso(ctx, clave)` / `tienePermiso(ctx, clave)` | en un handler: leen la sesion y la empresa activa |
 
+## La puerta del registro
+
+Este plugin tambien es la puerta de permisos del router (`security.permissions`):
+
+- La **accion** de la ruta es su id estable (`GET:/permisos/roles`, `DELETE:/producto/{iproducto}`).
+- `cfg.aliases` la traduce a una clave del catalogo (`{ "DELETE:/producto/{iproducto}": "productos.borrar" }`).
+- Si la clave **no esta en el catalogo**, se permite (o se **niega** si `cfg.denyByDefault`): la puerta solo empieza a
+  negar cuando el consumidor lo configura.
+- `cfg.admins` + `cfg.rolAdmin` (por defecto `admin`): los usuarios que reciben el rol de administrador al sembrar (la
+  semilla NO pisa lo que el dueno ya haya cambiado).
+
+## Migracion (del plugin `permissions` viejo)
+
+Al sembrar, los datos del plugin antiguo se copian al esquema nuevo (`permisos_roles` → `id_roles`,
+`permisos_acciones` → `id_matriz`, `permisos_rolesusuario` → `id_asignaciones`) y las tablas viejas se borran. Las
+tablas `rbac_*` se renombran (idempotente) a `id_*`. Los ids de ruta viejos (`GET /permisos` para el perfil y
+`PUT /permisos` para la carga) ya no existen: ahora son `GET /permisos/mios` y `GET/PUT /permisos/acciones` +
+`PUT /permisos/roles/{irol}/matriz`.
+
 ## Reglas
 
 - El permiso se resuelve por **ACCION**: para cada rol vigente del usuario, la celda explicita gana sobre el comodin
@@ -81,7 +104,7 @@ desplegar: `PUT permisos/acciones` (accion nueva) o `PUT permisos/roles/{irol}/m
 - La empresa sale de `services.contexto` (el que la resuelve y valida) o, si no hay, de la cabecera `x-empresa`.
 - Un rol global solo lo edita quien tenga comodin; nadie asigna ni edita un rol de nivel igual o superior al suyo.
 - Los roles de una empresa **no aplican** en otra (salvo los globales).
-- Alias de compatibilidad: si el usuario no tiene filas en `rbac_usuarios_roles`, el servidor puede derivar su rol
+- Alias de compatibilidad: si el usuario no tiene filas en `id_asignaciones`, el servidor puede derivar su rol
   del servicio `rolesDerivados` (en el CRM, `crm_miembros.rol`).
 
 ## Configuracion

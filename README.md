@@ -30,7 +30,7 @@ Caché declarativa de embeddings: el estándar de DER para buscar por significad
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { embeddingsServer, workersAi } from "@Jeff-Aporta/DER/src/03-plugins/embeddings/server.ts";
+import { embeddingsServer, workersAi } from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/server.ts";
 
 const emb = createServer(embeddingsServer, { db, cfg, services: { ai: workersAi(env.AI) } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [auth, permisos, emb] });
@@ -98,7 +98,7 @@ await emb.purgar();                                                             
 }
 ```
 
-- **Tablas:** `embeddings_cache` (referencia `tipo` + `entidad` + `id`, `huella` SHA-256 del texto, `modelo` y `dims` como columnas, `iproyeccion`, `vector`, `bytes`, `hits`, `fultimohit`, `fcreado`), `embeddings_proyecciones`, `embeddings_contadores` y `embeddings_cursores`. El texto nunca se guarda.
+- **Tablas:** `dat_embeddings_cache` (referencia `tipo` + `entidad` + `id`, `huella` SHA-256 del texto, `modelo` y `dims` como columnas, `iproyeccion`, `vector`, `bytes`, `hits`, `fultimohit`, `fcreado`), `dat_embeddings_proyecciones`, `dat_embeddings_contadores` y `dat_embeddings_cursores`. El texto nunca se guarda.
 - **Reducción sugerida:** `{ "metodo": "aleatoria", "dims": 256, "decimales": 3 }` guarda 1024 float32 (5462 caracteres) en 683: 12.5 %. La proyección queda en la tabla y se aplica igual a documentos y consultas. Mídela con tus datos antes de activarla en producción.
 - **Depuración:** `GET embeddings/entradas?q=<base64url>` con el JSON de consulta de DER (o `emb.controllers.cache.query(...)`), `GET embeddings/estadisticas`, `GET embeddings/reglas` y `POST embeddings/purgar { "simular": true }`.
 

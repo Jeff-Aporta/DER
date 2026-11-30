@@ -1,0 +1,102 @@
+{
+ "slug": "er-ops-reportes",
+ "module": "DER",
+ "tag": "iswc-er-diagram",
+ "script": "diagrams/er-diagram.min.js",
+ "attrs": {
+  "diagram-style": "insoft"
+ },
+ "payload": {
+  "erDiagram": {
+   "direction": "LR",
+   "ratio": 1.4,
+   "entities": [
+    {
+     "id": "reportes.reporte",
+     "name": "reportes_reporte",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "origin",
+       "type": "varchar(80)"
+      },
+      {
+       "name": "idorigin",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "ambito",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "motivo",
+       "type": "text"
+      },
+      {
+       "name": "correccion",
+       "type": "text"
+      },
+      {
+       "name": "severidad",
+       "type": "varchar(10)"
+      },
+      {
+       "name": "jcontexto",
+       "type": "json"
+      },
+      {
+       "name": "autor",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "estado",
+       "type": "varchar"
+      },
+      {
+       "name": "atendido_por",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "ftoma",
+       "type": "datetime"
+      },
+      {
+       "name": "javance",
+       "type": "json"
+      },
+      {
+       "name": "iaplicador",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "resultado",
+       "type": "text"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhcierre",
+       "type": "datetime"
+      }
+     ]
+    }
+   ],
+   "relations": [],
+   "title": "Reportes"
+  }
+ }
+}

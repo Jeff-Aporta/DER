@@ -1,5 +1,6 @@
 /** Secuencias (globales, por ámbito, con formato) e índices (explícitos y automáticos) en ambos motores. */
 import { assert, assertEquals, assertRejects } from "@std/assert";
+import { pk, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { type Database, ServerController, sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
@@ -8,7 +9,7 @@ import { CategoriaEntity, LineaEntity, PedidoEntity, ProductoEntity } from "@Jef
 
 const FacturaSchema = defineSchema({
   columns: {
-    ifactura: { type: "int", pk: true, sequence: { name: "seq_factura", start: 1000 } },
+    ifactura: { type: "int", pk, sequence: { name: "seq_factura", start: 1000 } },
     numero: { type: "string", length: 20, sequence: { name: "seq_factura_numero", pattern: "FAC-{n:5}" } },
     iempresa: { type: "string", length: 20, nullable: false },
     consecutivo: { type: "int", sequence: { scope: ["iempresa"] } },
@@ -39,7 +40,7 @@ for (const [name, make] of ENGINES) {
       const facturas = new ServerController(FacturaEntity, {
         db,
         table: "facturas",
-        indexes: [{ columns: ["iempresa", "consecutivo"], unique: true }],
+        indexes: [{ columns: ["iempresa", "consecutivo"], unique }],
       });
       await db.seed();
       // el client no exige la pk con secuencia
@@ -85,7 +86,7 @@ for (const [name, make] of ENGINES) {
 
 const CodigoSchema = defineSchema({
   columns: {
-    codigo: { type: "string", pk: true, length: 20, sequence: { base: 36, start: 35 } },
+    codigo: { type: "string", pk, length: 20, sequence: { base: 36, start: 35 } },
     iempresa: { type: "string", length: 20, nullable: false },
     folio: { type: "string", length: 20, sequence: { scope: ["iempresa"], base: 16, pattern: "F-{n:3}" } },
     numero: { type: "string", length: 20, sequence: { as: "string", start: 7 } },

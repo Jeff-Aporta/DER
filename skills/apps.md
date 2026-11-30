@@ -33,7 +33,7 @@ await apps.cambiarApp("riogo24", { modo: "tienda", bdemo: true });
 
 | tabla | columnas |
 |---|---|
-| `apps_apps` | `iapp` (pk), `nombre`, `modo`, `iempresa`, `bdemo`, `servidor`, `marca` (json), `soporte_wa`, `contacto_wa`, `fhcre` |
+| `sis_apps` | `iapp` (pk), `nombre`, `modo`, `iempresa`, `bdemo`, `servidor`, `marca` (json), `soporte_wa`, `contacto_wa`, `fhcre` |
 
 ## Modos
 
@@ -53,7 +53,7 @@ await apps.cambiarApp("riogo24", { modo: "tienda", bdemo: true });
 ## El ambito (`ambitoApp`)
 
 ```ts
-import { ambitoApp } from "@Jeff-Aporta/DER/src/03-plugins/apps/index.ts";
+import { ambitoApp } from "@Jeff-Aporta/DER/src/03-plugins/sis-apps/index.ts";
 
 const iapp = ambitoApp(ctx);        // cabecera X-App o claim iapp de la sesion; 400 si no hay ninguno
 const iappOpcional = ambitoDe(ctx); // null si la peticion no trae ninguno
@@ -66,13 +66,13 @@ empresa de la sesion (`iempresa` de la sesion o cabecera `X-Empresa`); sin empre
 ## La purga (el clon removible)
 
 ```ts
-const r = await apps.purgarApp("riogo24", ["apps_apps", "catalogo_productos", "pagos_intentos"]);
+const r = await apps.purgarApp("riogo24", ["sis_apps", "catalogo_productos", "pag_intentos"]);
 // { iapp, tablas: [{ tabla, borrados }], total }
 ```
 
 - Borra todas las filas con ese `iapp` en las tablas indicadas (cada tabla debe ser una entidad de DER de la misma base
   que el plugin, con la columna `iapp`).
-- Si `apps_apps` va en la lista, tambien se borra la fila de la app.
+- Si `sis_apps` va en la lista, tambien se borra la fila de la app.
 - Solo se purga una app **demo** (`bdemo`); las demas exigen `forzar` (403 sin el).
 - App inexistente: 404. Tabla que no administra ningun controller de esa base: 400.
 

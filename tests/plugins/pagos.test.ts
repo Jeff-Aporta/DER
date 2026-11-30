@@ -7,8 +7,8 @@ import { assert, assertEquals } from "@std/assert";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { pagosServer } from "@Jeff-Aporta/DER/src/03-plugins/pagos/server.ts";
-import type { DetalleIntento, EstadoPago, IntentoPago, PaginaPagos, RespuestaWebhook } from "@Jeff-Aporta/DER/src/03-plugins/pagos/schemas.ts";
+import { pagosServer } from "@Jeff-Aporta/DER/src/03-plugins/pag-pagos/server.ts";
+import type { DetalleIntento, EstadoPago, IntentoPago, PaginaPagos, RespuestaWebhook } from "@Jeff-Aporta/DER/src/03-plugins/pag-pagos/schemas.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Configuracion de la prueba: la cuenta que recibe las transferencias y las llaves de los tres proveedores. */

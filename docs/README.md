@@ -12,7 +12,7 @@ Librería TypeScript (Deno primero, sin build) para definir **una sola vez**, en
 
 - **Client:** controllers `fetch` que validan (Zod + `pre*`) antes de llamar a la API.
 - **Server:** controllers SQL agnósticos del motor (PostgreSQL, PGlite, SQLite, MySQL, MSSQL), con relaciones anidadas, filtros, paginación, `seed()`, SSE, configuración de la entidad (`plural/cfg`) y documentación servida (`plural/doc`).
-- **Plugins JSON:** identidad, permisos, caché de embeddings, gestión de archivos, errores, penalizaciones, tiquetes (el tablero kanban), tiquetes de negocio (la entidad abstracta: pedidos, entregas, reservas y solicitudes con catálogo declarativo por empresa), mensajes, calificaciones, reacciones, notificaciones, WhatsApp (gateway multi-número de la Cloud API), CRM (empresas multi-tenant, contactos y chat), atención omnicanal (WhatsApp y Telegram con modo entrenamiento y calificación), reportes de auditoría sobre cualquier entidad y canal de bots como un JSON transversal que el consumidor arma con `createClient` / `createServer`; herméticos y reemplazables por un sistema propio.
+- **Plugins JSON:** identidad, permisos (roles, catálogo de acciones y matriz en la base), tiquetes (un solo concepto: el tablero kanban y el tiquete de negocio con catálogo declarativo por empresa), mensajes, calificaciones, reacciones, notificaciones, atención omnicanal (WhatsApp y Telegram con modo entrenamiento y calificación), reportes de auditoría sobre cualquier entidad, canal de bots, CDN (compartir carpetas por HTTP), acortador de URLs, pagos, caché de embeddings, gestión de archivos, errores y penalizaciones: todo eso como un JSON transversal que el consumidor arma con `createClient` / `createServer`; herméticos y reemplazables por un sistema propio. Lo que **no** es transversal (el CRM, el catálogo de productos y el gateway de WhatsApp) vive en el repo de cada app: los briefs están en [`050-Plugins/briefs.md`](050-Plugins/briefs.md).
 
 ## Mapa del paquete
 
@@ -33,8 +33,21 @@ Librería TypeScript (Deno primero, sin build) para definir **una sola vez**, en
 | Motor Microsoft SQL Server (`tedious` + `tarn` del consumidor) | `.../server/mssql.ts` | `.../server/mssql.ts` | `zod`, `kysely` |
 | Host Azure Functions (una función por ruta) | `.../server/hosts/azure.ts` | `.../server/hosts/azure.ts` | — (el `app` lo pasa el consumidor) |
 | Host Cloudflare Workers | `.../server/hosts/cloudflare.ts` | `.../server/hosts/cloudflare.ts` | — |
-| Plugins de seguridad (server): identidad + permisos como JSON | `src/03-plugins/` | `src/03-plugins/index.ts` | `zod`, `kysely` |
-| Plugins de seguridad (client): los JSON transversales | `src/03-plugins/` | `src/03-plugins/client.ts` | `zod` |
+| Contratos (el `GET contratos` que sirve el server y consume el front) | `src/02-controllers/contratos/` | `.../contratos/index.ts` | `zod` |
+| Plugins (server): todo lo transversal, por dominio (`id-`, `com-`, `pag-`, `ops-`, `dat-`, `sis-`) | `src/03-plugins/` | `src/03-plugins/index.ts` | `zod`, `kysely` |
+| Plugins (client): los JSON transversales | `src/03-plugins/` | `src/03-plugins/client.ts` | `zod` |
+
+Los plugins van por DOMINIO, y el prefijo está en la carpeta y en las tablas (`id_usuarios`, `com_mensajes`,
+`pag_intentos`, `ops_tks`, `dat_archivos`, `sis_apps`): al ordenar la base, cada dominio cae junto.
+
+| Prefijo | Dominio | Plugins |
+|---|---|---|
+| `id-` | identidad y acceso | `id-identity`, `id-permisos` |
+| `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion`, `com-canal`, `com-canal-vps` |
+| `pag-` | pagos | `pag-pagos` |
+| `ops-` | operación y soporte | `ops-tks`, `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
+| `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-url` |
+| `sis-` | sistema | `sis-apps`, `sis-voz`, `sis-websocket` |
 
 `index.ts` en la raíz equivale a `src/02-controllers/index.ts` (el núcleo compartido, solo `zod`). Cada `index.ts` reexporta todo lo de la capa anterior: con importar **una** entrada basta. Lo de is-webcomponents (`Obj`, sus contratos y los tipos de los diagramas) llega por CDN con los alias `@Jeff-Aporta/wc-base/` y `@Jeff-Aporta/wc-diagrams/` fijados a un SHA en `deno.json`.
 
@@ -43,10 +56,11 @@ Librería TypeScript (Deno primero, sin build) para definir **una sola vez**, en
 ```ts
 // shared/domain.ts: lo importan front y back
 import { defineEntity, defineSchema, pojoOf } from "<base>/index.ts";
+import { autoincrement, pk } from "<base>/src/00-common/banderas.ts";
 
 export const ProductoSchema = defineSchema({
   columns: {
-    iproducto: { type: "int", pk: true, autoincrement: true },
+    iproducto: { type: "int", pk, autoincrement },
     nombre: { type: "string", length: 100, nullable: false },
     precio: { type: "decimal", nullable: false },
     icategoria: { type: "int" },
@@ -93,8 +107,8 @@ const caros = await productos.query({ where: { precio: { gt: 10 } }, include: { 
 10. **Tipado fuerte y sin advertencias:** `deno.json` es estricto (`noImplicitAny`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature`, `noUnused*`, `noImplicitReturns`). Nada de `any` implícito.
 11. **Strings multilínea = arreglo de líneas** unido con `join("\n")` (nunca un template literal de varias líneas).
 12. **Una sola norma de rutas para todos los hosts**: la tabla del Router. Un host nuevo es un archivo `server/hosts/<host>.ts` que registra `router.routes`. `/cfg` y `/doc` existen solo en el plural.
-13. **La seguridad es por plugins JSON** (`createServer(identityServer, …)`, `createServer(permissionsServer, …)`) o por puertas propias del consumidor en el registro. Sin `extract` se omite; se declara por endpoint (`security` en la entidad o el controller; `"protected"` / `true` en paths irregulares). Un plugin declara `irregularPaths` (sin entidad) y `paths` dentro de cada entidad (con prefijo singular/plural y pks opcionales), y cada entidad dice si es `exposed` y `administrable`. `/cfg` es una sola acción `CFG:/plural`. Los secretos van siempre por `env:`.
+13. **La seguridad es por plugins JSON** (`createServer(identityServer, …)`, `createServer(permisosServer, …)`) o por puertas propias del consumidor en el registro. Sin `extract` se omite; se declara por endpoint (`security` en la entidad o el controller; `"protected"` / `true` en paths irregulares). Un plugin declara `irregularPaths` (sin entidad) y `paths` dentro de cada entidad (con prefijo singular/plural y pks opcionales), y cada entidad dice si es `exposed` y `administrable`. `/cfg` es una sola acción `CFG:/plural`. Los secretos van siempre por `env:`.
 14. **Documentación modular:** cada hoja `.md` vive en su carpeta numerada, lleva frontmatter con `Titulo` y se lista en `docs/index.html`. Un párrafo es una sola línea.
 15. **Tests:** `tests/<tema>/<nombre>.test.ts`, en carpetas de dos o más archivos; helpers sin sufijo (`tests/_util.ts`). Un test rojo se arregla, nunca se salta.
-16. **Nomenclatura:** schema JSON `UsuarioSchema`, POJO `Usuario`, entidad REST `UsuarioEntity`, instancia de controller en plural `usuarios`; tablas con el prefijo de su dominio (`permisos_roles`, `identity_usuarios`), nombres de entidad `dominio.entidad` (`permisos.rol`). Un plugin no reusa clases de otro: referencia su entidad por nombre y sigue funcionando sin ella.
+16. **Nomenclatura:** schema JSON `UsuarioSchema`, POJO `Usuario`, entidad REST `UsuarioEntity`, instancia de controller en plural `usuarios`; tablas con el prefijo de su dominio (`id_roles`, `com_mensajes`, `pag_intentos`, `ops_tks`, `dat_archivos`, `sis_apps`) y la carpeta del plugin con el mismo (`id-permisos`, `com-mensajes`…), nombres de entidad `dominio.entidad` (`permisos.rol`). Un plugin no reusa clases de otro: referencia su entidad por nombre y sigue funcionando sin ella.
 17. **Antes de cerrar:** `deno task check`, `deno lint` y `deno task test` en verde (solo Deno: no hay package.json ni node_modules).

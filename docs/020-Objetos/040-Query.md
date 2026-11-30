@@ -56,4 +56,4 @@ GET /api/productos?q=eyJ3aGVyZSI6eyJwcmVjaW8iOnsiZ3QiOjF9fX0
 
 ## `list()` frente a `query()`
 
-`list()` trae toda la colección, aplanada, con `listColumns` y sin relaciones ni filtros (para combos y catálogos). `query()` es la herramienta completa.
+`list()` trae toda la colección, aplanada, con las columnas que marcan `listar` (y sin relaciones ni filtros, para combos y catálogos). `query()` es la herramienta completa.

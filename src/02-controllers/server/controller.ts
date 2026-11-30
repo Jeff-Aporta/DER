@@ -29,6 +29,7 @@ import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { type Database, registeredControllers } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import { composeFromSources, entityContractMd, entitySheetPath, vaultHtml } from "@Jeff-Aporta/DER/src/02-controllers/server/doc.ts";
 import { applyCase } from "@Jeff-Aporta/DER/src/02-controllers/server/engines.ts";
+import { avanzarSecuencias, migrarDatos, tablasViejasDe } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
 import type { z } from "zod";
 import type { BuiltSelect, CfgTableDef, ComputedSql, DeferredInclude, DocSheet, DocViewOptions, Engine, IdentifierCase, OutField, Raw, ResolvedIndex, SelectOptions, ServerControllerConfig, ServerCtx, SyncSchemaOptions, SyncSchemaResult, WritePropagation } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
@@ -619,7 +620,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     if (action === "post") return this.#write(ctx, () => this.insertOne(arg as P, ex), (prop, tx) => this.insertDeep(arg as P, prop, tx, ctx));
     if (action === "put") return this.#write(ctx, () => this.updateOne(arg as P, ex), (prop, tx) => this.updateDeep(arg as P, prop, tx, ctx));
     if (action === "delete") return this.#write(ctx, () => this.deleteOne(arg as P, ex), (prop, tx) => this.deleteDeep(arg as P, prop, tx, ctx));
-    if (action === "list") return this.select({ fields: this.entity.listColumns.filter((f) => !this.isHidden(f)) }, ex);
+    if (action === "list") return this.select({ fields: this.entity.listFields.filter((f) => !this.isHidden(f)) }, ex);
     if (action === "query") {
       const q = arg as QuerySpec<P>;
       const hidden = [...(q.select ?? [])].find((f) => this.isHidden(f));
@@ -786,8 +787,17 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     visited.add(this);
     // Tabla de una version anterior: primero se anaden las columnas que falten (nunca se borra nada),
     // asi los indices nuevos no fallan con "no such column".
+    const exec = opts.exec ?? this.db.kysely;
+    // Si esta tabla NACIO de la consolidacion de un plugin (tiquetes -> tks, permissions -> permisos), los datos
+    // viejos se copian al esquema nuevo antes de sembrar (y la tabla vieja se borra).
+    const viejas = await tablasViejasDe(this, exec);
+    if (viejas.length) {
+      await this.seedTable(exec);
+      for (const vieja of viejas) await migrarDatos(this, vieja, exec);
+      await avanzarSecuencias(this, exec);
+    }
     if (!opts.exec && await this.#tableExists(this.table, this.db.kysely)) await this.syncSchema({ keepExtra: true });
-    await this.seedTable(opts.exec ?? this.db.kysely);
+    await this.seedTable(exec);
     await this.seedCfgTable(opts.exec ?? this.db.kysely);
     if (opts.propagate === false) return;
     // cada controller crea su tabla en SU base: el ejecutor sólo se comparte dentro de la misma base

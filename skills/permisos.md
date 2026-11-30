@@ -8,9 +8,12 @@ El transversal de **roles y permisos**: el codigo NO conoce nombres de rol, solo
 (`usuarios.rol`, `tiquetes.ver`…). Los roles, el catalogo de acciones y la matriz (rol x accion) viven **en la base**:
 cambiar un permiso es un `PUT` (o un UPDATE), no un despliegue.
 
-No confundir con [permissions](permissions.md): aquel plugin trae grupos, roles y un vector de acciones por verbo
-(`DELETE:/producto/{id}`) para las tablas del DER; este trae el catalogo de acciones del **negocio** (bandeja, chat,
-tiquetes, errores, empresa) con su matriz por rol, y es el que usa el CRM.
+Este es **EL** plugin de permisos de DER (fusionó el antiguo `permissions`): el catálogo de acciones del **negocio**
+(bandeja, chat, tiquetes, errores, empresa) con su matriz por rol, y además es la **puerta del registro**
+(`security.permissions`), así que el servidor decide con la misma matriz que ven los front.
+
+Los tres roles base son **root**, **admin** y **auditor** (más los de trabajo: `gerente`, `agente`, `wrkr`, `lector`,
+`cliente`).
 
 ## Montar
 
@@ -32,12 +35,12 @@ if (mapa["usuarios.rol"]) { ... }                             // el boton solo s
 
 | tabla | columnas |
 |---|---|
-| `rbac_roles` | `irol` (pk), `iempresa` (null = GLOBAL), `clave`, `nombre`, `descripcion`, `etiqueta`, `nivel`, `sistema`, `bactivo`, `fhcre` |
-| `rbac_acciones` | `clave` (pk), `grupo`, `descripcion`, `orden`, `sistema` |
-| `rbac_matriz` | `irol` + `clave` (pk), `permitido` — la matriz editable |
-| `rbac_usuarios_roles` | `iusuario` + `iempresa` + `irol` (pk), `fhcre`, `fhasigno` |
+| `id_roles` | `irol` (pk), `iempresa` (null = GLOBAL), `clave`, `nombre`, `descripcion`, `etiqueta`, `nivel`, `sistema`, `bactivo`, `fhcre` |
+| `id_acciones` | `clave` (pk), `grupo`, `descripcion`, `orden`, `sistema` |
+| `id_matriz` | `irol` + `clave` (pk), `permitido` — la matriz editable |
+| `id_asignaciones` | `iusuario` + `iempresa` + `irol` (pk), `fhcre`, `fhasigno` |
 
-- `irol`: la clave si el rol es global (`propietario`), `empresa:clave` si es de una empresa (`acme:supervisor`).
+- `irol`: la clave si el rol es global (`root`), `empresa:clave` si es de una empresa (`acme:supervisor`).
 - `iempresa` null = rol GLOBAL: aplica en cualquier empresa. `empresa` = `*` (o vacia, o "todas") = ambito global.
 - `nivel` ordena y desempata (badge, rol principal); **no concede permisos**.
 
@@ -47,20 +50,20 @@ if (mapa["usuarios.rol"]) { ... }                             // el boton solo s
 sin desplegar: `PUT permisos/acciones` (accion nueva) o `PUT permisos/roles/{irol}/matriz` (celdas). Cambiar la
 matriz de un rol de sistema es lo previsto: **los roles de sistema no se borran, su matriz se edita**.
 
-**8 roles** y **41 acciones** (el catalogo completo, en `ACCIONES_SEMILLA` / `ROLES_SEMILLA`):
+**8 roles** (el primero es `root`) y **41 acciones** (el catalogo completo, en `ACCIONES_SEMILLA` / `ROLES_SEMILLA`):
 
 | rol | etiqueta | nivel | que puede |
 |---|---|---|---|
-| `propietario` | ROOT | 100 | todo (`*`) |
+| `root` | ROOT | 100 | todo (`*`) |
 | `gerente` | GERENTE | 90 | todo menos `permisos.editar` (no edita matrices) |
-| `admin` | ADMN | 80 | opera la empresa, pero sin `permisos.*`, sin `empresa.canales` y **sin `errores.gestionar`** |
+| `admin` | ADMN | 80 | el administrador: el comodin (`*`), para que tambien pueda lo que la app declare |
 | `auditor` | AUDITOR | 70 | vigila: `errores.ver`, `errores.solicitar`, `salud.ver`, `metricas.ver`, `tiquetes.ver`… |
 | `agente` | AGENTE | 50 | bandeja, chat, contactos, prospectos y tiquetes |
 | `wrkr` | WRKR | 30 | **solo tiquetes**: `ver`, `adoptar`, `estado`, `comentar`, `cerrar` (ni conversaciones, ni errores, ni estadisticas) |
 | `lector` | LECTURA | 20 | solo lectura |
 | `cliente` | CLIENTE | 10 | cliente final: sin permisos |
 
-`errores.gestionar` queda **solo para propietario y gerente**: el admin tiene `errores.ver` y nada mas.
+- `errores.gestionar` queda **para root y gerente** (los que no llevan el comodin): el resto solo lo ve.
 
 ## Rutas
 
@@ -98,8 +101,19 @@ const puede = await permisos["tienePermiso"](ctx, "tiquetes.cerrar");
 - Un rol global solo lo edita quien tenga comodin; nadie asigna ni edita un rol de nivel igual o superior al suyo
   (no hay escalada de privilegios).
 - Los roles de una empresa **no aplican** en otra (salvo los globales).
-- Alias de compatibilidad: si el usuario no tiene filas en `rbac_usuarios_roles`, el servidor puede derivar su
+- Alias de compatibilidad: si el usuario no tiene filas en `id_asignaciones`, el servidor puede derivar su
   rol del `servicios.rolesDerivados` (en el CRM, `crm_miembros.rol`).
+- La **puerta del registro** usa la MISMA matriz: la acción de la ruta es su id estable (`GET:/permisos/roles`) y
+  `cfg.aliases` la traduce a una clave del catálogo. Si la clave no está en el catálogo, se permite (o se NIEGA si
+  `cfg.denyByDefault`): así la puerta sólo empieza a negar cuando el consumidor lo configura.
+- `cfg.admins` + `cfg.rolAdmin` (por defecto `admin`): los usuarios que reciben el rol de administrador al sembrar
+  (la semilla NO pisa lo que el dueño ya haya cambiado).
+
+## Migración (del plugin `permissions` viejo)
+
+Al sembrar, los datos del plugin antiguo se copian al esquema nuevo (`permisos_roles` → `id_roles`,
+`permisos_acciones` → `id_matriz`, `permisos_rolesusuario` → `id_asignaciones`) y las tablas viejas se borran. Las
+tablas `rbac_*` se renombran (idempotente) a `id_*`.
 
 ## Errores comunes
 

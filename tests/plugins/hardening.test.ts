@@ -4,6 +4,7 @@
  * cliente JSON (`createClient(identity)`): sesión singleton del registro, token y operaciones.
  */
 import { assert, assertEquals } from "@std/assert";
+import { security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
@@ -14,10 +15,10 @@ import { apiConPlugins, call, identityCfg } from "@Jeff-Aporta/DER/tests/_util.t
 const UA_CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 const UA_FIREFOX = "Mozilla/5.0 (X11; Linux x86_64; rv:121.0) Gecko/20100101 Firefox/121.0";
 
-function setup(security?: IdentitySecurityConfig) {
+function setup(seguridad?: IdentitySecurityConfig) {
   const db = sqliteDatabase();
-  const ctrls = [new ServerController(CategoriaEntity, { db, table: "categorias" }), new ServerController(ProductoEntity, { db, table: "productos", security: true })];
-  return apiConPlugins(db, ctrls, { identity: identityCfg(security ? { security } : {}), permissions: { grupo: "API", admins: ["admin"] } });
+  const ctrls = [new ServerController(CategoriaEntity, { db, table: "categorias" }), new ServerController(ProductoEntity, { db, table: "productos", security })];
+  return apiConPlugins(db, ctrls, { identity: identityCfg(seguridad ? { security: seguridad } : {}), permisos: { admins: ["admin"] } });
 }
 
 type Dev = { ip: string; ua: string };

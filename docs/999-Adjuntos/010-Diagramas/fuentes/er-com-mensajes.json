@@ -1,0 +1,99 @@
+{
+ "slug": "er-com-mensajes",
+ "module": "DER",
+ "tag": "iswc-er-diagram",
+ "script": "diagrams/er-diagram.min.js",
+ "attrs": {
+  "diagram-style": "insoft"
+ },
+ "payload": {
+  "erDiagram": {
+   "direction": "LR",
+   "ratio": 1.4,
+   "entities": [
+    {
+     "id": "mensajes.mensaje",
+     "name": "mensaje",
+     "attributes": [
+      {
+       "name": "tdespacio",
+       "type": "varchar(60)",
+       "key": "PK"
+      },
+      {
+       "name": "iref",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "imensaje",
+       "type": "varchar(300)",
+       "key": "PK"
+      },
+      {
+       "name": "jcontenido",
+       "type": "json"
+      },
+      {
+       "name": "indexcita",
+       "type": "varchar(300)"
+      },
+      {
+       "name": "bactivo",
+       "type": "bool"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      }
+     ]
+    },
+    {
+     "id": "mensajes.adjunto",
+     "name": "adjunto",
+     "attributes": [
+      {
+       "name": "iadjunto",
+       "type": "varchar(64)",
+       "key": "PK"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(300)"
+      },
+      {
+       "name": "mime",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "bytes",
+       "type": "int"
+      },
+      {
+       "name": "clave",
+       "type": "varchar(400)"
+      },
+      {
+       "name": "url",
+       "type": "varchar(1000)"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "jmeta",
+       "type": "json"
+      }
+     ]
+    }
+   ],
+   "relations": [],
+   "title": "Mensajes"
+  }
+ }
+}

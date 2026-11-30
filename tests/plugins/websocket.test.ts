@@ -3,10 +3,10 @@
  * limites cortan el abuso. Nada que mute datos pasa por el socket.
  */
 import { assert, assertEquals } from "@std/assert";
-import { SalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/websocket/server.ts";
-import { MAX_BYTES, MAX_POR_MINUTO } from "@Jeff-Aporta/DER/src/03-plugins/websocket/protocolo.ts";
+import { SalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/sis-websocket/server.ts";
+import { MAX_BYTES, MAX_POR_MINUTO } from "@Jeff-Aporta/DER/src/03-plugins/sis-websocket/protocolo.ts";
 import { signJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/common/jwt.ts";
-import type { Socket } from "@Jeff-Aporta/DER/src/03-plugins/websocket/schemas.ts";
+import type { Socket } from "@Jeff-Aporta/DER/src/03-plugins/sis-websocket/schemas.ts";
 
 const SECRETO = "secreto-de-prueba-para-el-websocket-con-32-caracteres";
 

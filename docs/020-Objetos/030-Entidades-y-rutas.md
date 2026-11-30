@@ -15,7 +15,6 @@ export const ProductoEntity = defineEntity({
   table: "productos",               // opcional: default el plural (`permisos/roles` → `permisos_roles`), luego el singular
   singularSuffix: undefined,        // segmento extra tras el singular
   pluralSuffix: undefined,          // default "s" SOLO si singular === plural
-  listColumns: ["iproducto", "nombre"], // lo que devuelve list() (aplanado)
   getInclude: { categoria: true },  // include por defecto de get()
   pageSize: 50, maxPageSize: 1000,
   hooks: { prePost(p) { if (p.precio! < 0) return "El precio no puede ser negativo"; } },
@@ -28,6 +27,38 @@ export const ProductoEntity = defineEntity({
   itemHooksOnLists: true,           // en las listas, corre también el pre singular por ítem
 });
 ```
+
+## El listado: lo marca cada columna
+
+`list()` devuelve **las columnas que marcan `listar`**, en el **orden de declaración** de las columnas. La bandera vive en
+la columna, no en una lista aparte de la entidad:
+
+```ts
+const ProductoSchema = defineSchema({
+  columns: {
+    iproducto: { type: "int", pk, autoincrement, listar },   // sale en list()
+    nombre: { type: "string", length: 100, nullable: false, listar },
+    precio: { type: "decimal", nullable: false },              // no sale
+    fhcre: { type: "datetime", nullable: false, listar, orden: 3 },  // sale, pero al final de la lista
+  },
+});
+```
+
+- Si **ninguna** columna marca `listar`, se listan todas las persistidas.
+- `orden` (número, desde 1) es la **posición en la lista**: las columnas que lo declaran ocupan ese lugar y las demás
+  llenan los huecos que quedan, en su orden de declaración. Sólo se usa donde el orden de declaración no es el que se
+  quiere.
+- El `list()` del server aplana (`select` de esas columnas, sin relaciones ni calculadas).
+
+## Antes y después
+
+| | Antes | Después |
+|---|---|---|
+| Listado | `listColumns: ["iproducto", "nombre"]` en la entidad | `listar` en cada columna: `iproducto: { type: "int", pk, autoincrement, listar }` |
+| Banderas | `pk: true, autoincrement: true` | `pk, autoincrement` (constantes `true` de `src/00-common/banderas.ts`) |
+| Nulos | `nullable: true` (el defecto, escrito) | se omite (lo normal es que la columna acepte nulos); `nullable: false` sólo cuando hace falta |
+| Orden de la lista | el del array `listColumns` | el de declaración de las columnas marcadas; `orden` mueve una columna de sitio |
+| Tipos de fila | `type IntentoPago = { …; fhcre: string; fhact: string | null; … }` | `type IntentoPago = FilaFechas & { … }` (tipos base de `src/00-common/schemas.ts`) |
 
 ## Registro global
 
@@ -76,7 +107,7 @@ Ahí mismo viven las **puertas de seguridad** (`registry.secure({ extract, prote
 
 ## Rutas irregulares
 
-Los paths que no siguen REST (`IrregularPath`) se declaran en JSON. **Dentro de la entidad** (`paths`) cuelgan de su `plural` (default) o `singular`, y con `pks: true` llevan las pks (`usuario/{iusuario}/sufijo`; el handler las recibe en `input.pks`): `paths: { resumen: { method: "GET", path: "resumen" } }` → `productos/resumen`. En el server se implementan en `config.paths` (`this` = el controller) y en el client se llaman con `plugin.call("resumen", body?, pks?)` o con `fetch`. Los que no pertenecen a ninguna entidad (`irregularPaths` de un plugin, `routes` del router) van con su ruta completa.
+Los paths que no siguen REST (`IrregularPath`) se declaran en JSON. **Dentro de la entidad** (`paths`) cuelgan de su `plural` (default) o `singular`, y con `pks` llevan las pks (`usuario/{iusuario}/sufijo`; el handler las recibe en `input.pks`): `paths: { resumen: { method: "GET", path: "resumen" } }` → `productos/resumen`. En el server se implementan en `config.paths` (`this` = el controller) y en el client se llaman con `plugin.call("resumen", body?, pks?)` o con `fetch`. Los que no pertenecen a ninguna entidad (`irregularPaths` de un plugin, `routes` del router) van con su ruta completa.
 
 `exposed: false` no publica ninguna ruta de la entidad; `administrable: false` publica solo lecturas (list, get, query, doc, getCfg). Ambos son explícitos en las entidades de los plugins.
 

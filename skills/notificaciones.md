@@ -28,17 +28,17 @@ propia, cursor, preferencias por canal y evento en vivo. **No rompe nada de lo d
 
 | tabla | columnas | qué es |
 |---|---|---|
-| `notificaciones_notificaciones` | `id` (pk), `iusuario`, `titulo`, `texto`, `tipo`, `enlace`, `tdespacio`, `iref`, `leida`, `fhcre` | una fila por destinatario; `iusuario = "*"` es para todos |
-| `notificaciones_lecturas` | `inotificacion` + `iusuario` (pk), `fhcre` | quién leyó cada notificación para todos (una fila general sirve a todos) |
-| `notificaciones_avisos` | `id` (pk), `iusuario`, `iempresa`, `iapp`, `tipo`, `titulo`, `cuerpo`, `enlace`, `icono`, `prioridad`, `leida_en`, `creada_en`, `origen`, `datos` | **la campana**: un aviso por usuario (lo ve sólo él) |
-| `notificaciones_preferencias` | `id` (pk), `iusuario`, `iempresa`, `canal`, `origenes`, `bactivo`, `fhcre`, `fhmod` | la configuración del usuario por canal |
+| `com_notificaciones` | `id` (pk), `iusuario`, `titulo`, `texto`, `tipo`, `enlace`, `tdespacio`, `iref`, `leida`, `fhcre` | una fila por destinatario; `iusuario = "*"` es para todos |
+| `com_lecturas` | `inotificacion` + `iusuario` (pk), `fhcre` | quién leyó cada notificación para todos (una fila general sirve a todos) |
+| `com_avisos` | `id` (pk), `iusuario`, `iempresa`, `iapp`, `tipo`, `titulo`, `cuerpo`, `enlace`, `icono`, `prioridad`, `leida_en`, `creada_en`, `origen`, `datos` | **la campana**: un aviso por usuario (lo ve sólo él) |
+| `com_preferencias` | `id` (pk), `iusuario`, `iempresa`, `canal`, `origenes`, `bactivo`, `fhcre`, `fhmod` | la configuración del usuario por canal |
 
 Las cuatro entidades van con `exposed: false`: **nunca** se publican por CRUD (cada quien ve solo lo suyo).
 
 ## Montar (con las puertas del registro)
 
 ```ts
-import { crearNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/notificaciones/server.ts";
+import { crearNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/com-notificaciones/server.ts";
 
 const notif = crearNotificaciones({ db, services: { alNotificar: (filas) => emitirEnVivo(filas) } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [notif] });
@@ -85,7 +85,7 @@ await notif.bandeja();  await notif.leer({ todas: true });  await notif.notifica
 
 | tabla | columnas |
 |---|---|
-| `notificaciones_suscripciones` | `id` (sha256 del endpoint), `iusuario`, `canal` (`webpush` · `fcm`), `endpoint`, `claves` (p256dh/auth), `agente`, `activa`, `fhcre` |
+| `com_suscripciones` | `id` (sha256 del endpoint), `iusuario`, `canal` (`webpush` · `fcm`), `endpoint`, `claves` (p256dh/auth), `agente`, `activa`, `fhcre` |
 
 | Ruta | Qué hace |
 |---|---|
@@ -124,7 +124,7 @@ Lo de arriba difunde a todos (`*`) y no recuerda qué leyó cada quien. La campa
 usuario y destinatario**, con su lectura propia, su empresa/app, su origen y sus preferencias. Es el aviso de
 Facebook: una pila, un contador y un «ver más».
 
-No rompe nada de lo anterior: son **tablas y rutas nuevas** (`notificaciones_avisos`, `notificaciones_preferencias`).
+No rompe nada de lo anterior: son **tablas y rutas nuevas** (`com_avisos`, `com_preferencias`).
 
 ## Montar
 
@@ -151,8 +151,8 @@ await router.seed();
 
 | tabla | columnas |
 |---|---|
-| `notificaciones_avisos` | `id` (pk, ordenable por llegada), `iusuario`, `iempresa`, `iapp`, `tipo`, `titulo`, `cuerpo`, `enlace`, `icono`, `prioridad` (`baja`/`normal`/`alta`), `leida_en`, `creada_en`, `origen` (`tiquete`/`pago`/`error`/`mensaje`/`sistema`), `datos` (json) |
-| `notificaciones_preferencias` | `id` (pk), `iusuario`, `iempresa`, `canal`, `origenes` (json: los que acepta; vacío = todos), `bactivo`, `fhcre`, `fhmod` |
+| `com_avisos` | `id` (pk, ordenable por llegada), `iusuario`, `iempresa`, `iapp`, `tipo`, `titulo`, `cuerpo`, `enlace`, `icono`, `prioridad` (`baja`/`normal`/`alta`), `leida_en`, `creada_en`, `origen` (`tiquete`/`pago`/`error`/`mensaje`/`sistema`), `datos` (json) |
+| `com_preferencias` | `id` (pk), `iusuario`, `iempresa`, `canal`, `origenes` (json: los que acepta; vacío = todos), `bactivo`, `fhcre`, `fhmod` |
 
 El `id` del aviso lleva el reloj en base 36 + una secuencia del proceso: **los más recientes primero** y el cursor
 sale de él (un `id` opaco en base64url). `enlace` es libre y el front lo interpreta (puede llevar `?s=…`).
@@ -210,7 +210,7 @@ sala.publicar({ tipo: "notificacion", para: [usuario], datos: { evento: "resumen
 sobre lo configurado por la app; si no hay fila, sale la del `cfg` (`id: null` lo delata). El helper decide:
 
 ```ts
-import { permiteCanal } from "@Jeff-Aporta/DER/src/03-plugins/notificaciones/schemas.ts";
+import { permiteCanal } from "@Jeff-Aporta/DER/src/03-plugins/com-notificaciones/schemas.ts";
 permiteCanal(prefs.items, "inapp", "pago");   // ¿le pasa este origen por ese canal?
 ```
 

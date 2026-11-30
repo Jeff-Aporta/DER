@@ -10,10 +10,10 @@ Bandeja conversacional reutilizable (no depende del CRM). Guía corta en la skil
 
 ## Modelo
 
-`atencion_canales` (cuenta del negocio, única por canal+cuenta → una empresa), `atencion_clientes` (todo lo mapeable del
-cliente final), `atencion_chats` (id + código de 4 dígitos, modo, ventana de 24 h), `atencion_mensajes` (todos los tipos,
-con origen cliente/usuario/bot, cita y estado), `atencion_borradores`, `atencion_entrenamientos` y
-`atencion_calificaciones`. Referencias abiertas, sin FK; ids de texto ordenables por llegada.
+`com_atencion_canales` (cuenta del negocio, única por canal+cuenta → una empresa), `com_atencion_clientes` (todo lo mapeable del
+cliente final), `com_atencion_chats` (id + código de 4 dígitos, modo, ventana de 24 h), `com_atencion_mensajes` (todos los tipos,
+con origen cliente/usuario/bot, cita y estado), `com_atencion_borradores`, `com_atencion_entrenamientos` y
+`com_atencion_calificaciones`. Referencias abiertas, sin FK; ids de texto ordenables por llegada.
 
 ## Reglas
 
@@ -34,7 +34,7 @@ con origen cliente/usuario/bot, cita y estado), `atencion_borradores`, `atencion
 ## Como lo usa el CRM (api-crm)
 
 - **Modo Manual**: la interfaz del CRM llama **Manual** a `entrenamiento`. El API del CRM guarda el modo por **chat**
-  en `crm_modos` (no toca `atencion_chats.modo`, que sigue siendo el modo del canal) y lo traduce al verbo
+  en `crm_modos` (no toca `com_atencion_chats.modo`, que sigue siendo el modo del canal) y lo traduce al verbo
   `setModo`/`atencion/modo`. La ruta propia es `POST /api/inbox/modo` (`{ ichat, modo: "auto"|"manual"|"entrenamiento" }`);
   `POST /api/atencion/modo` queda para el modo por canal (compatibilidad).
 - **Temporal**: el modo manual de un chat se apaga solo a los 30 minutos sin actividad del equipo (`MODO_MANUAL_MIN`)
@@ -42,7 +42,7 @@ con origen cliente/usuario/bot, cita y estado), `atencion_borradores`, `atencion
 - **Con presencia**: en modo manual el bot solo debe proponer si hay alguien del equipo con ese chat abierto. Esa
   regla la aplica el CRM (`GET /api/bot/presencia?ichat=` y `proponerConReglas`), no el plugin: el plugin sigue
   aceptando `proponer` como siempre.
-- **Borradores compartidos**: ademas de `atencion_borradores` (lo que propone el bot), el CRM guarda el borrador de
+- **Borradores compartidos**: ademas de `com_atencion_borradores` (lo que propone el bot), el CRM guarda el borrador de
   CADA agente por chat (`crm_borradores`, `GET/POST /api/borrador`) y lo difunde por WebSocket ("X esta escribiendo...").
 - **Adjuntos y transcripcion**: el envio de una nota de voz o de video se envuelve en `POST /api/atencion/enviar`
   para transcribirla; el texto queda en `crm_transcripciones` y en el mensaje, porque el audio caduca a los 30 dias.

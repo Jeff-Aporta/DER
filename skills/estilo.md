@@ -17,7 +17,11 @@
 - **JSDoc en todo lo exportado y en todo método público** (una línea basta, con el "para qué" y el caso borde).
 - Cada archivo de `src/` enlaza por CDN la skill general y su skill particular.
 - Una sentencia por línea; sin funciones de una línea que solo deleguen; aplanar antes que ramificar.
-- Plugins como JSON (`PluginDef` en `index.ts`, `Obj.insert` en `server.ts`); `irregularPaths` para lo que no es de una entidad, `paths` dentro de la entidad; `exposed` y `administrable` explícitos.
+- Plugins como JSON (`PluginDef` en `index.ts`, `Obj.insert` en `server.ts`); `irregularPaths` para lo que no es de una entidad, `paths` dentro de la entidad; `exposed` y `administrable` con el `false` explícito (su defecto es `true`).
+- **Banderas por constante**: las propiedades booleanas que se activan se importan de `src/00-common/banderas.ts` (`pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`) y se usan con la propiedad abreviada (`{ type: "string", pk, listar }`). Nunca `true` a mano en una definición.
+- **Lo que vale `false` no se escribe** si el defecto del sistema es `false`; sólo si el defecto es `true` (p. ej. `nullable: false`). `nullable: true` no se escribe nunca: es el defecto.
+- **El listado lo marca cada columna** con `listar` (no hay `listColumns`): orden = orden de declaración; `orden` (posición, desde 1) sólo donde haga falta mover una columna.
+- **Tipos base**: lo que se repite (id, fechas, empresa, autor, origen, evento) se hereda de los tipos base de `src/00-common/schemas.ts` (`FilaId`, `FilaCreada`, `FilaFechas`, `FilaEmpresa`, `FilaAutor`, `FilaOrigen`, `FilaEvento<S>`) con `type X = Base & { … }` en una línea.
 - POJOs indirectos (`controller.pojo`, `registry.pojo`); nunca exportar clases desde un plugin.
 - Capas hacia abajo (`00-common ← 01-objects ← 02-controllers ← 03-plugins`), client ⟂ server, dependencias por archivo.
 
@@ -34,4 +38,4 @@
 
 ## Nomenclatura
 
-`UsuarioSchema` / `Usuario` / `UsuarioEntity` / `usuarios` (controller). Tablas con prefijo de dominio (`identity_*`, `permisos_*`). Nombres de entidad `dominio.entidad`. Mensajes de error en español.
+`UsuarioSchema` / `Usuario` / `UsuarioEntity` / `usuarios` (controller). Tablas con prefijo de dominio (`id_*`, `com_*`, `pag_*`, `ops_*`, `dat_*`, `sis_*`) y la carpeta del plugin con el mismo (`id-identity`, `com-mensajes`…). Nombres de entidad `dominio.entidad`. Mensajes de error en español.

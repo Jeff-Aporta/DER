@@ -10,6 +10,7 @@
  * front los llama con `createClient(megaretail).call("registrarVenta", …)`.
  */
 import { defineEntity, defineSchema, type PluginDef, type PluginEntity } from "@Jeff-Aporta/DER/index.ts";
+import { listar } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { ZAjustePreciosInput, ZAnulacionInput, ZCompraInput, ZLimpiezaInput, ZTransferenciaInput, ZVentaInput } from "./schemas.ts";
 
 /** Columna de dinero: decimal con dos decimales. */
@@ -68,10 +69,10 @@ export const CategoriaEntity = defineEntity({ schema: CategoriaSchema, singular:
 
 export const ProductoSchema = defineSchema({
   columns: {
-    id_producto: { type: "int", pk: true, autoincrement: true },
-    id_categoria: { type: "int", nullable: false },
-    sku: { type: "string", length: 40, nullable: false, unique: true },
-    nombre: { type: "string", length: 160, nullable: false },
+    id_producto: { type: "int", pk: true, autoincrement: true, listar },
+    id_categoria: { type: "int", nullable: false, listar },
+    sku: { type: "string", length: 40, nullable: false, unique: true, listar },
+    nombre: { type: "string", length: 160, nullable: false, listar },
     precio_base: dinero,
   },
   relations: {
@@ -186,7 +187,7 @@ export const VendedorSchema = defineSchema({
   columns: {
     id_vendedor: { type: "int", pk: true, autoincrement: true },
     id_sede: { type: "int", nullable: false },
-    nombre: { type: "string", length: 160, nullable: false },
+    nombre: { type: "string", length: 160, nullable: false, listar },
     email: { type: "string", length: 160 },
     fecha_contratacion: { type: "date" },
   },
@@ -216,7 +217,7 @@ export const ClienteSchema = defineSchema({
   columns: {
     id_cliente: { type: "int", pk: true, autoincrement: true },
     documento: { type: "string", length: 30, nullable: false, unique: true },
-    nombre: { type: "string", length: 160, nullable: false },
+    nombre: { type: "string", length: 160, nullable: false, listar },
     email: { type: "string", length: 160 },
     fecha_registro: { type: "date" },
   },

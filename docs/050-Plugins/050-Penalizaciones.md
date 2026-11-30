@@ -6,7 +6,7 @@ tags: [plugins, seguridad, penalizaciones, fuerza-bruta]
 ---
 # Penalizaciones
 
-Tabla `penalizaciones (id, intentos, fhmod)`: un id de vector y los últimos intentos fallidos en JSON. Solo lectura por API; se usa desde el server con `verificar`, `fallo` y `acierto`.
+Tabla `ops_penalizaciones (id, intentos, fhmod)`: un id de vector y los últimos intentos fallidos en JSON. Solo lectura por API; se usa desde el server con `verificar`, `fallo` y `acierto`.
 
 ## Reglas
 

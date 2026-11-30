@@ -1,4 +1,5 @@
 import { assertEquals, assertInstanceOf, assertThrows } from "@std/assert";
+import { pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { defineSchema, Pojo, pojoOf, toDateTime, toIso, toStr, zodOf } from "@Jeff-Aporta/DER/index.ts";
 import { Categoria, Linea, Producto } from "@Jeff-Aporta/DER/examples/domain.ts";
 
@@ -52,7 +53,7 @@ Deno.test("pojo: toJSON omite undefined, serializa fechas e ignora llaves descon
 });
 
 Deno.test("pojo: estilo manual con getters/setters propios", () => {
-  const S = defineSchema({ columns: { id: { type: "int", pk: true }, nombre: { type: "string" } } });
+  const S = defineSchema({ columns: { id: { type: "int", pk }, nombre: { type: "string" } } });
   class Manual extends Pojo {
     static override schema = S;
     get id(): number | null {
@@ -74,8 +75,8 @@ Deno.test("pojo: estilo manual con getters/setters propios", () => {
 
 Deno.test("schema: valida pks, nombres y reservados", () => {
   assertThrows(() => pojoOf({ columns: { a: { type: "int" } } }), Error, "pk");
-  assertThrows(() => pojoOf({ columns: { "a-b": { type: "int", pk: true } } }), Error, "inválido");
-  assertThrows(() => pojoOf({ columns: { f: { type: "int", pk: true } } }), Error, "reservado");
+  assertThrows(() => pojoOf({ columns: { "a-b": { type: "int", pk } } }), Error, "inválido");
+  assertThrows(() => pojoOf({ columns: { f: { type: "int", pk } } }), Error, "reservado");
 });
 
 Deno.test("fechas: datetime solo ISO 8601, sin zona es UTC y toJSON siempre emite ISO UTC", () => {

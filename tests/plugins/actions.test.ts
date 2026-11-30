@@ -1,9 +1,9 @@
 /**
  * Acciones de seguridad personalizadas en los registros (no sólo los ids autogenerados de las rutas): por acción/endpoint
  * del controller, compartidas entre rutas y partidas por verbo, en rutas irregulares y capacidades sólo de código
- * (`ctx.state.can`). Catálogo, perfil y carga del DER usan esos ids.
+ * (`ctx.state.can`). El catálogo de acciones, la matriz y el perfil usan esos ids (plugin `permisos`).
  */
-import { assert, assertEquals } from "@std/assert";
+import { assertEquals } from "@std/assert";
 import { type CanFn, createRouter, type Database, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
@@ -17,7 +17,7 @@ function controllers(db: Database) {
     db,
     table: "productos",
     // un solo id para leer y escribir la config (como CFG:/ de ISS)
-    security: { public: ["list", "get", "doc"], actions: { delete: "productos.eliminar", put: "productos.editar", putList: "productos.editar", getCfg: "productos.config", putCfg: "productos.config" } },
+    security: { public: ["list", "get", "doc"], actions: { delete: "productos.eliminar", put: "productos.editar", putList: "productos.editar", getCfg: "productos.config.ver", putCfg: "productos.config" } },
     routes: [{
       method: "GET",
       path: "reportes/ventas",
@@ -33,58 +33,55 @@ function controllers(db: Database) {
 
 Deno.test("acciones personalizadas: compartidas, partidas por verbo, en rutas irregulares y sólo de código", async () => {
   const db = sqliteDatabase(":memory:", { cfg: CFG_TABLA });
-  const { router, cerrar } = await apiConPlugins(db, controllers(db), { identity: identityCfg(), permissions: { grupo: "API", admins: ["admin"], actions: ["auditoria"] } });
+  const { router, cerrar } = await apiConPlugins(db, controllers(db), {
+    identity: identityCfg(),
+    permisos: {
+      admins: ["admin"],
+      accionesExtra: [
+        { clave: "productos.eliminar", grupo: "productos", descripcion: "Borrar productos" },
+        { clave: "productos.editar", grupo: "productos", descripcion: "Editar productos" },
+        { clave: "productos.config", grupo: "productos", descripcion: "Cambiar la configuracion" },
+        { clave: "productos.config.ver", grupo: "productos", descripcion: "Ver la configuracion" },
+        { clave: "reportes.ver", grupo: "reportes", descripcion: "Ver reportes" },
+        { clave: "reportes.auditoria", grupo: "reportes", descripcion: "Ver la auditoria" },
+      ],
+      asignaciones: [{ iusuario: "base", roles: ["lector"] }],
+    },
+  });
   try {
     const admin = await login(router, "admin", "admin-12345");
     for (const u of ["base", "sup"]) await call(router, "POST", "usuario", { token: admin, body: { iusuario: u, password: `${u}-clave-123` } });
-    const carga = await call(router, "PUT", "permisos", {
-      token: admin,
-      body: {
-        roles: [{ irol: "SUPERVISOR", igrupo: "API" }],
-        rolesusuario: [{ iusuario: "sup", irol: "SUPERVISOR", bprincipal: true }],
-        acciones: [
-          { irol: "USR", iaccion: "productos.eliminar", valor: false },
-          { irol: "USR", iaccion: "productos.config", valor: { GET: true, PUT: false } },
-          { irol: "USR", iaccion: "reportes.ver", valor: false },
-          { irol: "USR", iaccion: "auditoria", valor: false },
-          { irol: "SUPERVISOR", iaccion: "productos.eliminar", valor: true },
-          { irol: "SUPERVISOR", iaccion: "productos.config", valor: { PUT: true } }, // GET cae al base
-          { irol: "SUPERVISOR", iaccion: "reportes.ver", valor: true },
-          { irol: "SUPERVISOR", iaccion: "auditoria", valor: true },
-        ],
-      },
-    });
-    assertEquals(carga.status, 200);
+    // el rol del supervisor: todo menos `productos.eliminar`, y la matriz se edita por API
+    const sup = await call(router, "POST", "permisos/roles", { token: admin, body: { clave: "supervisor", nombre: "Supervisor", permisos: ["productos.editar", "productos.config", "productos.config.ver", "reportes.ver", "reportes.auditoria"] } });
+    assertEquals(sup.status, 200, JSON.stringify(sup.data));
+    assertEquals((await call(router, "PUT", "permisos/usuarios/sup/roles", { token: admin, body: { roles: ["supervisor"] } })).status, 200);
+    // leer la configuracion es OTRA accion que cambiarla: un rol puede tener una y no la otra
+    await call(router, "POST", "permisos/roles", { token: admin, body: { clave: "consultor", nombre: "Consultor", permisos: ["productos.config.ver"] } });
+    await call(router, "PUT", "permisos/usuarios/base/roles", { token: admin, body: { roles: ["lector", "consultor"] } });
     const base = await login(router, "base", "base-clave-123");
-    const sup = await login(router, "sup", "sup-clave-123");
+    const superv = await login(router, "sup", "sup-clave-123");
     const p = (await call(router, "POST", "producto", { token: base, body: { nombre: "A", precio: 1 } })).data;
-    // delete vinculado a "productos.eliminar"
+    // delete vinculado a "productos.eliminar": el lector no la tiene
     const del = await call(router, "DELETE", `producto/${p.iproducto}`, { token: base });
-    assertEquals([del.status, del.data.error], [403, "Sin permiso: productos.eliminar"]);
-    // config: un id para GET y PUT, partido por verbo
+    assertEquals(del.status, 403);
+    // config: el lector no puede cambiar la configuracion; el supervisor si
     assertEquals((await call(router, "GET", "productos/cfg", { token: base })).status, 200);
     assertEquals((await call(router, "PUT", "productos/cfg", { token: base, body: { stockMinimo: 3 } })).status, 403);
-    assertEquals((await call(router, "PUT", "productos/cfg", { token: sup, body: { stockMinimo: 3 } })).status, 200);
-    assertEquals((await call(router, "GET", "productos/cfg", { token: sup })).status, 200);
+    assertEquals((await call(router, "PUT", "productos/cfg", { token: superv, body: { stockMinimo: 3 } })).status, 200);
+    assertEquals((await call(router, "GET", "productos/cfg", { token: superv })).status, 200);
     // ruta irregular con su acción + capacidad sólo de código
     assertEquals((await call(router, "GET", "reportes/ventas", { token: base })).status, 403);
-    assertEquals((await call(router, "GET", "reportes/ventas", { token: sup })).data, { auditoria: true });
-    assertEquals((await call(router, "DELETE", `producto/${p.iproducto}`, { token: sup })).status, 200);
-    // catálogo: ids personalizados (con sus rutas) y capacidades sin ruta; el autogenerado reemplazado no aparece
-    const cat = (await call(router, "GET", "permisos?catalogo=1", { token: admin })).data as { id: string; routes: unknown[] }[];
-    const byId = new Map(cat.map((a) => [a.id, a.routes.length]));
-    assertEquals([byId.get("productos.config"), byId.get("productos.editar"), byId.get("auditoria")], [2, 2, 0]);
-    assert(!byId.has("DELETE:/producto/{iproducto}"));
-    assert(byId.has("POST:/producto")); // los no personalizados siguen con su id autogenerado
-    // perfil: la acción compartida por verbos se informa por verbo
-    const perfilBase = (await call(router, "GET", "permisos", { token: base })).data.perms;
-    const perfilSup = (await call(router, "GET", "permisos", { token: sup })).data.perms;
-    assertEquals(perfilBase["productos.config"], { GET: true, PUT: false });
-    assertEquals(perfilSup["productos.config"], { GET: true, PUT: true });
-    assertEquals([perfilBase["auditoria"], perfilSup["auditoria"]], [false, true]);
-    // carga: un id que no está declarado (ni ruta ni capacidad) se rechaza
-    const mala = await call(router, "PUT", "permisos", { token: admin, body: { acciones: [{ irol: "USR", iaccion: "DELETE:/producto/{iproducto}", valor: true }] } });
-    assertEquals([mala.status, mala.data.error], [400, "Acciones no declaradas: DELETE:/producto/{iproducto}"]);
+    assertEquals((await call(router, "GET", "reportes/ventas", { token: superv })).data, { auditoria: true });
+    // el supervisor tampoco tiene `productos.eliminar`: esa accion es de otro rol
+    assertEquals((await call(router, "DELETE", `producto/${p.iproducto}`, { token: superv })).status, 403);
+    // el perfil es el MISMO mapa que usa la puerta
+    const perfilBase = (await call(router, "GET", "permisos/mios", { token: base })).data;
+    const perfilSup = (await call(router, "GET", "permisos/mios", { token: superv })).data;
+    assertEquals(perfilBase.permisos["productos.config"], false);
+    assertEquals(perfilSup.permisos["productos.config"], true);
+    assertEquals([perfilBase.permisos["reportes.auditoria"], perfilSup.permisos["reportes.auditoria"]], [false, true]);
+    // una acción que NO está en el catálogo no concede nada (y con denyByDefault, se puede negar)
+    assertEquals(perfilSup.permisos["DELETE:/producto/{iproducto}"], undefined);
   } finally {
     await cerrar();
   }

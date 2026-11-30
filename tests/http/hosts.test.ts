@@ -3,6 +3,7 @@
  * Misma norma en todos: las acciones del controller + rutas irregulares, con id `METHOD:/ruta`.
  */
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
+import { autoincrement, pk, pks } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import {
   type AzureApp,
   type AzureHttpRequest,
@@ -276,7 +277,7 @@ Deno.test("cloudflare: defineWorker crea el router una vez por isolate y lo rein
 
 Deno.test("GET plural?q=: público responde en el navegador; protegido explica con 401/403 en JSON (Azure y Cloudflare)", async () => {
   const db = sqliteDatabase(":memory:");
-  const Nota = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk: true, autoincrement: true }, texto: { type: "string" } } }), singular: "nota-q", plural: "notas-q" });
+  const Nota = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk, autoincrement }, texto: { type: "string" } } }), singular: "nota-q", plural: "notas-q" });
   try {
     const publica = new ServerController(Nota, { db, table: "notas_q", security: { public: ["list", "query"] } });
     const protegida = new ServerController(Nota, { db, table: "notas_q", security: { public: ["list"], protected: ["query"] }, register: false });
@@ -303,8 +304,8 @@ Deno.test("GET plural?q=: público responde en el navegador; protegido explica c
 Deno.test("paths de entidad: prefijo singular/plural, con pks, y entidad administrable: false (solo lectura) o no expuesta", async () => {
   const db = sqliteDatabase();
   try {
-    const Lectura = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk: true }, nombre: { type: "string" } } }), singular: "lectura", plural: "lecturas", administrable: false, paths: { resumen: { method: "GET", path: "resumen" }, saludo: { method: "GET", path: "saludo", prefix: "singular", pks: true } } });
-    const Oculta = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk: true } } }), singular: "oculta", plural: "ocultas", exposed: false });
+    const Lectura = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk }, nombre: { type: "string" } } }), singular: "lectura", plural: "lecturas", administrable: false, paths: { resumen: { method: "GET", path: "resumen" }, saludo: { method: "GET", path: "saludo", prefix: "singular", pks } } });
+    const Oculta = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk } } }), singular: "oculta", plural: "ocultas", exposed: false });
     new ServerController(Lectura, { db, paths: { resumen: { handler() { return { total: this.entity.plural }; } }, saludo: { handler({ pks }) { return { hola: pks?.[0] }; } } } });
     new ServerController(Oculta, { db });
     await db.seed();
@@ -315,7 +316,7 @@ Deno.test("paths de entidad: prefijo singular/plural, con pks, y entidad adminis
     assert(!ids.some((id) => id.includes("oculta")), "exposed: false no publica nada");
     assertEquals(await (await router.fetch(new Request("http://t/api/lecturas/resumen"))).json(), { total: "lecturas" });
     assertEquals(await (await router.fetch(new Request("http://t/api/lectura/7/saludo"))).json(), { hola: "7" });
-    assertThrows(() => defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk: true } } }), singular: "mal", plural: "malos", paths: { x: { method: "GET", path: "x", pks: true } } }) && createRouter([new ServerController(registry.entity("malos"), { db, paths: { x: { handler: () => 1 } } })]), Error, "singular");
+    assertThrows(() => defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk } } }), singular: "mal", plural: "malos", paths: { x: { method: "GET", path: "x", pks } } }) && createRouter([new ServerController(registry.entity("malos"), { db, paths: { x: { handler: () => 1 } } })]), Error, "singular");
   } finally {
     await db.destroy();
   }

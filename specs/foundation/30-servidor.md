@@ -22,7 +22,7 @@
 
 ### Lectura
 
-- **[W-SRV-09]** `get` incluye por defecto `getPropagation()` (config) o el `getInclude` de la entidad; `ctx.include` lo sobreescribe (`{}` = sin relaciones). `list` devuelve `listColumns` aplanadas, sin relaciones ni calculadas. `query` aplica `select`, `where`, `orderBy`, `page`/`pageSize` e `include`; el orden por defecto es `defaultOrder` o las pks (paginación estable).
+- **[W-SRV-09]** `get` incluye por defecto `getPropagation()` (config) o el `getInclude` de la entidad; `ctx.include` lo sobreescribe (`{}` = sin relaciones). `list` devuelve aplanadas las columnas que marcan `listar` (en su orden), sin relaciones ni calculadas. `query` aplica `select`, `where`, `orderBy`, `page`/`pageSize` e `include`; el orden por defecto es `defaultOrder` o las pks (paginación estable).
 - **[W-SRV-10]** Las relaciones de la misma base se resuelven en el mismo SQL (subconsulta JSON correlacionada, anidable); las de otra base se resuelven con un join de aplicación por POJOs (consulta en lote con `IN` sobre las llaves de `on`) y se anexan a sus dueños, a cualquier profundidad. Un filtro por relación de la misma base es `EXISTS`; de otra base se traduce a un filtro local sobre las columnas de `on` (sin coincidencias → nada).
 - **[W-SRV-11]** Una relación cuyo POJO destino no tiene controller registrado produce un error que nombra la entidad y la relación («"x" usa la relación "y": …»). `relations.<rel>.controller` permite fijar el controller a mano.
 

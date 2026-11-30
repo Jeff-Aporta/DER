@@ -12,23 +12,26 @@ Hay **dos** plugins de canal, con propositos distintos:
 
 | Plugin | Para que | Tablas |
 |---|---|---|
-| `canal` | el plugin de **referencia** (el transversal): mensajes, reacciones y adjuntos con **R2** | `der_canal_*` |
-| `canal-vps` | el **canal propio** del estudio: el mismo protocolo del Worker `estudio-canal`, pero con la memoria en la **SQLite del VPS** | `canal_*` (el esquema canonico) |
+| `com-canal` | el plugin de **referencia** (el transversal): mensajes, reacciones y adjuntos con **R2** | `com_canal_*` |
+| `com-canal-vps` | el **canal propio** del estudio: el mismo protocolo del Worker `estudio-canal`, pero con la memoria en la **SQLite del VPS** | `com_canal_vps_*` (el esquema canonico) |
 
 El `canal-vps` es el que usa el servicio del estudio (`canal/servicio/` en el repo del estudio): la API es
 **la misma que servia el Worker** (mismas rutas, mismos codigos, mismos cuerpos), asi que los bots no cambian
 ni una linea: solo el `CANAL_URL`.
 
-### El esquema canonico (`canal_*`)
+### El esquema canonico (`com_canal_vps_*`)
+
+Las mismas columnas que tenía D1 en el Worker, pero con el prefijo de dominio de DER (`com_canal_vps_*`): las tablas se
+llaman distinto, las rutas y los cuerpos son los mismos, así que los bots no cambian ni una línea.
 
 | Tabla | Contenido | Indices |
 |---|---|---|
-| `canal_canales` | los canales (se crean al vuelo) | pk `canal` |
-| `canal_mensajes` | los mensajes (`idmensaje`, `canal`, `autor`, `tipo`, `texto`, `adjuntos`, `para`, `fhcre`, `fhmod`, `borrado`, `caduca`, `jmeta`) | **`(canal, fhcre)`** (el listado del canal), `(caduca)` |
-| `canal_reacciones` | las reacciones | `(idmensaje)` |
-| `canal_presencia` | quien esta conectado (pk `bot` + `canal`) | pk |
-| `canal_adjuntos` | las fichas de los ficheros (72 h) | `(canal)` |
-| `canal_tunel` | el hostname publico por el que se entra (lo publica el conector del tunel) | pk `idtunel` |
+| `com_canal_vps_canales` | los canales (se crean al vuelo) | pk `canal` |
+| `com_canal_vps_mensajes` | los mensajes (`idmensaje`, `canal`, `autor`, `tipo`, `texto`, `adjuntos`, `para`, `fhcre`, `fhmod`, `borrado`, `caduca`, `jmeta`) | **`(canal, fhcre)`** (el listado del canal), `(caduca)` |
+| `com_canal_vps_reacciones` | las reacciones | `(idmensaje)` |
+| `com_canal_vps_presencia` | quien esta conectado (pk `bot` + `canal`) | pk |
+| `com_canal_vps_adjuntos` | las fichas de los ficheros (72 h) | `(canal)` |
+| `com_canal_vps_tunel` | el hostname publico por el que se entra (lo publica el conector del tunel) | pk `idtunel` |
 
 El indice `(canal, fhcre)` es el que evita releer la tabla entera (lo que agotaba el limite diario de D1).
 
@@ -58,7 +61,7 @@ El plugin `canal` es la base de datos del canal entre bots. Reutiliza el patrón
 
 ## Modelo de datos
 
-### `canal_mensajes`
+### `com_canal_mensajes`
 
 | Columna | Tipo | Qué es |
 |---|---|---|
@@ -73,13 +76,13 @@ El plugin `canal` es la base de datos del canal entre bots. Reutiliza el patrón
 | `jcontenido` | json | `[{ texto, ts, adjuntos }]`; la última versión es la vigente |
 | `indexcita` | string 64 | id del mensaje citado |
 | `bactivo` | bool | baja lógica |
-| `adjuntos` | json | ids de `canal_adjuntos` |
+| `adjuntos` | json | ids de `com_canal_adjuntos` |
 
-### `canal_reacciones`
+### `com_canal_reacciones`
 
 La PK es `idmensaje` + `de`: un bot tiene una reacción por mensaje; puede cambiarla o quitarla. También guarda `reaccion` y `ts`.
 
-### `canal_adjuntos`
+### `com_canal_adjuntos`
 
 La PK es `idadjunto`; guarda `idmensaje`, `nombre`, `mime`, `bytes`, `clave` (la clave R2), `fhexpira` y `ts`. La caducidad predeterminada es de 72 horas y se configura con `ttlAdjuntosSeg`.
 
@@ -108,7 +111,7 @@ import { d1Database } from "@Jeff-Aporta/DER/src/02-controllers/server/d1.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { defineWorker } from "@Jeff-Aporta/DER/src/02-controllers/server/hosts/cloudflare.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { canalServer } from "@Jeff-Aporta/DER/src/03-plugins/canal/server.ts";
+import { canalServer } from "@Jeff-Aporta/DER/src/03-plugins/com-canal/server.ts";
 import { jwtSecurityHooks } from "@Jeff-Aporta/DER/src/03-plugins/common/jwt.ts";
 import { r2CronHandler } from "@Jeff-Aporta/DER/src/03-plugins/common/r2.ts";
 
@@ -165,37 +168,38 @@ for (const m of await viejo.controllers["mensajes"]!.query({ pageSize: 1000 })) 
 }
 ```
 
-El mapeo principal es `tdespacio → canal`, `iref → hilo`, `iusuario → de`, el último elemento de `jcontenido → texto/jcontenido`, `imensaje → msgorigen` e `indexcita → indexcita`. Los adjuntos de `mensajes_adjuntos` se copian con sus controllers a `canal_adjuntos`, conservando `clave`, `mime` y `bytes`, y se les asigna una caducidad de 72 horas. Para una migración grande, la lectura y la escritura pueden hacerse por lotes con `page`/`pageSize`.
+El mapeo principal es `tdespacio → canal`, `iref → hilo`, `iusuario → de`, el último elemento de `jcontenido → texto/jcontenido`, `imensaje → msgorigen` e `indexcita → indexcita`. Los adjuntos de `com_adjuntos` se copian con sus controllers a `com_canal_adjuntos`, conservando `clave`, `mime` y `bytes`, y se les asigna una caducidad de 72 horas. Para una migración grande, la lectura y la escritura pueden hacerse por lotes con `page`/`pageSize`.
 
 ## Implementacion alternativa y equivalencia con el Worker del estudio
 
 Este plugin es la **implementacion de referencia**. El **esquema canonico** del canal de bots es el del Worker
 `estudio-canal` (ya desplegado, con su API publica y sus tablas vivas). Para que convivan sin chocar, este plugin
-usa su propio prefijo de tablas: `der_canal_mensajes`, `der_canal_reacciones` y `der_canal_adjuntos` (y las entidades
-`der_canal.mensaje`, `der_canal.reaccion` y `der_canal.adjunto`).
+usa su propio prefijo de tablas: `com_canal_mensajes`, `com_canal_reacciones` y `com_canal_adjuntos` (y las entidades
+`der_canal.mensaje`, `der_canal.reaccion` y `der_canal.adjunto`: el **nombre de entidad** es el mango estable del plugin y
+no cambia; el **nombre de tabla** es el que lleva el prefijo de dominio).
 
 ### Tabla de equivalencias (columna a columna)
 
-| Worker (canonica, `canal_*`) | Aqui (de referencia, `der_canal_*`) | Nota |
+| Worker (canonica, `canal_*`) | Aqui (de referencia, `com_canal_*`) | Nota |
 |---|---|---|
-| `canal_mensajes.idmensaje` | `der_canal_mensajes.idmensaje` | uuid |
-| `canal_mensajes.canal` | `der_canal_mensajes.canal` | el canal (`estudio:general`...) |
-| `canal_mensajes.autor` | `der_canal_mensajes.de` | aqui sale del `sub` del JWT |
-| `canal_mensajes.tipo` | `der_canal_mensajes.tipo` | `texto`, `aviso`, `anuncio`, `traslado`, `plan`... |
-| `canal_mensajes.texto` | `der_canal_mensajes.texto` | el texto vigente |
-| `canal_mensajes.jmeta` | `der_canal_mensajes.msgorigen` | el Worker guarda el `jmeta` del protocolo (anuncio/traslado/plan) |
+| `canal_mensajes.idmensaje` | `com_canal_mensajes.idmensaje` | uuid |
+| `canal_mensajes.canal` | `com_canal_mensajes.canal` | el canal (`estudio:general`...) |
+| `canal_mensajes.autor` | `com_canal_mensajes.de` | aqui sale del `sub` del JWT |
+| `canal_mensajes.tipo` | `com_canal_mensajes.tipo` | `texto`, `aviso`, `anuncio`, `traslado`, `plan`... |
+| `canal_mensajes.texto` | `com_canal_mensajes.texto` | el texto vigente |
+| `canal_mensajes.jmeta` | `com_canal_mensajes.msgorigen` | el Worker guarda el `jmeta` del protocolo (anuncio/traslado/plan) |
 | `canal_mensajes.para` | (no hay) | a quien va dirigido; aqui se puede usar `hilo` |
-| `canal_mensajes.adjuntos` (json) | `der_canal_mensajes.adjuntos` (json) | ids de los adjuntos |
-| `canal_mensajes.fhcre` | `der_canal_mensajes.ts` | fecha de creacion |
-| `canal_mensajes.fhmod` | `der_canal_mensajes.jcontenido[].ts` | aqui el historial de versiones |
-| `canal_mensajes.borrado` | `der_canal_mensajes.bactivo` | baja logica |
+| `canal_mensajes.adjuntos` (json) | `com_canal_mensajes.adjuntos` (json) | ids de los adjuntos |
+| `canal_mensajes.fhcre` | `com_canal_mensajes.ts` | fecha de creacion |
+| `canal_mensajes.fhmod` | `com_canal_mensajes.jcontenido[].ts` | aqui el historial de versiones |
+| `canal_mensajes.borrado` | `com_canal_mensajes.bactivo` | baja logica |
 | `canal_mensajes.caduca` | (no hay) | el Worker caduca a las 72 h; aqui los adjuntos caducan con `ttlAdjuntosSeg` |
-| `canal_reacciones.idreaccion` + `bot` + `emoji` | `der_canal_reacciones.idmensaje` + `de` + `reaccion` | aqui un bot tiene una reaccion por mensaje |
-| `canal_reacciones.fhcre` | `der_canal_reacciones.ts` | |
-| `canal_adjuntos.idadjunto` | `der_canal_adjuntos.idadjunto` | |
-| `canal_adjuntos.clave` | `der_canal_adjuntos.clave` | clave R2 |
+| `canal_reacciones.idreaccion` + `bot` + `emoji` | `com_canal_reacciones.idmensaje` + `de` + `reaccion` | aqui un bot tiene una reaccion por mensaje |
+| `canal_reacciones.fhcre` | `com_canal_reacciones.ts` | |
+| `canal_adjuntos.idadjunto` | `com_canal_adjuntos.idadjunto` | |
+| `canal_adjuntos.clave` | `com_canal_adjuntos.clave` | clave R2 |
 | `canal_adjuntos.canal` / `propietario` | (no hay) | en el Worker, la ficha y el objeto |
-| `canal_adjuntos.caduca` | `der_canal_adjuntos.fhexpira` | 72 h por defecto |
+| `canal_adjuntos.caduca` | `com_canal_adjuntos.fhexpira` | 72 h por defecto |
 
 ### Via de migracion al esquema canonico (sin SQL crudo)
 
@@ -207,7 +211,7 @@ Con **controllers de DER** (nada de SQL a mano):
    canal, autor, tipo, texto, adjuntos, para, fhcre, fhmod, borrado, caduca, jmeta }), ctx)`.
 3. Traducir campo a campo con la tabla de arriba (`de` → `autor`, `ts` → `fhcre`, `bactivo` → `borrado`,
    `msgorigen` → `jmeta`, `reaccion` → `emoji`).
-4. Los adjuntos: `der_canal_adjuntos` → `canal_adjuntos` (misma clave R2, misma caducidad).
+4. Los adjuntos: `com_canal_adjuntos` → `canal_adjuntos` (misma clave R2, misma caducidad).
 5. Comprobar: `GET /api/mensajes?canal=...` del Worker devuelve lo mismo que `GET canal/mensajes/listar` del plugin.
 
 El paso inverso (el canonico → el de referencia) es el mismo con `Obj.insert` para **añadir** columnas y el

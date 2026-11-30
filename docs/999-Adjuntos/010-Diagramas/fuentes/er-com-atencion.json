@@ -1,0 +1,368 @@
+{
+ "slug": "er-com-atencion",
+ "module": "DER",
+ "tag": "iswc-er-diagram",
+ "script": "diagrams/er-diagram.min.js",
+ "attrs": {
+  "diagram-style": "insoft"
+ },
+ "payload": {
+  "erDiagram": {
+   "direction": "LR",
+   "ratio": 1.4,
+   "entities": [
+    {
+     "id": "atencion.canal",
+     "name": "atencion_canal",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "canal",
+       "type": "varchar"
+      },
+      {
+       "name": "icuenta",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(160)"
+      },
+      {
+       "name": "cuenta",
+       "type": "varchar(160)"
+      },
+      {
+       "name": "modo",
+       "type": "varchar"
+      },
+      {
+       "name": "bactivo",
+       "type": "bool"
+      },
+      {
+       "name": "jdata",
+       "type": "json"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "atencion.cliente",
+     "name": "atencion_cliente",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "icanal",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "iexterno",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(160)"
+      },
+      {
+       "name": "username",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "idioma",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "jetiquetas",
+       "type": "json"
+      },
+      {
+       "name": "icontacto",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "jdata",
+       "type": "json"
+      },
+      {
+       "name": "fhprimero",
+       "type": "datetime"
+      },
+      {
+       "name": "fhultimo",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "atencion.chat",
+     "name": "atencion_chat",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "icanal",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "icliente",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "modo",
+       "type": "varchar"
+      },
+      {
+       "name": "codigo",
+       "type": "varchar(4)"
+      },
+      {
+       "name": "estado",
+       "type": "varchar"
+      },
+      {
+       "name": "fhventana",
+       "type": "datetime"
+      },
+      {
+       "name": "fhultimo",
+       "type": "datetime"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "atencion.mensaje",
+     "name": "atencion_mensaje",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "ichat",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "direccion",
+       "type": "varchar"
+      },
+      {
+       "name": "origen",
+       "type": "varchar"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar"
+      },
+      {
+       "name": "texto",
+       "type": "text"
+      },
+      {
+       "name": "jcontenido",
+       "type": "json"
+      },
+      {
+       "name": "ireply",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "iexterno",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "estado",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "error",
+       "type": "text"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "atencion.borrador",
+     "name": "atencion_borrador",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "ichat",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar"
+      },
+      {
+       "name": "texto",
+       "type": "text"
+      },
+      {
+       "name": "jcontenido",
+       "type": "json"
+      },
+      {
+       "name": "estado",
+       "type": "varchar"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhresuelto",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "atencion.entrenamiento",
+     "name": "atencion_entrenamiento",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "ichat",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "iborrador",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "clase",
+       "type": "varchar"
+      },
+      {
+       "name": "propuesto",
+       "type": "text"
+      },
+      {
+       "name": "corregido",
+       "type": "text"
+      },
+      {
+       "name": "motivo",
+       "type": "text"
+      },
+      {
+       "name": "jcontexto",
+       "type": "json"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "atencion.calificacion",
+     "name": "atencion_calificacion",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "ichat",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "imensaje",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "valor",
+       "type": "int"
+      },
+      {
+       "name": "jmotivos",
+       "type": "json"
+      },
+      {
+       "name": "comentario",
+       "type": "text"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    }
+   ],
+   "relations": [],
+   "title": "Atención omnicanal"
+  }
+ }
+}

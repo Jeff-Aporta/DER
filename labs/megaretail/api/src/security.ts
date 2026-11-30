@@ -6,7 +6,7 @@
  */
 import { createServer, HttpError, type Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { identityServer, permissionsServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { identityServer, permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ENTIDADES } from "./domain/index.ts";
 import type { SecurityPlugins, UsuarioLab, UsuarioSemilla } from "./schemas.ts";
@@ -58,32 +58,32 @@ export function aliases(): Record<string, string> {
 }
 
 /** DER de permisos del lab: el rol base sólo lee; cada rol habilita lo suyo; ADMIN lo puede todo (`"*": true`, lo siembra el plugin). */
-export function derPermisos() {
-  return {
-    roles: [
-      { irol: "VENDEDOR", igrupo: GRUPO, nombre: "Vendedor: registra y anula ventas" },
-      { irol: "BODEGA", igrupo: GRUPO, nombre: "Bodega: compras y transferencias de inventario" },
-      { irol: "GERENTE", igrupo: GRUPO, nombre: "Gerente: catálogo, precios y limpieza" },
-    ],
-    acciones: [
-      { irol: "USR", iaccion: "*", valor: { GET: true, POST: false, PUT: false, DELETE: false } },
-      { irol: "VENDEDOR", iaccion: "ventas.registrar", valor: true },
-      { irol: "VENDEDOR", iaccion: "ventas.anular", valor: true },
-      { irol: "BODEGA", iaccion: "inventario.comprar", valor: true },
-      { irol: "BODEGA", iaccion: "inventario.transferir", valor: true },
-      { irol: "GERENTE", iaccion: "catalogo.escribir", valor: true },
-      { irol: "GERENTE", iaccion: "productos.ajustar-precios", valor: true },
-      { irol: "GERENTE", iaccion: "productos.limpiar", valor: true },
-    ],
-    rolesusuario: USUARIOS_SEMILLA.flatMap((u) => u.roles.filter((r) => r !== "ADMIN").map((irol) => ({ iusuario: u.iusuario, irol, bprincipal: true }))),
-  };
+/** Acciones propias del lab: se suman al catalogo del sistema (grupo.accion). */
+export const ACCIONES_LAB = [
+  { clave: "ventas.registrar", grupo: "ventas", descripcion: "Registrar una venta" },
+  { clave: "ventas.anular", grupo: "ventas", descripcion: "Anular una venta" },
+  { clave: "inventario.comprar", grupo: "inventario", descripcion: "Registrar una compra" },
+  { clave: "inventario.transferir", grupo: "inventario", descripcion: "Transferir inventario" },
+  { clave: "catalogo.escribir", grupo: "catalogo", descripcion: "Escribir en el catalogo" },
+  { clave: "productos.ajustar-precios", grupo: "productos", descripcion: "Ajustar precios" },
+  { clave: "productos.limpiar", grupo: "productos", descripcion: "Limpiar el catalogo" },
+  { clave: "seguridad.administrar", grupo: "seguridad", descripcion: "Administrar roles y matrices" },
+];
+
+/** Roles del lab con su matriz (rol -> acciones permitidas). */
+export function rolesLab(): { clave: string; nombre: string; permisos: string[] }[] {
+  return [
+    { clave: "VENDEDOR", nombre: "Vendedor: registra y anula ventas", permisos: ["ventas.registrar", "ventas.anular"] },
+    { clave: "BODEGA", nombre: "Bodega: compras y transferencias de inventario", permisos: ["inventario.comprar", "inventario.transferir"] },
+    { clave: "GERENTE", nombre: "Gerente: catalogo, precios y limpieza", permisos: ["catalogo.escribir", "productos.ajustar-precios", "productos.limpiar"] },
+  ];
 }
 
 /** Arma identidad + permisos sobre la base y conecta la puerta `extract` del lab (gana sobre la del plugin de identidad). */
 export function buildSecurity(db: Database): SecurityPlugins {
   const secret = Deno.env.get("JWT_SECRET") ?? "megaretail-lab-sin-seguridad-0000000000000000";
   const auth = createServer(identityServer, { db, cfg: { secret, admin: { usuario: "admin", password: PASSWORD_LAB, nombre: "Administrador" } } });
-  const permisos = createServer(permissionsServer, { db, cfg: { grupo: GRUPO, rolBase: "USR", rolAdmin: "ADMIN", admins: ["admin"], aliases: aliases() } });
+  const permisos = createServer(permisosServer, { db, cfg: { admins: ["admin"], aliases: aliases(), accionesExtra: ACCIONES_LAB } });
   // las puertas son un singleton por proceso: se limpian para que no quede la de una app anterior (pruebas)
   registry.secure(null);
   registry.secure({
@@ -106,7 +106,17 @@ export async function seedSecurity(p: SecurityPlugins): Promise<void> {
     if (await usuarios.get({ iusuario: u.iusuario }, { include: {} })) continue;
     await usuarios.post({ iusuario: u.iusuario, nombre: u.nombre, email: u.email, password: PASSWORD_LAB });
   }
-  await p.permisos["load"](derPermisos());
+  const perms = p.permisos as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>;
+  for (const rol of rolesLab()) {
+    const existente = await perms["roles"]?.("acme").catch(() => []);
+    if (!Array.isArray(existente)) break;
+    const yaEsta = (existente as { clave: string }[]).some((r) => r.clave === rol.clave);
+    if (!yaEsta) await perms["crearRol"]?.({ clave: rol.clave, nombre: rol.nombre, permisos: rol.permisos });
+  }
+  for (const u of USUARIOS_SEMILLA) {
+    const roles = u.roles.filter((r) => r !== "ADMIN");
+    if (roles.length) await perms["asignarRoles"]?.(u.iusuario, { roles });
+  }
 }
 
 /** Usuarios con sus roles, para el selector del front (ruta pública `GET lab/usuarios`). */

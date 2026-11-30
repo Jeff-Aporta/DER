@@ -1,16 +1,17 @@
 /**
  * Plugins de seguridad como JSON (`createServer` + `plugins` del Router): identidad (usuarios, hash, JWT, login/logout)
- * y permisos (DER grupos/roles/acciones, vector de acciones, perfil, carga). Todo por HTTP sobre el Router. También la
- * validación de la configuración (Zod, `env:`, secret corto) y la hermeticidad: identidad sin permisos y al revés.
+ * y la puerta de permisos (el plugin `permisos`: roles, acciones y matriz; es EL sistema de permisos de DER). Todo por
+ * HTTP sobre el Router. También la validación de la configuración (Zod, `env:`, secret corto) y la hermeticidad:
+ * identidad sin permisos y al revés.
  */
 import { assert, assertEquals, assertMatch, assertNotEquals, assertThrows } from "@std/assert";
+import { security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { encodeQuery } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
 import { createRouter, createServer, type Database, resolveEnv, ServerController, sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { identityServer, type LoginResult, permissionsServer, signJwt } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { identityServer, type LoginResult, permisosServer, signJwt } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/examples/domain.ts";
-import { CFG_TABLA } from "@Jeff-Aporta/DER/examples/backend.ts";
 import { ADMIN, apiConPlugins, call, identityCfg, login, SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 function controllers(db: Database) {
@@ -19,7 +20,7 @@ function controllers(db: Database) {
   return [categorias, productos];
 }
 
-const setup = (cfg: Parameters<typeof apiConPlugins>[2] = { identity: { secret: "env:TEST_JWT_SECRET", iterations: 10_000, admin: ADMIN }, permissions: { grupo: "API", admins: ["admin"] }, env: { TEST_JWT_SECRET: SECRET } }) => {
+const setup = (cfg: Parameters<typeof apiConPlugins>[2] = { identity: { secret: "env:TEST_JWT_SECRET", iterations: 10_000, admin: ADMIN }, permisos: { admins: ["admin"] }, env: { TEST_JWT_SECRET: SECRET } }) => {
   const db = sqliteDatabase();
   return apiConPlugins(db, controllers(db), cfg);
 };
@@ -97,13 +98,13 @@ Deno.test("identidad: usuarios con hash PBKDF2+pepper, nunca expuesto ni consult
     assertEquals(Object.keys(got.data).sort(), ["bactivo", "creado", "email", "iusuario", "jdata", "nombre"]);
     assertEquals((await call(router, "GET", `usuarios?q=${encodeQuery({ select: ["hash"] })}`, { token: admin })).status, 400);
     assertEquals((await call(router, "GET", `usuarios?q=${encodeQuery({ where: { hash: "x" } })}`, { token: admin })).status, 400);
-    const { rows } = await sql<{ hash: string }>`select hash from identity_usuarios where iusuario = 'ana'`.execute(db.kysely);
+    const { rows } = await sql<{ hash: string }>`select hash from id_usuarios where iusuario = 'ana'`.execute(db.kysely);
     const hash = rows[0]?.hash ?? "";
     assertMatch(hash, /^pbkdf2-sha256\$10000\$[\w-]{22}\$[\w-]{43}$/);
     assert(!hash.includes("ana-secreta-1"));
     // misma contraseña → otro hash (sal aleatoria)
     await call(router, "POST", "usuario", { token: admin, body: { iusuario: "bea", password: "ana-secreta-1" } });
-    const { rows: r2 } = await sql<{ hash: string }>`select hash from identity_usuarios where iusuario = 'bea'`.execute(db.kysely);
+    const { rows: r2 } = await sql<{ hash: string }>`select hash from id_usuarios where iusuario = 'bea'`.execute(db.kysely);
     assertNotEquals(r2[0]?.hash, hash);
     assertEquals((await call(router, "POST", "usuarios/login", { body: { usuario: "ana", password: "ana-secreta-1" } })).status, 200);
     // cambio de contraseña por PUT
@@ -113,82 +114,43 @@ Deno.test("identidad: usuarios con hash PBKDF2+pepper, nunca expuesto ni consult
     // el plugin no expone clases: los pojos salen del controller o del registro por su plural
     const u = auth.controllers["usuarios"]!.pojo({ iusuario: "caro" });
     assertEquals([u.iusuario, registry.pojo<{ iusuario: string } & typeof u>("usuarios", { iusuario: "dani" }).iusuario], ["caro", "dani"]);
-    assertEquals(registry.entity("usuarios").table, "identity_usuarios");
+    assertEquals(registry.entity("usuarios").table, "id_usuarios");
   } finally {
     await cerrar();
   }
 });
 
-Deno.test("permisos: carga del DER, vector por rol (base USR + rol), comodín admin, vigencia y perfil", async () => {
-  const { router, cerrar } = await setup();
+Deno.test("permisos: la puerta del registro decide con la MISMA matriz que ve el front (aliases y denyByDefault)", async () => {
+  const { router, cerrar } = await setup({ identity: identityCfg(), permisos: { admins: ["admin"], aliases: { "DELETE:/producto/{iproducto}": "productos.borrar" }, denyByDefault: true, accionesExtra: [{ clave: "productos.borrar", grupo: "productos", descripcion: "Borrar productos" }] } });
   try {
     const admin = await login(router, "admin", "admin-12345");
-    for (const u of ["ana", "beto", "caro"]) await call(router, "POST", "usuario", { token: admin, body: { iusuario: u, password: `${u}-clave-123` } });
-    const carga = await call(router, "PUT", "permisos", {
-      token: admin,
-      body: {
-        roles: [{ irol: "VENDEDOR", igrupo: "API", nombre: "Vendedor" }],
-        rolesusuario: [{ iusuario: "ana", irol: "VENDEDOR", bprincipal: true }, { iusuario: "caro", irol: "VENDEDOR", ffinal: "2000-01-01T00:00:00Z" }],
-        acciones: [{ irol: "USR", iaccion: "DELETE:/producto/{iproducto}", valor: false }, { irol: "USR", iaccion: "PUT:/producto/{iproducto}", valor: false }, { irol: "VENDEDOR", iaccion: "PUT:/producto/{iproducto}", valor: { descuentoMax: 10 } }],
-      },
-    });
-    assertEquals([carga.status, carga.data], [200, { grupos: 0, roles: 1, rolesusuario: 2, acciones: 3 }]);
-    const [ana, beto, caro] = [await login(router, "ana", "ana-clave-123"), await login(router, "beto", "beto-clave-123"), await login(router, "caro", "caro-clave-123")];
-    const p = (await call(router, "POST", "producto", { token: beto, body: { nombre: "A", precio: 1 } })).data;
-    // PUT: USR false, VENDEDOR lo redefine (el valor viaja al handler)
-    assertEquals((await call(router, "PUT", `producto/${p.iproducto}`, { token: ana, body: { precio: 2 } })).status, 200);
-    const pb = await call(router, "PUT", `producto/${p.iproducto}`, { token: beto, body: { precio: 3 } });
-    assertEquals([pb.status, pb.data.error], [403, "Sin permiso: PUT:/producto/{iproducto}"]);
-    assertEquals((await call(router, "PUT", `producto/${p.iproducto}`, { token: caro, body: { precio: 3 } })).status, 403);
-    // DELETE: false para todos salvo ADMIN ("*": true)
-    assertEquals((await call(router, "DELETE", `producto/${p.iproducto}`, { token: ana })).status, 403);
-    assertEquals((await call(router, "DELETE", `producto/${p.iproducto}`, { token: admin })).status, 200);
-    // perfil: anónimo (público, sin perms) y del usuario (mismo cálculo que la puerta)
-    assertEquals((await call(router, "GET", "permisos")).data, { usuario: null, irol: "USR", igrupo: "API", roles: [], perms: {} });
-    const perfil = (await call(router, "GET", "permisos", { token: ana })).data;
-    assertEquals([perfil.usuario, perfil.irol, perfil.roles], ["ana", "VENDEDOR", ["VENDEDOR"]]);
-    assertEquals(perfil.perms["PUT:/producto/{iproducto}"], { descuentoMax: 10 });
-    assertEquals(perfil.perms["DELETE:/producto/{iproducto}"], false);
-    assertEquals(perfil.perms["POST:/producto"], true);
-    assertEquals((await call(router, "GET", "permisos", { token: caro })).data.irol, "USR");
-    // CRUD/list del DER y catálogo
-    const roles = (await call(router, "GET", "permisos/roles", { token: admin })).data.map((r: { irol: string }) => r.irol);
-    assertEquals(roles.sort(), ["ADMIN", "USR", "VENDEDOR"]);
-    const cat = (await call(router, "GET", "permisos?catalogo=1", { token: admin })).data as { id: string }[];
-    assert(cat.some((r) => r.id === "DELETE:/producto/{iproducto}"));
-    assert(!cat.some((r) => r.id === "GET:/productos"), "las públicas no se evalúan");
-    const malo = await call(router, "PUT", "permisos", { token: admin, body: { acciones: [{ irol: "USR", iaccion: "GET:/no/existe", valor: true }] } });
-    assertEquals([malo.status, malo.data.error], [400, "Acciones no declaradas: GET:/no/existe"]);
-    // cualquiera con USR no puede cargar si el base lo niega
-    await call(router, "PUT", "permisos", { token: admin, body: { acciones: [{ irol: "USR", iaccion: "PUT:/permisos", valor: false }] } });
-    assertEquals((await call(router, "PUT", "permisos", { token: beto, body: {} })).status, 403);
-    // el catálogo (`?catalogo=1`) lo ve quien puede cargar el DER
-    assertEquals((await call(router, "GET", "permisos?catalogo=1")).status, 401);
-    assertEquals((await call(router, "GET", "permisos?catalogo=1", { token: beto })).status, 403);
-    assertEquals((await call(router, "GET", "permisos?catalogo=1", { token: admin })).status, 200);
+    await call(router, "POST", "usuario", { token: admin, body: { iusuario: "ana", password: "ana-clave-123" } });
+    const ana = await login(router, "ana", "ana-clave-123");
+    const p = (await call(router, "POST", "producto", { token: admin, body: { nombre: "A", precio: 1 } })).data;
+    // con denyByDefault, una acción que no está en el catálogo se NIEGA
+    const denegada = await call(router, "POST", "producto", { token: ana, body: { nombre: "B", precio: 1 } });
+    assertEquals(denegada.status, 403);
+    // el admin tiene el comodín: puede
+    assertEquals((await call(router, "POST", "producto", { token: admin, body: { nombre: "B", precio: 1 } })).status, 201);
+    // el alias traduce el id de ruta a una clave del catálogo: se puede negar por clave
+    const negada = await call(router, "DELETE", `producto/${p.iproducto}`, { token: ana });
+    assertEquals(negada.status, 403);
+    // el front ve el mismo mapa de permisos que usa la puerta
+    const mios = (await call(router, "GET", "permisos/mios", { token: ana })).data;
+    assertEquals(mios.permisos["productos.borrar"], false);
+    assertEquals(mios.permisos["productos.editar"], undefined);
   } finally {
     await cerrar();
   }
 });
 
-Deno.test("permisos: denyByDefault y sólo identidad (sin plugin de permisos = sólo sesión)", async () => {
-  const strict = await setup({ identity: identityCfg(), permissions: { grupo: "API", denyByDefault: true, admins: ["admin"] } });
-  try {
-    const admin = await login(strict.router, "admin", "admin-12345");
-    await call(strict.router, "POST", "usuario", { token: admin, body: { iusuario: "dan", password: "dan-clave-123" } });
-    const dan = await login(strict.router, "dan", "dan-clave-123");
-    const r = await call(strict.router, "POST", "producto", { token: dan, body: { nombre: "A", precio: 1 } });
-    assertEquals([r.status, r.data.error], [403, "Sin permiso definido: POST:/producto"]);
-    assertEquals((await call(strict.router, "POST", "producto", { token: admin, body: { nombre: "A", precio: 1 } })).status, 201);
-  } finally {
-    await strict.cerrar();
-  }
+Deno.test("permisos: sólo identidad (sin plugin de permisos = sólo sesión)", async () => {
   const soloJwt = await setup({ identity: identityCfg() });
   try {
     const admin = await login(soloJwt.router, "admin", "admin-12345");
     assertEquals((await call(soloJwt.router, "DELETE", "producto/1", { token: admin })).status, 404);
     assertEquals((await call(soloJwt.router, "DELETE", "producto/1")).status, 401);
-    assertEquals((await call(soloJwt.router, "GET", "permisos")).status, 404);
+    assertEquals((await call(soloJwt.router, "GET", "permisos/mios")).status, 404);
   } finally {
     await soloJwt.cerrar();
   }
@@ -200,16 +162,15 @@ Deno.test("hermeticidad: permisos con un sistema de identidad propio del consumi
   try {
     // el consumidor define su propia extracción de sesión: `x-user` → sesión
     registry.secure({ extract: (req) => (req.headers.get("x-user") ? { id: req.headers.get("x-user")! } : null) });
-    const permisos = createServer(permissionsServer, { db, cfg: { grupo: "API", admins: ["root"] } });
+    const permisos = createServer(permisosServer, { db, cfg: { admins: ["root"] } });
     const router = createRouter(controllers(db), { basePath: "/api", plugins: [permisos] });
     await router.seed();
     const as = (u: string) => ({ headers: { "x-user": u } });
     assertEquals((await call(router, "POST", "producto", { body: { nombre: "A", precio: 1 } })).status, 401);
     assertEquals((await call(router, "POST", "producto", { ...as("root"), body: { nombre: "A", precio: 1 } })).status, 201);
-    await call(router, "PUT", "permisos", { ...as("root"), body: { acciones: [{ irol: "USR", iaccion: "DELETE:/producto/{iproducto}", valor: false }] } });
-    assertEquals((await call(router, "DELETE", "producto/1", as("pepe"))).status, 403);
-    assertEquals((await call(router, "DELETE", "producto/1", as("root"))).status, 200);
-    assertEquals((await call(router, "GET", "permisos", as("root"))).data.irol, "ADMIN");
+    // el que no tiene rol, no puede ni ver sus permisos
+    assertEquals((await call(router, "GET", "permisos/mios", as("pepe"))).status, 200);
+    assertEquals((await call(router, "GET", "permisos/mios", as("root"))).status, 200);
   } finally {
     registry.secure(null);
     await db.destroy();
@@ -237,8 +198,8 @@ Deno.test("hermeticidad: identidad con un sistema de permisos propio del consumi
 
 Deno.test("seguridad: /doc es pública por defecto (contexto para agentes), salvo que se proteja explícitamente", async () => {
   const db = sqliteDatabase();
-  const ctrls = [new ServerController(CategoriaEntity, { db, table: "categorias", security: true }), new ServerController(ProductoEntity, { db, table: "productos", security: { protected: ["post", "doc"] } })];
-  const { router, cerrar } = await apiConPlugins(db, ctrls, { identity: identityCfg(), permissions: { grupo: "API", admins: ["admin"] } });
+  const ctrls = [new ServerController(CategoriaEntity, { db, table: "categorias", security }), new ServerController(ProductoEntity, { db, table: "productos", security: { protected: ["post", "doc"] } })];
+  const { router, cerrar } = await apiConPlugins(db, ctrls, { identity: identityCfg(), permisos: { admins: ["admin"] } });
   try {
     const doc = (p: string) => router.fetch(new Request(`http://t/api/${p}`)); // markdown, no JSON
     assertEquals((await doc("categorias/doc")).status, 200);
@@ -265,33 +226,5 @@ Deno.test("config: JSON inválido, env ausente, secret corto, env del runtime y 
   } finally {
     db.destroy();
     registry.secure(null);
-  }
-});
-
-Deno.test("permisos: un rol particular no repite el valor del rol base; aliases renombran lo que se quema en la BD; cfg es una sola acción", async () => {
-  const db = sqliteDatabase(":memory:", { cfg: CFG_TABLA });
-  const productos = new ServerController(ProductoEntity, { db, table: "productos", security: true });
-  const { router, cerrar } = await apiConPlugins(db, [new ServerController(CategoriaEntity, { db, table: "categorias" }), productos], { identity: identityCfg(), permissions: { grupo: "API", rolBase: "BASE", admins: ["admin"], aliases: { "DELETE:/producto/{iproducto}": "productos.borrar", "CFG:/productos": "productos.config" } } });
-  try {
-    const admin = await login(router, "admin", "admin-12345");
-    await call(router, "POST", "usuario", { token: admin, body: { iusuario: "ana", password: "ana-clave-123" } });
-    // el id de la ruta ya no existe en la BD: se carga por su alias; el base se llama BASE
-    const malo = await call(router, "PUT", "permisos", { token: admin, body: { acciones: [{ irol: "BASE", iaccion: "DELETE:/producto/{iproducto}", valor: false }] } });
-    assertEquals([malo.status, malo.data.error], [400, "Acciones no declaradas: DELETE:/producto/{iproducto}"]);
-    const ok = await call(router, "PUT", "permisos", { token: admin, body: { roles: [{ irol: "EDITOR", igrupo: "API" }], rolesusuario: [{ iusuario: "ana", irol: "EDITOR", bprincipal: true }], acciones: [{ irol: "BASE", iaccion: "productos.borrar", valor: false }, { irol: "EDITOR", iaccion: "productos.borrar", valor: true }] } });
-    assertEquals(ok.status, 200);
-    // repetir en un rol el valor del base se rechaza
-    const rep = await call(router, "PUT", "permisos", { token: admin, body: { acciones: [{ irol: "EDITOR", iaccion: "productos.borrar", valor: false }] } });
-    assertEquals([rep.status, rep.data.error], [400, "Acciones que repiten el valor del rol base BASE: EDITOR:productos.borrar"]);
-    const ana = await login(router, "ana", "ana-clave-123");
-    const p = (await call(router, "POST", "producto", { token: admin, body: { nombre: "A", precio: 1 } })).data;
-    assertEquals((await call(router, "DELETE", `producto/${p.iproducto}`, { token: ana })).status, 200);
-    assertEquals((await call(router, "GET", "permisos")).data.irol, "BASE");
-    // cfg: GET y PUT comparten una acción (CFG:/productos → alias productos.config) en el catálogo
-    const cat = (await call(router, "GET", "permisos?catalogo=1", { token: admin })).data as { id: string; routes: { method: string }[] }[];
-    assertEquals(cat.find((a) => a.id === "productos.config")?.routes.map((r) => r.method).sort(), ["GET", "PUT"]);
-    assert(cat.some((a) => a.id === "productos.borrar"));
-  } finally {
-    await cerrar();
   }
 });

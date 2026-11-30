@@ -1,0 +1,59 @@
+---
+Titulo: Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir
+Estado: vigente
+Autor:
+tags: [plugins, pines, consumidores, migracion]
+---
+# Tabla de pines de DER
+
+Los consumidores **fijan el SHA** de DER en su import map (no hay alias): subir de SHA es una **decisión**, no un
+efecto secundario. Este documento es el informe de esa decisión: qué SHA tiene cada uno ahora, qué usa de DER y qué
+refactor necesita para subir al SHA nuevo.
+
+> **El SHA nuevo** (el de este refactor) todavía no está publicado: cuando se commitee, será el que reporte `git rev-parse
+> HEAD` en el repo de DER. Este documento dice «SHA nuevo» en todas las filas.
+
+## La tabla
+
+| Consumidor | SHA de DER que tiene quemado | Qué usa de DER | Qué refactor necesita para subir |
+|---|---|---|---|
+| `crm/api-crm` | `2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1` | `src/03-plugins/index.ts` (152 imports), `src/03-plugins/common/` (66), `pag-pagos` (6), `contratos` (3), `websocket` (3), `dat-archivos` (1), `dat-embeddings` (1), `sis-apps` (1) | **el más grande**: (a) absorber el plugin `crm` (que salió de DER) en su repo; (b) `src/tiquetes.ts` (el que envuelve `tiquetesServer`) pasa a `ops-tks`: las rutas `/api/tiquetes…` → `/api/tks…`, `crearTiquete` → `crearTk`, `detalleTiquete` → `detalleTk`, `comentarTiquete` → `comentarTk`, y la tabla `tiquetes` → `ops_tks`; (c) el `POST tiquetes/{id}/comentar` (que el front espera con `{evento}`) ahora devuelve `{evento}` en `POST tks/{id}/comentario`; (d) `permisos` (la variable `rbac`) gana la puerta del registro: `rbac["puede"]`, `rbac["ponerRoles"]`, `rbac["rolesDe"]`, `rbac["matriz"]` siguen, pero el rol `propietario` pasa a **`root`**; (e) imports por las carpetas nuevas (`03-plugins/common` no cambia, pero `pagos` → `pag-pagos`, `contratos` → `02-controllers/contratos`, `websocket` → `sis-websocket`, `apps` → `sis-apps`, `archivos` → `dat-archivos`, `embeddings` → `dat-embeddings`); (f) `contratos` ahora sale del barrel de plugins: `import { clienteContratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/index.ts"` |
+| `peon/api-peon` | `5f73804f37ff92a8b3610df8c8326c7d78dc864d` (13 commits atrás) | `src/03-plugins/index.ts` (27), `common/` (13), `com-notificaciones` (5), `com-mensajes` (3), `com-reacciones` (2), `com-calificaciones` (2), `sis-websocket` (2) | imports por las carpetas nuevas (`notificaciones` → `com-notificaciones`, `mensajes` → `com-mensajes`, `reacciones` → `com-reacciones`, `calificaciones` → `com-calificaciones`, `websocket` → `sis-websocket`); y revisar las rutas de permisos: `GET /permisos` (el perfil) → `GET /permisos/mios`, `PUT /permisos` (la carga) → `GET/PUT /permisos/acciones` + `PUT /permisos/roles/{irol}/matriz` |
+| `whatsapp-bot` | `445e10dd18d60308500817ce4de3d259e5d29557` | `src/03-plugins/whatsapp/` (13), `src/03-plugins/` (13), `src/02-controllers/server` (8) | **absorber el gateway de WhatsApp** (que salió de DER) en su repo: las 6 tablas (`whatsapp_*` → las suyas), el webhook, la ventana de 24 h y los estados. El bot sigue usando el core (`createServer`, `createRouter`) igual |
+| `cocontable/api-cocontable` | `2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1` | `src/02-controllers/server` (29), `src/03-plugins/index.ts` (7) | sólo imports: si usa plugins por su nombre, `apps` → `sis-apps`, `pagos` → `pag-pagos`, etc.; y `GET /permisos` → `GET /permisos/mios` si lo usaba |
+| `avatar/api-avatar` | `22eaf81a711394008e53ec97c3b9af3c525ff625` | `src/02-controllers/server` (31), `src/03-plugins/index.ts` (6), `dat-embeddings` (3) | imports: `embeddings` → `dat-embeddings`; y las rutas de permisos si las usaba |
+| `avatar/frontend-avatar` | `2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1` | sólo el core por CDN | si usa `clienteContratos`, ahora sale de `src/02-controllers/contratos/index.ts` (antes `src/03-plugins/contratos/index.ts`) |
+| `labs/megaretail` (api + front, dentro de DER) | `dd6d4b733c95c42c7e652a3cf78b0e957f2e530d` (el front consume `@megaretail/vendor` de `70e7e10e…`) | el plugin viejo `permissions` (grupos/roles con vector de acciones), `identity`, el dominio | **el que más cambia**: (a) el `permissions` viejo → `permisos` actual (matriz booleana, sin grupos, `GET /permisos/mios`, `PUT /permisos/acciones` + `PUT /permisos/roles/{irol}/matriz`); el `load(der)` y el `profile()` desaparecen; (b) las carpetas con prefijo (`identity` → `id-identity`, `permissions` → `id-permisos`); (c) las rutas de permisos del front (`perfil()` → `misPermisos()`); (d) el modelo del vector por verbo (`{ GET: true, POST: false }`) → booleano por acción |
+
+## Los cambios de contrato que Rompen al consumidor
+
+Estos son los que **no** son un simple renombrado de import (hay que tocar la lógica o las URLs):
+
+| Cambio | Qué se rompe | Qué hacer |
+|---|---|---|
+| `tiquetes` → `tks` (un solo plugin) | las rutas `/api/tiquetes…`, los verbos (`crearTiquete`, `detalleTiquete`, `comentarTiquete`, `asignarTiquete`, `adoptarTiquete`, `cambiarEstado`, `catalogo`, `definirTipo`) y la tabla `tiquetes` | renombrar las rutas a `/api/tks…`, los verbos a los del `tks` y la tabla a `ops_tks`. Los datos **migran solos** al sembrar (el seed copia `tiquetes_tiquetes` → `ops_tks`) |
+| `permissions` + `permisos` → `permisos` | `GET /permisos` (perfil) y `PUT /permisos` (carga del DER) ya no existen | `GET /permisos/mios` (el perfil) y, para cargar, `PUT /permisos/acciones` + `PUT /permisos/roles/{irol}/matriz`. La acción de la ruta se traduce con `cfg.aliases` |
+| El rol `propietario` → `root` | las filas de `id_roles` con `clave = "propietario"` | migrar la clave (o dejar que la app lo haga al leer: `cfg.aliases` no aplica a roles, es a acciones) |
+| Las tablas cambian de nombre | las consultas SQL a mano, los `purgarApp([...])`, los backups | el seed **renombra** las tablas viejas (idempotente) antes de sembrar; si la app lista tablas a mano, actualizar la lista |
+| El contrato sale del barrel de plugins | `import { clienteContratos } from "@Jeff-Aporta/DER/src/03-plugins/contratos/index.ts"` | `.../src/02-controllers/contratos/index.ts` |
+| `crm`, `catalogo` y `whatsapp` salen de DER | los imports y las rutas de esos plugins | absorberlos en la app (los briefs están en `docs/050-Plugins/briefs/`) |
+
+## Lo que NO cambia (para que subir sea barato)
+
+- El **core** (`src/00-common`, `src/01-objects`, `src/02-controllers`): los verbos del CRUD, las rutas del CRUD, la
+  forma de la respuesta (`{ error: "..." }` en los 4xx) y la del `list`/`query`.
+- El **formato de la sesión** y del token.
+- El **`GET contratos`** (el JSON Schema y las rutas que sirve): el cliente sigue validando igual.
+- El **WebSocket**: los mismos tipos de aviso y petición.
+- Los **nombres de las acciones** del catálogo de permisos (`usuarios.rol`, `tiquetes.ver`…): no cambian; lo que cambia
+  es la puerta que los aplica.
+
+## Cómo se sube (el orden)
+
+1. Publicar el SHA nuevo de DER (commit + push).
+2. En la app: cambiar el import map al SHA nuevo.
+3. `deno task check` (los imports rotos salen todos juntos: son renombrados de carpeta).
+4. Migrar los **nombres de ruta** de los plugins que se movieron (`tiquetes` → `tks`, `permisos` → `permisos/mios`).
+5. Sembrar (`await router.seed()`): los datos migran solos (los nombres de tabla y las tablas consolidadas).
+6. `deno task test` y las pruebas e2e de la app.
+7. Desplegar.

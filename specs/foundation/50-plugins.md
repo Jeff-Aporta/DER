@@ -15,7 +15,7 @@
 
 ### Identidad
 
-- **[W-PLG-07]** Entidades: `usuarios` (`iusuario` pk texto, `nombre`, `email`, `bactivo` default true, `jdata`, `creado`, `hash` oculto, `password` virtual; `exposed` y `administrable`), `sesiones`, `intentos`, `eventos` (`exposed: false`: solo se tocan por los paths de sesión); tablas `identity_*`. `password` llega en POST/PUT (mínimo 8, «La contraseña debe tener al menos 8 caracteres»; obligatoria al crear: «Falta la contraseña»), se guarda solo su hash y nunca se devuelve ni se puede consultar o filtrar (400).
+- **[W-PLG-07]** Entidades: `usuarios` (`iusuario` pk texto, `nombre`, `email`, `bactivo` default true, `jdata`, `creado`, `hash` oculto, `password` virtual; `exposed` y `administrable`), `sesiones`, `intentos`, `eventos` (`exposed: false`: solo se tocan por los paths de sesión); tablas `id_*` (`id_usuarios`, `id_sesiones`, `id_intentos`, `id_eventos`). `password` llega en POST/PUT (mínimo 8, «La contraseña debe tener al menos 8 caracteres»; obligatoria al crear: «Falta la contraseña»), se guarda solo su hash y nunca se devuelve ni se puede consultar o filtrar (400).
 - **[W-PLG-08]** Configuración: `secret` (obligatorio, ≥ 32 caracteres, `env:`), `pepper` (≥ 32; default el secret), `expiresIn` (86400), `issuer`, `iterations` (10000..100000, default 100000), `admin` `{ usuario, password ≥ 8, nombre? }`, `security` (`maxAttempts` 1..100, `windowSeconds`, `lockSeconds`, `blockNewDevice`, `travel { enabled, minMinutes, block }`, `password { minLength ≥ 8 }`), `jwt` (`alg` HS384|ES256, `kid`, `privateJwk`, `publicJwk`), `trustProxy` 0..10, `trustedIssuers`. Claves desconocidas se rechazan.
 - **[W-PLG-09]** Las acciones de sesión son `paths` de la entidad `usuarios`: las que aún no conocen al usuario cuelgan del plural (`usuarios/login`, `usuarios/events`); las del usuario de la sesión cuelgan del singular sin pks (`usuario/logout`, `usuario/logout/all`, `usuario/sessions`, `usuario/password`). `POST usuarios/login { usuario, password }` → `{ token, tipo: "Bearer", expira, usuario: { iusuario, nombre } }` y crea una sesión; 400 si falta un campo; 401 «Usuario o contraseña inválidos» ante usuario inexistente, contraseña errada o usuario inactivo; 429 «Demasiados intentos fallidos…» si hay bloqueo (por IP o por usuario, `maxAttempts` fallos en la ventana; expira tras `lockSeconds`, incluso con la contraseña correcta); 403 «Dispositivo no reconocido…» con `blockNewDevice` y huella nueva (el primer login nunca es nuevo); 403 «…ubicación inesperada» con `travel.block` y cambio de IP en menos de `minMinutes` desde el último login correcto. Cada intento se audita (IP real, user-agent, SO, navegador, tipo de equipo, resultado `ok|fallo|bloqueado`, motivo) y cada login/evento de seguridad queda en `eventos`.
 - **[W-PLG-10]** Token: JWT HS384 (o ES256 con JWKS en `GET /.well-known/jwks.json`; `trustedIssuers` acepta tokens ES256 de otros emisores) con `sub`, `jti`, `iat`, `exp`, `iss?`, `nombre?`. La puerta `extract` lee `Authorization: Bearer <token>`: sin cabecera → anónimo; cabecera malformada o token no verificable → 401 «Token inválido: …»; vencido → 401 «Token vencido»; sesión revocada/inexistente → 401 «Sesión cerrada o inexistente»; usuario inactivo → 401 «Usuario inactivo». El rol no viaja en el token. El último acceso de la sesión se refresca con throttle.
@@ -23,15 +23,18 @@
 - **[W-PLG-12]** Cliente: `login` (valida con el mismo Zod; guarda el token y deja la sesión singleton del registro `{ id, nombre, expira }`), `logout`/`logoutAll` (olvidan el token y la sesión aunque falle la petición), `sessions`, `changePassword(actual, nueva)`, `events(query)`; `headers()` sirve para cualquier otro controller.
 - **[W-PLG-13]** `seed`: crea el usuario `admin` configurado si no existe.
 
-### Permisos
+### Permisos (un solo sistema: `id-permisos`)
 
-- **[W-PLG-14]** Entidades (nombres `permisos.*`, todas `exposed` y `administrable`: un rol con permiso edita el DER por CRUD): `grupos` (`igrupo`, `nombre`; relación `roles`), `roles` (`irol`, `igrupo` no nulo, `nombre`, `bactivo` default true; relaciones `acciones`, `grupo`), `rolesUsuario` (`iusuario`+`irol` pk, `finicial`, `ffinal`, `bprincipal`; relaciones `rol`, `usuario` → `identity.usuarios`), `acciones` (`irol`+`iaccion` pk, `valor` json); tablas `permisos_grupos`, `permisos_roles`, `permisos_rolesusuario`, `permisos_accionesrol`. Todas protegidas con permisos.
-- **[W-PLG-15]** Configuración: `grupo` (API), `rolBase` (USR, personalizable), `rolAdmin` (ADMIN), `admins`, `actions` (capacidades solo de código), `denyByDefault` (false), `aliases` (id de acción → nombre que se quema en la BD). Claves desconocidas se rechazan.
-- **[W-PLG-16]** Vector de acciones: el rol base define los valores por defecto de todos; roles del usuario vigentes (`finicial ≤ ahora < ffinal`), activos y del grupo configurado, el principal primero; sin rol vigente, el rol base. Valor efectivo de una acción y verbo: el del rol principal y si no el del base; id exacto antes que `"*"`; un valor partido por verbo (`{ GET, PUT }`) aporta solo el del verbo y si no lo trae cae al siguiente. Decisión: sin valor o `{ protected: true }` → permitido (o negado con `denyByDefault`: «Sin permiso definido: id»); `false` o `"false"` → negado («Sin permiso: id»); otro valor → permitido y el valor viaja al handler. Sin sesión → negado «Requiere autenticación».
-- **[W-PLG-17]** Paths irregulares: `GET permisos` (pública) → perfil `{ usuario, irol, igrupo, roles, perms }` (anónimo: `usuario: null`, rol base, `perms: {}`; con sesión, `perms` trae el valor efectivo de cada acción del catálogo, por verbo cuando la acción la comparten varios); `GET permisos?catalogo=1` → catálogo `[{ id, routes }]` (401 sin sesión; 403 sin el permiso de `PUT permisos`); `PUT permisos` (sesión + permisos) → carga del DER `{ grupos, roles, rolesusuario, acciones }` con upsert en una transacción y respuesta con los conteos; una acción no declarada (ni ruta evaluable, ni personalizada, ni de `cfg.actions`, ni `"*"`) → 400 «Acciones no declaradas: …»; un valor de un rol particular igual al del rol base (ya vigente o en la misma carga) → 400 «Acciones que repiten el valor del rol base <base>: rol:accion, …».
-- **[W-PLG-18]** Acciones personalizadas y alias: `security.actions` del controller vincula acciones a ids propios (compartibles entre rutas); una ruta irregular lleva `security.action`; `/cfg` es una sola acción `CFG:/<plural>` para GET y PUT; `cfg.aliases` renombra cualquier id (de ruta, personalizado o de código) y la puerta, el catálogo, el perfil y la carga usan el alias; el catálogo muestra las acciones con sus rutas y las capacidades de código con `routes: []`; el id autogenerado reemplazado no aparece.
-- **[W-PLG-19]** Cliente: `profile()`, `catalog()`, `load(der)` (valida con el mismo Zod antes de salir) y los controllers del DER.
-- **[W-PLG-20]** `seed`: crea el grupo, el rol base, el rol admin con `"*": true` y lo asigna como principal a `admins`.
+> Consolidado (sección B del plan): el plugin viejo `permissions` (grupos/roles con vector de acciones por verbo) y el
+> `permisos` (catálogo + matriz booleana) son **uno solo**. Este bloque describe el modelo **actual**.
+
+- **[W-PLG-14]** Entidades (nombres `permisos.*`, todas `exposed: false` y `administrable: false`: las sirve por sus rutas, no por CRUD): `roles` (`irol` pk, `iempresa` null = GLOBAL, `grupo`, `clave`, `nombre`, `descripcion`, `etiqueta`, `nivel`, `sistema`, `bactivo`, `fhcre`; tabla `id_roles`), `acciones` (`clave` pk, `grupo`, `descripcion`, `orden`, `sistema`; tabla `id_acciones`: el catálogo), `rolAccion` (`irol` + `clave` pk, `permitido` booleano; tabla `id_matriz`: la matriz editable) y `usuariosRoles` (`iusuario` + `iempresa` + `irol` pk, `fhcre`, `fhasigno`, `finicial`, `ffinal`, `bprincipal`; tabla `id_asignaciones`). El `irol` de un rol global es su clave (`root`); el de un rol de empresa es `empresa:clave`. No hay entidad de grupos: el grupo es la columna `grupo` del rol.
+- **[W-PLG-15]** Configuración: `cabeceraEmpresa` (`x-empresa`), `empresaGlobal` (`*`), `accionesExtra` (acciones del consumidor que se añaden al catálogo), `aliases` (id estable de ruta → clave del catálogo), `denyByDefault` (false), `admins` (los que reciben el rol de administrador al sembrar), `rolAdmin` (`admin`) y `asignaciones` (`{ iusuario, iempresa?, roles[] }` para sembrar). Claves desconocidas se rechazan.
+- **[W-PLG-16]** Matriz booleana: el permiso se resuelve por **ACCIÓN**, nunca por nombre de rol ni por verbo. Para cada rol vigente del usuario (asignado a esa empresa o global), la celda explícita gana sobre el comodín `*` del mismo rol; los roles se **suman** (unión: el permiso de cualquiera vale). `nivel` ordena y desempata (badge, rol principal) pero **no concede permisos**. Sin sesión → negado «Sin sesion» / «Requiere autenticacion». El comodín `*` de un rol concede todo, también lo que no está en el catálogo.
+- **[W-PLG-17]** Paths irregulares: `GET permisos/mios` (sesión) → `{ iusuario, iempresa, rol, roles, permisos, permitidas }` (el mapa COMPLETO acción → permitido); `GET permisos/puede?clave=` → `{ permitido }`; `GET permisos/roles` → el catálogo de roles visibles en la empresa (exige `permisos.ver`); `POST permisos/roles` → crea un rol (y su matriz inicial); `PUT permisos/roles/{irol}` → nombre, descripción, etiqueta, nivel o baja; `DELETE permisos/roles/{irol}` → borra un rol de empresa (los de sistema no se borran) y su matriz y sus asignaciones; `GET|PUT permisos/roles/{irol}/matriz` → la matriz del rol contra todo el catálogo y su cambio (`{ acciones: [{ clave, permitido }], reemplazar? }`); `GET|PUT permisos/acciones` → el catálogo de acciones y su alta/edición; `GET|PUT permisos/usuarios/{iusuario}/roles` → los roles del usuario en la empresa y su reemplazo. Toda escritura exige `permisos.editar` (o `permisos.asignar` para asignar roles).
+- **[W-PLG-18]** La puerta del registro (`security.permissions`) usa la **misma matriz** que ve el front: la acción de la ruta es su id estable (`GET:/permisos/roles`) y `cfg.aliases` la traduce a una clave del catálogo; si la clave no está en el catálogo se permite (o se **NIEGA** si `denyByDefault`). `security.actions` del controller vincula acciones a ids propios; `/cfg` es una sola acción `CFG:/<plural>`.
+- **[W-PLG-19]** Cliente: `misPermisos()`, `puede(clave)`, `roles()`, `crearRol(input)`, `editarRol(irol, input)`, `borrarRol(irol)`, `matriz(irol)`, `ponerMatriz(irol, input)`, `acciones()`, `crearAccion(input)`, `rolesUsuario(iusuario)` y `asignarRoles(iusuario, input)`.
+- **[W-PLG-20]** `seed`: inserta **solo lo que falta** el catálogo de acciones y los roles base (`root`, `gerente`, `admin`, `auditor`, `agente`, `wrkr`, `lector`, `cliente`) con su matriz, y asigna `rolAdmin` a `admins`. Un rol o una acción ya existentes no se tocan: el dueño manda.
 
 ### Embeddings
 
@@ -83,18 +86,26 @@
 
 ### Tiquetes, mensajes, calificaciones y reacciones
 
-- **[W-PLG-80]** Tiquetes: entidad `tks` (tabla `tks_tks`) con `itk` texto (secuencia en base 36 con relleno de ceros a 4 dígitos: `0001`, `0002`… `000a`; adaptable por el controller de cada empresa), `requerimiento` (html|md), `proposito`, `jtodo` (`[{hecho, contenido, jedit}]`), `estado` (columna kanban), `bfinalizado`, `fhcre`, `bactivo`, `iusuario` y `jasignados` (`{usuarios, roles, grupos}`; `*` en grupos = todos). CRUD completo y `POST tk` como alta.
-- **[W-PLG-81]** El alta de un tiquete pone `fhcre` (ahora), `iusuario` (la sesión), `estado` (`por_hacer`) y `bfinalizado` (la regla); `cfg.estadosFinalizados` declara los estados que cierran un tiquete y, con esa lista, el estado manda sobre el valor manual; sin lista, `cfg.permitirFinalizadoManual` deja marcarlo a mano.
+> Consolidado (sección B del plan): el tablero `tks` y el tiquete de negocio `tiquetes` son **un solo** plugin
+> (`ops-tks`): la entidad `tks` con las dos caras, el catálogo de tipos por empresa y el historial. La migración de
+> datos la hace el seed (idempotente).
+
+- **[W-PLG-80]** Tiquetes: entidad `tks` (tabla `ops_tks`) con `id`, `iempresa`, `tipo`, `estado` (MAYÚSCULAS: `POR_HACER`, `ASIGNADO`, `EN_PROCESO`, `EN_ESPERA`, `LISTO`, `ENTREGADO`, `FINALIZADO`, `CANCELADO`), `titulo`, `contenido`, `jtodo`, `datos` (JSON: los campos del tipo), `prioridad`, `fcha`, `fchaFin`, `bfinalizado`, `fhcre`, `fhact`, `bactivo`, `iusuario`, `iusuarioAsignado`, `jasignados` (`{usuarios, roles, grupos}`), `ichat` e `iexterno` (idempotencia). CRUD completo y `POST tk` como alta. Catálogo de tipos por empresa (`ops_tks_tipos`: `iempresa`, `tipo`, `nombre`, `descripcion`, `estados`, `cierran`, `campos`) e historial (`ops_tks_eventos`).
+- **[W-PLG-81]** El alta de un tiquete pone `fhcre` (ahora), `iusuario` (la sesión), `estado` (`POR_HACER`) y `bfinalizado` (la regla); `cfg.transiciones` declara la máquina de estados y `cfg.estadosCierran` (más `cfg.tipos[].cierran`) los estados que cierran un tiquete.
 - **[W-PLG-82]** La baja de un tiquete es lógica: `DELETE` (y el borrado en plural) archiva (`bactivo` false) y la fila no se borra.
 - **[W-PLG-83]** `GET tks/mis` devuelve los tiquetes que la sesión ve (quien lo creó, o si está asignado por usuario, rol o grupo; `*` = todos), con la paginación de DER (`page`, `pageSize`) y los filtros `estado` y `q`.
-- **[W-PLG-84]** Mensajes: entidad `mensajes` (tabla `mensajes_mensajes`) con la PK (`tdespacio`, `iref`, `imensaje`), `jcontenido` (historial de versiones: la última es la vigente), `indexcita`, `bactivo`, `iusuario` y la virtual `qtotalrespuestas`. El índice es `x`, `x.y`, `x.y.z`… sin límite de niveles.
+- **[W-PLG-84]** Mensajes: entidad `mensajes` (tabla `com_mensajes`) con la PK (`tdespacio`, `iref`, `imensaje`), `jcontenido` (historial de versiones: la última es la vigente), `indexcita`, `bactivo`, `iusuario` y la virtual `qtotalrespuestas`. El índice es `x`, `x.y`, `x.y.z`… sin límite de niveles.
 - **[W-PLG-85]** `POST mensajes/publicar` calcula el índice siguiente del hilo (el hijo libre de la cita) y guarda la primera versión; `PUT mensaje/{tdespacio}/{iref}/{imensaje}/editar` agrega una versión sin perder lo anterior; `GET mensajes/hilo` devuelve el árbol.
-- **[W-PLG-86]** Adjuntos: entidad `adjuntos` (tabla `mensajes_adjuntos`) con la ficha del archivo (`clave` en el almacén del consumidor, `url`, `mime`, `bytes`); los bytes los mueve el consumidor.
-- **[W-PLG-87]** Calificaciones: entidad `calificaciones` (tabla `calificaciones_calificaciones`) con la PK (`tdespacio`, `iref`, `iusuario`) y `valor` entero de -10 a 10 (0 neutro); fuera de rango es 400; no hay borrado (se cambia, incluso a 0).
-- **[W-PLG-88]** Reacciones: entidad `reacciones` (tabla `reacciones_reacciones`) con la PK (`tdespacio`, `iref`, `iusuario`) y `reaccion` (emoji o clave corta); una por usuario y entidad, cambiable y retirable.
+- **[W-PLG-86]** Adjuntos: entidad `adjuntos` (tabla `com_adjuntos`) con la ficha del archivo (`clave` en el almacén del consumidor, `url`, `mime`, `bytes`); los bytes los mueve el consumidor.
+- **[W-PLG-87]** Calificaciones: entidad `calificaciones` (tabla `com_calificaciones`) con la PK (`tdespacio`, `iref`, `iusuario`) y `valor` entero de -10 a 10 (0 neutro); fuera de rango es 400; no hay borrado (se cambia, incluso a 0).
+- **[W-PLG-88]** Reacciones: entidad `reacciones` (tabla `com_reacciones`) con la PK (`tdespacio`, `iref`, `iusuario`) y `reaccion` (emoji o clave corta); una por usuario y entidad, cambiable y retirable.
 - **[W-PLG-89]** Las referencias (espacio, id de la entidad, usuario) son definiciones abiertas: sin FK. La coherencia la mantiene el sistema, no el motor.
 
-### WhatsApp (gateway multi-número)
+### WhatsApp (gateway multi-número) — **salió de DER**
+
+> Desaturado (sección B del plan): el gateway de la Cloud API de Meta **no es transversal**: es la infraestructura de
+> una app concreta. Vive en el repo de `whatsapp-bot` (o del perfil `dsh-chat-assistant`) y se absorbe con el brief de
+> `docs/050-Plugins/briefs.md`. Este bloque queda como referencia de lo que se va; **no está en `src/03-plugins/`**.
 
 - **[W-PLG-90]** Entidades `apps`, `numeros`, `contactos`, `conversaciones`, `mensajes` y `eventos` (tablas `whatsapp_*`), ninguna publicada por CRUD. Un número (`phone_number_id`) se vincula a una sola app y solo a una app que existe; moverlo de app es cambiar esa fila.
 - **[W-PLG-91]** Un entrante se guarda una sola vez por `wamid`: el reintento devuelve `nuevo: false` y no crea contacto, conversación ni mensaje. Un número sin vincular no pierde el mensaje (queda con app nula).
@@ -103,7 +114,11 @@
 - **[W-PLG-94]** El historial para el modelo son los últimos N mensajes con texto en orden de llegada, entrante = `user` y saliente = `assistant`. El saliente sin `wamid` queda `pendiente` (o `fallido` con su error) y es idempotente por `wamid`.
 - **[W-PLG-95]** El seed crea las tablas en cualquier motor soportado y deja creadas las apps y números de la configuración; repetirlo no duplica nada. El webhook HTTP (firma sobre el cuerpo crudo) no es ruta del plugin.
 
-### CRM (multi-tenant)
+### CRM (multi-tenant) — **salió de DER**
+
+> Desaturado (sección B del plan): el CRM es el negocio del CRM, no de DER. Vive en el repo de `api-crm` y se absorbe
+> con el brief de `docs/050-Plugins/briefs.md`. Este bloque queda como referencia de lo que se va; **no está en
+> `src/03-plugins/`**.
 
 - **[W-PLG-96]** Entidades `empresas`, `miembros`, `contactos`, `conversaciones`, `participantes`, `mensajes` y `adjuntos` (tablas `crm_*`), ninguna publicada por CRUD: todo va por rutas `protected` que filtran por la empresa activa. `miembros` es la relación N:M usuario↔empresa con un rol por empresa (lector, auditor, agente, admin, propietario).
 - **[W-PLG-97]** Login por `empresa` (código o id) + `usuario` + `password`: la contraseña la verifica el servicio `login` (identidad) SIEMPRE; empresa inexistente, usuario ajeno a la empresa o contraseña mala dan el mismo 401. La empresa no viaja en el token.
@@ -115,7 +130,7 @@
 
 ### Atención omnicanal
 
-- **[W-PLG-103]** Entidades `canales`, `clientes`, `chats`, `mensajes`, `borradores`, `entrenamientos` y `calificaciones` (tablas `atencion_*`), ninguna publicada por CRUD. Una cuenta de canal (`canal` + `icuenta`) pertenece a una sola empresa y decide a cuál cae cada entrante.
+- **[W-PLG-103]** Entidades `canales`, `clientes`, `chats`, `mensajes`, `borradores`, `entrenamientos` y `calificaciones` (tablas `com_atencion_*`), ninguna publicada por CRUD. Una cuenta de canal (`canal` + `icuenta`) pertenece a una sola empresa y decide a cuál cae cada entrante.
 - **[W-PLG-104]** El entrante es idempotente por id externo y arma cliente, chat (con código de 4 dígitos) y la ventana de 24 h de WhatsApp; una cuenta sin vincular no guarda nada.
 - **[W-PLG-105]** Cada canal solo admite los tipos de su matriz de capacidades; en WhatsApp, fuera de la ventana de 24 h solo se envía plantilla. Cada mensaje guarda su origen (cliente, usuario interno o bot) y su cita.
 - **[W-PLG-106]** Modo `auto` envía lo que propone el bot; `entrenamiento` lo deja como borrador que el humano envía, corrige (queda el ejemplo), reporta como error de redacción con el contexto o descarta. El modo del chat hereda el del canal si es null.
@@ -124,9 +139,23 @@
 
 ### Reportes (observaciones y auditoría)
 
-- **[W-PLG-109]** Entidad `reportes` (tabla `reportes_reportes`, no publicada por CRUD): un reporte apunta a CUALQUIER cosa con `origin` + `idorigin` (sin FK), con `ambito` (bot, canal, módulo), `tipo`, motivo, corrección sugerida, autor y contexto; nace `pendiente`.
+- **[W-PLG-109]** Entidad `reportes` (tabla `ops_reportes`, no publicada por CRUD): un reporte apunta a CUALQUIER cosa con `origin` + `idorigin` (sin FK), con `ambito` (bot, canal, módulo), `tipo`, motivo, corrección sugerida, autor y contexto; nace `pendiente`.
 - **[W-PLG-110]** Ciclo como el de `errores`: `tomar` es un UPDATE condicional (un solo agente gana, 409 al otro; la toma vencida se retoma), `avance` es bitácora y latido, `soltar` vuelve a pendiente con nota y `cerrar` deja `aplicada` o `descartada` conservando la fila con quién la cerró y la nota.
 - **[W-PLG-111]** Cualquier miembro reporta y ve lo suyo; solo los roles de `cfg.rolesAuditor` (auditor, admin y propietario por defecto) ven la cola completa y atienden. Todo se filtra por `iempresa`: un reporte de otra empresa es 404 y la cola no cruza empresas ni ámbitos.
+
+### CDN (compartir carpetas por HTTP) — `dat-cdn`
+
+- **[W-PLG-120]** Configuración: `carpetas` (lista de `{ ruta, prefijo?, nombre? }`), `ttlSeg` (3600), `basePublica` y `token` (opcional: si está, la petición debe traerlo en `?token=`). El **prefijo** con el que se sirve cada carpeta sale de la regla del consumidor (`services.prefijo(carpeta)`); por defecto, la unión de las DOS últimas carpetas. Una carpeta puede fijar el suyo (`carpeta.prefijo`).
+- **[W-PLG-121]** Si **dos carpetas dan el mismo prefijo**, el plugin **no se registra**: es un error de configuración (dos carpetas en la misma ruta pública), no algo que se resuelva en runtime.
+- **[W-PLG-122]** Ruta `GET cdn/{prefijo}/{*ruta}` (bajo el `basePath` del router: encaja con el gateway `/<appid>/…`): la ruta relativa se valida **antes** de leer (no puede ser absoluta, no puede llevar `..`, no puede ir fuera de la carpeta), los directorios **no se listan** (lo que no es un archivo es un 404) y los bytes los pone el consumidor (`services.almacen.leer(ruta)`; sin él, 503).
+- **[W-PLG-123]** Cada respuesta lleva su **tipo MIME** (por extensión), su **ETag** (sha-256 del contenido, entre comillas) y su `cache-control` (`max-age` = `ttlSeg`); con `If-None-Match` se contesta **304**. Sin token o con un token que no coincide, 403.
+
+### Acortador de URLs — `dat-url`
+
+- **[W-PLG-124]** Tabla `dat_urls`: `idurl` (pk autoincremental), `codigo` (único), `destino`, `tipo` (`pago` por defecto), `iempresa`, `origin` + `idorigin`, `estado` (`activo`/`anulado`), `expira`, `visitas` (contador), `fhcre` y `fhmod`. El **código** es el id en **base 62** (`0-9a-zA-Z`, sensible a mayúsculas) con el relleno del largo mínimo (`cfg.largoMinimo`, 6 por defecto): base 36 no distinguiría mayúsculas.
+- **[W-PLG-125]** `POST url` crea el enlace: el destino tiene que ser una URL `http(s)` (si no, 400); devuelve `{ codigo, url, destino, estado }` y la URL pública es `{cfg.basePublica}#u-{codigo}`.
+- **[W-PLG-126]** `GET url/{codigo}` **resuelve**: 302 al destino si el enlace está activo y no ha vencido (y suma una visita); **410** con el estado si está anulado o vencido; 404 si no existe. El código que no sea base 62 es un 400.
+- **[W-PLG-127]** **Anular** es parte del contrato: `POST url/{codigo}/anular` mata un enlace, y `POST urls/anular` mata TODOS los de un `origin` + `idorigin` menos el que se conserva (`conservar`): es lo que evita pagar dos veces el mismo pago. `GET urls?origin=&idorigin=&iempresa=&tipo=` lista los del consumidor.
 
 
 - **[HW-PLG-01]** Las operaciones en proceso (`login`, `verify`, `logout`, `can`, `profile`, `load`…) son las mismas funciones que usan los handlers HTTP: una sola implementación.
@@ -136,15 +165,15 @@
 
 ## 3. HOW fuerte
 
-- **[HS-PLG-01]** Archivos: `src/03-plugins/common/{crypto,device}.ts`, `src/03-plugins/identity/{schemas,index,server}.ts`, `src/03-plugins/permissions/{schemas,index,server,rules}.ts`, entradas `src/03-plugins/index.ts` (server) y `src/03-plugins/client.ts` (client). Exportes: `identity`, `identityServer`, `permissions`, `permissionsServer`, `decide`, `effectiveValue`, `createClient`, `createServer`, `resolveEnv`, `clientIp`, `deviceInfo`, `huellaOf`, `hashPassword`, `verifyPassword`, `signJwt`, `verifyJwt`, `signJwtEs256`, `verifyJwtEs256`, `generateEs256KeyPair`, `importEs256PrivateKey`, `importEs256PublicKey`, `b64urlEncode`, `b64urlDecode`, `randomId`, `timingSafeEqual`.
+- **[HS-PLG-01]** Archivos: `src/03-plugins/common/{crypto,device}.ts`, `src/03-plugins/id-identity/{schemas,index,server}.ts`, `src/03-plugins/id-permisos/{schemas,index,server,rules,seed}.ts`, entradas `src/03-plugins/index.ts` (server) y `src/03-plugins/client.ts` (client). Exportes: `identity`, `identityServer`, `permisosPlugin`, `permisosServer`, `decide`, `effectiveValue`, `createClient`, `createServer`, `resolveEnv`, `clientIp`, `deviceInfo`, `huellaOf`, `hashPassword`, `verifyPassword`, `signJwt`, `verifyJwt`, `signJwtEs256`, `verifyJwtEs256`, `generateEs256KeyPair`, `importEs256PrivateKey`, `importEs256PublicKey`, `b64urlEncode`, `b64urlDecode`, `randomId`, `timingSafeEqual`.
 - **[HS-PLG-02]** Hash: `pbkdf2-sha256$<iteraciones>$<sal b64url>$<hash b64url>` sobre HMAC-SHA256(pepper, contraseña), sal de 16 bytes, comparación en tiempo constante.
 
-- **[HS-PLG-03]** Embeddings: `src/03-plugins/embeddings/{schemas,index,server,cache,purga,rules,vectores,proveedores}.ts`; exportes `embeddings`, `embeddingsServer`, `workersAi`, `vectorizeIndice`; tablas `embeddings_cache`, `embeddings_proyecciones`, `embeddings_contadores`, `embeddings_cursores`; rutas `embeddings/{embeber,buscar,estadisticas,purgar,reglas,alimentar}`.
+- **[HS-PLG-03]** Embeddings: `src/03-plugins/dat-embeddings/{schemas,index,server,cache,purga,rules,vectores,proveedores}.ts`; exportes `embeddings`, `embeddingsServer`, `workersAi`, `vectorizeIndice`; tablas `dat_embeddings_cache`, `dat_embeddings_proyecciones`, `dat_embeddings_contadores`, `dat_embeddings_cursores`; rutas `embeddings/{embeber,buscar,estadisticas,purgar,reglas,alimentar}`.
 - **[HS-PLG-04]** Vector: L2, proyección, L2, redondeo; texto base64url de int8 (1-2 decimales), int16 (3-4) o float32 little-endian. Proyección aleatoria: Achlioptas con mulberry32; cambiarla exige subir `VERSION_PROYECCION`.
 
 ## 6. Pruebas
 
-- Sin plugins ni puertas nada aplica; login/logout; públicas vs protegidas; códigos distintos para vencido, firma ajena y `alg: none`; hash nunca expuesto ni consultable, sal aleatoria, cambio de contraseña por PUT; pojos indirectos y tabla `identity_usuarios`.
+- Sin plugins ni puertas nada aplica; login/logout; públicas vs protegidas; códigos distintos para vencido, firma ajena y `alg: none`; hash nunca expuesto ni consultable, sal aleatoria, cambio de contraseña por PUT; pojos indirectos y tabla `id_usuarios`.
 - Carga del DER, vector por rol, comodín admin, vigencia, perfil, CRUD del DER, catálogo y su permiso, acción no declarada; `denyByDefault`; solo identidad.
 - Hermeticidad: permisos con `extract` propio del consumidor; identidad con `permissions` propio.
 - Configuración inválida (claves extra, env ausente, secret corto, `security` fuera de rango), `resolveEnv`, `env` del runtime.

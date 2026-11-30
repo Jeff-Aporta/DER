@@ -1,0 +1,44 @@
+{
+ "slug": "er-com-reacciones",
+ "module": "DER",
+ "tag": "iswc-er-diagram",
+ "script": "diagrams/er-diagram.min.js",
+ "attrs": {
+  "diagram-style": "insoft"
+ },
+ "payload": {
+  "erDiagram": {
+   "direction": "LR",
+   "ratio": 1.4,
+   "entities": [
+    {
+     "id": "reacciones.reaccion",
+     "name": "reaccion",
+     "attributes": [
+      {
+       "name": "tdespacio",
+       "type": "varchar(60)",
+       "key": "PK"
+      },
+      {
+       "name": "iref",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "reaccion",
+       "type": "varchar(64)"
+      }
+     ]
+    }
+   ],
+   "relations": [],
+   "title": "Reacciones"
+  }
+ }
+}

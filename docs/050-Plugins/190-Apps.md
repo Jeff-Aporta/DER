@@ -18,7 +18,7 @@ viven en sus propios plugins, siempre con `iapp`.
 
 | Tabla | Columnas |
 |---|---|
-| `apps_apps` | `iapp` (pk), `nombre`, `modo`, `iempresa`, `bdemo`, `servidor`, `marca` (json), `soporte_wa`, `contacto_wa`, `fhcre` |
+| `sis_apps` | `iapp` (pk), `nombre`, `modo`, `iempresa`, `bdemo`, `servidor`, `marca` (json), `soporte_wa`, `contacto_wa`, `fhcre` |
 
 - `iapp`: la clave de la instancia (`riogo24`). Es texto libre, pero se normaliza a minúsculas y sin espacios.
 - `modo`: `restaurante | tienda | hotel | barberia | salon`. Decide la plantilla, los textos y el flujo: `restaurante`
@@ -46,7 +46,7 @@ Solo lo que el front puede pintar.
 ## El ámbito (`ambitoApp`)
 
 ```ts
-import { ambitoApp } from "@Jeff-Aporta/DER/src/03-plugins/apps/index.ts";
+import { ambitoApp } from "@Jeff-Aporta/DER/src/03-plugins/sis-apps/index.ts";
 
 const iapp = ambitoApp(ctx);        // la cabecera X-App o el claim iapp de la sesión; 400 si no hay ninguna
 ```
@@ -61,13 +61,13 @@ sesión (`iempresa` de la sesión o cabecera `X-Empresa`); sin empresa tampoco (
 ## La purga (el clon removible)
 
 ```ts
-const r = await apps.purgarApp("riogo24", ["apps_apps", "catalogo_productos", "pagos_intentos"]);
+const r = await apps.purgarApp("riogo24", ["sis_apps", "catalogo_productos", "pag_intentos"]);
 // { iapp: "riogo24", tablas: [{ tabla: "catalogo_productos", borrados: 171 }], total: 171 }
 ```
 
 - Borra **todas** las filas con ese `iapp` en las tablas indicadas (cada tabla debe ser una entidad de DER de la **misma
   base** que el plugin y tener la columna `iapp`).
-- Si `apps_apps` va en la lista, también se borra la fila de la app (el clon desaparece entero).
+- Si `sis_apps` va en la lista, también se borra la fila de la app (el clon desaparece entero).
 - Solo se purga una app **demo** (`bdemo`); para las demás hace falta `forzar` (403 sin él).
 - Una app que no existe da 404 y una tabla que no administra ningún controller de esa base da 400.
 

@@ -5,6 +5,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { sql } from "kysely";
+import { autoincrement, pk, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { controllerRouteSpecs } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import { NotFoundError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { PutMode } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
@@ -17,7 +18,7 @@ import { defineEntity, defineSchema, pojoOf, z } from "@Jeff-Aporta/DER/index.ts
 
 const FacturaSchema = defineSchema({
   columns: {
-    idfactura: { type: "int", pk: true, autoincrement: true },
+    idfactura: { type: "int", pk, autoincrement },
     cliente: { type: "string", nullable: false },
     jcfg: { type: "json" },
   },
@@ -25,8 +26,8 @@ const FacturaSchema = defineSchema({
 });
 const RenglonSchema = defineSchema({
   columns: {
-    idfactura: { type: "int", pk: true },
-    irenglon: { type: "int", pk: true, sequence: { scope: ["idfactura"] } },
+    idfactura: { type: "int", pk },
+    irenglon: { type: "int", pk, sequence: { scope: ["idfactura"] } },
     detalle: { type: "string" },
   },
   relations: {
@@ -35,9 +36,9 @@ const RenglonSchema = defineSchema({
 });
 const ImpuestoSchema = defineSchema({
   columns: {
-    idfactura: { type: "int", pk: true },
-    irenglon: { type: "int", pk: true },
-    iimpuesto: { type: "int", pk: true, sequence: { scope: ["idfactura", "irenglon"] } },
+    idfactura: { type: "int", pk },
+    irenglon: { type: "int", pk },
+    iimpuesto: { type: "int", pk, sequence: { scope: ["idfactura", "irenglon"] } },
     tasa: { type: "float", nullable: false },
   },
 });
@@ -90,7 +91,7 @@ const ZDatos = z.object({ a: z.number().optional(), b: z.object({ c: z.number().
 function notas(modo: PutMode | undefined) {
   const Schema = defineSchema({
     columns: {
-      inota: { type: "int", pk: true, autoincrement: true },
+      inota: { type: "int", pk, autoincrement },
       titulo: { type: "string" },
       jdatos: { type: "json", zod: ZDatos },
     },
@@ -228,7 +229,7 @@ Deno.test("SSE que falla a mitad: en proceso lanza tras lo emitido; en el cable 
 Deno.test("computed sin expresión para el motor actual: error claro al consultar", async () => {
   const db = sqliteDatabase();
   try {
-    const S = defineSchema({ columns: { id: { type: "int", pk: true }, x: { type: "int" }, y: { type: "int", virtual: true } } });
+    const S = defineSchema({ columns: { id: { type: "int", pk }, x: { type: "int" }, y: { type: "int", virtual } } });
     class T extends pojoOf(S) {}
     const ctl = new ServerController(defineEntity({ pojo: T, name: "ctl.t", singular: "t", plural: "ts" }), {
       db,

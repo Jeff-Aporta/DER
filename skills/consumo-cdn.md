@@ -30,19 +30,22 @@
 | host Azure / Cloudflare | `@Jeff-Aporta/DER/src/02-controllers/server/hosts/{azure,cloudflare}.ts` |
 | plugins (server) | `@Jeff-Aporta/DER/src/03-plugins/index.ts` |
 | plugins (client) | `@Jeff-Aporta/DER/src/03-plugins/client.ts` |
+| el contrato (`GET contratos`) | `@Jeff-Aporta/DER/src/02-controllers/contratos/index.ts` |
+| un plugin suelto | `@Jeff-Aporta/DER/src/03-plugins/<dominio>-<plugin>/index.ts` (p. ej. `ops-tks/index.ts`, `dat-url/index.ts`) |
 
 ## Ejemplo mínimo completo (Deno)
 
 ```ts
 import { defineEntity, defineSchema } from "@Jeff-Aporta/DER/index.ts";
+import { autoincrement, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { createRouter, createServer, ServerController, sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { identityServer, permissionsServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { identityServer, permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 
-const Producto = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk: true, autoincrement: true }, nombre: { type: "string", nullable: false } } }), singular: "producto", plural: "productos", security: { public: ["list", "get"] } });
+const Producto = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk, autoincrement }, nombre: { type: "string", nullable: false } } }), singular: "producto", plural: "productos", security: { public: ["list", "get"] } });
 const db = sqliteDatabase("app.db");
 const productos = new ServerController(Producto, { db });
 const auth = createServer(identityServer, { db, cfg: { secret: "env:JWT_SECRET", admin: { usuario: "admin", password: "env:ADMIN_PASSWORD" } } });
-const permisos = createServer(permissionsServer, { db, cfg: { admins: ["admin"] } });
+const permisos = createServer(permisosServer, { db, cfg: { admins: ["admin"] } });
 const router = createRouter([productos], { basePath: "/api", cors: true, plugins: [auth, permisos] });
 await router.seed();
 Deno.serve(router.fetch);
@@ -56,3 +59,45 @@ deno run -A main.ts
 ```
 
 Si falla con `Module not found …/schemas.js`, el pin de iswc apunta a un commit con imports `.js`: usa el SHA que trae DER.
+
+
+## Los plugins por dominio
+
+Cada plugin de `src/03-plugins/` lleva el prefijo de su dominio en la carpeta (y en el nombre de sus tablas): `id-`
+(identidad y acceso), `com-` (comunicación), `pag-` (pagos), `ops-` (operación y soporte), `dat-` (datos), `sis-`
+(sistema). Ver [plugins.md](plugins.md).
+
+```ts
+import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/ops-tks/index.ts";
+import { urlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/dat-url/index.ts";
+```
+
+## Compartir por endpoint: el patrón `/cdn/`
+
+Un server que comparte **no** hace público su repo: expone sus carpetas por HTTP con el plugin `dat-cdn` y las otras
+apps las importan dinámicamente por URL con Deno.
+
+```ts
+// el server que comparte
+const cdn = createServer(cdnServer, {
+  db,
+  cfg: { carpetas: [{ ruta: "dist/cdn/mi-app" }] },
+  services: { almacen: miAlmacen },
+});
+await router.seed();
+// GET /api/cdn/mi-app/index.ts
+
+// la app que consume (con su SHA fijo)
+const cdn = createClient(cdnPlugin, { baseUrl: "https://api.otro.com/api" });
+await cdn.importar("mi-app", "index.ts");
+```
+
+Con el gateway único del VPS delante, la ruta pública es `/<appid>/cdn/<prefijo>/<ruta>`.
+
+Ver [cdn.md](cdn.md).
+
+## Subir de SHA
+
+El SHA es fijo: subir es una **decisión**, no un efecto secundario. Antes de cambiar el import map, lee
+`docs/050-Plugins/pines.md` (que consumidor usa qué y qué refactor necesita) y `docs/010-General/030-Migracion-definiciones.md`
+(qué cambió y cómo se migra la base: los nombres de tabla se renombran solos al sembrar).

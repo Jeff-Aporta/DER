@@ -2,32 +2,33 @@
  * El plugin de atención omnicanal en DOS motores (SQLite y PGlite): entrantes idempotentes con cliente y código de 4
  * dígitos, aislamiento por empresa, matriz canal × capacidad, ventana de 24 h de WhatsApp, modo auto/entrenamiento
  * (enviar, corregir, reportar, descartar), calificación del cliente final con plazo y bloqueo por fuerza bruta, y la
- * sesión HTTP resuelta por el CRM (el plugin no depende de él).
+ * sesión HTTP resuelta por el servicio `contexto` del consumidor (el plugin no depende de nadie).
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
-import { type Borrador, CABECERA_EMPRESA, crearAtencion, crearCrm, identityServer, type LoginCrmResult, type MensajeAtencion, type VistaCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { type Borrador, crearAtencion, identityServer, type MensajeAtencion, type VistaCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import { call, identityCfg } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 const MOTORES = [["sqlite", () => sqliteDatabase()], ["pglite", () => pgliteDatabase()]] as const;
 const CLAVE = "clave-segura-123";
+/** Empresa y rol de cada usuario de la prueba (el consumidor resuelve el contexto). */
+const EMPRESAS: Record<string, { empresa: string; rol: string }> = {};
 
 async function montar(fabrica: () => ReturnType<typeof sqliteDatabase>) {
   registry.secure(null);
   const db = fabrica();
   const entregados: MensajeAtencion[] = [];
   const auth = createServer(identityServer, { db, cfg: identityCfg() });
-  const crm = crearCrm({ db, cfg: { empresas: [{ iempresa: "acme", nombre: "Acme", miembros: [{ iusuario: "ana", rol: "agente" }] }, { iempresa: "zeta", nombre: "Zeta", miembros: [{ iusuario: "caro", rol: "agente" }] }] }, services: { login: (i: { usuario: string; password: string }, req?: Request) => (auth as unknown as { login(i: unknown, r?: Request): Promise<never> }).login(i, req) } });
   const at = crearAtencion({
     db,
     cfg: { plazoCalificacionDias: 10, maxIntentosCodigo: 3, canales: [{ iempresa: "acme", canal: "whatsapp", icuenta: "wa-1", nombre: "Soporte Acme" }, { iempresa: "acme", canal: "telegram", icuenta: "tg-1", nombre: "Bot Acme", modo: "auto" }, { iempresa: "zeta", canal: "whatsapp", icuenta: "wa-2", nombre: "Soporte Zeta" }] },
     services: {
-      contexto: async (req: Request, sesion: { id?: string } | null | undefined) => {
-        const c = await crm.contexto(String(sesion?.id), req.headers.get(CABECERA_EMPRESA));
-        return { iusuario: c.iusuario, iempresa: c.iempresa, rol: c.rol };
+      contexto: (_req: Request, sesion: { id?: string } | null | undefined) => {
+        const iusuario = String(sesion?.id ?? "");
+        return Promise.resolve({ iusuario, iempresa: EMPRESAS[iusuario]?.empresa ?? "", rol: EMPRESAS[iusuario]?.rol ?? "agente" });
       },
       entregar: (_c: unknown, _cl: unknown, m: MensajeAtencion) => {
         entregados.push(m);
@@ -35,11 +36,14 @@ async function montar(fabrica: () => ReturnType<typeof sqliteDatabase>) {
       },
     },
   });
-  const router = createRouter([], { basePath: "/api", plugins: [auth, crm, at] });
+  const router = createRouter([], { basePath: "/api", plugins: [auth, at] });
   await router.seed();
   const usuarios = auth.controllers["usuarios"]!;
   for (const u of ["ana", "caro"]) await usuarios.post(usuarios.pojo({ iusuario: u, password: CLAVE }));
-  const entrar = async (usuario: string, empresa: string) => ((await call(router, "POST", "crm/login", { body: { empresa, usuario, password: CLAVE } })).data as LoginCrmResult).token;
+  const entrar = async (usuario: string, empresa: string) => {
+    EMPRESAS[usuario] = { empresa, rol: "agente" };
+    return ((await call(router, "POST", "usuarios/login", { body: { usuario, password: CLAVE } })).data as { token: string }).token;
+  };
   return { db, router, at, entregados, entrar, cerrar: async () => { registry.secure(null); await db.destroy(); } };
 }
 

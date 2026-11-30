@@ -26,8 +26,8 @@ Los plugins JSON de identidad y permisos **aportan implementaciones** de esas pu
 |---|---|
 | nada (ni plugins ni puertas) | sin seguridad: las rutas `protected` se sirven (skip) |
 | `identityServer` | `extract` del JWT: rutas protegidas exigen sesión (401); sin puerta de permisos todo pasa |
-| `identityServer` + `permissionsServer` | además, matriz rol → acción (403 si se niega) |
-| `permissionsServer` + un `extract` propio | permisos con el sistema de identidad del consumidor |
+| `identityServer` + `permisosServer` | además, matriz rol → acción (403 si se niega) |
+| `permisosServer` + un `extract` propio | permisos con el sistema de identidad del consumidor |
 | `identityServer` + un `permissions` propio | identidad DER con el sistema de permisos del consumidor |
 
 Los dos plugins son **herméticos**: ninguno importa al otro. La relación `usuario` del DER de permisos apunta a la entidad `identity.usuarios` por nombre y solo resuelve si esa entidad está registrada.
@@ -36,15 +36,15 @@ Los dos plugins son **herméticos**: ninguno importa al otro. La relación `usua
 
 ```ts
 import { createRouter, createServer, sqliteDatabase } from ".../src/02-controllers/server/sqlite.ts";
-import { identityServer, permissionsServer } from ".../src/03-plugins/index.ts";
+import { identityServer, permisosServer } from ".../src/03-plugins/index.ts";
 
 const auth = createServer(identityServer, { db, cfg: { secret: "env:JWT_SECRET", expiresIn: 86400, admin: { usuario: "admin", password: "env:ADMIN_PASSWORD" } }, env });
-const permisos = createServer(permissionsServer, { db, cfg: { grupo: "API", rolBase: "USR", rolAdmin: "ADMIN", admins: ["admin"], denyByDefault: false } });
+const permisos = createServer(permisosServer, { db, cfg: { admins: ["admin"], denyByDefault: false } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [auth, permisos] });
 await router.seed();                   // tablas de todos (incl. plugins) + seed de cada plugin
 ```
 
-`createServer(json, { db, cfg, env })` valida `cfg` con el Zod del plugin (`.strict()`), resuelve `"env:NOMBRE"` (de `env` o del proceso; en Workers, el `env` del fetch) y devuelve el plugin armado: `controllers.<clave>` (un `ServerController` por entidad del JSON), `list`, `routes` (irregulares ya resueltas), `security` (puertas enlazadas), `seed()`, `state` y las `ops` como métodos (`auth.login(...)`, `auth.verify(token)`, `permisos.load(der)`, `permisos.can(info, accion, verbo)`).
+`createServer(json, { db, cfg, env })` valida `cfg` con el Zod del plugin (`.strict()`), resuelve `"env:NOMBRE"` (de `env` o del proceso; en Workers, el `env` del fetch) y devuelve el plugin armado: `controllers.<clave>` (un `ServerController` por entidad del JSON), `list`, `routes` (irregulares ya resueltas), `security` (puertas enlazadas), `seed()`, `state` y las `ops` como métodos (`auth.login(...)`, `auth.verify(token)`, `permisos.puede(usuario, empresa, accion)`, `permisos.exigir(...)`).
 
 ## Qué protege cada registro (por endpoint)
 
@@ -75,15 +75,15 @@ Las acciones de sesión son **paths de la entidad `usuarios`**: las que aún no 
 | `jwks` (irregular) | `GET /.well-known/jwks.json` | pública | llave pública (solo con `jwt.alg: "ES256"`) |
 | CRUD + list `usuario` / `usuarios` | REST | sesión + permisos | `usuarios` es `exposed` y `administrable`; `password` se recibe y nunca se guarda ni devuelve |
 
-- **Usuarios:** `identity_usuarios (iusuario string pk, nombre, email, bactivo, jdata, creado, hash)`. `hash` es una columna `hidden`: no se selecciona, no se retorna y no se puede pedir ni filtrar en `query()` (400). `sesiones`, `intentos` y `eventos` son `exposed: false`: solo se tocan por los paths de arriba.
+- **Usuarios:** `id_usuarios (iusuario string pk, nombre, email, bactivo, jdata, creado, hash)`. `hash` es una columna `hidden`: no se selecciona, no se retorna y no se puede pedir ni filtrar en `query()` (400). `sesiones`, `intentos` y `eventos` son `exposed: false`: solo se tocan por los paths de arriba.
 - **Hash:** PBKDF2-SHA256 (100 000 iteraciones por defecto, el máximo de Workers) sobre `HMAC-SHA256(pepper, contraseña)`; `pepper` separado del `secret` (si falta, se usa el `secret`). Sal aleatoria de 16 bytes. Formato: `pbkdf2-sha256$<iter>$<sal>$<hash>`. Comparación en tiempo constante.
-- **JWT HS384** (o **ES256** con `jwt: { alg, kid, privateJwk, publicJwk }` y `trustedIssuers` para aceptar tokens de otros emisores vía JWKS) con `sub` (iusuario), `jti` (sesión), `iat`, `exp`, `iss?` y `nombre?`. La verificación solo acepta el algoritmo configurado (un `alg: none` se rechaza), distingue «Token vencido» de «Token inválido: …» y exige la sesión `identity_sesiones` vigente y el usuario activo. **El rol no viaja en el token:** se lee en cada request.
+- **JWT HS384** (o **ES256** con `jwt: { alg, kid, privateJwk, publicJwk }` y `trustedIssuers` para aceptar tokens de otros emisores vía JWKS) con `sub` (iusuario), `jti` (sesión), `iat`, `exp`, `iss?` y `nombre?`. La verificación solo acepta el algoritmo configurado (un `alg: none` se rechaza), distingue «Token vencido» de «Token inválido: …» y exige la sesión `id_sesiones` vigente y el usuario activo. **El rol no viaja en el token:** se lee en cada request.
 - **`extract`:** `Authorization: Bearer <token>` → `{ id: sub, claims }`; sin cabecera → `null` (anónimo).
 - **`seed`:** crea `admin` si está configurado y no existe. La secret key debe tener al menos 32 caracteres y nunca se versiona: va por `env:`.
 
 ## Catálogo de roles homogéneo
 
-Todos los plugins y APIs piden roles POR NOMBRE de este catálogo (nadie inventa sinónimos). Un rol es el nombre que se guarda en `permisos_roles` (o, en el CRM, en `crm_miembros.rol` por empresa).
+Todos los plugins y APIs piden roles POR NOMBRE de este catálogo (nadie inventa sinónimos). Un rol es el nombre que se guarda en `id_roles` (o, en el CRM, en `crm_miembros.rol` por empresa).
 
 | Rol | Quién es | Alcance |
 |---|---|---|
@@ -91,35 +91,21 @@ Todos los plugins y APIs piden roles POR NOMBRE de este catálogo (nadie inventa
 | `admin` | administra la empresa o la app | usuarios, roles, configuración, baja de datos de SU ámbito |
 | `auditor` | revisa y manda a solucionar | lee todo su ámbito, reporta, crea reportes/observaciones y SOLICITA solución (errores, reportes); no escribe datos de negocio |
 
-Roles específicos que declaran los plugins (siempre además de los tres anteriores): CRM `propietario` (dueño de la empresa; nunca queda una sin uno), `agente` (atiende contactos y chats) y `lector` (solo lee); el resto de plugins declara los suyos en su skill. Reglas: un rol nunca asigna ni toca uno mayor al suyo; `root` > `admin` > resto; `auditor` es transversal (no sube ni baja en la escala). Las constantes están en `ROLES_DER` (`permissions/schemas.ts`) y `cfg.rolesAuditor` de `reportes` usa `["root", "auditor", "admin", "propietario"]` por defecto.
+Roles específicos que declaran los plugins (siempre además de los tres anteriores): CRM `propietario` (dueño de la empresa; nunca queda una sin uno), `agente` (atiende contactos y chats) y `lector` (solo lee); el resto de plugins declara los suyos en su skill. Reglas: un rol nunca asigna ni toca uno mayor al suyo; `root` > `admin` > resto; `auditor` es transversal (no sube ni baja en la escala). Las constantes están en `ROLES_DER` (`id-permisos/schemas.ts`) y `cfg.rolesAuditor` de `reportes` usa `["root", "auditor", "admin", "propietario"]` por defecto.
 
-## Plugin de permisos
+## El plugin de permisos (uno solo)
 
-### DER
+El sistema de permisos de DER es el plugin `permisos` (`id-permisos`): el **catálogo de acciones**, los **roles**, la
+**matriz** (rol x acción) y las **asignaciones** viven en la base (`id_acciones`, `id_roles`, `id_matriz`,
+`id_asignaciones`), y el código sólo comprueba **ACCIONES** (`usuarios.rol`, `tiquetes.ver`…). Ver
+[Permisos](180-Permisos.md).
 
-[![DER de permisos](../999-Adjuntos/010-Diagramas/der-permisos.svg)](../999-Adjuntos/010-Diagramas/der-permisos.svg)
+Además, ese plugin es la **puerta del registro** (`security.permissions`): la acción de la ruta es su id estable
+(`DELETE:/producto/{iproducto}`) y `cfg.aliases` la traduce a una clave del catálogo. Con `cfg.denyByDefault`, una
+acción que no esté en el catálogo se NIEGA.
 
-### Vector de acciones
-
-1. **Rol base** (`rolBase`, default `USR`, personalizable): define los valores por defecto de TODOS los roles. Un rol particular solo escribe sus diferencias: cargar en un rol un valor igual al del base (ya vigente o en la misma carga) es un 400 «Acciones que repiten el valor del rol base …».
-2. Roles del usuario **vigentes** (`finicial ≤ ahora < ffinal`), **activos** y de roles del **grupo configurado**. El principal va primero. Sin rol vigente, el usuario es el rol base.
-3. Efectivo(R) = (base − ids de R) + R. Primero el id exacto y luego el comodín `"*"`. Un valor partido por verbo (`{ "GET": true, "PUT": false }`) aporta solo el del método.
-4. Decisión: sin valor o `{ "protected": true }` pasa (o se niega con `denyByDefault`); `false` → 403; `true`, un objeto o un texto pasan y el valor viaja en `ctx.state.permiso` (p.ej. `{ "descuentoMax": 10 }`).
-
-Los ids son los de la tabla de rutas: `DELETE:/producto/{iproducto}`, `GET:/productos` (`list` y `query` comparten id: `query` es `GET plural?q=`)… **`/cfg` es una sola acción para GET y PUT: `CFG:/productos`.** Con `cfg.aliases` (`{ "DELETE:/producto/{iproducto}": "productos.borrar" }`) el consumidor personaliza el nombre que se quema en la BD: la puerta, el catálogo, el perfil y la carga usan el alias.
-
-### Rutas
-
-El recurso es uno solo, `/permisos`, y el verbo HTTP decide la operación: no hay sufijos de acción en la ruta.
-
-| Ruta | Seguridad | Qué hace |
-|---|---|---|
-| `GET /permisos` | pública | perfil `{ usuario, irol, igrupo, roles, perms }`; sin sesión, el anónimo (`perms: {}`) |
-| `PUT /permisos` | sesión + permisos | carga el DER `{ grupos, roles, rolesusuario, acciones }`: upsert en una transacción; `iaccion` puede ser el id de una ruta, una acción personalizada (`security.actions`) o "\*" (todas) |
-| `GET /permisos?catalogo=1` | sesión + el permiso de `PUT /permisos` | acciones evaluables con sus rutas (para administrar acciones por rol) |
-| CRUD + list `permisos/grupo(s)`, `permisos/rol(es)`, `permisos/rolusuario` (`rolesusuario`), `permisos/accion(es)` | sesión + permisos | administración del DER |
-
-**`seed`:** crea el grupo configurado, el rol base, el rol administrador con `"*": true` y lo asigna como principal a `admins`.
+**Los roles base** son `root`, `admin` y `auditor` (más los de trabajo). `cfg.rolesAuditor` de `reportes` usa
+`["root", "auditor", "admin", "propietario"]` por defecto.
 
 ## Acciones de seguridad personalizadas
 
@@ -139,14 +125,14 @@ new ServerController(ProductoEntity, {
   routes: [{ method: "GET", path: "reportes/ventas", security: { protected: true, permissions: true, action: "reportes.ver" },
     async handler(_i, ctx) { const ok = await (ctx.state.can as CanFn)("auditoria"); /* ... */ } }],
 });
-createServer(permissionsServer, { db, cfg: { grupo: "API", actions: ["auditoria"] } });   // capacidades sólo de código
+createServer(permisosServer, { db, cfg: { accionesExtra: [{ clave: "auditoria.ver", grupo: "auditoria" }] } });   // capacidades sólo de código
 ```
 
 - Una acción compartida por varios verbos admite un valor partido: `{ "GET": true, "PUT": false }`.
 - **`ctx.state.can(accion, entidad?)`** evalúa la puerta de permisos desde el handler o los hooks. Sin puertas responde permitido (skip); con sesión anónima, el plugin de permisos niega.
 - **Catálogo** (`GET /permisos?catalogo=1`): `[{ id, routes: [{ id, method, path }] }]`. Las capacidades solo de código aparecen con `routes: []`.
-- **Perfil:** las acciones compartidas por varios verbos se informan por verbo.
-- **Carga del DER:** solo admite acciones declaradas (las de rutas, las personalizadas y las de `cfg.actions`) o `"*"`.
+- **Perfil** (`GET /permisos/mios`): el mapa completo accion -> permitido (lo que pinta el front).
+- **Matriz** (`PUT /permisos/roles/{irol}/matriz`): cambia celdas de un rol; una acción que no esté en el catálogo no concede nada.
 
 ## Anatomía de un plugin JSON
 
@@ -155,7 +141,7 @@ createServer(permissionsServer, { db, cfg: { grupo: "API", actions: ["auditoria"
 - **El client y el server hablan el mismo idioma:** el server no es otro JSON, es el transversal con un push encima. Lo que el JSON define de la entidad (`EntityDef`) va a la entidad; lo demás (`hidden`, `actions`, `expose`, `sse`, `handler`/`sse` de endpoints y paths…) a la config del `ServerController`.
 - **`exposed` y `administrable` explícitos por entidad:** `exposed: false` no publica ninguna ruta de la entidad; `administrable: false` publica solo lecturas (list, get, query, doc, getCfg): así el consumidor decide qué entidades del plugin se administran por CRUD (y el DER de permisos puede dar permisos sobre ellas).
 - **Pojos indirectos:** `plugin.controllers.usuarios.pojo({ iusuario: "ana" })` o `registry.pojo("usuarios", ...)`; el plugin nunca exporta clases.
-- **Paths irregulares** (`IrregularPath`: `{ method, path, prefix?, pks?, security?, zod?, returns?, ops? }`): dentro de una entidad (`paths`) cuelgan de su `plural` (default) o `singular`, y con `pks: true` llevan las pks (`usuario/{iusuario}/sufijo`, el handler las recibe en `input.pks`); a nivel de plugin (`irregularPaths`) no pertenecen a ninguna entidad. El client los llama con `plugin.call("path", body?, pks?)` (valida `zod` antes del fetch); el server les pone `handler(input, ctx)` / `sse(input, send, ctx)` con `this` = el plugin armado.
+- **Paths irregulares** (`IrregularPath`: `{ method, path, prefix?, pks?, security?, zod?, returns?, ops? }`): dentro de una entidad (`paths`) cuelgan de su `plural` (default) o `singular`, y con `pks` llevan las pks (`usuario/{iusuario}/sufijo`, el handler las recibe en `input.pks`); a nivel de plugin (`irregularPaths`) no pertenecen a ninguna entidad. El client los llama con `plugin.call("path", body?, pks?)` (valida `zod` antes del fetch); el server les pone `handler(input, ctx)` / `sse(input, send, ctx)` con `this` = el plugin armado.
 - **`ops` de cada path:** funciones con `this` = el plugin armado (`ClientPlugin` o `ServerPlugin`) que quedan como métodos (`auth.login()`); las del `index.ts` son de cliente, las del `server.ts` de server, y el server puede sobreescribir las del cliente.
 - Un guardián vigila la estructura y que ninguna entrada de cliente alcance nada del servidor (ni por `import type`).
 
@@ -184,7 +170,7 @@ export const auditoria: PluginDef = {
   entities: {
     registros: {
       singular: "auditoria/registro", plural: "auditoria/registros", schema: {...}, security: true,
-      exposed: true, administrable: false,                                   // solo lectura por CRUD
+      exposed, administrable: false,                                     // solo lectura por CRUD
       paths: { resumen: { method: "GET", path: "resumen", security: "protected", ops: { resumen(this: ClientPlugin) { return this.call("resumen"); } } } },   // auditoria/registros/resumen
     },
   },

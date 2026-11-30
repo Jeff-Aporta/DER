@@ -108,13 +108,13 @@ Se declaran en la columna, en la definición compartida (JSON), así el cliente 
 
 ```ts
 columns: {
-  ifactura:    { type: "int", pk: true, sequence: { name: "seq_factura", start: 1000 } }, // global, nombrada
+  ifactura:    { type: "int", pk, sequence: { name: "seq_factura", start: 1000 } }, // global, nombrada
   numero:      { type: "string", sequence: { name: "seq_numero", pattern: "FAC-{n:5}" } }, // FAC-00001
   consecutivo: { type: "int", sequence: { scope: ["iempresa"] } },                         // 1, 2… por empresa
-  ilinea:      { type: "int", pk: true, sequence: { scope: ["ipedido"] } },                // línea dentro del pedido
-  codigo:      { type: "string", pk: true, sequence: { base: 36 } },                        // "1", "2", … "z", "10": autoincrement quemado en base 36
+  ilinea:      { type: "int", pk, sequence: { scope: ["ipedido"] } },                     // línea dentro del pedido
+  codigo:      { type: "string", pk, sequence: { base: 36 } },                            // "1", "2", … "z", "10": autoincrement quemado en base 36
   folio:       { type: "string", sequence: { scope: ["iempresa"], base: 16, pattern: "F-{n:3}" } }, // F-001 … F-00f, F-010
-  ticket:      { type: "string", sequence: true },                                           // base 10 como texto: "1", "2"…
+  ticket:      { type: "string", sequence },                                              // base 10 como texto: "1", "2"…
 }
 ```
 
@@ -134,7 +134,7 @@ columns: {
 ```ts
 new ServerController(FacturaEntity, {
   db, table: "facturas",
-  indexes: [{ columns: ["iempresa", "consecutivo"], unique: true }],   // ux_facturas_iempresa_consecutivo
+  indexes: [{ columns: ["iempresa", "consecutivo"], unique }],   // ux_facturas_iempresa_consecutivo
   autoIndexes: true,                                                   // default
 });
 ```

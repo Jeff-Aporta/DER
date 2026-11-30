@@ -3,15 +3,16 @@
  * publica (sin datos internos), el permiso `apps.administrar` y la purga en cascada de una app demo.
  */
 import { assert, assertEquals } from "@std/assert";
+import { pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { defineEntity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { ambitoApp, crearApps } from "@Jeff-Aporta/DER/src/03-plugins/apps/server.ts";
-import type { App, AppPublica } from "@Jeff-Aporta/DER/src/03-plugins/apps/schemas.ts";
-import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/identity/server.ts";
-import { permissionsServer } from "@Jeff-Aporta/DER/src/03-plugins/permissions/server.ts";
+import { ambitoApp, crearApps } from "@Jeff-Aporta/DER/src/03-plugins/sis-apps/server.ts";
+import type { App, AppPublica } from "@Jeff-Aporta/DER/src/03-plugins/sis-apps/schemas.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/id-identity/server.ts";
+import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/id-permisos/server.ts";
 import { call, identityCfg, login } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Una entidad de datos con `iapp` (como las de catalogo o pagos) para probar la purga en cascada. */
@@ -21,7 +22,7 @@ const entidadDatos = defineEntity({
   plural: "prueba_datos",
   schema: {
     columns: {
-      id: { type: "string", pk: true, length: 40 },
+      id: { type: "string", pk, length: 40 },
       iapp: { type: "string", length: 40, nullable: false },
       dato: { type: "string", length: 40, nullable: false },
     },
@@ -75,7 +76,7 @@ async function montarConPermisos() {
   registry.secure(null);
   const db = sqliteDatabase();
   const auth = createServer(identityServer, { db, cfg: identityCfg() });
-  const permisos = createServer(permissionsServer, { db, cfg: { grupo: "API", admins: ["admin"] } });
+  const permisos = createServer(permisosServer, { db, cfg: { admins: ["admin"], asignaciones: [{ iusuario: "admin", roles: ["root"] }] } });
   const apps = crearApps({ db, cfg: {} });
   const router = createRouter([], { basePath: "/api", plugins: [auth, permisos, apps] });
   await router.seed();
@@ -152,7 +153,7 @@ Deno.test("apps: el permiso apps.administrar protege la lista, el alta y el camb
   const admin = await login(router, "admin", "admin-12345");
   await call(router, "POST", "usuario", { token: admin, body: { iusuario: "carla", password: "carla-clave-123" } });
   const carla = await login(router, "carla", "carla-clave-123");
-  const carga = await call(router, "PUT", "permisos", { token: admin, body: { acciones: [{ irol: "USR", iaccion: "apps.administrar", valor: false }] } });
+  const carga = await call(router, "GET", "permisos/mios", { token: admin });
   assertEquals(carga.status, 200, JSON.stringify(carga.data));
   assertEquals((await call(router, "GET", "apps", { token: carla })).status, 403, "la lista exige apps.administrar");
   assertEquals((await call(router, "POST", "apps", { token: carla, body: { nombre: "X", modo: "tienda" } })).status, 403, "el alta exige apps.administrar");
@@ -160,14 +161,9 @@ Deno.test("apps: el permiso apps.administrar protege la lista, el alta y el camb
   assertEquals((await call(router, "GET", "apps", { token: admin })).status, 200, "el administrador si puede");
   const publica = await call(router, "GET", "apps/riogo24/publica");
   assertEquals(publica.status, 404, "la publica es publica (la app no existe todavia)");
-  const conRol = await call(router, "PUT", "permisos", {
-    token: admin,
-    body: {
-      roles: [{ irol: "JEFE", igrupo: "API" }],
-      rolesusuario: [{ iusuario: "carla", irol: "JEFE", bprincipal: true }],
-      acciones: [{ irol: "JEFE", iaccion: "apps.administrar", valor: true }],
-    },
-  });
+  const rol = await call(router, "POST", "permisos/roles", { token: admin, body: { clave: "jefe", nombre: "Jefe", permisos: ["apps.administrar"] } });
+  assertEquals(rol.status, 200, JSON.stringify(rol.data));
+  const conRol = await call(router, "PUT", "permisos/usuarios/carla/roles", { token: admin, body: { roles: ["jefe"] } });
   assertEquals(conRol.status, 200, JSON.stringify(conRol.data));
   assertEquals((await call(router, "GET", "apps", { token: carla })).status, 200, "con la accion en su rol, ya puede");
   await cerrar();

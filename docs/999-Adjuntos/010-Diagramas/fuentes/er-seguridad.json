@@ -196,47 +196,106 @@
      ]
     },
     {
-     "id": "permisos.grupo",
-     "name": "permisos/grupo",
+     "id": "permisos.rol",
+     "name": "permisos_rol",
      "attributes": [
       {
-       "name": "igrupo",
-       "type": "varchar(60)",
+       "name": "irol",
+       "type": "varchar(160)",
        "key": "PK"
       },
       {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "grupo",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "clave",
+       "type": "varchar(60)"
+      },
+      {
        "name": "nombre",
-       "type": "varchar(200)"
+       "type": "varchar(120)"
+      },
+      {
+       "name": "descripcion",
+       "type": "text"
+      },
+      {
+       "name": "etiqueta",
+       "type": "varchar(30)"
+      },
+      {
+       "name": "nivel",
+       "type": "int"
+      },
+      {
+       "name": "sistema",
+       "type": "bool"
+      },
+      {
+       "name": "bactivo",
+       "type": "bool"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
       }
      ]
     },
     {
-     "id": "permisos.rol",
-     "name": "permisos/rol",
+     "id": "permisos.accion",
+     "name": "permisos_accion",
      "attributes": [
       {
-       "name": "irol",
-       "type": "varchar(60)",
+       "name": "clave",
+       "type": "varchar(120)",
        "key": "PK"
       },
       {
-       "name": "igrupo",
-       "type": "varchar(60)",
-       "key": "FK"
+       "name": "grupo",
+       "type": "varchar(60)"
       },
       {
-       "name": "nombre",
-       "type": "varchar(200)"
+       "name": "descripcion",
+       "type": "varchar(300)"
       },
       {
-       "name": "bactivo",
+       "name": "orden",
+       "type": "int"
+      },
+      {
+       "name": "sistema",
        "type": "bool"
       }
      ]
     },
     {
-     "id": "permisos.rolusuario",
-     "name": "permisos/rolusuario",
+     "id": "permisos.rolaccion",
+     "name": "permisos_rolaccion",
+     "attributes": [
+      {
+       "name": "irol",
+       "type": "varchar(160)",
+       "key": "PK"
+      },
+      {
+       "name": "clave",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "permitido",
+       "type": "bool"
+      }
+     ]
+    },
+    {
+     "id": "permisos.usuariorol",
+     "name": "permisos_usuariorol",
      "attributes": [
       {
        "name": "iusuario",
@@ -244,9 +303,22 @@
        "key": "PK"
       },
       {
-       "name": "irol",
-       "type": "varchar(60)",
+       "name": "iempresa",
+       "type": "varchar(40)",
        "key": "PK"
+      },
+      {
+       "name": "irol",
+       "type": "varchar(160)",
+       "key": "PK"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhasigno",
+       "type": "datetime"
       },
       {
        "name": "finicial",
@@ -261,59 +333,21 @@
        "type": "bool"
       }
      ]
-    },
-    {
-     "id": "permisos.accion",
-     "name": "permisos/accion",
-     "attributes": [
-      {
-       "name": "irol",
-       "type": "varchar(60)",
-       "key": "PK"
-      },
-      {
-       "name": "iaccion",
-       "type": "varchar(300)",
-       "key": "PK"
-      },
-      {
-       "name": "valor",
-       "type": "json"
-      }
-     ]
     }
    ],
    "relations": [
     {
-     "id": "permisos.grupo.roles",
-     "from": "permisos.grupo",
-     "to": "permisos.rol",
+     "id": "permisos.rol.permisos",
+     "from": "permisos.rol",
+     "to": "permisos.rolaccion",
      "fromCard": "one",
      "toCard": "many",
-     "label": "roles",
+     "label": "permisos",
      "identifying": true
     },
     {
-     "id": "permisos.rol.acciones",
-     "from": "permisos.rol",
-     "to": "permisos.accion",
-     "fromCard": "one",
-     "toCard": "many",
-     "label": "acciones",
-     "identifying": true
-    },
-    {
-     "id": "permisos.rol.grupo",
-     "from": "permisos.rol",
-     "to": "permisos.grupo",
-     "fromCard": "many",
-     "toCard": "one",
-     "label": "grupo",
-     "identifying": false
-    },
-    {
-     "id": "permisos.rolusuario.rol",
-     "from": "permisos.rolusuario",
+     "id": "permisos.rolaccion.rol",
+     "from": "permisos.rolaccion",
      "to": "permisos.rol",
      "fromCard": "many",
      "toCard": "one",
@@ -321,12 +355,21 @@
      "identifying": false
     },
     {
-     "id": "permisos.rolusuario.usuario",
-     "from": "permisos.rolusuario",
-     "to": "identity.usuarios",
+     "id": "permisos.rolaccion.accion",
+     "from": "permisos.rolaccion",
+     "to": "permisos.accion",
      "fromCard": "many",
      "toCard": "one",
-     "label": "usuario",
+     "label": "accion",
+     "identifying": false
+    },
+    {
+     "id": "permisos.usuariorol.rol",
+     "from": "permisos.usuariorol",
+     "to": "permisos.rol",
+     "fromCard": "many",
+     "toCard": "one",
+     "label": "rol",
      "identifying": false
     }
    ]

@@ -9,7 +9,7 @@ tags: [plugins, calificaciones, reacciones, votos, metricas]
 Dos plugins hermanos, con el mismo DER: toda entidad puede ser calificada o reaccionar. Son la base de las métricas
 de calidad (promedios, reacciones más y menos usadas) y de los "likes" sin inventar un modelo nuevo.
 
-## Entidad `calificaciones` (tabla `calificaciones_calificaciones`)
+## Entidad `calificaciones` (tabla `com_calificaciones`)
 
 | Columna | Tipo | Qué es |
 |---|---|---|
@@ -23,7 +23,7 @@ de calidad (promedios, reacciones más y menos usadas) y de los "likes" sin inve
 - **No hay borrado**: una calificación se cambia (hasta 0, que es neutro) pero nunca se elimina (`DELETE` responde 400).
 - Fuera de rango: 400 con el detalle.
 
-## Entidad `reacciones` (tabla `reacciones_reacciones`)
+## Entidad `reacciones` (tabla `com_reacciones`)
 
 | Columna | Tipo | Qué es |
 |---|---|---|

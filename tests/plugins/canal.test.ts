@@ -5,7 +5,7 @@ import { assert, assertEquals } from "@std/assert";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { canalServer, type AdjuntoCanal, type MensajeCanal, type ReaccionCanal } from "@Jeff-Aporta/DER/src/03-plugins/canal/server.ts";
+import { canalServer, type AdjuntoCanal, type MensajeCanal, type ReaccionCanal } from "@Jeff-Aporta/DER/src/03-plugins/com-canal/server.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Sesión de bot sin JWT: la cabecera dice quién es. */

@@ -9,7 +9,7 @@ tags: [plugins, mensajes, comentarios, chat, hilo]
 El sistema de conversación transversal: comentarios, mensajes privados, reseñas o el detalle de un tiquete usan el mismo
 DER. Solo cambian el componente y las reglas del controlador; el modelo es uno.
 
-## Entidad `mensajes` (tabla `mensajes_mensajes`)
+## Entidad `mensajes` (tabla `com_mensajes`)
 
 | Columna | Tipo | Qué es |
 |---|---|---|
@@ -22,7 +22,7 @@ DER. Solo cambian el componente y las reglas del controlador; el modelo es uno.
 | `iusuario` | string 120 | quién lo escribió |
 | `qtotalrespuestas` | virtual | cuántas respuestas anidadas tiene |
 
-## Entidad `adjuntos` (tabla `mensajes_adjuntos`)
+## Entidad `adjuntos` (tabla `com_adjuntos`)
 
 `iadjunto` (uuid, pk), `nombre`, `mime`, `bytes`, `clave` (la clave en el almacén del consumidor, R2), `url`, `fhcre`,
 `iusuario` y `jmeta`. Los bytes los mueve el almacén que vincula la API: el plugin solo guarda la ficha.

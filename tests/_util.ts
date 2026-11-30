@@ -4,7 +4,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type { D1Like, D1StatementLike } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer, type Database, type Router, type ServerController, type ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { identityServer, type IdentityConfig, type LoginResult, permissionsServer, type PermissionsConfig } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { identityServer, type IdentityConfig, type LoginResult, permisosServer, type PermisosConfig } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 
 /** Elemento `i` de un arreglo, o falla el test si no existe (tipado sin `undefined`). */
 export function at<T>(list: readonly T[], i: number): T {
@@ -22,14 +22,14 @@ export function identityCfg(extra: Partial<IdentityConfig> = {}): IdentityConfig
 }
 
 /**
- * API de prueba con los plugins JSON: `identity` (si `cfg.identity`) y `permissions` (si `cfg.permissions`). Las puertas
+ * API de prueba con los plugins JSON: `identity` (si `cfg.identity`) y `permisos` (si `cfg.permisos`). Las puertas
  * del registro global se limpian antes (son un singleton compartido por todos los tests): `cerrar()` las limpia de nuevo.
  */
-export async function apiConPlugins(db: Database, controllers: ServerController<any>[], cfg: { identity?: IdentityConfig | undefined; permissions?: PermissionsConfig | undefined; env?: Record<string, string> | undefined }, basePath = "/api") {
+export async function apiConPlugins(db: Database, controllers: ServerController<any>[], cfg: { identity?: IdentityConfig | undefined; permisos?: PermisosConfig | undefined; env?: Record<string, string> | undefined }, basePath = "/api") {
   registry.secure(null);
   const plugins: ServerPlugin[] = [];
   const auth = cfg.identity ? createServer(identityServer, { db, cfg: cfg.identity, env: cfg.env }) : null;
-  const permisos = cfg.permissions ? createServer(permissionsServer, { db, cfg: cfg.permissions, env: cfg.env }) : null;
+  const permisos = cfg.permisos ? createServer(permisosServer, { db, cfg: cfg.permisos, env: cfg.env }) : null;
   if (auth) plugins.push(auth);
   if (permisos) plugins.push(permisos);
   const router = createRouter(controllers, { basePath, plugins });

@@ -1,6 +1,6 @@
 # Skill: reportes
 
-[← temario](README.md) · referencia: `docs/050-Plugins/150-Reportes.md` · relacionadas: [errores.md](errores.md) (el hermano para bugs de la app), [atencion.md](atencion.md), [crm.md](crm.md), [archivos.md](archivos.md)
+[← temario](README.md) · referencia: `docs/050-Plugins/150-Reportes.md` · relacionadas: [errores.md](errores.md) (el hermano para bugs de la app), [atencion.md](atencion.md), [inventario](../docs/050-Plugins/inventario.md), [archivos.md](archivos.md)
 
 ## Cuando usarla
 
@@ -20,7 +20,7 @@ Cualquier persona marca un error sobre **cualquier cosa** del sistema (un mensaj
 
 Se decidió un plugin hermano (no extender `errores`) porque `errores` reporta bugs de la app con HTML/capturas y se borra al resolver, sin inquilino.
 
-## Tabla `reportes_reportes` (`exposed: false`)
+## Tabla `ops_reportes` (`exposed: false`)
 
 `id`, `iempresa`, `origin`, `idorigin`, `ambito`, `tipo` (error, redaccion, dato, sugerencia o libre), `motivo`, `correccion` (sugerida), `severidad`, `jcontexto` (snapshot: el texto citado…), `autor`, `estado` (pendiente → en_proceso → aplicada \| descartada), `atendido_por`, `ftoma`, `javance` (bitácora), `iaplicador`, `resultado` (nota de cierre), `fhcre`, `fhcierre`.
 

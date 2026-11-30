@@ -1,6 +1,6 @@
 # Skill: plugins JSON (createClient / createServer, paths, puertas)
 
-[← temario](README.md) · referencia: `docs/050-Plugins/010-Seguridad.md` · entidades concretas: [identity.md](identity.md), [permissions.md](permissions.md)
+[← temario](README.md) · referencia: `docs/050-Plugins/010-Seguridad.md` · entidades concretas: [identity.md](identity.md), [permisos.md](permisos.md)
 
 ## Anatomía
 
@@ -17,11 +17,11 @@ export const miPlugin: PluginDef = {
   entities: {
     cosas: {
       singular: "cosa", plural: "cosas", schema: { columns: { ... } },
-      exposed: true,            // ¿se publica por API?           (explícito)
-      administrable: true,      // ¿admite escrituras por CRUD?   (explícito; false = solo lectura)
-      security: true,
+      exposed,                 // ¿se publica por API?           (explícito; bandera)
+      administrable,           // ¿admite escrituras por CRUD?   (explícito; false = solo lectura)
+      security,
       paths: {                  // irregulares DE LA ENTIDAD
-        activar:  { method: "POST", path: "activar", prefix: "singular", pks: true, security: "protected" },   // cosa/{id}/activar
+        activar:  { method: "POST", path: "activar", prefix: "singular", pks, security: "protected" },   // cosa/{id}/activar
         resumen:  { method: "GET",  path: "resumen" },                                                            // cosas/resumen (prefix plural por defecto)
       },
     },
@@ -41,6 +41,21 @@ export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
 
 - `ops` de un path son funciones con `this` = el plugin armado; quedan como métodos (`auth.login(...)`). Pueden ser de cliente (en `index.ts`) o de server (en `server.ts`).
 - Lo transversal de la entidad va a la `Entity`; lo demás (`hidden`, `actions`, `expose`, `sse`, handlers) a la config del `ServerController`.
+- **Las banderas** (`exposed`, `administrable`, `security`, `pks`, `pk`, `unique`, `autoincrement`, `virtual`, `listar`) son constantes `true` de
+  `src/00-common/banderas.ts`, importadas por su nombre y usadas con la propiedad abreviada (`{ type: "string", pk, listar }`).
+- **El listado lo marca cada columna** con `listar` (no hay `listColumns`): el orden es el de declaración de las columnas
+  marcadas; con `orden` (posición en la lista, desde 1) una columna se mueve de sitio. Sin ninguna columna marcada se
+  listan todas las persistidas.
+- **La tabla lleva el prefijo de su dominio**: `id_roles`, `com_mensajes`, `pag_intentos`, `ops_tks`, `dat_archivos`,
+  `sis_apps`. La carpeta del plugin también (`id-permisos`, `com-mensajes`…): al ordenar la base, cada dominio cae junto.
+- **La tabla se infiere del plural** (`cosas` → `cosas`; `canal/mensajes` → `canal_mensajes`): se escribe `table:`
+  cuando el nombre de la tabla NO es el del plural (que es el caso normal: el prefijo de dominio).
+- **El CRUD lo da el core**: crear, leer, listar, actualizar y borrar salen de la entidad (rutas singular/plural
+  inferidas). Un plugin **no** vuelve a escribir esas acciones: lo que sobra del CRUD se resuelve con ganchos
+  `pre*`/`post*` (y `actions`) del controller, y lo que es procedimiento de dominio va en un `path` propio
+  (`publicar`, `calificar`, `resumen`…). Ejemplo: el `tks` no repite el alta — el `POST tk` del core ya pone los
+  defaults con su `prePost`.
+
 
 ## Armar
 
@@ -113,3 +128,59 @@ La caducidad se guarda en el metadato `der-expira` (epoch en segundos). Al bajar
 ## Auditoría
 
 Entidad con dueño: `...COLUMNAS_AUDITORIA` en sus columnas (`propietario_tipo`, `propietario`, `apporigin`, `iporigin`, `fhcre`, `fhmod`), `selloAlta(ctx, { apporigin, pagina, ip })` al crear y `selloCambio()` al modificar. La IP real sale de `ipReal(plugin, req)`.
+
+
+## La frontera: qué es transversal y qué es de la app
+
+**DER = solo lo transversal.** Un plugin va en DER si lo usan **más de un negocio** y es **igual en todos** (el modelo,
+las rutas, el contrato). Lo que es de tu app (sus campos, sus estados, sus reglas, sus textos, sus datos) **no va en
+DER**: vive en el repo de la app.
+
+| Va en DER | Va en la app |
+|---|---|
+| el modelo de datos y sus rutas (con el mismo nombre, la misma forma de respuesta y de error) | los campos, estados, textos y reglas **de tu negocio** |
+| el contrato (`GET contratos`) y el WebSocket (los mismos eventos en los dos lados) | la lógica de tu negocio (el precio, el cobro, el despacho) |
+| los permisos: el catálogo de acciones, la matriz y la puerta | los datos de tu negocio (tus clientes, tus pedidos) |
+| las reglas que son de todos (la regla de cierre del tiquete, la expiración de un enlace) | el **qué** de tu negocio (un tipo de tiquete, un estado de factura) |
+
+**Cómo extiende un plugin lo que es tuyo** (para que lo particular calce sin tocar DER):
+
+| Punto de extensión | Para qué |
+|---|---|
+| `cfg` (validado con Zod) | los parámetros que cambian por negocio (los estados de cierre, los tipos, los canales, la TTL) |
+| `jdata` / `datos` (columna JSON) | los campos extra de tu entidad, sin tocar el esquema |
+| `hooks.pre*` / `post*` del controller | lo que pasa antes o después de un `post`/`put`/`delete` |
+| `actions` del controller | cambiar el comportamiento de una acción del CRUD (por ejemplo, la baja lógica) |
+| `services` | lo que el plugin NO puede hacer solo: el almacén de bytes, el contexto de la empresa, el LLM, el login |
+| `paths` propios del plugin | los procedimientos que son de todos (asignar, adoptar, cambiar estado, clasificar) |
+
+**Ejemplo**: el tiquete trae `tipo` + `datos` (los campos del tipo los declara el catálogo de la empresa, en JSON) y
+`cfg.tipos`; un restaurante NO necesita un plugin propio: declara su tipo `pedido` con `direccion` y `platos` y lo usa.
+En cambio, "el precio de un pedido se calcula con el IVA del producto" es de la app: va en su propio controller, con un
+`pre*` del tiquete si hace falta.
+
+**Cero redundancia**: si dos plugins hacen lo mismo, se fusionan en la forma más general (un solo tiquete, un solo
+sistema de permisos). Si un plugin es de una sola app, sale de DER a la app (con su brief).
+
+## Los prefijos de dominio
+
+| Prefijo | Dominio | Plugins |
+|---|---|---|
+| `id-` | identidad y acceso | `id-identity`, `id-permisos` |
+| `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion`, `com-canal`, `com-canal-vps` |
+| `pag-` | pagos | `pag-pagos` |
+| `ops-` | operación y soporte | `ops-tks`, `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
+| `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-url` |
+| `sis-` | sistema | `sis-apps`, `sis-voz`, `sis-websocket` |
+
+Las tablas llevan el mismo prefijo con `_`. Los nombres viejos se renombran solos al sembrar (idempotente); para una base
+que no se siembra: `deno task tablas:renombrar -- --sqlite=...`.
+
+## Compartir por endpoint (`/cdn/`)
+
+Un server que comparte expone `/cdn/<prefijo>/<ruta>` con el plugin `dat-cdn`: otras apps importan sus módulos por URL
+(`await import(...)`) sin que el repo tenga que ser público. Ver [cdn.md](cdn.md).
+
+```ts
+const cdn = createServer(cdnServer, { db, cfg: { carpetas: [{ ruta: "dist/cdn/mi-app" }] }, services: { almacen } });
+```

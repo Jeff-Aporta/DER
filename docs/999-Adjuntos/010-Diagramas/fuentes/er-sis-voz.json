@@ -1,0 +1,54 @@
+{
+ "slug": "er-sis-voz",
+ "module": "DER",
+ "tag": "iswc-er-diagram",
+ "script": "diagrams/er-diagram.min.js",
+ "attrs": {
+  "diagram-style": "insoft"
+ },
+ "payload": {
+  "erDiagram": {
+   "direction": "LR",
+   "ratio": 1.4,
+   "entities": [
+    {
+     "id": "voz.app",
+     "name": "voz/app",
+     "attributes": [
+      {
+       "name": "iapp",
+       "type": "varchar(60)",
+       "key": "PK"
+      },
+      {
+       "name": "motor",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "voz",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "perfil",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "idioma",
+       "type": "varchar(10)"
+      },
+      {
+       "name": "tono",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "activa",
+       "type": "bool"
+      }
+     ]
+    }
+   ],
+   "relations": [],
+   "title": "Voz"
+  }
+ }
+}

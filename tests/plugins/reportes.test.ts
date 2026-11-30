@@ -1,5 +1,5 @@
 /**
- * El plugin de reportes en DOS motores (SQLite y PGlite) con identidad y CRM reales: cualquiera reporta sobre cualquier
+ * El plugin de reportes en DOS motores (SQLite y PGlite) con identidad y contexto reales: cualquiera reporta sobre cualquier
  * origen, solo el rol auditor atiende, la toma es atómica (carrera de dos agentes), bitácora, soltar, cerrar conserva la
  * fila con quién la cerró, y nada cruza empresas ni ámbitos.
  */
@@ -8,36 +8,42 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
-import { CABECERA_EMPRESA, crearCrm, crearReportes, identityServer, type LoginCrmResult, type Reporte } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { crearReportes, identityServer, type Reporte } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import { call, identityCfg } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 const MOTORES = [["sqlite", () => sqliteDatabase()], ["pglite", () => pgliteDatabase()]] as const;
 const CLAVE = "clave-segura-123";
+/** Empresa y rol de cada usuario de la prueba (el consumidor resuelve el contexto). */
+const EMPRESAS: Record<string, { empresa: string; rol: string }> = {};
+/** El rol con el que entra cada usuario. */
+const ROLES: Record<string, string> = { ana: "agente", aud: "auditor", aud2: "auditor", zed: "auditor" };
 
 async function montar(fabrica: () => ReturnType<typeof sqliteDatabase>) {
   registry.secure(null);
   const db = fabrica();
   const avisos: Reporte[] = [];
   const auth = createServer(identityServer, { db, cfg: identityCfg() });
-  const crm = crearCrm({ db, cfg: { empresas: [{ iempresa: "acme", nombre: "Acme", miembros: [{ iusuario: "ana", rol: "agente" }, { iusuario: "aud", rol: "auditor" }, { iusuario: "aud2", rol: "auditor" }] }, { iempresa: "zeta", nombre: "Zeta", miembros: [{ iusuario: "zed", rol: "auditor" }] }] }, services: { login: (i: { usuario: string; password: string }, req?: Request) => (auth as unknown as { login(i: unknown, r?: Request): Promise<never> }).login(i, req) } });
   const rep = crearReportes({
     db,
     cfg: { tomaMin: 60 },
     services: {
-      contexto: async (req: Request, sesion: { id?: string } | null | undefined) => {
-        const c = await crm.contexto(String(sesion?.id), req.headers.get(CABECERA_EMPRESA));
-        return { iusuario: c.iusuario, iempresa: c.iempresa, rol: c.rol };
+      contexto: (_req: Request, sesion: { id?: string } | null | undefined) => {
+        const iusuario = String(sesion?.id ?? "");
+        return Promise.resolve({ iusuario, iempresa: EMPRESAS[iusuario]?.empresa ?? "", rol: EMPRESAS[iusuario]?.rol ?? "agente" });
       },
       alReportar: (r: Reporte) => {
         avisos.push(r);
       },
     },
   });
-  const router = createRouter([], { basePath: "/api", plugins: [auth, crm, rep] });
+  const router = createRouter([], { basePath: "/api", plugins: [auth, rep] });
   await router.seed();
   const usuarios = auth.controllers["usuarios"]!;
   for (const u of ["ana", "aud", "aud2", "zed"]) await usuarios.post(usuarios.pojo({ iusuario: u, password: CLAVE }));
-  const entrar = async (usuario: string, empresa: string) => ((await call(router, "POST", "crm/login", { body: { empresa, usuario, password: CLAVE } })).data as LoginCrmResult).token;
+  const entrar = async (usuario: string, empresa: string) => {
+    EMPRESAS[usuario] = { empresa, rol: ROLES[usuario] ?? "agente" };
+    return ((await call(router, "POST", "usuarios/login", { body: { usuario, password: CLAVE } })).data as { token: string }).token;
+  };
   return { router, rep, avisos, entrar, cerrar: async () => { registry.secure(null); await db.destroy(); } };
 }
 

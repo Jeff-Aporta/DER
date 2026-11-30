@@ -63,7 +63,7 @@ Reglas de la traducción:
 | --- | --- |
 | `kind: "one"` (N:1) | `fromCard: "many"`, `toCard: "one"` |
 | `kind: "many"` (1:N) | `fromCard: "one"`, `toCard: "many"` |
-| columna `pk: true` | atributo con `key: "PK"` |
+| columna `pk` | atributo con `key: "PK"` |
 | columna local de `on` | atributo con `key: "FK"` |
 | relación en `propagations` | `dashStyle: "dashed"` (ER) y `kind: "dependency"` (clases), etiqueta «propaga» |
 | `nullableCards: true` + FK nullable | `zeroOrOne` / `zeroOrMany` |

@@ -9,22 +9,24 @@ tags: [objetos, pojo, zod]
 ## Schema JSON
 
 ```ts
+import { autoincrement, pk, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+
 export const ProductoSchema = defineSchema({
   columns: {
-    iproducto: { type: "int", pk: true, autoincrement: true },
+    iproducto: { type: "int", pk, autoincrement },
     nombre:    { type: "string", length: 100, nullable: false },
     precio:    { type: "decimal", precision: 12, scale: 2, nullable: false },
     tipo:      { type: "string", enum: ["fisico", "digital"], default: "fisico" },
     creado:    { type: "datetime", default: { sql: "CURRENT_TIMESTAMP" } },
     jconfig:   { type: "json", zod: ZProductoCfg },   // json con molde Zod
     meta:      { type: "json" },                     // json libre
-    total:     { type: "float", virtual: true },     // la calcula el server
+    total:     { type: "float", virtual },           // la calcula el server
   },
   relations: {
     categoria: { kind: "one",  target: "categoria", on: { icategoria: "icategoria" } },
     lineas:    { kind: "many", target: "pedido/linea", on: { iproducto: "iproducto" } },
   },
-  primaryKey: ["iproducto"], // opcional: orden explícito; si no, las columnas con pk:true en orden
+  primaryKey: ["iproducto"], // opcional: orden explícito; si no, las columnas con pk en orden
   put: "insert",             // opcional: cómo aplica el PUT singular el cuerpo (insert | insertIgnore | update | replace)
 });
 ```
@@ -50,7 +52,9 @@ export const ProductoSchema = defineSchema({
 
 **Fechas siempre ISO 8601.** Una `datetime` entra como `Date`, epoch o texto ISO (`2024-02-29T05:00:00-05:00`, `2024-02-29 10:00`, `2024-02-29`); cualquier otro formato (`29/02/2024`, `Feb 29`) es `null` y Zod lo rechaza. Un texto **sin zona se lee como UTC**, nunca con la zona del proceso. Se almacena y se transporta en UTC (`…Z`; en MySQL/MSSQL como `datetime` naive en UTC, y al leer se devuelve con la `Z`), así cambiar el país o la zona horaria del servidor o del cliente nunca corre los datos: la zona se aplica solo al mostrar (`toLocaleString`, `Intl`). `date` (`YYYY-MM-DD`) y `time` (`HH:MM:SS`) no llevan zona por diseño.
 
-Opciones: `pk`, `autoincrement` (solo pk entera; en SQLite exige pk única), `sequence`, `nullable` (default `true`, salvo las pk), `length`, `precision`/`scale`, `unique`, `default` (literal o `{ sql }`), `enum`, `virtual`, `zod` (refina el tipo; en `json` es su molde).
+Opciones: `pk`, `autoincrement` (solo pk entera; en SQLite exige pk única), `sequence`, `nullable` (default `true`, salvo las pk), `length`, `precision`/`scale`, `unique`, `default` (literal o `{ sql }`), `enum`, `virtual`, `zod` (refina el tipo; en `json` es su molde), `listar` (la columna sale en `list()`) y `orden` (su posición en esa lista, contada desde 1).
+
+Las que se activan (`pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`) se escriben con la constante `true` de `src/00-common/banderas.ts` y la **propiedad abreviada**: `{ type: "int", pk, autoincrement }`.
 
 ### Relaciones (`RelationDef`)
 

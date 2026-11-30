@@ -1,0 +1,46 @@
+/**
+ * Banderas: constantes `true` de las propiedades booleanas de una definición que se activan.
+ *
+ * Se usan con la propiedad abreviada del objeto (sin función helper y sin repetir el `true`):
+ *
+ * ```ts
+ * import { listar, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+ *
+ * const ProductoSchema = defineSchema({
+ *   columns: {
+ *     iproducto: { type: "int", pk, autoincrement, listar },
+ *     nombre: { type: "string", length: 100, nullable: false, listar },
+ *     creado: { type: "datetime", nullable: false, listar },
+ *   },
+ * });
+ * ```
+ *
+ * Regla: lo que vale `false` NO se escribe si el valor por defecto del sistema es `false` (lo que no está, no
+ * está); sólo se escribe `false` cuando el defecto es `true` (por ejemplo `nullable: false`, porque lo
+ * normal es que la columna acepte nulos). `default: true` NO es una bandera: es el valor por defecto de la
+ * columna.
+ *
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/objetos.md
+ */
+
+/** La columna forma parte de la llave primaria. */
+export const pk = true;
+/** La columna es única. */
+export const unique = true;
+/** La pk la genera el motor (identity/autoIncrement): sólo en pks enteras. */
+export const autoincrement = true;
+/** La columna no se persiste: la calcula el server (`computed`). */
+export const virtual = true;
+/** La columna se llena al insertar (secuencia). */
+export const sequence = true;
+/** La columna sale en `list()` (el listado se infiere de las que lo marcan). */
+export const listar = true;
+/** La entidad se publica por API. */
+export const exposed = true;
+/** La entidad admite escrituras por el CRUD. */
+export const administrable = true;
+/** La entidad o la ruta exigen sesión (y permisos). */
+export const security = true;
+/** La ruta lleva las pks de la entidad (`singular/{pks}/…`). */
+export const pks = true;

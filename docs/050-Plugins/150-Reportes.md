@@ -11,7 +11,7 @@ corta en la skill [`skills/reportes.md`](../../skills/reportes.md).
 
 ## Modelo
 
-Una tabla, `reportes_reportes`: `iempresa`, `origin` + `idorigin` (qué se reporta, sin FK), `ambito` (bot, canal,
+Una tabla, `ops_reportes`: `iempresa`, `origin` + `idorigin` (qué se reporta, sin FK), `ambito` (bot, canal,
 módulo), `tipo`, `motivo`, `correccion` sugerida, `jcontexto`, `autor`, `estado`, `atendido_por`, `javance` (bitácora),
 `iaplicador`, `resultado` y fechas.
 

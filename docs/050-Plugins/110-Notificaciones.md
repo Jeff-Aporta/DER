@@ -11,8 +11,8 @@ skill [`skills/notificaciones.md`](../../skills/notificaciones.md).
 
 ## Modelo
 
-- `notificaciones_notificaciones`: una fila por destinatario. `iusuario = "*"` = para todos (una sola fila).
-- `notificaciones_lecturas`: quién leyó cada notificación `*` (PK `inotificacion + iusuario`).
+- `com_notificaciones`: una fila por destinatario. `iusuario = "*"` = para todos (una sola fila).
+- `com_lecturas`: quién leyó cada notificación `*` (PK `inotificacion + iusuario`).
 - Relación libre con la entidad de origen: `tdespacio` + `iref` (como mensajes y reacciones). `enlace` lo
   interpreta el front.
 - Ninguna de las dos tablas se publica por CRUD (`exposed: false`): solo las rutas irregulares, que usan la sesión.
@@ -32,15 +32,15 @@ Para APIs con rutas y sesión propias, `crearNotificaciones({ db, services })` d
 
 ## Actor y push
 
-`iactor`/`actor` = quién lo hizo (avatar y nombre; nadie se notifica a sí mismo). `notificaciones_suscripciones`
+`iactor`/`actor` = quién lo hizo (avatar y nombre; nadie se notifica a sí mismo). `com_suscripciones`
 guarda los dispositivos (`webpush` con VAPID, `fcm` con Capacitor); `services.enviarPush` hace el envío real y una
 respuesta «caducada» desactiva la suscripción. Detalle en la skill.
 
 ## La campana (notificación por usuario)
 
-Lo de arriba difunde a todos. La **campana** es lo contrario: una fila por usuario (`notificaciones_avisos`), con su
+Lo de arriba difunde a todos. La **campana** es lo contrario: una fila por usuario (`com_avisos`), con su
 lectura propia (`leida_en`), su empresa/app, su origen (`tiquete`/`pago`/`error`/`mensaje`/`sistema`), su prioridad y
-sus datos libres; las preferencias van en `notificaciones_preferencias` (por usuario y canal).
+sus datos libres; las preferencias van en `com_preferencias` (por usuario y canal).
 
 - **Listado por cursor**: `GET notificaciones/avisos` (los más recientes primero; `cursor` opaco, `limite`,
   `noLeidas=1`, `origen`, `tipo`), `GET notificaciones/avisos/contador` y `GET notificaciones/avisos/resumen`

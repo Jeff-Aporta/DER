@@ -1,0 +1,248 @@
+/**
+ * Plugin de tiquetes (tks): EL tiquete transversal de DER. Un solo concepto para el trabajo que resuelve una persona
+ * y para el trabajo que pide un negocio:
+ *
+ *   ops_tks_tipos    (iempresa, tipo, nombre, descripcion, estados, cierran, campos, bactivo, fhcre, fhact)
+ *   ops_tks          (id, iempresa, tipo, estado, titulo, contenido, jtodo, datos, prioridad, fcha, fchaFin, bfinalizado, fhcre, fhact, bactivo, iusuario, iusuarioAsignado, jasignados, ichat, iexterno)
+ *   ops_tks_eventos  (id, iempresa, itk, clase, estadoAnterior, estado, iusuario, texto, datos, fhcre)
+ *
+ * El CRUD lo da el core (`POST tk`, `GET tk/{id}`, `PUT tk/{id}`, `DELETE tk/{id}`, `GET tks`, `GET tks?q=`); el plugin
+ * solo anade los PROCEDIMIENTOS: el tablero de lo que ve la sesion, el catalogo de tipos, el historial, la asignacion,
+ * la adopcion, el cambio de estado, el comentario, la consulta por conversacion y la clasificacion de reportes.
+ *
+ * ```ts
+ * const tks = createClient(tksPlugin, { baseUrl: "/api", headers: auth.headers });
+ * const tk = await tks.controllers.tks.post({ titulo: "Arreglar el login", contenido: "#42" });
+ * await tks.mis();
+ * ```
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/tks.md
+ */
+import { administrable, exposed, listar, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { type ChatTks, type Clasificacion, type ClasificarInput, type ComentarInput, type EstadoInput, type EventoTk, type ListaFiltros, type PaginaTks, type Tk, type TipoTkFila, type TipoTkInput, ZAsignar, ZClasificar, ZComentar, ZEstado, ZTipoCatalogoTk } from "@Jeff-Aporta/DER/src/03-plugins/ops-tks/schemas.ts";
+
+export * from "@Jeff-Aporta/DER/src/03-plugins/ops-tks/schemas.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/ops-tks/clasificacion.ts";
+
+/** Quita las claves vacias (una query `?x=undefined` romperia el filtro) y vuelve texto el resto. */
+function limpio(q: object | undefined): Record<string, string> | undefined {
+  if (!q) return undefined;
+  const e = Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== "");
+  return e.length ? Object.fromEntries(e.map(([k, v]) => [k, String(v)])) : undefined;
+}
+
+/** La puerta de las entidades auxiliares de tks: no se publican por CRUD (el plugin las sirve por sus rutas). */
+const base = { exposed: false, administrable: false, security } as const;
+
+/** JSON transversal de tiquetes: la entidad `tks` (con su CRUD del core) y los procedimientos del tablero. */
+export const tksPlugin: PluginDef = {
+  name: "tks",
+  entities: {
+    tks: {
+      name: "tks.tk",
+      singular: "tk",
+      plural: "tks",
+      table: "ops_tks",
+      exposed,
+      administrable,
+      security,
+      schema: {
+        columns: {
+          id: { type: "string", pk, length: 40, sequence: { name: "ops_tks_id", start: 1, increment: 1, base: 36, as: "string", mayus: true, pattern: "{n:6}" }, listar },
+          iempresa: { type: "string", length: 40, listar },
+          tipo: { type: "string", length: 40, nullable: false, default: "GENERAL", listar },
+          estado: { type: "string", length: 40, nullable: false, default: "POR_HACER", listar },
+          titulo: { type: "string", length: 300, listar },
+          contenido: { type: "text" },
+          jtodo: { type: "json" },
+          datos: { type: "json" },
+          prioridad: { type: "string", length: 40, nullable: false, default: "MEDIA", listar },
+          fcha: { type: "datetime" },
+          fchaFin: { type: "datetime" },
+          bfinalizado: { type: "bool", default: false, listar },
+          fhcre: { type: "datetime", listar },
+          fhact: { type: "datetime" },
+          bactivo: { type: "bool", default: true, listar },
+          iusuario: { type: "string", length: 120, listar },
+          iusuarioAsignado: { type: "string", length: 120, listar },
+          jasignados: { type: "json" },
+          ichat: { type: "string", length: 40, listar },
+          iexterno: { type: "string", length: 200, listar },
+          qtotalmensajes: { type: "int", virtual },
+          qcalificacion: { type: "float", virtual },
+        },
+      },
+    },
+    tipos: {
+      name: "tks.tipo",
+      singular: "tks/tipo",
+      plural: "tks/tipos",
+      table: "ops_tks_tipos",
+      ...base,
+      schema: {
+        columns: {
+          iempresa: { type: "string", pk, length: 40, listar },
+          tipo: { type: "string", pk, length: 40, listar },
+          nombre: { type: "string", length: 160, nullable: false, listar },
+          descripcion: { type: "text" },
+          estados: { type: "json" },
+          cierran: { type: "json" },
+          campos: { type: "json" },
+          bactivo: { type: "bool", default: true, listar },
+          fhcre: { type: "datetime", listar },
+          fhact: { type: "datetime" },
+        },
+      },
+    },
+    eventos: {
+      name: "tks.evento",
+      singular: "tks/evento",
+      plural: "tks/eventos",
+      table: "ops_tks_eventos",
+      ...base,
+      schema: {
+        columns: {
+          id: { type: "string", pk, length: 40, listar },
+          iempresa: { type: "string", length: 40, listar },
+          itk: { type: "string", length: 40, nullable: false, listar },
+          clase: { type: "string", length: 40, nullable: false, listar },
+          estadoAnterior: { type: "string", length: 40 },
+          estado: { type: "string", length: 40, listar },
+          iusuario: { type: "string", length: 120 },
+          texto: { type: "text" },
+          datos: { type: "json" },
+          fhcre: { type: "datetime", nullable: false, listar },
+        },
+      },
+    },
+  },
+  irregularPaths: {
+    mis: {
+      method: "GET",
+      path: "tks/mis",
+      security: "protected",
+      returns: "json",
+      ops: {
+        /** `GET tks/mis`: los tks que la sesion puede ver (creador, asignados por usuario, rol o grupo). */
+        mis(this: ClientPlugin, filtros?: ListaFiltros): Promise<PaginaTks> {
+          return this.call<PaginaTks>("mis", limpio(filtros));
+        },
+      },
+    },
+    catalogo: {
+      method: "GET",
+      path: "tks/catalogo",
+      security: "protected",
+      returns: "json",
+      ops: {
+        /** `GET tks/catalogo`: los tipos de la empresa con sus estados y sus campos (lo declarativo). */
+        catalogo(this: ClientPlugin): Promise<TipoTkFila[]> {
+          return this.call<TipoTkFila[]>("catalogo");
+        },
+      },
+    },
+    tipo: {
+      method: "PUT",
+      path: "tks/catalogo/{tipo}",
+      security: "protected",
+      zod: ZTipoCatalogoTk,
+      returns: "json",
+      ops: {
+        /** `PUT tks/catalogo/{tipo}`: define o cambia un tipo de la empresa sin tocar codigo. */
+        tipo(this: ClientPlugin, tipo: string, input: TipoTkInput): Promise<TipoTkFila> {
+          return this.call<TipoTkFila>("tipo", input, { tipo });
+        },
+      },
+    },
+    historial: {
+      method: "GET",
+      path: "tk/{id}/historial",
+      security: "protected",
+      returns: "json",
+      ops: {
+        /** `GET tks/{id}/historial`: los eventos del tk (alta, asignacion, estado, comentario, baja), en orden de llegada. */
+        historial(this: ClientPlugin, id: string): Promise<{ tk: Tk; eventos: EventoTk[] }> {
+          return this.call<{ tk: Tk; eventos: EventoTk[] }>("historial", undefined, { id });
+        },
+      },
+    },
+    asignacion: {
+      method: "POST",
+      path: "tk/{id}/asignacion",
+      security: "protected",
+      zod: ZAsignar,
+      returns: "json",
+      ops: {
+        /** `POST tks/{id}/asignacion`: le pone responsable y lo pasa a `ASIGNADO` si estaba en `POR_HACER`. */
+        asignacion(this: ClientPlugin, id: string, input: { iusuarioAsignado: string; nota?: string | null | undefined }): Promise<Tk> {
+          return this.call<Tk>("asignacion", input, { id });
+        },
+      },
+    },
+    adopcion: {
+      method: "POST",
+      path: "tk/{id}/adopcion",
+      security: "protected",
+      returns: "json",
+      ops: {
+        /** `POST tks/{id}/adopcion`: el usuario de la sesion toma el tk (sin responsable o ya suyo). */
+        adopcion(this: ClientPlugin, id: string): Promise<Tk> {
+          return this.call<Tk>("adopcion", undefined, { id });
+        },
+      },
+    },
+    estado: {
+      method: "POST",
+      path: "tk/{id}/estado",
+      security: "protected",
+      zod: ZEstado,
+      returns: "json",
+      ops: {
+        /** `POST tks/{id}/estado`: mueve el tk por la maquina de estados y deja el comentario en el historial. */
+        estado(this: ClientPlugin, id: string, input: EstadoInput): Promise<Tk> {
+          return this.call<Tk>("estado", input, { id });
+        },
+      },
+    },
+    comentario: {
+      method: "POST",
+      path: "tk/{id}/comentario",
+      security: "protected",
+      zod: ZComentar,
+      returns: "json",
+      ops: {
+        /** `POST tks/{id}/comentario`: agrega un comentario al historial. */
+        comentario(this: ClientPlugin, id: string, input: ComentarInput): Promise<{ evento: EventoTk }> {
+          return this.call<{ evento: EventoTk }>("comentario", input, { id });
+        },
+      },
+    },
+    chat: {
+      method: "GET",
+      path: "tks/chat",
+      security: "protected",
+      returns: "json",
+      ops: {
+        /** `GET tks/chat?ichat=`: los tks de esa conversacion, el mas reciente primero. */
+        chat(this: ClientPlugin, ichat: string): Promise<ChatTks> {
+          return this.call<ChatTks>("chat", { ichat });
+        },
+      },
+    },
+    clasificar: {
+      method: "POST",
+      path: "tks/clasificar",
+      security: "protected",
+      zod: ZClasificar,
+      returns: "json",
+      ops: {
+        /** `POST tks/clasificar`: decide TIQUETE vs ERROR del sistema y crea lo que corresponda (el bot la llama). */
+        clasificar(this: ClientPlugin, input: ClasificarInput): Promise<Clasificacion> {
+          return this.call<Clasificacion>("clasificar", input);
+        },
+      },
+    },
+  },
+};

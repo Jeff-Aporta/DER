@@ -1,0 +1,38 @@
+{
+ "slug": "er-ops-penalizaciones",
+ "module": "DER",
+ "tag": "iswc-er-diagram",
+ "script": "diagrams/er-diagram.min.js",
+ "attrs": {
+  "diagram-style": "insoft"
+ },
+ "payload": {
+  "erDiagram": {
+   "direction": "LR",
+   "ratio": 1.4,
+   "entities": [
+    {
+     "id": "penalizaciones.penalizacion",
+     "name": "penalizacion",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(200)",
+       "key": "PK"
+      },
+      {
+       "name": "intentos",
+       "type": "json"
+      },
+      {
+       "name": "fhmod",
+       "type": "datetime"
+      }
+     ]
+    }
+   ],
+   "relations": [],
+   "title": "Penalizaciones"
+  }
+ }
+}

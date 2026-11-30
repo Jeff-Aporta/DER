@@ -14,8 +14,8 @@ El plugin trabaja con **dos conexiones**:
 
 | Base | Dónde se configura | Qué guarda | Entorno |
 |---|---|---|---|
-| **Base de embeddings** (SQLite propia) | `cfg.db` o `cfg.ruta` (p. ej. `datos/embeddings.sqlite`). Sin ruta: `:memory:`, para tests | `embeddings_cache`, `embeddings_proyecciones`, `embeddings_contadores`, `embeddings_cursores` | Lo **embebido**: vectores, huellas, proyecciones, contadores y cursores. Es reemplazable: si se borra el archivo, se recalcula llamando al modelo |
-| **Base principal** (`db` de `createServer`) | La misma del CRM | `embeddings_usuarios` | La **sólida**: empresas, usuarios, contactos, chats... y el perfil embebido de cada usuario, que NO caduca |
+| **Base de embeddings** (SQLite propia) | `cfg.db` o `cfg.ruta` (p. ej. `datos/embeddings.sqlite`). Sin ruta: `:memory:`, para tests | `dat_embeddings_cache`, `dat_embeddings_proyecciones`, `dat_embeddings_contadores`, `dat_embeddings_cursores` | Lo **embebido**: vectores, huellas, proyecciones, contadores y cursores. Es reemplazable: si se borra el archivo, se recalcula llamando al modelo |
+| **Base principal** (`db` de `createServer`) | La misma del CRM | `dat_embeddings_usuarios` | La **sólida**: empresas, usuarios, contactos, chats... y el perfil embebido de cada usuario, que NO caduca |
 
 El plugin abre su propia conexión `node:sqlite` (`sqliteDatabase` de `src/02-controllers/server/sqlite.ts`; la **carpeta del archivo debe existir**, el plugin no importa `node:fs`) y monta allí los controllers de la caché (el `seed()` del router crea sus tablas en esa base, no en la principal). Si la base de embeddings es inyectable se pasa en `services.embeddingsDb` (tests y hosts con varias bases): `createServer(embeddingsServer, { db, cfg, services: { ai, embeddingsDb } })`.
 
@@ -25,17 +25,17 @@ Las reglas de purga con `donde`/`huerfanos` cruzan con las **entidades de la bas
 
 | Tabla | Base | Clave en el plugin | Ruta (solo lectura) | Para qué |
 |---|---|---|---|---|
-| `embeddings_cache` | embeddings | `cache` | `embeddings/entrada(s)` | una fila por referencia y huella; `vector` oculto |
-| `embeddings_proyecciones` | embeddings | `proyecciones` | `embeddings/proyeccion(es)` | la reducción aplicada, para repetirla igual en las consultas |
-| `embeddings_contadores` | embeddings | `contadores` | `embeddings/contador(es)` | hits, misses y purgadas acumulados por modelo y referencia |
-| `embeddings_cursores` | embeddings | `cursores` | `embeddings/cursor(es)` | avance de la alimentación periódica |
-| `embeddings_usuarios` | **principal** | `usuarios` | `embeddings/usuario(s)` | perfil embebido del usuario: vector, dimensiones, modelo, preferencias y fechas |
+| `dat_embeddings_cache` | embeddings | `cache` | `embeddings/entrada(s)` | una fila por referencia y huella; `vector` oculto |
+| `dat_embeddings_proyecciones` | embeddings | `proyecciones` | `embeddings/proyeccion(es)` | la reducción aplicada, para repetirla igual en las consultas |
+| `dat_embeddings_contadores` | embeddings | `contadores` | `embeddings/contador(es)` | hits, misses y purgadas acumulados por modelo y referencia |
+| `dat_embeddings_cursores` | embeddings | `cursores` | `embeddings/cursor(es)` | avance de la alimentación periódica |
+| `dat_embeddings_usuarios` | **principal** | `usuarios` | `embeddings/usuario(s)` | perfil embebido del usuario: vector, dimensiones, modelo, preferencias y fechas |
 
 Columnas de la caché: `icache`, `huella` (SHA-256 del texto canónico), `modelo`, `dims`, `iproyeccion`, `tipo` (`documento` | `consulta`), `entidad` (plural; `*` si la consulta no tiene), `id` (vacío en consultas), `vector`, `bytes`, `hits`, `fultimohit`, `fcreado`. Modelo y dimensiones son columnas: no hay una tabla por modelo. El texto no se guarda.
 
 **Una fila por referencia.** Dos registros con el mismo texto cuestan una sola llamada al modelo, pero tienen una fila cada uno: así una regla por entidad borra exactamente lo suyo y no deja sin vector al otro. Un documento cuyo texto cambia pierde su fila anterior.
 
-Columnas de `embeddings_usuarios`: `iusuario` (pk, el mismo id de `usuarios`), `vector` (base64url — oculto por CRUD), `dims`, `modelo`, `preferencias` (JSON libre: categorías, productos, etc.), `fhactualizado` (última escritura del perfil) y `fhinteraccion` (última interacción del usuario; manda para la caducidad).
+Columnas de `dat_embeddings_usuarios`: `iusuario` (pk, el mismo id de `usuarios`), `vector` (base64url — oculto por CRUD), `dims`, `modelo`, `preferencias` (JSON libre: categorías, productos, etc.), `fhactualizado` (última escritura del perfil) y `fhinteraccion` (última interacción del usuario; manda para la caducidad).
 
 ## Tablas de tiempos de vida (TTL)
 
@@ -112,7 +112,7 @@ Por modelo, en `reduccion`:
 | `decimales` | 1 a 4 | 1-2: un byte por dimensión; 3-4: dos. Sin decimales, float32 |
 | `semilla` | entero | define la matriz |
 
-El vector se normaliza (L2), se proyecta, se normaliza otra vez y se redondea. La proyección queda en `embeddings_proyecciones` con un id derivado de sus parámetros; cada fila guarda `iproyeccion`, y documentos y consultas pasan por la misma función. Cambiar la reducción crea otra proyección: las filas viejas no se mezclan y el paso `obsoletas` las retira. Los perfiles de usuario guardan su vector en esa misma proyección (`dims` y `modelo` en la fila).
+El vector se normaliza (L2), se proyecta, se normaliza otra vez y se redondea. La proyección queda en `dat_embeddings_proyecciones` con un id derivado de sus parámetros; cada fila guarda `iproyeccion`, y documentos y consultas pasan por la misma función. Cambiar la reducción crea otra proyección: las filas viejas no se mezclan y el paso `obsoletas` las retira. Los perfiles de usuario guardan su vector en esa misma proyección (`dims` y `modelo` en la fila).
 
 **Sugerencia:** `{ "metodo": "aleatoria", "dims": 256, "decimales": 3 }`. Una fila de 1024 float32 ocupa 5462 caracteres; reducida, 683 (12.5 %). No uses 1 o 2 decimales con muchas dimensiones: los componentes de un vector unitario de 1024 rondan 0.03 y se perderían. La prueba del repo conserva el vecino más cercano en datos sintéticos; mide el recall con tus datos antes de activarla en producción.
 
@@ -170,8 +170,8 @@ En `api-crm` la base principal es `datos/crm.sqlite`; la caché va a su propio a
 
 ```ts
 // api-crm/src/app.ts (dentro de construirApp, junto a los demás createServer)
-import { workersAi } from "@Jeff-Aporta/DER/src/03-plugins/embeddings/proveedores.ts";
-import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/embeddings/server.ts";
+import { workersAi } from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/proveedores.ts";
+import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/server.ts";
 
 const emb = createServer(embeddingsServer, {
   db: op.db,                                   // base principal: empresas, usuarios, contactos...
@@ -189,7 +189,7 @@ const emb = createServer(embeddingsServer, {
 // añadirlo a la lista de plugins del router: plugins: [auth, permisos, ..., emb]
 ```
 
-Después de `await router.seed()` la caché queda en `datos/embeddings.sqlite` y `embeddings_usuarios` en `datos/crm.sqlite`. Si el CRM no tiene binding de Workers AI, inyecta tu proveedor HTTP en `services.ai`; sin proveedor, un hit de caché sigue sirviendo y `embeber` de un texto nuevo responde 503.
+Después de `await router.seed()` la caché queda en `datos/embeddings.sqlite` y `dat_embeddings_usuarios` en `datos/crm.sqlite`. Si el CRM no tiene binding de Workers AI, inyecta tu proveedor HTTP en `services.ai`; sin proveedor, un hit de caché sigue sirviendo y `embeber` de un texto nuevo responde 503.
 
 ## Depuración
 

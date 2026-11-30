@@ -5,7 +5,7 @@
 import { diagramPayloads } from "@Jeff-Aporta/DER/src/01-objects/diagram.ts";
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { archivosServer, embeddingsServer, erroresServer, identityServer, penalizacionesServer, permissionsServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { archivosServer, embeddingsServer, erroresServer, identityServer, penalizacionesServer, permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 
 /** Fuentes de los diagramas ER por slug: lo que hay que escribir en `fuentes/`. */
 export async function fuentesModelo(): Promise<Record<string, string>> {
@@ -17,7 +17,7 @@ export async function fuentesModelo(): Promise<Record<string, string>> {
     return [slug, `${JSON.stringify({ slug, module: "DER", tag: "iswc-er-diagram", script: "diagrams/er-diagram.min.js", attrs: { "diagram-style": "insoft" }, payload }, null, 1)}\n`];
   };
   const reportes = er("er-reportes", entidades(createServer(archivosServer, { db, cfg: { secret } }), createServer(erroresServer, { db, cfg: { secret } }), createServer(penalizacionesServer, { db, cfg: {} })));
-  const seguridad = er("er-seguridad", entidades(createServer(identityServer, { db, cfg: { secret, admin: { usuario: "admin", password: "solo-para-el-diagrama" } } }), createServer(permissionsServer, { db, cfg: { grupo: "API" } })));
+  const seguridad = er("er-seguridad", entidades(createServer(identityServer, { db, cfg: { secret, admin: { usuario: "admin", password: "solo-para-el-diagrama" } } }), createServer(permisosServer, { db, cfg: {} })));
   const embeddings = er("er-embeddings", entidades(createServer(embeddingsServer, { db, cfg: { modelos: { m: { id: "x/m", dims: 8, proveedor: "p" } } } })));
   await db.destroy();
   return Object.fromEntries([reportes, seguridad, embeddings]);
@@ -38,14 +38,14 @@ export function hojaModelo(): string {
     "",
     "## Relaciones",
     "",
-    "- `archivos.icarpeta` → `archivos_carpetas.icarpeta`; `archivos_carpetas.ipadre` → `archivos_carpetas.icarpeta` (árbol).",
-    "- **Relación libre:** `archivos.origin` + `archivos.idorigin` apuntan a una fila de cualquier tabla (`errores` / `<ierror>`). No se dibuja como FK porque no lo es.",
+    "- `dat_archivos.icarpeta` → `dat_carpetas.icarpeta`; `dat_carpetas.ipadre` → `dat_carpetas.icarpeta` (árbol).",
+    "- **Relación libre:** `dat_archivos.origin` + `dat_archivos.idorigin` apuntan a una fila de cualquier tabla (`ops_errores` / `<ierror>`). No se dibuja como FK porque no lo es.",
     "- **Propiedad:** `propietario_tipo` + `propietario`: un usuario, una página con su ruta o nadie. Tampoco es FK.",
-    "- `penalizaciones` no se relaciona con nada: su `id` es el vector (`errores:ip:<ip>`, `errores:global`).",
+    "- `ops_penalizaciones` no se relaciona con nada: su `id` es el vector (`errores:ip:<ip>`, `errores:global`).",
     "",
     "## Auditoría común",
     "",
-    "`archivos`, `archivos_carpetas` y `errores` esparcen `COLUMNAS_AUDITORIA`: `propietario_tipo`, `propietario`, `apporigin`, `iporigin`, `fhcre`, `fhmod`.",
+    "`dat_archivos`, `dat_carpetas` y `ops_errores` esparcen `COLUMNAS_AUDITORIA`: `propietario_tipo`, `propietario`, `apporigin`, `iporigin`, `fhcre`, `fhmod`.",
     "",
     "## Archivos, errores y penalizaciones",
     "",

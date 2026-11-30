@@ -188,7 +188,7 @@ export function entityContractMd(
   }
 
   out.push("## Consulta", "");
-  out.push(`- \`list()\` columnas: ${entity.listColumns.map((c) => `\`${c}\``).join(", ")}.`);
+  out.push(`- \`list()\` columnas: ${entity.listFields.map((c) => `\`${c}\``).join(", ")}.`);
   out.push(`- \`query()\` pageSize ${entity.pageSize} (máx ${entity.maxPageSize}); orden por defecto: pks.`);
   if (entity.def.getInclude) out.push(`- \`get()\` include por defecto: \`${JSON.stringify(entity.def.getInclude)}\`.`);
   out.push(`- \`put\` singular: el cuerpo se aplica sobre el registro actual en modo \`${meta.schema.put ?? "insert"}\` (\`schema.put\`).`);

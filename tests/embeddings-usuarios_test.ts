@@ -1,22 +1,23 @@
 /**
- * Perfiles de usuario embebidos (`embeddings_usuarios`, en la base PRINCIPAL): se guardan, se actualizan, no caducan y solo pierden
+ * Perfiles de usuario embebidos (`dat_embeddings_usuarios`, en la base PRINCIPAL): se guardan, se actualizan, no caducan y solo pierden
  * el vector a los 720 días sin interacción; `similares` devuelve los N más parecidos por coseno. Cubre también las rutas nuevas.
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { sql } from "kysely";
+import { autoincrement, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { defineEntity } from "@Jeff-Aporta/DER/index.ts";
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
 import { createRouter, createServer, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import type { EmbeddingsConfig } from "@Jeff-Aporta/DER/src/03-plugins/embeddings/schemas.ts";
-import { embeddings } from "@Jeff-Aporta/DER/src/03-plugins/embeddings/index.ts";
+import type { EmbeddingsConfig } from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/schemas.ts";
+import { embeddings } from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/index.ts";
 import { cerrarDbEmbeddings, dbEmbeddingsDe, embeddingsServer, proveedorFalso } from "@Jeff-Aporta/DER/tests/plugins/_embeddings.ts";
 
 const DIAS = 86_400_000;
 const MODELO = { id: "@cf/baai/bge-m3", dims: 8, proveedor: "ai" };
 const hace = (d: number) => new Date(Date.now() - d * DIAS).toISOString();
 
-const NotaEntity = defineEntity({ name: "pruebas.nota", singular: "nota", plural: "notas", schema: { columns: { inota: { type: "int", pk: true, autoincrement: true }, titulo: { type: "string", length: 80 } } } });
+const NotaEntity = defineEntity({ name: "pruebas.nota", singular: "nota", plural: "notas", schema: { columns: { inota: { type: "int", pk, autoincrement }, titulo: { type: "string", length: 80 } } } });
 
 /** Montaje con router (para las rutas) y base de embeddings en memoria. */
 async function montar(cfg: Partial<EmbeddingsConfig> = {}) {
@@ -31,14 +32,14 @@ async function montar(cfg: Partial<EmbeddingsConfig> = {}) {
 
 /** Fila cruda del perfil en la base principal (el vector está oculto por API, aquí se lee para comprobar). */
 async function perfil(m: { db: any }, iusuario: string): Promise<{ vector: string | null; dims: number; modelo: string | null; preferencias: unknown; fhactualizado: string | null; fhinteraccion: string | null } | null> {
-  const r = await sql<any>`select vector, dims, modelo, preferencias, fhactualizado, fhinteraccion from embeddings_usuarios where iusuario = ${iusuario}`.execute(m.db.kysely);
+  const r = await sql<any>`select vector, dims, modelo, preferencias, fhactualizado, fhinteraccion from dat_embeddings_usuarios where iusuario = ${iusuario}`.execute(m.db.kysely);
   return r.rows[0] ?? null;
 }
 
 /** Mueve las marcas de tiempo del perfil (para simular el paso del tiempo). */
 async function envejecer(m: { db: any }, iusuario: string, dias: number, tocaInteraccion = true): Promise<void> {
   const fecha = hace(dias);
-  await sql`update embeddings_usuarios set fhactualizado = ${fecha}${tocaInteraccion ? sql`, fhinteraccion = ${fecha}` : sql``} where iusuario = ${iusuario}`.execute(m.db.kysely);
+  await sql`update dat_embeddings_usuarios set fhactualizado = ${fecha}${tocaInteraccion ? sql`, fhinteraccion = ${fecha}` : sql``} where iusuario = ${iusuario}`.execute(m.db.kysely);
 }
 
 /** Vector crudo del modelo, avivado para que el coseno tenga sentido. */
@@ -54,7 +55,7 @@ Deno.test("perfiles: el perfil se guarda en la base PRINCIPAL y no en la de embe
   assertEquals([fila.dims, fila.modelo, fila.fhactualizado !== null, fila.fhinteraccion], [MODELO.dims, MODELO.id, true, fila.fhactualizado]);
   assertEquals(JSON.parse(fila.preferencias as string), { categoria: "café", compras: 3 });
   const emb = await sql<{ name: string }>`select name from sqlite_master where type = 'table'`.execute(dbEmbeddingsDe(m.emb).kysely);
-  assert(!emb.rows.some((f) => f.name === "embeddings_usuarios"), "no hay tabla de usuarios en la base de embeddings");
+  assert(!emb.rows.some((f) => f.name === "dat_embeddings_usuarios"), "no hay tabla de usuarios en la base de embeddings");
   await m.cerrar();
 });
 
@@ -142,8 +143,8 @@ Deno.test("perfiles: el paso usuarios se puede omitir con solo y tiene su propio
   await m.cerrar();
 });
 
-/** Usuarios con fila en `embeddings_usuarios`, ordenados. */
+/** Usuarios con fila en `dat_embeddings_usuarios`, ordenados. */
 async function idsUsuarios(m: { db: any }): Promise<string[]> {
-  const r = await sql<{ iusuario: string }>`select iusuario from embeddings_usuarios order by iusuario`.execute(m.db.kysely);
+  const r = await sql<{ iusuario: string }>`select iusuario from dat_embeddings_usuarios order by iusuario`.execute(m.db.kysely);
   return r.rows.map((f) => f.iusuario);
 }

@@ -5,6 +5,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { DatabaseSync } from "node:sqlite";
+import { autoincrement, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { defineEntity } from "@Jeff-Aporta/DER/index.ts";
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
 import { createRouter, createServer, type Database, ServerController, sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
@@ -13,8 +14,8 @@ import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglit
 import { dbEmbeddingsDe, embeddings, embeddingsServer, type EmbeddingsConfig, proveedorFalso, vectorizeIndice, workersAi } from "@Jeff-Aporta/DER/tests/plugins/_embeddings.ts";
 import { d1Simulado } from "@Jeff-Aporta/DER/tests/_util.ts";
 
-const MensajeEntity = defineEntity({ name: "pruebas.mensaje", singular: "mensaje", plural: "mensajes", schema: { columns: { imensaje: { type: "int", pk: true, autoincrement: true }, contenido: { type: "text" }, bactivo: { type: "bool", default: true }, iempresa: { type: "int" }, editado: { type: "datetime" } } } });
-const ArticuloEntity = defineEntity({ name: "pruebas.articulo", singular: "articulo", plural: "articulos", schema: { columns: { iarticulo: { type: "string", pk: true, length: 20 }, nombre: { type: "string", length: 80 }, sku: { type: "string", length: 20 } } } });
+const MensajeEntity = defineEntity({ name: "pruebas.mensaje", singular: "mensaje", plural: "mensajes", schema: { columns: { imensaje: { type: "int", pk, autoincrement }, contenido: { type: "text" }, bactivo: { type: "bool", default: true }, iempresa: { type: "int" }, editado: { type: "datetime" } } } });
+const ArticuloEntity = defineEntity({ name: "pruebas.articulo", singular: "articulo", plural: "articulos", schema: { columns: { iarticulo: { type: "string", pk, length: 20 }, nombre: { type: "string", length: 80 }, sku: { type: "string", length: 20 } } } });
 
 const DIAS = 86_400_000;
 const AHORA = new Date("2026-10-31T12:00:00.000Z");
@@ -40,11 +41,11 @@ async function montar(cfg: Partial<EmbeddingsConfig> = {}, modelo: Record<string
 async function fila(m: Montaje, o: { entidad: string; id?: string; tipo?: string; hits?: number; ultimo?: string | null; creado?: string; bytes?: number; huella?: string; modelo?: string; iproyeccion?: string }): Promise<void> {
   const huella = o.huella ?? crypto.randomUUID().replaceAll("-", "");
   const vigente = o.iproyeccion ?? (await m.emb.reglas()).proyecciones[0].iproyeccion;
-  await sql`insert into embeddings_cache (huella, modelo, dims, iproyeccion, tipo, entidad, id, vector, bytes, hits, fultimohit, fcreado) values (${huella}, ${o.modelo ?? MODELO.id}, ${64}, ${vigente}, ${o.tipo ?? "documento"}, ${o.entidad}, ${o.id ?? ""}, ${"AA"}, ${o.bytes ?? 100}, ${o.hits ?? 0}, ${o.ultimo ?? null}, ${o.creado ?? hace(100)})`.execute(m.embDb.kysely);
+  await sql`insert into dat_embeddings_cache (huella, modelo, dims, iproyeccion, tipo, entidad, id, vector, bytes, hits, fultimohit, fcreado) values (${huella}, ${o.modelo ?? MODELO.id}, ${64}, ${vigente}, ${o.tipo ?? "documento"}, ${o.entidad}, ${o.id ?? ""}, ${"AA"}, ${o.bytes ?? 100}, ${o.hits ?? 0}, ${o.ultimo ?? null}, ${o.creado ?? hace(100)})`.execute(m.embDb.kysely);
 }
 
 async function filas(m: Montaje): Promise<{ entidad: string; id: string; hits: number; bytes: number; fultimohit: string | null; huella: string; dims: number }[]> {
-  return (await sql<any>`select * from embeddings_cache order by icache`.execute(m.embDb.kysely)).rows;
+  return (await sql<any>`select * from dat_embeddings_cache order by icache`.execute(m.embDb.kysely)).rows;
 }
 
 const ids = async (m: Montaje) => (await filas(m)).map((f) => `${f.entidad}:${f.id}`).sort();
@@ -111,7 +112,7 @@ Deno.test("reducción: la proyección se guarda, consultas y documentos caen en 
   const doc = await m.emb.embeber({ items: [{ texto: "cafe molido de origen", entidad: "mensajes", id: 1 }] });
   assertEquals(doc.dims, 16);
   assertEquals(doc.vectores[0].length, 16);
-  const [p] = (await sql<any>`select * from embeddings_proyecciones`.execute(m.embDb.kysely)).rows;
+  const [p] = (await sql<any>`select * from dat_embeddings_proyecciones`.execute(m.embDb.kysely)).rows;
   assertEquals([p.dimsorigen, p.dims, p.decimales, p.metodo, p.semilla, p.iproyeccion], [64, 16, 3, "aleatoria", 11, doc.iproyeccion]);
   const consulta = await m.emb.embeber({ items: ["cafe molido de origen"] });
   assertEquals(consulta.vectores[0], doc.vectores[0], "misma proyección para la consulta");

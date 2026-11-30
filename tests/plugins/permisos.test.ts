@@ -29,7 +29,7 @@ async function setup() {
   const router = createRouter([], { basePath: "/api", plugins: [auth, permisos] });
   await router.seed();
   // la duena de la empresa (actor de las pruebas de administracion)
-  await (permisos as ServerPlugin & Record<string, any>)["ponerRoles"]("jefa", "acme", ["propietario"]);
+  await (permisos as ServerPlugin & Record<string, any>)["ponerRoles"]("jefa", "acme", ["root"]);
   const cerrar = async () => {
     registry.secure(null);
     await db.destroy();
@@ -53,16 +53,16 @@ Deno.test("P-RBAC-01 semilla: catalogo, roles base y matriz por defecto", async 
     }
     const roles = await permisos["roles"]("acme");
     const clavesRol = roles.map((r: { clave: string }) => r.clave);
-    for (const esperado of ["propietario", "gerente", "admin", "auditor", "agente", "wrkr", "lector", "cliente"]) {
+    for (const esperado of ["root", "gerente", "admin", "auditor", "agente", "wrkr", "lector", "cliente"]) {
       assertEquals(clavesRol.includes(esperado), true, "falta el rol " + esperado);
     }
     // el catalogo y los roles base tienen su numero (dato de arranque, editable despues)
     assertEquals(clavesRol.length, 8, "la semilla trae 8 roles");
     assertEquals(claves.length, 55, "la semilla trae 55 acciones");
-    // el propietario lo puede todo y su etiqueta sale de la base
-    const todo = await permitidasDe(permisos, "propietario");
-    assertEquals(todo.length, claves.length, "propietario debe tener todo el catalogo");
-    const propio = roles.find((r: { clave: string }) => r.clave === "propietario");
+    // el root lo puede todo y su etiqueta sale de la base
+    const todo = await permitidasDe(permisos, "root");
+    assertEquals(todo.length, claves.length, "root debe tener todo el catalogo");
+    const propio = roles.find((r: { clave: string }) => r.clave === "root");
     assertEquals(propio.etiqueta, "ROOT");
     // el rol de sistema no depende del codigo: se edita su matriz
     const m = await permisos["matriz"]("wrkr");
@@ -143,7 +143,7 @@ Deno.test("P-RBAC-05 (d) aislamiento por empresa", async () => {
   const { permisos, cerrar } = await setup();
   try {
     // cada empresa tiene a su duena: el rol de una no sirve en la otra
-    await permisos["ponerRoles"]("jefaOtra", "otra", ["propietario"]);
+    await permisos["ponerRoles"]("jefaOtra", "otra", ["root"]);
     await permisos["crearRol"]("jefaOtra", "otra", { clave: "jefe", nombre: "Jefe", permisos: ["usuarios.rol", "inbox.ver"] });
     await permisos["asignarRoles"]("jefaOtra", "otra", "otto", { roles: ["jefe"] });
     assertEquals(await permisos["puede"]("otto", "otra", "usuarios.rol"), true);
@@ -186,7 +186,7 @@ Deno.test("P-RBAC-07 protecciones: sistema no se borra, sin escalada", async () 
   try {
     let borrado = false;
     try {
-      await permisos["borrarRol"]("jefa", "acme", "propietario");
+      await permisos["borrarRol"]("jefa", "acme", "root");
     } catch {
       borrado = true;
     }
@@ -195,7 +195,7 @@ Deno.test("P-RBAC-07 protecciones: sistema no se borra, sin escalada", async () 
     await permisos["ponerRoles"]("gera", "acme", ["gerente"]);
     let escalada = false;
     try {
-      await permisos["asignarRoles"]("gera", "acme", "gera", { roles: ["propietario"] });
+      await permisos["asignarRoles"]("gera", "acme", "gera", { roles: ["root"] });
     } catch {
       escalada = true;
     }
@@ -209,7 +209,7 @@ Deno.test("P-RBAC-07 protecciones: sistema no se borra, sin escalada", async () 
 Deno.test("P-RBAC-08 HTTP: permisos/mios, permisos/puede y la puerta permisos.ver", async () => {
   const { permisos, router, cerrar } = await setup();
   try {
-    await permisos["ponerRoles"]("admin", "acme", ["propietario"]);
+    await permisos["ponerRoles"]("admin", "acme", ["root"]);
     await permisos["ponerRoles"]("wanda", "acme", ["wrkr"]);
     const tokenAdmin = await login(router, "admin", "admin-12345");
     // las cuentas de prueba de identidad: se crean desde el admin si no existen
@@ -218,7 +218,7 @@ Deno.test("P-RBAC-08 HTTP: permisos/mios, permisos/puede y la puerta permisos.ve
     const cabecera = { "x-empresa": "acme" };
     const mios = await call(router, "GET", "permisos/mios", { token: tokenAdmin, headers: cabecera });
     assertEquals(mios.status, 200);
-    assertEquals(mios.data.rol.clave, "propietario");
+    assertEquals(mios.data.rol.clave, "root");
     assertEquals(mios.data.permisos["usuarios.rol"], true);
     assertEquals(mios.data.iempresa, "acme");
     const suyos = await call(router, "GET", "permisos/mios", { token: tokenWanda, headers: cabecera });
@@ -242,7 +242,7 @@ Deno.test("P-RBAC-09 la matriz por defecto: errores.gestionar solo para propieta
   const { permisos, cerrar } = await setup();
   try {
     const conGestionar: string[] = [];
-    for (const rol of ["propietario", "gerente", "admin", "auditor", "agente", "wrkr", "lector", "cliente"]) {
+    for (const rol of ["root", "gerente", "admin", "auditor", "agente", "wrkr", "lector", "cliente"]) {
       const permitidas = await permitidasDe(permisos, rol);
       if (permitidas.includes("errores.gestionar")) conGestionar.push(rol);
       // el que no puede gestionar errores, solo puede verlos (o ni eso)
@@ -250,18 +250,18 @@ Deno.test("P-RBAC-09 la matriz por defecto: errores.gestionar solo para propieta
         assertEquals(permitidas.includes("errores.ver"), rol === "admin" || rol === "auditor", rol + " y errores");
       }
     }
-    assertEquals(conGestionar.sort(), ["gerente", "propietario"]);
+    assertEquals(conGestionar.sort(), ["admin", "gerente", "root"]);
     // el gerente administra la empresa pero no edita las matrices de permisos
     const gerente = await permitidasDe(permisos, "gerente");
     assertEquals(gerente.includes("permisos.editar"), false);
     assertEquals(gerente.includes("usuarios.rol"), true);
-    // el admin opera sin tocar permisos ni tokens de canal
+    // el admin tiene el comodin: administra todo (tambien las acciones que la app declare)
     const admin = await permitidasDe(permisos, "admin");
-    assertEquals(admin.includes("permisos.editar"), false);
-    assertEquals(admin.includes("empresa.canales"), false);
+    assertEquals(admin.includes("permisos.editar"), true);
+    assertEquals(admin.includes("empresa.canales"), true);
     assertEquals(admin.includes("usuarios.rol"), true);
-    // y el propietario lo puede todo
-    const propietario = await permitidasDe(permisos, "propietario");
+    // y el root lo puede todo
+    const propietario = await permitidasDe(permisos, "root");
     assertEquals(propietario.includes("permisos.editar"), true);
     assertEquals(propietario.includes("errores.gestionar"), true);
   } finally {

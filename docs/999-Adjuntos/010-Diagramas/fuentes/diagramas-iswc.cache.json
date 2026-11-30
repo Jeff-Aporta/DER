@@ -42,12 +42,12 @@
       "alto": 148
     },
     "er-embeddings": {
-      "huella": "ce40b9451f2592754b0d3441e972ab0570de8a544804b2c27aeb8e91f835b487",
+      "huella": "0f72ef29b38fabd844ae5909507ce0df14b9957d3a6d7a7fbbba7a9625dac673",
       "svg": "../er-embeddings.svg",
       "png": null,
-      "fecha": "2026-11-04T00:59:41.853Z",
+      "fecha": "2026-11-30T05:34:27.112Z",
       "ancho": 776,
-      "alto": 488
+      "alto": 560
     },
     "er-reportes": {
       "huella": "dbb5b187ab55c350c3789a3f15323f334b1f5ffd2ac847033dc3a6371482484e",
@@ -58,12 +58,12 @@
       "alto": 896
     },
     "er-seguridad": {
-      "huella": "42d91b9f71c7357534052abebecea65e78bb786fe582df35da08237605295cd8",
+      "huella": "16d7755c98d34527dc4625c262028b77e84e233a1f81bc9a495b69fd30761e13",
       "svg": "../er-seguridad.svg",
       "png": null,
-      "fecha": "2026-11-04T00:59:56.104Z",
-      "ancho": 912,
-      "alto": 1024
+      "fecha": "2026-11-30T05:35:28.638Z",
+      "ancho": 1192,
+      "alto": 904
     },
     "flujo-accion": {
       "huella": "0465e2ce5075e8127fab7e9cbf58f1973f310f6b2b122d6f4aa915c22582949d",
@@ -112,6 +112,158 @@
       "fecha": "2026-11-04T01:00:20.551Z",
       "ancho": 1132,
       "alto": 148
+    },
+    "er-com-atencion": {
+      "huella": "5c64115ad5cacc2e71f322f8b9a1b4b0f2e7258f9317a86a74aabd264535cbb7",
+      "svg": "../er-com-atencion.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:33:05.994Z",
+      "ancho": 936,
+      "alto": 672
+    },
+    "er-com-calificaciones": {
+      "huella": "8611e67874d2584cc501dfdb3d79ddfde846975eb97dd7e8609736f47bdba6d6",
+      "svg": "../er-com-calificaciones.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:33:12.683Z",
+      "ancho": 248,
+      "alto": 176
+    },
+    "er-com-canal-vps": {
+      "huella": "1f386788b9728944f3c40860d8c32b4c2a52ebb9c8b8cec494ba7b6fb257eacf",
+      "svg": "../er-com-canal-vps.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:33:19.900Z",
+      "ancho": 784,
+      "alto": 616
+    },
+    "er-com-canal": {
+      "huella": "8c44c3633865daf5c6f23705ba3d1deba02a9b09347e4e01764dfc3f7e33bfb9",
+      "svg": "../er-com-canal.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:33:31.577Z",
+      "ancho": 512,
+      "alto": 584
+    },
+    "er-com-mensajes": {
+      "huella": "80728c4bcfd031c2e13b38b457a244fda39fa42020dfdc4c9ff03bd5737fab85",
+      "svg": "../er-com-mensajes.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:33:41.892Z",
+      "ancho": 504,
+      "alto": 264
+    },
+    "er-com-notificaciones": {
+      "huella": "b1c632d0c2087a5aa13061890d8079265bd4d94ad6c1ab47c27b313f9c28bffd",
+      "svg": "../er-com-notificaciones.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:33:49.559Z",
+      "ancho": 768,
+      "alto": 688
+    },
+    "er-com-reacciones": {
+      "huella": "0b7231fb51f0030865b778ada353cc6eda7042e0c48da1ee812069db310cb6b4",
+      "svg": "../er-com-reacciones.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:33:56.535Z",
+      "ancho": 248,
+      "alto": 176
+    },
+    "er-dat-archivos": {
+      "huella": "2ef66d4007445ef22f20e298874f8ed364cc555350d76fcd0e906bc8925c7325",
+      "svg": "../er-dat-archivos.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:34:05.519Z",
+      "ancho": 673,
+      "alto": 408
+    },
+    "er-dat-embeddings": {
+      "huella": "6650b936f6fbc651809c748bfa2da3949b47cd73b7f88f47daa863ddd850e635",
+      "svg": "../er-dat-embeddings.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:34:13.138Z",
+      "ancho": 776,
+      "alto": 584
+    },
+    "er-dat-url": {
+      "huella": "7a8ce53ab57051c02d06ed37f120ce21d31c8c52ca189aa33e2f7f395b468de6",
+      "svg": "../er-dat-url.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:34:20.402Z",
+      "ancho": 224,
+      "alto": 320
+    },
+    "er-id-identity": {
+      "huella": "720204a4c96f2f14e09042207911cc65eda4e6a3a9d5f9ca0c2afcc3ea102d59",
+      "svg": "../er-id-identity.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:34:33.311Z",
+      "ancho": 768,
+      "alto": 616
+    },
+    "er-id-permisos": {
+      "huella": "e3785acf56d6b7bcb375f14bc4ba9fb776d5f90cfe4160990bdb1adc4d812d48",
+      "svg": "../er-id-permisos.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:34:39.810Z",
+      "ancho": 1192,
+      "alto": 304
+    },
+    "er-ops-errores": {
+      "huella": "4bcd4c0878300281c26fd8ac75d9b8a68efe4093f0c137abb2ba569300bea254",
+      "svg": "../er-ops-errores.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:34:48.644Z",
+      "ancho": 272,
+      "alto": 496
+    },
+    "er-ops-penalizaciones": {
+      "huella": "85850bbc171992ad9969785850c4b6eb1aaf1b298107c81472db169083c150ef",
+      "svg": "../er-ops-penalizaciones.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:34:57.976Z",
+      "ancho": 208,
+      "alto": 160
+    },
+    "er-ops-reportes": {
+      "huella": "38bd569a72c8c9b9e184275c870e25f404c35f52b194a6b319d13ee4ea8c8668",
+      "svg": "../er-ops-reportes.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:35:06.936Z",
+      "ancho": 248,
+      "alto": 448
+    },
+    "er-ops-tks": {
+      "huella": "449fbc1b13d076d125653ecb7ef46d1bbb7824e35681b75a3b599d2e1f388008",
+      "svg": "../er-ops-tks.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:35:13.802Z",
+      "ancho": 816,
+      "alto": 480
+    },
+    "er-pag-pagos": {
+      "huella": "3eed685dd7d0d4edbe667c3ab277cbdd19195248014859c36d551384a187f2e0",
+      "svg": "../er-pag-pagos.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:35:20.690Z",
+      "ancho": 552,
+      "alto": 464
+    },
+    "er-sis-apps": {
+      "huella": "d27808973a1d4f31ff388a96736654ff49a6eb6e88b3e79ae35dcf3e6f49e4e6",
+      "svg": "../er-sis-apps.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:35:36.180Z",
+      "ancho": 240,
+      "alto": 280
+    },
+    "er-sis-voz": {
+      "huella": "3b5cd7e1d8fbd5b9642a287a9e3385e97e31fb2cc80328503672b58b6fe7aa51",
+      "svg": "../er-sis-voz.svg",
+      "png": null,
+      "fecha": "2026-11-30T05:35:43.521Z",
+      "ancho": 216,
+      "alto": 232
     }
   }
 }

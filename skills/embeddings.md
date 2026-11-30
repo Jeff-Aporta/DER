@@ -8,10 +8,10 @@
 // La caché va a su PROPIA SQLite (cfg.ruta o cfg.db); sin ruta trabaja en memoria (tests).
 const emb = createServer(embeddingsServer, { db, cfg: { ruta: "datos/embeddings.sqlite", modelos: { "bge-m3": { id: "@cf/baai/bge-m3", dims: 1024, proveedor: "ai" } } }, services: { ai: workersAi(env.AI) } });
 const router = createRouter(ctrls, { plugins: [emb] });
-await router.seed();   // crea las tablas de la caché en SU base y embeddings_usuarios en la principal
+await router.seed();   // crea las tablas de la caché en SU base y dat_embeddings_usuarios en la principal
 ```
 
-Dos bases, no una: `embeddings_cache`, `embeddings_proyecciones`, `embeddings_contadores` y `embeddings_cursores` en la base de embeddings; `embeddings_usuarios` en la base principal. En tests o hosts con varias bases, inyecta `services.embeddingsDb` (una `Database` ya abierta) y el plugin la reutiliza. Para renombrar tablas en una base compartida: `Obj.insert(embeddingsServer, { entities: { cache: { table: "x_embeddings_cache" }, ... } })`.
+Dos bases, no una: `dat_embeddings_cache`, `dat_embeddings_proyecciones`, `dat_embeddings_contadores` y `dat_embeddings_cursores` en la base de embeddings; `dat_embeddings_usuarios` en la base principal. En tests o hosts con varias bases, inyecta `services.embeddingsDb` (una `Database` ya abierta) y el plugin la reutiliza. Para renombrar tablas en una base compartida: `Obj.insert(embeddingsServer, { entities: { cache: { table: "x_dat_embeddings_cache" }, ... } })`.
 
 ## Usar
 

@@ -6,8 +6,8 @@
 
 | Clave | Ruta | Tabla | exposed | administrable |
 |---|---|---|---|---|
-| `usuarios` | `usuario` / `usuarios` | `identity_usuarios` | sí | sí (CRUD con sesión + permisos) |
-| `sesiones`, `intentos`, `eventos` | — | `identity_*` | no | no (solo por los paths de abajo) |
+| `usuarios` | `usuario` / `usuarios` | `id_usuarios` | sí | sí (CRUD con sesión + permisos) |
+| `sesiones`, `intentos`, `eventos` | — | `id_*` | no | no (solo por los paths de abajo) |
 
 `usuarios`: `iusuario` (pk texto), `nombre`, `email`, `bactivo`, `jdata`, `creado`, `hash` (oculto), `password` (virtual: llega, nunca se guarda ni devuelve; mínimo 8).
 

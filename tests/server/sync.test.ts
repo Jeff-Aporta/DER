@@ -3,6 +3,7 @@
  * agrega columnas, conserva valores, migra con la fila anterior y elimina lo que sobra.
  */
 import { assertEquals, assertRejects } from "@std/assert";
+import { pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { type Database, ServerController, sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
@@ -53,7 +54,7 @@ Deno.test("syncSchema: tabla inexistente se crea; columna del schema sin getter/
     assertEquals(r.created, true);
     // POJO manual al que le falta el accessor de `nombre`
     class Mal extends Pojo {
-      static override schema = defineSchema({ columns: { id: { type: "int", pk: true }, nombre: { type: "string" } } });
+      static override schema = defineSchema({ columns: { id: { type: "int", pk }, nombre: { type: "string" } } });
       get id(): unknown {
         return this.f["id"];
       }

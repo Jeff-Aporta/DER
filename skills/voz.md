@@ -1,12 +1,12 @@
 # Skill: voz
 
-[← temario](README.md) · la usa: [whatsapp.md](whatsapp.md), [atencion.md](atencion.md)
+[← temario](README.md) · la usa: [inventario](../docs/050-Plugins/inventario.md), [atencion.md](atencion.md)
 
 La voz con la que habla una app y la sintesis de las notas de voz. La voz **es parte de la configuracion de la app**, no un parametro suelto: por eso se cambia en cualquier momento desde el panel de administracion y todos los bots usan la misma.
 
 ## La tabla
 
-`voz_app` (iapp, motor, voz, perfil, idioma, tono, activa)
+`sis_voz_app` (iapp, motor, voz, perfil, idioma, tono, activa)
 
 - **iapp**: que app habla asi (`chat-assistant`, `crm`, ...).
 - **motor**: `qwen`, `edge`, `kokoro` u `otro`. DER **no conoce ningun motor**: el consumidor lo implementa.
@@ -58,7 +58,7 @@ Si el consumidor da el servicio `guardar`, el audio queda guardado con su caduci
 
 ## Cuando usarla
 
-- Una app necesita **hablar**: notas de voz o audios con una voz configurable por app (`voz_app`).
+- Una app necesita **hablar**: notas de voz o audios con una voz configurable por app (`sis_voz_app`).
 - Quieres centralizar la voz (un panel la cambia y todos los bots usan la misma).
 
 ```ts

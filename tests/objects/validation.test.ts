@@ -1,5 +1,6 @@
 /** Mensajes de validación de query/include, `Entity.patch`/`aplicar`, el registro global (plurales únicos, tabla por defecto, pojos por plural) y las secuencias con base. */
 import { assertEquals, assertThrows } from "@std/assert";
+import { pk, sequence } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { defineEntity, defineSchema, pojoOf, registry, sequenceOf, validateQuery } from "@Jeff-Aporta/DER/index.ts";
 import { Producto, ProductoEntity } from "@Jeff-Aporta/DER/examples/domain.ts";
 
@@ -33,7 +34,7 @@ Deno.test("Entity.patch (copia con push, el original no cambia) y Entity.aplicar
 });
 
 Deno.test("registro: entidad por plural, pojo indirecto, tabla por defecto (plural con / → _) y plural duplicado", () => {
-  const S = defineSchema({ columns: { id: { type: "int", pk: true }, nombre: { type: "string" } } });
+  const S = defineSchema({ columns: { id: { type: "int", pk }, nombre: { type: "string" } } });
   const e = defineEntity({ schema: S, singular: "reg/cosa", plural: "reg/cosas" });
   assertEquals([registry.entity("reg/cosas"), e.table, e.name], [e, "reg_cosas", "reg/cosa"]);
   assertEquals(defineEntity({ schema: S, singular: "reg/otra", plural: "reg/otras", table: "t_otras" }).table, "t_otras");
@@ -46,8 +47,8 @@ Deno.test("registro: entidad por plural, pojo indirecto, tabla por defecto (plur
 });
 
 Deno.test("secuencias con base: 2..36, base > 10 exige texto, numérica exige columna numérica, defaults", () => {
-  assertEquals(sequenceOf("a", { type: "int", sequence: true }), { base: 10, as: "number" });
-  assertEquals(sequenceOf("a", { type: "string", sequence: true }), { base: 10, as: "string" });
+  assertEquals(sequenceOf("a", { type: "int", sequence }), { base: 10, as: "number" });
+  assertEquals(sequenceOf("a", { type: "string", sequence }), { base: 10, as: "string" });
   assertEquals(sequenceOf("a", { type: "string", sequence: { base: 36 } })?.as, "string");
   assertEquals(sequenceOf("a", { type: "int" }), null);
   assertThrows(() => sequenceOf("a", { type: "int", sequence: { base: 36 } }), Error, "texto");
@@ -55,5 +56,5 @@ Deno.test("secuencias con base: 2..36, base > 10 exige texto, numérica exige co
   assertThrows(() => sequenceOf("a", { type: "int", sequence: { as: "string" } }), Error, "string/text");
   assertThrows(() => sequenceOf("a", { type: "string", sequence: { base: 1 } }), Error, "entre 2 y 36");
   assertThrows(() => sequenceOf("a", { type: "string", sequence: { base: 37 } }), Error, "entre 2 y 36");
-  assertThrows(() => pojoOf(defineSchema({ columns: { id: { type: "int", pk: true, sequence: { base: 36 } } } })), Error, "texto");
+  assertThrows(() => pojoOf(defineSchema({ columns: { id: { type: "int", pk, sequence: { base: 36 } } } })), Error, "texto");
 });

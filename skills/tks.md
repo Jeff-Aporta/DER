@@ -1,18 +1,23 @@
-# Skill: tiquetes (tks)
+# Skill: tiquetes (tks) — EL tiquete transversal
 
-[← temario](README.md) · referencia: `docs/050-Plugins/070-Tks.md`
+[← temario](README.md) · general: [plugins.md](plugins.md) · referencia: `docs/050-Plugins/070-Tks.md`
 
 ## Qué es
 
-El tablero transversal que toda app puede montar: tiquetes numerados (autoincremental), con contenido (`requerimiento`),
-idea resumida (`proposito`), pendientes (`jtodo`), columna del kanban (`estado`), regla de cierre (`bfinalizado`),
-fecha de alta (`fhcre`), baja lógica (`bactivo`), autor (`iusuario`) y asignación (`jasignados`: usuarios, roles y
-grupos; `*` en grupos = todos).
+Un SOLO concepto para el trabajo que resuelve una persona y para el trabajo que pide un negocio:
+
+- el **tablero**: columnas (`estado`), pendientes (`jtodo`), a quién se asigna (`jasignados`, `iusuarioAsignado`) y la
+  regla de cierre (`bfinalizado`, `cfg.estadosCierran`);
+- el **tiquete de negocio**: el `tipo` del catálogo (pedido, entrega, reserva, solicitud…) y sus campos propios
+  (`datos`), declarados por empresa SIN tocar código (`cfg.tipos` o `PUT tks/catalogo/{tipo}`).
+
+Fusionó los antiguos plugins `tks` (tablero) y `tiquetes` (pedidos/reservas): si venías de `tiquetes`, el CRUD ahora
+está publicado (`POST tk`, `GET tks`) y los datos migraron solos al sembrar (ver «Migración»).
 
 ## Montar
 
 ```ts
-const tks = createServer(tksServer, { db, cfg: { estadosFinalizados: ["finalizado"] } });
+const tks = createServer(tksServer, { db, cfg: { estadosCierran: ["FINALIZADO"], tipoPorDefecto: "GENERAL" } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [tks] });
 await router.seed();
 ```
@@ -21,41 +26,42 @@ Cliente:
 
 ```ts
 const tks = createClient(tksPlugin, { baseUrl: "/api", headers: auth.headers });
-const fila = await tks.crearTk({ requerimiento: "#42", proposito: "Arreglar el login" });
-const lista = await tks.misTks();
+const tk = await tks.controllers.tks.post({ titulo: "Arreglar el login", contenido: "#42" });
+await tks.mis();
 ```
 
-## Tabla
+## Tablas
 
-| columna | tipo | qué es |
-|---|---|---|
-| `itk` | string pk (secuencia) | el número del tiquete: base 36 en mayúsculas con relleno a 6 dígitos (`000001`, `000002`… `00000A`, `000010`) |
-| `requerimiento` | text | el contenido (html|md) |
-| `proposito` | string 300 | la idea resumida del foco |
-| `jtodo` | json | los pendientes: `[{ hecho, contenido, jedit }]` |
-| `estado` | string 40 | la columna del tablero (`por_hacer` por defecto) |
-| `bfinalizado` | bool | la regla de cierre |
-| `fhcre` | datetime | desde cuándo está abierto |
-| `bactivo` | bool | baja lógica (archivar) |
-| `iusuario` | string 120 | quién lo creó |
-| `jasignados` | json | `{ usuarios, roles, grupos }` |
-| `qtotalmensajes` | virtual | cuántos mensajes tiene |
-| `qcalificacion` | virtual | la calificación promedio |
+| tabla | columnas |
+|---|---|
+| `ops_tks` | `id` (pk, secuencia base 36 en MAYUSCULAS: `000001`, `00000A`), `iempresa`, `tipo`, `estado`, `titulo`, `contenido`, `jtodo`, `datos`, `prioridad`, `fcha`, `fchaFin`, `bfinalizado`, `fhcre`, `fhact`, `bactivo`, `iusuario`, `iusuarioAsignado`, `jasignados`, `ichat`, `iexterno`, `qtotalmensajes` (virtual), `qcalificacion` (virtual) |
+| `ops_tks_tipos` | `iempresa` + `tipo` (pk), `nombre`, `descripcion`, `estados`, `cierran`, `campos`, `bactivo`, `fhcre`, `fhact` |
+| `ops_tks_eventos` | `id` (pk), `iempresa`, `itk`, `clase`, `estadoAnterior`, `estado`, `iusuario`, `texto`, `datos`, `fhcre` |
 
 ## Reglas
 
-- El alta pone `fhcre` (ahora), `iusuario` (la sesión), `estado` (`por_hacer`) y `bfinalizado` (la regla).
-- La numeración (`itk`) es una secuencia en base 36, en mayúsculas, con relleno de ceros a 6 dígitos (`000001`,
-  `000002`… `00000A`, `000010`): el número admite letras, el relleno es de ancho fijo (así un simple sort ordena por
-  número) y cada empresa puede adaptarlo con su controller (otra base, otro relleno o un prefijo).
-- `estado` es un texto libre (STR): el plugin trae `POR_HACER` por defecto y compara el estado de cierre sin
-  distinguir mayúsculas, así que cada empresa puede escribir sus columnas como quiera.
-- `cfg.estadosFinalizados`: los estados que cierran un tiquete; con esa lista, `bfinalizado` lo manda el estado y el
-  valor manual no cuenta. Sin lista, el usuario puede marcarlo a mano (`cfg.permitirFinalizadoManual`).
-- La baja es lógica: `DELETE` archiva (`bactivo` false) y la fila nunca se borra.
-- `misTks`: lo que la sesión ve (quien lo creó o si está asignado por usuario, rol o grupo; `*` en grupos = todos), con
-  la paginación de DER (`page`, `pageSize`) y filtros (`estado`, `q`). Responde `{ tks, total }`: la página y el total de
-  los visibles (el total es de los visibles, no de la tabla).
+- El CRUD lo da el core: `POST tk`, `GET tk/{id}`, `PUT tk/{id}`, `DELETE tk/{id}` (baja LÓGICA: archiva, no borra),
+  `GET tks` y `GET tks?q=`. El plugin sólo añade los procedimientos.
+- El alta pone `fhcre` (ahora), `iusuario` (la sesión), `estado` (la primera columna), `tipo`, `prioridad` y `bactivo`.
+- La LLAVE es el n?mero: `id` es una secuencia en base 36, en MAY?SCULAS, con relleno a 6 d?gitos: el n?mero admite
+  letras y un simple sort ordena por n?mero. `GET tk/000001`.
+  sort ordena por número.
+- `estado` es texto libre (MAYÚSCULAS snake_case por defecto: `POR_HACER`, `ASIGNADO`, `EN_PROCESO`, `EN_ESPERA`,
+  `LISTO`, `ENTREGADO`, `FINALIZADO`, `CANCELADO`, `EN_REVISION`). La máquina de estados es CONFIGURABLE
+  (`cfg.transiciones`; por defecto la de fábrica).
+- `cfg.estadosCierran`: los estados que cierran un tiquete; con esa lista, `bfinalizado` lo manda el estado y el valor
+  manual no cuenta. Sin lista, el usuario puede marcarlo a mano (`cfg.permitirFinalizadoManual`).
+- El CATÁLOGO por empresa es declarativo: `cfg.tipos` y `PUT tks/catalogo/{tipo}` definen qué tipos existen, qué
+  estados usan, cuáles cierran y qué campos propios lleva `datos` (un restaurante: pedidos con dirección y platos; un
+  hotel, reservas con habitación y fechas). Un tipo nuevo no toca código.
+- `datos` se valida contra los campos del tipo (los requeridos existen y cada valor respeta su tipo y sus opciones).
+- `mis`: lo que la sesión ve (quien lo creó o si está asignado por usuario, rol o grupo; `*` en grupos = todos), con
+  paginación (`page`, `pageSize`) y filtros (`estado`, `tipo`, `q`). Responde `{ tks, total, page, pageSize }`: el total
+  es de los VISIBLES, no de la tabla.
+- Aislamiento: si la sesión trae `iempresa` (del `services.contexto` del consumidor o de la cabecera), las consultas y
+  las filas se limitan a esa empresa; un tiquete de otra empresa es 404.
+- El historial (alta, asignación, adopción, estado, comentario, cambios y baja) queda en `ops_tks_eventos`.
+- `iexterno` hace el alta idempotente (el bot puede repetirla).
 - Las columnas de métrica se encienden en `seed` si el consumidor instaló los plugins de mensajes y de calificaciones:
   un plugin no depende de otro.
 
@@ -63,13 +69,33 @@ const lista = await tks.misTks();
 
 | Ruta | Qué hace |
 |---|---|
-| `GET/POST/PUT/DELETE tk…` | CRUD del tiquete (`POST` en el singular) |
-| `GET tks` · `GET tks?q=` | lista y consulta (con filtros y paginación) |
-| `POST tks/crear` | crea con los defaults del servidor |
+| `GET/POST/PUT/DELETE tk?` | CRUD del tiquete (el verbo es el método HTTP; el singular es `tk`) |
+| `GET tks` · `GET tks?q=` | lista y consulta |
 | `GET tks/mis` | los tiquetes que la sesión ve |
+| `GET tks/catalogo` | los tipos de la empresa con sus estados y sus campos |
+| `PUT tks/catalogo/{tipo}` | define o cambia un tipo (declarativo, sin código) |
+| `GET tk/{id}/historial` | el tk con su historial, en orden de llegada |
+| `POST tk/{id}/asignacion` | le pone responsable (y pasa a `ASIGNADO` si estaba en la primera columna) |
+| `POST tk/{id}/adopcion` | el usuario de la sesión toma el tk |
+| `POST tk/{id}/estado` | mueve el tk por la máquina de estados (con comentario opcional) |
+| `POST tk/{id}/comentario` | agrega un comentario al historial |
+| `GET tks/chat?ichat=` | los tiquetes de una conversación (el bot) |
+| `POST tks/clasificar` | decide TIQUETE vs ERROR del sistema y crea lo que corresponda (determinista) |
+
+## Migración (de `tiquetes` y del `tks` viejo)
+
+- El **seed** copia los datos de `tiquetes_tiquetes` → `ops_tks` (traduciendo `estado` a MAYÚSCULAS y
+  `iusuarioCreador` → `iusuario`), los de `tiquetes_tipos` → `ops_tks_tipos` y los de `tiquetes_eventos` →
+  `ops_tks_eventos`; luego borra las tablas viejas. Es idempotente.
+- La tabla vieja del `tks` (`tks_tks`) se **renombra** a `ops_tks` (`ALTER TABLE … RENAME`, idempotente) si la nueva no
+  existe todavía.
+- El resto de tablas viejas (`identity_*`, `rbac_*`, `errores`, `mensajes_mensajes`…) se renombran solas al sembrar
+  (ver la skill `servidor` y `deno task tablas:renombrar`).
 
 ## Errores comunes
 
 - `POST` va al singular (`/api/tk`), no al plural: en el plural es `postList`.
 - Sin `extract` no hay seguridad: sin sesión, las rutas protegidas responden 401.
 - `jasignados` con `*` solo en `grupos`: es el comodín de "todos".
+- `PUT tks/catalogo/{tipo}` con un estado de cierre que no es del tipo → 400.
+- Un `tipo` que la empresa no declara → 400 (el catálogo manda).

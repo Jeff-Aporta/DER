@@ -21,7 +21,7 @@ servidor publica es lo que dice el contrato.
 
 | Acción | Método | Ruta | Qué hace |
 |---|---|---|---|
-| lista | `GET` | `{plural}` | las filas de la entidad (las de `listColumns`) |
+| lista | `GET` | `{plural}` | las filas de la entidad (las columnas con `listar`) |
 | consulta | `GET` | `{plural}?q=<json base64url>` | la misma lista con filtros, orden y página |
 | alta | `POST` | `{singular}` | **crea una** fila |
 | alta en lote | `POST` | `{plural}` | crea **varias** (el cuerpo es un arreglo) |
@@ -96,7 +96,7 @@ await router.seed();
 ## El cliente
 
 ```ts
-import { clienteContratos } from "@Jeff-Aporta/DER/src/03-plugins/contratos/index.ts";
+import { clienteContratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/index.ts";
 
 const api = clienteContratos({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24" });
 

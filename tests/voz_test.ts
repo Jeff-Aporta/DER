@@ -5,7 +5,7 @@ import { assertEquals } from "@std/assert";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import { vozServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
-import type { MotorVoz } from "@Jeff-Aporta/DER/src/03-plugins/voz/schemas.ts";
+import type { MotorVoz } from "@Jeff-Aporta/DER/src/03-plugins/sis-voz/schemas.ts";
 
 /** Motor de mentira: devuelve los bytes del texto y anota lo que le pidieron. */
 function motorFalso(): { motor: MotorVoz; llamadas: { texto: string; voz: string; perfil: string; idioma: string; tono?: string | undefined }[] } {

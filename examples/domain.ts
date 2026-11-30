@@ -2,7 +2,7 @@
  * Definiciones COMPARTIDAS (front y back): schemas JSON, POJOs y entidades.
  * Este archivo no importa nada de SQL: el front lo puede importar tal cual.
  */
-import { defineEntity, defineSchema, pojoOf, z } from "@Jeff-Aporta/DER/index.ts";
+import { autoincrement, defineEntity, defineSchema, listar, pk, pojoOf, virtual, z } from "@Jeff-Aporta/DER/index.ts";
 
 /**
  * Molde Zod del JSON propio de CADA producto (columna `jconfig`). Se ajusta con el PUT singular del producto, que
@@ -29,7 +29,7 @@ export const ZProductosCfg = z.object({
 
 export const CategoriaSchema = defineSchema({
   columns: {
-    icategoria: { type: "int", pk: true, autoincrement: true },
+    icategoria: { type: "int", pk, autoincrement },
     nombre: { type: "string", length: 60, nullable: false },
     bactivo: { type: "bool", default: true },
   },
@@ -52,8 +52,8 @@ export const CategoriaEntity = defineEntity({
 
 export const ProductoSchema = defineSchema({
   columns: {
-    iproducto: { type: "int", pk: true, autoincrement: true },
-    nombre: { type: "string", length: 100, nullable: false },
+    iproducto: { type: "int", pk, autoincrement, listar },
+    nombre: { type: "string", length: 100, nullable: false, listar },
     precio: { type: "decimal", precision: 12, scale: 2, nullable: false },
     stock: { type: "int", default: 0 },
     tipo: { type: "string", enum: ["fisico", "digital"], default: "fisico" },
@@ -63,7 +63,7 @@ export const ProductoSchema = defineSchema({
     meta: { type: "json" },
     jconfig: { type: "json", zod: ZProductoCfg },
     /** Calculada en el server (SQL quemado). */
-    total: { type: "float", virtual: true },
+    total: { type: "float", virtual },
   },
   relations: {
     categoria: { kind: "one", target: "categoria", on: { icategoria: "icategoria" } },
@@ -83,7 +83,6 @@ export const ProductoEntity = defineEntity({
   pojo: Producto,
   singular: "producto",
   plural: "productos",
-  listColumns: ["iproducto", "nombre"],
   getInclude: { categoria: true },
   cfg: { zod: ZProductosCfg },
   hooks: {
@@ -104,7 +103,7 @@ export const ProductoEntity = defineEntity({
 
 export const PedidoSchema = defineSchema({
   columns: {
-    ipedido: { type: "int", pk: true, autoincrement: true },
+    ipedido: { type: "int", pk, autoincrement },
     cliente: { type: "string", nullable: false },
     fecha: { type: "date" },
   },
@@ -121,8 +120,8 @@ export const PedidoEntity = defineEntity({ pojo: Pedido, singular: "pedido", plu
 
 export const LineaSchema = defineSchema({
   columns: {
-    ipedido: { type: "int", pk: true },
-    ilinea: { type: "int", pk: true },
+    ipedido: { type: "int", pk },
+    ilinea: { type: "int", pk },
     iproducto: { type: "int", nullable: false },
     cantidad: { type: "int", nullable: false },
   },
@@ -152,7 +151,7 @@ export const LineaEntity = defineEntity({
 
 export const CrisisSchema = defineSchema({
   columns: {
-    codigo: { type: "string", pk: true, length: 20 },
+    codigo: { type: "string", pk, length: 20 },
     descripcion: { type: "text" },
   },
 });

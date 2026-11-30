@@ -66,7 +66,7 @@ export function createServer(def: ServerPluginDef, runtime: ServerPluginRuntime)
   for (const [key, e] of Object.entries(def.entities ?? {})) {
     const entity = pluginEntity(def.name, key, e as never);
     entities.set(key, entity);
-    const config: Record<string, unknown> = { db: runtime.db };
+    const config: Record<string, unknown> = { db: runtime.db, plugin };
     for (const k of Object.keys(e)) if (!ENTITY_KEYS.has(k)) config[k] = (e as Record<string, unknown>)[k];
     const endpoints: Record<string, ServerEndpoint<any>> = {};
     for (const [n, ep] of Object.entries(e.endpoints ?? {})) {

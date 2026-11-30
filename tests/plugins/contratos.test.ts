@@ -3,23 +3,24 @@
  * sus rutas y su versión) y el cliente que lo consume (valida lo que llega y manda siempre la cabecera `x-app`).
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
+import { administrable, autoincrement, exposed, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ColumnDef, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { clienteContratos } from "@Jeff-Aporta/DER/src/03-plugins/contratos/index.ts";
-import { contratosServer } from "@Jeff-Aporta/DER/src/03-plugins/contratos/server.ts";
-import type { ContratoEntidad, Contratos } from "@Jeff-Aporta/DER/src/03-plugins/contratos/schemas.ts";
+import { clienteContratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/index.ts";
+import { contratosServer } from "@Jeff-Aporta/DER/src/02-controllers/contratos/server.ts";
+import type { ContratoEntidad, Contratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Las columnas de la entidad de prueba (la que tiene la columna oculta `secreto`). */
 const COLUMNAS: Record<string, ColumnDef> = {
-  id: { type: "int", pk: true, autoincrement: true },
+  id: { type: "int", pk, autoincrement },
   nombre: { type: "string", length: 60, nullable: false },
-  iapp: { type: "string", length: 40, nullable: true },
-  secreto: { type: "string", length: 60, nullable: true },
+  iapp: { type: "string", length: 40 },
+  secreto: { type: "string", length: 60 },
 };
 
 /** Plugin de prueba: una entidad publicada (con columna oculta), otra que no se publica y una ruta irregular. */
@@ -31,8 +32,8 @@ function pluginDemo(columnas: Record<string, ColumnDef>): PluginDef {
         name: "demo.cosa",
         singular: "demo_cosa",
         plural: "demo_cosas",
-        exposed: true,
-        administrable: true,
+        exposed,
+        administrable,
         security: false,
         schema: { columns: columnas },
       },
@@ -43,7 +44,7 @@ function pluginDemo(columnas: Record<string, ColumnDef>): PluginDef {
         exposed: false,
         administrable: false,
         security: false,
-        schema: { columns: { id: { type: "int", pk: true } } },
+        schema: { columns: { id: { type: "int", pk } } },
       },
     },
     irregularPaths: {
@@ -60,10 +61,10 @@ const otroPlugin: PluginDef = {
       name: "otro.cosa",
       singular: "otro_cosa",
       plural: "otro_cosas",
-      exposed: true,
-      administrable: true,
+      exposed,
+      administrable,
       security: false,
-      schema: { columns: { id: { type: "int", pk: true, autoincrement: true } } },
+      schema: { columns: { id: { type: "int", pk, autoincrement } } },
     },
   },
 };
@@ -142,7 +143,7 @@ Deno.test("contratos: la versión cambia si cambia un esquema y no cambia si nad
   assertEquals(contrato.version.length, 64, "sha256 en hexadecimal");
   await uno.cerrar();
 
-  const dos = await montar({ ...COLUMNAS, extra: { type: "string", length: 10, nullable: true } }, "2");
+  const dos = await montar({ ...COLUMNAS, extra: { type: "string", length: 10 } }, "2");
   const otroContrato = await contratoDe(dos.router);
   assert(otroContrato.version !== contrato.version, "un esquema distinto da otra versión");
   await dos.cerrar();

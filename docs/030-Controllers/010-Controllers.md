@@ -12,7 +12,7 @@ tags: [controllers]
 pojo(content?)             → P      (instancia del POJO de la entidad; pojos(list) → P[])
 get(pojo, ctx?)            → P | null          post(pojo, ctx?)        → P
 put(pojo, ctx?)            → P | null          delete(pojo, ctx?)      → P | null
-list(ctx?)                 → P[]   (aplanado, listColumns, sin relaciones)
+list(ctx?)                 → P[]   (aplanado, las columnas con `listar`, sin relaciones)
 query(spec, ctx?)          → P[]   (siempre arreglo; ver query.md)
 postList / putList / deleteList(pojos, ctx?)  → P[]   (en el server, en una transacción)
 call(endpoint, arg, ctx?)  → resultado del endpoint especial

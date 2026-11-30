@@ -45,7 +45,7 @@ const productos = new ServerController(ProductoEntity, {
   db,                                              // table: default el plural de la entidad
   identifierCase: "lower", columnNames: { nombre: "nom_prod" },
   computed: { total: "{precio} * {stock}" },       // o { pg, sqlite, mysql, mssql } o función
-  hidden: ["hash"], indexes: [{ columns: ["nombre"], unique: true }],
+  hidden: ["hash"], indexes: [{ columns: ["nombre"], unique }],
   endpoints: { ajustarStock: { async handler(p, ctx) { /* this = controller */ } } },
   paths: { resumen: { handler({ query, pks }, ctx) { /* path irregular de la entidad */ } } },
   sse: { post(p, send) { send("creando"); } },

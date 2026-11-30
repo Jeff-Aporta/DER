@@ -1,0 +1,234 @@
+{
+ "slug": "er-com-canal-vps",
+ "module": "DER",
+ "tag": "iswc-er-diagram",
+ "script": "diagrams/er-diagram.min.js",
+ "attrs": {
+  "diagram-style": "insoft"
+ },
+ "payload": {
+  "erDiagram": {
+   "direction": "LR",
+   "ratio": 1.4,
+   "entities": [
+    {
+     "id": "canal.canal",
+     "name": "canal",
+     "attributes": [
+      {
+       "name": "canal",
+       "type": "varchar(60)",
+       "key": "PK"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "descripcion",
+       "type": "varchar(300)"
+      },
+      {
+       "name": "ambito",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "activo",
+       "type": "bool"
+      },
+      {
+       "name": "creado",
+       "type": "datetime"
+      },
+      {
+       "name": "creadoPor",
+       "type": "varchar(120)"
+      }
+     ]
+    },
+    {
+     "id": "canal.mensaje",
+     "name": "mensaje",
+     "attributes": [
+      {
+       "name": "idmensaje",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "canal",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "autor",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar(30)"
+      },
+      {
+       "name": "texto",
+       "type": "text"
+      },
+      {
+       "name": "adjuntos",
+       "type": "json"
+      },
+      {
+       "name": "para",
+       "type": "json"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhmod",
+       "type": "datetime"
+      },
+      {
+       "name": "borrado",
+       "type": "bool"
+      },
+      {
+       "name": "caduca",
+       "type": "datetime"
+      },
+      {
+       "name": "jmeta",
+       "type": "json"
+      }
+     ]
+    },
+    {
+     "id": "canal.reaccion",
+     "name": "reaccion",
+     "attributes": [
+      {
+       "name": "idreaccion",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "idmensaje",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "bot",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "emoji",
+       "type": "varchar(24)"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "canal.presencia",
+     "name": "presencia",
+     "attributes": [
+      {
+       "name": "bot",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "canal",
+       "type": "varchar(60)",
+       "key": "PK"
+      },
+      {
+       "name": "estado",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "nodo",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "fhconexion",
+       "type": "datetime"
+      },
+      {
+       "name": "fhultimo",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "canal.adjunto",
+     "name": "adjunto",
+     "attributes": [
+      {
+       "name": "idadjunto",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "mime",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "bytes",
+       "type": "int"
+      },
+      {
+       "name": "clave",
+       "type": "varchar(400)"
+      },
+      {
+       "name": "canal",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "propietario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "caduca",
+       "type": "datetime"
+      },
+      {
+       "name": "estado",
+       "type": "varchar(20)"
+      }
+     ]
+    },
+    {
+     "id": "canal.tunel",
+     "name": "tunel",
+     "attributes": [
+      {
+       "name": "idtunel",
+       "type": "varchar(64)",
+       "key": "PK"
+      },
+      {
+       "name": "hostname",
+       "type": "varchar(300)"
+      },
+      {
+       "name": "actualizado",
+       "type": "datetime"
+      }
+     ]
+    }
+   ],
+   "relations": [],
+   "title": "Canal del VPS"
+  }
+ }
+}

@@ -4,10 +4,11 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { sql } from "kysely";
+import { autoincrement, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { defineEntity } from "@Jeff-Aporta/DER/index.ts";
 import { createRouter, createServer, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import type { EmbeddingsConfig, ProveedorEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/embeddings/schemas.ts";
+import type { EmbeddingsConfig, ProveedorEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/schemas.ts";
 import { cerrarDbEmbeddings, dbEmbeddingsDe, embeddingsServer, proveedorFalso } from "@Jeff-Aporta/DER/tests/plugins/_embeddings.ts";
 
 const DIAS = 86_400_000;
@@ -15,7 +16,7 @@ const AHORA = new Date("2026-10-31T12:00:00.000Z");
 const hace = (d: number) => new Date(AHORA.getTime() - d * DIAS).toISOString();
 const MODELO = { id: "@cf/baai/bge-m3", dims: 8, proveedor: "ai" };
 
-const NotaEntity = defineEntity({ name: "pruebas.nota", singular: "nota", plural: "notas", schema: { columns: { inota: { type: "int", pk: true, autoincrement: true }, titulo: { type: "string", length: 80 } } } });
+const NotaEntity = defineEntity({ name: "pruebas.nota", singular: "nota", plural: "notas", schema: { columns: { inota: { type: "int", pk, autoincrement }, titulo: { type: "string", length: 80 } } } });
 
 /** Montaje mínimo: base principal en memoria + plugin (base de embeddings en memoria salvo cfg). */
 async function montar(cfg: Partial<EmbeddingsConfig> = {}, prov: ProveedorEmbeddings = proveedorFalso(MODELO.dims)) {
@@ -35,20 +36,20 @@ async function tablas(exec: { kysely: any }): Promise<string[]> {
 /** Fila directa de la caché con fechas controladas (en la base de embeddings). */
 async function fila(emb: any, o: { entidad: string; id?: string; tipo?: string; hits?: number; ultimo?: string | null; creado?: string }): Promise<void> {
   const vigente = (await emb["reglas"]()).proyecciones[0].iproyeccion;
-  await sql`insert into embeddings_cache (huella, modelo, dims, iproyeccion, tipo, entidad, id, vector, bytes, hits, fultimohit, fcreado) values (${crypto.randomUUID().replaceAll("-", "")}, ${MODELO.id}, ${MODELO.dims}, ${vigente}, ${o.tipo ?? "documento"}, ${o.entidad}, ${o.id ?? ""}, ${"AA"}, ${100}, ${o.hits ?? 0}, ${o.ultimo ?? null}, ${o.creado ?? hace(1)})`.execute(dbEmbeddingsDe(emb).kysely);
+  await sql`insert into dat_embeddings_cache (huella, modelo, dims, iproyeccion, tipo, entidad, id, vector, bytes, hits, fultimohit, fcreado) values (${crypto.randomUUID().replaceAll("-", "")}, ${MODELO.id}, ${MODELO.dims}, ${vigente}, ${o.tipo ?? "documento"}, ${o.entidad}, ${o.id ?? ""}, ${"AA"}, ${100}, ${o.hits ?? 0}, ${o.ultimo ?? null}, ${o.creado ?? hace(1)})`.execute(dbEmbeddingsDe(emb).kysely);
 }
 
 /** Entidades de la caché ordenadas. */
 async function ids(emb: any): Promise<string[]> {
-  const r = await sql<{ entidad: string; id: string }>`select entidad, id from embeddings_cache order by icache`.execute(dbEmbeddingsDe(emb).kysely);
+  const r = await sql<{ entidad: string; id: string }>`select entidad, id from dat_embeddings_cache order by icache`.execute(dbEmbeddingsDe(emb).kysely);
   return r.rows.map((f) => `${f.entidad}:${f.id}`);
 }
 
 Deno.test("base separada: las tablas de la caché van a su base y la principal solo guarda embeddings_usuarios", async () => {
   const m = await montar();
   await m.emb["embeber"]({ items: [{ texto: "café molido", entidad: "notas", id: 1 }] });
-  assertEquals(await tablas(dbEmbeddingsDe(m.emb)), ["embeddings_cache", "embeddings_contadores", "embeddings_cursores", "embeddings_proyecciones"]);
-  assertEquals(await tablas(m.db), ["embeddings_usuarios", "notas"]);
+  assertEquals(await tablas(dbEmbeddingsDe(m.emb)), ["dat_embeddings_cache", "dat_embeddings_contadores", "dat_embeddings_cursores", "dat_embeddings_proyecciones"]);
+  assertEquals(await tablas(m.db), ["dat_embeddings_usuarios", "notas"]);
   await m.cerrar();
 });
 
@@ -83,7 +84,7 @@ Deno.test("base separada: sin ruta trabaja en memoria y no toca la principal; la
   const a = await m.emb["embeber"]({ items: ["texto uno"] });
   const b = await m.emb["embeber"]({ items: ["texto uno"] });
   assertEquals([a.misses, b.hits, b.vectores], [1, 1, a.vectores]);
-  const [p] = (await sql<any>`select * from embeddings_proyecciones`.execute(dbEmbeddingsDe(m.emb).kysely)).rows;
+  const [p] = (await sql<any>`select * from dat_embeddings_proyecciones`.execute(dbEmbeddingsDe(m.emb).kysely)).rows;
   assertEquals([p.modelo, p.dimsorigen, p.dims], [MODELO.id, MODELO.dims, MODELO.dims]);
   await m.cerrar();
 });

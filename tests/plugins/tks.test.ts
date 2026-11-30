@@ -1,6 +1,7 @@
 /**
- * Tiquetes, mensajes, calificaciones y reacciones juntos sobre el router real: numeración autoincremental, defaults del
- * servidor, regla de cierre, baja lógica, visibilidad por asignación, índice del hilo (x.y.z), historial de versiones,
+ * Tiquetes (tks), mensajes, calificaciones y reacciones juntos sobre el router real: el tk unificado (tablero + tiquete
+ * de negocio), numeración autoincremental, defaults del servidor, regla de cierre, baja lógica, visibilidad por
+ * asignación, catálogo de tipos por empresa, historial, índice del hilo (x.y.z), historial de versiones de mensajes,
  * calificación sin borrado y reacción cambiable.
  */
 import { assert, assertEquals } from "@std/assert";
@@ -24,7 +25,7 @@ function sesionDe(req: Request): { id: string; claims: Record<string, unknown> }
 async function montar() {
   registry.secure(null);
   const db = sqliteDatabase();
-  const tks = createServer(tksServer, { db, cfg: { estadosFinalizados: ["FINALIZADO"] } });
+  const tks = createServer(tksServer, { db, cfg: { estadosCierran: ["FINALIZADO"] } });
   const mensajes = createServer(mensajesServer, { db, cfg: {} });
   const calificaciones = createServer(calificacionesServer, { db, cfg: {} });
   const reacciones = createServer(reaccionesServer, { db, cfg: {} });
@@ -40,33 +41,33 @@ async function montar() {
 
 const como = (usuario: string, extra: Record<string, string> = {}) => ({ "x-usuario": usuario, ...extra });
 
-Deno.test("tks: alta con autoincremental y los defaults del servidor", async () => {
+Deno.test("tks: alta con numeracion autoincremental y los defaults del servidor", async () => {
   const { router, cerrar } = await montar();
-  const r = await call(router, "POST", "tk", { body: { requerimiento: "#1 Arreglar el login", proposito: "El login no guarda" }, headers: como("ana") });
+  const r = await call(router, "POST", "tk", { body: { contenido: "#1 Arreglar el login", titulo: "El login no guarda" }, headers: como("ana") });
   assertEquals(r.status, 201, JSON.stringify(r.data));
   const tk = r.data as Tk;
-  assertEquals(tk.itk, "000001", "la numeración es base 36 con relleno a 6 dígitos");
+  assertEquals(tk.id, "000001", "la numeracion es base 36 con relleno a 6 digitos (y es la llave)");
   assertEquals(tk.estado, "POR_HACER");
+  assertEquals(tk.tipo, "GENERAL", "el tipo por defecto es el general (sin catalogo de negocio)");
   assertEquals(tk.iusuario, "ana");
   assertEquals(tk.bactivo, true);
   assertEquals(tk.bfinalizado, false);
   assert(tk.fhcre, "debe poner la fecha de alta");
-  const r2 = await call(router, "POST", "tk", { body: { requerimiento: "#2 otro" }, headers: como("beto") });
-  assertEquals((r2.data as Tk).itk, "000002");
+  const r2 = await call(router, "POST", "tk", { body: { contenido: "#2 otro" }, headers: como("beto") });
+  assertEquals((r2.data as Tk).id, "000002");
   await cerrar();
 });
 
-
-Deno.test("tks: la numeración es base 36 con relleno a 6 dígitos (después del 9 aparecen letras)", async () => {
+Deno.test("tks: la numeracion es base 36 con relleno a 6 digitos (despues del 9 aparecen letras)", async () => {
   const { router, cerrar } = await montar();
   let ultimo = "";
   for (let i = 0; i < 11; i++) {
-    const r = await call(router, "POST", "tk", { body: { requerimiento: "#" + i }, headers: como("ana") });
-    ultimo = (r.data as Tk).itk;
+    const r = await call(router, "POST", "tk", { body: { contenido: "#" + i }, headers: como("ana") });
+    ultimo = (r.data as Tk).id ?? "";
   }
-  assertEquals(ultimo, "00000B", "el 11 se quema como 'B' en base 36, en mayúsculas");
+  assertEquals(ultimo, "00000B", "el 11 se quema como 'B' en base 36, en mayusculas");
   const lista = await call(router, "GET", "tks", { headers: como("ana") });
-  const numeros = (lista.data as Tk[]).map((t) => t.itk);
+  const numeros = (lista.data as Tk[]).map((t) => t.id);
   assertEquals(numeros.includes("00000A"), true, "el 10 es 'A'");
   assertEquals(numeros.includes("000001"), true);
   await cerrar();
@@ -74,44 +75,76 @@ Deno.test("tks: la numeración es base 36 con relleno a 6 dígitos (después del
 
 Deno.test("tks: la regla de cierre marca bfinalizado y manda sobre el manual", async () => {
   const { router, cerrar } = await montar();
-  await call(router, "POST", "tk", { body: { requerimiento: "#1" }, headers: como("ana") });
-  const fin = await call(router, "PUT", "tk/000001", { body: { estado: "FINALIZADO" }, headers: como("ana") });
+  const alta = await call(router, "POST", "tk", { body: { contenido: "#1" }, headers: como("ana") });
+  const id = (alta.data as Tk).id;
+  const fin = await call(router, "PUT", `tk/${id}`, { body: { estado: "FINALIZADO" }, headers: como("ana") });
   assertEquals((fin.data as Tk).bfinalizado, true);
-  const otro = await call(router, "PUT", "tk/000001", { body: { estado: "EN_PROCESO" }, headers: como("ana") });
+  const otro = await call(router, "PUT", `tk/${id}`, { body: { estado: "EN_PROCESO" }, headers: como("ana") });
   assertEquals((otro.data as Tk).bfinalizado, false);
-  const manual = await call(router, "PUT", "tk/000001", { body: { bfinalizado: true }, headers: como("ana") });
+  const manual = await call(router, "PUT", `tk/${id}`, { body: { bfinalizado: true }, headers: como("ana") });
   assertEquals((manual.data as Tk).bfinalizado, false, "con regla declarada manda el estado, no el manual");
   await cerrar();
 });
 
-Deno.test("tks: la baja es lógica (archiva, no borra)", async () => {
+Deno.test("tks: la baja es logica (archiva, no borra)", async () => {
   const { router, cerrar } = await montar();
-  await call(router, "POST", "tk", { body: { requerimiento: "#1" }, headers: como("ana") });
-  const del = await call(router, "DELETE", "tk/000001", { headers: como("ana") });
+  const alta = await call(router, "POST", "tk", { body: { contenido: "#1" }, headers: como("ana") });
+  const id = (alta.data as Tk).id;
+  const del = await call(router, "DELETE", `tk/${id}`, { headers: como("ana") });
   assertEquals(del.status, 200);
   assertEquals((del.data as Tk).bactivo, false);
-  const sigue = await call(router, "GET", "tk/000001", { headers: como("ana") });
+  const sigue = await call(router, "GET", `tk/${id}`, { headers: como("ana") });
   assertEquals(sigue.status, 200, "la fila se conserva");
   assertEquals((sigue.data as Tk).bactivo, false);
   await cerrar();
 });
 
-Deno.test("tks: misTks ve por usuario, rol, grupo y comodín, y pagina", async () => {
+Deno.test("tks: mis ve por usuario, rol, grupo y comodin, y pagina", async () => {
   const { router, cerrar } = await montar();
-  await call(router, "POST", "tk", { body: { requerimiento: "#1", proposito: "uno" }, headers: como("ana") });
-  await call(router, "POST", "tk", { body: { requerimiento: "#2", proposito: "dos", jasignados: { usuarios: ["beto"], roles: [], grupos: [] } }, headers: como("ana") });
-  await call(router, "POST", "tk", { body: { requerimiento: "#3", proposito: "tres", jasignados: { usuarios: [], roles: ["tecnico"], grupos: [] } }, headers: como("ana") });
-  await call(router, "POST", "tk", { body: { requerimiento: "#4", proposito: "cuatro", jasignados: { usuarios: [], roles: [], grupos: ["soporte"] } }, headers: como("ana") });
-  await call(router, "POST", "tk", { body: { requerimiento: "#5", proposito: "cinco", jasignados: { usuarios: [], roles: [], grupos: ["*"] } }, headers: como("ana") });
+  const ids: string[] = [];
+  for (const [n, asignados] of [["uno", undefined], ["dos", { usuarios: ["beto"], roles: [], grupos: [] }], ["tres", { usuarios: [], roles: ["tecnico"], grupos: [] }], ["cuatro", { usuarios: [], roles: [], grupos: ["soporte"] }], ["cinco", { usuarios: [], roles: [], grupos: ["*"] }]] as [string, unknown][]) {
+    const r = await call(router, "POST", "tk", { body: { contenido: "#" + n, titulo: n, ...(asignados ? { jasignados: asignados } : {}) }, headers: como("ana") });
+    ids.push((r.data as Tk).id);
+  }
   const r = await call(router, "GET", "tks/mis", { headers: como("carlos", { "x-roles": "tecnico", "x-grupos": "soporte" }) });
-  const ids = ((r.data as { tks: Tk[]; total: number }).tks).map((t) => t.itk).sort();
-  assertEquals(ids, ["000003", "000004", "000005"], "ve por rol, por grupo y el comodín; no ve los de otro usuario");
+  const vistos = ((r.data as { tks: Tk[]; total: number }).tks).map((t) => t.id).sort();
+  assertEquals(vistos, [ids[2], ids[3], ids[4]].sort(), "ve por rol, por grupo y el comodin; no ve los de otro usuario");
   assertEquals((r.data as { tks: Tk[]; total: number }).total, 3, "el total es de los visibles, no de la tabla");
   const propia = await call(router, "GET", "tks/mis", { headers: como("ana") });
-  assertEquals((propia.data as { tks: Tk[] }).tks.map((t) => t.itk).sort(), ["000001", "000002", "000003", "000004", "000005"], "quien lo creó lo ve siempre; sin asignación no lo ven los demás");
+  assertEquals((propia.data as { tks: Tk[] }).tks.map((t) => t.id).sort(), [...ids].sort(), "quien lo creo lo ve siempre");
   const pag = await call(router, "GET", "tks/mis?page=1&pageSize=2", { headers: como("carlos", { "x-roles": "tecnico", "x-grupos": "soporte" }) });
   assertEquals((pag.data as { tks: Tk[]; total: number }).tks.length, 2);
-  assertEquals((pag.data as { tks: Tk[]; total: number }).total, 3, "el total no depende de la página");
+  assertEquals((pag.data as { tks: Tk[]; total: number }).total, 3, "el total no depende de la pagina");
+  await cerrar();
+});
+
+Deno.test("tks: el catalogo de tipos es declarativo y valida los datos del tipo", async () => {
+  const { router, cerrar } = await montar();
+  const def = await call(router, "PUT", "tks/catalogo/RESERVA", { body: { nombre: "Reserva", campos: [{ clave: "habitacion", etiqueta: "Habitacion", tipo: "texto", requerido: true }] }, headers: como("ana") });
+  assertEquals(def.status, 200, JSON.stringify(def.data));
+  const cat = await call(router, "GET", "tks/catalogo", { headers: como("ana") });
+  const tipos = (cat.data as { tipo: string }[]).map((t) => t.tipo);
+  assert(tipos.includes("RESERVA"), "el tipo declarado aparece en el catalogo");
+  assert(tipos.includes("PEDIDO"), "los tipos de fabrica tambien");
+  const falta = await call(router, "POST", "tk", { body: { tipo: "RESERVA", titulo: "R", datos: {} }, headers: como("ana") });
+  assertEquals(falta.status, 400, "falta el campo requerido del tipo");
+  const ok = await call(router, "POST", "tk", { body: { tipo: "RESERVA", titulo: "R", datos: { habitacion: "12" } }, headers: como("ana") });
+  assertEquals(ok.status, 201, JSON.stringify(ok.data));
+  await cerrar();
+});
+
+Deno.test("tks: el historial guarda el alta, el estado y los comentarios", async () => {
+  const { router, cerrar } = await montar();
+  const alta = await call(router, "POST", "tk", { body: { contenido: "#1", titulo: "Algo" }, headers: como("ana") });
+  const id = (alta.data as Tk).id;
+  await call(router, "POST", `tk/${id}/estado`, { body: { estado: "EN_PROCESO" }, headers: como("ana") });
+  const com = await call(router, "POST", `tk/${id}/comentario`, { body: { texto: "va" }, headers: como("ana") });
+  assertEquals(com.status, 200, JSON.stringify(com.data));
+  const hist = await call(router, "GET", `tk/${id}/historial`, { headers: como("ana") });
+  const clases = ((hist.data as { eventos: { clase: string }[] }).eventos).map((e) => e.clase);
+  assert(clases.includes("creado"), JSON.stringify(clases));
+  assert(clases.includes("estado"), JSON.stringify(clases));
+  assert(clases.includes("comentario"), JSON.stringify(clases));
   await cerrar();
 });
 

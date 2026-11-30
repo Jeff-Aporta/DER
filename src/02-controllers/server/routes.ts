@@ -27,13 +27,24 @@ export function routeKey(method: string, path: string): string {
   return `${method.toUpperCase()} ${joinPath(path).toLowerCase().replace(/\{[^}]+\}/g, "{}")}`;
 }
 
-/** Compara una plantilla (`producto/{iproducto}`) con los segmentos del request. Retorna los parámetros decodificados o `null`. */
+/**
+ * Compara una plantilla (`producto/{iproducto}`) con los segmentos del request. Retorna los parámetros decodificados o `null`.
+ * El ÚLTIMO segmento puede ser un COMODÍN (`{*ruta}`): captura todos los segmentos que quedan (con sus `/`), para
+ * servir los archivos de una carpeta (`cdn/{prefijo}/{*ruta}`).
+ */
 export function matchTemplate(template: string, segs: readonly string[]): Record<string, string> | null {
   const parts = joinPath(template).split("/").filter(Boolean);
-  if (parts.length !== segs.length) return null;
+  const comodin = parts.length ? /^\{\*(\w+)\}$/.exec(parts[parts.length - 1] ?? "") : null;
+  if (comodin) {
+    if (segs.length < parts.length) return null;
+  } else if (parts.length !== segs.length) return null;
   const params: Record<string, string> = {};
   for (const [i, part] of parts.entries()) {
     const seg = segs[i] ?? "";
+    if (part.startsWith("{*")) {
+      params[part.slice(2, -1)] = segs.slice(i).map((x) => decodeURIComponent(x)).join("/");
+      return params;
+    }
     const param = /^\{(\w+)\}$/.exec(part)?.[1];
     if (param) params[param] = decodeURIComponent(seg);
     else if (part !== seg) return null;

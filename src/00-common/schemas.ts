@@ -29,8 +29,17 @@ export type JsonPrimitive = string | number | boolean | null;
  * `mayus` = quema el número en mayúsculas (`base` > 10).
  */
 export type SequenceDef = { name?: string | undefined; start?: number | undefined; increment?: number | undefined; scope?: string[] | undefined; pattern?: string | undefined; base?: number | undefined; as?: "number" | "string" | undefined; mayus?: boolean | undefined };
-/** `pk` forma parte de la llave; `autoincrement` = identity del motor (sólo pks enteras); `nullable` default true salvo pks; `default` literal o `{ sql }`; `enum` valores permitidos (Zod automático); `virtual` no se persiste (`computed` en el server); `sequence` valor generado al insertar; `zod` refina el valor (en `json` es su molde). */
-export type ColumnDef = { type: ColumnType; pk?: boolean; autoincrement?: boolean; nullable?: boolean; length?: number; precision?: number; scale?: number; unique?: boolean; default?: JsonPrimitive | { sql: string }; enum?: readonly (string | number)[]; virtual?: boolean; sequence?: true | SequenceDef; zod?: z.ZodType };
+/**
+ * `pk` forma parte de la llave; `autoincrement` = identity del motor (sólo pks enteras); `nullable` default true
+ * salvo pks; `default` literal o `{ sql }`; `enum` valores permitidos (Zod automático); `virtual` no se persiste
+ * (`computed` en el server); `sequence` valor generado al insertar; `zod` refina el valor (en `json` es su molde);
+ * `listar` = la columna sale en `list()`; `orden` = su posición en esa lista (1 = la primera; sin `orden` va en
+ * el lugar de su declaración).
+ *
+ * Las banderas que se activan (`pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`) se escriben con
+ * la constante `true` de `src/00-common/banderas.ts` y la propiedad abreviada (`{ type: "string", pk, listar }`).
+ */
+export type ColumnDef = { type: ColumnType; pk?: true; autoincrement?: true; nullable?: boolean; length?: number; precision?: number; scale?: number; unique?: true; default?: JsonPrimitive | { sql: string }; enum?: readonly (string | number)[]; virtual?: true; sequence?: true | SequenceDef; zod?: z.ZodType; listar?: true; orden?: number };
 /** `one` → objeto (1:1 / N:1), `many` → lista (1:N). `target` = nombre de la entidad (JSON puro, se resuelve en diferido) o thunk a la clase. `on` = `columnaLocal: columnaDelDetalle`. */
 export type RelationDef = { kind: "one" | "many"; target: string | (() => PojoClass<any>); on: Record<string, string> };
 /** Cómo aplica el PUT singular el cuerpo sobre el registro actual (acciones de `Obj`): `insert` (default, parcial), `insertIgnore`, `update` o `replace`. */
@@ -42,6 +51,23 @@ type ColValue<C extends ColumnDef> = C extends { zod: z.ZodType<infer Z> } ? Z :
 export type ColumnsOf<S extends Schema> = { -readonly [K in keyof S["columns"]]: ColValue<S["columns"][K]> | null | undefined };
 /** Metadata resuelta de un schema. */
 export type SchemaMeta = { schema: Schema; columns: Record<string, ColumnDef>; persisted: string[]; virtual: string[]; pks: string[]; relations: Record<string, RelationDef>; column(name: string): ColumnDef; relation(name: string): RelationDef; isColumn(name: string): boolean; isRelation(name: string): boolean };
+
+// ===================================================================================== filas (base)
+
+/** La fila que tiene identificador (`id`). */
+export type FilaId = { id: string };
+/** La fila con la fecha de creación (`fhcre`). */
+export type FilaCreada = { fhcre: string };
+/** La fila con las fechas de auditoría: cuándo se creó y cuándo se movió por última vez. */
+export type FilaFechas = FilaCreada & { fhact: string | null };
+/** La fila que pertenece a una empresa. */
+export type FilaEmpresa = { iempresa: string };
+/** La fila que tiene autor (quién la hizo). */
+export type FilaAutor = { iusuario: string };
+/** La fila que dice de dónde viene: la entidad y la fila de origen. */
+export type FilaOrigen = { origin: string | null; idorigin: string | null };
+/** La fila de un evento (el rastro): qué pasó, de qué estado a qué estado, con qué datos y cuándo. */
+export type FilaEvento<S = string> = FilaId & FilaCreada & { clase: string; estadoAnterior: S | null; estado: S | null; datos: unknown };
 
 // ===================================================================================== pojo
 
@@ -102,8 +128,10 @@ export type EndpointDef<P extends Pojo = any> = { method: HttpMethod; scope: "on
  * Definición de una entidad REST. `pojo` (clase) o `schema` (JSON: el POJO se genera); `name` para relaciones (default
  * `singular`); `table` nombre en BD (default: plural, luego singular, con `/` → `_`); `security` compartida con el
  * client (qué acciones son públicas/protegidas); `doc` fuentes `.md` para `plural/doc`.
+ *
+ * Las columnas que salen en `list()` las marca cada columna con `listar` (ver `ColumnDef`): no hay lista aparte.
  */
-export type EntityDef<P extends Pojo = Pojo> = { pojo?: PojoClass<P>; schema?: Schema; name?: string; singular: string; plural: string; table?: string; singularSuffix?: string; pluralSuffix?: string; listColumns?: string[]; getInclude?: Include; pageSize?: number; maxPageSize?: number; hooks?: Hooks<P>; endpoints?: Record<string, EndpointDef<P>>; paths?: Record<string, IrregularPath>; cfg?: CfgDef; doc?: string[]; itemHooksOnLists?: boolean; security?: boolean | SecurityDef; exposed?: boolean; administrable?: boolean };
+export type EntityDef<P extends Pojo = Pojo> = { pojo?: PojoClass<P>; schema?: Schema; name?: string; singular: string; plural: string; table?: string; singularSuffix?: string; pluralSuffix?: string; getInclude?: Include; pageSize?: number; maxPageSize?: number; hooks?: Hooks<P>; endpoints?: Record<string, EndpointDef<P>>; paths?: Record<string, IrregularPath>; cfg?: CfgDef; doc?: string[]; itemHooksOnLists?: boolean; security?: boolean | SecurityDef; exposed?: boolean; administrable?: boolean };
 export type RouteMatch = { name: Action | string; endpoint?: EndpointDef; pks: string[]; sse: boolean };
 
 // ===================================================================================== seguridad (transversal)
@@ -160,7 +188,7 @@ export type RoutePrefix = "singular" | "plural" | "none";
 export type PluginOps = Record<string, (this: any, ...args: any[]) => unknown>;
 /**
  * Path irregular (no sigue las reglas REST). A nivel de plugin (`irregularPaths`) no pertenece a ninguna entidad (`prefix` `none`);
- * dentro de una entidad (`paths`) cuelga de su `plural` (default) o `singular`; con `pks: true` (solo `singular`) lleva las pks de la
+ * dentro de una entidad (`paths`) cuelga de su `plural` (default) o `singular`; con `pks` (solo `singular`) lleva las pks de la
  * entidad (`usuario/{iusuario}/sufijo`) y el handler las recibe en `input.pks`. `zod` valida el body en el client; `returns` cómo
  * castea el client; `ops` las operaciones (cliente o server) que lo usan.
  */

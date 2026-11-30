@@ -24,6 +24,7 @@ import { decodeQuery } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { apiIndexMd, composeFromSources, vaultHtml } from "@Jeff-Aporta/DER/src/02-controllers/server/doc.ts";
 import { controllerRouteSpecs, controllerSecurity, entityPathRoutes, joinPath, literalCount, matchTemplate, routeId, routeKey, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
+import { aplicarRenombres } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
 import type { CorsOptions, DocSheet, ExtraRoute, ExtraRouteInput, RouteDef, RouteInfo, RouterOptions, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /** `?v=1` (o cualquier valor salvo `0`/`false`) pide la vista HTML del mismo endpoint `/doc`. `?v=` vacío cuenta como truthy. */
@@ -217,6 +218,10 @@ export class Router {
 
   /** Seed completo: tablas de todos los controllers (también los de los plugins, en cada base usada) y el seed de datos de cada plugin. Idempotente. */
   async seed(): Promise<void> {
+    // 1) los renombres de tabla (el prefijo de dominio): idempotentes y ANTES de sembrar, para que el seed vea
+    //    la base ya con los nombres nuevos y no cree tablas duplicadas.
+    for (const db of new Set(this.controllers.map((c) => c.db))) await aplicarRenombres(db.kysely);
+    // 2) el esquema de cada controller (que ademas migra los datos de los plugins consolidados)
     const visited = new Set<ServerController<any>>();
     for (const c of this.controllers) await c.seed({}, visited);
     for (const plugin of this.plugins) await plugin.seed();
@@ -256,7 +261,9 @@ export class Router {
 
   /** ctx completo para handlers propios (el de los controllers lo completa cada controller). */
   #fullCtx(ctx: Partial<ServerCtx>): ServerCtx {
-    const exec = ctx.exec ?? this.controllers[0]?.db.kysely;
+    // la conexión sale del primer controller; si no hay ninguno (un server sólo con plugins sin tablas, como el CDN),
+    // sale de la base del primer plugin.
+    const exec = ctx.exec ?? this.controllers[0]?.db.kysely ?? this.plugins[0]?.db.kysely;
     if (!exec) throw new Error("Router sin controllers: no hay conexión para el ctx");
     return { state: {}, ...ctx, exec };
   }

@@ -12,8 +12,8 @@ Carpetas y archivos como en un sistema de ficheros, con CRUD, árbol, URLs firma
 
 | Entidad | Tabla | Columnas propias |
 |---|---|---|
-| `carpetas` | `archivos_carpetas` | `icarpeta`, `ipadre`, `nombre`, `ruta` |
-| `archivos` | `archivos` | `iarchivo`, `icarpeta`, `nombre`, `clave`, `mime`, `bytes`, `ancho`, `alto`, `duracion`, `origin`, `idorigin` |
+| `carpetas` | `dat_carpetas` | `icarpeta`, `ipadre`, `nombre`, `ruta` |
+| `archivos` | `dat_archivos` | `iarchivo`, `icarpeta`, `nombre`, `clave`, `mime`, `bytes`, `ancho`, `alto`, `duracion`, `origin`, `idorigin` |
 
 Las dos llevan las columnas de auditoría: `propietario_tipo`, `propietario`, `apporigin`, `iporigin`, `fhcre` y `fhmod`.
 

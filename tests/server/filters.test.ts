@@ -4,6 +4,7 @@
  * pueden filtrarse ni siquiera a través de una relación.
  */
 import { assertEquals, assertInstanceOf, assertRejects } from "@std/assert";
+import { autoincrement, pk, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { type Database, ServerController, sql, ValidationError } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
@@ -11,7 +12,7 @@ import { defineEntity, defineSchema, pojoOf } from "@Jeff-Aporta/DER/index.ts";
 
 const ItemSchema = defineSchema({
   columns: {
-    id: { type: "int", pk: true, autoincrement: true },
+    id: { type: "int", pk, autoincrement },
     nombre: { type: "string", length: 60, nullable: false },
     codigo: { type: "string", length: 20 },
     precio: { type: "decimal", nullable: false },
@@ -19,8 +20,8 @@ const ItemSchema = defineSchema({
     hora: { type: "time" },
     momento: { type: "datetime" },
     activo: { type: "bool", default: true },
-    doble: { type: "float", virtual: true },
-    triple: { type: "float", virtual: true },
+    doble: { type: "float", virtual },
+    triple: { type: "float", virtual },
   },
   relations: { notas: { kind: "many", target: "filtros.nota", on: { id: "iditem" } } },
 });
@@ -31,7 +32,7 @@ const ItemEntity = defineEntity({ pojo: Item, name: "filtros.item", singular: "i
 
 const NotaSchema = defineSchema({
   columns: {
-    idnota: { type: "int", pk: true, autoincrement: true },
+    idnota: { type: "int", pk, autoincrement },
     iditem: { type: "int", nullable: false },
     texto: { type: "string" },
     secreto: { type: "string" },

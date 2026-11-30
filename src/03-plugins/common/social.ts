@@ -11,28 +11,29 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/plugins.md
  */
+import { listar, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ColumnDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Asignados, PerfilAsignado } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
 
 /** Columnas que apuntan a la entidad referenciada: el espacio y su id (definiciones abiertas, sin restricciones). */
 export const COLUMNAS_ESPACIO: Record<string, ColumnDef> = {
-  tdespacio: { type: "string", pk: true, length: 60, nullable: false },
-  iref: { type: "string", pk: true, length: 120, nullable: false },
+  tdespacio: { type: "string", pk, length: 60, listar },
+  iref: { type: "string", pk, length: 120, listar },
 };
 
 /** Columnas de un voto por usuario (calificaciones y reacciones): la PK es espacio + referencia + usuario. */
 export const COLUMNAS_VOTO: Record<string, ColumnDef> = {
   ...COLUMNAS_ESPACIO,
-  iusuario: { type: "string", pk: true, length: 120, nullable: false },
+  iusuario: { type: "string", pk, length: 120, listar },
 };
 
 /** Columnas de un mensaje: su índice en el hilo, el historial de contenido, la cita y el autor. */
 export const COLUMNAS_MENSAJE: Record<string, ColumnDef> = {
-  imensaje: { type: "string", pk: true, length: 300, nullable: false },
+  imensaje: { type: "string", pk, length: 300, listar },
   jcontenido: { type: "json" },
-  indexcita: { type: "string", length: 300 },
-  bactivo: { type: "bool", default: true },
-  iusuario: { type: "string", length: 120 },
+  indexcita: { type: "string", length: 300, listar },
+  bactivo: { type: "bool", default: true, listar },
+  iusuario: { type: "string", length: 120, listar },
 };
 
 /** Segmentos numéricos de un índice (`10.0.1` → `[10, 0, 1]`). Un índice inválido da `[]`. */

@@ -1,6 +1,6 @@
 # Skill: atencion
 
-[← temario](README.md) · referencia: `docs/050-Plugins/140-Atencion.md` · relacionadas: [crm.md](crm.md), [whatsapp.md](whatsapp.md), [mensajes.md](mensajes.md), [calificaciones.md](calificaciones.md)
+[← temario](README.md) · referencia: `docs/050-Plugins/140-Atencion.md` · relacionadas: [inventario](../docs/050-Plugins/inventario.md), [mensajes.md](mensajes.md), [calificaciones.md](calificaciones.md)
 
 ## Cuando usarla
 
@@ -23,13 +23,13 @@ Bandeja de **atención conversacional omnicanal** (WhatsApp y Telegram) REUTILIZ
 
 | tabla | qué es |
 |---|---|
-| `atencion_canales` | número/bot del negocio: `canal`, `icuenta` (phone_number_id / bot), `nombre`, `cuenta`, `modo`; (`canal`,`icuenta`) ÚNICO: una cuenta pertenece a una sola empresa |
-| `atencion_clientes` | cliente final: `iexterno` (wa_id/BSUID, user_id TG), `nombre`, `username`, `idioma`, `jetiquetas`, `icontacto`, primer/último contacto |
-| `atencion_chats` | un cliente en un canal: `codigo` (4 dígitos), `modo` (null hereda del canal), `fhventana` (24 h WA), `estado` |
-| `atencion_mensajes` | `direccion`, `origen` (cliente\|usuario\|bot), `iusuario`, `tipo`, `texto`, `jcontenido`, `ireply` (cita), `iexterno` (wamid: idempotencia), `estado` |
-| `atencion_borradores` | lo que el bot propone en entrenamiento |
-| `atencion_entrenamientos` | ejemplos: `correccion` (propuesto vs corregido) o `error_redaccion` (motivo) con `jcontexto` (últimos 10 mensajes) |
-| `atencion_calificaciones` | nota 1–5 por mensaje con `jmotivos` y comentario |
+| `com_atencion_canales` | número/bot del negocio: `canal`, `icuenta` (phone_number_id / bot), `nombre`, `cuenta`, `modo`; (`canal`,`icuenta`) ÚNICO: una cuenta pertenece a una sola empresa |
+| `com_atencion_clientes` | cliente final: `iexterno` (wa_id/BSUID, user_id TG), `nombre`, `username`, `idioma`, `jetiquetas`, `icontacto`, primer/último contacto |
+| `com_atencion_chats` | un cliente en un canal: `codigo` (4 dígitos), `modo` (null hereda del canal), `fhventana` (24 h WA), `estado` |
+| `com_atencion_mensajes` | `direccion`, `origen` (cliente\|usuario\|bot), `iusuario`, `tipo`, `texto`, `jcontenido`, `ireply` (cita), `iexterno` (wamid: idempotencia), `estado` |
+| `com_atencion_borradores` | lo que el bot propone en entrenamiento |
+| `com_atencion_entrenamientos` | ejemplos: `correccion` (propuesto vs corregido) o `error_redaccion` (motivo) con `jcontexto` (últimos 10 mensajes) |
+| `com_atencion_calificaciones` | nota 1–5 por mensaje con `jmotivos` y comentario |
 
 ## Matriz canal × capacidad (`CAPACIDADES`, `GET atencion/capacidades`)
 
@@ -83,7 +83,7 @@ Enlace = id del chat + código de 4 dígitos. `GET atencion/calificacion?ichat=&
   `proponerConReglas`: cuando no hay nadie, la propuesta se descarta con `omitido: "sin_presencia"`. El bot pregunta
   por `GET /api/bot/presencia?ichat=`.
 - **Borradores compartidos**: el CRM guarda ademas el borrador de cada agente por chat (`crm_borradores`) para
-  mostrar "X esta escribiendo..." y no pisarse; los del bot siguen en `atencion_borradores`.
+  mostrar "X esta escribiendo..." y no pisarse; los del bot siguen en `com_atencion_borradores`.
 - **Numeros de prueba**: los chats que nacen de un numero de PRUEBA arrancan en Manual (los marca el CRM).
 - **Adjuntos con transcripcion**: una nota de voz o de video se transcribe al enviarse; el texto sobrevive a que el
   audio caduque.

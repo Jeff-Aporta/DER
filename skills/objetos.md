@@ -2,38 +2,104 @@
 
 [← temario](README.md) · referencia: `docs/020-Objetos/`
 
+## Banderas: constantes `true`, no `true` a mano
+
+Las propiedades booleanas que se activan se importan como constantes `true` de `src/00-common/banderas.ts` y se usan
+con la **propiedad abreviada** del objeto (sin función helper, sin repetir el `true`):
+
+```ts
+import { autoincrement, listar, pk, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+
+const ProductoSchema = defineSchema({
+  columns: {
+    iproducto: { type: "int", pk, autoincrement, listar },
+    nombre: { type: "string", length: 100, nullable: false, listar },
+    codigo: { type: "string", length: 40, unique, listar },
+  },
+});
+```
+
+- Banderas: `pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`.
+- **Lo que vale `false` no se escribe** si el defecto del sistema es `false` (lo que no está, no está). Sólo se escribe
+  `false` cuando el defecto es `true`: `nullable: false` (porque lo normal es que la columna acepte nulos).
+- `default: true` NO es una bandera: es el valor por defecto de la columna.
+
 ## Definir una entidad (lo único que comparten client y server)
 
 ```ts
+import { administrable, autoincrement, exposed, listar, pk, unique, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+
 const ProductoSchema = defineSchema({
   columns: {
-    iproducto: { type: "int", pk: true, autoincrement: true },
-    nombre: { type: "string", length: 100, nullable: false },
+    iproducto: { type: "int", pk, autoincrement, listar },
+    nombre: { type: "string", length: 100, nullable: false, listar },
     precio: { type: "decimal", nullable: false },
     tipo: { type: "string", enum: ["fisico", "digital"], default: "fisico" },
-    codigo: { type: "string", pk: false, sequence: { base: 36 } },       // "1".."z","10"… quemado en base 36
+    codigo: { type: "string", sequence: { base: 36 } },                 // "1".."z","10"… quemado en base 36
     jconfig: { type: "json", zod: ZProductoCfg },                        // json con molde: push parcial
-    total: { type: "float", virtual: true },                             // la calcula el server (computed)
+    total: { type: "float", virtual },                                   // la calcula el server (computed)
   },
   relations: { categoria: { kind: "one", target: "categoria", on: { icategoria: "icategoria" } } },
 });
 export const ProductoEntity = defineEntity({
   schema: ProductoSchema,            // o `pojo: Producto` si quieres una clase propia
-  singular: "producto", plural: "productos",   // tabla por defecto: "productos"
-  listColumns: ["iproducto", "nombre"], getInclude: { categoria: true },
+  singular: "producto", plural: "productos",   // tabla por defecto: "productos" (se infiere del plural)
+  getInclude: { categoria: true },
   hooks: { prePost: (p) => p.precio! < 0 && "El precio no puede ser negativo" },
   endpoints: { ajustarStock: { method: "POST", scope: "one", returns: "pojo" } },
   paths: { resumen: { method: "GET", path: "resumen" } },               // irregular de la entidad: productos/resumen
   security: { public: ["list", "get", "doc"] },
-  exposed: true, administrable: true,                                   // false = sin API / solo lectura
+  exposed, administrable,                                           // se publica por API y admite escrituras
 });
 ```
 
-- Tipos: `string text int bigint float decimal bool date datetime time json uuid`. Pks compuestas: varias `pk: true` (o `primaryKey`).
+- `exposed` y `administrable` tienen el defecto en `true`: para ocultarla o dejarla en solo lectura se escribe el
+  `false` (`exposed: false`, `administrable: false`); el `true` no hace falta escribirlo, pero sí se puede dejar
+  explícito con la bandera.
+- Tipos: `string text int bigint float decimal bool date datetime time json uuid`. Pks compuestas: varias `pk` (o `primaryKey`).
 - Fechas: `datetime` SOLO ISO 8601 (`2024-02-29T10:00:00Z`, con offset, o sin zona = UTC); se transporta y guarda en UTC con `Z` (`toIso`). `date` es `YYYY-MM-DD`, `time` es `HH:MM:SS`. Nunca formatos locales.
 - Query por HTTP: `GET plural?q=<encodeQuery(spec)>` (base64url; sin `q` es `list`). No existe `POST plural/query`.
-- Secuencias: `sequence: true | { name, start, increment, scope, pattern, base (2..36), as }`. Base > 10 exige columna de texto. Con `scope` es un consecutivo por grupo.
+- Secuencias: `sequence` (shorthand) o `sequence: { name, start, increment, scope, pattern, base (2..36), as }`. Base > 10 exige columna de texto. Con `scope` es un consecutivo por grupo.
 - Nunca dos entidades con el mismo plural ni el mismo `name` (error al definir).
+
+## Tipos base de las filas
+
+Lo que se repite en los tipos de fila se hereda de los tipos base de `src/00-common/schemas.ts` (una línea por tipo):
+
+```ts
+import type { FilaEmpresa, FilaEvento, FilaFechas } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+
+export type IntentoPago = FilaFechas & { ipago: string; iapp: string; monto: number };
+export type EventoPago = FilaEvento<EstadoPago> & { iapp: string; ipago: string };
+export type Contexto = FilaEmpresa & { rol?: string | undefined };
+```
+
+| Tipo base | Qué aporta |
+|---|---|
+| `FilaId` | `id` |
+| `FilaCreada` | `fhcre` |
+| `FilaFechas` | `fhcre` + `fhact` |
+| `FilaEmpresa` | `iempresa` |
+| `FilaAutor` | `iusuario` |
+| `FilaOrigen` | `origin` + `idorigin` |
+| `FilaEvento<S>` | `id`, `clase`, `estadoAnterior`, `estado`, `datos`, `fhcre` |
+
+## El listado: la bandera `listar` de cada columna
+
+`list()` devuelve **las columnas que marcan `listar`**, en el **orden de declaración** de las columnas. No hay lista aparte
+en la entidad: la bandera vive en la columna.
+
+- Si **ninguna** columna marca `listar`, se listan todas las persistidas (lo de siempre).
+- Para mover una columna de sitio se le da `orden` (su posición en la lista, contada desde 1): las columnas con `orden`
+  ocupan ese lugar y las demás llenan los huecos que quedan, en su orden de declaración.
+
+```ts
+columns: {
+  ipago: { type: "string", pk, length: 40, listar },
+  iapp: { type: "string", length: 40, nullable: false, listar },
+  fhcre: { type: "datetime", nullable: false, listar, orden: 15 },   // esta va al final de la lista
+}
+```
 
 ## POJOs: siempre indirectos
 

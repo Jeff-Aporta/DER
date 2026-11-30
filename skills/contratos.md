@@ -1,6 +1,6 @@
 # Skill: contratos (el contrato homogéneo que sirve el servidor)
 
-[← temario](README.md) · referencia: `docs/050-Plugins/220-Contratos.md` · los datos: [catalogo.md](catalogo.md), [apps.md](apps.md)
+[← temario](README.md) · referencia: `docs/050-Plugins/220-Contratos.md` · los datos: [inventario](../docs/050-Plugins/inventario.md), [apps.md](apps.md)
 
 ## Qué es
 

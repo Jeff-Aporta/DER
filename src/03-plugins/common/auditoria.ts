@@ -4,7 +4,7 @@
  * `apporigin`, `iporigin`, `fhcre` y `fhmod` dicen de dónde vino y cuándo se escribió.
  *
  * ```ts
- * schema: { columns: { ierror: { type: "int", pk: true, autoincrement: true }, ...COLUMNAS_AUDITORIA } }
+ * schema: { columns: { ierror: { type: "int", pk, autoincrement }, ...COLUMNAS_AUDITORIA } }
  * const sello = selloAlta(ctx, { apporigin: "mi-app", pagina: "/panel" });
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
