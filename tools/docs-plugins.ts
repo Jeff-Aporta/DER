@@ -40,6 +40,7 @@ export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: strin
   { carpeta: "dat-embeddings", titulo: "Embeddings", dominio: "datos", exportePlugin: "embeddings" },
   { carpeta: "dat-cdn", titulo: "CDN", dominio: "datos" },
   { carpeta: "dat-url", titulo: "Acortador de URLs", dominio: "datos" },
+  { carpeta: "dat-rag", titulo: "RAG (índice compartido)", dominio: "datos" },
   { carpeta: "sis-apps", titulo: "Apps", dominio: "sistema" },
   { carpeta: "sis-voz", titulo: "Voz", dominio: "sistema" },
   // El WebSocket NO es un plugin JSON (es el contrato en vivo): su hoja se escribe a mano, no se genera.

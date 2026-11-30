@@ -152,10 +152,22 @@
 
 ### Acortador de URLs — `dat-url`
 
-- **[W-PLG-124]** Tabla `dat_urls`: `idurl` (pk autoincremental), `codigo` (único), `destino`, `tipo` (`pago` por defecto), `iempresa`, `origin` + `idorigin`, `estado` (`activo`/`anulado`), `expira`, `visitas` (contador), `fhcre` y `fhmod`. El **código** es el id en **base 62** (`0-9a-zA-Z`, sensible a mayúsculas) con el relleno del largo mínimo (`cfg.largoMinimo`, 6 por defecto): base 36 no distinguiría mayúsculas.
-- **[W-PLG-125]** `POST url` crea el enlace: el destino tiene que ser una URL `http(s)` (si no, 400); devuelve `{ codigo, url, destino, estado }` y la URL pública es `{cfg.basePublica}#u-{codigo}`.
-- **[W-PLG-126]** `GET url/{codigo}` **resuelve**: 302 al destino si el enlace está activo y no ha vencido (y suma una visita); **410** con el estado si está anulado o vencido; 404 si no existe. El código que no sea base 62 es un 400.
+- **[W-PLG-124]** Tabla `dat_urls`: `idurl` (pk autoincremental), `codigo` (único), `destino`, `tipo` (`pago` por defecto), `iempresa`, `origin` + `idorigin`, `estado` (`activo`/`anulado`/`usado`), `expira`, `visitas` (contador), `unSoloUso` (si el enlace se gasta al abrirlo), `fhcre` y `fhmod`. El **código** es el id en **base 62** (`0-9a-zA-Z`, sensible a mayúsculas) con el relleno del largo mínimo (`cfg.largoMinimo`, 6 por defecto): base 36 no distinguiría mayúsculas.
+- **[W-PLG-125]** `POST url` crea el enlace: el destino tiene que ser una URL `http(s)` (si no, 400); devuelve `{ codigo, url, destino, tipo, estado, expira, unSoloUso }` y la URL pública es `{cfg.basePublica}#u-{tipo}-{codigo}`: el **tipo va de prefijo** en el enlace público.
+- **[W-PLG-126]** `GET url/{codigo}` **resuelve**: 302 al destino si el enlace está activo y no ha vencido (y suma una visita); **410** con el estado si está anulado, usado o vencido; 404 si no existe. El código que no sea base 62 es un 400. Se resuelve igual el **código pelado** (`000007`) y el **código con el prefijo de tipo** (`login-000007`): el tipo del enlace es el de la fila, no el del fragmento.
 - **[W-PLG-127]** **Anular** es parte del contrato: `POST url/{codigo}/anular` mata un enlace, y `POST urls/anular` mata TODOS los de un `origin` + `idorigin` menos el que se conserva (`conservar`): es lo que evita pagar dos veces el mismo pago. `GET urls?origin=&idorigin=&iempresa=&tipo=` lista los del consumidor.
+- **[W-PLG-128]** Un enlace de **un solo uso** (`unSoloUso`) se **gasta al abrirlo**: la primera resolución redirige (302) y la segunda contesta **410** con `estado: "usado"`. Preguntar el destino (`GET url/{codigo}?json=1`) NO lo gasta: sólo lo gasta abrirlo (así el front puede preguntar el destino antes de redirigir).
+- **[W-PLG-129]** Un enlace **caduca**: con `expira` (fecha) o con `ttlMinutos` (minutos desde ahora, 1..10080). El alta devuelve cuándo caduca; un TTL que no sea un entero entre 1 y 10080 es un 400.
+
+### RAG (índice compartido de recuperación) — `dat-rag`
+
+- **[W-PLG-130]** Tabla `dat_rag_documentos`: `idrag` (pk autoincremental), `tipo`, `clave`, `titulo`, `texto` (el contexto), `iusuario`, `iempresa`, `iapp` y `fhcre`. Un documento es un texto con un **tipo con prefijo** (`familia.clase`: `usr.preferencia`, `usr.interaccion`, `cat.producto`…) y un **alcance** (de quién es: lo que no tiene alcance es compartido).
+- **[W-PLG-131]** El **tipo** se escribe `familia.clase`: un tipo sin familia es un **400**. El filtro por tipo acepta el tipo exacto (`usr.preferencia`) o el **prefijo de familia** (`usr`, que trae `usr.preferencia` y `usr.interaccion`).
+- **[W-PLG-132]** **Indexar es idempotente** por (tipo, clave): `POST rag/documento` con un tipo y una clave que ya existen **actualiza** el documento (no lo duplica) y lo dice (`creado: false`).
+- **[W-PLG-133]** La búsqueda devuelve el **texto** del documento (el contexto), no sólo una referencia: primero lo que contiene la consulta y después lo que se parece por significado (si el consumidor inyectó el motor de embeddings). Sin motor, la búsqueda es literal (el título o el texto contienen la consulta).
+- **[W-PLG-134]** El **alcance aísla por dimensión**: filtrar por `iusuario` trae los documentos de ese usuario y los compartidos (los que no tienen `iusuario`), y NUNCA los de otro usuario; lo mismo con `iempresa` e `iapp`.
+- **[W-PLG-135]** `DELETE rag/documento/{id}` **olvida** el documento: sale de la búsqueda y del motor de embeddings; un id que no existe (o que no está a la vista del consumidor) es un 404.
+- **[W-PLG-136]** El índice es **compartido**: el plugin no decide la base (la monta el consumidor); para que la trilogía comparta lo que aprende, las apps montan el plugin sobre la **misma base**.
 
 
 - **[HW-PLG-01]** Las operaciones en proceso (`login`, `verify`, `logout`, `can`, `profile`, `load`…) son las mismas funciones que usan los handlers HTTP: una sola implementación.
@@ -186,6 +198,8 @@
 - Atención en dos motores: canales por seed y cuenta única por empresa, entrante idempotente, matriz de capacidades y ventana de 24 h, modo auto y entrenamiento (enviar, corregir, reportar, descartar, herencia del modo), calificación con plazo y bloqueo, rutas con la sesión del CRM.
 - Reportes en dos motores: reportar sobre cualquier origen, toma atómica con carrera, bitácora, soltar, cerrar, roles auditor, aislamiento por empresa y filtros por ámbito.
 - WhatsApp en dos motores con el mismo seed: números vinculados e idempotencia del seed, reintento por wamid, número → app y desconocido, ventana que se extiende y vence, estados sin retroceso, historial cronológico, vincular a una app inexistente, rutas `protected`.
+- Acortador: base 62 sensible a mayúsculas, alta y resolución, el **tipo de prefijo** en el enlace público (y que resuelve con y sin prefijo), el enlace de **un solo uso** (se gasta al abrirlo; preguntarlo con `?json=1` no lo gasta), la caducidad con TTL, la anulación individual y en bloque, el vencido y el aislamiento por empresa.
+- RAG: indexación idempotente por (tipo, clave), el tipo con prefijo de familia (y el 400 del tipo sin familia), que la búsqueda devuelve el texto, el aislamiento por alcance (lo compartido sí sale), la búsqueda por significado con motor (y la literal sin él) y el olvido de un documento.
 
 ## 7. Notas
 

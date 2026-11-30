@@ -5,9 +5,10 @@
 ## Qué es
 
 El acortador de URLs de DER: una tabla de enlaces cortos con un **código público** y su destino. Sirve para los links de
-pago (y de lo que la app quiera): el enlace público es `sitio.com#u-<codigo>` y el servidor lo resuelve.
+pago (y de lo que la app quiera): el enlace público es `sitio.com#u-<tipo>-<codigo>` (el **tipo va de prefijo**) y el
+servidor lo resuelve.
 
-Es TRANSVERSAL: no sabe de pagos ni de catálogos. El `tipo` (`pago`, `invitacion`…) y el `origin`+`idorigin` los pone
+Es TRANSVERSAL: no sabe de pagos ni de catálogos. El `tipo` (`pago`, `login`…) y el `origin`+`idorigin` los pone
 la app; el plugin sólo acorta, resuelve y **anula**.
 
 ## Montar
@@ -23,14 +24,14 @@ Cliente:
 ```ts
 const urls = createClient(urlPlugin, { baseUrl: "/api", headers: auth.headers });
 const { codigo, url } = await urls.crear({ destino: "https://wompi.co/l/pago/123", tipo: "pago" });
-// url === "https://miapp.com#u-000007"
+// url === "https://miapp.com#u-pago-000007"
 ```
 
 ## Tabla
 
 | tabla | columnas |
 |---|---|
-| `dat_urls` | `idurl` (pk, autoincremental), `codigo` (único), `destino`, `tipo`, `iempresa`, `origin`, `idorigin`, `estado` (`activo`/`anulado`), `expira`, `visitas`, `fhcre`, `fhmod` |
+| `dat_urls` | `idurl` (pk, autoincremental), `codigo` (único), `destino`, `tipo`, `iempresa`, `origin`, `idorigin`, `estado` (`activo`/`anulado`/`usado`), `expira`, `visitas`, `unSoloUso`, `fhcre`, `fhmod` |
 
 ## Reglas
 
@@ -38,8 +39,13 @@ const { codigo, url } = await urls.crear({ destino: "https://wompi.co/l/pago/123
   6 por defecto): `000007`, `00000A`, `00000Z`, `000010`.
 - **Base 62 y no base 36**: el autor pidió «base 36 case sensitive», pero base 36 NO distingue mayúsculas (`a` y `A` son
   el mismo dígito). Base 62 sí (`a` = 10, `A` = 36): por eso el código es sensible a mayúsculas.
+- El **tipo va de prefijo** en el enlace público: `#u-<tipo>-<codigo>` (por ejemplo `#u-login-000007`). El servidor
+  resuelve igual el código pelado (`000007`) y el código con el prefijo (`login-000007`).
 - Resolver (`GET url/{codigo}`) **redirige (302)** al destino si el enlace está activo y no ha vencido; si está
-  **anulado** o **vencido**, contesta **410** con el estado; si no existe, 404. Cada visita suma al contador.
+  **anulado**, **usado** o **vencido**, contesta **410** con el estado; si no existe, 404. Cada visita suma al contador.
+- Un enlace de **un solo uso** (`unSoloUso: true`) se **consume al abrirlo**: la segunda vez contesta 410 `usado`.
+  Preguntar el destino (`GET url/{codigo}?json=1`) **no** lo consume: sólo lo gasta abrirlo.
+- Un enlace **caduca** con `expira` (fecha) o con `ttlMinutos` (minutos desde ahora): el que se crea dice cuándo.
 - **Anular** es parte del contrato: `POST url/{codigo}/anular` mata un enlace, y `POST urls/anular` mata TODOS los de un
   `origin`+`idorigin` menos el que se conserva: es lo que evita pagar dos veces el mismo pago.
 - El destino tiene que ser una URL `http(s)`: si no, 400.
@@ -50,14 +56,15 @@ const { codigo, url } = await urls.crear({ destino: "https://wompi.co/l/pago/123
 
 | Ruta | Qué hace |
 |---|---|
-| `POST url` | crea un enlace corto (destino, tipo, origin/idorigin, expiración) |
-| `GET url/{codigo}` | resuelve (redirige) o dice el estado (anulado / vencido) |
+| `POST url` | crea un enlace corto (destino, tipo, origin/idorigin, expiración, un solo uso) |
+| `GET url/{codigo}` | resuelve (redirige) o dice el estado (anulado / usado / vencido) |
 | `POST url/{codigo}/anular` | mata el enlace |
 | `POST urls/anular` | anula todos los de un origen menos el vigente |
 | `GET urls?origin=&idorigin=&iempresa=&tipo=` | los enlaces del consumidor |
 
 ## Errores comunes
 
-- 410 al abrir el enlace: está anulado (otro enlace del mismo pago lo sustituyó) o venció.
+- 410 al abrir el enlace: está anulado (otro enlace del mismo pago lo sustituyó), ya se usó (era de un solo uso) o
+  venció.
 - El enlace no resuelve (404): el código no existe o la base del servidor no es la misma.
 - El listado no sale filtrado por empresa: falta el `services.contexto` (o la cabecera `x-empresa`).

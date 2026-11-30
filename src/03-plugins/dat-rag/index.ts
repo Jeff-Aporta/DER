@@ -1,0 +1,107 @@
+/**
+ * Plugin `rag`: el índice compartido de recuperación (lo que un asistente recupera para contestar).
+ *
+ * - Una tabla (`dat_rag_documentos`) con un documento por fila: su TEXTO (el contexto), su tipo con prefijo
+ *   (`familia.clase`: `usr.preferencia`, `cat.producto`…) y su alcance (`iusuario`, `iempresa`, `iapp`).
+ * - Indexar es idempotente por (tipo, clave): volver a indexar el mismo documento lo ACTUALIZA, no lo duplica.
+ * - Buscar devuelve el texto recuperado (no sólo una referencia), por texto y —si el consumidor inyecta el motor de
+ *   embeddings— por significado. Los filtros son por tipo (exacto o prefijo de familia) y por alcance.
+ * - Es TRANSVERSAL: no sabe de usuarios ni de catálogos; lo particular de cada app son sus tipos y su alcance.
+ *
+ * ```ts
+ * const rag = createClient(ragPlugin, { baseUrl: "/api" });
+ * await rag.indexar({ tipo: "usr.preferencia", clave: "idioma", texto: "Prefiere que le hablen en español" });
+ * const { resultados } = await rag.buscar({ q: "como le gusta que le hablen", tipos: ["usr"] });
+ * ```
+ *
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/rag.md
+ */
+import { autoincrement, listar, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { type BusquedaRag, type DocumentoRag, type IndexadoRag, ZBuscarRag, ZIndexarRag } from "@Jeff-Aporta/DER/src/03-plugins/dat-rag/schemas.ts";
+
+export * from "@Jeff-Aporta/DER/src/03-plugins/dat-rag/schemas.ts";
+
+/** La puerta de la entidad: no se publica por CRUD (el plugin la sirve por sus rutas). */
+const base = { exposed: false, administrable: false, security } as const;
+
+/** JSON transversal del índice de recuperación: los documentos y sus rutas. */
+export const ragPlugin: PluginDef = {
+  name: "rag",
+  entities: {
+    documentos: {
+      name: "rag.documento",
+      singular: "rag/documento",
+      plural: "rag/documentos",
+      table: "dat_rag_documentos",
+      ...base,
+      schema: {
+        columns: {
+          idrag: { type: "int", pk, autoincrement, listar },
+          tipo: { type: "string", length: 60, nullable: false, listar },
+          clave: { type: "string", length: 200, nullable: false, listar },
+          titulo: { type: "string", length: 200, listar },
+          texto: { type: "text", nullable: false },
+          iusuario: { type: "string", length: 120, listar },
+          iempresa: { type: "string", length: 40, listar },
+          iapp: { type: "string", length: 40, listar },
+          fhcre: { type: "datetime", listar },
+        },
+      },
+    },
+  },
+  irregularPaths: {
+    indexar: {
+      method: "POST",
+      path: "rag/documento",
+      security: "protected",
+      zod: ZIndexarRag,
+      returns: "json",
+      ops: {
+        /** `POST rag/documento`: indexa un documento (o lo actualiza si ya hay uno con el mismo tipo y clave). */
+        indexar(this: ClientPlugin, input: { tipo: string; clave: string; titulo?: string | undefined; texto: string; iusuario?: string | null | undefined; iempresa?: string | null | undefined; iapp?: string | null | undefined }): Promise<IndexadoRag> {
+          return this.call<IndexadoRag>("indexar", input);
+        },
+      },
+    },
+    buscar: {
+      method: "POST",
+      path: "rag/buscar",
+      security: "protected",
+      zod: ZBuscarRag,
+      returns: "json",
+      ops: {
+        /** `POST rag/buscar`: los documentos que responden a la pregunta, con su texto. */
+        buscar(this: ClientPlugin, input: { q: string; tipos?: string[] | undefined; iusuario?: string | null | undefined; iempresa?: string | null | undefined; iapp?: string | null | undefined; limite?: number | undefined }): Promise<BusquedaRag> {
+          return this.call<BusquedaRag>("buscar", input);
+        },
+      },
+    },
+    listar: {
+      method: "GET",
+      path: "rag/documentos",
+      security: "protected",
+      returns: "json",
+      ops: {
+        /** `GET rag/documentos?tipo=&iusuario=&iempresa=&iapp=`: los documentos del consumidor. */
+        listar(this: ClientPlugin, filtros?: { tipo?: string | undefined; iusuario?: string | null | undefined; iempresa?: string | null | undefined; iapp?: string | null | undefined; limite?: number | undefined }): Promise<DocumentoRag[]> {
+          return this.call<DocumentoRag[]>("listar", filtros);
+        },
+      },
+    },
+    olvidar: {
+      method: "DELETE",
+      path: "rag/documento/{id}",
+      security: "protected",
+      returns: "json",
+      ops: {
+        /** `DELETE rag/documento/{id}`: olvida un documento (ya no se recupera). */
+        olvidar(this: ClientPlugin, id: string): Promise<{ id: string; olvidado: boolean }> {
+          return this.call<{ id: string; olvidado: boolean }>("olvidar", undefined, { id });
+        },
+      },
+    },
+  },
+};

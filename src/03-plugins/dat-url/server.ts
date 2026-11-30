@@ -3,8 +3,12 @@
  *
  * - Alta: se crea la fila y se quema el CÓDIGO (base 62 del id, con relleno al largo mínimo). El id lo pone el motor
  *   (autoincremental) y el código se deriva de él: corto, estable y sensible a mayúsculas.
- * - Resolver: `GET url/{codigo}` redirige al destino (302) si el enlace está activo y no ha vencido; si está anulado o
- *   vencido, contesta 410 con el estado; si no existe, 404. Cada visita suma al contador.
+ * - El enlace público lleva el TIPO de prefijo: `sitio.com#u-<tipo>-<codigo>` (por ejemplo `#u-login-000007`). El
+ *   servidor resuelve igual el código pelado (`000007`) y el código con el prefijo (`login-000007`).
+ * - Resolver: `GET url/{codigo}` redirige al destino (302) si el enlace está activo y no ha vencido; si está anulado,
+ *   usado o vencido, contesta 410 con el estado; si no existe, 404. Cada visita suma al contador.
+ * - Un enlace de UN SOLO USO se consume al abrirlo (la segunda vez contesta 410 `usado`); consultarlo con `?json=1`
+ *   (para preguntar el destino) NO lo consume.
  * - Anular: `POST url/{codigo}/anular` mata un enlace; `POST urls/anular` mata todos los de un origen (menos el que se
  *   conserva): es lo que evita pagar dos veces el mismo pago.
  * - Aislamiento: la empresa sale del `services.contexto` del consumidor (o de la cabecera); si no hay, no se filtra.
@@ -20,7 +24,7 @@
 import { HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ahora, ctrl, fila, validado } from "@Jeff-Aporta/DER/src/03-plugins/common/tablas.ts";
-import { type ConfigUrl, type EstadoUrl, type UrlCorta, type UrlCreada, ZAnularVarios, ZCrearUrl, ZUrlConfig, codigoDe, deBase62 } from "@Jeff-Aporta/DER/src/03-plugins/dat-url/schemas.ts";
+import { type ConfigUrl, type EstadoUrl, type UrlCorta, type UrlCreada, ZAnularVarios, ZCrearUrl, ZUrlConfig, codigoDe, deBase62, fragmentoUrl, separaFragmento } from "@Jeff-Aporta/DER/src/03-plugins/dat-url/schemas.ts";
 import { urlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/dat-url/index.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/dat-url/index.ts";
@@ -30,10 +34,10 @@ function cfg(p: ServerPlugin): ConfigUrl {
   return (p.cfg ?? {}) as ConfigUrl;
 }
 
-/** La URL pública de un código (`basePublica#u-<codigo>`). */
-export function urlPublica(p: ServerPlugin, codigo: string): string {
+/** La URL pública de un código (`basePublica#u-<tipo>-<codigo>`). */
+export function urlPublica(p: ServerPlugin, codigo: string, tipo?: string | null): string {
   const base = (cfg(p).basePublica ?? "").replace(/#.*$/, "").replace(/\/+$/, "");
-  return `${base}#u-${codigo}`;
+  return `${base}#${fragmentoUrl(codigo, tipo)}`;
 }
 
 /** El enlace corto de una fila. */
@@ -48,6 +52,7 @@ function comoUrl(f: Record<string, unknown>): UrlCorta {
     estado: String(f["estado"] ?? "activo") as EstadoUrl,
     expira: f["expira"] == null ? null : String(f["expira"]),
     visitas: Number(f["visitas"] ?? 0),
+    unSoloUso: f["unSoloUso"] === true || f["unSoloUso"] === 1 || f["unSoloUso"] === "1",
     fhcre: f["fhcre"] == null ? null : String(f["fhcre"]),
   };
 }
@@ -73,16 +78,17 @@ async function empresaDe(p: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): P
 
 /** Crea un enlace corto y devuelve su código y su URL pública. */
 async function crearUrl(p: ServerPlugin, iempresa: string | null, input: unknown): Promise<UrlCreada> {
-  const d = validado<{ destino: string; tipo?: string | undefined; iempresa?: string | null | undefined; origin?: string | null | undefined; idorigin?: string | null | undefined; expira?: string | null | undefined }>(ZCrearUrl, input);
+  const d = validado<{ destino: string; tipo?: string | undefined; iempresa?: string | null | undefined; origin?: string | null | undefined; idorigin?: string | null | undefined; expira?: string | null | undefined; unSoloUso?: boolean | undefined; ttlMinutos?: number | undefined }>(ZCrearUrl, input);
   if (!/^https?:\/\//i.test(d.destino)) throw new ValidationError("El destino debe ser una URL http(s)");
   const c = ctrl(p, "urls");
   const largo = cfg(p).largoMinimo ?? 6;
-  const id = await c.post(c.pojo({ destino: d.destino, tipo: d.tipo ?? "pago", iempresa: d.iempresa ?? iempresa, origin: d.origin ?? null, idorigin: d.idorigin ?? null, estado: "activo", expira: d.expira ?? null, visitas: 0, fhcre: ahora() }));
+  const expira = d.expira ?? (d.ttlMinutos ? new Date(Date.now() + d.ttlMinutos * 60000).toISOString() : null);
+  const id = await c.post(c.pojo({ destino: d.destino, tipo: d.tipo ?? "pago", iempresa: d.iempresa ?? iempresa, origin: d.origin ?? null, idorigin: d.idorigin ?? null, estado: "activo", expira, visitas: 0, unSoloUso: d.unSoloUso ?? false, fhcre: ahora() }));
   const f = fila(id) as Record<string, unknown>;
   const numero = Number(f["idurl"] ?? 0);
   const codigo = codigoDe(numero, largo);
   await c.put(c.pojo({ ...f, codigo }));
-  return { codigo, url: urlPublica(p, codigo), destino: d.destino, estado: "activo" };
+  return { codigo, url: urlPublica(p, codigo, d.tipo ?? "pago"), destino: d.destino, tipo: d.tipo ?? "pago", estado: "activo", expira, unSoloUso: d.unSoloUso ?? false };
 }
 
 /** El enlace por su código (null si no existe). */
@@ -93,8 +99,9 @@ async function porCodigo(p: ServerPlugin, codigo: string): Promise<Record<string
   return f ? (fila(f) as Record<string, unknown>) : null;
 }
 
-/** Anula un enlace por su código. */
-async function anularUrl(p: ServerPlugin, codigo: string): Promise<{ codigo: string; estado: string }> {
+/** Anula un enlace por su código (admite el código pelado o con el prefijo de tipo). */
+async function anularUrl(p: ServerPlugin, pedido: string): Promise<{ codigo: string; estado: string }> {
+  const codigo = separaFragmento(pedido).codigo;
   const f = await porCodigo(p, codigo);
   if (!f) throw new NotFoundError("No existe ese enlace");
   if (String(f["estado"]) === "anulado") return { codigo, estado: "anulado" };
@@ -138,6 +145,11 @@ async function listarUrls(p: ServerPlugin, iempresa: string | null, filtros: { o
 /** JSON del server del acortador: el alta, la resolución, la anulación y el listado. */
 export const urlServer: ServerPluginDef = Obj.insert(urlPlugin, {
   cfg: ZUrlConfig,
+  entities: {
+    urls: {
+      indexes: [{ columns: ["tipo"], name: "ix_dat_urls_tipo" }, { columns: ["origin", "idorigin"], name: "ix_dat_urls_origen" }],
+    },
+  },
   irregularPaths: {
     crear: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<UrlCreada> {
@@ -146,17 +158,21 @@ export const urlServer: ServerPluginDef = Obj.insert(urlPlugin, {
     },
     resolver: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, _ctx: ServerCtx): Promise<Response> {
-        const codigo = (i.params["codigo"] ?? "").trim();
-        if (!codigo) throw new HttpError(400, "Falta el codigo");
-        if (deBase62(codigo) === null) throw new HttpError(400, "El codigo no es valido");
+        const pedido = (i.params["codigo"] ?? "").trim();
+        if (!pedido) throw new HttpError(400, "Falta el codigo");
+        const { codigo } = separaFragmento(pedido);
+        if (!codigo || deBase62(codigo) === null) throw new HttpError(400, "El codigo no es valido");
         const f = await porCodigo(this, codigo);
         if (!f) return new Response(JSON.stringify({ error: "No existe ese enlace" }), { status: 404, headers: { "content-type": "application/json" } });
         const estado = String(f["estado"] ?? "activo");
         if (estado === "anulado") return new Response(JSON.stringify({ codigo, estado }), { status: 410, headers: { "content-type": "application/json" } });
+        if (estado === "usado") return new Response(JSON.stringify({ codigo, estado }), { status: 410, headers: { "content-type": "application/json" } });
         if (vencido(f)) return new Response(JSON.stringify({ codigo, estado: "vencido" }), { status: 410, headers: { "content-type": "application/json" } });
         const c = ctrl(this, "urls");
-        await c.put(c.pojo({ ...f, visitas: Number(f["visitas"] ?? 0) + 1 }));
+        // Consultar el destino (`?json=1`) NO consume el enlace: sólo abrirlo (la redirección) lo gasta.
         if (i.query.get("json") === "1") return new Response(JSON.stringify(comoUrl(f)), { status: 200, headers: { "content-type": "application/json" } });
+        const como = comoUrl(f);
+        await c.put(c.pojo({ ...f, visitas: como.visitas + 1, ...(como.unSoloUso ? { estado: "usado" } : {}), fhmod: ahora() }));
         return new Response(null, { status: 302, headers: { location: String(f["destino"] ?? "") } });
       },
     },
@@ -187,12 +203,12 @@ export const urlServer: ServerPluginDef = Obj.insert(urlPlugin, {
   setup(this: ServerPlugin) {
     this["crearUrl"] = (iempresa: string | null, input: unknown) => crearUrl(this, iempresa, input);
     this["resolverUrl"] = async (codigo: string): Promise<UrlCorta | null> => {
-      const f = await porCodigo(this, codigo);
+      const f = await porCodigo(this, separaFragmento(codigo).codigo);
       return f ? comoUrl(f) : null;
     };
     this["anularUrl"] = (codigo: string) => anularUrl(this, codigo);
     this["anularVariosUrl"] = (iempresa: string | null, input: unknown) => anularVarios(this, iempresa, input);
     this["listarUrls"] = (iempresa: string | null, filtros: Parameters<typeof listarUrls>[2]) => listarUrls(this, iempresa, filtros);
-    this["urlPublica"] = (codigo: string) => urlPublica(this, codigo);
+    this["urlPublica"] = (codigo: string, tipo?: string | null) => urlPublica(this, codigo, tipo);
   },
 }) as ServerPluginDef;

@@ -2,8 +2,10 @@
  * Plugin `url`: el acortador de URLs de DER.
  *
  * - Una tabla (`dat_urls`) con un id autoincremental y su CÓDIGO público en base 62 (sensible a mayúsculas).
- * - El enlace público es `sitio.com#u-<codigo>`; el servidor lo resuelve en `GET url/{codigo}` (redirección) y dice el
- *   estado si ya está anulado o vencido.
+ * - El enlace público lleva el TIPO de prefijo: `sitio.com#u-<tipo>-<codigo>` (por ejemplo `#u-login-000007`); el
+ *   servidor resuelve igual el código pelado y el código con el prefijo.
+ * - Un enlace puede ser de UN SOLO USO (al abrirlo se consume: la segunda vez contesta 410 `usado`) y puede caducar
+ *   (`expira` o `ttlMinutos`).
  * - ANULAR un enlace es parte del contrato (para los pagos: al generar el link nuevo se anulan los anteriores del
  *   mismo pago, y así no se paga dos veces).
  * - Aislamiento por empresa (`iempresa`) y por origen (`origin` + `idorigin`): lo particular de cada app son sus
@@ -20,7 +22,7 @@
  */
 import { autoincrement, listar, pk, security, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type UrlCreada, type UrlCorta, ZAnularVarios, ZCrearUrl } from "@Jeff-Aporta/DER/src/03-plugins/dat-url/schemas.ts";
+import { type UrlCreada, type UrlCorta, ZAnularVarios, ZCrearUrl, fragmentoUrl } from "@Jeff-Aporta/DER/src/03-plugins/dat-url/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/dat-url/schemas.ts";
 
@@ -49,6 +51,7 @@ export const urlPlugin: PluginDef = {
           estado: { type: "string", length: 20, nullable: false, default: "activo", listar },
           expira: { type: "datetime" },
           visitas: { type: "int", default: 0, listar },
+          unSoloUso: { type: "bool", default: false, listar },
           fhcre: { type: "datetime", listar },
           fhmod: { type: "datetime" },
         },
@@ -64,7 +67,7 @@ export const urlPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `POST url`: crea un enlace corto y devuelve su código y su URL pública. */
-        crear(this: ClientPlugin, input: { destino: string; tipo?: string | undefined; iempresa?: string | null | undefined; origin?: string | null | undefined; idorigin?: string | null | undefined; expira?: string | null | undefined }): Promise<UrlCreada> {
+        crear(this: ClientPlugin, input: { destino: string; tipo?: string | undefined; iempresa?: string | null | undefined; origin?: string | null | undefined; idorigin?: string | null | undefined; expira?: string | null | undefined; unSoloUso?: boolean | undefined; ttlMinutos?: number | undefined }): Promise<UrlCreada> {
           return this.call<UrlCreada>("crear", input);
         },
       },
@@ -79,9 +82,10 @@ export const urlPlugin: PluginDef = {
         resolver(this: ClientPlugin, codigo: string): Promise<UrlCorta> {
           return this.call<UrlCorta>("resolver", undefined, { codigo });
         },
-        /** La URL pública del enlace (`basePublica#u-<codigo>`). */
-        publica(this: ClientPlugin, codigo: string, basePublica = ""): string {
-          return `${basePublica.replace(/#.*$/, "").replace(/\/+$/, "")}#u-${codigo}`;
+        /** La URL pública del enlace (`basePublica#u-<tipo>-<codigo>`). */
+        publica(this: ClientPlugin, codigo: string, basePublica = "", tipo?: string | null): string {
+          const base = basePublica.replace(/#.*$/, "").replace(/\/+$/, "");
+          return `${base}#${fragmentoUrl(codigo, tipo)}`;
         },
       },
     },

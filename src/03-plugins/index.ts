@@ -12,7 +12,7 @@
  * | `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion`, `com-canal`, `com-canal-vps` |
  * | `pag-` | pagos | `pag-pagos` |
  * | `ops-` | operación y soporte | `ops-tks` (tiquetes), `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
- * | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-url` |
+ * | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-url`, `dat-rag` |
  * | `sis-` | sistema | `sis-apps`, `sis-voz`, `sis-websocket` |
  *
  * El contrato (el que sirve `GET contratos`) y el WebSocket viven en el CORE (`src/02-controllers/contratos`).
@@ -57,6 +57,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/sis-apps/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/sis-voz/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/dat-cdn/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/dat-url/server.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/dat-rag/server.ts";
 // El canal propio (el que vive en el VPS con su SQLite): se exporta con nombre para no chocar con los tipos del
 // plugin de referencia (Mensaje, Adjunto, Reaccion...) y con los demas plugins.
 export { canalVpsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/com-canal-vps/index.ts";

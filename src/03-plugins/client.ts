@@ -30,6 +30,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/sis-apps/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/sis-voz/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/dat-cdn/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/dat-url/index.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/dat-rag/index.ts";
 
 /** Alias con el NOMBRE del plugin (sin sufijo `Plugin`): `permisos`, `tks`, `pagos`… el mismo idioma para todos. */
 export { permisosPlugin as permisos } from "@Jeff-Aporta/DER/src/03-plugins/id-permisos/index.ts";
@@ -48,5 +49,6 @@ export { canalPlugin as canal } from "@Jeff-Aporta/DER/src/03-plugins/com-canal/
 export { archivosPlugin as archivos } from "@Jeff-Aporta/DER/src/03-plugins/dat-archivos/index.ts";
 export { cdnPlugin as cdn } from "@Jeff-Aporta/DER/src/03-plugins/dat-cdn/index.ts";
 export { urlPlugin as url } from "@Jeff-Aporta/DER/src/03-plugins/dat-url/index.ts";
+export { ragPlugin as rag } from "@Jeff-Aporta/DER/src/03-plugins/dat-rag/index.ts";
 
 export { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";

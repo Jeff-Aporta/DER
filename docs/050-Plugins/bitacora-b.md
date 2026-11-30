@@ -6,9 +6,9 @@ tags: [plugins, bitacora, refactor, prefijos, consolidacion]
 ---
 # Entrada para la Bitácora del plan maestro (secciones B, C, E y F)
 
-> **OJO**: esta es la entrada para la «Bitácora» del plan maestro (`D:\VPS\specs\der-refactor-plan.md`). **No se pudo
-> escribir ahí directamente**: el sandbox de esta sesión sólo deja escribir dentro de la carpeta de trabajo
-> (`D:\VPS\transversales\der`) y la ampliación de permisos se rechazó. Quien orchestre pega este bloque bajo
+> **OJO**: esta es la entrada para la «Bitácora» del plan maestro (`specs/der-refactor-plan.md`, en la carpeta de
+> especificaciones del VPS). **No se pudo escribir ahí directamente**: el sandbox de esta sesión sólo deja escribir dentro de la
+> carpeta de trabajo (este repo) y la ampliación de permisos se rechazó. Quien orchestre pega este bloque bajo
 > `## Bitácora` del plan.
 
 > - 29-nov (agente `der-B`, secciones **B**, **C**, **E** y **F**): inventario, consolidación, desaturación, prefijos de

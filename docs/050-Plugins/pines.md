@@ -38,6 +38,14 @@ Estos son los que **no** son un simple renombrado de import (hay que tocar la l�
 | El contrato sale del barrel de plugins | `import { clienteContratos } from "@Jeff-Aporta/DER/src/03-plugins/contratos/index.ts"` | `.../src/02-controllers/contratos/index.ts` |
 | `crm`, `catalogo` y `whatsapp` salen de DER | los imports y las rutas de esos plugins | absorberlos en la app (los briefs están en `docs/050-Plugins/briefs/`) |
 
+## Los plugins nuevos (suman, no rompen)
+
+| Plugin | Qué es | Qué tiene que hacer el consumidor |
+|---|---|---|
+| `dat-cdn` | comparte carpetas por HTTP (prefijo, MIME, ETag y caché) | nada: es aditivo |
+| `dat-url` | el acortador: el enlace público lleva el **tipo de prefijo** (`#u-<tipo>-<código>`), puede ser de **un solo uso** (se gasta al abrirlo) y caducar con `ttlMinutos` | si ya usaba el plugin `url`: el enlace público cambió de forma (guarda el `codigo` pelado, que también resuelve) |
+| `dat-rag` | el índice **compartido** de recuperación: documentos con **tipo con prefijo** (`familia.clase`) y alcance, y la búsqueda devuelve su texto | montar el plugin sobre la **misma base** que las demás apps de la trilogía y, si quieres búsqueda por significado, inyectar el motor de embeddings en `services.embeddings` |
+
 ## Lo que NO cambia (para que subir sea barato)
 
 - El **core** (`src/00-common`, `src/01-objects`, `src/02-controllers`): los verbos del CRUD, las rutas del CRUD, la

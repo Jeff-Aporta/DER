@@ -33,7 +33,7 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `dat_urls` | `url.urlcorta` | `url` | `urls` | `idurl`, `codigo`, `destino`, `tipo`, `iempresa`, `origin`, `idorigin`, `estado`, `expira`, `visitas`, `fhcre`, `fhmod` |
+| `dat_urls` | `url.urlcorta` | `url` | `urls` | `idurl`, `codigo`, `destino`, `tipo`, `iempresa`, `origin`, `idorigin`, `estado`, `expira`, `visitas`, `unSoloUso`, `fhcre`, `fhmod` |
 
 ## Rutas
 

@@ -140,7 +140,7 @@ Deno.test("url: crear, resolver (redirigir) y anular", async () => {
     await router.seed();
     const creada = (await call(router, "POST", "url", { body: { destino: "https://wompi.co/l/pago/123", tipo: "pago", iempresa: "acme" } })).data as { codigo: string; url: string };
     assert(creada.codigo, "tiene codigo");
-    assertEquals(creada.url, `https://miapp.com#u-${creada.codigo}`);
+    assertEquals(creada.url, `https://miapp.com#u-pago-${creada.codigo}`, "el enlace público lleva el tipo de prefijo");
     // resuelve: redirige al destino
     const res = await router.fetch(new Request(`http://t/api/url/${creada.codigo}`));
     assertEquals(res.status, 302);
@@ -177,6 +177,78 @@ Deno.test("url: anular todos los enlaces de un origen menos el vigente (evita pa
     assertEquals(r.anulados.sort(), codigos.slice(0, 2).sort(), "anula los anteriores y deja el vigente");
     const vigente = await router.fetch(new Request(`http://t/api/url/${codigos[2]}`));
     assertEquals(vigente.status, 302, "el vigente sigue resolviendo");
+  } finally {
+    registry.secure(null);
+    await db.destroy();
+  }
+});
+
+Deno.test("url: el enlace público lleva el tipo de prefijo y resuelve igual con el prefijo que sin él", async () => {
+  registry.secure(null);
+  const db = sqliteDatabase();
+  try {
+    const urls = createServer(urlServer, { db, cfg: { basePublica: "https://miapp.com" } });
+    const router = createRouter([], { basePath: "/api", plugins: [urls] });
+    await router.seed();
+    const creada = (await call(router, "POST", "url", { body: { destino: "https://miapp.com/entrar", tipo: "login" } })).data as { codigo: string; url: string; tipo: string };
+    assertEquals(creada.tipo, "login");
+    assertEquals(creada.url, `https://miapp.com#u-login-${creada.codigo}`, "el tipo va de prefijo en el enlace público");
+    // con el prefijo de tipo
+    const conPrefijo = await router.fetch(new Request(`http://t/api/url/login-${creada.codigo}`));
+    assertEquals(conPrefijo.status, 302);
+    assertEquals(conPrefijo.headers.get("location"), "https://miapp.com/entrar");
+    // y con el código pelado (lo que guarda la app)
+    const pelado = await router.fetch(new Request(`http://t/api/url/${creada.codigo}`));
+    assertEquals(pelado.status, 302);
+  } finally {
+    registry.secure(null);
+    await db.destroy();
+  }
+});
+
+Deno.test("url: un enlace de un solo uso se consume al abrirlo (la segunda vez contesta 410)", async () => {
+  registry.secure(null);
+  const db = sqliteDatabase();
+  try {
+    const urls = createServer(urlServer, { db, cfg: { basePublica: "https://miapp.com" } });
+    const router = createRouter([], { basePath: "/api", plugins: [urls] });
+    await router.seed();
+    const creada = (await call(router, "POST", "url", { body: { destino: "https://miapp.com/entrar", tipo: "login", unSoloUso: true } })).data as { codigo: string; unSoloUso: boolean };
+    assertEquals(creada.unSoloUso, true);
+    // preguntar el destino NO lo consume (el front pregunta antes de redirigir)
+    const json = await router.fetch(new Request(`http://t/api/url/${creada.codigo}?json=1`));
+    assertEquals(json.status, 200);
+    const cuerpo = await json.json() as { estado: string; unSoloUso: boolean; destino: string };
+    assertEquals(cuerpo.estado, "activo");
+    assertEquals(cuerpo.unSoloUso, true);
+    assertEquals(cuerpo.destino, "https://miapp.com/entrar");
+    // abrirlo lo consume
+    const abrir = await router.fetch(new Request(`http://t/api/url/${creada.codigo}`));
+    assertEquals(abrir.status, 302);
+    const segunda = await router.fetch(new Request(`http://t/api/url/${creada.codigo}`));
+    assertEquals(segunda.status, 410, "un enlace de un solo uso no se abre dos veces");
+    const estado = await segunda.json() as { estado: string };
+    assertEquals(estado.estado, "usado");
+  } finally {
+    registry.secure(null);
+    await db.destroy();
+  }
+});
+
+Deno.test("url: el enlace caduca con el TTL pedido (15 minutos) y avisa de cuándo", async () => {
+  registry.secure(null);
+  const db = sqliteDatabase();
+  try {
+    const urls = createServer(urlServer, { db, cfg: {} });
+    const router = createRouter([], { basePath: "/api", plugins: [urls] });
+    await router.seed();
+    const creada = (await call(router, "POST", "url", { body: { destino: "https://miapp.com/entrar", tipo: "login", ttlMinutos: 15 } })).data as { expira: string | null };
+    assert(creada.expira, "el enlace dice cuándo caduca");
+    const minutos = (Date.parse(creada.expira) - Date.now()) / 60000;
+    assert(minutos > 14 && minutos <= 15, `caduca en 15 minutos (faltan ${minutos})`);
+    // un TTL de 0 no es un TTL: se rechaza
+    const malo = await call(router, "POST", "url", { body: { destino: "https://miapp.com/entrar", ttlMinutos: 0 } });
+    assertEquals(malo.status, 400);
   } finally {
     registry.secure(null);
     await db.destroy();

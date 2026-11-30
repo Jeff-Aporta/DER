@@ -36,7 +36,8 @@
 | Canal de bots | [canal.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/canal.md) | publicar, listar, editar y reaccionar mensajes de bots sobre D1/R2 |
 | Voz (notas de voz) | [voz.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/voz.md) | la voz de cada app como parte de su configuracion, y la sintesis de notas de voz |
 | CDN (compartir carpetas por HTTP) | [cdn.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/cdn.md) | sirves carpetas del server con prefijo, MIME, ETag y caché, para que otra app las importe por URL |
-| Acortador de URLs | [url.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/url.md) | enlaces cortos en base 62 (`sitio.com#u-codigo`), resolución, anulación y expiración |
+| Acortador de URLs | [url.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/url.md) | enlaces cortos en base 62 (`sitio.com#u-tipo-codigo`), resolución, anulación, un solo uso y expiración |
+| RAG (índice compartido de recuperación) | [rag.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/rag.md) | documentos tipados (preferencias, interacciones) que un asistente recupera por significado |
 | Estilo y reglas para modificar DER | [estilo.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/estilo.md) | vas a editar `src/`, `tests/`, `docs/` o `specs/` |
 
 ## Mapa archivo → skill particular
@@ -68,6 +69,7 @@
 | `03-plugins/dat-embeddings/` | embeddings.md |
 | `03-plugins/dat-cdn/` | cdn.md |
 | `03-plugins/dat-url/` | url.md |
+| `03-plugins/dat-rag/` | rag.md |
 
 ## Tres reglas que siempre aplican
 

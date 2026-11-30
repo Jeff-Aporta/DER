@@ -61,7 +61,9 @@
     "./plugins/dat-cdn": "./src/03-plugins/dat-cdn/server.ts",
     "./plugins/dat-cdn/client": "./src/03-plugins/dat-cdn/index.ts",
     "./plugins/dat-url": "./src/03-plugins/dat-url/server.ts",
-    "./plugins/dat-url/client": "./src/03-plugins/dat-url/index.ts"
+    "./plugins/dat-url/client": "./src/03-plugins/dat-url/index.ts",
+    "./plugins/dat-rag": "./src/03-plugins/dat-rag/server.ts",
+    "./plugins/dat-rag/client": "./src/03-plugins/dat-rag/index.ts"
   },
   "imports": {
     "@Jeff-Aporta/DER/": "./",
