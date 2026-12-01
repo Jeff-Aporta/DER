@@ -1,0 +1,235 @@
+{
+ "slug": "com-notificaciones",
+ "module": "DER",
+ "tag": "iswd-er-diagram",
+ "script": "view/vistas/components/iswd-er-diagram.min.mjs",
+ "attrs": {
+  "diagram-style": "paradigm"
+ },
+ "payload": {
+  "erDiagram": {
+   "direction": "LR",
+   "ratio": 1.4,
+   "entities": [
+    {
+     "id": "notificaciones.notificacion",
+     "name": "notificacion",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "iactor",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "actor",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "titulo",
+       "type": "varchar(160)"
+      },
+      {
+       "name": "texto",
+       "type": "text"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "enlace",
+       "type": "varchar(300)"
+      },
+      {
+       "name": "tdespacio",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "iref",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "leida",
+       "type": "datetime"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "notificaciones.lectura",
+     "name": "lectura",
+     "attributes": [
+      {
+       "name": "inotificacion",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "notificaciones.suscripcion",
+     "name": "suscripcion",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(64)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "canal",
+       "type": "varchar"
+      },
+      {
+       "name": "endpoint",
+       "type": "varchar(1000)"
+      },
+      {
+       "name": "claves",
+       "type": "json"
+      },
+      {
+       "name": "agente",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "activa",
+       "type": "bool"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "notificaciones.aviso",
+     "name": "aviso",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "iapp",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "titulo",
+       "type": "varchar(160)"
+      },
+      {
+       "name": "cuerpo",
+       "type": "text"
+      },
+      {
+       "name": "enlace",
+       "type": "varchar(500)"
+      },
+      {
+       "name": "icono",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "prioridad",
+       "type": "varchar"
+      },
+      {
+       "name": "leida_en",
+       "type": "datetime"
+      },
+      {
+       "name": "creada_en",
+       "type": "datetime"
+      },
+      {
+       "name": "origen",
+       "type": "varchar"
+      },
+      {
+       "name": "datos",
+       "type": "json"
+      }
+     ]
+    },
+    {
+     "id": "notificaciones.preferencia",
+     "name": "preferencia",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "canal",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "origenes",
+       "type": "json"
+      },
+      {
+       "name": "bactivo",
+       "type": "bool"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhmod",
+       "type": "datetime"
+      }
+     ]
+    }
+   ],
+   "relations": [],
+   "title": "Notificaciones"
+  }
+ }
+}

@@ -1,9 +1,11 @@
 ---
-Titulo: Motores, seed, syncSchema, secuencias e índices
+title: Motores, seed, syncSchema, secuencias e índices
 Estado: vigente
-Autor:
+Autor: 
 tags: [servidor, motores, migraciones]
+aliases: [Motores-seed-y-sync, motores-seed-y-sync]
 ---
+
 # Motores SQL
 
 | Archivo | Fábrica | Driver | Dependencias extra |

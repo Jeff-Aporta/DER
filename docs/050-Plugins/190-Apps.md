@@ -1,9 +1,11 @@
 ---
-Titulo: "Apps: la instancia de negocio (iapp) con su marca, su modo y su purga"
+title: "Apps: la instancia de negocio (iapp) con su marca, su modo y su purga"
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, apps, iapp, aislamiento, purga, marcas]
+aliases: [Apps, apps]
 ---
+
 # Apps (la instancia de negocio)
 
 Una **app** es el clon que se **aísla** del resto: su `iapp` (el identificador de la instancia) viaja en la cabecera

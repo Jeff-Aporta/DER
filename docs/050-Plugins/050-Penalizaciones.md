@@ -1,9 +1,11 @@
 ---
-Titulo: Penalizaciones: vectores de intentos fallidos
+title: Penalizaciones: vectores de intentos fallidos
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, seguridad, penalizaciones, fuerza-bruta]
+aliases: [Penalizaciones, penalizaciones]
 ---
+
 # Penalizaciones
 
 Tabla `ops_penalizaciones (id, intentos, fhmod)`: un id de vector y los últimos intentos fallidos en JSON. Solo lectura por API; se usa desde el server con `verificar`, `fallo` y `acierto`.

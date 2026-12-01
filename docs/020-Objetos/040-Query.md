@@ -1,9 +1,11 @@
 ---
-Titulo: Query: filtros, orden, paginación
+title: Query: filtros, orden, paginación
 Estado: vigente
-Autor:
+Autor: 
 tags: [objetos, query]
+aliases: [Query, query]
 ---
+
 # `query()`
 
 ```ts

@@ -1,9 +1,11 @@
 ---
-Titulo: Controllers
+title: Controllers
 Estado: vigente
-Autor:
+Autor: 
 tags: [controllers]
+aliases: [Controllers, controllers]
 ---
+
 # Controllers
 
 ## API común (client y server)

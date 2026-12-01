@@ -1,9 +1,11 @@
 ---
-Titulo: Obj y acciones JSON
+title: Obj y acciones JSON
 Estado: vigente
-Autor:
+Autor: 
 tags: [objetos, obj, json]
+aliases: [Obj-y-acciones-JSON, obj-y-acciones-json]
 ---
+
 # `Obj` y acciones JSON de los POJOs
 
 `Obj` reúne las operaciones **virtuales**: transforman JSON **en memoria**, sin leer archivos ni la red. Las **físicas** (`RefObj`: referencias `{ path, query, actions }` que leen otros JSON) viven en iswc y DER no las usa.

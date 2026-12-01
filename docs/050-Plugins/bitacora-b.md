@@ -1,9 +1,11 @@
 ---
-Titulo: Bitácora del refactor: sección B (inventario, consolidación, desaturación) + C, E y F
+title: Bitácora del refactor: sección B (inventario, consolidación, desaturación) + C, E y F
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, bitacora, refactor, prefijos, consolidacion]
+aliases: [bitacora-b]
 ---
+
 # Entrada para la Bitácora del plan maestro (secciones B, C, E y F)
 
 > **OJO**: esta es la entrada para la «Bitácora» del plan maestro (`specs/der-refactor-plan.md`, en la carpeta de
@@ -38,14 +40,20 @@ tags: [plugins, bitacora, refactor, prefijos, consolidacion]
 >   5. **Contratos cliente/servidor al CORE**: el `GET contratos` vive en `src/02-controllers/contratos/` (ya no es un
 >      plugin) y el WebSocket en `src/03-plugins/sis-websocket/` (el contrato en vivo, con los mismos tipos en el
 >      servidor y en el cliente).
->   6. **Documentación por plugin (sección C)**: cada plugin tiene `doc/README.md` (plantilla homogénea: qué es,
->      cuándo usarlo, montar, tablas, rutas, configuración, roles, eventos, consumo por Deno con el SHA, pruebas y la
->      frontera con la app) y `doc/index.html` (el visor con el layout de `docs/index.html`); la fuente JSON del
->      diagrama de sus tablas en `docs/999-Adjuntos/010-Diagramas/fuentes/er-<plugin>.json` (el SVG con
->      `deno task docs:plugins:svg`). Generador: `tools/docs-plugins.ts` (`deno task docs:plugins`).
->      **Prueba de la plantilla** (nueva): `tests/arch/docs-plugins.test.ts` (falla si un plugin no cumple la
->      plantilla, si su visor no usa el mismo pin del kit o si le falta la fuente de su diagrama). El patrón de
->      **compartir por endpoint** (`/cdn/`) queda documentado en `skills/plugins.md` y en `skills/consumo-cdn.md`.
+>   6. **Documentación centralizada en `docs/` (sección C)**: cada plugin tiene su hoja
+>      `docs/050-Plugins/<plugin>.md` (plantilla homogénea: qué es, cuándo usarlo, montar, tablas, rutas,
+>      configuración, roles, eventos, consumo por Deno con el SHA, pruebas y la frontera con la app) y su
+>      diagrama entidad-relación en `docs/999-Adjuntos/er/<plugin>.svg` (fuente JSON en
+>      `docs/999-Adjuntos/er/fuentes/`, pintado con `deno task er:diagramas`). **UN solo visor**:
+>      `docs/index.html` (árbol lateral, búsqueda e índice «En esta hoja») que entiende los wikilinks
+>      (`[[hoja]]`) y los embeds (`![[adjunto]]`). En `src/` solo queda código (y `src/03-plugins/README.md`
+>      con el mapa plugin → hoja). Generadores: `tools/docs-plugins.ts` (`deno task docs:plugins`),
+>      `tools/er-diagramas.ts` (`deno task er:diagramas`) y `tools/docs-frontmatter.ts`
+>      (`deno task docs:frontmatter`, que normaliza el frontmatter Obsidian de todas las hojas).
+>      **Prueba de la plantilla**: `tests/arch/docs-plugins.test.ts` (falla si un plugin no cumple la
+>      plantilla, si queda documentación en `src/`, si el visor no lista todas las hojas o si le falta su ER).
+>      El patrón de **compartir por endpoint** (`/cdn/`) queda documentado en `skills/plugins.md` y en
+>      `skills/consumo-cdn.md`.
 >   7. **Tabla de pines** (`docs/050-Plugins/pines.md`): `crm/api-crm` (`2b2bae6e…`), `peon/api-peon` (`5f73804f…`),
 >      `whatsapp-bot` (`445e10dd…`), `cocontable/api-cocontable` (`2b2bae6e…`), `avatar/api-avatar` (`22eaf81a…`),
 >      `avatar/frontend-avatar` (`2b2bae6e…`) y el lab `labs/megaretail` (`dd6d4b73…`), con lo que rompe y qué hay que

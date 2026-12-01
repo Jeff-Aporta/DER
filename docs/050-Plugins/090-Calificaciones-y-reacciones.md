@@ -1,9 +1,11 @@
 ---
-Titulo: Calificaciones y reacciones: el voto sobre cualquier entidad
+title: Calificaciones y reacciones: el voto sobre cualquier entidad
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, calificaciones, reacciones, votos, metricas]
+aliases: [Calificaciones-y-reacciones, calificaciones-y-reacciones]
 ---
+
 # Calificaciones y reacciones
 
 Dos plugins hermanos, con el mismo DER: toda entidad puede ser calificada o reaccionar. Son la base de las métricas

@@ -1,9 +1,11 @@
 ---
-Titulo: Propagación de detalles y multi-db
+title: Propagación de detalles y multi-db
 Estado: vigente
-Autor:
+Autor: 
 tags: [controllers, propagacion, multidb]
+aliases: [Propagacion-y-multi-db, propagacion-y-multi-db]
 ---
+
 # Propagación de detalles (`getPropagation` / `setPropagation`)
 
 Las relaciones del schema (`kind: "one" | "many"`, `on`) definen la **cardinalidad**. El consumidor decide qué detalles se **leen** y cuáles se **escriben** junto al padre, que pueden ser distintos:

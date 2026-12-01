@@ -1,13 +1,15 @@
 ---
-Titulo: Reportes: observaciones de auditoría sobre cualquier entidad
+title: Reportes: observaciones de auditoría sobre cualquier entidad
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, reportes, auditoria, agentes, multi-tenant]
+aliases: [Reportes, reportes]
 ---
+
 # Reportes
 
-Plugin hermano de [`errores`](040-Errores.md) para marcar y atender errores sobre **cualquier entidad** del sistema. Guía
-corta en la skill [`skills/reportes.md`](../../skills/reportes.md).
+Plugin hermano de [[040-Errores|errores]] para marcar y atender errores sobre **cualquier entidad** del sistema. Guía
+corta en la skill [`reportes`](../../skills/reportes.md).
 
 ## Modelo
 

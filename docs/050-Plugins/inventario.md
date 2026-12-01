@@ -1,9 +1,11 @@
 ---
-Titulo: Inventario de plugins: qué hay, qué se fusió y qué se fue a cada app
+title: Inventario de plugins: qué hay, qué se fusió y qué se fue a cada app
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, inventario, consolidacion, prefijos]
+aliases: [inventario]
 ---
+
 # Inventario de plugins de DER
 
 Qué hay en `src/03-plugins/` **después** del refactor: el propósito de cada plugin, sus entidades (y sus tablas), sus

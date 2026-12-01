@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DER · Documentación</title>
-  <meta name="description" content="Documentación modular de DER: schemas JSON, POJOs, Zod, controllers client/server, motores, hosts y plugins de seguridad.">
+  <meta name="description" content="Documentación de DER (la librería TypeScript transversal del estudio): schemas, POJOs, controllers, motores, hosts y plugins. Un solo visor para toda la documentación.">
   <meta name="robots" content="noindex">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ctext y=%2226%22 font-size=%2226%22%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E">
   <style>
@@ -27,7 +27,132 @@
       .marca strong { font-size: 0.875em; }
       iswc-palette-selector { font-size: 0.78em; }
     }
+
+    /* ---- El espacio vertical que se perdía: los bloques miden lo que su contenido ----
+       El visor vive dentro del shadow DOM del kit, así que el arreglo va en variables CSS
+       (heredan hasta el shadow) y, para los contenedores estirados, en una hoja que se
+       inyecta en el shadow del lector (más abajo, `ajustarAlto`). */
+    iswc-md-docs-vault {
+      /* El bloque de código medía 13.7em de alto mínimo: una tabla o una línea de código
+         dejaban un hueco vacío debajo. Sin mínimo, el bloque mide su contenido. */
+      --iswc-code-min-height: 0;
+    }
   </style>
+  <script>
+    // El visor de DER: una sola capa encima del vault del kit.
+    //  - lee TODAS las hojas de docs/ (la lista del bloque application/json que lleva el vault),
+    //  - entiende los wikilinks ([[hoja]]) y los embeds (![[adjunto]]) del formato Obsidian,
+    //  - y le pasa al kit la hoja con `Titulo` (el kit lee esa clave; en disco la hoja usa `title`).
+    //
+    // Este script va como CLÁSICO (no módulo) y en la cabecera: tiene que estar puesto ANTES de que
+    // el vault se monte, porque el vault pide las hojas con `fetch` en cuanto se construye.
+    (function () {
+      const derFetchOriginal = window.fetch.bind(window);
+      const derBase = () => new URL('./', document.baseURI);
+
+      /** La lista de hojas (la lleva el vault; se lee en cada petición porque aún no está en el DOM). */
+      function derLista() {
+        const el = document.getElementById('lista');
+        try { return JSON.parse((el && el.textContent) || '[]'); } catch (e) { return []; }
+      }
+
+      /** El frontmatter simple (clave: valor, listas [a, b]) de una hoja. */
+      function derFrontmatter(texto) {
+        const m = texto.replace(/\uFEFF/, '').match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+        if (!m) return { meta: {}, cuerpo: texto };
+        const meta = {};
+        for (const linea of m[1].split(/\r?\n/)) {
+          const kv = linea.match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
+          if (!kv) continue;
+          const valor = kv[2].trim();
+          meta[kv[1]] = valor.startsWith('[')
+            ? valor.replace(/^\[|\]$/g, '').split(',').map((x) => x.trim()).filter(Boolean)
+            : valor;
+        }
+        return { meta, cuerpo: texto.slice(m[0].length) };
+      }
+
+      /** La ruta de una hoja a partir de su nombre: `id-permisos` → `050-Plugins/id-permisos.md`. */
+      function derRutaDeNombre(nombre) {
+        const limpio = nombre.replace(/\.md$/i, '').trim().toLowerCase();
+        for (const r of derLista()) {
+          const base_ = (r.includes('/') ? r.slice(r.lastIndexOf('/') + 1) : r).replace(/\.md$/i, '').toLowerCase();
+          if (base_ === limpio) return r;
+        }
+        return null;
+      }
+
+      /** El camino de `hacia` relativo a la carpeta de `desde` (para que el visor navegue en el libro). */
+      function derRelativa(desde, hacia) {
+        const dir = desde.includes('/') ? desde.slice(0, desde.lastIndexOf('/')) : '';
+        const desdePartes = dir ? dir.split('/') : [];
+        const haciaPartes = hacia.split('/');
+        let i = 0;
+        while (i < desdePartes.length && i < haciaPartes.length - 1 && desdePartes[i] === haciaPartes[i]) i++;
+        return '../'.repeat(desdePartes.length - i) + haciaPartes.slice(i).join('/');
+      }
+
+      /** El adjunto que apunta un embed: `er/<x>.svg` vive en 999-Adjuntos; lo demás, junto a la hoja. */
+      function derAdjuntoDe(destino, desde) {
+        const d = destino.trim().replace(/^\.\//, '');
+        if (!d) return null;
+        if (d.startsWith('er/')) return '999-Adjuntos/' + d;
+        if (d.startsWith('999-Adjuntos/')) return d;
+        const dir = desde.includes('/') ? desde.slice(0, desde.lastIndexOf('/')) : '';
+        return dir ? dir + '/' + d : d;
+      }
+
+      /** Traduce una hoja al formato que el kit entiende: `title` → `Titulo`, wikilinks y embeds resueltos. */
+      function derTraducir(texto, ruta) {
+        const { meta, cuerpo } = derFrontmatter(texto);
+        let salida = cuerpo;
+        // 1) Los embeds (![[adjunto]]) salen antes: si no, el wikilink se comería los corchetes.
+        salida = salida.replace(/!\[\[([^\]]+)\]\]/g, function (_m, dentro) {
+          const partes = dentro.split('|').map((x) => x.trim());
+          const destino = partes[0];
+          const alt = partes[1];
+          const adjunto = derAdjuntoDe(destino, ruta);
+          if (!adjunto) return '![[' + dentro + ']]';
+          const etiqueta = alt || destino.split('/').pop() || destino;
+          return '![' + etiqueta + '](' + derRelativa(ruta, adjunto) + ')';
+        });
+        // 2) Los wikilinks ([[hoja]] o [[hoja|texto]]) salen como enlaces del libro.
+        salida = salida.replace(/\[\[([^\]]+)\]\]/g, function (_m, dentro) {
+          const partes = dentro.split('|').map((x) => x.trim());
+          const destino = partes[0];
+          const etiqueta = partes[1];
+          const trozos = destino.split('#');
+          const hoja = trozos[0];
+          const ancla = trozos[1];
+          const hallada = (hoja.includes('/') ? (hoja.endsWith('.md') ? hoja : hoja + '.md') : derRutaDeNombre(hoja));
+          if (!hallada) return '[[' + dentro + ']]';
+          const url = derRelativa(ruta, hallada) + (ancla ? '#' + ancla : '');
+          return '[' + (etiqueta || hoja.split('/').pop()) + '](' + url + ')';
+        });
+        // 3) El kit del visor lee la clave `Titulo`; en disco la hoja usa `title` (formato Obsidian).
+        const fm = texto.startsWith('---') ? texto.slice(0, texto.length - cuerpo.length) : '';
+        const titulo = meta.title || meta.Titulo || '';
+        const fmKit = titulo && !meta.Titulo ? fm.replace(/^title:/m, 'Titulo:') : fm;
+        return fmKit + salida;
+      }
+
+      // El vault pide las hojas con `fetch`: por ahí entra la traducción.
+      window.fetch = async function (entrada, opciones) {
+        // El kit pide con un objeto URL (no con una cadena): se normaliza. Si la entrada no es una URL
+        // (una petición ajena al libro), se deja pasar tal cual.
+        const crudo = entrada instanceof URL ? entrada.href : (typeof entrada === 'string' ? entrada : entrada && entrada.url);
+        let url = null;
+        try { url = new URL(crudo, document.baseURI); } catch (e) { url = null; }
+        if (!url) return derFetchOriginal(entrada, opciones);
+        const b = derBase();
+        const relativa_ = url.pathname.startsWith(b.pathname) ? url.pathname.slice(b.pathname.length) : '';
+        if (!url.pathname.endsWith('.md') || !derLista().includes(relativa_)) return derFetchOriginal(entrada, opciones);
+        const respuesta = await derFetchOriginal(entrada, opciones);
+        const texto = await respuesta.text();
+        return new Response(derTraducir(texto, relativa_), { status: 200, headers: { 'Content-Type': 'text/markdown; charset=utf-8' } });
+      };
+    })();
+  </script>
   <script type="module">
     // Tema claro y la paleta por defecto del kit (delfin), mientras el usuario no elija otra cosa.
     import { initApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@37cc1b34c123ddbbeaad220cbddefd57f832ebe4/dist/cdn/core/app-init.min.mjs';
@@ -37,7 +162,8 @@
 </head>
 <body>
   <!-- Las hojas del libro: rutas relativas a esta carpeta, en orden de lectura. README.md es la vista principal
-       (y el punto de entrada para agentes LLM que referencian todos los index.ts). -->
+       (y el punto de entrada para agentes LLM que referencian todos los index.ts).
+       La lista la escribe `deno task docs:plugins` (tools/docs-plugins.ts). -->
   <iswc-md-docs-vault id="vault" main="README.md">
     <div slot="brand" class="marca">
       <strong>DER</strong>
@@ -46,7 +172,11 @@
     <iswc-prefs-clear slot="actions" scope="cache" color="brand" title="Borrar la caché de esta app y recargar" aria-label="Borrar caché"></iswc-prefs-clear>
     <iswc-palette-selector slot="actions" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
     <iswc-theme-toggle slot="actions" scope="root" dark="true"></iswc-theme-toggle>
-    <script type="application/json">[
+    <!-- Las hojas del libro: rutas relativas a esta carpeta, en orden de lectura. README.md es la vista
+         principal (y el punto de entrada para agentes LLM que referencian todos los index.ts).
+         La lista la escribe `deno task docs:plugins` (tools/docs-plugins.ts) y el visor la lee de aquí. -->
+    <script type="application/json" id="lista">
+[
   "README.md",
   "010-General/010-Arquitectura.md",
   "010-General/020-Consumo-por-CDN.md",
@@ -70,6 +200,7 @@
   "050-Plugins/070-Tks.md",
   "050-Plugins/080-Mensajes.md",
   "050-Plugins/090-Calificaciones-y-reacciones.md",
+  "050-Plugins/100-Canal.md",
   "050-Plugins/110-Notificaciones.md",
   "050-Plugins/140-Atencion.md",
   "050-Plugins/150-Reportes.md",
@@ -78,17 +209,40 @@
   "050-Plugins/190-Apps.md",
   "050-Plugins/210-Pagos.md",
   "050-Plugins/220-Contratos.md",
-  "050-Plugins/100-Canal.md",
   "050-Plugins/230-CDN.md",
   "050-Plugins/240-URL.md",
   "050-Plugins/250-RAG.md",
-  "050-Plugins/inventario.md",
-  "050-Plugins/briefs.md",
-  "050-Plugins/pines.md",
   "050-Plugins/bitacora-b.md",
-  "050-Plugins/bitacora-h.md"
-]</script>
+  "050-Plugins/bitacora-h.md",
+  "050-Plugins/briefs.md",
+  "050-Plugins/com-atencion.md",
+  "050-Plugins/com-calificaciones.md",
+  "050-Plugins/com-canal-vps.md",
+  "050-Plugins/com-canal.md",
+  "050-Plugins/com-mensajes.md",
+  "050-Plugins/com-notificaciones.md",
+  "050-Plugins/com-reacciones.md",
+  "050-Plugins/dat-archivos.md",
+  "050-Plugins/dat-cdn.md",
+  "050-Plugins/dat-embeddings.md",
+  "050-Plugins/dat-rag.md",
+  "050-Plugins/dat-url.md",
+  "050-Plugins/id-identity.md",
+  "050-Plugins/id-permisos.md",
+  "050-Plugins/inventario.md",
+  "050-Plugins/ops-errores.md",
+  "050-Plugins/ops-penalizaciones.md",
+  "050-Plugins/ops-reportes.md",
+  "050-Plugins/ops-tks.md",
+  "050-Plugins/pag-pagos.md",
+  "050-Plugins/pines.md",
+  "050-Plugins/sis-apps.md",
+  "050-Plugins/sis-voz.md",
+  "050-Plugins/sis-websocket.md"
+]
+</script>
   </iswc-md-docs-vault>
+
 
   <script type="module">
     // El loader del kit se registra al cargar su módulo; el visor lo usa para pedir sus tags.
@@ -103,7 +257,35 @@
       e.stopPropagation();
       open(enlace.href, '_blank', 'noopener');
     }, true);
+
+    /* ---- El hueco vertical: cada bloque mide lo que su contenido ----
+       Las tablas van en `iswc-scroller` (que se estiraba al alto del contenedor) y el código
+       en `iswc-code` (con un alto mínimo fijo). Esto va dentro del shadow del lector, así que
+       se inyecta una hoja propia en su shadow root. */
+    const CSS_ALTO = `
+      iswc-code.md-code, iswc-code.md-code--inline { --iswc-code-min-height: 0; min-block-size: 0; }
+      iswc-scroller.md-table-wrap { block-size: auto; }
+      iswc-scroller.md-table-wrap::part(viewport) { block-size: auto; }
+      div.md-table-wrap { block-size: auto; }
+      .md-codeblock { block-size: auto; }
+    `;
+    function ajustarAlto() {
+      const vault = document.getElementById('vault');
+      const render = vault?.shadowRoot?.querySelector('iswc-md-render');
+      const sr = render?.shadowRoot;
+      if (!sr || sr.querySelector('style[data-alto]')) return;
+      const st = document.createElement('style');
+      st.dataset.alto = '';
+      st.textContent = CSS_ALTO;
+      sr.append(st);
+    }
+    // El lector se recrea al cambiar de hoja: un observador aplica el ajuste al nuevo (y el
+    // adjustment es idempotente: si la hoja ya está, no hace nada).
+    const vault = document.getElementById('vault');
+    new MutationObserver(() => ajustarAlto()).observe(vault.shadowRoot, { childList: true, subtree: true });
+
     document.getElementById('vault').addEventListener('iswc-md-docs-vault-page', (e) => {
+      ajustarAlto();
       document.getElementById('hojaActual').textContent = e.detail.titulo;
       document.title = e.detail.titulo.startsWith("DER") ? e.detail.titulo : `${e.detail.titulo} · DER`;
     });

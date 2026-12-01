@@ -1,9 +1,11 @@
 ---
-Titulo: Consumo por CDN
+title: Consumo por CDN
 Estado: vigente
-Autor:
+Autor: 
 tags: [general, cdn, dependencias]
+aliases: [Consumo-por-CDN, consumo-por-cdn]
 ---
+
 # Consumir por CDN
 
 El paquete es TypeScript sin build. Cada archivo importa sus dependencias con especificadores desnudos (`"zod"`, `"kysely"`, `"@electric-sql/pglite"`), que **resuelve el import map del consumidor**. Así cada app instala solo lo que usa.

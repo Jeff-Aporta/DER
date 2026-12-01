@@ -1,9 +1,11 @@
 ---
-Titulo: Entidades y rutas REST
+title: Entidades y rutas REST
 Estado: vigente
-Autor:
+Autor: 
 tags: [objetos, rutas, rest, registro]
+aliases: [Entidades-y-rutas, entidades-y-rutas]
 ---
+
 # Entidades y rutas REST
 
 ```ts

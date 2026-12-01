@@ -1,13 +1,15 @@
 ---
-Titulo: Notificaciones: la campana con contador
+title: Notificaciones: la campana con contador
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, notificaciones, campana, tiempo-real]
+aliases: [Notificaciones, notificaciones]
 ---
+
 # Notificaciones
 
 Plugin para avisar a un usuario (o a todos) y llevar la cuenta de lo que no ha leído. Guía corta y ejemplos en la
-skill [`skills/notificaciones.md`](../../skills/notificaciones.md).
+skill [[notificaciones|skills/notificaciones.md]].
 
 ## Modelo
 

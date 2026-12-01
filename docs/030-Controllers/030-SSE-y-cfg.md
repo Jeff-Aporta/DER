@@ -1,9 +1,11 @@
 ---
-Titulo: SSE y configuración JSON
+title: SSE y configuración JSON
 Estado: vigente
-Autor:
+Autor: 
 tags: [controllers, sse, cfg]
+aliases: [SSE-y-cfg, sse-y-cfg]
 ---
+
 # Server-Sent Events, configuración de la entidad (`plural/cfg`) y modo del PUT
 
 ## SSE (`/sse`)

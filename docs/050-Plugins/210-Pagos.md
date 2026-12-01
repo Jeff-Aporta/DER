@@ -1,9 +1,11 @@
 ---
-Titulo: "Pagos: intentos de pago por app (transferencia, tarjeta y efectivo)"
+title: "Pagos: intentos de pago por app (transferencia, tarjeta y efectivo)"
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, pagos, iapp, transferencia, tarjeta, efectivo, proveedores, webhook]
+aliases: [Pagos, pagos]
 ---
+
 # Pagos
 
 Los **intentos de pago** de una app: cuanto se debe, como se paga y en que estado queda. Todo esta **aislado por `iapp`**

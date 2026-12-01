@@ -1,9 +1,11 @@
 ---
-Titulo: Canal de bots: mensajes, reacciones y adjuntos
+title: Canal de bots: mensajes, reacciones y adjuntos
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, bots, canal, d1, r2, jwt, sqlite, tunel]
+aliases: [Canal, canal]
 ---
+
 # Canal de bots
 
 ## El plugin `canal-vps`: el canal propio (el que vive en el VPS, sin D1)

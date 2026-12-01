@@ -1,9 +1,11 @@
 ---
-Titulo: Definiciones: `listar` y banderas (migración)
+title: Definiciones: `listar` y banderas (migración)
 Estado: vigente
-Autor:
+Autor: 
 tags: [general, objetos, plugins, migracion]
+aliases: [Migracion-definiciones, migracion-definiciones]
 ---
+
 # Definiciones: `listar` y banderas (migración)
 
 Las definiciones de entidades y de columnas se aplanaron: el listado lo marca **cada columna** y las banderas se

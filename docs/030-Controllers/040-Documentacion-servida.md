@@ -1,9 +1,11 @@
 ---
-Titulo: Documentación servida (/doc)
+title: Documentación servida (/doc)
 Estado: vigente
-Autor:
+Autor: 
 tags: [controllers, doc]
+aliases: [Documentacion-servida, documentacion-servida]
 ---
+
 # Documentación servida (`/doc` y `/doc?v=1`)
 
 Cada controller expone su documentación para que humanos y agentes LLM se contextualicen. La base es **siempre el md autogenerado** (una utilidad de la librería). El controller solo agrega secciones.

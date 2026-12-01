@@ -1,9 +1,11 @@
 ---
-Titulo: Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir
+title: Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, pines, consumidores, migracion]
+aliases: [pines]
 ---
+
 # Tabla de pines de DER
 
 Los consumidores **fijan el SHA** de DER en su import map (no hay alias): subir de SHA es una **decisión**, no un

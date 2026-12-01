@@ -1,9 +1,11 @@
 ---
-Titulo: Schemas, POJOs y Zod
+title: Schemas, POJOs y Zod
 Estado: vigente
-Autor:
+Autor: 
 tags: [objetos, pojo, zod]
+aliases: [Schemas-y-POJOs, schemas-y-pojos]
 ---
+
 # Schemas, POJOs y Zod
 
 ## Schema JSON

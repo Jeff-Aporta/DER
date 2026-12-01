@@ -1,9 +1,11 @@
 ---
-Titulo: Bitácora del refactor: sección H (RAG compartido, prefijos de tipo y enlaces de un solo uso)
+title: Bitácora del refactor: sección H (RAG compartido, prefijos de tipo y enlaces de un solo uso)
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, bitacora, refactor, rag, url]
+aliases: [bitacora-h]
 ---
+
 # Entrada para la Bitácora del plan maestro (sección H)
 
 > **OJO**: esta es la entrada para la «Bitácora» del plan maestro (`specs/der-refactor-plan.md`, en la carpeta de

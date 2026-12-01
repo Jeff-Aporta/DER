@@ -1,9 +1,11 @@
 ---
-Titulo: Gestión de archivos: carpetas, archivos y almacén del consumidor
+title: Gestión de archivos: carpetas, archivos y almacén del consumidor
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, archivos, carpetas, almacen, auditoria]
+aliases: [Archivos, archivos]
 ---
+
 # Gestión de archivos
 
 Carpetas y archivos como en un sistema de ficheros, con CRUD, árbol, URLs firmadas y relación libre con cualquier tabla. DER no conoce ningún servicio de almacenamiento: el consumidor vincula un `AlmacenArchivos` con `subir`, `bajar` y `borrar`, y puede cambiarlo sin tocar nada más.

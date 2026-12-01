@@ -33,7 +33,9 @@
 | tipo que depende de Kysely | `src/02-controllers/server/schemas.ts` |
 | motor nuevo | constante en `server/engines.ts` + fábrica `server/<motor>.ts` + `ALLOWED` del guardián + `tests/server/engines.test.ts` |
 | plugin nuevo | `src/03-plugins/<plugin>/{schemas,index,server}.ts` + exportes en `03-plugins/index.ts` y `client.ts` + skill `skills/<plugin>.md` |
-| diagrama de los docs | fuente en `docs/999-Adjuntos/010-Diagramas/fuentes/<slug>.json` (con `attrs: { "diagram-style": "insoft" }` y sin título interno: la leyenda de la figura lo nombra), `deno task diagramas:svg` y en la hoja `[![Alt](../999-Adjuntos/010-Diagramas/<slug>.svg)](../999-Adjuntos/010-Diagramas/<slug>.svg)`. `iswc-state-diagram` no admite ese estilo y sale negro en SVG: usa flowchart. Los ER de plugins se generan con `deno task diagramas` |
+|ER de un plugin | `tools/er-diagramas.ts` (`deno task er:diagramas`): fuente en `docs/999-Adjuntos/er/fuentes/<plugin>.json` (con `attrs: { "diagram-style": "paradigm" }`) y SVG en `docs/999-Adjuntos/er/<plugin>.svg`; la hoja lo incrusta con `![[er/<plugin>.svg]]` |
+| hoja de un plugin | `docs/050-Plugins/<plugin>.md` (frontmatter Obsidian `title`/`tags`/`aliases`, wikilinks `[[hoja]]`); se GENERA con `deno task docs:plugins` y el frontmatter de todas las hojas se normaliza con `deno task docs:frontmatter`. En `src/` NO hay documentación: solo el mapa `src/03-plugins/README.md` |
+| diagrama de los docs | fuente en `docs/999-Adjuntos/010-Diagramas/fuentes/<slug>.json` (con `attrs: { "diagram-style": "paradigm" }` y sin título interno: la leyenda de la figura lo nombra), `deno task diagramas:svg` y en la hoja `[![Alt](../999-Adjuntos/010-Diagramas/<slug>.svg)](../999-Adjuntos/010-Diagramas/<slug>.svg)`. `iswc-state-diagram` no admite ese estilo y sale negro en SVG: usa flowchart |
 | regla de negocio | spec `[W-*]` nuevo + test que la describe |
 
 ## Nomenclatura

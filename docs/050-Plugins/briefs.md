@@ -1,9 +1,11 @@
 ---
-Titulo: Briefs: qué absorbe cada app cuando un plugin sale de DER
+title: Briefs: qué absorbe cada app cuando un plugin sale de DER
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, briefs, desaturacion, apps]
+aliases: [briefs]
 ---
+
 # Briefs: qué absorbe cada app
 
 Estos son los briefs **exactos** para que cada app absorba lo que salió de DER. No se suben las apps: esto es el

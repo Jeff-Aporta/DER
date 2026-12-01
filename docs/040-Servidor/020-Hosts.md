@@ -1,9 +1,11 @@
 ---
-Titulo: Hosts: Azure, Workers, Deno
+title: Hosts: Azure, Workers, Deno
 Estado: vigente
-Autor:
+Autor: 
 tags: [servidor, hosts]
+aliases: [Hosts, hosts]
 ---
+
 # Hosts: Azure Functions, Cloudflare Workers, Deno/Bun/Node
 
 Mismo modelo que `registrarEntidad` de ISS: **cada acción definida en el controller es una ruta propia**, con parámetros `{pk}`, id estable `METHOD:/ruta` (para seguridad por ruta), sin duplicados ni ambigüedades. El `Router` construye esa **tabla de rutas** una vez y cada host la registra a su manera:

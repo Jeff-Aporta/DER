@@ -1,9 +1,11 @@
 ---
-Titulo: Arquitectura y decisiones
+title: Arquitectura y decisiones
 Estado: vigente
-Autor:
+Autor: 
 tags: [general, arquitectura]
+aliases: [Arquitectura, arquitectura]
 ---
+
 # Arquitectura y decisiones
 
 ## Capas

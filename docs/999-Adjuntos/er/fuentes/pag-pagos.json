@@ -1,0 +1,145 @@
+{
+ "slug": "pag-pagos",
+ "module": "DER",
+ "tag": "iswd-er-diagram",
+ "script": "view/vistas/components/iswd-er-diagram.min.mjs",
+ "attrs": {
+  "diagram-style": "paradigm"
+ },
+ "payload": {
+  "erDiagram": {
+   "direction": "LR",
+   "ratio": 1.4,
+   "entities": [
+    {
+     "id": "pagos.intento",
+     "name": "pagos_intento",
+     "attributes": [
+      {
+       "name": "ipago",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iapp",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "itiquete",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "monto",
+       "type": "int"
+      },
+      {
+       "name": "moneda",
+       "type": "varchar(8)"
+      },
+      {
+       "name": "metodo",
+       "type": "varchar"
+      },
+      {
+       "name": "banco",
+       "type": "varchar"
+      },
+      {
+       "name": "proveedor",
+       "type": "varchar"
+      },
+      {
+       "name": "estado",
+       "type": "varchar"
+      },
+      {
+       "name": "referencia",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "url_pago",
+       "type": "varchar(500)"
+      },
+      {
+       "name": "comprobante",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "jdatos",
+       "type": "json"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhact",
+       "type": "datetime"
+      },
+      {
+       "name": "medio_pago",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "txn_id",
+       "type": "varchar(80)"
+      },
+      {
+       "name": "fh_pago",
+       "type": "datetime"
+      },
+      {
+       "name": "motivo",
+       "type": "varchar(500)"
+      },
+      {
+       "name": "numero_comprobante",
+       "type": "varchar(64)"
+      }
+     ]
+    },
+    {
+     "id": "pagos.evento",
+     "name": "pagos_evento",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iapp",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "ipago",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "clase",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "estadoAnterior",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "estado",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "datos",
+       "type": "json"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    }
+   ],
+   "relations": [],
+   "title": "Pagos"
+  }
+ }
+}

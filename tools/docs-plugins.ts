@@ -1,11 +1,14 @@
 /**
- * `tools/docs-plugins.ts` — genera la documentación de CADA plugin: `doc/README.md` (la hoja homogénea) y
- * `doc/index.html` (el visor con el layout de `docs/index.html`), más la fuente JSON del diagrama de sus tablas.
+ * `tools/docs-plugins.ts` — la documentación de CADA plugin vive en `docs/050-Plugins/<plugin>.md` (una hoja por
+ * plugin) y su fuente JSON del diagrama de tablas en `docs/999-Adjuntos/er/fuentes/<plugin>.json`.
  *
  * ```bash
- * deno task docs:plugins        # genera los README.md, los index.html y las fuentes de los diagramas
- * deno task docs:plugins:svg    # renderiza los SVG (usa la herramienta del kit is-webcomponents; necesita red)
+ * deno task docs:plugins        # genera las hojas en docs/050-Plugins/, las fuentes de los ER y el índice del visor
+ * deno task er:diagramas         # renderiza los SVG de docs/999-Adjuntos/er/ (usa el kit; necesita el navegador)
  * ```
+ *
+ * En `src/` NO queda documentación: solo código. La hoja de cada plugin se lee en `docs/050-Plugins/<plugin>.md`
+ * (el visor único es `docs/index.html`).
  *
  * La hoja de cada plugin tiene SIEMPRE las mismas secciones (qué es, cuándo usarlo, montar, tablas, rutas,
  * configuración, roles, eventos, ejemplo de consumo, pruebas y la frontera con la app). Si un plugin no cumple la
@@ -17,7 +20,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { pluginEntity } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
-import { erDiagramPayload } from "@Jeff-Aporta/DER/src/01-objects/diagram.ts";
+import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import type { IrregularPath, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Los plugins (por carpeta) de los que se genera la documentación. */
@@ -62,9 +65,6 @@ const RAIZ = new URL("../", import.meta.url);
 /** El SHA de DER que se pone en los ejemplos de consumo (el consumidor fija el SHA: no hay alias). */
 export const SHA_EJEMPLO = "2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1";
 
-/** El pin del kit en el visor de la documentación (el mismo que `docs/index.html`). */
-const PIN_ISWC = "37cc1b34c123ddbbeaad220cbddefd57f832ebe4";
-
 /** Las secciones que TODA hoja de plugin tiene que tener (la plantilla). */
 export const SECCIONES = [
   "Qué es",
@@ -79,6 +79,22 @@ export const SECCIONES = [
   "Pruebas",
   "Frontera con la app",
 ];
+
+/** La carpeta (dentro de `docs/`) donde vive la hoja de cada plugin. */
+export const CARPETA_HOJAS = "050-Plugins";
+
+/** La carpeta (dentro de `docs/`) donde viven los diagramas entidad-relación. */
+export const CARPETA_ER = "999-Adjuntos/er";
+
+/** La ruta (relativa al repo) de la hoja de un plugin. */
+export function rutaHoja(carpeta: string): string {
+  return `docs/${CARPETA_HOJAS}/${carpeta}.md`;
+}
+
+/** La ruta (relativa al repo) del SVG del diagrama entidad-relación de un plugin. */
+export function rutaSvgEr(carpeta: string): string {
+  return `docs/${CARPETA_ER}/${carpeta}.svg`;
+}
 
 /** El PluginDef que exporta el módulo de un plugin (el JSON transversal). */
 function defDelModulo(mod: Record<string, unknown>, nombre: string): PluginDef {
@@ -98,8 +114,53 @@ function rutaDe(p: IrregularPath): string {
   return "/" + p.path.split("/").filter(Boolean).join("/");
 }
 
-/** La hoja `doc/README.md` del plugin. */
-export function hojaDe(carpeta: string, titulo: string, dominio: string, def: PluginDef, entidades: { nombre: string; tabla: string; singular: string; plural: string; columnas: { nombre: string; tipo: string }[]; crud: boolean }[], exportePlugin?: string): string {
+/** Una entidad de plugin con lo que la hoja y el diagrama necesitan. */
+export interface EntidadPlugin {
+  nombre: string;
+  tabla: string;
+  singular: string;
+  plural: string;
+  columnas: { nombre: string; tipo: string }[];
+  crud: boolean;
+}
+
+/**
+ * El `PluginDef` y las entidades de un plugin (leídos de su módulo; `null` si no es un plugin JSON).
+ * Se devuelve como TUPLA (`[def, entidades]`): con un objeto, el motor perdía la propiedad `crudas` al
+ * salir del módulo (la hoja salía sin diagrama y el generador de ER se caía).
+ */
+export async function defDe(carpeta: string): Promise<readonly [def: PluginDef, crudas: Entity<any>[]] | null> {
+  const mod = await import(new URL(`../src/03-plugins/${carpeta}/index.ts`, import.meta.url).href);
+  const def = defDelModulo(mod as Record<string, unknown>, aliasDe(carpeta));
+  const crudas: Entity<any>[] = Object.entries(def.entities ?? {}).map(([clave, e]) => pluginEntity(def.name, clave, e as never));
+  registry.clear();
+  return [def, crudas];
+}
+
+/** El resumen de las entidades de un plugin (lo que la hoja y el diagrama necesitan). */
+export function resumenDe(def: PluginDef, crudas: Entity<any>[]): EntidadPlugin[] {
+  return crudas.map((entidad, i) => {
+    const e = Object.values(def.entities ?? {})[i] as { name?: string; exposed?: boolean };
+    return {
+      nombre: entidad.name,
+      tabla: entidad.table,
+      singular: entidad.singularPath.join("/"),
+      plural: entidad.pluralPath.join("/"),
+      columnas: entidad.meta.persisted.map((c) => ({ nombre: c, tipo: entidad.meta.column(c).type })),
+      crud: e.exposed !== false,
+    };
+  });
+}
+
+/** La hoja `docs/050-Plugins/<plugin>.md` del plugin. */
+export function hojaDe(
+  carpeta: string,
+  titulo: string,
+  dominio: string,
+  def: PluginDef,
+  entidades: EntidadPlugin[],
+  exportePlugin?: string,
+): string {
   const alias = aliasDe(carpeta);
   const exporte = exportePlugin ?? `${alias}Plugin`;
   // El import del JSON transversal: con alias si su nombre no es `<alias>Plugin` (para que la variable del ejemplo no lo tape).
@@ -107,10 +168,9 @@ export function hojaDe(carpeta: string, titulo: string, dominio: string, def: Pl
   const server = `${alias}Server`;
   const l: string[] = [];
   l.push("---");
-  l.push(`Titulo: ${titulo} · plugin de DER`);
-  l.push("Estado: vigente");
-  l.push("Autor:");
-  l.push(`tags: [plugin, ${carpeta}]`);
+  l.push(`title: ${titulo} · plugin de DER`);
+  l.push(`tags: [plugin, ${carpeta}, der]`);
+  l.push(`aliases: [${carpeta}, ${alias}]`);
   l.push("---");
   l.push("");
   l.push(`# ${titulo}`);
@@ -125,6 +185,16 @@ export function hojaDe(carpeta: string, titulo: string, dominio: string, def: Pl
   l.push("");
   l.push("- Cuando la app necesita esta capacidad en más de un negocio (es transversal).");
   l.push("- Si es sólo de tu app, NO la metas aquí: usa los puntos de extensión (config, campos extra, ganchos `pre*`/`post*`).");
+  l.push("");
+  l.push("## Diagrama");
+  l.push("");
+  if (entidades.length) {
+    l.push(`![[er/${carpeta}.svg]]`);
+    l.push("");
+    l.push(`[Diagrama entidad-relación de ${titulo} (SVG)](../${CARPETA_ER}/${carpeta}.svg).`);
+  } else {
+    l.push("Este plugin no guarda datos: no tiene diagrama entidad-relación.");
+  }
   l.push("");
   l.push("## Montar");
   l.push("");
@@ -191,103 +261,91 @@ export function hojaDe(carpeta: string, titulo: string, dominio: string, def: Pl
   l.push("");
   l.push("Lo TRANSVERSAL va aquí (el modelo, las rutas, el contrato). Lo PARTICULAR de tu app no: sus campos, sus estados, sus reglas y sus textos van en el repo de la app, con la configuración (`cfg`) y los ganchos `pre*`/`post*` del CRUD.");
   l.push("");
+  l.push("## Ver también");
+  l.push("");
+  l.push("- Roles y permisos: [[id-permisos]] · identidad: [[id-identity]] · eventos en vivo: [[sis-websocket]].");
+  l.push("- Modelo de datos de todos los plugins: [[060-Modelo-de-datos]] · índice de plugins: [[inventario]].");
+  l.push("");
   return l.join("\n");
 }
 
-/** El visor `doc/index.html` del plugin (el mismo layout que `docs/index.html`). */
-export function visorDe(titulo: string): string {
-  const hojas = JSON.stringify(["README.md"], null, 2);
-  return `<html lang="es" data-theme="light" data-palette="delfin">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${titulo} · DER</title>
-    <meta name="description" content="Documentación del plugin ${titulo} de DER: qué es, rutas, tablas y configuración.">
-    <meta name="robots" content="noindex">
-    <style>
-      html[data-theme="dark"] { background: #0b0d10; color: #e6e8eb; }
-      html[data-theme="light"] { background: #fff; color: #1f2328; }
-    </style>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${PIN_ISWC}/dist/cdn/core/is-base.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${PIN_ISWC}/dist/cdn/core/palettes.min.css">
-    <style>
-      html, body { margin: 0; height: 100%; }
-      body { background: var(--iswc-bg); color: var(--iswc-text); }
-      iswc-md-docs-vault { display: block; height: 100vh; height: 100dvh; }
-      .marca { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
-      .marca strong { font: 600 0.94em system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .marca span { font: 0.75em system-ui, sans-serif; color: var(--iswc-text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      iswc-theme-toggle:not(:defined), iswc-palette-selector:not(:defined), iswc-prefs-clear:not(:defined) { visibility: hidden; }
-    </style>
-    <script type="module">
-      import { initApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${PIN_ISWC}/dist/cdn/core/app-init.min.mjs';
-      initApp({ theme: 'light', palette: 'delfin' });
-    </script>
-    <script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${PIN_ISWC}/dist/cdn/core/loader.min.mjs"></script>
-  </head>
-  <body>
-    <iswc-md-docs-vault id="vault" main="README.md">
-      <div slot="brand" class="marca">
-        <strong>DER · ${titulo}</strong>
-        <span id="hojaActual">${titulo}</span>
-      </div>
-      <iswc-prefs-clear slot="actions" scope="cache" color="brand" title="Borrar la caché de esta app y recargar" aria-label="Borrar caché"></iswc-prefs-clear>
-      <iswc-palette-selector slot="actions" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
-      <iswc-theme-toggle slot="actions" scope="root" dark="true"></iswc-theme-toggle>
-      <script type="application/json">
-  ${hojas}
-      </script>
-    </iswc-md-docs-vault>
-    <script type="module">
-      for (let i = 0; i < 100 && !globalThis.iswcLoader; i++) await new Promise((r) => setTimeout(r, 30));
-      const L = globalThis.iswcLoader;
-      if (L) await Promise.all(['iswc-md-docs-vault', 'iswc-theme-toggle', 'iswc-palette-selector', 'iswc-prefs-clear'].map((t) => L.ensure(t).catch(() => false)));
-      document.getElementById('vault').addEventListener('iswc-md-docs-vault-page', (e) => {
-        document.getElementById('hojaActual').textContent = e.detail.titulo;
-        document.title = e.detail.titulo.startsWith("DER") ? e.detail.titulo : \`\${e.detail.titulo} · DER · ${titulo}\`;
-      });
-    </script>
-  </body>
-</html>
-`;
+/** El `src/03-plugins/README.md`: el mapa plugin → hoja (en `src/` solo hay código). */
+export function readmeDeSrc(): string {
+  const l: string[] = [];
+  l.push("---");
+  l.push("title: Plugins de DER · mapa de la documentación");
+  l.push("tags: [plugins, der, mapa]");
+  l.push("aliases: [plugins, mapa-de-plugins]");
+  l.push("---");
+  l.push("");
+  l.push("# Plugins de DER");
+  l.push("");
+  l.push("En `src/` solo hay código. La documentación de cada plugin vive en `docs/050-Plugins/<plugin>.md` y se lee en el visor único (`docs/index.html`).");
+  l.push("");
+  l.push("| Plugin | Título | Dominio | Hoja |");
+  l.push("|---|---|---|---|");
+  for (const { carpeta, titulo, dominio } of PLUGINS) {
+    l.push(`| \`${carpeta}\` | ${titulo} | ${dominio} | [[${carpeta}]] |`);
+  }
+  l.push("");
+  return l.join("\n");
 }
 
-/** Genera la documentación de TODOS los plugins (las hojas, los visores y las fuentes de los diagramas). */
+/**
+ * Las hojas del libro (rutas relativas a `docs/`, en orden de lectura): las que hay en el disco, con `README.md` primero.
+ * Es la lista que consume el visor (`docs/index.html`).
+ */
+export function hojasDelLibro(): string[] {
+  const out: string[] = [];
+  const carpeta = (rel: string): string[] => {
+    const dir = new URL(rel, new URL("docs/", RAIZ));
+    const nombres: string[] = [];
+    for (const e of Deno.readDirSync(dir)) {
+      if (e.isDirectory) nombres.push(...carpeta(`${rel}${e.name}/`));
+      else if (e.name.endsWith(".md")) nombres.push(`${rel}${e.name}`);
+    }
+    return nombres;
+  };
+  for (const e of Deno.readDirSync(new URL("docs/", RAIZ))) {
+    if (e.isDirectory) out.push(...carpeta(`${e.name}/`));
+    else if (e.name.endsWith(".md")) out.push(e.name);
+  }
+  out.sort((a, b) => (a === "README.md" ? -1 : b === "README.md" ? 1 : a.localeCompare(b, "es")));
+  return out;
+}
+
+/** Escribe la lista de hojas del visor en `docs/index.html` (el bloque `application/json`). */
+export function escribirIndice(): string {
+  const ruta = new URL("docs/index.html", RAIZ);
+  const html = Deno.readTextFileSync(ruta);
+  const hojas = hojasDelLibro();
+  const bloque = `<script type="application/json" id="lista">\n${JSON.stringify(hojas, null, 2)}\n</script>`;
+  // El bloque se busca por su etiqueta; si el texto sale igual (la lista ya estaba al día), no hay error.
+  const patron = /<script type="application\/json"[^>]*>[\s\S]*?<\/script>/;
+  if (!patron.test(html)) throw new Error("docs/index.html: no se encontró el bloque de la lista de hojas");
+  writeFileSync(ruta, html.replace(patron, bloque), "utf-8");
+  return `docs/index.html (${hojas.length} hojas)`;
+}
+
+/** Genera la documentación de TODOS los plugins (las hojas, el índice del visor y el mapa de `src/`). */
 export async function generar(): Promise<string[]> {
   const escritos: string[] = [];
   for (const { carpeta, titulo, dominio, exportePlugin, manual } of PLUGINS) {
     // Un plugin `manual` (el WebSocket: no es un plugin JSON) tiene su hoja escrita a mano: no se genera.
     if (manual) continue;
-    const mod = await import(new URL(`../src/03-plugins/${carpeta}/index.ts`, import.meta.url).href);
-    const def = defDelModulo(mod as Record<string, unknown>, aliasDe(carpeta));
-    const entidades = Object.entries(def.entities ?? {}).map(([clave, e]) => {
-      const entidad = pluginEntity(def.name, clave, e as never);
-      return {
-        nombre: String(e.name ?? `${def.name}.${clave}`),
-        tabla: entidad.table,
-        singular: entidad.singularPath.join("/"),
-        plural: entidad.pluralPath.join("/"),
-        columnas: entidad.meta.persisted.map((c) => ({ nombre: c, tipo: entidad.meta.column(c).type })),
-        crud: e.exposed !== false,
-      };
-    });
-    const carpetaDoc = new URL(`src/03-plugins/${carpeta}/doc/`, RAIZ);
-    mkdirSync(carpetaDoc, { recursive: true });
-    writeFileSync(new URL("README.md", carpetaDoc), hojaDe(carpeta, titulo, dominio, def, entidades, exportePlugin), "utf-8");
-    writeFileSync(new URL("index.html", carpetaDoc), visorDe(titulo), "utf-8");
-    escritos.push(`${carpeta}/doc/README.md`, `${carpeta}/doc/index.html`);
-    // la fuente del diagrama de sus tablas (el SVG lo renderiza la herramienta del kit)
-    if (entidades.length) {
-      const entidades2 = Object.entries(def.entities ?? {}).map(([clave, e]) => pluginEntity(def.name, clave, e as never));
-      const payload = erDiagramPayload(entidades2, { title: titulo });
-      const fuente = new URL("docs/999-Adjuntos/010-Diagramas/fuentes/", RAIZ);
-      mkdirSync(fuente, { recursive: true });
-      const slug = `er-${carpeta}`;
-      writeFileSync(new URL(`${slug}.json`, fuente), JSON.stringify({ slug, module: "DER", tag: "iswc-er-diagram", script: "diagrams/er-diagram.min.js", attrs: { "diagram-style": "insoft" }, payload }, null, 1), "utf-8");
-      escritos.push(`999-Adjuntos/010-Diagramas/fuentes/${slug}.json`);
-    }
-    registry.clear();
+    const leido = await defDe(carpeta);
+    if (!leido) continue;
+    const [def, crudas] = leido;
+    const md = hojaDe(carpeta, titulo, dominio, def, resumenDe(def, crudas), exportePlugin);
+    const destino = new URL(rutaHoja(carpeta), RAIZ);
+    mkdirSync(new URL(`docs/${CARPETA_HOJAS}/`, RAIZ), { recursive: true });
+    writeFileSync(destino, md, "utf-8");
+    escritos.push(rutaHoja(carpeta));
   }
+  const readme = new URL("src/03-plugins/README.md", RAIZ);
+  writeFileSync(readme, readmeDeSrc(), "utf-8");
+  escritos.push("src/03-plugins/README.md");
+  escritos.push(escribirIndice());
   return escritos;
 }
 

@@ -1,9 +1,11 @@
 ---
-Titulo: "Permisos: roles, acciones y matriz (RBAC en la base)"
+title: "Permisos: roles, acciones y matriz (RBAC en la base)"
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, permisos, rbac, roles, acciones, matriz, multiempresa]
+aliases: [Permisos, permisos]
 ---
+
 # Permisos (RBAC)
 
 El transversal de **roles y permisos**: el codigo no conoce nombres de rol, solo comprueba **ACCIONES**

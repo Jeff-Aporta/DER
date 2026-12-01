@@ -1,0 +1,2538 @@
+{
+ "slug": "der",
+ "module": "DER",
+ "tag": "iswd-er-diagram",
+ "script": "view/vistas/components/iswd-er-diagram.min.mjs",
+ "attrs": {
+  "diagram-style": "paradigm"
+ },
+ "payload": {
+  "erDiagram": {
+   "direction": "LR",
+   "ratio": 1.4,
+   "entities": [
+    {
+     "id": "identity.usuarios",
+     "name": "usuario",
+     "attributes": [
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "email",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "bactivo",
+       "type": "bool"
+      },
+      {
+       "name": "jdata",
+       "type": "json"
+      },
+      {
+       "name": "creado",
+       "type": "datetime"
+      },
+      {
+       "name": "hash",
+       "type": "varchar(300)"
+      }
+     ]
+    },
+    {
+     "id": "identity.sesiones",
+     "name": "sesion",
+     "attributes": [
+      {
+       "name": "jti",
+       "type": "varchar(64)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "emitido",
+       "type": "datetime"
+      },
+      {
+       "name": "expira",
+       "type": "datetime"
+      },
+      {
+       "name": "brevocado",
+       "type": "bool"
+      },
+      {
+       "name": "ip",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "user_agent",
+       "type": "varchar(400)"
+      },
+      {
+       "name": "dispositivo",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "so",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "navegador",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "huella",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "ultimo_acceso",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "identity.intentos",
+     "name": "intento",
+     "attributes": [
+      {
+       "name": "iintento",
+       "type": "int",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "ip",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "user_agent",
+       "type": "varchar(400)"
+      },
+      {
+       "name": "dispositivo",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "so",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "navegador",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "resultado",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "motivo",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "creado",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "identity.eventos",
+     "name": "evento",
+     "attributes": [
+      {
+       "name": "ievento",
+       "type": "varchar(64)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "accion",
+       "type": "varchar(80)"
+      },
+      {
+       "name": "entidad",
+       "type": "varchar(80)"
+      },
+      {
+       "name": "entidad_id",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "ip",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "user_agent",
+       "type": "varchar(400)"
+      },
+      {
+       "name": "dispositivo",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "jdata",
+       "type": "json"
+      },
+      {
+       "name": "creado",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "permisos.rol",
+     "name": "permisos_rol",
+     "attributes": [
+      {
+       "name": "irol",
+       "type": "varchar(160)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "grupo",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "clave",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "descripcion",
+       "type": "text"
+      },
+      {
+       "name": "etiqueta",
+       "type": "varchar(30)"
+      },
+      {
+       "name": "nivel",
+       "type": "int"
+      },
+      {
+       "name": "sistema",
+       "type": "bool"
+      },
+      {
+       "name": "bactivo",
+       "type": "bool"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "permisos.accion",
+     "name": "permisos_accion",
+     "attributes": [
+      {
+       "name": "clave",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "grupo",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "descripcion",
+       "type": "varchar(300)"
+      },
+      {
+       "name": "orden",
+       "type": "int"
+      },
+      {
+       "name": "sistema",
+       "type": "bool"
+      }
+     ]
+    },
+    {
+     "id": "permisos.rolaccion",
+     "name": "permisos_rolaccion",
+     "attributes": [
+      {
+       "name": "irol",
+       "type": "varchar(160)",
+       "key": "PK"
+      },
+      {
+       "name": "clave",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "permitido",
+       "type": "bool"
+      }
+     ]
+    },
+    {
+     "id": "permisos.usuariorol",
+     "name": "permisos_usuariorol",
+     "attributes": [
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "irol",
+       "type": "varchar(160)",
+       "key": "PK"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhasigno",
+       "type": "datetime"
+      },
+      {
+       "name": "finicial",
+       "type": "datetime"
+      },
+      {
+       "name": "ffinal",
+       "type": "datetime"
+      },
+      {
+       "name": "bprincipal",
+       "type": "bool"
+      }
+     ]
+    },
+    {
+     "id": "mensajes.mensaje",
+     "name": "mensaje",
+     "attributes": [
+      {
+       "name": "tdespacio",
+       "type": "varchar(60)",
+       "key": "PK"
+      },
+      {
+       "name": "iref",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "imensaje",
+       "type": "varchar(300)",
+       "key": "PK"
+      },
+      {
+       "name": "jcontenido",
+       "type": "json"
+      },
+      {
+       "name": "indexcita",
+       "type": "varchar(300)"
+      },
+      {
+       "name": "bactivo",
+       "type": "bool"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      }
+     ]
+    },
+    {
+     "id": "mensajes.adjunto",
+     "name": "adjunto",
+     "attributes": [
+      {
+       "name": "iadjunto",
+       "type": "varchar(64)",
+       "key": "PK"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(300)"
+      },
+      {
+       "name": "mime",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "bytes",
+       "type": "int"
+      },
+      {
+       "name": "clave",
+       "type": "varchar(400)"
+      },
+      {
+       "name": "url",
+       "type": "varchar(1000)"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "jmeta",
+       "type": "json"
+      }
+     ]
+    },
+    {
+     "id": "reacciones.reaccion",
+     "name": "reaccion",
+     "attributes": [
+      {
+       "name": "tdespacio",
+       "type": "varchar(60)",
+       "key": "PK"
+      },
+      {
+       "name": "iref",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "reaccion",
+       "type": "varchar(64)"
+      }
+     ]
+    },
+    {
+     "id": "calificaciones.calificacion",
+     "name": "calificacion",
+     "attributes": [
+      {
+       "name": "tdespacio",
+       "type": "varchar(60)",
+       "key": "PK"
+      },
+      {
+       "name": "iref",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "valor",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "notificaciones.notificacion",
+     "name": "notificacion",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "iactor",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "actor",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "titulo",
+       "type": "varchar(160)"
+      },
+      {
+       "name": "texto",
+       "type": "text"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "enlace",
+       "type": "varchar(300)"
+      },
+      {
+       "name": "tdespacio",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "iref",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "leida",
+       "type": "datetime"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "notificaciones.lectura",
+     "name": "lectura",
+     "attributes": [
+      {
+       "name": "inotificacion",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "notificaciones.suscripcion",
+     "name": "suscripcion",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(64)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "canal",
+       "type": "varchar"
+      },
+      {
+       "name": "endpoint",
+       "type": "varchar(1000)"
+      },
+      {
+       "name": "claves",
+       "type": "json"
+      },
+      {
+       "name": "agente",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "activa",
+       "type": "bool"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "notificaciones.aviso",
+     "name": "aviso",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "iapp",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "titulo",
+       "type": "varchar(160)"
+      },
+      {
+       "name": "cuerpo",
+       "type": "text"
+      },
+      {
+       "name": "enlace",
+       "type": "varchar(500)"
+      },
+      {
+       "name": "icono",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "prioridad",
+       "type": "varchar"
+      },
+      {
+       "name": "leida_en",
+       "type": "datetime"
+      },
+      {
+       "name": "creada_en",
+       "type": "datetime"
+      },
+      {
+       "name": "origen",
+       "type": "varchar"
+      },
+      {
+       "name": "datos",
+       "type": "json"
+      }
+     ]
+    },
+    {
+     "id": "notificaciones.preferencia",
+     "name": "preferencia",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "canal",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "origenes",
+       "type": "json"
+      },
+      {
+       "name": "bactivo",
+       "type": "bool"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhmod",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "atencion.canal",
+     "name": "atencion_canal",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "canal",
+       "type": "varchar"
+      },
+      {
+       "name": "icuenta",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(160)"
+      },
+      {
+       "name": "cuenta",
+       "type": "varchar(160)"
+      },
+      {
+       "name": "modo",
+       "type": "varchar"
+      },
+      {
+       "name": "bactivo",
+       "type": "bool"
+      },
+      {
+       "name": "jdata",
+       "type": "json"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "atencion.cliente",
+     "name": "atencion_cliente",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "icanal",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "iexterno",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(160)"
+      },
+      {
+       "name": "username",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "idioma",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "jetiquetas",
+       "type": "json"
+      },
+      {
+       "name": "icontacto",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "jdata",
+       "type": "json"
+      },
+      {
+       "name": "fhprimero",
+       "type": "datetime"
+      },
+      {
+       "name": "fhultimo",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "atencion.chat",
+     "name": "atencion_chat",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "icanal",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "icliente",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "modo",
+       "type": "varchar"
+      },
+      {
+       "name": "codigo",
+       "type": "varchar(4)"
+      },
+      {
+       "name": "estado",
+       "type": "varchar"
+      },
+      {
+       "name": "fhventana",
+       "type": "datetime"
+      },
+      {
+       "name": "fhultimo",
+       "type": "datetime"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "atencion.mensaje",
+     "name": "atencion_mensaje",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "ichat",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "direccion",
+       "type": "varchar"
+      },
+      {
+       "name": "origen",
+       "type": "varchar"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar"
+      },
+      {
+       "name": "texto",
+       "type": "text"
+      },
+      {
+       "name": "jcontenido",
+       "type": "json"
+      },
+      {
+       "name": "ireply",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "iexterno",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "estado",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "error",
+       "type": "text"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "atencion.borrador",
+     "name": "atencion_borrador",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "ichat",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar"
+      },
+      {
+       "name": "texto",
+       "type": "text"
+      },
+      {
+       "name": "jcontenido",
+       "type": "json"
+      },
+      {
+       "name": "estado",
+       "type": "varchar"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhresuelto",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "atencion.entrenamiento",
+     "name": "atencion_entrenamiento",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "ichat",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "iborrador",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "clase",
+       "type": "varchar"
+      },
+      {
+       "name": "propuesto",
+       "type": "text"
+      },
+      {
+       "name": "corregido",
+       "type": "text"
+      },
+      {
+       "name": "motivo",
+       "type": "text"
+      },
+      {
+       "name": "jcontexto",
+       "type": "json"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "atencion.calificacion",
+     "name": "atencion_calificacion",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "ichat",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "imensaje",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "valor",
+       "type": "int"
+      },
+      {
+       "name": "jmotivos",
+       "type": "json"
+      },
+      {
+       "name": "comentario",
+       "type": "text"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "der_canal.mensaje",
+     "name": "canal/mensaje",
+     "attributes": [
+      {
+       "name": "idmensaje",
+       "type": "varchar(64)",
+       "key": "PK"
+      },
+      {
+       "name": "canal",
+       "type": "varchar(160)"
+      },
+      {
+       "name": "hilo",
+       "type": "varchar(160)"
+      },
+      {
+       "name": "de",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "texto",
+       "type": "text"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "msgorigen",
+       "type": "varchar(240)"
+      },
+      {
+       "name": "ts",
+       "type": "datetime"
+      },
+      {
+       "name": "jcontenido",
+       "type": "json"
+      },
+      {
+       "name": "indexcita",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "bactivo",
+       "type": "bool"
+      },
+      {
+       "name": "adjuntos",
+       "type": "json"
+      }
+     ]
+    },
+    {
+     "id": "der_canal.reaccion",
+     "name": "canal/reaccion",
+     "attributes": [
+      {
+       "name": "idmensaje",
+       "type": "varchar(64)",
+       "key": "PK"
+      },
+      {
+       "name": "de",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "reaccion",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "ts",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "der_canal.adjunto",
+     "name": "canal/adjunto",
+     "attributes": [
+      {
+       "name": "idadjunto",
+       "type": "varchar(64)",
+       "key": "PK"
+      },
+      {
+       "name": "idmensaje",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(300)"
+      },
+      {
+       "name": "mime",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "bytes",
+       "type": "int"
+      },
+      {
+       "name": "clave",
+       "type": "varchar(400)"
+      },
+      {
+       "name": "fhexpira",
+       "type": "datetime"
+      },
+      {
+       "name": "ts",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "canal.canal",
+     "name": "canal",
+     "attributes": [
+      {
+       "name": "canal",
+       "type": "varchar(60)",
+       "key": "PK"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "descripcion",
+       "type": "varchar(300)"
+      },
+      {
+       "name": "ambito",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "activo",
+       "type": "bool"
+      },
+      {
+       "name": "creado",
+       "type": "datetime"
+      },
+      {
+       "name": "creadoPor",
+       "type": "varchar(120)"
+      }
+     ]
+    },
+    {
+     "id": "canal.mensaje",
+     "name": "mensaje",
+     "attributes": [
+      {
+       "name": "idmensaje",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "canal",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "autor",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar(30)"
+      },
+      {
+       "name": "texto",
+       "type": "text"
+      },
+      {
+       "name": "adjuntos",
+       "type": "json"
+      },
+      {
+       "name": "para",
+       "type": "json"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhmod",
+       "type": "datetime"
+      },
+      {
+       "name": "borrado",
+       "type": "bool"
+      },
+      {
+       "name": "caduca",
+       "type": "datetime"
+      },
+      {
+       "name": "jmeta",
+       "type": "json"
+      }
+     ]
+    },
+    {
+     "id": "canal.reaccion",
+     "name": "reaccion",
+     "attributes": [
+      {
+       "name": "idreaccion",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "idmensaje",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "bot",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "emoji",
+       "type": "varchar(24)"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "canal.presencia",
+     "name": "presencia",
+     "attributes": [
+      {
+       "name": "bot",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "canal",
+       "type": "varchar(60)",
+       "key": "PK"
+      },
+      {
+       "name": "estado",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "nodo",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "fhconexion",
+       "type": "datetime"
+      },
+      {
+       "name": "fhultimo",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "canal.adjunto",
+     "name": "adjunto",
+     "attributes": [
+      {
+       "name": "idadjunto",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "mime",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "bytes",
+       "type": "int"
+      },
+      {
+       "name": "clave",
+       "type": "varchar(400)"
+      },
+      {
+       "name": "canal",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "propietario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "caduca",
+       "type": "datetime"
+      },
+      {
+       "name": "estado",
+       "type": "varchar(20)"
+      }
+     ]
+    },
+    {
+     "id": "canal.tunel",
+     "name": "tunel",
+     "attributes": [
+      {
+       "name": "idtunel",
+       "type": "varchar(64)",
+       "key": "PK"
+      },
+      {
+       "name": "hostname",
+       "type": "varchar(300)"
+      },
+      {
+       "name": "actualizado",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "pagos.intento",
+     "name": "pagos_intento",
+     "attributes": [
+      {
+       "name": "ipago",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iapp",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "itiquete",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "monto",
+       "type": "int"
+      },
+      {
+       "name": "moneda",
+       "type": "varchar(8)"
+      },
+      {
+       "name": "metodo",
+       "type": "varchar"
+      },
+      {
+       "name": "banco",
+       "type": "varchar"
+      },
+      {
+       "name": "proveedor",
+       "type": "varchar"
+      },
+      {
+       "name": "estado",
+       "type": "varchar"
+      },
+      {
+       "name": "referencia",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "url_pago",
+       "type": "varchar(500)"
+      },
+      {
+       "name": "comprobante",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "jdatos",
+       "type": "json"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhact",
+       "type": "datetime"
+      },
+      {
+       "name": "medio_pago",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "txn_id",
+       "type": "varchar(80)"
+      },
+      {
+       "name": "fh_pago",
+       "type": "datetime"
+      },
+      {
+       "name": "motivo",
+       "type": "varchar(500)"
+      },
+      {
+       "name": "numero_comprobante",
+       "type": "varchar(64)"
+      }
+     ]
+    },
+    {
+     "id": "pagos.evento",
+     "name": "pagos_evento",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iapp",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "ipago",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "clase",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "estadoAnterior",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "estado",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "datos",
+       "type": "json"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "tks.tk",
+     "name": "tk",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "estado",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "titulo",
+       "type": "varchar(300)"
+      },
+      {
+       "name": "contenido",
+       "type": "text"
+      },
+      {
+       "name": "jtodo",
+       "type": "json"
+      },
+      {
+       "name": "datos",
+       "type": "json"
+      },
+      {
+       "name": "prioridad",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "fcha",
+       "type": "datetime"
+      },
+      {
+       "name": "fchaFin",
+       "type": "datetime"
+      },
+      {
+       "name": "bfinalizado",
+       "type": "bool"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhact",
+       "type": "datetime"
+      },
+      {
+       "name": "bactivo",
+       "type": "bool"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "iusuarioAsignado",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "jasignados",
+       "type": "json"
+      },
+      {
+       "name": "ichat",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "iexterno",
+       "type": "varchar(200)"
+      }
+     ]
+    },
+    {
+     "id": "tks.tipo",
+     "name": "tks/tipo",
+     "attributes": [
+      {
+       "name": "iempresa",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(160)"
+      },
+      {
+       "name": "descripcion",
+       "type": "text"
+      },
+      {
+       "name": "estados",
+       "type": "json"
+      },
+      {
+       "name": "cierran",
+       "type": "json"
+      },
+      {
+       "name": "campos",
+       "type": "json"
+      },
+      {
+       "name": "bactivo",
+       "type": "bool"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhact",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "tks.evento",
+     "name": "tks/evento",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "itk",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "clase",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "estadoAnterior",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "estado",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "texto",
+       "type": "text"
+      },
+      {
+       "name": "datos",
+       "type": "json"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "errores.error",
+     "name": "error",
+     "attributes": [
+      {
+       "name": "ierror",
+       "type": "int",
+       "key": "PK"
+      },
+      {
+       "name": "titulo",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "descripcion",
+       "type": "text"
+      },
+      {
+       "name": "transcripcion",
+       "type": "text"
+      },
+      {
+       "name": "severidad",
+       "type": "varchar(10)"
+      },
+      {
+       "name": "estado",
+       "type": "varchar(12)"
+      },
+      {
+       "name": "ruta",
+       "type": "varchar(1000)"
+      },
+      {
+       "name": "url",
+       "type": "varchar(2000)"
+      },
+      {
+       "name": "html",
+       "type": "text"
+      },
+      {
+       "name": "contexto",
+       "type": "json"
+      },
+      {
+       "name": "atendido_por",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "ftoma",
+       "type": "datetime"
+      },
+      {
+       "name": "avance",
+       "type": "json"
+      },
+      {
+       "name": "atendido",
+       "type": "bool"
+      },
+      {
+       "name": "solicitud",
+       "type": "datetime"
+      },
+      {
+       "name": "solicitado_por",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "propietario_tipo",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "propietario",
+       "type": "varchar(400)"
+      },
+      {
+       "name": "apporigin",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "iporigin",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhmod",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "reportes.reporte",
+     "name": "reportes_reporte",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "origin",
+       "type": "varchar(80)"
+      },
+      {
+       "name": "idorigin",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "ambito",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "motivo",
+       "type": "text"
+      },
+      {
+       "name": "correccion",
+       "type": "text"
+      },
+      {
+       "name": "severidad",
+       "type": "varchar(10)"
+      },
+      {
+       "name": "jcontexto",
+       "type": "json"
+      },
+      {
+       "name": "autor",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "estado",
+       "type": "varchar"
+      },
+      {
+       "name": "atendido_por",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "ftoma",
+       "type": "datetime"
+      },
+      {
+       "name": "javance",
+       "type": "json"
+      },
+      {
+       "name": "iaplicador",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "resultado",
+       "type": "text"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhcierre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "penalizaciones.penalizacion",
+     "name": "penalizacion",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(200)",
+       "key": "PK"
+      },
+      {
+       "name": "intentos",
+       "type": "json"
+      },
+      {
+       "name": "fhmod",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "archivos.carpeta",
+     "name": "archivos/carpeta",
+     "attributes": [
+      {
+       "name": "icarpeta",
+       "type": "int",
+       "key": "PK"
+      },
+      {
+       "name": "ipadre",
+       "type": "int",
+       "key": "FK"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "ruta",
+       "type": "varchar(1000)"
+      },
+      {
+       "name": "propietario_tipo",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "propietario",
+       "type": "varchar(400)"
+      },
+      {
+       "name": "apporigin",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "iporigin",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhmod",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "archivos.archivo",
+     "name": "archivo",
+     "attributes": [
+      {
+       "name": "iarchivo",
+       "type": "int",
+       "key": "PK"
+      },
+      {
+       "name": "icarpeta",
+       "type": "int",
+       "key": "FK"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "clave",
+       "type": "varchar(400)"
+      },
+      {
+       "name": "mime",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "bytes",
+       "type": "int"
+      },
+      {
+       "name": "ancho",
+       "type": "int"
+      },
+      {
+       "name": "alto",
+       "type": "int"
+      },
+      {
+       "name": "duracion",
+       "type": "decimal"
+      },
+      {
+       "name": "origin",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "idorigin",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "propietario_tipo",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "propietario",
+       "type": "varchar(400)"
+      },
+      {
+       "name": "apporigin",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "iporigin",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhmod",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "embeddings.cache",
+     "name": "embeddings/entrada",
+     "attributes": [
+      {
+       "name": "icache",
+       "type": "int",
+       "key": "PK"
+      },
+      {
+       "name": "huella",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "modelo",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "dims",
+       "type": "int"
+      },
+      {
+       "name": "iproyeccion",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "entidad",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "id",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "vector",
+       "type": "text"
+      },
+      {
+       "name": "bytes",
+       "type": "int"
+      },
+      {
+       "name": "hits",
+       "type": "int"
+      },
+      {
+       "name": "fultimohit",
+       "type": "datetime"
+      },
+      {
+       "name": "fcreado",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "embeddings.proyeccion",
+     "name": "embeddings/proyeccion",
+     "attributes": [
+      {
+       "name": "iproyeccion",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "modelo",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "dimsorigen",
+       "type": "int"
+      },
+      {
+       "name": "dims",
+       "type": "int"
+      },
+      {
+       "name": "decimales",
+       "type": "int"
+      },
+      {
+       "name": "metodo",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "semilla",
+       "type": "bigint"
+      },
+      {
+       "name": "version",
+       "type": "int"
+      },
+      {
+       "name": "fcreado",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "embeddings.contador",
+     "name": "embeddings/contador",
+     "attributes": [
+      {
+       "name": "modelo",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "dims",
+       "type": "int",
+       "key": "PK"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar(20)",
+       "key": "PK"
+      },
+      {
+       "name": "entidad",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "hits",
+       "type": "int"
+      },
+      {
+       "name": "misses",
+       "type": "int"
+      },
+      {
+       "name": "purgadas",
+       "type": "int"
+      },
+      {
+       "name": "factualizado",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "embeddings.cursor",
+     "name": "embeddings/cursor",
+     "attributes": [
+      {
+       "name": "entidad",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "cursor",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "factualizado",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "embeddings.usuario",
+     "name": "embeddings/usuario",
+     "attributes": [
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "vector",
+       "type": "text"
+      },
+      {
+       "name": "dims",
+       "type": "int"
+      },
+      {
+       "name": "modelo",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "preferencias",
+       "type": "json"
+      },
+      {
+       "name": "fhactualizado",
+       "type": "datetime"
+      },
+      {
+       "name": "fhinteraccion",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "url.urlcorta",
+     "name": "url",
+     "attributes": [
+      {
+       "name": "idurl",
+       "type": "int",
+       "key": "PK"
+      },
+      {
+       "name": "codigo",
+       "type": "varchar(24)"
+      },
+      {
+       "name": "destino",
+       "type": "text"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "origin",
+       "type": "varchar(80)"
+      },
+      {
+       "name": "idorigin",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "estado",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "expira",
+       "type": "datetime"
+      },
+      {
+       "name": "visitas",
+       "type": "int"
+      },
+      {
+       "name": "unSoloUso",
+       "type": "bool"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhmod",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "rag.documento",
+     "name": "rag/documento",
+     "attributes": [
+      {
+       "name": "idrag",
+       "type": "int",
+       "key": "PK"
+      },
+      {
+       "name": "tipo",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "clave",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "titulo",
+       "type": "varchar(200)"
+      },
+      {
+       "name": "texto",
+       "type": "text"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "iapp",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "apps.app",
+     "name": "apps_app",
+     "attributes": [
+      {
+       "name": "iapp",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(160)"
+      },
+      {
+       "name": "modo",
+       "type": "varchar"
+      },
+      {
+       "name": "iempresa",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "bdemo",
+       "type": "bool"
+      },
+      {
+       "name": "servidor",
+       "type": "varchar(300)"
+      },
+      {
+       "name": "marca",
+       "type": "json"
+      },
+      {
+       "name": "soporte_wa",
+       "type": "bool"
+      },
+      {
+       "name": "contacto_wa",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "voz.app",
+     "name": "voz/app",
+     "attributes": [
+      {
+       "name": "iapp",
+       "type": "varchar(60)",
+       "key": "PK"
+      },
+      {
+       "name": "motor",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "voz",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "perfil",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "idioma",
+       "type": "varchar(10)"
+      },
+      {
+       "name": "tono",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "activa",
+       "type": "bool"
+      }
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "id": "permisos.rol.permisos",
+     "from": "permisos.rol",
+     "to": "permisos.rolaccion",
+     "fromCard": "one",
+     "toCard": "many",
+     "label": "permisos",
+     "identifying": true
+    },
+    {
+     "id": "permisos.rolaccion.rol",
+     "from": "permisos.rolaccion",
+     "to": "permisos.rol",
+     "fromCard": "many",
+     "toCard": "one",
+     "label": "rol",
+     "identifying": false
+    },
+    {
+     "id": "permisos.rolaccion.accion",
+     "from": "permisos.rolaccion",
+     "to": "permisos.accion",
+     "fromCard": "many",
+     "toCard": "one",
+     "label": "accion",
+     "identifying": false
+    },
+    {
+     "id": "permisos.usuariorol.rol",
+     "from": "permisos.usuariorol",
+     "to": "permisos.rol",
+     "fromCard": "many",
+     "toCard": "one",
+     "label": "rol",
+     "identifying": false
+    },
+    {
+     "id": "archivos.carpeta.padre",
+     "from": "archivos.carpeta",
+     "to": "archivos.carpeta",
+     "fromCard": "many",
+     "toCard": "one",
+     "label": "padre",
+     "identifying": false
+    },
+    {
+     "id": "archivos.archivo.carpeta",
+     "from": "archivos.archivo",
+     "to": "archivos.carpeta",
+     "fromCard": "many",
+     "toCard": "one",
+     "label": "carpeta",
+     "identifying": false
+    }
+   ],
+   "title": "DER · modelo de datos de los plugins",
+   "groups": [
+    {
+     "id": "g_id_identity",
+     "name": "identidad y acceso",
+     "hue": 0
+    },
+    {
+     "id": "g_id_permisos",
+     "name": "identidad y acceso",
+     "hue": 47
+    },
+    {
+     "id": "g_com_mensajes",
+     "name": "comunicación",
+     "hue": 94
+    },
+    {
+     "id": "g_com_reacciones",
+     "name": "comunicación",
+     "hue": 141
+    },
+    {
+     "id": "g_com_calificaciones",
+     "name": "comunicación",
+     "hue": 188
+    },
+    {
+     "id": "g_com_notificaciones",
+     "name": "comunicación",
+     "hue": 235
+    },
+    {
+     "id": "g_com_atencion",
+     "name": "comunicación",
+     "hue": 282
+    },
+    {
+     "id": "g_com_canal",
+     "name": "comunicación",
+     "hue": 329
+    },
+    {
+     "id": "g_com_canal_vps",
+     "name": "comunicación",
+     "hue": 16
+    },
+    {
+     "id": "g_pag_pagos",
+     "name": "pagos",
+     "hue": 63
+    },
+    {
+     "id": "g_ops_tks",
+     "name": "operación y soporte",
+     "hue": 110
+    },
+    {
+     "id": "g_ops_errores",
+     "name": "operación y soporte",
+     "hue": 157
+    },
+    {
+     "id": "g_ops_reportes",
+     "name": "operación y soporte",
+     "hue": 204
+    },
+    {
+     "id": "g_ops_penalizaciones",
+     "name": "operación y soporte",
+     "hue": 251
+    },
+    {
+     "id": "g_dat_archivos",
+     "name": "datos",
+     "hue": 298
+    },
+    {
+     "id": "g_dat_embeddings",
+     "name": "datos",
+     "hue": 345
+    },
+    {
+     "id": "g_dat_url",
+     "name": "datos",
+     "hue": 32
+    },
+    {
+     "id": "g_dat_rag",
+     "name": "datos",
+     "hue": 79
+    },
+    {
+     "id": "g_sis_apps",
+     "name": "sistema",
+     "hue": 126
+    },
+    {
+     "id": "g_sis_voz",
+     "name": "sistema",
+     "hue": 173
+    }
+   ]
+  }
+ }
+}

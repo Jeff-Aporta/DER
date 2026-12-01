@@ -1,6 +1,10 @@
 /**
  * Genera `docs/050-Plugins/060-Modelo-de-datos.md` y las fuentes de sus diagramas ER (`docs/999-Adjuntos/010-Diagramas/fuentes/`), con los
  * tipos del kit, derivados de las entidades reales. Los SVG salen de esas fuentes con `deno task diagramas:svg`. `deno task diagramas`, nunca a mano; un guardián comprueba que estén al día.
+ *
+ * Estos tres diagramas son los LEGADOS (el módulo `diagrams/` del kit) y usan el alias `insoft`, que es el
+ * mismo tema que `paradigm`. Los ER por plugin (y el general) los pinta `tools/er-diagramas.ts` en
+ * `docs/999-Adjuntos/er/` con el estilo `paradigm`.
  */
 import { diagramPayloads } from "@Jeff-Aporta/DER/src/01-objects/diagram.ts";
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
@@ -29,10 +33,11 @@ const imagen = (slug: string, alt: string): string => `[![${alt}](../999-Adjunto
 export function hojaModelo(): string {
   return [
     "---",
-    "Titulo: Modelo de datos de los plugins",
+    "title: Modelo de datos de los plugins",
     "Estado: vigente",
     "Autor:",
     "tags: [plugins, diagramas, der, auditoria, seguridad, embeddings]",
+    "aliases: [Modelo-de-datos, modelo-de-datos]",
     "---",
     "# Modelo de datos de los plugins",
     "",
@@ -46,6 +51,12 @@ export function hojaModelo(): string {
     "## Auditoría común",
     "",
     "`dat_archivos`, `dat_carpetas` y `ops_errores` esparcen `COLUMNAS_AUDITORIA`: `propietario_tipo`, `propietario`, `apporigin`, `iporigin`, `fhcre`, `fhmod`.",
+    "",
+    "## Modelo completo (todos los plugins)",
+    "",
+    "![[er/der.svg]]",
+    "",
+    "[Diagrama entidad-relación de todo el modelo de los plugins (SVG)](../999-Adjuntos/er/der.svg).",
     "",
     "## Archivos, errores y penalizaciones",
     "",

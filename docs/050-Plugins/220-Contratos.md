@@ -1,9 +1,11 @@
 ---
-Titulo: "Contratos: el contrato homogéneo que sirve el servidor y consume el front"
+title: "Contratos: el contrato homogéneo que sirve el servidor y consume el front"
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, contratos, esquema, json-schema, version, iapp, cliente]
+aliases: [Contratos, contratos]
 ---
+
 # Contratos (el contrato que el servidor sirve)
 
 Los **contratos** son la respuesta del servidor a la pregunta «¿qué hay aquí y cómo se llama?». El servidor publica

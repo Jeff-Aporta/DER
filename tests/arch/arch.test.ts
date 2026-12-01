@@ -115,22 +115,8 @@ Deno.test("arch: toda entrada index.ts referencia docs/README.md", async () => {
   await Deno.stat(new URL("docs/README.md", ROOT));
 });
 
-Deno.test("arch: docs/index.html lista TODAS las hojas .md y cada una tiene Titulo en su frontmatter", async () => {
-  const docsDir = new URL("docs/", ROOT);
-  const all: string[] = [];
-  const walk = async (dir: URL, prefix: string) => {
-    for await (const e of Deno.readDir(dir)) {
-      if (e.isDirectory) await walk(new URL(`${e.name}/`, dir), `${prefix}${e.name}/`);
-      else if (e.name.endsWith(".md")) all.push(`${prefix}${e.name}`);
-    }
-  };
-  await walk(docsDir, "");
-  const html = await Deno.readTextFile(new URL("index.html", docsDir));
-  const listed = JSON.parse(/<script type="application\/json">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "[]") as string[];
-  assertEquals([...listed].sort(), [...all].sort());
-  assertEquals(listed[0], "README.md");
-  for (const md of all) assert(/^---\nTitulo: .+\n[\s\S]*?\n---\n/.test(await Deno.readTextFile(new URL(md, docsDir))), `${md} sin frontmatter con Titulo`);
-});
+// La centralización de la documentación (visor único, frontmatter Obsidian, ER por plugin) la comprueba
+// `tests/arch/docs-plugins.test.ts`: aquí no se repite.
 
 /** Cierre transitivo de imports (incluye `import type`: Deno también los descarga al verificar tipos). */
 async function closure(entry: string): Promise<Map<string, string[]>> {

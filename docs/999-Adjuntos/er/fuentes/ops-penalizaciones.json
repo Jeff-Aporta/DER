@@ -1,0 +1,38 @@
+{
+ "slug": "ops-penalizaciones",
+ "module": "DER",
+ "tag": "iswd-er-diagram",
+ "script": "view/vistas/components/iswd-er-diagram.min.mjs",
+ "attrs": {
+  "diagram-style": "paradigm"
+ },
+ "payload": {
+  "erDiagram": {
+   "direction": "LR",
+   "ratio": 1.4,
+   "entities": [
+    {
+     "id": "penalizaciones.penalizacion",
+     "name": "penalizacion",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(200)",
+       "key": "PK"
+      },
+      {
+       "name": "intentos",
+       "type": "json"
+      },
+      {
+       "name": "fhmod",
+       "type": "datetime"
+      }
+     ]
+    }
+   ],
+   "relations": [],
+   "title": "Penalizaciones"
+  }
+ }
+}

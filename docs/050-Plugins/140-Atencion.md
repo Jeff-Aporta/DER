@@ -1,12 +1,14 @@
 ---
-Titulo: Atención omnicanal: WhatsApp y Telegram con modo entrenamiento y calificación
+title: Atención omnicanal: WhatsApp y Telegram con modo entrenamiento y calificación
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, atencion, whatsapp, telegram, entrenamiento, calificacion]
+aliases: [Atencion, atencion]
 ---
+
 # Atención omnicanal
 
-Bandeja conversacional reutilizable (no depende del CRM). Guía corta en la skill [`skills/atencion.md`](../../skills/atencion.md).
+Bandeja conversacional reutilizable (no depende del CRM). Guía corta en la skill [[atencion|skills/atencion.md]].
 
 ## Modelo
 

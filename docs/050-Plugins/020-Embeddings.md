@@ -1,9 +1,11 @@
 ---
-Titulo: Embeddings: caché, búsqueda, perfiles de usuario y purga declarativa
+title: Embeddings: caché, búsqueda, perfiles de usuario y purga declarativa
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, embeddings, cache, busqueda, json, rag, usuarios]
+aliases: [Embeddings, embeddings]
 ---
+
 # Embeddings: caché, búsqueda, perfiles de usuario y purga declarativa
 
 La búsqueda por embeddings es estándar en DER. En el server los embeddings son una **caché simple**: si la huella del texto ya está, se incrementa y se devuelve sin llamar al modelo. Es un plugin JSON como identidad y permisos: `createClient(embeddings, ...)` y `createServer(embeddingsServer, { db, cfg, services })`.

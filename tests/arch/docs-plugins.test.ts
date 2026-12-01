@@ -1,15 +1,16 @@
 /**
- * La plantilla de la documentación de cada plugin (sección C del plan).
+ * La documentación de DER vive CENTRALIZADA en `docs/` (el estándar) y se lee en UN visor (`docs/index.html`).
  *
- * Cada plugin de `src/03-plugins/` tiene su carpeta `doc/` con DOS ficheros:
+ * Esto es lo que se comprueba (el QUÉ, no el CÓMO):
  *
- * - `doc/README.md`: la hoja homogénea (las MISMAS secciones en todos, con ejemplos y con el SHA).
- * - `doc/index.html`: el visor con el layout de `docs/index.html` (el vault de iswc, el mismo pin del kit).
+ * - Cada plugin tiene su hoja en `docs/050-Plugins/<plugin>.md`, con la plantilla homogénea completa.
+ * - En `src/` NO queda documentación: ni visores HTML ni hojas de plugin (solo código y un README que mapea).
+ * - `docs/index.html` es el único visor: lista TODAS las hojas de `docs/` y las deja leer (wikilinks y embeds).
+ * - Los diagramas entidad-relación están en `docs/999-Adjuntos/er/` (uno por plugin y el general) y las
+ *   hojas los incrustan.
  *
- * Y, si el plugin tiene entidades, la fuente JSON de su diagrama de tablas (la que renderiza el SVG).
- *
- * La hoja se GENERA con `deno task docs:plugins` (el generador es `tools/docs-plugins.ts`): si un plugin no
- * cumple la plantilla, esta prueba falla y dice qué falta.
+ * La hoja se GENERA con `deno task docs:plugins` (el generador es `tools/docs-plugins.ts`) y los SVG con
+ * `deno task er:diagramas` (el script es `tools/er-diagramas.ts`).
  */
 import { assert, assertEquals } from "@std/assert";
 import { PLUGINS, SECCIONES } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
@@ -19,30 +20,34 @@ const ROOT = new URL("../../", import.meta.url);
 /** El markdown de la hoja de un plugin (cadena vacía si no existe). */
 function hojaDe(carpeta: string): string {
   try {
-    return Deno.readTextFileSync(new URL(`src/03-plugins/${carpeta}/doc/README.md`, ROOT));
+    return Deno.readTextFileSync(new URL(`docs/050-Plugins/${carpeta}.md`, ROOT));
   } catch {
     return "";
   }
 }
 
-/** El visor de un plugin (cadena vacía si no existe). */
-function visorDe(carpeta: string): string {
-  try {
-    return Deno.readTextFileSync(new URL(`src/03-plugins/${carpeta}/doc/index.html`, ROOT));
-  } catch {
-    return "";
-  }
+/** Todas las hojas de `docs/` (rutas relativas a `docs/`). */
+async function hojasDelLibro(): Promise<string[]> {
+  const out: string[] = [];
+  const carpeta = async (dir: URL, prefix: string): Promise<void> => {
+    for await (const e of Deno.readDir(dir)) {
+      if (e.isDirectory) await carpeta(new URL(`${e.name}/`, dir), `${prefix}${e.name}/`);
+      else if (e.name.endsWith(".md")) out.push(`${prefix}${e.name}`);
+    }
+  };
+  await carpeta(new URL("docs/", ROOT), "");
+  return out.sort();
 }
 
-Deno.test("docs: cada plugin tiene su hoja homogénea (doc/README.md) con TODAS las secciones", () => {
+Deno.test("docs: cada plugin tiene su hoja en docs/050-Plugins/ con TODAS las secciones", () => {
   const faltan: string[] = [];
   for (const { carpeta } of PLUGINS) {
     const hoja = hojaDe(carpeta);
     if (!hoja) {
-      faltan.push(`${carpeta}: sin doc/README.md`);
+      faltan.push(`${carpeta}: sin docs/050-Plugins/${carpeta}.md`);
       continue;
     }
-    if (!/^---\nTitulo: .+\n[\s\S]*?\n---\n/.test(hoja)) faltan.push(`${carpeta}: el README.md sin frontmatter con Titulo`);
+    if (!/^---\ntitle: .+\n[\s\S]*?\n---\n/.test(hoja)) faltan.push(`${carpeta}: la hoja sin frontmatter con title`);
     for (const seccion of SECCIONES) {
       if (!hoja.includes(`## ${seccion}`)) faltan.push(`${carpeta}: falta la sección "${seccion}"`);
     }
@@ -51,38 +56,61 @@ Deno.test("docs: cada plugin tiene su hoja homogénea (doc/README.md) con TODAS 
   assertEquals(faltan, []);
 });
 
-Deno.test("docs: cada plugin tiene su visor (doc/index.html) con el layout de docs/index.html", () => {
-  const docs = Deno.readTextFileSync(new URL("docs/index.html", ROOT));
-  const pin = /is-webcomponents@([0-9a-f]{40})\//.exec(docs)?.[1] ?? "";
+Deno.test("docs: en src/ no queda documentación (ni HTML ni hojas de plugin)", async () => {
+  const sobran: string[] = [];
+  for await (const e of Deno.readDir(new URL("src/", ROOT))) {
+    if (!e.isDirectory) continue;
+    const dir = new URL(`${e.name}/`, new URL("src/", ROOT));
+    for await (const f of Deno.readDir(dir)) {
+      if (f.isFile && f.name.endsWith(".html")) sobran.push(`src/${e.name}/${f.name}`);
+    }
+  }
+  assertEquals(sobran, [], "en src/ solo hay código: los visores viven en docs/index.html");
+});
+
+Deno.test("docs: docs/index.html es el ÚNICO visor y lista TODAS las hojas de docs/", async () => {
+  const html = await Deno.readTextFileSync(new URL("docs/index.html", ROOT));
+  const pin = /is-webcomponents@([0-9a-f]{40})\//.exec(html)?.[1] ?? "";
   assert(pin, "docs/index.html debe fijar el SHA del kit");
+  for (const marca of ["iswc-md-docs-vault", "loader.min.mjs", "is-base.min.css", "palettes.min.css", "initApp"]) {
+    assert(html.includes(marca), `docs/index.html no trae ${marca}`);
+  }
+  const listadas = JSON.parse(/<script type="application\/json"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "[]") as string[];
+  assertEquals([...listadas].sort(), [...await hojasDelLibro()].sort());
+  assertEquals(listadas[0], "README.md");
+});
+
+Deno.test("docs: el visor entiende los wikilinks y los embeds (los traduce al leer)", async () => {
+  const html = await Deno.readTextFileSync(new URL("docs/index.html", ROOT));
+  assert(html.includes("[["), "el visor debe traducir los wikilinks");
+  assert(html.includes("![["), "el visor debe traducir los embeds de adjuntos");
+  // La traducción ocurre al servir la hoja: no se reescriben los ficheros del repo.
+  const hoja = await Deno.readTextFileSync(new URL("docs/050-Plugins/id-permisos.md", ROOT));
+  assert(hoja.includes("[["), "las hojas de docs/ usan wikilinks");
+});
+
+Deno.test("docs: cada plugin con entidades tiene su diagrama ER en docs/999-Adjuntos/er/", () => {
   const faltan: string[] = [];
   for (const { carpeta } of PLUGINS) {
-    const visor = visorDe(carpeta);
-    if (!visor) {
-      faltan.push(`${carpeta}: sin doc/index.html`);
-      continue;
+    const hoja = hojaDe(carpeta);
+    // Solo los plugins con datos tienen ER (los que no guardan nada lo dicen en su hoja).
+    if (!hoja.includes(`![[er/${carpeta}.svg]]`)) continue;
+    try {
+      Deno.statSync(new URL(`docs/999-Adjuntos/er/${carpeta}.svg`, ROOT));
+    } catch {
+      faltan.push(`${carpeta}: sin el SVG del ER (docs/999-Adjuntos/er/${carpeta}.svg)`);
     }
-    for (const marca of ["iswc-md-docs-vault", "loader.min.mjs", "is-base.min.css", "palettes.min.css", "initApp"]) {
-      if (!visor.includes(marca)) faltan.push(`${carpeta}: el visor no trae ${marca}`);
-    }
-    if (!visor.includes(`is-webcomponents@${pin}/`)) faltan.push(`${carpeta}: el visor no usa el mismo pin del kit`);
-    const hojas = JSON.parse(/<script type="application\/json">([\s\S]*?)<\/script>/.exec(visor)?.[1] ?? "[]") as string[];
-    if (!hojas.includes("README.md")) faltan.push(`${carpeta}: el vault no lista README.md`);
   }
   assertEquals(faltan, []);
 });
 
-Deno.test("docs: cada plugin con entidades tiene la fuente de su diagrama de tablas", () => {
+Deno.test("docs: las hojas de docs/ tienen frontmatter Obsidian (title, tags, aliases)", async () => {
   const faltan: string[] = [];
-  for (const { carpeta } of PLUGINS) {
-    const hoja = hojaDe(carpeta);
-    const tieneEntidades = /\|\s*`[a-z_]+`\s*\|\s*`[a-z]+\.[a-z]+`\s*\|/.test(hoja);
-    if (!tieneEntidades) continue;
-    try {
-      Deno.statSync(new URL(`docs/999-Adjuntos/010-Diagramas/fuentes/er-${carpeta}.json`, ROOT));
-    } catch {
-      faltan.push(`${carpeta}: sin la fuente del diagrama (er-${carpeta}.json)`);
-    }
+  for (const ruta of await hojasDelLibro()) {
+    const texto = await Deno.readTextFileSync(new URL(ruta, new URL("docs/", ROOT)));
+    if (!/^---\ntitle: .+\n[\s\S]*?\n---\n/.test(texto)) faltan.push(`${ruta}: sin frontmatter con title`);
+    if (!/^tags: .+$/m.test(texto)) faltan.push(`${ruta}: sin tags`);
+    if (!/^aliases: .+$/m.test(texto)) faltan.push(`${ruta}: sin aliases`);
   }
   assertEquals(faltan, []);
 });

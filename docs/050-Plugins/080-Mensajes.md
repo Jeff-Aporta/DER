@@ -1,9 +1,11 @@
 ---
-Titulo: Mensajes: el hilo que cualquier entidad puede tener
+title: Mensajes: el hilo que cualquier entidad puede tener
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, mensajes, comentarios, chat, hilo]
+aliases: [Mensajes, mensajes]
 ---
+
 # Mensajes
 
 El sistema de conversación transversal: comentarios, mensajes privados, reseñas o el detalle de un tiquete usan el mismo

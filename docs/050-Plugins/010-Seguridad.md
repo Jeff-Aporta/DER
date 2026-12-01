@@ -1,9 +1,11 @@
 ---
-Titulo: Seguridad: identidad y permisos
+title: Seguridad: identidad y permisos
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, seguridad, jwt, json]
+aliases: [Seguridad, seguridad]
 ---
+
 # Seguridad: puertas del registro y plugins JSON
 
 ## Las tres puertas (registro global)
@@ -98,7 +100,7 @@ Roles específicos que declaran los plugins (siempre además de los tres anterio
 El sistema de permisos de DER es el plugin `permisos` (`id-permisos`): el **catálogo de acciones**, los **roles**, la
 **matriz** (rol x acción) y las **asignaciones** viven en la base (`id_acciones`, `id_roles`, `id_matriz`,
 `id_asignaciones`), y el código sólo comprueba **ACCIONES** (`usuarios.rol`, `tiquetes.ver`…). Ver
-[Permisos](180-Permisos.md).
+[[180-Permisos|Permisos]].
 
 Además, ese plugin es la **puerta del registro** (`security.permissions`): la acción de la ruta es su id estable
 (`DELETE:/producto/{iproducto}`) y `cfg.aliases` la traduce a una clave del catálogo. Con `cfg.denyByDefault`, una

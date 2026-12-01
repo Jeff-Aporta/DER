@@ -4,12 +4,20 @@ Schemas JSON → POJOs tipados (Zod) → controllers REST compartidos entre el c
 (SQL agnóstico: PostgreSQL / PGlite / SQLite / MySQL / MSSQL), con plugins de seguridad como JSON. Deno primero, sin build, consumible por CDN.
 
 **Documentación (punto de entrada, también para agentes LLM): [docs/README.md](docs/README.md)**
+**Visor único de toda la documentación (árbol, búsqueda e índice de cada hoja): [docs/index.html](docs/index.html)**
 **Specs fundación (el WHAT desde el que se reconstruye `src/`): [specs/FOUNDATION.md](specs/FOUNDATION.md)**
+
+Toda la documentación vive centralizada en `docs/` (hojas `.md` en carpetas numeradas, frontmatter Obsidian y
+wikilinks). En `src/` solo hay código: la hoja de cada plugin está en `docs/050-Plugins/<plugin>.md` y su
+diagrama entidad-relación en `docs/999-Adjuntos/er/`.
 
 ```bash
 deno task check     # tipos de todas las entradas, examples y tests
 deno task test      # unit + SQLite + PostgreSQL (PGlite) + SQL de MySQL/MSSQL + HTTP + plugins + guardianes de arquitectura
 deno task example   # servidor de ejemplo en :8000/api
+deno task docs:plugins        # regenera las hojas de los plugins (docs/050-Plugins/)
+deno task er:diagramas        # regenera los ER (docs/999-Adjuntos/er/)
+deno task docs:frontmatter    # normaliza el frontmatter Obsidian de todas las hojas
 ```
 
 ## Plugins de archivos, errores y penalizaciones

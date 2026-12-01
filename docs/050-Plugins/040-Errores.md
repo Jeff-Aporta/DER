@@ -1,9 +1,11 @@
 ---
-Titulo: Errores: reportes de cualquier app atendidos por agentes
+title: Errores: reportes de cualquier app atendidos por agentes
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, errores, agentes, reportes, auditoria]
+aliases: [Errores, errores]
 ---
+
 # Errores
 
 Una entidad CRUD y las rutas para que cualquier persona reporte un error y un agente lo tome, informe su avance y lo cierre. La lógica externa (transcribir, avisar, almacenar) no está aquí: la vincula el consumidor.
