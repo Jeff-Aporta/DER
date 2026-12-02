@@ -82,6 +82,9 @@ aliases: [plugins]
 - **[W-PLG-64]** Tomar es atómico: entre dos agentes solo uno gana, el otro recibe 409. Una toma vencida se puede retomar.
 - **[W-PLG-65]** Solo quien tiene la toma registra avance o suelta. Cada avance renueva la toma y queda en la bitácora que ve quien reportó.
 - **[W-PLG-66]** `DELETE errores` cierra varios atendidos y se lleva sus archivos; el seguimiento de una fila borrada responde `atendido`.
+- **[W-PLG-67]** Cada error tiene `tipo` (`sistema` lo capturó un controller, `reportado` una persona, `test` una prueba). El autorreporte de los controllers (server y client) lo registra como `sistema` con el contexto máximo y saneado (nunca secretos ni contraseñas) y lo deduplica por huella, contando las repeticiones en vez de multiplicar filas. Una tabla de una versión anterior recibe las columnas nuevas al sembrar, sin perder las filas.
+- **[W-PLG-68]** `cfg.triggers` recibe triggers (`nombre`, `en`: `creado`/`listo`/`umbral`/`medianoche`, `cuando?`, `ejecutar`). Un trigger que falla nunca rompe el reporte: se registra y el reporte sigue su curso.
+- **[W-PLG-69]** El trigger por defecto `dshTrigger` (umbral 5, tipos `sistema` y `reportado`) toma el lote de forma atómica al llegar al umbral, genera el contexto con la plantilla (la amplía el consumidor con `personalizar`) y lanza `dsh-trigger`; si el lanzador devuelve 75 (sin MiniMax) suelta el lote con la nota de que espera a medianoche. `GET errores/cola?todos=1` da todo lo que sigue abierto para la pila de medianoche.
 
 ### Penalizaciones
 

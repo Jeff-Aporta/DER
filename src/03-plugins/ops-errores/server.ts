@@ -3,8 +3,12 @@
  * confiable, IP real, qué hacer al recibir un reporte), `archivos` y `penalizaciones` (los otros plugins) y `llm` (controller de
  * proveedor: decide qué pasa con cada adjunto), más `ipDe` (IP real según el host). Cada uno se busca en `services` y luego en el singleton `servicios`.
  *
+ * Aquí vive el AUTORREPORTE (los controllers capturan las excepciones no controladas y las registran como `tipo: "sistema"`,
+ * deduplicadas por `huella` y con el número de repeticiones) y el SISTEMA DE TRIGGERS (`cfg.triggers`: los eventos `creado`,
+ * `listo`, `umbral` y `medianoche`; un trigger que falla nunca rompe el reporte).
+ *
  * ```ts
- * const errores = createServer(erroresServer, { db, cfg: { secret: "env:JWT_SECRET", codigo: "env:ERRORES_CODIGO" }, services: { archivos, penalizaciones: multas, enlaces } });
+ * const errores = createServer(erroresServer, { db, cfg: { secret: "env:JWT_SECRET", codigo: "env:ERRORES_CODIGO", app: "crm", triggers: [dshTrigger({ umbral: 5, tipos: ["sistema", "reportado"], comando: "dsh-trigger", carpeta: "…/mi-app" })] }, services: { archivos, penalizaciones: multas, enlaces } });
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
@@ -13,17 +17,18 @@
 import { sql } from "kysely";
 import type { z } from "zod";
 import { HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import { sanea } from "@Jeff-Aporta/DER/src/00-common/saneo.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
-import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { ExtraRouteInput, RouteInfo, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { leerBinario } from "@Jeff-Aporta/DER/src/03-plugins/dat-archivos/server.ts";
 import { selloAlta, selloCambio } from "@Jeff-Aporta/DER/src/03-plugins/common/auditoria.ts";
 import { firmarHmac, verificarHmac } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
 import type { ProveedorLlm } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
 import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/common/servicios.ts";
 import { exigirAnonimo, llaveDelDia } from "@Jeff-Aporta/DER/src/03-plugins/ops-errores/anonimos.ts";
-import { erroresPlugin } from "@Jeff-Aporta/DER/src/03-plugins/ops-errores/index.ts";
-import { type AdjuntoResultado, type DetalleError, type EnlacesErrores, type ErrorReporte, type ErroresConfig, type FalloRegistrable, type LineaAvance, type ReporteCreado, type SeguimientoError, ZAvanceInput, ZErroresConfig, ZReportarInput, ZTomarInput } from "@Jeff-Aporta/DER/src/03-plugins/ops-errores/schemas.ts";
+import { erroresPlugin, huellaDeError, nodoDe, versionDe } from "@Jeff-Aporta/DER/src/03-plugins/ops-errores/index.ts";
+import { type AdjuntoResultado, type ColaOperaciones, type CtxTrigger, type DetalleError, type EnlacesErrores, type ErrorReporte, type ErroresConfig, type EventoTrigger, type FalloRegistrable, type LineaAvance, type ReporteCreado, type SeguimientoError, ZAvanceInput, ZErroresConfig, ZReportarInput, ZTomarInput, ZTomarLoteInput } from "@Jeff-Aporta/DER/src/03-plugins/ops-errores/schemas.ts";
 import type { Veredicto } from "@Jeff-Aporta/DER/src/03-plugins/ops-penalizaciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/ops-errores/index.ts";
@@ -50,6 +55,11 @@ const idDe = (i: ExtraRouteInput): number => Number(i.params["ierror"]);
 function bitacora(v: unknown): LineaAvance[] {
   const dato = typeof v === "string" ? JSON.parse(v) : v;
   return Array.isArray(dato) ? dato as LineaAvance[] : [];
+}
+
+/** La fila como dato plano (los POJO llevan getters). */
+function plano(f: unknown): ErrorReporte {
+  return (f as unknown as { toJSON(): ErrorReporte }).toJSON();
 }
 
 /** Token de un reporte: `<exp>.<firma>`. */
@@ -116,6 +126,119 @@ async function olvidarArchivos(ctrl: ServerController<any>, ids: number[]): Prom
   if (archivos && ids.length) await archivos["olvidarDe"](AMBITO, ids);
 }
 
+/** El contexto MÁXIMO y SANEADO de un fallo: lo que se guarda en `contexto` (nunca secretos). */
+function contextoFallo(fallo: FalloRegistrable): Record<string, unknown> {
+  return {
+    origen: "server",
+    metodo: fallo.metodo,
+    status: fallo.status,
+    controller: fallo.controller ?? null,
+    schema: fallo.schema ?? null,
+    stack: fallo.stack ?? null,
+    entrada: sanea(fallo.entrada ?? null),
+    version: fallo.version ?? versionDe(),
+    nodo: fallo.nodo ?? nodoDe(),
+    usuario: fallo.usuario ?? null,
+  };
+}
+
+/** Cuenta una repetición del mismo fallo (atómico: `repeticiones + 1`) y lo deja en la bitácora. */
+async function cuentaRepeticion(p: ServerPlugin, ierror: number): Promise<boolean> {
+  const ctrl = controlDe(p);
+  const ahora = Date.now();
+  const col = (f: string) => ctrl.col(null, f);
+  const fecha = (campo: string, ms: number) => ctrl.toDb(campo, new Date(ms));
+  const r = await sql`update ${sql.table(ctrl.table)} set ${col("repeticiones")} = ${col("repeticiones")} + 1, ${col("fhmod")} = ${fecha("fhmod", ahora)} where ${col("ierror")} = ${ierror} and ${col("estado")} <> ${"atendido"}`.execute(ctrl.db.kysely);
+  if (!Number(r.numAffectedRows ?? 0)) return false;
+  try {
+    const fila = await ctrl.get({ ierror }, { include: {} }) as ErrorReporte | null;
+    if (!fila) return true;
+    const linea: LineaAvance = { fh: new Date().toISOString(), agente: "sistema", texto: `Repetición ${(fila.repeticiones ?? 0) + 1}` };
+    await ctrl.put(ctrl.pojo({ ierror, avance: [...bitacora(fila.avance), linea].slice(-MAX_BITACORA), ...selloCambio() }), {});
+  } catch { /* el contador ya está: la bitácora es un extra */ }
+  return true;
+}
+
+/** La fila abierta con esta huella (si la hay): el fallo se repite y se cuenta, no se multiplica. */
+async function filaPorHuella(p: ServerPlugin, huella: string, ctx?: Partial<ServerCtx>): Promise<ErrorReporte | null> {
+  const ctrl = controlDe(p);
+  const filas = await ctrl.query({ where: { huella, estado: { ne: "atendido" } }, orderBy: "fhcre", pageSize: 1 }, { ...ctx, include: {} }) as ErrorReporte[];
+  return filas[0] ? plano(filas[0]) : null;
+}
+
+/** Las huellas que se están registrando ahora (por plugin): el que llega durante el INSERT espera al primero. */
+const enVuelo = new WeakMap<object, Map<string, Promise<ErrorReporte | null>>>();
+
+/** Las operaciones sobre la cola que necesitan los triggers (las da el server). */
+export function colaDe(p: ServerPlugin): ColaOperaciones {
+  const ctrl = controlDe(p);
+  return {
+    /** Los pendientes de los tipos indicados, los más viejos primero. */
+    async pendientes(tipos: string[]): Promise<ErrorReporte[]> {
+      const where = { estado: "pendiente", ...(tipos.length ? { tipo: { in: tipos } } : {}) };
+      const filas = await ctrl.query({ where: where as never, orderBy: "fhcre", pageSize: ctrl.entity.maxPageSize }, { include: {} }) as ErrorReporte[];
+      return filas.map((f) => plano(f));
+    },
+    /** Toma ATÓMICA de un lote: de cada error sólo uno gana (UPDATE condicional). */
+    async tomar({ agente, tipos, limite }): Promise<ErrorReporte[]> {
+      const ahora = Date.now();
+      const where = { estado: "pendiente", ...(tipos.length ? { tipo: { in: tipos } } : {}) };
+      const candidatos = await ctrl.query({ where: where as never, orderBy: "fhcre", pageSize: limite }, { include: {} }) as ErrorReporte[];
+      const col = (f: string) => ctrl.col(null, f);
+      const fecha = (campo: string, ms: number) => ctrl.toDb(campo, new Date(ms));
+      const tomados: ErrorReporte[] = [];
+      for (const c of candidatos) {
+        const ierror = Number(c.ierror);
+        const r = await sql`update ${sql.table(ctrl.table)} set ${col("estado")} = ${"en_proceso"}, ${col("atendido_por")} = ${agente}, ${col("ftoma")} = ${fecha("ftoma", ahora)}, ${col("fhmod")} = ${fecha("fhmod", ahora)} where ${col("ierror")} = ${ierror} and ${col("estado")} = ${"pendiente"}`.execute(ctrl.db.kysely);
+        if (Number(r.numAffectedRows ?? 0) > 0) tomados.push({ ...plano(c), estado: "en_proceso", atendido_por: agente, ftoma: new Date(ahora) });
+      }
+      return tomados;
+    },
+    /** Suelta el lote: vuelve a `pendiente` con la nota en la bitácora. */
+    async soltar({ agente, ids, nota }): Promise<void> {
+      for (const ierror of ids) {
+        const fila = await ctrl.get({ ierror }, { include: {} }) as ErrorReporte | null;
+        if (!fila) continue;
+        if (fila.estado !== "en_proceso" || fila.atendido_por !== agente) continue;
+        const linea: LineaAvance = { fh: new Date().toISOString(), agente, texto: `Soltado: ${nota}` };
+        await ctrl.put(ctrl.pojo({ ierror, estado: "pendiente", atendido_por: null, ftoma: null, avance: [...bitacora(fila.avance), linea].slice(-MAX_BITACORA), ...selloCambio() }), {});
+      }
+    },
+  };
+}
+
+/**
+ * Dispara los triggers del `cfg` para un evento. UN TRIGGER QUE FALLA NUNCA ROMPE EL REPORTE: se registra y sigue.
+ * Devuelve cuántos corrieron (para las pruebas).
+ */
+export async function dispararTriggers(p: ServerPlugin, evento: EventoTrigger, extra: Partial<CtxTrigger> = {}): Promise<number> {
+  const cfg = p.cfg as ErroresConfig;
+  const lista = cfg.triggers ?? [];
+  if (!lista.length) return 0;
+  const ctx: CtxTrigger = { ...extra, evento, app: extra.app ?? cfg.app ?? "app", cfg, ahora: new Date(), cola: colaDe(p) };
+  let corridos = 0;
+  for (const t of lista) {
+    if (!t.en.includes(evento)) continue;
+    try {
+      if (t.cuando && !(await t.cuando(evento, ctx))) continue;
+      await t.ejecutar(evento, ctx);
+      corridos++;
+    } catch (err) {
+      console.error(`[errores] trigger "${t.nombre}" (${evento})`, err instanceof Error ? err.message : String(err));
+    }
+  }
+  return corridos;
+}
+
+/** Dispara el evento `umbral` si los pendientes de `sistema`/`reportado` llegan al umbral del `cfg`. */
+async function disparaUmbral(p: ServerPlugin): Promise<void> {
+  const cfg = p.cfg as ErroresConfig;
+  if (!cfg.triggers?.length) return;
+  const pendientes = await colaDe(p).pendientes(["sistema", "reportado"]);
+  if (pendientes.length < cfg.umbral) return;
+  await dispararTriggers(p, "umbral", { pendientes: pendientes.length, errores: pendientes });
+}
+
 /** JSON del server de errores: `erroresPlugin` + handlers. */
 export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
   cfg: ZErroresConfig,
@@ -147,20 +270,55 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
             }
             const conAdjuntos = (input.adjuntos ?? 0) > 0;
             const ctrl = controlDe(this);
+            const tipo = input.tipo ?? "reportado";
+            const contexto = input.contexto ?? {};
+            // Un fallo del sistema se deduplica por huella: si es el mismo, cuenta la repetición en vez de multiplicar filas.
+            if (tipo === "sistema") {
+              const huella = await huellaDeError(String(contexto["controller"] ?? ""), input.descripcion, String(contexto["stack"] ?? ""));
+              const previa = await filaPorHuella(this, huella, ctx);
+              if (previa) {
+                await cuentaRepeticion(this, Number(previa.ierror));
+                return { ierror: Number(previa.ierror), estado: previa.estado, token: await firmarToken(this, Number(previa.ierror)) };
+              }
+              const fila = await ctrl.post(ctrl.pojo({
+                ...selloAlta(confiable ? ctx : { ...ctx, session: null }, { apporigin: input.apporigin, pagina: input.ruta, ip: ipReal(this, i.request) }),
+                titulo: tituloDe(input.titulo, input.descripcion, input.ruta),
+                descripcion: input.descripcion || null,
+                tipo,
+                severidad: input.severidad ?? null,
+                estado: conAdjuntos ? "recibiendo" : "pendiente",
+                ruta: input.ruta ?? null,
+                url: input.url ?? null,
+                html: input.html?.slice(0, cfg.maxHtmlKb * 1024) ?? null,
+                contexto: sanea(contexto),
+                huella,
+                repeticiones: 1,
+                avance: [],
+              }), ctx) as ErrorReporte;
+              const ierror = Number(fila.ierror);
+              if (!conAdjuntos) await avisar(this, fila, ctx);
+              await dispararTriggers(this, "creado", { error: plano(fila), app: fila.apporigin ?? undefined });
+              await disparaUmbral(this);
+              return { ierror, estado: fila.estado, token: await firmarToken(this, ierror) };
+            }
             const fila = await ctrl.post(ctrl.pojo({
               ...selloAlta(confiable ? ctx : { ...ctx, session: null }, { apporigin: input.apporigin, pagina: input.ruta, ip: ipReal(this, i.request) }),
               titulo: tituloDe(input.titulo, input.descripcion, input.ruta),
               descripcion: input.descripcion || null,
+              tipo,
               severidad: input.severidad ?? null,
               estado: conAdjuntos ? "recibiendo" : "pendiente",
               ruta: input.ruta ?? null,
               url: input.url ?? null,
               html: input.html?.slice(0, cfg.maxHtmlKb * 1024) ?? null,
-              contexto: input.contexto ?? null,
+              contexto: sanea(contexto),
+              repeticiones: 0,
               avance: [],
             }), ctx) as ErrorReporte;
             const ierror = Number(fila.ierror);
             if (!conAdjuntos) await avisar(this, fila, ctx);
+            await dispararTriggers(this, "creado", { error: plano(fila), app: fila.apporigin ?? undefined });
+            await disparaUmbral(this);
             return { ierror, estado: fila.estado, token: await firmarToken(this, ierror) };
           },
         },
@@ -210,6 +368,8 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
               fila = await ctrl.put(ctrl.pojo({ ierror, estado: "pendiente", ...selloCambio() }), ctx) as ErrorReporte;
               await avisar(this, fila, ctx);
             }
+            await dispararTriggers(this, "listo", { error: plano(fila), app: fila.apporigin ?? undefined });
+            await disparaUmbral(this);
             return { ierror, estado: fila.estado, token: i.request.headers.get("x-reporte-token") ?? "" };
           },
         },
@@ -222,13 +382,18 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
           },
         },
         colaErrores: {
-          /** Lo tomable: pendientes, recibiendo que se quedaron a medias y tomas vencidas. */
-          async handler(this: ServerPlugin, _i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte[]> {
+          /** Lo tomable: pendientes, recibiendo que se quedaron a medias y tomas vencidas. Con `?todos=1`: todo lo que sigue abierto (la pila de medianoche). */
+          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte[]> {
             const cfg = this.cfg as ErroresConfig;
             const ctrl = controlDe(this);
             const ahora = Date.now();
+            const todos = i.query.get("todos") === "1";
             const columnas = Object.keys(ctrl.entity.meta.columns).filter((c) => c !== "html");
-            return await ctrl.query({ select: columnas, where: { $or: [{ estado: "pendiente" }, { estado: "recibiendo", fhcre: { lt: new Date(ahora - cfg.recibiendoMin * MINUTO) } }, { estado: "en_proceso", ftoma: { lt: new Date(ahora - cfg.tomaMin * MINUTO) } }] }, orderBy: "fhcre", pageSize: ctrl.entity.maxPageSize }, { ...ctx, include: {} }) as ErrorReporte[];
+            const where = todos
+              ? { estado: { ne: "atendido" } }
+              : { $or: [{ estado: "pendiente" }, { estado: "recibiendo", fhcre: { lt: new Date(ahora - cfg.recibiendoMin * MINUTO) } }, { estado: "en_proceso", ftoma: { lt: new Date(ahora - cfg.tomaMin * MINUTO) } }] };
+            const filas = await ctrl.query({ select: columnas, where: where as never, orderBy: "fhcre", pageSize: ctrl.entity.maxPageSize }, { ...ctx, include: {} }) as ErrorReporte[];
+            return filas.map((f) => plano(f));
           },
         },
         detalleError: {
@@ -238,7 +403,7 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
             const fila = await exigirFila(this, ierror, ctx);
             const archivos = servicioDe<ServerPlugin>(this, "archivos");
             const filas = archivos ? await archivos["archivosDe"](AMBITO, [ierror]) as Record<string, unknown>[] : [];
-            return { ...(fila as unknown as { toJSON(): ErrorReporte }).toJSON(), avance: bitacora(fila.avance), archivos: await Promise.all(filas.map((f) => archivos!["publico"](f, ctx))) };
+            return { ...plano(fila), avance: bitacora(fila.avance), archivos: await Promise.all(filas.map((f) => archivos!["publico"](f, ctx))) };
           },
         },
         llaveReportes: {
@@ -295,6 +460,25 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
             return await exigirFila(this, ierror, ctx);
           },
         },
+        tomarLoteErrores: {
+          /** Toma ATÓMICA de un lote: de cada error sólo uno gana (UPDATE condicional por fila). */
+          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte[]> {
+            const { agente, tipos, limite } = validado(ZTomarLoteInput, i.body);
+            const ctrl = controlDe(this);
+            const ahora = Date.now();
+            const where = { estado: "pendiente", ...(tipos && tipos.length ? { tipo: { in: tipos } } : {}) };
+            const candidatos = await ctrl.query({ where: where as never, orderBy: "fhcre", pageSize: limite ?? 100 }, { ...ctx, include: {} }) as ErrorReporte[];
+            const col = (f: string) => ctrl.col(null, f);
+            const fecha = (campo: string, ms: number) => ctrl.toDb(campo, new Date(ms));
+            const tomados: ErrorReporte[] = [];
+            for (const c of candidatos) {
+              const ierror = Number(c.ierror);
+              const r = await sql`update ${sql.table(ctrl.table)} set ${col("estado")} = ${"en_proceso"}, ${col("atendido_por")} = ${agente}, ${col("ftoma")} = ${fecha("ftoma", ahora)}, ${col("fhmod")} = ${fecha("fhmod", ahora)} where ${col("ierror")} = ${ierror} and ${col("estado")} = ${"pendiente"}`.execute(ctrl.db.kysely);
+              if (Number(r.numAffectedRows ?? 0) > 0) tomados.push({ ...plano(c), estado: "en_proceso", atendido_por: agente, ftoma: new Date(ahora) });
+            }
+            return tomados;
+          },
+        },
         avanceError: {
           /** Bitácora + latido: renueva la toma. Solo quien la tiene. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte> {
@@ -323,41 +507,70 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
     },
   },
   setup(this: ServerPlugin) {
-    const codigo = (this.cfg as ErroresConfig).codigo;
-    if (codigo !== undefined && codigo.length < 8) throw new Error("El código de reportes debe tener mínimo 8 caracteres");
+    const cfg = this.cfg as ErroresConfig;
+    if (cfg.codigo !== undefined && cfg.codigo.length < 8) throw new Error("El código de reportes debe tener mínimo 8 caracteres");
     for (const c of this.list) plugins.set(c, this);
     this["registrarFallo"] = (fallo: FalloRegistrable) => registrarFallo(this, fallo);
     this["purgarAtendidos"] = () => purgarAtendidos(this);
     this["llaveDelDia"] = () => llaveDelDia(this);
-    this["tareas"] = () => [{ nombre: "errores:purgar-atendidos", cron: (this.cfg as ErroresConfig).purgaAtendidosCron, handler: () => purgarAtendidos(this) }];
+    this["cola"] = () => colaDe(this);
+    this["dispararTriggers"] = (evento: EventoTrigger, extra?: Partial<CtxTrigger>) => dispararTriggers(this, evento, extra);
+    this["tareas"] = () => [
+      { nombre: "errores:purgar-atendidos", cron: cfg.purgaAtendidosCron, handler: () => purgarAtendidos(this) },
+      { nombre: "errores:medianoche", cron: cfg.medianocheCron, handler: () => dispararTriggers(this, "medianoche") },
+    ];
   },
 }) as ServerPluginDef;
 
-/** Aparta lo ya registrado hace poco (misma ruta, método y estado) para no llenar la cola con el mismo fallo. */
-const recientes = new WeakMap<object, Map<string, number>>();
-
 /**
- * Registra directo en la tabla un fallo del server (un endpoint que revienta). Duplicados de la misma ruta+estado en 10 min se
- * cuentan en el contexto del primero. Nunca lanza: registrar el fallo no puede causar otro.
+ * Registra directo en la tabla un fallo del server (un endpoint que revienta): `tipo: "sistema"`, con el contexto máximo
+ * (app, ruta, método, controller, schema, entrada saneada, stack, versión/SHA, nodo y usuario) y deduplicado por huella
+ * (las repeticiones se cuentan en `repeticiones`, no crean filas nuevas). Nunca lanza: registrar el fallo no puede causar otro.
  */
 export async function registrarFallo(p: ServerPlugin, fallo: FalloRegistrable): Promise<ErrorReporte | null> {
   try {
-    const mapa = recientes.get(p) ?? new Map<string, number>();
-    recientes.set(p, mapa);
-    const clave = `${fallo.metodo} ${fallo.ruta} ${fallo.status}`;
-    if ((mapa.get(clave) ?? 0) > Date.now() - 10 * MINUTO) return null;
-    mapa.set(clave, Date.now());
     const ctrl = controlDe(p);
-    return await ctrl.post(ctrl.pojo({
-      ...selloAlta({ session: null }, { apporigin: fallo.apporigin ?? "server", pagina: fallo.ruta, ip: null }),
-      titulo: `${fallo.metodo} ${fallo.ruta} → ${fallo.status}`.slice(0, 200),
-      descripcion: fallo.mensaje.slice(0, 4000),
-      severidad: fallo.status >= 500 ? "alta" : "media",
-      estado: "pendiente",
-      ruta: fallo.ruta.slice(0, 1000),
-      contexto: { origen: "server", metodo: fallo.metodo, status: fallo.status, detalle: fallo.detalle?.slice(0, 4000) ?? null },
-      avance: [],
-    }), {}) as ErrorReporte;
+    const contexto = contextoFallo(fallo);
+    const huella = await huellaDeError(String(fallo.controller ?? ""), fallo.mensaje, fallo.stack);
+    const vuelo = enVuelo.get(p) ?? new Map<string, Promise<ErrorReporte | null>>();
+    enVuelo.set(p, vuelo);
+    // Sprint: si esta huella se está registrando, se espera al primero (y se cuenta como repetición).
+    const esperando = vuelo.get(huella);
+    if (esperando) {
+      const previa = await esperando;
+      if (!previa) return null;
+      await cuentaRepeticion(p, Number(previa.ierror));
+      return await exigirFila(p, Number(previa.ierror)).catch(() => previa);
+    }
+    const tarea = (async (): Promise<ErrorReporte | null> => {
+      const previa = await filaPorHuella(p, huella);
+      if (previa) {
+        await cuentaRepeticion(p, Number(previa.ierror));
+        return previa;
+      }
+      const fila = await ctrl.post(ctrl.pojo({
+        ...selloAlta({ session: null }, { apporigin: fallo.apporigin ?? "server", pagina: fallo.ruta, ip: null }),
+        titulo: `${fallo.metodo} ${fallo.ruta} → ${fallo.status}`.slice(0, 200),
+        descripcion: fallo.mensaje.slice(0, 4000),
+        tipo: "sistema",
+        severidad: fallo.status >= 500 ? "alta" : "media",
+        estado: "pendiente",
+        ruta: fallo.ruta.slice(0, 1000),
+        contexto,
+        huella,
+        repeticiones: 1,
+        avance: [],
+      }), {}) as ErrorReporte;
+      await dispararTriggers(p, "creado", { error: plano(fila), app: fila.apporigin ?? undefined });
+      await disparaUmbral(p);
+      return plano(fila);
+    })();
+    vuelo.set(huella, tarea);
+    try {
+      return await tarea;
+    } finally {
+      vuelo.delete(huella);
+    }
   } catch (err) {
     console.error("[errores] registrarFallo", err instanceof Error ? err.message : String(err));
     return null;
@@ -365,11 +578,23 @@ export async function registrarFallo(p: ServerPlugin, fallo: FalloRegistrable): 
 }
 
 /** `RouterOptions.onError` que registra solo los fallos del server (≥ 500): `createRouter(ctrls, { onError: onErrorRegistrando(errores) })`. */
-export function onErrorRegistrando(p: ServerPlugin, apporigin = "server"): (error: unknown, req: Request) => void {
-  return (error, req) => {
+export function onErrorRegistrando(p: ServerPlugin, apporigin = "server"): (error: unknown, req: Request, info?: RouteInfo, ctx?: Partial<ServerCtx>) => void {
+  return (error, req, info, ctx) => {
     const status = error instanceof HttpError ? error.status : 500;
     if (status < 500) return;
-    void registrarFallo(p, { metodo: req.method, ruta: new URL(req.url).pathname, status, mensaje: error instanceof Error ? error.message : String(error), apporigin, detalle: error instanceof Error ? error.stack : undefined });
+    const ctrl = info?.entity ? p.router?.controllers.find((c) => c.entity.name === info.entity) : undefined;
+    void registrarFallo(p, {
+      metodo: req.method,
+      ruta: new URL(req.url).pathname,
+      status,
+      mensaje: error instanceof Error ? error.message : String(error),
+      apporigin,
+      stack: error instanceof Error ? error.stack : undefined,
+      controller: info?.entity ?? null,
+      schema: ctrl?.entity.table ?? null,
+      entrada: ctx?.body ?? null,
+      usuario: ctx?.session?.id != null ? String(ctx.session.id) : null,
+    });
   };
 }
 

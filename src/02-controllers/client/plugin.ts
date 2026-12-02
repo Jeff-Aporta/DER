@@ -66,7 +66,7 @@ export function createClient(def: PluginDef, config: ClientPluginConfig): Client
   for (const [key, e] of Object.entries(def.entities ?? {})) {
     const entity = pluginEntity(def.name, key, e);
     entities.set(key, entity);
-    plugin.controllers[key] = new ClientController(entity, { baseUrl: config.baseUrl, headers, ...(config.fetch ? { fetch: config.fetch } : {}) });
+    plugin.controllers[key] = new ClientController(entity, { baseUrl: config.baseUrl, headers, ...(config.fetch ? { fetch: config.fetch } : {}), ...(config.onFail ? { onFail: config.onFail } : {}) });
   }
   const allPaths = [...Object.values(def.irregularPaths ?? {}), ...Object.values(def.entities ?? {}).flatMap((e) => Object.values(e.paths ?? {}))];
   for (const p of allPaths) for (const [name, fn] of Object.entries(p.ops ?? {})) plugin[name] = fn.bind(plugin);

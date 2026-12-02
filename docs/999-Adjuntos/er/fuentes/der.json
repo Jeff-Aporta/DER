@@ -1692,6 +1692,10 @@
        "type": "text"
       },
       {
+       "name": "tipo",
+       "type": "varchar(12)"
+      },
+      {
        "name": "severidad",
        "type": "varchar(10)"
       },
@@ -1714,6 +1718,14 @@
       {
        "name": "contexto",
        "type": "json"
+      },
+      {
+       "name": "huella",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "repeticiones",
+       "type": "int"
       },
       {
        "name": "atendido_por",

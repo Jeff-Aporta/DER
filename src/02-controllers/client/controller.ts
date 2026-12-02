@@ -13,6 +13,7 @@ import { BaseController } from "@Jeff-Aporta/DER/src/02-controllers/controller.t
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import type { Action, CfgAction, ClientConfig, ClientFail, ClientCtx, EndpointDef, HeadersSource } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { HttpError, NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import { sanea } from "@Jeff-Aporta/DER/src/00-common/saneo.ts";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { encodeQuery } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
@@ -42,16 +43,22 @@ export async function clientRequest(config: { baseUrl: string; fetch?: typeof fe
   const init: RequestInit = { method, headers };
   if (body !== undefined) init.body = JSON.stringify(body);
   if (ctx?.signal) init.signal = ctx.signal;
-  const avisar = (status: number, message: string) => {
+  const url = `${config.baseUrl.replace(/\/+$/, "")}/${path}`;
+  // El aviso lleva el contexto MÁXIMO y SANEADO (la entrada sin secretos): lo usa el autorreporte de errores.
+  const avisar = (status: number, message: string, extra?: { stack?: string }) => {
     try {
-      config.onFail?.({ method, path, status, message });
+      const fallo: ClientFail = { method, path, status, message, controller: path.split("/")[0] ?? "", url };
+      if (body !== undefined) fallo.body = sanea(body);
+      if (extra?.stack !== undefined) fallo.stack = extra.stack;
+      config.onFail?.(fallo);
     } catch { /* el reporte de fallos nunca tumba la petición */ }
   };
   let res: Response;
   try {
-    res = await (config.fetch ?? fetch)(`${config.baseUrl.replace(/\/+$/, "")}/${path}`, init);
+    res = await (config.fetch ?? fetch)(url, init);
   } catch (e) {
-    avisar(0, (e as Error).message);
+    const stack = e instanceof Error ? e.stack : undefined;
+    avisar(0, (e as Error).message, stack === undefined ? undefined : { stack });
     throw e;
   }
   if (res.ok || res.status === 404) return res;

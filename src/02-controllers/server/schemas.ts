@@ -35,8 +35,8 @@ export type Engine = { name: EngineName; returning: ReturningMode; ifNotExists: 
 
 // ===================================================================================== controller
 
-/** `exec` = la conexión o la transacción en curso; `state` = bolsa del request (`session`, `permiso`, `route`, `can`...). */
-export type ServerCtx = BaseCtx & { request?: Request; exec: Kysely<any>; inTransaction?: boolean; state: Record<string, unknown> };
+/** `exec` = la conexión o la transacción en curso; `state` = bolsa del request (`session`, `permiso`, `route`, `can`...). `body` = la entrada ya leída (la saneará quien la reporte). */
+export type ServerCtx = BaseCtx & { request?: Request; exec: Kysely<any>; inTransaction?: boolean; state: Record<string, unknown>; body?: unknown };
 /** `table`: la tabla real de la entidad (puede venir renombrada con `Obj.insert`); en los textos, `{#tabla}`. */
 export type ComputedHelpers = { col(field: string): Raw; alias: string; engine: Engine; table: string };
 /** SQL quemado para columnas virtuales: string con `{campo}`, `{ pg, sqlite, mysql, mssql }` por motor, o función con helpers. */
@@ -76,7 +76,7 @@ export type DbFactoryOptions = { identifierCase?: IdentifierCase; cfg?: CfgTable
  * `plugins` = resultados de `createServer` (sus controllers y rutas se registran; sus puertas entran al registro si el
  * consumidor no definió las suyas); `doc`/`docView` documentación general; `cors` preflight y cabeceras.
  */
-export type RouterOptions = { basePath?: string; context?(req: Request): Partial<ServerCtx> | Promise<Partial<ServerCtx>>; exposeErrors?: boolean; onError?(error: unknown, req: Request): void; doc?: DocSources<unknown>; docBase?: string | URL; docView?: DocViewOptions; routes?: ExtraRoute<Router>[]; cors?: boolean | CorsOptions; guard?(route: RouteInfo, req: Request, ctx: Partial<ServerCtx>): Response | undefined | void | Promise<Response | undefined | void>; plugins?: ServerPlugin[] };
+export type RouterOptions = { basePath?: string; context?(req: Request): Partial<ServerCtx> | Promise<Partial<ServerCtx>>; exposeErrors?: boolean; onError?(error: unknown, req: Request, info?: RouteInfo, ctx?: Partial<ServerCtx>): void; doc?: DocSources<unknown>; docBase?: string | URL; docView?: DocViewOptions; routes?: ExtraRoute<Router>[]; cors?: boolean | CorsOptions; guard?(route: RouteInfo, req: Request, ctx: Partial<ServerCtx>): Response | undefined | void | Promise<Response | undefined | void>; plugins?: ServerPlugin[] };
 export type CorsOptions = { origin?: string; methods?: string; headers?: string; maxAge?: number };
 
 // ===================================================================================== rutas

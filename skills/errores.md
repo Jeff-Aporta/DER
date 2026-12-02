@@ -65,6 +65,20 @@ Sin adjuntos no hace falta `errorListo`. Un `429` trae `Retry-After`. Antes de m
 - **Nunca se resuelven solos**: `POST error/{id}/solicitar` (`solicitarSolucion`) solo lo ejecuta quien pase `enlaces.esAuditor(ctx)` (rol `auditor`), deja `solicitud` y `solicitado_por` y llama `enlaces.alSolicitarSolucion(error, ctx)`: ahí el consumidor (el CRM) lanza el agente dsh de la app o perfil. El agente, tras tomar el error, lo marca con `POST error/{id}/atendido` (`atendidoError`): `estado = atendido` y `atendido = true`.
 - **Purga a medianoche**: `errores.tareas()` devuelve la tarea `errores:purgar-atendidos` con `cfg.purgaAtendidosCron` (default `0 0 * * *`, UTC) que llama `purgarAtendidos` (borra los `atendido` y sus archivos). Se declara con `declararTareas(host, errores.tareas())`: `deno` usa `Deno.cron` (VPS), `cloudflare` entrega `crons` para el trigger y `scheduled` para el Worker, `azure` un reloj por minuto (`detener()`), `manual` para pruebas.
 
+## Triggers (el agente se lanza solo)
+
+El plugin trae un sistema de triggers: `cfg.triggers` recibe `Trigger[]` (`nombre`, `en: ("creado"|"listo"|"umbral"|"medianoche")`, `cuando?`, `ejecutar`). Un trigger que falla nunca rompe el reporte.
+
+El de fábrica es `dshTrigger({ umbral: 5, tipos: ["sistema", "reportado"], comando: "dsh-trigger", carpeta })`: al llegar a 5 errores acumulados toma el lote (atómico), arma el contexto con `plantillaErroresDsh(ctx)` y lanza `dsh-trigger <carpeta> --origen der-errores --huella der-<app>-<lote>`. Si el lanzador devuelve 75 (sin MiniMax) suelta el lote con la nota «sin MiniMax: espera a medianoche». La app amplía el contexto con `personalizar(texto, ctx)`.
+
+```ts
+const errores = createServer(erroresServer, { db, cfg: { secret: "env:JWT_SECRET", app: "crm", triggers: [dshTrigger({ carpeta: "/opt/crm", personalizar: (texto, ctx) => `${texto}\n\n## CRM\n- Pruebas: \`deno task test\` · Despliegue: \`systemctl restart crm\`` })] }, services: { archivos, penalizaciones: multas } });
+```
+
+El `tipo` del error dice de dónde viene (`sistema` lo capturó un controller, `reportado` una persona, `test` una prueba) y la `huella` deduplica el mismo fallo (las repeticiones se cuentan). `GET errores/cola?todos=1` es lo que lee la pila de medianoche.
+
+Detalle completo del sistema de triggers: **`TRIGGERS.md`** (repo `dsh-agentes`: `~/.dsh/repos/dsh-agentes/TRIGGERS.md`).
+
 ## Si vas a cambiar el plugin
 
 Código + tests + `docs/050-Plugins/` + `specs/foundation/50-plugins.md` + esta skill en el mismo commit. Si cambian columnas o relaciones: `deno task diagramas` (un guardián compara la hoja). Luego cada consumidor sube su pin de DER. DER nunca nombra un servicio concreto: lo específico va en la API que lo consume.

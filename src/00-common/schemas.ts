@@ -177,7 +177,7 @@ export type ClientCtx = BaseCtx & { headers?: HeadersInit };
 export type HeadersSource = HeadersInit | (() => HeadersInit | Promise<HeadersInit>);
 /** `baseUrl` incluye el basePath (`http://localhost:8000/api`); `fetch` inyectable; `headers` fijas o función (p.ej. el token). */
 /** Fallo de una petición del cliente (≥ 400 salvo 404, o error de red): lo que recibe `onFail`. */
-export type ClientFail = { method: string; path: string; status: number; message: string };
+export type ClientFail = { method: string; path: string; status: number; message: string; body?: unknown; stack?: string; controller?: string; url?: string };
 export type ClientConfig<P extends Pojo, Ctl = any> = ControllerOptions<P, Ctl, ClientCtx> & { baseUrl: string; fetch?: typeof fetch; headers?: HeadersSource; onFail?: ((fallo: ClientFail) => void) | undefined };
 
 // ===================================================================================== plugins (JSON transversal)

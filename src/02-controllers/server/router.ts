@@ -178,16 +178,17 @@ export class Router {
 
   /** Contexto, seguridad, guard, CORS y errores: igual para toda ruta y todo host. */
   async #run(info: RouteInfo, req: Request, inner: (ctx: Partial<ServerCtx>) => Promise<Response>): Promise<Response> {
+    const ctx: Partial<ServerCtx> = {};
     try {
       // la señal sólo en SSE (detectar desconexión): leer req.signal en cada request dispara un aviso en Deno 2.9+
-      const ctx: Partial<ServerCtx> = { request: req, ...(info.sse ? { signal: req.signal } : {}), ...(await this.options.context?.(req)) };
+      Object.assign(ctx, { request: req, ...(info.sse ? { signal: req.signal } : {}), ...(await this.options.context?.(req)) });
       ctx.state = { ...ctx.state, route: info, basePath: this.basePathStr };
       await this.#security(info, req, ctx);
       const blocked = await this.options.guard?.(info, req, ctx);
       if (blocked) return this.#withCors(blocked);
       return this.#withCors(await inner(ctx));
     } catch (err) {
-      return this.#withCors(this.#errorResponse(err, req));
+      return this.#withCors(this.#errorResponse(err, req, info, ctx));
     }
   }
 
@@ -240,7 +241,9 @@ export class Router {
 
   async #runExtra<Ctl>(extra: ExtraRoute<Ctl>, self: Ctl, sse: boolean, req: Request, params: Record<string, string>, ctx: Partial<ServerCtx>): Promise<Response> {
     const url = new URL(req.url);
-    const input: ExtraRouteInput = { request: req, params, query: url.searchParams, body: await readBody(req) };
+    const body = await readBody(req);
+    const input: ExtraRouteInput = { request: req, params, query: url.searchParams, body };
+    ctx.body = body;
     const full = this.#fullCtx(ctx);
     if (sse && extra.sse) {
       const handler = extra.sse;
@@ -306,6 +309,7 @@ export class Router {
     if (m.name === "doc" && wantsView(url)) return html(await ctrl.docView(this.basePathStr, this.options.docView));
     if (m.name === "doc") return markdown(await ctrl.doc(ctx));
     const body = await readBody(req);
+    ctx.body = body;
     const q = url.searchParams.get("q");
     const qArg = q ? parseQ(q, "q") : undefined;
     if (m.name === "getCfg") return json(200, await ctrl.getCfg(ctx));
@@ -332,10 +336,10 @@ export class Router {
     return result === null ? json(404, { error: "No encontrado" }) : json(200, result);
   }
 
-  #errorResponse(err: unknown, req: Request): Response {
+  #errorResponse(err: unknown, req: Request, info?: RouteInfo, ctx?: Partial<ServerCtx>): Response {
     if (err instanceof HttpError) return json(err.status, { error: err.message });
     if (err instanceof TypeError && /arreglo|JSON/.test(err.message)) return json(400, { error: err.message });
-    if (this.options.onError) this.options.onError(err, req);
+    if (this.options.onError) this.options.onError(err, req, info, ctx);
     else console.error(err);
     const msg = this.options.exposeErrors && err instanceof Error ? err.message : "Error interno";
     return json(500, { error: msg });
