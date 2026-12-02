@@ -171,7 +171,7 @@ Deno.test("plantilla: trae todas las secciones del §3.2 (app, repo, rutas, cont
   const ctx: CtxPlantillaErrores = {
     app: "crm",
     repo: "Jeff-Aporta/api-crm",
-    carpeta: "D:/VPS/api-crm",
+    carpeta: "<carpeta-del-crm-en-el-PC>",
     carpetaVps: "/opt/crm",
     urlApi: "https://api.example.com/api",
     urlErrores: "https://api.example.com/api/errores",
@@ -189,7 +189,7 @@ Deno.test("plantilla: trae todas las secciones del §3.2 (app, repo, rutas, cont
     assertStringIncludes(texto, seccion);
   }
   assertStringIncludes(texto, "Jeff-Aporta/api-crm");
-  assertStringIncludes(texto, "D:/VPS/api-crm");
+  assertStringIncludes(texto, "<carpeta-del-crm-en-el-PC>");
   assertStringIncludes(texto, "/opt/crm");
   assertStringIncludes(texto, "https://api.example.com/api/errores");
   assertStringIncludes(texto, "src/02-controllers/crm/guardar.ts");
@@ -305,5 +305,53 @@ Deno.test("migración: la tabla de errores de una versión anterior recibe `tipo
     registry.secure(null);
     servicios.limpiar();
     await db.destroy();
+  }
+});
+
+Deno.test("triggers: la toma es atómica (dos nodos no toman el mismo lote)", async () => {
+  const stub = await crearStub();
+  const registry0 = registry.secure(null);
+  servicios.limpiar();
+  const db = sqliteDatabase();
+  try {
+    const multas = createServer(penalizacionesServer, { db, cfg: {} });
+    // Dos «nodos»: la misma base, dos plugins (cada uno con su trigger y su agente).
+    const a = createServer(erroresServer, { db, cfg: { secret: SECRET, codigo: CODIGO, app: "demo", triggers: [dshTrigger({ umbral: 5, tipos: ["sistema"], comando: "deno", carpeta: stub.ruta, agente: "agente-a" })] }, services: { penalizaciones: multas } });
+    const b = createServer(erroresServer, { db, cfg: { secret: SECRET, codigo: CODIGO, app: "demo", triggers: [dshTrigger({ umbral: 5, tipos: ["sistema"], comando: "deno", carpeta: stub.ruta, agente: "agente-b" })] }, services: { penalizaciones: multas } });
+    const routerA = createRouter([], { basePath: "/api", plugins: [multas, a] });
+    await routerA.seed();
+    const cliente = createClient(erroresPlugin, { baseUrl: "http://t/api", fetch: (i, n) => routerA.fetch(new Request(i, n)) });
+    for (let i = 1; i <= 5; i++) await reportar(cliente, i);
+    const trasA = await cliente["colaErroresTodos"]();
+    assertEquals(trasA.map((e: ErrorReporte) => e.atendido_por), Array(5).fill("agente-a"), "el nodo A tomó el lote");
+    // El nodo B (el evento de medianoche) no puede tomar lo que A ya tiene.
+    await b["dispararTriggers"]("medianoche", { app: "demo" });
+    const trasB = await cliente["colaErroresTodos"]();
+    assertEquals(trasB.map((e: ErrorReporte) => e.atendido_por), Array(5).fill("agente-a"), "el nodo B no tomó el mismo lote");
+  } finally {
+    registry.secure(registry0 ?? null);
+    servicios.limpiar();
+    await db.destroy();
+    await stub.borrar();
+  }
+});
+
+Deno.test("triggers: sin el lanzador instalado el lote se suelta (con el nombre del comando en la nota)", async () => {
+  const { cliente, cerrar } = await montar([dshTrigger({ umbral: 2, tipos: ["sistema"], carpeta: "/opt/demo" })]);
+  const pathOriginal = Deno.env.get("PATH") ?? "";
+  const vacio = await Deno.makeTempDir({ prefix: "path-vacio-" });
+  try {
+    Deno.env.set("PATH", vacio); // «dsh-trigger» no está: el lanzador no se encuentra
+    await reportar(cliente, 1);
+    await reportar(cliente, 2);
+    const cola = await cliente["colaErrores"]();
+    assertEquals(cola.length, 2, "el lote vuelve a la cola");
+    const detalle = await cliente["detalleError"](cola[0]!.ierror);
+    const notas = detalle.avance.map((a: LineaAvance) => a.texto);
+    assert(notas.some((t: string) => t.includes("dsh-trigger")), `la nota nombra el lanzador: ${JSON.stringify(notas)}`);
+  } finally {
+    Deno.env.set("PATH", pathOriginal);
+    await Deno.remove(vacio, { recursive: true });
+    await cerrar();
   }
 });
