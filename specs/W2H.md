@@ -1,6 +1,12 @@
+---
+title: W2H — Cómo mantener las specs fundación (What → How)
+tags: [der, specs]
+aliases: [W2H, w2h]
+---
+
 # W2H — Cómo mantener las specs fundación (What → How)
 
-> Pasos que siguen los agentes que cambian DER para dejar `specs/foundation/` al día, enfocados en el **WHAT** más que en el HOW. Las specs son la fundación desde la que se reconstruye `src/` ([`FOUNDATION.md`](FOUNDATION.md)): si una regla no está en ellas, no existe para la reconstrucción.
+> Pasos que siguen los agentes que cambian DER para dejar `specs/foundation/` al día, enfocados en el **WHAT** más que en el HOW. Las specs son la fundación desde la que se reconstruye `src/` ([[transversales/der/specs/FOUNDATION|FOUNDATION.md]]): si una regla no está en ellas, no existe para la reconstrucción.
 
 ## 1. Cuándo actualizar
 

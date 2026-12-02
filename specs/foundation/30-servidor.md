@@ -1,3 +1,9 @@
+---
+title: "30 — Servidor: ServerController, motores, seed, sync, secuencias, índices, propagación"
+tags: [der, specs]
+aliases: [servidor]
+---
+
 # 30 — Servidor: ServerController, motores, seed, sync, secuencias, índices, propagación
 
 Área `SRV`. Depende de `zod` + `kysely`; pools y drivers los aporta el consumidor.

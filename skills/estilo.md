@@ -1,6 +1,12 @@
+---
+title: "Skill: estilo y reglas para modificar DER"
+tags: [der, skills]
+aliases: [estilo]
+---
+
 # Skill: estilo y reglas para modificar DER
 
-[← temario](README.md) · lo vigila `tests/arch/arch.test.ts`; el WHAT vive en `specs/` (mantenlo con `specs/W2H.md`)
+[[transversales/der/skills/README|← temario]] · lo vigila `tests/arch/arch.test.ts`; el WHAT vive en `specs/` (mantenlo con `specs/W2H.md`)
 
 ## Antes de tocar código
 

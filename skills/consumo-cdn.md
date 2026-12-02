@@ -1,6 +1,12 @@
+---
+title: "Skill: consumir DER por CDN con Deno"
+tags: [der, skills]
+aliases: [consumo-cdn]
+---
+
 # Skill: consumir DER por CDN con Deno
 
-[← temario](README.md)
+[[transversales/der/skills/README|← temario]]
 
 ## Import map del consumidor
 
@@ -65,7 +71,7 @@ Si falla con `Module not found …/schemas.js`, el pin de iswc apunta a un commi
 
 Cada plugin de `src/03-plugins/` lleva el prefijo de su dominio en la carpeta (y en el nombre de sus tablas): `id-`
 (identidad y acceso), `com-` (comunicación), `pag-` (pagos), `ops-` (operación y soporte), `dat-` (datos), `sis-`
-(sistema). Ver [plugins.md](plugins.md).
+(sistema). Ver [[transversales/der/skills/plugins|plugins.md]].
 
 ```ts
 import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/ops-tks/index.ts";
@@ -94,7 +100,7 @@ await cdn.importar("mi-app", "index.ts");
 
 Con el gateway único del VPS delante, la ruta pública es `/<appid>/cdn/<prefijo>/<ruta>`.
 
-Ver [cdn.md](cdn.md).
+Ver [[transversales/der/skills/cdn|cdn.md]].
 
 ## Subir de SHA
 

@@ -1,3 +1,9 @@
+---
+title: 40 — Router, tabla de rutas, seguridad por ruta, documentación servida y hosts
+tags: [der, specs]
+aliases: [router-hosts]
+---
+
 # 40 — Router, tabla de rutas, seguridad por ruta, documentación servida y hosts
 
 Área `RTR`. Una sola norma de rutas para todos los hosts.

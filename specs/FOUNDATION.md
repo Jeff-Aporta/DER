@@ -1,6 +1,12 @@
+---
+title: FOUNDATION — Specs fundación de DER
+tags: [der, specs]
+aliases: [FOUNDATION, foundation]
+---
+
 # FOUNDATION — Specs fundación de DER
 
-> Las specs son la **fundación** desde la que se reconstruye `src/` si un día se decide un refactor completo: si una regla no está aquí, no existe para la reconstrucción. Están escritas en **WHAT** (qué observa el consumidor, qué regla aplica, qué caso borde y qué error) y, solo cuando hace falta, en **HOW** (`HW` = guía semántica con libertad; `HS` = contrato exacto: nombres, rutas, tablas, tecnologías). Cómo mantenerlas: [`W2H.md`](W2H.md). Brief para el agente que reconstruye: [`foundation/_BRIEF-DESTILACION.md`](foundation/_BRIEF-DESTILACION.md).
+> Las specs son la **fundación** desde la que se reconstruye `src/` si un día se decide un refactor completo: si una regla no está aquí, no existe para la reconstrucción. Están escritas en **WHAT** (qué observa el consumidor, qué regla aplica, qué caso borde y qué error) y, solo cuando hace falta, en **HOW** (`HW` = guía semántica con libertad; `HS` = contrato exacto: nombres, rutas, tablas, tecnologías). Cómo mantenerlas: [[transversales/der/specs/W2H|W2H.md]]. Brief para el agente que reconstruye: [[_BRIEF-DESTILACION|foundation/_BRIEF-DESTILACION.md]].
 
 ## 0. Reglas transversales (aplican a todo)
 
@@ -18,12 +24,12 @@
 
 | # | Spec | Área | Cubre |
 |---|---|---|---|
-| 10 | [foundation/10-objetos.md](foundation/10-objetos.md) | `OBJ` | schemas JSON, columnas, secuencias, POJOs y casteos, Zod generado, registro global, entidades y rutas, query, diagramas |
-| 20 | [foundation/20-controllers.md](foundation/20-controllers.md) | `CTL` | controller base (flujo, verificación, overrides, cfg, doc, endpoints, SSE, permisos) y client fetch |
-| 30 | [foundation/30-servidor.md](foundation/30-servidor.md) | `SRV` | ServerController, motores (PG, PGlite, SQLite, MySQL, MSSQL), seed, syncSchema, secuencias, índices, propagación, multi-db |
-| 40 | [foundation/40-router-hosts.md](foundation/40-router-hosts.md) | `RTR` | tabla de rutas, Router, seguridad por ruta con las puertas del registro, CORS, guard, documentación servida, hosts |
-| 50 | [foundation/50-plugins.md](foundation/50-plugins.md) | `PLG` | plugins JSON (`createClient` / `createServer`), identidad, permisos, embeddings, hermeticidad |
-| 60 | [foundation/60-arquitectura-cdn.md](foundation/60-arquitectura-cdn.md) | `ARQ` | capas, dependencias, consumo por CDN, estilo del código, guardianes y organización de tests |
+| 10 | [[10-objetos|foundation/10-objetos.md]] | `OBJ` | schemas JSON, columnas, secuencias, POJOs y casteos, Zod generado, registro global, entidades y rutas, query, diagramas |
+| 20 | [[20-controllers|foundation/20-controllers.md]] | `CTL` | controller base (flujo, verificación, overrides, cfg, doc, endpoints, SSE, permisos) y client fetch |
+| 30 | [[30-servidor|foundation/30-servidor.md]] | `SRV` | ServerController, motores (PG, PGlite, SQLite, MySQL, MSSQL), seed, syncSchema, secuencias, índices, propagación, multi-db |
+| 40 | [[40-router-hosts|foundation/40-router-hosts.md]] | `RTR` | tabla de rutas, Router, seguridad por ruta con las puertas del registro, CORS, guard, documentación servida, hosts |
+| 50 | [[50-plugins|foundation/50-plugins.md]] | `PLG` | plugins JSON (`createClient` / `createServer`), identidad, permisos, embeddings, hermeticidad |
+| 60 | [[60-arquitectura-cdn|foundation/60-arquitectura-cdn.md]] | `ARQ` | capas, dependencias, consumo por CDN, estilo del código, guardianes y organización de tests |
 
 ## 2. Convenciones de IDs
 

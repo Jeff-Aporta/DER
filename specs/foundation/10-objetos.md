@@ -1,3 +1,9 @@
+---
+title: "10 — Objetos: schemas, POJOs, Zod, registro, entidades, query, diagramas"
+tags: [der, specs]
+aliases: [objetos]
+---
+
 # 10 — Objetos: schemas, POJOs, Zod, registro, entidades, query, diagramas
 
 Área `OBJ`. Lo reusable tal cual en front y back: solo depende de `zod` (y de `Obj` del kit iswc por CDN).

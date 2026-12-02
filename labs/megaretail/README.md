@@ -1,3 +1,9 @@
+---
+title: MegaRetail Global S.A. — laboratorio DER
+tags: [der, labs]
+aliases: [README, readme]
+---
+
 # MegaRetail Global S.A. — laboratorio DER
 
 Primer laboratorio de DER: una app completa (API + front) para una cadena de sedes, construida **consumiendo DER

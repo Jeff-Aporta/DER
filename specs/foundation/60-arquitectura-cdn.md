@@ -1,3 +1,9 @@
+---
+title: 60 — Arquitectura, consumo por CDN, estilo, guardianes y tests
+tags: [der, specs]
+aliases: [arquitectura-cdn]
+---
+
 # 60 — Arquitectura, consumo por CDN, estilo, guardianes y tests
 
 Área `ARQ`. Lo que hace a DER hermético, consumible por URL y mantenible por agentes.

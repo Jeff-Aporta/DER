@@ -1,6 +1,12 @@
+---
+title: "Skill: plugins JSON (createClient / createServer, paths, puertas)"
+tags: [der, skills]
+aliases: [plugins]
+---
+
 # Skill: plugins JSON (createClient / createServer, paths, puertas)
 
-[← temario](README.md) · referencia: `docs/050-Plugins/010-Seguridad.md` · entidades concretas: [identity.md](identity.md), [permisos.md](permisos.md)
+[[transversales/der/skills/README|← temario]] · referencia: `docs/050-Plugins/010-Seguridad.md` · entidades concretas: [[identity|identity.md]], [[transversales/der/skills/permisos|permisos.md]]
 
 ## Anatomía
 
@@ -179,7 +185,7 @@ que no se siembra: `deno task tablas:renombrar -- --sqlite=...`.
 ## Compartir por endpoint (`/cdn/`)
 
 Un server que comparte expone `/cdn/<prefijo>/<ruta>` con el plugin `dat-cdn`: otras apps importan sus módulos por URL
-(`await import(...)`) sin que el repo tenga que ser público. Ver [cdn.md](cdn.md).
+(`await import(...)`) sin que el repo tenga que ser público. Ver [[transversales/der/skills/cdn|cdn.md]].
 
 ```ts
 const cdn = createServer(cdnServer, { db, cfg: { carpetas: [{ ruta: "dist/cdn/mi-app" }] }, services: { almacen } });

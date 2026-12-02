@@ -1,6 +1,12 @@
+---
+title: "Skill: gestión de archivos"
+tags: [der, skills]
+aliases: [archivos]
+---
+
 # Skill: gestión de archivos
 
-[← temario](README.md) · referencia: `docs/050-Plugins/030-Archivos.md` · relacionadas: [errores.md](errores.md), [plugins.md](plugins.md)
+[[transversales/der/skills/README|← temario]] · referencia: `docs/050-Plugins/030-Archivos.md` · relacionadas: [[transversales/der/skills/errores|errores.md]], [[transversales/der/skills/plugins|plugins.md]]
 
 Carpetas y archivos como en un sistema de ficheros. DER guarda las filas y firma las URLs; **los bytes los mueve el almacén que vincula la API** (cualquier servicio). Nada en el plugin nombra una tecnología.
 
@@ -66,7 +72,7 @@ La `ruta` de una carpeta la deriva el server del padre; `(ipadre, nombre)` es ú
 
 - Sin transacciones en algunos motores: primero el objeto y luego la fila; si la fila falla, se borra el objeto.
 - `clave` es interna: al cliente se le da la URL firmada.
-- Auditoría en cada fila: ver [plugins.md](plugins.md#auditoría).
+- Auditoría en cada fila: ver [[transversales/der/skills/plugins|plugins.md]].
 
 ## Cuando usarla
 

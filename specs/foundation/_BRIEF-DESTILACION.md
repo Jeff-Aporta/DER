@@ -1,3 +1,9 @@
+---
+title: Brief de destilación — reconstruir DER desde las specs
+tags: [der, specs]
+aliases: [_BRIEF-DESTILACION, _brief-destilacion]
+---
+
 # Brief de destilación — reconstruir DER desde las specs
 
 Eres el agente HOW. Reconstruyes `src/` de DER a partir de `specs/foundation/` sin mirar el código anterior.

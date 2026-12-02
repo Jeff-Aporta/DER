@@ -1,6 +1,12 @@
+---
+title: "Skill: voz"
+tags: [der, skills]
+aliases: [voz]
+---
+
 # Skill: voz
 
-[← temario](README.md) · la usa: [inventario](../docs/050-Plugins/inventario.md), [atencion.md](atencion.md)
+[[transversales/der/skills/README|← temario]] · la usa: [[transversales/der/docs/050-Plugins/inventario|inventario]], [[atencion|atencion.md]]
 
 La voz con la que habla una app y la sintesis de las notas de voz. La voz **es parte de la configuracion de la app**, no un parametro suelto: por eso se cambia en cualquier momento desde el panel de administracion y todos los bots usan la misma.
 

@@ -1,6 +1,12 @@
+---
+title: "Skill: pagos (intentos por app)"
+tags: [der, skills]
+aliases: [pagos]
+---
+
 # Skill: pagos (intentos por app)
 
-[← temario](README.md) · referencia: `docs/050-Plugins/210-Pagos.md`
+[[transversales/der/skills/README|← temario]] · referencia: `docs/050-Plugins/210-Pagos.md`
 
 ## Que es
 

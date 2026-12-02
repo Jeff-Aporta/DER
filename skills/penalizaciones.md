@@ -1,6 +1,12 @@
+---
+title: "Skill: penalizaciones"
+tags: [der, skills]
+aliases: [penalizaciones]
+---
+
 # Skill: penalizaciones
 
-[← temario](README.md) · referencia: `docs/050-Plugins/050-Penalizaciones.md` · la usa: [errores.md](errores.md)
+[[transversales/der/skills/README|← temario]] · referencia: `docs/050-Plugins/050-Penalizaciones.md` · la usa: [[transversales/der/skills/errores|errores.md]]
 
 Frena la fuerza bruta contra cualquier secreto (hoy, el código de los reportes). Una tabla: `id` + `intentos` (JSON con los últimos fallos).
 

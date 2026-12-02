@@ -1,6 +1,12 @@
+---
+title: "Skill: contratos (el contrato homogéneo que sirve el servidor)"
+tags: [der, skills]
+aliases: [contratos]
+---
+
 # Skill: contratos (el contrato homogéneo que sirve el servidor)
 
-[← temario](README.md) · referencia: `docs/050-Plugins/220-Contratos.md` · los datos: [inventario](../docs/050-Plugins/inventario.md), [apps.md](apps.md)
+[[transversales/der/skills/README|← temario]] · referencia: `docs/050-Plugins/220-Contratos.md` · los datos: [[transversales/der/docs/050-Plugins/inventario|inventario]], [[transversales/der/skills/apps|apps.md]]
 
 ## Qué es
 

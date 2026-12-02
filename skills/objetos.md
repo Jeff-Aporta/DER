@@ -1,6 +1,12 @@
+---
+title: "Skill: objetos (schemas, POJOs, registro, secuencias, query)"
+tags: [der, skills]
+aliases: [objetos]
+---
+
 # Skill: objetos (schemas, POJOs, registro, secuencias, query)
 
-[← temario](README.md) · referencia: `docs/020-Objetos/`
+[[transversales/der/skills/README|← temario]] · referencia: `docs/020-Objetos/`
 
 ## Banderas: constantes `true`, no `true` a mano
 

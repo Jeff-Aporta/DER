@@ -1,6 +1,12 @@
+---
+title: "Skill: servidor (motores, seed, propagación, router, hosts)"
+tags: [der, skills]
+aliases: [servidor]
+---
+
 # Skill: servidor (motores, seed, propagación, router, hosts)
 
-[← temario](README.md) · referencia: `docs/040-Servidor/` y `docs/030-Controllers/020-…`
+[[transversales/der/skills/README|← temario]] · referencia: `docs/040-Servidor/` y `docs/030-Controllers/020-…`
 
 ## Motores
 

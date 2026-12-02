@@ -1,6 +1,12 @@
+---
+title: "Skill: tiquetes (tks) — EL tiquete transversal"
+tags: [der, skills]
+aliases: [tks]
+---
+
 # Skill: tiquetes (tks) — EL tiquete transversal
 
-[← temario](README.md) · general: [plugins.md](plugins.md) · referencia: `docs/050-Plugins/070-Tks.md`
+[[transversales/der/skills/README|← temario]] · general: [[transversales/der/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/070-Tks.md`
 
 ## Qué es
 

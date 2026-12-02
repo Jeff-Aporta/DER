@@ -173,7 +173,26 @@ Deno.test("arch: ninguna carpeta de src/, tests/ ni specs/ tiene menos de dos el
 
 Deno.test("specs: cada spec del mapa de FOUNDATION existe, tiene IDs [W-*] y ningún ID se repite", async () => {
   const foundation = await read("specs/FOUNDATION.md");
-  const mapa = [...foundation.matchAll(/\]\((foundation\/[^)]+\.md)\)/g)].map((m) => m[1]!).filter((p) => !p.includes("_BRIEF"));
+  // El mapa se escribe en formato Obsidian: las specs se enlazan con wikilinks
+  // (`[[10-objetos|foundation/10-objetos]]`). Se aceptan tambien los enlaces markdown.
+  // Lo que se comprueba es el QUÉ: que el mapa apunte a las specs de `specs/foundation/`.
+  const enFundacion = new Set(
+    [...Deno.readDirSync(new URL("specs/foundation/", ROOT))]
+      .filter((e) => e.isFile && e.name.endsWith(".md"))
+      .map((e) => e.name),
+  );
+  const candidatos = [
+    ...[...foundation.matchAll(/\]\((foundation\/[^)]+\.md)\)/g)].map((m) => m[1]!),
+    ...[...foundation.matchAll(/\[\[([^|\]]+)(?:\|[^\]]*)?\]\]/g)].map((m) => m[1]!),
+  ];
+  const mapa: string[] = [];
+  for (const c of candidatos) {
+    const limpio = c.replace(/\.md$/, "");
+    const base = limpio.split("/").pop() ?? limpio;
+    if (base.startsWith("_BRIEF")) continue;
+    if (limpio.startsWith("foundation/")) mapa.push(`${limpio}.md`);
+    else if (enFundacion.has(`${base}.md`)) mapa.push(`foundation/${base}.md`);
+  }
   assert(mapa.length >= 6, "el mapa de FOUNDATION.md debe listar las specs");
   const vistos = new Map<string, string>();
   const dup: string[] = [];

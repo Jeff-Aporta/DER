@@ -1,6 +1,12 @@
+---
+title: "Skill: reportes"
+tags: [der, skills]
+aliases: [reportes]
+---
+
 # Skill: reportes
 
-[← temario](README.md) · referencia: `docs/050-Plugins/150-Reportes.md` · relacionadas: [errores.md](errores.md) (el hermano para bugs de la app), [atencion.md](atencion.md), [inventario](../docs/050-Plugins/inventario.md), [archivos.md](archivos.md)
+[[transversales/der/skills/README|← temario]] · referencia: `docs/050-Plugins/150-Reportes.md` · relacionadas: [[transversales/der/skills/errores|errores.md]] (el hermano para bugs de la app), [[atencion|atencion.md]], [[transversales/der/docs/050-Plugins/inventario|inventario]], [[archivos|archivos.md]]
 
 ## Cuando usarla
 

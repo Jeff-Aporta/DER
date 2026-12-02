@@ -1,3 +1,9 @@
+---
+title: "50 — Plugins JSON: createClient / createServer, identidad, permisos, embeddings, archivos, errores y penalizaciones"
+tags: [der, specs]
+aliases: [plugins]
+---
+
 # 50 — Plugins JSON: createClient / createServer, identidad, permisos, embeddings, archivos, errores y penalizaciones
 
 Área `PLG`. Un plugin es un JSON transversal; el consumidor arma lo que necesita y nunca recibe clases.

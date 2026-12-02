@@ -1,6 +1,12 @@
+---
+title: "Skill: errores (reportes atendidos por agentes)"
+tags: [der, skills]
+aliases: [errores]
+---
+
 # Skill: errores (reportes atendidos por agentes)
 
-[← temario](README.md) · referencia: `docs/050-Plugins/040-Errores.md` · relacionadas: [archivos.md](archivos.md), [penalizaciones.md](penalizaciones.md), [plugins.md](plugins.md)
+[[transversales/der/skills/README|← temario]] · referencia: `docs/050-Plugins/040-Errores.md` · relacionadas: [[archivos|archivos.md]], [[penalizaciones|penalizaciones.md]], [[transversales/der/skills/plugins|plugins.md]]
 
 Cualquier persona reporta un error desde la app (texto, capturas, notas de voz, la página donde estaba) y un agente lo atiende solo. DER define los datos, las rutas y los enlaces; **no ejecuta nada externo**: la transcripción, el almacén y el aviso al agente los pone la API consumidora.
 

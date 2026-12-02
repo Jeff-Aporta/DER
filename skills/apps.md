@@ -1,6 +1,12 @@
+---
+title: "Skill: apps (la instancia de negocio)"
+tags: [der, skills]
+aliases: [apps]
+---
+
 # Skill: apps (la instancia de negocio)
 
-[← temario](README.md) · referencia: `docs/050-Plugins/190-Apps.md`
+[[transversales/der/skills/README|← temario]] · referencia: `docs/050-Plugins/190-Apps.md`
 
 ## Que es
 

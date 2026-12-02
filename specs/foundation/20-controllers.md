@@ -1,3 +1,9 @@
+---
+title: "20 — Controllers: base común y client fetch"
+tags: [der, specs]
+aliases: [controllers]
+---
+
 # 20 — Controllers: base común y client fetch
 
 Área `CTL`. El flujo de toda acción, igual en client y server; el client lo implementa con fetch.

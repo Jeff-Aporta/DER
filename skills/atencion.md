@@ -1,6 +1,12 @@
+---
+title: "Skill: atencion"
+tags: [der, skills]
+aliases: [atencion]
+---
+
 # Skill: atencion
 
-[← temario](README.md) · referencia: `docs/050-Plugins/140-Atencion.md` · relacionadas: [inventario](../docs/050-Plugins/inventario.md), [mensajes.md](mensajes.md), [calificaciones.md](calificaciones.md)
+[[transversales/der/skills/README|← temario]] · referencia: `docs/050-Plugins/140-Atencion.md` · relacionadas: [[transversales/der/docs/050-Plugins/inventario|inventario]], [[mensajes|mensajes.md]], [[calificaciones|calificaciones.md]]
 
 ## Cuando usarla
 

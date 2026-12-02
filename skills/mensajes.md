@@ -1,6 +1,12 @@
+---
+title: "Skill: mensajes"
+tags: [der, skills]
+aliases: [mensajes]
+---
+
 # Skill: mensajes
 
-[← temario](README.md) · referencia: `docs/050-Plugins/080-Mensajes.md`
+[[transversales/der/skills/README|← temario]] · referencia: `docs/050-Plugins/080-Mensajes.md`
 
 ## Qué es
 

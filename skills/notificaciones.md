@@ -1,6 +1,12 @@
+---
+title: "Skill: notificaciones"
+tags: [der, skills]
+aliases: [notificaciones]
+---
+
 # Skill: notificaciones
 
-[← temario](README.md) · referencia: `docs/050-Plugins/110-Notificaciones.md`
+[[transversales/der/skills/README|← temario]] · referencia: `docs/050-Plugins/110-Notificaciones.md`
 
 ## Cuando usarla
 

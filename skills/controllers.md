@@ -1,6 +1,12 @@
+---
+title: "Skill: controllers (client fetch y server SQL)"
+tags: [der, skills]
+aliases: [controllers]
+---
+
 # Skill: controllers (client fetch y server SQL)
 
-[← temario](README.md) · referencia: `docs/030-Controllers/`
+[[transversales/der/skills/README|← temario]] · referencia: `docs/030-Controllers/`
 
 ## API común
 

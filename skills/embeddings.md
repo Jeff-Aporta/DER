@@ -1,6 +1,12 @@
+---
+title: "Skill: caché de embeddings (plugin de embeddings)"
+tags: [der, skills]
+aliases: [embeddings]
+---
+
 # Skill: caché de embeddings (plugin de embeddings)
 
-[← temario](README.md) · general: [plugins.md](plugins.md) · referencia: `docs/050-Plugins/020-Embeddings.md` · `cfg` completo: `README.md`
+[[transversales/der/skills/README|← temario]] · general: [[transversales/der/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/020-Embeddings.md` · `cfg` completo: `README.md`
 
 ## Armar
 

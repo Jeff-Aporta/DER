@@ -1,6 +1,12 @@
+---
+title: "Skill: cdn (compartir carpetas por HTTP)"
+tags: [der, skills]
+aliases: [cdn]
+---
+
 # Skill: cdn (compartir carpetas por HTTP)
 
-[← temario](README.md) · general: [plugins.md](plugins.md) · referencia: `docs/050-Plugins/230-CDN.md`
+[[transversales/der/skills/README|← temario]] · general: [[transversales/der/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/230-CDN.md`
 
 ## Qué es
 

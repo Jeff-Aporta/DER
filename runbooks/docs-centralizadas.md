@@ -19,14 +19,25 @@ disparadores:
 
 ## Rutas por equipo
 
+> `<BAUL>` es la carpeta del baul de trabajo: en el PC, la carpeta `VPS` del disco `D:`; en el VPS, `/root/work`.
+> Un proyecto nunca escribe la ruta absoluta de la maquina: se escribe `<BAUL>` (lo vigila `tests/arch/hermeticidad.test.mjs`).
+
 | Cosa | PC | VPS |
 |---|---|---|
+<<<<<<< HEAD
 | Repo de la app | `<raiz-local>\transversales\<repo>` | `/root/work/transversales/<repo>` |
+=======
+| Repo de la app | `<BAUL>/transversales/<repo>` | `/root/work/transversales/<repo>` |
+>>>>>>> c37f6b6 (dsh-agentes(vps1): docs-obsidian-baul)
 | Documentación | `<repo>/docs/` | `<repo>/docs/` |
 | Visor único | `<repo>/docs/index.html` | `<repo>/docs/index.html` |
 | Generadores | `<repo>/tools/` | `<repo>/tools/` |
 | Adjuntos (SVG) | `<repo>/docs/999-Adjuntos/` | `<repo>/docs/999-Adjuntos/` |
+<<<<<<< HEAD
 | Kit de diagramas (iswc) | `<raiz-local>\transversales\iswc-base` + `iswc-diagrams` | `/root/work/transversales/iswc-base` + `iswc-diagrams` |
+=======
+| Kit de diagramas (iswc) | `<BAUL>/transversales/iswc-base` + `iswc-diagrams` | `/root/work/transversales/iswc-base` + `iswc-diagrams` |
+>>>>>>> c37f6b6 (dsh-agentes(vps1): docs-obsidian-baul)
 
 ## Reglas que no se rompen
 

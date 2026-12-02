@@ -1,6 +1,12 @@
+---
+title: "Skill: url (el acortador de URLs)"
+tags: [der, skills]
+aliases: [url]
+---
+
 # Skill: url (el acortador de URLs)
 
-[← temario](README.md) · general: [plugins.md](plugins.md) · referencia: `docs/050-Plugins/240-URL.md`
+[[transversales/der/skills/README|← temario]] · general: [[transversales/der/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/240-URL.md`
 
 ## Qué es
 

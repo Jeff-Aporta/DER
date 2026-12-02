@@ -1,6 +1,12 @@
+---
+title: "Skill: calificaciones"
+tags: [der, skills]
+aliases: [calificaciones]
+---
+
 # Skill: calificaciones
 
-[← temario](README.md) · referencia: `docs/050-Plugins/090-Calificaciones-y-reacciones.md`
+[[transversales/der/skills/README|← temario]] · referencia: `docs/050-Plugins/090-Calificaciones-y-reacciones.md`
 
 ## Qué es
 

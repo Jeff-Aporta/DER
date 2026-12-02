@@ -1,3 +1,9 @@
+---
+title: Skills de DER — temario para agentes
+tags: [der, skills]
+aliases: [README, readme]
+---
+
 # Skills de DER — temario para agentes
 
 > Punto de entrada de las **skills**: guías cortas, con ejemplos, para que un agente consuma o modifique DER sin leer el código. Cada archivo de `src/` enlaza esta skill general y la particular de su tema por CDN. URL base: `https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/`. La referencia completa está en `docs/` y el WHAT en `specs/`.
@@ -5,8 +11,8 @@
 ## Cómo usar este temario
 
 1. Lee primero la skill del tema por el que entraste (la "particular" que enlaza el archivo).
-2. Si vas a consumir DER desde otro proyecto, lee además [consumo-cdn.md](consumo-cdn.md).
-3. Si vas a modificar DER, lee [estilo.md](estilo.md) antes de tocar nada.
+2. Si vas a consumir DER desde otro proyecto, lee además [[consumo-cdn|consumo-cdn.md]].
+3. Si vas a modificar DER, lee [[estilo|estilo.md]] antes de tocar nada.
 
 ## Índice
 

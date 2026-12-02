@@ -1,6 +1,12 @@
+---
+title: "Skill: permisos (RBAC: roles, acciones y matriz en la base)"
+tags: [der, skills]
+aliases: [permisos]
+---
+
 # Skill: permisos (RBAC: roles, acciones y matriz en la base)
 
-[← temario](README.md) · general: [plugins.md](plugins.md) · referencia: `docs/050-Plugins/180-Permisos.md`
+[[transversales/der/skills/README|← temario]] · general: [[transversales/der/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/180-Permisos.md`
 
 ## Que es
 

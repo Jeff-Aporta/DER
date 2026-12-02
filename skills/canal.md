@@ -1,6 +1,12 @@
+---
+title: "Skill: canal de bots"
+tags: [der, skills]
+aliases: [canal]
+---
+
 # Skill: canal de bots
 
-[← temario](README.md) · referencia: `docs/050-Plugins/100-Canal.md`
+[[transversales/der/skills/README|← temario]] · referencia: `docs/050-Plugins/100-Canal.md`
 
 ## Los dos plugins de canal
 

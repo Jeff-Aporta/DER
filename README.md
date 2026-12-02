@@ -1,11 +1,17 @@
+---
+title: DER
+tags: [der, raiz]
+aliases: [README, readme]
+---
+
 # DER
 
 Schemas JSON → POJOs tipados (Zod) → controllers REST compartidos entre el client (fetch) y el server
 (SQL agnóstico: PostgreSQL / PGlite / SQLite / MySQL / MSSQL), con plugins de seguridad como JSON. Deno primero, sin build, consumible por CDN.
 
-**Documentación (punto de entrada, también para agentes LLM): [docs/README.md](docs/README.md)**
+**Documentación (punto de entrada, también para agentes LLM): [[transversales/der/docs/README|docs/README.md]]**
 **Visor único de toda la documentación (árbol, búsqueda e índice de cada hoja): [docs/index.html](docs/index.html)**
-**Specs fundación (el WHAT desde el que se reconstruye `src/`): [specs/FOUNDATION.md](specs/FOUNDATION.md)**
+**Specs fundación (el WHAT desde el que se reconstruye `src/`): [[transversales/der/specs/FOUNDATION|specs/FOUNDATION.md]]**
 
 Toda la documentación vive centralizada en `docs/` (hojas `.md` en carpetas numeradas, frontmatter Obsidian y
 wikilinks). En `src/` solo hay código: la hoja de cada plugin está en `docs/050-Plugins/<plugin>.md` y su
@@ -30,11 +36,11 @@ const archivos = createServer(archivosServer, { db, cfg: { secret: "env:JWT_SECR
 const errores = createServer(erroresServer, { db, cfg: { secret: "env:JWT_SECRET", codigo: "env:ERRORES_CODIGO" }, services: { archivos, penalizaciones: multas, llm, enlaces } });
 ```
 
-Detalle en `docs/050-Plugins/` y en las skills [errores](skills/errores.md), [archivos](skills/archivos.md) y [penalizaciones](skills/penalizaciones.md).
+Detalle en `docs/050-Plugins/` y en las skills [[transversales/der/skills/errores|errores]], [[archivos|archivos]] y [[penalizaciones|penalizaciones]].
 
 ## Plugin de embeddings
 
-Caché declarativa de embeddings: el estándar de DER para buscar por significado. Optimiza todo el sistema (un texto conocido no vuelve a llamar al modelo) y se depura con los mismos JSON de DER, sin SQL. Referencia completa: [docs/050-Plugins/020-Embeddings.md](docs/050-Plugins/020-Embeddings.md) · skill: [skills/embeddings.md](skills/embeddings.md).
+Caché declarativa de embeddings: el estándar de DER para buscar por significado. Optimiza todo el sistema (un texto conocido no vuelve a llamar al modelo) y se depura con los mismos JSON de DER, sin SQL. Referencia completa: [[020-Embeddings|docs/050-Plugins/020-Embeddings.md]] · skill: [[embeddings|skills/embeddings.md]].
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";

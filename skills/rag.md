@@ -1,6 +1,12 @@
+---
+title: "Skill: rag (el índice compartido de recuperación)"
+tags: [der, skills]
+aliases: [rag]
+---
+
 # Skill: rag (el índice compartido de recuperación)
 
-[← temario](README.md) · general: [plugins.md](plugins.md) · referencia: `docs/050-Plugins/250-RAG.md`
+[[transversales/der/skills/README|← temario]] · general: [[transversales/der/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/250-RAG.md`
 
 ## Qué es
 

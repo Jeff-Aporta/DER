@@ -1,6 +1,12 @@
+---
+title: "Skill: entidad usuarios (plugin de identidad)"
+tags: [der, skills]
+aliases: [identity]
+---
+
 # Skill: entidad `usuarios` (plugin de identidad)
 
-[← temario](README.md) · general: [plugins.md](plugins.md) · referencia: `docs/050-Plugins/010-Seguridad.md`
+[[transversales/der/skills/README|← temario]] · general: [[transversales/der/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/010-Seguridad.md`
 
 ## Entidades
 
