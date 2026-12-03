@@ -1,10 +1,11 @@
 ---
 title: Modelo de datos de los plugins
 Estado: vigente
-Autor:
+Autor: 
 tags: [plugins, diagramas, der, auditoria, seguridad, embeddings]
 aliases: [Modelo-de-datos, modelo-de-datos]
 ---
+
 # Modelo de datos de los plugins
 
 ## Relaciones
