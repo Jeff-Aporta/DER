@@ -38,7 +38,7 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `ops_errores` | `errores.error` | `error` | `errores` | `ierror`, `titulo`, `descripcion`, `transcripcion`, `severidad`, `estado`, `ruta`, `url`, `html`, `contexto`, `atendido_por`, `ftoma`, `avance`, `atendido`, `solicitud`, `solicitado_por`, `propietario_tipo`, `propietario`, `apporigin`, `iporigin`, `fhcre`, `fhmod` |
+| `ops_errores` | `errores.error` | `error` | `errores` | `ierror`, `titulo`, `descripcion`, `transcripcion`, `tipo`, `severidad`, `estado`, `ruta`, `url`, `html`, `contexto`, `huella`, `repeticiones`, `atendido_por`, `ftoma`, `avance`, `atendido`, `solicitud`, `solicitado_por`, `propietario_tipo`, `propietario`, `apporigin`, `iporigin`, `fhcre`, `fhmod` |
 
 ## Rutas
 
