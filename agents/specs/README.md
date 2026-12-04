@@ -42,3 +42,4 @@ Las specs de DER vivían en la raíz del repo (carpeta `specs` y su subcarpeta `
 | `agents/specs/` | el QUÉ: comportamiento, contratos, criterios de aceptación |
 | `agents/runbooks/` | el CÓMO: encargos repetibles, paso a paso |
 | `agents/scripts/` | las herramientas: escaneos, verificadores, pins |
+| `agents/skills/` | el temario: una skill corta por plugin o tema, con lo que hay que saber antes de tocarlo |

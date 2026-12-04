@@ -38,3 +38,4 @@ Los scripts de DER ya vivían en `tools/` (raíz). **No se mueven**: se enlazan 
 | `agents/specs/` | el QUÉ: comportamiento, contratos, criterios de aceptación |
 | `agents/runbooks/` | el CÓMO: encargos repetibles, paso a paso |
 | `agents/scripts/` | las herramientas: escaneos, verificadores, pins |
+| `agents/skills/` | el temario: una skill corta por plugin o tema, con lo que hay que saber antes de tocarlo |

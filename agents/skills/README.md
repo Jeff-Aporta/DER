@@ -46,6 +46,15 @@ aliases: [README, readme]
 | RAG (índice compartido de recuperación) | [rag.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/rag.md) | documentos tipados (preferencias, interacciones) que un asistente recupera por significado |
 | Estilo y reglas para modificar DER | [estilo.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/estilo.md) | vas a editar `src/`, `tests/`, `docs/` o `agents/specs/` |
 
+## Las otras carpetas de `agents/`
+
+| Carpeta | Qué va ahí |
+|---|---|
+| `agents/specs/` | el QUÉ: comportamiento, contratos, criterios de aceptación |
+| `agents/runbooks/` | el CÓMO: encargos repetibles, paso a paso |
+| `agents/scripts/` | las herramientas: escaneos, verificadores, pins |
+| `agents/skills/` | el temario: una skill corta por plugin o tema, con lo que hay que saber antes de tocarlo |
+
 ## Mapa archivo → skill particular
 
 | Carpeta de `src/` | Skill particular |
