@@ -12,8 +12,8 @@
  * servicios.vincular("llm", llm);
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/plugins.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { servicios } from "@Jeff-Aporta/DER/src/03-plugins/common/servicios.ts";
 import type { EntradaLlm, ImagenEntrada, MensajeEntrada, ProveedorLlm, ProveedorLlmDef, ReglaEntrada } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";

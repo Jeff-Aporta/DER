@@ -4,8 +4,8 @@
  * El servidor valida lo que llega con estos esquemas y el cliente valida lo que recibe: si alguien cambia el
  * contrato en un lado, el otro lo rechaza en vez de romperse en silencio.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/plugins.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { z } from "zod";
 import { FILTROS, TIPOS_AVISO, TIPOS_PETICION } from "@Jeff-Aporta/DER/src/03-plugins/sis-websocket/protocolo.ts";

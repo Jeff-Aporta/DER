@@ -157,7 +157,7 @@ Deno.test("arch: cada plugin es JSON: schemas.ts, index.ts (transversal) y serve
   for (const f of ["crypto.ts", "device.ts"]) await Deno.stat(new URL(`src/03-plugins/common/${f}`, ROOT));
 });
 
-Deno.test("arch: ninguna carpeta de src/, tests/ ni specs/ tiene menos de dos elementos (estructura plana)", async () => {
+Deno.test("arch: ninguna carpeta de src/, tests/ ni agents/specs/ tiene menos de dos elementos (estructura plana)", async () => {
   const pocos: string[] = [];
   const walk = async (dir: URL, rel: string) => {
     const names: string[] = [];
@@ -167,17 +167,17 @@ Deno.test("arch: ninguna carpeta de src/, tests/ ni specs/ tiene menos de dos el
     }
     if (names.length < 2) pocos.push(`${rel} (${names.length})`);
   };
-  for (const top of ["src/", "tests/", "specs/"]) await walk(new URL(top, ROOT), top);
+  for (const top of ["src/", "tests/", "agents/specs/"]) await walk(new URL(top, ROOT), top);
   assertEquals(pocos, []);
 });
 
 Deno.test("specs: cada spec del mapa de FOUNDATION existe, tiene IDs [W-*] y ningún ID se repite", async () => {
-  const foundation = await read("specs/FOUNDATION.md");
+  const foundation = await read("agents/specs/FOUNDATION.md");
   // El mapa se escribe en formato Obsidian: las specs se enlazan con wikilinks
   // (`[[10-objetos|foundation/10-objetos]]`). Se aceptan tambien los enlaces markdown.
-  // Lo que se comprueba es el QUÉ: que el mapa apunte a las specs de `specs/foundation/`.
+  // Lo que se comprueba es el QUÉ: que el mapa apunte a las specs de `agents/specs/foundation/`.
   const enFundacion = new Set(
-    [...Deno.readDirSync(new URL("specs/foundation/", ROOT))]
+    [...Deno.readDirSync(new URL("agents/specs/foundation/", ROOT))]
       .filter((e) => e.isFile && e.name.endsWith(".md"))
       .map((e) => e.name),
   );
@@ -196,7 +196,7 @@ Deno.test("specs: cada spec del mapa de FOUNDATION existe, tiene IDs [W-*] y nin
   assert(mapa.length >= 6, "el mapa de FOUNDATION.md debe listar las specs");
   const vistos = new Map<string, string>();
   const dup: string[] = [];
-  for (const rel of ["specs/FOUNDATION.md", ...mapa.map((p) => `specs/${p}`)]) {
+  for (const rel of ["agents/specs/FOUNDATION.md", ...mapa.map((p) => `agents/specs/${p}`)]) {
     const text = await read(rel);
     const ids = [...text.matchAll(/\[(W|HW|HS)-[A-Z]+-\d+\]/g)].map((m) => m[0]);
     assert(ids.some((id) => id.startsWith("[W-")), `${rel} sin requisitos [W-*]`);
@@ -212,7 +212,7 @@ Deno.test("specs: cada spec del mapa de FOUNDATION existe, tiene IDs [W-*] y nin
     }
   }
   assertEquals(dup, []);
-  await Deno.stat(new URL("specs/W2H.md", ROOT));
+  await Deno.stat(new URL("agents/specs/W2H.md", ROOT));
 });
 
 Deno.test("arch: sin private/protected con nombre (los miembros privados usan #) salvo los abstractos del contrato", async () => {
@@ -227,7 +227,7 @@ Deno.test("arch: sin private/protected con nombre (los miembros privados usan #)
 });
 
 Deno.test("skills: cada archivo de src/ enlaza por CDN la skill general y la particular de su carpeta", async () => {
-  const BASE = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/";
+  const BASE = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/";
   const particular = (f: string) => f.startsWith("src/03-plugins/id-identity/") ? "identity.md" : f.startsWith("src/03-plugins/id-permisos/") ? "permisos.md" : f.startsWith("src/03-plugins/dat-embeddings/") ? "embeddings.md" : f.startsWith("src/03-plugins/dat-archivos/") ? "archivos.md" : f.startsWith("src/03-plugins/dat-cdn/") ? "cdn.md" : f.startsWith("src/03-plugins/dat-url/") ? "url.md" : f.startsWith("src/03-plugins/dat-rag/") ? "rag.md" : f.startsWith("src/03-plugins/ops-errores/") ? "errores.md" : f.startsWith("src/03-plugins/ops-reportes/") ? "reportes.md" : f.startsWith("src/03-plugins/ops-penalizaciones/") ? "penalizaciones.md" : f.startsWith("src/03-plugins/ops-tks/") ? "tks.md" : f.startsWith("src/03-plugins/com-mensajes/") ? "mensajes.md" : f.startsWith("src/03-plugins/com-calificaciones/") ? "calificaciones.md" : f.startsWith("src/03-plugins/com-reacciones/") ? "reacciones.md" : f.startsWith("src/03-plugins/com-canal/") || f.startsWith("src/03-plugins/com-canal-vps/") ? "canal.md" : f.startsWith("src/03-plugins/com-notificaciones/") ? "notificaciones.md" : f.startsWith("src/03-plugins/com-atencion/") ? "atencion.md" : f.startsWith("src/03-plugins/pag-pagos/") ? "pagos.md" : f.startsWith("src/03-plugins/sis-apps/") ? "apps.md" : f.startsWith("src/03-plugins/sis-voz/") ? "voz.md" : f.startsWith("src/03-plugins/sis-websocket/") ? "plugins.md" : f.startsWith("src/03-plugins/common/almacen-disco.ts") ? "archivos.md" : f.startsWith("src/03-plugins/") ? "plugins.md" : f.startsWith("src/02-controllers/contratos/") ? "contratos.md" : f.startsWith("src/02-controllers/server/") ? "servidor.md" : f.startsWith("src/02-controllers/") ? "controllers.md" : "objetos.md";
   const bad: string[] = [];
   for (const f of SRC) {
@@ -236,10 +236,10 @@ Deno.test("skills: cada archivo de src/ enlaza por CDN la skill general y la par
     if (!head.includes(`${BASE}${particular(f)}`)) bad.push(`${f}: sin skill particular ${particular(f)}`);
   }
   assertEquals(bad, []);
-  const index = await read("skills/README.md");
+  const index = await read("agents/skills/README.md");
   for (const s of ["consumo-cdn", "objetos", "controllers", "servidor", "plugins", "identity", "permisos", "apps", "pagos", "contratos", "embeddings", "archivos", "errores", "penalizaciones", "tks", "mensajes", "calificaciones", "reacciones", "notificaciones", "atencion", "reportes", "canal", "cdn", "url", "rag", "estilo"]) {
-    assert(index.includes(`${BASE}${s}.md`), `skills/README.md no enlaza ${s}.md por CDN`);
-    await Deno.stat(new URL(`skills/${s}.md`, ROOT));
+    assert(index.includes(`${BASE}${s}.md`), `agents/skills/README.md no enlaza ${s}.md por CDN`);
+    await Deno.stat(new URL(`agents/skills/${s}.md`, ROOT));
   }
 });
 

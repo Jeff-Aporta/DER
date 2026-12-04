@@ -2,8 +2,8 @@
  * Tipos y Zod del plugin del canal propio (el que vive en el VPS con su SQLite): los mismos campos que el Worker
  * `estudio-canal` usaba en D1, para que los bots no cambien ni una linea.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/canal.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/canal.md
  */
 import { z } from "zod";
 import { TIPOS_MENSAJE } from "@Jeff-Aporta/DER/src/03-plugins/com-canal-vps/protocolo.ts";

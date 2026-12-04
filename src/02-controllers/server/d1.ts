@@ -10,8 +10,8 @@
  * `syncSchema()` para agregar columnas a tablas existentes) ignora las tablas internas `_cf_*` de D1, cuyo
  * `pragma_table_info` responde `SQLITE_AUTH`. Lo demás es idéntico a SQLite.
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/servidor.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import { type CompiledQuery, type DatabaseConnection, type DatabaseIntrospector, type DatabaseMetadata, type Dialect, type Driver, type Kysely, type QueryResult, type SchemaMetadata, sql, SqliteAdapter, SqliteQueryCompiler, type TableMetadata } from "kysely";
 import { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";

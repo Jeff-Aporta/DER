@@ -2,8 +2,8 @@
  * Motores incluidos: `postgres` (PG y PGlite), `sqlite` (node:sqlite, better-sqlite3, sqlite3), `mysql` (mysql2) y
  * `mssql` (tedious). El contrato `Engine` está en `./schemas.ts`; el ServerController arma la consulta sólo con estas
  * primitivas y Kysely compila la sintaxis y los parámetros. Un motor nuevo es otra constante aquí.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/servidor.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import { type Kysely, type RawBuilder, sql } from "kysely";
 import type { ColumnDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

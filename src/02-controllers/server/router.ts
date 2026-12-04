@@ -13,8 +13,8 @@
  * request saca su sesión (`ctx.session`, `ctx.state.session`); una ruta `protected` exige sesión válida y, si además
  * evalúa `permissions`, consulta `permissions(sesión, acción, entidad)`; el valor efectivo viaja en `ctx.state.permiso`.
  * Los plugins (`createServer`) aportan sus puertas; entran al registro sólo donde el consumidor no definió la suya.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/servidor.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import { encodeEvent, TextChannel } from "@Jeff-Aporta/DER/src/00-common/sse.ts";
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";

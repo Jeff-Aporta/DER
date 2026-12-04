@@ -4,8 +4,8 @@
  * entidad; prefijo singular/plural/ninguno, Zod del body en el cliente), el token de sesión (`token`, `setToken`, `headers()`)
  * y las `ops` de cada path como métodos con `this` = el plugin. Nunca se exponen clases: los pojos salen de
  * `plugin.controllers.x.pojo(content?)`.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/controllers.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ClientPlugin, ClientPluginConfig, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

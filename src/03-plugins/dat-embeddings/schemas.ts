@@ -1,8 +1,8 @@
 /**
  * schemas.ts (plugin de embeddings) — tipos (uno por línea) y contratos Zod compartidos por client y server. Sólo `zod`.
  * Las reglas de purga son datos: identificadores con forma validada aquí y contra las entidades en `rules.ts`; nunca SQL libre.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/embeddings.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
 import { z } from "zod";
 

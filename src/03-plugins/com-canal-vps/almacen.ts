@@ -4,8 +4,8 @@
  * El plugin no sabe de donde sale el almacen: lo inyecta el servicio (`cfg.almacen`). Asi el transversal no depende
  * del sistema de ficheros y el servicio decide (en el VPS, una carpeta).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/canal.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/canal.md
  */
 import { firmarHmac, verificarHmac } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
 import { PREFIJO_ARCHIVOS } from "@Jeff-Aporta/DER/src/03-plugins/com-canal-vps/protocolo.ts";

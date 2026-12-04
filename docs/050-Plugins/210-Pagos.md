@@ -194,7 +194,7 @@ const mio = await pg.consultaIntento(intento.referencia);
 El CRM (y cualquier consumidor) usa este plugin por CDN, con un **SHA de 40 hex** fijado en su `deno.json` (nunca
 `@main`). Cuando cambia el contrato (columnas, rutas, verbos, hook o el mapa canonico) hay que **subir el pin** al SHA del
 commit de DER que trae el cambio: el detalle de que cambio y que hay que revisar del lado del CRM esta en la skill
-`skills/pagos.md` (seccion "El pin en api-crm").
+`agents/skills/pagos.md` (seccion "El pin en api-crm").
 
 ## Pruebas
 

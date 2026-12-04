@@ -28,8 +28,8 @@
  *   p.get(query)           JSON con sólo lo marcado (estructura desde la raíz)
  *   p.replace(obj)         reemplazo directo de todo el contenido
  * Una columna `json` SIN `zod` no tiene molde: cualquier acción la reemplaza completa (replace directo).
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/objetos.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 import { CASTS, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { schemaMeta } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";

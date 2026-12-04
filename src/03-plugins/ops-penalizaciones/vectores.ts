@@ -1,7 +1,7 @@
 /**
  * Cálculo puro de las penalizaciones: qué vector decide y cuántos minutos tocan. Sin base de datos, para probarlo solo.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/penalizaciones.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/penalizaciones.md
  */
 import type { PenalizacionesConfig, VectorActivo, Veredicto } from "@Jeff-Aporta/DER/src/03-plugins/ops-penalizaciones/schemas.ts";
 

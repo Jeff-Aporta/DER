@@ -78,8 +78,8 @@ export function frontmatterNormalizado(meta: Map<string, string>, ruta: string):
  */
 export function wikilinks(cuerpo: string): string {
   return cuerpo.replace(/\[([^\]]*)\]\((?!https?:|mailto:)([^)\s]+\.md)(#[^)\s]*)?\)/g, (m: string, texto: string, destino: string, ancla = "") => {
-    // Solo hojas de `docs/`: nada que salga de la carpeta (`../`, `skills/`, etc.).
-    if (destino.startsWith("../") || destino.includes("/skills/") || destino.startsWith("skills/")) return m;
+    // Solo hojas de `docs/`: nada que salga de la carpeta (`../`, `agents/skills/`, etc.).
+    if (destino.startsWith("../") || destino.includes("/agents/skills/") || destino.startsWith("agents/skills/")) return m;
     const hoja = destino.split("/").pop() ?? destino;
     const base = hoja.replace(/\.md$/, "");
     // La etiqueta: el texto del enlace; si era una ruta, el nombre corto de la hoja.

@@ -9,7 +9,7 @@ aliases: [Notificaciones, notificaciones]
 # Notificaciones
 
 Plugin para avisar a un usuario (o a todos) y llevar la cuenta de lo que no ha leído. Guía corta y ejemplos en la
-skill [[notificaciones|skills/notificaciones.md]].
+skill [[notificaciones|agents/skills/notificaciones.md]].
 
 ## Modelo
 

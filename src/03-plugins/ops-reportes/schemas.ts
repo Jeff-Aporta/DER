@@ -5,8 +5,8 @@
  * `errores` (bugs de la app: la fila se borra al resolver), un reporte se CIERRA (`aplicada` o `descartada`) y se
  * conserva con quién lo aplicó, para alimentar la mejora del asistente por empresa y por ámbito (bot, canal…).
  * Aislamiento por `iempresa`; la sesión y el rol los aporta el consumidor con `services.contexto`.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/reportes.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reportes.md
  */
 import { z } from "zod";
 import type { FilaAutor, FilaCreada, FilaEmpresa, FilaId } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

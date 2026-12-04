@@ -12,8 +12,8 @@
  * lecturas sueltas no esperan. Una transacción que no se cierra en `txTimeoutMs` se revierte sola. Sin firma válida dentro
  * de `ventanaMs` no se ejecuta nada.
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/servidor.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";

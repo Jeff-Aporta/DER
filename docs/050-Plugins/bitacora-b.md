@@ -8,7 +8,7 @@ aliases: [bitacora-b]
 
 # Entrada para la Bitácora del plan maestro (secciones B, C, E y F)
 
-> **OJO**: esta es la entrada para la «Bitácora» del plan maestro (`specs/der-refactor-plan.md`, en la carpeta de
+> **OJO**: esta es la entrada para la «Bitácora» del plan maestro (`agents/specs/der-refactor-plan.md`, en la carpeta de
 > especificaciones del VPS). **No se pudo escribir ahí directamente**: el sandbox de esta sesión sólo deja escribir dentro de la
 > carpeta de trabajo (este repo) y la ampliación de permisos se rechazó. Quien orchestre pega este bloque bajo
 > `## Bitácora` del plan.
@@ -52,8 +52,8 @@ aliases: [bitacora-b]
 >      (`deno task docs:frontmatter`, que normaliza el frontmatter Obsidian de todas las hojas).
 >      **Prueba de la plantilla**: `tests/arch/docs-plugins.test.ts` (falla si un plugin no cumple la
 >      plantilla, si queda documentación en `src/`, si el visor no lista todas las hojas o si le falta su ER).
->      El patrón de **compartir por endpoint** (`/cdn/`) queda documentado en `skills/plugins.md` y en
->      `skills/consumo-cdn.md`.
+>      El patrón de **compartir por endpoint** (`/cdn/`) queda documentado en `agents/skills/plugins.md` y en
+>      `agents/skills/consumo-cdn.md`.
 >   7. **Tabla de pines** (`docs/050-Plugins/pines.md`): `crm/api-crm` (`2b2bae6e…`), `peon/api-peon` (`5f73804f…`),
 >      `whatsapp-bot` (`445e10dd…`), `cocontable/api-cocontable` (`2b2bae6e…`), `avatar/api-avatar` (`22eaf81a…`),
 >      `avatar/frontend-avatar` (`2b2bae6e…`) y el lab `labs/megaretail` (`dd6d4b73…`), con lo que rompe y qué hay que
@@ -69,10 +69,10 @@ aliases: [bitacora-b]
 >      visitas; formato público `sitio.com#u-<código>`; `GET url/{codigo}` resuelve (302 / 410 anulado o vencido / 404),
 >      `POST url/{codigo}/anular` mata un enlace y `POST urls/anular` mata los de un `origin`+`idorigin` menos el
 >      vigente (evita el pago doble). Pruebas: `tests/plugins/cdn-url.test.ts`.
->   10. **Documentación y skills al día**: nombres de tabla con prefijo en `docs/050-Plugins/*.md`, `skills/*.md`,
->      `docs/README.md`, `README.md` y `specs/foundation/50-plugins.md` (el bloque de permisos reescrito con el modelo
+>   10. **Documentación y skills al día**: nombres de tabla con prefijo en `docs/050-Plugins/*.md`, `agents/skills/*.md`,
+>      `docs/README.md`, `README.md` y `agents/specs/foundation/50-plugins.md` (el bloque de permisos reescrito con el modelo
 >      actual y los bloques de WhatsApp y CRM marcados como «salieron de DER»); la frontera transversal/particular, con
->      ejemplos, en `skills/plugins.md`.
+>      ejemplos, en `agents/skills/plugins.md`.
 >   - **Pendiente (no es de esta sección)**: la sección **H** (`rag` + prefijos de tipo y enlaces de un solo uso en
 >     `url`) es del agente `der-rag`; los **SVG** de los diagramas hay que regenerarlos con
 >     `deno task docs:plugins:svg` (hace falta red); y las **pruebas no se pudieron correr** en este entorno (sin shell:

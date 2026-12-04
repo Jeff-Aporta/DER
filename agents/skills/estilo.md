@@ -1,0 +1,49 @@
+---
+title: "Skill: estilo y reglas para modificar DER"
+tags: [der, skills]
+aliases: [estilo]
+---
+
+# Skill: estilo y reglas para modificar DER
+
+[[transversales/der/agents/skills/README|← temario]] · lo vigila `tests/arch/arch.test.ts`; el WHAT vive en `agents/specs/` (mantenlo con `agents/specs/W2H.md`)
+
+## Antes de tocar código
+
+1. Ubica el WHAT en `agents/specs/FOUNDATION.md` (mapa) y la hoja de `docs/` del tema.
+2. Cambia código + tests + docs + specs en el mismo commit.
+3. `deno task check`, `deno lint`, `deno task test` en verde. Un test rojo se arregla, nunca se salta.
+
+## Reglas de forma (todas con guardián)
+
+- Tipos solo en `schemas.ts`, con `type` (nunca `interface`) y **cada tipo en una línea**. Constantes Zod `Z…` también solo ahí.
+- **Un import por línea** (nada de `import {` multilínea); internos por `@Jeff-Aporta/DER/…` con `.ts`; iswc por `@Jeff-Aporta/wc-*` fijado a SHA; nunca URLs directas.
+- Barrels `index.ts`; carpetas kebab-case; ninguna carpeta de `src/`, `tests/` o `agents/specs/` con menos de dos elementos.
+- Miembros privados con `#`; `protected` solo para el contrato abstracto base→hijos.
+- **JSDoc en todo lo exportado y en todo método público** (una línea basta, con el "para qué" y el caso borde).
+- Cada archivo de `src/` enlaza por CDN la skill general y su skill particular.
+- Una sentencia por línea; sin funciones de una línea que solo deleguen; aplanar antes que ramificar.
+- Plugins como JSON (`PluginDef` en `index.ts`, `Obj.insert` en `server.ts`); `irregularPaths` para lo que no es de una entidad, `paths` dentro de la entidad; `exposed` y `administrable` con el `false` explícito (su defecto es `true`).
+- **Banderas por constante**: las propiedades booleanas que se activan se importan de `src/00-common/banderas.ts` (`pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`) y se usan con la propiedad abreviada (`{ type: "string", pk, listar }`). Nunca `true` a mano en una definición.
+- **Lo que vale `false` no se escribe** si el defecto del sistema es `false`; sólo si el defecto es `true` (p. ej. `nullable: false`). `nullable: true` no se escribe nunca: es el defecto.
+- **El listado lo marca cada columna** con `listar` (no hay `listColumns`): orden = orden de declaración; `orden` (posición, desde 1) sólo donde haga falta mover una columna.
+- **Tipos base**: lo que se repite (id, fechas, empresa, autor, origen, evento) se hereda de los tipos base de `src/00-common/schemas.ts` (`FilaId`, `FilaCreada`, `FilaFechas`, `FilaEmpresa`, `FilaAutor`, `FilaOrigen`, `FilaEvento<S>`) con `type X = Base & { … }` en una línea.
+- POJOs indirectos (`controller.pojo`, `registry.pojo`); nunca exportar clases desde un plugin.
+- Capas hacia abajo (`00-common ← 01-objects ← 02-controllers ← 03-plugins`), client ⟂ server, dependencias por archivo.
+
+## Dónde va cada cosa
+
+| Cambio | Archivos |
+|---|---|
+| tipo nuevo transversal | `src/00-common/schemas.ts` |
+| tipo que depende de Kysely | `src/02-controllers/server/schemas.ts` |
+| motor nuevo | constante en `server/engines.ts` + fábrica `server/<motor>.ts` + `ALLOWED` del guardián + `tests/server/engines.test.ts` |
+| plugin nuevo | `src/03-plugins/<plugin>/{schemas,index,server}.ts` + exportes en `03-plugins/index.ts` y `client.ts` + skill `agents/skills/<plugin>.md` |
+|ER de un plugin | `tools/er-diagramas.ts` (`deno task er:diagramas`): fuente en `docs/999-Adjuntos/er/fuentes/<plugin>.json` (con `attrs: { "diagram-style": "paradigm" }`) y SVG en `docs/999-Adjuntos/er/<plugin>.svg`; la hoja lo incrusta con `![[er/<plugin>.svg]]` |
+| hoja de un plugin | `docs/050-Plugins/<plugin>.md` (frontmatter Obsidian `title`/`tags`/`aliases`, wikilinks `[[hoja]]`); se GENERA con `deno task docs:plugins` y el frontmatter de todas las hojas se normaliza con `deno task docs:frontmatter`. En `src/` NO hay documentación: solo el mapa `src/03-plugins/README.md` |
+| diagrama de los docs | fuente en `docs/999-Adjuntos/010-Diagramas/fuentes/<slug>.json` (con `attrs: { "diagram-style": "paradigm" }` y sin título interno: la leyenda de la figura lo nombra), `deno task diagramas:svg` y en la hoja `[![Alt](../999-Adjuntos/010-Diagramas/<slug>.svg)](../999-Adjuntos/010-Diagramas/<slug>.svg)`. `iswc-state-diagram` no admite ese estilo y sale negro en SVG: usa flowchart |
+| regla de negocio | spec `[W-*]` nuevo + test que la describe |
+
+## Nomenclatura
+
+`UsuarioSchema` / `Usuario` / `UsuarioEntity` / `usuarios` (controller). Tablas con prefijo de dominio (`id_*`, `com_*`, `pag_*`, `ops_*`, `dat_*`, `sis_*`) y la carpeta del plugin con el mismo (`id-identity`, `com-mensajes`…). Nombres de entidad `dominio.entidad`. Mensajes de error en español.

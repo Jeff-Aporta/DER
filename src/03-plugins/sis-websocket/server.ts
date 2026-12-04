@@ -10,8 +10,8 @@
  * El transporte se lo entrega el consumidor (Deno: `Deno.upgradeWebSocket`; Workers: `WebSocketPair`): el plugin
  * no sabe de Deno ni de Workers, solo de sockets.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/plugins.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { INTERVALO_LATIDO_MS, MAX_BYTES, MAX_POR_MINUTO, TIMEOUT_SILENCIO_MS, VERSION_PROTOCOLO } from "@Jeff-Aporta/DER/src/03-plugins/sis-websocket/protocolo.ts";
 import { ZAviso, ZPeticion } from "@Jeff-Aporta/DER/src/03-plugins/sis-websocket/schemas.ts";

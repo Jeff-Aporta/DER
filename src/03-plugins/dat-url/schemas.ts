@@ -11,8 +11,8 @@
  * NOTA DEL AUTOR: se pidió «base 36 case sensitive», pero base 36 NO distingue mayúsculas (`a` y `A` son el mismo
  * digito). Por eso el código usa BASE 62 (`0-9a-zA-Z`), que sí es sensible a mayúsculas.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/url.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/url.md
  */
 import { z } from "zod";
 

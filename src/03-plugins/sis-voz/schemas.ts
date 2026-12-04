@@ -6,8 +6,8 @@
  * eso se puede cambiar en cualquier momento desde el panel de administracion y
  * todos los bots (WhatsApp, Telegram, el CRM) usan la misma.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/voz.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md
  */
 import { z } from "zod";
 

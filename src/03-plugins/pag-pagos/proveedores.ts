@@ -13,8 +13,8 @@
  * - `mercadopago`: la cabecera `x-signature` trae `ts=<ts>,v1=<HMAC-SHA256>` del manifiesto
  *   `id:<id>;request-id:<x-request-id>;ts:<ts>;` y el secreto es la parte alfanumerica de la llave en minusculas.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/pagos.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { estadoDe, type ConfigProveedor, type EstadoPago, type IntentoPago, type ProveedorPago, type ResultadoCrearIntento, type ResultadoVerificar, type ResultadoWebhook } from "@Jeff-Aporta/DER/src/03-plugins/pag-pagos/schemas.ts";

@@ -4,8 +4,8 @@
  * repite un usuario y a quién se parece: `perfil` guarda el vector del perfil y `similares` devuelve los N más cercanos por
  * coseno. Se escriben con SQL parametrizado sobre el controller de la base principal (la columna `vector` está oculta).
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/embeddings.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
 import { sql } from "kysely";
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";

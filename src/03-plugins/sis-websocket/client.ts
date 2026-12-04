@@ -9,8 +9,8 @@
  * ws.alRecibir("cambio", (datos) => refrescar());
  * ```
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/plugins.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { ZAviso } from "@Jeff-Aporta/DER/src/03-plugins/sis-websocket/schemas.ts";
 import { MAX_BYTES } from "@Jeff-Aporta/DER/src/03-plugins/sis-websocket/protocolo.ts";

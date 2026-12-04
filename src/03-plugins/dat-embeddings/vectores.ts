@@ -3,8 +3,8 @@
  * decimales y codificación compacta en texto, coseno. Sin dependencias (corre en Workers). La proyección aleatoria se deriva sólo
  * de `semilla` + dimensiones con un PRNG propio (`version` 1): cambiar este algoritmo exige subir `VERSION_PROYECCION`.
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/embeddings.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
 import { b64urlDecode, b64urlEncode } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
 import type { Proyeccion } from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/schemas.ts";

@@ -1,0 +1,84 @@
+---
+title: Skills de DER — temario para agentes
+tags: [der, skills]
+aliases: [README, readme]
+---
+
+# Skills de DER — temario para agentes
+
+> Punto de entrada de las **skills**: guías cortas, con ejemplos, para que un agente consuma o modifique DER sin leer el código. Cada archivo de `src/` enlaza esta skill general y la particular de su tema por CDN. URL base: `https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/`. La referencia completa está en `docs/` y el WHAT en `agents/specs/`.
+
+## Cómo usar este temario
+
+1. Lee primero la skill del tema por el que entraste (la "particular" que enlaza el archivo).
+2. Si vas a consumir DER desde otro proyecto, lee además [[consumo-cdn|consumo-cdn.md]].
+3. Si vas a modificar DER, lee [[estilo|estilo.md]] antes de tocar nada.
+
+## Índice
+
+| Skill | CDN | Léela cuando… |
+|---|---|---|
+| Consumo por CDN y Deno | [consumo-cdn.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/consumo-cdn.md) | vas a importar DER desde una app (import map, entradas, dependencias) |
+| Objetos: schemas, POJOs, registro, query | [objetos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md) | defines entidades, columnas, secuencias, relaciones o consultas |
+| Controllers (client y server) | [controllers.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md) | llamas acciones, escribes `pre*`, overrides, `/cfg`, `/doc`, permisos desde código |
+| Servidor: motores, seed, router, hosts | [servidor.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md) | levantas un API: base de datos, tablas, propagación, rutas, Azure/Workers |
+| Plugins JSON | [plugins.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md) | armas o escribes un plugin (`createClient`/`createServer`, `paths`, puertas de seguridad) |
+| Entidad `usuarios` (identidad) | [identity.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/identity.md) | login, sesiones, contraseñas, auditoría, JWT |
+| Permisos RBAC (roles y matriz en la base) | [permisos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md) | permisos por ACCION: catálogo de acciones, matriz rol x acción editable, 8 roles de semilla, `puede`/`exigir`/`exigirPermiso` |
+| Apps (aislamiento por iapp) | [apps.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md) | cada negocio con su `iapp`: filtro obligatorio, ficha publica, purga de demos |
+| Pagos (simulado, Wompi, Stripe, Mercado Pago) | [pagos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md) | transferencia con comprobante, tarjeta, efectivo acordado; webhooks firmados |
+| Contratos homogeneos | [contratos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/contratos.md) | el servidor sirve `GET contratos` (JSON Schema + rutas + version) y el front usa `clienteContratos` con CRUD generico por `iapp` |
+| Embeddings | [embeddings.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md) | caché por huella, búsqueda, reducción, reglas de purga en JSON |
+| Gestión de archivos | [archivos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md) | carpetas, archivos, almacén del consumidor, relación libre `origin` + `idorigin` |
+| Errores | [errores.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md) | reportar errores desde una app o **atenderlos como agente** (toma, bitácora, cierre, reglas) |
+| Penalizaciones | [penalizaciones.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/penalizaciones.md) | frenar fuerza bruta con vectores por IP y global |
+| Tiquetes (tks) — EL tiquete transversal | [tks.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md) | tablero kanban + tiquete de negocio (catálogo de tipos por empresa), historial, asignaciones y regla de cierre |
+| Mensajes | [mensajes.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md) | comentar cualquier entidad con un hilo de mensajes anidados |
+| Calificaciones | [calificaciones.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/calificaciones.md) | calificar cualquier entidad de -10 a 10 |
+| Reacciones | [reacciones.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reacciones.md) | reaccionar con emojis a cualquier entidad |
+| Notificaciones | [notificaciones.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/notificaciones.md) | campana con contador: avisos a un usuario o a todos, bandeja y marcar leídas |
+| Atención omnicanal (WhatsApp/Telegram) | [atencion.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/atencion.md) | canales del negocio, clientes, chats con código, todos los tipos de mensaje, modo auto/entrenamiento con borradores y calificación del cliente final |
+| Reportes (observaciones y auditoría) | [reportes.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reportes.md) | marcar error sobre CUALQUIER entidad (`origin`+`idorigin`) y atenderlo como auditor/agente: toma, bitácora, cierre; por empresa y ámbito |
+| Canal de bots | [canal.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/canal.md) | publicar, listar, editar y reaccionar mensajes de bots sobre D1/R2 |
+| Voz (notas de voz) | [voz.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md) | la voz de cada app como parte de su configuracion, y la sintesis de notas de voz |
+| CDN (compartir carpetas por HTTP) | [cdn.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cdn.md) | sirves carpetas del server con prefijo, MIME, ETag y caché, para que otra app las importe por URL |
+| Acortador de URLs | [url.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/url.md) | enlaces cortos en base 62 (`sitio.com#u-tipo-codigo`), resolución, anulación, un solo uso y expiración |
+| RAG (índice compartido de recuperación) | [rag.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/rag.md) | documentos tipados (preferencias, interacciones) que un asistente recupera por significado |
+| Estilo y reglas para modificar DER | [estilo.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/estilo.md) | vas a editar `src/`, `tests/`, `docs/` o `agents/specs/` |
+
+## Mapa archivo → skill particular
+
+| Carpeta de `src/` | Skill particular |
+|---|---|
+| `00-common/`, `01-objects/` | objetos.md |
+| `02-controllers/` (base, `client/`, `plugin.ts`) | controllers.md |
+| `02-controllers/contratos/` | contratos.md |
+| `02-controllers/server/` (y `hosts/`) | servidor.md |
+| `03-plugins/common/`, `03-plugins/index.ts`, `03-plugins/client.ts` | plugins.md |
+| `03-plugins/id-identity/` | identity.md |
+| `03-plugins/id-permisos/` | permisos.md |
+| `03-plugins/sis-apps/` | apps.md |
+| `03-plugins/sis-voz/` | voz.md |
+| `03-plugins/sis-websocket/` | plugins.md |
+| `03-plugins/pag-pagos/` | pagos.md |
+| `03-plugins/ops-tks/` | tks.md |
+| `03-plugins/ops-errores/` | errores.md |
+| `03-plugins/ops-reportes/` | reportes.md |
+| `03-plugins/ops-penalizaciones/` | penalizaciones.md |
+| `03-plugins/com-mensajes/` | mensajes.md |
+| `03-plugins/com-reacciones/` | reacciones.md |
+| `03-plugins/com-calificaciones/` | calificaciones.md |
+| `03-plugins/com-notificaciones/` | notificaciones.md |
+| `03-plugins/com-atencion/` | atencion.md |
+| `03-plugins/com-canal/`, `03-plugins/com-canal-vps/` | canal.md |
+| `03-plugins/dat-archivos/` | archivos.md |
+| `03-plugins/dat-embeddings/` | embeddings.md |
+| `03-plugins/dat-cdn/` | cdn.md |
+| `03-plugins/dat-url/` | url.md |
+| `03-plugins/dat-rag/` | rag.md |
+
+## Tres reglas que siempre aplican
+
+- Una sola definición (schema JSON + entidad) para client y server; los pojos se instancian de forma indirecta (`controller.pojo(...)`, `registry.pojo(plural, ...)`).
+- Un `pre*` que retorna texto es un error 400; falsy es OK.
+- El registro global (`registry`) tiene las entidades por plural, las puertas de seguridad (`extract`, `protected`, `permissions`) y la sesión singleton; sin `extract` no hay seguridad.

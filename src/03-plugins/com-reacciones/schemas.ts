@@ -3,8 +3,8 @@
  * Una reacción es un emoji (o clave corta) que un usuario pone sobre una entidad; con eso salen las métricas de
  * reacciones más y menos usadas, y las de cada usuario.
  * La PK es (tdespacio, iref, iusuario): un usuario reacciona una vez por entidad.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/reacciones.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reacciones.md
  */
 import { z } from "zod";
 import type { Reaccion } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";

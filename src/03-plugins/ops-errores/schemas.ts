@@ -5,8 +5,8 @@
  * (`sistema` lo captura un controller, `reportado` una persona, `test` un test), la huella que deduplica las
  * repeticiones y el tipo `Trigger` (`nombre`, `en`, `cuando?`, `ejecutar`).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/errores.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import { z } from "zod";
 import type { BaseCtx } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

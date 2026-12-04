@@ -10,8 +10,8 @@
  *   socket. Lo que muta datos SIEMPRE va por HTTP (POST con token y CSRF), nunca por el socket.
  * - Todo mensaje pasa por Zod en los dos lados: lo que no encaja en el contrato se rechaza.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/plugins.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 
 /** Version del contrato (cambia cuando cambia la forma de los mensajes). */

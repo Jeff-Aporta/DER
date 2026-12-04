@@ -3,8 +3,8 @@
  * evita el ruido de bots tontos), límite de 5 por minuto por IP y por huella de equipo, y bloqueo por abuso de 24 h que, si
  * persiste, sube a 48 h. Con sesión confiable nada de esto aplica. El estado vive en memoria del proceso (un isolate de
  * Workers lo pierde al reciclarse): para una barrera que sobreviva, combina con `penalizaciones` (tabla) en el consumidor.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/errores.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";

@@ -14,8 +14,8 @@
  * configuración, roles, eventos, ejemplo de consumo, pruebas y la frontera con la app). Si un plugin no cumple la
  * plantilla, lo dice la prueba `tests/arch/docs-plugins.test.ts`.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/plugins.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";

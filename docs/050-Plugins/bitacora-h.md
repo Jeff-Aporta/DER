@@ -8,7 +8,7 @@ aliases: [bitacora-h]
 
 # Entrada para la Bitácora del plan maestro (sección H)
 
-> **OJO**: esta es la entrada para la «Bitácora» del plan maestro (`specs/der-refactor-plan.md`, en la carpeta de
+> **OJO**: esta es la entrada para la «Bitácora» del plan maestro (`agents/specs/der-refactor-plan.md`, en la carpeta de
 > especificaciones del VPS). **No se pudo escribir ahí directamente**: el sandbox de esta sesión sólo deja escribir dentro de
 > la carpeta de trabajo (este repo) y la ampliación de permisos se rechazó. Quien orchestre pega este bloque bajo
 > `## Bitácora` del plan.
@@ -34,12 +34,12 @@ aliases: [bitacora-h]
 >   3. **Enlaces de un solo uso** (`url`): `unSoloUso: true` → el enlace se **gasta al abrirlo** (la segunda vez
 >      contesta 410 con `estado: "usado"`); preguntar el destino (`GET url/{codigo}?json=1`) **no** lo gasta. Además,
 >      `ttlMinutos` (1..10080) para que el enlace caduca (el alta dice cuándo) y el estado nuevo `usado`.
->   4. **Specs y pruebas (orientadas al QUÉ)**: `specs/foundation/50-plugins.md` (los requisitos `[W-PLG-124]`…`[W-PLG-129]`
+>   4. **Specs y pruebas (orientadas al QUÉ)**: `agents/specs/foundation/50-plugins.md` (los requisitos `[W-PLG-124]`…`[W-PLG-129]`
 >      del acortador y los `[W-PLG-130]`…`[W-PLG-136]` del `rag`, y la sección 6 de pruebas);
 >      `tests/plugins/rag.test.ts` (idempotencia, prefijo de familia, el texto que vuelve, el aislamiento por alcance, la
 >      búsqueda por significado y el olvido) y `tests/plugins/cdn-url.test.ts` (prefijo de tipo, un solo uso, TTL).
->   5. **Documentación y skills**: `docs/050-Plugins/250-RAG.md` (nueva), `docs/050-Plugins/240-URL.md`, `skills/rag.md`
->      (nueva), `skills/url.md`, `skills/README.md`, `docs/README.md`, `docs/050-Plugins/inventario.md`,
+>   5. **Documentación y skills**: `docs/050-Plugins/250-RAG.md` (nueva), `docs/050-Plugins/240-URL.md`, `agents/skills/rag.md`
+>      (nueva), `agents/skills/url.md`, `agents/skills/README.md`, `docs/README.md`, `docs/050-Plugins/inventario.md`,
 >      `docs/050-Plugins/pines.md` y las hojas generadas de cada plugin (`deno task docs:plugins`).
 >   - **Pendiente (no es de esta sección)**: los **SVG** de los diagramas hay que regenerarlos con
 >     `deno task docs:plugins:svg` (hace falta red); las **apps** de la trilogy (`api-crm`, `muestralo-v2`,

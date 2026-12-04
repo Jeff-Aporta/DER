@@ -21,13 +21,13 @@ verificación por paso, qué hacer si falla, rutas duales (PC/VPS) e informe fin
 - Rutas en dos columnas: PC / VPS.
 - Informe final con plantilla fija.
 
-## Lo que ya hay en el repo (se indexa aquí, no se mueve)
+## Lo que ya hay en el repo
 
-Los runbooks de DER ya vivían en `runbooks/` (raíz). **No se mueven**: se enlazan desde aquí.
+Los runbooks de DER vivían en `runbooks/` (raíz); con el estándar `agents/` (3-dic-2026) viven **aquí**.
 
 | Documento | Para qué sirve |
 |---|---|
-| [runbooks/docs-centralizadas.md](../../runbooks/docs-centralizadas.md) | Centralizar la documentación de un repo en `docs/` con un único visor HTML, wikilinks, frontmatter Obsidian y diagramas ER por módulo, sin dejar visores ni hojas dentro de `src/`. |
+| [docs-centralizadas.md](docs-centralizadas.md) | Centralizar la documentación de un repo en `docs/` con un único visor HTML, wikilinks, frontmatter Obsidian y diagramas ER por módulo, sin dejar visores ni hojas dentro de `src/`. |
 
 ## Las otras carpetas
 

@@ -3,8 +3,8 @@
  * de Kysely: así el cliente nunca necesita instalarlo.
  *
  * Secciones: motor · controller · database / router · rutas · plugins · hosts · doc · drivers
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/servidor.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import type { ColumnDefinitionBuilder, Dialect, Kysely, RawBuilder } from "kysely";
 import type { z } from "zod";

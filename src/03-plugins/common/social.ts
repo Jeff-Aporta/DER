@@ -8,8 +8,8 @@
  * - `COLUMNAS_MENSAJE`: lo de un mensaje (índice en el hilo, historial, cita, autor).
  * - Índice: `x`, `x.y`, `x.y.z`…; el padre de `10.0` es `10` y el de `10` no existe.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/plugins.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { listar, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ColumnDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

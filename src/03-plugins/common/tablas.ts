@@ -1,8 +1,8 @@
 /**
  * Utilidades de tablas para plugins (CRM, atención…): filas planas, lectura/escritura por llave, ids ordenables por llegada y la
  * resolución de la empresa activa de una petición. Sin estado: todo recibe el plugin armado.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/plugins.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import type { z } from "zod";
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";

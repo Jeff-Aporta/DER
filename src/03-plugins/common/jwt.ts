@@ -7,8 +7,8 @@
  * const token = await signJwtHs256({ sub: "bot-1", canales: ["general"] }, env.JWT_SECRET, { expiresIn: 3600 });
  * ```
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/plugins.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SecurityHooks, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

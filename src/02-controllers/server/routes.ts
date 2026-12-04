@@ -1,8 +1,8 @@
 /**
  * Tabla de rutas: lo que cada host registra (Azure `app.http`, Workers, `Deno.serve`...).
  * Cada acción del controller es una ruta propia con parámetros `{pk}`, id estable `METHOD:/ruta`, sin duplicados ni ambigüedades.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/servidor.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ActionRouteSpec, ExtraRoute, ExtraRouteInput } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";

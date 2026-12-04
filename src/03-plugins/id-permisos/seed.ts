@@ -6,8 +6,8 @@
  * al reiniciar. Para anadir una accion nueva sin desplegar se usa `PUT permisos/acciones` (o se toca la base);
  * para alinear la matriz de un rol nuevo con el catalogo se usa `PUT permisos/roles/{irol}/matriz`.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/permisos.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md
  */
 
 import type { AccionSemilla, RolSemilla } from "@Jeff-Aporta/DER/src/03-plugins/id-permisos/schemas.ts";

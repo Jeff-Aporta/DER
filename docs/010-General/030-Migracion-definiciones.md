@@ -147,7 +147,7 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 
 ### Entrada para la Bitácora del plan maestro (el plan `der-refactor-plan.md`)
 
-> **OJO**: esta es la entrada para la «Bitácora» del plan maestro (`specs/der-refactor-plan.md`, en la carpeta de
+> **OJO**: esta es la entrada para la «Bitácora» del plan maestro (`agents/specs/der-refactor-plan.md`, en la carpeta de
 > especificaciones del VPS, **fuera de la carpeta de trabajo** de este agente). No se pudo escribir ahí directamente:
 > el sandbox no deja escribir fuera de la carpeta de trabajo (la ampliación de permisos se rechazó). Quien orchestre
 > pega este bloque bajo `## Bitácora` del plan.

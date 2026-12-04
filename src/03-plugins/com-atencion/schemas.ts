@@ -5,8 +5,8 @@
  * y calificación del servicio por el cliente final (por mensaje, con motivos, dentro de un plazo configurable).
  * Es reutilizable: NO conoce al CRM; el aislamiento es por `iempresa` (cualquier inquilino) y el consumidor aporta la
  * sesión con `services.contexto`.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/atencion.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/atencion.md
  */
 import { z } from "zod";
 import type { FilaAutor, FilaCreada, FilaEmpresa, FilaId } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

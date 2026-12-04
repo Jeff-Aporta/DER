@@ -7,8 +7,8 @@
  * export const scheduled = r2CronHandler(env.FILES);
  * ```
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/plugins.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import type { R2Almacen, R2BucketLike, R2Descriptor, R2ObjectLike, R2Opciones, R2PurgeResult } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
 

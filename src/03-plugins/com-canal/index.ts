@@ -5,7 +5,7 @@
  * ATENCION: las tablas llevan el prefijo `der_canal_*` (`der_canal_mensajes`, `der_canal_reacciones`,
  * `der_canal_adjuntos`) porque el **Worker del estudio** (`estudio-canal`) ya tiene vivo el esquema canonico del
  * canal en `canal_*`. Este plugin es la implementacion de REFERENCIA (para migrar despues, con controllers de DER y
- * sin SQL crudo): la tabla de equivalencias columna a columna y la via de migracion estan en `skills/canal.md` y en
+ * sin SQL crudo): la tabla de equivalencias columna a columna y la via de migracion estan en `agents/skills/canal.md` y en
  * `docs/050-Plugins/100-Canal.md`.
  *
  * ```ts
@@ -15,8 +15,8 @@
  * ```
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/canal.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/canal.md
  */
 import { administrable, exposed, listar, pk, pks, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

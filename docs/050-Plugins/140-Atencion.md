@@ -8,7 +8,7 @@ aliases: [Atencion, atencion]
 
 # Atención omnicanal
 
-Bandeja conversacional reutilizable (no depende del CRM). Guía corta en la skill [[atencion|skills/atencion.md]].
+Bandeja conversacional reutilizable (no depende del CRM). Guía corta en la skill [[atencion|agents/skills/atencion.md]].
 
 ## Modelo
 

@@ -5,8 +5,8 @@
  * en la base principal. Aquí se montan los controllers sobre la base nueva y se sustituyen los que `createServer` armó sobre
  * la principal, cuyo `seed` queda inerte para que no cree tablas de embeddings allí.
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/embeddings.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";

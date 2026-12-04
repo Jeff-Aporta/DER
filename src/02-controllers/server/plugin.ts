@@ -4,8 +4,8 @@
  * la entidad, el resto a la config del controller: hidden, actions, expose, sse, handlers de endpoints y de `paths`...),
  * los `irregularPaths` con su `handler`/`sse` (`this` = el plugin), las puertas de seguridad enlazadas (`plugin.security`),
  * la configuración validada con `cfg` (Zod) y con `"env:NOMBRE"` resuelto, `seed()` y las `ops` de los paths como métodos.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/servidor.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";

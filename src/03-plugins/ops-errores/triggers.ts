@@ -7,8 +7,8 @@
  *   lote (atómico: dos nodos no toman lo mismo), genera el texto y lanza `dsh-trigger` (§3.1) con la huella del lote.
  *   Si `dsh-trigger` devuelve `75` (no hay MiniMax) suelta el lote con la nota «sin MiniMax: espera a medianoche».
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/errores.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import { saneaTexto } from "@Jeff-Aporta/DER/src/00-common/saneo.ts";
 import type { CtxPlantillaErrores, CtxTrigger, ErrorReporte, EventoTrigger, OpcionesDshTrigger, ResultadoComando, Trigger } from "@Jeff-Aporta/DER/src/03-plugins/ops-errores/schemas.ts";

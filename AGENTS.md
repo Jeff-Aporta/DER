@@ -13,124 +13,159 @@ aliases: [AGENTS, agents]
 
 DER es la **librería transversal** del estudio (Deno primero, sin build): se define una sola vez, en JSON, el schema de las entidades y su POJO, y de ahí salen los controllers REST que usan el client (fetch) y el server (SQL agnóstico: PostgreSQL, PGlite, SQLite, MySQL, MSSQL). Todo lo que se repite en varias apps (identidad, permisos, mensajes, pagos, errores, CDN, RAG…) vive aquí como **plugin JSON** que el consumidor arma; lo que es de una app concreta (el CRM, el catálogo de productos, el gateway de WhatsApp), en el repo de esa app.
 
-## Documentos
+<!-- INICIO ÍNDICE GENERADO POR migrar-agents.mjs -->
+## Runbooks
 
-### Raíz
+- [README](agents/runbooks/README.md) — Los runbooks (el CÓMO)
+- [docs-centralizadas](agents/runbooks/docs-centralizadas.md) — Centralizar la documentación de un repo en docs/ con un único visor HTML, wikilinks, frontmatter Obsidian y diagramas ER por módulo, sin dejar visores ni hojas dentro de src/.
 
-| Documento | Para qué sirve |
-|---|---|
-| [README.md](README.md) | Schemas JSON → POJOs tipados (Zod) → controllers REST compartidos entre el client (fetch) y el server (SQL agnóstico: PostgreSQL / PGlite / SQLite / MySQL / MSSQL), con plugins de seguridad como JS… |
+## Especificaciones
 
-### `docs/` (documentación)
+- [FOUNDATION](agents/specs/FOUNDATION.md) — FOUNDATION — Specs fundación de DER
+- [README](agents/specs/README.md) — Las specs (el QUÉ)
+- [W2H](agents/specs/W2H.md) — W2H — Cómo mantener las specs fundación (What → How)
+- [10-objetos](agents/specs/foundation/10-objetos.md) — "10 — Objetos: schemas, POJOs, Zod, registro, entidades, query, diagramas"
+- [20-controllers](agents/specs/foundation/20-controllers.md) — "20 — Controllers: base común y client fetch"
+- [30-servidor](agents/specs/foundation/30-servidor.md) — "30 — Servidor: ServerController, motores, seed, sync, secuencias, índices, propagación"
+- [40-router-hosts](agents/specs/foundation/40-router-hosts.md) — 40 — Router, tabla de rutas, seguridad por ruta, documentación servida y hosts
+- [50-plugins](agents/specs/foundation/50-plugins.md) — "50 — Plugins JSON: createClient / createServer, identidad, permisos, embeddings, archivos, errores y penalizaciones"
+- [60-arquitectura-cdn](agents/specs/foundation/60-arquitectura-cdn.md) — 60 — Arquitectura, consumo por CDN, estilo, guardianes y tests
+- [_BRIEF-DESTILACION](agents/specs/foundation/_BRIEF-DESTILACION.md) — Brief de destilación — reconstruir DER desde las specs
 
-| Documento | Para qué sirve |
-|---|---|
-| [docs/README.md](docs/README.md) | Schemas JSON → POJOs tipados (Zod) → controllers REST compartidos entre el client (fetch) y el server (SQL agnóstico: PostgreSQL / PGlite / SQLite / MySQL / MSSQL), con plugins de seguridad como JS… |
-| [docs/010-General/010-Arquitectura.md](docs/010-General/010-Arquitectura.md) | Arquitectura y decisiones: una definición, dos lados (el schema JSON, el POJO, la entidad, los `pre*` y los contratos Zod son los mismos en el client y en el server). |
-| [docs/010-General/020-Consumo-por-CDN.md](docs/010-General/020-Consumo-por-CDN.md) | El paquete es TypeScript sin build. Cada archivo importa sus dependencias con especificadores desnudos (`"zod"`, `"kysely"`, `"@electric-sql/pglite"`), que **resuelve el import map del consumidor**… |
-| [docs/010-General/030-Migracion-definiciones.md](docs/010-General/030-Migracion-definiciones.md) | Las definiciones de entidades y de columnas se aplanaron: el listado lo marca **cada columna** y las banderas se importan **por su nombre**. Esto **no cambia el comportamiento** (mismas columnas, m… |
-| [docs/010-General/040-Propuesta-Plugins-Transversales.md](docs/010-General/040-Propuesta-Plugins-Transversales.md) | El ecosistema crecio por capas: el CRM (`api-crm`), el cliente (`muestralo-cli`), los bots (`muestralo-tg`, `muestralo-wpp`) y las apps de cada negocio. Lo que se repitio en dos o mas sitios se que… |
-| [docs/020-Objetos/010-Schemas-y-POJOs.md](docs/020-Objetos/010-Schemas-y-POJOs.md) | Schemas, POJOs y Zod: del schema JSON al POJO tipado, y el `put` que elige con que operación el `PUT singular/pks...` aplica el cuerpo sobre el registro actual. |
-| [docs/020-Objetos/020-Obj-y-acciones-JSON.md](docs/020-Objetos/020-Obj-y-acciones-JSON.md) | `Obj` reúne las operaciones **virtuales**: transforman JSON **en memoria**, sin leer archivos ni la red. Las **físicas** (`RefObj`: referencias `{ path, query, actions }` que leen otros JSON) viven… |
-| [docs/020-Objetos/030-Entidades-y-rutas.md](docs/020-Objetos/030-Entidades-y-rutas.md) | Entidades y rutas REST: `list()` devuelve las columnas que marcan `listar`, en el orden de declaración, y la bandera vive en la columna. |
-| [docs/020-Objetos/040-Query.md](docs/020-Objetos/040-Query.md) | Query: filtros, orden y paginación; siempre retorna un arreglo de POJOs y, sin `orderBy`, se ordena por las pk para que la paginación sea estable. |
-| [docs/030-Controllers/010-Controllers.md](docs/030-Controllers/010-Controllers.md) | Controllers: las acciones reciben siempre pojos (se aceptan objetos planos, pero se convierten al POJO de la entidad antes de verificar). |
-| [docs/030-Controllers/020-Propagacion-y-multi-db.md](docs/030-Controllers/020-Propagacion-y-multi-db.md) | Las relaciones del schema (`kind: "one" | "many"`, `on`) definen la **cardinalidad**. El consumidor decide qué detalles se **leen** y cuáles se **escriben** junto al padre, que pueden ser distintos: |
-| [docs/030-Controllers/030-SSE-y-cfg.md](docs/030-Controllers/030-SSE-y-cfg.md) | Cualquier acción o endpoint tiene su variante SSE agregando `/sse` a la ruta, con el **mismo método** (`POST producto/sse`, `GET productos/sse`, `POST producto/1/ajustarStock/sse`). Sirve para feed… |
-| [docs/030-Controllers/040-Documentacion-servida.md](docs/030-Controllers/040-Documentacion-servida.md) | Cada controller expone su documentación para que humanos y agentes LLM se contextualicen. La base es **siempre el md autogenerado** (una utilidad de la librería). El controller solo agrega secciones. |
-| [docs/040-Servidor/010-Motores-seed-y-sync.md](docs/040-Servidor/010-Motores-seed-y-sync.md) | `opts` = `{ identifierCase?, cfg? }`. Cualquier dialecto de Kysely sirve con `new Database({ engine, dialect, identifierCase })`. |
-| [docs/040-Servidor/020-Hosts.md](docs/040-Servidor/020-Hosts.md) | Mismo modelo que `registrarEntidad` de ISS: **cada acción definida en el controller es una ruta propia**, con parámetros `{pk}`, id estable `METHOD:/ruta` (para seguridad por ruta), sin duplicados… |
-| [docs/050-Plugins/010-Seguridad.md](docs/050-Plugins/010-Seguridad.md) | Seguridad: identidad y permisos; la seguridad del Router depende de tres puertas de libre definición en el registro global (`registry.secure({...})`). |
-| [docs/050-Plugins/020-Embeddings.md](docs/050-Plugins/020-Embeddings.md) | La búsqueda por embeddings es estándar en DER. En el server los embeddings son una **caché simple**: si la huella del texto ya está, se incrementa y se devuelve sin llamar al modelo. Es un plugin J… |
-| [docs/050-Plugins/030-Archivos.md](docs/050-Plugins/030-Archivos.md) | Carpetas y archivos como en un sistema de ficheros, con CRUD, árbol, URLs firmadas y relación libre con cualquier tabla. DER no conoce ningún servicio de almacenamiento: el consumidor vincula un `A… |
-| [docs/050-Plugins/040-Errores.md](docs/050-Plugins/040-Errores.md) | Una entidad CRUD y las rutas para que cualquier persona reporte un error y un agente lo tome, informe su avance y lo cierre. La lógica externa (transcribir, avisar, almacenar) no está aquí: la vinc… |
-| [docs/050-Plugins/050-Penalizaciones.md](docs/050-Plugins/050-Penalizaciones.md) | Tabla `ops_penalizaciones (id, intentos, fhmod)`: un id de vector y los últimos intentos fallidos en JSON. Solo lectura por API; se usa desde el server con `verificar`, `fallo` y `acierto`. |
-| [docs/050-Plugins/060-Modelo-de-datos.md](docs/050-Plugins/060-Modelo-de-datos.md) | - `dat_archivos.icarpeta` → `dat_carpetas.icarpeta`; `dat_carpetas.ipadre` → `dat_carpetas.icarpeta` (árbol). - **Relación libre:** `dat_archivos.origin` + `dat_archivos.idorigin` apuntan a una fil… |
-| [docs/050-Plugins/070-Tks.md](docs/050-Plugins/070-Tks.md) | **EL** tiquete de DER: un solo concepto para el trabajo que resuelve una persona y para el trabajo que pide un negocio. Fusionó los antiguos plugins `tks` (el tablero kanban) y `tiquetes` (pedidos,… |
-| [docs/050-Plugins/080-Mensajes.md](docs/050-Plugins/080-Mensajes.md) | El sistema de conversación transversal: comentarios, mensajes privados, reseñas o el detalle de un tiquete usan el mismo DER. Solo cambian el componente y las reglas del controlador; el modelo es uno. |
-| [docs/050-Plugins/090-Calificaciones-y-reacciones.md](docs/050-Plugins/090-Calificaciones-y-reacciones.md) | Dos plugins hermanos, con el mismo DER: toda entidad puede ser calificada o reaccionar. Son la base de las métricas de calidad (promedios, reacciones más y menos usadas) y de los "likes" sin invent… |
-| [docs/050-Plugins/100-Canal.md](docs/050-Plugins/100-Canal.md) | Hay **dos** plugins de canal, con propositos distintos: |
-| [docs/050-Plugins/110-Notificaciones.md](docs/050-Plugins/110-Notificaciones.md) | Plugin para avisar a un usuario (o a todos) y llevar la cuenta de lo que no ha leído. Guía corta y ejemplos en la skill [[notificaciones|skills/notificaciones.md]]. |
-| [docs/050-Plugins/140-Atencion.md](docs/050-Plugins/140-Atencion.md) | Bandeja conversacional reutilizable (no depende del CRM). Guía corta en la skill [[atencion|skills/atencion.md]]. |
-| [docs/050-Plugins/150-Reportes.md](docs/050-Plugins/150-Reportes.md) | Plugin hermano de [[040-Errores|errores]] para marcar y atender errores sobre **cualquier entidad** del sistema. Guía corta en la skill [`reportes`](../../skills/reportes.md). |
-| [docs/050-Plugins/160-Voz.md](docs/050-Plugins/160-Voz.md) | La voz con la que habla cada app y la sintesis de las notas de voz. |
-| [docs/050-Plugins/180-Permisos.md](docs/050-Plugins/180-Permisos.md) | El transversal de **roles y permisos**: el codigo no conoce nombres de rol, solo comprueba **ACCIONES** (`usuarios.rol`, `tiquetes.ver`). Los roles, el catalogo de acciones y la matriz (rol x accio… |
-| [docs/050-Plugins/190-Apps.md](docs/050-Plugins/190-Apps.md) | Una **app** es el clon que se **aísla** del resto: su `iapp` (el identificador de la instancia) viaja en la cabecera `X-App` —o en la sesión— y **toda** entidad de su ámbito lo filtra. Una empresa… |
-| [docs/050-Plugins/210-Pagos.md](docs/050-Plugins/210-Pagos.md) | Los **intentos de pago** de una app: cuanto se debe, como se paga y en que estado queda. Todo esta **aislado por `iapp`** (la instancia de negocio: `riogo24`, un hotel, una tienda): una app nunca v… |
-| [docs/050-Plugins/220-Contratos.md](docs/050-Plugins/220-Contratos.md) | Los **contratos** son la respuesta del servidor a la pregunta «¿qué hay aquí y cómo se llama?». El servidor publica **un solo contrato para todo el API** (`GET contratos`): las entidades montadas,… |
-| [docs/050-Plugins/230-CDN.md](docs/050-Plugins/230-CDN.md) | Plugin transversal (`src/03-plugins/dat-cdn/`) para que un server **comparta carpetas por HTTP** sin hacer público su repo: los bytes los pone el consumidor (`services.almacen`), el plugin decide e… |
-| [docs/050-Plugins/240-URL.md](docs/050-Plugins/240-URL.md) | Plugin transversal (`src/03-plugins/dat-url/`): una tabla de enlaces cortos con un **código público** y su destino. Sirve para los links de pago (y de lo que la app quiera): el enlace público es `s… |
-| [docs/050-Plugins/250-RAG.md](docs/050-Plugins/250-RAG.md) | Plugin transversal (`src/03-plugins/dat-rag/`): el índice donde una app **deja** los textos que un asistente va a **recuperar** para contestar (las preferencias de un cliente, sus interacciones, la… |
-| [docs/050-Plugins/bitacora-b.md](docs/050-Plugins/bitacora-b.md) | Bitácora del refactor: sección B (inventario, consolidación, desaturación) + C, E y F |
-| [docs/050-Plugins/bitacora-h.md](docs/050-Plugins/bitacora-h.md) | Bitácora del refactor: sección H (RAG compartido, prefijos de tipo y enlaces de un solo uso) |
-| [docs/050-Plugins/briefs.md](docs/050-Plugins/briefs.md) | Estos son los briefs **exactos** para que cada app absorba lo que salió de DER. No se suben las apps: esto es el informe para que el orquestador encole el trabajo en cada repo. |
-| [docs/050-Plugins/com-atencion.md](docs/050-Plugins/com-atencion.md) | Plugin `atencion` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-atencion/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/com-calificaciones.md](docs/050-Plugins/com-calificaciones.md) | Plugin `calificaciones` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-calificaciones/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/com-canal-vps.md](docs/050-Plugins/com-canal-vps.md) | Plugin `canal-vps` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-canal-vps/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/com-canal.md](docs/050-Plugins/com-canal.md) | Plugin `canal` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-canal/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/com-mensajes.md](docs/050-Plugins/com-mensajes.md) | Plugin `mensajes` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-mensajes/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/com-notificaciones.md](docs/050-Plugins/com-notificaciones.md) | Plugin `notificaciones` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-notificaciones/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/com-reacciones.md](docs/050-Plugins/com-reacciones.md) | Plugin `reacciones` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-reacciones/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/dat-archivos.md](docs/050-Plugins/dat-archivos.md) | Plugin `archivos` del dominio **datos**. Su carpeta es `src/03-plugins/dat-archivos/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/dat-cdn.md](docs/050-Plugins/dat-cdn.md) | Plugin `cdn` del dominio **datos**. Su carpeta es `src/03-plugins/dat-cdn/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/dat-embeddings.md](docs/050-Plugins/dat-embeddings.md) | Plugin `embeddings` del dominio **datos**. Su carpeta es `src/03-plugins/dat-embeddings/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/dat-rag.md](docs/050-Plugins/dat-rag.md) | Plugin `rag` del dominio **datos**. Su carpeta es `src/03-plugins/dat-rag/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/dat-url.md](docs/050-Plugins/dat-url.md) | Plugin `url` del dominio **datos**. Su carpeta es `src/03-plugins/dat-url/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/id-identity.md](docs/050-Plugins/id-identity.md) | Plugin `identity` del dominio **identidad y acceso**. Su carpeta es `src/03-plugins/id-identity/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/id-permisos.md](docs/050-Plugins/id-permisos.md) | Plugin `permisos` del dominio **identidad y acceso**. Su carpeta es `src/03-plugins/id-permisos/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/inventario.md](docs/050-Plugins/inventario.md) | Qué hay en `src/03-plugins/` **después** del refactor: el propósito de cada plugin, sus entidades (y sus tablas), sus verbos, quién lo consume y qué se consolidó o se fue a una app. |
-| [docs/050-Plugins/ops-errores.md](docs/050-Plugins/ops-errores.md) | Plugin `errores` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/ops-errores/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/ops-penalizaciones.md](docs/050-Plugins/ops-penalizaciones.md) | Plugin `penalizaciones` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/ops-penalizaciones/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/ops-reportes.md](docs/050-Plugins/ops-reportes.md) | Plugin `reportes` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/ops-reportes/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/ops-tks.md](docs/050-Plugins/ops-tks.md) | Plugin `tks` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/ops-tks/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/pag-pagos.md](docs/050-Plugins/pag-pagos.md) | Plugin `pagos` del dominio **pagos**. Su carpeta es `src/03-plugins/pag-pagos/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/pines.md](docs/050-Plugins/pines.md) | Los consumidores **fijan el SHA** de DER en su import map (no hay alias): subir de SHA es una **decisión**, no un efecto secundario. Este documento es el informe de esa decisión: qué SHA tiene cada… |
-| [docs/050-Plugins/sis-apps.md](docs/050-Plugins/sis-apps.md) | Plugin `apps` del dominio **sistema**. Su carpeta es `src/03-plugins/sis-apps/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/sis-voz.md](docs/050-Plugins/sis-voz.md) | Plugin `voz` del dominio **sistema**. Su carpeta es `src/03-plugins/sis-voz/` y sus tablas llevan el prefijo del dominio. |
-| [docs/050-Plugins/sis-websocket.md](docs/050-Plugins/sis-websocket.md) | Plugin `websocket` del dominio **sistema**. Su carpeta es `src/03-plugins/sis-websocket/` y sus tablas llevan el prefijo del dominio. |
+## Skills
 
-### `agents/` (material de los agentes)
+- [README](agents/skills/README.md) — Skills de DER — temario para agentes
+- [apps](agents/skills/apps.md) — "Skill: apps (la instancia de negocio)"
+- [archivos](agents/skills/archivos.md) — "Skill: gestión de archivos"
+- [atencion](agents/skills/atencion.md) — "Skill: atencion"
+- [calificaciones](agents/skills/calificaciones.md) — "Skill: calificaciones"
+- [canal](agents/skills/canal.md) — "Skill: canal de bots"
+- [cdn](agents/skills/cdn.md) — "Skill: cdn (compartir carpetas por HTTP)"
+- [consumo-cdn](agents/skills/consumo-cdn.md) — "Skill: consumir DER por CDN con Deno"
+- [contratos](agents/skills/contratos.md) — "Skill: contratos (el contrato homogéneo que sirve el servidor)"
+- [controllers](agents/skills/controllers.md) — "Skill: controllers (client fetch y server SQL)"
+- [embeddings](agents/skills/embeddings.md) — "Skill: caché de embeddings (plugin de embeddings)"
+- [errores](agents/skills/errores.md) — "Skill: errores (reportes atendidos por agentes)"
+- [estilo](agents/skills/estilo.md) — "Skill: estilo y reglas para modificar DER"
+- [identity](agents/skills/identity.md) — "Skill: entidad usuarios (plugin de identidad)"
+- [mensajes](agents/skills/mensajes.md) — "Skill: mensajes"
+- [notificaciones](agents/skills/notificaciones.md) — "Skill: notificaciones"
+- [objetos](agents/skills/objetos.md) — "Skill: objetos (schemas, POJOs, registro, secuencias, query)"
+- [pagos](agents/skills/pagos.md) — "Skill: pagos (intentos por app)"
+- [penalizaciones](agents/skills/penalizaciones.md) — "Skill: penalizaciones"
+- [permisos](agents/skills/permisos.md) — "Skill: permisos (RBAC: roles, acciones y matriz en la base)"
+- [plugins](agents/skills/plugins.md) — "Skill: plugins JSON (createClient / createServer, paths, puertas)"
+- [rag](agents/skills/rag.md) — "Skill: rag (el índice compartido de recuperación)"
+- [reacciones](agents/skills/reacciones.md) — "Skill: reacciones"
+- [reportes](agents/skills/reportes.md) — "Skill: reportes"
+- [servidor](agents/skills/servidor.md) — "Skill: servidor (motores, seed, propagación, router, hosts)"
+- [tks](agents/skills/tks.md) — "Skill: tiquetes (tks) — EL tiquete transversal"
+- [url](agents/skills/url.md) — "Skill: url (el acortador de URLs)"
+- [voz](agents/skills/voz.md) — "Skill: voz"
 
-| Documento | Para qué sirve |
-|---|---|
-| [agents/runbooks/README.md](agents/runbooks/README.md) | Los **runbooks** describen el CÓMO: los encargos repetibles ya resueltos, con pasos numerados, verificación por paso y qué hacer si falla. |
-| [agents/scripts/README.md](agents/scripts/README.md) | Los **scripts** son las herramientas: escaneos, verificadores y pins. Con `--ayuda`, salida JSON y códigos 0/1/2. |
-| [agents/specs/README.md](agents/specs/README.md) | Las **specs** describen el QUÉ: el comportamiento observable, los contratos y los criterios de aceptación. Sobreviven a los refactors. |
+## Herramientas y scripts
 
-### `specs/` (specs WHAT)
+- [README](agents/scripts/README.md) — Los scripts (las herramientas)
 
-| Documento | Para qué sirve |
-|---|---|
-| [specs/FOUNDATION.md](specs/FOUNDATION.md) | - **[W-T-01]** Una sola definición (schema JSON, POJO, entidad, hooks compartidos, contratos Zod) sirve al client y al server; lo propio de cada lado se agrega encima sin duplicar la definición. -… |
-| [specs/W2H.md](specs/W2H.md) | Antes de cerrar CUALQUIER cambio que altere algo observable: una ruta, un payload, una regla de negocio, una columna o tabla, una clave de configuración, un motor, una puerta de seguridad, un mensa… |
-| [specs/foundation/10-objetos.md](specs/foundation/10-objetos.md) | Área `OBJ`. Lo reusable tal cual en front y back: solo depende de `zod` (y de `Obj` del kit iswc por CDN). |
-| [specs/foundation/20-controllers.md](specs/foundation/20-controllers.md) | Área `CTL`. El flujo de toda acción, igual en client y server; el client lo implementa con fetch. |
-| [specs/foundation/30-servidor.md](specs/foundation/30-servidor.md) | Área `SRV`. Depende de `zod` + `kysely`; pools y drivers los aporta el consumidor. |
-| [specs/foundation/40-router-hosts.md](specs/foundation/40-router-hosts.md) | Área `RTR`. Una sola norma de rutas para todos los hosts. |
-| [specs/foundation/50-plugins.md](specs/foundation/50-plugins.md) | Área `PLG`. Un plugin es un JSON transversal; el consumidor arma lo que necesita y nunca recibe clases. |
-| [specs/foundation/60-arquitectura-cdn.md](specs/foundation/60-arquitectura-cdn.md) | Área `ARQ`. Lo que hace a DER hermético, consumible por URL y mantenible por agentes. |
-| [specs/foundation/_BRIEF-DESTILACION.md](specs/foundation/_BRIEF-DESTILACION.md) | Eres el agente HOW. Reconstruyes `src/` de DER a partir de `specs/foundation/` sin mirar el código anterior. |
+## Subproyectos
 
-### `runbooks/` (encargos repetibles)
+- [010-Arquitectura](docs/010-General/010-Arquitectura.md) — Arquitectura y decisiones
+- [020-Consumo-por-CDN](docs/010-General/020-Consumo-por-CDN.md) — Consumo por CDN
+- [030-Migracion-definiciones](docs/010-General/030-Migracion-definiciones.md) — Definiciones: `listar` y banderas (migración)
+- [040-Propuesta-Plugins-Transversales](docs/010-General/040-Propuesta-Plugins-Transversales.md) — Propuesta: que sistemas recurrentes se abstraen en DER
+- [010-Schemas-y-POJOs](docs/020-Objetos/010-Schemas-y-POJOs.md) — Schemas, POJOs y Zod
+- [020-Obj-y-acciones-JSON](docs/020-Objetos/020-Obj-y-acciones-JSON.md) — Obj y acciones JSON
+- [030-Entidades-y-rutas](docs/020-Objetos/030-Entidades-y-rutas.md) — Entidades y rutas REST
+- [040-Query](docs/020-Objetos/040-Query.md) — Query: filtros, orden, paginación
+- [010-Controllers](docs/030-Controllers/010-Controllers.md) — Controllers
+- [020-Propagacion-y-multi-db](docs/030-Controllers/020-Propagacion-y-multi-db.md) — Propagación de detalles y multi-db
+- [030-SSE-y-cfg](docs/030-Controllers/030-SSE-y-cfg.md) — SSE y configuración JSON
+- [040-Documentacion-servida](docs/030-Controllers/040-Documentacion-servida.md) — Documentación servida (/doc)
+- [010-Motores-seed-y-sync](docs/040-Servidor/010-Motores-seed-y-sync.md) — Motores, seed, syncSchema, secuencias e índices
+- [020-Hosts](docs/040-Servidor/020-Hosts.md) — Hosts: Azure, Workers, Deno
+- [010-Seguridad](docs/050-Plugins/010-Seguridad.md) — Seguridad: identidad y permisos
+- [020-Embeddings](docs/050-Plugins/020-Embeddings.md) — Embeddings: caché, búsqueda, perfiles de usuario y purga declarativa
+- [030-Archivos](docs/050-Plugins/030-Archivos.md) — Gestión de archivos: carpetas, archivos y almacén del consumidor
+- [040-Errores](docs/050-Plugins/040-Errores.md) — Errores: reportes de cualquier app atendidos por agentes
+- [050-Penalizaciones](docs/050-Plugins/050-Penalizaciones.md) — Penalizaciones: vectores de intentos fallidos
+- [060-Modelo-de-datos](docs/050-Plugins/060-Modelo-de-datos.md) — Modelo de datos de los plugins
+- [070-Tks](docs/050-Plugins/070-Tks.md) — Tiquetes: EL tiquete transversal (tablero + negocio)
+- [080-Mensajes](docs/050-Plugins/080-Mensajes.md) — Mensajes: el hilo que cualquier entidad puede tener
+- [090-Calificaciones-y-reacciones](docs/050-Plugins/090-Calificaciones-y-reacciones.md) — Calificaciones y reacciones: el voto sobre cualquier entidad
+- [100-Canal](docs/050-Plugins/100-Canal.md) — Canal de bots: mensajes, reacciones y adjuntos
+- [110-Notificaciones](docs/050-Plugins/110-Notificaciones.md) — Notificaciones: la campana con contador
+- [140-Atencion](docs/050-Plugins/140-Atencion.md) — Atención omnicanal: WhatsApp y Telegram con modo entrenamiento y calificación
+- [150-Reportes](docs/050-Plugins/150-Reportes.md) — Reportes: observaciones de auditoría sobre cualquier entidad
+- [160-Voz](docs/050-Plugins/160-Voz.md) — Voz: la voz de cada app y la sintesis de notas de voz
+- [180-Permisos](docs/050-Plugins/180-Permisos.md) — "Permisos: roles, acciones y matriz (RBAC en la base)"
+- [190-Apps](docs/050-Plugins/190-Apps.md) — "Apps: la instancia de negocio (iapp) con su marca, su modo y su purga"
+- [210-Pagos](docs/050-Plugins/210-Pagos.md) — "Pagos: intentos de pago por app (transferencia, tarjeta y efectivo)"
+- [220-Contratos](docs/050-Plugins/220-Contratos.md) — "Contratos: el contrato homogéneo que sirve el servidor y consume el front"
+- [230-CDN](docs/050-Plugins/230-CDN.md) — CDN: compartir carpetas por HTTP
+- [240-URL](docs/050-Plugins/240-URL.md) — Acortador de URLs
+- [250-RAG](docs/050-Plugins/250-RAG.md) — RAG (índice compartido de recuperación)
+- [bitacora-b](docs/050-Plugins/bitacora-b.md) — Bitácora del refactor: sección B (inventario, consolidación, desaturación) + C, E y F
+- [bitacora-h](docs/050-Plugins/bitacora-h.md) — Bitácora del refactor: sección H (RAG compartido, prefijos de tipo y enlaces de un solo uso)
+- [briefs](docs/050-Plugins/briefs.md) — Briefs: qué absorbe cada app cuando un plugin sale de DER
+- [com-atencion](docs/050-Plugins/com-atencion.md) — Atención omnicanal · plugin de DER
+- [com-calificaciones](docs/050-Plugins/com-calificaciones.md) — Calificaciones · plugin de DER
+- [com-canal-vps](docs/050-Plugins/com-canal-vps.md) — Canal del VPS · plugin de DER
+- [com-canal](docs/050-Plugins/com-canal.md) — Canal de bots · plugin de DER
+- [com-mensajes](docs/050-Plugins/com-mensajes.md) — Mensajes · plugin de DER
+- [com-notificaciones](docs/050-Plugins/com-notificaciones.md) — Notificaciones · plugin de DER
+- [com-reacciones](docs/050-Plugins/com-reacciones.md) — Reacciones · plugin de DER
+- [dat-archivos](docs/050-Plugins/dat-archivos.md) — Archivos · plugin de DER
+- [dat-cdn](docs/050-Plugins/dat-cdn.md) — CDN · plugin de DER
+- [dat-embeddings](docs/050-Plugins/dat-embeddings.md) — Embeddings · plugin de DER
+- [dat-rag](docs/050-Plugins/dat-rag.md) — RAG (índice compartido) · plugin de DER
+- [dat-url](docs/050-Plugins/dat-url.md) — Acortador de URLs · plugin de DER
+- [id-identity](docs/050-Plugins/id-identity.md) — Identidad · plugin de DER
+- [id-permisos](docs/050-Plugins/id-permisos.md) — Permisos (RBAC) · plugin de DER
+- [inventario](docs/050-Plugins/inventario.md) — Inventario de plugins: qué hay, qué se fusió y qué se fue a cada app
+- [ops-errores](docs/050-Plugins/ops-errores.md) — Errores · plugin de DER
+- [ops-penalizaciones](docs/050-Plugins/ops-penalizaciones.md) — Penalizaciones · plugin de DER
+- [ops-reportes](docs/050-Plugins/ops-reportes.md) — Reportes · plugin de DER
+- [ops-tks](docs/050-Plugins/ops-tks.md) — Tiquetes · plugin de DER
+- [pag-pagos](docs/050-Plugins/pag-pagos.md) — Pagos · plugin de DER
+- [pines](docs/050-Plugins/pines.md) — Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir
+- [sis-apps](docs/050-Plugins/sis-apps.md) — Apps · plugin de DER
+- [sis-voz](docs/050-Plugins/sis-voz.md) — Voz · plugin de DER
+- [sis-websocket](docs/050-Plugins/sis-websocket.md) — WebSocket · plugin de DER
+- [README](docs/README.md) — DER · Punto de entrada
+- [productos-faq](examples/docs/productos-faq.md) — - **¿Por qué `list()` no trae la categoría?** `list()` es aplanado; usa `query({ include: { categoria: true } })`.
+- [productos](examples/docs/productos.md) — Catálogo de productos vendibles. Cada producto pertenece (opcionalmente) a una categoría.
+- [README](labs/megaretail/README.md) — MegaRetail Global S.A. — laboratorio DER
+- [mr-app](labs/megaretail/front/src/js/components/mr/mr-app.md) — Shell de MegaRetail: barra (iswc-app-shell), navegación de ui/app.json, selector de usuario y la vista activa.
+- [mr-entity-grid](labs/megaretail/front/src/js/components/mr/mr-entity-grid.md) — Listado de una entidad con iswc-ag-grid: columnas del schema + JSON, datos por query (?q= base64url) paginados en el server.
+- [mr-entity-view](labs/megaretail/front/src/js/components/mr/mr-entity-view.md) — Catálogo de una entidad: cabecera con acciones, grilla y editor modal con el formulario generado.
+- [mr-flow](labs/megaretail/front/src/js/components/mr/mr-flow.md) — Pantalla de un flujo de negocio de ui/flujos.json: formulario generado del schema del flujo y llamada al path del plugin DER.
+- [mr-form-lista](labs/megaretail/front/src/js/components/mr/mr-form-lista.md) — Campo de lista (carrito): filas con un mr-form compacto generado del schema del campo, agregar y quitar.
+- [mr-form](labs/megaretail/front/src/js/components/mr/mr-form.md) — Formulario generado desde un FormModel (schema DER + JSON de UI): cada campo elige su control del kit.
+- [mr-pager](labs/megaretail/front/src/js/components/mr/mr-pager.md) — Paginador de consultas DER: anterior/siguiente, página y tamaño. Sin total (DER no lo devuelve).
+- [mr-relation-field](labs/megaretail/front/src/js/components/mr/mr-relation-field.md) — Campo de relación: etiqueta de la fila elegida (o varias) y botón que abre el selector modal.
+- [mr-relation-picker](labs/megaretail/front/src/js/components/mr/mr-relation-picker.md) — Data view de una relación: modal con el grid de la otra entidad; one = exactamente una fila, many = varias.
+- [mr-report](labs/megaretail/front/src/js/components/mr/mr-report.md) — Reporte de ui/reportes.json: parámetros (formulario), indicadores (mr-stats) y tabla (iswc-ag-grid) con columnas JSON.
+- [mr-session](labs/megaretail/front/src/js/components/mr/mr-session.md) — Sesión del lab sin contraseña: select de usuarios, rol efectivo y modal con lo que ese rol puede hacer.
+- [mr-stats](labs/megaretail/front/src/js/components/mr/mr-stats.md) — Fila de iswc-stat definidos en JSON: valor por consulta Obj.getValue sobre el resultado y formato.
+- [README](src/03-plugins/README.md) — Plugins de DER · mapa de la documentación
 
-| Documento | Para qué sirve |
-|---|---|
-| [runbooks/docs-centralizadas.md](runbooks/docs-centralizadas.md) | Centralizar la documentación de un repo en `docs/` con un único visor HTML, wikilinks, frontmatter Obsidian y diagramas ER por módulo, sin dejar visores ni hojas dentro de `src/`. |
+## Documentación
+
+- [README](README.md) — DER
+
+<!-- FIN ÍNDICE GENERADO POR migrar-agents.mjs -->
 
 ## Estructura
 
 ```
 DER/
-  agents/       (3 entradas) el material de los agentes: specs (el QUÉ), runbooks (el CÓMO) y scripts (las herramientas)
+  agents/       (4 entradas) el material de los agentes: specs (el QUÉ), runbooks (el CÓMO), skills (el temario) y scripts (las herramientas)
   docs/         (8 entradas) la documentación: README.md (el índice), index.html (el visor) y las secciones numeradas
   examples/     (5 entradas) los ejemplos que se ejecutan (deno task example)
   labs/         (1 entrada) los laboratorios: pruebas sueltas de ideas, no código de la librería
-  runbooks/     (1 entrada) los runbooks ya resueltos del repo (se indexan en agents/runbooks/)
-  skills/       (28 entradas) las skills: una por plugin o tema, con su propio índice
-  specs/        (3 entradas) las specs (el QUÉ): FOUNDATION.md, W2H.md y foundation/
   src/          (4 entradas) el código: 00-common, 01-objects, 02-controllers, 03-plugins
   tests/        (11 entradas) las pruebas, por tema (tests/arch vigila la arquitectura)
-  tools/        (5 entradas) los generadores de docs y diagramas (se indexan en agents/scripts/)
+  tools/        (5 entradas) los generadores de docs y diagramas (son del producto: se quedan en la raíz)
 ```
 
 ## Reglas y comandos
@@ -141,4 +176,5 @@ DER/
 4. **Generar la documentación**: `deno task docs:plugins` (hojas de plugin y índice del visor), `deno task docs:frontmatter` (frontmatter y wikilinks), `deno task er:diagramas` (los SVG del diagrama entidad-relación).
 5. **Commit selectivo**: `git add <rutas>` (nunca `git add -A`), mensaje en español, **sin** trailers `Co-Authored-By`.
 6. **Nada se borra**: lo publicado se archiva; los datos reales y los secretos no se tocan.
-7. **La estructura manda**: `docs/` con índice y visor, `agents/` con specs/runbooks/scripts y este `AGENTS.md` sin huérfanos.
+7. **La estructura manda**: `docs/` con índice y visor, `agents/` con `specs/`, `runbooks/`, `skills/` y `scripts/`, y este `AGENTS.md` sin huérfanos. Lo que es de los agentes vive bajo `agents/`; el código y las herramientas del producto se quedan en la raíz.
+8. **Las skills se sirven por CDN** desde `https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/` (con el estándar `agents/`, 3-dic-2026). Los consumidores que enlazaban `DER@main/skills/` tienen que actualizar su enlace; los pines por SHA antiguo siguen sirviendo el path viejo.

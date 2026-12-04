@@ -12,8 +12,8 @@
  * await auth.logout();                                              // DELETE usuario/logout
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/identity.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/identity.md
  */
 import { administrable, autoincrement, exposed, listar, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";

@@ -9,8 +9,8 @@
  *   gana sobre el comodin `*` del mismo rol; los roles se SUMAN (union: el permiso de cualquiera vale).
  * - `nivel` solo ordena y desempata (para el rol principal y para el badge); NO concede permisos.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/permisos.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md
  */
 import { type CeldasRol, type RolFila, type RolResumen, EMPRESA_GLOBAL } from "@Jeff-Aporta/DER/src/03-plugins/id-permisos/schemas.ts";
 

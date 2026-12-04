@@ -4,8 +4,8 @@
  * join: `cruce.ts` resuelve los ids contra la base principal y los materializa en una tabla temporal que este módulo referencia.
  * Los identificadores salen del metadata de los controllers (`sql.ref`, `sql.table`) y los valores van como parámetros.
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/embeddings.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
 import { sql } from "kysely";
 import type { ColumnDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

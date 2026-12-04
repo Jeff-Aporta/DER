@@ -9,8 +9,8 @@
  * `GET {plural}` (lista), `GET {plural}?q=` (consulta con filtros y página), `GET {singular}/{pk}` (detalle),
  * `POST {singular}` (alta), `PUT {singular}/{pk}` (cambio) y `DELETE {singular}/{pk}` (baja).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/contratos.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/contratos.md
  */
 import { z } from "zod";
 

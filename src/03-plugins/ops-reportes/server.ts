@@ -17,8 +17,8 @@
  * await rep.tomar("acme", r.id, "agente-ia"); await rep.cerrar("acme", "agente-ia", { id: r.id, resultado: "aplicada" });
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/reportes.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reportes.md
  */
 import { sql } from "kysely";
 import { HttpError, Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";

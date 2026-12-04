@@ -34,28 +34,28 @@ Inventario completo de `src/03-plugins/` (una propuesta no puede repetir lo que 
 
 | Plugin | Que trae | Skill |
 |---|---|---|
-| `id-identity` | usuarios, sesiones, JWT | `skills/identity.md` |
-| `id-permisos` | RBAC: roles, acciones, matriz | `skills/permisos.md` |
-| `com-mensajes` | los mensajes | `skills/mensajes.md` |
-| `com-reacciones` | reacciones a un mensaje | `skills/reacciones.md` |
-| `com-calificaciones` | calificaciones | `skills/calificaciones.md` |
-| `com-notificaciones` | bandeja, avisos, preferencias, suscripciones push | `skills/notificaciones.md` |
-| `com-atencion` | atencion omnicanal (WhatsApp y Telegram, modo entrenamiento) | `skills/atencion.md` |
-| `com-canal` | el gateway de WhatsApp (multi-numero) | `skills/canal.md` |
-| `com-canal-vps` | el canal en el lado del VPS (tiempo real) | `skills/canal.md` |
-| `pag-pagos` | pagos: intento por app, 3 metodos, 4 adaptadores, webhook firmado | `skills/pagos.md` |
-| `ops-tks` | tiquetes (el tablero kanban y el tiquete de negocio) | `skills/tks.md` |
-| `ops-errores` | errores y sus disparadores | `skills/errores.md` |
-| `ops-reportes` | reportes de auditoria sobre cualquier entidad | `skills/reportes.md` |
-| `ops-penalizaciones` | penalizaciones | `skills/penalizaciones.md` |
-| `dat-archivos` | gestion de archivos (los bytes) | `skills/archivos.md` |
-| `dat-embeddings` | cache de embeddings y perfil de usuario | `skills/embeddings.md` |
-| `dat-cdn` | compartir carpetas por HTTP | `skills/cdn.md` |
-| `dat-url` | acortador de URLs | `skills/url.md` |
-| `dat-rag` | RAG (indices y busqueda) | `skills/rag.md` |
-| `sis-apps` | las apps y sus datos | `skills/apps.md` |
-| `sis-voz` | voz | `skills/voz.md` |
-| `sis-websocket` | el WebSocket del servidor | `skills/plugins.md` |
+| `id-identity` | usuarios, sesiones, JWT | `agents/skills/identity.md` |
+| `id-permisos` | RBAC: roles, acciones, matriz | `agents/skills/permisos.md` |
+| `com-mensajes` | los mensajes | `agents/skills/mensajes.md` |
+| `com-reacciones` | reacciones a un mensaje | `agents/skills/reacciones.md` |
+| `com-calificaciones` | calificaciones | `agents/skills/calificaciones.md` |
+| `com-notificaciones` | bandeja, avisos, preferencias, suscripciones push | `agents/skills/notificaciones.md` |
+| `com-atencion` | atencion omnicanal (WhatsApp y Telegram, modo entrenamiento) | `agents/skills/atencion.md` |
+| `com-canal` | el gateway de WhatsApp (multi-numero) | `agents/skills/canal.md` |
+| `com-canal-vps` | el canal en el lado del VPS (tiempo real) | `agents/skills/canal.md` |
+| `pag-pagos` | pagos: intento por app, 3 metodos, 4 adaptadores, webhook firmado | `agents/skills/pagos.md` |
+| `ops-tks` | tiquetes (el tablero kanban y el tiquete de negocio) | `agents/skills/tks.md` |
+| `ops-errores` | errores y sus disparadores | `agents/skills/errores.md` |
+| `ops-reportes` | reportes de auditoria sobre cualquier entidad | `agents/skills/reportes.md` |
+| `ops-penalizaciones` | penalizaciones | `agents/skills/penalizaciones.md` |
+| `dat-archivos` | gestion de archivos (los bytes) | `agents/skills/archivos.md` |
+| `dat-embeddings` | cache de embeddings y perfil de usuario | `agents/skills/embeddings.md` |
+| `dat-cdn` | compartir carpetas por HTTP | `agents/skills/cdn.md` |
+| `dat-url` | acortador de URLs | `agents/skills/url.md` |
+| `dat-rag` | RAG (indices y busqueda) | `agents/skills/rag.md` |
+| `sis-apps` | las apps y sus datos | `agents/skills/apps.md` |
+| `sis-voz` | voz | `agents/skills/voz.md` |
+| `sis-websocket` | el WebSocket del servidor | `agents/skills/plugins.md` |
 
 De lo que hay aqui, lo que **no** esta resuelto (y por eso sale en la seccion 3):
 
@@ -152,7 +152,7 @@ src/03-plugins/<plugin>/
 
 - El `PluginDef` es `{ name, entities?, irregularPaths? }`: no hay `id`, ni `version`, ni `dependencias`, ni `manifest`.
 - Hay que exportarlo en los **dos barrels**: `src/03-plugins/index.ts` (server) y `src/03-plugins/client.ts` (client).
-- Y tiene su **skill**: `skills/<plugin>.md`.
+- Y tiene su **skill**: `agents/skills/<plugin>.md`.
 - El **consumo es por CDN con SHA pinneado**, en el campo `imports` del `deno.json` del consumidor
   (`https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha40>/`), **nunca `@main`**.
 - Convenciones: tipos solo en `schemas.ts` y con `type` (nunca `interface`); **un import por linea**;

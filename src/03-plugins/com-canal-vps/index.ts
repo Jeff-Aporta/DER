@@ -8,8 +8,8 @@
  * - Las entidades van `exposed: false`: las rutas las define el protocolo (no el CRUD generico), igual que en el Worker.
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/canal.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/canal.md
  */
 import { administrable, listar, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

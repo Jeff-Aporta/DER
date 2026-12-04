@@ -2,8 +2,8 @@
  * Adaptadores de Cloudflare para `services`: `workersAi(env.AI)` (proveedor, `@cf/baai/bge-m3` y afines) y
  * `vectorizeIndice(env.VECTORES, { dims })` (índice externo). Sin dependencias: reciben los bindings por contrato estructural.
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/embeddings.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { IndiceEmbeddings, ProveedorEmbeddings, VectorizeBindingLike, WorkersAiLike } from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/schemas.ts";

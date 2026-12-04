@@ -8,8 +8,8 @@
  * Este es EL plugin de permisos de DER: tambien es la PUERTA del registro (`security.permissions`), asi que
  * el servidor decide con la misma matriz que la que ven los front (nada de dos sistemas de permisos).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/permisos.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md
  */
 import { z } from "zod";
 import type { FilaAutor, FilaCreada, FilaEmpresa } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

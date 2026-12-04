@@ -9,7 +9,7 @@ aliases: [Reportes, reportes]
 # Reportes
 
 Plugin hermano de [[040-Errores|errores]] para marcar y atender errores sobre **cualquier entidad** del sistema. Guía
-corta en la skill [`reportes`](../../skills/reportes.md).
+corta en la skill [`reportes`](../../agents/skills/reportes.md).
 
 ## Modelo
 

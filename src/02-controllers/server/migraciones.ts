@@ -17,8 +17,8 @@
  * await router.seed();   // renombra lo viejo y migra los datos antes de crear el esquema nuevo
  * ```
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/servidor.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import { sql, type Kysely } from "kysely";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";

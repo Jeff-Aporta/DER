@@ -16,8 +16,8 @@
  *   include: { categoria: true, detalles: { producto: true } },
  * }
  * ```
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/objetos.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 import { resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { FIELD_OPS, type FieldOps, type Include, type NormalizedOrder, type OrderBy, type PageLimits, type QuerySpec, type SchemaMeta, ZQuerySpec } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
