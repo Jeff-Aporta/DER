@@ -33,7 +33,7 @@ Las specs de DER vivían en la raíz del repo (carpeta `specs` y su subcarpeta `
 | [foundation/40-router-hosts.md](foundation/40-router-hosts.md) | Área `RTR`: una sola norma de rutas para todos los hosts. |
 | [foundation/50-plugins.md](foundation/50-plugins.md) | Área `PLG`: un plugin es un JSON transversal; el consumidor arma lo que necesita y nunca recibe clases. |
 | [foundation/60-arquitectura-cdn.md](foundation/60-arquitectura-cdn.md) | Área `ARQ`: lo que hace a DER hermético, consumible por URL y mantenible por agentes. |
-| [foundation/_BRIEF-DESTILACION.md](foundation/_BRIEF-DESTILACION.md) | El brief de destinilación: reconstruir `src/` a partir de `agents/specs/foundation/` sin mirar el código anterior. |
+| [foundation/_BRIEF-DESTILACION.md](foundation/_BRIEF-DESTILACION.md) | El brief de destilación: reconstruir `src/` a partir de `agents/specs/foundation/` sin mirar el código anterior. |
 
 ## Las otras carpetas
 
