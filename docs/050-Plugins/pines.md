@@ -39,6 +39,7 @@ Estos son los que **no** son un simple renombrado de import (hay que tocar la l�
 | Las tablas cambian de nombre | las consultas SQL a mano, los `purgarApp([...])`, los backups | el seed **renombra** las tablas viejas (idempotente) antes de sembrar; si la app lista tablas a mano, actualizar la lista |
 | El contrato sale del barrel de plugins | `import { clienteContratos } from "@Jeff-Aporta/DER/src/03-plugins/contratos/index.ts"` | `.../src/02-controllers/contratos/index.ts` |
 | `crm`, `catalogo` y `whatsapp` salen de DER | los imports y las rutas de esos plugins | absorberlos en la app (los briefs están en `docs/050-Plugins/briefs/`) |
+| La URL de las skills (estándar `agents/`, 4-dic-2026) | los enlaces a `https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/…` de los comentarios y de la documentación (no el código: los imports siguen igual) | apuntarlos a `…/DER@main/agents/skills/…`. Los pines por SHA viejo siguen sirviendo el path viejo |
 
 ## Los plugins nuevos (suman, no rompen)
 
