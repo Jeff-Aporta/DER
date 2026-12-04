@@ -41,6 +41,11 @@ Estos son los que **no** son un simple renombrado de import (hay que tocar la l�
 | `crm`, `catalogo` y `whatsapp` salen de DER | los imports y las rutas de esos plugins | absorberlos en la app (los briefs están en `docs/050-Plugins/briefs/`) |
 | La URL de las skills (estándar `agents/`, 4-dic-2026) | los enlaces a `https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/skills/…` de los comentarios y de la documentación (no el código: los imports siguen igual) | apuntarlos a `…/DER@main/agents/skills/…`. Los pines por SHA viejo siguen sirviendo el path viejo |
 
+> **Comprobado el 4-dic-2026**: la URL vieja da **404** y la nueva da **200** (`…/DER@main/agents/skills/README.md`). No hay
+> redirección: la ruta vieja solo la siguen sirviendo los pines por SHA anterior. **Quién la tiene todavía**: `crm/api-crm`
+> (22 referencias, todas de comentarios y documentación; ningún import de código, así que el motor no se rompe: se rompen
+> los enlaces de los agentes). Cada consumidor cambia su enlace en su repo.
+
 ## Los plugins nuevos (suman, no rompen)
 
 | Plugin | Qué es | Qué tiene que hacer el consumidor |
