@@ -15,7 +15,7 @@ disparadores:
 
 > Procedimiento **repetible**: vale para DER y para cualquier otro repo del estudio (otra app, otro repo).
 > Vive en el repo de la app (`<repo>/runbooks/`); el perfil que lo usa lo enlaza desde
-> `~/.dsh/repos/dsh-perfiles/perfiles/<perfil>/runbooks/`.
+> `D:/VPS/transversales/dsh-perfiles/perfiles/<perfil>/runbooks/`.
 
 ## Rutas por equipo
 
