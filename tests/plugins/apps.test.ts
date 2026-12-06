@@ -9,10 +9,10 @@ import { defineEntity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { ambitoApp, crearApps } from "@Jeff-Aporta/DER/src/03-plugins/sis-apps/server.ts";
-import type { App, AppPublica } from "@Jeff-Aporta/DER/src/03-plugins/sis-apps/schemas.ts";
-import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/id-identity/server.ts";
-import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/id-permisos/server.ts";
+import { ambitoApp, crearApps } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/server.ts";
+import type { App, AppPublica } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/server.ts";
+import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/server.ts";
 import { call, identityCfg, login } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Una entidad de datos con `iapp` (como las de catalogo o pagos) para probar la purga en cascada. */

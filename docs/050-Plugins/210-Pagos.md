@@ -70,7 +70,7 @@ expirado`; `aprobado → anulado`; `rechazado → pendiente | anulado`; `anulado
 rechazado | anulado`; `expirado → pendiente | aprobado | anulado`.
 
 **El mapa canonico** de la palabra del proveedor al estado interno vive en el plugin: `estadoDe(texto)`, `MAPA_ESTADO_PAGO`
-y `MAPA_ESTADO_WOMPI` (`src/03-plugins/pag-pagos/schemas.ts`), con `ESTADO_PASADELA` al reves (el estado interno → la palabra
+y `MAPA_ESTADO_WOMPI` (`src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts`), con `ESTADO_PASADELA` al reves (el estado interno → la palabra
 del proveedor). No hay un segundo mapa en el sistema: `cancelled`/`canceled` es `anulado` y `declined`/`failed` es
 `rechazado`.
 

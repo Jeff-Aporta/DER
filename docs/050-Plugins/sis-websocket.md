@@ -6,7 +6,7 @@ aliases: [[sis-websocket, websocket]]
 
 # WebSocket
 
-Plugin `websocket` del dominio **sistema**. Su carpeta es `src/03-plugins/sis-websocket/` y sus tablas llevan el prefijo del dominio.
+Plugin `websocket` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sistema/sis-websocket/` y sus tablas llevan el prefijo del dominio.
 
 ## Qué es
 
@@ -27,7 +27,7 @@ Este plugin no guarda datos: no tiene diagrama entidad-relación.
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { SalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/sis-websocket/server.ts";
+import { SalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/server.ts";
 
 const sala = new SalaWebSocket({ secreto: env.JWT_SECRET, emisor: "mi-api" });
 // en el manejador: Deno.upgradeWebSocket(req) -> sala.entrar(socket, token)
@@ -67,7 +67,7 @@ Los eventos en vivo (WebSocket) los publica el plugin [[sis-websocket]] con el M
 ```ts
 // import map del consumidor (el SHA es fijo: no hay alias)
 // "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
-import { crearClienteWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/sis-websocket/client.ts";
+import { crearClienteWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/client.ts";
 
 const ws = crearClienteWebSocket({ url: "wss://api.miapp.com/api/ws", token });
 ws.alRecibir("cambio", (datos) => { ... });

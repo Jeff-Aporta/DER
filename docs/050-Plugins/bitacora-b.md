@@ -38,7 +38,7 @@ aliases: [bitacora-b]
 >      y la nueva no) y **los mismos renombres en el seed** (`router.seed()` los aplica antes de sembrar), para que un
 >      consumidor que suba de SHA no pierda datos.
 >   5. **Contratos cliente/servidor al CORE**: el `GET contratos` vive en `src/02-controllers/contratos/` (ya no es un
->      plugin) y el WebSocket en `src/03-plugins/sis-websocket/` (el contrato en vivo, con los mismos tipos en el
+>      plugin) y el WebSocket en `src/03-plugins/01-sistema/sis-websocket/` (el contrato en vivo, con los mismos tipos en el
 >      servidor y en el cliente).
 >   6. **Documentación centralizada en `docs/` (sección C)**: cada plugin tiene su hoja
 >      `docs/050-Plugins/<plugin>.md` (plantilla homogénea: qué es, cuándo usarlo, montar, tablas, rutas,
@@ -58,12 +58,12 @@ aliases: [bitacora-b]
 >      `whatsapp-bot` (`445e10dd…`), `cocontable/api-cocontable` (`2b2bae6e…`), `avatar/api-avatar` (`22eaf81a…`),
 >      `avatar/frontend-avatar` (`2b2bae6e…`) y el lab `labs/megaretail` (`dd6d4b73…`), con lo que rompe y qué hay que
 >      tocar para subir. **No se sube ninguno**: el SHA nuevo lo pone el orquestador al commitear.
->   8. **Sección E — plugin `cdn`** (`src/03-plugins/dat-cdn/`): carpetas expuestas por HTTP con **prefijo por
+>   8. **Sección E — plugin `cdn`** (`src/03-plugins/04-datos/dat-cdn/`): carpetas expuestas por HTTP con **prefijo por
 >      callback** (`services.prefijo`; por defecto, la unión de las dos últimas carpetas), **error al registrar si dos
 >      carpetas dan el mismo prefijo**, MIME, **ETag** (sha-256) + `cache-control` + 304 con `If-None-Match`, **sin
 >      listar directorios** y **sin path traversal** (la ruta se valida antes de leer), `cfg.token` opcional. Se sirve
 >      en `/cdn/<prefijo>/<ruta>` (encaja con el gateway `/<appid>/…`).
->   9. **Sección F — plugin `url`** (`src/03-plugins/dat-url/`): tabla `dat_urls` con **id autoincremental codificado en
+>   9. **Sección F — plugin `url`** (`src/03-plugins/04-datos/dat-url/`): tabla `dat_urls` con **id autoincremental codificado en
 >      base 62** (`0-9a-zA-Z`, sensible a mayúsculas: se pidió «base 36 case sensitive», pero base 36 no distingue
 >      mayúsculas), destino, tipo, `origin`+`idorigin`, `iempresa`, estado `activo`/`anulado`, expiración y contador de
 >      visitas; formato público `sitio.com#u-<código>`; `GET url/{codigo}` resuelve (302 / 410 anulado o vencido / 404),

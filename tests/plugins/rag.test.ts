@@ -11,8 +11,8 @@ import { assert, assertEquals } from "@std/assert";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { ragServer } from "@Jeff-Aporta/DER/src/03-plugins/dat-rag/server.ts";
-import type { ServicioEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/dat-rag/schemas.ts";
+import { ragServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/server.ts";
+import type { ServicioEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Un motor de embeddings de mentira: se parece por las palabras que comparte con la consulta. */

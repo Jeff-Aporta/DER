@@ -134,7 +134,7 @@ type Trigger = {
 ### El trigger por defecto: `dshTrigger`
 
 ```ts
-import { dshTrigger } from "@Jeff-Aporta/DER/src/03-plugins/ops-errores/index.ts";
+import { dshTrigger } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/index.ts";
 
 const errores = createServer(erroresServer, {
   db,

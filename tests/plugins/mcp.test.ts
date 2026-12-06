@@ -18,8 +18,8 @@ import { autoincrement, listar, pk } from "@Jeff-Aporta/DER/src/00-common/bander
 import type { ExtraRoute } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
-import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/sis-mcp/server.ts";
-import { VERSION_MCP } from "@Jeff-Aporta/DER/src/03-plugins/sis-mcp/protocolo.ts";
+import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/server.ts";
+import { VERSION_MCP } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/protocolo.ts";
 
 /** La entidad de prueba (productos): la que el MCP publica como herramientas. */
 const Producto = defineEntity({
@@ -231,7 +231,7 @@ Deno.test("mcp: el cliente del plugin habla JSON-RPC contra el endpoint", async 
   const { router, cerrar } = await montarMcp({ requiereSesion: false });
   try {
     const { createClient } = await import("@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts");
-    const { mcpPlugin } = await import("@Jeff-Aporta/DER/src/03-plugins/sis-mcp/index.ts");
+    const { mcpPlugin } = await import("@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts");
     const fetchMcp = async (url: URL | RequestInfo, init?: RequestInit): Promise<Response> => {
       const headers = new Headers(init?.headers);
       const cuerpo = init?.body ? JSON.parse(String(init.body)) as { method: string; params?: Record<string, unknown> } : null;

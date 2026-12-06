@@ -6,7 +6,7 @@ aliases: [pag-pagos, pagos]
 
 # Pagos
 
-Plugin `pagos` del dominio **pagos**. Su carpeta es `src/03-plugins/pag-pagos/` y sus tablas llevan el prefijo del dominio.
+Plugin `pagos` del dominio **pagos**. Su carpeta es `src/03-plugins/05-operacion-y-pagos/pag-pagos/` y sus tablas llevan el prefijo del dominio.
 
 ## Qué es
 
@@ -27,7 +27,7 @@ Entidades: intentos, eventos. Las rutas del CRUD las da el core; el plugin sólo
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { pagosServer } from "@Jeff-Aporta/DER/src/03-plugins/pag-pagos/server.ts";
+import { pagosServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/server.ts";
 
 const pagos = createServer(pagosServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [pagos] });
@@ -73,7 +73,7 @@ Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MIS
 // import map del consumidor (el SHA es fijo: no hay alias)
 // "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { pagosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/pag-pagos/index.ts";
+import { pagosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts";
 
 const pagos = createClient(pagosPlugin, { baseUrl: "/api", headers: auth.headers });
 ```

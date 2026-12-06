@@ -15,7 +15,7 @@ aliases: [bitacora-h]
 
 > - 30-nov (agente `der-rag`, sección **H**): el plugin **`rag`** (índice compartido de recuperación), los **prefijos de
 >   tipo** y los **enlaces de un solo uso** del plugin `url`. **Sin commit.**
->   1. **Plugin `rag`** (`src/03-plugins/dat-rag/`): el índice donde una app deja los textos que un asistente recupera
+>   1. **Plugin `rag`** (`src/03-plugins/04-datos/dat-rag/`): el índice donde una app deja los textos que un asistente recupera
 >      para contestar (preferencias, interacciones, fichas). Un documento es un **texto con un tipo con prefijo**
 >      (`familia.clase`: `usr.preferencia`, `usr.interaccion`, `cat.producto`…) y un **alcance** (`iusuario`, `iempresa`,
 >      `iapp`; lo que no tiene alcance es compartido). Tabla `dat_rag_documentos`.

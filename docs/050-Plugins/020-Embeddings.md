@@ -172,8 +172,8 @@ En `api-crm` la base principal es `datos/crm.sqlite`; la caché va a su propio a
 
 ```ts
 // api-crm/src/app.ts (dentro de construirApp, junto a los demás createServer)
-import { workersAi } from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/proveedores.ts";
-import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/server.ts";
+import { workersAi } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/proveedores.ts";
+import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/server.ts";
 
 const emb = createServer(embeddingsServer, {
   db: op.db,                                   // base principal: empresas, usuarios, contactos...

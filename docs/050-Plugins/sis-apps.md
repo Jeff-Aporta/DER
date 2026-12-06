@@ -6,7 +6,7 @@ aliases: [sis-apps, apps]
 
 # Apps
 
-Plugin `apps` del dominio **sistema**. Su carpeta es `src/03-plugins/sis-apps/` y sus tablas llevan el prefijo del dominio.
+Plugin `apps` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sistema/sis-apps/` y sus tablas llevan el prefijo del dominio.
 
 ## Qué es
 
@@ -27,7 +27,7 @@ Entidades: apps. Las rutas del CRUD las da el core; el plugin sólo añade los p
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { appsServer } from "@Jeff-Aporta/DER/src/03-plugins/sis-apps/server.ts";
+import { appsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/server.ts";
 
 const apps = createServer(appsServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [apps] });
@@ -68,7 +68,7 @@ Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MIS
 // import map del consumidor (el SHA es fijo: no hay alias)
 // "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { appsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/sis-apps/index.ts";
+import { appsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
 
 const apps = createClient(appsPlugin, { baseUrl: "/api", headers: auth.headers });
 ```

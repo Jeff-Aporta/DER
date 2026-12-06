@@ -9,8 +9,8 @@ import { defineEntity } from "@Jeff-Aporta/DER/index.ts";
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
 import { createRouter, createServer, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import type { EmbeddingsConfig } from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/schemas.ts";
-import { embeddings } from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/index.ts";
+import type { EmbeddingsConfig } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
+import { embeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
 import { cerrarDbEmbeddings, dbEmbeddingsDe, embeddingsServer, proveedorFalso } from "@Jeff-Aporta/DER/tests/plugins/_embeddings.ts";
 
 const DIAS = 86_400_000;

@@ -6,7 +6,7 @@ aliases: [com-mensajes, mensajes]
 
 # Mensajes
 
-Plugin `mensajes` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-mensajes/` y sus tablas llevan el prefijo del dominio.
+Plugin `mensajes` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-mensajes/` y sus tablas llevan el prefijo del dominio.
 
 ## Qué es
 
@@ -27,7 +27,7 @@ Entidades: mensajes, adjuntos. Las rutas del CRUD las da el core; el plugin sól
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { mensajesServer } from "@Jeff-Aporta/DER/src/03-plugins/com-mensajes/server.ts";
+import { mensajesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/server.ts";
 
 const mensajes = createServer(mensajesServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [mensajes] });
@@ -74,7 +74,7 @@ Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MIS
 // import map del consumidor (el SHA es fijo: no hay alias)
 // "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { mensajesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/com-mensajes/index.ts";
+import { mensajesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/index.ts";
 
 const mensajes = createClient(mensajesPlugin, { baseUrl: "/api", headers: auth.headers });
 ```

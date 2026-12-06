@@ -6,7 +6,7 @@ aliases: [dat-url, url]
 
 # Acortador de URLs
 
-Plugin `url` del dominio **datos**. Su carpeta es `src/03-plugins/dat-url/` y sus tablas llevan el prefijo del dominio.
+Plugin `url` del dominio **datos**. Su carpeta es `src/03-plugins/04-datos/dat-url/` y sus tablas llevan el prefijo del dominio.
 
 ## Qué es
 
@@ -27,7 +27,7 @@ Entidades: urls. Las rutas del CRUD las da el core; el plugin sólo añade los p
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { urlServer } from "@Jeff-Aporta/DER/src/03-plugins/dat-url/server.ts";
+import { urlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/server.ts";
 
 const url = createServer(urlServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [url] });
@@ -68,7 +68,7 @@ Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MIS
 // import map del consumidor (el SHA es fijo: no hay alias)
 // "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { urlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/dat-url/index.ts";
+import { urlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/index.ts";
 
 const url = createClient(urlPlugin, { baseUrl: "/api", headers: auth.headers });
 ```

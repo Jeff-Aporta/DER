@@ -8,28 +8,28 @@ aliases: [plugins, mapa-de-plugins]
 
 En `src/` solo hay código. La documentación de cada plugin vive en `docs/050-Plugins/<plugin>.md` y se lee en el visor único (`docs/index.html`).
 
-| Plugin | Título | Dominio | Hoja |
+| Carpeta | Título | Dominio | Hoja |
 |---|---|---|---|
-| `id-identity` | Identidad | identidad y acceso | [[id-identity]] |
-| `id-permisos` | Permisos (RBAC) | identidad y acceso | [[id-permisos]] |
-| `com-mensajes` | Mensajes | comunicación | [[com-mensajes]] |
-| `com-reacciones` | Reacciones | comunicación | [[com-reacciones]] |
-| `com-calificaciones` | Calificaciones | comunicación | [[com-calificaciones]] |
-| `com-notificaciones` | Notificaciones | comunicación | [[com-notificaciones]] |
-| `com-atencion` | Atención omnicanal | comunicación | [[com-atencion]] |
-| `com-canal` | Canal de bots | comunicación | [[com-canal]] |
-| `com-canal-vps` | Canal del VPS | comunicación | [[com-canal-vps]] |
-| `pag-pagos` | Pagos | pagos | [[pag-pagos]] |
-| `ops-tks` | Tiquetes | operación y soporte | [[ops-tks]] |
-| `ops-errores` | Errores | operación y soporte | [[ops-errores]] |
-| `ops-reportes` | Reportes | operación y soporte | [[ops-reportes]] |
-| `ops-penalizaciones` | Penalizaciones | operación y soporte | [[ops-penalizaciones]] |
-| `dat-archivos` | Archivos | datos | [[dat-archivos]] |
-| `dat-embeddings` | Embeddings | datos | [[dat-embeddings]] |
-| `dat-cdn` | CDN | datos | [[dat-cdn]] |
-| `dat-url` | Acortador de URLs | datos | [[dat-url]] |
-| `dat-rag` | RAG (índice compartido) | datos | [[dat-rag]] |
-| `sis-apps` | Apps | sistema | [[sis-apps]] |
-| `sis-mcp` | MCP (Model Context Protocol) | sistema | [[sis-mcp]] |
-| `sis-voz` | Voz | sistema | [[sis-voz]] |
-| `sis-websocket` | WebSocket | sistema | [[sis-websocket]] |
+| `02-identidad/id-identity/` | Identidad | identidad y acceso | [[id-identity]] |
+| `02-identidad/id-permisos/` | Permisos (RBAC) | identidad y acceso | [[id-permisos]] |
+| `03-comunicacion/com-mensajes/` | Mensajes | comunicación | [[com-mensajes]] |
+| `03-comunicacion/com-reacciones/` | Reacciones | comunicación | [[com-reacciones]] |
+| `03-comunicacion/com-calificaciones/` | Calificaciones | comunicación | [[com-calificaciones]] |
+| `03-comunicacion/com-notificaciones/` | Notificaciones | comunicación | [[com-notificaciones]] |
+| `03-comunicacion/com-atencion/` | Atención omnicanal | comunicación | [[com-atencion]] |
+| `03-comunicacion/com-canal/` | Canal de bots | comunicación | [[com-canal]] |
+| `03-comunicacion/com-canal-vps/` | Canal del VPS | comunicación | [[com-canal-vps]] |
+| `05-operacion-y-pagos/pag-pagos/` | Pagos | pagos | [[pag-pagos]] |
+| `05-operacion-y-pagos/ops-tks/` | Tiquetes | operación y soporte | [[ops-tks]] |
+| `05-operacion-y-pagos/ops-errores/` | Errores | operación y soporte | [[ops-errores]] |
+| `05-operacion-y-pagos/ops-reportes/` | Reportes | operación y soporte | [[ops-reportes]] |
+| `05-operacion-y-pagos/ops-penalizaciones/` | Penalizaciones | operación y soporte | [[ops-penalizaciones]] |
+| `04-datos/dat-archivos/` | Archivos | datos | [[dat-archivos]] |
+| `04-datos/dat-embeddings/` | Embeddings | datos | [[dat-embeddings]] |
+| `04-datos/dat-cdn/` | CDN | datos | [[dat-cdn]] |
+| `04-datos/dat-url/` | Acortador de URLs | datos | [[dat-url]] |
+| `04-datos/dat-rag/` | RAG (índice compartido) | datos | [[dat-rag]] |
+| `01-sistema/sis-apps/` | Apps | sistema | [[sis-apps]] |
+| `01-sistema/sis-mcp/` | MCP (Model Context Protocol) | sistema | [[sis-mcp]] |
+| `01-sistema/sis-voz/` | Voz | sistema | [[sis-voz]] |
+| `01-sistema/sis-websocket/` | WebSocket | sistema | [[sis-websocket]] |

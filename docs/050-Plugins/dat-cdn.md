@@ -6,7 +6,7 @@ aliases: [dat-cdn, cdn]
 
 # CDN
 
-Plugin `cdn` del dominio **datos**. Su carpeta es `src/03-plugins/dat-cdn/` y sus tablas llevan el prefijo del dominio.
+Plugin `cdn` del dominio **datos**. Su carpeta es `src/03-plugins/04-datos/dat-cdn/` y sus tablas llevan el prefijo del dominio.
 
 ## Qué es
 
@@ -25,7 +25,7 @@ Este plugin no guarda datos: no tiene diagrama entidad-relación.
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { cdnServer } from "@Jeff-Aporta/DER/src/03-plugins/dat-cdn/server.ts";
+import { cdnServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/server.ts";
 
 const cdn = createServer(cdnServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [cdn] });
@@ -60,7 +60,7 @@ Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MIS
 // import map del consumidor (el SHA es fijo: no hay alias)
 // "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { cdnPlugin } from "@Jeff-Aporta/DER/src/03-plugins/dat-cdn/index.ts";
+import { cdnPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
 
 const cdn = createClient(cdnPlugin, { baseUrl: "/api", headers: auth.headers });
 ```

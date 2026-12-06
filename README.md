@@ -44,7 +44,7 @@ Caché declarativa de embeddings: el estándar de DER para buscar por significad
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { embeddingsServer, workersAi } from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/server.ts";
+import { embeddingsServer, workersAi } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/server.ts";
 
 const emb = createServer(embeddingsServer, { db, cfg, services: { ai: workersAi(env.AI) } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [auth, permisos, emb] });

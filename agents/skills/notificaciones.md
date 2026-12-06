@@ -44,7 +44,7 @@ Las cuatro entidades van con `exposed: false`: **nunca** se publican por CRUD (c
 ## Montar (con las puertas del registro)
 
 ```ts
-import { crearNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/com-notificaciones/server.ts";
+import { crearNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/server.ts";
 
 const notif = crearNotificaciones({ db, services: { alNotificar: (filas) => emitirEnVivo(filas) } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [notif] });
@@ -216,7 +216,7 @@ sala.publicar({ tipo: "notificacion", para: [usuario], datos: { evento: "resumen
 sobre lo configurado por la app; si no hay fila, sale la del `cfg` (`id: null` lo delata). El helper decide:
 
 ```ts
-import { permiteCanal } from "@Jeff-Aporta/DER/src/03-plugins/com-notificaciones/schemas.ts";
+import { permiteCanal } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
 permiteCanal(prefs.items, "inapp", "pago");   // ¿le pasa este origen por ese canal?
 ```
 

@@ -6,7 +6,7 @@ aliases: [com-canal-vps, canalVps]
 
 # Canal del VPS
 
-Plugin `canal-vps` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-canal-vps/` y sus tablas llevan el prefijo del dominio.
+Plugin `canal-vps` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-canal-vps/` y sus tablas llevan el prefijo del dominio.
 
 ## Qué es
 
@@ -27,7 +27,7 @@ Entidades: canales, mensajes, reacciones, presencias, adjuntos, tuneles. Las rut
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { canalVpsServer } from "@Jeff-Aporta/DER/src/03-plugins/com-canal-vps/server.ts";
+import { canalVpsServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-canal-vps/server.ts";
 
 const canalVps = createServer(canalVpsServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [canalVps] });
@@ -89,7 +89,7 @@ Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MIS
 // import map del consumidor (el SHA es fijo: no hay alias)
 // "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { canalVpsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/com-canal-vps/index.ts";
+import { canalVpsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-canal-vps/index.ts";
 
 const canalVps = createClient(canalVpsPlugin, { baseUrl: "/api", headers: auth.headers });
 ```

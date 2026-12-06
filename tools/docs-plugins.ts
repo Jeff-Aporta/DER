@@ -23,6 +23,24 @@ import { pluginEntity } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import type { IrregularPath, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
+/** La subcarpeta numerada de cada dominio en `src/03-plugins/` (por el prefijo de la carpeta del plugin). */
+export const CATEGORIAS_PLUGINS: Readonly<Record<string, string>> = {
+  "sis-": "01-sistema",
+  "id-": "02-identidad",
+  "com-": "03-comunicacion",
+  "dat-": "04-datos",
+  "ops-": "05-operacion-y-pagos",
+  "pag-": "05-operacion-y-pagos",
+};
+
+/** La ruta de un plugin bajo `src/03-plugins/` (`id-identity` → `02-identidad/id-identity`); falla si el prefijo no tiene categoría. */
+export function rutaPlugin(carpeta: string): string {
+  const prefijo = `${carpeta.split("-")[0]}-`;
+  const categoria = CATEGORIAS_PLUGINS[prefijo];
+  if (!categoria) throw new Error(`el plugin ${carpeta} no tiene categoría (prefijo ${prefijo})`);
+  return `${categoria}/${carpeta}`;
+}
+
 /** Los plugins (por carpeta) de los que se genera la documentación. */
 export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: string; exportePlugin?: string; manual?: boolean }[] = [
   { carpeta: "id-identity", titulo: "Identidad", dominio: "identidad y acceso", exportePlugin: "identity" },
@@ -131,7 +149,7 @@ export interface EntidadPlugin {
  * salir del módulo (la hoja salía sin diagrama y el generador de ER se caía).
  */
 export async function defDe(carpeta: string): Promise<readonly [def: PluginDef, crudas: Entity<any>[]] | null> {
-  const mod = await import(new URL(`../src/03-plugins/${carpeta}/index.ts`, import.meta.url).href);
+  const mod = await import(new URL(`../src/03-plugins/${rutaPlugin(carpeta)}/index.ts`, import.meta.url).href);
   const def = defDelModulo(mod as Record<string, unknown>, aliasDe(carpeta));
   const crudas: Entity<any>[] = Object.entries(def.entities ?? {}).map(([clave, e]) => pluginEntity(def.name, clave, e as never));
   registry.clear();
@@ -176,7 +194,7 @@ export function hojaDe(
   l.push("");
   l.push(`# ${titulo}`);
   l.push("");
-  l.push(`Plugin \`${def.name}\` del dominio **${dominio}**. Su carpeta es \`src/03-plugins/${carpeta}/\` y sus tablas llevan el prefijo del dominio.`);
+  l.push(`Plugin \`${def.name}\` del dominio **${dominio}**. Su carpeta es \`src/03-plugins/${rutaPlugin(carpeta)}/\` y sus tablas llevan el prefijo del dominio.`);
   l.push("");
   l.push("## Qué es");
   l.push("");
@@ -202,7 +220,7 @@ export function hojaDe(
   l.push("");
   l.push("```ts");
   l.push(`import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";`);
-  l.push(`import { ${server} } from "@Jeff-Aporta/DER/src/03-plugins/${carpeta}/server.ts";`);
+  l.push(`import { ${server} } from "@Jeff-Aporta/DER/src/03-plugins/${rutaPlugin(carpeta)}/server.ts";`);
   l.push("");
   l.push(`const ${alias} = createServer(${server}, { db, cfg: {} });`);
   l.push(`const router = createRouter(ctrls, { basePath: "/api", plugins: [${alias}] });`);
@@ -251,7 +269,7 @@ export function hojaDe(
   l.push(`// import map del consumidor (el SHA es fijo: no hay alias)`);
   l.push(`// "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@${SHA_EJEMPLO}/"`);
   l.push(`import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";`);
-  l.push(`${importPlugin} from "@Jeff-Aporta/DER/src/03-plugins/${carpeta}/index.ts";`);
+  l.push(`${importPlugin} from "@Jeff-Aporta/DER/src/03-plugins/${rutaPlugin(carpeta)}/index.ts";`);
   l.push("");
   l.push(`const ${alias} = createClient(${alias}Plugin, { baseUrl: "${def.rootPaths ? "https://api.miapp.com" : "/api"}", headers: auth.headers });`);
   l.push("```");
@@ -285,10 +303,10 @@ export function readmeDeSrc(): string {
   l.push("");
   l.push("En `src/` solo hay código. La documentación de cada plugin vive en `docs/050-Plugins/<plugin>.md` y se lee en el visor único (`docs/index.html`).");
   l.push("");
-  l.push("| Plugin | Título | Dominio | Hoja |");
+  l.push("| Carpeta | Título | Dominio | Hoja |");
   l.push("|---|---|---|---|");
   for (const { carpeta, titulo, dominio } of PLUGINS) {
-    l.push(`| \`${carpeta}\` | ${titulo} | ${dominio} | [[${carpeta}]] |`);
+    l.push(`| \`${rutaPlugin(carpeta)}/\` | ${titulo} | ${dominio} | [[${carpeta}]] |`);
   }
   l.push("");
   return l.join("\n");

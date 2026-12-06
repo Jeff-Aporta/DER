@@ -6,7 +6,7 @@ aliases: [id-permisos, permisos]
 
 # Permisos (RBAC)
 
-Plugin `permisos` del dominio **identidad y acceso**. Su carpeta es `src/03-plugins/id-permisos/` y sus tablas llevan el prefijo del dominio.
+Plugin `permisos` del dominio **identidad y acceso**. Su carpeta es `src/03-plugins/02-identidad/id-permisos/` y sus tablas llevan el prefijo del dominio.
 
 ## Qué es
 
@@ -27,7 +27,7 @@ Entidades: roles, acciones, rolAccion, usuariosRoles. Las rutas del CRUD las da 
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/id-permisos/server.ts";
+import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/server.ts";
 
 const permisos = createServer(permisosServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [permisos] });
@@ -78,7 +78,7 @@ Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MIS
 // import map del consumidor (el SHA es fijo: no hay alias)
 // "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { permisosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/id-permisos/index.ts";
+import { permisosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
 
 const permisos = createClient(permisosPlugin, { baseUrl: "/api", headers: auth.headers });
 ```

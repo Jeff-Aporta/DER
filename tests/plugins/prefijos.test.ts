@@ -16,9 +16,10 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { aplicarRenombres, MIGRACIONES_DATOS, RENOMBRES_TABLA, existeTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
-import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/ops-tks/server.ts";
-import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/id-permisos/server.ts";
+import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/server.ts";
+import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/server.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
+import { rutaPlugin } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
 
 /** Los prefijos de dominio y el plugin al que pertenece cada uno. */
 const DOMINIOS: Record<string, string> = {
@@ -30,31 +31,41 @@ const DOMINIOS: Record<string, string> = {
   sis: "sistema",
 };
 
-Deno.test("prefijos: cada plugin de 03-plugins lleva el prefijo de su dominio", async () => {
-  const plugins: string[] = [];
-  for await (const e of Deno.readDir(new URL("src/03-plugins/", new URL("../../", import.meta.url)))) {
-    if (!e.isDirectory || e.name === "common") continue;
-    plugins.push(e.name);
+/** Los plugins del disco: `src/03-plugins/<categoría numerada>/<plugin>/` (sin `common/`). */
+async function pluginsDelDisco(): Promise<{ categoria: string; plugin: string }[]> {
+  const base = new URL("src/03-plugins/", new URL("../../", import.meta.url));
+  const out: { categoria: string; plugin: string }[] = [];
+  for await (const c of Deno.readDir(base)) {
+    if (!c.isDirectory || c.name === "common") continue;
+    for await (const e of Deno.readDir(new URL(`${c.name}/`, base))) {
+      if (e.isDirectory) out.push({ categoria: c.name, plugin: e.name });
+    }
   }
+  return out;
+}
+
+Deno.test("prefijos: cada plugin de 03-plugins lleva el prefijo de su dominio y vive en la carpeta numerada de su categoría", async () => {
+  const plugins = await pluginsDelDisco();
   const malos: string[] = [];
-  for (const p of plugins) {
-    const prefijo = p.split("-")[0] ?? "";
-    if (!(prefijo in DOMINIOS)) malos.push(`${p}: prefijo desconocido`);
+  for (const { categoria, plugin } of plugins) {
+    const prefijo = plugin.split("-")[0] ?? "";
+    if (!(prefijo in DOMINIOS)) malos.push(`${plugin}: prefijo desconocido`);
+    else if (rutaPlugin(plugin) !== `${categoria}/${plugin}`) malos.push(`${plugin}: está en ${categoria} y no en ${rutaPlugin(plugin)}`);
+    if (!/^\d{2}-[a-z-]+$/.test(categoria)) malos.push(`${categoria}: la categoría no está numerada`);
   }
-  assertEquals(malos, [], "todo plugin empieza por un prefijo de dominio conocido");
+  assertEquals(malos, [], "todo plugin empieza por un prefijo de dominio conocido y vive en su categoría");
   assert(plugins.length >= 15, "los plugins de DER, con prefijo");
 });
 
 Deno.test("prefijos: cada tabla que declara el plugin empieza por el prefijo de su dominio", async () => {
   const malos: string[] = [];
   const base = new URL("src/03-plugins/", new URL("../../", import.meta.url));
-  for await (const e of Deno.readDir(base)) {
-    if (!e.isDirectory || e.name === "common") continue;
-    const prefijo = (e.name.split("-")[0] ?? "") + "_";
-    const txt = await Deno.readTextFile(new URL(`${e.name}/index.ts`, base));
+  for (const { categoria, plugin } of await pluginsDelDisco()) {
+    const prefijo = (plugin.split("-")[0] ?? "") + "_";
+    const txt = await Deno.readTextFile(new URL(`${categoria}/${plugin}/index.ts`, base));
     for (const m of txt.matchAll(/table: "([^"]+)"/g)) {
       const tabla = m[1] ?? "";
-      if (!tabla.startsWith(prefijo)) malos.push(`${e.name}: ${tabla} no empieza por ${prefijo}`);
+      if (!tabla.startsWith(prefijo)) malos.push(`${plugin}: ${tabla} no empieza por ${prefijo}`);
     }
   }
   assertEquals(malos, []);

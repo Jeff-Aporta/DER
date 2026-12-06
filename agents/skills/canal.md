@@ -23,7 +23,7 @@ JWT HS256 y el realtime es una sala en memoria (`SalaCanal`). Detalle en
 ```ts
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { canalVpsServer } from "@Jeff-Aporta/DER/src/03-plugins/com-canal-vps/server.ts";
+import { canalVpsServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-canal-vps/server.ts";
 
 const db = sqliteDatabase("/opt/estudio-videos/canal/canal.sqlite");
 const canal = createServer(canalVpsServer, { db, cfg: { secreto: "env:CANAL_JWT", almacen, difundir } });
@@ -40,7 +40,7 @@ Plugin JSON para el canal de los bots. Reutiliza el patrón de versiones del plu
 ```ts
 import { d1Database } from "@Jeff-Aporta/DER/src/02-controllers/server/d1.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { canalServer } from "@Jeff-Aporta/DER/src/03-plugins/com-canal/server.ts";
+import { canalServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-canal/server.ts";
 import { jwtSecurityHooks } from "@Jeff-Aporta/DER/src/03-plugins/common/jwt.ts";
 
 const db = d1Database(env.DB);

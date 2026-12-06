@@ -6,7 +6,7 @@ aliases: [id-identity, identity]
 
 # Identidad
 
-Plugin `identity` del dominio **identidad y acceso**. Su carpeta es `src/03-plugins/id-identity/` y sus tablas llevan el prefijo del dominio.
+Plugin `identity` del dominio **identidad y acceso**. Su carpeta es `src/03-plugins/02-identidad/id-identity/` y sus tablas llevan el prefijo del dominio.
 
 ## Qué es
 
@@ -27,7 +27,7 @@ Entidades: usuarios, sesiones, intentos, eventos. Las rutas del CRUD las da el c
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/id-identity/server.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/server.ts";
 
 const identity = createServer(identityServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [identity] });
@@ -72,7 +72,7 @@ Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MIS
 // import map del consumidor (el SHA es fijo: no hay alias)
 // "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { identity as identityPlugin } from "@Jeff-Aporta/DER/src/03-plugins/id-identity/index.ts";
+import { identity as identityPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 
 const identity = createClient(identityPlugin, { baseUrl: "/api", headers: auth.headers });
 ```

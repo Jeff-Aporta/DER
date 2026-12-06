@@ -29,7 +29,7 @@ rutas del API como HERRAMIENTAS.
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/sis-mcp/server.ts";
+import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/server.ts";
 
 const mcp = createServer(mcpServer, {
   db,
@@ -55,7 +55,7 @@ propios**, en `services["mcp.recursos"][uri]`.
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { mcpPlugin } from "@Jeff-Aporta/DER/src/03-plugins/sis-mcp/index.ts";
+import { mcpPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
 
 const mcp = createClient(mcpPlugin, { baseUrl: "https://api.miapp.com", headers: auth.headers });
 await mcp.inicializar();                 // initialize: versión, capacidades y serverInfo

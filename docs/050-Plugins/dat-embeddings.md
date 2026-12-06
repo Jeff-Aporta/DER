@@ -6,7 +6,7 @@ aliases: [dat-embeddings, embeddings]
 
 # Embeddings
 
-Plugin `embeddings` del dominio **datos**. Su carpeta es `src/03-plugins/dat-embeddings/` y sus tablas llevan el prefijo del dominio.
+Plugin `embeddings` del dominio **datos**. Su carpeta es `src/03-plugins/04-datos/dat-embeddings/` y sus tablas llevan el prefijo del dominio.
 
 ## Qué es
 
@@ -27,7 +27,7 @@ Entidades: cache, proyecciones, contadores, cursores, usuarios. Las rutas del CR
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/server.ts";
+import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/server.ts";
 
 const embeddings = createServer(embeddingsServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [embeddings] });
@@ -100,7 +100,7 @@ Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MIS
 // import map del consumidor (el SHA es fijo: no hay alias)
 // "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { embeddings as embeddingsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/index.ts";
+import { embeddings as embeddingsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
 
 const embeddings = createClient(embeddingsPlugin, { baseUrl: "/api", headers: auth.headers });
 ```

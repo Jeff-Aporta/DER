@@ -13,7 +13,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
  */
-import type { AlmacenArchivos, MetaDisco, ObjetoAlmacen, OpcionesDisco } from "@Jeff-Aporta/DER/src/03-plugins/dat-archivos/schemas.ts";
+import type { AlmacenArchivos, MetaDisco, ObjetoAlmacen, OpcionesDisco } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
 
 /** Vida por defecto de un fichero en disco: 30 dias. */
 export const TTL_DISCO_30D = 30 * 24 * 60 * 60;

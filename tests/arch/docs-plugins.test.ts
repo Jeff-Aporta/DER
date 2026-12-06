@@ -13,7 +13,7 @@
  * `deno task er:diagramas` (el script es `tools/er-diagramas.ts`).
  */
 import { assert, assertEquals } from "@std/assert";
-import { PLUGINS, SECCIONES } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
+import { PLUGINS, rutaPlugin, SECCIONES } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
 
 const ROOT = new URL("../../", import.meta.url);
 
@@ -51,7 +51,7 @@ Deno.test("docs: cada plugin tiene su hoja en docs/050-Plugins/ con TODAS las se
     for (const seccion of SECCIONES) {
       if (!hoja.includes(`## ${seccion}`)) faltan.push(`${carpeta}: falta la sección "${seccion}"`);
     }
-    if (!hoja.includes(`src/03-plugins/${carpeta}/`)) faltan.push(`${carpeta}: la hoja no nombra su carpeta`);
+    if (!hoja.includes(`src/03-plugins/${rutaPlugin(carpeta)}/`)) faltan.push(`${carpeta}: la hoja no nombra su carpeta`);
   }
   assertEquals(faltan, []);
 });

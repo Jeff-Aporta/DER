@@ -48,7 +48,7 @@ Solo lo que el front puede pintar.
 ## El ámbito (`ambitoApp`)
 
 ```ts
-import { ambitoApp } from "@Jeff-Aporta/DER/src/03-plugins/sis-apps/index.ts";
+import { ambitoApp } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
 
 const iapp = ambitoApp(ctx);        // la cabecera X-App o el claim iapp de la sesión; 400 si no hay ninguna
 ```

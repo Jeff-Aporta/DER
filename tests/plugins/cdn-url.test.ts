@@ -10,9 +10,9 @@ import { assert, assertEquals, assertThrows } from "@std/assert";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { cdnServer, prefijoPorDefecto, rutaSegura } from "@Jeff-Aporta/DER/src/03-plugins/dat-cdn/server.ts";
-import { urlServer } from "@Jeff-Aporta/DER/src/03-plugins/dat-url/server.ts";
-import { aBase62, codigoDe, deBase62, DIGITOS_BASE62 } from "@Jeff-Aporta/DER/src/03-plugins/dat-url/schemas.ts";
+import { cdnServer, prefijoPorDefecto, rutaSegura } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/server.ts";
+import { urlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/server.ts";
+import { aBase62, codigoDe, deBase62, DIGITOS_BASE62 } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/schemas.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Un almacén de mentira: un mapa de ruta → bytes. */

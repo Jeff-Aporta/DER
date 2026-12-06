@@ -21,7 +21,7 @@ verbos, quién lo consume y qué se consolidó o se fue a una app.
   `DELETE <singular>/{pk}`, `GET <plural>?q=`. Un plugin **no** vuelve a escribir esas acciones: lo que sobra del CRUD
   son procedimientos (rutas con sustantivo) y ganchos `pre*`/`post*`.
 - El **contrato** (el `GET contratos`) y el **WebSocket** viven en el CORE (`src/02-controllers/contratos/` y
-  `src/03-plugins/sis-websocket/`): son transversales de todo lo demás, no de un plugin.
+  `src/03-plugins/01-sistema/sis-websocket/`): son transversales de todo lo demás, no de un plugin.
 
 ## El mapa
 

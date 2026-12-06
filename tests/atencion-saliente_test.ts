@@ -4,7 +4,7 @@
 import { assertEquals } from "@std/assert";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
-import { atencionServer } from "@Jeff-Aporta/DER/src/03-plugins/com-atencion/server.ts";
+import { atencionServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/server.ts";
 
 Deno.test("atencion: el saliente que ya envio el canal queda en la conversacion con su id externo", async () => {
   const db = sqliteDatabase(":memory:");

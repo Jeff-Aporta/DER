@@ -24,9 +24,9 @@ import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { crearPagos } from "@Jeff-Aporta/DER/src/03-plugins/pag-pagos/server.ts";
-import { adaptadorWompi } from "@Jeff-Aporta/DER/src/03-plugins/pag-pagos/proveedores.ts";
-import type { ComprobantePago, DetalleIntento, EstadoPago, EventoVista, IntentoPago, PaginaPagos, RespuestaWebhook } from "@Jeff-Aporta/DER/src/03-plugins/pag-pagos/schemas.ts";
+import { crearPagos } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/server.ts";
+import { adaptadorWompi } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/proveedores.ts";
+import type { ComprobantePago, DetalleIntento, EstadoPago, EventoVista, IntentoPago, PaginaPagos, RespuestaWebhook } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Configuracion de la prueba: la cuenta que recibe las transferencias y la llave de Wompi (de pruebas). */

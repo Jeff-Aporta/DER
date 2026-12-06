@@ -117,7 +117,7 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 > `sis-apps`, `pag-pagos`, `ops-reportes`, `ops-penalizaciones`, `id-permisos`, `com-notificaciones`,
 > `dat-embeddings`, `dat-archivos`, `id-identity`, `com-mensajes`, `com-reacciones`, `com-calificaciones`, `ops-tks`,
 > `sis-voz`, `com-canal`, `com-canal-vps`, `ops-errores`, y el contrato y el websocket viven en el CORE
-> (`src/02-controllers/contratos/` y `src/03-plugins/sis-websocket/`).
+> (`src/02-controllers/contratos/` y `src/03-plugins/01-sistema/sis-websocket/`).
 
 ## Bitácora del refactor
 

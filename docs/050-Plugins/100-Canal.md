@@ -113,7 +113,7 @@ import { d1Database } from "@Jeff-Aporta/DER/src/02-controllers/server/d1.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { defineWorker } from "@Jeff-Aporta/DER/src/02-controllers/server/hosts/cloudflare.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { canalServer } from "@Jeff-Aporta/DER/src/03-plugins/com-canal/server.ts";
+import { canalServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-canal/server.ts";
 import { jwtSecurityHooks } from "@Jeff-Aporta/DER/src/03-plugins/common/jwt.ts";
 import { r2CronHandler } from "@Jeff-Aporta/DER/src/03-plugins/common/r2.ts";
 

@@ -6,9 +6,9 @@
 import { assert } from "@std/assert";
 import { assertEquals } from "@std/assert";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { crearCalificaciones } from "@Jeff-Aporta/DER/src/03-plugins/com-calificaciones/server.ts";
-import { crearMensajes } from "@Jeff-Aporta/DER/src/03-plugins/com-mensajes/server.ts";
-import { crearReacciones } from "@Jeff-Aporta/DER/src/03-plugins/com-reacciones/server.ts";
+import { crearCalificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/server.ts";
+import { crearMensajes } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/server.ts";
+import { crearReacciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/server.ts";
 
 const opts = { sanitizeOps: false, sanitizeResources: false };
 
@@ -76,7 +76,7 @@ Deno.test("calificaciones: promedio, la propia y quienes calificaron", opts, asy
 Deno.test("mensajes con la tabla renombrada (Obj.insert): la métrica de respuestas usa la tabla real", opts, async () => {
   const { Obj } = await import("@Jeff-Aporta/DER/src/00-common/base.ts");
   const { createServer } = await import("@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts");
-  const { mensajesServer } = await import("@Jeff-Aporta/DER/src/03-plugins/com-mensajes/server.ts");
+  const { mensajesServer } = await import("@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/server.ts");
   const db = sqliteDatabase();
   const def = Obj.insert(mensajesServer, { entities: { mensajes: { name: "x.comentario", plural: "comentarios_x", table: "x_comentarios" }, adjuntos: { name: "x.comentario_adjunto", plural: "comentarios_x_adj", table: "x_comentarios_adj" } } });
   // deno-lint-ignore no-explicit-any

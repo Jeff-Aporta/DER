@@ -8,7 +8,7 @@ import { autoincrement, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { defineEntity } from "@Jeff-Aporta/DER/index.ts";
 import { createRouter, createServer, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import type { EmbeddingsConfig, ProveedorEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/schemas.ts";
+import type { EmbeddingsConfig, ProveedorEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
 import { cerrarDbEmbeddings, dbEmbeddingsDe, embeddingsServer, proveedorFalso } from "@Jeff-Aporta/DER/tests/plugins/_embeddings.ts";
 
 const DIAS = 86_400_000;

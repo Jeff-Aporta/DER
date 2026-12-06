@@ -6,7 +6,7 @@ aliases: [sis-mcp, mcp]
 
 # MCP (Model Context Protocol)
 
-Plugin `mcp` del dominio **sistema**. Su carpeta es `src/03-plugins/sis-mcp/`. Esta hoja se escribe a mano (`manual: true` en
+Plugin `mcp` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sistema/sis-mcp/`. Esta hoja se escribe a mano (`manual: true` en
 `tools/docs-plugins.ts`): la plantilla común no sabe explicar JSON-RPC, herramientas ni autenticación. La skill de
 agentes es `agents/skills/mcp.md`; el QUÉ está en `W-PLG-137` a `W-PLG-141` de `agents/specs/foundation/50-plugins.md`.
 
@@ -35,7 +35,7 @@ Este plugin no guarda datos: no tiene diagrama entidad-relación.
 
 ```ts
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/sis-mcp/server.ts";
+import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/server.ts";
 
 const mcp = createServer(mcpServer, {
   db,
@@ -125,7 +125,7 @@ No publica eventos en vivo.
 // import map del consumidor (el SHA es fijo: no hay alias; ver pines.md)
 // "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { mcpPlugin } from "@Jeff-Aporta/DER/src/03-plugins/sis-mcp/index.ts";
+import { mcpPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
 
 const mcp = createClient(mcpPlugin, { baseUrl: "https://api.miapp.com", headers: auth.headers });
 await mcp.inicializar();

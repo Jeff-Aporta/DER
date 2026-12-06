@@ -170,14 +170,18 @@ sistema de permisos). Si un plugin es de una sola app, sale de DER a la app (con
 
 ## Los prefijos de dominio
 
-| Prefijo | Dominio | Plugins |
-|---|---|---|
-| `id-` | identidad y acceso | `id-identity`, `id-permisos` |
-| `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion`, `com-canal`, `com-canal-vps` |
-| `pag-` | pagos | `pag-pagos` |
-| `ops-` | operación y soporte | `ops-tks`, `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
-| `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-url` |
-| `sis-` | sistema | `sis-apps`, `sis-voz`, `sis-websocket` |
+Cada plugin vive en la subcarpeta NUMERADA de su dominio (`src/03-plugins/<categoría>/<plugin>/`); el mapa
+prefijo → categoría es `CATEGORIAS_PLUGINS` de `tools/docs-plugins.ts` (lo usan el generador y los guardianes).
+`src/03-plugins/common/` (lo compartido) y los barrels `index.ts`/`client.ts` quedan en la raíz.
+
+| Prefijo | Dominio | Carpeta | Plugins |
+|---|---|---|---|
+| `sis-` | sistema | `01-sistema/` | `sis-apps`, `sis-mcp`, `sis-voz`, `sis-websocket` |
+| `id-` | identidad y acceso | `02-identidad/` | `id-identity`, `id-permisos` |
+| `com-` | comunicación | `03-comunicacion/` | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion`, `com-canal`, `com-canal-vps` |
+| `dat-` | datos | `04-datos/` | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-url`, `dat-rag` |
+| `ops-` | operación y soporte | `05-operacion-y-pagos/` | `ops-tks`, `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
+| `pag-` | pagos | `05-operacion-y-pagos/` | `pag-pagos` (comparte carpeta: una categoría con un solo plugin rompería la regla de «al menos dos elementos») |
 
 Las tablas llevan el mismo prefijo con `_`. Los nombres viejos se renombran solos al sembrar (idempotente); para una base
 que no se siembra: `deno task tablas:renombrar -- --sqlite=...`.

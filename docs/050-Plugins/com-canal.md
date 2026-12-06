@@ -6,7 +6,7 @@ aliases: [com-canal, canal]
 
 # Canal de bots
 
-Plugin `canal` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-canal/` y sus tablas llevan el prefijo del dominio.
+Plugin `canal` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-canal/` y sus tablas llevan el prefijo del dominio.
 
 ## Qué es
 
@@ -27,7 +27,7 @@ Entidades: mensajes, reacciones, adjuntos. Las rutas del CRUD las da el core; el
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { canalServer } from "@Jeff-Aporta/DER/src/03-plugins/com-canal/server.ts";
+import { canalServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-canal/server.ts";
 
 const canal = createServer(canalServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [canal] });
@@ -80,7 +80,7 @@ Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MIS
 // import map del consumidor (el SHA es fijo: no hay alias)
 // "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { canalPlugin } from "@Jeff-Aporta/DER/src/03-plugins/com-canal/index.ts";
+import { canalPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-canal/index.ts";
 
 const canal = createClient(canalPlugin, { baseUrl: "/api", headers: auth.headers });
 ```

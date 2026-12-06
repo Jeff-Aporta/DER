@@ -6,7 +6,7 @@ aliases: [dat-rag, rag]
 
 # RAG (índice compartido)
 
-Plugin `rag` del dominio **datos**. Su carpeta es `src/03-plugins/dat-rag/` y sus tablas llevan el prefijo del dominio.
+Plugin `rag` del dominio **datos**. Su carpeta es `src/03-plugins/04-datos/dat-rag/` y sus tablas llevan el prefijo del dominio.
 
 ## Qué es
 
@@ -27,7 +27,7 @@ Entidades: documentos. Las rutas del CRUD las da el core; el plugin sólo añade
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { ragServer } from "@Jeff-Aporta/DER/src/03-plugins/dat-rag/server.ts";
+import { ragServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/server.ts";
 
 const rag = createServer(ragServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [rag] });
@@ -67,7 +67,7 @@ Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MIS
 // import map del consumidor (el SHA es fijo: no hay alias)
 // "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { ragPlugin } from "@Jeff-Aporta/DER/src/03-plugins/dat-rag/index.ts";
+import { ragPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
 
 const rag = createClient(ragPlugin, { baseUrl: "/api", headers: auth.headers });
 ```

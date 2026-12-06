@@ -74,8 +74,8 @@ Cada plugin de `src/03-plugins/` lleva el prefijo de su dominio en la carpeta (y
 (sistema). Ver [[transversales/der/agents/skills/plugins|plugins.md]].
 
 ```ts
-import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/ops-tks/index.ts";
-import { urlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/dat-url/index.ts";
+import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
+import { urlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/index.ts";
 ```
 
 ## Compartir por endpoint: el patrón `/cdn/`

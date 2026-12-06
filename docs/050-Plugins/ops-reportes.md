@@ -6,7 +6,7 @@ aliases: [ops-reportes, reportes]
 
 # Reportes
 
-Plugin `reportes` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/ops-reportes/` y sus tablas llevan el prefijo del dominio.
+Plugin `reportes` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/05-operacion-y-pagos/ops-reportes/` y sus tablas llevan el prefijo del dominio.
 
 ## Qué es
 
@@ -27,7 +27,7 @@ Entidades: reportes. Las rutas del CRUD las da el core; el plugin sólo añade l
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { reportesServer } from "@Jeff-Aporta/DER/src/03-plugins/ops-reportes/server.ts";
+import { reportesServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-reportes/server.ts";
 
 const reportes = createServer(reportesServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [reportes] });
@@ -70,7 +70,7 @@ Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MIS
 // import map del consumidor (el SHA es fijo: no hay alias)
 // "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { reportesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/ops-reportes/index.ts";
+import { reportesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-reportes/index.ts";
 
 const reportes = createClient(reportesPlugin, { baseUrl: "/api", headers: auth.headers });
 ```

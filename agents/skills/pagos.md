@@ -82,7 +82,7 @@ expirado`; `aprobado → anulado`; `rechazado → pendiente | anulado`; `anulado
 rechazado | anulado`; `expirado → pendiente | aprobado | anulado`.
 
 **EL MAPA CANONICO** (la palabra del proveedor → el estado interno) esta en el plugin: `estadoDe(texto)` y
-`MAPA_ESTADO_PAGO` (`src/03-plugins/pag-pagos/schemas.ts`). No hay un segundo mapa: quien tenga su propio, que lo borre.
+`MAPA_ESTADO_PAGO` (`src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts`). No hay un segundo mapa: quien tenga su propio, que lo borre.
 `MAPA_ESTADO_WOMPI` es el de Wompi (PENDING/APPROVED/DECLINED/VOIDED/ERROR/EXPIRED) y `ESTADO_PASADELA` el inverso (el
 estado interno → la palabra del proveedor, la que ve el cliente).
 

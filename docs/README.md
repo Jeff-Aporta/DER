@@ -183,35 +183,35 @@ const caros = await productos.query({ where: { precio: { gt: 10 } }, include: { 
 | [[190-Apps|Apps: la instancia de negocio (iapp) con su marca, su modo y su purga]] | Una **app** es el clon que se **aísla** del resto: su `iapp` (el identificador de la instancia) viaja en la cabecera `X-App` —o en la sesión— y **toda** entidad de su ámbito lo… |
 | [[210-Pagos|Pagos: intentos de pago por app (transferencia, tarjeta y efectivo)]] | Los **intentos de pago** de una app: cuanto se debe, como se paga y en que estado queda. Todo esta **aislado por `iapp`** (la instancia de negocio: `riogo24`, un hotel, una tien… |
 | [[220-Contratos|Contratos: el contrato homogéneo que sirve el servidor y consume el front]] | Los **contratos** son la respuesta del servidor a la pregunta «¿qué hay aquí y cómo se llama?». El servidor publica **un solo contrato para todo el API** (`GET contratos`): las… |
-| [[230-CDN|CDN: compartir carpetas por HTTP]] | Plugin transversal (`src/03-plugins/dat-cdn/`) para que un server **comparta carpetas por HTTP** sin hacer público su repo: los bytes los pone el consumidor (`services.almacen`)… |
-| [[240-URL|Acortador de URLs]] | Plugin transversal (`src/03-plugins/dat-url/`): una tabla de enlaces cortos con un **código público** y su destino. Sirve para los links de pago (y de lo que la app quiera): el… |
-| [[250-RAG|RAG (índice compartido de recuperación)]] | Plugin transversal (`src/03-plugins/dat-rag/`): el índice donde una app **deja** los textos que un asistente va a **recuperar** para contestar (las preferencias de un cliente, s… |
+| [[230-CDN|CDN: compartir carpetas por HTTP]] | Plugin transversal (`src/03-plugins/04-datos/dat-cdn/`) para que un server **comparta carpetas por HTTP** sin hacer público su repo: los bytes los pone el consumidor (`services.almacen`)… |
+| [[240-URL|Acortador de URLs]] | Plugin transversal (`src/03-plugins/04-datos/dat-url/`): una tabla de enlaces cortos con un **código público** y su destino. Sirve para los links de pago (y de lo que la app quiera): el… |
+| [[250-RAG|RAG (índice compartido de recuperación)]] | Plugin transversal (`src/03-plugins/04-datos/dat-rag/`): el índice donde una app **deja** los textos que un asistente va a **recuperar** para contestar (las preferencias de un cliente, s… |
 | [[bitacora-b|Bitácora del refactor: sección B (inventario, consolidación, desaturación) + C, E y F]] | Bitácora del refactor: sección B (inventario, consolidación, desaturación) + C, E y F |
 | [[bitacora-h|Bitácora del refactor: sección H (RAG compartido, prefijos de tipo y enlaces de un solo uso)]] | Bitácora del refactor: sección H (RAG compartido, prefijos de tipo y enlaces de un solo uso) |
 | [[briefs|Briefs: qué absorbe cada app cuando un plugin sale de DER]] | Estos son los briefs **exactos** para que cada app absorba lo que salió de DER. No se suben las apps: esto es el informe para que el orquestador encole el trabajo en cada repo. |
-| [[com-atencion|Atención omnicanal · plugin de DER]] | Plugin `atencion` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-atencion/` y sus tablas llevan el prefijo del dominio. |
-| [[com-calificaciones|Calificaciones · plugin de DER]] | Plugin `calificaciones` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-calificaciones/` y sus tablas llevan el prefijo del dominio. |
-| [[com-canal-vps|Canal del VPS · plugin de DER]] | Plugin `canal-vps` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-canal-vps/` y sus tablas llevan el prefijo del dominio. |
-| [[com-canal|Canal de bots · plugin de DER]] | Plugin `canal` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-canal/` y sus tablas llevan el prefijo del dominio. |
-| [[com-mensajes|Mensajes · plugin de DER]] | Plugin `mensajes` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-mensajes/` y sus tablas llevan el prefijo del dominio. |
-| [[com-notificaciones|Notificaciones · plugin de DER]] | Plugin `notificaciones` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-notificaciones/` y sus tablas llevan el prefijo del dominio. |
-| [[com-reacciones|Reacciones · plugin de DER]] | Plugin `reacciones` del dominio **comunicación**. Su carpeta es `src/03-plugins/com-reacciones/` y sus tablas llevan el prefijo del dominio. |
-| [[dat-archivos|Archivos · plugin de DER]] | Plugin `archivos` del dominio **datos**. Su carpeta es `src/03-plugins/dat-archivos/` y sus tablas llevan el prefijo del dominio. |
-| [[dat-cdn|CDN · plugin de DER]] | Plugin `cdn` del dominio **datos**. Su carpeta es `src/03-plugins/dat-cdn/` y sus tablas llevan el prefijo del dominio. |
-| [[dat-embeddings|Embeddings · plugin de DER]] | Plugin `embeddings` del dominio **datos**. Su carpeta es `src/03-plugins/dat-embeddings/` y sus tablas llevan el prefijo del dominio. |
-| [[dat-rag|RAG (índice compartido) · plugin de DER]] | Plugin `rag` del dominio **datos**. Su carpeta es `src/03-plugins/dat-rag/` y sus tablas llevan el prefijo del dominio. |
-| [[dat-url|Acortador de URLs · plugin de DER]] | Plugin `url` del dominio **datos**. Su carpeta es `src/03-plugins/dat-url/` y sus tablas llevan el prefijo del dominio. |
-| [[id-identity|Identidad · plugin de DER]] | Plugin `identity` del dominio **identidad y acceso**. Su carpeta es `src/03-plugins/id-identity/` y sus tablas llevan el prefijo del dominio. |
-| [[id-permisos|Permisos (RBAC) · plugin de DER]] | Plugin `permisos` del dominio **identidad y acceso**. Su carpeta es `src/03-plugins/id-permisos/` y sus tablas llevan el prefijo del dominio. |
+| [[com-atencion|Atención omnicanal · plugin de DER]] | Plugin `atencion` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-atencion/` y sus tablas llevan el prefijo del dominio. |
+| [[com-calificaciones|Calificaciones · plugin de DER]] | Plugin `calificaciones` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-calificaciones/` y sus tablas llevan el prefijo del dominio. |
+| [[com-canal-vps|Canal del VPS · plugin de DER]] | Plugin `canal-vps` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-canal-vps/` y sus tablas llevan el prefijo del dominio. |
+| [[com-canal|Canal de bots · plugin de DER]] | Plugin `canal` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-canal/` y sus tablas llevan el prefijo del dominio. |
+| [[com-mensajes|Mensajes · plugin de DER]] | Plugin `mensajes` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-mensajes/` y sus tablas llevan el prefijo del dominio. |
+| [[com-notificaciones|Notificaciones · plugin de DER]] | Plugin `notificaciones` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-notificaciones/` y sus tablas llevan el prefijo del dominio. |
+| [[com-reacciones|Reacciones · plugin de DER]] | Plugin `reacciones` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-reacciones/` y sus tablas llevan el prefijo del dominio. |
+| [[dat-archivos|Archivos · plugin de DER]] | Plugin `archivos` del dominio **datos**. Su carpeta es `src/03-plugins/04-datos/dat-archivos/` y sus tablas llevan el prefijo del dominio. |
+| [[dat-cdn|CDN · plugin de DER]] | Plugin `cdn` del dominio **datos**. Su carpeta es `src/03-plugins/04-datos/dat-cdn/` y sus tablas llevan el prefijo del dominio. |
+| [[dat-embeddings|Embeddings · plugin de DER]] | Plugin `embeddings` del dominio **datos**. Su carpeta es `src/03-plugins/04-datos/dat-embeddings/` y sus tablas llevan el prefijo del dominio. |
+| [[dat-rag|RAG (índice compartido) · plugin de DER]] | Plugin `rag` del dominio **datos**. Su carpeta es `src/03-plugins/04-datos/dat-rag/` y sus tablas llevan el prefijo del dominio. |
+| [[dat-url|Acortador de URLs · plugin de DER]] | Plugin `url` del dominio **datos**. Su carpeta es `src/03-plugins/04-datos/dat-url/` y sus tablas llevan el prefijo del dominio. |
+| [[id-identity|Identidad · plugin de DER]] | Plugin `identity` del dominio **identidad y acceso**. Su carpeta es `src/03-plugins/02-identidad/id-identity/` y sus tablas llevan el prefijo del dominio. |
+| [[id-permisos|Permisos (RBAC) · plugin de DER]] | Plugin `permisos` del dominio **identidad y acceso**. Su carpeta es `src/03-plugins/02-identidad/id-permisos/` y sus tablas llevan el prefijo del dominio. |
 | [[inventario|Inventario de plugins: qué hay, qué se fusió y qué se fue a cada app]] | Qué hay en `src/03-plugins/` **después** del refactor: el propósito de cada plugin, sus entidades (y sus tablas), sus verbos, quién lo consume y qué se consolidó o se fue a una… |
-| [[ops-errores|Errores · plugin de DER]] | Plugin `errores` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/ops-errores/` y sus tablas llevan el prefijo del dominio. |
-| [[ops-penalizaciones|Penalizaciones · plugin de DER]] | Plugin `penalizaciones` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/ops-penalizaciones/` y sus tablas llevan el prefijo del dominio. |
-| [[ops-reportes|Reportes · plugin de DER]] | Plugin `reportes` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/ops-reportes/` y sus tablas llevan el prefijo del dominio. |
-| [[ops-tks|Tiquetes · plugin de DER]] | Plugin `tks` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/ops-tks/` y sus tablas llevan el prefijo del dominio. |
-| [[pag-pagos|Pagos · plugin de DER]] | Plugin `pagos` del dominio **pagos**. Su carpeta es `src/03-plugins/pag-pagos/` y sus tablas llevan el prefijo del dominio. |
+| [[ops-errores|Errores · plugin de DER]] | Plugin `errores` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/05-operacion-y-pagos/ops-errores/` y sus tablas llevan el prefijo del dominio. |
+| [[ops-penalizaciones|Penalizaciones · plugin de DER]] | Plugin `penalizaciones` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/` y sus tablas llevan el prefijo del dominio. |
+| [[ops-reportes|Reportes · plugin de DER]] | Plugin `reportes` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/05-operacion-y-pagos/ops-reportes/` y sus tablas llevan el prefijo del dominio. |
+| [[ops-tks|Tiquetes · plugin de DER]] | Plugin `tks` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/05-operacion-y-pagos/ops-tks/` y sus tablas llevan el prefijo del dominio. |
+| [[pag-pagos|Pagos · plugin de DER]] | Plugin `pagos` del dominio **pagos**. Su carpeta es `src/03-plugins/05-operacion-y-pagos/pag-pagos/` y sus tablas llevan el prefijo del dominio. |
 | [[pines|Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir]] | Los consumidores **fijan el SHA** de DER en su import map (no hay alias): subir de SHA es una **decisión**, no un efecto secundario. Este documento es el informe de esa decisión… |
-| [[sis-apps|Apps · plugin de DER]] | Plugin `apps` del dominio **sistema**. Su carpeta es `src/03-plugins/sis-apps/` y sus tablas llevan el prefijo del dominio. |
-| [[sis-voz|Voz · plugin de DER]] | Plugin `voz` del dominio **sistema**. Su carpeta es `src/03-plugins/sis-voz/` y sus tablas llevan el prefijo del dominio. |
-| [[sis-websocket|WebSocket · plugin de DER]] | Plugin `websocket` del dominio **sistema**. Su carpeta es `src/03-plugins/sis-websocket/` y sus tablas llevan el prefijo del dominio. |
+| [[sis-apps|Apps · plugin de DER]] | Plugin `apps` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sistema/sis-apps/` y sus tablas llevan el prefijo del dominio. |
+| [[sis-voz|Voz · plugin de DER]] | Plugin `voz` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sistema/sis-voz/` y sus tablas llevan el prefijo del dominio. |
+| [[sis-websocket|WebSocket · plugin de DER]] | Plugin `websocket` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sistema/sis-websocket/` y sus tablas llevan el prefijo del dominio. |
 
 Total: 63 hojas (esta README incluida).

@@ -65,28 +65,28 @@ aliases: [README, readme]
 | `02-controllers/contratos/` | contratos.md |
 | `02-controllers/server/` (y `hosts/`) | servidor.md |
 | `03-plugins/common/`, `03-plugins/index.ts`, `03-plugins/client.ts` | plugins.md |
-| `03-plugins/id-identity/` | identity.md |
-| `03-plugins/id-permisos/` | permisos.md |
-| `03-plugins/sis-apps/` | apps.md |
-| `03-plugins/sis-mcp/` | mcp.md |
-| `03-plugins/sis-voz/` | voz.md |
-| `03-plugins/sis-websocket/` | plugins.md |
-| `03-plugins/pag-pagos/` | pagos.md |
-| `03-plugins/ops-tks/` | tks.md |
-| `03-plugins/ops-errores/` | errores.md |
-| `03-plugins/ops-reportes/` | reportes.md |
-| `03-plugins/ops-penalizaciones/` | penalizaciones.md |
-| `03-plugins/com-mensajes/` | mensajes.md |
-| `03-plugins/com-reacciones/` | reacciones.md |
-| `03-plugins/com-calificaciones/` | calificaciones.md |
-| `03-plugins/com-notificaciones/` | notificaciones.md |
-| `03-plugins/com-atencion/` | atencion.md |
-| `03-plugins/com-canal/`, `03-plugins/com-canal-vps/` | canal.md |
-| `03-plugins/dat-archivos/` | archivos.md |
-| `03-plugins/dat-embeddings/` | embeddings.md |
-| `03-plugins/dat-cdn/` | cdn.md |
-| `03-plugins/dat-url/` | url.md |
-| `03-plugins/dat-rag/` | rag.md |
+| `03-plugins/02-identidad/id-identity/` | identity.md |
+| `03-plugins/02-identidad/id-permisos/` | permisos.md |
+| `03-plugins/01-sistema/sis-apps/` | apps.md |
+| `03-plugins/01-sistema/sis-mcp/` | mcp.md |
+| `03-plugins/01-sistema/sis-voz/` | voz.md |
+| `03-plugins/01-sistema/sis-websocket/` | plugins.md |
+| `03-plugins/05-operacion-y-pagos/pag-pagos/` | pagos.md |
+| `03-plugins/05-operacion-y-pagos/ops-tks/` | tks.md |
+| `03-plugins/05-operacion-y-pagos/ops-errores/` | errores.md |
+| `03-plugins/05-operacion-y-pagos/ops-reportes/` | reportes.md |
+| `03-plugins/05-operacion-y-pagos/ops-penalizaciones/` | penalizaciones.md |
+| `03-plugins/03-comunicacion/com-mensajes/` | mensajes.md |
+| `03-plugins/03-comunicacion/com-reacciones/` | reacciones.md |
+| `03-plugins/03-comunicacion/com-calificaciones/` | calificaciones.md |
+| `03-plugins/03-comunicacion/com-notificaciones/` | notificaciones.md |
+| `03-plugins/03-comunicacion/com-atencion/` | atencion.md |
+| `03-plugins/03-comunicacion/com-canal/`, `03-plugins/03-comunicacion/com-canal-vps/` | canal.md |
+| `03-plugins/04-datos/dat-archivos/` | archivos.md |
+| `03-plugins/04-datos/dat-embeddings/` | embeddings.md |
+| `03-plugins/04-datos/dat-cdn/` | cdn.md |
+| `03-plugins/04-datos/dat-url/` | url.md |
+| `03-plugins/04-datos/dat-rag/` | rag.md |
 
 ## Tres reglas que siempre aplican
 

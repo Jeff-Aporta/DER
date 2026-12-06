@@ -59,7 +59,7 @@ await apps.cambiarApp("riogo24", { modo: "tienda", bdemo: true });
 ## El ambito (`ambitoApp`)
 
 ```ts
-import { ambitoApp } from "@Jeff-Aporta/DER/src/03-plugins/sis-apps/index.ts";
+import { ambitoApp } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
 
 const iapp = ambitoApp(ctx);        // cabecera X-App o claim iapp de la sesion; 400 si no hay ninguno
 const iappOpcional = ambitoDe(ctx); // null si la peticion no trae ninguno
