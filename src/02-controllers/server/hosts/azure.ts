@@ -50,6 +50,9 @@ export async function responseToAzure(res: Response, stream: boolean): Promise<A
 /**
  * Registra en Azure todas las rutas del router (acciones, `/sse`, `/cfg`, `/doc`, irregulares) y, si el
  * router tiene CORS, un `OPTIONS` por ruta. Retorna lo registrado.
+ *
+ * Registra tambien las rutas de RAÍZ (`router.rootRoutes`: el MCP en `/mcp` y sus metadatos `.well-known`). Azure las cuelga
+ * del `routePrefix` de `host.json` igual que las del API: con `"routePrefix": ""` quedan en la raiz del origen.
  */
 export function registerAzure(app: AzureApp, router: Router, opts: AzureOptions = {}): RouteInfo[] {
   const authLevel = opts.authLevel ?? "anonymous";
@@ -57,7 +60,7 @@ export function registerAzure(app: AzureApp, router: Router, opts: AzureOptions 
   const used = new Set<string>();
   const preflight = new Set<string>();
   const registered: RouteInfo[] = [];
-  for (const def of router.routes) {
+  for (const def of [...router.routes, ...router.rootRoutes]) {
     const route = joinPath(def.path);
     const first = (route.split("/")[0] ?? "").toLowerCase();
     if (AZURE_RESERVED_PREFIXES.has(first)) {

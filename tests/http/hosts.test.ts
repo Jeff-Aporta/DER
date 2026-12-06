@@ -9,11 +9,13 @@ import {
   type AzureHttpRequest,
   type AzureHttpResponseInit,
   createRouter,
+  createServer,
   type Database,
   HttpError,
   ServerController,
 } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
+import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/sis-mcp/server.ts";
 import { registerAzure } from "@Jeff-Aporta/DER/src/02-controllers/server/hosts/azure.ts";
 import { defineWorker } from "@Jeff-Aporta/DER/src/02-controllers/server/hosts/cloudflare.ts";
 import { buildControllers, CFG_TABLA } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
@@ -270,6 +272,29 @@ Deno.test("cloudflare: defineWorker crea el router una vez por isolate y lo rein
     const q = encodeQuery({ where: { precio: { gte: 0 } }, orderBy: ["-precio"], pageSize: 1 });
     const consulta = await worker.fetch(new Request(`http://w/api/productos?q=${q}`), { PREFIX: "/api" }, ctx);
     assertEquals([consulta.status, Array.isArray(await consulta.json())], [200, true]);
+  } finally {
+    await db.destroy();
+  }
+});
+
+Deno.test("azure: registra también las rutas de RAÍZ del router (el MCP y sus metadatos .well-known)", async () => {
+  const { db, ctrls } = await setup();
+  try {
+    const mcp = createServer(mcpServer, { db, cfg: { requiereSesion: false } });
+    const router = createRouter(Object.values(ctrls), { basePath: "/api", cors: true, plugins: [mcp] });
+    await router.seed();
+    assert(router.rootRoutes.length >= 2);
+    const az = fakeAzure();
+    const registered = registerAzure(az.app, router);
+    assertEquals(registered.length, router.routes.length + router.rootRoutes.length);
+    assert(az.fns.some((f) => f.route === "mcp" && f.methods[0] === "POST"));
+    assert(az.fns.some((f) => f.route === ".well-known/oauth-protected-resource/mcp" && f.methods[0] === "GET"));
+    assert(az.fns.some((f) => f.route === "mcp" && f.methods[0] === "OPTIONS"));
+    const names = az.fns.map((f) => f.name);
+    assertEquals(new Set(names.map((n) => n.toLowerCase())).size, names.length);
+    const res = await az.invoke("POST", "mcp", "http://h/mcp", {}, { jsonrpc: "2.0", id: 1, method: "ping" });
+    assertEquals(res.status, 200);
+    assertEquals(JSON.parse(await text(res)).jsonrpc, "2.0");
   } finally {
     await db.destroy();
   }
