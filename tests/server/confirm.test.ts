@@ -2,8 +2,8 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { type ConfirmInput, ServerController, ValidationError } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { CategoriaEntity, ProductoEntity, type Producto } from "@Jeff-Aporta/DER/examples/domain.ts";
-import { CFG_TABLA } from "@Jeff-Aporta/DER/examples/backend.ts";
+import { CategoriaEntity, ProductoEntity, type Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { CFG_TABLA } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
 
 Deno.test("preConfirm: corre en todas las acciones con su entrada tipada, antes del pre* específico", async () => {
   const db = sqliteDatabase(":memory:", { cfg: CFG_TABLA });

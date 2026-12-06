@@ -8,8 +8,8 @@ import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlit
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
 import { PGlite } from "@electric-sql/pglite";
 import { at } from "@Jeff-Aporta/DER/tests/_util.ts";
-import { buildControllers, CFG_TABLA } from "@Jeff-Aporta/DER/examples/backend.ts";
-import { Categoria, Linea, Pedido, Producto } from "@Jeff-Aporta/DER/examples/domain.ts";
+import { buildControllers, CFG_TABLA } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
+import { Categoria, Linea, Pedido, Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 // Una sola instancia PGlite (arrancarla es lo costoso); cada test recrea el schema `public`.
 let sharedPg: PGlite | undefined;

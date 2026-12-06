@@ -99,7 +99,7 @@ async function fuentes(dir: URL): Promise<URL[]> {
 Deno.test("definiciones: no queda `listColumns` ni un `true` a mano en las banderas", async () => {
   const malos: string[] = [];
   const banderas = /\b(pk|unique|autoincrement|virtual|sequence|exposed|administrable|listar|security|pks)\s*:\s*true\b/;
-  for (const raiz of ["src/", "examples/"]) {
+  for (const raiz of ["src/", "labs/examples/"]) {
     for (const archivo of await fuentes(new URL(raiz, RAIZ))) {
       const donde = decodeURIComponent(archivo.href.slice(RAIZ.href.length));
       const texto = await Deno.readTextFile(archivo);

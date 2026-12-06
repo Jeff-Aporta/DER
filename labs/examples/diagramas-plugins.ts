@@ -75,6 +75,6 @@ export function hojaModelo(): string {
 }
 
 if (import.meta.main) {
-  await Deno.writeTextFile(new URL("../docs/050-Plugins/060-Modelo-de-datos.md", import.meta.url), hojaModelo());
-  for (const [slug, texto] of Object.entries(await fuentesModelo())) await Deno.writeTextFile(new URL(`../docs/999-Adjuntos/010-Diagramas/fuentes/${slug}.json`, import.meta.url), texto);
+  await Deno.writeTextFile(new URL("../../docs/050-Plugins/060-Modelo-de-datos.md", import.meta.url), hojaModelo());
+  for (const [slug, texto] of Object.entries(await fuentesModelo())) await Deno.writeTextFile(new URL(`../../docs/999-Adjuntos/010-Diagramas/fuentes/${slug}.json`, import.meta.url), texto);
 }

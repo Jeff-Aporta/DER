@@ -3,7 +3,7 @@
  * nombre de tabla, caso de identificadores, columnas calculadas, acciones y SSE.
  */
 import { type CfgTableDef, type Database, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { CategoriaEntity, CrisisEntity, LineaEntity, PedidoEntity, ProductoEntity, type Producto } from "@Jeff-Aporta/DER/examples/domain.ts";
+import { CategoriaEntity, CrisisEntity, LineaEntity, PedidoEntity, ProductoEntity, type Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 /**
  * Tabla de configuración de las entidades (`plural/cfg`), se pasa al crear la base (`sqliteDatabase(ruta, { cfg })`).

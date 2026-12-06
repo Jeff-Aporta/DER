@@ -12,8 +12,8 @@ import { sqliteHttpDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/s
 import { sqliteHttpFirma } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite-http.ts";
 import { sqliteHttpHost } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite-http-host.ts";
 import type { SqliteHttpHost } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { CategoriaEntity } from "@Jeff-Aporta/DER/examples/domain.ts";
-import { ProductoEntity } from "@Jeff-Aporta/DER/examples/domain.ts";
+import { CategoriaEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 const SECRETO = "secreto-de-prueba-con-mas-de-32-caracteres";
 const ENDPOINT = "http://anfitrion.test/sql";

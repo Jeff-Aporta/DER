@@ -2,7 +2,7 @@
 import { assertEquals, assertThrows } from "@std/assert";
 import { pk, sequence } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { defineEntity, defineSchema, pojoOf, registry, sequenceOf, validateQuery } from "@Jeff-Aporta/DER/index.ts";
-import { Producto, ProductoEntity } from "@Jeff-Aporta/DER/examples/domain.ts";
+import { Producto, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 Deno.test("validateQuery: mensajes claros para cada forma inválida", () => {
   const meta = ProductoEntity.meta;

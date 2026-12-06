@@ -126,7 +126,7 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 - El core expone la lista calculada como `entity.listFields` (antes `entity.listColumns`): el nombre viejo no queda
   en el código (tampoco en `src/`), sólo en la documentación de esta migración.
 - Pruebas: `tests/objects/listado.test.ts` (orden del listado, bandera, `orden` y un guardián que recorre `src/` y
-  `examples/` y comprueba que no queda ni `listColumns` ni un `true` a mano en las banderas).
+  `labs/examples/` y comprueba que no queda ni `listColumns` ni un `true` a mano en las banderas).
 - **El listado no cambia** en ninguna entidad: se comprobó una por una que la lista calculada (banderas `listar` en
   orden de declaración, con `orden` donde el orden viejo no era el de declaración) es EXACTAMENTE el `listColumns`
   anterior. La única diferencia es `pagos.intentos`, que creció con las columnas nuevas del cambio de pagos
@@ -161,7 +161,7 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 >   las columnas del cambio de pagos, y no se ve por API: la entidad es `exposed: false`); (2) banderas importadas
 >   por nombre desde `src/00-common/banderas.ts`
 >   (`pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`)
->   usadas con la propiedad abreviada — no queda un `true` a mano ni un `nullable: true` en `src/`, `examples/` ni en
+>   usadas con la propiedad abreviada — no queda un `true` a mano ni un `nullable: true` en `src/`, `labs/examples/` ni en
 >   las pruebas; (3) tipos con herencia: `FilaId`, `FilaCreada`, `FilaFechas`, `FilaEmpresa`, `FilaAutor`, `FilaOrigen` y
 >   `FilaEvento<S>` en `src/00-common/schemas.ts`, aplicados a los 12 plugins que los repetían a mano;
 >   (4) tabla inferida del plural (31 `table:` redundantes fuera; se conservan los que difieren: `rbac_*`,

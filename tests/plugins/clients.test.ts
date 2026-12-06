@@ -8,7 +8,7 @@ import { ClientController, HttpError, ValidationError } from "@Jeff-Aporta/DER/s
 import { createClient, identity, permisos } from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/examples/domain.ts";
+import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 import { apiConPlugins, identityCfg } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 async function setup() {

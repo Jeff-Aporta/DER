@@ -9,7 +9,7 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { createClient, identity, type IdentitySecurityConfig, type LoginResult } from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
-import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/examples/domain.ts";
+import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 import { apiConPlugins, call, identityCfg } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 const UA_CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";

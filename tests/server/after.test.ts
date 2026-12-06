@@ -5,7 +5,7 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { createRouter, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { CategoriaEntity } from "@Jeff-Aporta/DER/examples/domain.ts";
+import { CategoriaEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 Deno.test("after*: corren tras post/put/delete y sus listas, entidad y controller, con la fila resultante", async () => {
   const db = sqliteDatabase();

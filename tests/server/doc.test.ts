@@ -13,8 +13,8 @@ import {
   ServerController,
 } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { buildControllers } from "@Jeff-Aporta/DER/examples/backend.ts";
-import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/examples/domain.ts";
+import { buildControllers } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
+import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 async function setup() {
   const db = sqliteDatabase();
@@ -121,13 +121,13 @@ Deno.test("doc: fuentes indistintas (ruta relativa, file:, http) y función que 
   try {
     const url = `http://localhost:${server.addr.port}/remoto.md`;
     assertEquals(await readDocSource(url), "# Remoto\n");
-    assertStringIncludes(await readDocSource(import.meta.resolve("@Jeff-Aporta/DER/examples/docs/productos.md")), "# Productos");
-    assertStringIncludes(await readDocSource("productos.md", import.meta.resolve("@Jeff-Aporta/DER/examples/docs/")), "# Productos");
+    assertStringIncludes(await readDocSource(import.meta.resolve("@Jeff-Aporta/DER/labs/examples/docs/productos.md")), "# Productos");
+    assertStringIncludes(await readDocSource("productos.md", import.meta.resolve("@Jeff-Aporta/DER/labs/examples/docs/")), "# Productos");
     const ctrl = new ServerController(CategoriaEntity, {
       db,
       table: "categorias",
       doc() {
-        return [url, import.meta.resolve("@Jeff-Aporta/DER/examples/docs/productos.md")];
+        return [url, import.meta.resolve("@Jeff-Aporta/DER/labs/examples/docs/productos.md")];
       },
     });
     const md = await ctrl.doc();

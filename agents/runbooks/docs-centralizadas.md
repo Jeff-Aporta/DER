@@ -14,8 +14,8 @@ disparadores:
 # Runbook: centralizar la documentación en `docs/` con un visor único
 
 > Procedimiento **repetible**: vale para DER y para cualquier otro repo del estudio (otra app, otro repo).
-> Vive en el repo de la app (`<repo>/runbooks/`); el perfil que lo usa lo enlaza desde
-> `D:/VPS/transversales/dsh-perfiles/perfiles/<perfil>/runbooks/`.
+> Vive en el repo de la app (`<repo>/agents/runbooks/`); el perfil que lo usa lo enlaza desde
+> `<BAUL>/transversales/dsh-perfiles/perfiles/<perfil>/runbooks/`.
 
 ## Rutas por equipo
 

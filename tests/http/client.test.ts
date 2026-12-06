@@ -4,7 +4,7 @@ import { ClientController, decodeQuery, HttpError } from "@Jeff-Aporta/DER/src/0
 import { createRouter, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { defineEntity } from "@Jeff-Aporta/DER/index.ts";
-import { Categoria } from "@Jeff-Aporta/DER/examples/domain.ts";
+import { Categoria } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 const CatEntity = defineEntity({
   pojo: Categoria,

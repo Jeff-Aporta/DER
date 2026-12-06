@@ -7,8 +7,8 @@ import { assertEquals } from "@std/assert";
 import { type CanFn, createRouter, type Database, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/examples/domain.ts";
-import { CFG_TABLA } from "@Jeff-Aporta/DER/examples/backend.ts";
+import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { CFG_TABLA } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
 import { apiConPlugins, call, identityCfg, login } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 function controllers(db: Database) {

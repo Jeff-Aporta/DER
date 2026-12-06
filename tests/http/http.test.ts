@@ -7,8 +7,8 @@ import { ClientController, encodeQuery, HttpError, ValidationError } from "@Jeff
 import { createRouter } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { at } from "@Jeff-Aporta/DER/tests/_util.ts";
-import { buildControllers, CFG_TABLA } from "@Jeff-Aporta/DER/examples/backend.ts";
-import { CategoriaEntity, CrisisEntity, LineaEntity, PedidoEntity, ProductoEntity, Categoria, Producto } from "@Jeff-Aporta/DER/examples/domain.ts";
+import { buildControllers, CFG_TABLA } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
+import { CategoriaEntity, CrisisEntity, LineaEntity, PedidoEntity, ProductoEntity, Categoria, Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 async function setup() {
   const db = sqliteDatabase(":memory:", { cfg: CFG_TABLA });

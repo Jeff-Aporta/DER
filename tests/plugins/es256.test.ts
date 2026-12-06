@@ -3,7 +3,7 @@ import { assertEquals, assertRejects } from "@std/assert";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { b64urlDecode, b64urlEncode, generateEs256KeyPair, importEs256PrivateKey, importEs256PublicKey, signJwtEs256, verifyJwtEs256 } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
-import { CategoriaEntity } from "@Jeff-Aporta/DER/examples/domain.ts";
+import { CategoriaEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 import { apiConPlugins, call, identityCfg } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 Deno.test("es256: sign/verify round-trip, header con kid, token manipulado se rechaza, JWK export/import", async () => {

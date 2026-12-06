@@ -132,8 +132,8 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [sis-voz](docs/050-Plugins/sis-voz.md) — Voz · plugin de DER
 - [sis-websocket](docs/050-Plugins/sis-websocket.md) — WebSocket · plugin de DER
 - [README](docs/README.md) — DER · Punto de entrada
-- [productos-faq](examples/docs/productos-faq.md) — - **¿Por qué `list()` no trae la categoría?** `list()` es aplanado; usa `query({ include: { categoria: true } })`.
-- [productos](examples/docs/productos.md) — Catálogo de productos vendibles. Cada producto pertenece (opcionalmente) a una categoría.
+- [productos-faq](labs/examples/docs/productos-faq.md) — - **¿Por qué `list()` no trae la categoría?** `list()` es aplanado; usa `query({ include: { categoria: true } })`.
+- [productos](labs/examples/docs/productos.md) — Catálogo de productos vendibles. Cada producto pertenece (opcionalmente) a una categoría.
 - [README](labs/megaretail/README.md) — MegaRetail Global S.A. — laboratorio DER
 - [mr-app](labs/megaretail/front/src/js/components/mr/mr-app.md) — Shell de MegaRetail: barra (iswc-app-shell), navegación de ui/app.json, selector de usuario y la vista activa.
 - [mr-entity-grid](labs/megaretail/front/src/js/components/mr/mr-entity-grid.md) — Listado de una entidad con iswc-ag-grid: columnas del schema + JSON, datos por query (?q= base64url) paginados en el server.
@@ -161,7 +161,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 DER/
   agents/       (4 entradas) el material de los agentes: specs (el QUÉ), runbooks (el CÓMO), skills (el temario) y scripts (las herramientas)
   docs/         (8 entradas) la documentación: README.md (el índice), index.html (el visor) y las secciones numeradas
-  examples/     (5 entradas) los ejemplos que se ejecutan (deno task example)
+  labs/examples/ (5 entradas) los ejemplos que se ejecutan (deno task example)
   labs/         (1 entrada) los laboratorios: pruebas sueltas de ideas, no código de la librería
   src/          (4 entradas) el código: 00-common, 01-objects, 02-controllers, 03-plugins
   tests/        (11 entradas) las pruebas, por tema (tests/arch vigila la arquitectura)

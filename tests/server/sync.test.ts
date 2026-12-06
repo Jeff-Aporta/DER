@@ -8,7 +8,7 @@ import { type Database, ServerController, sql } from "@Jeff-Aporta/DER/src/02-co
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
 import { defineEntity, defineSchema, Pojo } from "@Jeff-Aporta/DER/index.ts";
-import { ProductoEntity } from "@Jeff-Aporta/DER/examples/domain.ts";
+import { ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 const ENGINES: [string, () => Database][] = [["sqlite", () => sqliteDatabase()], ["pg", () => pgliteDatabase()]];
 

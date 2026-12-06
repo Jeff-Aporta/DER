@@ -9,7 +9,7 @@ import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlit
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { type AlmacenArchivos, archivosServer, COLUMNAS_AUDITORIA, dataUrl, entradaConImagenes, erroresServer, identityServer, minutosDe, penalizacionesServer, propietarioDe, proveedorLlm, servicios, type Veredicto, vectorActivo, veredicto, ZPenalizacionesConfig } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import { identityCfg, SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
-import { fuentesModelo, hojaModelo } from "@Jeff-Aporta/DER/examples/diagramas-plugins.ts";
+import { fuentesModelo, hojaModelo } from "@Jeff-Aporta/DER/labs/examples/diagramas-plugins.ts";
 
 const CODIGO = "codigo-de-prueba";
 const CFG_MULTAS = ZPenalizacionesConfig.parse({});

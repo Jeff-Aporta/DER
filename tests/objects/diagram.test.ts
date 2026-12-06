@@ -9,7 +9,7 @@ import {
   LineaEntity,
   PedidoEntity,
   ProductoEntity,
-} from "@Jeff-Aporta/DER/examples/domain.ts";
+} from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 import {
   classDiagramPayload,
   diagramPayloads,

@@ -11,7 +11,7 @@ import { encodeQuery } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
 import { createRouter, createServer, type Database, resolveEnv, ServerController, sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { identityServer, type LoginResult, permisosServer, signJwt } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
-import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/examples/domain.ts";
+import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 import { ADMIN, apiConPlugins, call, identityCfg, login, SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 function controllers(db: Database) {
