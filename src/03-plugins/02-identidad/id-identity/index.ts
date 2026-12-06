@@ -83,6 +83,21 @@ export const identity: PluginDef = {
             },
           },
         },
+        renovar: {
+          method: "POST",
+          path: "renovar",
+          prefix: "singular",
+          security: "protected",
+          ops: {
+            /** `POST usuario/renovar`: con un token vigente, emite otro de la misma sesión con la vigencia completa (48 h por defecto) y lo guarda. */
+            async renovar(this: ClientPlugin): Promise<LoginResult> {
+              const result = await this.call<LoginResult>("renovar");
+              this.setToken(result.token);
+              registry.session = { id: result.usuario.iusuario, nombre: result.usuario.nombre, expira: result.expira };
+              return result;
+            },
+          },
+        },
         logout: {
           method: "DELETE",
           path: "logout",

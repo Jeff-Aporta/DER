@@ -40,7 +40,7 @@ Los dos plugins son **herméticos**: ninguno importa al otro. La relación `usua
 import { createRouter, createServer, sqliteDatabase } from ".../src/02-controllers/server/sqlite.ts";
 import { identityServer, permisosServer } from ".../src/03-plugins/index.ts";
 
-const auth = createServer(identityServer, { db, cfg: { secret: "env:JWT_SECRET", expiresIn: 86400, admin: { usuario: "admin", password: "env:ADMIN_PASSWORD" } }, env });
+const auth = createServer(identityServer, { db, cfg: { secret: "env:JWT_SECRET", expiresIn: 172800 /* 48 h, el default */, admin: { usuario: "admin", password: "env:ADMIN_PASSWORD" } }, env });
 const permisos = createServer(permisosServer, { db, cfg: { admins: ["admin"], denyByDefault: false } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [auth, permisos] });
 await router.seed();                   // tablas de todos (incl. plugins) + seed de cada plugin
@@ -69,7 +69,8 @@ Las acciones de sesión son **paths de la entidad `usuarios`**: las que aún no 
 | Path (op) | Ruta | Seguridad | Qué hace |
 |---|---|---|---|
 | `login` | `POST usuarios/login` `{ usuario, password }` | pública | `{ token, tipo: "Bearer", expira, usuario }` · 401 «Usuario o contraseña inválidos» · 429 bloqueado |
-| `logout` | `DELETE usuario/logout` | sesión | revoca la sesión del token (204); el mismo token responde 401 después |
+| `renovar` | `POST usuario/renovar` | sesión | con un token vigente emite otro de la MISMA sesión con la vigencia completa (48 h por defecto, `expiresIn`); vencido o revocado 401; `renovable: false` 403 |
+| `logout` | `DELETE usuario/logout` | sesión | revoca la sesión del token (204); el mismo token responde 401 después; con `cookie`, la borra |
 | `logoutAll` | `DELETE usuario/logout/all` | sesión | revoca **todas** las sesiones del usuario y devuelve `{ revocadas }` |
 | `sessions` | `GET usuario/sessions` | sesión | sesiones vigentes con IP, dispositivo, SO, navegador, último acceso y `actual` |
 | `changePassword` | `PUT usuario/password` `{ actual, nueva }` | sesión | exige la actual, aplica la política, revoca las demás sesiones |

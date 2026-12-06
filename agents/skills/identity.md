@@ -22,21 +22,25 @@ aliases: [identity]
 | Op (cliente y server) | Ruta | Prefijo | Sesión | Qué hace |
 |---|---|---|---|---|
 | `login({ usuario, password })` | `POST usuarios/login` | plural | no | token Bearer + sesión; deja `registry.session`; 401/429/403 |
-| `logout()` | `DELETE usuario/logout` | singular, sin pks | sí | revoca la sesión del token (204) |
+| `renovar()` | `POST usuario/renovar` | singular | sí | con token VIGENTE: misma sesión, token nuevo con la vigencia completa (48 h); vencido 401, `renovable: false` 403 |
+| `logout()` | `DELETE usuario/logout` | singular, sin pks | sí | revoca la sesión del token (204; con `cookie`, la borra) |
 | `logoutAll()` | `DELETE usuario/logout/all` | singular | sí | revoca todas → `{ revocadas }` |
 | `sessions()` | `GET usuario/sessions` | singular | sí | vigentes con ip/dispositivo/último acceso, `actual` |
 | `changePassword(actual, nueva)` | `PUT usuario/password` | singular | sí | exige la actual, política, revoca las demás |
 | `events(query)` | `GET usuarios/events` | plural | sí | auditoría (`iusuario`, `accion`, `desde`, `hasta`, `limit`, `offset`) |
 | — | `GET /.well-known/jwks.json` | irregular | no | llave pública (ES256) |
 
-Las acciones del usuario de la sesión cuelgan del singular SIN pks (`usuario/...`): el usuario es el del token. Server en proceso: `auth.login(input, req?)`, `auth.verify(token)`, `auth.logout(info)`, `auth.logoutAll(info)`, `auth.sessions(info)`, `auth.changePassword(info, input)`, `auth.events(query)`.
+Las acciones del usuario de la sesión cuelgan del singular SIN pks (`usuario/...`): el usuario es el del token. Server en proceso: `auth.login(input, req?)`, `auth.verify(token)`, `auth.renovar(info)`, `auth.logout(info)`, `auth.logoutAll(info)`, `auth.sessions(info)`, `auth.changePassword(info, input)`, `auth.events(query)`.
 
 ## Configuración (`createServer(identityServer, { db, cfg })`)
 
 ```ts
 { secret: "env:JWT_SECRET",          // ≥ 32, firma HS384
   pepper: "env:PEPPER",              // ≥ 32, hash de contraseñas (default: secret)
-  expiresIn: 86400, issuer: "api", iterations: 100000,
+  expiresIn: 172800,                 // default 48 h (VIGENCIA_JWT_DEFECTO): durante 48 h no se vuelve a pedir login
+  renovable: true,                   // POST usuario/renovar (default true)
+  cookie: "der_sesion",              // opcional: login deja la cookie HttpOnly y `extract` la lee sin Authorization (vistas en el navegador)
+  issuer: "api", iterations: 100000,
   admin: { usuario: "admin", password: "env:ADMIN_PASSWORD" },
   security: { maxAttempts: 5, windowSeconds: 900, lockSeconds: 900, blockNewDevice: false, travel: { enabled: true, minMinutes: 5, block: false }, password: { minLength: 12 } },
   jwt: { alg: "ES256", kid: "usrs", privateJwk, publicJwk }, trustProxy: 1, trustedIssuers: [{ name: "usrs", jwksUrl, issuer }] }

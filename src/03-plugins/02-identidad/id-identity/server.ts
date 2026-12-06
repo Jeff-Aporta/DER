@@ -22,7 +22,7 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "
 import { b64urlDecode, generateEs256KeyPair, hashPassword, importEs256PrivateKey, importEs256PublicKey, randomId, signJwt, signJwtEs256, verifyJwt, verifyJwtEs256, verifyPassword } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
 import { deviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/common/device.ts";
 import { identity } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
-import { type AuditEventInfo, type AuditQuery, type DeviceInfo, type IdentityConfig, type IdentityState, type JwtClaims, type LoginResult, type SessionInfoView, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZPasswordChangeInput } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import { type AuditEventInfo, type AuditQuery, type DeviceInfo, type IdentityConfig, type IdentityState, type JwtClaims, type LoginResult, type SessionInfoView, VIGENCIA_JWT_DEFECTO, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZPasswordChangeInput } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 
@@ -31,6 +31,32 @@ const CREDENCIALES = "Usuario o contraseña inválidos";
 /** Cada cuánto se refresca `ultimo_acceso` de una sesión (evita una escritura por request). */
 const ULTIMO_ACCESO_MS = 60_000;
 const SIN_DISPOSITIVO: DeviceInfo = { ip: "desconocido", userAgent: "", dispositivo: "desconocido", so: "desconocido", navegador: "desconocido", huella: "" };
+
+/** El token de la cookie de sesión (si `cfg.cookie` está y el request la trae). */
+function tokenDeCookie(p: ServerPlugin, req: Request): string | null {
+  const nombre = state(p).cookie;
+  if (!nombre) return null;
+  for (const parte of (req.headers.get("cookie") ?? "").split(";")) {
+    const [clave, ...valor] = parte.trim().split("=");
+    if (clave === nombre) return decodeURIComponent(valor.join("="));
+  }
+  return null;
+}
+
+/** `Set-Cookie` de la sesión (HttpOnly, SameSite=Lax, Secure fuera de localhost); `maxAge` 0 la borra. */
+function setCookie(nombre: string, token: string, maxAge: number, req: Request): string {
+  const host = new URL(req.url).hostname;
+  const segura = host !== "localhost" && host !== "127.0.0.1";
+  return `${nombre}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${segura ? "; Secure" : ""}`;
+}
+
+/** El resultado de login/renovar: JSON, y con `cfg.cookie` además la cookie de sesión (para las vistas que se abren en el navegador). */
+function conCookie(p: ServerPlugin, result: LoginResult, req: Request): LoginResult | Response {
+  const nombre = state(p).cookie;
+  if (!nombre) return result;
+  const maxAge = Math.max(0, Math.ceil((new Date(result.expira).getTime() - Date.now()) / 1000));
+  return Response.json(result, { status: 200, headers: { "set-cookie": setCookie(nombre, result.token, maxAge, req) } });
+}
 
 /** Marca de tiempo de un valor datetime del motor (Date, ISO o epoch). */
 function ts(value: unknown): number {
@@ -215,8 +241,9 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
       },
       paths: {
         login: {
-          handler(this: ServerPlugin, { body, request }: ExtraRouteInput) {
-            return this["login"](body, request);
+          async handler(this: ServerPlugin, { body, request }: ExtraRouteInput): Promise<LoginResult | Response> {
+            const result: LoginResult = await this["login"](body, request);
+            return conCookie(this, result, request);
           },
           ops: {
             /** Login en proceso (lo mismo que `POST usuarios/login`). `req` alimenta la auditoría; sin él se registra como `desconocido`. */
@@ -285,10 +312,41 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
             },
           },
         },
+        renovar: {
+          async handler(this: ServerPlugin, { request }: ExtraRouteInput, ctx: ServerCtx): Promise<LoginResult | Response> {
+            const result: LoginResult = await this["renovar"](session(ctx.state));
+            return conCookie(this, result, request);
+          },
+          ops: {
+            /**
+             * Renueva la sesión de un token VIGENTE: misma sesión (`jti`), nueva vigencia completa (`expiresIn`, 48 h por
+             * defecto) y un token nuevo. Una sesión revocada o un token vencido no se renuevan (401); `renovable: false` → 403.
+             */
+            async renovar(this: ServerPlugin, info: SessionInfo): Promise<LoginResult> {
+              const st = state(this);
+              if (!st.renovable) throw new HttpError(403, "La renovación de sesión está deshabilitada");
+              const jti = jtiOf(info);
+              const sesiones = this.controllers["sesiones"]!;
+              const sesion = await sesiones.get({ jti });
+              if (!sesion || sesion.brevocado || sesion.iusuario !== info.id) throw new HttpError(401, "Sesión cerrada o inexistente");
+              const [u] = await this.controllers["usuarios"]!.select({ fields: ["iusuario", "nombre"], where: { iusuario: info.id } });
+              const nombre = typeof u?.nombre === "string" ? u.nombre : null;
+              const now = Math.floor(Date.now() / 1000);
+              const exp = now + st.expiresIn;
+              await sesiones.put({ jti, expira: new Date(exp * 1000), ultimo_acceso: new Date() });
+              const issuer = cfg(this).issuer;
+              const token = await firmar(this, { sub: info.id, jti, iat: now, exp, ...(issuer ? { iss: issuer } : {}), ...(nombre ? { nombre } : {}) });
+              await registrarEvento(this, "renovar", SIN_DISPOSITIVO, { iusuario: info.id, jdata: { jti } });
+              return { token, tipo: "Bearer", expira: new Date(exp * 1000).toISOString(), usuario: { iusuario: info.id, nombre } };
+            },
+          },
+        },
         logout: {
-          async handler(this: ServerPlugin, _input: ExtraRouteInput, ctx: ServerCtx) {
+          async handler(this: ServerPlugin, { request }: ExtraRouteInput, ctx: ServerCtx): Promise<Response | undefined> {
             await this["logout"](session(ctx.state));
-            return undefined;
+            const nombre = state(this).cookie;
+            if (!nombre) return undefined;
+            return new Response(null, { status: 204, headers: { "set-cookie": setCookie(nombre, "", 0, request) } });
           },
           ops: {
             /** Revoca la sesión del token (lo mismo que `DELETE usuario/logout`). */
@@ -393,11 +451,12 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
     },
   },
   security: {
-    /** `Authorization: Bearer <token>` → sesión `{ id, claims }`; sin cabecera → `null`; token inválido → 401. */
+    /** `Authorization: Bearer <token>` (o, sin cabecera, la cookie `cfg.cookie`) → sesión `{ id, claims }`; sin ninguno → `null`; token inválido → 401. */
     async extract(this: ServerPlugin, req: Request): Promise<SessionInfo | null> {
       const header = req.headers.get("authorization");
-      if (!header) return null;
-      const token = BEARER.exec(header)?.[1];
+      const deCookie = header ? null : tokenDeCookie(this, req);
+      if (!header && !deCookie) return null;
+      const token = header ? BEARER.exec(header)?.[1] : deCookie;
       if (!token) throw new HttpError(401, "Token inválido: se espera `Authorization: Bearer <token>`");
       try {
         return await this["verify"](token);
@@ -418,7 +477,7 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
     const sec = c.security ?? {};
     const windowSeconds = sec.windowSeconds ?? 900;
     const lockSeconds = sec.lockSeconds ?? 900;
-    const st: IdentityState = { secret: c.secret, pepper: c.pepper ?? c.secret, alg: c.jwt?.alg ?? "HS384", iterations: c.iterations ?? 100_000, expiresIn: c.expiresIn ?? 86_400, trustProxy: c.trustProxy ?? 0, trustedIssuers: c.trustedIssuers ?? [], maxAttempts: sec.maxAttempts ?? 5, windowSeconds, lockSeconds, blockNewDevice: sec.blockNewDevice ?? false, travelEnabled: sec.travel?.enabled ?? false, travelMinMinutes: sec.travel?.minMinutes ?? 5, travelBlock: sec.travel?.block ?? false, minLength: Math.max(8, sec.password?.minLength ?? 8), ventanaMs: Math.max(windowSeconds, lockSeconds) * 1000, jwksCache: new Map() };
+    const st: IdentityState = { secret: c.secret, pepper: c.pepper ?? c.secret, alg: c.jwt?.alg ?? "HS384", iterations: c.iterations ?? 100_000, expiresIn: c.expiresIn ?? VIGENCIA_JWT_DEFECTO, trustProxy: c.trustProxy ?? 0, trustedIssuers: c.trustedIssuers ?? [], renovable: c.renovable ?? true, cookie: c.cookie ?? null, maxAttempts: sec.maxAttempts ?? 5, windowSeconds, lockSeconds, blockNewDevice: sec.blockNewDevice ?? false, travelEnabled: sec.travel?.enabled ?? false, travelMinMinutes: sec.travel?.minMinutes ?? 5, travelBlock: sec.travel?.block ?? false, minLength: Math.max(8, sec.password?.minLength ?? 8), ventanaMs: Math.max(windowSeconds, lockSeconds) * 1000, jwksCache: new Map() };
     Object.assign(this.state, st);
     // los overrides de acciones corren con `this` = el controller: le damos acceso al plugin
     for (const ctrl of this.list) (ctrl as unknown as Record<string, unknown>)["plugin"] = this;
