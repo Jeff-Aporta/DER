@@ -77,7 +77,7 @@ const errores = createServer(erroresServer, { db, cfg: { secret: "env:JWT_SECRET
 
 El `tipo` del error dice de dónde viene (`sistema` lo capturó un controller, `reportado` una persona, `test` una prueba) y la `huella` deduplica el mismo fallo (las repeticiones se cuentan). `GET errores/cola?todos=1` es lo que lee la pila de medianoche.
 
-Detalle completo del sistema de triggers: **`TRIGGERS.md`** (repo `dsh-agentes`: `~/.dsh/repos/dsh-agentes/TRIGGERS.md`).
+Detalle completo del sistema de triggers: **`TRIGGERS.md`** (repo `dsh-agentes`: `D:/VPS/transversales/dsh-agentes/TRIGGERS.md`).
 
 ## Si vas a cambiar el plugin
 

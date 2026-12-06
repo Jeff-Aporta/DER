@@ -29,7 +29,7 @@ disparadores:
 | Visor único | `<repo>/docs/index.html` | `<repo>/docs/index.html` |
 | Generadores | `<repo>/tools/` | `<repo>/tools/` |
 | Adjuntos (SVG) | `<repo>/docs/999-Adjuntos/` | `<repo>/docs/999-Adjuntos/` |
-| Kit de diagramas (iswc) | `<BAUL>/transversales/iswc-base` + `iswc-diagrams` | `/root/work/transversales/iswc-base` + `iswc-diagrams` |
+| Kit de diagramas (iswc) | `<BAUL>/transversales/iswc-full/base/is-webcomponents` + `iswc-diagrams` | `/root/work/transversales/iswc-full/base/is-webcomponents` + `iswc-diagrams` |
 
 ## Reglas que no se rompen
 
