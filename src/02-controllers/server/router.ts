@@ -51,6 +51,8 @@ export class Router {
   readonly basePath: string[];
   /** Tabla de rutas (relativas al basePath): lo que registra cada host. */
   readonly routes: RouteDef[];
+  /** Rutas de RAÍZ (en el ORIGEN, fuera del basePath): las que montan los plugins (`rootPaths`) y las del consumidor (`raiz`). */
+  readonly rootRoutes: RouteDef[];
   readonly #cors: Required<CorsOptions> | null;
   /** Controllers propios + los que aportan los plugins. */
   readonly controllers: ServerController<any>[];
@@ -70,6 +72,7 @@ export class Router {
       registry.secure({ ...(hooks.extract ? {} : { extract: plugin.security.extract }), ...(hooks.protected ? {} : { protected: plugin.security.protected }), ...(hooks.permissions ? {} : { permissions: plugin.security.permissions }) });
     }
     this.routes = this.#buildRoutes();
+    this.rootRoutes = this.#buildRootRoutes();
   }
 
   /** basePath normalizado (`/api` o ""). */
@@ -121,6 +124,28 @@ export class Router {
     return routes;
   }
 
+  /** Rutas de RAÍZ: las del consumidor (`raiz`) y las que montan los plugins fuera del `basePath` (el MCP). */
+  #buildRootRoutes(): RouteDef[] {
+    const routes: RouteDef[] = [];
+    const seen = new Map<string, string>();
+    const push = (def: RouteDef, origen: string): void => {
+      const key = routeKey(def.method, def.path);
+      const previa = seen.get(key);
+      if (previa) throw new Error(`Ruta duplicada o ambigua: ${def.method} /${def.path} (${origen}) ya la registró ${previa}`);
+      seen.set(key, origen);
+      routes.push(def);
+    };
+    for (const extra of this.options.raiz ?? []) {
+      for (const def of this.#extraDefs(extra, this, "router")) push(def, "router");
+    }
+    for (const plugin of this.plugins) {
+      for (const extra of plugin.rootRoutes) {
+        for (const def of this.#extraDefs(extra, plugin, "router")) push(def, `plugin ${plugin.name}`);
+      }
+    }
+    return routes;
+  }
+
   /** Ruta irregular (y su `/sse`) como RouteDef. */
   #extraDefs<Ctl>(extra: ExtraRoute<Ctl>, self: Ctl, entity: string): RouteDef[] {
     const path = joinPath(extra.path);
@@ -139,11 +164,19 @@ export class Router {
 
   /** Busca la ruta del request: los segmentos literales ganan sobre los parámetros. */
   match(method: string, pathname: string): { route: RouteDef; params: Record<string, string> } | null {
-    let segs = pathname.split("/").filter(Boolean);
-    if (!this.basePath.every((b, i) => segs[i] === b)) return null;
-    segs = segs.slice(this.basePath.length);
+    const segs = pathname.split("/").filter(Boolean);
+    // primero las del API (dentro del basePath); si no hay ninguna, las de RAÍZ (fuera de él: el MCP).
+    if (this.basePath.every((b, i) => segs[i] === b)) {
+      const dentro = this.#matchIn(this.routes, method, segs.slice(this.basePath.length));
+      if (dentro) return dentro;
+    }
+    return this.#matchIn(this.rootRoutes, method, segs);
+  }
+
+  /** La ruta que mejor casa con el método y los segmentos (gana la de más literales). */
+  #matchIn(routes: RouteDef[], method: string, segs: string[]): { route: RouteDef; params: Record<string, string> } | null {
     let best: { route: RouteDef; params: Record<string, string>; score: number } | null = null;
-    for (const route of this.routes) {
+    for (const route of routes) {
       if (route.method !== method.toUpperCase()) continue;
       const params = matchTemplate(route.path, segs);
       if (!params) continue;

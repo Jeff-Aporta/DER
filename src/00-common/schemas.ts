@@ -196,14 +196,14 @@ export type IrregularPath = { method: HttpMethod; path: string; prefix?: RoutePr
 /** Entidad de un plugin: la definición compartida con su schema JSON y, EXPLÍCITOS, `exposed` (se publica por API) y `administrable` (admite escrituras por CRUD). */
 export type PluginEntity = Omit<EntityDef<any>, "pojo" | "schema" | "exposed" | "administrable"> & { schema: Schema; exposed: boolean; administrable: boolean };
 /**
- * Plugin = JSON transversal: entidades (schema, rutas regulares REST y sus `paths`) e `irregularPaths` (los que no pertenecen a
- * ninguna entidad). El server lo reusa tal cual y le INYECTA sus particularidades (`Obj.insert`): handlers, hidden, puertas…
+ * Plugin = JSON transversal: entidades (schema, rutas regulares REST y sus `paths`), `irregularPaths` (los que no pertenecen a
+ * ninguna entidad) y `rootPaths` (los que se montan en la RAÍZ del origen, fuera del `basePath` del API: el MCP). El server lo reusa tal cual y le INYECTA sus particularidades (`Obj.insert`): handlers, hidden, puertas…
  */
-export type PluginDef = { name: string; entities?: Record<string, PluginEntity> | undefined; irregularPaths?: Record<string, IrregularPath> | undefined };
+export type PluginDef = { name: string; entities?: Record<string, PluginEntity> | undefined; irregularPaths?: Record<string, IrregularPath> | undefined; rootPaths?: Record<string, IrregularPath> | undefined };
 /** Config de `createClient`: `baseUrl` del API, `fetch` inyectable, `headers` fijas o función, `token` inicial y `onToken` para persistirlo. */
-export type ClientPluginConfig = { baseUrl: string; fetch?: typeof fetch | undefined; headers?: HeadersSource | undefined; token?: string | null | undefined; onToken?: ((token: string | null) => void) | undefined; onFail?: ((fallo: ClientFail) => void) | undefined };
+export type ClientPluginConfig = { baseUrl: string; fetch?: typeof fetch | undefined; headers?: HeadersSource | undefined; token?: string | null | undefined; onToken?: ((token: string | null) => void) | undefined; onFail?: ((fallo: ClientFail) => void) | undefined; cfg?: Record<string, unknown> | undefined };
 /** Plugin armado en el cliente: un `ClientController` por entidad (clave del JSON), `call(path, body?, pks?)` para cualquier path irregular (del plugin o de una entidad), token de sesión y las `ops` de los paths como métodos. */
-export type ClientPlugin = { name: string; def: PluginDef; config: ClientPluginConfig; controllers: Record<string, ClientController<any>>; state: Record<string, unknown>; token: string | null; setToken(token: string | null): void; headers(): HeadersInit | Promise<HeadersInit>; request(method: string, path: string, body?: unknown, ctx?: ClientCtx): Promise<Response>; call<R = unknown>(path: string, body?: unknown, keys?: Record<string, string> | Pojo): Promise<R> } & Record<string, any>;
+export type ClientPlugin = { name: string; def: PluginDef; config: ClientPluginConfig; cfg: Record<string, unknown>; controllers: Record<string, ClientController<any>>; state: Record<string, unknown>; token: string | null; setToken(token: string | null): void; headers(): HeadersInit | Promise<HeadersInit>; request(method: string, path: string, body?: unknown, ctx?: ClientCtx): Promise<Response>; call<R = unknown>(path: string, body?: unknown, keys?: Record<string, string> | Pojo): Promise<R> } & Record<string, any>;
 
 // ===================================================================================== sse
 

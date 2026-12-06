@@ -55,6 +55,7 @@ export function createServer(def: ServerPluginDef, runtime: ServerPluginRuntime)
     controllers: {} as Record<string, ServerController<any>>,
     list: [] as ServerController<any>[],
     routes: [] as ExtraRoute<ServerPlugin>[],
+    rootRoutes: [] as ExtraRoute<ServerPlugin>[],
     security: {},
     state: {} as Record<string, unknown>,
     router: null,
@@ -91,11 +92,16 @@ export function createServer(def: ServerPluginDef, runtime: ServerPluginRuntime)
     if (!p.handler && !p.sse) throw new Error(`El path irregular "${name}" del plugin "${def.name}" no tiene handler ni sse en el server`);
     plugin.routes.push({ method: p.method, path: routePath(p), security: p.security, id: p.id ?? undefined, prefix: "none", ...bound(p, plugin) });
   }
+  // Las rutas de RAÍZ: se montan en el origen, fuera del `basePath` del API (el MCP va en `/mcp`).
+  for (const [name, p] of Object.entries(def.rootPaths ?? {})) {
+    if (!p.handler && !p.sse) throw new Error(`El path de raíz "${name}" del plugin "${def.name}" no tiene handler ni sse en el server`);
+    plugin.rootRoutes.push({ method: p.method, path: routePath({ ...p, prefix: "none" }), security: p.security, id: p.id ?? undefined, prefix: "none", ...bound(p, plugin) });
+  }
   const sec = def.security ?? {};
   if (sec.extract) plugin.security.extract = sec.extract.bind(plugin);
   if (sec.protected) plugin.security.protected = sec.protected.bind(plugin);
   if (sec.permissions) plugin.security.permissions = sec.permissions.bind(plugin);
-  const allPaths = [...Object.values(def.irregularPaths ?? {}), ...Object.values(def.entities ?? {}).flatMap((e) => Object.values(e.paths ?? {}))];
+  const allPaths = [...Object.values(def.rootPaths ?? {}), ...Object.values(def.irregularPaths ?? {}), ...Object.values(def.entities ?? {}).flatMap((e) => Object.values(e.paths ?? {}))];
   for (const p of allPaths) for (const [name, fn] of Object.entries(p.ops ?? {})) plugin[name] = fn.bind(plugin);
   def.setup?.call(plugin);
   return plugin;

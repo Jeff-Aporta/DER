@@ -28,6 +28,7 @@ export function createClient(def: PluginDef, config: ClientPluginConfig): Client
     name: def.name,
     def,
     config,
+    cfg: config.cfg ?? {},
     controllers: {} as Record<string, ClientController<any>>,
     state: {} as Record<string, unknown>,
     get token(): string | null {
@@ -68,7 +69,7 @@ export function createClient(def: PluginDef, config: ClientPluginConfig): Client
     entities.set(key, entity);
     plugin.controllers[key] = new ClientController(entity, { baseUrl: config.baseUrl, headers, ...(config.fetch ? { fetch: config.fetch } : {}), ...(config.onFail ? { onFail: config.onFail } : {}) });
   }
-  const allPaths = [...Object.values(def.irregularPaths ?? {}), ...Object.values(def.entities ?? {}).flatMap((e) => Object.values(e.paths ?? {}))];
+  const allPaths = [...Object.values(def.rootPaths ?? {}), ...Object.values(def.irregularPaths ?? {}), ...Object.values(def.entities ?? {}).flatMap((e) => Object.values(e.paths ?? {}))];
   for (const p of allPaths) for (const [name, fn] of Object.entries(p.ops ?? {})) plugin[name] = fn.bind(plugin);
   return plugin;
 }

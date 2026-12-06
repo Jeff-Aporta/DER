@@ -51,8 +51,10 @@ export function routePath(r: IrregularPath, entity?: Entity<any>): string {
   return [...base, ...pks, ...r.path.split("/").filter(Boolean)].join("/");
 }
 
-/** Path por nombre: primero los irregulares del plugin, luego los `paths` de cada entidad (devuelve la entidad dueña si la hay). */
+/** Path por nombre: primero las rutas de RAÍZ del plugin, luego los irregulares y luego los `paths` de cada entidad (devuelve la entidad dueña si la hay). */
 export function findPath(def: PluginDef, name: string, entities: Map<string, Entity<any>>): { path: IrregularPath; entity?: Entity<any> } | null {
+  const raiz = def.rootPaths?.[name];
+  if (raiz) return { path: raiz };
   const irregular = def.irregularPaths?.[name];
   if (irregular) return { path: irregular };
   for (const [key, e] of Object.entries(def.entities ?? {})) {
