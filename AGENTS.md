@@ -17,6 +17,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 ## Runbooks
 
 - [README](agents/runbooks/README.md) — Los runbooks (el CÓMO)
+- [vista-protegida](agents/runbooks/vista-protegida.md) — Registrar una vista protegida en una API sobre DER
 - [docs-centralizadas](agents/runbooks/docs-centralizadas.md) — Centralizar la documentación de un repo en docs/ con un único visor HTML, wikilinks, frontmatter Obsidian y diagramas ER por módulo, sin dejar visores ni hojas dentro de src/.
 
 ## Especificaciones
@@ -107,6 +108,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [230-CDN](docs/050-Plugins/230-CDN.md) — CDN: compartir carpetas por HTTP
 - [240-URL](docs/050-Plugins/240-URL.md) — Acortador de URLs
 - [250-RAG](docs/050-Plugins/250-RAG.md) — RAG (índice compartido de recuperación)
+- [260-Vistas-roles-y-JWT](docs/050-Plugins/260-Vistas-roles-y-JWT.md) — Vistas por plantilla, roles globales y por app, y JWT de 48 h
 - [bitacora-b](docs/050-Plugins/bitacora-b.md) — Bitácora del refactor: sección B (inventario, consolidación, desaturación) + C, E y F
 - [bitacora-h](docs/050-Plugins/bitacora-h.md) — Bitácora del refactor: sección H (RAG compartido, prefijos de tipo y enlaces de un solo uso)
 - [briefs](docs/050-Plugins/briefs.md) — Briefs: qué absorbe cada app cuando un plugin sale de DER

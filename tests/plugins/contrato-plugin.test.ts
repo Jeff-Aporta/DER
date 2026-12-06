@@ -20,17 +20,20 @@ const RAIZ = fileURLToPath(new URL("../../", import.meta.url)).replace(/[\\/]$/,
 const PLUGINS = join(RAIZ, "src", "03-plugins");
 const PROPUESTA = join(RAIZ, "docs", "010-General", "040-Propuesta-Plugins-Transversales.md");
 
-/** Las carpetas que son plugins (no el barrel ni los ayudantes compartidos). */
+/** Las carpetas que son plugins: `<categoría numerada>/<plugin>` (no el barrel ni los ayudantes compartidos). */
 const carpetas = (): string[] =>
   readdirSync(PLUGINS, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && e.name !== "common")
-    .map((e) => e.name)
+    .filter((c) => c.isDirectory() && c.name !== "common")
+    .flatMap((c) => readdirSync(join(PLUGINS, c.name), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => `${c.name}/${e.name}`))
     .sort();
+
+/** El nombre del plugin (sin la categoría). */
+const nombre = (carpeta: string): string => carpeta.split("/").pop() ?? carpeta;
 
 /** Los plugins que exporta un barrel. */
 const exportados = (barrel: string): string[] => {
   const texto = readFileSync(join(PLUGINS, barrel), "utf8");
-  return [...new Set([...texto.matchAll(/03-plugins\/([a-z0-9-]+)\//g)].map((m) => m[1]!))];
+  return [...new Set([...texto.matchAll(/03-plugins\/(?:\d{2}-[a-z-]+\/)?([a-z0-9-]+)\//g)].map((m) => m[1]!))];
 };
 
 Deno.test("C1 todo plugin tiene los tres ficheros de la forma", () => {
@@ -43,7 +46,7 @@ Deno.test("C1 todo plugin tiene los tres ficheros de la forma", () => {
 
 Deno.test("C2 todo plugin se exporta en el barrel del servidor", () => {
   const servidor = exportados("index.ts");
-  const faltan = carpetas().filter((p) => !servidor.includes(p));
+  const faltan = carpetas().map(nombre).filter((p) => !servidor.includes(p));
   assertEquals(faltan, [], `plugins sin exportar en src/03-plugins/index.ts: ${faltan.join(", ")}`);
 });
 
@@ -57,6 +60,6 @@ Deno.test("C3 lo que exporta el barrel de cliente esta tambien en el de servidor
 Deno.test("C4 la propuesta nombra todos los plugins que DER ya tiene", () => {
   assert(existsSync(PROPUESTA), "falta la propuesta de plugins transversales");
   const texto = readFileSync(PROPUESTA, "utf8");
-  const faltan = carpetas().filter((p) => !texto.includes(p));
+  const faltan = carpetas().map(nombre).filter((p) => !texto.includes(p));
   assertEquals(faltan, [], `la propuesta no nombra estos plugins que ya existen: ${faltan.join(", ")}`);
 });
