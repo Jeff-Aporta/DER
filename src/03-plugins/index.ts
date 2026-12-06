@@ -13,7 +13,7 @@
  * | `pag-` | pagos | `pag-pagos` |
  * | `ops-` | operación y soporte | `ops-tks` (tiquetes), `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
  * | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-url`, `dat-rag` |
- * | `sis-` | sistema | `sis-apps`, `sis-voz`, `sis-websocket` |
+ * | `sis-` | sistema | `sis-apps`, `sis-mcp`, `sis-voz`, `sis-websocket` |
  *
  * El contrato (el que sirve `GET contratos`) y el WebSocket viven en el CORE (`src/02-controllers/contratos`).
  *
@@ -54,6 +54,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/ops-penalizaciones/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/dat-archivos/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/sis-apps/server.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/sis-mcp/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/sis-voz/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/dat-cdn/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/dat-url/server.ts";

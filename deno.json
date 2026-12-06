@@ -24,6 +24,8 @@
     "./plugins/id-permisos/client": "./src/03-plugins/id-permisos/index.ts",
     "./plugins/sis-apps": "./src/03-plugins/sis-apps/server.ts",
     "./plugins/sis-apps/client": "./src/03-plugins/sis-apps/index.ts",
+    "./plugins/sis-mcp": "./src/03-plugins/sis-mcp/server.ts",
+    "./plugins/sis-mcp/client": "./src/03-plugins/sis-mcp/index.ts",
     "./plugins/sis-voz": "./src/03-plugins/sis-voz/server.ts",
     "./plugins/sis-voz/client": "./src/03-plugins/sis-voz/index.ts",
     "./plugins/sis-websocket": "./src/03-plugins/sis-websocket/server.ts",

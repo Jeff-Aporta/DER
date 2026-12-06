@@ -27,6 +27,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/ops-penalizaciones/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/dat-archivos/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/dat-embeddings/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/sis-apps/index.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/sis-mcp/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/sis-voz/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/dat-cdn/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/dat-url/index.ts";
@@ -39,6 +40,7 @@ export { erroresPlugin as errores } from "@Jeff-Aporta/DER/src/03-plugins/ops-er
 export { reportesPlugin as reportes } from "@Jeff-Aporta/DER/src/03-plugins/ops-reportes/index.ts";
 export { pagosPlugin as pagos } from "@Jeff-Aporta/DER/src/03-plugins/pag-pagos/index.ts";
 export { appsPlugin as apps } from "@Jeff-Aporta/DER/src/03-plugins/sis-apps/index.ts";
+export { mcpPlugin as mcp } from "@Jeff-Aporta/DER/src/03-plugins/sis-mcp/index.ts";
 export { vozPlugin as voz } from "@Jeff-Aporta/DER/src/03-plugins/sis-voz/index.ts";
 export { atencionPlugin as atencion } from "@Jeff-Aporta/DER/src/03-plugins/com-atencion/index.ts";
 export { notificacionesPlugin as notificaciones } from "@Jeff-Aporta/DER/src/03-plugins/com-notificaciones/index.ts";

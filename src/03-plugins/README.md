@@ -30,5 +30,6 @@ En `src/` solo hay código. La documentación de cada plugin vive en `docs/050-P
 | `dat-url` | Acortador de URLs | datos | [[dat-url]] |
 | `dat-rag` | RAG (índice compartido) | datos | [[dat-rag]] |
 | `sis-apps` | Apps | sistema | [[sis-apps]] |
+| `sis-mcp` | MCP (Model Context Protocol) | sistema | [[sis-mcp]] |
 | `sis-voz` | Voz | sistema | [[sis-voz]] |
 | `sis-websocket` | WebSocket | sistema | [[sis-websocket]] |
