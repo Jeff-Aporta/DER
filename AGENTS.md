@@ -56,6 +56,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [penalizaciones](agents/skills/penalizaciones.md) — "Skill: penalizaciones"
 - [permisos](agents/skills/permisos.md) — "Skill: permisos (RBAC: roles, acciones y matriz en la base)"
 - [plugins](agents/skills/plugins.md) — "Skill: plugins JSON (createClient / createServer, paths, puertas)"
+- [roles](agents/skills/roles.md) — "Skill: roles (globales y por app)"
 - [rag](agents/skills/rag.md) — "Skill: rag (el índice compartido de recuperación)"
 - [reacciones](agents/skills/reacciones.md) — "Skill: reacciones"
 - [reportes](agents/skills/reportes.md) — "Skill: reportes"
@@ -123,6 +124,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [dat-url](docs/050-Plugins/dat-url.md) — Acortador de URLs · plugin de DER
 - [id-identity](docs/050-Plugins/id-identity.md) — Identidad · plugin de DER
 - [id-permisos](docs/050-Plugins/id-permisos.md) — Permisos (RBAC) · plugin de DER
+- [id-roles](docs/050-Plugins/id-roles.md) — Roles globales y por app · plugin de DER
 - [inventario](docs/050-Plugins/inventario.md) — Inventario de plugins: qué hay, qué se fusió y qué se fue a cada app
 - [ops-errores](docs/050-Plugins/ops-errores.md) — Errores · plugin de DER
 - [ops-penalizaciones](docs/050-Plugins/ops-penalizaciones.md) — Penalizaciones · plugin de DER

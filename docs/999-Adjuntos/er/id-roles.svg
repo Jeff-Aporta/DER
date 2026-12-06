@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="170" viewBox="0 0 560 170" font-family="sans-serif" font-size="13">
+  <title>id-roles: id_roles_globales e id_roles_app</title>
+  <rect x="10" y="10" width="240" height="110" rx="6" fill="#fff" stroke="#333"/>
+  <rect x="10" y="10" width="240" height="26" rx="6" fill="#2c5282"/>
+  <text x="20" y="28" fill="#fff" font-weight="bold">id_roles_globales</text>
+  <text x="20" y="56">PK iusuario  string(120)</text>
+  <text x="20" y="78">PK rol  string(80)</text>
+  <text x="20" y="100">fhcre  datetime</text>
+  <rect x="300" y="10" width="250" height="132" rx="6" fill="#fff" stroke="#333"/>
+  <rect x="300" y="10" width="250" height="26" rx="6" fill="#2c5282"/>
+  <text x="310" y="28" fill="#fff" font-weight="bold">id_roles_app</text>
+  <text x="310" y="56">PK iusuario  string(120)</text>
+  <text x="310" y="78">PK iapp  string(120)</text>
+  <text x="310" y="100">PK rol  string(80)</text>
+  <text x="310" y="122">fhcre  datetime</text>
+  <text x="10" y="162" fill="#555">Roles globales (usuario) y por app (usuario ↔ app ↔ rol); nombres definidos por cada app.</text>
+</svg>

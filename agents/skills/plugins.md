@@ -176,8 +176,8 @@ prefijo → categoría es `CATEGORIAS_PLUGINS` de `tools/docs-plugins.ts` (lo us
 
 | Prefijo | Dominio | Carpeta | Plugins |
 |---|---|---|---|
-| `sis-` | sistema | `01-sistema/` | `sis-apps`, `sis-mcp`, `sis-voz`, `sis-websocket` |
-| `id-` | identidad y acceso | `02-identidad/` | `id-identity`, `id-permisos` |
+| `sis-` | sistema | `01-sistema/` | `sis-apps`, `sis-mcp`, `sis-voz`, `sis-vistas`, `sis-websocket` |
+| `id-` | identidad y acceso | `02-identidad/` | `id-identity`, `id-permisos`, `id-roles` |
 | `com-` | comunicación | `03-comunicacion/` | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion`, `com-canal`, `com-canal-vps` |
 | `dat-` | datos | `04-datos/` | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-url`, `dat-rag` |
 | `ops-` | operación y soporte | `05-operacion-y-pagos/` | `ops-tks`, `ops-errores`, `ops-reportes`, `ops-penalizaciones` |

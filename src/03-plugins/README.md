@@ -12,6 +12,7 @@ En `src/` solo hay código. La documentación de cada plugin vive en `docs/050-P
 |---|---|---|---|
 | `02-identidad/id-identity/` | Identidad | identidad y acceso | [[id-identity]] |
 | `02-identidad/id-permisos/` | Permisos (RBAC) | identidad y acceso | [[id-permisos]] |
+| `02-identidad/id-roles/` | Roles globales y por app | identidad y acceso | [[id-roles]] |
 | `03-comunicacion/com-mensajes/` | Mensajes | comunicación | [[com-mensajes]] |
 | `03-comunicacion/com-reacciones/` | Reacciones | comunicación | [[com-reacciones]] |
 | `03-comunicacion/com-calificaciones/` | Calificaciones | comunicación | [[com-calificaciones]] |

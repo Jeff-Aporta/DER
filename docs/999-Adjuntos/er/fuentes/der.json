@@ -335,6 +335,51 @@
      ]
     },
     {
+     "id": "roles.global",
+     "name": "roles_global",
+     "attributes": [
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "rol",
+       "type": "varchar(80)",
+       "key": "PK"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "roles.app",
+     "name": "roles_app",
+     "attributes": [
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "iapp",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "rol",
+       "type": "varchar(80)",
+       "key": "PK"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
      "id": "mensajes.mensaje",
      "name": "mensaje",
      "attributes": [
@@ -2455,94 +2500,99 @@
      "hue": 47
     },
     {
-     "id": "g_com_mensajes",
-     "name": "comunicación",
+     "id": "g_id_roles",
+     "name": "identidad y acceso",
      "hue": 94
     },
     {
-     "id": "g_com_reacciones",
+     "id": "g_com_mensajes",
      "name": "comunicación",
      "hue": 141
     },
     {
-     "id": "g_com_calificaciones",
+     "id": "g_com_reacciones",
      "name": "comunicación",
      "hue": 188
     },
     {
-     "id": "g_com_notificaciones",
+     "id": "g_com_calificaciones",
      "name": "comunicación",
      "hue": 235
     },
     {
-     "id": "g_com_atencion",
+     "id": "g_com_notificaciones",
      "name": "comunicación",
      "hue": 282
     },
     {
-     "id": "g_com_canal",
+     "id": "g_com_atencion",
      "name": "comunicación",
      "hue": 329
     },
     {
-     "id": "g_com_canal_vps",
+     "id": "g_com_canal",
      "name": "comunicación",
      "hue": 16
     },
     {
+     "id": "g_com_canal_vps",
+     "name": "comunicación",
+     "hue": 63
+    },
+    {
      "id": "g_pag_pagos",
      "name": "pagos",
-     "hue": 63
+     "hue": 110
     },
     {
      "id": "g_ops_tks",
      "name": "operación y soporte",
-     "hue": 110
+     "hue": 157
     },
     {
      "id": "g_ops_errores",
      "name": "operación y soporte",
-     "hue": 157
+     "hue": 204
     },
     {
      "id": "g_ops_reportes",
      "name": "operación y soporte",
-     "hue": 204
+     "hue": 251
     },
     {
      "id": "g_ops_penalizaciones",
      "name": "operación y soporte",
-     "hue": 251
+     "hue": 298
     },
     {
      "id": "g_dat_archivos",
      "name": "datos",
-     "hue": 298
+     "hue": 345
     },
     {
      "id": "g_dat_embeddings",
      "name": "datos",
-     "hue": 345
+     "hue": 32
     },
     {
      "id": "g_dat_url",
      "name": "datos",
-     "hue": 32
+     "hue": 79
     },
     {
      "id": "g_dat_rag",
      "name": "datos",
-     "hue": 79
+     "hue": 126
     },
     {
      "id": "g_sis_apps",
      "name": "sistema",
-     "hue": 126
+     "hue": 173
     },
     {
      "id": "g_sis_voz",
      "name": "sistema",
-     "hue": 173
+     "hue": 220
     }
    ]
   }

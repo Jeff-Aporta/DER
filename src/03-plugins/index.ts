@@ -8,7 +8,7 @@
  *
  * | prefijo | dominio | plugins |
  * |---|---|---|
- * | `id-` | identidad y acceso | `id-identity` (usuarios, sesiones, JWT), `id-permisos` (RBAC: roles, acciones, matriz) |
+ * | `id-` | identidad y acceso | `id-identity` (usuarios, sesiones, JWT), `id-permisos` (RBAC: roles, acciones, matriz), `id-roles` (roles globales y por app) |
  * | `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion`, `com-canal`, `com-canal-vps` |
  * | `pag-` | pagos | `pag-pagos` |
  * | `ops-` | operación y soporte | `ops-tks` (tiquetes), `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
@@ -40,6 +40,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/common/servicios.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/common/tareas.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/server.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/server.ts";

@@ -21,6 +21,8 @@
     "./plugins/id-identity/client": "./src/03-plugins/02-identidad/id-identity/index.ts",
     "./plugins/id-permisos": "./src/03-plugins/02-identidad/id-permisos/server.ts",
     "./plugins/id-permisos/client": "./src/03-plugins/02-identidad/id-permisos/index.ts",
+    "./plugins/id-roles": "./src/03-plugins/02-identidad/id-roles/server.ts",
+    "./plugins/id-roles/client": "./src/03-plugins/02-identidad/id-roles/index.ts",
     "./plugins/sis-apps": "./src/03-plugins/01-sistema/sis-apps/server.ts",
     "./plugins/sis-apps/client": "./src/03-plugins/01-sistema/sis-apps/index.ts",
     "./plugins/sis-mcp": "./src/03-plugins/01-sistema/sis-mcp/server.ts",

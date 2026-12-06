@@ -13,6 +13,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/common/auditoria.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/common/social.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/index.ts";
@@ -36,6 +37,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
 
 /** Alias con el NOMBRE del plugin (sin sufijo `Plugin`): `permisos`, `tks`, `pagos`… el mismo idioma para todos. */
 export { permisosPlugin as permisos } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
+export { rolesPlugin as roles } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
 export { tksPlugin as tks } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
 export { erroresPlugin as errores } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/index.ts";
 export { reportesPlugin as reportes } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-reportes/index.ts";

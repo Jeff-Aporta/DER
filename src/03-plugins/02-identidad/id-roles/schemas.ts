@@ -1,0 +1,37 @@
+/**
+ * schemas.ts (plugin de roles) — tipos (uno por línea) y contratos Zod de los roles GLOBALES (del usuario en todo el
+ * sistema) y POR APP (usuario ↔ app ↔ rol). Los NOMBRES de los roles los define cada app; DER no quema ninguno. Sólo `zod`.
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md
+ */
+import { z } from "zod";
+import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+
+/** Nombre de un rol (lo define la app): minúsculas, dígitos, `_`, `-`, `.` y `:`. */
+export const ZNombreRol = z.string().regex(/^[a-z0-9][a-z0-9_.:-]{0,79}$/, "El rol es un nombre en minúsculas (a-z, 0-9, _ . : -)");
+/** Los roles de un usuario: los globales y, por app, los de cada app. */
+export type RolesUsuario = { globales: string[]; apps: Record<string, string[]> };
+/** Zod de `RolesUsuario` (lo que viaja en la sesión: `sesion.roles` o `sesion.claims.roles`). */
+export const ZRolesUsuario: z.ZodType<RolesUsuario> = z.object({ globales: z.array(z.string()), apps: z.record(z.string(), z.array(z.string())) });
+/** Una sesión con sus roles (lo que devuelve `conRoles`). */
+export type SesionConRoles = SessionInfo & { roles: RolesUsuario };
+/** Fila de un rol global. */
+export type FilaRolGlobal = { iusuario: string; rol: string };
+/** Zod de la fila de un rol global (lee del pojo de la base). */
+export const ZFilaRolGlobal: z.ZodType<FilaRolGlobal> = z.object({ iusuario: z.string(), rol: z.string() });
+/** Fila de un rol en una app. */
+export type FilaRolApp = { iusuario: string; iapp: string; rol: string };
+/** Zod de la fila de un rol en una app. */
+export const ZFilaRolApp: z.ZodType<FilaRolApp> = z.object({ iusuario: z.string(), iapp: z.string(), rol: z.string() });
+/** Catálogo opcional de roles válidos (si se declara, asignar uno que no está falla). */
+export type CatalogoRoles = { globales?: string[] | undefined; app?: string[] | undefined };
+/** Asignaciones iniciales que siembra `seed()` (idempotente): p. ej. el `root` inicial de la app, desde su config. */
+export type SemillaRoles = { globales?: FilaRolGlobal[] | undefined; apps?: FilaRolApp[] | undefined };
+/** Configuración del plugin de roles: catálogo opcional y semilla. */
+export type RolesConfig = { catalogo?: CatalogoRoles | undefined; semilla?: SemillaRoles | undefined };
+/** Zod de `RolesConfig`. */
+export const ZRolesConfig: z.ZodType<RolesConfig> = z.strictObject({ catalogo: z.strictObject({ globales: z.array(ZNombreRol).optional(), app: z.array(ZNombreRol).optional() }).optional(), semilla: z.strictObject({ globales: z.array(z.strictObject({ iusuario: z.string().min(1), rol: ZNombreRol })).optional(), apps: z.array(z.strictObject({ iusuario: z.string().min(1), iapp: z.string().min(1), rol: ZNombreRol })).optional() }).optional() });
+/** Requisito de roles de una política: entra quien tenga ALGUNO de los globales o ALGUNO de los de la app. */
+export type RequisitoRoles = { globales?: string[] | undefined; app?: string[] | undefined };
+/** Política de acceso por roles (misma firma que la política de una vista). */
+export type PoliticaRoles = (sesion: SessionInfo, app: string | null) => boolean;

@@ -1,0 +1,64 @@
+{
+ "slug": "id-roles",
+ "module": "DER",
+ "tag": "iswd-er-diagram",
+ "script": "view/vistas/components/iswd-er-diagram.min.mjs",
+ "attrs": {
+  "diagram-style": "paradigm"
+ },
+ "payload": {
+  "erDiagram": {
+   "direction": "LR",
+   "ratio": 1.4,
+   "entities": [
+    {
+     "id": "roles.global",
+     "name": "roles_global",
+     "attributes": [
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "rol",
+       "type": "varchar(80)",
+       "key": "PK"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "roles.app",
+     "name": "roles_app",
+     "attributes": [
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "iapp",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "rol",
+       "type": "varchar(80)",
+       "key": "PK"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    }
+   ],
+   "relations": [],
+   "title": "Roles globales y por app"
+  }
+ }
+}

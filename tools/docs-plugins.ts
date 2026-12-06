@@ -45,6 +45,7 @@ export function rutaPlugin(carpeta: string): string {
 export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: string; exportePlugin?: string; manual?: boolean }[] = [
   { carpeta: "id-identity", titulo: "Identidad", dominio: "identidad y acceso", exportePlugin: "identity" },
   { carpeta: "id-permisos", titulo: "Permisos (RBAC)", dominio: "identidad y acceso" },
+  { carpeta: "id-roles", titulo: "Roles globales y por app", dominio: "identidad y acceso" },
   { carpeta: "com-mensajes", titulo: "Mensajes", dominio: "comunicación" },
   { carpeta: "com-reacciones", titulo: "Reacciones", dominio: "comunicación" },
   { carpeta: "com-calificaciones", titulo: "Calificaciones", dominio: "comunicación" },

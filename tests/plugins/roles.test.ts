@@ -1,0 +1,119 @@
+/**
+ * El plugin de roles (`id-roles`): roles GLOBALES (usuario) y POR APP (usuario ↔ app ↔ rol), sin nombres quemados.
+ *
+ * - Los helpers puros leen `sesion.roles` (o `sesion.claims.roles`): un rol en otra app no cuenta.
+ * - El plugin asigna/quita (idempotente), respeta el catálogo de la app, siembra desde la config y carga los roles
+ *   en la sesión (`conRoles`); `GET roles/mios` devuelve los del usuario de la sesión.
+ * - Integración: con identidad (login real) y con vistas (`enriquecer` + `politicaPorRoles`).
+ */
+import { assert, assertEquals, assertRejects } from "@std/assert";
+import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
+import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/server.ts";
+import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { politicaPorRoles, rolesDeSesion, rolesServer, tieneRolEnApp, tieneRolGlobal } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/server.ts";
+import { limpiarCacheTemplates, vistasServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/server.ts";
+import type { VistaCtx } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/schemas.ts";
+import { call, identityCfg, login } from "@Jeff-Aporta/DER/tests/_util.ts";
+
+const ANA: SessionInfo = { id: "ana", roles: { globales: [], apps: { "7": ["admn_main"], "8": ["usr_cli"] } } };
+const ROOT: SessionInfo = { id: "raiz", claims: { roles: { globales: ["root"], apps: {} } } };
+
+Deno.test("roles (puro): tieneRolGlobal / tieneRolEnApp leen la sesión; un rol en otra app no cuenta", () => {
+  assert(tieneRolEnApp(ANA, "7", "admn_main"));
+  assert(!tieneRolEnApp(ANA, "8", "admn_main"), "admn_main en la 7 no lo es en la 8");
+  assert(tieneRolEnApp(ANA, "8", "usr_cli"));
+  assert(!tieneRolGlobal(ANA, "root"));
+  assert(tieneRolGlobal(ROOT, "root"), "también desde claims.roles (JWT)");
+  assertEquals(rolesDeSesion(null), { globales: [], apps: {} });
+  assertEquals(rolesDeSesion({ id: "x", roles: "basura" }), { globales: [], apps: {} }, "roles mal formados = sin roles");
+});
+
+Deno.test("roles (puro): politicaPorRoles — algún global, o algún rol de la app pedida", () => {
+  const politica = politicaPorRoles({ globales: ["root"], app: ["admn_main"] });
+  assert(politica(ROOT, null));
+  assert(politica(ANA, "7"));
+  assert(!politica(ANA, "8"));
+  assert(!politica(ANA, null));
+});
+
+Deno.test("roles (plugin): asignar/quitar idempotente, catálogo, semilla, conRoles y usuariosConRolEnApp", async () => {
+  const db = sqliteDatabase();
+  const roles = createServer(rolesServer, { db, cfg: { catalogo: { globales: ["root"], app: ["admn_main", "usr_cli"] }, semilla: { globales: [{ iusuario: "env:ROOT_INICIAL", rol: "root" }] } }, env: { ROOT_INICIAL: "3000000000" } });
+  try {
+    for (const c of roles.list) await c.seed();
+    await roles.seed();
+    await roles.seed();
+    await roles["asignarEnApp"]("ana", "7", "admn_main");
+    await roles["asignarEnApp"]("ana", "7", "admn_main");
+    await roles["asignarEnApp"]("ana", "8", "usr_cli");
+    await roles["asignarEnApp"]("beto", "8", "admn_main");
+    assertEquals(await roles["rolesDe"]("3000000000"), { globales: ["root"], apps: {} }, "la semilla viene de la config (env)");
+    assertEquals(await roles["rolesDe"]("ana"), { globales: [], apps: { "7": ["admn_main"], "8": ["usr_cli"] } });
+    assertEquals(await roles["usuariosConRolEnApp"]("8", "admn_main"), ["beto"], "sólo los admins de esa app");
+    await assertRejects(() => roles["asignarGlobal"]("ana", "jefe"), Error, "catálogo");
+    await assertRejects(() => roles["asignarEnApp"]("ana", "7", "Mayus"), Error, "Rol inválido");
+    const sesion = await roles["conRoles"]({ id: "ana" });
+    assert(tieneRolEnApp(sesion, "7", "admn_main"));
+    await roles["quitarEnApp"]("ana", "7", "admn_main");
+    await roles["quitarEnApp"]("ana", "7", "admn_main");
+    assertEquals(await roles["rolesDe"]("ana"), { globales: [], apps: { "8": ["usr_cli"] } });
+  } finally {
+    await db.destroy();
+  }
+});
+
+Deno.test("roles + identidad + vistas: GET roles/mios y una vista protegida por roles (root global o admn_main de la app)", async () => {
+  limpiarCacheTemplates();
+  const db = sqliteDatabase();
+  registry.secure(null);
+  const auth = createServer(identityServer, { db, cfg: identityCfg() });
+  const roles = createServer(rolesServer, { db, cfg: {} });
+  const traer = (): Promise<Response> => Promise.resolve(new Response("<p>{{quien}} en {{app}}</p>"));
+  const vistas = createServer(vistasServer, {
+    db,
+    cfg: {},
+    services: {
+      fetch: traer,
+      enriquecer: (s: SessionInfo) => roles["conRoles"](s),
+      vistas: [{
+        nombre: "admin",
+        template: { url: "https://x.test/admin.template.html" },
+        acceso: "protegido",
+        politica: politicaPorRoles({ globales: ["root"], app: ["admn_main"] }),
+        vars: ({ sesion, app }: VistaCtx) => ({ quien: sesion?.id ?? "", app: app ?? "" }),
+      }],
+    },
+  });
+  const router = createRouter([], { basePath: "/api", plugins: [auth, roles, vistas] });
+  try {
+    await router.seed();
+    await auth.controllers["usuarios"]!.post({ iusuario: "ana", nombre: "Ana", password: "ana-12345678" });
+    await roles["asignarEnApp"]("ana", "7", "admn_main");
+    const token = await login(router, "ana", "ana-12345678");
+    const mios = await call(router, "GET", "roles/mios", { token });
+    assertEquals(mios.status, 200);
+    assertEquals(mios.data, { globales: [], apps: { "7": ["admn_main"] } });
+    const sin = await call(router, "GET", "roles/mios");
+    assertEquals(sin.status, 401);
+    const pedir = (ruta: string, t?: string): Promise<Response> => router.fetch(new Request(`http://t/${ruta}`, { headers: t ? { authorization: `Bearer ${t}` } : {} }));
+    const ok = await pedir("views/admin?app=7", token);
+    assertEquals(ok.status, 200);
+    assertEquals(await ok.text(), "<p>ana en 7</p>");
+    const otra = await pedir("views/admin?app=8", token);
+    assertEquals(otra.status, 403);
+    await otra.body?.cancel();
+    const adminToken = await login(router, "admin", "admin-12345");
+    const noRoot = await pedir("views/admin?app=7", adminToken);
+    assertEquals(noRoot.status, 403, "sin rol no entra");
+    await noRoot.body?.cancel();
+    await roles["asignarGlobal"]("admin", "root");
+    const root = await pedir("views/admin?app=99", adminToken);
+    assertEquals(root.status, 200, "root global entra a cualquier app");
+    await root.body?.cancel();
+  } finally {
+    registry.secure(null);
+    await db.destroy();
+  }
+});

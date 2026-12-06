@@ -25,6 +25,7 @@ aliases: [README, readme]
 | Plugins JSON | [plugins.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md) | armas o escribes un plugin (`createClient`/`createServer`, `paths`, puertas de seguridad) |
 | Entidad `usuarios` (identidad) | [identity.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/identity.md) | login, sesiones, contraseñas, auditoría, JWT |
 | Permisos RBAC (roles y matriz en la base) | [permisos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md) | permisos por ACCION: catálogo de acciones, matriz rol x acción editable, 8 roles de semilla, `puede`/`exigir`/`exigirPermiso` |
+| Roles globales y por app | [roles.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md) | roles GLOBALES (`root`) y POR APP (usuario ↔ app ↔ rol) con `tieneRolGlobal` / `tieneRolEnApp`; nombres definidos por cada app |
 | Apps (aislamiento por iapp) | [apps.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md) | cada negocio con su `iapp`: filtro obligatorio, ficha publica, purga de demos |
 | Pagos (simulado, Wompi, Stripe, Mercado Pago) | [pagos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md) | transferencia con comprobante, tarjeta, efectivo acordado; webhooks firmados |
 | Contratos homogeneos | [contratos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/contratos.md) | el servidor sirve `GET contratos` (JSON Schema + rutas + version) y el front usa `clienteContratos` con CRUD generico por `iapp` |
@@ -68,6 +69,7 @@ aliases: [README, readme]
 | `03-plugins/common/`, `03-plugins/index.ts`, `03-plugins/client.ts` | plugins.md |
 | `03-plugins/02-identidad/id-identity/` | identity.md |
 | `03-plugins/02-identidad/id-permisos/` | permisos.md |
+| `03-plugins/02-identidad/id-roles/` | roles.md |
 | `03-plugins/01-sistema/sis-apps/` | apps.md |
 | `03-plugins/01-sistema/sis-mcp/` | mcp.md |
 | `03-plugins/01-sistema/sis-voz/` | voz.md |
