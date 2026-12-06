@@ -14,8 +14,9 @@
 import { assert, assertEquals } from "@std/assert";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const RAIZ = new URL("../../", import.meta.url).pathname.replace(/\/$/, "");
+const RAIZ = fileURLToPath(new URL("../../", import.meta.url)).replace(/[\\/]$/, "");
 const PLUGINS = join(RAIZ, "src", "03-plugins");
 const PROPUESTA = join(RAIZ, "docs", "010-General", "040-Propuesta-Plugins-Transversales.md");
 

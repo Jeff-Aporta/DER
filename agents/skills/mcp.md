@@ -1,0 +1,105 @@
+---
+title: "Skill: MCP (Model Context Protocol)"
+tags: [der, skills]
+aliases: [mcp]
+---
+
+# Skill: MCP (Model Context Protocol) — el API de DER publicado como herramientas de un modelo
+
+[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/sis-mcp.md` · seguridad: [[id-identity]] · permisos: [[id-permisos]]
+
+## Qué es
+
+El plugin `mcp` publica un API de DER como un **servidor MCP**: un endpoint JSON-RPC 2.0 en la **raíz del origen**
+(`POST /mcp` por defecto) donde Claude, el MCP Inspector o cualquier cliente del ecosistema descubren y llaman las
+rutas del API como HERRAMIENTAS.
+
+- El endpoint es una **ruta de raíz** (`rootPaths`): no cuelga del `basePath` del API. El cliente MCP apunta al ORIGEN
+  (`https://api.miapp.com/mcp`), no a `/api/mcp`.
+- El transporte es el de **MCP 2026-07-28**: sin estado, cada POST es una petición JSON-RPC y su respuesta.
+- **Las herramientas se generan solas** de lo que el API publica: el CRUD de cada entidad expuesta y sus procedimientos.
+  Cada herramienta lleva la **misma seguridad** que su ruta REST (misma sesión, mismos permisos).
+- **La autenticación es la de DER**: la sesión del registro (`Authorization: Bearer`) y, si el consumidor quiere, las
+  **claves de máquina** (`cfg.claves`) para los bots. Los **metadatos OAuth** (RFC 9728) los publica el propio plugin.
+- **Todo exige sesión o clave salvo el apretón de manos** (`initialize`, `server/discover`, `ping`): también `tools/list`,
+  `resources/list` y `prompts/list`, porque el catálogo revela el modelo de datos del API. Un cliente que lista antes de
+  autenticar (el Inspector) usa una clave de máquina. Ver `W-PLG-140`.
+
+## Montar (servidor)
+
+```ts
+import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/sis-mcp/server.ts";
+
+const mcp = createServer(mcpServer, {
+  db,
+  cfg: {
+    ruta: "/mcp",                                    // por defecto "/mcp"; se personaliza aquí
+    requiereSesion: true,                           // por defecto true (salvo el apretón de manos)
+    claves: { "clave-del-bot": { nombre: "bot", rol: "admin" } },   // claves de máquina (bots)
+    oauth: { servidor: "https://auth.miapp.com", scopes: ["mcp:read"] },   // metadatos OAuth (RFC 9728)
+    herramientas: [                                  // herramientas PROPIAS de la app
+      { nombre: "calcular_iva", descripcion: "Calcula el IVA y el total", entrada: { type: "object", properties: { monto: { type: "number" } }, required: ["monto"] } },
+    ],
+  },
+});
+const router = createRouter(ctrls, { basePath: "/api", plugins: [auth, mcp] });
+await router.seed();
+// POST https://api.miapp.com/mcp
+```
+
+Las **herramientas propias** se implementan en `services` (`services["mcp.herramientas"][nombre]`); las **recursos
+propios**, en `services["mcp.recursos"][uri]`.
+
+## Montar (cliente)
+
+```ts
+import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
+import { mcpPlugin } from "@Jeff-Aporta/DER/src/03-plugins/sis-mcp/index.ts";
+
+const mcp = createClient(mcpPlugin, { baseUrl: "https://api.miapp.com", headers: auth.headers });
+await mcp.inicializar();                 // initialize: versión, capacidades y serverInfo
+const lista = await mcp.herramientas();  // tools/list
+const r = await mcp.llamar("productos_listar", {});   // tools/call
+const recursos = await mcp.recursos();   // resources/list
+```
+
+## Configuración (`cfg`)
+
+| Clave | Qué es | Por defecto |
+|---|---|---|
+| `ruta` | la ruta del endpoint en la raíz (sin la barra inicial) | `mcp` |
+| `requiereSesion` | si hace falta sesión para las herramientas (el apretón de manos es público) | `true` |
+| `versiones` | las versiones del protocolo que se aceptan | `2026-07-28` y `2025-11-25` |
+| `origenes` | los `Origin` permitidos (protección contra DNS rebinding) | todos |
+| `claves` | las claves de máquina (`nombre`, `rol`, `iapp`, `acciones`) | ninguna |
+| `oauth` | los metadatos del recurso protegido (RFC 9728) | ninguno |
+| `herramientas` / `recursos` / `prompts` | lo propio de la app | vacío |
+
+## Los métodos (JSON-RPC)
+
+| Método | Qué hace | Sesión |
+|---|---|---|
+| `initialize` | la negociación (versión, capacidades, `serverInfo`) | no |
+| `server/discover` | las versiones que se soportan y las capacidades | no |
+| `ping` | el latido | no |
+| `tools/list` | el catálogo de herramientas | sí |
+| `tools/call` | ejecuta una herramienta | sí + permiso |
+| `resources/list` / `resources/read` | los recursos (`der://<entidad>`) | sí |
+| `prompts/list` / `prompts/get` | los prompts | sí |
+
+## Nombres de las herramientas
+
+- Entidad `productos`: `productos_listar`, `productos_consultar`, `productos_ver`, `productos_crear`,
+  `productos_editar`, `productos_borrar` (y `productos_<procedimiento>`).
+- Plugin `tks`: `tks_<procedimiento>`.
+- App: el nombre que declare el consumidor en `cfg.herramientas`.
+
+## La frontera con la app
+
+Lo **transversal** va aquí (el endpoint, el protocolo, el catálogo, la autenticación). Lo **particular** de tu app no: sus
+herramientas, recursos y prompts los declara el consumidor en `cfg` (JSON) y los implementa en `services`.
+
+## Ver también
+
+- Identidad: [[id-identity]] · permisos: [[id-permisos]] · el contrato: [[contratos]].

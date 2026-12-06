@@ -15,6 +15,8 @@ refactor necesita para subir al SHA nuevo.
 > **El SHA nuevo** (el de este refactor) todavía no está publicado: cuando se commitee, será el que reporte `git rev-parse
 > HEAD` en el repo de DER. Este documento dice «SHA nuevo» en todas las filas.
 
+> **`sis-mcp` y las rutas de raíz son aditivos**: `PluginDef.rootPaths`, `RouterOptions.raiz`, `ClientPluginConfig.cfg` y el plugin `sis-mcp` son opcionales y no cambian nada existente, así que **ningún consumidor necesita refactor** para subir al SHA que los trae. Quien quiera el MCP sube al SHA nuevo y monta `mcpServer` (ver `050-Plugins/sis-mcp.md`).
+
 ## La tabla
 
 | Consumidor | SHA de DER que tiene quemado | Qué usa de DER | Qué refactor necesita para subir |

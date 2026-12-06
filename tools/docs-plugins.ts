@@ -45,6 +45,7 @@ export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: strin
   { carpeta: "dat-url", titulo: "Acortador de URLs", dominio: "datos" },
   { carpeta: "dat-rag", titulo: "RAG (índice compartido)", dominio: "datos" },
   { carpeta: "sis-apps", titulo: "Apps", dominio: "sistema" },
+  { carpeta: "sis-mcp", titulo: "MCP (Model Context Protocol)", dominio: "sistema", manual: true },
   { carpeta: "sis-voz", titulo: "Voz", dominio: "sistema" },
   // El WebSocket NO es un plugin JSON (es el contrato en vivo): su hoja se escribe a mano, no se genera.
   { carpeta: "sis-websocket", titulo: "WebSocket", dominio: "sistema", manual: true },
@@ -100,9 +101,9 @@ export function rutaSvgEr(carpeta: string): string {
 function defDelModulo(mod: Record<string, unknown>, nombre: string): PluginDef {
   for (const valor of Object.values(mod)) {
     if (!valor || typeof valor !== "object") continue;
-    const v = valor as PluginDef & { entities?: unknown; irregularPaths?: unknown };
+    const v = valor as PluginDef & { entities?: unknown; irregularPaths?: unknown; rootPaths?: unknown };
     if (typeof v.name !== "string") continue;
-    if (v.entities === undefined && v.irregularPaths === undefined) continue;
+    if (v.entities === undefined && v.irregularPaths === undefined && v.rootPaths === undefined) continue;
     return v;
   }
   // Un plugin que no es JSON (el WebSocket: sólo un contrato) se documenta igual, con su definición vacía.
@@ -179,7 +180,8 @@ export function hojaDe(
   l.push("");
   l.push("## Qué es");
   l.push("");
-  l.push(`${def.entities && Object.keys(def.entities).length ? "Entidades: " + Object.keys(def.entities).join(", ") + "." : "No tiene entidades (sirve archivos o contratos)."} Las rutas del CRUD las da el core; el plugin sólo añade los procedimientos que son suyos.`);
+  const que = def.entities && Object.keys(def.entities).length ? "Entidades: " + Object.keys(def.entities).join(", ") + "." : def.rootPaths ? "No tiene entidades (publica un endpoint en la raíz del origen)." : "No tiene entidades (sirve archivos o contratos).";
+  l.push(`${que} Las rutas del CRUD las da el core; el plugin sólo añade los procedimientos que son suyos.`);
   l.push("");
   l.push("## Cuándo usarlo");
   l.push("");
@@ -229,6 +231,7 @@ export function hojaDe(
     }
   }
   for (const [nombre, p] of Object.entries(def.irregularPaths ?? {})) l.push(`| ${p.method} | \`${rutaDe(p)}\` | \`${nombre}\` |`);
+  for (const [nombre, p] of Object.entries(def.rootPaths ?? {})) l.push(`| ${p.method} | \`${rutaDe(p)}\` (raiz) | \`${nombre}\` |`);
   l.push("");
   l.push("## Configuración");
   l.push("");
@@ -250,7 +253,7 @@ export function hojaDe(
   l.push(`import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";`);
   l.push(`${importPlugin} from "@Jeff-Aporta/DER/src/03-plugins/${carpeta}/index.ts";`);
   l.push("");
-  l.push(`const ${alias} = createClient(${alias}Plugin, { baseUrl: "/api", headers: auth.headers });`);
+  l.push(`const ${alias} = createClient(${alias}Plugin, { baseUrl: "${def.rootPaths ? "https://api.miapp.com" : "/api"}", headers: auth.headers });`);
   l.push("```");
   l.push("");
   l.push("## Pruebas");

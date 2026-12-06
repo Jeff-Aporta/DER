@@ -40,6 +40,7 @@ aliases: [README, readme]
 | Atención omnicanal (WhatsApp/Telegram) | [atencion.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/atencion.md) | canales del negocio, clientes, chats con código, todos los tipos de mensaje, modo auto/entrenamiento con borradores y calificación del cliente final |
 | Reportes (observaciones y auditoría) | [reportes.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reportes.md) | marcar error sobre CUALQUIER entidad (`origin`+`idorigin`) y atenderlo como auditor/agente: toma, bitácora, cierre; por empresa y ámbito |
 | Canal de bots | [canal.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/canal.md) | publicar, listar, editar y reaccionar mensajes de bots sobre D1/R2 |
+| MCP (Model Context Protocol) | [mcp.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md) | el API publicado como herramientas de un modelo (JSON-RPC en `/mcp`, con sesión y claves de máquina) |
 | Voz (notas de voz) | [voz.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md) | la voz de cada app como parte de su configuracion, y la sintesis de notas de voz |
 | CDN (compartir carpetas por HTTP) | [cdn.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cdn.md) | sirves carpetas del server con prefijo, MIME, ETag y caché, para que otra app las importe por URL |
 | Acortador de URLs | [url.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/url.md) | enlaces cortos en base 62 (`sitio.com#u-tipo-codigo`), resolución, anulación, un solo uso y expiración |
@@ -67,6 +68,7 @@ aliases: [README, readme]
 | `03-plugins/id-identity/` | identity.md |
 | `03-plugins/id-permisos/` | permisos.md |
 | `03-plugins/sis-apps/` | apps.md |
+| `03-plugins/sis-mcp/` | mcp.md |
 | `03-plugins/sis-voz/` | voz.md |
 | `03-plugins/sis-websocket/` | plugins.md |
 | `03-plugins/pag-pagos/` | pagos.md |

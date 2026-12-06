@@ -54,6 +54,7 @@ Inventario completo de `src/03-plugins/` (una propuesta no puede repetir lo que 
 | `dat-url` | acortador de URLs | `agents/skills/url.md` |
 | `dat-rag` | RAG (indices y busqueda) | `agents/skills/rag.md` |
 | `sis-apps` | las apps y sus datos | `agents/skills/apps.md` |
+| `sis-mcp` | el API publicado como herramientas de un modelo (MCP) | `agents/skills/mcp.md` |
 | `sis-voz` | voz | `agents/skills/voz.md` |
 | `sis-websocket` | el WebSocket del servidor | `agents/skills/plugins.md` |
 
