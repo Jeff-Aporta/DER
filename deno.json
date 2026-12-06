@@ -27,6 +27,8 @@
     "./plugins/sis-mcp/client": "./src/03-plugins/01-sistema/sis-mcp/index.ts",
     "./plugins/sis-voz": "./src/03-plugins/01-sistema/sis-voz/server.ts",
     "./plugins/sis-voz/client": "./src/03-plugins/01-sistema/sis-voz/index.ts",
+    "./plugins/sis-vistas": "./src/03-plugins/01-sistema/sis-vistas/server.ts",
+    "./plugins/sis-vistas/client": "./src/03-plugins/01-sistema/sis-vistas/index.ts",
     "./plugins/sis-websocket": "./src/03-plugins/01-sistema/sis-websocket/server.ts",
     "./plugins/sis-websocket/client": "./src/03-plugins/01-sistema/sis-websocket/index.ts",
     "./plugins/pag-pagos": "./src/03-plugins/05-operacion-y-pagos/pag-pagos/server.ts",

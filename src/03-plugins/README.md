@@ -29,6 +29,7 @@ En `src/` solo hay código. La documentación de cada plugin vive en `docs/050-P
 | `04-datos/dat-cdn/` | CDN | datos | [[dat-cdn]] |
 | `04-datos/dat-url/` | Acortador de URLs | datos | [[dat-url]] |
 | `04-datos/dat-rag/` | RAG (índice compartido) | datos | [[dat-rag]] |
+| `01-sistema/sis-vistas/` | Vistas por plantilla | sistema | [[sis-vistas]] |
 | `01-sistema/sis-apps/` | Apps | sistema | [[sis-apps]] |
 | `01-sistema/sis-mcp/` | MCP (Model Context Protocol) | sistema | [[sis-mcp]] |
 | `01-sistema/sis-voz/` | Voz | sistema | [[sis-voz]] |

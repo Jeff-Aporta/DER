@@ -42,6 +42,7 @@ aliases: [README, readme]
 | Canal de bots | [canal.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/canal.md) | publicar, listar, editar y reaccionar mensajes de bots sobre D1/R2 |
 | MCP (Model Context Protocol) | [mcp.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md) | el API publicado como herramientas de un modelo (JSON-RPC en `/mcp`, con sesión y claves de máquina) |
 | Voz (notas de voz) | [voz.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md) | la voz de cada app como parte de su configuracion, y la sintesis de notas de voz |
+| Vistas por plantilla | [vistas.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/vistas.md) | plantillas HTML por CDN (SHA, caché, `{{var}}` escapadas) servidas en `GET /views/<nombre>` con la política de la app |
 | CDN (compartir carpetas por HTTP) | [cdn.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cdn.md) | sirves carpetas del server con prefijo, MIME, ETag y caché, para que otra app las importe por URL |
 | Acortador de URLs | [url.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/url.md) | enlaces cortos en base 62 (`sitio.com#u-tipo-codigo`), resolución, anulación, un solo uso y expiración |
 | RAG (índice compartido de recuperación) | [rag.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/rag.md) | documentos tipados (preferencias, interacciones) que un asistente recupera por significado |
@@ -70,6 +71,7 @@ aliases: [README, readme]
 | `03-plugins/01-sistema/sis-apps/` | apps.md |
 | `03-plugins/01-sistema/sis-mcp/` | mcp.md |
 | `03-plugins/01-sistema/sis-voz/` | voz.md |
+| `03-plugins/01-sistema/sis-vistas/` | vistas.md |
 | `03-plugins/01-sistema/sis-websocket/` | plugins.md |
 | `03-plugins/05-operacion-y-pagos/pag-pagos/` | pagos.md |
 | `03-plugins/05-operacion-y-pagos/ops-tks/` | tks.md |

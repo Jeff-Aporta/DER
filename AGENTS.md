@@ -22,6 +22,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 ## Especificaciones
 
 - [FOUNDATION](agents/specs/FOUNDATION.md) — FOUNDATION — Specs fundación de DER
+- [VISTAS-TEMPLATE-ROLES-JWT](agents/specs/VISTAS-TEMPLATE-ROLES-JWT.md) — Vistas ISWC por template, roles globales/por app y JWT 48 h
 - [README](agents/specs/README.md) — Las specs (el QUÉ)
 - [W2H](agents/specs/W2H.md) — W2H — Cómo mantener las specs fundación (What → How)
 - [10-objetos](agents/specs/foundation/10-objetos.md) — "10 — Objetos: schemas, POJOs, Zod, registro, entidades, query, diagramas"
@@ -61,6 +62,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [servidor](agents/skills/servidor.md) — "Skill: servidor (motores, seed, propagación, router, hosts)"
 - [tks](agents/skills/tks.md) — "Skill: tiquetes (tks) — EL tiquete transversal"
 - [url](agents/skills/url.md) — "Skill: url (el acortador de URLs)"
+- [vistas](agents/skills/vistas.md) — "Skill: vistas (plantillas por CDN servidas en /views)"
 - [voz](agents/skills/voz.md) — "Skill: voz"
 
 ## Herramientas y scripts
@@ -130,6 +132,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [pines](docs/050-Plugins/pines.md) — Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir
 - [sis-apps](docs/050-Plugins/sis-apps.md) — Apps · plugin de DER
 - [sis-voz](docs/050-Plugins/sis-voz.md) — Voz · plugin de DER
+- [sis-vistas](docs/050-Plugins/sis-vistas.md) — Vistas por plantilla · plugin de DER
 - [sis-websocket](docs/050-Plugins/sis-websocket.md) — WebSocket · plugin de DER
 - [README](docs/README.md) — DER · Punto de entrada
 - [productos-faq](labs/examples/docs/productos-faq.md) — - **¿Por qué `list()` no trae la categoría?** `list()` es aplanado; usa `query({ include: { categoria: true } })`.

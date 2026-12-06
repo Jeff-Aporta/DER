@@ -62,6 +62,7 @@ export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: strin
   { carpeta: "dat-cdn", titulo: "CDN", dominio: "datos" },
   { carpeta: "dat-url", titulo: "Acortador de URLs", dominio: "datos" },
   { carpeta: "dat-rag", titulo: "RAG (índice compartido)", dominio: "datos" },
+  { carpeta: "sis-vistas", titulo: "Vistas por plantilla", dominio: "sistema" },
   { carpeta: "sis-apps", titulo: "Apps", dominio: "sistema" },
   { carpeta: "sis-mcp", titulo: "MCP (Model Context Protocol)", dominio: "sistema", manual: true },
   { carpeta: "sis-voz", titulo: "Voz", dominio: "sistema" },

@@ -1,0 +1,69 @@
+---
+title: "Skill: vistas (plantillas por CDN servidas en /views)"
+tags: [der, skills]
+aliases: [vistas]
+---
+
+# Skill: vistas — plantillas HTML por CDN servidas en `GET /views/<nombre>`
+
+[[transversales/der/agents/skills/README|← temario]] · código: `src/03-plugins/01-sistema/sis-vistas/` · spec: `agents/specs/VISTAS-TEMPLATE-ROLES-JWT.md` · relacionadas: [[roles|roles.md]], [[identity|identity.md]]
+
+## La frontera
+
+DER **sólo da el soporte**: cargar la plantilla por CDN (fijada a SHA, con caché), sustituir `{{variables}}`
+escapadas, servir el HTML por endpoint y aplicar la política que **inyecta la app**. Las vistas
+(`<vista>.template.html`, hechas con componentes ISWC) viven en el repo de vistas; la política (quién entra) y
+las variables (qué datos) son de la app. Nunca lógica de negocio ni vistas dentro de DER.
+
+## Plantillas (sin plugin)
+
+```ts
+import { cargarTemplate, renderTemplate, esVariableFaltante } from "@Jeff-Aporta/DER/plugins/sis-vistas/client";
+
+const html = await cargarTemplate({ url: "https://cdn.jsdelivr.net/gh/org/vistas@main/views/panel.template.html", sha: "<sha40>" });
+const pagina = renderTemplate(html, { titulo: "Panel", app_id: 7 });   // {{titulo}} en texto, app-id="{{app_id}}" en atributos
+```
+
+- `cargarTemplate({ url, sha?, cache?, fetch? })`: con `sha`, la ref de jsdelivr (`@main`) se cambia por el SHA (o
+  se añade) y un marcador `{sha}` se sustituye. Caché en memoria por URL resuelta (`cache: false` la salta;
+  `limpiarCacheTemplates()` la vacía). Un status no 2xx lanza.
+- `renderTemplate(html, vars)`: `{{ nombre }}` (letras, dígitos, `_ . -`). Todo valor se escapa (`& < > " ' \``):
+  no hay inyección ni en texto ni en atributos. Si falta una variable lanza `VariableFaltanteError`
+  (`codigo: "variable_faltante"`, `variable`, `variables`); `esVariableFaltante(e)` es la guarda.
+
+## El plugin (`GET /views/<nombre>`, ruta de raíz)
+
+```ts
+import { vistasServer } from "@Jeff-Aporta/DER/plugins/sis-vistas";
+
+const vistas = createServer(vistasServer, {
+  db,
+  cfg: { login: "/login" },                    // opcional: sin sesión → 302 a /login?volver=…; sin él, página de login genérica (401)
+  services: {
+    vistas: [{
+      nombre: "admin-agentes",
+      template: { url: "https://cdn.jsdelivr.net/gh/org/iswc-views@main/views/admin-agentes.template.html", sha: "<sha40>" },
+      acceso: "protegido",
+      politica: (sesion, app) => tieneRolGlobal(sesion, "root") || (app !== null && tieneRolEnApp(sesion, app, "admn_main")),
+      vars: ({ sesion, app }) => ({ titulo: "Agentes", app_id: app ?? "", app_nombre: "…", api_base: "/api" }),
+    }],
+    enriquecer: (s) => roles["conRoles"](s),    // opcional: añade los roles a la sesión antes de la política
+  },
+});
+const router = createRouter(ctrls, { basePath: "/api", plugins: [auth, roles, vistas] });
+vistas["registrar"]({ nombre: "doc", template: { url, sha }, acceso: "publico" });   // también en caliente
+```
+
+| Caso | Respuesta |
+|---|---|
+| vista inexistente | 404 HTML |
+| pública | 200 HTML (`cache-control: no-store`) |
+| protegida sin sesión | 302 a `cfg.login?volver=<ruta>` o 401 con la página de login genérica (POST JSON a `cfg.loginEndpoint`, default `/api/usuarios/login`) |
+| protegida, la política dice no | 403 HTML |
+| falta una variable | 500 con el nombre de la variable |
+
+- `app` = `vista.app` (fija) o `?app=` de la query. La política recibe `(sesion, app)`.
+- La sesión la pone la puerta `extract` del registro (identidad: JWT por `Authorization: Bearer` o por la cookie
+  de sesión, ver [[identity|identity.md]]). La ruta es `public` en el router: el plugin aplica el acceso por vista.
+- Ops en proceso: `registrar(vista)`, `vistas()`, `renderizar(vista, ctx)`.
+- Pruebas: `tests/plugins/vistas.test.ts`.
