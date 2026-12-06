@@ -189,6 +189,6 @@ const errores = createServer(erroresServer, {
 
 `GET errores/cola?todos=1` devuelve **todo** lo que sigue abierto (no sólo lo tomable): es lo que lee la pila nocturna (`~/.dsh/triggers/sistemas.json`, `api_errores`). Con `?todos=1` el evento `medianoche` lanza un agente con lo que haya, sin esperar a 5.
 
-Más en [`D:/VPS/transversales/dsh-agentes/TRIGGERS.md`](https://github.com/Jeff-Aporta/dsh-agentes) (el contrato del lanzador `dsh-trigger`).
+Más en [`TRIGGERS.md` del repo de la cola](https://github.com/Jeff-Aporta/dsh-agentes-serverapp-sistema-de-colas/blob/main/TRIGGERS.md) (el contrato del lanzador `dsh-trigger`).
 
 

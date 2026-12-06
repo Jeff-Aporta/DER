@@ -13,15 +13,15 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
-import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { IrregularPath, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { columnZod } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
 import { routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import { controllerRouteSpecs, controllerSecurity, routeId, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
-import type { ExtraRouteInput } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { McpAnotaciones, McpConfig, McpEjecutor, McpEsquema, McpFallo, McpHerramientaInterna, McpPeticion, McpPrompt, McpRecurso, McpRespuesta, McpServidor } from "@Jeff-Aporta/DER/src/03-plugins/sis-mcp/schemas.ts";
+import type { ExtraRouteInput, ServerPath } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { McpAnotaciones, McpConfig, McpCtx, McpEjecutor, McpEsquema, McpFallo, McpHerramientaInterna, McpPeticion, McpPrompt, McpRecurso, McpRespuesta, McpServidor } from "@Jeff-Aporta/DER/src/03-plugins/sis-mcp/schemas.ts";
 import { z } from "zod";
 
 /** La version del protocolo MCP que habla este servidor por defecto. */
@@ -182,7 +182,7 @@ function herramientasEntidad(ctrl: ServerController<any>): McpHerramientaInterna
     const ruta = routeId(spec.method, spec.path);
     const descripcion = descripcionDe(entidad.pluralPath.join("/"), accion);
     const modo = spec.name === "post" ? "crear" : spec.name === "put" ? "editar" : spec.name === "list" ? "listar" : "clave";
-    const ejecutar: McpEjecutor = async (args, ctx) => {
+    const ejecutar: McpEjecutor = async (args: Record<string, unknown>, ctx: McpCtx): Promise<unknown> => {
       if (spec.name === "list") return await ctrl.list(ctx as never);
       if (spec.name === "post") return await ctrl.post(args as never, ctx as never);
       const pks = entidad.meta.pks.map((k) => String(args[k] ?? ""));
@@ -246,14 +246,15 @@ function herramientasPathEntidad(ctrl: ServerController<any>): McpHerramientaInt
   const entidad = ctrl.entity;
   const plural = nombreMcp(entidad.pluralPath.join("/"));
   const out: McpHerramientaInterna[] = [];
-  for (const [nombre, p] of Object.entries(entidad.def.paths ?? {})) {
+  const paths: Record<string, IrregularPath> = entidad.def.paths ?? {};
+  for (const [nombre, p] of Object.entries(paths)) {
     const impl = ctrl.config.paths?.[nombre];
     if (!impl?.handler) continue;
     const ruta = routePath(p, entidad);
     const sec = routeSecurity(p.security);
     const parametros = parametrosDe(ruta);
     const id = p.id ?? routeId(p.method, ruta);
-    const ejecutar: McpEjecutor = async (args, ctx) => {
+    const ejecutar: McpEjecutor = async (args: Record<string, unknown>, ctx: McpCtx): Promise<unknown> => {
       const { params, body } = separa(args, parametros);
       const query = new URLSearchParams();
       for (const [k, v] of Object.entries(body)) if (typeof v === "string" || typeof v === "number") query.set(k, String(v));
@@ -309,13 +310,14 @@ function esquemaDePath(molde: z.ZodType | undefined, parametros: string[]): McpE
 /** Las herramientas de los procedimientos irregulares de un plugin (sus `irregularPaths`). */
 function herramientasPathPlugin(plugin: Router["plugins"][number]): McpHerramientaInterna[] {
   const out: McpHerramientaInterna[] = [];
-  for (const [nombre, p] of Object.entries(plugin.def.irregularPaths ?? {})) {
+  const irregulares: Record<string, ServerPath> = plugin.def.irregularPaths ?? {};
+  for (const [nombre, p] of Object.entries(irregulares)) {
     const ruta = plugin.routes.find((r) => r.method === p.method && r.path === p.path);
     if (!ruta?.handler) continue;
     const sec = routeSecurity(p.security);
     const parametros = parametrosDe(p.path);
     const id = p.id ?? routeId(p.method, ruta.path);
-    const ejecutar: McpEjecutor = async (args, ctx) => {
+    const ejecutar: McpEjecutor = async (args: Record<string, unknown>, ctx: McpCtx): Promise<unknown> => {
       const { params, body } = separa(args, parametros);
       const query = new URLSearchParams();
       for (const [k, v] of Object.entries(body)) if (typeof v === "string" || typeof v === "number") query.set(k, String(v));
