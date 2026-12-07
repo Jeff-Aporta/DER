@@ -38,8 +38,8 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `id_roles_globales` | `roles.global` | `roles_global` | `roles_globales` | `iusuario`, `rol`, `fhcre` |
-| `id_roles_app` | `roles.app` | `roles_app` | `roles_apps` | `iusuario`, `iapp`, `rol`, `fhcre` |
+| `id_roles_globales` | `roles.global` | `roles/global` | `roles/globales` | `iusuario`, `rol`, `fhcre` |
+| `id_roles_app` | `roles.app` | `roles/app` | `roles/apps` | `iusuario`, `iapp`, `rol`, `fhcre` |
 
 ## Rutas
 

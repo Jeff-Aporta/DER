@@ -38,10 +38,10 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `id_roles` | `permisos.rol` | `permisos_rol` | `permisos_roles` | `irol`, `iempresa`, `grupo`, `clave`, `nombre`, `descripcion`, `etiqueta`, `nivel`, `sistema`, `bactivo`, `fhcre` |
-| `id_acciones` | `permisos.accion` | `permisos_accion` | `permisos_acciones` | `clave`, `grupo`, `descripcion`, `orden`, `sistema` |
-| `id_matriz` | `permisos.rolaccion` | `permisos_rolaccion` | `permisos_rolaccion/s` | `irol`, `clave`, `permitido` |
-| `id_asignaciones` | `permisos.usuariorol` | `permisos_usuariorol` | `permisos_usuarios_roles` | `iusuario`, `iempresa`, `irol`, `fhcre`, `fhasigno`, `finicial`, `ffinal`, `bprincipal` |
+| `id_roles` | `permisos.rol` | `permisos/rol` | `permisos/roles` | `irol`, `iempresa`, `grupo`, `clave`, `nombre`, `descripcion`, `etiqueta`, `nivel`, `sistema`, `bactivo`, `fhcre` |
+| `id_acciones` | `permisos.accion` | `permisos/accion` | `permisos/acciones` | `clave`, `grupo`, `descripcion`, `orden`, `sistema` |
+| `id_matriz` | `permisos.rolaccion` | `permisos/celda` | `permisos/celdas` | `irol`, `clave`, `permitido` |
+| `id_asignaciones` | `permisos.usuariorol` | `permisos/asignacion` | `permisos/asignaciones` | `iusuario`, `iempresa`, `irol`, `fhcre`, `fhasigno`, `finicial`, `ffinal`, `bprincipal` |
 
 ## Rutas
 

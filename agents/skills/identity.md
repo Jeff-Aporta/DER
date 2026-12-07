@@ -59,3 +59,9 @@ await auth.logout();
 ## Puerta que aporta
 
 `extract`: `Authorization: Bearer <token>` → `{ id, claims }`; sin cabecera → anónimo; inválido/vencido/revocado/inactivo → 401 con mensaje distinto. El rol no viaja en el token.
+
+## Estructura y MCP
+
+`index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `lu.ts` (la lógica
+pura) · `server.ts` (sólo cableado). El plugin **expone MCP**: sus entidades y sus procedimientos salen como
+herramientas (la seguridad es la de su ruta). El consumidor lo apaga con `cfg.plugins: { "id-identity": false }`.

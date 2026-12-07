@@ -197,7 +197,7 @@
     },
     {
      "id": "permisos.rol",
-     "name": "permisos_rol",
+     "name": "permisos/rol",
      "attributes": [
       {
        "name": "irol",
@@ -248,7 +248,7 @@
     },
     {
      "id": "permisos.accion",
-     "name": "permisos_accion",
+     "name": "permisos/accion",
      "attributes": [
       {
        "name": "clave",
@@ -275,7 +275,7 @@
     },
     {
      "id": "permisos.rolaccion",
-     "name": "permisos_rolaccion",
+     "name": "permisos/celda",
      "attributes": [
       {
        "name": "irol",
@@ -295,7 +295,7 @@
     },
     {
      "id": "permisos.usuariorol",
-     "name": "permisos_usuariorol",
+     "name": "permisos/asignacion",
      "attributes": [
       {
        "name": "iusuario",

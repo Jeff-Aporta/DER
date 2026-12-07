@@ -64,3 +64,9 @@ const sesion = await roles["conRoles"](ctx.session);     // la sesión con `role
 ## Como proveedor de la capacidad `permisos`
 
 `cfg.politicas` (acción → `{ globales?, app? }`) hace que id-roles ofrezca `permisos`: una ruta con `security: { action }` se decide por roles (global O en la app del ámbito que da la capacidad `contexto`, p. ej. `contextoDesdePeticion({ app: { query: "app" } })`). Ver `capacidades.md`.
+
+## Estructura y MCP
+
+`index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `lu.ts` (la lógica
+pura) · `server.ts` (sólo cableado). El plugin **expone MCP**: sus entidades y sus procedimientos salen como
+herramientas (la seguridad es la de su ruta). El consumidor lo apaga con `cfg.plugins: { "id-roles": false }`.

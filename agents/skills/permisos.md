@@ -129,3 +129,9 @@ tablas `rbac_*` se renombran (idempotente) a `id_*`.
 - `403` en una ruta: al usuario le falta la accion en la **empresa activa**; revisa `x-empresa` y la asignacion.
 - Asignar un rol de otra empresa da 403: los roles de empresa no se comparten.
 - Anadir una accion a la matriz que no esta en el catalogo da 400: primero `PUT permisos/acciones`.
+
+## Estructura y MCP
+
+`index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `lu.ts` (la lógica
+pura) · `server.ts` (sólo cableado). El plugin **expone MCP**: sus entidades y sus procedimientos salen como
+herramientas (la seguridad es la de su ruta). El consumidor lo apaga con `cfg.plugins: { "id-permisos": false }`.
