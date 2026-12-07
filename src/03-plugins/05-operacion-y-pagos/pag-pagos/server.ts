@@ -436,6 +436,7 @@ function filtrosDe(query: URLSearchParams): FiltrosPagos {
 
 /** JSON del server de pagos: pagosPlugin + handlers + verbos + seed. */
 export const pagosServer: ServerPluginDef = Obj.insert(pagosPlugin, {
+  acciones: [{ clave: "pagos.ver", grupo: "pagos", descripcion: "Ver los pagos" }, { clave: "pagos.verificar", grupo: "pagos", descripcion: "Verificar un pago" }],
   mcp,
   cfg: ZPagosConfig,
   entities: {

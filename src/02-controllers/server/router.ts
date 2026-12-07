@@ -18,13 +18,14 @@
  */
 import { encodeEvent, TextChannel } from "@Jeff-Aporta/DER/src/00-common/sse.ts";
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { CanFn, Include, RouteMatch, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { Ambito, CanFn, Capacidad, Include, Proveedores, RouteMatch, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { decodeQuery } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { apiIndexMd, composeFromSources, vaultHtml } from "@Jeff-Aporta/DER/src/02-controllers/server/doc.ts";
 import { checkControllerSecurity, checkRouteSecurity, controllerRouteSpecs, controllerSecurity, entityPathRoutes, joinPath, literalCount, matchTemplate, routeId, routeKey, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import { aplicarRenombres } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
+import { resolverCapacidades } from "@Jeff-Aporta/DER/src/02-controllers/server/capacidades.ts";
 import type { CorsOptions, DocSheet, ExtraRoute, ExtraRouteInput, RouteDef, RouteInfo, RouterOptions, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /** `?v=1` (o cualquier valor salvo `0`/`false`) pide la vista HTML del mismo endpoint `/doc`. `?v=` vacío cuenta como truthy. */
@@ -73,8 +74,20 @@ export class Router {
     }
     this.routes = this.#buildRoutes();
     this.rootRoutes = this.#buildRootRoutes();
+    // capacidades: proveedores (los del consumidor ganan; permisos se compone) y orden de seed; requisito sin proveedor = error
+    const resueltas = resolverCapacidades(this.plugins, options.capacidades ?? {}, registry.secured);
+    this.#proveedores = resueltas.proveedores;
+    this.#orden = resueltas.orden;
     // ya montado todo: cada plugin puede validar lo que necesita del router (un error aquí detiene el arranque)
     for (const plugin of this.plugins) plugin.def.mounted?.call(plugin);
+  }
+
+  #proveedores: Partial<Proveedores> = {};
+  #orden: ServerPlugin[] = [];
+
+  /** El proveedor de una capacidad (`null` si nadie la ofrece: una capacidad opcional es `T | null`, sin casts). */
+  capacidad<K extends Capacidad>(cap: K): Proveedores[K] | null {
+    return this.#proveedores[cap] ?? null;
   }
 
   /** basePath normalizado (`/api` o ""). */
@@ -241,18 +254,25 @@ export class Router {
     state["can"] = can;
     ctx.session = null;
     state["session"] = null;
-    if (!registry.secured) return;
+    const porCapacidad = this.#proveedores.sesion ?? null;
+    if (!registry.secured && !porCapacidad) return;
     try {
-      session = await registry.security.extract!(req);
+      session = porCapacidad ? await porCapacidad.sesion(req) : await registry.security.extract!(req);
     } catch (err) {
       if (info.security.protected) throw err;
     }
     ctx.session = session;
     state["session"] = session;
     if (!info.security.protected) return;
-    if (!(await registry.isLogged(session))) throw new HttpError(401, `Requiere autenticación: ${info.id}`);
+    const logueado = registry.secured ? await registry.isLogged(session) : session !== null;
+    if (!logueado || !session) throw new HttpError(401, `Requiere autenticación: ${info.id}`);
+    const contexto = this.#proveedores.contexto ?? null;
+    const ambito: Ambito = contexto ? await contexto.ambito({ request: req, sesion: session, patron: info.path }) : { app: null, empresa: null };
+    state["ambito"] = ambito;
     if (!info.security.permissions) return;
-    const decision = await registry.decide(session, info.security.action ?? info.id, info.entity ?? null, { method: info.method, route: info });
+    const accion = info.security.action ?? info.id;
+    const porProveedor = this.#proveedores.permisos ? await this.#proveedores.permisos.decidir(session, accion, { ambito, metodo: info.method, ruta: info.id }) : null;
+    const decision = porProveedor ?? await registry.decide(session, accion, info.entity ?? null, { method: info.method, route: info });
     if (!decision.allowed) throw new HttpError(403, decision.reason ?? `Sin permiso: ${info.id}`);
     state["permiso"] = decision.value;
   }
@@ -265,7 +285,8 @@ export class Router {
     // 2) el esquema de cada controller (que ademas migra los datos de los plugins consolidados)
     const visited = new Set<ServerController<any>>();
     for (const c of this.controllers) await c.seed({}, visited);
-    for (const plugin of this.plugins) await plugin.seed();
+    // 3) el seed de cada plugin en orden topológico: los proveedores de una capacidad antes que quien la requiere
+    for (const plugin of this.#orden) await plugin.seed();
   }
 
   #withCors(res: Response): Response {

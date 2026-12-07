@@ -9,7 +9,7 @@
 import type { ColumnDefinitionBuilder, Dialect, Kysely, RawBuilder } from "kysely";
 import type { z } from "zod";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
-import type { Action, AuthDecision, BaseCtx, McpPluginDef, ColumnDef, ControllerOptions, EndpointDef, ExposedName, HttpMethod, Include, IrregularPath, OrderBy, PermissionContext, PluginDef, PluginEntity, RouteSecurity, SecurityDef, SecurityHooks, SecurityInput, SessionInfo, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { AccionDeclarada, Action, AuthDecision, BaseCtx, Capacidad, McpPluginDef, Proveedores, ColumnDef, ControllerOptions, EndpointDef, ExposedName, HttpMethod, Include, IrregularPath, OrderBy, PermissionContext, PluginDef, PluginEntity, RouteSecurity, SecurityDef, SecurityHooks, SecurityInput, SessionInfo, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
@@ -76,7 +76,7 @@ export type DbFactoryOptions = { identifierCase?: IdentifierCase; cfg?: CfgTable
  * `plugins` = resultados de `createServer` (sus controllers y rutas se registran; sus puertas entran al registro si el
  * consumidor no definió las suyas); `doc`/`docView` documentación general; `cors` preflight y cabeceras.
  */
-export type RouterOptions = { basePath?: string; context?(req: Request): Partial<ServerCtx> | Promise<Partial<ServerCtx>>; exposeErrors?: boolean; onError?(error: unknown, req: Request, info?: RouteInfo, ctx?: Partial<ServerCtx>): void; doc?: DocSources<unknown>; docBase?: string | URL; docView?: DocViewOptions; routes?: ExtraRoute<Router>[]; raiz?: ExtraRoute<Router>[]; cors?: boolean | CorsOptions; guard?(route: RouteInfo, req: Request, ctx: Partial<ServerCtx>): Response | undefined | void | Promise<Response | undefined | void>; plugins?: ServerPlugin[] };
+export type RouterOptions = { basePath?: string; context?(req: Request): Partial<ServerCtx> | Promise<Partial<ServerCtx>>; exposeErrors?: boolean; onError?(error: unknown, req: Request, info?: RouteInfo, ctx?: Partial<ServerCtx>): void; doc?: DocSources<unknown>; docBase?: string | URL; docView?: DocViewOptions; routes?: ExtraRoute<Router>[]; raiz?: ExtraRoute<Router>[]; cors?: boolean | CorsOptions; guard?(route: RouteInfo, req: Request, ctx: Partial<ServerCtx>): Response | undefined | void | Promise<Response | undefined | void>; plugins?: ServerPlugin[]; capacidades?: Partial<Proveedores> | undefined };
 export type CorsOptions = { origin?: string; methods?: string; headers?: string; maxAge?: number };
 
 // ===================================================================================== rutas
@@ -100,7 +100,7 @@ export type ServerPluginEntity = Omit<PluginEntity, "paths"> & ServerEntityExtra
 /** Implementaciones de las puertas que el plugin ofrece (`this` = el plugin armado). El consumidor decide cuáles usa. */
 export type ServerSecurityDef = { extract?(this: ServerPlugin, req: Request): Promise<SessionInfo | null> | SessionInfo | null; protected?(this: ServerPlugin, info: SessionInfo | null): boolean | Promise<boolean>; permissions?(this: ServerPlugin, info: SessionInfo | null, action: string, entity: string | null, ctx: PermissionContext): AuthDecision | Promise<AuthDecision> };
 /** JSON del server de un plugin: el transversal con sus particularidades, `cfg` (Zod de la configuración), `security`, `seed` y `setup`. */
-export type ServerPluginDef = Omit<PluginDef, "entities" | "irregularPaths" | "rootPaths"> & { entities?: Record<string, ServerPluginEntity> | undefined; irregularPaths?: Record<string, ServerPath> | undefined; rootPaths?: Record<string, ServerPath> | undefined; cfg?: z.ZodType | undefined; security?: ServerSecurityDef | undefined; seed?(this: ServerPlugin): Promise<void> | void; setup?(this: ServerPlugin): void; mounted?(this: ServerPlugin): void; mcp?: McpPluginDef | undefined };
+export type ServerPluginDef = Omit<PluginDef, "entities" | "irregularPaths" | "rootPaths"> & { entities?: Record<string, ServerPluginEntity> | undefined; irregularPaths?: Record<string, ServerPath> | undefined; rootPaths?: Record<string, ServerPath> | undefined; cfg?: z.ZodType | undefined; security?: ServerSecurityDef | undefined; seed?(this: ServerPlugin): Promise<void> | void; setup?(this: ServerPlugin): void; mounted?(this: ServerPlugin): void; mcp?: McpPluginDef | undefined; requiere?: Capacidad[] | undefined; usa?: Capacidad[] | undefined; ofrece?(this: ServerPlugin): Partial<Proveedores>; acciones?: AccionDeclarada[] | undefined };
 /** `db` donde viven las tablas del plugin; `cfg` su configuración JSON (admite `"env:NOMBRE"`); `env` variables para resolverlas (default: el proceso); `services` dependencias vivas que no son JSON (bindings, proveedores), a las que `cfg` se refiere por clave. */
 export type ServerPluginRuntime = { db: Database; cfg?: Record<string, unknown> | undefined; env?: Record<string, string | undefined> | undefined; services?: Record<string, unknown> | undefined };
 /** Plugin armado en el server: `controllers.<clave>`, `list`, `routes` ya resueltas (irregulares y de entidades), `security` enlazada, `seed()`, `state` y las `ops` de los paths como métodos. */
@@ -173,3 +173,10 @@ export type SqliteHttpHost = { fetch(req: Request): Promise<Response>; close(): 
 export type RenombreTabla = { de: string; a: string };
 /** Migraci?n de DATOS: la tabla `de` (vieja) se copia a la `a` (la nueva, ya creada con el esquema actual). */
 export type MigracionDatos = { de: string; a: string; copiar(fila: Record<string, unknown>): Record<string, unknown> };
+
+/** De dónde sale un dato del ámbito en la petición: un parámetro de query, un parámetro del path, una cabecera o un claim de la sesión. */
+export type FuenteAmbito = { query: string } | { param: string } | { cabecera: string } | { sesion: string };
+/** Cómo resuelve `contextoDesdePeticion` la app y la empresa de la petición (lo que no se diga queda `null`). */
+export type FuentesAmbito = { app?: FuenteAmbito | undefined; empresa?: FuenteAmbito | undefined };
+/** Las capacidades resueltas de un router: el proveedor de cada una y el orden de los plugins (proveedores antes que quien los requiere). */
+export type CapacidadesResueltas = { proveedores: Partial<Proveedores>; orden: ServerPlugin[] };

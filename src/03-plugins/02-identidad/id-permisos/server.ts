@@ -378,7 +378,10 @@ async function sembrar(p: ServerPlugin): Promise<void> {
   const orden = existentes.reduce((max, a) => Math.max(max, Number(a.orden ?? 0)), 0);
   let ordenSiguiente = orden + 10;
   const cAcc = ctrl(p, "acciones");
-  const semilla = [...ACCIONES_SEMILLA.map((a) => ({ ...a, sistema: true })), ...accionesExtra.map((a) => ({ clave: a.clave, grupo: a.grupo, descripcion: a.descripcion ?? "", sistema: false }))];
+  // las acciones que declaran los plugins montados (`acciones` del PluginDef) se suman a la semilla
+  const declaradas = (p.router?.plugins ?? []).flatMap((x) => x.def.acciones ?? []);
+  const extra = [...accionesExtra, ...declaradas];
+  const semilla = [...ACCIONES_SEMILLA.map((a) => ({ ...a, sistema: true })), ...extra.map((a) => ({ clave: a.clave, grupo: a.grupo, descripcion: a.descripcion ?? "", sistema: false }))];
   for (const a of semilla) {
     if (conocidas.has(a.clave)) continue;
     await cAcc.post(cAcc.pojo({ clave: a.clave, grupo: a.grupo, descripcion: a.descripcion || null, orden: ordenSiguiente, sistema: a.sistema }));

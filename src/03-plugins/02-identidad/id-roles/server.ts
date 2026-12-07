@@ -15,7 +15,8 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md
  */
 import { HttpError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { AuthDecision, ContextoPermiso, Proveedores, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { politicaPorRoles, rolesDeSesion } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/roles.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { rolesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
 import { ZFilaRolApp, ZFilaRolGlobal, ZNombreRol, ZRolesConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
@@ -105,6 +106,24 @@ export const rolesServer: ServerPluginDef = Obj.insert(rolesPlugin, {
         },
       },
     },
+  },
+  /** Con `cfg.politicas`, ofrece la capacidad `permisos`: decide sus acciones por roles (global o en la app del ámbito). */
+  ofrece(this: ServerPlugin): Partial<Proveedores> {
+    const politicas = configDe(this).politicas;
+    if (!politicas || !Object.keys(politicas).length) return {};
+    return {
+      permisos: {
+        decidir: async (sesion: SessionInfo, accion: string, ctx: ContextoPermiso): Promise<AuthDecision | null> => {
+          const requisito = politicas[accion];
+          if (!requisito) return null;
+          const directos = rolesDeSesion(sesion);
+          const sinCargar = !directos.globales.length && !Object.keys(directos.apps).length;
+          const roles = sinCargar ? await rolesDe.call(this, sesion.id) : directos;
+          const entra = politicaPorRoles(requisito)({ ...sesion, roles }, ctx.ambito.app);
+          return entra ? { allowed: true, value: { roles } } : { allowed: false, reason: `Requiere rol global ${(requisito.globales ?? []).join("|") || "-"} o ${(requisito.app ?? []).join("|") || "-"} en la app ${ctx.ambito.app ?? "(sin app)"}: ${accion}` };
+        },
+      },
+    };
   },
   /** Siembra las asignaciones de `cfg.semilla` (idempotente). */
   async seed(this: ServerPlugin) {

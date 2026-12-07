@@ -16,5 +16,6 @@ export * from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 export * from "@Jeff-Aporta/DER/src/02-controllers/server/doc.ts";
 export * from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 export * from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
+export * from "@Jeff-Aporta/DER/src/02-controllers/server/capacidades.ts";
 export * from "@Jeff-Aporta/DER/src/02-controllers/contratos/server.ts";
 export { type Kysely, sql } from "kysely";

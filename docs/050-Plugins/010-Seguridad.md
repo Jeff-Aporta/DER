@@ -221,3 +221,18 @@ createServer(identityServer, { db, cfg: {
 4. **Dispositivo nuevo:** el primer login de un usuario nunca es «nuevo»; se compara la `huella` contra sus sesiones.
 5. **Viaje imposible (básico):** sin geolocalización; cambia la IP y pasan menos de `travel.minMinutes` desde el último login correcto. Con `block: true` responde 403; si no, sólo se audita.
 6. **Cambio de contraseña:** exige la actual, aplica `password.minLength`, prohíbe reutilizar la misma y revoca todas las demás sesiones (la actual sigue viva). Registra el evento `password`.
+
+## Capacidades: permisos compuestos y ámbito desde la petición
+
+Una ruta declara sólo `security: { action }`. Quién decide lo resuelven las **capacidades** del Router (skill `agents/skills/capacidades.md`):
+
+- `permisos` se compone: los proveedores del consumidor y de los plugins (p. ej. **id-roles** con `cfg.politicas`) deciden primero; si ninguno opina, decide la puerta clásica del registro (id-permisos).
+- `contexto` da el ámbito (`{ app, empresa }`) de la petición: `contextoDesdePeticion({ app: { query: "app" } })`, `{ param: "iapp" }`, `{ cabecera: "x-empresa" }` o `{ sesion: "iempresa" }`. Queda en `ctx.state.ambito`.
+
+Ejemplo (vista admin-agentes: «rol global `root` O `admn_main` en la app de `?app=`»):
+
+```ts
+const roles = createServer(rolesServer, { db, cfg: { politicas: { "agentes.admin": { globales: ["root"], app: ["admn_main"] } } } });
+createRouter(ctrls, { plugins: [agentes, roles], capacidades: { sesion, contexto: contextoDesdePeticion({ app: { query: "app" } }) } });
+// en el plugin: admin: { method: "GET", path: "agentes/admin", security: { action: "agentes.admin" }, handler }
+```

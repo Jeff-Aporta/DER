@@ -135,6 +135,7 @@ function filtrosDeQuery(i: ExtraRouteInput): ListaAppsFiltros {
 
 /** JSON del server de apps: appsPlugin + handlers + verbos + seed. */
 export const appsServer: ServerPluginDef = Obj.insert(appsPlugin, {
+  acciones: [{ clave: "apps.administrar", grupo: "apps", descripcion: "Administrar las apps (crear, cambiar)" }],
   mcp,
   cfg: ZAppsConfig,
   irregularPaths: {

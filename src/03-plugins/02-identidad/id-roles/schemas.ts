@@ -27,10 +27,14 @@ export const ZFilaRolApp: z.ZodType<FilaRolApp> = z.object({ iusuario: z.string(
 export type CatalogoRoles = { globales?: string[] | undefined; app?: string[] | undefined };
 /** Asignaciones iniciales que siembra `seed()` (idempotente): p. ej. el `root` inicial de la app, desde su config. */
 export type SemillaRoles = { globales?: FilaRolGlobal[] | undefined; apps?: FilaRolApp[] | undefined };
-/** Configuración del plugin de roles: catálogo opcional y semilla. */
-export type RolesConfig = { catalogo?: CatalogoRoles | undefined; semilla?: SemillaRoles | undefined };
+/**
+ * Configuración del plugin de roles: catálogo opcional, semilla y `politicas` (acción → requisito de roles). Con
+ * `politicas`, id-roles OFRECE la capacidad `permisos`: decide esas acciones (la app sale del ámbito de la capacidad
+ * `contexto`) y no opina del resto (decide el siguiente proveedor, p. ej. id-permisos).
+ */
+export type RolesConfig = { catalogo?: CatalogoRoles | undefined; semilla?: SemillaRoles | undefined; politicas?: Record<string, RequisitoRoles> | undefined };
 /** Zod de `RolesConfig`. */
-export const ZRolesConfig: z.ZodType<RolesConfig> = z.strictObject({ catalogo: z.strictObject({ globales: z.array(ZNombreRol).optional(), app: z.array(ZNombreRol).optional() }).optional(), semilla: z.strictObject({ globales: z.array(z.strictObject({ iusuario: z.string().min(1), rol: ZNombreRol })).optional(), apps: z.array(z.strictObject({ iusuario: z.string().min(1), iapp: z.string().min(1), rol: ZNombreRol })).optional() }).optional() });
+export const ZRolesConfig: z.ZodType<RolesConfig> = z.strictObject({ catalogo: z.strictObject({ globales: z.array(ZNombreRol).optional(), app: z.array(ZNombreRol).optional() }).optional(), semilla: z.strictObject({ globales: z.array(z.strictObject({ iusuario: z.string().min(1), rol: ZNombreRol })).optional(), apps: z.array(z.strictObject({ iusuario: z.string().min(1), iapp: z.string().min(1), rol: ZNombreRol })).optional() }).optional() , politicas: z.record(z.string().min(1), z.strictObject({ globales: z.array(ZNombreRol).optional(), app: z.array(ZNombreRol).optional() })).optional() });
 /** Requisito de roles de una política: entra quien tenga ALGUNO de los globales o ALGUNO de los de la app. */
 export type RequisitoRoles = { globales?: string[] | undefined; app?: string[] | undefined };
 /** Política de acceso por roles (misma firma que la política de una vista). */

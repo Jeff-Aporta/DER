@@ -60,3 +60,7 @@ const sesion = await roles["conRoles"](ctx.session);     // la sesión con `role
 - Con vistas: `services.enriquecer: (s) => roles["conRoles"](s)` y `politica: politicaPorRoles({...})`.
 - No hay CRUD publicado de las tablas: la app decide quién asigna (con sus propias rutas y su política) y llama a las ops.
 - Pruebas: `tests/plugins/roles.test.ts`.
+
+## Como proveedor de la capacidad `permisos`
+
+`cfg.politicas` (acción → `{ globales?, app? }`) hace que id-roles ofrezca `permisos`: una ruta con `security: { action }` se decide por roles (global O en la app del ámbito que da la capacidad `contexto`, p. ej. `contextoDesdePeticion({ app: { query: "app" } })`). Ver `capacidades.md`.

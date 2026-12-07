@@ -273,3 +273,36 @@ export const ZMcpHerramientaPlugin = z.object({ nombre: z.string().min(1).regex(
 export const ZMcpRecursoPlugin = z.object({ uri: z.string().min(1), nombre: z.string().min(1), descripcion: z.string().optional(), mimeType: z.string().optional(), leer: ZFuncionMcp });
 /** Zod del `mcp.ts` de un plugin (lo valida sis-mcp al arrancar). */
 export const ZMcpPluginDef = z.strictObject({ entidades: z.union([z.literal(true), z.array(z.string())]).optional(), acciones: z.array(z.enum(["listar", "ver", "crear", "editar", "borrar"])).optional(), procedimientos: z.union([z.literal(true), z.array(z.string())]).optional(), herramientas: z.array(ZMcpHerramientaPlugin).optional(), recursos: z.array(ZMcpRecursoPlugin).optional() });
+
+// ===================================================================================== capacidades declarativas
+
+/** Zod del catálogo de capacidades que un plugin puede requerir, usar (opcional) u ofrecer. */
+export const ZCapacidad = z.enum(["sesion", "permisos", "contexto", "identidad", "almacen", "notificar", "auditoria"]);
+/** Una capacidad del catálogo (los proveedores son intercambiables: cualquiera que la ofrezca sirve). */
+export type Capacidad = z.infer<typeof ZCapacidad>;
+/** El ámbito de una petición: la app y la empresa en las que se actúa (`null` = sin ámbito). */
+export type Ambito = { app: string | null; empresa: string | null };
+/** Lo que el proveedor de `contexto` recibe para resolver el ámbito: la petición, la sesión y el patrón de la ruta. */
+export type EntradaContexto = { request: Request; sesion: SessionInfo | null; patron: string };
+/** Lo que el proveedor de `permisos` recibe para decidir: el ámbito, el método y el id de la ruta. */
+export type ContextoPermiso = { ambito: Ambito; metodo: string; ruta: string };
+/** Proveedor de `sesion`: la sesión de una petición (`null` = anónima). */
+export type ProveedorSesion = { sesion(request: Request): Promise<SessionInfo | null> | SessionInfo | null };
+/** Proveedor de `permisos`: decide una acción; `null` = no opina (en un compuesto decide el siguiente). */
+export type ProveedorPermisos = { decidir(sesion: SessionInfo, accion: string, ctx: ContextoPermiso): Promise<AuthDecision | null> | AuthDecision | null };
+/** Proveedor de `contexto`: el ámbito (app/empresa) de la petición. */
+export type ProveedorContexto = { ambito(entrada: EntradaContexto): Promise<Ambito> | Ambito };
+/** Proveedor de `identidad`: los datos públicos de un usuario. */
+export type ProveedorIdentidad = { usuario(id: string): Promise<{ id: string; nombre: string | null } | null> };
+/** Proveedor de `almacen`: guarda y lee bytes por clave. */
+export type ProveedorAlmacen = { guardar(clave: string, bytes: Uint8Array): Promise<void>; leer(clave: string): Promise<Uint8Array | null> };
+/** Proveedor de `notificar`: envía un mensaje a un destino (usuario, canal…). */
+export type ProveedorNotificar = { notificar(destino: string, mensaje: string): Promise<void> };
+/** Proveedor de `auditoria`: registra un evento. */
+export type ProveedorAuditoria = { registrar(evento: { accion: string; actor: string | null; detalle?: Record<string, unknown> | undefined }): Promise<void> };
+/** El proveedor de cada capacidad (tipado por capacidad: sin casts al pedirlo). */
+export type Proveedores = { sesion: ProveedorSesion; permisos: ProveedorPermisos; contexto: ProveedorContexto; identidad: ProveedorIdentidad; almacen: ProveedorAlmacen; notificar: ProveedorNotificar; auditoria: ProveedorAuditoria };
+/** Una acción que un plugin declara (alimenta la semilla del catálogo de id-permisos). */
+export type AccionDeclarada = { clave: string; grupo: string; descripcion?: string | undefined };
+/** Zod de una acción declarada. */
+export const ZAccionDeclarada = z.object({ clave: z.string().trim().min(1).max(120), grupo: z.string().trim().min(1).max(60), descripcion: z.string().max(300).optional() });
