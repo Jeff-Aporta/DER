@@ -231,3 +231,9 @@ consumidor: pregúntale por `preferencias` antes de mandar.
 - `POST notificaciones/avisos` por HTTP exige sesión **y** permiso (`permissions` del consumidor): es para servicios
   internos, no para el usuario final.
 - Un canal que no está en `cfg.canales` ni en la lista known → 400 «El canal "…" no está configurado».
+
+## Estructura y MCP
+
+`index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `lu.ts` (la lógica)
+· `server.ts` (sólo cableado). El plugin **expone MCP**: los procedimientos `bandeja`, `leer`, `notificar`, `suscribir`, `desuscribir`, `avisos`, `contadorAvisos`, `resumenAvisos`, `leerAvisos`, `leerTodasAvisos`, `crearAviso`, `preferencias`, `guardarPreferencia` y `borrarPreferencia` (sus entidades no se publican por CRUD). La seguridad de cada herramienta es la de su ruta.
+El consumidor lo apaga con `cfg.plugins: { "com-notificaciones": false }`.

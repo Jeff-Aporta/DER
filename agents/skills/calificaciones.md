@@ -48,3 +48,9 @@ await router.seed();
 |---|---|
 | `POST calificaciones/calificar` | califica o recalifica la entidad de la sesión |
 | CRUD `calificaciones` | completo (el `iusuario` lo pone la sesión) |
+
+## Estructura y MCP
+
+`index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `lu.ts` (la lógica)
+· `server.ts` (sólo cableado). El plugin **expone MCP**: la entidad `calificaciones` (leer y escribir) y el procedimiento `calificar`. La seguridad de cada herramienta es la de su ruta.
+El consumidor lo apaga con `cfg.plugins: { "com-calificaciones": false }`.

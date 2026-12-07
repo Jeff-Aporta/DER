@@ -13,7 +13,7 @@
    "entities": [
     {
      "id": "apps.app",
-     "name": "apps_app",
+     "name": "app",
      "attributes": [
       {
        "name": "iapp",

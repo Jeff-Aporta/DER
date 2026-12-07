@@ -15,16 +15,18 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reacciones.md
  */
-import { administrable, exposed, listar, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable, exposed, listar, nonNullable, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { COLUMNAS_VOTO } from "@Jeff-Aporta/DER/src/03-plugins/00-common/social.ts";
 import { type PaginaVotantes, type ReaccionarInput, type ReaccionFila, type ResumenReacciones, ZReaccionar } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/lu.ts";
 
-/** JSON transversal de reacciones: la entidad `reacciones` (CRUD) y el path `reaccionar`. */
+/** JSON transversal de reacciones: la entidad `reacciones` (CRUD) y los paths `reaccionar`, `resumen` y `votantes`. */
 export const reaccionesPlugin: PluginDef = {
   name: "reacciones",
+  mcp: { entidades: ["reacciones"], acciones: ["listar", "ver", "crear", "editar", "borrar"], procedimientos: ["reaccionar", "resumen", "votantes"] },
   entities: {
     reacciones: {
       name: "reacciones.reaccion",
@@ -37,7 +39,7 @@ export const reaccionesPlugin: PluginDef = {
       schema: {
         columns: {
           ...COLUMNAS_VOTO,
-          reaccion: { type: "string", length: 64, nullable: false, listar },
+          reaccion: { type: "string", length: 64, nonNullable, listar },
         },
       },
       paths: {

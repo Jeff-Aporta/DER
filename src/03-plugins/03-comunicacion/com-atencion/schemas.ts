@@ -9,7 +9,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/atencion.md
  */
 import { z } from "zod";
-import type { FilaAutor, FilaCreada, FilaEmpresa, FilaId } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FilaAutor, FilaCreada, FilaEmpresa, FilaId, QuerySpecShape } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Canales soportados. */
 export const CANALES_ATENCION = ["whatsapp", "telegram"] as const;
@@ -107,8 +107,30 @@ export type CalificarAtencionInput = { ichat: string; codigo: string; imensaje: 
 /** Sesión aportada por el consumidor: quién es y en qué empresa actúa. */
 export type ContextoAtencion = FilaEmpresa & FilaAutor & { rol?: string};
 
+/** El servicio `contexto`: resuelve la sesión HTTP (quién es y en qué empresa actúa). */
+export type ServicioContextoAtencion = (req: Request, sesion: { id?: string } | null | undefined) => Promise<ContextoAtencion> | ContextoAtencion;
+/** El servicio `entregar`: manda el mensaje al canal real y devuelve su identificador externo. */
+export type ServicioEntregarAtencion = (canal: Canal, cliente: ClienteAtencion, mensaje: MensajeAtencion) => Promise<{ iexterno?: string } | void> | { iexterno?: string } | void;
+/** El servicio `alMensaje`: aviso de cada mensaje (la app hace lo que quiera con él). */
+export type ServicioMensajeAtencion = (mensaje: MensajeAtencion, chat: ChatAtencion) => Promise<void> | void;
 /** Servicios del consumidor: `contexto` resuelve la sesión HTTP; `entregar` manda al canal real (devuelve el id externo). */
-export type AtencionServicios = { contexto?: ((req: Request, sesion: { id?: string } | null | undefined) => Promise<ContextoAtencion> | ContextoAtencion); entregar?: ((canal: Canal, cliente: ClienteAtencion, mensaje: MensajeAtencion) => Promise<{ iexterno?: string} | void> | { iexterno?: string} | void); alMensaje?: ((mensaje: MensajeAtencion, chat: ChatAtencion) => Promise<void> | void)};
+export type AtencionServicios = { contexto?: ServicioContextoAtencion; entregar?: ServicioEntregarAtencion; alMensaje?: ServicioMensajeAtencion };
+/** Zod de los servicios del consumidor (los que falten, no se usan). */
+export const ZAtencionServicios = z.object({ contexto: z.custom<ServicioContextoAtencion>((v) => typeof v === "function").optional(), entregar: z.custom<ServicioEntregarAtencion>((v) => typeof v === "function").optional(), alMensaje: z.custom<ServicioMensajeAtencion>((v) => typeof v === "function").optional() });
+
+/** Intentos fallidos de calificar un chat (bloqueo por fuerza bruta). */
+export type IntentosCodigo = { n: number; hasta: number };
+/** Los intentos por chat (lo guarda el plugin en su `state`). */
+export type MapaIntentos = Map<string, IntentosCodigo>;
+
+/**
+ * Controlador de una entidad del plugin: el CONTRATO que usa la lógica (el server lo arma sobre su controller real).
+ * Así `lu.ts` no depende del servidor y la misma lógica sirve para cualquier motor.
+ */
+export type ControladorAtencion = { get(clave: Record<string, unknown>): Promise<Record<string, unknown> | null>; post(fila: Record<string, unknown>): Promise<Record<string, unknown>>; put(fila: Record<string, unknown>): Promise<Record<string, unknown> | null>; delete(clave: Record<string, unknown>): Promise<Record<string, unknown> | null>; query(consulta: QuerySpecShape): Promise<Record<string, unknown>[]> };
+
+/** Lo que la lógica necesita del servidor: los controllers de las entidades, el estado, la config y los servicios del consumidor. */
+export type AlmacenAtencion = { controllers: Record<string, ControladorAtencion>; state: Record<string, unknown>; cfg: unknown; services: AtencionServicios | undefined };
 
 /** Verbos de servidor del plugin armado. */
 export type VerbosAtencion = { registrarCanal(input: CanalInput): Promise<Canal>; canalDe(canal: CanalAtencion, icuenta: string): Promise<Canal | null>; registrarEntrante(input: EntranteInput): Promise<EntranteResultado>; registrarSaliente(input: SalienteInput): Promise<{ nuevo: boolean; mensaje: MensajeAtencion | null }>; enviar(iempresa: string, input: EnviarAtencionInput): Promise<MensajeAtencion>; proponer(iempresa: string, input: ProponerInput): Promise<{ enviado: boolean; mensaje: MensajeAtencion | null; borrador: Borrador | null }>; resolverBorrador(iempresa: string, iusuario: string, input: ResolverBorradorInput): Promise<{ borrador: Borrador; mensaje: MensajeAtencion | null; entrenamiento: Entrenamiento | null }>; setModo(iempresa: string, input: ModoInput): Promise<{ actualizados: number }>; chats(iempresa: string, limite?: number): Promise<ChatAtencion[]>; mensajes(iempresa: string, ichat: string, limite?: number, antes?: string): Promise<MensajeAtencion[]>; borradores(iempresa: string, ichat?: string): Promise<Borrador[]>; entrenamientos(iempresa: string, limite?: number): Promise<Entrenamiento[]>; vistaCalificacion(ichat: string, codigo: string): Promise<VistaCalificacion>; calificar(input: CalificarAtencionInput): Promise<CalificacionAtencion> };
@@ -141,3 +163,6 @@ export const ZModo = z.strictObject({ ichat: id.optional(), icanal: id.optional(
 
 /** Zod de la calificación del cliente final. */
 export const ZCalificarAtencion = z.strictObject({ ichat: id, codigo: z.string().regex(/^\d{4}$/), imensaje: id, valor: z.number().int().min(1).max(5), motivos: z.array(z.string().max(80)).max(10).optional(), comentario: z.string().max(1000).nullish() });
+
+/** Contexto de lectura sin relaciones (la lógica del plugin trabaja con filas planas). */
+export const SIN_INCLUDE_ATENCION = { include: {} };

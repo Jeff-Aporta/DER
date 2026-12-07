@@ -93,3 +93,9 @@ Enlace = id del chat + código de 4 dígitos. `GET atencion/calificacion?ichat=&
 - **Numeros de prueba**: los chats que nacen de un numero de PRUEBA arrancan en Manual (los marca el CRM).
 - **Adjuntos con transcripcion**: una nota de voz o de video se transcribe al enviarse; el texto sobrevive a que el
   audio caduque.
+
+## Estructura y MCP
+
+`index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `lu.ts` (la lógica)
+· `server.ts` (sólo cableado). El plugin **expone MCP**: los procedimientos `capacidades`, `chats`, `mensajes`, `enviar`, `borradores`, `resolver`, `modo`, `entrenamientos`, `calificacion` y `calificar` (sus entidades no se publican por CRUD). La seguridad de cada herramienta es la de su ruta.
+El consumidor lo apaga con `cfg.plugins: { "com-atencion": false }`.

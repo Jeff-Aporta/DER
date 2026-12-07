@@ -82,3 +82,9 @@ Sin router, con verbos: `const m = crearMensajes({ db, cfg: {} }); await m.seed(
 - El `POST` del CRUD exige el `imensaje`: para que lo calcule el servidor, use `mensajes/publicar`.
 - Editar por `PUT` con `jcontenido` como texto agrega una versión; con arreglo, reemplaza el historial.
 - La baja es lógica: `DELETE` marca `bactivo` false y la fila se conserva.
+
+## Estructura y MCP
+
+`index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `lu.ts` (la lógica)
+· `server.ts` (sólo cableado). El plugin **expone MCP**: las entidades `mensajes` y `adjuntos` (leer y crear) y los procedimientos `publicar`, `raices`, `respuestas`, `hilo` y `registrarAdjunto`. La seguridad de cada herramienta es la de su ruta.
+El consumidor lo apaga con `cfg.plugins: { "com-mensajes": false }`.

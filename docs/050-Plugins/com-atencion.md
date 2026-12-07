@@ -38,13 +38,13 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `com_atencion_canales` | `atencion.canal` | `atencion_canal` | `atencion_canales` | `id`, `iempresa`, `canal`, `icuenta`, `nombre`, `cuenta`, `modo`, `bactivo`, `jdata`, `fhcre` |
-| `com_atencion_clientes` | `atencion.cliente` | `atencion_cliente` | `atencion_clientes` | `id`, `iempresa`, `icanal`, `iexterno`, `nombre`, `username`, `idioma`, `jetiquetas`, `icontacto`, `jdata`, `fhprimero`, `fhultimo` |
-| `com_atencion_chats` | `atencion.chat` | `atencion_chat` | `atencion_chats` | `id`, `iempresa`, `icanal`, `icliente`, `modo`, `codigo`, `estado`, `fhventana`, `fhultimo`, `fhcre` |
-| `com_atencion_mensajes` | `atencion.mensaje` | `atencion_mensaje` | `atencion_mensajes` | `id`, `iempresa`, `ichat`, `direccion`, `origen`, `iusuario`, `tipo`, `texto`, `jcontenido`, `ireply`, `iexterno`, `estado`, `error`, `fhcre` |
-| `com_atencion_borradores` | `atencion.borrador` | `atencion_borrador` | `atencion_borradores` | `id`, `iempresa`, `ichat`, `tipo`, `texto`, `jcontenido`, `estado`, `iusuario`, `fhcre`, `fhresuelto` |
-| `com_atencion_entrenamientos` | `atencion.entrenamiento` | `atencion_entrenamiento` | `atencion_entrenamientos` | `id`, `iempresa`, `ichat`, `iborrador`, `clase`, `propuesto`, `corregido`, `motivo`, `jcontexto`, `iusuario`, `fhcre` |
-| `com_atencion_calificaciones` | `atencion.calificacion` | `atencion_calificacion` | `atencion_calificaciones` | `id`, `iempresa`, `ichat`, `imensaje`, `valor`, `jmotivos`, `comentario`, `fhcre` |
+| `com_atencion_canales` | `atencion.canal` | `atencion/canal` | `atencion/canales` | `id`, `iempresa`, `canal`, `icuenta`, `nombre`, `cuenta`, `modo`, `bactivo`, `jdata`, `fhcre` |
+| `com_atencion_clientes` | `atencion.cliente` | `atencion/cliente` | `atencion/clientes` | `id`, `iempresa`, `icanal`, `iexterno`, `nombre`, `username`, `idioma`, `jetiquetas`, `icontacto`, `jdata`, `fhprimero`, `fhultimo` |
+| `com_atencion_chats` | `atencion.chat` | `atencion/chat` | `atencion/chats` | `id`, `iempresa`, `icanal`, `icliente`, `modo`, `codigo`, `estado`, `fhventana`, `fhultimo`, `fhcre` |
+| `com_atencion_mensajes` | `atencion.mensaje` | `atencion/mensaje` | `atencion/mensajes` | `id`, `iempresa`, `ichat`, `direccion`, `origen`, `iusuario`, `tipo`, `texto`, `jcontenido`, `ireply`, `iexterno`, `estado`, `error`, `fhcre` |
+| `com_atencion_borradores` | `atencion.borrador` | `atencion/borrador` | `atencion/borradores` | `id`, `iempresa`, `ichat`, `tipo`, `texto`, `jcontenido`, `estado`, `iusuario`, `fhcre`, `fhresuelto` |
+| `com_atencion_entrenamientos` | `atencion.entrenamiento` | `atencion/entrenamiento` | `atencion/entrenamientos` | `id`, `iempresa`, `ichat`, `iborrador`, `clase`, `propuesto`, `corregido`, `motivo`, `jcontexto`, `iusuario`, `fhcre` |
+| `com_atencion_calificaciones` | `atencion.calificacion` | `atencion/calificacion` | `atencion/calificaciones` | `id`, `iempresa`, `ichat`, `imensaje`, `valor`, `jmotivos`, `comentario`, `fhcre` |
 
 ## Rutas
 

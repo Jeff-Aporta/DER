@@ -6,8 +6,11 @@
  * la entidad comentada). Su `imensaje` es el índice en el hilo: `0`, `1`… en el primer nivel; la respuesta a `10` es
  * `10.0`, `10.1`… y la respuesta a `10.0` es `10.0.0`. El `jcontenido` guarda el historial de versiones (la última es
  * la vigente) y el `indexcita` el índice del mensaje citado.
+ *
+ * Aquí viven también los TIPOS de la lógica (`lu.ts`) y las CONSTANTES que usa el server (el SQL de la columna
+ * virtual `qtotalrespuestas`): este fichero no tiene lógica de negocio.
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md
  */
 import { z } from "zod";
 import type { ConNombre, RefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
@@ -32,6 +35,18 @@ export type Adjunto = ConNombre & { iadjunto: string; mime: string | null; bytes
 /** Datos para registrar un adjunto ya subido al almacén. */
 export type AdjuntoInput = { nombre: string; mime?: string | null; bytes?: number | null; clave?: string | null; url?: string | null; jmeta?: unknown};
 
+/** La llave de un mensaje: el espacio, la referencia y su índice en el hilo. */
+export type LlaveMensaje = RefDespacio & { imensaje: string };
+
+/** Consulta de filas que pide la lógica del hilo (la resuelve el controller del server). */
+export type ConsultaMensajes = { where: Record<string, unknown>; select?: string[]; pageSize?: number };
+
+/** La fuente de datos de la lógica del hilo: la implementa el server con su controller (la lógica no sabe de SQL). */
+export type FuenteMensajes = { consultar(consulta: ConsultaMensajes): Promise<Mensaje[]>; leer(llave: LlaveMensaje): Promise<Mensaje | null>; crear(mensaje: Mensaje): Promise<Mensaje>; actualizar(llave: LlaveMensaje, cambios: Partial<Mensaje>): Promise<Mensaje> };
+
+/** Página y tamaño ya saneados. */
+export type Pagina = { page: number; pageSize: number };
+
 /** Zod de la fecha de una versión de mensaje (ISO: `2026-11-13T10:00:00.000Z`). */
 export const ZFechaMensaje = z.string().min(4).max(40).regex(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/, "La fecha debe ser ISO (AAAA-MM-DDTHH:MM)");
 /** Zod de la publicación de un mensaje. */
@@ -52,3 +67,16 @@ export type OpcionesPagina = { page?: number; pageSize?: number};
 
 /** Verbos de servidor de mensajes (sin HTTP): el consumidor pone su propia sesión delante. */
 export type VerbosMensajes = { publicar(input: PublicarMensajeInput): Promise<Mensaje>; raices(tdespacio: string, iref: string, opciones?: OpcionesPagina): Promise<PaginaMensajes>; respuestas(tdespacio: string, iref: string, padre: string, opciones?: OpcionesPagina): Promise<PaginaMensajes>; retirar(tdespacio: string, iref: string, imensaje: string): Promise<Mensaje | null>; mensaje(tdespacio: string, iref: string, imensaje: string): Promise<Mensaje | null> };
+
+/** Tamaño de página por defecto (raíces y respuestas). */
+export const PAGINA_POR_DEFECTO = 10;
+/** Tamaño máximo de página (raíces y respuestas). */
+export const PAGINA_MAXIMA = 100;
+
+/** Métrica: cuántas respuestas anidadas tiene un mensaje (las que cuelgan de su índice). `{#tabla}`: su tabla real. */
+export const SQL_RESPUESTAS = {
+  sqlite: "(select count(*) from {#tabla} m where m.tdespacio = {tdespacio} and m.iref = {iref} and m.imensaje like {imensaje} || '.%')",
+  pg: "(select count(*) from {#tabla} m where m.tdespacio = {tdespacio} and m.iref = {iref} and m.imensaje like {imensaje} || '.%')",
+  mysql: "(select count(*) from {#tabla} m where m.tdespacio = {tdespacio} and m.iref = {iref} and m.imensaje like concat({imensaje}, '.%'))",
+  mssql: "(select count(*) from {#tabla} m where m.tdespacio = {tdespacio} and m.iref = {iref} and m.imensaje like {imensaje} + '.%')",
+};

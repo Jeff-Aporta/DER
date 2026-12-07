@@ -4,13 +4,17 @@
  * borradores y ejemplos de entrenamiento, y calificación del cliente final por mensaje. Reutilizable: aislamiento por
  * `iempresa` (cualquier inquilino); la sesión la aporta el consumidor con `services.contexto`.
  *
- *   atencion_canales          (id, iempresa, canal, icuenta, nombre, cuenta, modo, bactivo, jdata, fhcre)  ← (canal, icuenta) único: una cuenta, una empresa
- *   atencion_clientes         (id, iempresa, icanal, iexterno, nombre, username, idioma, jetiquetas, icontacto, jdata, fhprimero, fhultimo)
- *   atencion_chats            (id, iempresa, icanal, icliente, modo, codigo, estado, fhventana, fhultimo, fhcre)
- *   atencion_mensajes         (id, iempresa, ichat, direccion, origen, iusuario, tipo, texto, jcontenido, ireply, iexterno, estado, error, fhcre)
- *   atencion_borradores       (id, iempresa, ichat, tipo, texto, jcontenido, estado, iusuario, fhcre, fhresuelto)
- *   atencion_entrenamientos   (id, iempresa, ichat, iborrador, clase, propuesto, corregido, motivo, jcontexto, iusuario, fhcre)
- *   atencion_calificaciones   (id, iempresa, ichat, imensaje, valor, jmotivos, comentario, fhcre)
+ *   com_atencion_canales          (id, iempresa, canal, icuenta, nombre, cuenta, modo, bactivo, jdata, fhcre)  ← (canal, icuenta) único: una cuenta, una empresa
+ *   com_atencion_clientes         (id, iempresa, icanal, iexterno, nombre, username, idioma, jetiquetas, icontacto, jdata, fhprimero, fhultimo)
+ *   com_atencion_chats            (id, iempresa, icanal, icliente, modo, codigo, estado, fhventana, fhultimo, fhcre)
+ *   com_atencion_mensajes         (id, iempresa, ichat, direccion, origen, iusuario, tipo, texto, jcontenido, ireply, iexterno, estado, error, fhcre)
+ *   com_atencion_borradores       (id, iempresa, ichat, tipo, texto, jcontenido, estado, iusuario, fhcre, fhresuelto)
+ *   com_atencion_entrenamientos   (id, iempresa, ichat, iborrador, clase, propuesto, corregido, motivo, jcontexto, iusuario, fhcre)
+ *   com_atencion_calificaciones   (id, iempresa, ichat, imensaje, valor, jmotivos, comentario, fhcre)
+ *
+ * Las entidades NO se publican por CRUD (`exposed: false`): sus rutas viven en el espacio `atencion/` y los
+ * procedimientos (los chats, los mensajes, el envío, los borradores, el modo, los entrenamientos y la calificación)
+ * son los que se hablan en HTTP.
  *
  * Rutas `protected` (la empresa sale de `services.contexto`) y dos públicas del cliente final (`atencion/calificacion`
  * y `atencion/calificar`, protegidas por id de chat + código de 4 dígitos y por el plazo configurable).
@@ -24,103 +28,99 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/atencion.md
  */
-import { pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { limpioAtencion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/lu.ts";
 import { type Borrador, type CalificacionAtencion, type CalificarAtencionInput, CANALES_ATENCION, type ChatAtencion, type Entrenamiento, type EnviarAtencionInput, type MensajeAtencion, MODOS, type ModoInput, ORIGENES, type ResolverBorradorInput, TIPOS_MENSAJE, type VistaCalificacion, ZCalificarAtencion, ZEnviarAtencion, ZModo, ZResolverBorrador, type CAPACIDADES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/schemas.ts";
-
-/** Quita las claves vacías de una query. */
-function limpio(q: object | undefined): Record<string, string> | undefined {
-  if (!q) return undefined;
-  const e = Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== "");
-  return e.length ? Object.fromEntries(e.map(([k, v]) => [k, String(v)])) : undefined;
-}
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/lu.ts";
 
 const base = { exposed: false, administrable: false, security } as const;
 
 /** JSON transversal de atención: siete entidades (no publicadas por CRUD) y sus rutas. */
 export const atencionPlugin: PluginDef = {
   name: "atencion",
+  mcp: { entidades: [], procedimientos: ["capacidades", "chats", "mensajes", "enviar", "borradores", "resolver", "modo", "entrenamientos", "calificacion", "calificar"] },
   entities: {
     canales: {
       ...base,
       name: "atencion.canal",
-      singular: "atencion_canal",
-      plural: "atencion_canales",
+      singular: "atencion/canal",
+      plural: "atencion/canales",
       table: "com_atencion_canales",
       schema: {
         columns: {
           id: { type: "string", pk, length: 40 },
-          iempresa: { type: "string", length: 40, nullable: false },
-          canal: { type: "string", enum: CANALES_ATENCION, nullable: false },
-          icuenta: { type: "string", length: 120, nullable: false },
-          nombre: { type: "string", length: 160, nullable: false },
+          iempresa: { type: "string", length: 40, nonNullable },
+          canal: { type: "string", enum: CANALES_ATENCION, nonNullable },
+          icuenta: { type: "string", length: 120, nonNullable },
+          nombre: { type: "string", length: 160, nonNullable },
           cuenta: { type: "string", length: 160 },
           modo: { type: "string", enum: MODOS, default: "entrenamiento" },
           bactivo: { type: "bool", default: true },
           jdata: { type: "json" },
-          fhcre: { type: "datetime", nullable: false },
+          fhcre: { type: "datetime", nonNullable },
         },
       },
     },
     clientes: {
       ...base,
       name: "atencion.cliente",
-      singular: "atencion_cliente",
-      plural: "atencion_clientes",
+      singular: "atencion/cliente",
+      plural: "atencion/clientes",
       table: "com_atencion_clientes",
       schema: {
         columns: {
           id: { type: "string", pk, length: 40 },
-          iempresa: { type: "string", length: 40, nullable: false },
-          icanal: { type: "string", length: 40, nullable: false },
-          iexterno: { type: "string", length: 120, nullable: false },
+          iempresa: { type: "string", length: 40, nonNullable },
+          icanal: { type: "string", length: 40, nonNullable },
+          iexterno: { type: "string", length: 120, nonNullable },
           nombre: { type: "string", length: 160 },
           username: { type: "string", length: 120 },
           idioma: { type: "string", length: 20 },
           jetiquetas: { type: "json" },
           icontacto: { type: "string", length: 40 },
           jdata: { type: "json" },
-          fhprimero: { type: "datetime", nullable: false },
-          fhultimo: { type: "datetime", nullable: false },
+          fhprimero: { type: "datetime", nonNullable },
+          fhultimo: { type: "datetime", nonNullable },
         },
       },
     },
     chats: {
       ...base,
       name: "atencion.chat",
-      singular: "atencion_chat",
-      plural: "atencion_chats",
+      singular: "atencion/chat",
+      plural: "atencion/chats",
       table: "com_atencion_chats",
       schema: {
         columns: {
           id: { type: "string", pk, length: 40 },
-          iempresa: { type: "string", length: 40, nullable: false },
-          icanal: { type: "string", length: 40, nullable: false },
-          icliente: { type: "string", length: 40, nullable: false },
+          iempresa: { type: "string", length: 40, nonNullable },
+          icanal: { type: "string", length: 40, nonNullable },
+          icliente: { type: "string", length: 40, nonNullable },
           modo: { type: "string", enum: MODOS },
-          codigo: { type: "string", length: 4, nullable: false },
+          codigo: { type: "string", length: 4, nonNullable },
           estado: { type: "string", enum: ["abierto", "cerrado"], default: "abierto" },
           fhventana: { type: "datetime" },
-          fhultimo: { type: "datetime", nullable: false },
-          fhcre: { type: "datetime", nullable: false },
+          fhultimo: { type: "datetime", nonNullable },
+          fhcre: { type: "datetime", nonNullable },
         },
       },
     },
     mensajes: {
       ...base,
       name: "atencion.mensaje",
-      singular: "atencion_mensaje",
-      plural: "atencion_mensajes",
+      singular: "atencion/mensaje",
+      plural: "atencion/mensajes",
       table: "com_atencion_mensajes",
       schema: {
         columns: {
           id: { type: "string", pk, length: 40 },
-          iempresa: { type: "string", length: 40, nullable: false },
-          ichat: { type: "string", length: 40, nullable: false },
-          direccion: { type: "string", enum: ["entrante", "saliente"], nullable: false },
-          origen: { type: "string", enum: ORIGENES, nullable: false },
+          iempresa: { type: "string", length: 40, nonNullable },
+          ichat: { type: "string", length: 40, nonNullable },
+          direccion: { type: "string", enum: ["entrante", "saliente"], nonNullable },
+          origen: { type: "string", enum: ORIGENES, nonNullable },
           iusuario: { type: "string", length: 120 },
           tipo: { type: "string", enum: TIPOS_MENSAJE, default: "texto" },
           texto: { type: "text" },
@@ -129,27 +129,27 @@ export const atencionPlugin: PluginDef = {
           iexterno: { type: "string", length: 200 },
           estado: { type: "string", length: 20, default: "recibido" },
           error: { type: "text" },
-          fhcre: { type: "datetime", nullable: false },
+          fhcre: { type: "datetime", nonNullable },
         },
       },
     },
     borradores: {
       ...base,
       name: "atencion.borrador",
-      singular: "atencion_borrador",
-      plural: "atencion_borradores",
+      singular: "atencion/borrador",
+      plural: "atencion/borradores",
       table: "com_atencion_borradores",
       schema: {
         columns: {
           id: { type: "string", pk, length: 40 },
-          iempresa: { type: "string", length: 40, nullable: false },
-          ichat: { type: "string", length: 40, nullable: false },
+          iempresa: { type: "string", length: 40, nonNullable },
+          ichat: { type: "string", length: 40, nonNullable },
           tipo: { type: "string", enum: TIPOS_MENSAJE, default: "texto" },
           texto: { type: "text" },
           jcontenido: { type: "json" },
           estado: { type: "string", enum: ["pendiente", "enviado", "corregido", "reportado", "descartado"], default: "pendiente" },
           iusuario: { type: "string", length: 120 },
-          fhcre: { type: "datetime", nullable: false },
+          fhcre: { type: "datetime", nonNullable },
           fhresuelto: { type: "datetime" },
         },
       },
@@ -157,41 +157,41 @@ export const atencionPlugin: PluginDef = {
     entrenamientos: {
       ...base,
       name: "atencion.entrenamiento",
-      singular: "atencion_entrenamiento",
-      plural: "atencion_entrenamientos",
+      singular: "atencion/entrenamiento",
+      plural: "atencion/entrenamientos",
       table: "com_atencion_entrenamientos",
       schema: {
         columns: {
           id: { type: "string", pk, length: 40 },
-          iempresa: { type: "string", length: 40, nullable: false },
-          ichat: { type: "string", length: 40, nullable: false },
-          iborrador: { type: "string", length: 40, nullable: false },
-          clase: { type: "string", enum: ["correccion", "error_redaccion"], nullable: false },
+          iempresa: { type: "string", length: 40, nonNullable },
+          ichat: { type: "string", length: 40, nonNullable },
+          iborrador: { type: "string", length: 40, nonNullable },
+          clase: { type: "string", enum: ["correccion", "error_redaccion"], nonNullable },
           propuesto: { type: "text" },
           corregido: { type: "text" },
           motivo: { type: "text" },
           jcontexto: { type: "json" },
-          iusuario: { type: "string", length: 120, nullable: false },
-          fhcre: { type: "datetime", nullable: false },
+          iusuario: { type: "string", length: 120, nonNullable },
+          fhcre: { type: "datetime", nonNullable },
         },
       },
     },
     calificaciones: {
       ...base,
       name: "atencion.calificacion",
-      singular: "atencion_calificacion",
-      plural: "atencion_calificaciones",
+      singular: "atencion/calificacion",
+      plural: "atencion/calificaciones",
       table: "com_atencion_calificaciones",
       schema: {
         columns: {
           id: { type: "string", pk, length: 40 },
-          iempresa: { type: "string", length: 40, nullable: false },
-          ichat: { type: "string", length: 40, nullable: false },
-          imensaje: { type: "string", length: 40, nullable: false },
-          valor: { type: "int", nullable: false },
+          iempresa: { type: "string", length: 40, nonNullable },
+          ichat: { type: "string", length: 40, nonNullable },
+          imensaje: { type: "string", length: 40, nonNullable },
+          valor: { type: "int", nonNullable },
           jmotivos: { type: "json" },
           comentario: { type: "text" },
-          fhcre: { type: "datetime", nullable: false },
+          fhcre: { type: "datetime", nonNullable },
         },
       },
     },
@@ -217,7 +217,7 @@ export const atencionPlugin: PluginDef = {
       ops: {
         /** `GET atencion/chats?limite=`: los chats de la empresa activa, el más reciente primero. */
         chats(this: ClientPlugin, query?: { limite?: number }): Promise<ChatAtencion[]> {
-          return this.call<ChatAtencion[]>("chats", limpio(query));
+          return this.call<ChatAtencion[]>("chats", limpioAtencion(query));
         },
       },
     },
@@ -229,7 +229,7 @@ export const atencionPlugin: PluginDef = {
       ops: {
         /** `GET atencion/mensajes?ichat=&limite=&antes=`: la conversación en orden cronológico. */
         mensajes(this: ClientPlugin, query: { ichat: string; limite?: number; antes?: string }): Promise<MensajeAtencion[]> {
-          return this.call<MensajeAtencion[]>("mensajes", limpio(query));
+          return this.call<MensajeAtencion[]>("mensajes", limpioAtencion(query));
         },
       },
     },
@@ -254,7 +254,7 @@ export const atencionPlugin: PluginDef = {
       ops: {
         /** `GET atencion/borradores?ichat=`: lo que el bot propuso y espera decisión (modo entrenamiento). */
         borradores(this: ClientPlugin, query?: { ichat?: string }): Promise<Borrador[]> {
-          return this.call<Borrador[]>("borradores", limpio(query));
+          return this.call<Borrador[]>("borradores", limpioAtencion(query));
         },
       },
     },
@@ -292,7 +292,7 @@ export const atencionPlugin: PluginDef = {
       ops: {
         /** `GET atencion/entrenamientos?limite=`: correcciones y errores reportados (para mejorar el contrato del bot). */
         entrenamientos(this: ClientPlugin, query?: { limite?: number }): Promise<Entrenamiento[]> {
-          return this.call<Entrenamiento[]>("entrenamientos", limpio(query));
+          return this.call<Entrenamiento[]>("entrenamientos", limpioAtencion(query));
         },
       },
     },
@@ -304,7 +304,7 @@ export const atencionPlugin: PluginDef = {
       ops: {
         /** `GET atencion/calificacion?ichat=&codigo=`: PÚBLICA, para el cliente final: mensajes calificables y su plazo. */
         calificacion(this: ClientPlugin, query: { ichat: string; codigo: string }): Promise<VistaCalificacion> {
-          return this.call<VistaCalificacion>("calificacion", limpio(query));
+          return this.call<VistaCalificacion>("calificacion", limpioAtencion(query));
         },
       },
     },

@@ -42,7 +42,7 @@
       },
       {
        "name": "banco",
-       "type": "varchar"
+       "type": "varchar(60)"
       },
       {
        "name": "proveedor",

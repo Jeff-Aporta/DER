@@ -52,3 +52,9 @@ await router.seed();
 |---|---|
 | `POST reacciones/reaccionar` | reacciona o cambia la reacción de la sesión |
 | CRUD `reacciones` | completo |
+
+## Estructura y MCP
+
+`index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `lu.ts` (la lógica)
+· `server.ts` (sólo cableado). El plugin **expone MCP**: la entidad `reacciones` (leer y escribir) y los procedimientos `reaccionar`, `resumen` y `votantes`. La seguridad de cada herramienta es la de su ruta.
+El consumidor lo apaga con `cfg.plugins: { "com-reacciones": false }`.

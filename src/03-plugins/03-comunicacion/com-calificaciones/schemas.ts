@@ -1,7 +1,11 @@
 /**
- * Tipos y Zod del plugin de calificaciones: toda entidad puede ser calificada (tiquetes, mensajes, productos…).
- * Un entero de -10 (lo peor) a 10 (lo mejor); 0 es neutro. Con -10 y 10 se cubren el dislike y el like.
+ * Tipos, contratos Zod y constantes del plugin de calificaciones: toda entidad puede ser calificada (tiquetes, mensajes,
+ * productos…). Un entero de -10 (lo peor) a 10 (lo mejor); 0 es neutro. Con -10 y 10 se cubren el dislike y el like.
  * La PK es (tdespacio, iref, iusuario): un usuario califica una entidad una sola vez.
+ *
+ * Aquí NO hay lógica: sólo los contratos (los tipos, los Zod y las constantes). La lógica vive en `lu.ts` y el cableado
+ * del servidor en `server.ts`.
+ *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/calificaciones.md
  */
@@ -24,5 +28,29 @@ export type ResumenCalificaciones = { total: number; promedio: number | null; mi
 /** Página de quienes calificaron (no es anónimo). */
 export type PaginaCalificadores = { filas: { iusuario: string; valor: number }[]; total: number; page: number; pageSize: number };
 
+/** Petición de página de calificadores (la 1 y 20 por defecto). */
+export type OpcionesCalificadores = { page?: number; pageSize?: number };
+
+/** La paginación ya normalizada (page ≥ 1; pageSize entre 1 y 100). */
+export type Paginacion = { page: number; pageSize: number };
+
 /** Verbos de servidor de calificaciones (sin HTTP). */
-export type VerbosCalificaciones = { calificar(usuario: string, input: CalificarInput): Promise<Calificacion>; resumen(tdespacio: string, irefs: string[], usuario?: string | null): Promise<Record<string, ResumenCalificaciones>>; calificadores(tdespacio: string, iref: string, opciones?: { page?: number; pageSize?: number }): Promise<PaginaCalificadores> };
+export type VerbosCalificaciones = { calificar(usuario: string, input: CalificarInput): Promise<Calificacion>; resumen(tdespacio: string, irefs: string[], usuario?: string | null): Promise<Record<string, ResumenCalificaciones>>; calificadores(tdespacio: string, iref: string, opciones?: OpcionesCalificadores): Promise<PaginaCalificadores> };
+
+/**
+ * El controller de calificaciones que usa la lógica: sólo lo que necesita. El transversal no depende del servidor, así que
+ * el contrato se declara aquí (el controller real lo cumple).
+ */
+export type CtrlCalificaciones = { pojo(content?: unknown): unknown; get(pojo: unknown, ctx?: unknown): Promise<Calificacion | null>; put(pojo: unknown, ctx?: unknown): Promise<Calificacion>; post(pojo: unknown, ctx?: unknown): Promise<Calificacion>; query(q: Record<string, unknown>, ctx?: unknown): Promise<Calificacion[]>; entity: { maxPageSize: number } };
+
+/** Contexto de lectura sin relaciones (las calificaciones no tienen ninguna). */
+export const SIN_INCLUDE_CALIFICACIONES: Record<string, unknown> = { include: {} };
+
+/** Tamaño máximo de página de los calificadores. */
+export const MAX_PAGINA_CALIFICADORES = 100;
+
+/** Tamaño de página por defecto de los calificadores. */
+export const PAGINA_CALIFICADORES_POR_DEFECTO = 20;
+
+/** Cuántas referencias resume una llamada a `resumen` (el tope de la consulta). */
+export const MAX_REFS_RESUMEN = 200;

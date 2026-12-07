@@ -13,7 +13,7 @@
    "entities": [
     {
      "id": "atencion.canal",
-     "name": "atencion_canal",
+     "name": "atencion/canal",
      "attributes": [
       {
        "name": "id",
@@ -60,7 +60,7 @@
     },
     {
      "id": "atencion.cliente",
-     "name": "atencion_cliente",
+     "name": "atencion/cliente",
      "attributes": [
       {
        "name": "id",
@@ -115,7 +115,7 @@
     },
     {
      "id": "atencion.chat",
-     "name": "atencion_chat",
+     "name": "atencion/chat",
      "attributes": [
       {
        "name": "id",
@@ -162,7 +162,7 @@
     },
     {
      "id": "atencion.mensaje",
-     "name": "atencion_mensaje",
+     "name": "atencion/mensaje",
      "attributes": [
       {
        "name": "id",
@@ -225,7 +225,7 @@
     },
     {
      "id": "atencion.borrador",
-     "name": "atencion_borrador",
+     "name": "atencion/borrador",
      "attributes": [
       {
        "name": "id",
@@ -272,7 +272,7 @@
     },
     {
      "id": "atencion.entrenamiento",
-     "name": "atencion_entrenamiento",
+     "name": "atencion/entrenamiento",
      "attributes": [
       {
        "name": "id",
@@ -323,7 +323,7 @@
     },
     {
      "id": "atencion.calificacion",
-     "name": "atencion_calificacion",
+     "name": "atencion/calificacion",
      "attributes": [
       {
        "name": "id",

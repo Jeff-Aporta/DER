@@ -197,7 +197,7 @@
     },
     {
      "id": "permisos.rol",
-     "name": "permisos_rol",
+     "name": "permisos/rol",
      "attributes": [
       {
        "name": "irol",
@@ -248,7 +248,7 @@
     },
     {
      "id": "permisos.accion",
-     "name": "permisos_accion",
+     "name": "permisos/accion",
      "attributes": [
       {
        "name": "clave",
@@ -275,7 +275,7 @@
     },
     {
      "id": "permisos.rolaccion",
-     "name": "permisos_rolaccion",
+     "name": "permisos/celda",
      "attributes": [
       {
        "name": "irol",
@@ -295,7 +295,7 @@
     },
     {
      "id": "permisos.usuariorol",
-     "name": "permisos_usuariorol",
+     "name": "permisos/asignacion",
      "attributes": [
       {
        "name": "iusuario",
@@ -336,7 +336,7 @@
     },
     {
      "id": "roles.global",
-     "name": "roles_global",
+     "name": "roles/global",
      "attributes": [
       {
        "name": "iusuario",
@@ -356,7 +356,7 @@
     },
     {
      "id": "roles.app",
-     "name": "roles_app",
+     "name": "roles/app",
      "attributes": [
       {
        "name": "iusuario",
@@ -727,7 +727,7 @@
     },
     {
      "id": "atencion.canal",
-     "name": "atencion_canal",
+     "name": "atencion/canal",
      "attributes": [
       {
        "name": "id",
@@ -774,7 +774,7 @@
     },
     {
      "id": "atencion.cliente",
-     "name": "atencion_cliente",
+     "name": "atencion/cliente",
      "attributes": [
       {
        "name": "id",
@@ -829,7 +829,7 @@
     },
     {
      "id": "atencion.chat",
-     "name": "atencion_chat",
+     "name": "atencion/chat",
      "attributes": [
       {
        "name": "id",
@@ -876,7 +876,7 @@
     },
     {
      "id": "atencion.mensaje",
-     "name": "atencion_mensaje",
+     "name": "atencion/mensaje",
      "attributes": [
       {
        "name": "id",
@@ -939,7 +939,7 @@
     },
     {
      "id": "atencion.borrador",
-     "name": "atencion_borrador",
+     "name": "atencion/borrador",
      "attributes": [
       {
        "name": "id",
@@ -986,7 +986,7 @@
     },
     {
      "id": "atencion.entrenamiento",
-     "name": "atencion_entrenamiento",
+     "name": "atencion/entrenamiento",
      "attributes": [
       {
        "name": "id",
@@ -1037,7 +1037,7 @@
     },
     {
      "id": "atencion.calificacion",
-     "name": "atencion_calificacion",
+     "name": "atencion/calificacion",
      "attributes": [
       {
        "name": "id",
@@ -1075,339 +1075,6 @@
      ]
     },
     {
-     "id": "der_canal.mensaje",
-     "name": "canal/mensaje",
-     "attributes": [
-      {
-       "name": "idmensaje",
-       "type": "varchar(64)",
-       "key": "PK"
-      },
-      {
-       "name": "canal",
-       "type": "varchar(160)"
-      },
-      {
-       "name": "hilo",
-       "type": "varchar(160)"
-      },
-      {
-       "name": "de",
-       "type": "varchar(120)"
-      },
-      {
-       "name": "texto",
-       "type": "text"
-      },
-      {
-       "name": "tipo",
-       "type": "varchar(40)"
-      },
-      {
-       "name": "msgorigen",
-       "type": "varchar(240)"
-      },
-      {
-       "name": "ts",
-       "type": "datetime"
-      },
-      {
-       "name": "jcontenido",
-       "type": "json"
-      },
-      {
-       "name": "indexcita",
-       "type": "varchar(64)"
-      },
-      {
-       "name": "bactivo",
-       "type": "bool"
-      },
-      {
-       "name": "adjuntos",
-       "type": "json"
-      }
-     ]
-    },
-    {
-     "id": "der_canal.reaccion",
-     "name": "canal/reaccion",
-     "attributes": [
-      {
-       "name": "idmensaje",
-       "type": "varchar(64)",
-       "key": "PK"
-      },
-      {
-       "name": "de",
-       "type": "varchar(120)",
-       "key": "PK"
-      },
-      {
-       "name": "reaccion",
-       "type": "varchar(64)"
-      },
-      {
-       "name": "ts",
-       "type": "datetime"
-      }
-     ]
-    },
-    {
-     "id": "der_canal.adjunto",
-     "name": "canal/adjunto",
-     "attributes": [
-      {
-       "name": "idadjunto",
-       "type": "varchar(64)",
-       "key": "PK"
-      },
-      {
-       "name": "idmensaje",
-       "type": "varchar(64)"
-      },
-      {
-       "name": "nombre",
-       "type": "varchar(300)"
-      },
-      {
-       "name": "mime",
-       "type": "varchar(120)"
-      },
-      {
-       "name": "bytes",
-       "type": "int"
-      },
-      {
-       "name": "clave",
-       "type": "varchar(400)"
-      },
-      {
-       "name": "fhexpira",
-       "type": "datetime"
-      },
-      {
-       "name": "ts",
-       "type": "datetime"
-      }
-     ]
-    },
-    {
-     "id": "canal.canal",
-     "name": "canal",
-     "attributes": [
-      {
-       "name": "canal",
-       "type": "varchar(60)",
-       "key": "PK"
-      },
-      {
-       "name": "nombre",
-       "type": "varchar(120)"
-      },
-      {
-       "name": "descripcion",
-       "type": "varchar(300)"
-      },
-      {
-       "name": "ambito",
-       "type": "varchar(40)"
-      },
-      {
-       "name": "activo",
-       "type": "bool"
-      },
-      {
-       "name": "creado",
-       "type": "datetime"
-      },
-      {
-       "name": "creadoPor",
-       "type": "varchar(120)"
-      }
-     ]
-    },
-    {
-     "id": "canal.mensaje",
-     "name": "mensaje",
-     "attributes": [
-      {
-       "name": "idmensaje",
-       "type": "varchar(40)",
-       "key": "PK"
-      },
-      {
-       "name": "canal",
-       "type": "varchar(60)"
-      },
-      {
-       "name": "autor",
-       "type": "varchar(120)"
-      },
-      {
-       "name": "tipo",
-       "type": "varchar(30)"
-      },
-      {
-       "name": "texto",
-       "type": "text"
-      },
-      {
-       "name": "adjuntos",
-       "type": "json"
-      },
-      {
-       "name": "para",
-       "type": "json"
-      },
-      {
-       "name": "fhcre",
-       "type": "datetime"
-      },
-      {
-       "name": "fhmod",
-       "type": "datetime"
-      },
-      {
-       "name": "borrado",
-       "type": "bool"
-      },
-      {
-       "name": "caduca",
-       "type": "datetime"
-      },
-      {
-       "name": "jmeta",
-       "type": "json"
-      }
-     ]
-    },
-    {
-     "id": "canal.reaccion",
-     "name": "reaccion",
-     "attributes": [
-      {
-       "name": "idreaccion",
-       "type": "varchar(40)",
-       "key": "PK"
-      },
-      {
-       "name": "idmensaje",
-       "type": "varchar(40)"
-      },
-      {
-       "name": "bot",
-       "type": "varchar(120)"
-      },
-      {
-       "name": "emoji",
-       "type": "varchar(24)"
-      },
-      {
-       "name": "fhcre",
-       "type": "datetime"
-      }
-     ]
-    },
-    {
-     "id": "canal.presencia",
-     "name": "presencia",
-     "attributes": [
-      {
-       "name": "bot",
-       "type": "varchar(120)",
-       "key": "PK"
-      },
-      {
-       "name": "canal",
-       "type": "varchar(60)",
-       "key": "PK"
-      },
-      {
-       "name": "estado",
-       "type": "varchar(20)"
-      },
-      {
-       "name": "nodo",
-       "type": "varchar(60)"
-      },
-      {
-       "name": "fhconexion",
-       "type": "datetime"
-      },
-      {
-       "name": "fhultimo",
-       "type": "datetime"
-      }
-     ]
-    },
-    {
-     "id": "canal.adjunto",
-     "name": "adjunto",
-     "attributes": [
-      {
-       "name": "idadjunto",
-       "type": "varchar(40)",
-       "key": "PK"
-      },
-      {
-       "name": "nombre",
-       "type": "varchar(200)"
-      },
-      {
-       "name": "mime",
-       "type": "varchar(120)"
-      },
-      {
-       "name": "bytes",
-       "type": "int"
-      },
-      {
-       "name": "clave",
-       "type": "varchar(400)"
-      },
-      {
-       "name": "canal",
-       "type": "varchar(60)"
-      },
-      {
-       "name": "propietario",
-       "type": "varchar(120)"
-      },
-      {
-       "name": "fhcre",
-       "type": "datetime"
-      },
-      {
-       "name": "caduca",
-       "type": "datetime"
-      },
-      {
-       "name": "estado",
-       "type": "varchar(20)"
-      }
-     ]
-    },
-    {
-     "id": "canal.tunel",
-     "name": "tunel",
-     "attributes": [
-      {
-       "name": "idtunel",
-       "type": "varchar(64)",
-       "key": "PK"
-      },
-      {
-       "name": "hostname",
-       "type": "varchar(300)"
-      },
-      {
-       "name": "actualizado",
-       "type": "datetime"
-      }
-     ]
-    },
-    {
      "id": "pagos.intento",
      "name": "pagos_intento",
      "attributes": [
@@ -1438,7 +1105,7 @@
       },
       {
        "name": "banco",
-       "type": "varchar"
+       "type": "varchar(60)"
       },
       {
        "name": "proveedor",
@@ -2350,7 +2017,7 @@
     },
     {
      "id": "apps.app",
-     "name": "apps_app",
+     "name": "app",
      "attributes": [
       {
        "name": "iapp",
@@ -2530,69 +2197,59 @@
      "hue": 329
     },
     {
-     "id": "g_com_canal",
-     "name": "comunicación",
-     "hue": 16
-    },
-    {
-     "id": "g_com_canal_vps",
-     "name": "comunicación",
-     "hue": 63
-    },
-    {
      "id": "g_pag_pagos",
      "name": "pagos",
-     "hue": 110
+     "hue": 16
     },
     {
      "id": "g_ops_tks",
      "name": "operación y soporte",
-     "hue": 157
+     "hue": 63
     },
     {
      "id": "g_ops_errores",
      "name": "operación y soporte",
-     "hue": 204
+     "hue": 110
     },
     {
      "id": "g_ops_reportes",
      "name": "operación y soporte",
-     "hue": 251
+     "hue": 157
     },
     {
      "id": "g_ops_penalizaciones",
      "name": "operación y soporte",
-     "hue": 298
+     "hue": 204
     },
     {
      "id": "g_dat_archivos",
      "name": "datos",
-     "hue": 345
+     "hue": 251
     },
     {
      "id": "g_dat_embeddings",
      "name": "datos",
-     "hue": 32
+     "hue": 298
     },
     {
      "id": "g_dat_url",
      "name": "datos",
-     "hue": 79
+     "hue": 345
     },
     {
      "id": "g_dat_rag",
      "name": "datos",
-     "hue": 126
+     "hue": 32
     },
     {
      "id": "g_sis_apps",
      "name": "sistema",
-     "hue": 173
+     "hue": 79
     },
     {
      "id": "g_sis_voz",
      "name": "sistema",
-     "hue": 220
+     "hue": 126
     }
    ]
   }

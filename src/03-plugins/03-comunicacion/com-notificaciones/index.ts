@@ -28,11 +28,12 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/notificaciones.md
  */
-import { listar, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { listar, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type Aviso, type Bandeja, type CrearAvisoInput, type FiltroAvisos, type LeerInput, type Notificacion, type NotificarInput, type PaginaAvisos, type PreferenciaAviso, type PreferenciaInput, type PreferenciasAviso, type ResumenAvisos, type SuscribirInput, type SuscripcionPush, ZCrearAviso, ZDesuscribir, ZLeer, ZLeerAvisos, ZNotificar, ZPreferenciaAviso, ZSuscribir } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
+import { type Aviso, type Bandeja, type Bajas, type Borradas, type CrearAvisoInput, type FiltroAvisos, type LeerInput, type Marcadas, type NoLeidas, type Notificacion, type NotificarInput, type PaginaAvisos, type PreferenciaAviso, type PreferenciaInput, type PreferenciasAviso, type ResumenAvisos, type SuscribirInput, type SuscripcionPush, ZCrearAviso, ZDesuscribir, ZLeer, ZLeerAvisos, ZNotificar, ZPreferenciaAviso, ZSuscribir } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/lu.ts";
 
 /** La puerta de las entidades de notificaciones: no se publican por CRUD (el plugin las sirve por sus rutas). */
 const base = { exposed: false, administrable: false, security } as const;
@@ -40,6 +41,7 @@ const base = { exposed: false, administrable: false, security } as const;
 /** JSON transversal de notificaciones: las entidades `notificaciones`, `lecturas` y `suscripciones` y sus paths. */
 export const notificacionesPlugin: PluginDef = {
   name: "notificaciones",
+  mcp: { entidades: ["notificaciones", "lecturas", "suscripciones", "avisos", "preferencias"], acciones: [], procedimientos: ["bandeja", "leer", "notificar", "suscribir", "desuscribir", "avisos", "contadorAvisos", "resumenAvisos", "leerAvisos", "leerTodasAvisos", "crearAviso", "preferencias", "guardarPreferencia", "borrarPreferencia"] },
   entities: {
     notificaciones: {
       name: "notificaciones.notificacion",
@@ -50,17 +52,17 @@ export const notificacionesPlugin: PluginDef = {
       schema: {
         columns: {
           id: { type: "string", pk, length: 40, listar },
-          iusuario: { type: "string", length: 120, nullable: false, listar },
+          iusuario: { type: "string", length: 120, nonNullable, listar },
           iactor: { type: "string", length: 120 },
           actor: { type: "string", length: 120, listar },
-          titulo: { type: "string", length: 160, nullable: false, listar },
+          titulo: { type: "string", length: 160, nonNullable, listar },
           texto: { type: "text" },
           tipo: { type: "string", length: 40, default: "info", listar },
           enlace: { type: "string", length: 300 },
           tdespacio: { type: "string", length: 60 },
           iref: { type: "string", length: 120 },
           leida: { type: "datetime", listar },
-          fhcre: { type: "datetime", nullable: false, listar },
+          fhcre: { type: "datetime", nonNullable, listar },
         },
       },
     },
@@ -74,7 +76,7 @@ export const notificacionesPlugin: PluginDef = {
         columns: {
           inotificacion: { type: "string", pk, length: 40 },
           iusuario: { type: "string", pk, length: 120 },
-          fhcre: { type: "datetime", nullable: false },
+          fhcre: { type: "datetime", nonNullable },
         },
       },
     },
@@ -87,13 +89,13 @@ export const notificacionesPlugin: PluginDef = {
       schema: {
         columns: {
           id: { type: "string", pk, length: 64 },
-          iusuario: { type: "string", length: 120, nullable: false },
+          iusuario: { type: "string", length: 120, nonNullable },
           canal: { type: "string", enum: ["webpush", "fcm"], default: "webpush" },
-          endpoint: { type: "string", length: 1000, nullable: false },
+          endpoint: { type: "string", length: 1000, nonNullable },
           claves: { type: "json" },
           agente: { type: "string", length: 200 },
           activa: { type: "bool", default: true },
-          fhcre: { type: "datetime", nullable: false },
+          fhcre: { type: "datetime", nonNullable },
         },
       },
     },
@@ -108,17 +110,17 @@ export const notificacionesPlugin: PluginDef = {
       schema: {
         columns: {
           id: { type: "string", pk, length: 40, listar },
-          iusuario: { type: "string", length: 120, nullable: false },
+          iusuario: { type: "string", length: 120, nonNullable },
           iempresa: { type: "string", length: 120 },
           iapp: { type: "string", length: 120 },
           tipo: { type: "string", length: 40, default: "info", listar },
-          titulo: { type: "string", length: 160, nullable: false, listar },
+          titulo: { type: "string", length: 160, nonNullable, listar },
           cuerpo: { type: "text" },
           enlace: { type: "string", length: 500 },
           icono: { type: "string", length: 120 },
           prioridad: { type: "string", enum: ["baja", "normal", "alta"], default: "normal", listar },
           leida_en: { type: "datetime", listar },
-          creada_en: { type: "datetime", nullable: false, listar },
+          creada_en: { type: "datetime", nonNullable, listar },
           origen: { type: "string", enum: ["tiquete", "pago", "error", "mensaje", "sistema"], default: "sistema", listar, orden: 5 },
           datos: { type: "json" },
         },
@@ -134,12 +136,12 @@ export const notificacionesPlugin: PluginDef = {
       schema: {
         columns: {
           id: { type: "string", pk, length: 40, listar },
-          iusuario: { type: "string", length: 120, nullable: false, listar },
+          iusuario: { type: "string", length: 120, nonNullable, listar },
           iempresa: { type: "string", length: 120 },
-          canal: { type: "string", length: 40, nullable: false, listar },
+          canal: { type: "string", length: 40, nonNullable, listar },
           origenes: { type: "json", listar },
           bactivo: { type: "bool", default: true, listar },
-          fhcre: { type: "datetime", nullable: false },
+          fhcre: { type: "datetime", nonNullable },
           fhmod: { type: "datetime", listar },
         },
       },
@@ -166,8 +168,8 @@ export const notificacionesPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `POST notificaciones/leer`: marca leídas unas (`ids`) o todas (`todas: true`). */
-        leer(this: ClientPlugin, input: LeerInput): Promise<{ marcadas: number }> {
-          return this.call<{ marcadas: number }>("leer", input);
+        leer(this: ClientPlugin, input: LeerInput): Promise<Marcadas> {
+          return this.call<Marcadas>("leer", input);
         },
       },
     },
@@ -205,8 +207,8 @@ export const notificacionesPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `POST notificaciones/desuscribir`: da de baja la suscripción de ese `endpoint`. */
-        desuscribir(this: ClientPlugin, input: { endpoint: string }): Promise<{ bajas: number }> {
-          return this.call<{ bajas: number }>("desuscribir", input);
+        desuscribir(this: ClientPlugin, input: { endpoint: string }): Promise<Bajas> {
+          return this.call<Bajas>("desuscribir", input);
         },
       },
     },
@@ -237,8 +239,8 @@ export const notificacionesPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `GET notificaciones/avisos/contador`: cuántas no leídas tiene la sesión. */
-        contadorAvisos(this: ClientPlugin): Promise<{ noLeidas: number }> {
-          return this.call<{ noLeidas: number }>("contadorAvisos");
+        contadorAvisos(this: ClientPlugin): Promise<NoLeidas> {
+          return this.call<NoLeidas>("contadorAvisos");
         },
       },
     },
@@ -262,8 +264,8 @@ export const notificacionesPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `POST notificaciones/avisos/leer`: marca leídos unos avisos (`ids`). */
-        leerAvisos(this: ClientPlugin, input: { ids: string[] }): Promise<{ marcadas: number }> {
-          return this.call<{ marcadas: number }>("leerAvisos", input);
+        leerAvisos(this: ClientPlugin, input: { ids: string[] }): Promise<Marcadas> {
+          return this.call<Marcadas>("leerAvisos", input);
         },
       },
     },
@@ -274,8 +276,8 @@ export const notificacionesPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `POST notificaciones/avisos/leer-todas`: marca leídos todos los avisos de la sesión. */
-        leerTodasAvisos(this: ClientPlugin): Promise<{ marcadas: number }> {
-          return this.call<{ marcadas: number }>("leerTodasAvisos", {});
+        leerTodasAvisos(this: ClientPlugin): Promise<Marcadas> {
+          return this.call<Marcadas>("leerTodasAvisos", {});
         },
       },
     },
@@ -324,8 +326,8 @@ export const notificacionesPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `DELETE notificaciones/preferencias/{canal}`: borra la preferencia de un canal. */
-        borrarPreferencia(this: ClientPlugin, canal: string): Promise<{ borradas: number }> {
-          return this.call<{ borradas: number }>("borrarPreferencia", {}, { canal });
+        borrarPreferencia(this: ClientPlugin, canal: string): Promise<Borradas> {
+          return this.call<Borradas>("borrarPreferencia", {}, { canal });
         },
       },
     },

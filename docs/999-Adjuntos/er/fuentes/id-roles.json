@@ -13,7 +13,7 @@
    "entities": [
     {
      "id": "roles.global",
-     "name": "roles_global",
+     "name": "roles/global",
      "attributes": [
       {
        "name": "iusuario",
@@ -33,7 +33,7 @@
     },
     {
      "id": "roles.app",
-     "name": "roles_app",
+     "name": "roles/app",
      "attributes": [
       {
        "name": "iusuario",

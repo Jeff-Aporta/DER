@@ -20,16 +20,19 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md
  */
-import { administrable, exposed, listar, pk, pks, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable, exposed, listar, nonNullable, pk, pks, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { COLUMNAS_ESPACIO, COLUMNAS_MENSAJE } from "@Jeff-Aporta/DER/src/03-plugins/00-common/social.ts";
 import { type Adjunto, type EditarMensajeInput, type Mensaje, type MensajeNodo, type PaginaMensajes, type PublicarMensajeInput, ZEditarMensaje, ZPublicarMensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/lu.ts";
 
 /** JSON transversal de mensajes: la entidad `mensajes` (con su hilo) y la de `adjuntos` (fichas de R2). */
 export const mensajesPlugin: PluginDef = {
   name: "mensajes",
+  /** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): leer y crear (no editar ni borrar). */
+  mcp: { entidades: ["mensajes", "adjuntos"], acciones: ["listar", "ver", "crear"], procedimientos: ["publicar", "raices", "respuestas", "hilo", "registrarAdjunto"] },
   entities: {
     mensajes: {
       name: "mensajes.mensaje",
@@ -123,7 +126,7 @@ export const mensajesPlugin: PluginDef = {
       schema: {
         columns: {
           iadjunto: { type: "string", pk, length: 64, listar },
-          nombre: { type: "string", length: 300, nullable: false, listar },
+          nombre: { type: "string", length: 300, nonNullable, listar },
           mime: { type: "string", length: 120, listar },
           bytes: { type: "int", listar },
           clave: { type: "string", length: 400 },
