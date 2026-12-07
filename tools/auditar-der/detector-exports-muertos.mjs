@@ -1,6 +1,6 @@
 /**
- * Detector `exports-muertos`: un `export` que nadie importa (ni dentro de DER, ni en los consumidores de
- * `D:/VPS` —muestralo-api y demás) es código muerto.
+ * Detector `exports-muertos`: un `export` que nadie importa (ni dentro de DER, ni en los repos consumidores
+ * hermanos —muestralo-api y demás—) es código muerto.
  *
  * Se cruzan los `export` declarados con los identificadores que aparecen en código (no en comentarios) en:
  *  - el propio repo DER (todo el repo, incluidas las pruebas),
