@@ -4,7 +4,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
  */
 import { z } from "zod";
-import type { BaseCtx } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { BaseCtx, ConMimeArchivo, ConNombre } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
 
 /** Extensiones ejecutables que nunca se aceptan. */
@@ -26,11 +26,11 @@ export const ZMoverInput = z.strictObject({ icarpeta: z.number().int().positive(
 export type MoverInput = z.infer<typeof ZMoverInput>;
 
 /** Fila de carpeta. */
-export type Carpeta = SelloAuditoria & { icarpeta: number; ipadre: number | null; nombre: string; ruta: string };
+export type Carpeta = SelloAuditoria & ConNombre & { icarpeta: number; ipadre: number | null; ruta: string };
 /** Fila de archivo; `origin` + `idorigin` lo relacionan con una fila de cualquier otra tabla. */
-export type Archivo = SelloAuditoria & { iarchivo: number; icarpeta: number | null; nombre: string; clave: string; mime: string; bytes: number; ancho: number | null; alto: number | null; duracion: number | null; origin: string | null; idorigin: string | null };
+export type Archivo = SelloAuditoria & ConNombre & ConMimeArchivo & { iarchivo: number; icarpeta: number | null; clave: string; bytes: number; ancho: number | null; alto: number | null; duracion: number | null; origin: string | null; idorigin: string | null };
 /** Archivo como lo ve un cliente: con su URL firmada. */
-export type ArchivoPublico = { iarchivo: number; nombre: string; mime: string; bytes: number; ancho: number | null; alto: number | null; duracion: number | null; origin: string | null; idorigin: string | null; url: string; expira: string };
+export type ArchivoPublico = ConNombre & ConMimeArchivo & { iarchivo: number; bytes: number; ancho: number | null; alto: number | null; duracion: number | null; origin: string | null; idorigin: string | null; url: string; expira: string };
 /** Contenido de una carpeta (raíz si `carpeta` es null), lista para pintar un explorador. */
 export type ArbolArchivos = { carpeta: Carpeta | null; carpetas: Carpeta[]; archivos: ArchivoPublico[] };
 /** Opciones de la subida desde el cliente; cualquier otra clave viaja en la query. */
@@ -38,12 +38,12 @@ export type SubirOpciones = { nombre?: string | undefined; icarpeta?: number | u
 /** Objeto bajado del almacén. */
 export type ObjetoAlmacen = { cuerpo: BodyInit | null; mime?: string | undefined; bytes?: number | undefined };
 /** Contrato del almacén: lo implementa el consumidor con el servicio que use. */
-export type AlmacenArchivos = { subir(clave: string, bytes: Uint8Array, meta: { mime: string; nombre: string }): Promise<void>; bajar(clave: string): Promise<ObjetoAlmacen | null>; borrar(clave: string): Promise<void> };
+export type AlmacenArchivos = { subir(clave: string, bytes: Uint8Array, meta: ConNombre & ConMimeArchivo): Promise<void>; bajar(clave: string): Promise<ObjetoAlmacen | null>; borrar(clave: string): Promise<void> };
 /** Lo que se guarda desde el servidor con la op `guardar`. */
 export type DatosGuardar = { bytes: Uint8Array; nombre: string; mime: string; icarpeta?: number | null | undefined; origin?: string | null | undefined; idorigin?: string | null | undefined; ancho?: number | null | undefined; alto?: number | null | undefined; duracion?: number | null | undefined; prefijo?: string | undefined; extras?: Record<string, unknown> | undefined; apporigin?: string | null | undefined; pagina?: string | null | undefined; ip?: string | null | undefined; maxBytes?: number | undefined };
 /** Política del consumidor: quién sube y ve qué, y columnas propias. Todo opcional: sin ella hace falta sesión y se ve lo propio o lo sin dueño. */
 export type PoliticaArchivos = { limiteBytes?(ctx: BaseCtx): Promise<number> | number; alSubir?(q: SubirQuery, ctx: BaseCtx): Promise<{ prefijo?: string; extras?: Record<string, unknown> } | void> | { prefijo?: string; extras?: Record<string, unknown> } | void; puedeVer?(a: Archivo, ctx: BaseCtx): Promise<boolean> | boolean };
 /** Metadatos que se guardan al lado del objeto en el almacen en disco. */
-export type MetaDisco = { expira: number; mime: string; nombre: string; bytes: number };
+export type MetaDisco = ConNombre & ConMimeArchivo & { expira: number; bytes: number };
 /** Opciones del almacen en disco: vida de los ficheros y reloj inyectable. */
 export type OpcionesDisco = { ttlSeg?: number | undefined; ahora?: (() => number) | undefined };

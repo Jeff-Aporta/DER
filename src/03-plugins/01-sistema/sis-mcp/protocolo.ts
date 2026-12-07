@@ -14,7 +14,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
 import type { IrregularPath, McpHerramientaPlugin, McpPluginDef, McpRecursoPlugin, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { ZMcpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { JSON_SCHEMA_DRAFT, ZMcpPluginDef, esquemaObjeto } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { columnZod } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
@@ -83,7 +83,7 @@ function parametrosDe(ruta: string): string[] {
 function jsonDe(props: Record<string, z.ZodType>, requeridos: string[]): McpEsquema {
   try {
     const esquema = z.toJSONSchema(z.object(props), { unrepresentable: "any" }) as unknown as McpEsquema;
-    return { ...esquema, $schema: "https://json-schema.org/draft/2020-12/schema", required: requeridos };
+    return { ...esquema, $schema: JSON_SCHEMA_DRAFT, required: requeridos };
   } catch {
     const properties: Record<string, McpEsquema> = {};
     for (const [nombre, molde] of Object.entries(props)) {
@@ -93,27 +93,22 @@ function jsonDe(props: Record<string, z.ZodType>, requeridos: string[]): McpEsqu
         properties[nombre] = {};
       }
     }
-    return { $schema: "https://json-schema.org/draft/2020-12/schema", type: "object", properties, required: requeridos };
+    return esquemaObjeto(properties, requeridos);
   }
 }
 
 /** El JSON Schema de la entrada de una herramienta de entidad (lo que el modelo puede mandar). */
 export function esquemaEntidad(ctrl: ServerController<any>, modo: "listar" | "consultar" | "clave" | "crear" | "editar"): McpEsquema {
   if (modo === "listar") {
-    return { $schema: "https://json-schema.org/draft/2020-12/schema", type: "object", properties: {}, required: [] };
+    return esquemaObjeto();
   }
   if (modo === "consultar") {
-    return {
-      $schema: "https://json-schema.org/draft/2020-12/schema",
-      type: "object",
-      properties: {
-        where: { type: "object", description: "Filtros por campo (los de la consulta del API)." },
-        orderBy: { type: "array", items: { type: "string" }, description: "Orden por campo; antepon «-» para descendente." },
-        page: { type: "integer", minimum: 1, description: "Pagina (desde 1)." },
-        pageSize: { type: "integer", minimum: 1, description: "Cuantos registros por pagina." },
-      },
-      required: [],
-    };
+    return esquemaObjeto({
+      where: { type: "object", description: "Filtros por campo (los de la consulta del API)." },
+      orderBy: { type: "array", items: { type: "string" }, description: "Orden por campo; antepon «-» para descendente." },
+      page: { type: "integer", minimum: 1, description: "Pagina (desde 1)." },
+      pageSize: { type: "integer", minimum: 1, description: "Cuantos registros por pagina." },
+    });
   }
   const props: Record<string, z.ZodType> = {};
   const requeridos: string[] = [];
@@ -300,7 +295,7 @@ function esquemaDePath(molde: z.ZodType | undefined, parametros: string[]): McpE
     try {
       const forma = z.object(props).merge(molde as z.ZodObject);
       const esquema = z.toJSONSchema(forma, { unrepresentable: "any" }) as unknown as McpEsquema;
-      return { ...esquema, $schema: "https://json-schema.org/draft/2020-12/schema" };
+      return { ...esquema, $schema: JSON_SCHEMA_DRAFT };
     } catch {
       return jsonDe(props, requeridos);
     }
@@ -358,7 +353,7 @@ export function herramientasPropias(cfg: McpConfig, servicios: Record<string, un
         name: nombreMcp(h.nombre),
         title: h.titulo,
         description: h.descripcion ?? `Herramienta «${h.nombre}» de la aplicacion.`,
-        inputSchema: h.entrada ?? { $schema: "https://json-schema.org/draft/2020-12/schema", type: "object", properties: {}, required: [] },
+        inputSchema: h.entrada ?? esquemaObjeto(),
         ...(h.salida ? { outputSchema: h.salida } : {}),
         annotations: h.anotaciones ?? { title: h.titulo, readOnlyHint: h.soloLectura ?? false, openWorldHint: false },
       },
@@ -434,7 +429,7 @@ function herramientaPropia(plugin: Router["plugins"][number] | null, h: McpHerra
       name: nombre,
       title: h.nombre,
       description: h.descripcion ?? `Herramienta «${h.nombre}»${plugin ? ` del plugin «${plugin.name}»` : ""}.`,
-      inputSchema: { $schema: "https://json-schema.org/draft/2020-12/schema", type: "object", properties: {}, required: [], ...(h.entrada ?? {}) },
+      inputSchema: { ...esquemaObjeto(), ...(h.entrada ?? {}) },
       annotations: { title: h.nombre, readOnlyHint: lectura, destructiveHint: !lectura, openWorldHint: false },
     },
     plugin: plugin?.name ?? null,

@@ -13,6 +13,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
 import type { ColumnDef, EntityDef, PojoOf, RelationDef, Schema } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { JSON_SCHEMA_DRAFT } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { defineEntity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { controllerRouteSpecs, routeId } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
@@ -26,7 +27,7 @@ export const ACCION_REGISTRO = "MCP:/entidades";
 
 /** El JSON Schema de la entrada de `entidades_registrar` (lo que lee el modelo). */
 const ESQUEMA_REGISTRO = {
-  $schema: "https://json-schema.org/draft/2020-12/schema",
+  $schema: JSON_SCHEMA_DRAFT,
   type: "object",
   properties: {
     entidades: {

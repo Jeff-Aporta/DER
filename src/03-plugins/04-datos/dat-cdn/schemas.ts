@@ -8,6 +8,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cdn.md
  */
+import type { ConMimeArchivo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { z } from "zod";
 
 /** Una carpeta que se expone: `ruta` (donde está) y, si se quiere, el `prefijo` con el que se sirve. */
@@ -23,7 +24,7 @@ export type ServiciosCdn = { prefijo?: ((carpeta: CarpetaCdn) => string) | undef
 export type ConfigCdn = { carpetas?: CarpetaCdn[] | undefined; ttlSeg?: number | undefined; basePublica?: string | undefined; token?: string | undefined };
 
 /** Un archivo servido: lo que el servidor contesta (y lo que el cliente puede pedir). */
-export type ArchivoCdn = { prefijo: string; ruta: string; bytes: number; mime: string; etag: string };
+export type ArchivoCdn = ConMimeArchivo & { prefijo: string; ruta: string; bytes: number; etag: string };
 
 /** Zod de una carpeta expuesta. */
 export const ZCarpetaCdn = z.strictObject({ ruta: z.string().trim().min(1).max(400), prefijo: z.string().trim().min(1).max(120).optional(), nombre: z.string().trim().min(1).max(120).optional() });

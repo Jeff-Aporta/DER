@@ -12,10 +12,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/contratos.md
  */
+import type { EsquemaJson } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { z } from "zod";
 
 /** Un JSON Schema (draft 2020-12) como el que produce `z.toJSONSchema` (zod 4). */
-export type JsonSchema = { type?: string | undefined; properties?: Record<string, JsonSchema> | undefined; required?: string[] | undefined; [k: string]: unknown };
+export type JsonSchema = EsquemaJson;
 
 /** El JSON Schema que acepta `z.fromJSONSchema` (el tipo de Zod). */
 export type JsonSchemaZod = Parameters<typeof z.fromJSONSchema>[0];

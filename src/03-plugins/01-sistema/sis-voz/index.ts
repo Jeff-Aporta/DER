@@ -5,7 +5,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md
  */
 import { administrable, exposed, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
-import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { AppConfig, ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { type GuardarVoz, type Sintetizar, type VozApp, ZGuardarVoz, ZSintetizar } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
@@ -62,8 +62,8 @@ export const vozPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** §GET voz/config?iapp=§: la voz de esa app (o la de por defecto). */
-        config(this: ClientPlugin, query: { iapp: string }): Promise<{ iapp: string; config: VozApp }> {
-          return this.call<{ iapp: string; config: VozApp }>("config", query);
+        config(this: ClientPlugin, query: { iapp: string }): Promise<AppConfig<VozApp>> {
+          return this.call<AppConfig<VozApp>>("config", query);
         },
       },
     },
@@ -75,8 +75,8 @@ export const vozPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** §POST voz/config§: cambia la voz de una app (motor, voz, perfil, idioma, tono, activa). */
-        guardarConfig(this: ClientPlugin, input: GuardarVoz): Promise<{ iapp: string; config: VozApp }> {
-          return this.call<{ iapp: string; config: VozApp }>("guardarConfig", input);
+        guardarConfig(this: ClientPlugin, input: GuardarVoz): Promise<AppConfig<VozApp>> {
+          return this.call<AppConfig<VozApp>>("guardarConfig", input);
         },
       },
     },

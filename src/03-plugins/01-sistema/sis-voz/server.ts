@@ -16,6 +16,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md
  */
 import { HttpError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import type { AppConfig } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { z } from "zod";
 import type { ExtraRouteInput, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
@@ -144,14 +145,14 @@ export const vozServer: ServerPluginDef = Obj.insert(vozPlugin, {
   },
   irregularPaths: {
     config: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput) {
+      async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<AppConfig<VozApp>> {
         const iapp = i.query.get("iapp") ?? "";
         if (!iapp) throw new ValidationError("Falta iapp");
         return { iapp, config: await this["configDe"]!(iapp) };
       },
     },
     guardarConfig: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput) {
+      async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<AppConfig<VozApp>> {
         const d = validado<GuardarVoz>(ZGuardarVoz, i.body);
         const { iapp, ...cambios } = d;
         return { iapp, config: await this["configurar"]!(iapp, cambios) };

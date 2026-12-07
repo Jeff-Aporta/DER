@@ -5,11 +5,12 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/canal.md
  */
+import type { ConNombre } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { z } from "zod";
 import { TIPOS_MENSAJE } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-canal-vps/protocolo.ts";
 
 /** Un canal donde se habla los bots (se crea al vuelo). */
-export type Canal = { canal: string; nombre: string; descripcion: string | null; ambito: string | null; activo: boolean; creado: Date | null; creadoPor: string | null; };
+export type Canal = ConNombre & { canal: string; descripcion: string | null; ambito: string | null; activo: boolean; creado: Date | null; creadoPor: string | null; };
 
 /** Un mensaje publicado en un canal. */
 export type Mensaje = { idmensaje: string; canal: string; autor: string; tipo: string; texto: string | null; adjuntos: unknown; para: unknown; fhcre: Date | null; fhmod: Date | null; borrado: boolean; caduca: Date | null; jmeta: unknown; };
@@ -76,7 +77,7 @@ export const ZTunel = z.strictObject({
  * - `bytes`: Cuantos bytes tiene.
  * - `caduca`: Cuando caduca (ISO).
  */
-export type MetadatosFichero = { propietario: string; canal: string; nombre: string; mime: string; bytes: number; caduca: string; };
+export type MetadatosFichero = ConNombre & { propietario: string; canal: string; mime: string; bytes: number; caduca: string; };
 
 /**
  * Lo que el servicio da al plugin para guardar los ficheros (el disco del VPS).

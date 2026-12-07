@@ -4,7 +4,7 @@
  * Aquí no hay lógica, sólo tipos (uno por línea), constantes de contrato y schemas Zod.
  * Los tipos propios del servidor que dependen de Kysely viven en `02-controllers/server/schemas.ts`.
  *
- * Secciones: columnas · pojo · query · entidad · seguridad · controller · client · plugins · sse · zod · diagramas
+ * Secciones: columnas · tipos base · json schema · pojo · query · entidad · seguridad · controller · client · plugins · sse · zod · diagramas
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
@@ -69,6 +69,47 @@ export type FilaAutor = { iusuario: string };
 export type FilaOrigen = { origin: string | null; idorigin: string | null };
 /** La fila de un evento (el rastro): qué pasó, de qué estado a qué estado, con qué datos y cuándo. */
 export type FilaEvento<S = string> = FilaId & FilaCreada & { clase: string; estadoAnterior: S | null; estado: S | null; datos: unknown };
+
+// ===================================================================================== tipos base
+
+/**
+ * TIPOS BASE: las FORMAS que se repiten en varios plugins. Un tipo que ya existe NO se re-declara:
+ * se hereda con `&` (tipos base + herencia), así la forma vive en un único sitio.
+ */
+
+/** Lo que tiene nombre. */
+export type ConNombre = { nombre: string };
+/** Lo que tiene nombre en inglés (el contrato del protocolo MCP). */
+export type ConNombreEn = { name: string };
+/** Lo que se identifica por una URI. */
+export type ConUri = { uri: string };
+/** Lo que tiene título y descripción (opcionales). */
+export type ConTitulo = { title?: string | undefined; description?: string | undefined };
+/** Lo que tiene título y descripción en español (las declaraciones propias del consumidor). */
+export type ConTituloEs = { titulo?: string | undefined; descripcion?: string | undefined };
+/** Lo que declara su tipo MIME (el nombre del contrato MCP). */
+export type ConMime = { mimeType?: string | undefined };
+/** Lo que guarda el tipo MIME de un fichero (los plugins que almacenan adjuntos). */
+export type ConMimeArchivo = { mime: string };
+/** La referencia a una entidad: el espacio (el tipo de contexto) y el id de esa entidad. */
+export type RefDespacio = { tdespacio: string; iref: string };
+/** Zod de la referencia a una entidad (el espacio y su id). */
+export const ZRefDespacio = z.strictObject({ tdespacio: z.string().min(1).max(60), iref: z.string().min(1).max(120) });
+/** La configuración que aplica a una app: su id y su configuración. */
+export type AppConfig<T = unknown> = { iapp: string; config: T };
+
+// ===================================================================================== json schema
+
+/** El draft de JSON Schema que publica el API (el que entiende un modelo). */
+export const JSON_SCHEMA_DRAFT = "https://json-schema.org/draft/2020-12/schema" as const;
+
+/** Un JSON Schema (draft 2020-12). */
+export type EsquemaJson = { type?: string | undefined; properties?: Record<string, EsquemaJson> | undefined; required?: string[] | undefined; [k: string]: unknown };
+
+/** Un JSON Schema de objeto: sus propiedades y las requeridas (con el `$schema` del draft de DER). */
+export function esquemaObjeto(properties: Record<string, EsquemaJson> = {}, required: string[] = []): EsquemaJson {
+  return { $schema: JSON_SCHEMA_DRAFT, type: "object", properties, required };
+}
 
 // ===================================================================================== pojo
 

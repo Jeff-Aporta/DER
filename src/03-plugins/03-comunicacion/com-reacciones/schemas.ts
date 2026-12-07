@@ -7,16 +7,18 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reacciones.md
  */
 import { z } from "zod";
+import type { RefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { ZRefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Reaccion } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
 
 /** Fila de una reacción. */
-export type ReaccionFila = { tdespacio: string; iref: string; iusuario: string; reaccion: Reaccion };
+export type ReaccionFila = RefDespacio & { iusuario: string; reaccion: Reaccion };
 
 /** Datos para reaccionar (o cambiar la reacción) sobre una entidad. */
-export type ReaccionarInput = { tdespacio: string; iref: string; reaccion: string };
+export type ReaccionarInput = RefDespacio & { reaccion: string };
 
 /** Zod de la reacción sobre una entidad. */
-export const ZReaccionar = z.strictObject({ tdespacio: z.string().min(1).max(60), iref: z.string().min(1).max(120), reaccion: z.string().min(1).max(64) });
+export const ZReaccionar = ZRefDespacio.extend({ reaccion: z.string().min(1).max(64) });
 
 /** Resumen de una entidad: total, cuántas por reacción y la de quien consulta (o null). */
 export type ResumenReacciones = { total: number; porReaccion: Record<string, number>; mia: string | null };

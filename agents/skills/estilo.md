@@ -28,6 +28,8 @@ aliases: [estilo]
 - **Lo que vale `false` no se escribe** si el defecto del sistema es `false`; sólo si el defecto es `true` (p. ej. `nullable: false`). `nullable: true` no se escribe nunca: es el defecto.
 - **El listado lo marca cada columna** con `listar` (no hay `listColumns`): orden = orden de declaración; `orden` (posición, desde 1) sólo donde haga falta mover una columna.
 - **Tipos base**: lo que se repite (id, fechas, empresa, autor, origen, evento) se hereda de los tipos base de `src/00-common/schemas.ts` (`FilaId`, `FilaCreada`, `FilaFechas`, `FilaEmpresa`, `FilaAutor`, `FilaOrigen`, `FilaEvento<S>`) con `type X = Base & { … }` en una línea.
+- **Tipos base de las formas**: lo que se repite en los CONTRATOS (`nombre`, `uri`, `title`/`description`, `mime`, `tdespacio`+`iref`, `iapp`+`config`) se hereda igual (`ConNombre`, `ConNombreEn`, `ConUri`, `ConTitulo`, `ConTituloEs`, `ConMime`, `ConMimeArchivo`, `RefDespacio`, `AppConfig<T>`): un tipo que ya existe NO se re-declara.
+- **JSON Schema**: el `$schema` sale de la constante `JSON_SCHEMA_DRAFT` y el objeto se arma con `esquemaObjeto(props, requeridos)` de `src/00-common/schemas.ts`: el literal `"https://json-schema.org/draft/2020-12/schema"` no se escribe en ninguna parte.
 - POJOs indirectos (`controller.pojo`, `registry.pojo`); nunca exportar clases desde un plugin.
 - Capas hacia abajo (`00-common ← 01-objects ← 02-controllers ← 03-plugins`), client ⟂ server, dependencias por archivo.
 

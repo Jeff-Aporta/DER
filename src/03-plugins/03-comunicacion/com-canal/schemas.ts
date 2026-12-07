@@ -4,6 +4,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/canal.md
  */
 import { z } from "zod";
+import type { ConMimeArchivo, ConNombre } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Configuración del canal: vida predeterminada de los adjuntos (72 horas). */
 export type CanalConfig = { ttlAdjuntosSeg: number };
@@ -16,7 +17,7 @@ export type MensajeCanal = { idmensaje: string; canal: string; hilo: string | nu
 /** Reacción de un bot a un mensaje. */
 export type ReaccionCanal = { idmensaje: string; de: string; reaccion: string; ts: Date };
 /** Ficha de un adjunto almacenado en R2. */
-export type AdjuntoCanal = { idadjunto: string; idmensaje: string | null; nombre: string; mime: string; bytes: number; clave: string; fhexpira: Date; ts: Date };
+export type AdjuntoCanal = ConNombre & ConMimeArchivo & { idadjunto: string; idmensaje: string | null; bytes: number; clave: string; fhexpira: Date; ts: Date };
 /** Entrada para publicar un mensaje. */
 export type PublicarCanalInput = { canal: string; hilo?: string | null | undefined; texto: string; tipo?: string | undefined; msgorigen?: string | null | undefined; ts?: string | undefined; indexcita?: string | null | undefined; adjuntos?: string[] | undefined; de?: string | null | undefined };
 /** Entrada para editar un mensaje (agrega una versión). */

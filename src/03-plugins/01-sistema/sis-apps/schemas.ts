@@ -9,7 +9,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md
  */
 import { z } from "zod";
-import type { FilaCreada, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { ConNombre, FilaCreada, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Modos de app: el modo decide plantilla, textos y flujo (`restaurante` y `tienda` = productos con carrito; `hotel`, `barberia` y `salon` = servicios con reserva). */
 export const MODOS_APP = ["restaurante", "tienda", "hotel", "barberia", "salon"] as const;
@@ -21,7 +21,7 @@ export type ModoApp = (typeof MODOS_APP)[number];
 export type MarcaApp = { colores?: string[] | undefined; logo?: string | null | undefined; favicon?: string | null | undefined };
 
 /** Una app: la instancia de negocio con su modo, su marca y su empresa (la del CRM que la administra). */
-export type App = FilaCreada & { iapp: string; nombre: string; modo: ModoApp; iempresa: string | null; bdemo: boolean; servidor: string | null; marca: MarcaApp | null; soporte_wa: boolean; contacto_wa: string | null };
+export type App = FilaCreada & ConNombre & { iapp: string; modo: ModoApp; iempresa: string | null; bdemo: boolean; servidor: string | null; marca: MarcaApp | null; soporte_wa: boolean; contacto_wa: string | null };
 
 /** La app PUBLICA: lo que el front puede ver (nada de datos internos: ni `iempresa`, ni `bdemo`, ni `fhcre`). */
 export type AppPublica = { nombre: string; modo: ModoApp; marca: MarcaApp | null; servidor: string | null; contacto_wa: string | null };

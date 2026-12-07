@@ -5,17 +5,18 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/calificaciones.md
  */
-import { z } from "zod";
+import type { RefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { ZRefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { type ValorCalificacion, ZValorCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
 
 /** Fila de una calificación. */
-export type Calificacion = { tdespacio: string; iref: string; iusuario: string; valor: ValorCalificacion };
+export type Calificacion = RefDespacio & { iusuario: string; valor: ValorCalificacion };
 
 /** Datos para calificar (o recalificar) una entidad. */
-export type CalificarInput = { tdespacio: string; iref: string; valor: number };
+export type CalificarInput = RefDespacio & { valor: number };
 
 /** Zod de la calificación de una entidad. */
-export const ZCalificar = z.strictObject({ tdespacio: z.string().min(1).max(60), iref: z.string().min(1).max(120), valor: ZValorCalificacion });
+export const ZCalificar = ZRefDespacio.extend({ valor: ZValorCalificacion });
 
 /** Resumen de una entidad: cuántos calificaron, el promedio y la de quien consulta (o null). */
 export type ResumenCalificaciones = { total: number; promedio: number | null; mia: number | null };

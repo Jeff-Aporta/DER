@@ -5,6 +5,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { z } from "zod";
+import type { ConMimeArchivo, ConNombre } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Qué es el dueño de una fila. */
 export type TipoPropietario = "usuario" | "pagina" | "ninguno";
@@ -38,8 +39,6 @@ export type ParteEntrada = { type: "input_text"; text: string } | { type: "input
 export type MensajeEntrada = { role: "user"; content: ParteEntrada[] };
 // ===================================================================================== social (mensajes, calificaciones, reacciones)
 
-/** Referencia a la entidad que se comenta, califica o reacciona: el espacio y el id de esa entidad. */
-export type EspacioRef = { tdespacio: string; iref: string };
 /** Índice de un mensaje dentro de su hilo: §x§, §x.y§, §x.y.z§… (el número de niveles no tiene límite). */
 export type IndiceMensaje = string;
 /** Una versión del contenido de un mensaje: el texto, cuándo se escribió y sus adjuntos. */
@@ -106,11 +105,11 @@ export type R2BucketLike = { put(key: string, value: Uint8Array, options?: R2Put
 /** Opciones del almacén R2: vida, prefijo y reloj (ms). */
 export type R2Opciones = { ttlSeg?: number; prefix?: string; now?: () => number };
 /** Ficha de un objeto subido a R2. */
-export type R2Descriptor = { clave: string; bytes: number; mime: string; expira: string };
+export type R2Descriptor = ConMimeArchivo & { clave: string; bytes: number; expira: string };
 /** Resultado de purgar objetos vencidos. */
 export type R2PurgeResult = { escaneados: number; borrados: number };
 /** Almacén R2 compatible con el contrato de archivos de DER. */
-export type R2Almacen = { subir(clave: string, bytes: Uint8Array, meta: { mime: string; nombre: string }): Promise<void>; subirConCaducidad(clave: string, bytes: Uint8Array, meta: { mime: string; nombre: string; ttlSeg?: number }): Promise<R2Descriptor>; bajar(clave: string): Promise<{ cuerpo: BodyInit | null; mime?: string; bytes?: number } | null>; borrar(clave: string): Promise<void>; purgarVencidos(): Promise<R2PurgeResult> };
+export type R2Almacen = { subir(clave: string, bytes: Uint8Array, meta: ConNombre & ConMimeArchivo): Promise<void>; subirConCaducidad(clave: string, bytes: Uint8Array, meta: ConNombre & ConMimeArchivo & { ttlSeg?: number }): Promise<R2Descriptor>; bajar(clave: string): Promise<{ cuerpo: BodyInit | null; mime?: string; bytes?: number } | null>; borrar(clave: string): Promise<void>; purgarVencidos(): Promise<R2PurgeResult> };
 
 /** Host que dispara las tareas programadas: `deno` (VPS, `Deno.cron`), `cloudflare` (cron triggers), `azure` (temporizadores) o `manual` (pruebas). */
 export type HostTareas = "deno" | "cloudflare" | "azure" | "manual";

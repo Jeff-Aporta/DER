@@ -17,30 +17,30 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
-import type { McpHerramientaPlugin, McpPluginDef, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { ConMime, ConNombre, ConNombreEn, ConTitulo, ConTituloEs, ConUri, EsquemaJson, McpCtxPlugin, McpHerramientaPlugin, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ZMcpHerramientaPlugin, ZMcpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { z } from "zod";
 
 /** Un JSON Schema (draft 2020-12) como el que produce `z.toJSONSchema` (zod 4). */
-export type McpEsquema = { type?: string | undefined; properties?: Record<string, McpEsquema> | undefined; required?: string[] | undefined; [k: string]: unknown };
+export type McpEsquema = EsquemaJson;
 
 /** Las pistas de una herramienta (lo que el modelo lee para decidir si la llama). */
-export type McpAnotaciones = { title?: string | undefined; readOnlyHint?: boolean | undefined; destructiveHint?: boolean | undefined; idempotentHint?: boolean | undefined; openWorldHint?: boolean | undefined };
+export type McpAnotaciones = ConTitulo & { readOnlyHint?: boolean | undefined; destructiveHint?: boolean | undefined; idempotentHint?: boolean | undefined; openWorldHint?: boolean | undefined };
 
 /** Una herramienta MCP: su nombre, su descripcion y el esquema de su entrada. */
-export type McpHerramienta = { name: string; title?: string | undefined; description?: string | undefined; inputSchema: McpEsquema; outputSchema?: McpEsquema | undefined; annotations?: McpAnotaciones | undefined };
+export type McpHerramienta = ConNombreEn & ConTitulo & { inputSchema: McpEsquema; outputSchema?: McpEsquema | undefined; annotations?: McpAnotaciones | undefined };
 
 /** Un recurso MCP: una URI, su nombre y su tipo de contenido. */
-export type McpRecurso = { uri: string; name: string; title?: string | undefined; description?: string | undefined; mimeType?: string | undefined };
+export type McpRecurso = ConNombreEn & ConUri & ConTitulo & ConMime;
 
 /** El contenido de un recurso (la parte que se lee). */
-export type McpContenido = { uri: string; mimeType?: string | undefined; text?: string | undefined };
+export type McpContenido = ConUri & ConMime & { text?: string | undefined };
 
 /** Un argumento de un prompt (con su descripcion y si es obligatorio). */
-export type McpArgumento = { name: string; description?: string | undefined; required?: boolean | undefined };
+export type McpArgumento = ConNombreEn & ConTitulo & { required?: boolean | undefined };
 
 /** Un prompt MCP: una plantilla reutilizable con sus argumentos. */
-export type McpPrompt = { name: string; title?: string | undefined; description?: string | undefined; arguments?: McpArgumento[] | undefined };
+export type McpPrompt = ConNombreEn & ConTitulo & { arguments?: McpArgumento[] | undefined };
 
 /** Un mensaje de un prompt (el texto con los argumentos ya puestos). */
 export type McpMensaje = { role: "user" | "assistant"; content: { type: "text"; text: string } };
@@ -58,7 +58,7 @@ export type McpRespuesta = { jsonrpc: "2.0"; id: string | number | null; result?
 export type McpResultado = { resultType: "complete"; content: { type: "text"; text: string }[]; structuredContent?: unknown; isError?: boolean };
 
 /** Lo que el servidor MCP dice de si mismo (lo que devuelve `initialize`). */
-export type McpServidor = { protocolVersion: string; capabilities: { tools?: Record<string, unknown> | undefined; resources?: Record<string, unknown> | undefined; prompts?: Record<string, unknown> | undefined }; serverInfo: { name: string; version: string; title?: string | undefined }; instructions?: string | undefined };
+export type McpServidor = { protocolVersion: string; capabilities: { tools?: Record<string, unknown> | undefined; resources?: Record<string, unknown> | undefined; prompts?: Record<string, unknown> | undefined }; serverInfo: ConNombreEn & { version: string; title?: string | undefined }; instructions?: string | undefined };
 
 /** Una clave de maquina (un token que no es de un usuario): quien es y que puede hacer. */
 export type McpClave = { nombre?: string | undefined; rol?: string | undefined; iapp?: string | undefined; acciones?: string[] | undefined };
@@ -67,19 +67,19 @@ export type McpClave = { nombre?: string | undefined; rol?: string | undefined; 
 export type McpOauth = { servidor: string; recursos?: string[] | undefined; scopes?: string[] | undefined; audiencia?: string | undefined };
 
 /** Una herramienta PROPIA de la app (la declara el consumidor en el JSON de configuracion). */
-export type McpHerramientaPropia = { nombre: string; titulo?: string | undefined; descripcion?: string | undefined; entrada?: McpEsquema | undefined; salida?: McpEsquema | undefined; anotaciones?: McpAnotaciones | undefined; accion?: string | undefined; soloLectura?: boolean | undefined };
+export type McpHerramientaPropia = ConNombre & ConTituloEs & { entrada?: McpEsquema | undefined; salida?: McpEsquema | undefined; anotaciones?: McpAnotaciones | undefined; accion?: string | undefined; soloLectura?: boolean | undefined };
 
 /** Un recurso PROPIO de la app (la declaracion; el contenido lo da el servicio). */
-export type McpRecursoPropio = { uri: string; nombre: string; titulo?: string | undefined; descripcion?: string | undefined; mimeType?: string | undefined };
+export type McpRecursoPropio = ConNombre & ConUri & ConTituloEs & ConMime;
 
 /** Un prompt PROPIO de la app (la plantilla y sus textos). */
-export type McpPromptPropio = { nombre: string; titulo?: string | undefined; descripcion?: string | undefined; argumentos?: { nombre: string; descripcion?: string | undefined; requerido?: boolean | undefined }[] | undefined; texto: string };
+export type McpPromptPropio = ConNombre & ConTituloEs & { argumentos?: { nombre: string; descripcion?: string | undefined; requerido?: boolean | undefined }[] | undefined; texto: string };
 
 /** Un fallo del protocolo MCP (con su codigo HTTP y su codigo JSON-RPC). */
 export type McpFallo = { status: number; codigo: number; mensaje: string; datos?: unknown };
 
 /** El contexto que recibe una herramienta MCP (el del request: la sesion, el estado y la conexion). */
-export type McpCtx = { request?: Request | undefined; session?: SessionInfo | null | undefined; state?: Record<string, unknown> | undefined; [k: string]: unknown };
+export type McpCtx = McpCtxPlugin;
 
 /** La ejecucion de una herramienta MCP: recibe los argumentos del modelo y el contexto del request. */
 export type McpEjecutor = (args: Record<string, unknown>, ctx: McpCtx) => Promise<unknown>;

@@ -79,6 +79,31 @@ export type EventoPago = FilaEvento<EstadoPago> & { iapp: string; ipago: string 
 export type ContextoTiquetes = FilaEmpresa & FilaAutor & { rol?: string | undefined };
 ```
 
+
+## Los tipos base de los contratos
+
+Lo que se repite en las FORMAS (no en las filas) se hereda de los tipos base de `src/00-common/schemas.ts`:
+
+| Tipo base | Qué aporta |
+|---|---|
+| `ConNombre` | `nombre` |
+| `ConNombreEn` | `name` (el contrato del protocolo MCP) |
+| `ConUri` | `uri` |
+| `ConTitulo` | `title` + `description` |
+| `ConTituloEs` | `titulo` + `descripcion` (las declaraciones del consumidor) |
+| `ConMime` | `mimeType` |
+| `ConMimeArchivo` | `mime` (el fichero y su tipo) |
+| `RefDespacio` | `tdespacio` + `iref` (la entidad referenciada) |
+| `AppConfig<T>` | `iapp` + `config` (la configuración de una app) |
+
+```ts
+export type Calificacion = RefDespacio & { iusuario: string; valor: ValorCalificacion };
+export type McpRecurso = ConNombreEn & ConUri & ConTitulo & ConMime;
+```
+
+El JSON Schema que publica el API usa una sola constante (`JSON_SCHEMA_DRAFT`) y el helper `esquemaObjeto(props, requeridos)`
+de `src/00-common/schemas.ts`: el `$schema` no se escribe a mano en ninguna parte.
+
 ## La lista de los cambios (simplificaciones)
 
 | Cambio | Antes | Después |

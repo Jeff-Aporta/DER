@@ -27,6 +27,7 @@ import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/serve
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
 import { controllerRouteSpecs, controllerSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import type { ActionRouteSpec, ExtraRouteInput, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import { esquemaObjeto } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { contratosPlugin } from "@Jeff-Aporta/DER/src/02-controllers/contratos/index.ts";
 import type { ContratoEntidad, ContratoRutaExtra, Contratos, JsonSchema } from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
 
@@ -53,7 +54,7 @@ function esquemaDe(ctrl: ServerController<any>): JsonSchema {
   } catch {
     const properties: Record<string, JsonSchema> = {};
     for (const [nombre, molde] of Object.entries(props)) properties[nombre] = jsonDeZod(molde);
-    return { $schema: "https://json-schema.org/draft/2020-12/schema", type: "object", properties, required: [] };
+    return esquemaObjeto(properties);
   }
 }
 
