@@ -41,12 +41,12 @@ function descargarHoja(href: string): Promise<CSSStyleSheet | null> {
 }
 
 /** Empieza a bajar la hoja al definir el componente (el primer pintado tampoco parpadea). */
-export function precargarCss(moduleUrl: string, nombre: string): void {
+function precargarCss(moduleUrl: string, nombre: string): void {
   if (SOPORTA_HOJAS) void descargarHoja(hrefCss(moduleUrl, nombre));
 }
 
 /** Adopta la hoja hermana. Llamar DESPUÉS de rellenar el shadow (el <link> de respaldo es un hijo). */
-export function adoptCss(shadow: ShadowRoot, moduleUrl: string, nombre: string): void {
+function adoptCss(shadow: ShadowRoot, moduleUrl: string, nombre: string): void {
   const href = hrefCss(moduleUrl, nombre);
   const adoptar = (h: CSSStyleSheet) => {
     if (!shadow.adoptedStyleSheets.includes(h)) shadow.adoptedStyleSheets = [...shadow.adoptedStyleSheets, h];
@@ -75,17 +75,15 @@ export function adoptCss(shadow: ShadowRoot, moduleUrl: string, nombre: string):
 /* ── Plantillas ─────────────────────────────────────────────── */
 
 /** Escape HTML de un valor (lo que hace seguro pintar datos de terceros). */
-export const esc = (s: unknown): string => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const esc = (s: unknown): string => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
 const CRUDO = Symbol("html-crudo");
-/** HTML de confianza (ya saneado) dentro de `html`. */
-export const raw = (valor: unknown): Record<symbol, string> => ({ [CRUDO]: String(valor ?? "") });
 const esCrudo = (v: unknown): v is Record<symbol, string> => typeof v === "object" && v !== null && CRUDO in v;
 
 /**
  * `html` — plantilla etiquetada que devuelve un DocumentFragment.
  *   primitivo → texto escapado · Node/fragmento → se monta tal cual · array → cada elemento
- *   `on<evento>=${fn}` → addEventListener (admite guiones: `oniswc-change`) · `raw(x)` → HTML crudo
+ *   `on<evento>=${fn}` → addEventListener (admite guiones: `oniswc-change`)
  *   `?attr=${bool}` → atributo booleano · `attr=${valor}` → valor citado y escapado · null/false/true → nada.
  */
 export const html = (strings: TemplateStringsArray, ...values: unknown[]): DocumentFragment => {
@@ -148,7 +146,7 @@ export const emitir = (host: HTMLElement, nombre: string, detail?: unknown): voi
 };
 
 /** Props asignadas ANTES de definir el tag quedan como propiedad propia que sombrea el setter: se rescatan al conectar. */
-export function adoptarPropsTardias(host: HTMLElement & { props?: unknown }): void {
+function adoptarPropsTardias(host: HTMLElement & { props?: unknown }): void {
   if (!Object.prototype.hasOwnProperty.call(host, "props")) return;
   const tardias = host.props;
   delete (host as { props?: unknown }).props;
@@ -156,7 +154,7 @@ export function adoptarPropsTardias(host: HTMLElement & { props?: unknown }): vo
 }
 
 /** Host con `props` tipadas (lo que devuelve la fábrica): se lee completo y se escribe parcial (mezcla). */
-export type HostProps<P> = HTMLElement & { get props(): P; set props(v: Partial<P> | null | undefined) };
+type HostProps<P> = HTMLElement & { get props(): P; set props(v: Partial<P> | null | undefined) };
 
 /**
  * Fábrica de componente: `props` mezcla lo nuevo con lo anterior y repinta. `nombre` = tag = nombre de la hoja.

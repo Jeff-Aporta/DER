@@ -170,7 +170,7 @@ async function filaPorHuella(p: ServerPlugin, huella: string, ctx?: Partial<Serv
 const enVuelo = new WeakMap<object, Map<string, Promise<ErrorReporte | null>>>();
 
 /** Las operaciones sobre la cola que necesitan los triggers (las da el server). */
-export function colaDe(p: ServerPlugin): ColaOperaciones {
+function colaDe(p: ServerPlugin): ColaOperaciones {
   const ctrl = controlDe(p);
   return {
     /** Los pendientes de los tipos indicados, los más viejos primero. */
@@ -211,7 +211,7 @@ export function colaDe(p: ServerPlugin): ColaOperaciones {
  * Dispara los triggers del `cfg` para un evento. UN TRIGGER QUE FALLA NUNCA ROMPE EL REPORTE: se registra y sigue.
  * Devuelve cuántos corrieron (para las pruebas).
  */
-export async function dispararTriggers(p: ServerPlugin, evento: EventoTrigger, extra: Partial<CtxTrigger> = {}): Promise<number> {
+async function dispararTriggers(p: ServerPlugin, evento: EventoTrigger, extra: Partial<CtxTrigger> = {}): Promise<number> {
   const cfg = p.cfg as ErroresConfig;
   const lista = cfg.triggers ?? [];
   if (!lista.length) return 0;
@@ -527,7 +527,7 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
  * (app, ruta, método, controller, schema, entrada saneada, stack, versión/SHA, nodo y usuario) y deduplicado por huella
  * (las repeticiones se cuentan en `repeticiones`, no crean filas nuevas). Nunca lanza: registrar el fallo no puede causar otro.
  */
-export async function registrarFallo(p: ServerPlugin, fallo: FalloRegistrable): Promise<ErrorReporte | null> {
+async function registrarFallo(p: ServerPlugin, fallo: FalloRegistrable): Promise<ErrorReporte | null> {
   try {
     const ctrl = controlDe(p);
     const contexto = contextoFallo(fallo);

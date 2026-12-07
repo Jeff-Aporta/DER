@@ -43,7 +43,7 @@ export function prefijoPorDefecto(carpeta: CarpetaCdn): string {
 }
 
 /** El prefijo de una carpeta: el que declara, o el que dice la regla. */
-export function prefijoDe(carpeta: CarpetaCdn, regla?: (carpeta: CarpetaCdn) => string): string {
+function prefijoDe(carpeta: CarpetaCdn, regla?: (carpeta: CarpetaCdn) => string): string {
   if (carpeta.prefijo) return carpeta.prefijo;
   const propio = regla ? regla(carpeta) : "";
   return (propio || prefijoPorDefecto(carpeta)).toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
@@ -70,7 +70,7 @@ async function etagDe(bytes: Uint8Array): Promise<string> {
 }
 
 /** El mapa de prefijos: prefijo → carpeta. Falla si dos carpetas dan el mismo prefijo. */
-export function mapaDeCarpetas(carpetas: CarpetaCdn[], regla?: (carpeta: CarpetaCdn) => string): Map<string, CarpetaCdn> {
+function mapaDeCarpetas(carpetas: CarpetaCdn[], regla?: (carpeta: CarpetaCdn) => string): Map<string, CarpetaCdn> {
   const mapa = new Map<string, CarpetaCdn>();
   for (const carpeta of carpetas) {
     const prefijo = prefijoDe(carpeta, regla);

@@ -13,8 +13,7 @@
 import { HttpError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { AuthDecision, PermissionContext, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
-import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
+import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ahora, ctrl, fila, filas, porPk, validado } from "@Jeff-Aporta/DER/src/03-plugins/common/tablas.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { ACCIONES_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/seed.ts";
@@ -583,7 +582,3 @@ export const permisosServer: ServerPluginDef = Obj.insert(permisosPlugin, {
   },
 }) as ServerPluginDef;
 
-/** Plugin armado en el server con los verbos tipados. */
-export function crearPermisos(runtime: ServerPluginRuntime): ServerPlugin {
-  return createServer(permisosServer, runtime);
-}

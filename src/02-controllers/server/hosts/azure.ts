@@ -18,10 +18,10 @@ import { joinPath } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import type { AzureApp, AzureHttpRequest, AzureHttpResponseInit, AzureOptions, RouteInfo } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /** Primeros segmentos que reserva el host de Functions: una función ahí queda "in error" y responde 404. */
-export const AZURE_RESERVED_PREFIXES: ReadonlySet<string> = new Set(["runtime", "admin"]);
+const AZURE_RESERVED_PREFIXES: ReadonlySet<string> = new Set(["runtime", "admin"]);
 
 /** Nombre de función válido y único (`GET_producto_iproducto`). */
-export function azureFunctionName(prefix: string, method: string, path: string, used: Set<string>): string {
+function azureFunctionName(prefix: string, method: string, path: string, used: Set<string>): string {
   const base = `${prefix}${method}_${path}`.replace(/[^A-Za-z0-9_]+/g, "_").replace(/_+/g, "_").replace(/_$/, "");
   let name = base;
   for (let n = 2; used.has(name.toLowerCase()); n++) name = `${base}_${n}`;
@@ -30,7 +30,7 @@ export function azureFunctionName(prefix: string, method: string, path: string, 
 }
 
 /** `HttpRequest` de Azure → `Request` Web estándar. */
-export async function azureToRequest(req: AzureHttpRequest): Promise<Request> {
+async function azureToRequest(req: AzureHttpRequest): Promise<Request> {
   const method = req.method.toUpperCase();
   const init: RequestInit = { method, headers: new Headers([...req.headers]) };
   if (method !== "GET" && method !== "HEAD") {
@@ -41,7 +41,7 @@ export async function azureToRequest(req: AzureHttpRequest): Promise<Request> {
 }
 
 /** `Response` Web estándar → `HttpResponseInit` de Azure. */
-export async function responseToAzure(res: Response, stream: boolean): Promise<AzureHttpResponseInit> {
+async function responseToAzure(res: Response, stream: boolean): Promise<AzureHttpResponseInit> {
   const out: AzureHttpResponseInit = { status: res.status, headers: Object.fromEntries(res.headers) };
   if (res.body) out.body = stream ? res.body : new Uint8Array(await res.arrayBuffer());
   return out;

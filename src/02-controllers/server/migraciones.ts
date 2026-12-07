@@ -230,14 +230,10 @@ export const MIGRACIONES_DATOS: readonly MigracionDatos[] = [
 
 /** La migración de datos que PRODUCE la tabla `tabla` (si la hay). */
 /** Las migraciones de datos que PRODUCEN la tabla `tabla` (puede haber mas de una fuente: `tks` y `tiquetes`). */
-export function migracionesDe(tabla: string): MigracionDatos[] {
+function migracionesDe(tabla: string): MigracionDatos[] {
   return MIGRACIONES_DATOS.filter((m) => m.a === tabla);
 }
 
-/** La migracion de datos que PRODUCE la tabla `tabla` (si hay una sola). */
-export function migracionDe(tabla: string): MigracionDatos | undefined {
-  return migracionesDe(tabla)[0];
-}
 
 /** ¿Existe la tabla en esta base? */
 export async function existeTabla(exec: Kysely<any>, tabla: string): Promise<boolean> {
@@ -280,14 +276,6 @@ export async function migrarDatos(ctrl: ServerController<any>, vieja: string, ex
   return copiadas;
 }
 
-/**
- * La tabla VIEJA de la que hay que migrar los datos a esta (si la hay y la nueva todavia no existe). La devuelve
- * SOLO si la vieja existe y la nueva no: si la nueva ya esta, la base ya se migro.
- */
-export async function tablaViejaDe(ctrl: ServerController<any>, exec: Kysely<any> = ctrl.db.kysely): Promise<string | null> {
-  const viejas = await tablasViejasDe(ctrl, exec);
-  return viejas[0] ?? null;
-}
 
 /** Las tablas VIEJAS de las que hay que migrar los datos a esta (si existen y la nueva todavia no). */
 export async function tablasViejasDe(ctrl: ServerController<any>, exec: Kysely<any> = ctrl.db.kysely): Promise<string[]> {
@@ -299,19 +287,12 @@ export async function tablasViejasDe(ctrl: ServerController<any>, exec: Kysely<a
   return viejas;
 }
 
-/**
- * El mapa de renombres tal como lo ve la herramienta de linea de comandos (`tools/renombrar-tablas.ts`): pares
- * `[vieja, nueva]`. Es lo que se guarda en `tools/renombres.json`.
- */
-export function mapaDeRenombres(): [string, string][] {
-  return RENOMBRES_TABLA.map((r) => [r.de, r.a]);
-}
 
 /**
  * Avanza la secuencia de una columna para que el siguiente valor NO choque con los ids migrados (los ids viejos
  * venian de la misma secuencia: si no se avanza, el primer alta nueva repetiria uno).
  */
-export async function avanzarSecuencia(ctrl: ServerController<any>, campo: string, minimo: number, exec: Kysely<any> = ctrl.db.kysely): Promise<void> {
+async function avanzarSecuencia(ctrl: ServerController<any>, campo: string, minimo: number, exec: Kysely<any> = ctrl.db.kysely): Promise<void> {
   if (minimo <= 0) return;
   const nombre = ctrl.sequenceName(campo);
   const motor = ctrl.engine.name;

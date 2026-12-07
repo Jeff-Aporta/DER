@@ -1,0 +1,7 @@
+{
+  "generarControllersCliente": "API pública documentada del módulo public-controllers (agents/skills/public-controllers.md y docs/050-Plugins/270-Public-controllers.md): la función que produce el artefacto de los controllers de cliente.",
+  "crearClienteWebSocket": "API pública documentada del plugin WebSocket (docs/050-Plugins/sis-websocket.md): el cliente del navegador que usan las apps.",
+  "Kysely": "Tipo del motor SQL reexportado por la entrada del server (`@Jeff-Aporta/DER/server`): lo consumen los plugins y las apps que escriben consultas.",
+  "d1HttpDatabaseFromEnv": "API documentada para el despliegue en D1 (agents/skills/servidor.md): el adaptador HTTP con las variables de entorno.",
+  "D1HttpEnv": "Tipo de las variables de entorno del adaptador HTTP de D1 (va con `d1HttpDatabaseFromEnv`)."
+}

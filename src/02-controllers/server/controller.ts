@@ -45,7 +45,7 @@ class Aliases {
 const escapeLike = (s: string) => String(s).replace(/[\\%_]/g, (m) => "\\" + m);
 
 /** `"FAC-{n:5}"` → `FAC-00042`; `"{n}"` → `42`. `n` ya viene quemado en la base de la secuencia. */
-export function formatSequence(pattern: string, n: string): string {
+function formatSequence(pattern: string, n: string): string {
   return pattern.replace(/\{n(?::(\d+))?\}/g, (_m, w: string | undefined) => (w ? n.padStart(Number(w), "0") : n));
 }
 

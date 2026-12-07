@@ -36,7 +36,7 @@ async function bundle(entrada: string, salida: string): Promise<void> {
 }
 
 /** Construye todo una vez. */
-export async function construir(): Promise<void> {
+async function construir(): Promise<void> {
   await Deno.mkdir(dist, { recursive: true });
   await scss();
   await bundle("src/js/boot.ts", "boot.js");

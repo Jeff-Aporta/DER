@@ -15,7 +15,7 @@ export function etiquetaDe(nombre: string): string {
 }
 
 /** Control base según el tipo de columna DER. */
-export function controlDe(c: ColumnDef): Control {
+function controlDe(c: ColumnDef): Control {
   if (c.enum) return "select";
   switch (c.type) {
     case "int":
@@ -159,7 +159,7 @@ export function aControl(campo: CampoUi, v: unknown): unknown {
 }
 
 /** Valor del control → valor para la API (vacío → `undefined` al crear, `null` al editar un campo no requerido). */
-export function aApi(campo: CampoUi, v: unknown, modo: "crear" | "editar"): unknown {
+function aApi(campo: CampoUi, v: unknown, modo: "crear" | "editar"): unknown {
   const vacio = v === "" || v === undefined || v === null;
   if (campo.control === "bool") return !!v;
   if (campo.control === "relacion" && campo.relacion?.kind === "many") return Array.isArray(v) ? v : [];

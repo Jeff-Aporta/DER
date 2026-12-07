@@ -31,10 +31,8 @@ export const VERSION_MCP = "2026-07-28";
 /** Las versiones que acepta el servidor si el consumidor no dice otra cosa (la nueva y la anterior). */
 export const VERSIONES_MCP: readonly string[] = [VERSION_MCP, "2025-11-25"];
 
-/** JSON-RPC: el cuerpo no es JSON. */
-export const CODIGO_PARSE = -32700;
 /** JSON-RPC: la peticion no es valida. */
-export const CODIGO_REQUEST = -32600;
+const CODIGO_REQUEST = -32600;
 /** JSON-RPC: el metodo no existe. */
 export const CODIGO_METODO = -32601;
 /** JSON-RPC: los parametros no valen. */
@@ -70,7 +68,7 @@ export function respuestaError(id: string | number | null, codigo: number, mensa
 const ACCIONES: Record<string, string> = { list: "listar", get: "ver", post: "crear", put: "editar", delete: "borrar" };
 
 /** Un nombre de herramienta MCP solo con letras, digitos, guiones y guiones bajos. */
-export function nombreMcp(texto: string): string {
+function nombreMcp(texto: string): string {
   return texto.replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
 }
 
@@ -98,7 +96,7 @@ function jsonDe(props: Record<string, z.ZodType>, requeridos: string[]): McpEsqu
 }
 
 /** El JSON Schema de la entrada de una herramienta de entidad (lo que el modelo puede mandar). */
-export function esquemaEntidad(ctrl: ServerController<any>, modo: "listar" | "consultar" | "clave" | "crear" | "editar"): McpEsquema {
+function esquemaEntidad(ctrl: ServerController<any>, modo: "listar" | "consultar" | "clave" | "crear" | "editar"): McpEsquema {
   if (modo === "listar") {
     return esquemaObjeto();
   }
@@ -341,7 +339,7 @@ function herramientasPathPlugin(plugin: Router["plugins"][number]): McpHerramien
 }
 
 /** Las herramientas PROPIAS de la app (las declara el consumidor; su codigo, en `services`). */
-export function herramientasPropias(cfg: McpConfig, servicios: Record<string, unknown>): McpHerramientaInterna[] {
+function herramientasPropias(cfg: McpConfig, servicios: Record<string, unknown>): McpHerramientaInterna[] {
   const mapa = (servicios["mcp.herramientas"] ?? {}) as Record<string, McpEjecutor>;
   if (Object.keys(mapa).length) avisarObsoleto();
   const out: McpHerramientaInterna[] = [];
@@ -373,7 +371,7 @@ export function herramientasPropias(cfg: McpConfig, servicios: Record<string, un
 }
 
 /** ¿Modo heredado? (`cfg.todo: true` o sin `cfg.plugins`): todas las rutas que el servidor publica, como antes. */
-export function esHeredado(cfg: McpConfig): boolean {
+function esHeredado(cfg: McpConfig): boolean {
   return cfg.todo === true || cfg.plugins === undefined;
 }
 
@@ -447,7 +445,7 @@ function herramientaPropia(plugin: Router["plugins"][number] | null, h: McpHerra
 }
 
 /** Las herramientas de un plugin según su `McpPluginDef` (con las inferencias: lo omitido = todo lo del plugin). */
-export function herramientasDePlugin(plugin: Router["plugins"][number], def: McpPluginDef): McpHerramientaInterna[] {
+function herramientasDePlugin(plugin: Router["plugins"][number], def: McpPluginDef): McpHerramientaInterna[] {
   const entidades = def.entidades ?? true;
   const procedimientos = def.procedimientos ?? true;
   const entraProc = (nombre: string | undefined): boolean => procedimientos === true || procedimientos.includes(nombre ?? "");

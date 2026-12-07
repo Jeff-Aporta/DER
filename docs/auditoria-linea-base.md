@@ -8,115 +8,44 @@ aliases: [auditoria-der, linea-base]
 
 # Auditoría DER · línea base
 
-Generado por `deno task auditar` (detectores en `tools/auditar-der/`). Los detectores **informan**; el `undefined-opcional` es además **BLOQUEANTE** (`tests/arch/undefined-opcional.test.ts`: si el detector encuentra algo, el gate se pone en rojo).
+Generado por `deno task auditar` (detectores en `tools/auditar-der/`). Los detectores **informan**;
+`undefined-opcional` y `exports-muertos` son además **BLOQUEANTES** (los vigilan
+`tests/arch/undefined-opcional.test.ts` y `tests/arch/exports-muertos.test.ts`: si el detector encuentra algo, el gate se pone en rojo).
 
 | detector | qué mira | hallazgos |
 |---|---|---:|
-| `undefined-opcional` | Props opcionales con `| undefined` (BLOQUEANTE) | 0 |
-| `exports-muertos` | Exports que nadie importa | 261 |
+| `undefined-opcional` | Props opcionales con `| undefined` · BLOQUEANTE | 0 |
+| `exports-muertos` | Exports que nadie importa · BLOQUEANTE | 0 |
 | `html-quemado` | HTML quemado en `server.ts` | 4 |
 | `nullable` | Columnas con `nullable:` (deben usar `nonNullable: true`) | 154 |
 | `prefijo-der` | Nombres con el prefijo `der_` | 3 |
 | `snake-kebab` | Singular/plural con `_` o `-` | 34 |
 | `unicidad-nombres` | Singular/plural repetidos entre plugins | 6 |
 | `mcp-faltante` | Plugins sin MCP | 16 |
-| `constantes-fuera-de-schemas` | Constantes exportadas fuera de `schemas.ts` | 99 |
+| `constantes-fuera-de-schemas` | Constantes exportadas fuera de `schemas.ts` | 89 |
 | `estructura-plugin` | Estructura de la carpeta del plugin | 31 |
-| **TOTAL** | | **608** |
+| **TOTAL** | | **337** |
 
-## undefined-opcional — Props opcionales con `| undefined` (0) · BLOQUEANTE
-
-**0 hallazgos**: ninguna prop opcional de `src/`, `tests/`, `tools/` ni `labs/` declara `| undefined`
-(`campo?: Tipo` ya significa "puede no venir").
+## undefined-opcional — Props opcionales con `| undefined` (0)
 
 Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/undefined-opcional.test.ts`, que falla si
 aparece un `?: Tipo | undefined`. El que lo arregla es el codemod
 `deno task codemod:undefined -- --aplicar` (`tools/codemod-undefined-opcional.mjs`).
 
-## exports-muertos — Exports que nadie importa (261)
+Sin hallazgos.
 
-| fichero | hallazgos |
-|---|---:|
-| `src/00-common/schemas.ts` | 21 |
-| `src/03-plugins/common/schemas.ts` | 15 |
-| `src/02-controllers/server/schemas.ts` | 14 |
-| `src/03-plugins/01-sistema/sis-mcp/schemas.ts` | 13 |
-| `src/03-plugins/03-comunicacion/com-canal-vps/server.ts` | 13 |
-| `src/03-plugins/04-datos/dat-embeddings/schemas.ts` | 12 |
-| `labs/megaretail/front/src/js/consts/schemas/ui.schemas.ts` | 8 |
-| `src/03-plugins/02-identidad/id-identity/schemas.ts` | 8 |
-| `labs/megaretail/api/src/domain/schemas.ts` | 7 |
-| `src/03-plugins/01-sistema/sis-mcp/protocolo.ts` | 7 |
-| `src/02-controllers/public-controllers/schemas.ts` | 6 |
-| `src/03-plugins/02-identidad/id-permisos/rules.ts` | 6 |
-| `src/02-controllers/server/migraciones.ts` | 5 |
-| `src/03-plugins/01-sistema/sis-vistas/schemas.ts` | 5 |
-| `src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts` | 5 |
-| `src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts` | 5 |
-| `src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts` | 5 |
-| `src/03-plugins/common/almacen-disco.ts` | 5 |
-| `labs/megaretail/front/src/js/base/componente.ts` | 4 |
-| `labs/megaretail/front/src/js/consts/schemas/componentes.schemas.ts` | 4 |
-| `src/02-controllers/server/hosts/azure.ts` | 4 |
-| `src/03-plugins/02-identidad/id-permisos/schemas.ts` | 4 |
-| `src/03-plugins/02-identidad/id-roles/schemas.ts` | 4 |
-| `labs/megaretail/api/src/schemas.ts` | 3 |
-| `labs/megaretail/api/src/security.ts` | 3 |
-| `src/02-controllers/server/engines.ts` | 3 |
-| `src/03-plugins/03-comunicacion/com-atencion/schemas.ts` | 3 |
-| `labs/megaretail/api/src/domain/domain.ts` | 2 |
-| `labs/megaretail/front/src/js/core/grid-model.ts` | 2 |
-| `src/02-controllers/contratos/schemas.ts` | 2 |
-| `src/02-controllers/server/d1.ts` | 2 |
-| `src/02-controllers/server/sqlite.ts` | 2 |
-| `src/03-plugins/01-sistema/sis-apps/server.ts` | 2 |
-| `src/03-plugins/01-sistema/sis-websocket/schemas.ts` | 2 |
-| `src/03-plugins/03-comunicacion/com-canal-vps/protocolo.ts` | 2 |
-| `src/03-plugins/03-comunicacion/com-canal-vps/schemas.ts` | 2 |
-| `src/03-plugins/04-datos/dat-archivos/server.ts` | 2 |
-| `src/03-plugins/04-datos/dat-cdn/schemas.ts` | 2 |
-| `src/03-plugins/04-datos/dat-cdn/server.ts` | 2 |
-| `src/03-plugins/04-datos/dat-embeddings/cache.ts` | 2 |
-| `src/03-plugins/04-datos/dat-embeddings/conexion.ts` | 2 |
-| `src/03-plugins/05-operacion-y-pagos/ops-errores/schemas.ts` | 2 |
-| `src/03-plugins/05-operacion-y-pagos/ops-tks/server.ts` | 2 |
-| `src/03-plugins/05-operacion-y-pagos/pag-pagos/proveedores.ts` | 2 |
-| `src/03-plugins/common/r2.ts` | 2 |
-| `labs/megaretail/api/src/flows.ts` | 1 |
-| `labs/megaretail/api/src/front.ts` | 1 |
-| `labs/megaretail/api/src/reports.ts` | 1 |
-| `labs/megaretail/api/src/seed.ts` | 1 |
-| `labs/megaretail/front/src/js/core/entidades.ts` | 1 |
-| `labs/megaretail/front/src/js/core/form-model.ts` | 1 |
-| `labs/megaretail/front/src/js/core/ui-config.ts` | 1 |
-| `labs/megaretail/front/src/js/kit-tags.ts` | 1 |
-| `src/02-controllers/server/capacidades.ts` | 1 |
-| `src/02-controllers/server/controller.ts` | 1 |
-| `src/02-controllers/server/doc.ts` | 1 |
-| `src/02-controllers/server/pglite.ts` | 1 |
-| `src/02-controllers/server/router.ts` | 1 |
-| `src/02-controllers/server/routes.ts` | 1 |
-| `src/02-controllers/server/sqlite-http.ts` | 1 |
-| `src/03-plugins/01-sistema/sis-apps/schemas.ts` | 1 |
-| `src/03-plugins/01-sistema/sis-mcp/entidades.ts` | 1 |
-| `src/03-plugins/02-identidad/id-permisos/server.ts` | 1 |
-| `src/03-plugins/03-comunicacion/com-canal-vps/realtime.ts` | 1 |
-| `src/03-plugins/03-comunicacion/com-canal/schemas.ts` | 1 |
-| `src/03-plugins/03-comunicacion/com-mensajes/schemas.ts` | 1 |
-| `src/03-plugins/03-comunicacion/com-reacciones/schemas.ts` | 1 |
-| `src/03-plugins/04-datos/dat-archivos/schemas.ts` | 1 |
-| `src/03-plugins/04-datos/dat-embeddings/vectores.ts` | 1 |
-| `src/03-plugins/04-datos/dat-url/server.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-errores/server.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/vectores.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-reportes/schemas.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-reportes/server.ts` | 1 |
-| `src/03-plugins/common/device.ts` | 1 |
-| `src/03-plugins/common/jwt.ts` | 1 |
-| `src/03-plugins/common/tablas.ts` | 1 |
+## exports-muertos — Exports que nadie importa (0)
 
-Detalle línea a línea: `deno task auditar -- --json`.
+Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/exports-muertos.test.ts`, que falla si
+queda un export que nadie importa. El que lo arregla es el codemod
+`deno task codemod:exports -- --aplicar` (`tools/codemod-exports-muertos.mjs`).
+
+La regla: un export está justificado si **alguien lo importa** (dentro de DER o en un repo consumidor del
+árbol de repos). Si nadie lo importa pero se usa en su propio fichero → **pierde el `export`**; si no lo usa
+nadie → **se borra**. Las excepciones son explícitas y auditables: `tools/auditar-der/api-publica.json` (API
+documentada) y la regla de arquitectura (el `PluginDef` de cada plugin y su `ServerPluginDef` con `Obj.insert`).
+
+Sin hallazgos.
 
 ## html-quemado — HTML quemado en `server.ts` (4)
 
@@ -205,21 +134,18 @@ Detalle línea a línea: `deno task auditar -- --json`.
 
 Detalle línea a línea: `deno task auditar -- --json`.
 
-## constantes-fuera-de-schemas — Constantes exportadas fuera de `schemas.ts` (99)
+## constantes-fuera-de-schemas — Constantes exportadas fuera de `schemas.ts` (89)
 
 | fichero | hallazgos |
 |---|---:|
-| `src/03-plugins/03-comunicacion/com-canal-vps/protocolo.ts` | 13 |
-| `src/03-plugins/01-sistema/sis-mcp/protocolo.ts` | 9 |
+| `src/03-plugins/03-comunicacion/com-canal-vps/protocolo.ts` | 11 |
 | `src/03-plugins/01-sistema/sis-websocket/protocolo.ts` | 8 |
-| `src/03-plugins/03-comunicacion/com-canal-vps/server.ts` | 4 |
+| `src/03-plugins/01-sistema/sis-mcp/protocolo.ts` | 7 |
 | `src/03-plugins/01-sistema/sis-apps/index.ts` | 2 |
 | `src/03-plugins/01-sistema/sis-mcp/index.ts` | 2 |
 | `src/03-plugins/02-identidad/id-permisos/seed.ts` | 2 |
-| `src/03-plugins/05-operacion-y-pagos/ops-tks/server.ts` | 2 |
 | `src/03-plugins/01-sistema/sis-apps/mcp.ts` | 1 |
 | `src/03-plugins/01-sistema/sis-apps/server.ts` | 1 |
-| `src/03-plugins/01-sistema/sis-mcp/entidades.ts` | 1 |
 | `src/03-plugins/01-sistema/sis-mcp/server.ts` | 1 |
 | `src/03-plugins/01-sistema/sis-vistas/index.ts` | 1 |
 | `src/03-plugins/01-sistema/sis-vistas/server.ts` | 1 |
@@ -238,6 +164,7 @@ Detalle línea a línea: `deno task auditar -- --json`.
 | `src/03-plugins/03-comunicacion/com-calificaciones/index.ts` | 1 |
 | `src/03-plugins/03-comunicacion/com-calificaciones/server.ts` | 1 |
 | `src/03-plugins/03-comunicacion/com-canal-vps/index.ts` | 1 |
+| `src/03-plugins/03-comunicacion/com-canal-vps/server.ts` | 1 |
 | `src/03-plugins/03-comunicacion/com-canal/index.ts` | 1 |
 | `src/03-plugins/03-comunicacion/com-canal/server.ts` | 1 |
 | `src/03-plugins/03-comunicacion/com-mensajes/index.ts` | 1 |
@@ -252,7 +179,6 @@ Detalle línea a línea: `deno task auditar -- --json`.
 | `src/03-plugins/04-datos/dat-archivos/server.ts` | 1 |
 | `src/03-plugins/04-datos/dat-cdn/index.ts` | 1 |
 | `src/03-plugins/04-datos/dat-cdn/server.ts` | 1 |
-| `src/03-plugins/04-datos/dat-embeddings/conexion.ts` | 1 |
 | `src/03-plugins/04-datos/dat-embeddings/index.ts` | 1 |
 | `src/03-plugins/04-datos/dat-embeddings/server.ts` | 1 |
 | `src/03-plugins/04-datos/dat-embeddings/vectores.ts` | 1 |
@@ -271,6 +197,7 @@ Detalle línea a línea: `deno task auditar -- --json`.
 | `src/03-plugins/05-operacion-y-pagos/ops-tks/clasificacion.ts` | 1 |
 | `src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts` | 1 |
 | `src/03-plugins/05-operacion-y-pagos/ops-tks/mcp.ts` | 1 |
+| `src/03-plugins/05-operacion-y-pagos/ops-tks/server.ts` | 1 |
 | `src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts` | 1 |
 | `src/03-plugins/05-operacion-y-pagos/pag-pagos/mcp.ts` | 1 |
 | `src/03-plugins/05-operacion-y-pagos/pag-pagos/server.ts` | 1 |

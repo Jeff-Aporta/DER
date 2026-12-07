@@ -94,7 +94,7 @@ class AsyncSqliteDriver implements Driver {
 }
 
 /** Dialecto de Kysely para un driver `sqlite3` asíncrono. */
-export function asyncSqliteDialect(db: AsyncSqlite): Dialect {
+function asyncSqliteDialect(db: AsyncSqlite): Dialect {
   return { createDriver: () => new AsyncSqliteDriver(db), createQueryCompiler: () => new SqliteQueryCompiler(), createAdapter: () => new SqliteAdapter(), createIntrospector: (k) => new SqliteIntrospector(k) };
 }
 

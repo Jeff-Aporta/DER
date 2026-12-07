@@ -38,14 +38,14 @@ function normalizaIapp(v: string): string {
 }
 
 /** La app por su clave (404 si no existe). */
-export async function exigirApp(p: ServerPlugin, iapp: string): Promise<App> {
+async function exigirApp(p: ServerPlugin, iapp: string): Promise<App> {
   const app = await porPk<App>(p, "apps", { iapp });
   if (!app) throw new NotFoundError("Esa app no existe");
   return app;
 }
 
 /** La vista publica de la app: lo unico que el front puede ver (nada de datos internos). */
-export function publicaDe(app: App): AppPublica {
+function publicaDe(app: App): AppPublica {
   return { nombre: app.nombre, modo: app.modo, marca: app.marca ?? null, servidor: app.servidor ?? null, contacto_wa: app.contacto_wa ?? null };
 }
 
@@ -112,7 +112,7 @@ async function cambiarApp(p: ServerPlugin, iapp: string, cambio: AppCambio): Pro
 }
 
 /** Purga los datos de una app: borra todas las filas con ese `iapp` en las tablas indicadas (en cascada). */
-export async function purgarApp(p: ServerPlugin, iapp: string, tablas: string[], opciones: PurgaOpciones = {}): Promise<PurgaResultado> {
+async function purgarApp(p: ServerPlugin, iapp: string, tablas: string[], opciones: PurgaOpciones = {}): Promise<PurgaResultado> {
   const app = await exigirApp(p, iapp);
   if (!app.bdemo && !opciones.forzar) throw new HttpError(403, "La app «" + iapp + "» no es demo: la purga exige forzar");
   const detalle: { tabla: string; borrados: number }[] = [];

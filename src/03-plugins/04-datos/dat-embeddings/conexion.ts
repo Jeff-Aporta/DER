@@ -17,7 +17,7 @@ import type { PluginEntity } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { EmbeddingsConfig } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
 
 /** Claves del plugin que viven en la base de embeddings; `usuarios` se queda en la base principal. */
-export const CLAVES_EMBEDDINGS: readonly string[] = ["cache", "proyecciones", "contadores", "cursores"];
+const CLAVES_EMBEDDINGS: readonly string[] = ["cache", "proyecciones", "contadores", "cursores"];
 
 /** Configuración del plugin en crudo (la tipada). */
 function cfgDeConexion(p: ServerPlugin): EmbeddingsConfig {
@@ -31,7 +31,7 @@ function rutaDe(c: EmbeddingsConfig): string | null {
 }
 
 /** Abre (o reutiliza) la base de embeddings: una inyectada en `services.embeddingsDb`, el archivo de `cfg.db`/`cfg.ruta`, o memoria. */
-export function abrirDbEmbeddings(p: ServerPlugin): Database {
+function abrirDbEmbeddings(p: ServerPlugin): Database {
   const inyectada = p.services?.["embeddingsDb"] as Database | undefined;
   if (inyectada) {
     p.state["embeddingsDb"] = inyectada;

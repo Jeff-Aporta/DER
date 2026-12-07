@@ -8,11 +8,6 @@ import type { z } from "@megaretail/vendor";
 let base = "./ui/";
 const cache = new Map<string, Promise<unknown>>();
 
-/** Carpeta de los JSON (relativa a la página). */
-export function configurarUi(carpeta: string): void {
-  base = carpeta.endsWith("/") ? carpeta : `${carpeta}/`;
-  cache.clear();
-}
 
 async function leer<T>(ruta: string, schema: z.ZodType<T>, opcional: boolean): Promise<T> {
   const key = ruta;

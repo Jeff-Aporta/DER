@@ -8,7 +8,7 @@ import { z } from "zod";
 import type { ConMimeArchivo, ConNombre } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Qué es el dueño de una fila. */
-export type TipoPropietario = "usuario" | "pagina" | "ninguno";
+type TipoPropietario = "usuario" | "pagina" | "ninguno";
 /** Dueño de una fila: un usuario, una página con su ruta o nadie. */
 export type Propietario = { propietario_tipo: TipoPropietario; propietario: string | null };
 /** Lo que el consumidor aporta al sello de un alta. */
@@ -34,13 +34,11 @@ export type ProveedorLlm = { planPara(mime: string): ReglaEntrada | null; dispon
 /** Una imagen de la entrada de un modelo. */
 export type ImagenEntrada = { url: string };
 /** Una parte de un mensaje de entrada. */
-export type ParteEntrada = { type: "input_text"; text: string } | { type: "input_image"; image_url: string };
+type ParteEntrada = { type: "input_text"; text: string } | { type: "input_image"; image_url: string };
 /** Mensaje de entrada de un modelo tipo «responses». */
 export type MensajeEntrada = { role: "user"; content: ParteEntrada[] };
 // ===================================================================================== social (mensajes, calificaciones, reacciones)
 
-/** Índice de un mensaje dentro de su hilo: §x§, §x.y§, §x.y.z§… (el número de niveles no tiene límite). */
-export type IndiceMensaje = string;
 /** Una versión del contenido de un mensaje: el texto, cuándo se escribió y sus adjuntos. */
 export type VersionMensaje = { contenido: string; fhcre: string; adjuntos: string[] };
 /** Historial de versiones de un mensaje (la última es la vigente; las anteriores se conservan). */
@@ -50,7 +48,7 @@ export type PerfilAsignado = { usuario: string; roles: string[]; grupos: string[
 /** A quién se asigna un tk: usuarios, roles y grupos; §*§ en grupos significa "todos". */
 export type Asignados = { usuarios: string[]; roles: string[]; grupos: string[] };
 /** Un pendiente de un tk: si está hecho, su contenido y la última edición. */
-export type Pendiente = { hecho: boolean; contenido: string; jedit: { fh: string; iusuario: string } | null };
+type Pendiente = { hecho: boolean; contenido: string; jedit: { fh: string; iusuario: string } | null };
 /** Los pendientes de un tk. */
 export type Pendientes = Pendiente[];
 /** Calificación de una entidad: entero de -10 (lo peor) a 10 (lo mejor); 0 es neutro. */
@@ -58,22 +56,12 @@ export type ValorCalificacion = number;
 /** Reacción de un usuario sobre una entidad: el emoji (o clave corta) que puso. */
 export type Reaccion = string;
 
-/** Zod de la referencia a una entidad (espacio + id). */
-export const ZEspacioRef = z.strictObject({ tdespacio: z.string().min(1).max(60), iref: z.string().min(1).max(120) });
-/** Zod del índice de un mensaje: §0§, §0.0§, §0.0.0§… */
-export const ZIndiceMensaje = z.string().regex(/^\d+(\.\d+)*$/, "El índice debe ser 0, 0.0, 0.0.0…");
-/** Zod de una versión de contenido de mensaje. */
-export const ZVersionMensaje = z.strictObject({ contenido: z.string(), fhcre: z.string(), adjuntos: z.array(z.string()) });
-/** Zod del historial de versiones de un mensaje. */
-export const ZContenidoMensaje = z.array(ZVersionMensaje);
 /** Zod de las asignaciones (usuarios, roles y grupos). */
 export const ZAsignados = z.strictObject({ usuarios: z.array(z.string()), roles: z.array(z.string()), grupos: z.array(z.string()) });
 /** Zod de un pendiente de un tk. */
 export const ZPendiente = z.strictObject({ hecho: z.boolean(), contenido: z.string(), jedit: z.object({ fh: z.string(), iusuario: z.string() }).nullable() });
 /** Zod de la calificación: entero de -10 a 10 (0 es neutro). */
 export const ZValorCalificacion = z.number().int().min(-10).max(10);
-/** Zod de la reacción. */
-export const ZReaccion = z.string().min(1).max(64);
 
 // ===================================================================================== JWT HS256 para bots
 
@@ -91,15 +79,15 @@ export type JwtHs256EnvOptions = { secretEnv?: string; issuer?: string; audience
 // ===================================================================================== R2
 
 /** Metadatos HTTP de un objeto R2. */
-export type R2HttpMetadata = { contentType?: string; contentDisposition?: string; cacheControl?: string; cacheExpiry?: Date };
+type R2HttpMetadata = { contentType?: string; contentDisposition?: string; cacheControl?: string; cacheExpiry?: Date };
 /** Opciones mínimas de `R2Bucket.put`. */
-export type R2PutOptionsLike = { httpMetadata?: R2HttpMetadata; customMetadata?: Record<string, string> };
+type R2PutOptionsLike = { httpMetadata?: R2HttpMetadata; customMetadata?: Record<string, string> };
 /** Objeto R2 con su cuerpo opcional (lo devuelve `get`; `head` no trae cuerpo). */
 export type R2ObjectLike = { key: string; size: number; uploaded: Date; httpMetadata?: R2HttpMetadata; customMetadata?: Record<string, string>; body?: ReadableStream<Uint8Array> };
 /** Opciones mínimas de `R2Bucket.list`. */
-export type R2ListOptionsLike = { prefix?: string; cursor?: string; limit?: number; include?: string[] };
+type R2ListOptionsLike = { prefix?: string; cursor?: string; limit?: number; include?: string[] };
 /** Página de objetos R2. */
-export type R2ObjectsLike = { objects: R2ObjectLike[]; truncated: boolean; cursor?: string };
+type R2ObjectsLike = { objects: R2ObjectLike[]; truncated: boolean; cursor?: string };
 /** Binding `R2Bucket` de Cloudflare (la superficie que usa el helper). */
 export type R2BucketLike = { put(key: string, value: Uint8Array, options?: R2PutOptionsLike): Promise<unknown>; get(key: string): Promise<R2ObjectLike | null>; delete(key: string | string[]): Promise<void>; list(options?: R2ListOptionsLike): Promise<R2ObjectsLike> };
 /** Opciones del almacén R2: vida, prefijo y reloj (ms). */

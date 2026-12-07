@@ -92,7 +92,7 @@ export function proyectar(crudo: ArrayLike<number>, p: Proyeccion): number[] {
 }
 
 /** Bytes por dimensión según los decimales: 1-2 → int8, 3-4 → int16, sin decimales → float32. */
-export function bytesPorDimension(decimales: number | null): number {
+function bytesPorDimension(decimales: number | null): number {
   if (decimales === null) return 4;
   return decimales <= 2 ? 1 : 2;
 }

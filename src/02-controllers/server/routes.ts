@@ -120,7 +120,7 @@ export function entityPathRoutes(ctrl: ServerController<any>): ExtraRoute<Server
 const PUBLIC: RouteSecurity = Object.freeze({ protected: false, permissions: false });
 
 /** Acción de seguridad de `/cfg`: una sola para GET y PUT (`CFG:/plural`), salvo que el registro la personalice. */
-export function cfgAction(ctrl: ServerController<any>): string {
+function cfgAction(ctrl: ServerController<any>): string {
   return `CFG:/${ctrl.entity.pluralPath.join("/")}`;
 }
 

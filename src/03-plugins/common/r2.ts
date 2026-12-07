@@ -17,10 +17,10 @@ export const TTL_R2_72H = 72 * 60 * 60;
 /** Metadato R2 donde se guarda la caducidad del objeto (epoch en segundos). */
 export const META_EXPIRA_R2 = "der-expira";
 /** Metadato R2 con el tamaño del objeto al subirlo. */
-export const META_BYTES_R2 = "der-bytes";
+const META_BYTES_R2 = "der-bytes";
 
 /** Instante de caducidad de un objeto: el metadato explícito o, si falta, su subida más la vida predeterminada. */
-export function r2Expiration(object: R2ObjectLike, ttlSeg = TTL_R2_72H): number {
+function r2Expiration(object: R2ObjectLike, ttlSeg = TTL_R2_72H): number {
   const guardada = Number(object.customMetadata?.[META_EXPIRA_R2]);
   if (Number.isFinite(guardada) && guardada > 0) return guardada * 1000;
   return object.uploaded.getTime() + ttlSeg * 1000;

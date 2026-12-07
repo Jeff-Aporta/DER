@@ -30,7 +30,7 @@ function fechaHace(dias: number): string {
 }
 
 /** ¿Ya hay datos? */
-export async function haySemilla(c: Controllers): Promise<boolean> {
+async function haySemilla(c: Controllers): Promise<boolean> {
   return (await c.sedes.query({ pageSize: 1 })).length > 0;
 }
 

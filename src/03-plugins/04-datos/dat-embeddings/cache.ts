@@ -55,7 +55,7 @@ export function claveModelo(p: ServerPlugin, pedido?: string): string {
 }
 
 /** Proyección que describe la configuración de un modelo (determinista: mismo id en todo isolate). */
-export async function proyeccionDeCfg(m: ModeloCfg): Promise<Proyeccion> {
+async function proyeccionDeCfg(m: ModeloCfg): Promise<Proyeccion> {
   const r = m.reduccion;
   const metodo = r ? r.metodo ?? "aleatoria" : "ninguna";
   const dims = metodo === "ninguna" ? m.dims : r!.dims!;
@@ -283,7 +283,7 @@ export async function olvidarDocumentos(p: ServerPlugin, entidad: string, ids: (
 }
 
 /** Índice externo configurado, o null (búsqueda local). Sus `dims` deben coincidir con la proyección del modelo por defecto. */
-export function indiceDe(p: ServerPlugin): IndiceEmbeddings | null {
+function indiceDe(p: ServerPlugin): IndiceEmbeddings | null {
   const nombre = cfgDe(p).busqueda?.indice;
   return nombre ? (p.services?.[nombre] as IndiceEmbeddings | undefined) ?? null : null;
 }

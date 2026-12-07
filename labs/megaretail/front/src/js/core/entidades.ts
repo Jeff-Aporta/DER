@@ -52,7 +52,3 @@ export async function destinos(entity: Entity<any>): Promise<Map<string, Entidad
   return out;
 }
 
-/** Olvida la caché (pruebas o recarga de JSON). */
-export function limpiarEntidades(): void {
-  cache.clear();
-}

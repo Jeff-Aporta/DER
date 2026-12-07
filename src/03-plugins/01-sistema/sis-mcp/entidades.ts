@@ -23,7 +23,7 @@ import type { McpColumna, McpEntidad, McpEntidadRegistrada, McpHerramientaIntern
 import { ZMcpRegistro } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
 
 /** La acción de permiso propia de la herramienta (la que evalúa `registry.decide` para dejarla pasar). */
-export const ACCION_REGISTRO = "MCP:/entidades";
+const ACCION_REGISTRO = "MCP:/entidades";
 
 /** El JSON Schema de la entrada de `entidades_registrar` (lo que lee el modelo). */
 const ESQUEMA_REGISTRO = {

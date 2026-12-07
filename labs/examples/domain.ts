@@ -8,7 +8,7 @@ import { autoincrement, defineEntity, defineSchema, listar, pk, pojoOf, virtual,
  * Molde Zod del JSON propio de CADA producto (columna `jconfig`). Se ajusta con el PUT singular del producto, que
  * por defecto aplica `insert` (ajustes parciales: una sola llave basta).
  */
-export const ZProductoCfg = z.object({
+const ZProductoCfg = z.object({
   visible: z.boolean().optional(),
   ui: z.object({ color: z.string().optional(), orden: z.number().int().optional() }).optional(),
   etiquetas: z.array(z.string()).optional(),
@@ -18,7 +18,7 @@ export const ZProductoCfg = z.object({
  * Molde Zod de la configuración de la ENTIDAD productos (`GET/PUT productos/cfg`): sus valores por defecto.
  * Los `.default(...)` son el punto de partida; el PUT sólo ajusta estas llaves (`Obj.update`).
  */
-export const ZProductosCfg = z.object({
+const ZProductosCfg = z.object({
   moneda: z.string().default("COP"),
   stockMinimo: z.number().int().min(0).default(5),
   catalogo: z.object({ porPagina: z.number().int().min(1).default(24), mostrarAgotados: z.boolean().default(false) })
@@ -101,7 +101,7 @@ export const ProductoEntity = defineEntity({
 
 // ------------------------------------------------------------------ Pedido / Linea (pk compuesta)
 
-export const PedidoSchema = defineSchema({
+const PedidoSchema = defineSchema({
   columns: {
     ipedido: { type: "int", pk, autoincrement },
     cliente: { type: "string", nullable: false },
@@ -118,7 +118,7 @@ export class Pedido extends pojoOf(PedidoSchema) {
 
 export const PedidoEntity = defineEntity({ pojo: Pedido, singular: "pedido", plural: "pedidos" });
 
-export const LineaSchema = defineSchema({
+const LineaSchema = defineSchema({
   columns: {
     ipedido: { type: "int", pk },
     ilinea: { type: "int", pk },
@@ -149,7 +149,7 @@ export const LineaEntity = defineEntity({
 
 // ------------------------------------------------------------------ Crisis (singular === plural)
 
-export const CrisisSchema = defineSchema({
+const CrisisSchema = defineSchema({
   columns: {
     codigo: { type: "string", pk, length: 20 },
     descripcion: { type: "text" },

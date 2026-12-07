@@ -435,7 +435,7 @@ export function createRouter(controllers: ServerController<any>[], options?: Rou
 }
 
 /** Respuesta `text/event-stream`: un evento `message` por cada texto; `event: error` si el handler falla. */
-export function sseResponse(it: AsyncIterable<string>): Response {
+function sseResponse(it: AsyncIterable<string>): Response {
   const enc = new TextEncoder();
   const iter = it[Symbol.asyncIterator]();
   const stream = new ReadableStream<Uint8Array>({

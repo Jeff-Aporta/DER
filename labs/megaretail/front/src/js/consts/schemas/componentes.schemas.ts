@@ -10,10 +10,9 @@ export type CheckedEl = HTMLElement & { checked: boolean };
 export type DialogEl = HTMLElement & { open: boolean; show(): void; hide(): void };
 export type SelectEl = HTMLElement & { value: string; values: string[] };
 export type NavEl = HTMLElement & { rows: NavRow[]; getValue(rowId?: string): string };
-export type ShellEl = HTMLElement & { toast(message: string, options?: object): unknown };
-export type GridApi = { getSelectedRows(): Record<string, unknown>[]; clearSelection(): void; selectAll(): void; setRows(rows: Record<string, unknown>[]): void; setColumns(defs: ColumnaUi[]): void };
+type GridApi = { getSelectedRows(): Record<string, unknown>[]; clearSelection(): void; selectAll(): void; setRows(rows: Record<string, unknown>[]): void; setColumns(defs: ColumnaUi[]): void };
 export type GridEl = HTMLElement & { readonly rows: Record<string, unknown>[]; readonly columns: ColumnaUi[]; api: GridApi };
-export type NavTab = { id: string; label: string; icon?: string};
+type NavTab = { id: string; label: string; icon?: string};
 export type NavRow = { id: string; value?: string; parent?: string; tabs: NavTab[] };
 /** Vista activa: sección + pestaña (entidad, flujo o reporte). */
 export type Vista = { seccion: string; tab: string };
@@ -29,4 +28,3 @@ export type RelationPickerProps = { entidad: string; kind: "one" | "many"; abier
 export type FlowProps = { id: string; flujo: FlujoUi | null; resultado: unknown; error: string | null; permitido: boolean; version: number };
 export type ReportProps = { id: string; reporte: ReporteUi | null; datos: unknown; filas: Record<string, unknown>[]; error: string | null; cargando: boolean; permitido: boolean };
 export type StatsProps = { stats: StatUi[]; datos: unknown };
-export type SeccionActiva = { seccion: SeccionUi; tabs: NavTab[] };

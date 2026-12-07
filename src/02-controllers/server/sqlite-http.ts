@@ -185,7 +185,7 @@ class SqliteHttpDriver implements Driver {
 }
 
 /** Dialecto de Kysely para una SQLite remota (compilador, adaptador e introspector de SQLite). */
-export function sqliteHttpDialect(client: SqliteHttpClient): Dialect {
+function sqliteHttpDialect(client: SqliteHttpClient): Dialect {
   return {
     createDriver: () => new SqliteHttpDriver(client),
     createQueryCompiler: () => new SqliteQueryCompiler(),

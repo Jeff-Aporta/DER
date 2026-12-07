@@ -11,7 +11,7 @@ import { toIso } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { Engine, IdentifierCase, OutField, ResolvedIndex } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /** `Date` → ISO 8601 UTC; cualquier otro valor tal cual. */
-export function dateToIso(v: unknown): unknown {
+function dateToIso(v: unknown): unknown {
   return v instanceof Date ? v.toISOString() : v;
 }
 
@@ -19,12 +19,12 @@ export function dateToIso(v: unknown): unknown {
  * Fecha-hora para motores sin zona (`datetime` de MySQL, `datetime2` de MSSQL): ISO 8601 en UTC sin la `Z`
  * (`2024-02-29T10:00:00.000`). Nunca se entrega un `Date` al driver: lo convertiría a la zona local del proceso.
  */
-export function naiveUtc(v: unknown): string | null {
+function naiveUtc(v: unknown): string | null {
   return toIso(v)?.slice(0, 23) ?? null;
 }
 
 /** JSON.parse si es texto parseable; si no, el valor tal cual (lectura de json/relaciones). */
-export function parseMaybe(v: unknown): unknown {
+function parseMaybe(v: unknown): unknown {
   if (typeof v !== "string") return v;
   try {
     return JSON.parse(v);

@@ -17,25 +17,8 @@ import { type CeldasRol, type RolFila, type RolResumen, EMPRESA_GLOBAL } from "@
 /** Comodin de la matriz: permiso para TODAS las acciones del catalogo (la celda explicita gana). */
 export const COMODIN = "*";
 
-/** Normaliza la empresa pedida: vacia, "todas" o "all" -> global. */
-export function empresaNormalizada(empresa: string | null | undefined, global: string = EMPRESA_GLOBAL): string {
-  const v = String(empresa ?? "").trim().toLowerCase();
-  if (!v || v === "todas" || v === "all") return global;
-  return v;
-}
 
-/** `irol` de un rol: la clave si es global, `empresa:clave` si es de una empresa. */
-export function irolDe(iempresa: string | null | undefined, clave: string, global: string = EMPRESA_GLOBAL): string {
-  const e = String(iempresa ?? "").trim();
-  if (!e || e === global) return clave;
-  return `${e}:${clave}`;
-}
 
-/** Clave de un rol a partir de su `irol` (para roles de empresa; los globales ya son la clave). */
-export function claveDeIrol(irol: string): string {
-  const i = irol.indexOf(":");
-  return i < 0 ? irol : irol.slice(i + 1);
-}
 
 /** Etiqueta legible del rol: la configurada en la base, o la clave en mayusculas. */
 export function etiquetaDe(rol: Pick<RolResumen, "clave" | "etiqueta">): string {
@@ -50,7 +33,7 @@ export function aplicaEnEmpresa(rol: Pick<RolResumen, "iempresa">, empresa: stri
 }
 
 /** Ordena roles del que mas puede al que menos (nivel desc, luego clave). */
-export function ordenarRoles(roles: RolResumen[]): RolResumen[] {
+function ordenarRoles(roles: RolResumen[]): RolResumen[] {
   return [...roles].sort((a, b) => Number(b.nivel ?? 0) - Number(a.nivel ?? 0) || a.clave.localeCompare(b.clave));
 }
 
@@ -75,15 +58,7 @@ export function permisosEfectivos(roles: readonly CeldasRol[], catalogo: readonl
   return salida;
 }
 
-/** `true` si el rol trae el comodin en su matriz (permiso total sobre el catalogo). */
-export function tieneComodin(celdas: ReadonlyMap<string, boolean>): boolean {
-  return celdas.get(COMODIN) === true;
-}
 
-/** Nivel maximo entre los roles (para impedir escaladas de privilegios al asignar). */
-export function nivelMaximo(roles: readonly Pick<RolResumen, "nivel">[]): number {
-  return roles.reduce((max, r) => Math.max(max, Number(r.nivel ?? 0)), 0);
-}
 
 /** Un rol de la base aplicable a la empresa, ya como resumen publico (los inactivos no aplican). */
 export function rolesVigentes(roles: readonly RolFila[], empresa: string, global: string = EMPRESA_GLOBAL): RolResumen[] {

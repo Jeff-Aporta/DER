@@ -26,7 +26,7 @@ function enteroParam(query: URLSearchParams, nombre: string, def: number): numbe
 }
 
 /** Último trimestre: desde hace tres meses (UTC) hasta ahora. */
-export function ultimoTrimestre(ahora = new Date()): { desde: string; hasta: string } {
+function ultimoTrimestre(ahora = new Date()): { desde: string; hasta: string } {
   const desde = new Date(ahora);
   desde.setUTCMonth(desde.getUTCMonth() - 3);
   return { desde: desde.toISOString(), hasta: ahora.toISOString() };

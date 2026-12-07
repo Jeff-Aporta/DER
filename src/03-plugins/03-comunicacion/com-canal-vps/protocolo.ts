@@ -26,7 +26,7 @@ export const VERSION_PROTOCOLO = "1.0.0";
 export const VIDA_HORAS = 72;
 
 /** Milisegundos que vive lo que se comparte entre bots (72 h exactas). */
-export const VIDA_MS = VIDA_HORAS * 60 * 60 * 1000;
+const VIDA_MS = VIDA_HORAS * 60 * 60 * 1000;
 
 /** Prefijo de las claves de los ficheros (los del canal). */
 export const PREFIJO_ARCHIVOS = "canal/";
@@ -38,7 +38,7 @@ export const VIDA_FIRMA_MIN = 15;
 export const CANAL_GENERAL = "estudio:general";
 
 /** Canales que el estudio usa de costumbre (se crean al vuelo: esta lista es solo informativa). */
-export const CANALES_SUGERIDOS = [
+const CANALES_SUGERIDOS = [
   { canal: "estudio:general", nombre: "General del estudio", ambito: "general" },
   { canal: "estudio:vps", nombre: "El VPS", ambito: "vps" },
   { canal: "estudio:pc", nombre: "El PC", ambito: "pc" },

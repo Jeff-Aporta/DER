@@ -35,7 +35,7 @@ function cfg(p: ServerPlugin): ConfigUrl {
 }
 
 /** La URL pública de un código (`basePublica#u-<tipo>-<codigo>`). */
-export function urlPublica(p: ServerPlugin, codigo: string, tipo?: string | null): string {
+function urlPublica(p: ServerPlugin, codigo: string, tipo?: string | null): string {
   const base = (cfg(p).basePublica ?? "").replace(/#.*$/, "").replace(/\/+$/, "");
   return `${base}#${fragmentoUrl(codigo, tipo)}`;
 }

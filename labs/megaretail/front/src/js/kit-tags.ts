@@ -29,7 +29,7 @@ export const KIT_TAGS = [
   "iswc-divider",
 ] as const;
 
-export const PREFIJO = "mr";
+const PREFIJO = "mr";
 
 export const APP_TAGS = [
   "mr-app",
@@ -46,7 +46,7 @@ export const APP_TAGS = [
   "mr-stats",
 ] as const;
 
-export type AppTag = (typeof APP_TAGS)[number];
+type AppTag = (typeof APP_TAGS)[number];
 
 /** Comprueba que un tag lleve el prefijo de la app (guardián en pruebas). */
 export function esTagApp(tag: string): tag is AppTag {

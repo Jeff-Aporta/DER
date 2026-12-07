@@ -128,7 +128,7 @@ class D1Introspector implements DatabaseIntrospector {
 }
 
 /** Dialecto de Kysely para un binding D1 (compilador y adaptador de SQLite; introspector que ignora `_cf_*`). */
-export function d1Dialect(d1: D1Like): Dialect {
+function d1Dialect(d1: D1Like): Dialect {
   return {
     createDriver: () => new D1Driver(d1),
     createQueryCompiler: () => new SqliteQueryCompiler(),

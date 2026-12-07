@@ -25,8 +25,7 @@ import { HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER
 import type { QuerySpec } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { findController } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
-import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
-import type { ComputedSql, ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { ComputedSql, ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import type { PerfilAsignado } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
 import { coincideAsignado } from "@Jeff-Aporta/DER/src/03-plugins/common/social.ts";
 import { ahora, ctrl, fila, filas, guardar, idNuevo, porPk, sinIndefinidos, validado } from "@Jeff-Aporta/DER/src/03-plugins/common/tablas.ts";
@@ -37,8 +36,6 @@ import { type AsignarInput, CATALOGO_TK_POR_DEFECTO, type CampoTk, type ChatTks,
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
 
-/** Espacio donde viven los mensajes de un tk (el que el plugin de mensajes usa por convencion). */
-export const ESPACIO_TKS = "tks";
 /** Empresa global (sin empresa): en el catalogo de tipos, la fila global. */
 const EMPRESA_GLOBAL = "*";
 
@@ -636,7 +633,3 @@ async function estadoDesdeChat(p: ServerPlugin, iempresa: string | null, iusuari
   return await cambiarEstadoTk(p, iempresa, iusuario, t.id, { estado: d.estado, comentario: d.comentario ?? null });
 }
 
-/** createServer(tksServer, runtime) con los verbos tipados (services: contexto, alEvento). */
-export function crearTks(runtime: ServerPluginRuntime): ServerPlugin & VerbosTks {
-  return createServer(tksServer, runtime) as ServerPlugin & VerbosTks;
-}

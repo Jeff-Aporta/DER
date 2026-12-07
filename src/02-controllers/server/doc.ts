@@ -19,7 +19,7 @@ import type { DocSheet, DocViewOptions } from "@Jeff-Aporta/DER/src/02-controlle
 /** Pin del kit iswc (el mismo que usa ISS en su `docs/index.html`). */
 export const ISWC_PIN = "37cc1b34c123ddbbeaad220cbddefd57f832ebe4";
 /** Punto de entrada de la documentación de esta librería. */
-export const LIB_DOCS = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md";
+const LIB_DOCS = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md";
 
 const URL_RE = /^[a-z][a-z0-9+.-]*:\/\//i;
 
@@ -44,7 +44,7 @@ export async function readDocSource(source: string, base?: string | URL): Promis
 }
 
 /** Slug legible para el nombre de una hoja (el visor lo usa como título). */
-export function slug(text: string): string {
+function slug(text: string): string {
   return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }

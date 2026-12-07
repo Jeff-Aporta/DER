@@ -11,7 +11,7 @@ import { etiquetaDe, plantilla } from "./form-model.ts";
 export const ROW_ID = "__id";
 
 /** Tipo de celda de ag-grid según la columna DER. */
-export function tipoCelda(c: ColumnDef): ColumnaUi["type"] {
+function tipoCelda(c: ColumnDef): ColumnaUi["type"] {
   switch (c.type) {
     case "int":
     case "bigint":
@@ -36,7 +36,7 @@ export function relacionesUno(schema: Schema): { nombre: string; target: string 
 }
 
 /** Columnas base del schema: una por columna persistida (las virtuales con expresión también llegan del server). */
-export function columnasDeSchema(schema: Schema): ColumnaUi[] {
+function columnasDeSchema(schema: Schema): ColumnaUi[] {
   return Object.entries(schema.columns).map(([field, c]) => {
     const col: ColumnaUi = { field, header: etiquetaDe(field), type: tipoCelda(c), sortable: true, filter: true };
     if (c.type === "int" || c.type === "bigint") col.decimals = 0;

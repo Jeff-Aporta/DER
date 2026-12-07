@@ -14,9 +14,7 @@ import type { SecurityPlugins, UsuarioLab, UsuarioSemilla } from "./schemas.ts";
 /** Cabecera con la que el front "inicia sesión" (sin contraseña: es un laboratorio). */
 export const CABECERA_USUARIO = "x-usuario";
 /** Contraseña ficticia de todos los usuarios del lab: la exige el hook de `usuarios` de DER, nunca se usa para entrar. */
-export const PASSWORD_LAB = "sin-clave-laboratorio";
-/** Grupo de roles del lab. */
-export const GRUPO = "MEGARETAIL";
+const PASSWORD_LAB = "sin-clave-laboratorio";
 /** Usuarios de muestra y sus roles. `dario` no tiene rol: representa el rol base (sólo lectura). */
 export const USUARIOS_SEMILLA: UsuarioSemilla[] = [
   { iusuario: "admin", nombre: "Administrador", email: "admin@megaretail.test", roles: ["ADMIN"] },
@@ -27,7 +25,7 @@ export const USUARIOS_SEMILLA: UsuarioSemilla[] = [
 ];
 
 /** Alias legibles de las acciones de seguridad (lo que se quema en `permisos_accionesrol` y muestra el front). */
-export function aliases(): Record<string, string> {
+function aliases(): Record<string, string> {
   const out: Record<string, string> = {
     "POST:/ventas/registrar": "ventas.registrar",
     "POST:/venta/{id_venta}/anular": "ventas.anular",
@@ -59,7 +57,7 @@ export function aliases(): Record<string, string> {
 
 /** DER de permisos del lab: el rol base sólo lee; cada rol habilita lo suyo; ADMIN lo puede todo (`"*": true`, lo siembra el plugin). */
 /** Acciones propias del lab: se suman al catalogo del sistema (grupo.accion). */
-export const ACCIONES_LAB = [
+const ACCIONES_LAB = [
   { clave: "ventas.registrar", grupo: "ventas", descripcion: "Registrar una venta" },
   { clave: "ventas.anular", grupo: "ventas", descripcion: "Anular una venta" },
   { clave: "inventario.comprar", grupo: "inventario", descripcion: "Registrar una compra" },
@@ -71,7 +69,7 @@ export const ACCIONES_LAB = [
 ];
 
 /** Roles del lab con su matriz (rol -> acciones permitidas). */
-export function rolesLab(): { clave: string; nombre: string; permisos: string[] }[] {
+function rolesLab(): { clave: string; nombre: string; permisos: string[] }[] {
   return [
     { clave: "VENDEDOR", nombre: "Vendedor: registra y anula ventas", permisos: ["ventas.registrar", "ventas.anular"] },
     { clave: "BODEGA", nombre: "Bodega: compras y transferencias de inventario", permisos: ["inventario.comprar", "inventario.transferir"] },

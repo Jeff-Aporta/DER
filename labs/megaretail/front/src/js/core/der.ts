@@ -15,7 +15,7 @@ let baseUrl = "/api";
 let plugins: { dominio: ClientPlugin; auth: ClientPlugin; permisos: ClientPlugin } | null = null;
 
 /** Cabeceras de toda petición: el usuario activo (si lo hay). */
-export function headers(): HeadersInit {
+function headers(): HeadersInit {
   return estado.usuario ? { [CABECERA_USUARIO]: estado.usuario } : {};
 }
 
@@ -64,8 +64,7 @@ export function controller(plural: string): ClientController<any> {
   throw new Error(`No hay controller para "${plural}"`);
 }
 
-/** Todas las entidades expuestas (del dominio y de los plugins), con su plural. */
-export function entidades(): { plural: string; entity: Entity<any> }[] {
+[] {
   return registry.entities().filter(({ entity }) => entity.def.exposed !== false).map(({ key, entity }) => ({ plural: key, entity }));
 }
 

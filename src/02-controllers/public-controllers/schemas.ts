@@ -62,9 +62,9 @@ export type ManifiestoCanonico = Omit<PublicControllers, "generado">;
  */
 export type ArtefactoControllers = { formato: 1; version: string; contrato: string; manifiesto: ManifiestoCanonico; archivos: Record<string, string>; sha256: string };
 /** De dónde salió lo que se sirve: del artefacto construido o regenerado en el runtime (porque faltaba o no coincidía). */
-export type OrigenControllers = "artefacto" | "generado";
+type OrigenControllers = "artefacto" | "generado";
 /** Cuándo genera el runtime: «si-falta» (defecto: si el artefacto falta o no coincide), «siempre» o «nunca» (sólo el artefacto). */
-export type ModoRuntime = "siempre" | "si-falta" | "nunca";
+type ModoRuntime = "siempre" | "si-falta" | "nunca";
 /** Configuración del plugin: el módulo de las entidades propias del consumidor, la ruta (Deno) del artefacto construido y el modo del runtime. */
 export type ConfigPublicControllers = { dominio: string; artefacto?: string; runtime?: ModoRuntime};
 /**
@@ -80,13 +80,13 @@ export type Publicado = { manifiesto: ManifiestoCanonico; archivos: Map<string, 
 export type ModuloGenerado = { publico: PublicModulo; archivos: Record<string, string> };
 
 /** Zod del núcleo que declara el manifiesto. */
-export const ZPublicNucleo = z.object({ url: z.string(), etag: z.string(), bytes: z.number().int().nonnegative(), der: z.string(), zod: z.string() });
+const ZPublicNucleo = z.object({ url: z.string(), etag: z.string(), bytes: z.number().int().nonnegative(), der: z.string(), zod: z.string() });
 /** Zod de una ruta irregular de un módulo. */
-export const ZPublicRuta = z.object({ metodo: z.string(), path: z.string(), publica: z.boolean() });
+const ZPublicRuta = z.object({ metodo: z.string(), path: z.string(), publica: z.boolean() });
 /** Zod de una op de un módulo. */
-export const ZPublicOp = z.object({ nombre: z.string(), path: z.string(), emitido: z.boolean(), falta: z.array(z.string()).optional() });
+const ZPublicOp = z.object({ nombre: z.string(), path: z.string(), emitido: z.boolean(), falta: z.array(z.string()).optional() });
 /** Zod de un módulo servido. */
-export const ZPublicModulo = z.object({ nombre: z.string(), url: z.string(), tipos: z.string(), etag: z.string(), bytes: z.number().int().nonnegative(), entidades: z.array(z.string()), rutas: z.array(ZPublicRuta), ops: z.array(ZPublicOp) });
+const ZPublicModulo = z.object({ nombre: z.string(), url: z.string(), tipos: z.string(), etag: z.string(), bytes: z.number().int().nonnegative(), entidades: z.array(z.string()), rutas: z.array(ZPublicRuta), ops: z.array(ZPublicOp) });
 /** Zod del manifiesto completo (lo que valida quien lo descarga). */
 export const ZPublicControllers = ZContratos.extend({ basePath: z.string(), core: ZPublicNucleo, modulos: z.array(ZPublicModulo) });
 /** Zod del artefacto construido (lo que valida el runtime antes de servirlo). */

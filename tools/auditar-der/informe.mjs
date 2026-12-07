@@ -8,6 +8,26 @@ import { formatear } from "./lib.mjs";
 /** Máximo de hallazgos que se detallan por detector en pantalla. */
 const MAX_LINEAS = 12;
 
+/** Detectores que BLOQUEAN el gate (los vigila una prueba en `tests/arch/`). */
+export const BLOQUEANTES = new Set(["undefined-opcional", "exports-muertos"]);
+
+/** Notas de cada detector bloqueante (van en el Markdown de la línea base). */
+const NOTAS = {
+  "undefined-opcional":
+    "Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/undefined-opcional.test.ts`, que falla si\n" +
+    "aparece un `?: Tipo | undefined`. El que lo arregla es el codemod\n" +
+    "`deno task codemod:undefined -- --aplicar` (`tools/codemod-undefined-opcional.mjs`).",
+  "exports-muertos":
+    "Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/exports-muertos.test.ts`, que falla si\n" +
+    "queda un export que nadie importa. El que lo arregla es el codemod\n" +
+    "`deno task codemod:exports -- --aplicar` (`tools/codemod-exports-muertos.mjs`).\n" +
+    "\n" +
+    "La regla: un export está justificado si **alguien lo importa** (dentro de DER o en un repo consumidor del\n" +
+    "árbol de repos). Si nadie lo importa pero se usa en su propio fichero → **pierde el `export`**; si no lo usa\n" +
+    "nadie → **se borra**. Las excepciones son explícitas y auditables: `tools/auditar-der/api-publica.json` (API\n" +
+    "documentada) y la regla de arquitectura (el `PluginDef` de cada plugin y su `ServerPluginDef` con `Obj.insert`).",
+};
+
 /**
  * Imprime el informe por pantalla.
  *
@@ -19,11 +39,12 @@ export function imprimir(informe) {
   let total = 0;
   for (const r of informe.resultados) {
     total += r.hallazgos.length;
-    console.log(`── ${r.nombre} · ${r.titulo} → ${r.hallazgos.length}`);
+    const modo = BLOQUEANTES.has(r.nombre) ? " · BLOQUEANTE" : "";
+    console.log(`── ${r.nombre} · ${r.titulo} → ${r.hallazgos.length}${modo}`);
     for (const h of r.hallazgos.slice(0, MAX_LINEAS)) console.log(`   ${formatear(h)}`);
     if (r.hallazgos.length > MAX_LINEAS) console.log(`   … y ${r.hallazgos.length - MAX_LINEAS} más`);
   }
-  console.log(`\nTOTAL de hallazgos: ${total} (modo informe: no bloquea)`);
+  console.log(`\nTOTAL de hallazgos: ${total} (bloquean: ${[...BLOQUEANTES].join(", ")})`);
   for (const e of informe.erroresCarga ?? []) {
     console.log(`aviso: el plugin '${e.plugin}' no se pudo cargar → ${e.error}`);
   }
@@ -48,13 +69,16 @@ export function escribirMd(informe) {
   lineas.push("# Auditoría DER · línea base");
   lineas.push("");
   lineas.push(
-    `Generado por \`deno task auditar\` (detectores en \`tools/auditar-der/\`). **Modo informe**: los detectores no bloquean todavía.`,
+    `Generado por \`deno task auditar\` (detectores en \`tools/auditar-der/\`). Los detectores **informan**;\n` +
+      `\`undefined-opcional\` y \`exports-muertos\` son además **BLOQUEANTES** (los vigilan\n` +
+      `\`tests/arch/undefined-opcional.test.ts\` y \`tests/arch/exports-muertos.test.ts\`: si el detector encuentra algo, el gate se pone en rojo).`,
   );
   lineas.push("");
   lineas.push("| detector | qué mira | hallazgos |");
   lineas.push("|---|---|---:|");
   for (const r of informe.resultados) {
-    lineas.push(`| \`${r.nombre}\` | ${r.titulo} | ${r.hallazgos.length} |`);
+    const modo = BLOQUEANTES.has(r.nombre) ? " · BLOQUEANTE" : "";
+    lineas.push(`| \`${r.nombre}\` | ${r.titulo}${modo} | ${r.hallazgos.length} |`);
   }
   const total = informe.resultados.reduce((n, r) => n + r.hallazgos.length, 0);
   lineas.push(`| **TOTAL** | | **${total}** |`);
@@ -62,19 +86,28 @@ export function escribirMd(informe) {
   for (const r of informe.resultados) {
     lineas.push(`## ${r.nombre} — ${r.titulo} (${r.hallazgos.length})`);
     lineas.push("");
+    const nota = NOTAS[r.nombre];
+    if (nota) {
+      lineas.push(nota);
+      lineas.push("");
+    }
     if (r.hallazgos.length === 0) {
       lineas.push("Sin hallazgos.");
       lineas.push("");
       continue;
     }
-    lineas.push("| fichero | hallazgos |");
-    lineas.push("|---|---:|");
+    if (r.hallazgos.length > 0) {
+      lineas.push("| fichero | hallazgos |");
+      lineas.push("|---|---:|");
+    }
     const porFichero = new Map();
     for (const h of r.hallazgos) porFichero.set(h.fichero, (porFichero.get(h.fichero) ?? 0) + 1);
     const filas = [...porFichero.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     for (const [fichero, n] of filas) lineas.push(`| \`${fichero}\` | ${n} |`);
-    lineas.push("");
-    lineas.push(`Detalle línea a línea: \`deno task auditar -- --json\`.`);
+    if (r.hallazgos.length > 0) {
+      lineas.push("");
+      lineas.push(`Detalle línea a línea: \`deno task auditar -- --json\`.`);
+    }
     lineas.push("");
   }
   return `${lineas.join("\n")}\n`;

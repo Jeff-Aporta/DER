@@ -11,14 +11,14 @@ import { type AjustePreciosResult, type LimpiezaResult, ZAjustePreciosInput, ZAn
 import type { Controllers, InventarioSede, Producto, Venta } from "./schemas.ts";
 
 /** Valida un body con el mismo Zod que usa el cliente; un fallo es 400. */
-export function validar<T>(schema: z.ZodType<T>, body: unknown): T {
+function validar<T>(schema: z.ZodType<T>, body: unknown): T {
   const r = schema.safeParse(body ?? {});
   if (!r.success) throw new ValidationError(zodMessage(r.error));
   return r.data;
 }
 
 /** Transacción compartida por todos los controllers de la misma base, conservando la sesión del request en el ctx. */
-export function enTransaccion<T>(c: Controllers, ctx: ServerCtx, fn: (tx: ServerCtx) => Promise<T>): Promise<T> {
+function enTransaccion<T>(c: Controllers, ctx: ServerCtx, fn: (tx: ServerCtx) => Promise<T>): Promise<T> {
   if (ctx.inTransaction) return fn(ctx);
   return c.sedes.db.transaction((tx) => fn({ ...ctx, ...tx, state: ctx.state }));
 }

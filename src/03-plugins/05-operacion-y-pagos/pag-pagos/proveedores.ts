@@ -27,18 +27,18 @@ function aHex(bytes: Uint8Array): string {
 }
 
 /** HMAC-SHA256 en hexadecimal (las firmas de Stripe y de MercadoPago). */
-export async function hmacHex(secreto: string, texto: string): Promise<string> {
+async function hmacHex(secreto: string, texto: string): Promise<string> {
   const clave = await crypto.subtle.importKey("raw", enc.encode(secreto), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return aHex(new Uint8Array(await crypto.subtle.sign("HMAC", clave, enc.encode(texto))));
 }
 
 /** SHA-256 en hexadecimal (el checksum de Wompi). */
-export async function sha256Hex(texto: string): Promise<string> {
+async function sha256Hex(texto: string): Promise<string> {
   return aHex(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(texto))));
 }
 
 /** Compara dos firmas en tiempo constante (no filtra por tiempos). */
-export function mismaFirma(a: string, b: string): boolean {
+function mismaFirma(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
@@ -356,7 +356,7 @@ export function adaptadorMercadopago(cfg: ConfigProveedor): ProveedorPago {
 }
 
 /** El secreto de la firma de MercadoPago: la parte alfanumerica de la llave, en minusculas. */
-export function secretoMercadopago(llave: string): string {
+function secretoMercadopago(llave: string): string {
   const guion = llave.indexOf("-");
   const parte = guion >= 0 ? llave.slice(guion + 1) : llave;
   return parte.toLowerCase().replace(/[^a-z0-9]/g, "");

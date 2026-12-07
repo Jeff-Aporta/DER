@@ -25,13 +25,13 @@ import { AVISO_CADUCIDAD, caducaDesde, CANAL_GENERAL, catalogoProtocolo, SERVICI
 import { type AlmacenFicheros, type Adjunto, type Canal, type Mensaje, type Presencia, type Reaccion, type Tunel, ZCanal, ZEditar, ZLatido, ZPublicar, ZReaccionar, ZTunel } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-canal-vps/schemas.ts";
 
 /** Margen de reloj (segundos): un token que acaba de caducar se acepta estos segundos. */
-export const MARGEN_RELOJ_SEG = 30;
+const MARGEN_RELOJ_SEG = 30;
 
 /** Tamano maximo de un fichero entre bots (bytes). */
-export const LIMITE_BYTES = 20 * 1024 * 1024;
+const LIMITE_BYTES = 20 * 1024 * 1024;
 
 /** Cuantos mensajes devuelve de golpe el listado como maximo. */
-export const LIMITE_MENSAJES = 500;
+const LIMITE_MENSAJES = 500;
 
 
 /** Valida con un Zod y lanza 400 con el detalle en espanol. */
@@ -52,13 +52,13 @@ export function botDe(ctx: ServerCtx): string {
 }
 
 /** El rol del bot (del token). */
-export function rolDe(ctx: ServerCtx): string {
+function rolDe(ctx: ServerCtx): string {
   const rol = ctx.session?.role ?? ctx.session?.claims?.["rol"];
   return typeof rol === "string" ? rol : "";
 }
 
 /** ¿Puede este bot tocar el mensaje de otro? (el autor del mensaje, el autor del estudio o un admin). */
-export function puedeEditar(ctx: ServerCtx, autor: string): boolean {
+function puedeEditar(ctx: ServerCtx, autor: string): boolean {
   const bot = botDe(ctx);
   if (bot === autor) return true;
   const rol = rolDe(ctx).toLowerCase();
@@ -69,7 +69,7 @@ export function puedeEditar(ctx: ServerCtx, autor: string): boolean {
  * Los canales a los que el token tiene acceso (la claim `canales`): `null` = todos (vacia o ausente).
  * El Worker solo usaba esa claim para el realtime; aqui tambien protege la API.
  */
-export function canalesPermitidos(ctx: ServerCtx): string[] | null {
+function canalesPermitidos(ctx: ServerCtx): string[] | null {
   const permitidos = ctx.session?.claims?.["canales"];
   if (!Array.isArray(permitidos)) return null;
   const lista = permitidos.filter((x): x is string => typeof x === "string");
@@ -84,7 +84,7 @@ export function puedeCanal(ctx: ServerCtx, canal: string): void {
 }
 
 /** El token del request: `Authorization: Bearer <token>` (o la cabecera `x-canal-token`). */
-export function tokenDeRequest(req: Request): string | null {
+function tokenDeRequest(req: Request): string | null {
   const cabecera = req.headers.get("authorization") ?? "";
   const m = /^Bearer\s+(.+)$/i.exec(cabecera);
   if (m && m[1]) return m[1].trim();
@@ -96,7 +96,7 @@ export function tokenDeRequest(req: Request): string | null {
  * La base publica del servicio: la del request (con `X-Forwarded-Proto`, que es lo que pone el tunel de Cloudflare),
  * o la de la configuracion si el request no trae Host.
  */
-export function baseDe(req: Request, configurada?: unknown): URL {
+function baseDe(req: Request, configurada?: unknown): URL {
   const url = new URL(req.url);
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? url.host;
   const proto = req.headers.get("x-forwarded-proto") ?? url.protocol.replace(":", "");
@@ -138,38 +138,9 @@ export async function asegurarCanal(
   );
 }
 
-/** Sube o baja la presencia de un bot en un canal (idempotente). */
-export async function marcarPresencia(
-  ctrl: ServerController<any>,
-  bot: string,
-  canal: string,
-  estado: "conectado" | "desconectado",
-  nodo?: string | null,
-  ahora: Date = new Date(),
-): Promise<void> {
-  const claves = { bot, canal };
-  const actual = await ctrl.get(ctrl.pojo(claves), { include: {} }) as Presencia | null;
-  if (actual) {
-    await ctrl.put(
-      ctrl.pojo({
-        ...claves,
-        estado,
-        nodo: nodo ?? actual.nodo ?? null,
-        fhultimo: ahora,
-        fhconexion: estado === "conectado" ? ahora : actual.fhconexion ?? ahora,
-      }),
-      { include: {} },
-    );
-    return;
-  }
-  await ctrl.post(
-    ctrl.pojo({ ...claves, estado, nodo: nodo ?? null, fhultimo: ahora, fhconexion: ahora }),
-    { include: {} },
-  );
-}
 
 /** El latido del bot: renueva su ultimo contacto (en los canales indicados o en todos los suyos). */
-export async function latidoPresencia(
+async function latidoPresencia(
   ctrl: ServerController<any>,
   bot: string,
   canales: string[] | null,
@@ -186,7 +157,7 @@ export async function latidoPresencia(
 }
 
 /** La presencia vista por la API (con `en_linea` calculado: el ultimo latido es reciente). */
-export async function listarPresencia(
+async function listarPresencia(
   ctrl: ServerController<any>,
   ahora: Date = new Date(),
 ): Promise<unknown[]> {

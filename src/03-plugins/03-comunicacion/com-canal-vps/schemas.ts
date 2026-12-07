@@ -114,11 +114,3 @@ export type SalaAvisos = { alEntrar?(bot: string, canales: string[], nodo: strin
 /** Un bot conectado (para la presencia). */
 export type PresenciaSala = { bot: string; canal: string; nodo: string; desde: string };
 
-/**
- * La configuracion del plugin (la resuelve `createServer`: el secreto llega por `"env:CANAL_JWT"`).
- * - `secreto`: El secreto HS256 con el que se firman y verifican los tokens (`CANAL_JWT`): nunca se imprime.
- * - `almacen`: El almacen de ficheros (el disco del VPS).
- * - `urlBase`: La URL publica del servicio (para firmar las descargas). Si no, se usa la del request.
- * - `difundir`: Difunde un evento en la sala (lo pone el servicio: el realtime).
- */
-export type CanalVpsConfig = { secreto: string; almacen?: AlmacenFicheros; urlBase?: string; difundir?: ((evento: Record<string, unknown>, canal: string) => void); };

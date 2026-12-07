@@ -15,7 +15,7 @@ import type { Ambito, AuthDecision, Capacidad, ContextoPermiso, EntradaContexto,
 import type { CapacidadesResueltas, FuenteAmbito, FuentesAmbito, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /** Permisos compuestos: decide el primero que opine (no `null`); si ninguno opina, `null`. */
-export function componerPermisos(...proveedores: ProveedorPermisos[]): ProveedorPermisos {
+function componerPermisos(...proveedores: ProveedorPermisos[]): ProveedorPermisos {
   return {
     async decidir(sesion: SessionInfo, accion: string, ctx: ContextoPermiso): Promise<AuthDecision | null> {
       for (const p of proveedores) {

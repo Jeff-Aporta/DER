@@ -15,7 +15,7 @@ export * from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 export { postgres } from "@Jeff-Aporta/DER/src/02-controllers/server/engines.ts";
 
 /** Pool de una sola conexión: serializa el acceso (necesario para que las transacciones no se mezclen). */
-export function pglitePool(pg: PGlite): PostgresPool {
+function pglitePool(pg: PGlite): PostgresPool {
   let chain: Promise<void> = Promise.resolve();
   return {
     async connect() {

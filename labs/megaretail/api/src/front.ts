@@ -15,13 +15,13 @@ export function frontPorDefecto(): URL {
 }
 
 /** Content-type por extensión (octet-stream si no se conoce). */
-export function contentType(nombre: string): string {
+function contentType(nombre: string): string {
   const ext = nombre.slice(nombre.lastIndexOf(".")).toLowerCase();
   return TIPOS[ext] ?? "application/octet-stream";
 }
 
 /** Archivo del front como Response (404 si no existe o la ruta no es pública; nunca sale de la carpeta). */
-export async function archivoFront(front: URL, segmentos: string[]): Promise<Response> {
+async function archivoFront(front: URL, segmentos: string[]): Promise<Response> {
   if (!segmentos.length || segmentos.some((s) => !s || s === "." || s === ".." || s.includes("\\"))) return Response.json({ error: "Ruta no encontrada" }, { status: 404 });
   const [carpeta] = segmentos;
   if (segmentos.length > 1 && !PUBLICAS.has(carpeta ?? "")) return Response.json({ error: "Ruta no encontrada" }, { status: 404 });

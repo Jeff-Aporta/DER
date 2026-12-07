@@ -39,7 +39,7 @@ function validado<T>(zod: z.ZodType<T>, v: unknown): T {
 }
 
 /** Nombre seguro para la clave (sin rutas ni caracteres raros, máximo 80). */
-export function nombreSeguro(nombre: string): string {
+function nombreSeguro(nombre: string): string {
   const base = nombre.split(/[\\/]/).pop() ?? "archivo";
   const limpio = base.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/-+/g, "-").replace(/^[-.]+|[-.]+$/g, "");
   return (limpio || "archivo").slice(-80);

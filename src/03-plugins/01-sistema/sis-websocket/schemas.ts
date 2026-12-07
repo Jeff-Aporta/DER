@@ -11,16 +11,16 @@ import { z } from "zod";
 import { FILTROS, TIPOS_AVISO, TIPOS_PETICION } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/protocolo.ts";
 
 /** Quien es el socket (lo que el servidor deduce del token, nunca lo que dice el cliente). */
-export type Identidad = { sub: string; rol: string; ref: string | null };
+type Identidad = { sub: string; rol: string; ref: string | null };
 
 /** Como se filtra lo que le llega a cada socket (LISTA CERRADA, la de `FILTROS`). */
 export type Filtro = (typeof FILTROS)[number];
 
 /** Los tipos de aviso del servidor (LISTA CERRADA, la de `TIPOS_AVISO`). */
-export type TipoAviso = (typeof TIPOS_AVISO)[number];
+type TipoAviso = (typeof TIPOS_AVISO)[number];
 
 /** Los tipos de peticion del cliente (LISTA CERRADA, la de `TIPOS_PETICION`). */
-export type TipoPeticion = (typeof TIPOS_PETICION)[number];
+type TipoPeticion = (typeof TIPOS_PETICION)[number];
 
 /** Un aviso del servidor al cliente. `para` = a quien va; vacio = a todos los que pueden verlo. */
 export type Aviso = { tipo: TipoAviso; ts: string; version: string; para: string[]; datos: Record<string, unknown> };

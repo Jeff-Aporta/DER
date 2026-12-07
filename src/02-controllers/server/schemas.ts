@@ -9,7 +9,7 @@
 import type { ColumnDefinitionBuilder, Dialect, Kysely, RawBuilder } from "kysely";
 import type { z } from "zod";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
-import type { AccionDeclarada, Action, AuthDecision, BaseCtx, Capacidad, McpPluginDef, Proveedores, ColumnDef, ControllerOptions, EndpointDef, ExposedName, HttpMethod, Include, IrregularPath, OrderBy, PermissionContext, PluginDef, PluginEntity, RouteSecurity, SecurityDef, SecurityHooks, SecurityInput, SessionInfo, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { AccionDeclarada, Action, AuthDecision, BaseCtx, Capacidad, McpPluginDef, Proveedores, ColumnDef, ControllerOptions, EndpointDef, ExposedName, HttpMethod, Include, IrregularPath, OrderBy, PermissionContext, PluginDef, PluginEntity, RouteSecurity, SecurityDef, SecurityHooks, SessionInfo, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
@@ -19,12 +19,12 @@ export type Raw = RawBuilder<unknown>;
 // ===================================================================================== motor
 
 /** Motores incluidos: `pg` (también PGlite), `sqlite`, `mysql` y `mssql`. */
-export type EngineName = "pg" | "sqlite" | "mysql" | "mssql" | (string & Record<never, never>);
+type EngineName = "pg" | "sqlite" | "mysql" | "mssql" | (string & Record<never, never>);
 export type IdentifierCase = "preserve" | "lower" | "upper";
 /** Campo de salida de un SELECT: necesario para armar los objetos JSON de las relaciones en cada motor. */
 export type OutField = { name: string; kind: "col" | "json" | "rel" };
 /** Cómo devuelve filas una escritura: `returning` (PG/SQLite), `output` (MSSQL `OUTPUT inserted.*`) o `none` (MySQL: se relee). */
-export type ReturningMode = "returning" | "output" | "none";
+type ReturningMode = "returning" | "output" | "none";
 /** Índice resuelto (nombres en BD) listo para crear. */
 export type ResolvedIndex = { name: string; table: string; columns: string[]; unique: boolean };
 /**
@@ -38,15 +38,15 @@ export type Engine = { name: EngineName; returning: ReturningMode; ifNotExists: 
 /** `exec` = la conexión o la transacción en curso; `state` = bolsa del request (`session`, `permiso`, `route`, `can`...). `body` = la entrada ya leída (la saneará quien la reporte). */
 export type ServerCtx = BaseCtx & { request?: Request; exec: Kysely<any>; inTransaction?: boolean; state: Record<string, unknown>; body?: unknown };
 /** `table`: la tabla real de la entidad (puede venir renombrada con `Obj.insert`); en los textos, `{#tabla}`. */
-export type ComputedHelpers = { col(field: string): Raw; alias: string; engine: Engine; table: string };
+type ComputedHelpers = { col(field: string): Raw; alias: string; engine: Engine; table: string };
 /** SQL quemado para columnas virtuales: string con `{campo}`, `{ pg, sqlite, mysql, mssql }` por motor, o función con helpers. */
 export type ComputedSql = string | Partial<Record<EngineName, string>> | ((h: ComputedHelpers) => Raw | string);
-export type SseHandler<Ctl> = (this: Ctl, arg: any, send: (text: string) => void, ctx: ServerCtx) => Promise<void> | void;
+type SseHandler<Ctl> = (this: Ctl, arg: any, send: (text: string) => void, ctx: ServerCtx) => Promise<void> | void;
 export type ServerEndpoint<P extends Pojo> = { handler?(this: ServerController<P>, arg: any, ctx: ServerCtx): unknown; sse?: SseHandler<ServerController<P>> };
 /** Tabla de configuración de las entidades (`plural/cfg`): una fila por entidad (pk = plural). Se declara en `Database` o por controller; sin ella `/cfg` no se expone. */
 export type CfgTableDef = { table: string; columns: { pk: string; json: string; fecha: string } };
 /** Índice de una tabla (columnas por nombre de campo del POJO). Default `ix_<tabla>_<columnas>` (o `ux_` si es único). */
-export type IndexDef = { columns: string[]; unique?: boolean; name?: string};
+type IndexDef = { columns: string[]; unique?: boolean; name?: string};
 /** Relaciones (y sus detalles anidados) que propaga la escritura. `true` = sin anidar más. */
 export type WritePropagation = { [relation: string]: true | WritePropagation };
 /**
@@ -95,24 +95,22 @@ export type RouteDef = RouteInfo & { handle(req: Request, params: Record<string,
 /** Path de plugin en el server: el transversal más `handler`/`sse` con `this` = el plugin armado. */
 export type ServerPath = IrregularPath & PathImpl<ServerPlugin>;
 /** Particularidades de servidor de una entidad de plugin (todo lo de `ServerControllerConfig` salvo `db`), inyectadas sobre la transversal. */
-export type ServerEntityExtras = Omit<ServerControllerConfig<any>, "db" | "endpoints" | "paths"> & { endpoints?: Record<string, EndpointDef<any> & ServerEndpoint<any>>; paths?: Record<string, ServerPath> };
+type ServerEntityExtras = Omit<ServerControllerConfig<any>, "db" | "endpoints" | "paths"> & { endpoints?: Record<string, EndpointDef<any> & ServerEndpoint<any>>; paths?: Record<string, ServerPath> };
 export type ServerPluginEntity = Omit<PluginEntity, "paths"> & ServerEntityExtras;
 /** Implementaciones de las puertas que el plugin ofrece (`this` = el plugin armado). El consumidor decide cuáles usa. */
-export type ServerSecurityDef = { extract?(this: ServerPlugin, req: Request): Promise<SessionInfo | null> | SessionInfo | null; protected?(this: ServerPlugin, info: SessionInfo | null): boolean | Promise<boolean>; permissions?(this: ServerPlugin, info: SessionInfo | null, action: string, entity: string | null, ctx: PermissionContext): AuthDecision | Promise<AuthDecision> };
+type ServerSecurityDef = { extract?(this: ServerPlugin, req: Request): Promise<SessionInfo | null> | SessionInfo | null; protected?(this: ServerPlugin, info: SessionInfo | null): boolean | Promise<boolean>; permissions?(this: ServerPlugin, info: SessionInfo | null, action: string, entity: string | null, ctx: PermissionContext): AuthDecision | Promise<AuthDecision> };
 /** JSON del server de un plugin: el transversal con sus particularidades, `cfg` (Zod de la configuración), `security`, `seed` y `setup`. */
 export type ServerPluginDef = Omit<PluginDef, "entities" | "irregularPaths" | "rootPaths"> & { entities?: Record<string, ServerPluginEntity> | undefined; irregularPaths?: Record<string, ServerPath> | undefined; rootPaths?: Record<string, ServerPath> | undefined; cfg?: z.ZodType; security?: ServerSecurityDef; seed?(this: ServerPlugin): Promise<void> | void; setup?(this: ServerPlugin): void; mounted?(this: ServerPlugin): void; mcp?: McpPluginDef; requiere?: Capacidad[]; usa?: Capacidad[]; ofrece?(this: ServerPlugin): Partial<Proveedores>; acciones?: AccionDeclarada[]};
 /** `db` donde viven las tablas del plugin; `cfg` su configuración JSON (admite `"env:NOMBRE"`); `env` variables para resolverlas (default: el proceso); `services` dependencias vivas que no son JSON (bindings, proveedores), a las que `cfg` se refiere por clave. */
 export type ServerPluginRuntime = { db: Database; cfg?: Record<string, unknown> | undefined; env?: Record<string, string | undefined> | undefined; services?: Record<string, unknown> | undefined };
 /** Plugin armado en el server: `controllers.<clave>`, `list`, `routes` ya resueltas (irregulares y de entidades), `security` enlazada, `seed()`, `state` y las `ops` de los paths como métodos. */
 export type ServerPlugin = { name: string; def: ServerPluginDef; db: Database; cfg: Record<string, any>; env: Record<string, string | undefined> | undefined; services: Record<string, unknown> | undefined; controllers: Record<string, ServerController<any>>; list: ServerController<any>[]; routes: ExtraRoute<ServerPlugin>[]; rootRoutes: ExtraRoute<ServerPlugin>[]; security: SecurityHooks; state: Record<string, unknown>; router: Router | null; seed(): Promise<void> } & Record<string, any>;
-/** Seguridad de una ruta de plugin o irregular, en JSON. */
-export type PluginRouteSecurity = SecurityInput;
 
 // ===================================================================================== hosts
 
 export type AzureHttpRequest = { method: string; url: string; headers: Iterable<[string, string]>; params: Record<string, string>; arrayBuffer(): Promise<ArrayBuffer> };
 export type AzureHttpResponseInit = { status: number; headers: Record<string, string>; body?: string | Uint8Array | ReadableStream<Uint8Array> };
-export type AzureAuthLevel = "anonymous" | "function" | "admin";
+type AzureAuthLevel = "anonymous" | "function" | "admin";
 /** Lo mínimo de `app` de `@azure/functions` v4 (estructural: no hace falta instalar el paquete aquí). */
 export type AzureApp = { http(name: string, options: { methods: string[]; route: string; authLevel: AzureAuthLevel; handler: (req: AzureHttpRequest, ctx: unknown) => Promise<AzureHttpResponseInit> }): void };
 /** `stream` pasa el body como stream (SSE en vivo; requiere `app.setup({ enableHttpStream: true })`), default true. */
@@ -123,7 +121,7 @@ export type WorkerExport<Env> = { fetch(req: Request, env: Env, ctx: WorkerExecu
 // ===================================================================================== doc
 
 /** Fuentes `.md` (ruta local, `file:` o URL http(s): es indistinto) o función que las retorna. */
-export type DocSources<Ctl> = string[] | ((this: Ctl) => string[] | Promise<string[]>);
+type DocSources<Ctl> = string[] | ((this: Ctl) => string[] | Promise<string[]>);
 export type DocSheet = { path: string; content: string };
 /** Página `/doc?v=1`: `iswc-md-docs-vault` del kit por CDN, pineado por SHA. */
 export type DocViewOptions = { pin?: string; title?: string; theme?: "light" | "dark"; palette?: string };
@@ -134,13 +132,13 @@ export type DocViewOptions = { pin?: string; title?: string; theme?: "light" | "
 export type AsyncSqlite = { all(sql: string, params: unknown[], cb: (err: Error | null, rows: unknown[]) => void): unknown; run(sql: string, params: unknown[], cb: (this: { changes?: number; lastID?: number }, err: Error | null) => void): unknown; close?(cb?: (err: Error | null) => void): unknown };
 
 /** Metadatos de una ejecución D1: filas afectadas y último id insertado. */
-export type D1Meta = { changes?: number | null; last_row_id?: number | null };
+type D1Meta = { changes?: number | null; last_row_id?: number | null };
 /** Resultado de `D1PreparedStatement.all()`/`run()`: filas en `results`, contadores en `meta`. */
 export type D1RunResult = { results?: unknown[]; meta?: D1Meta };
 /** Función `bind` de una sentencia D1. */
-export type D1Bind = (...values: unknown[]) => D1StatementLike;
+type D1Bind = (...values: unknown[]) => D1StatementLike;
 /** Métodos de ejecución de una sentencia D1. */
-export type D1Execute = { all(): Promise<D1RunResult>; run?(): Promise<D1RunResult> };
+type D1Execute = { all(): Promise<D1RunResult>; run?(): Promise<D1RunResult> };
 /** Sentencia D1: `bind`, `all`/`run` y `first` (la primera fila). */
 export type D1StatementLike = { bind: D1Bind } & D1Execute & { first?(columnName?: string): Promise<unknown | null> };
 /** Binding `D1Database` de un Worker de Cloudflare (lo mínimo que usa el driver). */

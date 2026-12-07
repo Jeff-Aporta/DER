@@ -51,7 +51,7 @@ function dispositivoOf(ua: string): string {
 }
 
 /** Huella estable del equipo: hash del user-agent (no identifica al usuario, sólo al navegador). */
-export async function huellaOf(ua: string): Promise<string> {
+async function huellaOf(ua: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", enc.encode(ua || UNKNOWN));
   return b64urlEncode(new Uint8Array(digest)).slice(0, 22);
 }

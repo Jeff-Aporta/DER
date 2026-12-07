@@ -940,7 +940,7 @@ export async function generarControllersCliente(
 }
 
 /** El texto del artefacto (lo que escribe el build y lo que recibe `services.guardar`): JSON en una línea y salto final. */
-export function serializarArtefacto(a: ArtefactoControllers): string {
+function serializarArtefacto(a: ArtefactoControllers): string {
   return `${JSON.stringify(a)}\n`;
 }
 

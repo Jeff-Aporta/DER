@@ -18,7 +18,7 @@ async function esperarLoader(ms = 8000): Promise<Loader> {
 }
 
 /** Arranque: kit → componentes propios. */
-export async function arrancar(): Promise<void> {
+async function arrancar(): Promise<void> {
   const L = await esperarLoader();
   // el loader ya inyecta is-base.min.css al inicializar; la paleta por defecto se pide por alias
   await L.loadPageStyles(["iswc-palettes-default"]);

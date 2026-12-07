@@ -14,7 +14,7 @@ export function minutosDe(n: number, escala: number[]): number {
 }
 
 /** Intentos dentro de una ventana. */
-export function enVentana(intentos: number[], ventanaMin: number, ahora: number): number[] {
+function enVentana(intentos: number[], ventanaMin: number, ahora: number): number[] {
   return intentos.filter((t) => ahora - t < ventanaMin * MINUTO);
 }
 

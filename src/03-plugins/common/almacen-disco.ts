@@ -16,13 +16,13 @@
 import type { AlmacenArchivos, MetaDisco, ObjetoAlmacen, OpcionesDisco } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
 
 /** Vida por defecto de un fichero en disco: 30 dias. */
-export const TTL_DISCO_30D = 30 * 24 * 60 * 60;
+const TTL_DISCO_30D = 30 * 24 * 60 * 60;
 
 /** Extension del fichero de metadatos que va al lado del objeto (caducidad, mime, nombre). */
-export const META_DISCO = ".meta.json";
+const META_DISCO = ".meta.json";
 
 /** La clave del objeto es una ruta relativa dentro de la carpeta: se limpian los `..` y las barras. */
-export function claveSegura(clave: string): string {
+function claveSegura(clave: string): string {
   return clave
     .replace(/\\/g, "/")
     .split("/")
@@ -32,7 +32,7 @@ export function claveSegura(clave: string): string {
 }
 
 /** La carpeta de un fichero (sin node:path, para que tambien funcione en Workers). */
-export function dirnameDe(ruta: string): string {
+function dirnameDe(ruta: string): string {
   const i = ruta.lastIndexOf("/");
   return i <= 0 ? "/" : ruta.slice(0, i);
 }
@@ -45,7 +45,7 @@ export function rutaDe(base: string, clave: string): string {
 }
 
 /** El fichero de metadatos de un objeto. */
-export function metaDe(base: string, clave: string): string {
+function metaDe(base: string, clave: string): string {
   return rutaDe(base, clave) + META_DISCO;
 }
 

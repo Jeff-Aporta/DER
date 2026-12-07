@@ -241,7 +241,7 @@ export const ClienteEntity = defineEntity({
 // ===================================================================================== venta
 
 /** Estados de una venta. */
-export const ESTADOS_VENTA = ["Completada", "Anulada"] as const;
+const ESTADOS_VENTA = ["Completada", "Anulada"] as const;
 
 export const VentaSchema = defineSchema({
   columns: {
@@ -311,7 +311,7 @@ export const DetalleVentaEntity = defineEntity({
 // ===================================================================================== movimiento_inventario
 
 /** Tipos de movimiento de inventario. */
-export const TIPOS_MOVIMIENTO = ["Entrada", "Salida", "Transferencia", "Merma"] as const;
+const TIPOS_MOVIMIENTO = ["Entrada", "Salida", "Transferencia", "Merma"] as const;
 
 export const MovimientoInventarioSchema = defineSchema({
   columns: {
