@@ -10,7 +10,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-import type { R2Almacen, R2BucketLike, R2Descriptor, R2ObjectLike, R2Opciones, R2PurgeResult } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
+import type { R2Almacen, R2BucketLike, R2Descriptor, R2ObjectLike, R2Opciones, R2PurgeResult } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
 /** Vida predeterminada de un objeto del canal: 72 horas. */
 export const TTL_R2_72H = 72 * 60 * 60;

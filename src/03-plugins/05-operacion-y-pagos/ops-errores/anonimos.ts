@@ -8,8 +8,8 @@
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { firmarHmac, timingSafeEqual } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
-import { ipReal } from "@Jeff-Aporta/DER/src/03-plugins/common/servicios.ts";
+import { firmarHmac, timingSafeEqual } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
+import { ipReal } from "@Jeff-Aporta/DER/src/03-plugins/00-common/servicios.ts";
 import type { ErroresConfig, LlaveDelDia } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/schemas.ts";
 
 const MINUTO = 60_000;

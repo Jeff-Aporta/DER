@@ -2,7 +2,7 @@
  * Tests del almacen en disco (el transversales de los ficheros que NO viven en R2).
  */
 import { assertEquals, assertExists } from "@std/assert";
-import { discoAlmacen, purgarDisco, rutaDe } from "@Jeff-Aporta/DER/src/03-plugins/common/almacen-disco.ts";
+import { discoAlmacen, purgarDisco, rutaDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/almacen-disco.ts";
 
 async function carpetaTemporal(): Promise<string> {
   const dir = await Deno.makeTempDir({ prefix: "der-disco-" });

@@ -21,6 +21,7 @@ import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { z } from "zod";
 import type { ExtraRouteInput, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { vozPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/index.ts";
+import { aConfig, fusionaVoz } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/lu.ts";
 import { type AudioSintetizado, type FilaVoz, type GuardarVoz, type MotorVoz, type Sintetizar, type VozApp, type VozConfig, ZGuardarVoz, ZSintetizar, ZVozConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/index.ts";
@@ -39,19 +40,6 @@ function motorDe(p: ServerPlugin): MotorVoz {
   return m;
 }
 
-/** De la fila a la config tipada (con lo de por defecto si no se reconoce). */
-function aConfig(fila: FilaVoz | undefined, porDefecto: VozApp): VozApp {
-  if (!fila) return porDefecto;
-  return {
-    motor: (fila.motor as VozApp["motor"]) ?? porDefecto.motor,
-    voz: fila.voz ?? porDefecto.voz,
-    perfil: (fila.perfil as VozApp["perfil"]) ?? porDefecto.perfil,
-    idioma: fila.idioma ?? porDefecto.idioma,
-    tono: fila.tono ?? null,
-    activa: fila.activa !== false,
-  };
-}
-
 /** JSON del server de voz: la entidad `voz_app` mas las ops. */
 export const vozServer: ServerPluginDef = Obj.insert(vozPlugin, {
   cfg: ZVozConfig,
@@ -67,14 +55,7 @@ export const vozServer: ServerPluginDef = Obj.insert(vozPlugin, {
     /** Guarda (o cambia) la voz de una app. */
     this["configurar"] = async (iapp: string, cambios: Partial<VozApp>): Promise<VozApp> => {
       const previa = await this["configDe"]!(iapp);
-      const nueva: VozApp = {
-        motor: cambios.motor ?? previa.motor,
-        voz: cambios.voz ?? previa.voz,
-        perfil: cambios.perfil ?? previa.perfil,
-        idioma: cambios.idioma ?? previa.idioma,
-        tono: cambios.tono !== undefined ? cambios.tono : previa.tono,
-        activa: cambios.activa ?? previa.activa,
-      };
+      const nueva = fusionaVoz(previa, cambios);
       const ctrl = this.controllers["voz_app"]!;
       const pojo = ctrl.pojo({
         iapp,

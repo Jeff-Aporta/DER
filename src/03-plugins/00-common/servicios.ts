@@ -14,8 +14,8 @@
  */
 import { resolveEnv } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { clientIp } from "@Jeff-Aporta/DER/src/03-plugins/common/device.ts";
-import type { ConfigServicios, Credencial } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
+import { clientIp } from "@Jeff-Aporta/DER/src/03-plugins/00-common/device.ts";
+import type { ConfigServicios, Credencial } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
 const credenciales = new Map<string, Credencial>();
 const vinculados = new Map<string, unknown>();

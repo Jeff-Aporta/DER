@@ -46,7 +46,7 @@ export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
 ```
 
 - `ops` de un path son funciones con `this` = el plugin armado; quedan como métodos (`auth.login(...)`). Pueden ser de cliente (en `index.ts`) o de server (en `server.ts`).
-- **MCP opcional**: `mcp.ts` del plugin (`McpPluginDef`) enganchado como `def.mcp`; ver skill `mcp.md`.
+- **MCP**: todo plugin lo expone (la propiedad `mcp` de su `PluginDef`, en el `index.ts`); el consumidor lo apaga con `mcp: false`. Ver skill `mcp.md`.
 - Lo transversal de la entidad va a la `Entity`; lo demás (`hidden`, `actions`, `expose`, `sse`, handlers) a la config del `ServerController`.
 - **Las banderas** (`exposed`, `administrable`, `security`, `pks`, `pk`, `unique`, `autoincrement`, `virtual`, `listar`, `requerido`, `cors`, `exposeErrors`, `mayus`, `sse`) son constantes `true` (y `autoIndexes`, `itemHooksOnLists`, constantes `false` que apagan su defecto) de
   `src/00-common/banderas.ts`, importadas por su nombre y usadas con la propiedad abreviada (`{ type: "string", pk, listar }`).
@@ -107,7 +107,7 @@ servicios.credencial("agente")?.["url"];   // un env: sin definir queda fuera: e
 El helper es independiente de la base de datos y del plugin de identidad:
 
 ```ts
-import { jwtAuthMiddlewareFromEnv, jwtSecurityHooks, signJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/common/jwt.ts";
+import { jwtAuthMiddlewareFromEnv, jwtSecurityHooks, signJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/jwt.ts";
 
 const token = await signJwtHs256({ sub: "bot:ana", canales: ["general"] }, env.JWT_SECRET, { expiresIn: 3600, issuer: "bots" });
 registry.secure(jwtSecurityHooks({ secret: env.JWT_SECRET, issuer: "bots" }));
@@ -173,7 +173,7 @@ sistema de permisos). Si un plugin es de una sola app, sale de DER a la app (con
 
 Cada plugin vive en la subcarpeta NUMERADA de su dominio (`src/03-plugins/<categoría>/<plugin>/`); el mapa
 prefijo → categoría es `CATEGORIAS_PLUGINS` de `tools/docs-plugins.ts` (lo usan el generador y los guardianes).
-`src/03-plugins/common/` (lo compartido) y los barrels `index.ts`/`client.ts` quedan en la raíz.
+`src/03-plugins/00-common/` (lo compartido) y los barrels `index.ts`/`client.ts` quedan en la raíz.
 
 | Prefijo | Dominio | Carpeta | Plugins |
 |---|---|---|---|

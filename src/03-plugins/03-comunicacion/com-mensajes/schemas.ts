@@ -12,7 +12,7 @@
 import { z } from "zod";
 import type { ConNombre, RefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ZRefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { ContenidoMensaje } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
+import type { ContenidoMensaje } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
 /** Fila de un mensaje. */
 export type Mensaje = RefDespacio & { imensaje: string; jcontenido: ContenidoMensaje | null; indexcita: string | null; bactivo: boolean; iusuario: string | null; qtotalrespuestas: number | null };

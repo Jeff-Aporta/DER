@@ -23,7 +23,7 @@
  */
 import { HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ahora, ctrl, fila, validado } from "@Jeff-Aporta/DER/src/03-plugins/common/tablas.ts";
+import { ahora, ctrl, fila, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { type ConfigUrl, type EstadoUrl, type UrlCorta, type UrlCreada, ZAnularVarios, ZCrearUrl, ZUrlConfig, codigoDe, deBase62, fragmentoUrl, separaFragmento } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/schemas.ts";
 import { urlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/index.ts";
 

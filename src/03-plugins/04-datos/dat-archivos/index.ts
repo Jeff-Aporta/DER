@@ -18,7 +18,7 @@
 import { administrable, autoincrement, exposed, pk, pks, security, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ArbolArchivos, ArchivoPublico, MoverInput, SubirOpciones } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
-import { COLUMNAS_AUDITORIA } from "@Jeff-Aporta/DER/src/03-plugins/common/auditoria.ts";
+import { COLUMNAS_AUDITORIA } from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
 

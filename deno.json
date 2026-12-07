@@ -66,7 +66,8 @@
     "./plugins/dat-url": "./src/03-plugins/04-datos/dat-url/server.ts",
     "./plugins/dat-url/client": "./src/03-plugins/04-datos/dat-url/index.ts",
     "./plugins/dat-rag": "./src/03-plugins/04-datos/dat-rag/server.ts",
-    "./plugins/dat-rag/client": "./src/03-plugins/04-datos/dat-rag/index.ts"
+    "./plugins/dat-rag/client": "./src/03-plugins/04-datos/dat-rag/index.ts",
+    "./plugins/common": "./src/03-plugins/00-common/index.ts"
   },
   "imports": {
     "@Jeff-Aporta/DER/": "./",

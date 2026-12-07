@@ -230,7 +230,7 @@ Deno.test("apps: la purga borra las filas de la app demo y solo las suyas", asyn
 Deno.test("apps: la purga con la tabla de apps borra tambien la app (el clon se removible)", async () => {
   const { router, apps, cerrar } = await montar();
   await crear(router, { iapp: "demo-a", nombre: "Demo A", modo: "tienda", bdemo: true });
-  const purga = await apps.purgarApp("demo-a", ["apps_apps"]);
+  const purga = await apps.purgarApp("demo-a", ["apps"]);
   assertEquals(purga.total, 1);
   assertEquals((await call(router, "GET", "apps/demo-a/publica")).status, 404, "la fila de la app se borro");
   await cerrar();

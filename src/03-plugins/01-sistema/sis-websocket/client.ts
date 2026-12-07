@@ -9,11 +9,11 @@
  * ws.alRecibir("cambio", (datos) => refrescar());
  * ```
  *
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-import { ZAviso } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/schemas.ts";
-import { MAX_BYTES } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/protocolo.ts";
+import { MAX_BYTES, ZAviso } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/schemas.ts";
 import type { Aviso, ClienteWebSocket, OpcionesCliente } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/schemas.ts";
 
 /** Conecta (y reconecta) al socket del servidor. */

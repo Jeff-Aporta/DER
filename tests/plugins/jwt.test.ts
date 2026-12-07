@@ -3,7 +3,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { jwtAuthMiddleware, jwtAuthMiddlewareFromEnv, signJwtHs256, verifyJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/common/jwt.ts";
+import { jwtAuthMiddleware, jwtAuthMiddlewareFromEnv, signJwtHs256, verifyJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/jwt.ts";
 
 const SECRETO = "secreto-de-prueba-para-jwt-hs256-con-32-caracteres";
 const AHORA = Date.parse("2026-11-13T12:00:00.000Z");

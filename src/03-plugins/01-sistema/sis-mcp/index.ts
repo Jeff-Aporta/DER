@@ -27,11 +27,9 @@
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { McpHerramienta, McpPeticion, McpRecurso, McpRespuesta, McpResultado, McpServidor } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
+import { VERSION_MCP_CLIENTE } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
-
-/** La version del protocolo MCP que habla el cliente. */
-export const VERSION_MCP_CLIENTE = "2026-07-28";
 
 /** El contador de peticiones (el `id` del JSON-RPC). */
 let contador = 0;
@@ -39,6 +37,7 @@ let contador = 0;
 /** JSON transversal del MCP: la ruta del endpoint en la raiz del origen y las operaciones del cliente. */
 export const mcpPlugin: PluginDef = {
   name: "mcp",
+  mcp: { entidades: [], procedimientos: ["mcp", "mcpDePlugin", "catalogo", "oauth"] },
   rootPaths: {
     mcp: {
       method: "POST",

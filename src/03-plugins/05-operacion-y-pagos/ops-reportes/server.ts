@@ -26,7 +26,7 @@ import { sql } from "kysely";
 import { HttpError, Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ahora, ctrl, filas, guardar, idNuevo, porPk, validado } from "@Jeff-Aporta/DER/src/03-plugins/common/tablas.ts";
+import { ahora, ctrl, filas, guardar, idNuevo, porPk, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { type AvanceReporte, type AvanceReporteInput, type CerrarReporteInput, type ContextoReportes, type FiltroReportes, type ReportarReporteInput, type Reporte, type ReportesConfig, type ReportesServicios, type VerbosReportes, ZAvanceReporte, ZCerrarReporte, ZReportarReporte, ZReportesConfig, ZTomarReporte } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-reportes/schemas.ts";
 import { reportesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-reportes/index.ts";
 

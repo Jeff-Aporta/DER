@@ -21,7 +21,7 @@ import { mcp } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/mcp.ts";
 import { NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ahora, ctrl, fila, validado } from "@Jeff-Aporta/DER/src/03-plugins/common/tablas.ts";
+import { ahora, ctrl, fila, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { type BusquedaRag, type ConfigRag, type DocumentoRag, type IndexadoRag, type ResultadoRag, type ServicioEmbeddings, ENTIDAD_RAG, ZBuscarRag, ZIndexarRag, ZListarRag, ZRagConfig, tiposDelFiltro } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
 import { ragPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
 

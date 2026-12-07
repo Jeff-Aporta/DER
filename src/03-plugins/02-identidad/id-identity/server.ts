@@ -19,8 +19,8 @@
 import { HttpError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { b64urlDecode, generateEs256KeyPair, hashPassword, importEs256PrivateKey, importEs256PublicKey, randomId, signJwt, signJwtEs256, verifyJwt, verifyJwtEs256, verifyPassword } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
-import { deviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/common/device.ts";
+import { b64urlDecode, generateEs256KeyPair, hashPassword, importEs256PrivateKey, importEs256PublicKey, randomId, signJwt, signJwtEs256, verifyJwt, verifyJwtEs256, verifyPassword } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
+import { deviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/00-common/device.ts";
 import { identity } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 import { type AuditEventInfo, type AuditQuery, type DeviceInfo, type IdentityConfig, type IdentityState, type JwtClaims, type LoginResult, type SessionInfoView, VIGENCIA_JWT_DEFECTO, ZAuditQuery, ZJwtClaims, ZIdentityConfig, ZLoginInput, ZPasswordChangeInput } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
 

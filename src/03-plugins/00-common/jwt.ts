@@ -12,8 +12,8 @@
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SecurityHooks, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { b64urlDecode, b64urlEncode } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
-import type { JwtHs256Claims, JwtHs256EnvOptions, JwtHs256MiddlewareOptions, JwtHs256SignOptions, JwtHs256VerifyOptions } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
+import { b64urlDecode, b64urlEncode } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
+import type { JwtHs256Claims, JwtHs256EnvOptions, JwtHs256MiddlewareOptions, JwtHs256SignOptions, JwtHs256VerifyOptions } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();

@@ -38,7 +38,7 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `sis_apps` | `apps.app` | `apps_app` | `apps_apps` | `iapp`, `nombre`, `modo`, `iempresa`, `bdemo`, `servidor`, `marca`, `soporte_wa`, `contacto_wa`, `fhcre` |
+| `sis_apps` | `apps.app` | `app` | `apps` | `iapp`, `nombre`, `modo`, `iempresa`, `bdemo`, `servidor`, `marca`, `soporte_wa`, `contacto_wa`, `fhcre` |
 
 ## Rutas
 

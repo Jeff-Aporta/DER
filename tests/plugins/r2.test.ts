@@ -2,8 +2,8 @@
  * Helper R2 sin red: caducidad de 72 horas, lectura, borrado al vencer y purga de objetos vencidos.
  */
 import { assertEquals } from "@std/assert";
-import { META_EXPIRA_R2, TTL_R2_72H, r2Almacen, r2CronHandler, r2PurgeExpired } from "@Jeff-Aporta/DER/src/03-plugins/common/r2.ts";
-import type { R2BucketLike, R2ObjectLike } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
+import { META_EXPIRA_R2, TTL_R2_72H, r2Almacen, r2CronHandler, r2PurgeExpired } from "@Jeff-Aporta/DER/src/03-plugins/00-common/r2.ts";
+import type { R2BucketLike, R2ObjectLike } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 import type { AlmacenArchivos } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
 
 /** R2 simulado en memoria. */

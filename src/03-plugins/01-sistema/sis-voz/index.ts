@@ -4,11 +4,12 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md
  */
-import { administrable, exposed, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable, exposed, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { AppConfig, ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { type GuardarVoz, type Sintetizar, type VozApp, ZGuardarVoz, ZSintetizar } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/lu.ts";
 
 /**
  * Plugin de voz: el JSON TRANSVERSAL. La configuracion de como habla cada app y
@@ -32,6 +33,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
  */
 export const vozPlugin: PluginDef = {
   name: "voz",
+  mcp: { entidades: ["voz_app"], procedimientos: ["config", "guardarConfig", "sintetizar", "voces"] },
   entities: {
     voz_app: {
       name: "voz.app",
@@ -44,12 +46,12 @@ export const vozPlugin: PluginDef = {
       schema: {
         columns: {
           iapp: { type: "string", pk, length: 60 },
-          motor: { type: "string", nullable: false, length: 20 },
-          voz: { type: "string", nullable: false, length: 60 },
-          perfil: { type: "string", nullable: false, length: 20 },
-          idioma: { type: "string", nullable: false, length: 10 },
+          motor: { type: "string", nonNullable, length: 20 },
+          voz: { type: "string", nonNullable, length: 60 },
+          perfil: { type: "string", nonNullable, length: 20 },
+          idioma: { type: "string", nonNullable, length: 10 },
           tono: { type: "string", length: 40 },
-          activa: { type: "bool", nullable: false },
+          activa: { type: "bool", nonNullable },
         },
       },
     },

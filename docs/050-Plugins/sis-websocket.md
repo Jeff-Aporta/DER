@@ -11,7 +11,7 @@ Plugin `websocket` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sis
 ## Qué es
 
 No tiene entidades: no toca la base de datos. Es el **contrato en vivo** (avisos y consultas de solo lectura) que
-comparten el servidor y el cliente: los dos lados leen las MISMAS definiciones (`protocolo.ts`), así que no puede haber
+comparten el servidor y el cliente: los dos lados leen las MISMAS definiciones (`schemas.ts`), así que no puede haber
 una violación del contrato entre ellos.
 
 ## Cuándo usarlo

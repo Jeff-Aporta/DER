@@ -30,8 +30,8 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerP
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { atencionPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
 import { type AtencionConfig, type AtencionServicios, type Borrador, type CalificacionAtencion, type CalificarAtencionInput, CAPACIDADES, type Canal, type CanalAtencion, type CanalInput, type ChatAtencion, type ClienteAtencion, type ContextoAtencion, type Entrenamiento, type EntranteInput, type EntranteResultado, type EnviarAtencionInput, type MensajeAtencion, type ModoInput, PLAZO_CALIFICACION_DIAS, type ProponerInput, type ResolverBorradorInput, type SalienteInput, VENTANA_WA_HORAS, type VerbosAtencion, type VistaCalificacion, ZAtencionConfig, ZCalificarAtencion, ZCanalAtencion, ZEntrante, ZEnviarAtencion, ZModo, ZProponer, ZResolverBorrador, ZSaliente } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/schemas.ts";
-import { timingSafeEqual } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
-import { ahora, filas, guardar, idNuevo, isoDe, ms, porPk, validado } from "@Jeff-Aporta/DER/src/03-plugins/common/tablas.ts";
+import { timingSafeEqual } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
+import { ahora, filas, guardar, idNuevo, isoDe, ms, porPk, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
 

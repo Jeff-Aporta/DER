@@ -6,7 +6,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
-import { b64urlDecode, b64urlEncode } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
+import { b64urlDecode, b64urlEncode } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
 import type { Proyeccion } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
 
 /** Versión del algoritmo de proyección (entra al id de la proyección). */

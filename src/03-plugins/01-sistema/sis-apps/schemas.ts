@@ -3,13 +3,16 @@
  * la cabecera `X-App` (o en la sesion) y TODA entidad de su ambito lo filtra. La app guarda su marca (lo que pinta el
  * front), su modo (que decide plantilla, textos y flujo) y si es demo (para poder purgar sus datos).
  *
- *   apps_apps  (iapp, nombre, modo, iempresa, bdemo, servidor, marca, soporte_wa, contacto_wa, fhcre)
+ *   sis_apps  (iapp, nombre, modo, iempresa, bdemo, servidor, marca, soporte_wa, contacto_wa, fhcre)
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md
  */
 import { z } from "zod";
 import type { ConNombre, FilaCreada, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+
+/** La cabecera que lleva el ambito de la app (por defecto `x-app`). */
+export const CABECERA_APP = "x-app";
 
 /**
  * Modo de la app: el modo decide plantilla, textos y flujo. Lo declara cada app (es su dato, no el de la
@@ -60,4 +63,4 @@ export const ZAppInput = z.strictObject({ iapp: z.string().trim().min(1).max(40)
 export const ZAppCambio = z.strictObject({ nombre: z.string().trim().min(1).max(160).optional(), modo: z.string().trim().min(1).max(40).optional(), iempresa: z.string().trim().max(40).nullish(), bdemo: z.boolean().optional(), servidor: z.string().trim().max(300).nullish(), marca: ZMarcaApp.nullish(), soporte_wa: z.boolean().optional(), contacto_wa: z.string().trim().max(60).nullish() });
 
 /** Zod de la configuracion del plugin. */
-export const ZAppsConfig = z.strictObject({ cabecera: z.string().trim().min(1).max(40).default("x-app") });
+export const ZAppsConfig = z.strictObject({ cabecera: z.string().trim().min(1).max(40).default(CABECERA_APP) });

@@ -16,7 +16,7 @@ El encargo está en `agents/specs/VISTAS-TEMPLATE-ROLES-JWT.md`; las skills son 
 **DER sólo da el soporte.** Las vistas (`<vista>.template.html`, hechas con componentes ISWC) viven en el repo de
 vistas y se sirven por CDN fijadas a SHA; quién entra (la política) y qué datos ve (las variables) los decide la app.
 
-## 1. Plantillas (`src/03-plugins/01-sistema/sis-vistas/templates.ts`)
+## 1. Plantillas (`src/03-plugins/01-sistema/sis-vistas/lu.ts`)
 
 | Función | Qué hace |
 |---|---|
@@ -38,9 +38,14 @@ Ruta de **raíz** (fuera del `basePath` del API). La app registra cada vista:
 |---|---|
 | no registrada | 404 |
 | pública | 200 `text/html` |
-| protegida sin sesión | 302 a `cfg.login?volver=…`, o 401 con la página de login genérica |
-| protegida, la política dice no | 403 |
+| protegida sin sesión | 302 a `cfg.login?volver=…`, o 401 con el HTML de `cfg.loginHtml` |
+| protegida, la política dice no | 403 (con el HTML de `cfg.errorHtml`) |
 | falta una variable | 500 (nombra la variable) |
+
+**El HTML no está en DER.** Las páginas de error y de login se sirven desde la URL que declara el consumidor
+(`cfg.errorHtml` y `cfg.loginHtml`): el server la obtiene (con `services.fetch` y caché) y la sirve. Sin URL
+declarada, la respuesta es mínima y **sin HTML** (nunca HTML quemado en el servidor). La página admite
+`{{status}}`, `{{mensaje}}` y (la de login) `{{endpoint}}`.
 
 La sesión es la que extrae la puerta del registro (identidad). `services.enriquecer` la completa (p. ej. con los
 roles) antes de la política. `app` es la fija de la vista o `?app=` de la query.

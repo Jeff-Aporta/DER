@@ -14,12 +14,83 @@
  * const router = createRouter(ctrls, { basePath: "/api", plugins: [auth, mcp] });
  * ```
  *
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
 import type { ConMime, ConNombre, ConNombreEn, ConTitulo, ConTituloEs, ConUri, EsquemaJson, McpCtxPlugin, McpHerramientaPlugin, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { ZMcpHerramientaPlugin, ZMcpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { JSON_SCHEMA_DRAFT, ZMcpHerramientaPlugin, ZMcpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { z } from "zod";
+
+/**
+ * Lo que el plugin publica por MCP (su `def.mcp`): sus procedimientos de endpoint (`mcp`, `mcpDePlugin`, `catalogo`
+ * y `oauth`). No tiene entidades propias: lo que publica como herramientas son las rutas que publica el API.
+ */
+
+/** La version del protocolo MCP que habla el servidor por defecto. */
+export const VERSION_MCP = "2026-07-28";
+
+/** La version del protocolo MCP que habla el cliente. */
+export const VERSION_MCP_CLIENTE = "2026-07-28";
+
+/** Las versiones que acepta el servidor si el consumidor no dice otra cosa (la nueva y la anterior). */
+export const VERSIONES_MCP: readonly string[] = [VERSION_MCP, "2025-11-25"];
+
+/** JSON-RPC: la peticion no es valida. */
+export const CODIGO_REQUEST = -32600;
+
+/** JSON-RPC: el metodo no existe. */
+export const CODIGO_METODO = -32601;
+
+/** JSON-RPC: los parametros no valen. */
+export const CODIGO_PARAMS = -32602;
+
+/** JSON-RPC: fallo interno del servidor. */
+export const CODIGO_INTERNO = -32603;
+
+/** MCP: la peticion no esta autorizada (falta la sesion o el permiso). */
+export const CODIGO_AUTOR = -32001;
+
+/** MCP: el recurso pedido no existe. */
+export const CODIGO_RECURSO = -32002;
+
+/** El nombre de la herramienta MCP de cada accion del CRUD (en espanol, como las rutas de DER). */
+export const ACCIONES: Record<string, string> = { list: "listar", get: "ver", post: "crear", put: "editar", delete: "borrar" };
+
+/** La accion de permiso propia de la herramienta de registro de entidades (la que evalua `registry.decide`). */
+export const ACCION_REGISTRO = "MCP:/entidades";
+
+/** El JSON Schema de la entrada de `entidades_registrar` (lo que lee el modelo). */
+export const ESQUEMA_REGISTRO = {
+  $schema: JSON_SCHEMA_DRAFT,
+  type: "object",
+  properties: {
+    entidades: {
+      type: "array",
+      description: "Las entidades a registrar (una o varias).",
+      items: {
+        type: "object",
+        properties: {
+          singular: { type: "string", description: "Ruta de un registro: `tarea`." },
+          plural: { type: "string", description: "Ruta de la coleccion: `tareas`." },
+          nombre: { type: "string", description: "Nombre logico de la entidad (default: el singular)." },
+          tabla: { type: "string", description: "Nombre de la tabla en la base (default: el plural)." },
+          columnas: {
+            type: "object",
+            description: "Las columnas: `{ campo: { type, pk, autoincrement, nullable, requerido, length, unique, default, enum, listar, orden } }`. `type`: string | text | int | bigint | float | decimal | bool | date | datetime | time | json | uuid.",
+          },
+          relaciones: {
+            type: "object",
+            description: "Las relaciones: `{ campo: { kind: \"one\" | \"many\", target: \"entidad\", on: { columnaLocal: columnaDelDetalle } } }`.",
+          },
+        },
+        required: ["singular", "plural", "columnas"],
+      },
+    },
+    sembrar: { type: "boolean", description: "Crear la tabla de cada entidad (default: true)." },
+  },
+  required: ["entidades"],
+};
 
 /** Un JSON Schema (draft 2020-12) como el que produce `z.toJSONSchema` (zod 4). */
 export type McpEsquema = EsquemaJson;
@@ -88,7 +159,7 @@ export type McpEjecutor = (args: Record<string, unknown>, ctx: McpCtx) => Promis
 export type McpHerramientaInterna = { herramienta: McpHerramienta; plugin?: string | null; accion: string | null; entidad: string | null; metodo: string; ruta: string; requiereSesion: boolean; pidePermisos: boolean; ejecutar: McpEjecutor };
 
 /** La configuracion del plugin MCP (la declara el consumidor; lo que no digas, toma su valor por defecto). */
-export type McpConfig = { ruta?: string; nombre?: string; version?: string; descripcion?: string; instrucciones?: string; requiereSesion?: boolean; versiones?: string[]; origenes?: string[]; claves?: Record<string, McpClave> | undefined; oauth?: McpOauth; herramientas?: McpHerramientaPropia[]; recursos?: McpRecursoPropio[]; prompts?: McpPromptPropio[]; plugins?: Record<string, true | McpPluginDef> | undefined; extra?: McpHerramientaPlugin[]; todo?: boolean; registro?: boolean};
+export type McpConfig = { ruta?: string; nombre?: string; version?: string; descripcion?: string; instrucciones?: string; requiereSesion?: boolean; versiones?: string[]; origenes?: string[]; claves?: Record<string, McpClave> | undefined; oauth?: McpOauth; herramientas?: McpHerramientaPropia[]; recursos?: McpRecursoPropio[]; prompts?: McpPromptPropio[]; plugins?: Record<string, true | McpPluginDef | false> | undefined; extra?: McpHerramientaPlugin[]; todo?: boolean; registro?: boolean};
 
 /** Zod de un JSON Schema (lo que declara el consumidor en sus herramientas propias). */
 export const ZMcpEsquema = z.looseObject({ type: z.string().optional(), properties: z.record(z.string(), z.any()).optional(), required: z.array(z.string()).optional() });
@@ -112,7 +183,7 @@ export const ZMcpRecursoPropio = z.object({ uri: z.string().min(1), nombre: z.st
 export const ZMcpPromptPropio = z.object({ nombre: z.string().min(1), titulo: z.string().optional(), descripcion: z.string().optional(), argumentos: z.array(z.object({ nombre: z.string(), descripcion: z.string().optional(), requerido: z.boolean().optional() })).optional(), texto: z.string() });
 
 /** Zod de la configuracion del plugin MCP. */
-export const ZMcpConfig = z.object({ ruta: z.string().optional(), nombre: z.string().optional(), version: z.string().optional(), descripcion: z.string().optional(), instrucciones: z.string().optional(), requiereSesion: z.boolean().optional(), versiones: z.array(z.string()).optional(), origenes: z.array(z.string()).optional(), claves: z.record(z.string(), ZMcpClave).optional(), oauth: ZMcpOauth.optional(), herramientas: z.array(ZMcpHerramientaPropia).optional(), recursos: z.array(ZMcpRecursoPropio).optional(), prompts: z.array(ZMcpPromptPropio).optional(), plugins: z.record(z.string(), z.union([z.literal(true), ZMcpPluginDef])).optional(), extra: z.array(ZMcpHerramientaPlugin).optional(), todo: z.boolean().optional(), registro: z.boolean().optional() });
+export const ZMcpConfig = z.object({ ruta: z.string().optional(), nombre: z.string().optional(), version: z.string().optional(), descripcion: z.string().optional(), instrucciones: z.string().optional(), requiereSesion: z.boolean().optional(), versiones: z.array(z.string()).optional(), origenes: z.array(z.string()).optional(), claves: z.record(z.string(), ZMcpClave).optional(), oauth: ZMcpOauth.optional(), herramientas: z.array(ZMcpHerramientaPropia).optional(), recursos: z.array(ZMcpRecursoPropio).optional(), prompts: z.array(ZMcpPromptPropio).optional(), plugins: z.record(z.string(), z.union([z.literal(true), z.literal(false), ZMcpPluginDef])).optional(), extra: z.array(ZMcpHerramientaPlugin).optional(), todo: z.boolean().optional(), registro: z.boolean().optional() });
 
 /** Una entrada del catálogo `GET /mcp/catalogo`: la herramienta, su plugin y su seguridad. */
 export type McpEntradaCatalogo = { nombre: string; plugin: string | null; descripcion: string | undefined; accion: string | null; requiereSesion: boolean; pidePermisos: boolean };

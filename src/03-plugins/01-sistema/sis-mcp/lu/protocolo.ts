@@ -1,6 +1,6 @@
 /**
  * El PROTOCOLO MCP sobre HTTP: JSON-RPC 2.0 (MCP 2026-07-28) con el transporte sin estado (cada POST es una peticion
- * y su respuesta; no hay sesiones ni streams abiertos). Este modulo es el corazon del plugin:
+ * y su respuesta; no hay sesiones ni streams abiertos). Este modulo es el corazon logico del plugin:
  *
  * - CONSTRUYE el catalogo de herramientas a partir de las rutas que el servidor publica (el CRUD de cada entidad y
  *   sus procedimientos): lo que el API ya hace por HTTP, el modelo lo hace por MCP, con la MISMA seguridad.
@@ -10,6 +10,7 @@
  *
  * No depende del SDK de MCP: es JSON-RPC sobre el Web API, asi que funciona en Deno, en Workers y por CDN.
  *
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
@@ -17,32 +18,15 @@ import type { IrregularPath, McpHerramientaPlugin, McpPluginDef, McpRecursoPlugi
 import { JSON_SCHEMA_DRAFT, ZMcpPluginDef, esquemaObjeto } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { columnZod } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
+import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
 import { routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import { controllerRouteSpecs, controllerSecurity, routeId, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import type { ExtraRouteInput, ServerPath } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import type { McpAnotaciones, McpCatalogo, McpConfig, McpSeguridad, McpCtx, McpEjecutor, McpEsquema, McpFallo, McpHerramientaInterna, McpPeticion, McpPrompt, McpRecurso, McpRespuesta, McpServidor } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
+import { ACCIONES, CODIGO_AUTOR, CODIGO_PARAMS, CODIGO_REQUEST, VERSION_MCP } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
 import { z } from "zod";
-
-/** La version del protocolo MCP que habla este servidor por defecto. */
-export const VERSION_MCP = "2026-07-28";
-
-/** Las versiones que acepta el servidor si el consumidor no dice otra cosa (la nueva y la anterior). */
-export const VERSIONES_MCP: readonly string[] = [VERSION_MCP, "2025-11-25"];
-
-/** JSON-RPC: la peticion no es valida. */
-const CODIGO_REQUEST = -32600;
-/** JSON-RPC: el metodo no existe. */
-export const CODIGO_METODO = -32601;
-/** JSON-RPC: los parametros no valen. */
-export const CODIGO_PARAMS = -32602;
-/** JSON-RPC: fallo interno del servidor. */
-export const CODIGO_INTERNO = -32603;
-/** MCP: la peticion no esta autorizada (falta la sesion o el permiso). */
-export const CODIGO_AUTOR = -32001;
-/** MCP: el recurso pedido no existe. */
-export const CODIGO_RECURSO = -32002;
 
 /** Un fallo del protocolo MCP (con su codigo HTTP y su codigo JSON-RPC). */
 export function falloMcp(status: number, codigo: number, mensaje: string, datos?: unknown): McpFallo {
@@ -64,9 +48,6 @@ export function respuestaError(id: string | number | null, codigo: number, mensa
   return { jsonrpc: "2.0", id, error: { code: codigo, message: mensaje, ...(datos !== undefined ? { data: datos } : {}) } };
 }
 
-/** El nombre de la herramienta MCP de cada accion del CRUD (en espanol, como las rutas de DER). */
-const ACCIONES: Record<string, string> = { list: "listar", get: "ver", post: "crear", put: "editar", delete: "borrar" };
-
 /** Un nombre de herramienta MCP solo con letras, digitos, guiones y guiones bajos. */
 function nombreMcp(texto: string): string {
   return texto.replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
@@ -80,13 +61,13 @@ function parametrosDe(ruta: string): string[] {
 /** El JSON Schema de un objeto Zod (con los requeridos que se declaran aparte). */
 function jsonDe(props: Record<string, z.ZodType>, requeridos: string[]): McpEsquema {
   try {
-    const esquema = z.toJSONSchema(z.object(props), { unrepresentable: "any" }) as unknown as McpEsquema;
+    const esquema = z.toJSONSchema(z.object(props), { unrepresentable: "any" }) as McpEsquema;
     return { ...esquema, $schema: JSON_SCHEMA_DRAFT, required: requeridos };
   } catch {
     const properties: Record<string, McpEsquema> = {};
     for (const [nombre, molde] of Object.entries(props)) {
       try {
-        properties[nombre] = z.toJSONSchema(molde, { unrepresentable: "any" }) as unknown as McpEsquema;
+        properties[nombre] = z.toJSONSchema(molde, { unrepresentable: "any" }) as McpEsquema;
       } catch {
         properties[nombre] = {};
       }
@@ -96,7 +77,7 @@ function jsonDe(props: Record<string, z.ZodType>, requeridos: string[]): McpEsqu
 }
 
 /** El JSON Schema de la entrada de una herramienta de entidad (lo que el modelo puede mandar). */
-function esquemaEntidad(ctrl: ServerController<any>, modo: "listar" | "consultar" | "clave" | "crear" | "editar"): McpEsquema {
+function esquemaEntidad(ctrl: ServerController<Pojo>, modo: "listar" | "consultar" | "clave" | "crear" | "editar"): McpEsquema {
   if (modo === "listar") {
     return esquemaObjeto();
   }
@@ -157,7 +138,7 @@ function consultaDe(args: Record<string, unknown>): Record<string, unknown> {
 }
 
 /** Las herramientas del CRUD de una entidad (una por accion que el API publica). */
-function herramientasEntidad(ctrl: ServerController<any>): McpHerramientaInterna[] {
+function herramientasEntidad(ctrl: ServerController<Pojo>): McpHerramientaInterna[] {
   const entidad = ctrl.entity;
   const plural = nombreMcp(entidad.pluralPath.join("/"));
   const specs = controllerRouteSpecs(ctrl);
@@ -236,7 +217,7 @@ function descripcionDe(plural: string, accion: string): string {
 }
 
 /** Las herramientas de los procedimientos de una entidad (los `paths` de su JSON). */
-function herramientasPathEntidad(ctrl: ServerController<any>): McpHerramientaInterna[] {
+function herramientasPathEntidad(ctrl: ServerController<Pojo>): McpHerramientaInterna[] {
   const entidad = ctrl.entity;
   const plural = nombreMcp(entidad.pluralPath.join("/"));
   const out: McpHerramientaInterna[] = [];
@@ -292,7 +273,7 @@ function esquemaDePath(molde: z.ZodType | undefined, parametros: string[]): McpE
   if (molde) {
     try {
       const forma = z.object(props).merge(molde as z.ZodObject);
-      const esquema = z.toJSONSchema(forma, { unrepresentable: "any" }) as unknown as McpEsquema;
+      const esquema = z.toJSONSchema(forma, { unrepresentable: "any" }) as McpEsquema;
       return { ...esquema, $schema: JSON_SCHEMA_DRAFT };
     } catch {
       return jsonDe(props, requeridos);
@@ -376,18 +357,20 @@ function esHeredado(cfg: McpConfig): boolean {
 }
 
 /**
- * El registro MCP: el `McpPluginDef` efectivo de cada plugin de `cfg.plugins` (`true` = el de su `mcp.ts`, en
- * `def.mcp`). Lanza si el plugin no está montado o si se pide con `true` y no trae `mcp.ts` (se llama al arrancar).
+ * El registro MCP: el `McpPluginDef` efectivo de cada plugin de `cfg.plugins` (`true` = el de su `PluginDef`, en
+ * `def.mcp`; `false` = el consumidor lo apaga explícitamente). Lanza si el plugin no está montado o si se pide con
+ * `true` y no declara MCP (se llama al arrancar).
  */
 export function registroMcp(router: Router, cfg: McpConfig): Map<string, McpPluginDef> {
   const out = new Map<string, McpPluginDef>();
   for (const [nombre, valor] of Object.entries(cfg.plugins ?? {})) {
+    if (valor === false) continue;
     const plugin = router.plugins.find((p) => p.name === nombre);
     if (!plugin) throw new Error(`sis-mcp: cfg.plugins nombra «${nombre}», que no está montado en el router`);
     const def = valor === true ? plugin.def.mcp : valor;
-    if (!def) throw new Error(`sis-mcp: el plugin «${nombre}» no tiene mcp.ts (def.mcp) y cfg.plugins lo pide con true`);
+    if (!def) throw new Error(`sis-mcp: el plugin «${nombre}» no declara MCP (def.mcp) y cfg.plugins lo pide con true`);
     const r = ZMcpPluginDef.safeParse(def);
-    if (!r.success) throw new Error(`sis-mcp: el mcp.ts de «${nombre}» no es válido: ${r.error.message}`);
+    if (!r.success) throw new Error(`sis-mcp: el MCP de «${nombre}» no es válido: ${r.error.message}`);
     out.set(nombre, def);
   }
   return out;
@@ -602,6 +585,12 @@ export function validaPeticion(req: Request, body: unknown, versiones: string[])
     throw falloMcp(400, CODIGO_REQUEST, "La cabecera Mcp-Method no coincide con el metodo del cuerpo.", { reason: "HeaderMismatch" });
   }
   return peticion;
+}
+
+/** ¿El origen de la peticion esta permitido? (los que declara `cfg.origenes`; si no declara ninguno, todos valen). */
+export function origenPermitido(origen: string | null, cfg: McpConfig): boolean {
+  if (!origen || !cfg.origenes?.length) return true;
+  return cfg.origenes.includes(origen);
 }
 
 /** Comprueba que la cabecera Mcp-Name (la de `tools/call`) sea la del cuerpo. */

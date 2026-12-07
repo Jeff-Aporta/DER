@@ -25,8 +25,8 @@ import { mcp } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pa
 import { HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { randomId } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
-import { ahora, ctrl, fila, filas, guardar, idNuevo, porPk, validado } from "@Jeff-Aporta/DER/src/03-plugins/common/tablas.ts";
+import { randomId } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
+import { ahora, ctrl, fila, filas, guardar, idNuevo, porPk, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { pagosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts";
 import { adaptadorMercadopago, adaptadorSimulado, adaptadorStripe, adaptadorWompi, objetoDe, textoDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/proveedores.ts";
 import { type ComprobanteInput, type ComprobantePago, type ConceptoPago, type CuentaPago, type DetalleIntento, type EstadoPago, type EstadoVerificacion, type EventoPago, type EventoPagoCambio, type EventoVista, type FiltrosPagos, type IntentoInput, type IntentoPago, type MetodoPago, type NombreProveedor, type PagosConfig, type PagosServicios, type PaginaPagos, type ProveedorPago, type RespuestaWebhook, type ResultadoMoverEstado, type SimularInput, type VerificarInput, type VerbosPagos, type VistaIntento, ESTADO_PASADELA, TRANSICIONES_PAGO, ZComprobanteInput, ZIntentoInput, ZPagosConfig, ZSimularInput, ZVerificarInput } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";

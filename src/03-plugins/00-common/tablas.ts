@@ -8,7 +8,7 @@ import type { z } from "zod";
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { randomId } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
+import { randomId } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
 
 /** Valida con un Zod y lanza 400 con el detalle. */
 export function validado<T>(zod: z.ZodType<T>, v: unknown): T {

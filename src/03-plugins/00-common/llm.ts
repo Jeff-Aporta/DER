@@ -15,8 +15,8 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-import { servicios } from "@Jeff-Aporta/DER/src/03-plugins/common/servicios.ts";
-import type { EntradaLlm, ImagenEntrada, MensajeEntrada, ProveedorLlm, ProveedorLlmDef, ReglaEntrada } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
+import { servicios } from "@Jeff-Aporta/DER/src/03-plugins/00-common/servicios.ts";
+import type { EntradaLlm, ImagenEntrada, MensajeEntrada, ProveedorLlm, ProveedorLlmDef, ReglaEntrada } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
 /** ¿Un mime casa con un patrón (`audio/*` o exacto)? */
 function casa(patron: string, mime: string): boolean {

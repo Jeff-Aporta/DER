@@ -9,53 +9,18 @@
  * - Lo registrado usa el sistema de DER (registro, entidades y controllers); quien quiera otro sistema, lo monta por su
  *   cuenta con `router.registrar()`.
  *
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
 import type { ColumnDef, EntityDef, PojoOf, RelationDef, Schema } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { JSON_SCHEMA_DRAFT } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { defineEntity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { controllerRouteSpecs, routeId } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { CODIGO_INTERNO, CODIGO_PARAMS, falloMcp } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/protocolo.ts";
+import { falloMcp } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/lu/protocolo.ts";
 import type { McpColumna, McpEntidad, McpEntidadRegistrada, McpHerramientaInterna, McpRelacion } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
-import { ZMcpRegistro } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
-
-/** La acción de permiso propia de la herramienta (la que evalúa `registry.decide` para dejarla pasar). */
-const ACCION_REGISTRO = "MCP:/entidades";
-
-/** El JSON Schema de la entrada de `entidades_registrar` (lo que lee el modelo). */
-const ESQUEMA_REGISTRO = {
-  $schema: JSON_SCHEMA_DRAFT,
-  type: "object",
-  properties: {
-    entidades: {
-      type: "array",
-      description: "Las entidades a registrar (una o varias).",
-      items: {
-        type: "object",
-        properties: {
-          singular: { type: "string", description: "Ruta de un registro: `tarea`." },
-          plural: { type: "string", description: "Ruta de la coleccion: `tareas`." },
-          nombre: { type: "string", description: "Nombre logico de la entidad (default: el singular)." },
-          tabla: { type: "string", description: "Nombre de la tabla en la base (default: el plural)." },
-          columnas: {
-            type: "object",
-            description: "Las columnas: `{ campo: { type, pk, autoincrement, nullable, requerido, length, unique, default, enum, listar, orden } }`. `type`: string | text | int | bigint | float | decimal | bool | date | datetime | time | json | uuid.",
-          },
-          relaciones: {
-            type: "object",
-            description: "Las relaciones: `{ campo: { kind: \"one\" | \"many\", target: \"entidad\", on: { columnaLocal: columnaDelDetalle } } }`.",
-          },
-        },
-        required: ["singular", "plural", "columnas"],
-      },
-    },
-    sembrar: { type: "boolean", description: "Crear la tabla de cada entidad (default: true)." },
-  },
-  required: ["entidades"],
-};
+import { ACCION_REGISTRO, CODIGO_INTERNO, CODIGO_PARAMS, ESQUEMA_REGISTRO, ZMcpRegistro } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
 
 /** La columna del schema de DER que pide el modelo (sin lo que no viaja en JSON: `zod`, `sequence` y `virtual`). */
 function columnaDe(c: McpColumna): ColumnDef {

@@ -3,10 +3,10 @@
  * limites cortan el abuso. Nada que mute datos pasa por el socket.
  */
 import { assert, assertEquals } from "@std/assert";
-import { SalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/server.ts";
-import { MAX_BYTES, MAX_POR_MINUTO } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/protocolo.ts";
-import { signJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/common/jwt.ts";
-import type { Socket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/schemas.ts";
+import { adaptarWebSocket, crearSalaWebSocket, SalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/server.ts";
+import { FILTROS, MAX_BYTES, MAX_POR_MINUTO, TIPOS_AVISO, TIPOS_PETICION, ZAviso, ZPeticion } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/schemas.ts";
+import { signJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/jwt.ts";
+import type { Filtro, Socket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/schemas.ts";
 
 const SECRETO = "secreto-de-prueba-para-el-websocket-con-32-caracteres";
 
@@ -165,4 +165,42 @@ Deno.test("websocket: «consultar» responde por el socket y solo de lectura", a
   } finally {
     sala.cerrar();
   }
+});
+
+Deno.test("websocket: el cableado monta la sala y adapta el socket del transporte", async () => {
+  const enviados: string[] = [];
+  const cierres: { codigo?: number; motivo?: string}[] = [];
+  const ws = {
+    send: (datos: string) => enviados.push(datos),
+    close: (codigo?: number, motivo?: string) => cierres.push({ codigo, motivo }),
+  };
+  const sala = crearSalaWebSocket({ secreto: SECRETO, emisor: "peon" });
+  try {
+    const adjunto = await sala.entrar(adaptarWebSocket(ws), await token());
+    assert(adjunto, "entra con token valido");
+    assertEquals(enviados.length, 1, "manda el «hola» por el transporte");
+    assertEquals(JSON.parse(enviados[0] ?? "{}").tipo, "hola");
+    sala.cerrar();
+    assertEquals(cierres[0]?.codigo, 1001, "al cerrar la sala, el socket se cierra");
+  } finally {
+    sala.cerrar();
+  }
+});
+
+Deno.test("websocket: el contrato manda: el Zod acepta exactamente las listas cerradas", () => {
+  const filtros: Filtro[] = ["todos", "para", "mencion"];
+  assertEquals([...FILTROS], filtros, "los filtros son los del contrato");
+  assertEquals(TIPOS_PETICION.length, 2, "las peticiones son las del contrato");
+  assertEquals(TIPOS_AVISO.length, 8, "los avisos son los del contrato");
+  const peticion = ZPeticion.safeParse({ tipo: "suscribir", id: "1", ts: "2026-01-01", filtro: "para" });
+  assert(peticion.success, "una peticion del contrato se acepta");
+  const aviso = ZAviso.safeParse({
+    tipo: "hola",
+    ts: "2026-01-01",
+    version: "1.0.0",
+    para: ["1094955983"],
+    datos: {},
+  });
+  assert(aviso.success, "un aviso del contrato se acepta");
+  assertEquals(ZPeticion.safeParse({ tipo: "inventado", id: "1", ts: "2026-01-01" }).success, false);
 });

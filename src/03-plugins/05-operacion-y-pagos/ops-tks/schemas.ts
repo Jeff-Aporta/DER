@@ -19,8 +19,8 @@
  */
 import { z } from "zod";
 import type { FilaAutor, FilaEmpresa, FilaEvento, FilaFechas, FilaId } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { Asignados, Pendientes } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
-import { ZAsignados, ZPendiente } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
+import type { Asignados, Pendientes } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
+import { ZAsignados, ZPendiente } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
 /** Columnas del tablero por defecto (los estados los configura el consumidor: no son datos, son la vista). */
 export const ESTADOS_TK = ["POR_HACER", "ASIGNADO", "EN_PROCESO", "EN_ESPERA", "LISTO", "ENTREGADO", "FINALIZADO", "CANCELADO", "EN_REVISION"] as const;

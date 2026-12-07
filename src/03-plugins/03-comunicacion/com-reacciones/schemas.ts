@@ -9,7 +9,7 @@
 import { z } from "zod";
 import type { RefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ZRefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { Reaccion } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
+import type { Reaccion } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
 /** Fila de una reacción. */
 export type ReaccionFila = RefDespacio & { iusuario: string; reaccion: Reaccion };

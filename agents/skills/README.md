@@ -68,7 +68,7 @@ aliases: [README, readme]
 | `02-controllers/` (base, `client/`, `plugin.ts`) | controllers.md |
 | `02-controllers/contratos/` | contratos.md |
 | `02-controllers/server/` (y `hosts/`) | servidor.md |
-| `03-plugins/common/`, `03-plugins/index.ts`, `03-plugins/client.ts` | plugins.md |
+| `03-plugins/00-common/`, `03-plugins/index.ts`, `03-plugins/client.ts` | plugins.md |
 | `03-plugins/02-identidad/id-identity/` | identity.md |
 | `03-plugins/02-identidad/id-permisos/` | permisos.md |
 | `03-plugins/02-identidad/id-roles/` | roles.md |

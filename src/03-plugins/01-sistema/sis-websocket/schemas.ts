@@ -1,14 +1,54 @@
 /**
- * schemas.ts — los tipos y el Zod del WebSocket de DER: el contrato que comparten el servidor y el cliente.
+ * schemas.ts — el CONTRATO del WebSocket de DER: las constantes, los tipos y el Zod que comparten el servidor y el
+ * cliente.
  *
- * El servidor valida lo que llega con estos esquemas y el cliente valida lo que recibe: si alguien cambia el
- * contrato en un lado, el otro lo rechaza en vez de romperse en silencio.
+ * Este archivo es la fuente unica de verdad: el servidor (el que publica) y el cliente (el que recibe) leen las
+ * MISMAS definiciones, asi que nunca puede haber una violacion del contrato entre los dos lados.
  *
+ * - El socket solo transporta **avisos** (el servidor -> cliente): el estado de un puesto, una notificacion, un
+ *   cambio en la escuadra. Nada de esto muta datos.
+ * - El cliente puede pedir una consulta **de solo lectura** («consulta»), que el servidor responde por el mismo
+ *   socket. Lo que muta datos SIEMPRE va por HTTP (POST con token y CSRF), nunca por el socket.
+ * - Todo mensaje pasa por Zod en los dos lados: lo que no encaja en el contrato se rechaza.
+ *
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { z } from "zod";
-import { FILTROS, TIPOS_AVISO, TIPOS_PETICION } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/protocolo.ts";
+
+/** Version del contrato (cambia cuando cambia la forma de los mensajes). */
+export const VERSION_PROTOCOLO = "1.0.0";
+
+/** Tamano maximo de un mensaje (bytes). Por encima, el servidor cierra el socket. */
+export const MAX_BYTES = 64 * 1024;
+
+/** Mensajes por minuto que acepta un socket (anti-abuso). */
+export const MAX_POR_MINUTO = 120;
+
+/** Segundos que puede estar callado un socket antes de que el servidor lo cierre. */
+export const TIMEOUT_SILENCIO_MS = 60_000;
+
+/** Cada cuanto el servidor manda el latido (para que los proxies no cierren la conexion). */
+export const INTERVALO_LATIDO_MS = 25_000;
+
+/** Como se filtra lo que le llega a cada socket (LISTA CERRADA). */
+export const FILTROS = ["todos", "para", "mencion"] as const;
+
+/** Los tipos de aviso que el servidor puede mandar (LISTA CERRADA: el autor la fija). */
+export const TIPOS_AVISO = [
+  "hola",
+  "latido",
+  "cambio",
+  "notificacion",
+  "puesto",
+  "consulta",
+  "error",
+  "cerrado",
+] as const;
+
+/** Los tipos de peticion que el cliente puede hacer (LISTA CERRADA: el autor la fija). */
+export const TIPOS_PETICION = ["suscribir", "consultar"] as const;
 
 /** Quien es el socket (lo que el servidor deduce del token, nunca lo que dice el cliente). */
 type Identidad = { sub: string; rol: string; ref: string | null };
@@ -30,6 +70,9 @@ export type Peticion = { tipo: TipoPeticion; id: string; ts: string; filtro?: Fi
 
 /** Lo que el socket puede hacer (lo que el servidor le entrega). Transport-agnostico: sirve para Deno y para Workers. */
 export type Socket = { enviar(texto: string): void; cerrar(codigo?: number, motivo?: string): void };
+
+/** El WebSocket del transporte (Deno o Workers): lo que el consumidor entrega ya abierto al plugin. */
+export type WebSocketLike = { send(datos: string): void; close(codigo?: number, motivo?: string): void };
 
 /** Lo que el servidor guarda de cada socket conectado. */
 export type AdjuntoSocket = { id: string; identidad: Identidad; filtro: Filtro; desde: string; ultimoLatido: number; ventana: number; cuenta: number; socket: Socket };

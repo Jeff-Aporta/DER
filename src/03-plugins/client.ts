@@ -9,8 +9,8 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-export * from "@Jeff-Aporta/DER/src/03-plugins/common/auditoria.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/common/social.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/00-common/social.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";

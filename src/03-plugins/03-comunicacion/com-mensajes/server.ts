@@ -23,8 +23,8 @@ import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { ContenidoMensaje, VersionMensaje } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
-import { compararIndices, indiceHijo, indicePadre, segmentosIndice } from "@Jeff-Aporta/DER/src/03-plugins/common/social.ts";
+import type { ContenidoMensaje, VersionMensaje } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
+import { compararIndices, indiceHijo, indicePadre, segmentosIndice } from "@Jeff-Aporta/DER/src/03-plugins/00-common/social.ts";
 import { mensajesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/index.ts";
 import { type Adjunto, type AdjuntoInput, type EditarMensajeInput, type Mensaje, type MensajeNodo, type OpcionesPagina, type PaginaMensajes, type PublicarMensajeInput, type VerbosMensajes, ZAdjuntoInput, ZEditarMensaje, ZPublicarMensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
 

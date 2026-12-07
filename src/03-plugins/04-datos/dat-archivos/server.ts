@@ -21,9 +21,9 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { archivosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
 import { type AlmacenArchivos, type ArbolArchivos, type Archivo, type ArchivoPublico, type ArchivosConfig, type Carpeta, type DatosGuardar, EXTENSIONES_BLOQUEADAS, MIMES_BLOQUEADOS, type PoliticaArchivos, ZArchivosConfig, ZMoverInput, ZSubirQuery } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
-import { selloAlta, selloCambio } from "@Jeff-Aporta/DER/src/03-plugins/common/auditoria.ts";
-import { firmarHmac, verificarHmac } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
-import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/common/servicios.ts";
+import { selloAlta, selloCambio } from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
+import { firmarHmac, verificarHmac } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
+import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/servicios.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
 

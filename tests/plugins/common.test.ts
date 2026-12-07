@@ -1,6 +1,6 @@
 /** Utilidades comunes de los plugins: IP real según `trustProxy` y datos del dispositivo. */
 import { assertEquals } from "@std/assert";
-import { clientIp, deviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/common/device.ts";
+import { clientIp, deviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/00-common/device.ts";
 
 Deno.test("clientIp: trustProxy=0 toma el primer salto; trustProxy=N el último salto de confianza; sin XFF usa X-Real-IP", () => {
   const req = new Request("http://x", { headers: { "x-forwarded-for": "1.2.3.4, 10.0.0.1, 10.0.0.2" } });

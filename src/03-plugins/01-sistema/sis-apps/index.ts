@@ -3,7 +3,7 @@
  * su `iapp` viaja en la cabecera `X-App` (o en la sesion) y TODA entidad de su ambito lo filtra. La app guarda su marca
  * (lo que pinta el front), su modo (que decide plantilla, textos y flujo) y si es demo (para poder purgar sus datos).
  *
- *   apps_apps  (iapp, nombre, modo, iempresa, bdemo, servidor, marca, soporte_wa, contacto_wa, fhcre)
+ *   sis_apps  (iapp, nombre, modo, iempresa, bdemo, servidor, marca, soporte_wa, contacto_wa, fhcre)
  *
  * Rutas: la publica (sin sesion y sin datos internos), la lista y el alta/cambio (permiso `apps.administrar`).
  * El ambito (`ambitoApp`) lo resuelven el resto de plugins: catalogo, pedidos, pagos y reservas lo filtran siempre.
@@ -18,47 +18,23 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md
  */
 import { z } from "zod";
-import { listar, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
-import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import { listar, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type App, type AppCambio, type AppInput, type AppPublica, type ContextoApp, type ListaAppsFiltros, ZAppCambio, ZAppInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { type App, type AppCambio, type AppInput, type AppPublica, type ListaAppsFiltros, ZAppCambio, ZAppInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { limpio } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/lu.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
-
-/** La cabecera que lleva el ambito de la app (por defecto `x-app`). */
-export const CABECERA_APP = "x-app";
-
-/** Quita las claves vacias (una query `?x=undefined` romperia el filtro) y vuelve texto el resto. */
-function limpio(q: object | undefined): Record<string, string> | undefined {
-  if (!q) return undefined;
-  const e = Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== "");
-  return e.length ? Object.fromEntries(e.map(([k, v]) => [k, String(v)])) : undefined;
-}
-
-/** El ambito de la app de una peticion (la cabecera `X-App` o, si no, el claim `iapp` de la sesion); `null` si no trae ninguno. */
-export function ambitoDe(ctx: ContextoApp, cabecera = CABECERA_APP): string | null {
-  const deCabecera = ctx.request?.headers.get(cabecera)?.trim() ?? "";
-  if (deCabecera) return deCabecera.slice(0, 40);
-  const claims = (ctx.session?.claims ?? {}) as { iapp?: unknown };
-  const deSesion = String(claims.iapp ?? "").trim();
-  return deSesion ? deSesion.slice(0, 40) : null;
-}
-
-/** El ambito de la app de una peticion (cabecera `X-App` o sesion): 400 si la peticion no trae ninguno. */
-export function ambitoApp(ctx: ContextoApp, cabecera = CABECERA_APP): string {
-  const iapp = ambitoDe(ctx, cabecera);
-  if (!iapp) throw new HttpError(400, "Falta el ambito de la app: usa la cabecera " + cabecera.toUpperCase());
-  return iapp;
-}
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/lu.ts";
 
 /** JSON transversal de apps: la entidad de las instancias de negocio y sus rutas (publica, lista, alta y cambio). */
 export const appsPlugin: PluginDef = {
   name: "apps",
+  mcp: { entidades: ["apps"], acciones: ["listar", "ver"], procedimientos: ["listarApps", "crearApp", "cambiarApp"] },
   entities: {
     apps: {
       name: "apps.app",
-      singular: "apps_app",
-      plural: "apps_apps",
+      singular: "app",
+      plural: "apps",
       table: "sis_apps",
       exposed: false,
       administrable: false,
@@ -66,15 +42,15 @@ export const appsPlugin: PluginDef = {
       schema: {
         columns: {
           iapp: { type: "string", pk, length: 40, listar },
-          nombre: { type: "string", length: 160, nullable: false, listar },
-          modo: { type: "string", nullable: false, listar },
+          nombre: { type: "string", length: 160, nonNullable, listar },
+          modo: { type: "string", nonNullable, listar },
           iempresa: { type: "string", length: 40, listar },
           bdemo: { type: "bool", default: false, listar },
           servidor: { type: "string", length: 300 },
           marca: { type: "json" },
           soporte_wa: { type: "bool", default: false },
           contacto_wa: { type: "string", length: 60 },
-          fhcre: { type: "datetime", nullable: false, listar },
+          fhcre: { type: "datetime", nonNullable, listar },
         },
       },
     },

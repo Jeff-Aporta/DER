@@ -13,7 +13,7 @@
  */
 import { listar, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ColumnDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { Asignados, PerfilAsignado } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
+import type { Asignados, PerfilAsignado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
 /** Columnas que apuntan a la entidad referenciada: el espacio y su id (definiciones abiertas, sin restricciones). */
 export const COLUMNAS_ESPACIO: Record<string, ColumnDef> = {

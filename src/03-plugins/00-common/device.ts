@@ -5,7 +5,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import type { DeviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
-import { b64urlEncode } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
+import { b64urlEncode } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
 
 const UNKNOWN = "desconocido";
 const enc = new TextEncoder();

@@ -116,12 +116,12 @@ Deno.test("mcp por plugin: herramientas propias con handler heredan la seguridad
   }
 });
 
-Deno.test("mcp por plugin: pedir con true un plugin sin mcp.ts (o no montado) detiene el arranque", () => {
+Deno.test("mcp por plugin: pedir con true un plugin sin MCP (o no montado) detiene el arranque", () => {
   registry.secure(null);
   const db = sqliteDatabase();
   const sin = createServer(pluginPrueba("mpe"), { db });
   const mcp = createServer(mcpServer, { db, cfg: { plugins: { mpe: true } } });
-  assertThrows(() => createRouter([], { plugins: [sin, mcp] }), Error, "no tiene mcp.ts");
+  assertThrows(() => createRouter([], { plugins: [sin, mcp] }), Error, "no declara MCP");
   const mcp2 = createServer(mcpServer, { db, cfg: { plugins: { fantasma: true } } });
   assertThrows(() => createRouter([], { plugins: [mcp2] }), Error, "no está montado");
   registry.secure(null);
@@ -138,9 +138,12 @@ Deno.test("mcp por plugin: sin cfg.plugins (o con todo: true) sigue el modo here
   }
 });
 
-/** Los plugins de DER con `mcp.ts` (su JSON transversal y su def MCP). */
+/** Los plugins de DER con MCP (su JSON transversal y su def MCP). */
 const CON_MCP: [string, string][] = [
   ["01-sistema/sis-apps", "appsPlugin"],
+  ["01-sistema/sis-mcp", "mcpPlugin"],
+  ["01-sistema/sis-vistas", "vistasPlugin"],
+  ["01-sistema/sis-voz", "vozPlugin"],
   ["05-operacion-y-pagos/pag-pagos", "pagosPlugin"],
   ["05-operacion-y-pagos/ops-tks", "tksPlugin"],
   ["05-operacion-y-pagos/ops-reportes", "reportesPlugin"],
@@ -150,20 +153,56 @@ const CON_MCP: [string, string][] = [
   ["04-datos/dat-archivos", "archivosPlugin"],
 ];
 
+/** Los `rootPaths` que declara el `server.ts` del plugin (las rutas de raíz, donde vive el MCP). */
+function rootPathsDelServer(delServer: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const valor of Object.values(delServer)) {
+    if (!valor || typeof valor !== "object") continue;
+    const raiz = valor as { rootPaths?: unknown };
+    if (!raiz.rootPaths || typeof raiz.rootPaths !== "object") continue;
+    for (const [nombre, ruta] of Object.entries(raiz.rootPaths as Record<string, unknown>)) out[nombre] = ruta;
+  }
+  return out;
+}
+
+/** El `McpPluginDef` de un plugin: lo declara su `PluginDef` (el `index.ts`), su `schemas.ts` o su `mcp.ts`. */
+async function mcpDe(base: string, plugin: unknown): Promise<McpPluginDef | undefined> {
+  const def = plugin as PluginDef;
+  if (def.mcp) return def.mcp;
+  const mod: Record<string, unknown> = await import(`${base}/schemas.ts`);
+  const mcp = mod["mcp"] as McpPluginDef | undefined;
+  if (mcp) return mcp;
+  const propio: Record<string, unknown> = await import(`${base}/mcp.ts`);
+  return propio["mcp"] as McpPluginDef | undefined;
+}
+
 Deno.test("guardián: los mcp.ts de DER sólo nombran entidades y procedimientos que su plugin tiene", async () => {
   const malos: string[] = [];
   for (const [dir, exportado] of CON_MCP) {
     const base = `@Jeff-Aporta/DER/src/03-plugins/${dir}`;
     const indice: Record<string, unknown> = await import(`${base}/index.ts`);
-    const { mcp }: { mcp: McpPluginDef } = await import(`${base}/mcp.ts`);
     const plugin = indice[exportado];
     if (!plugin || typeof plugin !== "object") {
       malos.push(`${dir}: no exporta ${exportado}`);
       continue;
     }
     const def: PluginDef = { name: "x", ...plugin };
+    const mcp = await mcpDe(base, plugin);
+    if (!mcp) {
+      malos.push(`${dir}: no declara MCP`);
+      continue;
+    }
     const entidades = Object.keys(def.entities ?? {});
-    const procs = [...Object.keys(def.irregularPaths ?? {}), ...Object.values(def.entities ?? {}).flatMap((e) => Object.keys(e.paths ?? {}))];
+    const delServer: Record<string, unknown> = await import(`${base}/server.ts`);
+    const rootPaths = Object.keys({
+      ...(def.rootPaths ?? {}),
+      ...rootPathsDelServer(delServer),
+    });
+    const procs = [
+      ...Object.keys(def.irregularPaths ?? {}),
+      ...rootPaths,
+      ...Object.values(def.entities ?? {}).flatMap((e) => Object.keys(e.paths ?? {})),
+    ];
     for (const e of mcp.entidades === true ? [] : mcp.entidades ?? []) if (!entidades.includes(e)) malos.push(`${dir}: entidad ${e}`);
     for (const p of mcp.procedimientos === true ? [] : mcp.procedimientos ?? []) if (!procs.includes(p)) malos.push(`${dir}: procedimiento ${p}`);
   }

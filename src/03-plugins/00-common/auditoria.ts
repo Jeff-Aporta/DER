@@ -12,7 +12,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import type { BaseCtx, ColumnDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { DatosSello, Propietario, SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
+import type { DatosSello, Propietario, SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
 /** Columnas de auditoría: se esparcen en el `schema.columns` de cada entidad con dueño. */
 export const COLUMNAS_AUDITORIA: Record<string, ColumnDef> = {

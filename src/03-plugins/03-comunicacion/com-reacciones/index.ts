@@ -17,7 +17,7 @@
  */
 import { administrable, exposed, listar, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { COLUMNAS_VOTO } from "@Jeff-Aporta/DER/src/03-plugins/common/social.ts";
+import { COLUMNAS_VOTO } from "@Jeff-Aporta/DER/src/03-plugins/00-common/social.ts";
 import { type PaginaVotantes, type ReaccionarInput, type ReaccionFila, type ResumenReacciones, ZReaccionar } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";

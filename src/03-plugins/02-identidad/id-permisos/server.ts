@@ -14,7 +14,7 @@ import { HttpError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/
 import type { AuthDecision, PermissionContext, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ahora, ctrl, fila, filas, porPk, validado } from "@Jeff-Aporta/DER/src/03-plugins/common/tablas.ts";
+import { ahora, ctrl, fila, filas, porPk, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { RolSemilla } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
 import { aplicaEnEmpresa, aplicarMatrizSemilla, COMODIN, permisosEfectivos, rolesVigentes } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/rules.ts";

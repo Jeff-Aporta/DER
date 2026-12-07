@@ -11,7 +11,7 @@
 import { z } from "zod";
 import type { BaseCtx } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ArchivoPublico } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
-import type { SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/common/schemas.ts";
+import type { SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
 /** Estados de un error: `recibiendo` (faltan adjuntos), `pendiente` y `en_proceso`. Atendido = fila borrada. */
 export const ESTADOS_ERROR = ["recibiendo", "pendiente", "en_proceso", "atendido"] as const;

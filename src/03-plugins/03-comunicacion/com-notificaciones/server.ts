@@ -40,8 +40,8 @@ import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { b64urlDecode, b64urlEncode, randomId } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
-import { ahora, idNuevo } from "@Jeff-Aporta/DER/src/03-plugins/common/tablas.ts";
+import { b64urlDecode, b64urlEncode, randomId } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
+import { ahora, idNuevo } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { notificacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/index.ts";
 import { type Aviso, type Bandeja, type CanalAviso, type CfgNotificaciones, type CrearAvisoInput, type EnviarPush, type FiltroAvisos, type LeerInput, type Notificacion, type NotificarInput, type PaginaAvisos, type PreferenciaAviso, type PreferenciaInput, type PreferenciasAviso, type ResumenAvisos, type SalaAvisos, type SuscribirInput, type SuscripcionPush, type VerbosAvisos, type VerbosNotificaciones, CANALES_AVISO, ZCfgNotificaciones, ZCrearAviso, ZDesuscribir, ZLeer, ZLeerAvisos, ZNotificar, ZPreferenciaAviso, ZSuscribir, TODOS, permiteCanal } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
 
