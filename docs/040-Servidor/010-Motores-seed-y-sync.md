@@ -92,7 +92,7 @@ Opcional, para cuando el POJO cambia y la tabla ya tiene datos:
 const plan = await productos.syncSchema({ dryRun: true });   // { added, dropped, created, ... } sin tocar nada
 await productos.syncSchema({
   migrate: (anterior) => (anterior["viejo"] ? { meta: { origen: anterior["viejo"] } } : undefined),
-  keepExtra: false,   // default: se eliminan las columnas que el POJO ya no tiene
+  keepExtra: false,   // default true: se CONSERVAN las columnas que el POJO ya no tiene; con false se eliminan
 });
 ```
 
@@ -100,7 +100,7 @@ await productos.syncSchema({
 2. **Introspección** de la tabla (Kysely, cualquier motor). Si no existe, se crea (`seedTable`).
 3. **Agrega** las columnas que faltan (con su default) y **conserva** los valores de las que coinciden.
 4. **Migra:** `migrate(anterior)` recibe cada fila con las columnas viejas todavía presentes y retorna los valores a escribir (o `undefined` para no tocarla).
-5. **Elimina** las columnas que el POJO ya no tiene (salvo `keepExtra`).
+5. **Conserva** las columnas que el POJO ya no tiene (default); sólo `keepExtra: false` las **elimina**.
 
 Todo va en una transacción. No migra la pk: si cambió, se recrea la tabla. Las columnas nuevas quedan nullables, salvo que tengan default.
 

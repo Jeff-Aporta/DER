@@ -58,7 +58,7 @@ new ServerController(NotaEntity,   { db, security: { permissions: false } });   
 routes: [{ method: "GET", path: "reportes/x", security: "protected", handler }]               // sólo sesión; `true` = sesión + permisos
 ```
 
-`security` se puede declarar en la **entidad** (compartida con el client) y el controller la sobreescribe. `SecurityDef`: `public` (gana), `protected` (`true` = todas las no públicas, o la lista), `permissions` (default `true`) y `actions` (ids personalizados). En rutas irregulares: `"public"`/`false`, `"protected"`, `true` o `{ protected, permissions, action }`. `/doc` es pública por defecto (contexto para agentes); para protegerla, inclúyela en la lista `protected`. La seguridad se resuelve por ruta (`RouteInfo.security`).
+`security` se puede declarar en la **entidad** (compartida con el client) y el controller la sobreescribe. `SecurityDef`: `public` (gana), `protected` (`true` = todas las no públicas, o la lista), `permissions` (default `true`) y `actions` (ids personalizados). En rutas irregulares la seguridad se escribe en su **forma mínima** y se INFIERE (`action ⇒ permissions ⇒ protected`): nada/`false`/`"public"` = pública; `"protected"` = sólo sesión; `true` = sesión + permisos con el id de la ruta; `{ action: "apps.administrar" }` = sesión + permisos con esa acción. Nunca se escriben `protected` ni `permissions` a mano; la forma larga `{ protected, permissions, action }` sigue valiendo (compatibilidad). Lo que contradiga la inferencia (`{ protected: false, permissions: true }`, `{ permissions: false, action }`, `{ protected: false, action }`, una `action` vacía, o una `action` declarada en una acción pública) da **error al registrar la ruta** (nunca al pedirla) con la ruta y la combinación en el mensaje. `/doc` es pública por defecto (contexto para agentes); para protegerla, inclúyela en la lista `protected`. La seguridad se resuelve por ruta (`RouteInfo.security`).
 
 Orden en cada request: `extract` → (ruta protegida) `protected` → (con `permissions`) puerta de permisos → `guard` → `pre*`/`preConfirm` → acción. En una ruta pública la sesión se intenta igual (`ctx.session`), pero un token inválido no la bloquea.
 
@@ -125,7 +125,7 @@ new ServerController(ProductoEntity, {
       getCfg: "productos.config", putCfg: "productos.config",     // un id para leer y escribir (como CFG:/ de ISS)
     },
   },
-  routes: [{ method: "GET", path: "reportes/ventas", security: { protected: true, permissions: true, action: "reportes.ver" },
+  routes: [{ method: "GET", path: "reportes/ventas", security: { action: "reportes.ver" },
     async handler(_i, ctx) { const ok = await (ctx.state.can as CanFn)("auditoria"); /* ... */ } }],
 });
 createServer(permisosServer, { db, cfg: { accionesExtra: [{ clave: "auditoria.ver", grupo: "auditoria" }] } });   // capacidades sólo de código

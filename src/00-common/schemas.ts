@@ -31,15 +31,16 @@ export type JsonPrimitive = string | number | boolean | null;
 export type SequenceDef = { name?: string | undefined; start?: number | undefined; increment?: number | undefined; scope?: string[] | undefined; pattern?: string | undefined; base?: number | undefined; as?: "number" | "string" | undefined; mayus?: boolean | undefined };
 /**
  * `pk` forma parte de la llave; `autoincrement` = identity del motor (sólo pks enteras); `nullable` default true
- * salvo pks; `default` literal o `{ sql }`; `enum` valores permitidos (Zod automático); `virtual` no se persiste
- * (`computed` en el server); `sequence` valor generado al insertar; `zod` refina el valor (en `json` es su molde);
- * `listar` = la columna sale en `list()`; `orden` = su posición en esa lista (1 = la primera; sin `orden` va en
+ * salvo pks; `requerido` = la columna es obligatoria y el schema lo TRADUCE a `nullable: false` (`requerido` junto a
+ * `nullable: true` es error); `default` literal o `{ sql }`; `enum` valores permitidos (Zod automático); `virtual` no
+ * se persiste (`computed` en el server); `sequence` valor generado al insertar; `zod` refina el valor (en `json` es su
+ * molde); `listar` = la columna sale en `list()`; `orden` = su posición en esa lista (1 = la primera; sin `orden` va en
  * el lugar de su declaración).
  *
- * Las banderas que se activan (`pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`) se escriben con
- * la constante `true` de `src/00-common/banderas.ts` y la propiedad abreviada (`{ type: "string", pk, listar }`).
+ * Las banderas que se activan (`pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `requerido`) se escriben
+ * con la constante `true` de `src/00-common/banderas.ts` y la propiedad abreviada (`{ type: "string", pk, listar }`).
  */
-export type ColumnDef = { type: ColumnType; pk?: true; autoincrement?: true; nullable?: boolean; length?: number; precision?: number; scale?: number; unique?: true; default?: JsonPrimitive | { sql: string }; enum?: readonly (string | number)[]; virtual?: true; sequence?: true | SequenceDef; zod?: z.ZodType; listar?: true; orden?: number };
+export type ColumnDef = { type: ColumnType; pk?: true; autoincrement?: true; nullable?: boolean; requerido?: true; length?: number; precision?: number; scale?: number; unique?: true; default?: JsonPrimitive | { sql: string }; enum?: readonly (string | number)[]; virtual?: true; sequence?: true | SequenceDef; zod?: z.ZodType; listar?: true; orden?: number };
 /** `one` → objeto (1:1 / N:1), `many` → lista (1:N). `target` = nombre de la entidad (JSON puro, se resuelve en diferido) o thunk a la clase. `on` = `columnaLocal: columnaDelDetalle`. */
 export type RelationDef = { kind: "one" | "many"; target: string | (() => PojoClass<any>); on: Record<string, string> };
 /** Cómo aplica el PUT singular el cuerpo sobre el registro actual (acciones de `Obj`): `insert` (default, parcial), `insertIgnore`, `update` o `replace`. */
@@ -138,12 +139,19 @@ export type RouteMatch = { name: Action | string; endpoint?: EndpointDef; pks: s
 
 /** Nombre lógico que puede exponer un controller: acción CRUD, cfg, doc o endpoint especial. */
 export type ExposedName = Action | CfgAction | "doc" | (string & Record<never, never>);
-/** Seguridad efectiva de una ruta: `protected` exige sesión; `permissions` evalúa además `permissions()` del registro con `action` (default: id de la ruta). */
+/** Seguridad EFECTIVA de una ruta: `protected` exige sesión; `permissions` evalúa además `permissions()` del registro con `action` (default: id de la ruta). */
 export type RouteSecurity = { protected: boolean; permissions: boolean; action?: string | undefined };
+/** Detalle de la seguridad DECLARADA de una ruta: cada llave es opcional; `action` arrastra `permissions` y `protected` (inferencia `action ⇒ permissions ⇒ protected`). */
+export type SecurityObject = { protected?: boolean | undefined; permissions?: boolean | undefined; action?: string | undefined };
 /** Seguridad declarada en una entidad o controller: `public` gana; `protected` `true` = todas las no públicas; `actions` ids personalizados por acción. */
 export type SecurityDef = { public?: ExposedName[]; protected?: true | ExposedName[]; permissions?: boolean; actions?: Partial<Record<ExposedName, string>> };
-/** Seguridad de una ruta irregular en JSON: `"protected"` = sólo sesión; `true` = sesión + permisos; `"public"`/`false` = pública. */
-export type SecurityInput = boolean | "public" | "protected" | RouteSecurity;
+/**
+ * Seguridad DECLARADA de una ruta irregular, en su FORMA MÍNIMA (se infiere, no se escribe a mano): nada/`false`/`"public"` =
+ * pública; `"protected"` = sólo sesión; `true` = sesión + permisos con el id de la ruta; `{ action }` = sesión + permisos
+ * con esa acción. La forma larga `{ protected, permissions, action }` sigue valiendo (compatibilidad); lo que contradiga
+ * la inferencia da ERROR al registrar la ruta.
+ */
+export type SecurityInput = boolean | "public" | "protected" | SecurityObject;
 /** Sesión autenticada (la entrega `extract()` del registro; viaja en `ctx.session` y, en el server, en `ctx.state.session`). */
 export type SessionInfo = { id: string; role?: string | null | undefined; claims?: Record<string, unknown> | undefined; [k: string]: unknown };
 /** Resultado de `permissions()`: `value` es el valor efectivo del permiso (viaja en `ctx.state.permiso`). */

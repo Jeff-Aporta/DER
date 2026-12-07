@@ -25,7 +25,7 @@ const ProductoSchema = defineSchema({
 });
 ```
 
-- Banderas: `pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`.
+- Banderas: `pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`, `requerido` (la columna es obligatoria: el schema la traduce a `nullable: false`), `cors`, `exposeErrors`, `mayus`, `sse`, `autoIndexes`, `itemHooksOnLists`.
 - **Lo que vale `false` no se escribe** si el defecto del sistema es `false` (lo que no está, no está). Sólo se escribe
   `false` cuando el defecto es `true`: `nullable: false` (porque lo normal es que la columna acepte nulos).
 - `default: true` NO es una bandera: es el valor por defecto de la columna.

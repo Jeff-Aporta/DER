@@ -796,7 +796,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
       for (const vieja of viejas) await migrarDatos(this, vieja, exec);
       await avanzarSecuencias(this, exec);
     }
-    if (!opts.exec && await this.#tableExists(this.table, this.db.kysely)) await this.syncSchema({ keepExtra: true });
+    if (!opts.exec && await this.#tableExists(this.table, this.db.kysely)) await this.syncSchema();
     await this.seedTable(exec);
     await this.seedCfgTable(opts.exec ?? this.db.kysely);
     if (opts.propagate === false) return;
@@ -975,7 +975,8 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
 
   /**
    * Sincroniza la tabla con el POJO (opcional, para migraciones): inventario de getters/setters → columnas; agrega las que
-   * faltan, pasa cada fila por `migrate` (con las columnas viejas aún presentes) y elimina las que el POJO ya no tiene.
+   * faltan y pasa cada fila por `migrate` (con las columnas viejas aún presentes). Por DEFECTO conserva las columnas que el
+   * POJO ya no tiene; sólo `keepExtra: false` las elimina.
    */
   async syncSchema(opts: SyncSchemaOptions = {}): Promise<SyncSchemaResult> {
     const meta = this.entity.meta;
@@ -994,7 +995,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     }
     const existing = new Set(current.columns.map((c) => c.name));
     result.added = [...expected.keys()].filter((c) => !existing.has(c));
-    result.dropped = opts.keepExtra ? [] : [...existing].filter((c) => !expected.has(c));
+    result.dropped = opts.keepExtra === false ? [...existing].filter((c) => !expected.has(c)) : [];
     const pkFaltante = meta.pks.map((k) => this.dbCol(k)).find((c) => result.added.includes(c));
     if (pkFaltante) throw new Error(`syncSchema: la pk "${pkFaltante}" no existe en la tabla; recréela (no se migra la pk)`);
     if (opts.dryRun) return result;

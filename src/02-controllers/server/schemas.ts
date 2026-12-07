@@ -59,7 +59,7 @@ export type ServerControllerConfig<P extends Pojo> = ControllerOptions<P, Server
 /** Implementación en el server de un `path` declarado en la entidad (`this` = el controller, o el plugin si viene de uno). */
 export type PathImpl<Ctl> = { handler?(this: Ctl, input: ExtraRouteInput, ctx: ServerCtx): unknown; sse?(this: Ctl, input: ExtraRouteInput, send: (text: string) => void, ctx: ServerCtx): Promise<void> | void };
 export type SelectOptions = { alias?: string | undefined; fields?: string[] | undefined; where?: Where | undefined; orderBy?: OrderBy | undefined; limit?: number | undefined; offset?: number | undefined; include?: Include | undefined; extra?: Raw[] | undefined };
-/** Opciones de `syncSchema()`: `migrate` recibe la fila ANTERIOR y retorna los valores nuevos; `keepExtra` no borra columnas sobrantes; `dryRun` sólo planea. */
+/** Opciones de `syncSchema()`: `migrate` recibe la fila ANTERIOR y retorna los valores nuevos; `keepExtra` (default `true`) conserva las columnas sobrantes y sólo `keepExtra: false` las borra; `dryRun` sólo planea. */
 export type SyncSchemaOptions = { migrate?(previous: Record<string, unknown>): Record<string, unknown> | undefined | Promise<Record<string, unknown> | undefined>; keepExtra?: boolean | undefined; dryRun?: boolean | undefined };
 export type SyncSchemaResult = { table: string; created: boolean; added: string[]; dropped: string[]; migrated: number; dryRun: boolean };
 /** Relación cuyo detalle vive en OTRA base: se resuelve con un join de aplicación por POJOs (`IN` en lote). */

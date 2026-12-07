@@ -23,7 +23,7 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { decodeQuery } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { apiIndexMd, composeFromSources, vaultHtml } from "@Jeff-Aporta/DER/src/02-controllers/server/doc.ts";
-import { controllerRouteSpecs, controllerSecurity, entityPathRoutes, joinPath, literalCount, matchTemplate, routeId, routeKey, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
+import { checkControllerSecurity, checkRouteSecurity, controllerRouteSpecs, controllerSecurity, entityPathRoutes, joinPath, literalCount, matchTemplate, routeId, routeKey, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import { aplicarRenombres } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
 import type { CorsOptions, DocSheet, ExtraRoute, ExtraRouteInput, RouteDef, RouteInfo, RouterOptions, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
@@ -96,7 +96,11 @@ export class Router {
     push({ ...docInfo, handle: (req) => this.#run(docInfo, req, () => this.#docResponse(req)) }, "router");
     for (const ctrl of this.controllers) {
       for (const spec of controllerRouteSpecs(ctrl)) {
-        const info: RouteInfo = { id: routeId(spec.method, spec.path), method: spec.method, path: joinPath(spec.path), kind: spec.name === "doc" ? "doc" : "action", name: spec.name, entity: ctrl.entity.name, sse: spec.sse, security: controllerSecurity(ctrl, spec.name) };
+        const ruta = routeId(spec.method, spec.path);
+        // lo contradictorio da error AL REGISTRAR la ruta (nunca al pedirla: los resolutores no lanzan)
+        checkControllerSecurity(ctrl, spec.name, ruta);
+        if (spec.name === "list" && !spec.sse) checkControllerSecurity(ctrl, "query", ruta);
+        const info: RouteInfo = { id: ruta, method: spec.method, path: joinPath(spec.path), kind: spec.name === "doc" ? "doc" : "action", name: spec.name, entity: ctrl.entity.name, sse: spec.sse, security: controllerSecurity(ctrl, spec.name) };
         // `GET plural` es `list`; con `?q=` es `query` (misma ruta, otra acción y su propia seguridad)
         const queryExposed = !ctrl.config.expose || ctrl.config.expose.includes("query");
         const queryInfo: RouteInfo = { ...info, name: "query", security: controllerSecurity(ctrl, "query") };
@@ -153,6 +157,7 @@ export class Router {
     const make = (sse: boolean): RouteDef => {
       const p = sse ? joinPath(path, "sse") : path;
       const info: RouteInfo = { id: extra.id ?? routeId(extra.method, p), method: extra.method, path: p, kind: "extra", name: extra.id ?? routeId(extra.method, p), sse, security: routeSecurity(extra.security) };
+      checkRouteSecurity(extra.security, info.id);
       if (entity !== "router") info.entity = entity;
       return { ...info, handle: (req, params) => this.#run(info, req, (ctx) => this.#runExtra(extra, self, sse, req, params, ctx)) };
     };

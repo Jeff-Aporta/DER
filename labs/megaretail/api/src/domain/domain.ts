@@ -3,14 +3,14 @@
  *
  * Once entidades: sede, proveedor, categoria, producto, producto_proveedor (N:M), inventario_sede, vendedor, cliente,
  * venta, detalle_venta y movimiento_inventario. Las relaciones son `one` (N:1) o `many` (1:N). Las claves son
- * autoincrement; la venta además lleva un consecutivo por secuencia (`VTA-000001`). `security: true` en todas: cada
- * ruta exige sesión (la cabecera `x-usuario` del lab) y pasa por el plugin de permisos.
+ * autoincrement; la venta además lleva un consecutivo por secuencia (`VTA-000001`). `security` (la bandera) en todas:
+ * cada ruta exige sesión (la cabecera `x-usuario` del lab) y pasa por el plugin de permisos.
  *
  * Los flujos de negocio son `paths` de las entidades (JSON transversal con su Zod): el server pone el handler y el
  * front los llama con `createClient(megaretail).call("registrarVenta", …)`.
  */
 import { defineEntity, defineSchema, type PluginDef, type PluginEntity } from "@Jeff-Aporta/DER/index.ts";
-import { listar } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable, autoincrement, exposed, listar, pk, pks, security, unique, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { ZAjustePreciosInput, ZAnulacionInput, ZCompraInput, ZLimpiezaInput, ZTransferenciaInput, ZVentaInput } from "./schemas.ts";
 
 /** Columna de dinero: decimal con dos decimales. */
@@ -20,7 +20,7 @@ const dinero = { type: "decimal", precision: 14, scale: 2, nullable: false } as 
 
 export const SedeSchema = defineSchema({
   columns: {
-    id_sede: { type: "int", pk: true, autoincrement: true },
+    id_sede: { type: "int", pk, autoincrement },
     nombre: { type: "string", length: 120, nullable: false },
     ciudad: { type: "string", length: 80, nullable: false },
     direccion: { type: "string", length: 200 },
@@ -33,15 +33,15 @@ export const SedeSchema = defineSchema({
   },
 });
 
-export const SedeEntity = defineEntity({ schema: SedeSchema, singular: "sede", plural: "sedes", name: "sede", security: true, exposed: true, administrable: true });
+export const SedeEntity = defineEntity({ schema: SedeSchema, singular: "sede", plural: "sedes", name: "sede", security, exposed, administrable });
 
 // ===================================================================================== proveedor
 
 export const ProveedorSchema = defineSchema({
   columns: {
-    id_proveedor: { type: "int", pk: true, autoincrement: true },
+    id_proveedor: { type: "int", pk, autoincrement },
     razon_social: { type: "string", length: 160, nullable: false },
-    nit: { type: "string", length: 30, nullable: false, unique: true },
+    nit: { type: "string", length: 30, nullable: false, unique },
     contacto: { type: "string", length: 160 },
   },
   relations: {
@@ -49,29 +49,29 @@ export const ProveedorSchema = defineSchema({
   },
 });
 
-export const ProveedorEntity = defineEntity({ schema: ProveedorSchema, singular: "proveedor", plural: "proveedores", name: "proveedor", security: true, exposed: true, administrable: true });
+export const ProveedorEntity = defineEntity({ schema: ProveedorSchema, singular: "proveedor", plural: "proveedores", name: "proveedor", security, exposed, administrable });
 
 // ===================================================================================== categoria
 
 export const CategoriaSchema = defineSchema({
   columns: {
-    id_categoria: { type: "int", pk: true, autoincrement: true },
-    nombre: { type: "string", length: 80, nullable: false, unique: true },
+    id_categoria: { type: "int", pk, autoincrement },
+    nombre: { type: "string", length: 80, nullable: false, unique },
   },
   relations: {
     productos: { kind: "many", target: "producto", on: { id_categoria: "id_categoria" } },
   },
 });
 
-export const CategoriaEntity = defineEntity({ schema: CategoriaSchema, singular: "categoria", plural: "categorias", name: "categoria", security: true, exposed: true, administrable: true });
+export const CategoriaEntity = defineEntity({ schema: CategoriaSchema, singular: "categoria", plural: "categorias", name: "categoria", security, exposed, administrable });
 
 // ===================================================================================== producto
 
 export const ProductoSchema = defineSchema({
   columns: {
-    id_producto: { type: "int", pk: true, autoincrement: true, listar },
+    id_producto: { type: "int", pk, autoincrement, listar },
     id_categoria: { type: "int", nullable: false, listar },
-    sku: { type: "string", length: 40, nullable: false, unique: true, listar },
+    sku: { type: "string", length: 40, nullable: false, unique, listar },
     nombre: { type: "string", length: 160, nullable: false, listar },
     precio_base: dinero,
   },
@@ -89,7 +89,6 @@ export const ProductoEntity = defineEntity({
   singular: "producto",
   plural: "productos",
   name: "producto",
-  listColumns: ["id_producto", "id_categoria", "sku", "nombre", "precio_base"],
   getInclude: { categoria: true },
   hooks: {
     prePost(p) {
@@ -100,20 +99,20 @@ export const ProductoEntity = defineEntity({
     },
   },
   paths: {
-    ajustePrecios: { method: "POST", path: "ajuste-precios", security: true, zod: ZAjustePreciosInput, returns: "json" },
-    limpieza: { method: "POST", path: "limpieza", security: true, zod: ZLimpiezaInput, returns: "json" },
+    ajustePrecios: { method: "POST", path: "ajuste-precios", security, zod: ZAjustePreciosInput, returns: "json" },
+    limpieza: { method: "POST", path: "limpieza", security, zod: ZLimpiezaInput, returns: "json" },
   },
-  security: true,
-  exposed: true,
-  administrable: true,
+  security,
+  exposed,
+  administrable,
 });
 
 // ===================================================================================== producto_proveedor (N:M)
 
 export const ProductoProveedorSchema = defineSchema({
   columns: {
-    id_producto: { type: "int", pk: true },
-    id_proveedor: { type: "int", pk: true },
+    id_producto: { type: "int", pk },
+    id_proveedor: { type: "int", pk },
     costo_compra: dinero,
     /** Costo anterior al último cambio (lo deja el server al actualizar `costo_compra`): permite saber si el proveedor subió su costo. */
     costo_anterior: { type: "decimal", precision: 14, scale: 2 },
@@ -135,21 +134,21 @@ export const ProductoProveedorEntity = defineEntity({
       return pp.costo_compra != null && pp.costo_compra < 0 ? "El costo de compra no puede ser negativo" : null;
     },
   },
-  security: true,
-  exposed: true,
-  administrable: true,
+  security,
+  exposed,
+  administrable,
 });
 
 // ===================================================================================== inventario_sede
 
 export const InventarioSedeSchema = defineSchema({
   columns: {
-    id_sede: { type: "int", pk: true },
-    id_producto: { type: "int", pk: true },
+    id_sede: { type: "int", pk },
+    id_producto: { type: "int", pk },
     stock_actual: { type: "int", nullable: false, default: 0 },
     stock_minimo: { type: "int", nullable: false, default: 0 },
     /** Calculada en el server: `stock_actual < stock_minimo`. */
-    critico: { type: "bool", virtual: true },
+    critico: { type: "bool", virtual },
   },
   relations: {
     sede: { kind: "one", target: "sede", on: { id_sede: "id_sede" } },
@@ -172,20 +171,20 @@ export const InventarioSedeEntity = defineEntity({
     },
   },
   paths: {
-    compra: { method: "POST", path: "compra", security: true, zod: ZCompraInput, returns: "pojo" },
-    transferencia: { method: "POST", path: "transferencia", security: true, zod: ZTransferenciaInput, returns: "list" },
-    alertas: { method: "GET", path: "alertas", security: true, returns: "json" },
+    compra: { method: "POST", path: "compra", security, zod: ZCompraInput, returns: "pojo" },
+    transferencia: { method: "POST", path: "transferencia", security, zod: ZTransferenciaInput, returns: "list" },
+    alertas: { method: "GET", path: "alertas", security, returns: "json" },
   },
-  security: true,
-  exposed: true,
-  administrable: true,
+  security,
+  exposed,
+  administrable,
 });
 
 // ===================================================================================== vendedor
 
 export const VendedorSchema = defineSchema({
   columns: {
-    id_vendedor: { type: "int", pk: true, autoincrement: true },
+    id_vendedor: { type: "int", pk, autoincrement },
     id_sede: { type: "int", nullable: false },
     nombre: { type: "string", length: 160, nullable: false, listar },
     email: { type: "string", length: 160 },
@@ -204,19 +203,19 @@ export const VendedorEntity = defineEntity({
   name: "vendedor",
   getInclude: { sede: true },
   paths: {
-    ranking: { method: "GET", path: "ranking", security: true, returns: "json" },
+    ranking: { method: "GET", path: "ranking", security, returns: "json" },
   },
-  security: true,
-  exposed: true,
-  administrable: true,
+  security,
+  exposed,
+  administrable,
 });
 
 // ===================================================================================== cliente
 
 export const ClienteSchema = defineSchema({
   columns: {
-    id_cliente: { type: "int", pk: true, autoincrement: true },
-    documento: { type: "string", length: 30, nullable: false, unique: true },
+    id_cliente: { type: "int", pk, autoincrement },
+    documento: { type: "string", length: 30, nullable: false, unique },
     nombre: { type: "string", length: 160, nullable: false, listar },
     email: { type: "string", length: 160 },
     fecha_registro: { type: "date" },
@@ -232,11 +231,11 @@ export const ClienteEntity = defineEntity({
   plural: "clientes",
   name: "cliente",
   paths: {
-    fieles: { method: "GET", path: "fieles", security: true, returns: "json" },
+    fieles: { method: "GET", path: "fieles", security, returns: "json" },
   },
-  security: true,
-  exposed: true,
-  administrable: true,
+  security,
+  exposed,
+  administrable,
 });
 
 // ===================================================================================== venta
@@ -246,7 +245,7 @@ export const ESTADOS_VENTA = ["Completada", "Anulada"] as const;
 
 export const VentaSchema = defineSchema({
   columns: {
-    id_venta: { type: "int", pk: true, autoincrement: true },
+    id_venta: { type: "int", pk, autoincrement },
     consecutivo: { type: "string", length: 20, sequence: { name: "ventas_consecutivo", pattern: "VTA-{n:6}" } },
     id_sede: { type: "int", nullable: false },
     id_vendedor: { type: "int", nullable: false },
@@ -271,12 +270,12 @@ export const VentaEntity = defineEntity({
   name: "venta",
   getInclude: { detalles: { producto: true }, cliente: true, vendedor: true, sede: true },
   paths: {
-    registrar: { method: "POST", path: "registrar", security: true, zod: ZVentaInput, returns: "pojo" },
-    anular: { method: "POST", path: "anular", prefix: "singular", pks: true, security: true, zod: ZAnulacionInput, returns: "pojo" },
-    cubo: { method: "GET", path: "cubo", security: true, returns: "json" },
+    registrar: { method: "POST", path: "registrar", security, zod: ZVentaInput, returns: "pojo" },
+    anular: { method: "POST", path: "anular", prefix: "singular", pks, security, zod: ZAnulacionInput, returns: "pojo" },
+    cubo: { method: "GET", path: "cubo", security, returns: "json" },
   },
-  security: true,
-  exposed: true,
+  security,
+  exposed,
   administrable: false,
 });
 
@@ -284,7 +283,7 @@ export const VentaEntity = defineEntity({
 
 export const DetalleVentaSchema = defineSchema({
   columns: {
-    id_detalle: { type: "int", pk: true, autoincrement: true },
+    id_detalle: { type: "int", pk, autoincrement },
     id_venta: { type: "int", nullable: false },
     id_producto: { type: "int", nullable: false },
     cantidad: { type: "int", nullable: false },
@@ -304,8 +303,8 @@ export const DetalleVentaEntity = defineEntity({
   name: "detalle_venta",
   table: "detalles_venta",
   getInclude: { producto: true },
-  security: true,
-  exposed: true,
+  security,
+  exposed,
   administrable: false,
 });
 
@@ -316,7 +315,7 @@ export const TIPOS_MOVIMIENTO = ["Entrada", "Salida", "Transferencia", "Merma"] 
 
 export const MovimientoInventarioSchema = defineSchema({
   columns: {
-    id_movimiento: { type: "int", pk: true, autoincrement: true },
+    id_movimiento: { type: "int", pk, autoincrement },
     id_sede: { type: "int", nullable: false },
     id_producto: { type: "int", nullable: false },
     tipo_movimiento: { type: "string", length: 20, enum: TIPOS_MOVIMIENTO, nullable: false },
@@ -338,8 +337,8 @@ export const MovimientoInventarioEntity = defineEntity({
   name: "movimiento_inventario",
   table: "movimientos_inventario",
   getInclude: { producto: true, sede: true },
-  security: true,
-  exposed: true,
+  security,
+  exposed,
   administrable: false,
 });
 
