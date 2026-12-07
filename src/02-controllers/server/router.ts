@@ -73,6 +73,8 @@ export class Router {
     }
     this.routes = this.#buildRoutes();
     this.rootRoutes = this.#buildRootRoutes();
+    // ya montado todo: cada plugin puede validar lo que necesita del router (un error aquí detiene el arranque)
+    for (const plugin of this.plugins) plugin.def.mounted?.call(plugin);
   }
 
   /** basePath normalizado (`/api` o ""). */

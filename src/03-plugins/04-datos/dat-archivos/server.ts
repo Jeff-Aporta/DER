@@ -12,6 +12,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
  */
+import { mcp } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/mcp.ts";
 import type { z } from "zod";
 import { HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
@@ -82,6 +83,7 @@ function baseDe(ctx: Partial<ServerCtx>): string {
 
 /** JSON del server de gestión de archivos: `archivosPlugin` + handlers, hooks y `ops`. */
 export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
+  mcp,
   cfg: ZArchivosConfig,
   entities: {
     archivos: {

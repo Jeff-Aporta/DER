@@ -18,6 +18,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md
  */
+import { mcp } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/mcp.ts";
 import { HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
@@ -134,6 +135,7 @@ function filtrosDeQuery(i: ExtraRouteInput): ListaAppsFiltros {
 
 /** JSON del server de apps: appsPlugin + handlers + verbos + seed. */
 export const appsServer: ServerPluginDef = Obj.insert(appsPlugin, {
+  mcp,
   cfg: ZAppsConfig,
   irregularPaths: {
     publica: {

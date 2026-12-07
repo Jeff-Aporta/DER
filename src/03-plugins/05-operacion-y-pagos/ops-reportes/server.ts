@@ -20,6 +20,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reportes.md
  */
+import { mcp } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-reportes/mcp.ts";
 import { sql } from "kysely";
 import { HttpError, Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
@@ -122,6 +123,7 @@ async function contextoAuditor(p: ServerPlugin, i: ExtraRouteInput, ctx: ServerC
 
 /** JSON del server de reportes: `reportesPlugin` + handlers con sus puertas + verbos + seed. */
 export const reportesServer: ServerPluginDef = Obj.insert(reportesPlugin, {
+  mcp,
   cfg: ZReportesConfig,
   entities: {
     reportes: { indexes: [{ columns: ["iempresa", "estado", "id"], name: "ix_reportes_cola" }, { columns: ["iempresa", "origin", "idorigin"], name: "ix_reportes_origen" }] },

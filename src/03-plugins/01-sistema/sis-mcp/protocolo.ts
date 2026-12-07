@@ -13,7 +13,8 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
-import type { IrregularPath, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { IrregularPath, McpHerramientaPlugin, McpPluginDef, McpRecursoPlugin, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { ZMcpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { columnZod } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
@@ -21,7 +22,7 @@ import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.t
 import { routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import { controllerRouteSpecs, controllerSecurity, routeId, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import type { ExtraRouteInput, ServerPath } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { McpAnotaciones, McpConfig, McpCtx, McpEjecutor, McpEsquema, McpFallo, McpHerramientaInterna, McpPeticion, McpPrompt, McpRecurso, McpRespuesta, McpServidor } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
+import type { McpAnotaciones, McpCatalogo, McpConfig, McpSeguridad, McpCtx, McpEjecutor, McpEsquema, McpFallo, McpHerramientaInterna, McpPeticion, McpPrompt, McpRecurso, McpRespuesta, McpServidor } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
 import { z } from "zod";
 
 /** La version del protocolo MCP que habla este servidor por defecto. */
@@ -347,6 +348,7 @@ function herramientasPathPlugin(plugin: Router["plugins"][number]): McpHerramien
 /** Las herramientas PROPIAS de la app (las declara el consumidor; su codigo, en `services`). */
 export function herramientasPropias(cfg: McpConfig, servicios: Record<string, unknown>): McpHerramientaInterna[] {
   const mapa = (servicios["mcp.herramientas"] ?? {}) as Record<string, McpEjecutor>;
+  if (Object.keys(mapa).length) avisarObsoleto();
   const out: McpHerramientaInterna[] = [];
   for (const h of cfg.herramientas ?? []) {
     const fn = mapa[h.nombre];
@@ -375,16 +377,153 @@ export function herramientasPropias(cfg: McpConfig, servicios: Record<string, un
   return out;
 }
 
+/** ¿Modo heredado? (`cfg.todo: true` o sin `cfg.plugins`): todas las rutas que el servidor publica, como antes. */
+export function esHeredado(cfg: McpConfig): boolean {
+  return cfg.todo === true || cfg.plugins === undefined;
+}
+
+/**
+ * El registro MCP: el `McpPluginDef` efectivo de cada plugin de `cfg.plugins` (`true` = el de su `mcp.ts`, en
+ * `def.mcp`). Lanza si el plugin no está montado o si se pide con `true` y no trae `mcp.ts` (se llama al arrancar).
+ */
+export function registroMcp(router: Router, cfg: McpConfig): Map<string, McpPluginDef> {
+  const out = new Map<string, McpPluginDef>();
+  for (const [nombre, valor] of Object.entries(cfg.plugins ?? {})) {
+    const plugin = router.plugins.find((p) => p.name === nombre);
+    if (!plugin) throw new Error(`sis-mcp: cfg.plugins nombra «${nombre}», que no está montado en el router`);
+    const def = valor === true ? plugin.def.mcp : valor;
+    if (!def) throw new Error(`sis-mcp: el plugin «${nombre}» no tiene mcp.ts (def.mcp) y cfg.plugins lo pide con true`);
+    const r = ZMcpPluginDef.safeParse(def);
+    if (!r.success) throw new Error(`sis-mcp: el mcp.ts de «${nombre}» no es válido: ${r.error.message}`);
+    out.set(nombre, def);
+  }
+  return out;
+}
+
+/** La acción CRUD de una herramienta de entidad (`<plural>_<accion>`). */
+function accionDe(nombre: string): string {
+  return nombre.slice(nombre.lastIndexOf("_") + 1);
+}
+
+/** ¿La herramienta de entidad entra según `acciones`? (`consultar` va con `listar`). */
+function entraAccion(h: McpHerramientaInterna, acciones: string[] | undefined): boolean {
+  if (!acciones) return true;
+  const a = accionDe(h.herramienta.name);
+  return acciones.includes(a) || (a === "consultar" && acciones.includes("listar"));
+}
+
+/** La seguridad de una herramienta propia: la de su ruta (`ruta`), la de su `action` o, si no, sesión. */
+function seguridadPropia(plugin: Router["plugins"][number] | null, h: McpHerramientaPlugin): McpSeguridad {
+  const path = h.ruta && plugin ? plugin.def.irregularPaths?.[h.ruta] : undefined;
+  if (h.ruta && !path) throw new Error(`sis-mcp: la herramienta «${h.nombre}» apunta a la ruta «${h.ruta}», que su plugin no tiene`);
+  if (path) {
+    const sec = routeSecurity(path.security);
+    return { protected: sec.protected, permissions: sec.permissions, action: sec.action ?? null };
+  }
+  if (h.action) return { protected: true, permissions: true, action: h.action };
+  return { protected: true, permissions: false, action: null };
+}
+
+/** Una herramienta propia (de un `mcp.ts` o de `cfg.extra`) como herramienta interna del catálogo. */
+function herramientaPropia(plugin: Router["plugins"][number] | null, h: McpHerramientaPlugin): McpHerramientaInterna {
+  const sec = seguridadPropia(plugin, h);
+  const nombre = nombreMcp(plugin ? `${plugin.name}_${h.nombre}` : h.nombre);
+  const lectura = h.soloLectura ?? false;
+  return {
+    herramienta: {
+      name: nombre,
+      title: h.nombre,
+      description: h.descripcion ?? `Herramienta «${h.nombre}»${plugin ? ` del plugin «${plugin.name}»` : ""}.`,
+      inputSchema: { $schema: "https://json-schema.org/draft/2020-12/schema", type: "object", properties: {}, required: [], ...(h.entrada ?? {}) },
+      annotations: { title: h.nombre, readOnlyHint: lectura, destructiveHint: !lectura, openWorldHint: false },
+    },
+    plugin: plugin?.name ?? null,
+    accion: sec.action ?? nombre,
+    entidad: null,
+    metodo: "POST",
+    ruta: sec.action ?? nombre,
+    requiereSesion: sec.protected,
+    pidePermisos: sec.permissions,
+    ejecutar: async (args: Record<string, unknown>, ctx: McpCtx): Promise<unknown> => {
+      const valor = await h.handler(args, ctx);
+      return valor;
+    },
+  };
+}
+
+/** Las herramientas de un plugin según su `McpPluginDef` (con las inferencias: lo omitido = todo lo del plugin). */
+export function herramientasDePlugin(plugin: Router["plugins"][number], def: McpPluginDef): McpHerramientaInterna[] {
+  const entidades = def.entidades ?? true;
+  const procedimientos = def.procedimientos ?? true;
+  const entraProc = (nombre: string | undefined): boolean => procedimientos === true || procedimientos.includes(nombre ?? "");
+  const out: McpHerramientaInterna[] = [];
+  for (const [clave, ctrl] of Object.entries(plugin.controllers)) {
+    if (entidades !== true && !entidades.includes(clave)) continue;
+    out.push(...herramientasEntidad(ctrl).filter((h) => entraAccion(h, def.acciones)));
+    out.push(...herramientasPathEntidad(ctrl).filter((h) => entraProc(h.herramienta.title)));
+  }
+  out.push(...herramientasPathPlugin(plugin).filter((h) => entraProc(h.herramienta.title)));
+  for (const h of def.herramientas ?? []) out.push(herramientaPropia(plugin, h));
+  return out.map((h) => ({ ...h, plugin: plugin.name }));
+}
+
+/** Los recursos propios de los plugins registrados (de sus `mcp.ts`), con su plugin. */
+export function recursosDePlugins(router: Router, cfg: McpConfig): { plugin: string; recurso: McpRecursoPlugin }[] {
+  if (esHeredado(cfg)) return [];
+  const out: { plugin: string; recurso: McpRecursoPlugin }[] = [];
+  for (const [nombre, def] of registroMcp(router, cfg)) {
+    for (const recurso of def.recursos ?? []) out.push({ plugin: nombre, recurso });
+  }
+  return out;
+}
+
+let avisoObsoleto = false;
+
+/** Aviso (una vez por proceso) de que `services["mcp.herramientas"]` es obsoleto. */
+function avisarObsoleto(): void {
+  if (avisoObsoleto) return;
+  avisoObsoleto = true;
+  console.warn('sis-mcp: services["mcp.herramientas"] es OBSOLETO: declare las herramientas en el mcp.ts del plugin (handler) o en cfg.extra.');
+}
+
+/** El catálogo MCP que lista `GET /mcp/catalogo`: el modo, los plugins y cada herramienta con su seguridad. */
+export function catalogoMcp(router: Router, cfg: McpConfig, servicios: Record<string, unknown>): McpCatalogo {
+  const herramientas = catalogoHerramientas(router, cfg, servicios).map((h) => ({
+    nombre: h.herramienta.name,
+    plugin: h.plugin ?? null,
+    descripcion: h.herramienta.description,
+    accion: h.accion,
+    requiereSesion: h.requiereSesion,
+    pidePermisos: h.pidePermisos,
+  }));
+  const plugins = esHeredado(cfg) ? router.plugins.map((p) => p.name) : Object.keys(cfg.plugins ?? {});
+  return { modo: esHeredado(cfg) ? "heredado" : "plugins", plugins, herramientas };
+}
+
 /**
  * El catalogo COMPLETO de herramientas del servidor: el CRUD de cada entidad publicada, sus procedimientos, los de
  * los plugins y las propias de la app. Si dos herramientas se llaman igual, se queda la primera.
  */
-export function catalogoHerramientas(router: Router, cfg: McpConfig, servicios: Record<string, unknown>): McpHerramientaInterna[] {
+export function catalogoHerramientas(router: Router, cfg: McpConfig, servicios: Record<string, unknown>, soloPlugin: string | null = null): McpHerramientaInterna[] {
   const todas: McpHerramientaInterna[] = [];
-  for (const ctrl of router.controllers) todas.push(...herramientasEntidad(ctrl));
-  for (const ctrl of router.controllers) todas.push(...herramientasPathEntidad(ctrl));
-  for (const plugin of router.plugins) todas.push(...herramientasPathPlugin(plugin));
-  todas.push(...herramientasPropias(cfg, servicios));
+  if (soloPlugin !== null) {
+    const plugin = router.plugins.find((p) => p.name === soloPlugin);
+    const def = esHeredado(cfg) ? {} : registroMcp(router, cfg).get(soloPlugin);
+    if (!plugin || !def) throw falloMcp(404, CODIGO_PARAMS, `El plugin «${soloPlugin}» no publica MCP.`);
+    todas.push(...herramientasDePlugin(plugin, def));
+  } else if (esHeredado(cfg)) {
+    for (const ctrl of router.controllers) todas.push(...herramientasEntidad(ctrl));
+    for (const ctrl of router.controllers) todas.push(...herramientasPathEntidad(ctrl));
+    for (const plugin of router.plugins) todas.push(...herramientasPathPlugin(plugin));
+    todas.push(...herramientasPropias(cfg, servicios));
+  } else {
+    for (const [nombre, def] of registroMcp(router, cfg)) {
+      const plugin = router.plugins.find((p) => p.name === nombre);
+      if (plugin) todas.push(...herramientasDePlugin(plugin, def));
+    }
+    todas.push(...herramientasPropias(cfg, servicios));
+  }
+  if (soloPlugin === null) for (const h of cfg.extra ?? []) todas.push(herramientaPropia(null, h));
   const vistas = new Set<string>();
   const out: McpHerramientaInterna[] = [];
   for (const h of todas) {
@@ -411,6 +550,9 @@ export function catalogoRecursos(router: Router, cfg: McpConfig): McpRecurso[] {
   }
   for (const r of cfg.recursos ?? []) {
     out.push({ uri: r.uri, name: r.nombre, title: r.titulo, description: r.descripcion, mimeType: r.mimeType ?? "application/json" });
+  }
+  for (const { recurso: r } of recursosDePlugins(router, cfg)) {
+    out.push({ uri: r.uri, name: r.nombre, title: r.nombre, description: r.descripcion, mimeType: r.mimeType ?? "application/json" });
   }
   return out;
 }

@@ -243,3 +243,33 @@ export type PropagationSpec = Record<string, readonly string[]>;
 export type DiagramOptions = { title?: string; subtitle?: string; direction?: ErSpec["direction"]; ratio?: number; groups?: DiagramGroup[]; groupOf?: (entity: { readonly name: string }) => string | undefined; propagations?: PropagationSpec; nullableCards?: boolean };
 /** Lo que `registry.entities()` entrega: la entidad y su clave (pluralPath). */
 export type RegisteredEntity = { key: string; entity: Entity<any> };
+
+// ===================================================================================== MCP por plugin (mcp.ts)
+
+/** Las acciones CRUD que un plugin publica como herramientas MCP de sus entidades. */
+export type McpAccionCrud = "listar" | "ver" | "crear" | "editar" | "borrar";
+/** El contexto que recibe una herramienta propia de un plugin (el del request: la sesión, el estado y la petición). */
+export type McpCtxPlugin = { request?: Request | undefined; session?: SessionInfo | null | undefined; state?: Record<string, unknown> | undefined; [k: string]: unknown };
+/**
+ * Una herramienta PROPIA de un plugin (en su `mcp.ts`): su código va en `handler`. Su seguridad es la de su ruta: con
+ * `ruta` (nombre de un path irregular del plugin) hereda la de esa ruta; con `action`, sesión + permiso de esa acción;
+ * sin ninguna de las dos, sesión (nunca pública por omisión).
+ */
+export type McpHerramientaPlugin = { nombre: string; descripcion?: string | undefined; entrada?: Record<string, unknown> | undefined; soloLectura?: boolean | undefined; ruta?: string | undefined; action?: string | undefined; handler: (args: Record<string, unknown>, ctx: McpCtxPlugin) => unknown };
+/** Un recurso PROPIO de un plugin (en su `mcp.ts`): su URI y cómo se lee. */
+export type McpRecursoPlugin = { uri: string; nombre: string; descripcion?: string | undefined; mimeType?: string | undefined; leer: (ctx: McpCtxPlugin) => unknown };
+/**
+ * Lo que un plugin publica por MCP (su `mcp.ts`). Inferencias: `entidades` y `procedimientos` omitidos = todos los del
+ * plugin (`true`); `acciones` omitidas = todo el CRUD que el servidor publica. La seguridad de cada herramienta es la de
+ * su ruta (el CRUD, la de la entidad; un procedimiento, la de su path).
+ */
+export type McpPluginDef = { entidades?: true | string[] | undefined; acciones?: McpAccionCrud[] | undefined; procedimientos?: true | string[] | undefined; herramientas?: McpHerramientaPlugin[] | undefined; recursos?: McpRecursoPlugin[] | undefined };
+
+/** Zod de una función (handler o lector) del `mcp.ts` de un plugin. */
+const ZFuncionMcp = z.custom<(...args: never[]) => unknown>((v) => typeof v === "function", "debe ser una función");
+/** Zod de una herramienta propia de un plugin. */
+export const ZMcpHerramientaPlugin = z.object({ nombre: z.string().min(1).regex(/^[A-Za-z0-9_-]+$/), descripcion: z.string().optional(), entrada: z.record(z.string(), z.unknown()).optional(), soloLectura: z.boolean().optional(), ruta: z.string().optional(), action: z.string().optional(), handler: ZFuncionMcp });
+/** Zod de un recurso propio de un plugin. */
+export const ZMcpRecursoPlugin = z.object({ uri: z.string().min(1), nombre: z.string().min(1), descripcion: z.string().optional(), mimeType: z.string().optional(), leer: ZFuncionMcp });
+/** Zod del `mcp.ts` de un plugin (lo valida sis-mcp al arrancar). */
+export const ZMcpPluginDef = z.strictObject({ entidades: z.union([z.literal(true), z.array(z.string())]).optional(), acciones: z.array(z.enum(["listar", "ver", "crear", "editar", "borrar"])).optional(), procedimientos: z.union([z.literal(true), z.array(z.string())]).optional(), herramientas: z.array(ZMcpHerramientaPlugin).optional(), recursos: z.array(ZMcpRecursoPlugin).optional() });

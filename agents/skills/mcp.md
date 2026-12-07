@@ -103,3 +103,14 @@ herramientas, recursos y prompts los declara el consumidor en `cfg` (JSON) y los
 ## Ver también
 
 - Identidad: [[id-identity]] · permisos: [[id-permisos]] · el contrato: [[contratos]].
+
+## MCP opcional por plugin (`mcp.ts`) y sis-mcp como registro
+
+- Cada plugin puede traer `mcp.ts` (`export const mcp: McpPluginDef`, tipo y Zod en `src/00-common/schemas.ts`) y lo engancha en su server (`Obj.insert(plugin, { mcp, ... })` → `def.mcp`). Campos: `entidades` (`true` | claves), `acciones` (`listar|ver|crear|editar|borrar`; `consultar` va con `listar`), `procedimientos` (`true` | nombres de paths), `herramientas` (`{ nombre, handler, ruta? | action?, entrada?, soloLectura? }`) y `recursos` (`{ uri, nombre, leer }`). **Inferencia**: lo omitido = todo lo del plugin.
+- **Seguridad = la de su ruta**: CRUD → la de la entidad; procedimiento → la de su path; herramienta propia con `ruta` → la de ese path, con `action` → sesión + esa acción, sin nada → sesión (nunca pública).
+- **Registro** (`cfg` de sis-mcp): `plugins: { nombre: true | McpPluginDef }`, `extra: McpHerramientaPlugin[]` (herramientas sin plugin). Sin `cfg.plugins` o con `todo: true` = **modo heredado** (todas las rutas, como antes).
+- **Endpoints**: `POST /mcp` (agregado), `POST /mcp/{plugin}` (uno), `GET /mcp/catalogo` (modo, plugins y cada herramienta con su seguridad; exige sesión salvo `requiereSesion: false`).
+- **Al arrancar** (`def.mounted`, lo llama el Router al terminar de montar): un plugin pedido con `true` sin `mcp.ts`, o no montado, lanza.
+- `services["mcp.herramientas"]` es **obsoleto** (aviso una vez por proceso): use el `handler` del `mcp.ts` o `cfg.extra`.
+- Traen `mcp.ts`: sis-apps, pag-pagos, ops-tks, ops-reportes, com-mensajes, com-atencion, dat-rag, dat-archivos. El guardián de `tests/plugins/mcp-plugins.test.ts` comprueba que sólo nombran entidades y procedimientos que existen.
+- Identidad por MCP: va por el CONTRATO de usuarios/roles (capacidades `sesion`/`permisos`/`identidad`, FASE CAP), no exponiendo id-* directamente.

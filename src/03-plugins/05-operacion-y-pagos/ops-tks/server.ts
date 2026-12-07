@@ -20,6 +20,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
+import { mcp } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/mcp.ts";
 import { HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { QuerySpec } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
@@ -428,6 +429,7 @@ function filtrosDeQuery(i: ExtraRouteInput): ListaFiltros {
 
 /** JSON del server de tiquetes: `tksPlugin` + handlers + verbos + seed. */
 export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
+  mcp,
   cfg: ZTksConfig,
   entities: {
     tks: {

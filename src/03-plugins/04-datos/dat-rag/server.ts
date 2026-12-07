@@ -17,6 +17,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/rag.md
  */
+import { mcp } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/mcp.ts";
 import { NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
@@ -186,6 +187,7 @@ async function olvidar(p: ServerPlugin, iempresa: string | null, id: string): Pr
 
 /** JSON del server del índice de recuperación: indexar, buscar, listar y olvidar. */
 export const ragServer: ServerPluginDef = Obj.insert(ragPlugin, {
+  mcp,
   cfg: ZRagConfig,
   entities: {
     documentos: {

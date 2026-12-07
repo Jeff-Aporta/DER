@@ -21,6 +21,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
+import { mcp } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/mcp.ts";
 import { HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
@@ -435,6 +436,7 @@ function filtrosDe(query: URLSearchParams): FiltrosPagos {
 
 /** JSON del server de pagos: pagosPlugin + handlers + verbos + seed. */
 export const pagosServer: ServerPluginDef = Obj.insert(pagosPlugin, {
+  mcp,
   cfg: ZPagosConfig,
   entities: {
     intentos: { indexes: [{ columns: ["iapp", "estado", "fhcre"], name: "ix_pag_estado" }, { columns: ["iapp", "fhcre"], name: "ix_pag_app" }, { columns: ["itiquete"], name: "ix_pag_tiquete" }] },

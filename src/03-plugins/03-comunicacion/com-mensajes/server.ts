@@ -16,6 +16,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md
  */
+import { mcp } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/mcp.ts";
 import type { z } from "zod";
 import { NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
@@ -122,6 +123,7 @@ async function publicarMensaje(plugin: ServerPlugin, input: PublicarMensajeInput
 
 /** JSON del server de mensajes: `mensajesPlugin` + el hilo, las versiones y los adjuntos. */
 export const mensajesServer: ServerPluginDef = Obj.insert(mensajesPlugin, {
+  mcp,
   entities: {
     mensajes: {
       hooks: {

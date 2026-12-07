@@ -23,6 +23,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/atencion.md
  */
+import { mcp } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/mcp.ts";
 import { HttpError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
@@ -247,6 +248,7 @@ const lim = (i: ExtraRouteInput, def: number) => Number(i.query.get("limite") ??
 
 /** JSON del server de atención: `atencionPlugin` + handlers + verbos + seed. */
 export const atencionServer: ServerPluginDef = Obj.insert(atencionPlugin, {
+  mcp,
   cfg: ZAtencionConfig,
   entities: {
     canales: { indexes: [{ columns: ["canal", "icuenta"], unique, name: "ux_com_atencion_canales_cuenta" }] },

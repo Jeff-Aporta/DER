@@ -25,7 +25,7 @@ import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { mcpPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
-import { catalogoHerramientas, catalogoPrompts, catalogoRecursos, CODIGO_AUTOR, CODIGO_INTERNO, CODIGO_METODO, CODIGO_PARAMS, CODIGO_RECURSO, exigePermiso, esFalloMcp, falloMcp, respuestaError, respuestaOk, servidorMcp, textoResultado, validaNombre, validaPeticion, VERSIONES_MCP } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/protocolo.ts";
+import { catalogoHerramientas, catalogoMcp, catalogoPrompts, catalogoRecursos, recursosDePlugins, registroMcp, CODIGO_AUTOR, CODIGO_INTERNO, CODIGO_METODO, CODIGO_PARAMS, CODIGO_RECURSO, exigePermiso, esFalloMcp, falloMcp, respuestaError, respuestaOk, servidorMcp, textoResultado, validaNombre, validaPeticion, VERSIONES_MCP } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/protocolo.ts";
 import type { McpClave, McpConfig, McpCtx, McpPeticion, McpRespuesta } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
 import { ZMcpConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
 
@@ -120,14 +120,14 @@ function metadatosOauth(plugin: ServerPlugin): Response | Record<string, unknown
 }
 
 /** Llama a la herramienta que pidio el modelo (con la sesion del request). */
-async function llamaHerramienta(plugin: ServerPlugin, peticion: McpPeticion, ctx: ServerCtx, sesion: SessionInfo | null, cfg: McpConfig): Promise<unknown> {
+async function llamaHerramienta(plugin: ServerPlugin, peticion: McpPeticion, ctx: ServerCtx, sesion: SessionInfo | null, cfg: McpConfig, soloPlugin: string | null): Promise<unknown> {
   const router = plugin.router;
   if (!router) throw falloMcp(500, CODIGO_INTERNO, "El plugin MCP no esta montado en un router.");
   const params = (peticion.params ?? {}) as Record<string, unknown>;
   const nombre = String(params["name"] ?? "");
   if (!nombre) throw falloMcp(400, CODIGO_PARAMS, "Falta el nombre de la herramienta.");
   const argumentos = (params["arguments"] ?? {}) as Record<string, unknown>;
-  const catalogo = catalogoHerramientas(router, cfg, plugin.services ?? {});
+  const catalogo = catalogoHerramientas(router, cfg, plugin.services ?? {}, soloPlugin);
   const herramienta = catalogo.find((h) => h.herramienta.name === nombre);
   if (!herramienta) throw falloMcp(404, CODIGO_PARAMS, `Herramienta desconocida: ${nombre}`);
   await exigePermiso(herramienta, sesion);
@@ -148,6 +148,11 @@ async function leeRecurso(plugin: ServerPlugin, peticion: McpPeticion, ctx: Serv
   const params = (peticion.params ?? {}) as Record<string, unknown>;
   const uri = String(params["uri"] ?? "");
   if (!uri) throw falloMcp(400, CODIGO_PARAMS, "Falta la URI del recurso.");
+  const dePlugin = recursosDePlugins(router, cfg).find((r) => r.recurso.uri === uri);
+  if (dePlugin) {
+    const contenido = await dePlugin.recurso.leer(ctx);
+    return { resultType: "complete", contents: [{ uri, mimeType: dePlugin.recurso.mimeType ?? "application/json", text: await textoDe(contenido) }] };
+  }
   const propia = (cfg.recursos ?? []).find((r) => r.uri === uri);
   if (propia) {
     const mapa = (plugin.services?.["mcp.recursos"] ?? {}) as Record<string, (ctx: McpCtx) => Promise<unknown>>;
@@ -187,7 +192,7 @@ function tomaPrompt(cfg: McpConfig, peticion: McpPeticion): unknown {
 }
 
 /** Despacha el metodo MCP (la tabla de metodos del protocolo). */
-async function despacha(plugin: ServerPlugin, peticion: McpPeticion, ctx: ServerCtx, sesion: SessionInfo | null, cfg: McpConfig): Promise<unknown> {
+async function despacha(plugin: ServerPlugin, peticion: McpPeticion, ctx: ServerCtx, sesion: SessionInfo | null, cfg: McpConfig, soloPlugin: string | null): Promise<unknown> {
   const router = plugin.router;
   const versiones = versionesDe(cfg);
   if (peticion.method === "initialize") return servidorMcp(cfg, versiones);
@@ -207,10 +212,10 @@ async function despacha(plugin: ServerPlugin, peticion: McpPeticion, ctx: Server
   if (peticion.method === "notifications/initialized") return undefined;
   if (peticion.method === "tools/list") {
     if (!router) throw falloMcp(500, CODIGO_INTERNO, "El plugin MCP no esta montado en un router.");
-    const catalogo = catalogoHerramientas(router, cfg, plugin.services ?? {});
+    const catalogo = catalogoHerramientas(router, cfg, plugin.services ?? {}, soloPlugin);
     return { resultType: "complete", tools: catalogo.map((h) => h.herramienta), ttlMs: 300000, cacheScope: "private" };
   }
-  if (peticion.method === "tools/call") return await llamaHerramienta(plugin, peticion, ctx, sesion, cfg);
+  if (peticion.method === "tools/call") return await llamaHerramienta(plugin, peticion, ctx, sesion, cfg, soloPlugin);
   if (peticion.method === "resources/list") {
     if (!router) throw falloMcp(500, CODIGO_INTERNO, "El plugin MCP no esta montado en un router.");
     return { resultType: "complete", resources: catalogoRecursos(router, cfg), ttlMs: 600000, cacheScope: "private" };
@@ -226,42 +231,78 @@ function esPublico(metodo: string): boolean {
   return metodo === "initialize" || metodo === "server/discover" || metodo === "ping" || metodo === "notifications/initialized";
 }
 
+/** Atiende un POST MCP (el agregado `POST /mcp` o el de un plugin `POST /mcp/{plugin}`): una petición JSON-RPC, una respuesta. */
+async function atender(plugin: ServerPlugin, input: ExtraRouteInput, ctx: ServerCtx, soloPlugin: string | null): Promise<Response> {
+  const cfg = configDe(plugin);
+  const req = input.request;
+  const cuerpo = input.body;
+  const id = (cuerpo as McpPeticion | undefined)?.id ?? null;
+  try {
+    const origen = req.headers.get("origin");
+    if (origen && cfg.origenes?.length && !cfg.origenes.includes(origen)) {
+      throw falloMcp(403, CODIGO_AUTOR, "Origen no permitido.");
+    }
+    const peticion = validaPeticion(req, cuerpo, versionesDe(cfg));
+    validaNombre(req, peticion);
+    const sesion = await sesionDe(req, ctx, cfg);
+    if (!sesion && cfg.requiereSesion !== false && !esPublico(peticion.method)) {
+      throw falloMcp(401, CODIGO_AUTOR, "El endpoint MCP exige una sesion valida (Authorization: Bearer).");
+    }
+    const esNotificacion = peticion.id === undefined || peticion.id === null;
+    const resultado = await despacha(plugin, peticion, ctx, sesion, cfg, soloPlugin);
+    if (esNotificacion) return new Response(null, { status: 202 });
+    return jsonRpc(respuestaOk(peticion.id ?? null, resultado));
+  } catch (err) {
+    if (esFalloMcp(err)) {
+      const cabeceras = err.status === 401 ? { "www-authenticate": 'Bearer realm="mcp"' } : undefined;
+      return jsonRpc(respuestaError(id, err.codigo, err.mensaje, err.datos), err.status, cabeceras);
+    }
+    if (err instanceof HttpError) {
+      return jsonRpc(respuestaError(id, CODIGO_AUTOR, err.message), err.status, { "www-authenticate": 'Bearer realm="mcp"' });
+    }
+    return jsonRpc(respuestaError(id, CODIGO_INTERNO, "Error interno"), 500);
+  }
+}
+
 /** El plugin MCP del servidor: el endpoint JSON-RPC y los metadatos OAuth. */
 export const mcpServer: ServerPluginDef = Obj.insert(mcpPlugin, {
   cfg: ZMcpConfig,
   rootPaths: {
     mcp: {
-      /** `POST /mcp`: una peticion JSON-RPC, una respuesta JSON-RPC. */
+      method: "POST",
+      path: "mcp",
+      security: "public",
+      returns: "json",
+      /** `POST /mcp`: una peticion JSON-RPC, una respuesta JSON-RPC (el catálogo agregado). */
+      handler(this: ServerPlugin, input: ExtraRouteInput, ctx: ServerCtx): Promise<Response> {
+        return atender(this, input, ctx, null);
+      },
+    },
+    mcpDePlugin: {
+      method: "POST",
+      path: "mcp/{plugin}",
+      security: "public",
+      returns: "json",
+      /** `POST /mcp/{plugin}`: el MCP de un solo plugin registrado (sólo sus herramientas). */
+      handler(this: ServerPlugin, input: ExtraRouteInput, ctx: ServerCtx): Promise<Response> {
+        return atender(this, input, ctx, input.params["plugin"] ?? "");
+      },
+    },
+    catalogo: {
+      method: "GET",
+      path: "mcp/catalogo",
+      security: "public",
+      returns: "json",
+      /** `GET /mcp/catalogo`: el modo, los plugins registrados y cada herramienta con su seguridad (exige sesión salvo `requiereSesion: false`). */
       async handler(this: ServerPlugin, input: ExtraRouteInput, ctx: ServerCtx): Promise<Response> {
         const cfg = configDe(this);
-        const req = input.request;
-        const cuerpo = input.body;
-        const id = (cuerpo as McpPeticion | undefined)?.id ?? null;
-        try {
-          const origen = req.headers.get("origin");
-          if (origen && cfg.origenes?.length && !cfg.origenes.includes(origen)) {
-            throw falloMcp(403, CODIGO_AUTOR, "Origen no permitido.");
-          }
-          const peticion = validaPeticion(req, cuerpo, versionesDe(cfg));
-          validaNombre(req, peticion);
-          const sesion = await sesionDe(req, ctx, cfg);
-          if (!sesion && cfg.requiereSesion !== false && !esPublico(peticion.method)) {
-            throw falloMcp(401, CODIGO_AUTOR, "El endpoint MCP exige una sesion valida (Authorization: Bearer).");
-          }
-          const esNotificacion = peticion.id === undefined || peticion.id === null;
-          const resultado = await despacha(this, peticion, ctx, sesion, cfg);
-          if (esNotificacion) return new Response(null, { status: 202 });
-          return jsonRpc(respuestaOk(peticion.id ?? null, resultado));
-        } catch (err) {
-          if (esFalloMcp(err)) {
-            const cabeceras = err.status === 401 ? { "www-authenticate": 'Bearer realm="mcp"' } : undefined;
-            return jsonRpc(respuestaError(id, err.codigo, err.mensaje, err.datos), err.status, cabeceras);
-          }
-          if (err instanceof HttpError) {
-            return jsonRpc(respuestaError(id, CODIGO_AUTOR, err.message), err.status, { "www-authenticate": 'Bearer realm="mcp"' });
-          }
-          return jsonRpc(respuestaError(id, CODIGO_INTERNO, "Error interno"), 500);
+        const router = this.router;
+        if (!router) return Response.json({ error: "El plugin MCP no esta montado en un router." }, { status: 500 });
+        const sesion = await sesionDe(input.request, ctx, cfg);
+        if (!sesion && cfg.requiereSesion !== false) {
+          return Response.json({ error: "El catálogo MCP exige una sesión válida." }, { status: 401, headers: { "www-authenticate": 'Bearer realm="mcp"' } });
         }
+        return Response.json(catalogoMcp(router, cfg, this.services ?? {}));
       },
     },
     oauth: {
@@ -274,12 +315,19 @@ export const mcpServer: ServerPluginDef = Obj.insert(mcpPlugin, {
       },
     },
   },
+  /** Ya montado el router: valida el registro (`cfg.plugins`); un plugin pedido con `true` sin `mcp.ts` detiene el arranque. */
+  mounted(this: ServerPlugin) {
+    const router = this.router;
+    if (router) registroMcp(router, configDe(this));
+  },
   /** Al arrancar: aplica la ruta que pidio el consumidor y publica los metadatos OAuth con ese camino. */
   setup(this: ServerPlugin) {
     const cfg = configDe(this);
     const ruta = String(cfg.ruta ?? "mcp").replace(/^\/+/, "");
-    const endpoint = this.rootRoutes.find((r) => r.method === "POST");
-    if (endpoint) endpoint.path = ruta;
+    for (const r of this.rootRoutes) {
+      if (r.path === "mcp") r.path = ruta;
+      else if (r.path.startsWith("mcp/")) r.path = `${ruta}/${r.path.slice(4)}`;
+    }
     this.rootRoutes.push({
       method: "GET",
       path: `.well-known/oauth-protected-resource/${ruta}`,
