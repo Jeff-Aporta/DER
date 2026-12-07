@@ -6,7 +6,8 @@
  */
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ActionRouteSpec, ExtraRoute, ExtraRouteInput } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { ExposedName, HttpMethod, RouteSecurity, SecurityDef, SecurityInput } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { ExposedName, HttpMethod, RouteSecurity, SecurityDef, SecurityInput, SecurityObject } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { sse } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 
 /** Acciones que escriben: una entidad `administrable: false` no las publica (solo lectura por API). */
@@ -70,7 +71,7 @@ export function controllerRouteSpecs(ctrl: ServerController<any>): ActionRouteSp
     const endpoint = endpointName ? e.endpoints[endpointName] : undefined;
     const base = { name, method, path, pkParams: withPks ? [...pks] : [], endpoint };
     specs.push({ ...base, sse: false });
-    if (ctrl.hasStream(name)) specs.push({ ...base, path: `${path}/sse`, sse: true });
+    if (ctrl.hasStream(name)) specs.push({ ...base, path: `${path}/sse`, sse });
   };
   add("list", "GET", L, false);
   add("postList", "POST", L, false);
@@ -107,40 +108,94 @@ export function entityPathRoutes(ctrl: ServerController<any>): ExtraRoute<Server
     const withPks = (input: ExtraRouteInput): ExtraRouteInput => (p.pks ? { ...input, pks: pks.map((k) => input.params[k] ?? "") } : input);
     const route: ExtraRoute<ServerController<any>> = { method: p.method, path: routePath(p, ctrl.entity), security: p.security, id: p.id ?? undefined, prefix: "none" };
     const handler = impl.handler;
-    const sse = impl.sse;
+    const sseImpl = impl.sse;
     if (handler) route.handler = function (input, ctx) { return handler.call(this, withPks(input), ctx); };
-    if (sse) route.sse = function (input, send, ctx) { return sse.call(this, withPks(input), send, ctx); };
+    if (sseImpl) route.sse = function (input, send, ctx) { return sseImpl.call(this, withPks(input), send, ctx); };
     out.push(route);
   }
   return out;
 }
 
-const PUBLIC: RouteSecurity = { protected: false, permissions: false };
+/** Seguridad de una ruta pública: congelada, para que nadie la contamine al agregarle una `action` por error. */
+const PUBLIC: RouteSecurity = Object.freeze({ protected: false, permissions: false });
 
 /** Acción de seguridad de `/cfg`: una sola para GET y PUT (`CFG:/plural`), salvo que el registro la personalice. */
 export function cfgAction(ctrl: ServerController<any>): string {
   return `CFG:/${ctrl.entity.pluralPath.join("/")}`;
 }
 
-/** Seguridad de una acción según `config.security` del controller (default: la `security` de la entidad). */
-export function controllerSecurity(ctrl: ServerController<any>, name: string): RouteSecurity {
-  const sec: boolean | SecurityDef | undefined = ctrl.config.security ?? ctrl.entity.def.security;
-  if (!sec) return PUBLIC;
-  const cfg = name === "getCfg" || name === "putCfg" ? { action: cfgAction(ctrl) } : {};
-  if (sec === true) return name === "doc" ? PUBLIC : { protected: true, permissions: true, ...cfg };
-  if (sec.public?.includes(name)) return PUBLIC;
-  // la documentación es pública salvo que se proteja explícitamente (sirve para contextualizar a los agentes)
-  if (name === "doc" && !(Array.isArray(sec.protected) && sec.protected.includes("doc"))) return PUBLIC;
-  const isProtected = sec.protected === undefined || sec.protected === true || sec.protected.includes(name);
-  if (!isProtected) return PUBLIC;
-  const action = sec.actions?.[name];
-  return { protected: true, permissions: sec.permissions ?? true, ...cfg, ...(action ? { action } : {}) };
+/** ¿La acción `name` es pública según la seguridad declarada? (`doc` lo es salvo que se proteja explícitamente). */
+function isPublicAction(sec: boolean | SecurityDef | undefined, name: string): boolean {
+  if (!sec) return true;
+  if (sec === true) return name === "doc";
+  if (sec.public?.includes(name)) return true;
+  if (name === "doc") return !(Array.isArray(sec.protected) && sec.protected.includes("doc"));
+  return !(sec.protected === undefined || sec.protected === true || sec.protected.includes(name));
 }
 
-/** Seguridad de una ruta irregular: `"protected"` sólo sesión; `true` sesión + permisos; detalle con `{ protected, permissions, action }`. */
+/** Acción de seguridad de la ruta `name`: la declarada en `actions`, o la de `/cfg` (GET y PUT comparten `CFG:/plural`). */
+function actionOf(ctrl: ServerController<any>, name: string, declarada: string | undefined): string | undefined {
+  if (declarada) return declarada;
+  return name === "getCfg" || name === "putCfg" ? cfgAction(ctrl) : undefined;
+}
+
+/** Seguridad de una acción según `config.security` del controller (default: la `security` de la entidad). La acción declarada arrastra los permisos. */
+export function controllerSecurity(ctrl: ServerController<any>, name: string): RouteSecurity {
+  const sec: boolean | SecurityDef | undefined = ctrl.config.security ?? ctrl.entity.def.security;
+  if (isPublicAction(sec, name)) return PUBLIC;
+  const def: SecurityDef | null = sec && sec !== true ? sec : null;
+  const action = actionOf(ctrl, name, def?.actions?.[name]);
+  const permissions = action ? true : def?.permissions ?? true;
+  return { protected: true, permissions, ...(action ? { action } : {}) };
+}
+
+/**
+ * Seguridad de una ruta irregular en su forma mínima (se infiere): nada/`false`/`"public"` = pública; `"protected"` = sólo sesión;
+ * `true` = sesión + permisos con el id de la ruta; `{ action }` = sesión + permisos con esa acción. La forma larga
+ * `{ protected, permissions, action }` se normaliza con la misma inferencia (`action ⇒ permissions ⇒ protected`).
+ */
 export function routeSecurity(sec: SecurityInput | undefined): RouteSecurity {
   if (!sec || sec === "public") return PUBLIC;
   if (sec === true) return { protected: true, permissions: true };
   if (sec === "protected") return { protected: true, permissions: false };
-  return { protected: sec.protected, permissions: sec.protected && sec.permissions, ...(sec.action ? { action: sec.action } : {}) };
+  const action = sec.action;
+  const permissions = action ? true : sec.permissions === true;
+  const protegida = permissions || sec.protected === true;
+  return { protected: protegida, permissions, ...(action ? { action } : {}) };
+}
+
+/** La combinación declarada de una ruta, para el mensaje de error. */
+function combinacion(sec: SecurityObject): string {
+  const partes: string[] = [];
+  if (sec.protected !== undefined) partes.push(`protected: ${sec.protected}`);
+  if (sec.permissions !== undefined) partes.push(`permissions: ${sec.permissions}`);
+  if (sec.action !== undefined) partes.push(`action: "${sec.action}"`);
+  return `{ ${partes.join(", ")} }`;
+}
+
+/**
+ * Lanza si la seguridad DECLARADA de una ruta irregular contradice la inferencia (`action ⇒ permissions ⇒ protected`).
+ * Se llama al REGISTRAR la ruta (nunca al pedirla: los resolutores no lanzan): el mensaje nombra la ruta y la combinación.
+ */
+export function checkRouteSecurity(sec: SecurityInput | undefined, ruta: string): void {
+  if (!sec || typeof sec !== "object") return;
+  const comb = combinacion(sec);
+  if (sec.action !== undefined && !sec.action) throw new Error(`Ruta ${ruta}: security ${comb} se contradice: una action no puede ser vacía`);
+  if (sec.action !== undefined && sec.permissions === false) throw new Error(`Ruta ${ruta}: security ${comb} se contradice: una action exige permissions`);
+  if (sec.action !== undefined && sec.protected === false) throw new Error(`Ruta ${ruta}: security ${comb} se contradice: una action exige sesión (protected)`);
+  if (sec.permissions === true && sec.protected === false) throw new Error(`Ruta ${ruta}: security ${comb} se contradice: los permisos exigen sesión (protected)`);
+}
+
+/**
+ * Lanza si la seguridad DECLARADA por la entidad/controller para la acción `name` contradice la inferencia: una `action`
+ * declarada no puede vivir en una ruta pública ni con `permissions: false`. Se llama al REGISTRAR la ruta; el mensaje la nombra.
+ */
+export function checkControllerSecurity(ctrl: ServerController<any>, name: string, ruta: string): void {
+  const sec: boolean | SecurityDef | undefined = ctrl.config.security ?? ctrl.entity.def.security;
+  if (!sec || sec === true) return;
+  const declarada = sec.actions?.[name];
+  const action = actionOf(ctrl, name, declarada);
+  if (!action) return;
+  if (declarada && isPublicAction(sec, name)) throw new Error(`Ruta ${ruta}: security declara actions.${name} = "${action}" en una acción pública; una action exige sesión y permisos`);
+  if (sec.permissions === false) throw new Error(`Ruta ${ruta}: security { permissions: false, actions.${name}: "${action}" } se contradice: una action exige permissions`);
 }

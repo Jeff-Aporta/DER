@@ -191,7 +191,7 @@ export const reportesServer: ServerPluginDef = Obj.insert(reportesPlugin, {
   async seed(this: ServerPlugin) {
     for (const c of this.list) {
       await c.seed();
-      await c.syncSchema({ keepExtra: true });
+      await c.syncSchema();
     }
   },
 }) as ServerPluginDef;

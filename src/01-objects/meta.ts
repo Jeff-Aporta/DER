@@ -28,11 +28,21 @@ export function sequenceOf(name: string, c: ColumnDef): (SequenceDef & { base: n
   return { ...def, base, as };
 }
 
-/** Metadata de un schema (cacheada): valida nombres, pks, relaciones y secuencias; lanza con el detalle si algo está mal definido. */
+/** Columnas resueltas: la que marca `requerido` queda como `nullable: false`; `requerido` junto a `nullable: true` es error. */
+function resolveColumns(columns: Record<string, ColumnDef>): Record<string, ColumnDef> {
+  const out: Record<string, ColumnDef> = {};
+  for (const [name, c] of Object.entries(columns)) {
+    if (c.requerido && c.nullable === true) throw new Error(`"${name}": la columna marca requerido y además acepta nulos; requerido implica nullable: false`);
+    out[name] = c.requerido ? { ...c, nullable: false } : c;
+  }
+  return out;
+}
+
+/** Metadata de un schema (cacheada): resuelve columnas (`requerido` → `nullable: false`) y valida nombres, pks, relaciones y secuencias; lanza con el detalle si algo está mal definido. */
 export function schemaMeta(schema: Schema): SchemaMeta {
   const cached = metaCache.get(schema);
   if (cached) return cached;
-  const columns = schema.columns;
+  const columns = resolveColumns(schema.columns);
   const relations = schema.relations ?? {};
   for (const name of [...Object.keys(columns), ...Object.keys(relations)]) {
     if (!IDENT.test(name)) throw new Error(`Nombre de campo inválido "${name}" (use [A-Za-z_][A-Za-z0-9_]*)`);
@@ -62,7 +72,7 @@ export function schemaMeta(schema: Schema): SchemaMeta {
   return m;
 }
 
-/** Columna obligatoria al insertar: no nullable, sin default, sin `sequence` (la genera el motor), sin `autoincrement` y sin `virtual`. */
+/** Columna obligatoria al insertar: no nullable (o `requerido`, que el schema traduce a `nullable: false`), sin default, sin `sequence` (la genera el motor), sin `autoincrement` y sin `virtual`. */
 export function isRequiredOnInsert(c: ColumnDef, isPk: boolean): boolean {
   if (c.virtual || c.autoincrement || c.sequence || c.default !== undefined) return false;
   return isPk || c.nullable === false;

@@ -587,7 +587,7 @@ export const notificacionesServer: ServerPluginDef = Obj.insert(notificacionesPl
   async seed(this: ServerPlugin) {
     for (const c of this.list) {
       await c.seed();
-      await c.syncSchema({ keepExtra: true });
+      await c.syncSchema();
     }
   },
 }) as ServerPluginDef;

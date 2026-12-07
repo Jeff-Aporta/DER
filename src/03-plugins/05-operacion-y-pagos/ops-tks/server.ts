@@ -620,7 +620,7 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
     ctrl.config.computed = computed;
     for (const c of this.list) {
       await c.seed();
-      await c.syncSchema({ keepExtra: true });
+      await c.syncSchema();
     }
     for (const t of cfgDe(this).tipos ?? []) await definirTipoTk(this, t.iempresa, t.tipo, { nombre: t.nombre, descripcion: t.descripcion, estados: t.estados, cierran: t.cierran, campos: t.campos, bactivo: t.bactivo });
   },

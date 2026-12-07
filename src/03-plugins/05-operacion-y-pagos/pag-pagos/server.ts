@@ -521,7 +521,7 @@ export const pagosServer: ServerPluginDef = Obj.insert(pagosPlugin, {
   async seed(this: ServerPlugin) {
     for (const c of this.list) {
       await c.seed();
-      await c.syncSchema({ keepExtra: true });
+      await c.syncSchema();
     }
   },
 }) as ServerPluginDef;

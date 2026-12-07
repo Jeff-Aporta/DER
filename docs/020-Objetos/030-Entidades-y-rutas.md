@@ -26,7 +26,7 @@ export const ProductoEntity = defineEntity({
   },
   cfg: { zod: ZProductosCfg },      // configuración de la entidad: habilita plural/cfg (si el server define la tabla de cfg)
   security: { public: ["list", "get", "doc"] },   // compartida con el client; el server puede sobreescribirla
-  itemHooksOnLists: true,           // en las listas, corre también el pre singular por ítem
+  itemHooksOnLists,                 // constante false de banderas.ts: APAGA el pre singular por ítem en las listas (defecto: corre)
 });
 ```
 

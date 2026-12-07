@@ -66,7 +66,7 @@ Deno.serve({ hostname: "127.0.0.1", port: 8098 }, sqliteHttpHost({ dir: "/var/li
 ## Seed y migraciones
 
 - `db.seed()` / `router.seed()`: `CREATE TABLE IF NOT EXISTS` + secuencias + índices + tabla de cfg, en cascada por la propagación (cada controller en su base).
-- `ctrl.syncSchema({ dryRun })` planea; sin `dryRun` agrega/elimina columnas y migra filas con `migrate(anterior)`.
+- `ctrl.syncSchema({ dryRun })` planea; sin `dryRun` agrega columnas y migra filas con `migrate(anterior)`. Por DEFECTO conserva las columnas que el POJO ya no tiene: sólo `keepExtra: false` las elimina.
 
 ## Propagación y multi-db
 
@@ -94,7 +94,7 @@ Tabla de rutas: una por acción, id `METHOD:/ruta` (`GET:/producto/{iproducto}`)
 
 ## Seguridad por ruta
 
-`security` en la entidad o el controller: `true` (todo protegido + permisos), `{ public, protected, permissions, actions }`; en rutas irregulares `"protected"`, `true` o `{ protected, permissions, action }`. Las puertas son las del registro (ver plugins.md). `ctx.state.session`, `ctx.state.permiso`, `ctx.state.can(accion)`.
+`security` en la entidad o el controller: `true` (todo protegido + permisos), `{ public, protected, permissions, actions }`. En rutas irregulares se escribe la FORMA MÍNIMA y se infiere (`action ⇒ permissions ⇒ protected`): nada/`false`/`"public"` = pública, `"protected"` = sólo sesión, `true` = sesión + permisos con el id de la ruta, `{ action: "apps.administrar" }` = sesión + permisos con esa acción (la forma larga `{ protected, permissions, action }` sigue valiendo). Lo contradictorio da error al registrar la ruta. Las puertas son las del registro (ver plugins.md). `ctx.state.session`, `ctx.state.permiso`, `ctx.state.can(accion)`.
 
 ## Hosts
 

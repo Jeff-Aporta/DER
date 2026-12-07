@@ -20,6 +20,10 @@
  * normal es que la columna acepte nulos). `default: true` NO es una bandera: es el valor por defecto de la
  * columna.
  *
+ * Las banderas cuyo defecto del sistema ya es `true` (`autoIndexes`, `itemHooksOnLists`) son constantes `false`: escribir
+ * `{ autoIndexes }` APAGA el comportamiento (lo único que tiene sentido declarar). El detector de
+ * `tests/objects/listado.test.ts` vigila el `true` a mano de las primeras y el `false` a mano de éstas.
+ *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
@@ -44,3 +48,17 @@ export const administrable = true;
 export const security = true;
 /** La ruta lleva las pks de la entidad (`singular/{pks}/…`). */
 export const pks = true;
+/** La columna es obligatoria: el schema lo traduce a `nullable: false` (`requerido` + `nullable: true` es error). */
+export const requerido = true;
+/** El router responde al preflight CORS y pone las cabeceras en cada respuesta. */
+export const cors = true;
+/** El router devuelve el mensaje del error interno (500) en vez de «Error interno». */
+export const exposeErrors = true;
+/** La secuencia quema el número en mayúsculas (lo normal con `base` > 10). */
+export const mayus = true;
+/** La ruta se sirve como stream de eventos (`text/event-stream`). */
+export const sse = true;
+/** APAGA los índices automáticos de las FK 1:1 (el defecto del sistema es crearlos): `{ autoIndexes }`. */
+export const autoIndexes = false;
+/** APAGA el pre singular por ítem en las listas (el defecto del sistema es correrlo): `{ itemHooksOnLists }`. */
+export const itemHooksOnLists = false;

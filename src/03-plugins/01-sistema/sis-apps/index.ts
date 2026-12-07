@@ -95,7 +95,7 @@ export const appsPlugin: PluginDef = {
     listarApps: {
       method: "GET",
       path: "apps",
-      security: { protected: true, permissions: true, action: "apps.administrar" },
+      security: { action: "apps.administrar" },
       returns: "json",
       ops: {
         /** `GET apps?modo=&iempresa=&q=`: las apps del ambito (la del `X-App`, si lo hay; si no, las de la empresa). */
@@ -107,7 +107,7 @@ export const appsPlugin: PluginDef = {
     crearApp: {
       method: "POST",
       path: "apps",
-      security: { protected: true, permissions: true, action: "apps.administrar" },
+      security: { action: "apps.administrar" },
       zod: ZAppInput,
       returns: "json",
       ops: {
@@ -120,7 +120,7 @@ export const appsPlugin: PluginDef = {
     cambiarApp: {
       method: "PUT",
       path: "apps/{iapp}",
-      security: { protected: true, permissions: true, action: "apps.administrar" },
+      security: { action: "apps.administrar" },
       zod: ZAppCambio,
       returns: "json",
       ops: {
@@ -133,7 +133,7 @@ export const appsPlugin: PluginDef = {
     cambiarAppCuerpo: {
       method: "PUT",
       path: "apps",
-      security: { protected: true, permissions: true, action: "apps.administrar" },
+      security: { action: "apps.administrar" },
       zod: ZAppCambio.extend({ iapp: z.string().trim().min(1).max(40) }),
       returns: "json",
       ops: {

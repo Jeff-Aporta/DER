@@ -1,6 +1,7 @@
 /**
  * syncSchema: sincroniza la tabla con el POJO (inventario de getters/setters) en ambos motores:
- * agrega columnas, conserva valores, migra con la fila anterior y elimina lo que sobra.
+ * agrega columnas, conserva valores, migra con la fila anterior y por DEFECTO conserva lo que sobra
+ * (sólo `keepExtra: false` elimina las columnas que el POJO ya no tiene).
  */
 import { assertEquals, assertRejects } from "@std/assert";
 import { pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
@@ -13,7 +14,7 @@ import { ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 const ENGINES: [string, () => Database][] = [["sqlite", () => sqliteDatabase()], ["pg", () => pgliteDatabase()]];
 
 for (const [name, make] of ENGINES) {
-  Deno.test(`[${name}] syncSchema: agrega, conserva, migra con la fila anterior y elimina lo que sobra`, async () => {
+  Deno.test(`[${name}] syncSchema: agrega, conserva, migra con la fila anterior y por defecto no elimina lo que sobra`, async () => {
     const db = make();
     try {
       // tabla "vieja": tiene `viejo` (ya no está en el POJO) y le faltan varias columnas del POJO
@@ -24,22 +25,22 @@ for (const [name, make] of ENGINES) {
       const productos = new ServerController(ProductoEntity, { db, table: "productos" });
 
       const plan = await productos.syncSchema({ dryRun: true });
-      assertEquals(plan.dropped, ["viejo"]);
+      assertEquals(plan.dropped, []); // por defecto no se borra nada
       assertEquals(plan.added.sort(), ["creado", "icategoria", "jconfig", "lanzamiento", "meta", "stock", "tipo"]);
       assertEquals((await productos.list()).length, 2); // dryRun no tocó nada
 
       const r = await productos.syncSchema({
         migrate: (prev) => (prev["viejo"] ? { meta: { origen: prev["viejo"] } } : undefined),
       });
-      assertEquals([r.created, r.migrated, r.dropped], [false, 1, ["viejo"]]);
+      assertEquals([r.created, r.migrated, r.dropped], [false, 1, []]);
       const cafe = (await productos.get({ iproducto: 1 }, { include: {} }))!;
       assertEquals([cafe.nombre, cafe.precio, cafe.meta], ["Café", 3.5, { origen: "CO" }]); // valores conservados + migrados
       assertEquals(cafe.stock, 0); // default de la columna nueva
       const again = await productos.syncSchema();
       assertEquals([again.added, again.dropped, again.migrated], [[], [], 0]); // idempotente
-      // keepExtra conserva columnas que el POJO no tiene
+      // `keepExtra: false` sí elimina las columnas que el POJO ya no tiene (la vieja y la agregada a mano)
       await sql`alter table productos add column otra text`.execute(db.kysely);
-      assertEquals((await productos.syncSchema({ keepExtra: true })).dropped, []);
+      assertEquals((await productos.syncSchema({ keepExtra: false })).dropped, ["viejo", "otra"]);
     } finally {
       await db.destroy();
     }
