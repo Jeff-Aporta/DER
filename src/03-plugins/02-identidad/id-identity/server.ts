@@ -22,7 +22,7 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "
 import { b64urlDecode, generateEs256KeyPair, hashPassword, importEs256PrivateKey, importEs256PublicKey, randomId, signJwt, signJwtEs256, verifyJwt, verifyJwtEs256, verifyPassword } from "@Jeff-Aporta/DER/src/03-plugins/common/crypto.ts";
 import { deviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/common/device.ts";
 import { identity } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
-import { type AuditEventInfo, type AuditQuery, type DeviceInfo, type IdentityConfig, type IdentityState, type JwtClaims, type LoginResult, type SessionInfoView, VIGENCIA_JWT_DEFECTO, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZPasswordChangeInput } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import { type AuditEventInfo, type AuditQuery, type DeviceInfo, type IdentityConfig, type IdentityState, type JwtClaims, type LoginResult, type SessionInfoView, VIGENCIA_JWT_DEFECTO, ZAuditQuery, ZJwtClaims, ZIdentityConfig, ZLoginInput, ZPasswordChangeInput } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 
@@ -50,11 +50,24 @@ function setCookie(nombre: string, token: string, maxAge: number, req: Request):
   return `${nombre}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${segura ? "; Secure" : ""}`;
 }
 
+/** La vigencia (exp - iat, en segundos) que declara el token: determinista, no depende del reloj al responder. */
+function vigenciaDelToken(token: string): number | null {
+  const cuerpo = token.split(".")[1];
+  if (!cuerpo) return null;
+  try {
+    const json = new TextDecoder().decode(Uint8Array.from(atob(cuerpo.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
+    const r = ZJwtClaims.safeParse(JSON.parse(json));
+    return r.success ? Math.max(0, r.data.exp - r.data.iat) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** El resultado de login/renovar: JSON, y con `cfg.cookie` además la cookie de sesión (para las vistas que se abren en el navegador). */
 function conCookie(p: ServerPlugin, result: LoginResult, req: Request): LoginResult | Response {
   const nombre = state(p).cookie;
   if (!nombre) return result;
-  const maxAge = Math.max(0, Math.ceil((new Date(result.expira).getTime() - Date.now()) / 1000));
+  const maxAge = vigenciaDelToken(result.token) ?? Math.max(0, Math.ceil((new Date(result.expira).getTime() - Date.now()) / 1000));
   return Response.json(result, { status: 200, headers: { "set-cookie": setCookie(nombre, result.token, maxAge, req) } });
 }
 
