@@ -111,11 +111,11 @@ export async function seedSecurity(p: SecurityPlugins): Promise<void> {
     const existente = await perms["roles"]?.("acme").catch(() => []);
     if (!Array.isArray(existente)) break;
     const yaEsta = (existente as { clave: string }[]).some((r) => r.clave === rol.clave);
-    if (!yaEsta) await perms["crearRol"]?.({ clave: rol.clave, nombre: rol.nombre, permisos: rol.permisos });
+    if (!yaEsta) await perms["crearRol"]?.("admin", "acme", { clave: rol.clave, nombre: rol.nombre, permisos: rol.permisos });
   }
   for (const u of USUARIOS_SEMILLA) {
     const roles = u.roles.filter((r) => r !== "ADMIN");
-    if (roles.length) await perms["asignarRoles"]?.(u.iusuario, { roles });
+    if (roles.length) await perms["ponerRoles"]?.(u.iusuario, "acme", roles);
   }
 }
 
