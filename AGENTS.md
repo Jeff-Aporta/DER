@@ -58,6 +58,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [permisos](agents/skills/permisos.md) — "Skill: permisos (RBAC: roles, acciones y matriz en la base)"
 - [plugins](agents/skills/plugins.md) — "Skill: plugins JSON (createClient / createServer, paths, puertas)"
 - [capacidades](agents/skills/capacidades.md) — "Skill: capacidades declarativas (requiere / usa / ofrece)"
+- [public-controllers](agents/skills/public-controllers.md) — "Skill: public-controllers (los controllers de cliente los sirve el servidor)"
 - [roles](agents/skills/roles.md) — "Skill: roles (globales y por app)"
 - [rag](agents/skills/rag.md) — "Skill: rag (el índice compartido de recuperación)"
 - [reacciones](agents/skills/reacciones.md) — "Skill: reacciones"
@@ -110,6 +111,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [240-URL](docs/050-Plugins/240-URL.md) — Acortador de URLs
 - [250-RAG](docs/050-Plugins/250-RAG.md) — RAG (índice compartido de recuperación)
 - [260-Vistas-roles-y-JWT](docs/050-Plugins/260-Vistas-roles-y-JWT.md) — Vistas por plantilla, roles globales y por app, y JWT de 48 h
+- [270-Public-controllers](docs/050-Plugins/270-Public-controllers.md) — Public-controllers: el endpoint único que sirve los controllers de cliente que DER genera (núcleo + un módulo por plugin)
 - [bitacora-b](docs/050-Plugins/bitacora-b.md) — Bitácora del refactor: sección B (inventario, consolidación, desaturación) + C, E y F
 - [bitacora-h](docs/050-Plugins/bitacora-h.md) — Bitácora del refactor: sección H (RAG compartido, prefijos de tipo y enlaces de un solo uso)
 - [briefs](docs/050-Plugins/briefs.md) — Briefs: qué absorbe cada app cuando un plugin sale de DER

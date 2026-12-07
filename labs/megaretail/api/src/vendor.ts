@@ -11,6 +11,6 @@
  * `.ts` por CDN para `deno check`, y en el navegador un import map lo apunta al `.js`.
  */
 export * from "@Jeff-Aporta/DER/src/02-controllers/client/index.ts";
-export { identity, permissions } from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
+export { identity, permisosPlugin as permissions } from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
 export { z } from "zod";
 export * from "./domain/index.ts";

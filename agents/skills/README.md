@@ -30,6 +30,7 @@ aliases: [README, readme]
 | Apps (aislamiento por iapp) | [apps.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md) | cada negocio con su `iapp`: filtro obligatorio, ficha publica, purga de demos |
 | Pagos (simulado, Wompi, Stripe, Mercado Pago) | [pagos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md) | transferencia con comprobante, tarjeta, efectivo acordado; webhooks firmados |
 | Contratos homogeneos | [contratos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/contratos.md) | el servidor sirve `GET contratos` (JSON Schema + rutas + version) y el front usa `clienteContratos` con CRUD generico por `iapp` |
+| Public-controllers | [public-controllers.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/public-controllers.md) | el servidor sirve en `GET public-controllers` los client controllers que DER genera (núcleo + un módulo por plugin) y el front los importa por URL en vez de vendorizarlos |
 | Embeddings | [embeddings.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md) | caché por huella, búsqueda, reducción, reglas de purga en JSON |
 | Gestión de archivos | [archivos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md) | carpetas, archivos, almacén del consumidor, relación libre `origin` + `idorigin` |
 | Errores | [errores.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md) | reportar errores desde una app o **atenderlos como agente** (toma, bitácora, cierre, reglas) |
