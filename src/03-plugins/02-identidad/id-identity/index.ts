@@ -15,7 +15,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/identity.md
  */
-import { administrable, autoincrement, exposed, listar, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable, autoincrement, exposed, listar, nonNullable, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
@@ -37,6 +37,7 @@ function cerrarSesion(plugin: ClientPlugin): void {
  */
 export const identity: PluginDef = {
   name: "identity",
+  mcp: { entidades: ["usuarios"], acciones: ["listar", "ver"], procedimientos: ["login", "renovar", "logout", "logoutAll", "sessions", "password", "events"] },
   entities: {
     usuarios: {
       singular: "usuario",
@@ -184,7 +185,7 @@ export const identity: PluginDef = {
       schema: {
         columns: {
           jti: { type: "string", pk, length: 64 },
-          iusuario: { type: "string", length: 120, nullable: false },
+          iusuario: { type: "string", length: 120, nonNullable },
           emitido: { type: "datetime" },
           expira: { type: "datetime" },
           brevocado: { type: "bool", default: false },
@@ -214,7 +215,7 @@ export const identity: PluginDef = {
           dispositivo: { type: "string", length: 40 },
           so: { type: "string", length: 60 },
           navegador: { type: "string", length: 60 },
-          resultado: { type: "string", length: 20, nullable: false },
+          resultado: { type: "string", length: 20, nonNullable },
           motivo: { type: "string", length: 60 },
           creado: { type: "datetime" },
         },
@@ -231,7 +232,7 @@ export const identity: PluginDef = {
         columns: {
           ievento: { type: "string", pk, length: 64 },
           iusuario: { type: "string", length: 120 },
-          accion: { type: "string", length: 80, nullable: false },
+          accion: { type: "string", length: 80, nonNullable },
           entidad: { type: "string", length: 80 },
           entidad_id: { type: "string", length: 120 },
           ip: { type: "string", length: 64 },

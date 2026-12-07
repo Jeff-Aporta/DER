@@ -22,12 +22,12 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md
  */
-import { listar, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { listar, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { type AccionFila, type AccionInput, type AsignarRolesInput, type CrearRolInput, type EditarRolInput, type MatrizRol, type MisPermisos, type PonerMatrizInput, type RolResumen, type UsuarioRolFila, ZAccionInput, ZAsignarRoles, ZCrearRol, ZEditarRol, ZPonerMatriz } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
-// Las reglas puras viven en `rules.ts` y se consumen por el SERVER (`permisos/server.ts`): el cliente no las necesita.
+// La lógica pura vive en `lu.ts` y la consume el SERVER (`id-permisos/server.ts`): el cliente no la necesita.
 
 /** La puerta de las entidades de permisos: no se publican por CRUD (el plugin las sirve por sus rutas). */
 const base = { exposed: false, administrable: false, security } as const;
@@ -35,11 +35,12 @@ const base = { exposed: false, administrable: false, security } as const;
 /** JSON transversal de permisos: las cuatro tablas (sin CRUD publicado) y los paths `permisos/...`. */
 export const permisosPlugin: PluginDef = {
   name: "permisos",
+  mcp: { entidades: ["roles", "acciones", "rolAccion", "usuariosRoles"], acciones: ["listar", "ver"], procedimientos: ["mios", "puede", "roles", "crearRol", "editarRol", "borrarRol", "matriz", "ponerMatriz", "acciones", "crearAccion", "rolesUsuario", "asignarRoles"] },
   entities: {
     roles: {
       name: "permisos.rol",
-      singular: "permisos_rol",
-      plural: "permisos_roles",
+      singular: "permisos/rol",
+      plural: "permisos/roles",
       table: "id_roles",
       ...base,
       schema: {
@@ -47,8 +48,8 @@ export const permisosPlugin: PluginDef = {
           irol: { type: "string", pk, length: 160, listar },
           iempresa: { type: "string", length: 40, listar },
           grupo: { type: "string", length: 60, listar },
-          clave: { type: "string", length: 60, nullable: false, listar },
-          nombre: { type: "string", length: 120, nullable: false, listar },
+          clave: { type: "string", length: 60, nonNullable, listar },
+          nombre: { type: "string", length: 120, nonNullable, listar },
           descripcion: { type: "text" },
           etiqueta: { type: "string", length: 30 },
           nivel: { type: "int", default: 0, listar },
@@ -61,14 +62,14 @@ export const permisosPlugin: PluginDef = {
     },
     acciones: {
       name: "permisos.accion",
-      singular: "permisos_accion",
-      plural: "permisos_acciones",
+      singular: "permisos/accion",
+      plural: "permisos/acciones",
       table: "id_acciones",
       ...base,
       schema: {
         columns: {
           clave: { type: "string", pk, length: 120, listar },
-          grupo: { type: "string", length: 60, nullable: false, listar },
+          grupo: { type: "string", length: 60, nonNullable, listar },
           descripcion: { type: "string", length: 300 },
           orden: { type: "int", default: 0, listar },
           sistema: { type: "bool", default: false, listar },
@@ -77,8 +78,8 @@ export const permisosPlugin: PluginDef = {
     },
     rolAccion: {
       name: "permisos.rolaccion",
-      singular: "permisos_rolaccion",
-      plural: "permisos_rolaccion",
+      singular: "permisos/celda",
+      plural: "permisos/celdas",
       table: "id_matriz",
       ...base,
       schema: {
@@ -92,8 +93,8 @@ export const permisosPlugin: PluginDef = {
     },
     usuariosRoles: {
       name: "permisos.usuariorol",
-      singular: "permisos_usuariorol",
-      plural: "permisos_usuarios_roles",
+      singular: "permisos/asignacion",
+      plural: "permisos/asignaciones",
       table: "id_asignaciones",
       ...base,
       schema: {

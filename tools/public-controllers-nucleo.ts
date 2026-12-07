@@ -14,12 +14,12 @@ import * as cliente from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
 export * from "@Jeff-Aporta/DER/src/02-controllers/client/index.ts";
 export { z } from "zod";
 
-/** ¿Es un `PluginDef`? (un objeto con `name` y sólo llaves de plugin). */
+/** ¿Es un `PluginDef`? (un objeto con `name` y sólo llaves de plugin: `mcp` también es una). */
 function esPluginDef(v: unknown): v is PluginDef {
   if (typeof v !== "object" || v === null) return false;
   const llaves = Object.keys(v);
   return "name" in v && typeof v.name === "string" &&
-    llaves.every((k) => k === "name" || k === "entities" || k === "irregularPaths" || k === "rootPaths");
+    llaves.every((k) => k === "name" || k === "entities" || k === "irregularPaths" || k === "rootPaths" || k === "mcp");
 }
 
 /** Los JSON de cliente de los plugins de DER, por su nombre: lo que un módulo usa para conservar sus hooks, sus `zod` y sus ops. */

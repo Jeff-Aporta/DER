@@ -14,9 +14,9 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md
  */
-import { HttpError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import { Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { AuthDecision, ContextoPermiso, Proveedores, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { politicaPorRoles, rolesDeSesion } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/roles.ts";
+import { politicaPorRoles, rolesDeSesion, sesionDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/lu.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { rolesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
 import { ZFilaRolApp, ZFilaRolGlobal, ZNombreRol, ZRolesConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
@@ -67,20 +67,13 @@ async function asignarEnApp(this: ServerPlugin, iusuario: string, iapp: string, 
   await ctrl.post({ iusuario, iapp, rol: valido, fhcre: new Date() });
 }
 
-/** La sesión del request o 401. */
-function sesionDe(ctx: ServerCtx): SessionInfo {
-  const sesion = ctx.session;
-  if (!sesion) throw new HttpError(401, "Requiere autenticación");
-  return sesion;
-}
-
 /** JSON transversal + handler de `GET roles/mios`, ops y semilla. */
 export const rolesServer: ServerPluginDef = Obj.insert(rolesPlugin, {
   cfg: ZRolesConfig,
   irregularPaths: {
     mios: {
       handler(this: ServerPlugin, _input: ExtraRouteInput, ctx: ServerCtx): Promise<RolesUsuario> {
-        return rolesDe.call(this, sesionDe(ctx).id);
+        return rolesDe.call(this, sesionDe(ctx.session).id);
       },
       ops: {
         rolesDe,

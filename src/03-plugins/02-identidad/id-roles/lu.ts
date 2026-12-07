@@ -1,6 +1,7 @@
 /**
- * Helpers puros de roles (cliente y servidor): leen los roles de la sesión (`sesion.roles`, que pone `conRoles`, o
- * `sesion.claims.roles`, p. ej. de un JWT de bot) y responden `tieneRolGlobal` / `tieneRolEnApp`. Sin base ni red.
+ * lu.ts (plugin de roles) — la LÓGICA pura de los roles (cliente y servidor): leen los roles de la sesión
+ * (`sesion.roles`, que pone `conRoles`, o `sesion.claims.roles`, p. ej. de un JWT de bot) y responden
+ * `tieneRolGlobal` / `tieneRolEnApp`. Sin base ni red: el server cablea, esta función decide.
  *
  * ```ts
  * const politica = politicaPorRoles({ globales: ["root"], app: ["admn_main"] });   // los nombres los pone la app
@@ -8,8 +9,9 @@
  * ```
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md
  */
+import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ZRolesUsuario } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
 import type { PoliticaRoles, RequisitoRoles, RolesUsuario } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
@@ -48,4 +50,10 @@ export function politicaPorRoles(requisito: RequisitoRoles): PoliticaRoles {
     if (app === null) return false;
     return deApp.some((rol) => tieneRolEnApp(sesion, app, rol));
   };
+}
+
+/** La sesión del request o 401. */
+export function sesionDe(sesion: SessionInfo | null | undefined): SessionInfo {
+  if (!sesion) throw new HttpError(401, "Requiere autenticación");
+  return sesion;
 }

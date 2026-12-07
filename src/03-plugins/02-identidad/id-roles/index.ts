@@ -23,16 +23,17 @@ import { ZRolesUsuario } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-r
 import type { RolesUsuario } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/roles.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/lu.ts";
 
 /** JSON transversal de roles: las dos tablas (sin CRUD publicado) y `GET roles/mios`. */
 export const rolesPlugin: PluginDef = {
   name: "roles",
+  mcp: { entidades: ["globales", "apps"], acciones: ["listar", "ver"], procedimientos: ["mios"] },
   entities: {
     globales: {
       name: "roles.global",
-      singular: "roles_global",
-      plural: "roles_globales",
+      singular: "roles/global",
+      plural: "roles/globales",
       table: "id_roles_globales",
       exposed: false,
       administrable: false,
@@ -47,8 +48,8 @@ export const rolesPlugin: PluginDef = {
     },
     apps: {
       name: "roles.app",
-      singular: "roles_app",
-      plural: "roles_apps",
+      singular: "roles/app",
+      plural: "roles/apps",
       table: "id_roles_app",
       exposed: false,
       administrable: false,

@@ -12,7 +12,7 @@ export type IdentityTravelConfig = { enabled?: boolean; minMinutes?: number; blo
 /** Endurecimiento del login: fallos permitidos por IP o usuario en `windowSeconds` (default 5 / 900), duración del bloqueo, dispositivo nuevo, viaje imposible, política de contraseña. */
 export type IdentitySecurityConfig = { maxAttempts?: number; windowSeconds?: number; lockSeconds?: number; blockNewDevice?: boolean; travel?: IdentityTravelConfig; password?: IdentityPasswordPolicy};
 /** Modo de firma del JWT: `HS384` (simétrico, default) o `ES256` (asimétrico: `privateJwk` firma, `publicJwk` verifica y se publica en el JWKS). */
-export type IdentityJwtConfig = { alg?: "HS384" | "ES256"; kid?: string; privateJwk?: Record<string, unknown> | undefined; publicJwk?: Record<string, unknown> | undefined };
+export type IdentityJwtConfig = { alg?: "HS384" | "ES256"; kid?: string; privateJwk?: Record<string, unknown>; publicJwk?: Record<string, unknown> };
 /** Emisor de confianza: tokens ES256 firmados por las llaves de su JWKS se aceptan. */
 export type TrustedIssuer = { name: string; jwksUrl: string; issuer?: string};
 /**
@@ -28,6 +28,16 @@ export const ZIdentitySecurityConfig: z.ZodType<IdentitySecurityConfig> = z.obje
 export const ZIdentityConfig: z.ZodType<IdentityConfig> = z.object({ secret: z.string().min(1, "secret es obligatorio"), pepper: z.string().min(32, "pepper debe tener al menos 32 caracteres").optional(), expiresIn: z.number().int().positive().optional(), issuer: z.string().optional(), iterations: z.number().int().min(10000).max(100000).optional(), admin: z.object({ usuario: z.string().min(1), password: z.string().min(8), nombre: z.string().optional() }).strict().optional(), security: ZIdentitySecurityConfig.optional(), trustProxy: z.number().int().min(0).max(10).optional(), trustedIssuers: z.array(z.object({ name: z.string().min(1), jwksUrl: z.string().url(), issuer: z.string().optional() }).strict()).optional(), jwt: z.object({ alg: z.enum(["HS384", "ES256"]).optional(), kid: z.string().min(1).optional(), privateJwk: z.record(z.string(), z.unknown()).optional(), publicJwk: z.record(z.string(), z.unknown()).optional() }).strict().optional(), renovable: z.boolean().optional(), cookie: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, "cookie: nombre de cookie (A-Z, 0-9, _ y -)").optional() }).strict();
 /** Vigencia por defecto del JWT de sesión: 48 h (en segundos). Durante ese tiempo no se vuelve a pedir login; `renovar` la extiende. */
 export const VIGENCIA_JWT_DEFECTO = 172_800;
+/** El mensaje de credenciales inválidas: el mismo para usuario inexistente, contraseña que no cuadra y usuario inactivo (no se filtra cuál fue). */
+export const CREDENCIALES_INVALIDAS = "Usuario o contraseña inválidos";
+/** Cada cuánto se refresca `ultimo_acceso` de una sesión (evita una escritura por request). */
+export const ULTIMO_ACCESO_MS = 60_000;
+/** El encabezado de autorización que lleva el token: `Bearer <token>`. */
+export const PATRON_BEARER = /^Bearer\s+(\S+)$/i;
+/** Cuánto se cachea el JWKS de un emisor de confianza (en milisegundos). */
+export const TTL_JWKS_MS = 300_000;
+/** El dispositivo cuando la petición no trae ninguno (un login en proceso, sin `request`). */
+export const DISPOSITIVO_DESCONOCIDO: DeviceInfo = { ip: "desconocido", userAgent: "", dispositivo: "desconocido", so: "desconocido", navegador: "desconocido", huella: "" };
 /** Claims del JWT (identidad, nunca permisos: el rol se lee en cada request). `jti` = id de la sesión (permite revocar). */
 export type JwtClaims = { sub: string; jti: string; iat: number; exp: number; iss?: string; nombre?: string};
 /** Zod de los claims aceptados al verificar un token. */
@@ -58,5 +68,13 @@ export const ZAuditQuery: z.ZodType<AuditQuery> = z.object({ iusuario: z.string(
 export type PasswordChangeInput = { actual: string; nueva: string };
 /** Zod del body de cambio de contraseña (nueva ≥ 8). */
 export const ZPasswordChangeInput: z.ZodType<PasswordChangeInput> = z.object({ actual: z.string().min(1, "Falta la contraseña actual"), nueva: z.string().min(8, "La contraseña debe tener al menos 8 caracteres") }).strict();
+/** Fila de la tabla de usuarios (la que lee el server en el login). */
+export type FilaUsuario = { iusuario: string; nombre: string | null; hash: string | null; bactivo: boolean | null };
+/** Fila de la tabla de sesiones (la que lee el server). */
+export type FilaSesion = { jti: string; iusuario: string | null; emitido: Date | string | number | null; expira: Date | string | number | null; brevocado: boolean | null; ip: string | null; user_agent: string | null; dispositivo: string | null; so: string | null; navegador: string | null; huella: string | null; ultimo_acceso: Date | string | number | null };
+/** Fila de la tabla de eventos (la auditoría que lee el server). */
+export type FilaEvento = { ievento: string; iusuario: string | null; accion: string; entidad: string | null; entidad_id: string | null; ip: string | null; user_agent: string | null; dispositivo: string | null; jdata: unknown; creado: Date | string | number | null };
+/** Fila de la tabla de intentos (los fallos de login). */
+export type FilaIntento = { iintento: number; iusuario: string | null; ip: string | null; user_agent: string | null; dispositivo: string | null; so: string | null; navegador: string | null; resultado: string; motivo: string | null; creado: Date | string | number | null };
 /** Estado derivado de la configuración que el server de identidad guarda en `plugin.state` (lo arma `setup`). */
 export type IdentityState = { secret: string; pepper: string; alg: "HS384" | "ES256"; iterations: number; expiresIn: number; trustProxy: number; trustedIssuers: TrustedIssuer[]; renovable: boolean; cookie: string | null; maxAttempts: number; windowSeconds: number; lockSeconds: number; blockNewDevice: boolean; travelEnabled: boolean; travelMinMinutes: number; travelBlock: boolean; minLength: number; ventanaMs: number; jwksCache: Map<string, JwksCacheEntry>; es256Keys?: Promise<CryptoKeyPair>};

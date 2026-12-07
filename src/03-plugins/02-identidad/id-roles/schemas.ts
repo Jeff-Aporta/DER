@@ -32,7 +32,7 @@ export type SemillaRoles = { globales?: FilaRolGlobal[]; apps?: FilaRolApp[]};
  * `politicas`, id-roles OFRECE la capacidad `permisos`: decide esas acciones (la app sale del ámbito de la capacidad
  * `contexto`) y no opina del resto (decide el siguiente proveedor, p. ej. id-permisos).
  */
-export type RolesConfig = { catalogo?: CatalogoRoles; semilla?: SemillaRoles; politicas?: Record<string, RequisitoRoles> | undefined };
+export type RolesConfig = { catalogo?: CatalogoRoles; semilla?: SemillaRoles; politicas?: Record<string, RequisitoRoles>};
 /** Zod de `RolesConfig`. */
 export const ZRolesConfig: z.ZodType<RolesConfig> = z.strictObject({ catalogo: z.strictObject({ globales: z.array(ZNombreRol).optional(), app: z.array(ZNombreRol).optional() }).optional(), semilla: z.strictObject({ globales: z.array(z.strictObject({ iusuario: z.string().min(1), rol: ZNombreRol })).optional(), apps: z.array(z.strictObject({ iusuario: z.string().min(1), iapp: z.string().min(1), rol: ZNombreRol })).optional() }).optional() , politicas: z.record(z.string().min(1), z.strictObject({ globales: z.array(ZNombreRol).optional(), app: z.array(ZNombreRol).optional() })).optional() });
 /** Requisito de roles de una política: entra quien tenga ALGUNO de los globales o ALGUNO de los de la app. */

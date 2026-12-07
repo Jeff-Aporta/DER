@@ -17,6 +17,9 @@ import type { FilaAutor, FilaCreada, FilaEmpresa } from "@Jeff-Aporta/DER/src/00
 /** Sentinela de empresa para roles y asignaciones GLOBALES (aplican en cualquier empresa). */
 export const EMPRESA_GLOBAL = "*";
 
+/** Comodin de la matriz: permiso para TODAS las acciones del catalogo (la celda explicita gana). */
+export const COMODIN = "*";
+
 /** Cabecera por defecto con la empresa activa. */
 export const CABECERA_EMPRESA_PERMISOS = "x-empresa";
 
@@ -66,7 +69,7 @@ export type DecisionPermiso = { permitido: boolean; motivo: string };
  * Configuracion del plugin. `acciones` y `roles` son la SIEMBRA que declara el CONSUMIDOR: DER no trae ningun
  * rol ni ninguna accion quemados (el catalogo y los roles son dato de la app, no de la libreria).
  */
-export type PermisosConfig = { cabeceraEmpresa?: string; empresaGlobal?: string; acciones?: readonly AccionSemilla[]; roles?: readonly RolSemilla[]; accionesExtra?: AccionInput[]; asignaciones?: AsignacionSemilla[]; aliases?: Record<string, string> | undefined; denyByDefault?: boolean; admins?: string[]; rolAdmin?: string};
+export type PermisosConfig = { cabeceraEmpresa?: string; empresaGlobal?: string; acciones?: readonly AccionSemilla[]; roles?: readonly RolSemilla[]; accionesExtra?: AccionInput[]; asignaciones?: AsignacionSemilla[]; aliases?: Record<string, string>; denyByDefault?: boolean; admins?: string[]; rolAdmin?: string};
 
 /** Configuracion con los defaults aplicados. */
 export type PermisosResolved = { cabeceraEmpresa: string; empresaGlobal: string; acciones: readonly AccionSemilla[]; roles: readonly RolSemilla[]; accionesExtra: AccionInput[]; aliases: Record<string, string>; denyByDefault: boolean; admins: string[]; rolAdmin?: string };
@@ -79,6 +82,9 @@ export type VerbosPermisos = { puede(usuario: string | null | undefined, empresa
 
 /** Celdas de la matriz de un rol: el mapa accion -> permitido (admite la fila comodin `*`). */
 export type CeldasRol = { irol: string; celdas: ReadonlyMap<string, boolean> };
+
+/** Lo que puede hacer el actor sobre los roles: su nivel, si tiene el comodin y si edita permisos. */
+export type NivelActor = { nivel: number; comodin: boolean; editaPermisos: boolean };
 
 /** Una accion de la semilla del catalogo. */
 export type AccionSemilla = { clave: string; grupo: string; descripcion: string };

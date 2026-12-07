@@ -17,12 +17,12 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "
 import { ahora, ctrl, fila, filas, porPk, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { RolSemilla } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
-import { aplicaEnEmpresa, aplicarMatrizSemilla, COMODIN, permisosEfectivos, rolesVigentes } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/rules.ts";
+import { aplicaEnEmpresa, aplicarMatrizSemilla, cambiosDeRol, celdasDeMatriz, claveDeAccion, datosDeRol, decisionFueraDeCatalogo, desconocidasDe, exigirEditable, irolPara, motivoDeAsignacion, normalizarAmbito, permisosEfectivos, resumenDe, rolPrincipal, rolesVigentes } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/lu.ts";
 import { permisosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
-import { type AccionFila, type AccionInput, type AsignarRolesInput, CABECERA_EMPRESA_PERMISOS, type CrearRolInput, type DecisionPermiso, type EditarRolInput, EMPRESA_GLOBAL, type MatrizRol, type MisPermisos, type PermisosConfig, type PermisosResolved, type PonerMatrizInput, type RolFila, type RolResumen, type UsuarioRolFila, ZAccionInput, ZAsignarRoles, ZCrearRol, ZEditarRol, ZPonerMatriz, ZPermisosConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
+import { type AccionFila, type AccionInput, type AsignarRolesInput, CABECERA_EMPRESA_PERMISOS, type CrearRolInput, COMODIN, type DecisionPermiso, type EditarRolInput, EMPRESA_GLOBAL, type MatrizRol, type MisPermisos, type NivelActor, type PermisosConfig, type PermisosResolved, type PonerMatrizInput, type RolFila, type RolResumen, type UsuarioRolFila, ZAccionInput, ZAsignarRoles, ZCrearRol, ZEditarRol, ZPonerMatriz, ZPermisosConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/rules.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/lu.ts";
 
 /** Configuracion con los defaults aplicados. */
 function cfg(p: ServerPlugin): PermisosResolved {
@@ -35,13 +35,6 @@ function usuarioDe(ctx: Partial<ServerCtx>): string {
   const s = (ctx.session ?? ctx.state?.["session"]) as SessionInfo | null | undefined;
   const id = s?.id ?? ctx.state?.["iusuario"];
   return id == null ? "" : String(id);
-}
-
-/** Normaliza el ambito: vacio/todas/all -> global; el resto en minusculas. */
-function normalizarAmbito(v: string | null | undefined, global: string): string {
-  const t = String(v ?? "").trim().toLowerCase();
-  if (!t || t === "todas" || t === "all") return global;
-  return t;
 }
 
 /** Empresa activa: la que resuelve el consumidor (`services.contexto`) o la cabecera; vacia = global. */
@@ -123,21 +116,6 @@ async function decidir(p: ServerPlugin, usuario: string | null | undefined, empr
   return { permitido, motivo: permitido ? "Permitido" : "El rol del usuario no tiene la accion: " + clave };
 }
 
-/** El rol de MAYOR nivel entre los vigentes (para el badge y el endpoint de mis permisos). */
-function rolPrincipal(roles: RolResumen[]): RolResumen | null {
-  return roles[0] ?? null;
-}
-
-/** Fila de rol -> resumen publico. */
-function resumenDe(r: RolFila): RolResumen {
-  return { irol: String(r.irol), iempresa: r.iempresa == null ? null : String(r.iempresa), grupo: r.grupo == null ? null : String(r.grupo), clave: String(r.clave), nombre: String(r.nombre), descripcion: r.descripcion == null ? null : String(r.descripcion), etiqueta: r.etiqueta == null ? null : String(r.etiqueta), nivel: Number(r.nivel ?? 0), sistema: r.sistema === true };
-}
-
-/** `irol` de un rol del ambito (la clave si es global, "empresa:clave" si es de empresa). */
-function irolPara(empresa: string, clave: string, global: string): string {
-  return empresa === global ? clave : empresa + ":" + clave;
-}
-
 /** Rol por `irol` o por clave (en el ambito de la empresa). */
 async function buscarRol(p: ServerPlugin, empresa: string, irolOCLave: string): Promise<RolFila> {
   const { empresaGlobal } = cfg(p);
@@ -152,7 +130,7 @@ async function buscarRol(p: ServerPlugin, empresa: string, irolOCLave: string): 
 
 
 /** Nivel maximo del actor (para impedir que se asigne o edite un rol igual o superior). */
-async function nivelActor(p: ServerPlugin, actor: string, empresa: string): Promise<{ nivel: number; comodin: boolean; editaPermisos: boolean }> {
+async function nivelActor(p: ServerPlugin, actor: string, empresa: string): Promise<NivelActor> {
   const roles = await rolesDeUsuario(p, actor, empresa);
   let nivel = 0;
   let comodin = false;
@@ -160,19 +138,10 @@ async function nivelActor(p: ServerPlugin, actor: string, empresa: string): Prom
   for (const r of roles) {
     nivel = Math.max(nivel, Number(r.nivel ?? 0));
     const celdas = await mapaDeRol(p, String(r.irol));
-    if (celdas.get("*") === true) comodin = true;
+    if (celdas.get(COMODIN) === true) comodin = true;
     if (celdas.get("permisos.editar") === true) editaPermisos = true;
   }
   return { nivel, comodin, editaPermisos };
-}
-
-/** Un rol global solo lo toca quien tiene comodin; no se toca el de otra empresa ni uno de nivel igual o superior. */
-function exigirEditable(plugin: ServerPlugin, actor: { nivel: number; comodin: boolean; editaPermisos: boolean }, empresa: string, rol: RolFila): void {
-  const { empresaGlobal } = cfg(plugin);
-  const ambito = rol.iempresa == null ? empresaGlobal : String(rol.iempresa);
-  if (ambito === empresaGlobal && !actor.comodin && !actor.editaPermisos) throw new HttpError(403, "Solo quien puede editar los permisos edita los roles globales");
-  if (ambito !== empresaGlobal && ambito !== empresa) throw new HttpError(403, "Ese rol es de otra empresa");
-  if (!actor.comodin && Number(rol.nivel ?? 0) >= actor.nivel) throw new HttpError(403, "No puedes editar un rol de nivel igual o superior al tuyo");
 }
 
 /** Valida que las acciones existan en el catalogo. */
@@ -199,12 +168,8 @@ async function guardarFila(c: ServerController<any>, datos: Record<string, unkno
 async function escribirMatriz(p: ServerPlugin, irol: string, celdas: { clave: string; permitido: boolean }[]): Promise<void> {
   if (!celdas.length) return;
   const c = ctrl(p, "rolAccion");
-  const encendidas = [...new Set(celdas.filter((celda) => celda.permitido === true).map((celda) => celda.clave))].filter((clave) => clave !== COMODIN);
-  if (encendidas.length) {
-    const conocidas = new Set(await clavesCatalogo(p));
-    const desconocidas = encendidas.filter((clave) => !conocidas.has(clave));
-    if (desconocidas.length) throw new ValidationError("Acciones que no estan en el catalogo: " + desconocidas.join(", "));
-  }
+  const desconocidas = desconocidasDe(celdas, await clavesCatalogo(p));
+  if (desconocidas.length) throw new ValidationError("Acciones que no estan en el catalogo: " + desconocidas.join(", "));
   for (const celda of celdas) await guardarFila(c, { irol, clave: celda.clave, permitido: celda.permitido === true });
 }
 
@@ -220,7 +185,7 @@ async function rolesVisibles(p: ServerPlugin, empresa: string): Promise<RolResum
 async function matrizDe(p: ServerPlugin, rol: RolFila): Promise<MatrizRol> {
   const celdas = await mapaDeRol(p, String(rol.irol));
   const acciones = await catalogo(p);
-  return { rol: resumenDe(rol), acciones: acciones.map((a) => ({ clave: a.clave, grupo: a.grupo, descripcion: a.descripcion, orden: a.orden, permitido: celdas.get(a.clave) ?? (celdas.get("*") === true) })) };
+  return { rol: resumenDe(rol), acciones: celdasDeMatriz(acciones, celdas) };
 }
 
 /** Crea un rol (y su matriz inicial) en el ambito pedido. */
@@ -235,7 +200,7 @@ async function crearRol(p: ServerPlugin, actor: string, empresaCtx: string, inpu
   if (existente) throw new ValidationError("Ya existe el rol: " + irol);
   const permisos = input.permisos ?? [];
   await exigirAcciones(p, permisos);
-  const datos: Record<string, unknown> = { irol, iempresa: ambito === empresaGlobal ? null : ambito, clave: input.clave, nombre: input.nombre, descripcion: input.descripcion ?? null, etiqueta: input.etiqueta ?? null, nivel: input.nivel ?? 10, sistema: false, bactivo: true, fhcre: ahora() };
+  const datos = datosDeRol(irol, ambito, empresaGlobal, input, ahora());
   await ctrl(p, "roles").post(ctrl(p, "roles").pojo(datos));
   if (permisos.length) await escribirMatriz(p, irol, permisos.map((clave) => ({ clave, permitido: true })));
   return resumenDe(datos as unknown as RolFila);
@@ -244,8 +209,8 @@ async function crearRol(p: ServerPlugin, actor: string, empresaCtx: string, inpu
 /** Edita los datos de un rol (no su matriz). */
 async function editarRol(p: ServerPlugin, actor: string, empresaCtx: string, irolOCLave: string, input: EditarRolInput): Promise<RolResumen> {
   const rol = await buscarRol(p, empresaCtx, irolOCLave);
-  exigirEditable(p, await nivelActor(p, actor, empresaCtx), empresaCtx, rol);
-  const cambios = Object.fromEntries(Object.entries({ nombre: input.nombre, descripcion: input.descripcion, etiqueta: input.etiqueta, nivel: input.nivel, bactivo: input.bactivo }).filter(([, v]) => v !== undefined));
+  exigirEditable(await nivelActor(p, actor, empresaCtx), empresaCtx, rol, cfg(p).empresaGlobal);
+  const cambios = cambiosDeRol(input);
   const datos = { ...fila(rol), ...cambios, irol: String(rol.irol) };
   await ctrl(p, "roles").put(ctrl(p, "roles").pojo(datos));
   return resumenDe(datos as unknown as RolFila);
@@ -254,7 +219,7 @@ async function editarRol(p: ServerPlugin, actor: string, empresaCtx: string, iro
 /** Borra un rol de empresa (los de sistema no se borran) y sus asignaciones/matriz. */
 async function borrarRol(p: ServerPlugin, actor: string, empresaCtx: string, irolOCLave: string): Promise<{ borrado: boolean }> {
   const rol = await buscarRol(p, empresaCtx, irolOCLave);
-  exigirEditable(p, await nivelActor(p, actor, empresaCtx), empresaCtx, rol);
+  exigirEditable(await nivelActor(p, actor, empresaCtx), empresaCtx, rol, cfg(p).empresaGlobal);
   if (rol.sistema === true) throw new ValidationError("Los roles de sistema no se borran: cambiales la matriz");
   const irol = String(rol.irol);
   const cRolAccion = ctrl(p, "rolAccion");
@@ -270,7 +235,7 @@ async function borrarRol(p: ServerPlugin, actor: string, empresaCtx: string, iro
 /** Cambia celdas de la matriz de un rol. */
 async function ponerMatriz(p: ServerPlugin, actor: string, empresaCtx: string, irolOCLave: string, input: PonerMatrizInput): Promise<MatrizRol> {
   const rol = await buscarRol(p, empresaCtx, irolOCLave);
-  exigirEditable(p, await nivelActor(p, actor, empresaCtx), empresaCtx, rol);
+  exigirEditable(await nivelActor(p, actor, empresaCtx), empresaCtx, rol, cfg(p).empresaGlobal);
   const claves = input.acciones.map((a) => a.clave);
   await exigirAcciones(p, claves.filter((c) => c !== "*"));
   const irol = String(rol.irol);
@@ -309,10 +274,8 @@ async function asignarRoles(p: ServerPlugin, actor: string, empresaCtx: string, 
   const iroles: string[] = [];
   for (const pedido of input.roles) {
     const rol = await buscarRol(p, ambito, pedido);
-    const ambitoRol = rol.iempresa == null ? empresaGlobal : String(rol.iempresa);
-    if (ambitoRol === empresaGlobal && ambito !== empresaGlobal) throw new HttpError(403, "Los roles globales se asignan en ambito global");
-    if (ambitoRol !== empresaGlobal && ambitoRol !== ambito) throw new HttpError(403, "Ese rol es de otra empresa");
-    if (!actorNivel.comodin && Number(rol.nivel ?? 0) >= actorNivel.nivel) throw new HttpError(403, "No puedes asignar un rol de nivel igual o superior al tuyo");
+    const motivo = motivoDeAsignacion(rol, ambito, empresaGlobal, actorNivel);
+    if (motivo) throw new HttpError(403, motivo);
     iroles.push(String(rol.irol));
   }
   const c = ctrl(p, "usuariosRoles");
@@ -416,7 +379,7 @@ async function sembrar(p: ServerPlugin): Promise<void> {
  */
 async function puerta(this: ServerPlugin, info: SessionInfo | null, action: string, _entity: string | null, _ctx: PermissionContext): Promise<AuthDecision> {
   const { aliases, denyByDefault, empresaGlobal } = cfg(this);
-  const clave = aliases[action] ?? action;
+  const clave = claveDeAccion(aliases, action);
   const usuario = usuarioDe({ session: info } as Partial<ServerCtx>);
   if (!usuario) return { allowed: false, reason: "Sin sesion" };
   const claims = (info?.claims ?? {}) as { iempresa?: unknown };
@@ -424,8 +387,8 @@ async function puerta(this: ServerPlugin, info: SessionInfo | null, action: stri
   const acciones = await clavesCatalogo(this);
   if (!acciones.includes(clave)) {
     // el comodin de un rol lo permite todo, tambien lo que no esta en el catalogo
-    if ((await nivelActor(this, usuario, empresa)).comodin) return { allowed: true, value: true };
-    return denyByDefault ? { allowed: false, reason: "La accion no esta en el catalogo: " + clave } : { allowed: true, value: true };
+    const comodin = (await nivelActor(this, usuario, empresa)).comodin;
+    return decisionFueraDeCatalogo(comodin, denyByDefault, clave);
   }
   const d = await decidir(this, usuario, empresa, clave);
   return { allowed: d.permitido, value: d.permitido, reason: d.motivo };
