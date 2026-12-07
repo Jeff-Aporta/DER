@@ -43,8 +43,9 @@ await apps.cambiarApp("riogo24", { modo: "tienda", bdemo: true });
 
 ## Modos
 
-`restaurante | tienda | hotel | barberia | salon`. `restaurante` y `tienda` son productos con carrito; `hotel`,
-`barberia` y `salon` son servicios con reserva. El modo decide plantilla, textos y flujo (lo lee el front).
+texto libre (lo declara cada app; DER no quema ningun catalogo de modos). `restaurante` y `tienda` son productos con
+carrito; `hotel`, `barberia` y `salon` son servicios con reserva. El modo decide plantilla, textos y flujo (lo lee el
+front).
 
 ## Rutas
 

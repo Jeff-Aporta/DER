@@ -1,15 +1,13 @@
 /**
- * seed.ts (plugin de permisos RBAC) — la SEMILLA: catalogo de acciones y roles base con su matriz por defecto.
+ * _semilla.ts — el CATALOGO Y LOS ROLES DE LAS PRUEBAS (dato de prueba, NO de la libreria).
  *
- * Esto es DATO de arranque, no logica: `seed()` lo inserta SOLO la primera vez (si el rol o la accion ya existe
- * no se toca), de modo que el dueno puede cambiar cualquier permiso por API/base y seguir sin perder sus cambios
- * al reiniciar. Para anadir una accion nueva sin desplegar se usa `PUT permisos/acciones` (o se toca la base);
- * para alinear la matriz de un rol nuevo con el catalogo se usa `PUT permisos/roles/{irol}/matriz`.
+ * DER no trae ni un rol ni una accion quemados: el plugin de permisos siembra lo que DECLARA el consumidor
+ * (`cfg.acciones` y `cfg.roles`) y solo si no existe. Estas pruebas necesitan un catalogo y unos roles para
+ * ejercitar ese mecanismo, asi que llevan su propio fixture. El catalogo real de cada app vive en la app
+ * (por ejemplo `muestralo-api`, que siembra el suyo al arrancar).
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md
  */
-
 import type { AccionSemilla, RolSemilla } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
 
 /**

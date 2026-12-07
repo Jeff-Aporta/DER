@@ -52,11 +52,13 @@ if (mapa["usuarios.rol"]) { ... }                             // el boton solo s
 
 ## La semilla (dato de arranque, no logica)
 
-`seed()` inserta **solo lo que falta**: si el rol o la accion ya existe, no se toca (el dueno manda). Para anadir
-sin desplegar: `PUT permisos/acciones` (accion nueva) o `PUT permisos/roles/{irol}/matriz` (celdas). Cambiar la
-matriz de un rol de sistema es lo previsto: **los roles de sistema no se borran, su matriz se edita**.
+**DER no trae ni un rol ni una accion quemados**: el catalogo es dato de la app, que lo declara en `cfg.acciones`
+(acciones) y `cfg.roles` (roles) — y `seed()` inserta **solo lo que falta**: si el rol o la accion ya existe, no se
+toca (el dueno manda). Para anadir sin desplegar: `PUT permisos/acciones` (accion nueva) o
+`PUT permisos/roles/{irol}/matriz` (celdas). Cambiar la matriz de un rol de sistema es lo previsto: **los roles de
+sistema no se borran, su matriz se edita**.
 
-**8 roles** (el primero es `root`) y **41 acciones** (el catalogo completo, en `ACCIONES_SEMILLA` / `ROLES_SEMILLA`):
+El catalogo de la base (`muestralo-api`) son **8 roles** (el primero es `root`) y **55 acciones**:
 
 | rol | etiqueta | nivel | que puede |
 |---|---|---|---|

@@ -20,9 +20,6 @@ export const EMPRESA_GLOBAL = "*";
 /** Cabecera por defecto con la empresa activa. */
 export const CABECERA_EMPRESA_PERMISOS = "x-empresa";
 
-/** Los tres roles base del DER (los que el autor llama por su nombre): root, admin y auditor. */
-export const ROLES_DER = ["root", "admin", "auditor"] as const;
-
 /** Una accion del catalogo: la clave es lo que el codigo comprueba (`usuarios.rol`). */
 export type AccionFila = { clave: string; grupo: string; descripcion: string | null; orden: number; sistema: boolean };
 
@@ -65,11 +62,14 @@ export type AccionInput = { clave: string; grupo: string; descripcion?: string |
 /** Resultado de una decision de permiso con su motivo (para logs y pruebas). */
 export type DecisionPermiso = { permitido: boolean; motivo: string };
 
-/** Configuracion del plugin. `accionesExtra` permite al consumidor sumar acciones propias a la semilla. */
-export type PermisosConfig = { cabeceraEmpresa?: string; empresaGlobal?: string; accionesExtra?: AccionInput[]; asignaciones?: AsignacionSemilla[]; aliases?: Record<string, string> | undefined; denyByDefault?: boolean; admins?: string[]; rolAdmin?: string};
+/**
+ * Configuracion del plugin. `acciones` y `roles` son la SIEMBRA que declara el CONSUMIDOR: DER no trae ningun
+ * rol ni ninguna accion quemados (el catalogo y los roles son dato de la app, no de la libreria).
+ */
+export type PermisosConfig = { cabeceraEmpresa?: string; empresaGlobal?: string; acciones?: readonly AccionSemilla[]; roles?: readonly RolSemilla[]; accionesExtra?: AccionInput[]; asignaciones?: AsignacionSemilla[]; aliases?: Record<string, string> | undefined; denyByDefault?: boolean; admins?: string[]; rolAdmin?: string};
 
 /** Configuracion con los defaults aplicados. */
-export type PermisosResolved = { cabeceraEmpresa: string; empresaGlobal: string; accionesExtra: AccionInput[]; aliases: Record<string, string>; denyByDefault: boolean; admins: string[]; rolAdmin: string };
+export type PermisosResolved = { cabeceraEmpresa: string; empresaGlobal: string; acciones: readonly AccionSemilla[]; roles: readonly RolSemilla[]; accionesExtra: AccionInput[]; aliases: Record<string, string>; denyByDefault: boolean; admins: string[]; rolAdmin?: string };
 
 /** Asignacion de roles sembrada por el consumidor (para arrancar con usuarios ya repartidos). */
 export type AsignacionSemilla = FilaAutor & { iempresa?: string | null; roles: string[] };
@@ -107,7 +107,13 @@ export const ZAsignarRoles: z.ZodType<AsignarRolesInput> = z.strictObject({ iemp
 /** Zod del alta/edicion de una accion del catalogo. */
 export const ZAccionInput: z.ZodType<AccionInput> = z.strictObject({ clave: ZClaveAccion, grupo: z.string().trim().regex(/^[a-z][a-z0-9_-]*$/, "El grupo va en minusculas").max(60), descripcion: z.string().max(300).nullish(), orden: z.number().int().min(0).max(10000).optional() });
 
+/** Zod de una accion de la semilla que declara el consumidor. */
+export const ZAccionSemilla: z.ZodType<AccionSemilla> = z.strictObject({ clave: ZClaveAccion, grupo: z.string().trim().regex(/^[a-z][a-z0-9_-]*$/, "El grupo va en minusculas").max(60), descripcion: z.string().trim().min(1).max(300) });
+
+/** Zod de un rol de la semilla que declara el consumidor (`"*"` = todo el catalogo). */
+export const ZRolSemilla: z.ZodType<RolSemilla> = z.strictObject({ clave: ZClaveRol, nombre: texto(120), descripcion: z.string().trim().min(1).max(1000), etiqueta: texto(30), nivel: z.number().int().min(0).max(1000), grupo: z.string().trim().min(1).max(60).optional(), permisos: z.union([z.literal("*"), z.array(ZClaveAccion).max(1000)]) });
+
 /** Zod de la configuracion del plugin. */
 export const ZAsignacionSemilla: z.ZodType<AsignacionSemilla> = z.strictObject({ iusuario: z.string().trim().min(1).max(120), iempresa: z.string().trim().max(40).nullish(), roles: z.array(z.string().trim().min(1).max(160)).max(50) });
 /** Zod de la configuracion del plugin. */
-export const ZPermisosConfig: z.ZodType<PermisosConfig> = z.strictObject({ cabeceraEmpresa: z.string().trim().min(1).max(60).optional(), empresaGlobal: z.string().trim().min(1).max(10).optional(), accionesExtra: z.array(ZAccionInput).max(500).optional(), asignaciones: z.array(ZAsignacionSemilla).max(5000).optional(), aliases: z.record(z.string(), z.string().trim().min(1).max(120)).optional(), denyByDefault: z.boolean().optional(), admins: z.array(z.string().trim().min(1).max(120)).max(500).optional(), rolAdmin: z.string().trim().min(1).max(60).optional() });
+export const ZPermisosConfig: z.ZodType<PermisosConfig> = z.strictObject({ cabeceraEmpresa: z.string().trim().min(1).max(60).optional(), empresaGlobal: z.string().trim().min(1).max(10).optional(), acciones: z.array(ZAccionSemilla).max(2000).optional(), roles: z.array(ZRolSemilla).max(500).optional(), accionesExtra: z.array(ZAccionInput).max(500).optional(), asignaciones: z.array(ZAsignacionSemilla).max(5000).optional(), aliases: z.record(z.string(), z.string().trim().min(1).max(120)).optional(), denyByDefault: z.boolean().optional(), admins: z.array(z.string().trim().min(1).max(120)).max(500).optional(), rolAdmin: z.string().trim().min(1).max(60).optional() });

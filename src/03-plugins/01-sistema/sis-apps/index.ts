@@ -21,7 +21,7 @@ import { z } from "zod";
 import { listar, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type App, type AppCambio, type AppInput, type AppPublica, type ContextoApp, type ListaAppsFiltros, MODOS_APP, ZAppCambio, ZAppInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { type App, type AppCambio, type AppInput, type AppPublica, type ContextoApp, type ListaAppsFiltros, ZAppCambio, ZAppInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
 
@@ -67,7 +67,7 @@ export const appsPlugin: PluginDef = {
         columns: {
           iapp: { type: "string", pk, length: 40, listar },
           nombre: { type: "string", length: 160, nullable: false, listar },
-          modo: { type: "string", enum: MODOS_APP, nullable: false, default: "restaurante", listar },
+          modo: { type: "string", nullable: false, listar },
           iempresa: { type: "string", length: 40, listar },
           bdemo: { type: "bool", default: false, listar },
           servidor: { type: "string", length: 300 },

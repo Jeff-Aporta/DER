@@ -36,16 +36,18 @@ Los tres roles base son **root**, **admin** y **auditor** (mas los de trabajo: `
 
 ## La semilla
 
-`seed()` inserta **solo lo que falta** (si el rol o la accion ya existe, no se toca: el dueno manda). Para anadir sin
-desplegar: `PUT permisos/acciones` (accion nueva) o `PUT permisos/roles/{irol}/matriz` (celdas).
+**DER no trae ni un rol ni una accion quemados**: el catalogo de permisos es DATO de la app. Lo siembra el
+CONSUMIDOR, y `seed()` inserta **solo lo que falta** (si el rol o la accion ya existe, no se toca: el dueno manda).
+Para anadir sin desplegar: `PUT permisos/acciones` (accion nueva) o `PUT permisos/roles/{irol}/matriz` (celdas).
 
-- **8 roles**: `root` (ROOT, el dueno: el comodin), `gerente` (GERENTE, todo menos `permisos.editar`), `admin` (ADMN,
-  el administrador: el comodin, para que tambien pueda lo que la app declare), `auditor` (AUDITOR, vigila), `agente`
-  (AGENTE, atiende), `wrkr` (WRKR, **solo tiquetes**: ver, adoptar, estado, comentar y cerrar), `lector` (LECTURA, solo
-  lee) y `cliente` (CLIENTE, cliente final sin permisos).
-- **41 acciones** en 17 grupos (`permisos`, `inbox`, `chat`, `contactos`, `prospectos`, `metricas`, `usuarios`,
-  `empresa`, `notificaciones`, `retencion`, `tiquetes`, `errores`, `salud`, `csat`, `entrenamientos`, `adjuntos`).
-- `errores.gestionar` queda **para root y gerente** (los que no llevan el comodin): el resto solo lo ve.
+- `cfg.acciones`: el catalogo de acciones que declara la app (`{ clave, grupo, descripcion }`).
+- `cfg.roles`: los roles que declara la app (`{ clave, nombre, descripcion, etiqueta, nivel, grupo, permisos }`, donde
+  `permisos` es `"*"` —el comodin— o la lista de acciones permitidas).
+- `cfg.accionesExtra`: acciones propias de la app que se suman al catalogo (las de un plugin, por ejemplo).
+- `cfg.asignaciones`: a quien se le asigna que rol al sembrar.
+
+El catalogo de la base (`muestralo-api`) son **8 roles** (`root`, `gerente`, `admin`, `auditor`, `agente`, `wrkr`,
+`lector`, `cliente`) y **55 acciones**; cada app declara los suyos encima. En DER no vive ninguno: vive en la app.
 
 ## Rutas
 
@@ -88,8 +90,8 @@ Este plugin tambien es la puerta de permisos del router (`security.permissions`)
 - `cfg.aliases` la traduce a una clave del catalogo (`{ "DELETE:/producto/{iproducto}": "productos.borrar" }`).
 - Si la clave **no esta en el catalogo**, se permite (o se **niega** si `cfg.denyByDefault`): la puerta solo empieza a
   negar cuando el consumidor lo configura.
-- `cfg.admins` + `cfg.rolAdmin` (por defecto `admin`): los usuarios que reciben el rol de administrador al sembrar (la
-  semilla NO pisa lo que el dueno ya haya cambiado).
+- `cfg.admins` + `cfg.rolAdmin` (la app lo declara; DER no presume ningun nombre de rol): los usuarios que reciben ese
+  rol al sembrar (la semilla NO pisa lo que el dueno ya haya cambiado).
 
 ## Migracion (del plugin `permissions` viejo)
 

@@ -34,9 +34,6 @@ export const PRIORIDADES_TK = ["BAJA", "MEDIA", "ALTA", "URGENTE"] as const;
 /** Tipo por defecto: el tiquete que no es de un catalogo de negocio (el del tablero). */
 export const TIPO_TK_POR_DEFECTO = "GENERAL";
 
-/** Tipos que trae el plugin de fabrica; el catalogo de cada empresa puede declarar CUALQUIER otro texto. */
-export const TIPOS_TK_BASE = ["pedido", "entrega", "reserva", "solicitud", "otro"] as const;
-
 /** Tipos de campo que un catalogo puede declarar en `datos`. */
 export const TIPOS_CAMPO_TK = ["texto", "numero", "booleano", "fecha", "fechaHora", "lista", "json"] as const;
 
@@ -68,9 +65,6 @@ export type TipoCampoTk = (typeof TIPOS_CAMPO_TK)[number];
 
 /** Un campo propio del tipo (lo que el tk guarda en `datos`): clave, rotulo, tipo, si es obligatorio y sus opciones. */
 export type CampoTk = { clave: string; etiqueta: string; tipo: TipoCampoTk; requerido: boolean; opciones?: string[]; defecto?: unknown; ayuda?: string};
-
-/** Un tipo de tk tal como lo declara (o lo sobrescribe) una empresa. */
-export type TipoTkDef = { tipo: TipoTk; nombre: string; descripcion: string; estados: EstadoTk[]; cierran: EstadoTk[]; campos: CampoTk[] };
 
 /** Fila del catalogo de tipos de UNA empresa. */
 export type TipoTkFila = FilaFechas & FilaEmpresa & { tipo: TipoTk; nombre: string; descripcion: string | null; estados: EstadoTk[] | null; cierran: EstadoTk[] | null; campos: CampoTk[] | null; bactivo: boolean };
@@ -176,12 +170,3 @@ export const ZContextoClasificacion = z.strictObject({ codigoHttp: z.number().in
 
 /** Zod de la clasificacion de un reporte. */
 export const ZClasificar = z.strictObject({ texto: z.string().trim().min(1).max(20000), ichat: z.string().max(40).nullish(), tipo: z.string().trim().min(1).max(40).nullish(), titulo: z.string().max(200).nullish(), contexto: ZContextoClasificacion.optional(), crear: z.boolean().optional() });
-
-/** Tipos base de fabrica: lo que el catalogo de cualquier empresa tiene si no declara lo suyo. */
-export const CATALOGO_TK_POR_DEFECTO: readonly TipoTkDef[] = [
-  { tipo: "PEDIDO", nombre: "Pedido", descripcion: "Un pedido de productos, platos o servicios a domicilio.", estados: [...ESTADOS_TK], cierran: [...ESTADOS_CIERRE_TK], campos: [{ clave: "direccion", etiqueta: "Direccion de entrega", tipo: "texto", requerido: false }, { clave: "telefono", etiqueta: "Telefono de contacto", tipo: "texto", requerido: false }, { clave: "platos", etiqueta: "Platos o productos", tipo: "lista", requerido: false }, { clave: "total", etiqueta: "Total", tipo: "numero", requerido: false }, { clave: "notas", etiqueta: "Notas", tipo: "texto", requerido: false }] },
-  { tipo: "ENTREGA", nombre: "Entrega", descripcion: "Una entrega de un producto o paquete con su ventana de tiempo.", estados: [...ESTADOS_TK], cierran: [...ESTADOS_CIERRE_TK], campos: [{ clave: "direccion", etiqueta: "Direccion de entrega", tipo: "texto", requerido: false }, { clave: "receptor", etiqueta: "Quien recibe", tipo: "texto", requerido: false }, { clave: "guia", etiqueta: "Numero de guia", tipo: "texto", requerido: false }] },
-  { tipo: "RESERVA", nombre: "Reserva", descripcion: "Una reserva con fecha de inicio y de fin (habitacion, mesa, cita, turno).", estados: [...ESTADOS_TK], cierran: [...ESTADOS_CIERRE_TK], campos: [{ clave: "habitacion", etiqueta: "Habitacion o recurso", tipo: "texto", requerido: false }, { clave: "personas", etiqueta: "Numero de personas", tipo: "numero", requerido: false }, { clave: "fechaInicio", etiqueta: "Fecha de inicio", tipo: "fechaHora", requerido: false }, { clave: "fechaFin", etiqueta: "Fecha de fin", tipo: "fechaHora", requerido: false }, { clave: "notas", etiqueta: "Notas", tipo: "texto", requerido: false }] },
-  { tipo: "SOLICITUD", nombre: "Solicitud", descripcion: "Una solicitud generica de atencion que resuelve un humano.", estados: [...ESTADOS_TK], cierran: [...ESTADOS_CIERRE_TK], campos: [{ clave: "asunto", etiqueta: "Asunto", tipo: "texto", requerido: false }, { clave: "detalle", etiqueta: "Detalle", tipo: "texto", requerido: false }] },
-  { tipo: "OTRO", nombre: "Otro", descripcion: "Cualquier otro trabajo que la empresa quiera modelar con su propio catalogo.", estados: [...ESTADOS_TK], cierran: [...ESTADOS_CIERRE_TK], campos: [] },
-];

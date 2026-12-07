@@ -57,7 +57,7 @@ export const pagosPlugin: PluginDef = {
           monto: { type: "int", nullable: false, listar },
           moneda: { type: "string", length: 8, nullable: false, default: "COP", listar },
           metodo: { type: "string", enum: ["transferencia", "tarjeta", "efectivo"], nullable: false, listar },
-          banco: { type: "string", enum: ["nequi", "breb", "bancolombia", "daviplata", "otro"], listar },
+          banco: { type: "string", length: 60, listar },
           proveedor: { type: "string", enum: ["simulado", "wompi", "stripe", "mercadopago", "manual"], nullable: false, listar },
           estado: { type: "string", enum: ["creado", "pendiente", "en_verificacion", "aprobado", "rechazado", "anulado", "error", "expirado"], nullable: false, default: "creado", listar },
           referencia: { type: "string", length: 64, nullable: false, unique, listar },

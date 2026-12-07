@@ -23,8 +23,8 @@ viven en sus propios plugins, siempre con `iapp`.
 | `sis_apps` | `iapp` (pk), `nombre`, `modo`, `iempresa`, `bdemo`, `servidor`, `marca` (json), `soporte_wa`, `contacto_wa`, `fhcre` |
 
 - `iapp`: la clave de la instancia (`riogo24`). Es texto libre, pero se normaliza a minúsculas y sin espacios.
-- `modo`: `restaurante | tienda | hotel | barberia | salon`. Decide la plantilla, los textos y el flujo: `restaurante`
-  y `tienda` son productos con carrito; `hotel`, `barberia` y `salon` son servicios con reserva.
+- `modo`: el modo de la app (texto libre, lo declara cada app: `restaurante` y `tienda` son productos con carrito;
+  `hotel`, `barberia` y `salon` son servicios con reserva). Decide la plantilla, los textos y el flujo.
 - `iempresa`: la empresa del CRM que administra la app (puede estar vacía: una app de prueba vive suelta).
 - `bdemo`: la app es de demostración. **Solo** una app demo se puede purgar sin `forzar`.
 - `servidor`: la URL del API que atiende la app (la lee el front para hablar con el backend).

@@ -11,15 +11,12 @@
  */
 import { z } from "zod";
 
-/** Motores de sintesis que DER conoce. El motor es el que el consumidor implementa. */
-export const MOTORES_VOZ = ["qwen", "edge", "kokoro", "otro"] as const;
-
 /** Como habla una app: el motor, la voz y el perfil de velocidad. */
 export const ZVozApp = z.strictObject({
-  /** Que motor sintetiza (lo implementa el consumidor). */
-  motor: z.enum(MOTORES_VOZ).default("qwen"),
+  /** Que motor sintetiza (lo implementa el consumidor: DER no quema ningun motor). */
+  motor: z.string().trim().min(1).max(40),
   /** Clave de la voz (por ejemplo "aiden" o "serena"); la cataloga el consumidor. */
-  voz: z.string().min(1).max(60).default("aiden"),
+  voz: z.string().trim().min(1).max(60),
   /**
    * Perfil de generacion: "rapido" para respuestas en vivo (sin tono) y
    * "video" para texto con tono (risas, susurros). El motor decide que perfil usa.
@@ -38,15 +35,8 @@ export type VozApp = z.infer<typeof ZVozApp>;
 
 /** Zod estricto de la configuracion de voz por app. */
 export const ZVozConfig = z.strictObject({
-  /** La voz por defecto cuando una app no tiene la suya. */
-  porDefecto: ZVozApp.default({
-    motor: "qwen",
-    voz: "aiden",
-    perfil: "rapido",
-    idioma: "es",
-    tono: null,
-    activa: true,
-  }),
+  /** La voz por defecto cuando una app no tiene la suya (la declara el consumidor: es dato de la app). */
+  porDefecto: ZVozApp,
   /**
    * Vida del audio guardado, en dias. Por defecto 30 dias: a los 30 dias el
    * almacen (R2) lo borra y el plugin de archivos tambien lo suelta.
@@ -62,7 +52,7 @@ export type VozConfig = z.infer<typeof ZVozConfig>;
 /** Zod de lo que se puede cambiar de la voz de una app. */
 export const ZGuardarVoz = z.strictObject({
   iapp: z.string().min(1).max(60),
-  motor: z.enum(MOTORES_VOZ).optional(),
+  motor: z.string().trim().min(1).max(40).optional(),
   voz: z.string().min(1).max(60).optional(),
   perfil: z.enum(["rapido", "video"]).optional(),
   idioma: z.string().min(2).max(10).optional(),

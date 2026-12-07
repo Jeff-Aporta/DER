@@ -14,7 +14,7 @@ import { apiConPlugins, identityCfg } from "@Jeff-Aporta/DER/tests/_util.ts";
 async function setup() {
   const db = sqliteDatabase();
   const ctrls = [new ServerController(CategoriaEntity, { db, table: "categorias" }), new ServerController(ProductoEntity, { db, table: "productos", security })];
-  const api = await apiConPlugins(db, ctrls, { identity: identityCfg(), permisos: { admins: ["admin"], accionesExtra: [{ clave: "productos.ver", grupo: "productos", descripcion: "Ver productos" }] } });
+  const api = await apiConPlugins(db, ctrls, { identity: identityCfg(), permisos: { admins: ["admin"], rolAdmin: "admin", accionesExtra: [{ clave: "productos.ver", grupo: "productos", descripcion: "Ver productos" }] } });
   let llamadas = 0;
   const fetchFn: typeof fetch = (input, init) => {
     llamadas++;

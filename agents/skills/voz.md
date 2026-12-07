@@ -15,7 +15,7 @@ La voz con la que habla una app y la sintesis de las notas de voz. La voz **es p
 `sis_voz_app` (iapp, motor, voz, perfil, idioma, tono, activa)
 
 - **iapp**: que app habla asi (`chat-assistant`, `crm`, ...).
-- **motor**: `qwen`, `edge`, `kokoro` u `otro`. DER **no conoce ningun motor**: el consumidor lo implementa.
+- **motor**: el nombre del motor de sintesis. DER **no conoce ningun motor** (ni lo quema): el consumidor lo implementa y lo declara.
 - **voz**: la clave de la voz (`aiden`, `serena`, ...); la cataloga el motor.
 - **perfil**: `rapido` (para responder en vivo, sin tono) o `video` (con tono: risa, susurro).
 - **idioma**, **tono**: pistas para el motor.

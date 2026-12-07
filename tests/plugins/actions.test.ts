@@ -37,6 +37,7 @@ Deno.test("acciones personalizadas: compartidas, partidas por verbo, en rutas ir
     identity: identityCfg(),
     permisos: {
       admins: ["admin"],
+      rolAdmin: "admin",
       accionesExtra: [
         { clave: "productos.eliminar", grupo: "productos", descripcion: "Borrar productos" },
         { clave: "productos.editar", grupo: "productos", descripcion: "Editar productos" },

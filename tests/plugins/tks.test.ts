@@ -125,7 +125,6 @@ Deno.test("tks: el catalogo de tipos es declarativo y valida los datos del tipo"
   const cat = await call(router, "GET", "tks/catalogo", { headers: como("ana") });
   const tipos = (cat.data as { tipo: string }[]).map((t) => t.tipo);
   assert(tipos.includes("RESERVA"), "el tipo declarado aparece en el catalogo");
-  assert(tipos.includes("PEDIDO"), "los tipos de fabrica tambien");
   const falta = await call(router, "POST", "tk", { body: { tipo: "RESERVA", titulo: "R", datos: {} }, headers: como("ana") });
   assertEquals(falta.status, 400, "falta el campo requerido del tipo");
   const ok = await call(router, "POST", "tk", { body: { tipo: "RESERVA", titulo: "R", datos: { habitacion: "12" } }, headers: como("ana") });

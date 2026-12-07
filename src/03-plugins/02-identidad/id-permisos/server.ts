@@ -16,7 +16,6 @@ import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/serve
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ahora, ctrl, fila, filas, porPk, validado } from "@Jeff-Aporta/DER/src/03-plugins/common/tablas.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
-import { ACCIONES_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/seed.ts";
 import type { RolSemilla } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
 import { aplicaEnEmpresa, aplicarMatrizSemilla, COMODIN, permisosEfectivos, rolesVigentes } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/rules.ts";
 import { permisosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
@@ -28,7 +27,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/rules.ts
 /** Configuracion con los defaults aplicados. */
 function cfg(p: ServerPlugin): PermisosResolved {
   const c = p.cfg as PermisosConfig;
-  return { cabeceraEmpresa: c.cabeceraEmpresa ?? CABECERA_EMPRESA_PERMISOS, empresaGlobal: c.empresaGlobal ?? EMPRESA_GLOBAL, accionesExtra: c.accionesExtra ?? [], aliases: c.aliases ?? {}, denyByDefault: c.denyByDefault === true, admins: c.admins ?? [], rolAdmin: c.rolAdmin ?? "admin" };
+  return { cabeceraEmpresa: c.cabeceraEmpresa ?? CABECERA_EMPRESA_PERMISOS, empresaGlobal: c.empresaGlobal ?? EMPRESA_GLOBAL, acciones: c.acciones ?? [], roles: c.roles ?? [], accionesExtra: c.accionesExtra ?? [], aliases: c.aliases ?? {}, denyByDefault: c.denyByDefault === true, admins: c.admins ?? [], rolAdmin: c.rolAdmin };
 }
 
 /** Id del usuario de la sesion (el router lo deja en `ctx.state.session` y `ctx.session`). */
@@ -369,9 +368,14 @@ async function quitarRol(p: ServerPlugin, actor: string, empresaCtx: string, ius
 }
 
 
-/** Semilla: catalogo, roles base con su matriz y (si se configuro) asignaciones. Solo crea lo que falta. */
+/**
+ * Semilla: el catalogo de acciones y los roles que DECLARA EL CONSUMIDOR (`cfg.acciones` y `cfg.roles`), con su
+ * matriz, y (si se configuro) las asignaciones. Solo crea lo que falta: si la accion, el rol o la celda ya estan
+ * en la base, no se tocan (el dueno puede cambiar cualquier permiso por API/base y no pierde sus cambios al
+ * reiniciar). DER no trae NINGUN rol ni NINGUNA accion: el catalogo es dato de la app.
+ */
 async function sembrar(p: ServerPlugin): Promise<void> {
-  const { accionesExtra } = cfg(p);
+  const { acciones, roles, accionesExtra } = cfg(p);
   const existentes = await catalogo(p);
   const conocidas = new Set(existentes.map((a) => a.clave));
   const orden = existentes.reduce((max, a) => Math.max(max, Number(a.orden ?? 0)), 0);
@@ -380,7 +384,7 @@ async function sembrar(p: ServerPlugin): Promise<void> {
   // las acciones que declaran los plugins montados (`acciones` del PluginDef) se suman a la semilla
   const declaradas = (p.router?.plugins ?? []).flatMap((x) => x.def.acciones ?? []);
   const extra = [...accionesExtra, ...declaradas];
-  const semilla = [...ACCIONES_SEMILLA.map((a) => ({ ...a, sistema: true })), ...extra.map((a) => ({ clave: a.clave, grupo: a.grupo, descripcion: a.descripcion ?? "", sistema: false }))];
+  const semilla = [...acciones.map((a) => ({ ...a, sistema: true })), ...extra.map((a) => ({ clave: a.clave, grupo: a.grupo, descripcion: a.descripcion ?? "", sistema: false }))];
   for (const a of semilla) {
     if (conocidas.has(a.clave)) continue;
     await cAcc.post(cAcc.pojo({ clave: a.clave, grupo: a.grupo, descripcion: a.descripcion || null, orden: ordenSiguiente, sistema: a.sistema }));
@@ -389,7 +393,7 @@ async function sembrar(p: ServerPlugin): Promise<void> {
   }
   const cRoles = ctrl(p, "roles");
   const clavesCatalogoActuales = new Set((await catalogo(p)).map((a) => a.clave));
-  for (const rol of ROLES_SEMILLA as readonly RolSemilla[]) {
+  for (const rol of roles as readonly RolSemilla[]) {
     const existe = await porPk<RolFila>(p, "roles", { irol: rol.clave });
     if (existe) continue;
     await cRoles.post(cRoles.pojo({ irol: rol.clave, iempresa: null, clave: rol.clave, nombre: rol.nombre, descripcion: rol.descripcion, etiqueta: rol.etiqueta, nivel: rol.nivel, sistema: true, bactivo: true, fhcre: ahora() }));
@@ -398,7 +402,10 @@ async function sembrar(p: ServerPlugin): Promise<void> {
   }
   const asignaciones = (p.cfg["asignaciones"] ?? []) as { iusuario: string; iempresa?: string | null; roles: string[] }[];
   for (const a of asignaciones) await agregarRoles(p, a.iusuario, a.iempresa ?? cfg(p).empresaGlobal, a.roles);
-  for (const admin of cfg(p).admins) await agregarRoles(p, admin, cfg(p).empresaGlobal, [cfg(p).rolAdmin]);
+  const rolAdmin = cfg(p).rolAdmin;
+  if (rolAdmin) {
+    for (const admin of cfg(p).admins) await agregarRoles(p, admin, cfg(p).empresaGlobal, [rolAdmin]);
+  }
 }
 
 /**

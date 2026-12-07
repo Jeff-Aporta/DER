@@ -32,7 +32,7 @@ import { ahora, ctrl, fila, filas, guardar, idNuevo, porPk, sinIndefinidos, vali
 import { existeTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
 import { clasificarReporte } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/clasificacion.ts";
 import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
-import { type AsignarInput, CATALOGO_TK_POR_DEFECTO, type CampoTk, type ChatTks, type Clasificacion, type ClasificarInput, type ComentarInput, type ContextoTks, type DetalleTk, ESTADOS_CIERRE_TK, ESTADOS_TK, type EstadoChatInput, type EstadoInput, type EventoTk, type ListaFiltros, type PaginaTks, type TksConfig, type TksServicios, type Tk, type TkCambio, type TkInput, TRANSICIONES_TK, type TipoCampoTk, type TipoTkFila, type TipoTkInput, type VerbosTks, ZAsignar, ZClasificar, ZComentar, ZEstado, ZEstadoChat, ZTkCambio, ZTkInput, ZTipoCatalogoTk, ZTksConfig } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import { type AsignarInput, type CampoTk, type ChatTks, type Clasificacion, type ClasificarInput, type ComentarInput, type ContextoTks, type DetalleTk, ESTADOS_CIERRE_TK, ESTADOS_TK, type EstadoChatInput, type EstadoInput, type EventoTk, type ListaFiltros, type PaginaTks, type TksConfig, type TksServicios, type Tk, type TkCambio, type TkInput, TRANSICIONES_TK, type TipoCampoTk, type TipoTkFila, type TipoTkInput, type VerbosTks, ZAsignar, ZClasificar, ZComentar, ZEstado, ZEstadoChat, ZTkCambio, ZTkInput, ZTipoCatalogoTk, ZTksConfig } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
 
@@ -159,13 +159,11 @@ function cierranDe(t: TipoTkFila | null, cfg: TksConfig): string[] {
   return (cfg.estadosCierran ?? [...ESTADOS_CIERRE_TK]).map(normalizaEstado);
 }
 
-/** Catalogo vivo de la empresa: lo declarado en la base + los tipos de fabrica que no haya sobrescrito. */
+/** Catalogo vivo de la empresa: los tipos que hay en la base (los declara la app: `cfg.tipos` o `PUT tks/catalogo/{tipo}`). */
 async function catalogoDe(p: ServerPlugin, iempresa: string | null): Promise<TipoTkFila[]> {
   const empresa = iempresa ?? EMPRESA_GLOBAL;
   const propias = await filas<TipoTkFila>(p, "tipos", { where: { iempresa: empresa }, pageSize: 200 });
-  const porTipo = new Map(propias.map((t) => [t.tipo, t]));
-  const fabrica: TipoTkFila[] = CATALOGO_TK_POR_DEFECTO.filter((b) => !porTipo.has(b.tipo)).map((b) => ({ iempresa: empresa, tipo: b.tipo, nombre: b.nombre, descripcion: b.descripcion, estados: b.estados, cierran: b.cierran, campos: b.campos, bactivo: true, fhcre: ahora(), fhact: null }));
-  return [...propias, ...fabrica].filter((t) => t.bactivo !== false).sort((a, b) => a.tipo.localeCompare(b.tipo));
+  return propias.filter((t) => t.bactivo !== false).sort((a, b) => a.tipo.localeCompare(b.tipo));
 }
 
 /** El tipo de la empresa o 400 de validacion si no existe. */

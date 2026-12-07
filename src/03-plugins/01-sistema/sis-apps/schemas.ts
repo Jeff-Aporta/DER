@@ -11,11 +11,11 @@
 import { z } from "zod";
 import type { ConNombre, FilaCreada, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
-/** Modos de app: el modo decide plantilla, textos y flujo (`restaurante` y `tienda` = productos con carrito; `hotel`, `barberia` y `salon` = servicios con reserva). */
-export const MODOS_APP = ["restaurante", "tienda", "hotel", "barberia", "salon"] as const;
-
-/** Modo de la app. */
-export type ModoApp = (typeof MODOS_APP)[number];
+/**
+ * Modo de la app: el modo decide plantilla, textos y flujo. Lo declara cada app (es su dato, no el de la
+ * libreria): DER no quema ningun catalogo de modos.
+ */
+export type ModoApp = string;
 
 /** Marca de la app: lo que pinta el front (colores, logo y favicon). */
 export type MarcaApp = { colores?: string[]; logo?: string | null; favicon?: string | null};
@@ -54,10 +54,10 @@ export type VerbosApps = { exigirApp(iapp: string): Promise<App>; purgarApp(iapp
 export const ZMarcaApp = z.strictObject({ colores: z.array(z.string().trim().max(32)).max(12).optional(), logo: z.string().trim().max(500).nullish(), favicon: z.string().trim().max(500).nullish() });
 
 /** Zod del alta de una app. */
-export const ZAppInput = z.strictObject({ iapp: z.string().trim().min(1).max(40).optional(), nombre: z.string().trim().min(1).max(160), modo: z.enum(MODOS_APP), iempresa: z.string().trim().max(40).nullish(), bdemo: z.boolean().optional(), servidor: z.string().trim().max(300).nullish(), marca: ZMarcaApp.nullish(), soporte_wa: z.boolean().optional(), contacto_wa: z.string().trim().max(60).nullish() });
+export const ZAppInput = z.strictObject({ iapp: z.string().trim().min(1).max(40).optional(), nombre: z.string().trim().min(1).max(160), modo: z.string().trim().min(1).max(40), iempresa: z.string().trim().max(40).nullish(), bdemo: z.boolean().optional(), servidor: z.string().trim().max(300).nullish(), marca: ZMarcaApp.nullish(), soporte_wa: z.boolean().optional(), contacto_wa: z.string().trim().max(60).nullish() });
 
 /** Zod del cambio de una app. */
-export const ZAppCambio = z.strictObject({ nombre: z.string().trim().min(1).max(160).optional(), modo: z.enum(MODOS_APP).optional(), iempresa: z.string().trim().max(40).nullish(), bdemo: z.boolean().optional(), servidor: z.string().trim().max(300).nullish(), marca: ZMarcaApp.nullish(), soporte_wa: z.boolean().optional(), contacto_wa: z.string().trim().max(60).nullish() });
+export const ZAppCambio = z.strictObject({ nombre: z.string().trim().min(1).max(160).optional(), modo: z.string().trim().min(1).max(40).optional(), iempresa: z.string().trim().max(40).nullish(), bdemo: z.boolean().optional(), servidor: z.string().trim().max(300).nullish(), marca: ZMarcaApp.nullish(), soporte_wa: z.boolean().optional(), contacto_wa: z.string().trim().max(60).nullish() });
 
 /** Zod de la configuracion del plugin. */
 export const ZAppsConfig = z.strictObject({ cabecera: z.string().trim().min(1).max(40).default("x-app") });

@@ -28,7 +28,7 @@ Tres metodos:
 
 - `ipago` es el id interno del intento (`pg_...`); `referencia` es su **token publico**: lo que lleva el cliente para
   consultar su pago y subir su comprobante (no se adivina).
-- `metodo`: `transferencia | tarjeta | efectivo`. `banco`: `nequi | breb | bancolombia | daviplata | otro`.
+- `metodo`: `transferencia | tarjeta | efectivo`. `banco`: texto libre (lo declara la app: `nequi`, `breb`... ).
 - `proveedor`: `simulado | wompi | stripe | mercadopago | manual` (`manual` es el interno de la transferencia y del
   efectivo: no hay pasarela, hay una cuenta y un comprobante).
 - `estado`: `creado | pendiente | en_verificacion | aprobado | rechazado | anulado | error | expirado` (**ocho** estados).

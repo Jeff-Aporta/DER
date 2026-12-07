@@ -46,7 +46,7 @@ const mio = await pg.consultaIntento(intento.referencia);
 | `pag_eventos` | `id`, `iapp`, `ipago`, `clase`, `estadoAnterior`, `estado`, `datos` (json), `fhcre` |
 
 - `ipago`: id interno (`pg_...`). `referencia`: token publico (el que lleva el cliente).
-- `metodo`: `transferencia | tarjeta | efectivo`. `banco`: `nequi | breb | bancolombia | daviplata | otro`.
+- `metodo`: `transferencia | tarjeta | efectivo`. `banco`: texto libre (lo declara la app).
 - `proveedor`: `simulado | wompi | stripe | mercadopago | manual`.
 - `estado`: `creado | pendiente | en_verificacion | aprobado | rechazado | anulado | error | expirado` (**ocho**).
 - `medio_pago`, `txn_id`, `fh_pago`, `motivo`: los datos de la transaccion que dio el proveedor (CARD, PSE, NEQUI…; el id

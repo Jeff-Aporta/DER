@@ -23,9 +23,6 @@ import type { FilaCreada, FilaEvento, FilaFechas, FilaId } from "@Jeff-Aporta/DE
 /** Metodos de pago que admite un intento. */
 export const METODOS_PAGO = ["transferencia", "tarjeta", "efectivo"] as const;
 
-/** Bancos y billeteras que el cliente puede marcar en una transferencia. */
-export const BANCOS_PAGO = ["nequi", "breb", "bancolombia", "daviplata", "otro"] as const;
-
 /** Proveedores de pago (adaptadores). `manual` es el interno de la transferencia y del efectivo. */
 export const PROVEEDORES_PAGO = ["simulado", "wompi", "stripe", "mercadopago", "manual"] as const;
 
@@ -108,8 +105,8 @@ export const TRANSICIONES_PAGO: Record<string, readonly string[]> = {
 /** Metodo de pago. */
 export type MetodoPago = (typeof METODOS_PAGO)[number];
 
-/** Banco o billetera de una transferencia. */
-export type BancoPago = (typeof BANCOS_PAGO)[number];
+/** Banco o billetera de una transferencia (lo declara la app: DER no quema el catalogo de bancos). */
+export type BancoPago = string;
 
 /** Nombre de un proveedor de pagos (adaptador). */
 export type NombreProveedor = (typeof PROVEEDORES_PAGO)[number];
@@ -237,7 +234,7 @@ export const ZEmpresaPago = z.strictObject({ nombre: z.string().trim().max(160).
 export const ZClientePago = z.strictObject({ telefono: z.string().trim().max(40).nullable().default(null), nombre: z.string().trim().max(160).nullable().default(null) });
 
 /** Zod del alta de un intento de pago. */
-export const ZIntentoInput = z.strictObject({ itiquete: z.string().trim().min(1).max(40).nullish(), monto: z.number().int().min(0).max(1000000000), moneda: z.string().trim().min(1).max(8).optional(), metodo: z.enum(METODOS_PAGO), banco: z.enum(BANCOS_PAGO).nullish(), proveedor: z.enum(PROVEEDORES_PAGO).optional(), descripcion: z.string().trim().max(500).optional(), items: z.array(ZConceptoPago).max(50).optional(), empresa: ZEmpresaPago.optional(), cliente: ZClientePago.optional(), dinero: ZDineroPago.optional() });
+export const ZIntentoInput = z.strictObject({ itiquete: z.string().trim().min(1).max(40).nullish(), monto: z.number().int().min(0).max(1000000000), moneda: z.string().trim().min(1).max(8).optional(), metodo: z.enum(METODOS_PAGO), banco: z.string().trim().min(1).max(60).nullish(), proveedor: z.enum(PROVEEDORES_PAGO).optional(), descripcion: z.string().trim().max(500).optional(), items: z.array(ZConceptoPago).max(50).optional(), empresa: ZEmpresaPago.optional(), cliente: ZClientePago.optional(), dinero: ZDineroPago.optional() });
 
 /** Zod de la subida del comprobante. */
 export const ZComprobanteInput = z.strictObject({ referencia: z.string().trim().min(1).max(64), comprobante: z.string().trim().min(1).max(200) });

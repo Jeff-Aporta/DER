@@ -29,7 +29,7 @@ async function vozCon(motor?: MotorVoz, guardar?: (d: { bytes: Uint8Array; mime:
   const db = sqliteDatabase(":memory:");
   const plugin = createServer(vozServer, {
     db,
-    cfg: { vidaDias: 30 },
+    cfg: { vidaDias: 30, porDefecto: { motor: "falso", voz: "aiden", perfil: "rapido", idioma: "es", tono: null, activa: true } },
     services: { ...(motor ? { motor } : {}), ...(guardar ? { guardar } : {}) },
   } as never);
   await plugin.seed();

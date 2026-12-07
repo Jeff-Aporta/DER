@@ -27,7 +27,6 @@ import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/sch
 import { type AccionFila, type AccionInput, type AsignarRolesInput, type CrearRolInput, type EditarRolInput, type MatrizRol, type MisPermisos, type PonerMatrizInput, type RolResumen, type UsuarioRolFila, ZAccionInput, ZAsignarRoles, ZCrearRol, ZEditarRol, ZPonerMatriz } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
-export { ACCIONES_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/seed.ts";
 // Las reglas puras viven en `rules.ts` y se consumen por el SERVER (`permisos/server.ts`): el cliente no las necesita.
 
 /** La puerta de las entidades de permisos: no se publican por CRUD (el plugin las sirve por sus rutas). */

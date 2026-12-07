@@ -25,7 +25,7 @@ async function montar(fabrica: () => ReturnType<typeof sqliteDatabase>) {
   const auth = createServer(identityServer, { db, cfg: identityCfg() });
   const rep = crearReportes({
     db,
-    cfg: { tomaMin: 60 },
+    cfg: { tomaMin: 60, rolesAuditor: ["auditor"] },
     services: {
       contexto: (_req: Request, sesion: { id?: string } | null | undefined) => {
         const iusuario = String(sesion?.id ?? "");

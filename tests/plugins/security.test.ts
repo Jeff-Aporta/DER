@@ -13,6 +13,7 @@ import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlit
 import { identityServer, type LoginResult, permisosServer, signJwt } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 import { ADMIN, apiConPlugins, call, identityCfg, login, SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
+import { ACCIONES_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/tests/_semilla.ts";
 
 function controllers(db: Database) {
   const categorias = new ServerController(CategoriaEntity, { db, table: "categorias" }); // pública
@@ -20,7 +21,7 @@ function controllers(db: Database) {
   return [categorias, productos];
 }
 
-const setup = (cfg: Parameters<typeof apiConPlugins>[2] = { identity: { secret: "env:TEST_JWT_SECRET", iterations: 10_000, admin: ADMIN }, permisos: { admins: ["admin"] }, env: { TEST_JWT_SECRET: SECRET } }) => {
+const setup = (cfg: Parameters<typeof apiConPlugins>[2] = { identity: { secret: "env:TEST_JWT_SECRET", iterations: 10_000, admin: ADMIN }, permisos: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA, admins: ["admin"], rolAdmin: "admin" }, env: { TEST_JWT_SECRET: SECRET } }) => {
   const db = sqliteDatabase();
   return apiConPlugins(db, controllers(db), cfg);
 };
@@ -121,7 +122,7 @@ Deno.test("identidad: usuarios con hash PBKDF2+pepper, nunca expuesto ni consult
 });
 
 Deno.test("permisos: la puerta del registro decide con la MISMA matriz que ve el front (aliases y denyByDefault)", async () => {
-  const { router, cerrar } = await setup({ identity: identityCfg(), permisos: { admins: ["admin"], aliases: { "DELETE:/producto/{iproducto}": "productos.borrar" }, denyByDefault: true, accionesExtra: [{ clave: "productos.borrar", grupo: "productos", descripcion: "Borrar productos" }] } });
+  const { router, cerrar } = await setup({ identity: identityCfg(), permisos: { admins: ["admin"], rolAdmin: "admin", aliases: { "DELETE:/producto/{iproducto}": "productos.borrar" }, denyByDefault: true, accionesExtra: [{ clave: "productos.borrar", grupo: "productos", descripcion: "Borrar productos" }] } });
   try {
     const admin = await login(router, "admin", "admin-12345");
     await call(router, "POST", "usuario", { token: admin, body: { iusuario: "ana", password: "ana-clave-123" } });
@@ -162,7 +163,7 @@ Deno.test("hermeticidad: permisos con un sistema de identidad propio del consumi
   try {
     // el consumidor define su propia extracción de sesión: `x-user` → sesión
     registry.secure({ extract: (req) => (req.headers.get("x-user") ? { id: req.headers.get("x-user")! } : null) });
-    const permisos = createServer(permisosServer, { db, cfg: { admins: ["root"] } });
+    const permisos = createServer(permisosServer, { db, cfg: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA, admins: ["root"], rolAdmin: "root" } });
     const router = createRouter(controllers(db), { basePath: "/api", plugins: [permisos] });
     await router.seed();
     const as = (u: string) => ({ headers: { "x-user": u } });
@@ -199,7 +200,7 @@ Deno.test("hermeticidad: identidad con un sistema de permisos propio del consumi
 Deno.test("seguridad: /doc es pública por defecto (contexto para agentes), salvo que se proteja explícitamente", async () => {
   const db = sqliteDatabase();
   const ctrls = [new ServerController(CategoriaEntity, { db, table: "categorias", security }), new ServerController(ProductoEntity, { db, table: "productos", security: { protected: ["post", "doc"] } })];
-  const { router, cerrar } = await apiConPlugins(db, ctrls, { identity: identityCfg(), permisos: { admins: ["admin"] } });
+  const { router, cerrar } = await apiConPlugins(db, ctrls, { identity: identityCfg(), permisos: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA, admins: ["admin"], rolAdmin: "admin" } });
   try {
     const doc = (p: string) => router.fetch(new Request(`http://t/api/${p}`)); // markdown, no JSON
     assertEquals((await doc("categorias/doc")).status, 200);

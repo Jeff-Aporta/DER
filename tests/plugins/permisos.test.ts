@@ -19,13 +19,14 @@ import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlit
 import { identityServer, permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import type { MisPermisos } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import { call, identityCfg, login } from "@Jeff-Aporta/DER/tests/_util.ts";
+import { ACCIONES_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/tests/_semilla.ts";
 
 /** API de prueba con identidad (para las rutas) y el plugin de permisos. */
 async function setup() {
   registry.secure(null);
   const db = sqliteDatabase();
   const auth = createServer(identityServer, { db, cfg: identityCfg() });
-  const permisos = createServer(permisosServer, { db, cfg: {} }) as ServerPlugin & Record<string, any>;
+  const permisos = createServer(permisosServer, { db, cfg: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA } }) as ServerPlugin & Record<string, any>;
   const router = createRouter([], { basePath: "/api", plugins: [auth, permisos] });
   await router.seed();
   // la duena de la empresa (actor de las pruebas de administracion)
@@ -277,7 +278,7 @@ Deno.test("P-RBAC-10 convive con las tablas del plugin viejo permissions (base r
     await sql`create table permisos_acciones (irol text, iaccion text, valor text, primary key (irol, iaccion))`.execute(db.kysely);
     await sql`create table permisos_roles (irol text primary key, igrupo text not null, nombre text, bactivo integer)`.execute(db.kysely);
     const auth = createServer(identityServer, { db, cfg: identityCfg() });
-    const permisos = createServer(permisosServer, { db, cfg: {} }) as ServerPlugin & Record<string, any>;
+    const permisos = createServer(permisosServer, { db, cfg: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA } }) as ServerPlugin & Record<string, any>;
     const router = createRouter([], { basePath: "/api", plugins: [auth, permisos] });
     await router.seed(); // antes: "la pk clave no existe en la tabla" y el API no arrancaba
     assertEquals((await permisos["catalogo"]()).length > 0, true);

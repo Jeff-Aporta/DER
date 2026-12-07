@@ -14,6 +14,7 @@ import type { App, AppPublica } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/server.ts";
 import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/server.ts";
 import { call, identityCfg, login } from "@Jeff-Aporta/DER/tests/_util.ts";
+import { ACCIONES_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/tests/_semilla.ts";
 
 /** Una entidad de datos con `iapp` (como las de catalogo o pagos) para probar la purga en cascada. */
 const entidadDatos = defineEntity({
@@ -76,7 +77,7 @@ async function montarConPermisos() {
   registry.secure(null);
   const db = sqliteDatabase();
   const auth = createServer(identityServer, { db, cfg: identityCfg() });
-  const permisos = createServer(permisosServer, { db, cfg: { admins: ["admin"], asignaciones: [{ iusuario: "admin", roles: ["root"] }] } });
+  const permisos = createServer(permisosServer, { db, cfg: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA, admins: ["admin"], rolAdmin: "admin", asignaciones: [{ iusuario: "admin", roles: ["root"] }] } });
   const apps = crearApps({ db, cfg: {} });
   const router = createRouter([], { basePath: "/api", plugins: [auth, permisos, apps] });
   await router.seed();
@@ -183,8 +184,9 @@ Deno.test("apps: alta (el iapp se deduce del nombre), cambio y conflicto de iapp
   assert(app.fhcre, "pone la fecha de creacion");
   const repetido = await call(router, "POST", "apps", { body: { iapp: "rio-go-24", nombre: "Otro", modo: "tienda" }, headers: como("ana", "acme") });
   assertEquals(repetido.status, 409, "el iapp es unico");
-  const modoMalo = await call(router, "POST", "apps", { body: { nombre: "Zapateria", modo: "zapato" }, headers: como("ana", "acme") });
-  assertEquals(modoMalo.status, 400, "el modo es uno de los cinco");
+  // el modo es dato de la app (cada una declara los suyos): solo se valida que no venga vacio
+  const modoMalo = await call(router, "POST", "apps", { body: { nombre: "Zapateria", modo: "" }, headers: como("ana", "acme") });
+  assertEquals(modoMalo.status, 400, "el modo no puede venir vacio");
   const cambio = await call(router, "PUT", "apps/rio-go-24", { body: { nombre: "Rio Go 24 SAS", modo: "tienda", bdemo: true }, headers: como("ana", "acme") });
   assertEquals(cambio.status, 200, JSON.stringify(cambio.data));
   assertEquals((cambio.data as App).nombre, "Rio Go 24 SAS");

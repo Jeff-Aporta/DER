@@ -57,12 +57,21 @@ function rolDe(ctx: ServerCtx): string {
   return typeof rol === "string" ? rol : "";
 }
 
-/** ¿Puede este bot tocar el mensaje de otro? (el autor del mensaje, el autor del estudio o un admin). */
-function puedeEditar(ctx: ServerCtx, autor: string): boolean {
+/**
+ * ¿Puede este bot tocar el mensaje de otro? (el autor del mensaje o un bot cuyo rol esta en `cfg.rolesEditor`).
+ * Los roles los declara el consumidor: DER no quema ningun nombre de rol.
+ */
+function puedeEditar(ctx: ServerCtx, autor: string, rolesEditor: readonly string[]): boolean {
   const bot = botDe(ctx);
   if (bot === autor) return true;
-  const rol = rolDe(ctx).toLowerCase();
-  return rol === "autor" || rol === "admin" || rol === "administrador";
+  return rolesEditor.includes(rolDe(ctx).toLowerCase());
+}
+
+/** Los roles que pueden tocar el mensaje de otro (del `cfg`, en minusculas). */
+function rolesEditorDe(p: ServerPlugin): string[] {
+  const lista = p.cfg["rolesEditor"];
+  if (!Array.isArray(lista)) return [];
+  return lista.filter((r): r is string => typeof r === "string").map((r) => r.toLowerCase());
 }
 
 /**
@@ -416,7 +425,7 @@ export const canalVpsServer: ServerPluginDef = Obj.insert(canalVpsPlugin, {
         const ctrl = this.controllers["mensajes"]!;
         const actual = await ctrl.get(ctrl.pojo({ idmensaje: id }), { include: {} }) as Mensaje | null;
         if (!actual) throw new NotFoundError("El mensaje no existe");
-        if (!puedeEditar(ctx, String(actual.autor))) {
+        if (!puedeEditar(ctx, String(actual.autor), rolesEditorDe(this))) {
           throw new HttpError(403, "Solo el autor del mensaje puede editarlo");
         }
         if (entrada.texto === undefined && entrada.tipo === undefined) {
@@ -447,7 +456,7 @@ export const canalVpsServer: ServerPluginDef = Obj.insert(canalVpsPlugin, {
         const ctrl = this.controllers["mensajes"]!;
         const actual = await ctrl.get(ctrl.pojo({ idmensaje: id }), { include: {} }) as Mensaje | null;
         if (!actual) throw new NotFoundError("El mensaje no existe");
-        if (!puedeEditar(ctx, String(actual.autor))) {
+        if (!puedeEditar(ctx, String(actual.autor), rolesEditorDe(this))) {
           throw new HttpError(403, "Solo el autor del mensaje puede darlo de baja");
         }
         const mensaje = await ctrl.put(

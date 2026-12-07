@@ -94,7 +94,7 @@ Todos los plugins y APIs piden roles POR NOMBRE de este catálogo (nadie inventa
 | `admin` | administra la empresa o la app | usuarios, roles, configuración, baja de datos de SU ámbito |
 | `auditor` | revisa y manda a solucionar | lee todo su ámbito, reporta, crea reportes/observaciones y SOLICITA solución (errores, reportes); no escribe datos de negocio |
 
-Roles específicos que declaran los plugins (siempre además de los tres anteriores): CRM `propietario` (dueño de la empresa; nunca queda una sin uno), `agente` (atiende contactos y chats) y `lector` (solo lee); el resto de plugins declara los suyos en su skill. Reglas: un rol nunca asigna ni toca uno mayor al suyo; `root` > `admin` > resto; `auditor` es transversal (no sube ni baja en la escala). Las constantes están en `ROLES_DER` (`id-permisos/schemas.ts`) y `cfg.rolesAuditor` de `reportes` usa `["root", "auditor", "admin", "propietario"]` por defecto.
+Roles específicos que declaran los plugins (siempre además de los tres anteriores): CRM `propietario` (dueño de la empresa; nunca queda una sin uno), `agente` (atiende contactos y chats) y `lector` (solo lee); el resto de plugins declara los suyos en su skill. Reglas: un rol nunca asigna ni toca uno mayor al suyo; `root` > `admin` > resto; `auditor` es transversal (no sube ni baja en la escala). **DER no define ninguno de esos nombres** (no hay constantes de roles en la libreria): cada app declara los suyos y los siembra (`cfg.acciones` y `cfg.roles` de `permisos`); `cfg.rolesAuditor` de `reportes` sin valor por defecto (los declara la app).
 
 ## El plugin de permisos (uno solo)
 
