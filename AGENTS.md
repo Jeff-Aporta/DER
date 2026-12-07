@@ -17,14 +17,14 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 ## Runbooks
 
 - [README](agents/runbooks/README.md) — Los runbooks (el CÓMO)
-- [vista-protegida](agents/runbooks/vista-protegida.md) — Registrar una vista protegida en una API sobre DER
 - [docs-centralizadas](agents/runbooks/docs-centralizadas.md) — Centralizar la documentación de un repo en docs/ con un único visor HTML, wikilinks, frontmatter Obsidian y diagramas ER por módulo, sin dejar visores ni hojas dentro de src/.
+- [vista-protegida](agents/runbooks/vista-protegida.md) — Registrar una vista protegida en una API sobre DER
 
 ## Especificaciones
 
 - [FOUNDATION](agents/specs/FOUNDATION.md) — FOUNDATION — Specs fundación de DER
-- [VISTAS-TEMPLATE-ROLES-JWT](agents/specs/VISTAS-TEMPLATE-ROLES-JWT.md) — Vistas ISWC por template, roles globales/por app y JWT 48 h
 - [README](agents/specs/README.md) — Las specs (el QUÉ)
+- [VISTAS-TEMPLATE-ROLES-JWT](agents/specs/VISTAS-TEMPLATE-ROLES-JWT.md) — Origen: el modal "Administradores" del panel 4399 es demasiado complejo (lista todos los admins). El autor
 - [W2H](agents/specs/W2H.md) — W2H — Cómo mantener las specs fundación (What → How)
 - [10-objetos](agents/specs/foundation/10-objetos.md) — "10 — Objetos: schemas, POJOs, Zod, registro, entidades, query, diagramas"
 - [20-controllers](agents/specs/foundation/20-controllers.md) — "20 — Controllers: base común y client fetch"
@@ -42,6 +42,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [atencion](agents/skills/atencion.md) — "Skill: atencion"
 - [calificaciones](agents/skills/calificaciones.md) — "Skill: calificaciones"
 - [canal](agents/skills/canal.md) — "Skill: canal de bots"
+- [capacidades](agents/skills/capacidades.md) — Catálogo (`ZCapacidad`, `src/00-common/schemas.ts`): `sesion`, `permisos`, `contexto`, `identidad`, `almacen`, `notificar`, `auditoria`. El tipo de cada proveed
 - [cdn](agents/skills/cdn.md) — "Skill: cdn (compartir carpetas por HTTP)"
 - [consumo-cdn](agents/skills/consumo-cdn.md) — "Skill: consumir DER por CDN con Deno"
 - [contratos](agents/skills/contratos.md) — "Skill: contratos (el contrato homogéneo que sirve el servidor)"
@@ -50,7 +51,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [errores](agents/skills/errores.md) — "Skill: errores (reportes atendidos por agentes)"
 - [estilo](agents/skills/estilo.md) — "Skill: estilo y reglas para modificar DER"
 - [identity](agents/skills/identity.md) — "Skill: entidad usuarios (plugin de identidad)"
-- [mcp](agents/skills/mcp.md) — "Skill: MCP (Model Context Protocol) — el API de DER publicado como herramientas de un modelo"
+- [mcp](agents/skills/mcp.md) — "Skill: MCP (Model Context Protocol)"
 - [mensajes](agents/skills/mensajes.md) — "Skill: mensajes"
 - [notificaciones](agents/skills/notificaciones.md) — "Skill: notificaciones"
 - [objetos](agents/skills/objetos.md) — "Skill: objetos (schemas, POJOs, registro, secuencias, query)"
@@ -58,12 +59,11 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [penalizaciones](agents/skills/penalizaciones.md) — "Skill: penalizaciones"
 - [permisos](agents/skills/permisos.md) — "Skill: permisos (RBAC: roles, acciones y matriz en la base)"
 - [plugins](agents/skills/plugins.md) — "Skill: plugins JSON (createClient / createServer, paths, puertas)"
-- [capacidades](agents/skills/capacidades.md) — "Skill: capacidades declarativas (requiere / usa / ofrece)"
 - [public-controllers](agents/skills/public-controllers.md) — "Skill: public-controllers (los controllers de cliente los sirve el servidor)"
-- [roles](agents/skills/roles.md) — "Skill: roles (globales y por app)"
 - [rag](agents/skills/rag.md) — "Skill: rag (el índice compartido de recuperación)"
 - [reacciones](agents/skills/reacciones.md) — "Skill: reacciones"
 - [reportes](agents/skills/reportes.md) — "Skill: reportes"
+- [roles](agents/skills/roles.md) — "Skill: roles (globales y por app)"
 - [servidor](agents/skills/servidor.md) — "Skill: servidor (motores, seed, propagación, router, hosts)"
 - [tks](agents/skills/tks.md) — "Skill: tiquetes (tks) — EL tiquete transversal"
 - [url](agents/skills/url.md) — "Skill: url (el acortador de URLs)"
@@ -99,7 +99,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [070-Tks](docs/050-Plugins/070-Tks.md) — Tiquetes: EL tiquete transversal (tablero + negocio)
 - [080-Mensajes](docs/050-Plugins/080-Mensajes.md) — Mensajes: el hilo que cualquier entidad puede tener
 - [090-Calificaciones-y-reacciones](docs/050-Plugins/090-Calificaciones-y-reacciones.md) — Calificaciones y reacciones: el voto sobre cualquier entidad
-- [100-Canal](docs/050-Plugins/100-Canal.md) — Canal de bots: mensajes, reacciones y adjuntos
+- [100-Canal](docs/050-Plugins/100-Canal.md) — Canal de bots: la entrada (ahora en deno-utils)
 - [110-Notificaciones](docs/050-Plugins/110-Notificaciones.md) — Notificaciones: la campana con contador
 - [140-Atencion](docs/050-Plugins/140-Atencion.md) — Atención omnicanal: WhatsApp y Telegram con modo entrenamiento y calificación
 - [150-Reportes](docs/050-Plugins/150-Reportes.md) — Reportes: observaciones de auditoría sobre cualquier entidad
@@ -112,14 +112,12 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [240-URL](docs/050-Plugins/240-URL.md) — Acortador de URLs
 - [250-RAG](docs/050-Plugins/250-RAG.md) — RAG (índice compartido de recuperación)
 - [260-Vistas-roles-y-JWT](docs/050-Plugins/260-Vistas-roles-y-JWT.md) — Vistas por plantilla, roles globales y por app, y JWT de 48 h
-- [270-Public-controllers](docs/050-Plugins/270-Public-controllers.md) — Public-controllers: el endpoint único que sirve los controllers de cliente que DER genera (núcleo + un módulo por plugin)
+- [270-Public-controllers](docs/050-Plugins/270-Public-controllers.md) — "Public-controllers: los controllers de cliente que sirve el servidor"
 - [bitacora-b](docs/050-Plugins/bitacora-b.md) — Bitácora del refactor: sección B (inventario, consolidación, desaturación) + C, E y F
 - [bitacora-h](docs/050-Plugins/bitacora-h.md) — Bitácora del refactor: sección H (RAG compartido, prefijos de tipo y enlaces de un solo uso)
 - [briefs](docs/050-Plugins/briefs.md) — Briefs: qué absorbe cada app cuando un plugin sale de DER
 - [com-atencion](docs/050-Plugins/com-atencion.md) — Atención omnicanal · plugin de DER
 - [com-calificaciones](docs/050-Plugins/com-calificaciones.md) — Calificaciones · plugin de DER
-- [com-canal-vps](docs/050-Plugins/com-canal-vps.md) — Canal del VPS · plugin de DER
-- [com-canal](docs/050-Plugins/com-canal.md) — Canal de bots · plugin de DER
 - [com-mensajes](docs/050-Plugins/com-mensajes.md) — Mensajes · plugin de DER
 - [com-notificaciones](docs/050-Plugins/com-notificaciones.md) — Notificaciones · plugin de DER
 - [com-reacciones](docs/050-Plugins/com-reacciones.md) — Reacciones · plugin de DER
@@ -140,10 +138,11 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [pines](docs/050-Plugins/pines.md) — Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir
 - [sis-apps](docs/050-Plugins/sis-apps.md) — Apps · plugin de DER
 - [sis-mcp](docs/050-Plugins/sis-mcp.md) — MCP (Model Context Protocol) · plugin de DER
-- [sis-voz](docs/050-Plugins/sis-voz.md) — Voz · plugin de DER
 - [sis-vistas](docs/050-Plugins/sis-vistas.md) — Vistas por plantilla · plugin de DER
+- [sis-voz](docs/050-Plugins/sis-voz.md) — Voz · plugin de DER
 - [sis-websocket](docs/050-Plugins/sis-websocket.md) — WebSocket · plugin de DER
 - [README](docs/README.md) — DER · Punto de entrada
+- [auditoria-linea-base](docs/auditoria-linea-base.md) — Auditoría DER · línea base
 - [productos-faq](labs/examples/docs/productos-faq.md) — - **¿Por qué `list()` no trae la categoría?** `list()` es aplanado; usa `query({ include: { categoria: true } })`.
 - [productos](labs/examples/docs/productos.md) — Catálogo de productos vendibles. Cada producto pertenece (opcionalmente) a una categoría.
 - [README](labs/megaretail/README.md) — MegaRetail Global S.A. — laboratorio DER

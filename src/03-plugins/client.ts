@@ -19,7 +19,6 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/in
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-canal/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/index.ts";
@@ -51,7 +50,6 @@ export { notificacionesPlugin as notificaciones } from "@Jeff-Aporta/DER/src/03-
 export { mensajesPlugin as mensajes } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/index.ts";
 export { reaccionesPlugin as reacciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/index.ts";
 export { calificacionesPlugin as calificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/index.ts";
-export { canalPlugin as canal } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-canal/index.ts";
 export { archivosPlugin as archivos } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
 export { cdnPlugin as cdn } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
 export { urlPlugin as url } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/index.ts";

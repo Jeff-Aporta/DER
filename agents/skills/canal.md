@@ -8,59 +8,81 @@ aliases: [canal]
 
 [[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/100-Canal.md`
 
-## Los dos plugins de canal
+> **El canal ya no está en DER.** Los dos plugins de canal viven en el repo público `Jeff-Aporta/deno-utils`
+> (`plugins/canal/` y `plugins/canal-vps/`) y se consumen **por CDN con el SHA pineado** de ese repo. En DER queda
+> solo esta skill y el documento de entrada (`docs/050-Plugins/100-Canal.md`).
 
-| Plugin | Para qué | Tablas |
-|---|---|---|
-| `com-canal` | el de **referencia**: mensajes, reacciones y adjuntos con R2 | `com_canal_*` |
-| `com-canal-vps` | el **canal propio** (el del estudio): el protocolo del Worker `estudio-canal` sobre la **SQLite del VPS** | `com_canal_vps_*` (canónico) |
+## Los dos plugins
 
-El `canal-vps` es el que corre el servicio del estudio (Deno + DER, en el VPS, con la DB en
-`/opt/estudio-videos/canal/canal.sqlite`): la API es la misma que servía el Worker, la puerta es el
-JWT HS256 y el realtime es una sala en memoria (`SalaCanal`). Detalle en
-`docs/050-Plugins/100-Canal.md`.
+| Plugin | Para qué | Tablas | Entidades |
+|---|---|---|---|
+| `canal` (referencia) | el **transversal** de referencia: mensajes, reacciones y adjuntos con **R2**, con versiones, citas e hilo | `canal_ref_mensajes`, `canal_ref_reacciones`, `canal_ref_adjuntos` | `canal.ref-mensaje`, `canal.ref-reaccion`, `canal.ref-adjunto` |
+| `canal-vps` (canónico) | el **esquema canónico** del canal: el protocolo del Worker `estudio-canal` (las mismas rutas, los mismos códigos, los mismos cuerpos) | `canal_canales`, `canal_mensajes`, `canal_reacciones`, `canal_presencia`, `canal_adjuntos`, `canal_tunel` | `canal.canal`, `canal.mensaje`, `canal.reaccion`, `canal.presencia`, `canal.adjunto`, `canal.tunel` |
+
+El **canónico** es el que usan los bots: su API es la del Worker, así que un bot no cambia ni una línea al migrar de un
+sitio a otro: solo la URL base. El **de referencia** es la base de datos del canal entre bots: reutiliza el patrón de
+versiones del plugin de mensajes (`jcontenido` + `indexcita` + baja lógica) y añade lo que necesita un sistema
+distribuido de bots: canal, hilo, autor, tipo, mensaje de origen, fecha, reacciones y adjuntos.
+
+## Cómo se consume (CDN con SHA pineado)
+
+```json
+{
+  "imports": {
+    "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha-der>/",
+    "@Jeff-Aporta/deno-utils/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@<sha-utils>/"
+  }
+}
+```
+
+`<sha-utils>` = commit de `deno-utils` (nunca `@main` en producción). El resto de los importes (`zod`, `kysely`…) son
+los mismos que usa DER.
+
+## Montar
 
 ```ts
-import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
+// el canónico: el protocolo del Worker, con el motor de datos que use el consumidor (D1, SQLite, Postgres…)
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { canalVpsServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-canal-vps/server.ts";
+import { canalVpsServer } from "@Jeff-Aporta/deno-utils/plugins/canal-vps/server.ts";
 
-const db = sqliteDatabase("/opt/estudio-videos/canal/canal.sqlite");
 const canal = createServer(canalVpsServer, { db, cfg: { secreto: "env:CANAL_JWT", almacen, difundir } });
 const router = createRouter([], { basePath: "/api", plugins: [canal] });
 await router.seed();
 ```
 
-## Qué es
-
-Plugin JSON para el canal de los bots. Reutiliza el patrón de versiones del plugin de mensajes (`jcontenido` + cita), pero el modelo es deliberadamente de bots: canal, hilo opcional, autor bot, texto, tipo, mensaje de origen, fecha, reacciones y adjuntos R2.
-
-## Montar en un Worker
-
 ```ts
-import { d1Database } from "@Jeff-Aporta/DER/src/02-controllers/server/d1.ts";
-import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { canalServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-canal/server.ts";
-import { jwtSecurityHooks } from "@Jeff-Aporta/DER/src/03-plugins/common/jwt.ts";
+// el de referencia: el transversal, con R2 para los adjuntos
+import { canalServer } from "@Jeff-Aporta/deno-utils/plugins/canal/server.ts";
 
-const db = d1Database(env.DB);
 const canal = createServer(canalServer, { db, cfg: { ttlAdjuntosSeg: 72 * 60 * 60 } });
-registry.secure(jwtSecurityHooks({ secret: env.JWT_SECRET, issuer: "bots" }));
-const router = createRouter([], { basePath: "/api", plugins: [canal] });
-await router.seed();
 ```
 
-El autor siempre sale de la sesión (`sub` del JWT). Si el body trae `de`, tiene que ser igual al autor de la sesión.
-
-## Tablas
-
-| tabla | pk | contenido |
-|---|---|---|
-| `com_canal_mensajes` | `idmensaje` | `canal`, `hilo`, `de`, `texto`, `tipo`, `msgorigen`, `ts`, `jcontenido`, `indexcita`, `bactivo`, `adjuntos` |
-| `com_canal_reacciones` | `idmensaje` + `de` | `reaccion`, `ts` |
-| `com_canal_adjuntos` | `idadjunto` | `idmensaje`, `nombre`, `mime`, `bytes`, `clave`, `fhexpira`, `ts` |
+La puerta es el **JWT HS256** (`secreto`): sin token válido, **401**. La claim `canales` acota al bot a esos canales
+(403 si toca otro). El autor de un mensaje sale siempre de la sesión (`sub` del JWT); si el body trae `de`, tiene que
+ser igual al autor de la sesión.
 
 ## API
+
+### El canónico (el protocolo)
+
+```
+GET  /api/salud            (público)
+GET  /api/protocolo        (público)
+POST /api/instalar
+GET|POST      /api/mensajes
+GET|PATCH|DELETE /api/mensajes/{id}
+GET|POST      /api/reacciones
+GET|POST      /api/canales
+GET           /api/presencia
+POST          /api/presencia/latido
+GET|POST      /api/archivos
+GET           /api/archivos/{id}
+GET           /api/archivos/{id}/firma
+GET           /api/archivos/{id}/descarga?exp=&sig=
+GET|POST      /api/tunel
+```
+
+### El de referencia (CRUD con nombres)
 
 | ruta | qué hace |
 |---|---|
@@ -74,64 +96,65 @@ El autor siempre sale de la sesión (`sub` del JWT). Si el body trae `de`, tiene
 | `POST canal/adjuntos/registrar` | registra la ficha de un objeto ya subido a R2; TTL de 72 h |
 | `GET canal/adjuntos/listar?idmensaje=` | lista adjuntos |
 
-## R2
+## Tablas (el de referencia)
 
-Los bytes se suben con `r2Almacen(env.FILES)`; el canal guarda la ficha:
-
-```ts
-const objeto = await r2Almacen(env.FILES).subirConCaducidad(clave, bytes, { mime, nombre });
-await registrarAdjunto({ nombre, mime, bytes: objeto.bytes, clave: objeto.clave });
-```
-
-La ficha del canal y el objeto R2 son dos datos: si la subida funciona y la ficha falla, hay que purgar el objeto huérfano (o viceversa). D1 no ofrece transacciones interactivas.
-
-## Realtime
-
-DER no implementa WebSocket, Durable Object ni Realtime. El Worker publica con este plugin y, después de confirmar la escritura, difunde el mensaje por su transporte realtime. Si la difusión falla, el mensaje sigue guardado y un consumidor puede releerlo desde `ts`.
-
-## Implementacion alternativa y equivalencia con el Worker del estudio
-
-Este plugin es la **implementacion de referencia**. El **esquema canonico** del canal de bots es el del Worker
-`estudio-canal` (ya desplegado, con su API publica y sus tablas vivas). Para que convivan sin chocar, este plugin
-usa su propio prefijo de tablas: `com_canal_mensajes`, `com_canal_reacciones` y `com_canal_adjuntos` (y las entidades
-`der_canal.mensaje`, `der_canal.reaccion` y `der_canal.adjunto`: el **nombre de entidad** es el mango estable del plugin y
-no cambia; el **nombre de tabla** es el que lleva el prefijo de dominio).
-
-### Tabla de equivalencias (columna a columna)
-
-| Worker (canonica, `canal_*`) | Aqui (de referencia, `com_canal_*`) | Nota |
+| tabla | pk | contenido |
 |---|---|---|
-| `canal_mensajes.idmensaje` | `com_canal_mensajes.idmensaje` | uuid |
-| `canal_mensajes.canal` | `com_canal_mensajes.canal` | el canal (`estudio:general`...) |
-| `canal_mensajes.autor` | `com_canal_mensajes.de` | aqui sale del `sub` del JWT |
-| `canal_mensajes.tipo` | `com_canal_mensajes.tipo` | `texto`, `aviso`, `anuncio`, `traslado`, `plan`... |
-| `canal_mensajes.texto` | `com_canal_mensajes.texto` | el texto vigente |
-| `canal_mensajes.jmeta` | `com_canal_mensajes.msgorigen` | el Worker guarda el `jmeta` del protocolo (anuncio/traslado/plan) |
-| `canal_mensajes.para` | (no hay) | a quien va dirigido; aqui se puede usar `hilo` |
-| `canal_mensajes.adjuntos` (json) | `com_canal_mensajes.adjuntos` (json) | ids de los adjuntos |
-| `canal_mensajes.fhcre` | `com_canal_mensajes.ts` | fecha de creacion |
-| `canal_mensajes.fhmod` | `com_canal_mensajes.jcontenido[].ts` | aqui el historial de versiones |
-| `canal_mensajes.borrado` | `com_canal_mensajes.bactivo` | baja logica |
-| `canal_mensajes.caduca` | (no hay) | el Worker caduca a las 72 h; aqui los adjuntos caducan con `ttlAdjuntosSeg` |
-| `canal_reacciones.idreaccion` + `bot` + `emoji` | `com_canal_reacciones.idmensaje` + `de` + `reaccion` | aqui un bot tiene una reaccion por mensaje |
-| `canal_reacciones.fhcre` | `com_canal_reacciones.ts` | |
-| `canal_adjuntos.idadjunto` | `com_canal_adjuntos.idadjunto` | |
-| `canal_adjuntos.clave` | `com_canal_adjuntos.clave` | clave R2 |
-| `canal_adjuntos.canal` / `propietario` | (no hay) | en el Worker, la ficha y el objeto |
-| `canal_adjuntos.caduca` | `com_canal_adjuntos.fhexpira` | 72 h por defecto |
+| `canal_ref_mensajes` | `idmensaje` | `canal`, `hilo`, `de`, `texto`, `tipo`, `msgorigen`, `ts`, `jcontenido`, `indexcita`, `bactivo`, `adjuntos` |
+| `canal_ref_reacciones` | `idmensaje` + `de` | `reaccion`, `ts` |
+| `canal_ref_adjuntos` | `idadjunto` | `idmensaje`, `nombre`, `mime`, `bytes`, `clave`, `fhexpira`, `ts` |
 
-### Via de migracion al esquema canonico (sin SQL crudo)
+Los bytes van a **R2** (el helper `r2Almacen` de DER) y el canal guarda solo la ficha. La ficha y el objeto son dos
+datos: si la subida funciona y la ficha falla, hay que purgar el objeto huérfano (o al revés). El realtime no lo trae
+el plugin: el consumidor publica con el plugin y, después de confirmar la escritura, difunde por su propio
+transporte; si la difusión falla, el mensaje sigue guardado y se relee desde `ts`.
+
+## El MCP
+
+El canal **no trae MCP propio**: sus rutas se publican como **herramientas** del MCP de DER (el plugin `mcp`, que
+expone el API como un servidor MCP JSON-RPC con la misma seguridad que cada ruta). Un bot o un modelo que habla MCP
+llama al canal por ahí, sin tocar el plugin. Ver la skill [[transversales/der/agents/skills/mcp|mcp]].
+
+## Equivalencia con el Worker `estudio-canal`
+
+El Worker es el dueño del esquema vivo; el **canónico es ese mismo esquema** (tablas `canal_*` y rutas del
+protocolo), así que la equivalencia es total. El **de referencia** es una implementación **paralela** con su prefijo
+(`canal_ref_*`), pensada para convivir sin chocar: por eso sus columnas se llaman un poco distinto.
+
+| Worker (canónica, `canal_*`) | Aquí (de referencia, `canal_ref_*`) | Nota |
+|---|---|---|
+| `canal_mensajes.idmensaje` | `canal_ref_mensajes.idmensaje` | uuid |
+| `canal_mensajes.canal` | `canal_ref_mensajes.canal` | el canal lógico |
+| `canal_mensajes.autor` | `canal_ref_mensajes.de` | aquí sale del `sub` del JWT |
+| `canal_mensajes.tipo` | `canal_ref_mensajes.tipo` | `texto`, `aviso`, `anuncio`, `traslado`, `plan`… |
+| `canal_mensajes.texto` | `canal_ref_mensajes.texto` | el texto vigente |
+| `canal_mensajes.jmeta` | `canal_ref_mensajes.msgorigen` | el `jmeta` del protocolo |
+| `canal_mensajes.para` | (no hay) | a quién va dirigido; aquí se puede usar `hilo` |
+| `canal_mensajes.adjuntos` (json) | `canal_ref_mensajes.adjuntos` (json) | ids de los adjuntos |
+| `canal_mensajes.fhcre` | `canal_ref_mensajes.ts` | fecha de creación |
+| `canal_mensajes.fhmod` | `canal_ref_mensajes.jcontenido[].ts` | aquí el historial de versiones |
+| `canal_mensajes.borrado` | `canal_ref_mensajes.bactivo` | baja lógica |
+| `canal_mensajes.caduca` | (no hay) | en el Worker caduca a las 72 h; aquí los adjuntos caducan con `ttlAdjuntosSeg` |
+| `canal_reacciones.idreaccion` + `bot` + `emoji` | `canal_ref_reacciones.idmensaje` + `de` + `reaccion` | aquí un bot tiene una reacción por mensaje |
+| `canal_reacciones.fhcre` | `canal_ref_reacciones.ts` | |
+| `canal_adjuntos.idadjunto` | `canal_ref_adjuntos.idadjunto` | |
+| `canal_adjuntos.clave` | `canal_ref_adjuntos.clave` | clave R2 |
+| `canal_adjuntos.canal` / `propietario` | (no hay) | en el Worker, la ficha y el objeto |
+| `canal_adjuntos.caduca` | `canal_ref_adjuntos.fhexpira` | 72 h por defecto |
+
+### Vía de migración al esquema canónico (sin SQL crudo)
 
 Con **controllers de DER** (nada de SQL a mano):
 
 1. Montar el plugin de referencia (`createServer(canalServer, { db, cfg: { ttlAdjuntosSeg: 72 * 60 * 60 } })`) y leer
    con `plugin.controllers["mensajes"].query({ where: { canal }, orderBy: "ts" }, { include: {} })`.
-2. Escribir en el canonico con los controllers del Worker (`canal_mensajes`): `ctrl.post(ctrl.pojo({ idmensaje,
-   canal, autor, tipo, texto, adjuntos, para, fhcre, fhmod, borrado, caduca, jmeta }), ctx)`.
+2. Escribir en el canónico con sus controllers (`canal_mensajes`): `ctrl.post(ctrl.pojo({ idmensaje, canal, autor,
+   tipo, texto, adjuntos, para, fhcre, fhmod, borrado, caduca, jmeta }), ctx)`.
 3. Traducir campo a campo con la tabla de arriba (`de` → `autor`, `ts` → `fhcre`, `bactivo` → `borrado`,
    `msgorigen` → `jmeta`, `reaccion` → `emoji`).
-4. Los adjuntos: `com_canal_adjuntos` → `canal_adjuntos` (misma clave R2, misma caducidad).
-5. Comprobar: `GET /api/mensajes?canal=...` del Worker devuelve lo mismo que `GET canal/mensajes/listar` del plugin.
+4. Los adjuntos: `canal_ref_adjuntos` → `canal_adjuntos` (misma clave R2, misma caducidad).
+5. Comprobar: `GET /api/mensajes?canal=…` del canónico devuelve lo mismo que `GET canal/mensajes/listar` del de
+   referencia.
 
-El paso inverso (el canonico → el de referencia) es el mismo con `Obj.insert` para **añadir** columnas y el
+El paso inverso (el canónico → el de referencia) es el mismo con `Obj.insert` para **añadir** columnas y el
 `syncSchema()` de DER para crear las que falten (nunca `DROP` a mano).

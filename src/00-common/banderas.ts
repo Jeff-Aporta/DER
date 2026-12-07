@@ -50,6 +50,8 @@ export const security = true;
 export const pks = true;
 /** La columna es obligatoria: el schema lo traduce a `nullable: false` (`requerido` + `nullable: true` es error). */
 export const requerido = true;
+/** La columna es obligatoria (forma nueva: las columnas son nulas por defecto). */
+export const nonNullable = true;
 /** El router responde al preflight CORS y pone las cabeceras en cada respuesta. */
 export const cors = true;
 /** El router devuelve el mensaje del error interno (500) en vez de «Error interno». */

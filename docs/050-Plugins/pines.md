@@ -19,6 +19,10 @@ refactor necesita para subir al SHA nuevo.
 
 ## La tabla
 
+> **El canal ya no está en DER**: los plugins `canal` (referencia) y `canal-vps` (canónico) se mudaron al repo público
+> `Jeff-Aporta/deno-utils`. El consumidor del canal fija **además** el SHA de ese repo en su import map
+> (`https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@<sha>/`) y sus tablas quedan `canal_ref_*` y `canal_*`.
+
 | Consumidor | SHA de DER que tiene quemado | Qué usa de DER | Qué refactor necesita para subir |
 |---|---|---|---|
 | `crm/api-crm` | `2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1` | `src/03-plugins/index.ts` (152 imports), `src/03-plugins/common/` (66), `pag-pagos` (6), `contratos` (3), `websocket` (3), `dat-archivos` (1), `dat-embeddings` (1), `sis-apps` (1) | **el más grande**: (a) absorber el plugin `crm` (que salió de DER) en su repo; (b) `src/tiquetes.ts` (el que envuelve `tiquetesServer`) pasa a `ops-tks`: las rutas `/api/tiquetes…` → `/api/tks…`, `crearTiquete` → `crearTk`, `detalleTiquete` → `detalleTk`, `comentarTiquete` → `comentarTk`, y la tabla `tiquetes` → `ops_tks`; (c) el `POST tiquetes/{id}/comentar` (que el front espera con `{evento}`) ahora devuelve `{evento}` en `POST tks/{id}/comentario`; (d) `permisos` (la variable `rbac`) gana la puerta del registro: `rbac["puede"]`, `rbac["ponerRoles"]`, `rbac["rolesDe"]`, `rbac["matriz"]` siguen, pero el rol `propietario` pasa a **`root`**; (e) imports por las carpetas nuevas (`03-plugins/common` no cambia, pero `pagos` → `pag-pagos`, `contratos` → `02-controllers/contratos`, `websocket` → `sis-websocket`, `apps` → `sis-apps`, `archivos` → `dat-archivos`, `embeddings` → `dat-embeddings`); (f) `contratos` ahora sale del barrel de plugins: `import { clienteContratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/index.ts"` |

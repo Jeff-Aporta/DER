@@ -28,12 +28,16 @@ export function sequenceOf(name: string, c: ColumnDef): (SequenceDef & { base: n
   return { ...def, base, as };
 }
 
-/** Columnas resueltas: la que marca `requerido` queda como `nullable: false`; `requerido` junto a `nullable: true` es error. */
+/**
+ * Columnas resueltas: la que marca `requerido` o `nonNullable` queda como `nullable: false`; cualquiera de las dos
+ * junto a `nullable: true` es error. `nonNullable` es la forma nueva (las columnas son nulas por defecto).
+ */
 function resolveColumns(columns: Record<string, ColumnDef>): Record<string, ColumnDef> {
   const out: Record<string, ColumnDef> = {};
   for (const [name, c] of Object.entries(columns)) {
-    if (c.requerido && c.nullable === true) throw new Error(`"${name}": la columna marca requerido y además acepta nulos; requerido implica nullable: false`);
-    out[name] = c.requerido ? { ...c, nullable: false } : c;
+    const obligatoria = c.requerido === true || c.nonNullable === true;
+    if (obligatoria && c.nullable === true) throw new Error(`"${name}": la columna marca requerido (o nonNullable) y además acepta nulos; requerido implica nullable: false`);
+    out[name] = obligatoria ? { ...c, nullable: false } : c;
   }
   return out;
 }

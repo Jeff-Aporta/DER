@@ -41,8 +41,6 @@ Inventario completo de `src/03-plugins/` (una propuesta no puede repetir lo que 
 | `com-calificaciones` | calificaciones | `agents/skills/calificaciones.md` |
 | `com-notificaciones` | bandeja, avisos, preferencias, suscripciones push | `agents/skills/notificaciones.md` |
 | `com-atencion` | atencion omnicanal (WhatsApp y Telegram, modo entrenamiento) | `agents/skills/atencion.md` |
-| `com-canal` | el gateway de WhatsApp (multi-numero) | `agents/skills/canal.md` |
-| `com-canal-vps` | el canal en el lado del VPS (tiempo real) | `agents/skills/canal.md` |
 | `pag-pagos` | pagos: intento por app, 3 metodos, 4 adaptadores, webhook firmado | `agents/skills/pagos.md` |
 | `ops-tks` | tiquetes (el tablero kanban y el tiquete de negocio) | `agents/skills/tks.md` |
 | `ops-errores` | errores y sus disparadores | `agents/skills/errores.md` |
@@ -60,6 +58,9 @@ Inventario completo de `src/03-plugins/` (una propuesta no puede repetir lo que 
 | `id-roles` | roles globales y por app | `agents/skills/roles.md` |
 | `sis-websocket` | el WebSocket del servidor | `agents/skills/plugins.md` |
 
+> **El canal ya no esta en DER**: los plugins `canal` (referencia) y `canal-vps` (canonico) se mudaron al repo publico
+> `Jeff-Aporta/deno-utils` (`plugins/canal/` y `plugins/canal-vps/`). La entrada: `agents/skills/canal.md`.
+
 De lo que hay aqui, lo que **no** esta resuelto (y por eso sale en la seccion 3):
 
 | Sistema | En DER | Que falta |
@@ -67,7 +68,7 @@ De lo que hay aqui, lo que **no** esta resuelto (y por eso sale en la seccion 3)
 | **pagos** | `pag-pagos` | el link de pago como entidad, la conciliacion, las llaves BYOK cifradas, la anulacion, la comision y las suscripciones (fila 3.1) |
 | **notificaciones** | `com-notificaciones` | el **envio** de web-push (fila 3.5) |
 | **embeddings** | `dat-embeddings` | migrar las copias de `api-crm` y `api-avatar` |
-| **whatsapp** | `com-canal`, `com-canal-vps` | que las apps lo **usen** y borren su copia (fila 3.3) |
+| **whatsapp** | el canal (que ya vive en el repo `deno-utils`) | que las apps lo **usen** y borren su copia (fila 3.3) |
 
 ## 3. Lo que se repite de verdad hoy (propuesta, por orden)
 
@@ -99,9 +100,9 @@ De lo que hay aqui, lo que **no** esta resuelto (y por eso sale en la seccion 3)
 | | |
 |---|---|
 | **Apps** | `api-crm` (48 ficheros con `whatsapp`), el cliente (15), el bot `muestralo-tg` (2) |
-| **Evidencia** | `api-crm/src/` tiene su propio cliente de WhatsApp en vez de usar `com-canal` |
-| **Lo que hay en DER** | `com-canal` (gateway multi-numero, `com-canal-vps` para el VPS) |
-| **Propuesta** | **no crear nada**: que `api-crm` **consuma** `com-canal` y borre su copia (la regla: "un solo sitio donde vive la logica: la app no deja una copia") |
+| **Evidencia** | `api-crm/src/` tiene su propio cliente de WhatsApp en vez de usar el plugin de canal |
+| **Lo que hay** | el plugin de canal, que salio de DER al repo publico `Jeff-Aporta/deno-utils` |
+| **Propuesta** | **no crear nada**: que `api-crm` **consuma** el plugin de canal (desde `deno-utils`) y borre su copia (la regla: "un solo sitio donde vive la logica: la app no deja una copia") |
 | **Coste** | medio: es una migracion, no un plugin nuevo |
 | **Fuera de alcance** | la logica de cada app (que se responde en cada numero) |
 
@@ -110,7 +111,7 @@ De lo que hay aqui, lo que **no** esta resuelto (y por eso sale en la seccion 3)
 | | |
 |---|---|
 | **Apps** | `api-crm` (9 ficheros) y el bot `muestralo-tg` (12) |
-| **Propuesta** | igual que 3.3: un solo adaptador en `com-canal`/`com-canal-vps`; el bot de Telegram lo consume |
+| **Propuesta** | igual que 3.3: un solo adaptador en el canal (el de `deno-utils`); el bot de Telegram lo consume |
 | **Coste** | medio |
 | **Fuera de alcance** | la bandeja de administracion del bot (es del bot) |
 
@@ -129,7 +130,7 @@ De lo que hay aqui, lo que **no** esta resuelto (y por eso sale en la seccion 3)
 | | |
 |---|---|
 | **Evidencia** | el cliente de R2 y el de Telegram estan en las apps, no en DER (`tests/plugins/r2.test.ts` cubre lo que DER ya tiene de R2) |
-| **Propuesta** | un solo sitio por adaptador, con el mismo patron que `dat-cdn` y `com-canal` |
+| **Propuesta** | un solo sitio por adaptador, con el mismo patron que `dat-cdn` y el plugin de canal |
 | **Coste** | bajo por adaptador |
 
 ## 4. Lo que NO se propone (y por que)

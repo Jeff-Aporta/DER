@@ -5,7 +5,9 @@
  *
  * 1. **Renombre** (`ALTER TABLE … RENAME`): la tabla nueva tiene las MISMAS columnas que la vieja, solo cambia el
  *    nombre (por el prefijo de dominio). Es idempotente: si la vieja no existe, no hace nada; si la nueva ya
- *    existe, tampoco (la vieja se descarta a mano, nunca se pisa la nueva).
+ *    existe, tampoco (la vieja se descarta a mano, nunca se pisa la nueva). Cada renombre queda **registrado**
+ *    en `sis_migracion_estado` (estado previo: tabla vieja, tabla nueva y nº de filas) y se puede **revertir**
+ *    con `revertirRenombres`.
  * 2. **Migración de datos**: la tabla nueva tiene otro ESQUEMA (el plugin se consolidó). Se crea la tabla nueva con
  *    el esquema actual, se copian las filas con el mapeo de columnas y se borra la vieja.
  *
@@ -23,7 +25,7 @@
 import { sql, type Kysely } from "kysely";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { sequenceOf } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
-import type { MigracionDatos, RenombreTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { EstadoMigracion, MigracionDatos, RenombreTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /**
  * Los renombres de tabla (idempotentes). El prefijo de dominio entra en el nombre de TODAS las tablas, así que al
@@ -60,15 +62,18 @@ export const RENOMBRES_TABLA: readonly RenombreTabla[] = [
   { de: "atencion_borradores", a: "com_atencion_borradores" },
   { de: "atencion_entrenamientos", a: "com_atencion_entrenamientos" },
   { de: "atencion_calificaciones", a: "com_atencion_calificaciones" },
-  { de: "der_canal_mensajes", a: "com_canal_mensajes" },
-  { de: "der_canal_reacciones", a: "com_canal_reacciones" },
-  { de: "der_canal_adjuntos", a: "com_canal_adjuntos" },
-  { de: "canal_canales", a: "com_canal_vps_canales" },
-  { de: "canal_mensajes", a: "com_canal_vps_mensajes" },
-  { de: "canal_reacciones", a: "com_canal_vps_reacciones" },
-  { de: "canal_presencia", a: "com_canal_vps_presencia" },
-  { de: "canal_adjuntos", a: "com_canal_vps_adjuntos" },
-  { de: "canal_tunel", a: "com_canal_vps_tunel" },
+  { de: "der_canal_mensajes", a: "canal_ref_mensajes" },
+  { de: "der_canal_reacciones", a: "canal_ref_reacciones" },
+  { de: "der_canal_adjuntos", a: "canal_ref_adjuntos" },
+  { de: "com_canal_mensajes", a: "canal_ref_mensajes" },
+  { de: "com_canal_reacciones", a: "canal_ref_reacciones" },
+  { de: "com_canal_adjuntos", a: "canal_ref_adjuntos" },
+  { de: "com_canal_vps_canales", a: "canal_canales" },
+  { de: "com_canal_vps_mensajes", a: "canal_mensajes" },
+  { de: "com_canal_vps_reacciones", a: "canal_reacciones" },
+  { de: "com_canal_vps_presencia", a: "canal_presencia" },
+  { de: "com_canal_vps_adjuntos", a: "canal_adjuntos" },
+  { de: "com_canal_vps_tunel", a: "canal_tunel" },
   { de: "archivos_carpetas", a: "dat_carpetas" },
   { de: "archivos", a: "dat_archivos" },
   { de: "embeddings_cache", a: "dat_embeddings_cache" },
@@ -245,6 +250,9 @@ export async function existeTabla(exec: Kysely<any>, tabla: string): Promise<boo
  * Aplica los RENOMBRES: `ALTER TABLE vieja RENAME TO nueva`, sólo si la vieja existe y la nueva no. Idempotente:
  * llamarlo dos veces no hace nada la segunda vez, y si la nueva ya existe (base ya migrada) la vieja se deja como
  * está (nunca se pisa lo nuevo).
+ *
+ * Cada renombre queda **registrado** en `sis_migracion_estado` (estado previo: qué tabla era, cuál quedó y cuántas
+ * filas tenía), para que la migración se pueda **revertir** con `revertirRenombres`.
  */
 export async function aplicarRenombres(exec: Kysely<any>, renombres: readonly RenombreTabla[] = RENOMBRES_TABLA): Promise<string[]> {
   const hechas: string[] = [];
@@ -252,8 +260,56 @@ export async function aplicarRenombres(exec: Kysely<any>, renombres: readonly Re
     if (r.de === r.a) continue;
     if (!(await existeTabla(exec, r.de))) continue;
     if (await existeTabla(exec, r.a)) continue;
+    const filas = await contarFilas(exec, r.de);
     await sql`alter table ${sql.table(r.de)} rename to ${sql.table(r.a)}`.execute(exec);
+    await registrarRenombre(exec, r.de, r.a, filas);
     hechas.push(`${r.de} -> ${r.a}`);
+  }
+  return hechas;
+}
+
+/** La tabla donde queda el ESTADO PREVIO de las migraciones (qué tabla era, cuál quedó y cuántas filas tenía). */
+export const TABLA_ESTADO_MIGRACION = "sis_migracion_estado";
+
+/** Crea la tabla del estado previo si no existe (tipos universales: `text` e `int`). */
+async function asegurarTablaEstado(exec: Kysely<any>): Promise<void> {
+  await sql`create table if not exists ${sql.table(TABLA_ESTADO_MIGRACION)} (id text primary key, fecha text not null, de text not null, a text not null, filas int not null)`.execute(exec);
+}
+
+/** Cuenta las filas de una tabla (0 si no existe). */
+async function contarFilas(exec: Kysely<any>, tabla: string): Promise<number> {
+  if (!(await existeTabla(exec, tabla))) return 0;
+  const { rows } = await sql<{ n: number }>`select count(*) as ${sql.id("n")} from ${sql.table(tabla)}`.execute(exec);
+  return Number(rows[0]?.n ?? 0);
+}
+
+/** Registra el estado previo de un renombre (para poder revertirlo). */
+async function registrarRenombre(exec: Kysely<any>, de: string, a: string, filas: number): Promise<void> {
+  await asegurarTablaEstado(exec);
+  const id = `renombre:${de}->${a}`;
+  await sql`delete from ${sql.table(TABLA_ESTADO_MIGRACION)} where ${sql.id("id")} = ${id}`.execute(exec);
+  await sql`insert into ${sql.table(TABLA_ESTADO_MIGRACION)} (id, fecha, de, a, filas) values (${id}, ${new Date().toISOString()}, ${de}, ${a}, ${filas})`.execute(exec);
+}
+
+/** El estado previo registrado (los renombres hechos, del más reciente al más antiguo). */
+export async function estadoMigraciones(exec: Kysely<any>): Promise<EstadoMigracion[]> {
+  if (!(await existeTabla(exec, TABLA_ESTADO_MIGRACION))) return [];
+  const { rows } = await sql<EstadoMigracion>`select * from ${sql.table(TABLA_ESTADO_MIGRACION)} order by ${sql.id("fecha")} desc`.execute(exec);
+  return rows;
+}
+
+/**
+ * REVIERTE los renombres registrados (del más reciente al más antiguo): la tabla nueva vuelve a llamarse como la
+ * vieja. Es idempotente y no pisa nada: si el nombre viejo ya existe, el renombre se deja como está.
+ */
+export async function revertirRenombres(exec: Kysely<any>): Promise<string[]> {
+  const hechas: string[] = [];
+  for (const e of await estadoMigraciones(exec)) {
+    if (!(await existeTabla(exec, e.a))) continue;
+    if (await existeTabla(exec, e.de)) continue;
+    await sql`alter table ${sql.table(e.a)} rename to ${sql.table(e.de)}`.execute(exec);
+    await sql`delete from ${sql.table(TABLA_ESTADO_MIGRACION)} where ${sql.id("id")} = ${e.id}`.execute(exec);
+    hechas.push(`${e.a} -> ${e.de}`);
   }
   return hechas;
 }

@@ -8,6 +8,9 @@ aliases: [plugins, mapa-de-plugins]
 
 En `src/` solo hay código. La documentación de cada plugin vive en `docs/050-Plugins/<plugin>.md` y se lee en el visor único (`docs/index.html`).
 
+> **El canal de bots ya no está en DER**: los plugins `canal` (referencia) y `canal-vps` (canónico) se mudaron al repo
+> público `Jeff-Aporta/deno-utils` (`plugins/canal/` y `plugins/canal-vps/`). La entrada es [[transversales/der/docs/050-Plugins/100-Canal|100-Canal]].
+
 | Carpeta | Título | Dominio | Hoja |
 |---|---|---|---|
 | `02-identidad/id-identity/` | Identidad | identidad y acceso | [[id-identity]] |
@@ -18,8 +21,6 @@ En `src/` solo hay código. La documentación de cada plugin vive en `docs/050-P
 | `03-comunicacion/com-calificaciones/` | Calificaciones | comunicación | [[com-calificaciones]] |
 | `03-comunicacion/com-notificaciones/` | Notificaciones | comunicación | [[com-notificaciones]] |
 | `03-comunicacion/com-atencion/` | Atención omnicanal | comunicación | [[com-atencion]] |
-| `03-comunicacion/com-canal/` | Canal de bots | comunicación | [[com-canal]] |
-| `03-comunicacion/com-canal-vps/` | Canal del VPS | comunicación | [[com-canal-vps]] |
 | `05-operacion-y-pagos/pag-pagos/` | Pagos | pagos | [[pag-pagos]] |
 | `05-operacion-y-pagos/ops-tks/` | Tiquetes | operación y soporte | [[ops-tks]] |
 | `05-operacion-y-pagos/ops-errores/` | Errores | operación y soporte | [[ops-errores]] |

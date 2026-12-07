@@ -15,6 +15,12 @@ informe para que el orquestador encole el trabajo en cada repo.
 > estaba en la app** (no hacía falta en el core). Al absorberlo, la app deja de depender de DER para eso y conserva
 > el resto: **DER sigue siendo el core, los permisos, el tiquete, los mensajes, los pagos y los archivos**.
 
+> **El canal de bots también salió de DER** (a un repo propio, no a una app): los plugins `canal` (referencia) y
+> `canal-vps` (canónico) viven en el repo público `Jeff-Aporta/deno-utils` (`plugins/canal/` y `plugins/canal-vps/`).
+> Quien use el canal consume ese repo por CDN con SHA pineado
+> (`https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@<sha>/`) y sus tablas quedan `canal_ref_*` y `canal_*`.
+> La entrada es `docs/050-Plugins/100-Canal.md`.
+
 ## Brief 1 — `crm` → **api-crm**
 
 **Por qué sale**: el CRM es multi-tenant con empresas, roles por empresa, contactos y chat: es el negocio del CRM, no

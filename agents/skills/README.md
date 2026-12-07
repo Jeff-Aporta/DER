@@ -42,7 +42,7 @@ aliases: [README, readme]
 | Notificaciones | [notificaciones.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/notificaciones.md) | campana con contador: avisos a un usuario o a todos, bandeja y marcar leídas |
 | Atención omnicanal (WhatsApp/Telegram) | [atencion.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/atencion.md) | canales del negocio, clientes, chats con código, todos los tipos de mensaje, modo auto/entrenamiento con borradores y calificación del cliente final |
 | Reportes (observaciones y auditoría) | [reportes.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reportes.md) | marcar error sobre CUALQUIER entidad (`origin`+`idorigin`) y atenderlo como auditor/agente: toma, bitácora, cierre; por empresa y ámbito |
-| Canal de bots | [canal.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/canal.md) | publicar, listar, editar y reaccionar mensajes de bots sobre D1/R2 |
+| Canal de bots | [canal.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/canal.md) | la ENTRADA del canal: sus dos plugins ya viven en el repo `deno-utils` (por CDN con SHA pineado); aquí el punto de partida, las tablas y el MCP |
 | MCP (Model Context Protocol) | [mcp.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md) | el API publicado como herramientas de un modelo (JSON-RPC en `/mcp`, con sesión y claves de máquina) |
 | Voz (notas de voz) | [voz.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md) | la voz de cada app como parte de su configuracion, y la sintesis de notas de voz |
 | Vistas por plantilla | [vistas.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/vistas.md) | plantillas HTML por CDN (SHA, caché, `{{var}}` escapadas) servidas en `GET /views/<nombre>` con la política de la app |
@@ -87,7 +87,6 @@ aliases: [README, readme]
 | `03-plugins/03-comunicacion/com-calificaciones/` | calificaciones.md |
 | `03-plugins/03-comunicacion/com-notificaciones/` | notificaciones.md |
 | `03-plugins/03-comunicacion/com-atencion/` | atencion.md |
-| `03-plugins/03-comunicacion/com-canal/`, `03-plugins/03-comunicacion/com-canal-vps/` | canal.md |
 | `03-plugins/04-datos/dat-archivos/` | archivos.md |
 | `03-plugins/04-datos/dat-embeddings/` | embeddings.md |
 | `03-plugins/04-datos/dat-cdn/` | cdn.md |

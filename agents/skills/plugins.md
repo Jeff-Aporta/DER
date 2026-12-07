@@ -179,13 +179,17 @@ prefijo → categoría es `CATEGORIAS_PLUGINS` de `tools/docs-plugins.ts` (lo us
 |---|---|---|---|
 | `sis-` | sistema | `01-sistema/` | `sis-apps`, `sis-mcp`, `sis-voz`, `sis-vistas`, `sis-websocket` |
 | `id-` | identidad y acceso | `02-identidad/` | `id-identity`, `id-permisos`, `id-roles` |
-| `com-` | comunicación | `03-comunicacion/` | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion`, `com-canal`, `com-canal-vps` |
+| `com-` | comunicación | `03-comunicacion/` | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
 | `dat-` | datos | `04-datos/` | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-url`, `dat-rag` |
 | `ops-` | operación y soporte | `05-operacion-y-pagos/` | `ops-tks`, `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
 | `pag-` | pagos | `05-operacion-y-pagos/` | `pag-pagos` (comparte carpeta: una categoría con un solo plugin rompería la regla de «al menos dos elementos») |
 
 Las tablas llevan el mismo prefijo con `_`. Los nombres viejos se renombran solos al sembrar (idempotente); para una base
 que no se siembra: `deno task tablas:renombrar -- --sqlite=...`.
+
+> **El canal de bots ya no es un plugin de DER**: `canal` (referencia) y `canal-vps` (canónico) viven en el repo público
+> `Jeff-Aporta/deno-utils` (`plugins/canal/` y `plugins/canal-vps/`) y se consumen por CDN con SHA pineado. Skill:
+> [[transversales/der/agents/skills/canal|canal]].
 
 ## Compartir por endpoint (`/cdn/`)
 

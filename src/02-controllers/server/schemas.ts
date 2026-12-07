@@ -173,6 +173,8 @@ export type SqliteHttpHost = { fetch(req: Request): Promise<Response>; close(): 
 export type RenombreTabla = { de: string; a: string };
 /** Migraci?n de DATOS: la tabla `de` (vieja) se copia a la `a` (la nueva, ya creada con el esquema actual). */
 export type MigracionDatos = { de: string; a: string; copiar(fila: Record<string, unknown>): Record<string, unknown> };
+/** Una fila del estado previo de una migración (el registro de lo que se renombró: tabla vieja, nueva y nº de filas). */
+export type EstadoMigracion = { id: string; fecha: string; de: string; a: string; filas: number };
 
 /** De dónde sale un dato del ámbito en la petición: un parámetro de query, un parámetro del path, una cabecera o un claim de la sesión. */
 export type FuenteAmbito = { query: string } | { param: string } | { cabecera: string } | { sesion: string };

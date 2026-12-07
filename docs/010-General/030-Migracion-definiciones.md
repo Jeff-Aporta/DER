@@ -141,8 +141,10 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 > **Ojo**: esos nombres son los de **antes** del refactor de prefijos. Hoy las carpetas se llaman `com-atencion`,
 > `sis-apps`, `pag-pagos`, `ops-reportes`, `ops-penalizaciones`, `id-permisos`, `com-notificaciones`,
 > `dat-embeddings`, `dat-archivos`, `id-identity`, `com-mensajes`, `com-reacciones`, `com-calificaciones`, `ops-tks`,
-> `sis-voz`, `com-canal`, `com-canal-vps`, `ops-errores`, y el contrato y el websocket viven en el CORE
+> `sis-voz`, `ops-errores`, y el contrato y el websocket viven en el CORE
 > (`src/02-controllers/contratos/` y `src/03-plugins/01-sistema/sis-websocket/`).
+> **El canal ya no está en DER**: `com-canal` y `com-canal-vps` se mudaron al repo público `Jeff-Aporta/deno-utils`
+> (`plugins/canal/` y `plugins/canal-vps/`); sus tablas quedaron `canal_ref_*` (la de referencia) y `canal_*` (la canónica).
 
 ## Bitácora del refactor
 
@@ -190,7 +192,7 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 >   las pruebas; (3) tipos con herencia: `FilaId`, `FilaCreada`, `FilaFechas`, `FilaEmpresa`, `FilaAutor`, `FilaOrigen` y
 >   `FilaEvento<S>` en `src/00-common/schemas.ts`, aplicados a los 12 plugins que los repetían a mano;
 >   (4) tabla inferida del plural (31 `table:` redundantes fuera; se conservan los que difieren: `rbac_*`,
->   `identity_*`, `whatsapp_*`, `der_canal_*`, `canal_*`, `notificaciones_*`, `tks_tks`, `mensajes_*`, …) y
+>   `identity_*`, `whatsapp_*`, `canal_ref_*`, `notificaciones_*`, `tks_tks`, `mensajes_*`, …) y
 >   `nullable: false` fuera de las pks (la pk es obligatoria de serie);
 >   (5) skills (`objetos.md`, `plugins.md`, `estilo.md`), docs y ejemplos al día, con el antes/después en
 >   `docs/010-General/030-Migracion-definiciones.md`; (6) pruebas nuevas en `tests/objects/listado.test.ts`
@@ -218,7 +220,7 @@ que al ordenar la base cada dominio caiga junto.
 | Prefijo | Dominio | Plugins |
 |---|---|---|
 | `id-` | identidad y acceso | `id-identity`, `id-permisos` |
-| `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion`, `com-canal`, `com-canal-vps` |
+| `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
 | `pag-` | pagos | `pag-pagos` |
 | `ops-` | operación y soporte | `ops-tks`, `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
 | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-url` |

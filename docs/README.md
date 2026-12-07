@@ -16,7 +16,7 @@ Librería TypeScript (Deno primero, sin build) para definir **una sola vez**, en
 
 - **Client:** controllers `fetch` que validan (Zod + `pre*`) antes de llamar a la API.
 - **Server:** controllers SQL agnósticos del motor (PostgreSQL, PGlite, SQLite, MySQL, MSSQL), con relaciones anidadas, filtros, paginación, `seed()`, SSE, configuración de la entidad (`plural/cfg`) y documentación servida (`plural/doc`).
-- **Plugins JSON:** identidad, permisos (roles, catálogo de acciones y matriz en la base), tiquetes (un solo concepto: el tablero kanban y el tiquete de negocio con catálogo declarativo por empresa), mensajes, calificaciones, reacciones, notificaciones, atención omnicanal (WhatsApp y Telegram con modo entrenamiento y calificación), reportes de auditoría sobre cualquier entidad, canal de bots, CDN (compartir carpetas por HTTP), acortador de URLs, pagos, caché de embeddings, gestión de archivos, errores y penalizaciones: todo eso como un JSON transversal que el consumidor arma con `createClient` / `createServer`; herméticos y reemplazables por un sistema propio. Lo que **no** es transversal (el CRM, el catálogo de productos y el gateway de WhatsApp) vive en el repo de cada app: los briefs están en [[briefs]].
+- **Plugins JSON:** identidad, permisos (roles, catálogo de acciones y matriz en la base), tiquetes (un solo concepto: el tablero kanban y el tiquete de negocio con catálogo declarativo por empresa), mensajes, calificaciones, reacciones, notificaciones, atención omnicanal (WhatsApp y Telegram con modo entrenamiento y calificación), reportes de auditoría sobre cualquier entidad, CDN (compartir carpetas por HTTP), acortador de URLs, pagos, caché de embeddings, gestión de archivos, errores y penalizaciones: todo eso como un JSON transversal que el consumidor arma con `createClient` / `createServer`; herméticos y reemplazables por un sistema propio. Lo que **no** es transversal (el CRM, el catálogo de productos y el gateway de WhatsApp) vive en el repo de cada app: los briefs están en [[briefs]]. El **canal de bots** también salió de DER (ahora vive en el repo público `Jeff-Aporta/deno-utils`): la entrada es [[100-Canal]].
 
 ## Mapa del paquete
 
@@ -47,7 +47,7 @@ Los plugins van por DOMINIO, y el prefijo está en la carpeta y en las tablas (`
 | Prefijo | Dominio | Plugins |
 |---|---|---|
 | `id-` | identidad y acceso | `id-identity`, `id-permisos` |
-| `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion`, `com-canal`, `com-canal-vps` |
+| `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
 | `pag-` | pagos | `pag-pagos` |
 | `ops-` | operación y soporte | `ops-tks`, `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
 | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-url`, `dat-rag` |
@@ -176,7 +176,7 @@ const caros = await productos.query({ where: { precio: { gt: 10 } }, include: { 
 | [[070-Tks|Tiquetes: EL tiquete transversal (tablero + negocio)]] | **EL** tiquete de DER: un solo concepto para el trabajo que resuelve una persona y para el trabajo que pide un negocio. Fusionó los antiguos plugins `tks` (el tablero kanban) y… |
 | [[080-Mensajes|Mensajes: el hilo que cualquier entidad puede tener]] | El sistema de conversación transversal: comentarios, mensajes privados, reseñas o el detalle de un tiquete usan el mismo DER. Solo cambian el componente y las reglas del control… |
 | [[090-Calificaciones-y-reacciones|Calificaciones y reacciones: el voto sobre cualquier entidad]] | Dos plugins hermanos, con el mismo DER: toda entidad puede ser calificada o reaccionar. Son la base de las métricas de calidad (promedios, reacciones más y menos usadas) y de lo… |
-| [[100-Canal|Canal de bots: mensajes, reacciones y adjuntos]] | Hay **dos** plugins de canal, con propositos distintos: |
+| [[100-Canal|Canal de bots: la entrada]] | El canal ya **no está en DER**: sus dos plugins (`canal` de referencia y `canal-vps` canónico) viven en el repo público `Jeff-Aporta/deno-utils` (`plugins/canal/` y `plugins/canal-vps/`), se consumen por CDN con SHA pineado y usan las tablas `canal_ref_*` y `canal_*`. |
 | [[110-Notificaciones|Notificaciones: la campana con contador]] | Plugin para avisar a un usuario (o a todos) y llevar la cuenta de lo que no ha leído. Guía corta y ejemplos en la skill [[notificaciones|agents/skills/notificaciones.md]]. |
 | [[140-Atencion|Atención omnicanal: WhatsApp y Telegram con modo entrenamiento y calificación]] | Bandeja conversacional reutilizable (no depende del CRM). Guía corta en la skill [[atencion|agents/skills/atencion.md]]. |
 | [[150-Reportes|Reportes: observaciones de auditoría sobre cualquier entidad]] | Plugin hermano de [[040-Errores|errores]] para marcar y atender errores sobre **cualquier entidad** del sistema. Guía corta en la skill [`reportes`](../agents/skills/reportes.md). |
@@ -194,8 +194,6 @@ const caros = await productos.query({ where: { precio: { gt: 10 } }, include: { 
 | [[briefs|Briefs: qué absorbe cada app cuando un plugin sale de DER]] | Estos son los briefs **exactos** para que cada app absorba lo que salió de DER. No se suben las apps: esto es el informe para que el orquestador encole el trabajo en cada repo. |
 | [[com-atencion|Atención omnicanal · plugin de DER]] | Plugin `atencion` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-atencion/` y sus tablas llevan el prefijo del dominio. |
 | [[com-calificaciones|Calificaciones · plugin de DER]] | Plugin `calificaciones` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-calificaciones/` y sus tablas llevan el prefijo del dominio. |
-| [[com-canal-vps|Canal del VPS · plugin de DER]] | Plugin `canal-vps` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-canal-vps/` y sus tablas llevan el prefijo del dominio. |
-| [[com-canal|Canal de bots · plugin de DER]] | Plugin `canal` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-canal/` y sus tablas llevan el prefijo del dominio. |
 | [[com-mensajes|Mensajes · plugin de DER]] | Plugin `mensajes` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-mensajes/` y sus tablas llevan el prefijo del dominio. |
 | [[com-notificaciones|Notificaciones · plugin de DER]] | Plugin `notificaciones` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-notificaciones/` y sus tablas llevan el prefijo del dominio. |
 | [[com-reacciones|Reacciones · plugin de DER]] | Plugin `reacciones` del dominio **comunicación**. Su carpeta es `src/03-plugins/03-comunicacion/com-reacciones/` y sus tablas llevan el prefijo del dominio. |

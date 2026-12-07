@@ -129,22 +129,6 @@
       "ancho": 248,
       "alto": 176
     },
-    "er-com-canal-vps": {
-      "huella": "1f386788b9728944f3c40860d8c32b4c2a52ebb9c8b8cec494ba7b6fb257eacf",
-      "svg": "../er-com-canal-vps.svg",
-      "png": null,
-      "fecha": "2026-11-30T05:33:19.900Z",
-      "ancho": 784,
-      "alto": 616
-    },
-    "er-com-canal": {
-      "huella": "8c44c3633865daf5c6f23705ba3d1deba02a9b09347e4e01764dfc3f7e33bfb9",
-      "svg": "../er-com-canal.svg",
-      "png": null,
-      "fecha": "2026-11-30T05:33:31.577Z",
-      "ancho": 512,
-      "alto": 584
-    },
     "er-com-mensajes": {
       "huella": "80728c4bcfd031c2e13b38b457a244fda39fa42020dfdc4c9ff03bd5737fab85",
       "svg": "../er-com-mensajes.svg",

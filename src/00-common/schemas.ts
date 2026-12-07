@@ -32,7 +32,8 @@ export type SequenceDef = { name?: string; start?: number; increment?: number; s
 /**
  * `pk` forma parte de la llave; `autoincrement` = identity del motor (sólo pks enteras); `nullable` default true
  * salvo pks; `requerido` = la columna es obligatoria y el schema lo TRADUCE a `nullable: false` (`requerido` junto a
- * `nullable: true` es error); `default` literal o `{ sql }`; `enum` valores permitidos (Zod automático); `virtual` no
+ * `nullable: true` es error); `nonNullable` = lo mismo que `requerido` (la forma nueva: las columnas son nulas por
+ * defecto y las obligatorias se marcan con `nonNullable: true`); `default` literal o `{ sql }`; `enum` valores permitidos (Zod automático); `virtual` no
  * se persiste (`computed` en el server); `sequence` valor generado al insertar; `zod` refina el valor (en `json` es su
  * molde); `listar` = la columna sale en `list()`; `orden` = su posición en esa lista (1 = la primera; sin `orden` va en
  * el lugar de su declaración).
@@ -40,7 +41,7 @@ export type SequenceDef = { name?: string; start?: number; increment?: number; s
  * Las banderas que se activan (`pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `requerido`) se escriben
  * con la constante `true` de `src/00-common/banderas.ts` y la propiedad abreviada (`{ type: "string", pk, listar }`).
  */
-export type ColumnDef = { type: ColumnType; pk?: true; autoincrement?: true; nullable?: boolean; requerido?: true; length?: number; precision?: number; scale?: number; unique?: true; default?: JsonPrimitive | { sql: string }; enum?: readonly (string | number)[]; virtual?: true; sequence?: true | SequenceDef; zod?: z.ZodType; listar?: true; orden?: number };
+export type ColumnDef = { type: ColumnType; pk?: true; autoincrement?: true; nullable?: boolean; requerido?: true; nonNullable?: true; length?: number; precision?: number; scale?: number; unique?: true; default?: JsonPrimitive | { sql: string }; enum?: readonly (string | number)[]; virtual?: true; sequence?: true | SequenceDef; zod?: z.ZodType; listar?: true; orden?: number };
 /** `one` → objeto (1:1 / N:1), `many` → lista (1:N). `target` = nombre de la entidad (JSON puro, se resuelve en diferido) o thunk a la clase. `on` = `columnaLocal: columnaDelDetalle`. */
 export type RelationDef = { kind: "one" | "many"; target: string | (() => PojoClass<any>); on: Record<string, string> };
 /** Cómo aplica el PUT singular el cuerpo sobre el registro actual (acciones de `Obj`): `insert` (default, parcial), `insertIgnore`, `update` o `replace`. */

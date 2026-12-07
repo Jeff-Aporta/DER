@@ -34,8 +34,6 @@ verbos, quién lo consume y qué se consolidó o se fue a una app.
 | `com-` | `com-calificaciones` | la calificación (−10..10) de cualquier entidad | `calificaciones` (`com_calificaciones`) | todos |
 | `com-` | `com-notificaciones` | la campana: avisos, bandeja, no leídas, preferencias | `notificaciones` (`com_notificaciones`), `lecturas` (`com_lecturas`), `suscripciones` (`com_suscripciones`), `avisos` (`com_avisos`), `preferencias` (`com_preferencias`) | todos |
 | `com-` | `com-atencion` | atención omnicanal (WhatsApp/Telegram): canales, clientes, chats, borradores, calificación | 7 (`com_atencion_*`) | las apps con atención |
-| `com-` | `com-canal` | el canal de bots (referencia): mensajes, reacciones y adjuntos con caducidad | 3 (`com_canal_*`) | bots |
-| `com-` | `com-canal-vps` | el canal propio del VPS (el esquema canónico y el protocolo) | 6 (`com_canal_vps_*`) | el VPS |
 | `pag-` | `pag-pagos` | los intentos de pago (transferencia, tarjeta, efectivo) y sus eventos | `intentos` (`pag_intentos`), `eventos` (`pag_eventos`) | las apps que cobran |
 | `ops-` | `ops-tks` | **EL** tiquete: tablero + tiquete de negocio, catálogo por empresa e historial | `tks` (`ops_tks`), `tipos` (`ops_tks_tipos`), `eventos` (`ops_tks_eventos`) | todos |
 | `ops-` | `ops-errores` | la bandeja de fallos que atiende un agente (anónimo o con sesión) | `errores` (`ops_errores`) | todos |
@@ -108,7 +106,7 @@ el servidor decide con la misma matriz que ve el front:
 |---|---|---|
 | `contratos` (plugin) | `src/02-controllers/contratos/` (core) | el contrato homogéneo es transversal de TODO, no de un plugin |
 | `websocket` (plugin de datos, sin entidades) | `sis-websocket` (transporte en vivo, sin entidades) | no es un plugin de datos: es el contrato en vivo |
-| `canal` + `canal-vps` (dos canales) | `com-canal` (referencia) + `com-canal-vps` (el del VPS) | siguen siendo dos: el primero es la referencia del Worker, el segundo el esquema canónico del VPS. Se les puso prefijo y se renombraron sus tablas (`der_canal_*` → `com_canal_*`, `canal_*` → `com_canal_vps_*`) |
+| `com-canal` + `com-canal-vps` (los dos canales) | el repo público `Jeff-Aporta/deno-utils` (`plugins/canal/` y `plugins/canal-vps/`) | el canal ya NO es transversal de DER: sale a su propio repo y se consume por CDN con SHA pineado. Sus tablas quedan `canal_ref_*` (el de referencia) y `canal_*` (el canónico) |
 | `atencion` vs `whatsapp` | `com-atencion` (omnicanal) | `whatsapp` es un gateway de UN canal: es particular de la app que lo use, no transversal |
 
 ## Qué se fue a cada app (desaturación)

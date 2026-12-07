@@ -9,7 +9,7 @@
  * | prefijo | dominio | plugins |
  * |---|---|---|
  * | `id-` | identidad y acceso | `id-identity` (usuarios, sesiones, JWT), `id-permisos` (RBAC: roles, acciones, matriz), `id-roles` (roles globales y por app) |
- * | `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion`, `com-canal`, `com-canal-vps` |
+ * | `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
  * | `pag-` | pagos | `pag-pagos` |
  * | `ops-` | operación y soporte | `ops-tks` (tiquetes), `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
  * | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-url`, `dat-rag` |
@@ -46,7 +46,6 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/se
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/server.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-canal/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/server.ts";
@@ -61,10 +60,6 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/server.ts";
-// El canal propio (el que vive en el VPS con su SQLite): se exporta con nombre para no chocar con los tipos del
-// plugin de referencia (Mensaje, Adjunto, Reaccion...) y con los demas plugins.
-export { canalVpsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-canal-vps/index.ts";
-export { canalVpsServer, purgar as purgarCanalVps } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-canal-vps/server.ts";
 // El WebSocket: el contrato en vivo (avisos y consultas de solo lectura) que comparten servidor y cliente.
 // No es un plugin de datos (no tiene entidades): es el transporte en vivo con el mismo contrato en los dos lados.
 export { SalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/server.ts";

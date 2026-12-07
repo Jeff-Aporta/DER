@@ -51,8 +51,6 @@ export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: strin
   { carpeta: "com-calificaciones", titulo: "Calificaciones", dominio: "comunicación" },
   { carpeta: "com-notificaciones", titulo: "Notificaciones", dominio: "comunicación" },
   { carpeta: "com-atencion", titulo: "Atención omnicanal", dominio: "comunicación" },
-  { carpeta: "com-canal", titulo: "Canal de bots", dominio: "comunicación" },
-  { carpeta: "com-canal-vps", titulo: "Canal del VPS", dominio: "comunicación" },
   { carpeta: "pag-pagos", titulo: "Pagos", dominio: "pagos" },
   { carpeta: "ops-tks", titulo: "Tiquetes", dominio: "operación y soporte" },
   { carpeta: "ops-errores", titulo: "Errores", dominio: "operación y soporte" },
@@ -72,7 +70,7 @@ export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: strin
 ];
 
 /**
- * El alias de un plugin: el nombre de la carpeta sin el prefijo de dominio, en camelCase (`com-canal-vps` → `canalVps`).
+ * El alias de un plugin: el nombre de la carpeta sin el prefijo de dominio, en camelCase (`com-atencion` → `atencion`).
  * Es el nombre de la variable en los ejemplos y la base de los nombres de los exportes (`<alias>Plugin`, `<alias>Server`).
  */
 export function aliasDe(carpeta: string): string {
@@ -304,6 +302,9 @@ export function readmeDeSrc(): string {
   l.push("# Plugins de DER");
   l.push("");
   l.push("En `src/` solo hay código. La documentación de cada plugin vive en `docs/050-Plugins/<plugin>.md` y se lee en el visor único (`docs/index.html`).");
+  l.push("");
+  l.push("> **El canal de bots ya no está en DER**: los plugins `canal` (referencia) y `canal-vps` (canónico) se mudaron al repo");
+  l.push("> público `Jeff-Aporta/deno-utils` (`plugins/canal/` y `plugins/canal-vps/`). La entrada es [[transversales/der/docs/050-Plugins/100-Canal|100-Canal]].");
   l.push("");
   l.push("| Carpeta | Título | Dominio | Hoja |");
   l.push("|---|---|---|---|");
