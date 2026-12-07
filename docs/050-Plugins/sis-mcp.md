@@ -86,6 +86,26 @@ o 403 sin permiso u `Origin` no permitido), `-32002` recurso desconocido, `-3260
 El `inputSchema` es el JSON Schema de la entidad. **Cada herramienta hereda la seguridad de su ruta REST**: si la ruta pide
 sesión o un permiso, la herramienta también, y se comprueba antes de ejecutar.
 
+## Registrar entidades desde el MCP
+
+`entidades_registrar` (sólo en `/mcp`) **define entidades nuevas en caliente**: JSON → `defineEntity` + `ServerController`
++ tabla, y el router reconstruye su tabla de rutas, así que la entidad nueva sale por REST **y** por MCP.
+
+```jsonc
+{ "entidades": [{ "singular": "tarea", "plural": "tareas",
+  "columnas": { "itarea": { "type": "int", "pk": true, "autoincrement": true, "listar": true },
+                "titulo": { "type": "string", "length": 80, "nullable": false, "listar": true } } }],
+  "sembrar": true }
+```
+
+- Exige sesión y el permiso propio **`MCP:/entidades`** (el id de acción que evalúa `registry.decide`); con
+  `cfg.registro: false` no se publica.
+- Un plural que ya existe es un error (409), no un 500; si la ruta nueva choca, el router queda como estaba.
+- Lo registrado usa el sistema de DER (registro, entidades y controllers). Quien quiera otro sistema lo monta por su
+  cuenta con `router.registrar(ctrl)`.
+- Las rutas nuevas sólo las ve el matcher genérico (`router.fetch`): los hosts que registran la tabla al arrancar
+  (Azure, Workers) no las recogen.
+
 ## Configuración
 
 Se valida con Zod al crear el server (una clave desconocida falla).

@@ -116,6 +116,7 @@ const caros = await productos.query({ where: { precio: { gt: 10 } }, include: { 
 15. **Tests:** `tests/<tema>/<nombre>.test.ts`, en carpetas de dos o más archivos; helpers sin sufijo (`tests/_util.ts`). Un test rojo se arregla, nunca se salta.
 16. **Nomenclatura:** schema JSON `UsuarioSchema`, POJO `Usuario`, entidad REST `UsuarioEntity`, instancia de controller en plural `usuarios`; tablas con el prefijo de su dominio (`id_roles`, `com_mensajes`, `pag_intentos`, `ops_tks`, `dat_archivos`, `sis_apps`) y la carpeta del plugin con el mismo (`id-permisos`, `com-mensajes`…), nombres de entidad `dominio.entidad` (`permisos.rol`). Un plugin no reusa clases de otro: referencia su entidad por nombre y sigue funcionando sin ella.
 17. **Antes de cerrar:** `deno task check`, `deno lint` y `deno task test` en verde (solo Deno: no hay package.json ni node_modules).
+18. **Auditoría por script:** `deno task auditar` lanza los detectores de `tools/auditar-der/` y **solo informa** (todavía no bloquea): props opcionales con `| undefined`, exports muertos, HTML quemado, `nullable:` (debe ser `nonNullable: true`), prefijos `der_`, singular/plural con `_` o `-`, singular/plural repetidos entre plugins, plugins sin MCP, constantes fuera de `schemas.ts` y estructura de la carpeta del plugin. La línea base está en [[auditoria-linea-base|Auditoría DER · línea base]].
 
 ## Índice de las hojas
 
@@ -126,6 +127,7 @@ const caros = await productos.query({ where: { precio: { gt: 10 } }, include: { 
 | Documento | Para qué sirve |
 |---|---|
 | [[README|README]] | Este índice: el punto de entrada de la documentación de DER y el listado de sus 63 hojas. |
+| [[auditoria-linea-base|Auditoría DER · línea base]] | Los conteos de los detectores de `tools/auditar-der/` (modo informe: todavía no bloquean). |
 
 ### `010-General/`
 

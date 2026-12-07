@@ -75,6 +75,10 @@ const recursos = await mcp.recursos();   // resources/list
 | `claves` | las claves de máquina (`nombre`, `rol`, `iapp`, `acciones`) | ninguna |
 | `oauth` | los metadatos del recurso protegido (RFC 9728) | ninguno |
 | `herramientas` / `recursos` / `prompts` | lo propio de la app | vacío |
+| `plugins` | qué plugins publican su MCP y con qué (`{ nombre: true \| McpPluginDef }`) | ninguno (modo heredado) |
+| `extra` | herramientas propias sin plugin (`McpHerramientaPlugin[]`) | vacío |
+| `todo` | el catálogo heredado (todas las rutas) en vez del de los plugins | `false` |
+| `registro` | si se publica `entidades_registrar` | `true` |
 
 ## Los métodos (JSON-RPC)
 
@@ -94,6 +98,28 @@ const recursos = await mcp.recursos();   // resources/list
   `productos_editar`, `productos_borrar` (y `productos_<procedimiento>`).
 - Plugin `tks`: `tks_<procedimiento>`.
 - App: el nombre que declare el consumidor en `cfg.herramientas`.
+- El registro de entidades: `entidades_registrar` (sólo en `/mcp`).
+
+## Registrar entidades desde el MCP: `entidades_registrar`
+
+La herramienta `entidades_registrar` (sólo en `/mcp`; `cfg.registro: false` la quita) **define entidades nuevas en
+caliente**: JSON → `defineEntity` + `ServerController` + tabla, y el router reconstruye su tabla de rutas, así que la
+entidad nueva sale por REST **y** por MCP.
+
+```jsonc
+// tools/call → entidades_registrar
+{ "entidades": [{ "singular": "tarea", "plural": "tareas",
+  "columnas": { "itarea": { "type": "int", "pk": true, "autoincrement": true, "listar": true },
+                "titulo": { "type": "string", "length": 80, "nullable": false, "listar": true } } }],
+  "sembrar": true }
+```
+
+- Exige sesión y el permiso propio **`MCP:/entidades`** (el id de acción que evalúa `registry.decide`).
+- Un plural que ya existe es un error (409), no un 500; si la ruta nueva choca, el router queda como estaba.
+- Lo registrado usa el sistema de DER (registro, entidades y controllers). Quien quiera otro sistema lo monta por su
+  cuenta con `router.registrar(ctrl)`.
+- Las rutas nuevas sólo las ve el matcher genérico (`router.fetch`): los hosts que registran la tabla al arrancar
+  (Azure, Workers) no las recogen.
 
 ## La frontera con la app
 

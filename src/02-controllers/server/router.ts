@@ -165,6 +165,28 @@ export class Router {
     return routes;
   }
 
+  /**
+   * Añade un controller DESPUÉS de construido y reconstruye la tabla de rutas (lo usan los plugins que registran
+   * entidades en caliente, como el MCP). Si la tabla nueva choca con una ruta existente, el controller se descarta y
+   * el error sube: el router queda como estaba.
+   */
+  registrar(ctrl: ServerController<any>): void {
+    if (this.controllers.includes(ctrl)) return;
+    this.controllers.push(ctrl);
+    try {
+      this.#reconstruir();
+    } catch (err) {
+      this.controllers.pop();
+      throw err;
+    }
+  }
+
+  /** Reconstruye la tabla de rutas (la de siempre, con los controllers que haya ahora). */
+  #reconstruir(): void {
+    this.routes.splice(0, this.routes.length, ...this.#buildRoutes());
+    this.rootRoutes.splice(0, this.rootRoutes.length, ...this.#buildRootRoutes());
+  }
+
   /** Ruta irregular (y su `/sse`) como RouteDef. */
   #extraDefs<Ctl>(extra: ExtraRoute<Ctl>, self: Ctl, entity: string): RouteDef[] {
     const path = joinPath(extra.path);

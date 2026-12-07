@@ -46,9 +46,10 @@ export const mcpPlugin: PluginDef = {
       security: "public",
       returns: "json",
       ops: {
-        /** Envia una peticion JSON-RPC al servidor MCP y devuelve su `result` (si hay error, lo lanza). */
-        async peticion(this: ClientPlugin, metodo: string, params?: Record<string, unknown>): Promise<unknown> {
-          const ruta = String(this.cfg?.["ruta"] ?? "mcp").replace(/^\/+/, "");
+        /** Envia una peticion JSON-RPC al servidor MCP y devuelve su `result` (si hay error, lo lanza). Con `plugin`, habla con `/mcp/<plugin>` (solo el catalogo de ese plugin). */
+        async peticion(this: ClientPlugin, metodo: string, params?: Record<string, unknown>, plugin?: string): Promise<unknown> {
+          const base = String(this.cfg?.["ruta"] ?? "mcp").replace(/^\/+/, "");
+          const ruta = plugin ? `${base}/${plugin}` : base;
           const id = ++contador;
           const cuerpo: McpPeticion = {
             jsonrpc: "2.0",
@@ -69,25 +70,25 @@ export const mcpPlugin: PluginDef = {
           return datos?.result;
         },
         /** `initialize`: lo que el servidor MCP dice de si mismo (version, capacidades y como usarlo). */
-        async inicializar(this: ClientPlugin): Promise<McpServidor> {
+        async inicializar(this: ClientPlugin, plugin?: string): Promise<McpServidor> {
           return (await this["peticion"]("initialize", {
             protocolVersion: VERSION_MCP_CLIENTE,
             capabilities: {},
             clientInfo: { name: "der", version: "1.0.0" },
-          })) as McpServidor;
+          }, plugin)) as McpServidor;
         },
-        /** `tools/list`: las herramientas que publica el servidor. */
-        async herramientas(this: ClientPlugin): Promise<McpHerramienta[]> {
-          const r = (await this["peticion"]("tools/list", {})) as { tools?: McpHerramienta[] };
+        /** `tools/list`: las herramientas que publica el servidor (todas, o solo las de `plugin`). */
+        async herramientas(this: ClientPlugin, plugin?: string): Promise<McpHerramienta[]> {
+          const r = (await this["peticion"]("tools/list", {}, plugin)) as { tools?: McpHerramienta[] };
           return r?.tools ?? [];
         },
         /** `tools/call`: llama una herramienta del servidor y devuelve su resultado. */
-        async llamar(this: ClientPlugin, nombre: string, argumentos?: Record<string, unknown>): Promise<McpResultado> {
-          return (await this["peticion"]("tools/call", { name: nombre, arguments: argumentos ?? {} })) as McpResultado;
+        async llamar(this: ClientPlugin, nombre: string, argumentos?: Record<string, unknown>, plugin?: string): Promise<McpResultado> {
+          return (await this["peticion"]("tools/call", { name: nombre, arguments: argumentos ?? {} }, plugin)) as McpResultado;
         },
-        /** `resources/list`: los recursos que se pueden leer del servidor. */
-        async recursos(this: ClientPlugin): Promise<McpRecurso[]> {
-          const r = (await this["peticion"]("resources/list", {})) as { resources?: McpRecurso[] };
+        /** `resources/list`: los recursos que se pueden leer del servidor (todos, o solo los de `plugin`). */
+        async recursos(this: ClientPlugin, plugin?: string): Promise<McpRecurso[]> {
+          const r = (await this["peticion"]("resources/list", {}, plugin)) as { resources?: McpRecurso[] };
           return r?.resources ?? [];
         },
       },

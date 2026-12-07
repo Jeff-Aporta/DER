@@ -50,6 +50,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [errores](agents/skills/errores.md) — "Skill: errores (reportes atendidos por agentes)"
 - [estilo](agents/skills/estilo.md) — "Skill: estilo y reglas para modificar DER"
 - [identity](agents/skills/identity.md) — "Skill: entidad usuarios (plugin de identidad)"
+- [mcp](agents/skills/mcp.md) — "Skill: MCP (Model Context Protocol) — el API de DER publicado como herramientas de un modelo"
 - [mensajes](agents/skills/mensajes.md) — "Skill: mensajes"
 - [notificaciones](agents/skills/notificaciones.md) — "Skill: notificaciones"
 - [objetos](agents/skills/objetos.md) — "Skill: objetos (schemas, POJOs, registro, secuencias, query)"
@@ -138,6 +139,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [pag-pagos](docs/050-Plugins/pag-pagos.md) — Pagos · plugin de DER
 - [pines](docs/050-Plugins/pines.md) — Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir
 - [sis-apps](docs/050-Plugins/sis-apps.md) — Apps · plugin de DER
+- [sis-mcp](docs/050-Plugins/sis-mcp.md) — MCP (Model Context Protocol) · plugin de DER
 - [sis-voz](docs/050-Plugins/sis-voz.md) — Voz · plugin de DER
 - [sis-vistas](docs/050-Plugins/sis-vistas.md) — Vistas por plantilla · plugin de DER
 - [sis-websocket](docs/050-Plugins/sis-websocket.md) — WebSocket · plugin de DER

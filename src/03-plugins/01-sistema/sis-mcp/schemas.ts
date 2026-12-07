@@ -88,7 +88,7 @@ export type McpEjecutor = (args: Record<string, unknown>, ctx: McpCtx) => Promis
 export type McpHerramientaInterna = { herramienta: McpHerramienta; plugin?: string | null | undefined; accion: string | null; entidad: string | null; metodo: string; ruta: string; requiereSesion: boolean; pidePermisos: boolean; ejecutar: McpEjecutor };
 
 /** La configuracion del plugin MCP (la declara el consumidor; lo que no digas, toma su valor por defecto). */
-export type McpConfig = { ruta?: string | undefined; nombre?: string | undefined; version?: string | undefined; descripcion?: string | undefined; instrucciones?: string | undefined; requiereSesion?: boolean | undefined; versiones?: string[] | undefined; origenes?: string[] | undefined; claves?: Record<string, McpClave> | undefined; oauth?: McpOauth | undefined; herramientas?: McpHerramientaPropia[] | undefined; recursos?: McpRecursoPropio[] | undefined; prompts?: McpPromptPropio[] | undefined; plugins?: Record<string, true | McpPluginDef> | undefined; extra?: McpHerramientaPlugin[] | undefined; todo?: boolean | undefined };
+export type McpConfig = { ruta?: string | undefined; nombre?: string | undefined; version?: string | undefined; descripcion?: string | undefined; instrucciones?: string | undefined; requiereSesion?: boolean | undefined; versiones?: string[] | undefined; origenes?: string[] | undefined; claves?: Record<string, McpClave> | undefined; oauth?: McpOauth | undefined; herramientas?: McpHerramientaPropia[] | undefined; recursos?: McpRecursoPropio[] | undefined; prompts?: McpPromptPropio[] | undefined; plugins?: Record<string, true | McpPluginDef> | undefined; extra?: McpHerramientaPlugin[] | undefined; todo?: boolean | undefined; registro?: boolean | undefined };
 
 /** Zod de un JSON Schema (lo que declara el consumidor en sus herramientas propias). */
 export const ZMcpEsquema = z.looseObject({ type: z.string().optional(), properties: z.record(z.string(), z.any()).optional(), required: z.array(z.string()).optional() });
@@ -112,7 +112,7 @@ export const ZMcpRecursoPropio = z.object({ uri: z.string().min(1), nombre: z.st
 export const ZMcpPromptPropio = z.object({ nombre: z.string().min(1), titulo: z.string().optional(), descripcion: z.string().optional(), argumentos: z.array(z.object({ nombre: z.string(), descripcion: z.string().optional(), requerido: z.boolean().optional() })).optional(), texto: z.string() });
 
 /** Zod de la configuracion del plugin MCP. */
-export const ZMcpConfig = z.object({ ruta: z.string().optional(), nombre: z.string().optional(), version: z.string().optional(), descripcion: z.string().optional(), instrucciones: z.string().optional(), requiereSesion: z.boolean().optional(), versiones: z.array(z.string()).optional(), origenes: z.array(z.string()).optional(), claves: z.record(z.string(), ZMcpClave).optional(), oauth: ZMcpOauth.optional(), herramientas: z.array(ZMcpHerramientaPropia).optional(), recursos: z.array(ZMcpRecursoPropio).optional(), prompts: z.array(ZMcpPromptPropio).optional(), plugins: z.record(z.string(), z.union([z.literal(true), ZMcpPluginDef])).optional(), extra: z.array(ZMcpHerramientaPlugin).optional(), todo: z.boolean().optional() });
+export const ZMcpConfig = z.object({ ruta: z.string().optional(), nombre: z.string().optional(), version: z.string().optional(), descripcion: z.string().optional(), instrucciones: z.string().optional(), requiereSesion: z.boolean().optional(), versiones: z.array(z.string()).optional(), origenes: z.array(z.string()).optional(), claves: z.record(z.string(), ZMcpClave).optional(), oauth: ZMcpOauth.optional(), herramientas: z.array(ZMcpHerramientaPropia).optional(), recursos: z.array(ZMcpRecursoPropio).optional(), prompts: z.array(ZMcpPromptPropio).optional(), plugins: z.record(z.string(), z.union([z.literal(true), ZMcpPluginDef])).optional(), extra: z.array(ZMcpHerramientaPlugin).optional(), todo: z.boolean().optional(), registro: z.boolean().optional() });
 
 /** Una entrada del catálogo `GET /mcp/catalogo`: la herramienta, su plugin y su seguridad. */
 export type McpEntradaCatalogo = { nombre: string; plugin: string | null; descripcion: string | undefined; accion: string | null; requiereSesion: boolean; pidePermisos: boolean };
@@ -120,3 +120,26 @@ export type McpEntradaCatalogo = { nombre: string; plugin: string | null; descri
 export type McpCatalogo = { modo: "heredado" | "plugins"; plugins: string[]; herramientas: McpEntradaCatalogo[] };
 /** La seguridad efectiva de una herramienta MCP (la de su ruta): sesión, permisos y la acción que se comprueba. */
 export type McpSeguridad = { protected: boolean; permissions: boolean; action: string | null };
+
+/** Una columna de la entidad que se registra desde el MCP (el JSON que manda el modelo). */
+export type McpColumna = { type: string; pk?: boolean | undefined; autoincrement?: boolean | undefined; nullable?: boolean | undefined; requerido?: boolean | undefined; length?: number | undefined; unique?: boolean | undefined; default?: string | number | boolean | null | undefined; enum?: (string | number)[] | undefined; listar?: boolean | undefined; orden?: number | undefined };
+/** Una relacion de la entidad que se registra desde el MCP (`target` es el nombre de la otra entidad). */
+export type McpRelacion = { kind: "one" | "many"; target: string; on: Record<string, string> };
+/** Una entidad que se registra desde el MCP: su schema en JSON y sus rutas. */
+export type McpEntidad = { singular: string; plural: string; nombre?: string | undefined; tabla?: string | undefined; columnas: Record<string, McpColumna>; relaciones?: Record<string, McpRelacion> | undefined };
+/** La entrada de `entidades_registrar`: las entidades a registrar y si se crea su tabla. */
+export type McpRegistro = { entidades: McpEntidad[]; sembrar?: boolean | undefined };
+/** Lo que devuelve `entidades_registrar` por cada entidad registrada. */
+export type McpEntidadRegistrada = { nombre: string; plural: string; tabla: string; rutas: string[]; sembrada: boolean };
+
+/** Zod de una columna de la entidad que se registra desde el MCP. */
+export const ZMcpColumna = z.object({ type: z.enum(["string", "text", "int", "bigint", "float", "decimal", "bool", "date", "datetime", "time", "json", "uuid"]), pk: z.boolean().optional(), autoincrement: z.boolean().optional(), nullable: z.boolean().optional(), requerido: z.boolean().optional(), length: z.number().int().positive().optional(), unique: z.boolean().optional(), default: z.union([z.string(), z.number(), z.boolean(), z.null()]).optional(), enum: z.array(z.union([z.string(), z.number()])).optional(), listar: z.boolean().optional(), orden: z.number().int().optional() });
+
+/** Zod de una relacion de la entidad que se registra desde el MCP. */
+export const ZMcpRelacion = z.object({ kind: z.enum(["one", "many"]), target: z.string().min(1), on: z.record(z.string(), z.string()) });
+
+/** Zod de una entidad que se registra desde el MCP. */
+export const ZMcpEntidad = z.object({ singular: z.string().min(1), plural: z.string().min(1), nombre: z.string().optional(), tabla: z.string().optional(), columnas: z.record(z.string(), ZMcpColumna), relaciones: z.record(z.string(), ZMcpRelacion).optional() });
+
+/** Zod de la entrada de `entidades_registrar`. */
+export const ZMcpRegistro = z.object({ entidades: z.array(ZMcpEntidad).min(1), sembrar: z.boolean().optional() });

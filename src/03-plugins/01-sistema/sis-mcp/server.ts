@@ -25,8 +25,9 @@ import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { mcpPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
+import { herramientaRegistrar } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/entidades.ts";
 import { catalogoHerramientas, catalogoMcp, catalogoPrompts, catalogoRecursos, recursosDePlugins, registroMcp, CODIGO_AUTOR, CODIGO_INTERNO, CODIGO_METODO, CODIGO_PARAMS, CODIGO_RECURSO, exigePermiso, esFalloMcp, falloMcp, respuestaError, respuestaOk, servidorMcp, textoResultado, validaNombre, validaPeticion, VERSIONES_MCP } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/protocolo.ts";
-import type { McpClave, McpConfig, McpCtx, McpPeticion, McpRespuesta } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
+import type { McpClave, McpConfig, McpCtx, McpHerramientaInterna, McpPeticion, McpRespuesta } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
 import { ZMcpConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
@@ -119,6 +120,15 @@ function metadatosOauth(plugin: ServerPlugin): Response | Record<string, unknown
   };
 }
 
+/** El catalogo del endpoint: el del servidor, mas la herramienta de registro (solo en `/mcp`, no por plugin). */
+function catalogoDe(plugin: ServerPlugin, cfg: McpConfig, soloPlugin: string | null): McpHerramientaInterna[] {
+  const router = plugin.router;
+  if (!router) throw falloMcp(500, CODIGO_INTERNO, "El plugin MCP no esta montado en un router.");
+  const catalogo = catalogoHerramientas(router, cfg, plugin.services ?? {}, soloPlugin);
+  if (soloPlugin === null && cfg.registro !== false) catalogo.push(herramientaRegistrar(plugin));
+  return catalogo;
+}
+
 /** Llama a la herramienta que pidio el modelo (con la sesion del request). */
 async function llamaHerramienta(plugin: ServerPlugin, peticion: McpPeticion, ctx: ServerCtx, sesion: SessionInfo | null, cfg: McpConfig, soloPlugin: string | null): Promise<unknown> {
   const router = plugin.router;
@@ -127,7 +137,7 @@ async function llamaHerramienta(plugin: ServerPlugin, peticion: McpPeticion, ctx
   const nombre = String(params["name"] ?? "");
   if (!nombre) throw falloMcp(400, CODIGO_PARAMS, "Falta el nombre de la herramienta.");
   const argumentos = (params["arguments"] ?? {}) as Record<string, unknown>;
-  const catalogo = catalogoHerramientas(router, cfg, plugin.services ?? {}, soloPlugin);
+  const catalogo = catalogoDe(plugin, cfg, soloPlugin);
   const herramienta = catalogo.find((h) => h.herramienta.name === nombre);
   if (!herramienta) throw falloMcp(404, CODIGO_PARAMS, `Herramienta desconocida: ${nombre}`);
   await exigePermiso(herramienta, sesion);
@@ -212,7 +222,7 @@ async function despacha(plugin: ServerPlugin, peticion: McpPeticion, ctx: Server
   if (peticion.method === "notifications/initialized") return undefined;
   if (peticion.method === "tools/list") {
     if (!router) throw falloMcp(500, CODIGO_INTERNO, "El plugin MCP no esta montado en un router.");
-    const catalogo = catalogoHerramientas(router, cfg, plugin.services ?? {}, soloPlugin);
+    const catalogo = catalogoDe(plugin, cfg, soloPlugin);
     return { resultType: "complete", tools: catalogo.map((h) => h.herramienta), ttlMs: 300000, cacheScope: "private" };
   }
   if (peticion.method === "tools/call") return await llamaHerramienta(plugin, peticion, ctx, sesion, cfg, soloPlugin);
