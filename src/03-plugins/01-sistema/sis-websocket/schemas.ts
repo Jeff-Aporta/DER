@@ -26,7 +26,7 @@ export type TipoPeticion = (typeof TIPOS_PETICION)[number];
 export type Aviso = { tipo: TipoAviso; ts: string; version: string; para: string[]; datos: Record<string, unknown> };
 
 /** Una peticion del cliente al servidor. `suscribir` cambia el filtro; `consultar` es de solo lectura. */
-export type Peticion = { tipo: TipoPeticion; id: string; ts: string; filtro?: Filtro | undefined; ref?: string | undefined };
+export type Peticion = { tipo: TipoPeticion; id: string; ts: string; filtro?: Filtro; ref?: string};
 
 /** Lo que el socket puede hacer (lo que el servidor le entrega). Transport-agnostico: sirve para Deno y para Workers. */
 export type Socket = { enviar(texto: string): void; cerrar(codigo?: number, motivo?: string): void };
@@ -38,13 +38,13 @@ export type AdjuntoSocket = { id: string; identidad: Identidad; filtro: Filtro; 
 export type Difusion = { tipo: string; para?: string[] | "todos"; datos: Record<string, unknown> };
 
 /** Lo que el cliente necesita para conectar. */
-export type OpcionesCliente = { url: string; token: string; alAbrir?: (() => void) | undefined; alCerrar?: (() => void) | undefined };
+export type OpcionesCliente = { url: string; token: string; alAbrir?: (() => void); alCerrar?: (() => void)};
 
 /** El cliente: los sockets que oyen un tipo de aviso. */
 export type ClienteWebSocket = { alRecibir(tipo: string, fn: (datos: Record<string, unknown>) => void): () => void; pedir(datos: Record<string, unknown>): void; cerrar(): void; readonly conectado: boolean };
 
 /** Lo que el consumidor le da al servidor. */
-export type ConfigServidor = { secreto: string; emisor?: string | undefined; sesionValida?: ((claims: Record<string, unknown>) => boolean | Promise<boolean>) | undefined; identidad?: ((claims: Record<string, unknown>) => Identidad) | undefined; consultar?: ((p: Peticion, identidad: Identidad) => Promise<Record<string, unknown>>) | undefined };
+export type ConfigServidor = { secreto: string; emisor?: string; sesionValida?: ((claims: Record<string, unknown>) => boolean | Promise<boolean>); identidad?: ((claims: Record<string, unknown>) => Identidad); consultar?: ((p: Peticion, identidad: Identidad) => Promise<Record<string, unknown>>)};
 
 /**
  * La peticion del cliente. Estricta (`strictObject`): un campo de mas se rechaza, no se ignora en silencio.

@@ -92,7 +92,7 @@ export const vozServer: ServerPluginDef = Obj.insert(vozPlugin, {
     };
 
     /** Sintetiza el texto con la voz de la app. */
-    this["sintetizar"] = async (entrada: unknown): Promise<AudioSintetizado & { guardado?: { clave: string; url?: string | undefined } }> => {
+    this["sintetizar"] = async (entrada: unknown): Promise<AudioSintetizado & { guardado?: { clave: string; url?: string} }> => {
       const d = validado<Sintetizar>(ZSintetizar, entrada);
       const voz = await this["configDe"]!(d.iapp);
       if (!voz.activa) throw new HttpError(409, "La voz de esta app esta desactivada");
@@ -106,7 +106,7 @@ export const vozServer: ServerPluginDef = Obj.insert(vozPlugin, {
         tono: d.tono ?? voz.tono ?? undefined,
       });
 
-      const resultado: AudioSintetizado & { guardado?: { clave: string; url?: string | undefined } } = {
+      const resultado: AudioSintetizado & { guardado?: { clave: string; url?: string} } = {
         bytes,
         mime: "audio/ogg",
         duracionSeg: null,
@@ -119,9 +119,9 @@ export const vozServer: ServerPluginDef = Obj.insert(vozPlugin, {
           bytes: Uint8Array;
           mime: string;
           nombre: string;
-          origin?: string | undefined;
-          idorigin?: string | undefined;
-        }) => Promise<{ clave: string; url?: string | undefined } | void>;
+          origin?: string;
+          idorigin?: string;
+        }) => Promise<{ clave: string; url?: string} | void>;
       } | undefined)?.guardar;
       const quiereGuardar = d.guardar ?? cfg().guardar;
       if (guardar && quiereGuardar) {
@@ -138,7 +138,7 @@ export const vozServer: ServerPluginDef = Obj.insert(vozPlugin, {
     };
 
     /** Las voces que el motor tiene (para el panel de administracion). */
-    this["voces"] = async (): Promise<{ clave: string; nombre: string; genero?: string | undefined }[]> => {
+    this["voces"] = async (): Promise<{ clave: string; nombre: string; genero?: string}[]> => {
       const motor = motorDe(this);
       return (await motor.voces?.()) ?? [];
     };

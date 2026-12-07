@@ -25,28 +25,28 @@ import { z } from "zod";
 export type McpEsquema = EsquemaJson;
 
 /** Las pistas de una herramienta (lo que el modelo lee para decidir si la llama). */
-export type McpAnotaciones = ConTitulo & { readOnlyHint?: boolean | undefined; destructiveHint?: boolean | undefined; idempotentHint?: boolean | undefined; openWorldHint?: boolean | undefined };
+export type McpAnotaciones = ConTitulo & { readOnlyHint?: boolean; destructiveHint?: boolean; idempotentHint?: boolean; openWorldHint?: boolean};
 
 /** Una herramienta MCP: su nombre, su descripcion y el esquema de su entrada. */
-export type McpHerramienta = ConNombreEn & ConTitulo & { inputSchema: McpEsquema; outputSchema?: McpEsquema | undefined; annotations?: McpAnotaciones | undefined };
+export type McpHerramienta = ConNombreEn & ConTitulo & { inputSchema: McpEsquema; outputSchema?: McpEsquema; annotations?: McpAnotaciones};
 
 /** Un recurso MCP: una URI, su nombre y su tipo de contenido. */
 export type McpRecurso = ConNombreEn & ConUri & ConTitulo & ConMime;
 
 /** El contenido de un recurso (la parte que se lee). */
-export type McpContenido = ConUri & ConMime & { text?: string | undefined };
+export type McpContenido = ConUri & ConMime & { text?: string};
 
 /** Un argumento de un prompt (con su descripcion y si es obligatorio). */
-export type McpArgumento = ConNombreEn & ConTitulo & { required?: boolean | undefined };
+export type McpArgumento = ConNombreEn & ConTitulo & { required?: boolean};
 
 /** Un prompt MCP: una plantilla reutilizable con sus argumentos. */
-export type McpPrompt = ConNombreEn & ConTitulo & { arguments?: McpArgumento[] | undefined };
+export type McpPrompt = ConNombreEn & ConTitulo & { arguments?: McpArgumento[]};
 
 /** Un mensaje de un prompt (el texto con los argumentos ya puestos). */
 export type McpMensaje = { role: "user" | "assistant"; content: { type: "text"; text: string } };
 
 /** La peticion JSON-RPC 2.0 que llega al endpoint MCP. */
-export type McpPeticion = { jsonrpc: "2.0"; id?: string | number | null | undefined; method: string; params?: Record<string, unknown> | undefined };
+export type McpPeticion = { jsonrpc: "2.0"; id?: string | number | null; method: string; params?: Record<string, unknown> | undefined };
 
 /** El error JSON-RPC 2.0 (con su codigo y su mensaje). */
 export type McpError = { code: number; message: string; data?: unknown };
@@ -58,22 +58,22 @@ export type McpRespuesta = { jsonrpc: "2.0"; id: string | number | null; result?
 export type McpResultado = { resultType: "complete"; content: { type: "text"; text: string }[]; structuredContent?: unknown; isError?: boolean };
 
 /** Lo que el servidor MCP dice de si mismo (lo que devuelve `initialize`). */
-export type McpServidor = { protocolVersion: string; capabilities: { tools?: Record<string, unknown> | undefined; resources?: Record<string, unknown> | undefined; prompts?: Record<string, unknown> | undefined }; serverInfo: ConNombreEn & { version: string; title?: string | undefined }; instructions?: string | undefined };
+export type McpServidor = { protocolVersion: string; capabilities: { tools?: Record<string, unknown> | undefined; resources?: Record<string, unknown> | undefined; prompts?: Record<string, unknown> | undefined }; serverInfo: ConNombreEn & { version: string; title?: string}; instructions?: string};
 
 /** Una clave de maquina (un token que no es de un usuario): quien es y que puede hacer. */
-export type McpClave = { nombre?: string | undefined; rol?: string | undefined; iapp?: string | undefined; acciones?: string[] | undefined };
+export type McpClave = { nombre?: string; rol?: string; iapp?: string; acciones?: string[]};
 
 /** Los metadatos del recurso protegido OAuth (RFC 9728): donde esta el servidor de autorizacion. */
-export type McpOauth = { servidor: string; recursos?: string[] | undefined; scopes?: string[] | undefined; audiencia?: string | undefined };
+export type McpOauth = { servidor: string; recursos?: string[]; scopes?: string[]; audiencia?: string};
 
 /** Una herramienta PROPIA de la app (la declara el consumidor en el JSON de configuracion). */
-export type McpHerramientaPropia = ConNombre & ConTituloEs & { entrada?: McpEsquema | undefined; salida?: McpEsquema | undefined; anotaciones?: McpAnotaciones | undefined; accion?: string | undefined; soloLectura?: boolean | undefined };
+export type McpHerramientaPropia = ConNombre & ConTituloEs & { entrada?: McpEsquema; salida?: McpEsquema; anotaciones?: McpAnotaciones; accion?: string; soloLectura?: boolean};
 
 /** Un recurso PROPIO de la app (la declaracion; el contenido lo da el servicio). */
 export type McpRecursoPropio = ConNombre & ConUri & ConTituloEs & ConMime;
 
 /** Un prompt PROPIO de la app (la plantilla y sus textos). */
-export type McpPromptPropio = ConNombre & ConTituloEs & { argumentos?: { nombre: string; descripcion?: string | undefined; requerido?: boolean | undefined }[] | undefined; texto: string };
+export type McpPromptPropio = ConNombre & ConTituloEs & { argumentos?: { nombre: string; descripcion?: string; requerido?: boolean}[]; texto: string };
 
 /** Un fallo del protocolo MCP (con su codigo HTTP y su codigo JSON-RPC). */
 export type McpFallo = { status: number; codigo: number; mensaje: string; datos?: unknown };
@@ -85,10 +85,10 @@ export type McpCtx = McpCtxPlugin;
 export type McpEjecutor = (args: Record<string, unknown>, ctx: McpCtx) => Promise<unknown>;
 
 /** Una herramienta del catalogo MCP: su declaracion (lo que ve el modelo) y como se ejecuta. */
-export type McpHerramientaInterna = { herramienta: McpHerramienta; plugin?: string | null | undefined; accion: string | null; entidad: string | null; metodo: string; ruta: string; requiereSesion: boolean; pidePermisos: boolean; ejecutar: McpEjecutor };
+export type McpHerramientaInterna = { herramienta: McpHerramienta; plugin?: string | null; accion: string | null; entidad: string | null; metodo: string; ruta: string; requiereSesion: boolean; pidePermisos: boolean; ejecutar: McpEjecutor };
 
 /** La configuracion del plugin MCP (la declara el consumidor; lo que no digas, toma su valor por defecto). */
-export type McpConfig = { ruta?: string | undefined; nombre?: string | undefined; version?: string | undefined; descripcion?: string | undefined; instrucciones?: string | undefined; requiereSesion?: boolean | undefined; versiones?: string[] | undefined; origenes?: string[] | undefined; claves?: Record<string, McpClave> | undefined; oauth?: McpOauth | undefined; herramientas?: McpHerramientaPropia[] | undefined; recursos?: McpRecursoPropio[] | undefined; prompts?: McpPromptPropio[] | undefined; plugins?: Record<string, true | McpPluginDef> | undefined; extra?: McpHerramientaPlugin[] | undefined; todo?: boolean | undefined; registro?: boolean | undefined };
+export type McpConfig = { ruta?: string; nombre?: string; version?: string; descripcion?: string; instrucciones?: string; requiereSesion?: boolean; versiones?: string[]; origenes?: string[]; claves?: Record<string, McpClave> | undefined; oauth?: McpOauth; herramientas?: McpHerramientaPropia[]; recursos?: McpRecursoPropio[]; prompts?: McpPromptPropio[]; plugins?: Record<string, true | McpPluginDef> | undefined; extra?: McpHerramientaPlugin[]; todo?: boolean; registro?: boolean};
 
 /** Zod de un JSON Schema (lo que declara el consumidor en sus herramientas propias). */
 export const ZMcpEsquema = z.looseObject({ type: z.string().optional(), properties: z.record(z.string(), z.any()).optional(), required: z.array(z.string()).optional() });
@@ -122,13 +122,13 @@ export type McpCatalogo = { modo: "heredado" | "plugins"; plugins: string[]; her
 export type McpSeguridad = { protected: boolean; permissions: boolean; action: string | null };
 
 /** Una columna de la entidad que se registra desde el MCP (el JSON que manda el modelo). */
-export type McpColumna = { type: string; pk?: boolean | undefined; autoincrement?: boolean | undefined; nullable?: boolean | undefined; requerido?: boolean | undefined; length?: number | undefined; unique?: boolean | undefined; default?: string | number | boolean | null | undefined; enum?: (string | number)[] | undefined; listar?: boolean | undefined; orden?: number | undefined };
+export type McpColumna = { type: string; pk?: boolean; autoincrement?: boolean; nullable?: boolean; requerido?: boolean; length?: number; unique?: boolean; default?: string | number | boolean | null; enum?: (string | number)[]; listar?: boolean; orden?: number};
 /** Una relacion de la entidad que se registra desde el MCP (`target` es el nombre de la otra entidad). */
 export type McpRelacion = { kind: "one" | "many"; target: string; on: Record<string, string> };
 /** Una entidad que se registra desde el MCP: su schema en JSON y sus rutas. */
-export type McpEntidad = { singular: string; plural: string; nombre?: string | undefined; tabla?: string | undefined; columnas: Record<string, McpColumna>; relaciones?: Record<string, McpRelacion> | undefined };
+export type McpEntidad = { singular: string; plural: string; nombre?: string; tabla?: string; columnas: Record<string, McpColumna>; relaciones?: Record<string, McpRelacion> | undefined };
 /** La entrada de `entidades_registrar`: las entidades a registrar y si se crea su tabla. */
-export type McpRegistro = { entidades: McpEntidad[]; sembrar?: boolean | undefined };
+export type McpRegistro = { entidades: McpEntidad[]; sembrar?: boolean};
 /** Lo que devuelve `entidades_registrar` por cada entidad registrada. */
 export type McpEntidadRegistrada = { nombre: string; plural: string; tabla: string; rutas: string[]; sembrada: boolean };
 

@@ -67,7 +67,7 @@ export type PrioridadTk = string;
 export type TipoCampoTk = (typeof TIPOS_CAMPO_TK)[number];
 
 /** Un campo propio del tipo (lo que el tk guarda en `datos`): clave, rotulo, tipo, si es obligatorio y sus opciones. */
-export type CampoTk = { clave: string; etiqueta: string; tipo: TipoCampoTk; requerido: boolean; opciones?: string[] | undefined; defecto?: unknown; ayuda?: string | undefined };
+export type CampoTk = { clave: string; etiqueta: string; tipo: TipoCampoTk; requerido: boolean; opciones?: string[]; defecto?: unknown; ayuda?: string};
 
 /** Un tipo de tk tal como lo declara (o lo sobrescribe) una empresa. */
 export type TipoTkDef = { tipo: TipoTk; nombre: string; descripcion: string; estados: EstadoTk[]; cierran: EstadoTk[]; campos: CampoTk[] };
@@ -85,58 +85,58 @@ export type EventoTk = FilaEvento<EstadoTk> & FilaEmpresa & { itk: string; iusua
 export type DetalleTk = { tk: Tk; eventos: EventoTk[] };
 
 /** Datos para crear un tk. `datos` se valida contra los campos del tipo (catalogo de la empresa). */
-export type TkInput = { tipo?: TipoTk | undefined; titulo?: string | null | undefined; contenido?: string | null | undefined; jtodo?: Pendientes | null | undefined; datos?: unknown; estado?: EstadoTk | undefined; prioridad?: PrioridadTk | undefined; fcha?: string | null | undefined; fchaFin?: string | null | undefined; iusuarioAsignado?: string | null | undefined; jasignados?: Asignados | null | undefined; ichat?: string | null | undefined; iexterno?: string | null | undefined };
+export type TkInput = { tipo?: TipoTk; titulo?: string | null; contenido?: string | null; jtodo?: Pendientes | null; datos?: unknown; estado?: EstadoTk; prioridad?: PrioridadTk; fcha?: string | null; fchaFin?: string | null; iusuarioAsignado?: string | null; jasignados?: Asignados | null; ichat?: string | null; iexterno?: string | null};
 
 /** Cambios sobre los datos editables de un tk (el tipo NO cambia; el estado va por su propia ruta). */
-export type TkCambio = { titulo?: string | null | undefined; contenido?: string | null | undefined; jtodo?: Pendientes | null | undefined; datos?: unknown; prioridad?: PrioridadTk | undefined; fcha?: string | null | undefined; fchaFin?: string | null | undefined; iusuarioAsignado?: string | null | undefined; jasignados?: Asignados | null | undefined };
+export type TkCambio = { titulo?: string | null; contenido?: string | null; jtodo?: Pendientes | null; datos?: unknown; prioridad?: PrioridadTk; fcha?: string | null; fchaFin?: string | null; iusuarioAsignado?: string | null; jasignados?: Asignados | null};
 
 /** Filtros de la lista (todos opcionales). `asignado` = `mi` o el id de un usuario; `sinAsignar` = sin responsable. */
-export type ListaFiltros = { estado?: EstadoTk | undefined; tipo?: TipoTk | undefined; prioridad?: PrioridadTk | undefined; asignado?: string | undefined; sinAsignar?: boolean | undefined; desde?: string | null | undefined; hasta?: string | null | undefined; q?: string | undefined; incluirArchivados?: boolean | undefined; page?: number | undefined; pageSize?: number | undefined };
+export type ListaFiltros = { estado?: EstadoTk; tipo?: TipoTk; prioridad?: PrioridadTk; asignado?: string; sinAsignar?: boolean; desde?: string | null; hasta?: string | null; q?: string; incluirArchivados?: boolean; page?: number; pageSize?: number};
 
 /** Pagina de tks (el total es de lo que cumple los filtros, no de la pagina). */
 export type PaginaTks = { tks: Tk[]; total: number; page: number; pageSize: number };
 
 /** Asignacion de un tk a un usuario. */
-export type AsignarInput = { iusuarioAsignado: string; nota?: string | null | undefined };
+export type AsignarInput = { iusuarioAsignado: string; nota?: string | null};
 
 /** Cambio de estado (con comentario opcional que queda en el historial). */
-export type EstadoInput = { estado: EstadoTk; comentario?: string | null | undefined };
+export type EstadoInput = { estado: EstadoTk; comentario?: string | null};
 
 /** Comentario (queda en el historial del tk). */
 export type ComentarInput = { texto: string };
 
 /** Cambio de estado pedido desde una conversacion: el tk debe pertenecer a ese `ichat`. */
-export type EstadoChatInput = FilaId & { ichat: string; estado: EstadoTk; comentario?: string | null | undefined };
+export type EstadoChatInput = FilaId & { ichat: string; estado: EstadoTk; comentario?: string | null};
 
 /** Tks de una conversacion (lo que el bot consulta). */
 export type ChatTks = { ichat: string; tks: Tk[] };
 
 /** Contexto que el bot puede aportar a la clasificacion (telemetria de la app): HTTP 5xx o una traza son error del sistema. */
-export type ContextoClasificacion = { codigoHttp?: number | undefined; traza?: string | undefined; ruta?: string | undefined; pantalla?: string | undefined };
+export type ContextoClasificacion = { codigoHttp?: number; traza?: string; ruta?: string; pantalla?: string};
 
 /** Veredicto determinista: `tiquete` = lo resuelve un humano; `error` = fallo del sistema (cola de errores). */
 export type VeredictoClasificacion = { destino: "tiquete" | "error"; motivo: string; senales: string[]; reglas: string[] };
 
 /** Datos para clasificar un reporte del cliente y (por defecto) crear lo que corresponda. */
-export type ClasificarInput = { texto: string; ichat?: string | null | undefined; tipo?: TipoTk | null | undefined; titulo?: string | null | undefined; contexto?: ContextoClasificacion | undefined; crear?: boolean | undefined };
+export type ClasificarInput = { texto: string; ichat?: string | null; tipo?: TipoTk | null; titulo?: string | null; contexto?: ContextoClasificacion; crear?: boolean};
 
 /** Resultado de clasificar: el veredicto y lo que se creo (un tk o un reporte en la cola de errores). */
 export type Clasificacion = VeredictoClasificacion & { tk: Tk | null; ierror: number | null };
 
 /** Sesion resuelta por el consumidor: quien actua y en que empresa (el aislamiento, si lo hay, es por `iempresa`). */
-export type ContextoTks = FilaEmpresa & FilaAutor & { rol?: string | undefined };
+export type ContextoTks = FilaEmpresa & FilaAutor & { rol?: string};
 
 /** Servicios opcionales del consumidor: `contexto` resuelve la sesion HTTP; `alEvento` avisa cada cambio. */
-export type TksServicios = { contexto?: ((req: Request, sesion: { id?: string } | null | undefined) => Promise<ContextoTks> | ContextoTks) | undefined; alEvento?: ((evento: EventoTk, tk: Tk) => Promise<void> | void) | undefined };
+export type TksServicios = { contexto?: ((req: Request, sesion: { id?: string } | null | undefined) => Promise<ContextoTks> | ContextoTks); alEvento?: ((evento: EventoTk, tk: Tk) => Promise<void> | void)};
 
 /** Alta o cambio de un tipo del catalogo (declarativo: sin codigo). `tipo` viaja en la ruta, no en el cuerpo. */
-export type TipoTkInput = { nombre: string; descripcion?: string | null | undefined; estados?: EstadoTk[] | undefined; cierran?: EstadoTk[] | undefined; campos?: CampoTk[] | undefined; bactivo?: boolean | undefined };
+export type TipoTkInput = { nombre: string; descripcion?: string | null; estados?: EstadoTk[]; cierran?: EstadoTk[]; campos?: CampoTk[]; bactivo?: boolean};
 
 /** Un tipo declarado en la configuracion: la empresa y el tipo viajan en el JSON. */
 export type TipoConfiguradoTk = TipoTkInput & FilaEmpresa & { tipo: string };
 
 /** Configuracion del plugin: las reglas del tablero (columnas, cierre, transiciones) y el catalogo de tipos. */
-export type TksConfig = { estados?: string[] | undefined; estadosCierran?: string[] | undefined; transiciones?: Record<string, string[]> | undefined; permitirFinalizadoManual?: boolean | undefined; tipoPorDefecto?: string | undefined; prioridadPorDefecto?: string | undefined; tipos?: TipoConfiguradoTk[] | undefined; registrarEnErrores?: boolean | undefined };
+export type TksConfig = { estados?: string[]; estadosCierran?: string[]; transiciones?: Record<string, string[]> | undefined; permitirFinalizadoManual?: boolean; tipoPorDefecto?: string; prioridadPorDefecto?: string; tipos?: TipoConfiguradoTk[]; registrarEnErrores?: boolean};
 
 /** Verbos de servidor del plugin armado (sin HTTP: las mismas funciones que usan los handlers). */
 export type VerbosTks = { crearTk(iempresa: string, iusuario: string, input: TkInput): Promise<Tk>; listarTks(iempresa: string, filtros?: ListaFiltros): Promise<PaginaTks>; detalleTk(iempresa: string, id: string): Promise<DetalleTk>; cambiarTk(iempresa: string, id: string, cambio: TkCambio): Promise<Tk>; archivarTk(iempresa: string, id: string): Promise<Tk>; asignarTk(iempresa: string, id: string, input: AsignarInput): Promise<Tk>; adoptarTk(iempresa: string, iusuario: string, id: string): Promise<Tk>; cambiarEstadoTk(iempresa: string, iusuario: string, id: string, input: EstadoInput): Promise<Tk>; comentarTk(iempresa: string, iusuario: string, id: string, input: ComentarInput): Promise<EventoTk>; catalogoTk(iempresa: string): Promise<TipoTkFila[]>; definirTipoTk(iempresa: string, tipo: string, input: TipoTkInput): Promise<TipoTkFila>; tksDeChat(iempresa: string, ichat: string): Promise<Tk[]>; estadoDesdeChat(iempresa: string, iusuario: string, input: EstadoChatInput): Promise<Tk>; clasificarTk(iempresa: string, iusuario: string, input: ClasificarInput): Promise<Clasificacion> };

@@ -19,19 +19,19 @@ export type ReaccionCanal = { idmensaje: string; de: string; reaccion: string; t
 /** Ficha de un adjunto almacenado en R2. */
 export type AdjuntoCanal = ConNombre & ConMimeArchivo & { idadjunto: string; idmensaje: string | null; bytes: number; clave: string; fhexpira: Date; ts: Date };
 /** Entrada para publicar un mensaje. */
-export type PublicarCanalInput = { canal: string; hilo?: string | null | undefined; texto: string; tipo?: string | undefined; msgorigen?: string | null | undefined; ts?: string | undefined; indexcita?: string | null | undefined; adjuntos?: string[] | undefined; de?: string | null | undefined };
+export type PublicarCanalInput = { canal: string; hilo?: string | null; texto: string; tipo?: string; msgorigen?: string | null; ts?: string; indexcita?: string | null; adjuntos?: string[]; de?: string | null};
 /** Entrada para editar un mensaje (agrega una versión). */
-export type EditarCanalInput = { texto: string; adjuntos?: string[] | undefined; ts?: string | undefined };
+export type EditarCanalInput = { texto: string; adjuntos?: string[]; ts?: string};
 /** Entrada para reaccionar a un mensaje. */
 export type ReaccionarCanalInput = { idmensaje: string; reaccion: string };
 /** Entrada para quitar la reacción del bot actual. */
 export type QuitarReaccionInput = { idmensaje: string };
 /** Entrada para registrar un adjunto ya subido al almacén. */
-export type RegistrarAdjuntoInput = { nombre?: string | undefined; mime: string; bytes: number; clave: string; idmensaje?: string | null | undefined; ttlSeg?: number | undefined };
+export type RegistrarAdjuntoInput = { nombre?: string; mime: string; bytes: number; clave: string; idmensaje?: string | null; ttlSeg?: number};
 /** Filtros para listar mensajes de un canal desde una marca de tiempo. */
-export type ListarCanalInput = { canal: string; hilo?: string | undefined; desde?: string | undefined; limite?: number | undefined };
+export type ListarCanalInput = { canal: string; hilo?: string; desde?: string; limite?: number};
 /** Filtro de adjuntos de un mensaje. */
-export type ListarAdjuntosInput = { idmensaje?: string | undefined };
+export type ListarAdjuntosInput = { idmensaje?: string};
 
 /** Zod de configuración del canal. */
 export const ZCanalConfig = z.strictObject({ ttlAdjuntosSeg: z.number().int().positive().default(72 * 60 * 60) });

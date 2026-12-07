@@ -15,6 +15,6 @@ export type Penalizacion = FilaId & { intentos: number[]; fhmod: Date };
 /** Vector que decide: el de la IP o el global. */
 export type VectorActivo = "ip" | "global";
 /** Quién intenta: el ámbito (qué se protege) y la IP si se conoce. */
-export type Intento = { ambito: string; ip?: string | null | undefined };
+export type Intento = { ambito: string; ip?: string | null};
 /** Veredicto: si está penalizado, cuánto falta y qué vector decidió. */
 export type Veredicto = { penalizado: boolean; restanteMs: number; vector: VectorActivo; fallidos: number };

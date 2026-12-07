@@ -29,10 +29,10 @@ export type ResultadoRag = { id: string; tipo: string; clave: string; titulo: st
 export type BusquedaRag = { q: string; semantica: boolean; resultados: ResultadoRag[] };
 
 /** Configuración del plugin: cuántos resultados trae la búsqueda por defecto. */
-export type ConfigRag = { limite?: number | undefined };
+export type ConfigRag = { limite?: number};
 
 /** El motor de embeddings que inyecta el consumidor (el plugin `dat-embeddings`): vectoriza, busca y olvida. */
-export type ServicioEmbeddings = { embeber(input: { items: { texto: string; entidad?: string | undefined; id?: string | number | undefined; tipo?: string | undefined }[] }): Promise<unknown>; buscar(input: { q: string; entidades?: string[] | undefined; limite?: number | undefined }): Promise<{ resultados?: { entidad: string; id: string; score: number }[] | undefined }>; olvidar?(entidad: string, ids: (string | number)[]): Promise<unknown> };
+export type ServicioEmbeddings = { embeber(input: { items: { texto: string; entidad?: string; id?: string | number; tipo?: string}[] }): Promise<unknown>; buscar(input: { q: string; entidades?: string[]; limite?: number}): Promise<{ resultados?: { entidad: string; id: string; score: number }[]}>; olvidar?(entidad: string, ids: (string | number)[]): Promise<unknown> };
 
 /** El tipo de un documento: `familia.clase` (la familia es el prefijo). */
 export const ZTipoRag = z.string().trim().min(3).max(60).regex(/^[a-z0-9][a-z0-9_-]*\.[a-z0-9][a-z0-9_-]*$/, "el tipo se escribe familia.clase (la familia es el prefijo)");

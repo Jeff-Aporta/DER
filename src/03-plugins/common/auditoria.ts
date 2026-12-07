@@ -25,7 +25,7 @@ export const COLUMNAS_AUDITORIA: Record<string, ColumnDef> = {
 };
 
 /** Dueño de una escritura: la sesión si la hay; si no, la página indicada; si no, nadie. */
-export function propietarioDe(session: { id?: string | number | undefined } | null | undefined, pagina?: string | null | undefined): Propietario {
+export function propietarioDe(session: { id?: string | number} | null | undefined, pagina?: string | null): Propietario {
   if (session?.id !== undefined && session.id !== null) return { propietario_tipo: "usuario", propietario: String(session.id) };
   if (pagina) return { propietario_tipo: "pagina", propietario: pagina.slice(0, 400) };
   return { propietario_tipo: "ninguno", propietario: null };

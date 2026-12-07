@@ -1,5 +1,8 @@
 /**
- * Auditoría de DER: lanza los detectores y SÓLO INFORMA (no bloquean nada todavía).
+ * Auditoría de DER: lanza los detectores e INFORMA.
+ *
+ * El detector `undefined-opcional` es además BLOQUEANTE: lo vigila `tests/arch/undefined-opcional.test.ts`
+ * (si encuentra un `?: Tipo | undefined`, el gate se pone en rojo). Los demás, solo informan.
  *
  *   deno task auditar            → informe por pantalla
  *   deno task auditar -- --json  → informe en JSON

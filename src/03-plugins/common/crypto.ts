@@ -96,7 +96,7 @@ const invalid = (detalle: string) => new HttpError(401, `Token inválido: ${deta
 export async function verifyJwt(
   token: string,
   secret: string,
-  opts: { issuer?: string | undefined; now?: number } = {},
+  opts: { issuer?: string; now?: number } = {},
 ): Promise<JwtClaims> {
   const parts = token.split(".");
   const [h, p, s] = parts;
@@ -141,7 +141,7 @@ export async function importEs256PublicKey(jwk: JsonWebKey): Promise<CryptoKey> 
 }
 
 /** Firma un JWT con ES256 (firma raw r‖s). */
-export async function signJwtEs256(claims: JwtClaims, privateKey: CryptoKey, kid?: string | undefined): Promise<string> {
+export async function signJwtEs256(claims: JwtClaims, privateKey: CryptoKey, kid?: string): Promise<string> {
   const header = b64urlEncode(enc.encode(JSON.stringify({ alg: "ES256", typ: "JWT", ...(kid ? { kid } : {}) })));
   const body = `${header}.${b64urlEncode(enc.encode(JSON.stringify(claims)))}`;
   const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privateKey, enc.encode(body));
@@ -152,7 +152,7 @@ export async function signJwtEs256(claims: JwtClaims, privateKey: CryptoKey, kid
 export async function verifyJwtEs256(
   token: string,
   publicKey: CryptoKey,
-  opts: { issuer?: string | undefined; now?: number } = {},
+  opts: { issuer?: string; now?: number } = {},
 ): Promise<JwtClaims> {
   const parts = token.split(".");
   const [h, p, s] = parts;

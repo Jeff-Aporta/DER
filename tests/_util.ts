@@ -25,7 +25,7 @@ export function identityCfg(extra: Partial<IdentityConfig> = {}): IdentityConfig
  * API de prueba con los plugins JSON: `identity` (si `cfg.identity`) y `permisos` (si `cfg.permisos`). Las puertas
  * del registro global se limpian antes (son un singleton compartido por todos los tests): `cerrar()` las limpia de nuevo.
  */
-export async function apiConPlugins(db: Database, controllers: ServerController<any>[], cfg: { identity?: IdentityConfig | undefined; permisos?: PermisosConfig | undefined; env?: Record<string, string> | undefined }, basePath = "/api") {
+export async function apiConPlugins(db: Database, controllers: ServerController<any>[], cfg: { identity?: IdentityConfig; permisos?: PermisosConfig; env?: Record<string, string> | undefined }, basePath = "/api") {
   registry.secure(null);
   const plugins: ServerPlugin[] = [];
   const auth = cfg.identity ? createServer(identityServer, { db, cfg: cfg.identity, env: cfg.env }) : null;
@@ -42,7 +42,7 @@ export async function apiConPlugins(db: Database, controllers: ServerController<
 }
 
 /** Llamada JSON al router (token Bearer opcional, cabeceras extra). */
-export async function call(router: Router, method: string, path: string, opts: { token?: string | undefined; body?: unknown; headers?: Record<string, string> } = {}, base = "http://t/api/") {
+export async function call(router: Router, method: string, path: string, opts: { token?: string; body?: unknown; headers?: Record<string, string> } = {}, base = "http://t/api/") {
   const headers: Record<string, string> = { ...opts.headers };
   if (opts.token) headers["authorization"] = `Bearer ${opts.token}`;
   const res = await router.fetch(new Request(`${base}${path}`, { method, headers, ...(opts.body === undefined ? {} : { body: JSON.stringify(opts.body) }) }));

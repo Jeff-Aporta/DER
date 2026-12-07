@@ -48,31 +48,31 @@ export type MatrizRol = { rol: RolResumen; acciones: CeldaMatriz[] };
 export type MisPermisos = FilaEmpresa & FilaAutor & { rol: RolResumen | null; roles: RolResumen[]; permisos: Record<string, boolean>; permitidas: string[] };
 
 /** Cuerpo de `POST permisos/roles`. `permisos` siembra la matriz del rol nuevo. */
-export type CrearRolInput = { clave: string; nombre: string; iempresa?: string | null | undefined; descripcion?: string | null | undefined; etiqueta?: string | null | undefined; nivel?: number | undefined; permisos?: string[] | undefined };
+export type CrearRolInput = { clave: string; nombre: string; iempresa?: string | null; descripcion?: string | null; etiqueta?: string | null; nivel?: number; permisos?: string[]};
 
 /** Cuerpo de `PUT permisos/roles/{irol}` (todo opcional). `sistema` no se puede cambiar. */
-export type EditarRolInput = { nombre?: string | undefined; descripcion?: string | null | undefined; etiqueta?: string | null | undefined; nivel?: number | undefined; bactivo?: boolean | undefined };
+export type EditarRolInput = { nombre?: string; descripcion?: string | null; etiqueta?: string | null; nivel?: number; bactivo?: boolean};
 
 /** Cuerpo de `PUT permisos/roles/{irol}/matriz`. `reemplazar` = deja en false las acciones que no vengan. */
-export type PonerMatrizInput = { acciones: { clave: string; permitido: boolean }[]; reemplazar?: boolean | undefined };
+export type PonerMatrizInput = { acciones: { clave: string; permitido: boolean }[]; reemplazar?: boolean};
 
 /** Cuerpo de `PUT permisos/usuarios/{iusuario}/roles`: los roles del usuario EN ESA empresa. */
-export type AsignarRolesInput = { iempresa?: string | null | undefined; roles: string[] };
+export type AsignarRolesInput = { iempresa?: string | null; roles: string[] };
 
 /** Cuerpo de `PUT permisos/acciones`: alta/edicion de una accion del catalogo. */
-export type AccionInput = { clave: string; grupo: string; descripcion?: string | null | undefined; orden?: number | undefined };
+export type AccionInput = { clave: string; grupo: string; descripcion?: string | null; orden?: number};
 
 /** Resultado de una decision de permiso con su motivo (para logs y pruebas). */
 export type DecisionPermiso = { permitido: boolean; motivo: string };
 
 /** Configuracion del plugin. `accionesExtra` permite al consumidor sumar acciones propias a la semilla. */
-export type PermisosConfig = { cabeceraEmpresa?: string | undefined; empresaGlobal?: string | undefined; accionesExtra?: AccionInput[] | undefined; asignaciones?: AsignacionSemilla[] | undefined; aliases?: Record<string, string> | undefined; denyByDefault?: boolean | undefined; admins?: string[] | undefined; rolAdmin?: string | undefined };
+export type PermisosConfig = { cabeceraEmpresa?: string; empresaGlobal?: string; accionesExtra?: AccionInput[]; asignaciones?: AsignacionSemilla[]; aliases?: Record<string, string> | undefined; denyByDefault?: boolean; admins?: string[]; rolAdmin?: string};
 
 /** Configuracion con los defaults aplicados. */
 export type PermisosResolved = { cabeceraEmpresa: string; empresaGlobal: string; accionesExtra: AccionInput[]; aliases: Record<string, string>; denyByDefault: boolean; admins: string[]; rolAdmin: string };
 
 /** Asignacion de roles sembrada por el consumidor (para arrancar con usuarios ya repartidos). */
-export type AsignacionSemilla = FilaAutor & { iempresa?: string | null | undefined; roles: string[] };
+export type AsignacionSemilla = FilaAutor & { iempresa?: string | null; roles: string[] };
 
 /** Verbos del plugin armado (server): lo que usan los consumidores desde codigo y los handlers. */
 export type VerbosPermisos = { puede(usuario: string | null | undefined, empresa: string | null | undefined, clave: string): Promise<boolean>; exigir(usuario: string | null | undefined, empresa: string | null | undefined, clave: string): Promise<void>; permisosDe(usuario: string, empresa: string): Promise<Record<string, boolean>>; rolesDe(usuario: string, empresa: string): Promise<RolResumen[]>; misPermisos(usuario: string, empresa: string): Promise<MisPermisos>; catalogo(): Promise<AccionFila[]>; roles(empresa?: string | null): Promise<RolResumen[]>; matriz(irol: string): Promise<MatrizRol>; crearRol(actor: string, empresa: string, input: CrearRolInput): Promise<RolResumen>; editarRol(actor: string, empresa: string, irol: string, input: EditarRolInput): Promise<RolResumen>; borrarRol(actor: string, empresa: string, irol: string): Promise<{ borrado: boolean }>; ponerMatriz(actor: string, empresa: string, irol: string, input: PonerMatrizInput): Promise<MatrizRol>; crearAccion(actor: string, empresa: string, input: AccionInput): Promise<AccionFila>; rolesUsuario(iusuario: string, empresa: string): Promise<UsuarioRolFila[]>; asignarRoles(actor: string, empresa: string, iusuario: string, input: AsignarRolesInput): Promise<{ roles: string[] }>; quitarRol(actor: string, empresa: string, iusuario: string, irol: string): Promise<{ roles: string[] }>; ponerRoles(iusuario: string, empresa: string, claves: string[]): Promise<void>; exigirPermiso(ctx: unknown, clave: string, empresa?: string | null): Promise<void>; tienePermiso(ctx: unknown, clave: string, empresa?: string | null): Promise<boolean> };
@@ -84,7 +84,7 @@ export type CeldasRol = { irol: string; celdas: ReadonlyMap<string, boolean> };
 export type AccionSemilla = { clave: string; grupo: string; descripcion: string };
 
 /** Un rol de la semilla, con la lista de acciones permitidas ("*" = todo el catalogo). */
-export type RolSemilla = { clave: string; nombre: string; descripcion: string; etiqueta: string; nivel: number; grupo?: string | undefined; permisos: "*" | string[] };
+export type RolSemilla = { clave: string; nombre: string; descripcion: string; etiqueta: string; nivel: number; grupo?: string; permisos: "*" | string[] };
 
 const texto = (max: number) => z.string().trim().min(1).max(max);
 /** Clave de accion: `grupo.accion` en minusculas, con puntos y guiones. */

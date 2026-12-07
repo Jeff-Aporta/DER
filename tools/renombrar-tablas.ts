@@ -27,7 +27,7 @@ import { pgDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pg.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 
 /** Los argumentos de la línea de comandos: `--sqlite=`, `--pg=`, `--mapa=` y `--simular`. */
-type Argumentos = { sqlite?: string | undefined; pg?: string | undefined; mapa?: string | undefined; simular: boolean };
+type Argumentos = { sqlite?: string; pg?: string; mapa?: string; simular: boolean };
 
 function argumentos(argv: string[]): Argumentos {
   const valor = (prefijo: string): string | undefined => {

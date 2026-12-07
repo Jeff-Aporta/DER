@@ -78,7 +78,7 @@ async function empresaDe(p: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): P
 
 /** Crea un enlace corto y devuelve su código y su URL pública. */
 async function crearUrl(p: ServerPlugin, iempresa: string | null, input: unknown): Promise<UrlCreada> {
-  const d = validado<{ destino: string; tipo?: string | undefined; iempresa?: string | null | undefined; origin?: string | null | undefined; idorigin?: string | null | undefined; expira?: string | null | undefined; unSoloUso?: boolean | undefined; ttlMinutos?: number | undefined }>(ZCrearUrl, input);
+  const d = validado<{ destino: string; tipo?: string; iempresa?: string | null; origin?: string | null; idorigin?: string | null; expira?: string | null; unSoloUso?: boolean; ttlMinutos?: number}>(ZCrearUrl, input);
   if (!/^https?:\/\//i.test(d.destino)) throw new ValidationError("El destino debe ser una URL http(s)");
   const c = ctrl(p, "urls");
   const largo = cfg(p).largoMinimo ?? 6;
@@ -112,7 +112,7 @@ async function anularUrl(p: ServerPlugin, pedido: string): Promise<{ codigo: str
 
 /** Anula todos los enlaces de un origen, menos el que se conserva. */
 async function anularVarios(p: ServerPlugin, iempresa: string | null, input: unknown): Promise<{ anulados: string[] }> {
-  const d = validado<{ origin: string; idorigin: string; conservar?: string | null | undefined; iempresa?: string | null | undefined }>(ZAnularVarios, input);
+  const d = validado<{ origin: string; idorigin: string; conservar?: string | null; iempresa?: string | null}>(ZAnularVarios, input);
   const where: Record<string, unknown> = { origin: d.origin, idorigin: d.idorigin, estado: "activo" };
   const empresa = d.iempresa ?? iempresa;
   if (empresa) where["iempresa"] = empresa;
@@ -130,7 +130,7 @@ async function anularVarios(p: ServerPlugin, iempresa: string | null, input: unk
 }
 
 /** Los enlaces del consumidor, con los filtros pedidos. */
-async function listarUrls(p: ServerPlugin, iempresa: string | null, filtros: { origin?: string | undefined; idorigin?: string | undefined; iempresa?: string | undefined; tipo?: string | undefined; limite?: number | undefined }): Promise<UrlCorta[]> {
+async function listarUrls(p: ServerPlugin, iempresa: string | null, filtros: { origin?: string; idorigin?: string; iempresa?: string; tipo?: string; limite?: number}): Promise<UrlCorta[]> {
   const where: Record<string, unknown> = {};
   if (filtros.origin) where["origin"] = filtros.origin;
   if (filtros.idorigin) where["idorigin"] = filtros.idorigin;

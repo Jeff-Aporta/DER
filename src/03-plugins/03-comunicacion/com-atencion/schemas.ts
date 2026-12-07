@@ -63,7 +63,7 @@ export type MensajeAtencion = FilaId & FilaCreada & FilaEmpresa & { ichat: strin
  * Un mensaje SALIENTE que el canal ya envió (el bot respondió, o el CRM lo mandó): se registra con su
  * identificador externo (el wamid) para que después su estado (entregado, visto) se pegue a él.
  */
-export type SalienteInput = { canal: CanalAtencion; icuenta: string; cliente: { iexterno: string; nombre?: string | null | undefined; username?: string | null | undefined; idioma?: string | null | undefined }; mensaje: { iexterno: string; tipo?: TipoMensaje | undefined; texto?: string | null | undefined; contenido?: unknown; origen?: OrigenMensaje | undefined; fh?: string | undefined } };
+export type SalienteInput = { canal: CanalAtencion; icuenta: string; cliente: { iexterno: string; nombre?: string | null; username?: string | null; idioma?: string | null}; mensaje: { iexterno: string; tipo?: TipoMensaje; texto?: string | null; contenido?: unknown; origen?: OrigenMensaje; fh?: string} };
 
 /** Propuesta del bot en modo entrenamiento. */
 export type Borrador = FilaId & FilaCreada & FilaEmpresa & { ichat: string; tipo: TipoMensaje; texto: string | null; jcontenido: unknown; estado: "pendiente" | "enviado" | "corregido" | "reportado" | "descartado"; iusuario: string | null; fhresuelto: string | null };
@@ -75,40 +75,40 @@ export type Entrenamiento = FilaId & FilaCreada & FilaEmpresa & FilaAutor & { ic
 export type CalificacionAtencion = FilaId & FilaCreada & FilaEmpresa & { ichat: string; imensaje: string; valor: number; jmotivos: string[] | null; comentario: string | null };
 
 /** Configuración del plugin. */
-export type AtencionConfig = { plazoCalificacionDias?: number | undefined; ventanaHoras?: number | undefined; maxIntentosCodigo?: number | undefined; canales?: CanalInput[] | undefined };
+export type AtencionConfig = { plazoCalificacionDias?: number; ventanaHoras?: number; maxIntentosCodigo?: number; canales?: CanalInput[]};
 
 /** Alta de un canal del negocio. */
-export type CanalInput = FilaEmpresa & { canal: CanalAtencion; icuenta: string; nombre: string; cuenta?: string | null | undefined; modo?: ModoAtencion | undefined };
+export type CanalInput = FilaEmpresa & { canal: CanalAtencion; icuenta: string; nombre: string; cuenta?: string | null; modo?: ModoAtencion};
 
 /** Un mensaje que llega del canal (lo entrega el gateway tras verificar la firma). */
-export type EntranteInput = { canal: CanalAtencion; icuenta: string; cliente: { iexterno: string; nombre?: string | null | undefined; username?: string | null | undefined; idioma?: string | null | undefined }; mensaje: { iexterno: string; tipo?: TipoMensaje | undefined; texto?: string | null | undefined; contenido?: unknown; ireply?: string | null | undefined; fh?: string | undefined } };
+export type EntranteInput = { canal: CanalAtencion; icuenta: string; cliente: { iexterno: string; nombre?: string | null; username?: string | null; idioma?: string | null}; mensaje: { iexterno: string; tipo?: TipoMensaje; texto?: string | null; contenido?: unknown; ireply?: string | null; fh?: string} };
 
 /** Resultado de registrar un entrante: `canal` null si la cuenta no está vinculada (nada se guarda). */
 export type EntranteResultado = { nuevo: boolean; canal: Canal | null; chat: ChatAtencion | null; mensaje: MensajeAtencion | null; modo: ModoAtencion | null };
 
 /** Envío de un mensaje a un chat. `origen` `bot` solo en modo auto o al aprobar un borrador. */
-export type EnviarAtencionInput = { ichat: string; tipo?: TipoMensaje | undefined; texto?: string | null | undefined; contenido?: unknown; ireply?: string | null | undefined; origen?: "usuario" | "bot" | undefined; iusuario?: string | null | undefined };
+export type EnviarAtencionInput = { ichat: string; tipo?: TipoMensaje; texto?: string | null; contenido?: unknown; ireply?: string | null; origen?: "usuario" | "bot"; iusuario?: string | null};
 
 /** Propuesta del bot: en `auto` se envía sola; en `entrenamiento` queda como borrador. */
-export type ProponerInput = { ichat: string; tipo?: TipoMensaje | undefined; texto?: string | null | undefined; contenido?: unknown };
+export type ProponerInput = { ichat: string; tipo?: TipoMensaje; texto?: string | null; contenido?: unknown };
 
 /** Cómo resuelve el humano un borrador. */
-export type ResolverBorradorInput = FilaId & { accion: "enviar" | "corregir" | "reportar" | "descartar"; texto?: string | null | undefined; motivo?: string | null | undefined };
+export type ResolverBorradorInput = FilaId & { accion: "enviar" | "corregir" | "reportar" | "descartar"; texto?: string | null; motivo?: string | null};
 
 /** Cambio de modo por chat o por canal. */
-export type ModoInput = { ichat?: string | undefined; icanal?: string | undefined; modo: ModoAtencion | null };
+export type ModoInput = { ichat?: string; icanal?: string; modo: ModoAtencion | null };
 
 /** Lo que ve el cliente final en el enlace de calificación. */
 export type VistaCalificacion = { ichat: string; plazoDias: number; mensajes: { id: string; texto: string | null; tipo: TipoMensaje; origen: OrigenMensaje; fhcre: string; calificacion: number | null; vigente: boolean }[] };
 
 /** Calificación enviada por el cliente final. */
-export type CalificarAtencionInput = { ichat: string; codigo: string; imensaje: string; valor: number; motivos?: string[] | undefined; comentario?: string | null | undefined };
+export type CalificarAtencionInput = { ichat: string; codigo: string; imensaje: string; valor: number; motivos?: string[]; comentario?: string | null};
 
 /** Sesión aportada por el consumidor: quién es y en qué empresa actúa. */
-export type ContextoAtencion = FilaEmpresa & FilaAutor & { rol?: string | undefined };
+export type ContextoAtencion = FilaEmpresa & FilaAutor & { rol?: string};
 
 /** Servicios del consumidor: `contexto` resuelve la sesión HTTP; `entregar` manda al canal real (devuelve el id externo). */
-export type AtencionServicios = { contexto?: ((req: Request, sesion: { id?: string } | null | undefined) => Promise<ContextoAtencion> | ContextoAtencion) | undefined; entregar?: ((canal: Canal, cliente: ClienteAtencion, mensaje: MensajeAtencion) => Promise<{ iexterno?: string | undefined } | void> | { iexterno?: string | undefined } | void) | undefined; alMensaje?: ((mensaje: MensajeAtencion, chat: ChatAtencion) => Promise<void> | void) | undefined };
+export type AtencionServicios = { contexto?: ((req: Request, sesion: { id?: string } | null | undefined) => Promise<ContextoAtencion> | ContextoAtencion); entregar?: ((canal: Canal, cliente: ClienteAtencion, mensaje: MensajeAtencion) => Promise<{ iexterno?: string} | void> | { iexterno?: string} | void); alMensaje?: ((mensaje: MensajeAtencion, chat: ChatAtencion) => Promise<void> | void)};
 
 /** Verbos de servidor del plugin armado. */
 export type VerbosAtencion = { registrarCanal(input: CanalInput): Promise<Canal>; canalDe(canal: CanalAtencion, icuenta: string): Promise<Canal | null>; registrarEntrante(input: EntranteInput): Promise<EntranteResultado>; registrarSaliente(input: SalienteInput): Promise<{ nuevo: boolean; mensaje: MensajeAtencion | null }>; enviar(iempresa: string, input: EnviarAtencionInput): Promise<MensajeAtencion>; proponer(iempresa: string, input: ProponerInput): Promise<{ enviado: boolean; mensaje: MensajeAtencion | null; borrador: Borrador | null }>; resolverBorrador(iempresa: string, iusuario: string, input: ResolverBorradorInput): Promise<{ borrador: Borrador; mensaje: MensajeAtencion | null; entrenamiento: Entrenamiento | null }>; setModo(iempresa: string, input: ModoInput): Promise<{ actualizados: number }>; chats(iempresa: string, limite?: number): Promise<ChatAtencion[]>; mensajes(iempresa: string, ichat: string, limite?: number, antes?: string): Promise<MensajeAtencion[]>; borradores(iempresa: string, ichat?: string): Promise<Borrador[]>; entrenamientos(iempresa: string, limite?: number): Promise<Entrenamiento[]>; vistaCalificacion(ichat: string, codigo: string): Promise<VistaCalificacion>; calificar(input: CalificarAtencionInput): Promise<CalificacionAtencion> };

@@ -99,8 +99,8 @@ export const vozPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** §GET voz/voces§: las voces que el motor tiene (para el selector del panel). */
-        voces(this: ClientPlugin): Promise<{ clave: string; nombre: string; genero?: string | undefined }[]> {
-          return this.call<{ clave: string; nombre: string; genero?: string | undefined }[]>("voces");
+        voces(this: ClientPlugin): Promise<{ clave: string; nombre: string; genero?: string}[]> {
+          return this.call<{ clave: string; nombre: string; genero?: string}[]>("voces");
         },
       },
     },

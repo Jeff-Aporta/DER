@@ -121,4 +121,4 @@ export type PresenciaSala = { bot: string; canal: string; nodo: string; desde: s
  * - `urlBase`: La URL publica del servicio (para firmar las descargas). Si no, se usa la del request.
  * - `difundir`: Difunde un evento en la sala (lo pone el servicio: el realtime).
  */
-export type CanalVpsConfig = { secreto: string; almacen?: AlmacenFicheros | undefined; urlBase?: string | undefined; difundir?: ((evento: Record<string, unknown>, canal: string) => void) | undefined; };
+export type CanalVpsConfig = { secreto: string; almacen?: AlmacenFicheros; urlBase?: string; difundir?: ((evento: Record<string, unknown>, canal: string) => void); };

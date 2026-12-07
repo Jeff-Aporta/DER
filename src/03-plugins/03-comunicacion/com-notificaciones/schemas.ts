@@ -24,10 +24,10 @@ export type Notificacion = FilaId & FilaCreada & FilaAutor & { iactor: string | 
 export type LecturaNotificacion = FilaCreada & FilaAutor & { inotificacion: string };
 
 /** Datos para crear notificaciones (a uno o varios destinatarios). `iactor`/`actor` = quién lo hizo (avatar y nombre). */
-export type NotificarInput = { destinatarios: string[]; titulo: string; texto?: string | null | undefined; tipo?: string | undefined; enlace?: string | null | undefined; tdespacio?: string | null | undefined; iref?: string | null | undefined; iactor?: string | null | undefined; actor?: string | null | undefined };
+export type NotificarInput = { destinatarios: string[]; titulo: string; texto?: string | null; tipo?: string; enlace?: string | null; tdespacio?: string | null; iref?: string | null; iactor?: string | null; actor?: string | null};
 
 /** Marcar leídas: unas (`ids`) o todas las de la sesión (`todas`). */
-export type LeerInput = { ids?: string[] | undefined; todas?: boolean | undefined };
+export type LeerInput = { ids?: string[]; todas?: boolean};
 
 /** Bandeja de un usuario: las últimas notificaciones (con `leida` resuelta para él) y el contador. */
 export type Bandeja = { items: Notificacion[]; noLeidas: number };
@@ -36,7 +36,7 @@ export type Bandeja = { items: Notificacion[]; noLeidas: number };
 export type SuscripcionPush = FilaId & FilaCreada & FilaAutor & { canal: "webpush" | "fcm"; endpoint: string; claves: Record<string, string> | null; agente: string | null; activa: boolean };
 
 /** Alta de una suscripción: `webpush` trae `endpoint` + `claves` (de `PushSubscription.toJSON()`); `fcm` trae el token en `endpoint`. */
-export type SuscribirInput = { canal: "webpush" | "fcm"; endpoint: string; claves?: Record<string, string> | null | undefined; agente?: string | null | undefined };
+export type SuscribirInput = { canal: "webpush" | "fcm"; endpoint: string; claves?: Record<string, string> | null | undefined; agente?: string | null};
 
 /** Envío de push que implementa el consumidor (Web Push con VAPID, FCM…). DER no envía nada por su cuenta. */
 export type EnviarPush = (suscripcion: SuscripcionPush, notificacion: Notificacion) => Promise<"ok" | "caducada" | "error"> | "ok" | "caducada" | "error";
@@ -78,13 +78,13 @@ export type PaginaAvisos = { items: Aviso[]; cursor: string | null; hayMas: bool
 export type ResumenAvisos = { noLeidas: number; perdidas: Aviso[] };
 
 /** Filtros del listado de avisos. */
-export type FiltroAvisos = { cursor?: string | undefined; limite?: number | undefined; noLeidas?: boolean | undefined; origen?: string | undefined; tipo?: string | undefined; iempresa?: string | null | undefined };
+export type FiltroAvisos = { cursor?: string; limite?: number; noLeidas?: boolean; origen?: string; tipo?: string; iempresa?: string | null};
 
 /** Alta de un aviso (la hacen los servicios internos: tiquetes, pagos, errores, mensajes…). */
-export type CrearAvisoInput = FilaAutor & { iempresa?: string | null | undefined; iapp?: string | null | undefined; tipo?: string | undefined; titulo: string; cuerpo?: string | null | undefined; enlace?: string | null | undefined; icono?: string | null | undefined; prioridad?: PrioridadAviso | undefined; origen?: OrigenAviso | undefined; datos?: Record<string, unknown> | null | undefined };
+export type CrearAvisoInput = FilaAutor & { iempresa?: string | null; iapp?: string | null; tipo?: string; titulo: string; cuerpo?: string | null; enlace?: string | null; icono?: string | null; prioridad?: PrioridadAviso; origen?: OrigenAviso; datos?: Record<string, unknown> | null | undefined };
 
 /** Cambio de la preferencia de un canal (`origenes`: los que se aceptan; vacío o `null`: todos). */
-export type PreferenciaInput = { origenes?: string[] | null | undefined; bactivo?: boolean | undefined };
+export type PreferenciaInput = { origenes?: string[] | null; bactivo?: boolean};
 
 /** La sala de avisos en vivo (el WebSocket de DER): sólo la forma que el plugin necesita (`publicar`). */
 export type SalaAvisos = { publicar(d: { tipo: string; para?: string[] | "todos"; datos: Record<string, unknown> }): void };

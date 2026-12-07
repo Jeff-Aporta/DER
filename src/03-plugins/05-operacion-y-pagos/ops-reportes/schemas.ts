@@ -27,25 +27,25 @@ export type AvanceReporte = { fh: string; agente: string; texto: string };
 export type Reporte = FilaId & FilaCreada & FilaEmpresa & { origin: string; idorigin: string; ambito: string | null; tipo: string; motivo: string; correccion: string | null; severidad: string | null; jcontexto: unknown; autor: string; estado: EstadoReporte; atendido_por: string | null; ftoma: string | null; javance: AvanceReporte[] | null; iaplicador: string | null; resultado: string | null; fhcierre: string | null };
 
 /** Reporte nuevo: sobre qué (`origin` + `idorigin`), por qué y, si se sabe, la corrección sugerida. `ambito` agrupa (bot, canal, módulo). */
-export type ReportarReporteInput = { origin: string; idorigin: string; ambito?: string | null | undefined; tipo?: string | undefined; motivo: string; correccion?: string | null | undefined; severidad?: "baja" | "media" | "alta" | undefined; contexto?: unknown };
+export type ReportarReporteInput = { origin: string; idorigin: string; ambito?: string | null; tipo?: string; motivo: string; correccion?: string | null; severidad?: "baja" | "media" | "alta"; contexto?: unknown };
 
 /** Filtros de la cola y de las consultas. */
-export type FiltroReportes = { estado?: EstadoReporte | undefined; origin?: string | undefined; idorigin?: string | undefined; ambito?: string | undefined; tipo?: string | undefined; autor?: string | undefined; limite?: number | undefined };
+export type FiltroReportes = { estado?: EstadoReporte; origin?: string; idorigin?: string; ambito?: string; tipo?: string; autor?: string; limite?: number};
 
 /** Cierre de un reporte por quien lo tomó. */
-export type CerrarReporteInput = FilaId & { resultado: "aplicada" | "descartada"; nota?: string | null | undefined };
+export type CerrarReporteInput = FilaId & { resultado: "aplicada" | "descartada"; nota?: string | null};
 
 /** Avance o suelta (con la nota) de un reporte tomado. */
 export type AvanceReporteInput = FilaId & { texto: string };
 
 /** Quién es y en qué empresa actúa; `rol` decide si audita (`cfg.rolesAuditor`). */
-export type ContextoReportes = FilaEmpresa & FilaAutor & { rol?: string | undefined };
+export type ContextoReportes = FilaEmpresa & FilaAutor & { rol?: string};
 
 /** Configuración: roles que auditan (atienden), vida de una toma en minutos y límite de bitácora. */
-export type ReportesConfig = { rolesAuditor?: string[] | undefined; tomaMin?: number | undefined };
+export type ReportesConfig = { rolesAuditor?: string[]; tomaMin?: number};
 
 /** Servicios del consumidor: `contexto` resuelve la sesión HTTP; `alReportar` avisa que hay trabajo (webhook, cola, agente). */
-export type ReportesServicios = { contexto?: ((req: Request, sesion: { id?: string } | null | undefined) => Promise<ContextoReportes> | ContextoReportes) | undefined; alReportar?: ((reporte: Reporte) => Promise<void> | void) | undefined };
+export type ReportesServicios = { contexto?: ((req: Request, sesion: { id?: string } | null | undefined) => Promise<ContextoReportes> | ContextoReportes); alReportar?: ((reporte: Reporte) => Promise<void> | void)};
 
 /** Verbos de servidor del plugin armado (los usan los handlers y los agentes en proceso). */
 export type VerbosReportes = { reportar(iempresa: string, autor: string, input: ReportarReporteInput): Promise<Reporte>; cola(iempresa: string, filtro?: FiltroReportes): Promise<Reporte[]>; reporte(iempresa: string, id: string): Promise<Reporte>; tomar(iempresa: string, id: string, agente: string): Promise<Reporte>; avance(iempresa: string, agente: string, input: AvanceReporteInput): Promise<Reporte>; soltar(iempresa: string, agente: string, input: AvanceReporteInput): Promise<Reporte>; cerrar(iempresa: string, agente: string, input: CerrarReporteInput): Promise<Reporte>; de(iempresa: string, origin: string, idorigin: string): Promise<Reporte[]> };

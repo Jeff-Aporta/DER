@@ -8,11 +8,11 @@ aliases: [auditoria-der, linea-base]
 
 # Auditoría DER · línea base
 
-Generado por `deno task auditar` (detectores en `tools/auditar-der/`). **Modo informe**: los detectores no bloquean todavía.
+Generado por `deno task auditar` (detectores en `tools/auditar-der/`). Los detectores **informan**; el `undefined-opcional` es además **BLOQUEANTE** (`tests/arch/undefined-opcional.test.ts`: si el detector encuentra algo, el gate se pone en rojo).
 
 | detector | qué mira | hallazgos |
 |---|---|---:|
-| `undefined-opcional` | Props opcionales con `| undefined` | 813 |
+| `undefined-opcional` | Props opcionales con `| undefined` (BLOQUEANTE) | 0 |
 | `exports-muertos` | Exports que nadie importa | 261 |
 | `html-quemado` | HTML quemado en `server.ts` | 4 |
 | `nullable` | Columnas con `nullable:` (deben usar `nonNullable: true`) | 154 |
@@ -22,65 +22,16 @@ Generado por `deno task auditar` (detectores en `tools/auditar-der/`). **Modo in
 | `mcp-faltante` | Plugins sin MCP | 16 |
 | `constantes-fuera-de-schemas` | Constantes exportadas fuera de `schemas.ts` | 99 |
 | `estructura-plugin` | Estructura de la carpeta del plugin | 31 |
-| **TOTAL** | | **1421** |
+| **TOTAL** | | **608** |
 
-## undefined-opcional — Props opcionales con `| undefined` (813)
+## undefined-opcional — Props opcionales con `| undefined` (0) · BLOQUEANTE
 
-| fichero | hallazgos |
-|---|---:|
-| `src/03-plugins/01-sistema/sis-mcp/schemas.ts` | 85 |
-| `src/03-plugins/04-datos/dat-embeddings/schemas.ts` | 80 |
-| `src/00-common/schemas.ts` | 60 |
-| `src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts` | 60 |
-| `src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts` | 57 |
-| `src/03-plugins/03-comunicacion/com-atencion/schemas.ts` | 38 |
-| `src/03-plugins/02-identidad/id-identity/schemas.ts` | 35 |
-| `src/02-controllers/server/schemas.ts` | 29 |
-| `src/02-controllers/public-controllers/schemas.ts` | 28 |
-| `src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts` | 28 |
-| `src/03-plugins/01-sistema/sis-apps/schemas.ts` | 25 |
-| `src/03-plugins/02-identidad/id-permisos/schemas.ts` | 24 |
-| `src/03-plugins/04-datos/dat-archivos/schemas.ts` | 23 |
-| `src/02-controllers/contratos/schemas.ts` | 18 |
-| `src/03-plugins/03-comunicacion/com-canal/schemas.ts` | 16 |
-| `src/03-plugins/05-operacion-y-pagos/ops-reportes/schemas.ts` | 16 |
-| `src/03-plugins/04-datos/dat-rag/index.ts` | 15 |
-| `src/03-plugins/04-datos/dat-url/index.ts` | 15 |
-| `src/03-plugins/04-datos/dat-url/server.ts` | 14 |
-| `src/03-plugins/03-comunicacion/com-mensajes/schemas.ts` | 13 |
-| `src/03-plugins/04-datos/dat-rag/server.ts` | 13 |
-| `src/03-plugins/01-sistema/sis-vistas/schemas.ts` | 12 |
-| `src/03-plugins/05-operacion-y-pagos/ops-errores/schemas.ts` | 11 |
-| `src/03-plugins/common/schemas.ts` | 11 |
-| `src/03-plugins/02-identidad/id-roles/schemas.ts` | 9 |
-| `src/03-plugins/04-datos/dat-cdn/schemas.ts` | 9 |
-| `src/03-plugins/01-sistema/sis-websocket/schemas.ts` | 8 |
-| `src/03-plugins/01-sistema/sis-voz/server.ts` | 6 |
-| `src/03-plugins/04-datos/dat-rag/schemas.ts` | 6 |
-| `src/02-controllers/server/plugin.ts` | 4 |
-| `src/03-plugins/03-comunicacion/com-mensajes/index.ts` | 4 |
-| `src/03-plugins/05-operacion-y-pagos/ops-errores/index.ts` | 4 |
-| `src/03-plugins/05-operacion-y-pagos/ops-tks/server.ts` | 4 |
-| `src/02-controllers/client/controller.ts` | 3 |
-| `src/03-plugins/03-comunicacion/com-canal-vps/schemas.ts` | 3 |
-| `src/03-plugins/common/almacen-disco.ts` | 3 |
-| `src/03-plugins/common/crypto.ts` | 3 |
-| `tools/renombrar-tablas.ts` | 3 |
-| `src/03-plugins/01-sistema/sis-voz/index.ts` | 2 |
-| `src/03-plugins/01-sistema/sis-voz/schemas.ts` | 2 |
-| `src/03-plugins/04-datos/dat-url/schemas.ts` | 2 |
-| `src/03-plugins/common/auditoria.ts` | 2 |
-| `src/03-plugins/common/servicios.ts` | 2 |
-| `src/02-controllers/contratos/index.ts` | 1 |
-| `src/03-plugins/01-sistema/sis-apps/server.ts` | 1 |
-| `src/03-plugins/04-datos/dat-cdn/server.ts` | 1 |
-| `src/03-plugins/04-datos/dat-embeddings/cache.ts` | 1 |
-| `src/03-plugins/04-datos/dat-embeddings/proveedores.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts` | 1 |
+**0 hallazgos**: ninguna prop opcional de `src/`, `tests/`, `tools/` ni `labs/` declara `| undefined`
+(`campo?: Tipo` ya significa "puede no venir").
 
-Detalle línea a línea: `deno task auditar -- --json`.
+Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/undefined-opcional.test.ts`, que falla si
+aparece un `?: Tipo | undefined`. El que lo arregla es el codemod
+`deno task codemod:undefined -- --aplicar` (`tools/codemod-undefined-opcional.mjs`).
 
 ## exports-muertos — Exports que nadie importa (261)
 

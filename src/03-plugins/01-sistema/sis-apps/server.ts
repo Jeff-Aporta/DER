@@ -161,7 +161,7 @@ export const appsServer: ServerPluginDef = Obj.insert(appsPlugin, {
     },
     cambiarAppCuerpo: {
       async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<App> {
-        const cuerpo = (i.body ?? {}) as AppCambio & { iapp?: string | undefined };
+        const cuerpo = (i.body ?? {}) as AppCambio & { iapp?: string};
         const iapp = String(cuerpo.iapp ?? "").trim();
         if (!iapp) throw new ValidationError("Falta el iapp de la app");
         const cambio: AppCambio = { nombre: cuerpo.nombre, modo: cuerpo.modo, iempresa: cuerpo.iempresa, bdemo: cuerpo.bdemo, servidor: cuerpo.servidor, marca: cuerpo.marca, soporte_wa: cuerpo.soporte_wa, contacto_wa: cuerpo.contacto_wa };

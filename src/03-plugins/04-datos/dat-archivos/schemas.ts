@@ -34,16 +34,16 @@ export type ArchivoPublico = ConNombre & ConMimeArchivo & { iarchivo: number; by
 /** Contenido de una carpeta (raíz si `carpeta` es null), lista para pintar un explorador. */
 export type ArbolArchivos = { carpeta: Carpeta | null; carpetas: Carpeta[]; archivos: ArchivoPublico[] };
 /** Opciones de la subida desde el cliente; cualquier otra clave viaja en la query. */
-export type SubirOpciones = { nombre?: string | undefined; icarpeta?: number | undefined; origin?: string | undefined; idorigin?: string | undefined; ancho?: number | undefined; alto?: number | undefined; duracion?: number | undefined } & Record<string, string | number | undefined>;
+export type SubirOpciones = { nombre?: string; icarpeta?: number; origin?: string; idorigin?: string; ancho?: number; alto?: number; duracion?: number} & Record<string, string | number | undefined>;
 /** Objeto bajado del almacén. */
-export type ObjetoAlmacen = { cuerpo: BodyInit | null; mime?: string | undefined; bytes?: number | undefined };
+export type ObjetoAlmacen = { cuerpo: BodyInit | null; mime?: string; bytes?: number};
 /** Contrato del almacén: lo implementa el consumidor con el servicio que use. */
 export type AlmacenArchivos = { subir(clave: string, bytes: Uint8Array, meta: ConNombre & ConMimeArchivo): Promise<void>; bajar(clave: string): Promise<ObjetoAlmacen | null>; borrar(clave: string): Promise<void> };
 /** Lo que se guarda desde el servidor con la op `guardar`. */
-export type DatosGuardar = { bytes: Uint8Array; nombre: string; mime: string; icarpeta?: number | null | undefined; origin?: string | null | undefined; idorigin?: string | null | undefined; ancho?: number | null | undefined; alto?: number | null | undefined; duracion?: number | null | undefined; prefijo?: string | undefined; extras?: Record<string, unknown> | undefined; apporigin?: string | null | undefined; pagina?: string | null | undefined; ip?: string | null | undefined; maxBytes?: number | undefined };
+export type DatosGuardar = { bytes: Uint8Array; nombre: string; mime: string; icarpeta?: number | null; origin?: string | null; idorigin?: string | null; ancho?: number | null; alto?: number | null; duracion?: number | null; prefijo?: string; extras?: Record<string, unknown> | undefined; apporigin?: string | null; pagina?: string | null; ip?: string | null; maxBytes?: number};
 /** Política del consumidor: quién sube y ve qué, y columnas propias. Todo opcional: sin ella hace falta sesión y se ve lo propio o lo sin dueño. */
 export type PoliticaArchivos = { limiteBytes?(ctx: BaseCtx): Promise<number> | number; alSubir?(q: SubirQuery, ctx: BaseCtx): Promise<{ prefijo?: string; extras?: Record<string, unknown> } | void> | { prefijo?: string; extras?: Record<string, unknown> } | void; puedeVer?(a: Archivo, ctx: BaseCtx): Promise<boolean> | boolean };
 /** Metadatos que se guardan al lado del objeto en el almacen en disco. */
 export type MetaDisco = ConNombre & ConMimeArchivo & { expira: number; bytes: number };
 /** Opciones del almacen en disco: vida de los ficheros y reloj inyectable. */
-export type OpcionesDisco = { ttlSeg?: number | undefined; ahora?: (() => number) | undefined };
+export type OpcionesDisco = { ttlSeg?: number; ahora?: (() => number)};

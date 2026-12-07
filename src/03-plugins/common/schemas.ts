@@ -12,7 +12,7 @@ export type TipoPropietario = "usuario" | "pagina" | "ninguno";
 /** Dueño de una fila: un usuario, una página con su ruta o nadie. */
 export type Propietario = { propietario_tipo: TipoPropietario; propietario: string | null };
 /** Lo que el consumidor aporta al sello de un alta. */
-export type DatosSello = { apporigin?: string | null | undefined; pagina?: string | null | undefined; ip?: string | null | undefined };
+export type DatosSello = { apporigin?: string | null; pagina?: string | null; ip?: string | null};
 /** Columnas de auditoría ya selladas. */
 export type SelloAuditoria = Propietario & { apporigin: string | null; iporigin: string | null; fhcre: Date; fhmod: Date };
 
@@ -22,13 +22,13 @@ export type Credencial = Record<string, string>;
 export type ConfigServicios = { credenciales?: Record<string, Credencial> | undefined; vinculos?: Record<string, unknown> | undefined };
 
 /** Lo que recibe una acción del proveedor de LLM. */
-export type EntradaLlm = { bytes?: Uint8Array | undefined; mime?: string | undefined; nombre?: string | undefined; texto?: string | undefined };
+export type EntradaLlm = { bytes?: Uint8Array; mime?: string; nombre?: string; texto?: string};
 /** Una acción del consumidor: recibe la entrada y su credencial, devuelve texto. */
 export type AccionLlm = (entrada: EntradaLlm, credencial: Credencial) => Promise<string>;
 /** Qué hacer con una entrada de cierto mime: qué acción correrle y si el original se conserva. */
-export type ReglaEntrada = { mime: string; accion?: string | undefined; conservar: boolean };
+export type ReglaEntrada = { mime: string; accion?: string; conservar: boolean };
 /** Definición del proveedor de LLM: credencial del singleton, acciones y reglas. */
-export type ProveedorLlmDef = { credencial?: string | undefined; acciones: Record<string, AccionLlm>; reglas: ReglaEntrada[] };
+export type ProveedorLlmDef = { credencial?: string; acciones: Record<string, AccionLlm>; reglas: ReglaEntrada[] };
 /** El controller de proveedor de LLM ya armado. */
 export type ProveedorLlm = { planPara(mime: string): ReglaEntrada | null; disponible(accion: string): boolean; ejecutar(accion: string, entrada: EntradaLlm): Promise<string> };
 /** Una imagen de la entrada de un modelo. */

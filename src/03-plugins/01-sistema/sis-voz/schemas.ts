@@ -97,7 +97,7 @@ export type Sintetizar = z.infer<typeof ZSintetizar>;
  * Contrato del motor de voz: lo implementa el consumidor (el que tiene el motor
  * TTS). DER no conoce ningun motor: solo llama a este contrato.
  */
-export type MotorVoz = { sintetizar(peticion: { texto: string; voz: string; perfil: "rapido" | "video"; idioma: string; tono?: string | undefined }): Promise<Uint8Array>; voces?(): Promise<{ clave: string; nombre: string; genero?: string | undefined }[]> };
+export type MotorVoz = { sintetizar(peticion: { texto: string; voz: string; perfil: "rapido" | "video"; idioma: string; tono?: string}): Promise<Uint8Array>; voces?(): Promise<{ clave: string; nombre: string; genero?: string}[]> };
 
 /** Un audio ya sintetizado. */
 export type AudioSintetizado = { bytes: Uint8Array; mime: string; duracionSeg: number | null; voz: string; perfil: "rapido" | "video" };

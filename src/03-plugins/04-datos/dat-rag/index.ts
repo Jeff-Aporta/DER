@@ -61,7 +61,7 @@ export const ragPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `POST rag/documento`: indexa un documento (o lo actualiza si ya hay uno con el mismo tipo y clave). */
-        indexar(this: ClientPlugin, input: { tipo: string; clave: string; titulo?: string | undefined; texto: string; iusuario?: string | null | undefined; iempresa?: string | null | undefined; iapp?: string | null | undefined }): Promise<IndexadoRag> {
+        indexar(this: ClientPlugin, input: { tipo: string; clave: string; titulo?: string; texto: string; iusuario?: string | null; iempresa?: string | null; iapp?: string | null}): Promise<IndexadoRag> {
           return this.call<IndexadoRag>("indexar", input);
         },
       },
@@ -74,7 +74,7 @@ export const ragPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `POST rag/buscar`: los documentos que responden a la pregunta, con su texto. */
-        buscar(this: ClientPlugin, input: { q: string; tipos?: string[] | undefined; iusuario?: string | null | undefined; iempresa?: string | null | undefined; iapp?: string | null | undefined; limite?: number | undefined }): Promise<BusquedaRag> {
+        buscar(this: ClientPlugin, input: { q: string; tipos?: string[]; iusuario?: string | null; iempresa?: string | null; iapp?: string | null; limite?: number}): Promise<BusquedaRag> {
           return this.call<BusquedaRag>("buscar", input);
         },
       },
@@ -86,7 +86,7 @@ export const ragPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `GET rag/documentos?tipo=&iusuario=&iempresa=&iapp=`: los documentos del consumidor. */
-        listar(this: ClientPlugin, filtros?: { tipo?: string | undefined; iusuario?: string | null | undefined; iempresa?: string | null | undefined; iapp?: string | null | undefined; limite?: number | undefined }): Promise<DocumentoRag[]> {
+        listar(this: ClientPlugin, filtros?: { tipo?: string; iusuario?: string | null; iempresa?: string | null; iapp?: string | null; limite?: number}): Promise<DocumentoRag[]> {
           return this.call<DocumentoRag[]>("listar", filtros);
         },
       },

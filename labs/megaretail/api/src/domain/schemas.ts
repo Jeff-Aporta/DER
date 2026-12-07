@@ -6,31 +6,31 @@
 import { z } from "zod";
 
 /** Cuerpo de `POST inventarios/compra`: entrada de mercancía en una sede (opcionalmente desde un proveedor). */
-export type CompraInput = { id_sede: number; id_producto: number; cantidad: number; id_proveedor?: number | undefined; observaciones?: string | undefined };
+export type CompraInput = { id_sede: number; id_producto: number; cantidad: number; id_proveedor?: number; observaciones?: string};
 /** Zod de `CompraInput`. */
 export const ZCompraInput: z.ZodType<CompraInput> = z.object({ id_sede: z.number().int().positive(), id_producto: z.number().int().positive(), cantidad: z.number().int().positive("La cantidad debe ser mayor a 0"), id_proveedor: z.number().int().positive().optional(), observaciones: z.string().max(500).optional() }).strict();
 /** Ítem del carrito de una venta. */
-export type VentaItemInput = { id_producto: number; cantidad: number; descuento?: number | undefined };
+export type VentaItemInput = { id_producto: number; cantidad: number; descuento?: number};
 /** Cuerpo de `POST ventas/registrar`: cabecera + carrito. `fecha_venta` ISO 8601 (default: ahora). */
-export type VentaInput = { id_sede: number; id_vendedor: number; id_cliente: number; fecha_venta?: string | undefined; items: VentaItemInput[] };
+export type VentaInput = { id_sede: number; id_vendedor: number; id_cliente: number; fecha_venta?: string; items: VentaItemInput[] };
 /** Zod de `VentaInput` (al menos un ítem, cantidades positivas, descuento no negativo). */
 export const ZVentaInput: z.ZodType<VentaInput> = z.object({ id_sede: z.number().int().positive(), id_vendedor: z.number().int().positive(), id_cliente: z.number().int().positive(), fecha_venta: z.string().min(1).optional(), items: z.array(z.object({ id_producto: z.number().int().positive(), cantidad: z.number().int().positive("La cantidad debe ser mayor a 0"), descuento: z.number().min(0).optional() }).strict()).min(1, "La venta necesita al menos un ítem") }).strict();
 /** Cuerpo de `POST inventarios/transferencia`: mueve unidades de una sede a otra. */
-export type TransferenciaInput = { id_sede_origen: number; id_sede_destino: number; id_producto: number; cantidad: number; observaciones?: string | undefined };
+export type TransferenciaInput = { id_sede_origen: number; id_sede_destino: number; id_producto: number; cantidad: number; observaciones?: string};
 /** Zod de `TransferenciaInput` (sedes distintas). */
 export const ZTransferenciaInput: z.ZodType<TransferenciaInput> = z.object({ id_sede_origen: z.number().int().positive(), id_sede_destino: z.number().int().positive(), id_producto: z.number().int().positive(), cantidad: z.number().int().positive("La cantidad debe ser mayor a 0"), observaciones: z.string().max(500).optional() }).strict().refine((t) => t.id_sede_origen !== t.id_sede_destino, { message: "La sede de origen y la de destino deben ser distintas", path: ["id_sede_destino"] });
 /** Cuerpo de `POST venta/{id_venta}/anular` (sólo un motivo opcional; la venta va en la ruta). */
-export type AnulacionInput = { motivo?: string | undefined };
+export type AnulacionInput = { motivo?: string};
 /** Zod de `AnulacionInput`. */
 export const ZAnulacionInput: z.ZodType<AnulacionInput> = z.object({ motivo: z.string().max(500).optional() }).strict();
 /** Cuerpo de `POST productos/ajuste-precios`: categoría afectada y porcentaje (default Tecnología, +5 %). */
-export type AjustePreciosInput = { categoria?: string | undefined; porcentaje?: number | undefined };
+export type AjustePreciosInput = { categoria?: string; porcentaje?: number};
 /** Zod de `AjustePreciosInput`. */
 export const ZAjustePreciosInput: z.ZodType<AjustePreciosInput> = z.object({ categoria: z.string().min(1).optional(), porcentaje: z.number().gt(-100).lte(1000).optional() }).strict();
 /** Resultado del ajuste: productos revisados y los ajustados con su precio anterior y nuevo. */
 export type AjustePreciosResult = { categoria: string; porcentaje: number; revisados: number; ajustados: { id_producto: number; sku: string | null; nombre: string | null; precio_anterior: number; precio_nuevo: number; id_proveedor: number; costo_anterior: number; costo_actual: number }[] };
 /** Cuerpo de `POST productos/limpieza`: años sin actividad (default 2) y `dryRun` (sólo informa). */
-export type LimpiezaInput = { anios?: number | undefined; dryRun?: boolean | undefined };
+export type LimpiezaInput = { anios?: number; dryRun?: boolean};
 /** Zod de `LimpiezaInput`. */
 export const ZLimpiezaInput: z.ZodType<LimpiezaInput> = z.object({ anios: z.number().int().min(1).max(50).optional(), dryRun: z.boolean().optional() }).strict();
 /** Resultado de la limpieza: qué se borró (o se borraría) por tabla. */

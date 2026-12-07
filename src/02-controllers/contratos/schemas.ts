@@ -31,22 +31,22 @@ export type PublicaEntidad = { list: boolean; get: boolean };
 export type ContratoEntidad = { nombre: string; singular: string; plural: string; pk: string[]; iapp: boolean; publica: PublicaEntidad; esquema: JsonSchema; rutas: RutasEntidad };
 
 /** Una ruta irregular (la que no es el CRUD de una entidad): su método, su camino y si es pública. */
-export type ContratoRutaExtra = { metodo: string; path: string; publica: boolean; entrada?: JsonSchema | undefined; salida?: JsonSchema | undefined };
+export type ContratoRutaExtra = { metodo: string; path: string; publica: boolean; entrada?: JsonSchema; salida?: JsonSchema};
 
 /** El contrato completo que sirve `GET contratos`. */
 export type Contratos = { version: string; generado: string; entidades: ContratoEntidad[]; rutasExtra: ContratoRutaExtra[] };
 
 /** Opciones de la lista: `q` (texto), `pagina`, `tamano`, `orden` y `filtros` por campo (viajan en el `q` de DER). */
-export type OpcionesLista = { q?: string | undefined; pagina?: number | undefined; tamano?: number | undefined; orden?: string | string[] | undefined; filtros?: Record<string, unknown> | undefined; incluir?: Record<string, unknown> | undefined; campos?: string[] | undefined };
+export type OpcionesLista = { q?: string; pagina?: number; tamano?: number; orden?: string | string[]; filtros?: Record<string, unknown> | undefined; incluir?: Record<string, unknown> | undefined; campos?: string[]};
 
 /** Opciones de `llamar`: el método (si el contrato no lo dice), los parámetros de la ruta y el cuerpo. */
-export type OpcionesLlamar = { metodo?: string | undefined; params?: Record<string, string> | undefined };
+export type OpcionesLlamar = { metodo?: string; params?: Record<string, string> | undefined };
 
 /** Almacén tipo `localStorage` donde el cliente cachea el contrato (con su versión). */
 export type AlmacenContratos = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
 
 /** Opciones del cliente de contratos: dónde está el API, de qué app se trata, qué plugins se piden y cómo se pide. */
-export type OpcionesClienteContratos = { servidor: string; iapp?: string | undefined; fetch?: typeof fetch | undefined; plugins?: string[] | undefined; almacen?: AlmacenContratos | undefined };
+export type OpcionesClienteContratos = { servidor: string; iapp?: string; fetch?: typeof fetch; plugins?: string[]; almacen?: AlmacenContratos};
 
 /** El cliente: descarga el contrato, valida lo que llega y hace el CRUD genérico de cualquier entidad. */
 export type ClienteContratos = { contratos(): Promise<Contratos>; recargar(): Promise<Contratos>; entidad(nombre: string): Promise<ContratoEntidad>; listar(nombre: string, opciones?: OpcionesLista): Promise<unknown[]>; ver(nombre: string, id: string | string[]): Promise<unknown>; crear(nombre: string, cuerpo: unknown): Promise<unknown>; editar(nombre: string, id: string | string[], cuerpo: unknown): Promise<unknown>; borrar(nombre: string, id: string | string[]): Promise<unknown>; llamar(ruta: string, cuerpo?: unknown, opciones?: OpcionesLlamar): Promise<unknown> };

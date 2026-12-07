@@ -102,7 +102,7 @@ async function vectorizar(p: ServerPlugin, id: string, texto: string, cambio: bo
 
 /** Indexa un documento (o lo actualiza si ya hay uno con el mismo tipo y clave). */
 async function indexar(p: ServerPlugin, iempresa: string | null, input: unknown): Promise<IndexadoRag> {
-  const d = validado<{ tipo: string; clave: string; titulo: string; texto: string; iusuario?: string | null | undefined; iempresa?: string | null | undefined; iapp?: string | null | undefined }>(ZIndexarRag, input);
+  const d = validado<{ tipo: string; clave: string; titulo: string; texto: string; iusuario?: string | null; iempresa?: string | null; iapp?: string | null}>(ZIndexarRag, input);
   const tipo = d.tipo.toLowerCase();
   const c = ctrl(p, "documentos");
   const empresa = d.iempresa ?? iempresa;
@@ -135,7 +135,7 @@ async function porSignificado(p: ServerPlugin, q: string, limite: number): Promi
 
 /** Busca los documentos que responden a la pregunta y devuelve su texto. */
 async function buscar(p: ServerPlugin, iempresa: string | null, input: unknown): Promise<BusquedaRag> {
-  const d = validado<{ q: string; tipos?: string[] | undefined; iusuario?: string | null | undefined; iempresa?: string | null | undefined; iapp?: string | null | undefined; limite?: number | undefined }>(ZBuscarRag, input);
+  const d = validado<{ q: string; tipos?: string[]; iusuario?: string | null; iempresa?: string | null; iapp?: string | null; limite?: number}>(ZBuscarRag, input);
   const limite = d.limite ?? cfg(p).limite ?? 10;
   const donde = junta(filtroAlcance(d.iusuario ?? null, d.iempresa ?? iempresa, d.iapp ?? null), filtroTipos(d.tipos));
   const c = ctrl(p, "documentos");
@@ -161,7 +161,7 @@ async function buscar(p: ServerPlugin, iempresa: string | null, input: unknown):
 
 /** Los documentos del consumidor (con los filtros pedidos). */
 async function listar(p: ServerPlugin, iempresa: string | null, filtros: unknown): Promise<DocumentoRag[]> {
-  const d = validado<{ tipo?: string | undefined; iusuario?: string | null | undefined; iempresa?: string | null | undefined; iapp?: string | null | undefined; limite?: number | undefined }>(ZListarRag, filtros ?? {});
+  const d = validado<{ tipo?: string; iusuario?: string | null; iempresa?: string | null; iapp?: string | null; limite?: number}>(ZListarRag, filtros ?? {});
   const donde = junta(filtroAlcance(d.iusuario ?? null, d.iempresa ?? iempresa, d.iapp ?? null), filtroTipos(d.tipo ? [d.tipo] : undefined));
   const c = ctrl(p, "documentos");
   const filas = await c.query({ where: donde, orderBy: "-idrag", pageSize: d.limite ?? 100 } as never);

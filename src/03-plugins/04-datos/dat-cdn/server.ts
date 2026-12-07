@@ -87,7 +87,7 @@ export const cdnServer: ServerPluginDef = Obj.insert(cdnPlugin, {
   irregularPaths: {
     archivo: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, _ctx: ServerCtx): Promise<Response> {
-        const { ttlSeg, token } = cfg(this) as ConfigCdn & { token?: string | undefined };
+        const { ttlSeg, token } = cfg(this) as ConfigCdn & { token?: string};
         if (token && i.query.get("token") !== token) return new Response(JSON.stringify({ error: "Token inválido" }), { status: 403, headers: { "content-type": "application/json" } });
         const prefijo = (i.params["prefijo"] ?? "").toLowerCase();
         const mapa = mapaDeCarpetas(cfg(this).carpetas ?? [], servicios(this).prefijo);

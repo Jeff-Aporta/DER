@@ -176,7 +176,7 @@ export const tksPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `POST tks/{id}/asignacion`: le pone responsable y lo pasa a `ASIGNADO` si estaba en `POR_HACER`. */
-        asignacion(this: ClientPlugin, id: string, input: { iusuarioAsignado: string; nota?: string | null | undefined }): Promise<Tk> {
+        asignacion(this: ClientPlugin, id: string, input: { iusuarioAsignado: string; nota?: string | null}): Promise<Tk> {
           return this.call<Tk>("asignacion", input, { id });
         },
       },

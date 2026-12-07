@@ -13,8 +13,8 @@ export type NavEl = HTMLElement & { rows: NavRow[]; getValue(rowId?: string): st
 export type ShellEl = HTMLElement & { toast(message: string, options?: object): unknown };
 export type GridApi = { getSelectedRows(): Record<string, unknown>[]; clearSelection(): void; selectAll(): void; setRows(rows: Record<string, unknown>[]): void; setColumns(defs: ColumnaUi[]): void };
 export type GridEl = HTMLElement & { readonly rows: Record<string, unknown>[]; readonly columns: ColumnaUi[]; api: GridApi };
-export type NavTab = { id: string; label: string; icon?: string | undefined };
-export type NavRow = { id: string; value?: string | undefined; parent?: string | undefined; tabs: NavTab[] };
+export type NavTab = { id: string; label: string; icon?: string};
+export type NavRow = { id: string; value?: string; parent?: string; tabs: NavTab[] };
 /** Vista activa: sección + pestaña (entidad, flujo o reporte). */
 export type Vista = { seccion: string; tab: string };
 export type AppProps = { vista: Vista | null; listo: boolean; error: string | null };

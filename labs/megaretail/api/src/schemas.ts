@@ -20,7 +20,7 @@ export type Controllers = { sedes: ServerController<Sede>; proveedores: ServerCo
 /** Plugins de seguridad armados: identidad (usuarios) y permisos (roles). */
 export type SecurityPlugins = { auth: ServerPlugin; permisos: ServerPlugin };
 /** Opciones de `buildApp`: `front` = carpeta del front a servir en `GET /app` (default `../front/`). */
-export type AppOptions = { front?: URL | undefined };
+export type AppOptions = { front?: URL};
 /** La app armada: base, controllers, plugins, router y el seed completo (tablas + DER de permisos + usuarios de muestra). */
 export type App = { db: Database; controllers: Controllers; plugins: SecurityPlugins; router: Router; seed(): Promise<void>; seedDatos(): Promise<void> };
 /** Usuario del lab para el selector del front: id, nombre, activo y roles asignados. */

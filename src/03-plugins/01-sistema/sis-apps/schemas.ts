@@ -18,7 +18,7 @@ export const MODOS_APP = ["restaurante", "tienda", "hotel", "barberia", "salon"]
 export type ModoApp = (typeof MODOS_APP)[number];
 
 /** Marca de la app: lo que pinta el front (colores, logo y favicon). */
-export type MarcaApp = { colores?: string[] | undefined; logo?: string | null | undefined; favicon?: string | null | undefined };
+export type MarcaApp = { colores?: string[]; logo?: string | null; favicon?: string | null};
 
 /** Una app: la instancia de negocio con su modo, su marca y su empresa (la del CRM que la administra). */
 export type App = FilaCreada & ConNombre & { iapp: string; modo: ModoApp; iempresa: string | null; bdemo: boolean; servidor: string | null; marca: MarcaApp | null; soporte_wa: boolean; contacto_wa: string | null };
@@ -27,25 +27,25 @@ export type App = FilaCreada & ConNombre & { iapp: string; modo: ModoApp; iempre
 export type AppPublica = { nombre: string; modo: ModoApp; marca: MarcaApp | null; servidor: string | null; contacto_wa: string | null };
 
 /** Alta de una app (el `iapp` es opcional: si no viene, el servidor lo deduce del nombre). */
-export type AppInput = { iapp?: string | undefined; nombre: string; modo: ModoApp; iempresa?: string | null | undefined; bdemo?: boolean | undefined; servidor?: string | null | undefined; marca?: MarcaApp | null | undefined; soporte_wa?: boolean | undefined; contacto_wa?: string | null | undefined };
+export type AppInput = { iapp?: string; nombre: string; modo: ModoApp; iempresa?: string | null; bdemo?: boolean; servidor?: string | null; marca?: MarcaApp | null; soporte_wa?: boolean; contacto_wa?: string | null};
 
 /** Cambio de una app (lo editable: el `iapp` NO cambia). */
-export type AppCambio = { nombre?: string | undefined; modo?: ModoApp | undefined; iempresa?: string | null | undefined; bdemo?: boolean | undefined; servidor?: string | null | undefined; marca?: MarcaApp | null | undefined; soporte_wa?: boolean | undefined; contacto_wa?: string | null | undefined };
+export type AppCambio = { nombre?: string; modo?: ModoApp; iempresa?: string | null; bdemo?: boolean; servidor?: string | null; marca?: MarcaApp | null; soporte_wa?: boolean; contacto_wa?: string | null};
 
 /** Contexto que resuelve el ambito de la app: la peticion (cabecera `X-App`) o la sesion. */
-export type ContextoApp = { request?: Request | undefined; session?: SessionInfo | null | undefined };
+export type ContextoApp = { request?: Request; session?: SessionInfo | null};
 
 /** Filtros de la lista de apps. */
-export type ListaAppsFiltros = { modo?: ModoApp | undefined; iempresa?: string | undefined; q?: string | undefined };
+export type ListaAppsFiltros = { modo?: ModoApp; iempresa?: string; q?: string};
 
 /** Opciones de la purga: `forzar` permite borrar los datos de una app que NO es demo. */
-export type PurgaOpciones = { forzar?: boolean | undefined };
+export type PurgaOpciones = { forzar?: boolean};
 
 /** Resultado de la purga: cuantas filas borro cada tabla. */
 export type PurgaResultado = { iapp: string; tablas: { tabla: string; borrados: number }[]; total: number };
 
 /** Configuracion del plugin: `cabecera` es la cabecera que lleva el ambito de la app (por defecto `x-app`). */
-export type AppsConfig = { cabecera?: string | undefined };
+export type AppsConfig = { cabecera?: string};
 
 /** Verbos del server (sin HTTP): los mismos metodos que usan los handlers. */
 export type VerbosApps = { exigirApp(iapp: string): Promise<App>; purgarApp(iapp: string, tablas: string[], opciones?: PurgaOpciones): Promise<PurgaResultado> };

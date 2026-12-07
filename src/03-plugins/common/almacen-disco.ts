@@ -73,7 +73,7 @@ async function leerMeta(base: string, clave: string): Promise<MetaDisco | null> 
  */
 export function discoAlmacen(base: string, options: OpcionesDisco = {}): AlmacenArchivos & {
   /** Sube el objeto y devuelve su caducidad (epoch en segundos). */
-  subirConCaducidad(clave: string, bytes: Uint8Array, meta: { mime: string; nombre: string; ttlSeg?: number | undefined }): Promise<{ clave: string; expira: number }>;
+  subirConCaducidad(clave: string, bytes: Uint8Array, meta: { mime: string; nombre: string; ttlSeg?: number}): Promise<{ clave: string; expira: number }>;
   /** La caducidad que tendria un objeto (la guardada o la de ahora + TTL). */
   expiracion(clave: string): Promise<number>;
 } {
@@ -88,7 +88,7 @@ export function discoAlmacen(base: string, options: OpcionesDisco = {}): Almacen
     async subirConCaducidad(
       clave: string,
       bytes: Uint8Array,
-      meta: { mime: string; nombre: string; ttlSeg?: number | undefined },
+      meta: { mime: string; nombre: string; ttlSeg?: number},
     ): Promise<{ clave: string; expira: number }> {
       const vida = meta.ttlSeg ?? ttlSeg;
       const expira = Math.floor((ahora() + vida * 1000) / 1000);
@@ -134,7 +134,7 @@ export function discoAlmacen(base: string, options: OpcionesDisco = {}): Almacen
  */
 export async function purgarDisco(
   base: string,
-  options: OpcionesDisco & { prefijo?: string | undefined } = {},
+  options: OpcionesDisco & { prefijo?: string} = {},
 ): Promise<{ borrados: number; escaneados: number }> {
   const ttlSeg = options.ttlSeg ?? TTL_DISCO_30D;
   const ahora = (options.ahora ?? Date.now)();

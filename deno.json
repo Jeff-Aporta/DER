@@ -87,6 +87,7 @@
     "test:all": "deno task check && deno lint && deno task test",
     "check": "deno check index.ts src/02-controllers/client/index.ts src/02-controllers/public-controllers/server.ts src/02-controllers/public-controllers/index.ts tools/controllers-build.ts tools/detectar-vendor-controllers.ts src/02-controllers/server/sqlite.ts src/02-controllers/server/pg.ts src/02-controllers/server/pglite.ts src/02-controllers/server/d1.ts src/02-controllers/server/sqlite-http.ts src/02-controllers/server/sqlite-http-host.ts src/02-controllers/server/hosts/azure.ts src/02-controllers/server/hosts/cloudflare.ts src/03-plugins/index.ts src/03-plugins/client.ts labs/examples/ tests/ tools/auditar-der/auditar.mjs",
     "auditar": "deno run -A tools/auditar-der/auditar.mjs",
+    "codemod:undefined": "deno run -A tools/codemod-undefined-opcional.mjs",
     "example": "deno run -A labs/examples/server.ts",
     "diagramas": "deno run -A labs/examples/diagramas-plugins.ts",
     "diagramas:svg": "deno run -A --no-check --sloppy-imports https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/0674814b6b7bc983046a8fb7bea78cde721ca1e9/dist/cdn/vendor-distributions/client/tools/render-lote.mjs --carpeta=docs/999-Adjuntos/010-Diagramas/fuentes --svg=docs/999-Adjuntos/010-Diagramas --sin-png --pin=0674814b6b7bc983046a8fb7bea78cde721ca1e9",
@@ -108,8 +109,7 @@
     "noUnusedParameters": true,
     "noPropertyAccessFromIndexSignature": true,
     "noFallthroughCasesInSwitch": true,
-    "useUnknownInCatchVariables": true,
-    "exactOptionalPropertyTypes": true
+    "useUnknownInCatchVariables": true
   },
   "test": {
     "exclude": [

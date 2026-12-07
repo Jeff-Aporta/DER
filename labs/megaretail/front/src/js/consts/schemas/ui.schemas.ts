@@ -12,7 +12,7 @@ export type Opcion = { value: string; label: string };
 /** Cómo se pinta y de dónde elige una relación (modal con el grid de la otra entidad). */
 export type RelacionUi = { entidad: string; kind: "one" | "many"; local: string; remoto: string };
 /** Un campo del formulario ya resuelto (schema DER + JSON de UI). `extra` = no es columna del schema: viaja igual en el cuerpo. */
-export type CampoUi = { nombre: string; label: string; control: Control; requerido: boolean; soloLectura: boolean; oculto: boolean; opciones?: Opcion[] | undefined; relacion?: RelacionUi | undefined; valor?: unknown; hint?: string | undefined; paso?: number | undefined; min?: number | undefined; max?: number | undefined; placeholder?: string | undefined; ancho?: "medio" | "completo" | undefined; schema?: Schema | undefined; extra?: boolean | undefined; orden?: number | undefined };
+export type CampoUi = { nombre: string; label: string; control: Control; requerido: boolean; soloLectura: boolean; oculto: boolean; opciones?: Opcion[]; relacion?: RelacionUi; valor?: unknown; hint?: string; paso?: number; min?: number; max?: number; placeholder?: string; ancho?: "medio" | "completo"; schema?: Schema; extra?: boolean; orden?: number};
 /** Formulario derivado: campos por nombre y el orden de pintado. */
 export type FormModel = { campos: Record<string, CampoUi>; orden: string[] };
 /** Lo que el JSON de UI puede cambiar de un campo (se aplica con `Obj.insert` sobre el derivado). */

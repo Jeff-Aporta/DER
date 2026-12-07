@@ -141,7 +141,7 @@ export const mensajesPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `POST adjuntos/registrar`: ficha de un adjunto ya subido al almacén (R2); devuelve el id. */
-            registrarAdjunto(this: ClientPlugin, adjunto: { nombre: string; mime?: string | null | undefined; bytes?: number | null | undefined; clave?: string | null | undefined; url?: string | null | undefined }): Promise<Adjunto> {
+            registrarAdjunto(this: ClientPlugin, adjunto: { nombre: string; mime?: string | null; bytes?: number | null; clave?: string | null; url?: string | null}): Promise<Adjunto> {
               return this.call<Adjunto>("registrarAdjunto", adjunto);
             },
           },

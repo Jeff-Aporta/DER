@@ -27,7 +27,7 @@ function almacenDe(archivos: Record<string, string>): { leer(ruta: string): Prom
 }
 
 /** API con el plugin `cdn` sobre un router real. */
-async function montarCdn(carpetas: { ruta: string; prefijo?: string | undefined }[], archivos: Record<string, string>, regla?: (c: { ruta: string; prefijo?: string | undefined }) => string) {
+async function montarCdn(carpetas: { ruta: string; prefijo?: string}[], archivos: Record<string, string>, regla?: (c: { ruta: string; prefijo?: string}) => string) {
   registry.secure(null);
   const db = sqliteDatabase();
   const cdn = createServer(cdnServer, { db, cfg: { carpetas }, services: { almacen: almacenDe(archivos), ...(regla ? { prefijo: regla } : {}) } });

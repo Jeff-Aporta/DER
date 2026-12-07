@@ -32,7 +32,7 @@ export type UrlCorta = { codigo: string; destino: string; tipo: string; iempresa
 export type UrlCreada = { codigo: string; url: string; destino: string; tipo: string; estado: EstadoUrl; expira: string | null; unSoloUso: boolean };
 
 /** Configuración del plugin: el dominio público con el que se arman los enlaces y el largo mínimo del código. */
-export type ConfigUrl = { basePublica?: string | undefined; largoMinimo?: number | undefined };
+export type ConfigUrl = { basePublica?: string; largoMinimo?: number};
 
 /** Zod de la configuración del plugin. */
 export const ZUrlConfig = z.strictObject({ basePublica: z.string().trim().max(300).optional(), largoMinimo: z.number().int().min(1).max(16).default(6) });

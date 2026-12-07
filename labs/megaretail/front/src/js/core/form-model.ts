@@ -109,7 +109,7 @@ export function modeloDeSchema(schema: Schema, modo: "crear" | "editar" = "crear
  * conserva); un campo del JSON que no existe en el schema se agrega como `extra` (viaja igual en el cuerpo).
  * `orden` del JSON manda sobre el orden derivado; lo que no nombre va después.
  */
-export function aplicarUi(base: FormModel, ui: { campos?: Record<string, CampoOverride> | undefined; orden?: string[] | undefined }): FormModel {
+export function aplicarUi(base: FormModel, ui: { campos?: Record<string, CampoOverride> | undefined; orden?: string[]}): FormModel {
   const campos: Record<string, CampoUi> = {};
   for (const [nombre, campo] of Object.entries(base.campos)) campos[nombre] = { ...campo };
   for (const [nombre, cambios] of Object.entries(ui.campos ?? {})) {

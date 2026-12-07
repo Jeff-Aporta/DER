@@ -16,15 +16,15 @@ import type { Contratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/sc
 import { ZContratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
 
 /** Un endpoint especial de una entidad tal como viaja a un módulo: su contrato, sin el `pre` (es un hook: no se emite). */
-export type DefEndpoint = { method: HttpMethod; scope: "one" | "many"; returns?: "pojo" | "list" | "json" | undefined; path?: string | undefined };
+export type DefEndpoint = { method: HttpMethod; scope: "one" | "many"; returns?: "pojo" | "list" | "json"; path?: string};
 /** Un path irregular tal como viaja a un módulo: su parte transversal, sin el `zod` (reglas de negocio) ni las `ops` (van como código). */
-export type DefPath = { method: HttpMethod; path: string; prefix?: RoutePrefix | undefined; pks?: boolean | undefined; security?: SecurityInput | undefined; returns?: "pojo" | "list" | "json" | "void" | undefined; id?: string | undefined };
+export type DefPath = { method: HttpMethod; path: string; prefix?: RoutePrefix; pks?: boolean; security?: SecurityInput; returns?: "pojo" | "list" | "json" | "void"; id?: string};
 /** Una entidad tal como viaja a un módulo: la parte transversal de su definición, sin hooks, sin columnas ocultas y sin `zod`; `cfg: true` = el servidor publica su `/cfg`. */
-export type DefEntidad = { schema: Schema; name: string; singular: string; plural: string; table: string; singularSuffix?: string | undefined; pluralSuffix?: string | undefined; getInclude?: Include | undefined; pageSize?: number | undefined; maxPageSize?: number | undefined; security?: boolean | SecurityDef | undefined; exposed: boolean; administrable: boolean; itemHooksOnLists?: boolean | undefined; cfg?: true | undefined; endpoints?: Record<string, DefEndpoint> | undefined; paths?: Record<string, DefPath> | undefined };
+export type DefEntidad = { schema: Schema; name: string; singular: string; plural: string; table: string; singularSuffix?: string; pluralSuffix?: string; getInclude?: Include; pageSize?: number; maxPageSize?: number; security?: boolean | SecurityDef; exposed: boolean; administrable: boolean; itemHooksOnLists?: boolean; cfg?: true; endpoints?: Record<string, DefEndpoint> | undefined; paths?: Record<string, DefPath> | undefined };
 /** La definición serializable de un módulo: el `PluginDef` del plugin montado (o el de las entidades del consumidor). */
 export type DefModulo = { name: string; entities?: Record<string, DefEntidad> | undefined; irregularPaths?: Record<string, DefPath> | undefined; rootPaths?: Record<string, DefPath> | undefined };
 /** Un path del estado montado que un módulo expone: dónde vive en la definición (`ruta` de claves), su definición y su entidad. */
-export type EntradaPath = { ruta: string[]; def: IrregularPath; entity?: Entity<any> | undefined };
+export type EntradaPath = { ruta: string[]; def: IrregularPath; entity?: Entity<any>};
 /** Una op que el servidor emite como código en un módulo: dónde vive, cómo se llama y su código fuente. */
 export type OpModulo = { ruta: string[]; nombre: string; codigo: string };
 /** Una op ya evaluada en un módulo: dónde vive y sus funciones. */
@@ -48,7 +48,7 @@ export type PublicNucleo = { url: string; etag: string; bytes: number; der: stri
 /** Una ruta irregular que un módulo expone por `call()`: su método, su camino (relativo al `basePath`) y si es pública. */
 export type PublicRuta = { metodo: string; path: string; publica: boolean };
 /** Una op de un módulo: su nombre, el path que envuelve, si quedó como método del plugin y qué le faltó para poder emitirse. */
-export type PublicOp = { nombre: string; path: string; emitido: boolean; falta?: string[] | undefined };
+export type PublicOp = { nombre: string; path: string; emitido: boolean; falta?: string[]};
 /** Un módulo ESM servido: su nombre, su URL con hash, su ETag, sus bytes, sus entidades, sus rutas irregulares y sus ops. */
 export type PublicModulo = { nombre: string; url: string; tipos: string; etag: string; bytes: number; entidades: string[]; rutas: PublicRuta[]; ops: PublicOp[] };
 /** El manifiesto de `GET public-controllers`: el contrato del servidor (como `GET contratos`) más el núcleo y los módulos de cliente. */
@@ -66,14 +66,14 @@ export type OrigenControllers = "artefacto" | "generado";
 /** Cuándo genera el runtime: «si-falta» (defecto: si el artefacto falta o no coincide), «siempre» o «nunca» (sólo el artefacto). */
 export type ModoRuntime = "siempre" | "si-falta" | "nunca";
 /** Configuración del plugin: el módulo de las entidades propias del consumidor, la ruta (Deno) del artefacto construido y el modo del runtime. */
-export type ConfigPublicControllers = { dominio: string; artefacto?: string | undefined; runtime?: ModoRuntime | undefined };
+export type ConfigPublicControllers = { dominio: string; artefacto?: string; runtime?: ModoRuntime};
 /**
  * Servicios del consumidor: `nucleo` devuelve el texto de `core.js` (para quien no puede leerlo del disco, como un Worker);
  * `artefacto` el texto del artefacto construido (`null` si no hay) y `guardar` recibe el artefacto regenerado para cachearlo.
  */
-export type ServiciosPublicControllers = { nucleo?: (() => string | Promise<string>) | undefined; artefacto?: (() => string | null | Promise<string | null>) | undefined; guardar?: ((texto: string, version: string) => void | Promise<void>) | undefined };
+export type ServiciosPublicControllers = { nucleo?: (() => string | Promise<string>); artefacto?: (() => string | null | Promise<string | null>); guardar?: ((texto: string, version: string) => void | Promise<void>)};
 /** Un archivo que sirve `GET public-controllers/{*ruta}`: sus bytes, su ETag, su tipo MIME y (en un `.js`) el nombre de su `.d.ts`. */
-export type ArchivoServido = { bytes: Uint8Array<ArrayBuffer>; etag: string; tipo: string; tipos?: string | undefined };
+export type ArchivoServido = { bytes: Uint8Array<ArrayBuffer>; etag: string; tipo: string; tipos?: string};
 /** Lo publicado por un router: el manifiesto canónico, los archivos por su nombre y de dónde salió. */
 export type Publicado = { manifiesto: ManifiestoCanonico; archivos: Map<string, ArchivoServido>; origen: OrigenControllers; generado: string };
 /** Un módulo ya generado: su manifiesto y sus dos archivos (el `.js` y su `.d.ts`) por nombre. */

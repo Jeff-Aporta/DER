@@ -65,7 +65,7 @@ export type SeguimientoError = { estado: EstadoError | "atendido"; avance: Linea
 export type EnlacesErrores = { reportanteConfiable?(ctx: BaseCtx): Promise<boolean> | boolean; alReportar?(error: ErrorReporte, ctx: BaseCtx): Promise<void> | void ; esAuditor?(ctx: BaseCtx): Promise<boolean> | boolean; alSolicitarSolucion?(error: ErrorReporte, ctx: BaseCtx): Promise<void> | void };
 
 /** Fallo del server a registrar solo: método, ruta, estado HTTP y mensaje (más el origen de la app y el contexto). */
-export type FalloRegistrable = { metodo: string; ruta: string; status: number; mensaje: string; apporigin?: string | undefined; detalle?: string | undefined; controller?: string | null | undefined; schema?: string | null | undefined; entrada?: unknown; stack?: string | undefined; usuario?: string | null | undefined; version?: string | undefined; nodo?: string | undefined };
+export type FalloRegistrable = { metodo: string; ruta: string; status: number; mensaje: string; apporigin?: string; detalle?: string; controller?: string | null; schema?: string | null; entrada?: unknown; stack?: string; usuario?: string | null; version?: string; nodo?: string};
 /** Llave pública del día: la que exigen los reportes anónimos (seguridad débil, rota cada día UTC). */
 export type LlaveDelDia = { llave: string; dia: string; expira: string };
 
@@ -73,7 +73,7 @@ export type LlaveDelDia = { llave: string; dia: string; expira: string };
 export type ColaOperaciones = { pendientes(tipos: string[]): Promise<ErrorReporte[]>; tomar(opts: { agente: string; tipos: string[]; limite: number }): Promise<ErrorReporte[]>; soltar(opts: { agente: string; ids: number[]; nota: string }): Promise<void> };
 
 /** Contexto que recibe un trigger: el evento, la app, el error o el lote, y las operaciones sobre la cola. */
-export type CtxTrigger = { evento: EventoTrigger; app: string | undefined; cfg: ErroresConfig; error?: ErrorReporte | null | undefined; errores?: ErrorReporte[] | undefined; pendientes?: number | undefined; ahora: Date; cola: ColaOperaciones };
+export type CtxTrigger = { evento: EventoTrigger; app: string | undefined; cfg: ErroresConfig; error?: ErrorReporte | null; errores?: ErrorReporte[]; pendientes?: number; ahora: Date; cola: ColaOperaciones };
 
 /** Un trigger: qué eventos mira, si aplica y qué hace. Un trigger que falla NUNCA rompe el reporte. */
 export type Trigger = { nombre: string; en: EventoTrigger[]; cuando?(evt: EventoTrigger, ctx: CtxTrigger): boolean; ejecutar(evt: EventoTrigger, ctx: CtxTrigger): Promise<void> };

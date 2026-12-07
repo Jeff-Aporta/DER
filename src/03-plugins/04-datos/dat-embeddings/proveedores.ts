@@ -21,7 +21,7 @@ export function workersAi(ai: WorkersAiLike): ProveedorEmbeddings {
 }
 
 /** Índice sobre Vectorize: clave `entidad:id`. `dims` declara las del índice para detectar una reducción incompatible. */
-export function vectorizeIndice(v: VectorizeBindingLike, o: { dims?: number | undefined } = {}): IndiceEmbeddings {
+export function vectorizeIndice(v: VectorizeBindingLike, o: { dims?: number} = {}): IndiceEmbeddings {
   return {
     dims: o.dims,
     async buscar(vector, { topK, entidades, filtro }) {

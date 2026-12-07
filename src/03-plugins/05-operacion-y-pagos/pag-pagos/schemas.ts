@@ -158,56 +158,56 @@ export type ClientePago = { telefono: string | null; nombre: string | null };
 export type ComprobantePago = { numero: string; fecha: string; empresa: { iapp: string; nombre: string | null }; cliente: { telefono: string | null; nombre: string | null } | null; referencia: string; estado: EstadoPago; estado_pago: string; conceptos: ConceptoPago[]; subtotal: number; comision: number; asume_comision: "cliente" | "empresa" | null; total: number; neto_empresa: number; medio_pago: string | null; txn_id: string | null; fh_pago: string | null; texto: string };
 
 /** Lo que devuelve `crearIntento` de un adaptador. */
-export type ResultadoCrearIntento = { referencia: string; url_pago?: string | undefined; instrucciones?: string | undefined; txn_id?: string | undefined; medio?: string | undefined };
+export type ResultadoCrearIntento = { referencia: string; url_pago?: string; instrucciones?: string; txn_id?: string; medio?: string};
 
 /** Lo que devuelve `webhook` de un adaptador (null = la peticion no venia firmada por el proveedor). */
-export type ResultadoWebhook = { referencia: string; estado: EstadoPago; txn_id?: string | undefined; medio?: string | undefined; fh_pago?: string | undefined; motivo?: string | undefined };
+export type ResultadoWebhook = { referencia: string; estado: EstadoPago; txn_id?: string; medio?: string; fh_pago?: string; motivo?: string};
 
 /** Lo que devuelve `verificar` (o `detalle`) de un adaptador: el estado y los datos de la transaccion, si los da. */
-export type ResultadoVerificar = { estado: EstadoPago; txn_id?: string | undefined; medio?: string | undefined; fh_pago?: string | undefined; motivo?: string | undefined };
+export type ResultadoVerificar = { estado: EstadoPago; txn_id?: string; medio?: string; fh_pago?: string; motivo?: string};
 
 /** El adaptador de un proveedor: crea el intento, consulta el estado y lee su webhook (con firma verificada). */
 export type ProveedorPago = { nombre: NombreProveedor; habilitado: boolean; crearIntento(intento: IntentoPago): Promise<ResultadoCrearIntento>; verificar(referencia: string, txn_id?: string | null): Promise<EstadoPago>; detalle?(referencia: string, txn_id?: string | null): Promise<ResultadoVerificar>; webhook(request: Request): Promise<ResultadoWebhook | null>; simular?(referencia: string, estado: EstadoPago): boolean };
 
 /** Los datos de la cuenta que recibe las transferencias (se configuran por app). */
-export type CuentaPago = { banco?: string | undefined; numero?: string | undefined; tipo?: string | undefined; titular?: string | undefined; instrucciones?: string | undefined };
+export type CuentaPago = { banco?: string; numero?: string; tipo?: string; titular?: string; instrucciones?: string};
 
 /**
  * Configuracion de un proveedor: su llave (sin llave no hay firma y el adaptador queda deshabilitado) y su URL.
  * `entorno` (produccion/sandbox), `centavos` (el monto que da el consumidor ya viene en centavos) y `habilitado: false`
  * (apagar un adaptador que si tiene llave) son de los proveedores que hablan con una pasarela.
  */
-export type ConfigProveedor = { llave?: string | undefined; publica?: string | undefined; url?: string | undefined; regla?: ReglaSimulado | undefined; montoMaximo?: number | undefined; entorno?: "produccion" | "sandbox" | undefined; centavos?: boolean | undefined; habilitado?: boolean | undefined };
+export type ConfigProveedor = { llave?: string; publica?: string; url?: string; regla?: ReglaSimulado; montoMaximo?: number; entorno?: "produccion" | "sandbox"; centavos?: boolean; habilitado?: boolean};
 
 /** Configuracion del plugin: moneda, cuentas por app, canal del efectivo y proveedores. */
-export type PagosConfig = { moneda?: string | undefined; cuentas?: Record<string, CuentaPago> | undefined; cuentaPorDefecto?: CuentaPago | undefined; canalEfectivo?: string | undefined; proveedores?: Partial<Record<NombreProveedor, ConfigProveedor>> | undefined; proveedorTarjeta?: NombreProveedor | undefined };
+export type PagosConfig = { moneda?: string; cuentas?: Record<string, CuentaPago> | undefined; cuentaPorDefecto?: CuentaPago; canalEfectivo?: string; proveedores?: Partial<Record<NombreProveedor, ConfigProveedor>> | undefined; proveedorTarjeta?: NombreProveedor};
 
 /** El evento de un cambio de estado (lo que el consumidor recibe con el aviso). */
 export type EventoPagoCambio = { clase: string; estadoAnterior: EstadoPago | null; estado: EstadoPago; datos: unknown };
 
 /** Servicios del consumidor: `alCambiarEstado` avisa cada cambio (para notificar y mover el tiquete). */
-export type PagosServicios = { alCambiarEstado?: ((intento: IntentoPago, anterior: EstadoPago | null, evento?: EventoPagoCambio) => Promise<void> | void) | undefined };
+export type PagosServicios = { alCambiarEstado?: ((intento: IntentoPago, anterior: EstadoPago | null, evento?: EventoPagoCambio) => Promise<void> | void)};
 
 /** Alta de un intento de pago. `iapp` no viaja en el cuerpo: sale de la cabecera `x-app` o de la sesion. */
-export type IntentoInput = { itiquete?: string | null | undefined; monto: number; moneda?: string | undefined; metodo: MetodoPago; banco?: BancoPago | null | undefined; proveedor?: NombreProveedor | undefined; descripcion?: string | undefined; items?: ConceptoPago[] | undefined; empresa?: EmpresaPago | undefined; cliente?: ClientePago | undefined; dinero?: DineroPago | undefined };
+export type IntentoInput = { itiquete?: string | null; monto: number; moneda?: string; metodo: MetodoPago; banco?: BancoPago | null; proveedor?: NombreProveedor; descripcion?: string; items?: ConceptoPago[]; empresa?: EmpresaPago; cliente?: ClientePago; dinero?: DineroPago};
 
 /** Subida del comprobante de una transferencia (`comprobante` es el id del archivo). */
 export type ComprobanteInput = { referencia: string; comprobante: string };
 
 /** Verificacion de un admin: aprueba o rechaza el pago que esta en verificacion. */
-export type VerificarInput = { ipago?: string | undefined; referencia?: string | undefined; estado: EstadoVerificacion; nota?: string | null | undefined };
+export type VerificarInput = { ipago?: string; referencia?: string; estado: EstadoVerificacion; nota?: string | null};
 
 /** Forzado del resultado en el proveedor simulado (endpoint de pruebas). */
 export type SimularInput = { resultado: EstadoVerificacion };
 
 /** Filtros de la lista de pagos de una app. */
-export type FiltrosPagos = { estado?: EstadoPago | undefined; metodo?: MetodoPago | undefined; proveedor?: NombreProveedor | undefined; itiquete?: string | undefined; desde?: string | undefined; hasta?: string | undefined; page?: number | undefined; pageSize?: number | undefined };
+export type FiltrosPagos = { estado?: EstadoPago; metodo?: MetodoPago; proveedor?: NombreProveedor; itiquete?: string; desde?: string; hasta?: string; page?: number; pageSize?: number};
 
 /** Pagina de pagos (el total es de lo que cumple los filtros, no de la pagina). */
 export type PaginaPagos = { pagos: IntentoPago[]; total: number; page: number; pageSize: number };
 
 /** Lo que responde el webhook de un proveedor (con los datos de la transaccion, si el proveedor los dio). */
-export type RespuestaWebhook = { referencia: string; estado: EstadoPago; ipago: string; txn_id?: string | undefined; medio?: string | undefined; fh_pago?: string | undefined; motivo?: string | undefined };
+export type RespuestaWebhook = { referencia: string; estado: EstadoPago; ipago: string; txn_id?: string; medio?: string; fh_pago?: string; motivo?: string};
 
 /** El resultado de mover un pago de estado: `ok: false` si la transicion no era valida (queda registrado en el historial). */
 export type ResultadoMoverEstado = { ok: boolean; intento: IntentoPago; anterior: EstadoPago | null; error: string | null };

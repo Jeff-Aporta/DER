@@ -28,7 +28,7 @@ export type JsonPrimitive = string | number | boolean | null;
  * número (base > 10 exige columna string); `as` = `number` (sólo base 10 en columna numérica) o `string`;
  * `mayus` = quema el número en mayúsculas (`base` > 10).
  */
-export type SequenceDef = { name?: string | undefined; start?: number | undefined; increment?: number | undefined; scope?: string[] | undefined; pattern?: string | undefined; base?: number | undefined; as?: "number" | "string" | undefined; mayus?: boolean | undefined };
+export type SequenceDef = { name?: string; start?: number; increment?: number; scope?: string[]; pattern?: string; base?: number; as?: "number" | "string"; mayus?: boolean};
 /**
  * `pk` forma parte de la llave; `autoincrement` = identity del motor (sólo pks enteras); `nullable` default true
  * salvo pks; `requerido` = la columna es obligatoria y el schema lo TRADUCE a `nullable: false` (`requerido` junto a
@@ -84,11 +84,11 @@ export type ConNombreEn = { name: string };
 /** Lo que se identifica por una URI. */
 export type ConUri = { uri: string };
 /** Lo que tiene título y descripción (opcionales). */
-export type ConTitulo = { title?: string | undefined; description?: string | undefined };
+export type ConTitulo = { title?: string; description?: string};
 /** Lo que tiene título y descripción en español (las declaraciones propias del consumidor). */
-export type ConTituloEs = { titulo?: string | undefined; descripcion?: string | undefined };
+export type ConTituloEs = { titulo?: string; descripcion?: string};
 /** Lo que declara su tipo MIME (el nombre del contrato MCP). */
-export type ConMime = { mimeType?: string | undefined };
+export type ConMime = { mimeType?: string};
 /** Lo que guarda el tipo MIME de un fichero (los plugins que almacenan adjuntos). */
 export type ConMimeArchivo = { mime: string };
 /** La referencia a una entidad: el espacio (el tipo de contexto) y el id de esa entidad. */
@@ -104,7 +104,7 @@ export type AppConfig<T = unknown> = { iapp: string; config: T };
 export const JSON_SCHEMA_DRAFT = "https://json-schema.org/draft/2020-12/schema" as const;
 
 /** Un JSON Schema (draft 2020-12). */
-export type EsquemaJson = { type?: string | undefined; properties?: Record<string, EsquemaJson> | undefined; required?: string[] | undefined; [k: string]: unknown };
+export type EsquemaJson = { type?: string; properties?: Record<string, EsquemaJson> | undefined; required?: string[]; [k: string]: unknown };
 
 /** Un JSON Schema de objeto: sus propiedades y las requeridas (con el `$schema` del draft de DER). */
 export function esquemaObjeto(properties: Record<string, EsquemaJson> = {}, required: string[] = []): EsquemaJson {
@@ -136,7 +136,7 @@ export const FIELD_OPS: ReadonlySet<string> = new Set(["eq", "ne", "gt", "gte", 
 export type Where<P = any> = { [K in FieldsOf<P>]?: unknown } & { $and?: Where<P>[]; $or?: Where<P>[]; $not?: Where<P> };
 /** JData de relaciones (es una TConsulta de Obj): `true` incluye, objeto anida, `"*"` = todas. */
 export type Include = { [relation: string]: boolean | Include | undefined };
-export type OrderItem = string | { field: string; dir?: "asc" | "desc" | undefined };
+export type OrderItem = string | { field: string; dir?: "asc" | "desc"};
 export type OrderBy = OrderItem | OrderItem[];
 /** `query()`: por GET viaja como `?q=<JSON>`. `orderBy`: `"campo"` asc, `"-campo"` desc, o `{ field, dir }`. `page` 1-based; `pageSize` default el de la entidad (50), tope `maxPageSize` (1000). */
 export type QuerySpec<P = any> = { select?: FieldsOf<P>[] | string[]; where?: Where<P>; orderBy?: OrderBy; page?: number; pageSize?: number; include?: Include };
@@ -181,9 +181,9 @@ export type RouteMatch = { name: Action | string; endpoint?: EndpointDef; pks: s
 /** Nombre lógico que puede exponer un controller: acción CRUD, cfg, doc o endpoint especial. */
 export type ExposedName = Action | CfgAction | "doc" | (string & Record<never, never>);
 /** Seguridad EFECTIVA de una ruta: `protected` exige sesión; `permissions` evalúa además `permissions()` del registro con `action` (default: id de la ruta). */
-export type RouteSecurity = { protected: boolean; permissions: boolean; action?: string | undefined };
+export type RouteSecurity = { protected: boolean; permissions: boolean; action?: string};
 /** Detalle de la seguridad DECLARADA de una ruta: cada llave es opcional; `action` arrastra `permissions` y `protected` (inferencia `action ⇒ permissions ⇒ protected`). */
-export type SecurityObject = { protected?: boolean | undefined; permissions?: boolean | undefined; action?: string | undefined };
+export type SecurityObject = { protected?: boolean; permissions?: boolean; action?: string};
 /** Seguridad declarada en una entidad o controller: `public` gana; `protected` `true` = todas las no públicas; `actions` ids personalizados por acción. */
 export type SecurityDef = { public?: ExposedName[]; protected?: true | ExposedName[]; permissions?: boolean; actions?: Partial<Record<ExposedName, string>> };
 /**
@@ -194,24 +194,24 @@ export type SecurityDef = { public?: ExposedName[]; protected?: true | ExposedNa
  */
 export type SecurityInput = boolean | "public" | "protected" | SecurityObject;
 /** Sesión autenticada (la entrega `extract()` del registro; viaja en `ctx.session` y, en el server, en `ctx.state.session`). */
-export type SessionInfo = { id: string; role?: string | null | undefined; claims?: Record<string, unknown> | undefined; [k: string]: unknown };
+export type SessionInfo = { id: string; role?: string | null; claims?: Record<string, unknown> | undefined; [k: string]: unknown };
 /** Resultado de `permissions()`: `value` es el valor efectivo del permiso (viaja en `ctx.state.permiso`). */
 export type AuthDecision = { allowed: boolean; value?: unknown; reason?: string };
 /** Contexto extra de una decisión de permisos (verbo HTTP y, en el server, la ruta). */
-export type PermissionContext = { method?: string | undefined; route?: unknown };
+export type PermissionContext = { method?: string; route?: unknown };
 /**
  * Puertas del registro global (de libre definición por el consumidor; los plugins sólo aportan implementaciones):
  * `extract(req)` saca la sesión del request (p.ej. del JWT); `protected(info)` decide si hay sesión válida (default:
  * `info !== null`); `permissions(info, action, entity, ctx)` decide si la acción se permite. Sin `extract` no hay
  * seguridad: toda ruta se sirve (skip).
  */
-export type SecurityHooks = { extract?: ((req: Request) => Promise<SessionInfo | null> | SessionInfo | null) | undefined; protected?: ((info: SessionInfo | null) => boolean | Promise<boolean>) | undefined; permissions?: ((info: SessionInfo | null, action: string, entity: string | null, ctx: PermissionContext) => AuthDecision | Promise<AuthDecision>) | undefined };
+export type SecurityHooks = { extract?: ((req: Request) => Promise<SessionInfo | null> | SessionInfo | null); protected?: ((info: SessionInfo | null) => boolean | Promise<boolean>); permissions?: ((info: SessionInfo | null, action: string, entity: string | null, ctx: PermissionContext) => AuthDecision | Promise<AuthDecision>)};
 /** `ctx.state.can(action, entity?)`: evalúa una acción de seguridad para la sesión del request (sin puertas: permitido). */
 export type CanFn = (action: string, entity?: string | null) => Promise<AuthDecision>;
 
 // ===================================================================================== controller
 
-export type BaseCtx = { signal?: AbortSignal; include?: Include; session?: SessionInfo | null | undefined; [key: string]: unknown };
+export type BaseCtx = { signal?: AbortSignal; include?: Include; session?: SessionInfo | null; [key: string]: unknown };
 export type ActionArgs<P> = { get: P; post: P; put: P; delete: P; list: undefined; query: QuerySpec<P>; postList: P[]; putList: P[]; deleteList: P[] };
 export type ActionResults<P> = { get: P | null; post: P; put: P | null; delete: P | null; list: P[]; query: P[]; postList: P[]; putList: P[]; deleteList: P[] };
 /** Reemplaza la implementación de una acción. `next()` ejecuta la implementación por defecto. */
@@ -227,7 +227,7 @@ export type HeadersSource = HeadersInit | (() => HeadersInit | Promise<HeadersIn
 /** `baseUrl` incluye el basePath (`http://localhost:8000/api`); `fetch` inyectable; `headers` fijas o función (p.ej. el token). */
 /** Fallo de una petición del cliente (≥ 400 salvo 404, o error de red): lo que recibe `onFail`. */
 export type ClientFail = { method: string; path: string; status: number; message: string; body?: unknown; stack?: string; controller?: string; url?: string };
-export type ClientConfig<P extends Pojo, Ctl = any> = ControllerOptions<P, Ctl, ClientCtx> & { baseUrl: string; fetch?: typeof fetch; headers?: HeadersSource; onFail?: ((fallo: ClientFail) => void) | undefined };
+export type ClientConfig<P extends Pojo, Ctl = any> = ControllerOptions<P, Ctl, ClientCtx> & { baseUrl: string; fetch?: typeof fetch; headers?: HeadersSource; onFail?: ((fallo: ClientFail) => void)};
 
 // ===================================================================================== plugins (JSON transversal)
 
@@ -241,7 +241,7 @@ export type PluginOps = Record<string, (this: any, ...args: any[]) => unknown>;
  * entidad (`usuario/{iusuario}/sufijo`) y el handler las recibe en `input.pks`. `zod` valida el body en el client; `returns` cómo
  * castea el client; `ops` las operaciones (cliente o server) que lo usan.
  */
-export type IrregularPath = { method: HttpMethod; path: string; prefix?: RoutePrefix | undefined; pks?: boolean | undefined; security?: SecurityInput | undefined; zod?: z.ZodType | undefined; returns?: "pojo" | "list" | "json" | "void" | undefined; id?: string | undefined; ops?: PluginOps | undefined };
+export type IrregularPath = { method: HttpMethod; path: string; prefix?: RoutePrefix; pks?: boolean; security?: SecurityInput; zod?: z.ZodType; returns?: "pojo" | "list" | "json" | "void"; id?: string; ops?: PluginOps};
 /** Entidad de un plugin: la definición compartida con su schema JSON y, EXPLÍCITOS, `exposed` (se publica por API) y `administrable` (admite escrituras por CRUD). */
 export type PluginEntity = Omit<EntityDef<any>, "pojo" | "schema" | "exposed" | "administrable"> & { schema: Schema; exposed: boolean; administrable: boolean };
 /**
@@ -250,7 +250,7 @@ export type PluginEntity = Omit<EntityDef<any>, "pojo" | "schema" | "exposed" | 
  */
 export type PluginDef = { name: string; entities?: Record<string, PluginEntity> | undefined; irregularPaths?: Record<string, IrregularPath> | undefined; rootPaths?: Record<string, IrregularPath> | undefined };
 /** Config de `createClient`: `baseUrl` del API, `fetch` inyectable, `headers` fijas o función, `token` inicial, `onToken` para persistirlo y `cfg` (la configuración del plugin, en JSON). */
-export type ClientPluginConfig = { baseUrl: string; fetch?: typeof fetch | undefined; headers?: HeadersSource | undefined; token?: string | null | undefined; onToken?: ((token: string | null) => void) | undefined; onFail?: ((fallo: ClientFail) => void) | undefined; cfg?: Record<string, unknown> | undefined };
+export type ClientPluginConfig = { baseUrl: string; fetch?: typeof fetch; headers?: HeadersSource; token?: string | null; onToken?: ((token: string | null) => void); onFail?: ((fallo: ClientFail) => void); cfg?: Record<string, unknown> | undefined };
 /** Plugin armado en el cliente: un `ClientController` por entidad (clave del JSON), `call(path, body?, pks?)` para cualquier path irregular (del plugin o de una entidad), token de sesión y las `ops` de los paths como métodos. */
 export type ClientPlugin = { name: string; def: PluginDef; config: ClientPluginConfig; cfg: Record<string, unknown>; controllers: Record<string, ClientController<any>>; state: Record<string, unknown>; token: string | null; setToken(token: string | null): void; headers(): HeadersInit | Promise<HeadersInit>; request(method: string, path: string, body?: unknown, ctx?: ClientCtx): Promise<Response>; call<R = unknown>(path: string, body?: unknown, keys?: Record<string, string> | Pojo): Promise<R> } & Record<string, any>;
 
@@ -266,7 +266,7 @@ export type SchemaZod = { row: z.ZodObject; insert: z.ZodObject; update: z.ZodOb
 export const ZOrderItem: z.ZodType<OrderItem> = z.union([z.string(), z.object({ field: z.string(), dir: z.enum(["asc", "desc"]).optional() })]);
 /** Zod recursivo del `include` (JData de relaciones). */
 export const ZInclude: z.ZodType<Include> = z.lazy(() => z.record(z.string(), z.union([z.boolean(), z.undefined(), ZInclude])));
-export type QuerySpecShape = { select?: string[] | undefined; where?: Record<string, unknown> | undefined; orderBy?: OrderBy | undefined; page?: number | undefined; pageSize?: number | undefined; include?: Include | undefined };
+export type QuerySpecShape = { select?: string[]; where?: Record<string, unknown> | undefined; orderBy?: OrderBy; page?: number; pageSize?: number; include?: Include};
 /** Forma de `query()` (la validación semántica de campos/relaciones la hace `validateQuery`). */
 export const ZQuerySpec: z.ZodType<QuerySpecShape> = z.object({ select: z.array(z.string()).optional(), where: z.record(z.string(), z.unknown()).optional(), orderBy: z.union([ZOrderItem, z.array(ZOrderItem)]).optional(), page: z.number().int().min(1, "page debe ser un entero >= 1").optional(), pageSize: z.number().int().min(1, "pageSize debe ser un entero >= 1").optional(), include: ZInclude.optional() }).strict();
 
@@ -281,7 +281,7 @@ export type ClassPayload = { classDiagram: ClassSpec };
 /** Relaciones que se propagan por entidad: { pedido: ["lineas"] }. */
 export type PropagationSpec = Record<string, readonly string[]>;
 /** `groupOf` asigna cada entidad a un grupo; `propagations` → arista punteada; `nullableCards` FK nullable → zeroOrOne/zeroOrMany; `ratio` guía ancho/alto del ER (default 1.4, el del kit). */
-export type DiagramOptions = { title?: string; subtitle?: string; direction?: ErSpec["direction"]; ratio?: number; groups?: DiagramGroup[]; groupOf?: (entity: { readonly name: string }) => string | undefined; propagations?: PropagationSpec; nullableCards?: boolean };
+export type DiagramOptions = { title?: string; subtitle?: string; direction?: ErSpec["direction"]; ratio?: number; groups?: DiagramGroup[]; groupOf?: (entity: { readonly name: string }) => string; propagations?: PropagationSpec; nullableCards?: boolean };
 /** Lo que `registry.entities()` entrega: la entidad y su clave (pluralPath). */
 export type RegisteredEntity = { key: string; entity: Entity<any> };
 
@@ -290,21 +290,21 @@ export type RegisteredEntity = { key: string; entity: Entity<any> };
 /** Las acciones CRUD que un plugin publica como herramientas MCP de sus entidades. */
 export type McpAccionCrud = "listar" | "ver" | "crear" | "editar" | "borrar";
 /** El contexto que recibe una herramienta propia de un plugin (el del request: la sesión, el estado y la petición). */
-export type McpCtxPlugin = { request?: Request | undefined; session?: SessionInfo | null | undefined; state?: Record<string, unknown> | undefined; [k: string]: unknown };
+export type McpCtxPlugin = { request?: Request; session?: SessionInfo | null; state?: Record<string, unknown> | undefined; [k: string]: unknown };
 /**
  * Una herramienta PROPIA de un plugin (en su `mcp.ts`): su código va en `handler`. Su seguridad es la de su ruta: con
  * `ruta` (nombre de un path irregular del plugin) hereda la de esa ruta; con `action`, sesión + permiso de esa acción;
  * sin ninguna de las dos, sesión (nunca pública por omisión).
  */
-export type McpHerramientaPlugin = { nombre: string; descripcion?: string | undefined; entrada?: Record<string, unknown> | undefined; soloLectura?: boolean | undefined; ruta?: string | undefined; action?: string | undefined; handler: (args: Record<string, unknown>, ctx: McpCtxPlugin) => unknown };
+export type McpHerramientaPlugin = { nombre: string; descripcion?: string; entrada?: Record<string, unknown> | undefined; soloLectura?: boolean; ruta?: string; action?: string; handler: (args: Record<string, unknown>, ctx: McpCtxPlugin) => unknown };
 /** Un recurso PROPIO de un plugin (en su `mcp.ts`): su URI y cómo se lee. */
-export type McpRecursoPlugin = { uri: string; nombre: string; descripcion?: string | undefined; mimeType?: string | undefined; leer: (ctx: McpCtxPlugin) => unknown };
+export type McpRecursoPlugin = { uri: string; nombre: string; descripcion?: string; mimeType?: string; leer: (ctx: McpCtxPlugin) => unknown };
 /**
  * Lo que un plugin publica por MCP (su `mcp.ts`). Inferencias: `entidades` y `procedimientos` omitidos = todos los del
  * plugin (`true`); `acciones` omitidas = todo el CRUD que el servidor publica. La seguridad de cada herramienta es la de
  * su ruta (el CRUD, la de la entidad; un procedimiento, la de su path).
  */
-export type McpPluginDef = { entidades?: true | string[] | undefined; acciones?: McpAccionCrud[] | undefined; procedimientos?: true | string[] | undefined; herramientas?: McpHerramientaPlugin[] | undefined; recursos?: McpRecursoPlugin[] | undefined };
+export type McpPluginDef = { entidades?: true | string[]; acciones?: McpAccionCrud[]; procedimientos?: true | string[]; herramientas?: McpHerramientaPlugin[]; recursos?: McpRecursoPlugin[]};
 
 /** Zod de una función (handler o lector) del `mcp.ts` de un plugin. */
 const ZFuncionMcp = z.custom<(...args: never[]) => unknown>((v) => typeof v === "function", "debe ser una función");
@@ -344,6 +344,6 @@ export type ProveedorAuditoria = { registrar(evento: { accion: string; actor: st
 /** El proveedor de cada capacidad (tipado por capacidad: sin casts al pedirlo). */
 export type Proveedores = { sesion: ProveedorSesion; permisos: ProveedorPermisos; contexto: ProveedorContexto; identidad: ProveedorIdentidad; almacen: ProveedorAlmacen; notificar: ProveedorNotificar; auditoria: ProveedorAuditoria };
 /** Una acción que un plugin declara (alimenta la semilla del catálogo de id-permisos). */
-export type AccionDeclarada = { clave: string; grupo: string; descripcion?: string | undefined };
+export type AccionDeclarada = { clave: string; grupo: string; descripcion?: string};
 /** Zod de una acción declarada. */
 export const ZAccionDeclarada = z.object({ clave: z.string().trim().min(1).max(120), grupo: z.string().trim().min(1).max(60), descripcion: z.string().max(300).optional() });

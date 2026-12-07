@@ -218,7 +218,7 @@ function validarDatos(campos: CampoTk[] | null, datos: unknown): Record<string, 
 }
 
 /** Un evento del historial (tambien los comentarios) y el aviso al consumidor. */
-async function anotar(p: ServerPlugin, ev: { iempresa: string | null; itk: string; clase: string; estadoAnterior?: string | null | undefined; estado?: string | null | undefined; iusuario?: string | null | undefined; texto?: string | null | undefined; datos?: unknown }): Promise<EventoTk> {
+async function anotar(p: ServerPlugin, ev: { iempresa: string | null; itk: string; clase: string; estadoAnterior?: string | null; estado?: string | null; iusuario?: string | null; texto?: string | null; datos?: unknown }): Promise<EventoTk> {
   const c = ctrl(p, "eventos");
   // si la tabla del historial todavia no existe (migracion en curso), no hay nada que anotar
   if (!(await existeTabla(c.db.kysely, c.table))) return { ...ev } as unknown as EventoTk;

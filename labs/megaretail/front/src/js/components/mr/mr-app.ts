@@ -16,8 +16,8 @@ import "./mr-flow.ts";
 import "./mr-report.ts";
 
 let ui: AppUi | null = null;
-let flujos: Record<string, { titulo: string; icon?: string | undefined }> = {};
-let reportes: Record<string, { titulo: string; icon?: string | undefined }> = {};
+let flujos: Record<string, { titulo: string; icon?: string}> = {};
+let reportes: Record<string, { titulo: string; icon?: string}> = {};
 
 /** Filas de `<iswc-app-nav>`: la primaria con las secciones y una secundaria por sección. */
 function filasNav(app: AppUi, vista: Vista): NavRow[] {

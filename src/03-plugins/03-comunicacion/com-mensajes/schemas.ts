@@ -21,16 +21,16 @@ export type Mensaje = RefDespacio & { imensaje: string; jcontenido: ContenidoMen
 export type MensajeNodo = Mensaje & { hijos: MensajeNodo[] };
 
 /** Datos para publicar un mensaje. */
-export type PublicarMensajeInput = RefDespacio & { contenido: string; indexcita?: string | null | undefined; adjuntos?: string[] | undefined; iusuario?: string | null | undefined; fhcre?: string | null | undefined };
+export type PublicarMensajeInput = RefDespacio & { contenido: string; indexcita?: string | null; adjuntos?: string[]; iusuario?: string | null; fhcre?: string | null};
 
 /** Datos para editar un mensaje (se agrega una versión; lo anterior se conserva). */
-export type EditarMensajeInput = { contenido: string; adjuntos?: string[] | undefined; fhcre?: string | null | undefined };
+export type EditarMensajeInput = { contenido: string; adjuntos?: string[]; fhcre?: string | null};
 
 /** Fila de un adjunto (los bytes los mueve el almacén del consumidor; aquí solo la ficha). */
 export type Adjunto = ConNombre & { iadjunto: string; mime: string | null; bytes: number | null; clave: string | null; url: string | null; fhcre: Date | null; iusuario: string | null; jmeta: unknown };
 
 /** Datos para registrar un adjunto ya subido al almacén. */
-export type AdjuntoInput = { nombre: string; mime?: string | null | undefined; bytes?: number | null | undefined; clave?: string | null | undefined; url?: string | null | undefined; jmeta?: unknown | undefined };
+export type AdjuntoInput = { nombre: string; mime?: string | null; bytes?: number | null; clave?: string | null; url?: string | null; jmeta?: unknown};
 
 /** Zod de la fecha de una versión de mensaje (ISO: `2026-11-13T10:00:00.000Z`). */
 export const ZFechaMensaje = z.string().min(4).max(40).regex(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/, "La fecha debe ser ISO (AAAA-MM-DDTHH:MM)");
@@ -48,7 +48,7 @@ export type MensajeConRespuestas = Mensaje & { respuestas: number };
 export type PaginaMensajes = { filas: MensajeConRespuestas[]; total: number; page: number; pageSize: number };
 
 /** Opciones de paginación de raíces y respuestas. */
-export type OpcionesPagina = { page?: number | undefined; pageSize?: number | undefined };
+export type OpcionesPagina = { page?: number; pageSize?: number};
 
 /** Verbos de servidor de mensajes (sin HTTP): el consumidor pone su propia sesión delante. */
 export type VerbosMensajes = { publicar(input: PublicarMensajeInput): Promise<Mensaje>; raices(tdespacio: string, iref: string, opciones?: OpcionesPagina): Promise<PaginaMensajes>; respuestas(tdespacio: string, iref: string, padre: string, opciones?: OpcionesPagina): Promise<PaginaMensajes>; retirar(tdespacio: string, iref: string, imensaje: string): Promise<Mensaje | null>; mensaje(tdespacio: string, iref: string, imensaje: string): Promise<Mensaje | null> };

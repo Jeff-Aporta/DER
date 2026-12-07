@@ -31,6 +31,7 @@ aliases: [estilo]
 - **Tipos base de las formas**: lo que se repite en los CONTRATOS (`nombre`, `uri`, `title`/`description`, `mime`, `tdespacio`+`iref`, `iapp`+`config`) se hereda igual (`ConNombre`, `ConNombreEn`, `ConUri`, `ConTitulo`, `ConTituloEs`, `ConMime`, `ConMimeArchivo`, `RefDespacio`, `AppConfig<T>`): un tipo que ya existe NO se re-declara.
 - **JSON Schema**: el `$schema` sale de la constante `JSON_SCHEMA_DRAFT` y el objeto se arma con `esquemaObjeto(props, requeridos)` de `src/00-common/schemas.ts`: el literal `"https://json-schema.org/draft/2020-12/schema"` no se escribe en ninguna parte.
 - POJOs indirectos (`controller.pojo`, `registry.pojo`); nunca exportar clases desde un plugin.
+- **Props opcionales sin `| undefined`**: `campo?: Tipo` ya significa "puede no venir"; `campo?: Tipo | undefined` sobra (y abre la puerta a asignar `undefined` explícito). Lo vigila el detector `undefined-opcional`, que es **BLOQUEANTE** (`tests/arch/undefined-opcional.test.ts`): si aparece, se arregla con `deno task codemod:undefined -- --aplicar`.
 - Capas hacia abajo (`00-common ← 01-objects ← 02-controllers ← 03-plugins`), client ⟂ server, dependencias por archivo.
 
 ## Dónde va cada cosa

@@ -12,16 +12,16 @@ import type { ConMimeArchivo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { z } from "zod";
 
 /** Una carpeta que se expone: `ruta` (donde está) y, si se quiere, el `prefijo` con el que se sirve. */
-export type CarpetaCdn = { ruta: string; prefijo?: string | undefined; nombre?: string | undefined };
+export type CarpetaCdn = { ruta: string; prefijo?: string; nombre?: string};
 
 /** El almacén del consumidor: lee los bytes de un archivo (ruta absoluta). `null` si no está. */
-export type AlmacenCdn = { leer(ruta: string): Promise<{ bytes: Uint8Array; mime?: string | undefined } | null> };
+export type AlmacenCdn = { leer(ruta: string): Promise<{ bytes: Uint8Array; mime?: string} | null> };
 
 /** Servicios opcionales del consumidor: la regla de prefijo y el almacén de bytes. */
-export type ServiciosCdn = { prefijo?: ((carpeta: CarpetaCdn) => string) | undefined; almacen?: AlmacenCdn | undefined };
+export type ServiciosCdn = { prefijo?: ((carpeta: CarpetaCdn) => string); almacen?: AlmacenCdn};
 
 /** Configuración del plugin: qué carpetas se exponen y cómo se sirven. */
-export type ConfigCdn = { carpetas?: CarpetaCdn[] | undefined; ttlSeg?: number | undefined; basePublica?: string | undefined; token?: string | undefined };
+export type ConfigCdn = { carpetas?: CarpetaCdn[]; ttlSeg?: number; basePublica?: string; token?: string};
 
 /** Un archivo servido: lo que el servidor contesta (y lo que el cliente puede pedir). */
 export type ArchivoCdn = ConMimeArchivo & { prefijo: string; ruta: string; bytes: number; etag: string };

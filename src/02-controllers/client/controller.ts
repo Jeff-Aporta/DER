@@ -35,7 +35,7 @@ export async function errorMessage(res: Response): Promise<string> {
  * fetch con headers y manejo de errores, común al ClientController y a los plugins: 400 → ValidationError, otros ≥400 → HttpError.
  * 404 se devuelve como respuesta para que cada acción decida (null o error).
  */
-export async function clientRequest(config: { baseUrl: string; fetch?: typeof fetch | undefined; headers?: HeadersSource | undefined; onFail?: ((fallo: ClientFail) => void) | undefined }, method: string, path: string, body?: unknown, ctx?: ClientCtx, accept = "application/json"): Promise<Response> {
+export async function clientRequest(config: { baseUrl: string; fetch?: typeof fetch; headers?: HeadersSource; onFail?: ((fallo: ClientFail) => void)}, method: string, path: string, body?: unknown, ctx?: ClientCtx, accept = "application/json"): Promise<Response> {
   const headers = new Headers(typeof config.headers === "function" ? await config.headers() : config.headers);
   for (const [k, v] of new Headers(ctx?.headers)) headers.set(k, v);
   headers.set("accept", accept);

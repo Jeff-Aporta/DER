@@ -12,11 +12,11 @@ export type ValorTemplate = string | number | boolean;
 /** Variables de una plantilla: `{{nombre}}` → valor. */
 export type VarsTemplate = Record<string, ValorTemplate>;
 /** Dónde vive una plantilla: URL (jsdelivr u otra) y, opcional, el SHA que la fija. */
-export type TemplateRef = { url: string; sha?: string | undefined };
+export type TemplateRef = { url: string; sha?: string};
 /** El `fetch` que usa `cargarTemplate` (inyectable en pruebas). */
 export type FetchTemplate = (url: string) => Promise<Response>;
 /** Opciones de `cargarTemplate`: `cache` (default `true`) guarda el HTML en memoria por URL resuelta. */
-export type CargarTemplateOpciones = TemplateRef & { cache?: boolean | undefined; fetch?: FetchTemplate | undefined };
+export type CargarTemplateOpciones = TemplateRef & { cache?: boolean; fetch?: FetchTemplate};
 /** Error tipado de `renderTemplate`: falta al menos una variable (`variable` es la primera, `variables` todas). */
 export type VariableFaltanteError = Error & { codigo: "variable_faltante"; variable: string; variables: string[] };
 /** Acceso de una vista: `publico` (sin sesión) o `protegido` (sesión y, si la hay, la política de la app). */
@@ -30,11 +30,11 @@ export type VarsVista = (ctx: VistaCtx) => VarsTemplate | Promise<VarsTemplate>;
 /** Enriquece la sesión antes de la política (p. ej. con los roles del plugin `id-roles`). */
 export type EnriquecerSesion = (sesion: SessionInfo) => SessionInfo | Promise<SessionInfo>;
 /** Una vista registrada por la app: nombre (segmento de `/views/<nombre>`), plantilla, acceso, variables, política y app fija opcional. */
-export type VistaDef = { nombre: string; template: TemplateRef; acceso: AccesoVista; vars?: VarsVista | undefined; politica?: PoliticaVista | undefined; app?: string | undefined };
+export type VistaDef = { nombre: string; template: TemplateRef; acceso: AccesoVista; vars?: VarsVista; politica?: PoliticaVista; app?: string};
 /** Configuración JSON del plugin: `login` (URL a la que redirige una vista protegida sin sesión), `loginEndpoint` (el POST de la página de login genérica), `cache` (plantillas en memoria, default `true`). */
-export type VistasConfig = { login?: string | undefined; loginEndpoint?: string | undefined; cache?: boolean | undefined };
+export type VistasConfig = { login?: string; loginEndpoint?: string; cache?: boolean};
 /** Servicios del plugin (lo que no es JSON): las vistas iniciales, el enriquecedor de sesión y el `fetch` de plantillas. */
-export type VistasServicios = { vistas?: VistaDef[] | undefined; enriquecer?: EnriquecerSesion | undefined; fetch?: FetchTemplate | undefined };
+export type VistasServicios = { vistas?: VistaDef[]; enriquecer?: EnriquecerSesion; fetch?: FetchTemplate};
 
 /** Zod de `TemplateRef` (URL http(s) y SHA de 7 a 40 hex). */
 export const ZTemplateRef: z.ZodType<TemplateRef> = z.strictObject({ url: z.string().regex(/^https?:\/\//, "La URL de la plantilla debe ser http(s)"), sha: z.string().regex(/^[0-9a-f]{7,40}$/i, "El SHA debe ser hexadecimal (7 a 40)").optional() });

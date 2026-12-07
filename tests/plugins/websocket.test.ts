@@ -13,7 +13,7 @@ const SECRETO = "secreto-de-prueba-para-el-websocket-con-32-caracteres";
 /** Un socket de mentira: guarda lo que se le envia. */
 function socketFalso() {
   const enviados: string[] = [];
-  const cierres: { codigo?: number | undefined; motivo?: string | undefined }[] = [];
+  const cierres: { codigo?: number; motivo?: string}[] = [];
   const s: Socket = {
     enviar: (t) => enviados.push(t),
     cerrar: (codigo, motivo) => cierres.push({ codigo, motivo }),

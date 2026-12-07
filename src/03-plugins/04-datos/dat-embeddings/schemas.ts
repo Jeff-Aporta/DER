@@ -18,43 +18,43 @@ export const TTL_USUARIO_DIAS = 720;
 /** Método de reducción: `ninguna` (solo decimales), `truncar` (primeras N dimensiones) o `aleatoria` (proyección dispersa con semilla, sirve a modelos no entrenados para truncarse como bge-m3). */
 export type MetodoReduccion = "ninguna" | "truncar" | "aleatoria";
 /** Reducción por modelo: `dims` destino, `decimales` 1..4 (1-2 ocupan 1 byte por dimensión, 3-4 dos; sin decimales, float32 de 4 bytes) y `semilla` de la proyección aleatoria. */
-export type ReduccionCfg = { metodo?: MetodoReduccion | undefined; dims?: number | undefined; decimales?: number | undefined; semilla?: number | undefined };
+export type ReduccionCfg = { metodo?: MetodoReduccion; dims?: number; decimales?: number; semilla?: number};
 /** Modelo: `id` del proveedor (columna `modelo`), `dims` que entrega, `proveedor` clave en `services`, `lote` textos por llamada, `maxTexto` caracteres y `reduccion`. */
-export type ModeloCfg = { id: string; dims: number; proveedor: string; lote?: number | undefined; maxTexto?: number | undefined; reduccion?: ReduccionCfg | undefined };
+export type ModeloCfg = { id: string; dims: number; proveedor: string; lote?: number; maxTexto?: number; reduccion?: ReduccionCfg};
 /** Tipo de referencia de una fila: `documento` (un registro de una entidad) o `consulta` (texto de búsqueda, `id` vacío). */
 export type TipoReferencia = "documento" | "consulta";
 /** A qué filas aplica una regla: `entidad` (plural, o `*` en consultas sin entidad), `tipo` y `modelo` (id). Vacío = todo. */
-export type Alcance = { entidad?: string | undefined; tipo?: TipoReferencia | undefined; modelo?: string | undefined };
+export type Alcance = { entidad?: string; tipo?: TipoReferencia; modelo?: string};
 /** Operador de una condición sobre la entidad referida; `masDeDias` compara una fecha con `ahora - valor` días. */
 export type OperadorCondicion = "eq" | "ne" | "lt" | "lte" | "gt" | "gte" | "in" | "nulo" | "noNulo" | "masDeDias";
 /** Condición sobre una columna de la entidad referida (se valida contra su definición). */
-export type Condicion = { columna: string; op: OperadorCondicion; valor?: string | number | boolean | (string | number)[] | undefined };
+export type Condicion = { columna: string; op: OperadorCondicion; valor?: string | number | boolean | (string | number)[]};
 /**
  * Regla de purga. Criterios en AND: `sinHitsDias` (último hit, o creación si nunca hubo, más viejo que), `edadDias`, `hitsMenorQue`,
  * `donde` (condiciones en AND sobre la entidad de `alcance.entidad`) y `huerfanos` (el registro ya no existe; junto a `donde` cuenta
  * como O: cumple `donde` o ya no existe). `todo: true` confirma borrar todo el alcance. `soloPresion` la reserva para la purga
  * por tamaño. `excluirDeGeneral` saca su alcance del tiempo general. Menor `prioridad` corre antes.
  */
-export type ReglaPurga = { nombre: string; descripcion?: string | undefined; prioridad?: number | undefined; activa?: boolean | undefined; alcance?: Alcance | undefined; sinHitsDias?: number | undefined; edadDias?: number | undefined; hitsMenorQue?: number | undefined; donde?: Condicion[] | undefined; huerfanos?: boolean | undefined; todo?: boolean | undefined; soloPresion?: boolean | undefined; excluirDeGeneral?: boolean | undefined };
+export type ReglaPurga = { nombre: string; descripcion?: string; prioridad?: number; activa?: boolean; alcance?: Alcance; sinHitsDias?: number; edadDias?: number; hitsMenorQue?: number; donde?: Condicion[]; huerfanos?: boolean; todo?: boolean; soloPresion?: boolean; excluirDeGeneral?: boolean};
 /** Tiempo general: filas sin hits en `sinHitsDias`, salvo las de reglas con `excluirDeGeneral`. */
 export type PurgaGeneral = { sinHitsDias: number };
 /** Purga por tamaño: al superar `maxFilas` o `maxBytes` baja hasta `objetivoPct` %, por `orden` (reglas `soloPresion`; sin él, por prioridad) y al final `ultimoRecurso` (`lru` o `ninguno`). */
-export type PresionCfg = { maxFilas?: number | undefined; maxBytes?: number | undefined; objetivoPct?: number | undefined; orden?: string[] | undefined; ultimoRecurso?: "lru" | "ninguno" | undefined };
+export type PresionCfg = { maxFilas?: number; maxBytes?: number; objetivoPct?: number; orden?: string[]; ultimoRecurso?: "lru" | "ninguno"};
 /** Purga: `general`, `obsoletas` (filas de una proyección que ya no es la vigente de su modelo, default true), `reglas`, `presion`, `lote` filas por tanda y `maxLotes` tandas por corrida. */
-export type PurgaCfg = { general?: PurgaGeneral | undefined; obsoletas?: boolean | undefined; reglas?: ReglaPurga[] | undefined; presion?: PresionCfg | undefined; lote?: number | undefined; maxLotes?: number | undefined };
+export type PurgaCfg = { general?: PurgaGeneral; obsoletas?: boolean; reglas?: ReglaPurga[]; presion?: PresionCfg; lote?: number; maxLotes?: number};
 /** Alimentación periódica de una entidad: `columnas` que forman el texto, `etiquetas` por columna, `donde` (where de DER) y `lote`. */
-export type AlimentacionCfg = { columnas: string[]; etiquetas?: Record<string, string> | undefined; donde?: Record<string, unknown> | undefined; lote?: number | undefined };
+export type AlimentacionCfg = { columnas: string[]; etiquetas?: Record<string, string> | undefined; donde?: Record<string, unknown> | undefined; lote?: number};
 /** Búsqueda: `indice` clave en `services` (sin él, coseno sobre la caché), `exactas` columnas por entidad, `limite`, `minScore`, `maxCandidatos` de la búsqueda local. */
-export type BusquedaCfg = { indice?: string | undefined; exactas?: Record<string, string[]> | undefined; limite?: number | undefined; minScore?: number | undefined; maxCandidatos?: number | undefined };
+export type BusquedaCfg = { indice?: string; exactas?: Record<string, string[]> | undefined; limite?: number; minScore?: number; maxCandidatos?: number};
 /** Normalización del texto antes de la huella y del modelo: `minusculas` (default true); espacios y Unicode siempre. */
-export type NormalizacionCfg = { minusculas?: boolean | undefined };
+export type NormalizacionCfg = { minusculas?: boolean};
 /** Perfiles de usuario embebidos: `diasSinInteraccion` para retirar el vector (720) y `limiteSimilares` por defecto. */
-export type UsuariosCfg = { diasSinInteraccion?: number | undefined; limiteSimilares?: number | undefined };
+export type UsuariosCfg = { diasSinInteraccion?: number; limiteSimilares?: number};
 /**
  * Configuración del plugin (`createServer(embeddingsServer, { db, cfg, services })`). `db` o `ruta` es el archivo SQLite
  * PROPIO de la caché (sin él, memoria); `usuarios` ajusta los perfiles de usuario, que viven en la base principal.
  */
-export type EmbeddingsConfig = { modeloDefecto?: string | undefined; modelos: Record<string, ModeloCfg>; normalizacion?: NormalizacionCfg | undefined; alimentacion?: Record<string, AlimentacionCfg> | undefined; busqueda?: BusquedaCfg | undefined; purga?: PurgaCfg | undefined; db?: string | undefined; ruta?: string | undefined; usuarios?: UsuariosCfg | undefined };
+export type EmbeddingsConfig = { modeloDefecto?: string; modelos: Record<string, ModeloCfg>; normalizacion?: NormalizacionCfg; alimentacion?: Record<string, AlimentacionCfg> | undefined; busqueda?: BusquedaCfg; purga?: PurgaCfg; db?: string; ruta?: string; usuarios?: UsuariosCfg};
 
 const IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const PLURAL = /^(\*|[A-Za-z_][A-Za-z0-9_-]*(\/[A-Za-z_][A-Za-z0-9_-]*)*)$/;
@@ -134,19 +134,19 @@ export const ZEmbeddingsConfig: z.ZodType<EmbeddingsConfig> = z.object({ modeloD
 // ===================================================================================== operaciones
 
 /** Texto a embeber con su referencia. Sin `entidad`: consulta suelta (`entidad` = `*`). Con `id`: documento. */
-export type ItemEmbeber = { texto: string; entidad?: string | undefined; id?: string | number | undefined; tipo?: TipoReferencia | undefined };
+export type ItemEmbeber = { texto: string; entidad?: string; id?: string | number; tipo?: TipoReferencia};
 /** Entrada de `embeber`. */
-export type EmbeberInput = { items: (string | ItemEmbeber)[]; modelo?: string | undefined };
+export type EmbeberInput = { items: (string | ItemEmbeber)[]; modelo?: string};
 /** Resultado de `embeber`: vectores en el orden de entrada, ya reducidos (hit y miss devuelven lo mismo). */
 export type EmbeberResultado = { modelo: string; dims: number; iproyeccion: string; vectores: number[][]; hits: number; misses: number };
 /** Entrada de `buscar`: `filtros` where de DER por entidad; `filtroIndice` pasa tal cual al índice externo. */
-export type BuscarInput = { q: string; entidades?: string[] | undefined; limite?: number | undefined; modelo?: string | undefined; filtros?: Record<string, Record<string, unknown>> | undefined; filtroIndice?: Record<string, unknown> | undefined };
+export type BuscarInput = { q: string; entidades?: string[]; limite?: number; modelo?: string; filtros?: Record<string, Record<string, unknown>> | undefined; filtroIndice?: Record<string, unknown> | undefined };
 /** Resultado de búsqueda: `origen` exacta > contiene > embedding (ese orden es la prioridad). */
 export type ResultadoBusqueda = { entidad: string; id: string; score: number; origen: "exacta" | "contiene" | "embedding" };
 /** Respuesta de `buscar`: `semantica` false si faltó el proveedor (solo coincidencias de texto). */
 export type BusquedaResultado = { q: string; semantica: boolean; resultados: ResultadoBusqueda[] };
 /** Entrada de `purgar`: `simular` no borra; `reglas` reemplaza las configuradas; `solo` limita a esos pasos; `ahora` fija el reloj (ISO). */
-export type PurgarInput = { simular?: boolean | undefined; reglas?: ReglaPurga[] | undefined; solo?: string[] | undefined; ahora?: string | undefined };
+export type PurgarInput = { simular?: boolean; reglas?: ReglaPurga[]; solo?: string[]; ahora?: string};
 /** Fila de muestra de un paso de purga (nunca el vector). */
 export type MuestraPurga = { huella: string; entidad: string; id: string; tipo: string; modelo: string; hits: number; fultimohit: string | null };
 /** Lo que un paso borró o borraría. `estimado`: en simulación bajo presión, la parte proporcional al exceso. */
@@ -166,7 +166,7 @@ export type EstadisticaReferencia = EstadisticaGrupo & { tipo: string; entidad: 
 /** Respuesta de `estadisticas`: `tasa` = hits / (hits + misses). */
 export type Estadisticas = { total: EstadisticaGrupo; porModelo: EstadisticaModelo[]; porReferencia: EstadisticaReferencia[] };
 /** Entrada de `alimentar`: una `entidad` o todas las configuradas; `lote` por entidad; `reiniciar` vuelve al principio. */
-export type AlimentarInput = { entidad?: string | undefined; lote?: number | undefined; reiniciar?: boolean | undefined };
+export type AlimentarInput = { entidad?: string; lote?: number; reiniciar?: boolean};
 /** Avance de `alimentar` por entidad. */
 export type AvanceAlimentar = { entidad: string; procesados: number; hits: number; misses: number; cursor: string | null; terminado: boolean };
 /** Respuesta de `alimentar`. */
@@ -176,11 +176,11 @@ export type PerfilUsuario = { iusuario: string; vector: string | null; dims: num
 /** Fila cruda del perfil leída de la base principal (preferencias sin tipar; la fecha ya como texto). */
 export type FilaPerfil = { iusuario: string; vector: string | null; dims: number; modelo: string | null; preferencias: unknown; fhactualizado: string | null; fhinteraccion: string | null };
 /** Entrada de `POST embeddings/usuarios/perfil`: `textos` o `vector` crudo del modelo (al menos uno) y `preferencias`. */
-export type ActualizarPerfilInput = { iusuario: string; textos?: string[] | undefined; vector?: number[] | undefined; preferencias?: Record<string, unknown> | undefined; modelo?: string | undefined; interaccion?: boolean | undefined };
+export type ActualizarPerfilInput = { iusuario: string; textos?: string[]; vector?: number[]; preferencias?: Record<string, unknown> | undefined; modelo?: string; interaccion?: boolean};
 /** Resultado de `POST embeddings/usuarios/perfil`. */
 export type PerfilResultado = { iusuario: string; modelo: string | null; dims: number; iproyeccion: string | null; actualizado: boolean; fhactualizado: string | null; fhinteraccion: string | null };
 /** Entrada de `POST embeddings/usuarios/similares`. */
-export type SimilaresUsuariosInput = { iusuario: string; limite?: number | undefined; minimo?: number | undefined; modelo?: string | undefined };
+export type SimilaresUsuariosInput = { iusuario: string; limite?: number; minimo?: number; modelo?: string};
 /** Un usuario parecido por coseno, con sus preferencias para recomendar. */
 export type SimilarUsuario = { iusuario: string; score: number; preferencias: Record<string, unknown> | null };
 /** Resultado de `POST embeddings/usuarios/similares`. */
@@ -217,7 +217,7 @@ export type CoincidenciaIndice = { entidad: string; id: string; score: number };
 /** Documento para subir a un índice externo. */
 export type DocumentoIndice = { entidad: string; id: string; vector: number[]; metadata?: Record<string, unknown> | undefined };
 /** Índice inyectable (`services`): `dims` declaradas (se valida contra la reducción), `buscar` y, opcionales, `subir` y `borrar`. */
-export type IndiceEmbeddings = { dims?: number | undefined; buscar(vector: number[], o: { topK: number; entidades: string[] | null; filtro?: Record<string, unknown> | undefined }): Promise<CoincidenciaIndice[]>; subir?(docs: DocumentoIndice[]): Promise<unknown>; borrar?(refs: { entidad: string; id: string }[]): Promise<unknown> };
+export type IndiceEmbeddings = { dims?: number; buscar(vector: number[], o: { topK: number; entidades: string[] | null; filtro?: Record<string, unknown> | undefined }): Promise<CoincidenciaIndice[]>; subir?(docs: DocumentoIndice[]): Promise<unknown>; borrar?(refs: { entidad: string; id: string }[]): Promise<unknown> };
 /** Lo mínimo del binding de Workers AI. */
 export type WorkersAiLike = { run(modelo: string, input: { text: string[] }): Promise<unknown> };
 /** Lo mínimo del binding de Vectorize. */

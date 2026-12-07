@@ -67,7 +67,7 @@ export const urlPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `POST url`: crea un enlace corto y devuelve su código y su URL pública. */
-        crear(this: ClientPlugin, input: { destino: string; tipo?: string | undefined; iempresa?: string | null | undefined; origin?: string | null | undefined; idorigin?: string | null | undefined; expira?: string | null | undefined; unSoloUso?: boolean | undefined; ttlMinutos?: number | undefined }): Promise<UrlCreada> {
+        crear(this: ClientPlugin, input: { destino: string; tipo?: string; iempresa?: string | null; origin?: string | null; idorigin?: string | null; expira?: string | null; unSoloUso?: boolean; ttlMinutos?: number}): Promise<UrlCreada> {
           return this.call<UrlCreada>("crear", input);
         },
       },
@@ -109,7 +109,7 @@ export const urlPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `POST urls/anular`: anula todos los enlaces de un origen (menos el que se conserva). */
-        anularVarios(this: ClientPlugin, input: { origin: string; idorigin: string; conservar?: string | null | undefined; iempresa?: string | null | undefined }): Promise<{ anulados: string[] }> {
+        anularVarios(this: ClientPlugin, input: { origin: string; idorigin: string; conservar?: string | null; iempresa?: string | null}): Promise<{ anulados: string[] }> {
           return this.call<{ anulados: string[] }>("anularVarios", input);
         },
       },
@@ -121,7 +121,7 @@ export const urlPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `GET urls?origin=&idorigin=&iempresa=&tipo=`: los enlaces del consumidor. */
-        listar(this: ClientPlugin, filtros?: { origin?: string | undefined; idorigin?: string | undefined; iempresa?: string | undefined; tipo?: string | undefined; limite?: number | undefined }): Promise<UrlCorta[]> {
+        listar(this: ClientPlugin, filtros?: { origin?: string; idorigin?: string; iempresa?: string; tipo?: string; limite?: number}): Promise<UrlCorta[]> {
           return this.call<UrlCorta[]>("listar", filtros);
         },
       },

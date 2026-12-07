@@ -8,8 +8,8 @@ import { vozServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import type { MotorVoz } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
 
 /** Motor de mentira: devuelve los bytes del texto y anota lo que le pidieron. */
-function motorFalso(): { motor: MotorVoz; llamadas: { texto: string; voz: string; perfil: string; idioma: string; tono?: string | undefined }[] } {
-  const llamadas: { texto: string; voz: string; perfil: string; idioma: string; tono?: string | undefined }[] = [];
+function motorFalso(): { motor: MotorVoz; llamadas: { texto: string; voz: string; perfil: string; idioma: string; tono?: string}[] } {
+  const llamadas: { texto: string; voz: string; perfil: string; idioma: string; tono?: string}[] = [];
   return {
     llamadas,
     motor: {
@@ -25,7 +25,7 @@ function motorFalso(): { motor: MotorVoz; llamadas: { texto: string; voz: string
 }
 
 /** El plugin de voz armado, con su motor y su almacen opcionales. */
-async function vozCon(motor?: MotorVoz, guardar?: (d: { bytes: Uint8Array; mime: string; nombre: string; origin?: string | undefined; idorigin?: string | undefined }) => Promise<{ clave: string; url?: string | undefined }>) {
+async function vozCon(motor?: MotorVoz, guardar?: (d: { bytes: Uint8Array; mime: string; nombre: string; origin?: string; idorigin?: string}) => Promise<{ clave: string; url?: string}>) {
   const db = sqliteDatabase(":memory:");
   const plugin = createServer(vozServer, {
     db,
@@ -74,7 +74,7 @@ Deno.test("voz: sintetizar usa la voz de la app", async () => {
 });
 
 Deno.test("voz: sintetizar guarda el audio con su origen", async () => {
-  const guardado: { nombre: string; origin?: string | undefined; idorigin?: string | undefined }[] = [];
+  const guardado: { nombre: string; origin?: string; idorigin?: string}[] = [];
   const { db, plugin } = await vozCon(motorFalso().motor, (d) => {
     guardado.push({ nombre: d.nombre, origin: d.origin, idorigin: d.idorigin });
     return Promise.resolve({ clave: "voz/chat-assistant.ogg", url: "https://r2/ejemplo.ogg" });

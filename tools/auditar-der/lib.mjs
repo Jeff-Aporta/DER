@@ -177,21 +177,76 @@ export function reexportaciones(texto) {
   return salida;
 }
 
-/** Nombres de los miembros de un tipo objeto (para detectar `?: X | undefined`). */
+/**
+ * Los miembros de la UNION de un tipo: se parte por los `|` que están a nivel superior.
+ *
+ * Los `<>` de los genéricos no se cuentan como profundidad (los genéricos no llevan unions que nos afecten:
+ * `Array<string | undefined>` es un tipo, no dos miembros).
+ *
+ * @param {string} texto texto completo
+ * @param {number} inicio inicio del tipo
+ * @param {number} fin fin del tipo
+ * @returns {{inicio: number, fin: number, texto: string}[]}
+ */
+export function miembrosUnion(texto, inicio, fin) {
+  const miembros = [];
+  let prof = 0;
+  let ini = inicio;
+  for (let i = inicio; i < fin; i++) {
+    const c = texto[i];
+    if (c === "(" || c === "[" || c === "{") {
+      prof++;
+    } else if (c === ")" || c === "]" || c === "}") {
+      prof--;
+    } else if (c === "|" && prof === 0) {
+      miembros.push({ inicio: ini, fin: i, texto: texto.slice(ini, i) });
+      ini = i + 1;
+    }
+  }
+  miembros.push({ inicio: ini, fin, texto: texto.slice(ini, fin) });
+  return miembros;
+}
+
+/** El texto de la línea que contiene la posición `pos`. */
+export function lineaDeTexto(texto, pos) {
+  const ini = texto.lastIndexOf("\n", pos - 1) + 1;
+  let fin = texto.indexOf("\n", pos);
+  if (fin < 0) fin = texto.length;
+  return texto.slice(ini, fin);
+}
+
+/**
+ * Nombres de los miembros de un tipo objeto (para detectar `?: X | undefined`).
+ *
+ * Solo cuenta el `undefined` que es MIEMBRO de la union del tipo opcional: `x?: string | undefined` sí es un
+ * hallazgo; `x?: Array<string | undefined>` no (el `undefined` es del elemento, no de la opcionalidad). Los
+ * COMENTARIOS no cuentan (un `// x?: string | undefined` en un comentario explica la regla, no la incumple).
+ *
+ * @param {string} texto texto completo
+ * @returns {{prop: string, tipo: string, pos: number, linea: number, inicio: number, fin: number,
+ *   miembros: {inicio: number, fin: number, texto: string}[], indiceUndefined: number}[]}
+ */
 export function propsOpcionales(texto) {
   const salida = [];
   const re = /([A-Za-z_$][\w$]*|'[^']*'|"[^"]*")\?\s*:\s*/g;
   let m;
   while ((m = re.exec(texto)) !== null) {
+    if (esComentario(lineaDeTexto(texto, m.index).trim())) continue;
     const inicio = m.index + m[0].length;
     const fin = finDeTipo(texto, inicio);
     const tipo = texto.slice(inicio, fin);
-    if (/\bundefined\b/.test(tipo)) {
+    const miembros = miembrosUnion(texto, inicio, fin);
+    const indiceUndefined = miembros.findIndex((mi) => mi.texto.trim() === "undefined");
+    if (indiceUndefined >= 0) {
       salida.push({
         prop: m[1],
         tipo: tipo.replace(/\s+/g, " ").trim(),
         pos: m.index,
         linea: lineaDe(texto, m.index),
+        inicio,
+        fin,
+        miembros,
+        indiceUndefined,
       });
     }
   }
@@ -201,20 +256,31 @@ export function propsOpcionales(texto) {
 /**
  * Fin de un tipo: hasta `;`, `}` o un salto de línea que NO continue el tipo (|, &, ,, =).
  *
+ * Las llaves, los corchetes y los paréntesis se cuentan como profundidad: el tipo de un `{ ... }` o de una
+ * tupla no termina en su `;` interior.
+ *
  * @param {string} texto texto completo
  * @param {number} inicio posición tras el `?:`
  */
 export function finDeTipo(texto, inicio) {
   let i = inicio;
-  const tope = Math.min(texto.length, inicio + 400);
+  let prof = 0;
+  const tope = Math.min(texto.length, inicio + 600);
   while (i < tope) {
     const c = texto[i];
-    if (c === ";" || c === "}") return i;
-    if (c === "\n") {
-      const prev = texto[i - 1];
-      if (prev !== "|" && prev !== "&" && prev !== "," && prev !== "=" && prev !== "(" && prev !== "<") {
+    if (c === "(" || c === "[" || c === "{") {
+      prof++;
+    } else if (c === ")" || c === "]" || c === "}") {
+      if (prof === 0) return i;
+      prof--;
+    } else if (prof === 0) {
+      if (c === ";" || c === ",") return i;
+      if (c === "=" && texto[i + 1] !== ">") return i;
+      if (c === "\n") {
+        const prev = texto[i - 1];
         const sig = texto[i + 1] ?? "";
-        if (sig !== "|" && sig !== "&" && sig !== ",") return i;
+        const sigue = "|,&=(<".includes(prev) || "|,&=".includes(sig);
+        if (!sigue) return i;
       }
     }
     i++;
