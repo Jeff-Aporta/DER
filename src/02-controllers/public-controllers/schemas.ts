@@ -50,17 +50,34 @@ export type PublicRuta = { metodo: string; path: string; publica: boolean };
 /** Una op de un módulo: su nombre, el path que envuelve, si quedó como método del plugin y qué le faltó para poder emitirse. */
 export type PublicOp = { nombre: string; path: string; emitido: boolean; falta?: string[] | undefined };
 /** Un módulo ESM servido: su nombre, su URL con hash, su ETag, sus bytes, sus entidades, sus rutas irregulares y sus ops. */
-export type PublicModulo = { nombre: string; url: string; etag: string; bytes: number; entidades: string[]; rutas: PublicRuta[]; ops: PublicOp[] };
+export type PublicModulo = { nombre: string; url: string; tipos: string; etag: string; bytes: number; entidades: string[]; rutas: PublicRuta[]; ops: PublicOp[] };
 /** El manifiesto de `GET public-controllers`: el contrato del servidor (como `GET contratos`) más el núcleo y los módulos de cliente. */
 export type PublicControllers = Contratos & { basePath: string; core: PublicNucleo; modulos: PublicModulo[] };
-/** Configuración del plugin: cómo se llama el módulo de las entidades propias del consumidor. */
-export type ConfigPublicControllers = { dominio: string };
-/** Servicios del consumidor: `nucleo` devuelve el texto de `core.js` (para quien no puede leerlo del disco, como un Worker). */
-export type ServiciosPublicControllers = { nucleo?: (() => string | Promise<string>) | undefined };
-/** Un archivo que sirve `GET public-controllers/{*ruta}`: sus bytes y su ETag. */
-export type ArchivoServido = { bytes: Uint8Array<ArrayBuffer>; etag: string };
-/** Lo publicado por un router: el manifiesto y los archivos por su nombre. */
-export type Publicado = { manifiesto: PublicControllers; archivos: Map<string, ArchivoServido> };
+/** Lo canónico del manifiesto: todo menos `generado` (lo que build y runtime producen byte a byte igual; `generado` lo pone quien sirve). */
+export type ManifiestoCanonico = Omit<PublicControllers, "generado">;
+/**
+ * El artefacto de `generarControllersCliente` (lo escribe `deno task controllers:build` y lo regenera el runtime «si falta»):
+ * `contrato` = la huella de lo montado (si no coincide con la del router vivo, el artefacto está viejo), `archivos` = el
+ * texto de cada archivo servido (núcleo, módulos `.js` y sus `.d.ts`) y `sha256` = la integridad de todo lo anterior.
+ */
+export type ArtefactoControllers = { formato: 1; version: string; contrato: string; manifiesto: ManifiestoCanonico; archivos: Record<string, string>; sha256: string };
+/** De dónde salió lo que se sirve: del artefacto construido o regenerado en el runtime (porque faltaba o no coincidía). */
+export type OrigenControllers = "artefacto" | "generado";
+/** Cuándo genera el runtime: «si-falta» (defecto: si el artefacto falta o no coincide), «siempre» o «nunca» (sólo el artefacto). */
+export type ModoRuntime = "siempre" | "si-falta" | "nunca";
+/** Configuración del plugin: el módulo de las entidades propias del consumidor, la ruta (Deno) del artefacto construido y el modo del runtime. */
+export type ConfigPublicControllers = { dominio: string; artefacto?: string | undefined; runtime?: ModoRuntime | undefined };
+/**
+ * Servicios del consumidor: `nucleo` devuelve el texto de `core.js` (para quien no puede leerlo del disco, como un Worker);
+ * `artefacto` el texto del artefacto construido (`null` si no hay) y `guardar` recibe el artefacto regenerado para cachearlo.
+ */
+export type ServiciosPublicControllers = { nucleo?: (() => string | Promise<string>) | undefined; artefacto?: (() => string | null | Promise<string | null>) | undefined; guardar?: ((texto: string, version: string) => void | Promise<void>) | undefined };
+/** Un archivo que sirve `GET public-controllers/{*ruta}`: sus bytes, su ETag, su tipo MIME y (en un `.js`) el nombre de su `.d.ts`. */
+export type ArchivoServido = { bytes: Uint8Array<ArrayBuffer>; etag: string; tipo: string; tipos?: string | undefined };
+/** Lo publicado por un router: el manifiesto canónico, los archivos por su nombre y de dónde salió. */
+export type Publicado = { manifiesto: ManifiestoCanonico; archivos: Map<string, ArchivoServido>; origen: OrigenControllers; generado: string };
+/** Un módulo ya generado: su manifiesto y sus dos archivos (el `.js` y su `.d.ts`) por nombre. */
+export type ModuloGenerado = { publico: PublicModulo; archivos: Record<string, string> };
 
 /** Zod del núcleo que declara el manifiesto. */
 export const ZPublicNucleo = z.object({ url: z.string(), etag: z.string(), bytes: z.number().int().nonnegative(), der: z.string(), zod: z.string() });
@@ -69,8 +86,17 @@ export const ZPublicRuta = z.object({ metodo: z.string(), path: z.string(), publ
 /** Zod de una op de un módulo. */
 export const ZPublicOp = z.object({ nombre: z.string(), path: z.string(), emitido: z.boolean(), falta: z.array(z.string()).optional() });
 /** Zod de un módulo servido. */
-export const ZPublicModulo = z.object({ nombre: z.string(), url: z.string(), etag: z.string(), bytes: z.number().int().nonnegative(), entidades: z.array(z.string()), rutas: z.array(ZPublicRuta), ops: z.array(ZPublicOp) });
+export const ZPublicModulo = z.object({ nombre: z.string(), url: z.string(), tipos: z.string(), etag: z.string(), bytes: z.number().int().nonnegative(), entidades: z.array(z.string()), rutas: z.array(ZPublicRuta), ops: z.array(ZPublicOp) });
 /** Zod del manifiesto completo (lo que valida quien lo descarga). */
 export const ZPublicControllers = ZContratos.extend({ basePath: z.string(), core: ZPublicNucleo, modulos: z.array(ZPublicModulo) });
+/** Zod del artefacto construido (lo que valida el runtime antes de servirlo). */
+export const ZArtefactoControllers = z.object({ formato: z.literal(1), version: z.string(), contrato: z.string(), manifiesto: ZPublicControllers.omit({ generado: true }), archivos: z.record(z.string(), z.string()), sha256: z.string() });
+/** Zod del artefacto sin validar su forma interna (deja las claves en el orden en que llegaron, para medir su integridad). */
+export const ZCrudoArtefacto = z.looseObject({ formato: z.unknown(), version: z.unknown(), contrato: z.unknown(), manifiesto: z.unknown(), archivos: z.unknown() });
 /** Zod de la configuración del plugin. */
-export const ZPublicControllersConfig = z.strictObject({ dominio: z.string().trim().min(1).max(60).regex(/^[A-Za-z0-9_-]+$/).default("dominio") });
+export const ZPublicControllersConfig = z.strictObject({ dominio: z.string().trim().min(1).max(60).regex(/^[A-Za-z0-9_-]+$/).default("dominio"), artefacto: z.string().min(1).optional(), runtime: z.enum(["siempre", "si-falta", "nunca"]).default("si-falta") });
+
+/** Un hallazgo de `tools/detectar-vendor-controllers.ts`: qué regla, en qué archivo (relativo al front) y por qué. */
+export type HallazgoVendor = { tipo: "vendor-der" | "vendor-cliente" | "import-der" | "schemas-duplicados"; archivo: string; detalle: string };
+/** Zod de lo mínimo que el detector lee del manifiesto (o de `GET contratos`): los nombres de las entidades. */
+export const ZContratoMinimo = z.object({ entidades: z.array(z.looseObject({ singular: z.string().optional(), plural: z.string().optional() })) });

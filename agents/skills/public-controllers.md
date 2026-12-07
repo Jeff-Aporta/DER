@@ -57,3 +57,11 @@ emite: queda el `call()` y el manifiesto lo dice en `ops[].emitido: false` con `
 - El núcleo es un artefacto versionado: si cambia el barrel de cliente o los plugins, `deno task public-controllers:core`
   (lo detecta `tests/public-controllers/modulos.test.ts`).
 - Lee [[estilo|estilo.md]] antes de tocar nada.
+
+## Build por defecto, runtime «si-falta» y tipos (`generar.ts`)
+
+- **Una sola función**: `generarControllersCliente(router, cfg, servicios)` (`src/02-controllers/public-controllers/generar.ts`) produce el artefacto (manifiesto canónico, núcleo, un módulo `.js` por plugin y su `.d.ts`, `contrato` = huella de lo montado, `sha256` de integridad). La usan igual el build y el runtime: **mismos bytes** (lo prueba `tests/public-controllers/artefacto.test.ts`).
+- **Build (defecto)**: `deno task controllers:build --app ./src/app.ts --salida ./public-controllers.gen.json` (`tools/controllers-build.ts`); el módulo de la app exporta `routerParaControllers()` o `router`. El artefacto va con la API (Workers/Azure: `services.artefacto: () => texto`; Deno: `cfg.artefacto: "ruta"`).
+- **Runtime** (`cfg.runtime`): `"si-falta"` (defecto) sirve el artefacto si está íntegro y su huella coincide con lo montado; si falta o no coincide, regenera, cachea por versión (memoria + `services.guardar(texto, version)` o reescribe `cfg.artefacto`). `"siempre"` genera sin mirar el artefacto; `"nunca"` exige el artefacto (500 si falta o está viejo). La cabecera `x-der-origen` dice `artefacto` o `generado`.
+- **Tipos**: cada módulo se sirve con `x-typescript-types: ./<modulo>.d.ts` (filas por entidad, `controllers`, ops emitidas, `crear(config)`): `deno check` del front tipa contra la API sin vendor.
+- **Detector**: `tools/detectar-vendor-controllers.ts --front <dir> [--contrato <manifiesto>]` falla (código 1) con `vendor/der/**`, cliente de DER vendorizado, import directo de `@Jeff-Aporta/DER` en el front o `*.schemas.ts` que redeclaran entidades del contrato.

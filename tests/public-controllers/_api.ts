@@ -105,6 +105,7 @@ export async function montar(
   columnas: Record<string, ColumnDef> = COLUMNAS,
   sufijo = "",
   cors = false,
+  publicoOpts: { cfg?: Record<string, unknown>; services?: Record<string, unknown> } = {},
 ): Promise<{ router: Router; cerrar: () => Promise<void> }> {
   registry.secure(null);
   const db = sqliteDatabase();
@@ -142,7 +143,11 @@ export async function montar(
     cfg: { token: "env:MI_SECRETO" },
     env: { MI_SECRETO: "NO-SALE-EL-SECRETO" },
   });
-  const publico = createServer(publicControllersServer, { db, cfg: {} });
+  const publico = createServer(publicControllersServer, {
+    db,
+    cfg: publicoOpts.cfg ?? {},
+    ...(publicoOpts.services ? { services: publicoOpts.services } : {}),
+  });
   const plural = `pc${sufijo}_propias`;
   const propia = registry.has(plural) ? registry.entity(plural) : defineEntity({
     schema: { columns: { id: { type: "int", pk, autoincrement }, titulo: { type: "string", length: 80 } } },
@@ -165,10 +170,10 @@ export async function montar(
 }
 
 /** Lo que el endpoint responde en una ruta (el texto y la respuesta). */
-export async function pedir(
+export function pedir(
   router: Router,
   ruta: string,
   cabeceras: Record<string, string> = {},
 ): Promise<Response> {
-  return await router.fetch(new Request(`http://t/api/${ruta}`, { headers: cabeceras }));
+  return router.fetch(new Request(`http://t/api/${ruta}`, { headers: cabeceras }));
 }
