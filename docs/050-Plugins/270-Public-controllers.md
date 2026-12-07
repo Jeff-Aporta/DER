@@ -1,0 +1,171 @@
+---
+title: "Public-controllers: los controllers de cliente que sirve el servidor"
+Estado: vigente
+Autor: 
+tags: [plugins, public-controllers, cliente, vendor, modulos, nucleo, version, cors]
+aliases: [Public-controllers, public-controllers]
+---
+
+# Public-controllers (los controllers de cliente los sirve el servidor)
+
+Un **único endpoint**, `GET {base}/public-controllers`, sirve **exactamente los client controllers que DER genera**
+del estado montado en el servidor: el mismo `createClient` con el JSON de cada plugin y las entidades del consumidor.
+Así ningún front vuelve a tener su propia copia (vendor) del lado cliente de DER: **siempre consume del API**.
+
+Es [[220-Contratos|contratos]] (el catálogo serializado de lo que el servidor publica) **más los módulos**: el contrato
+dice qué hay; los módulos son el código de cliente que lo usa.
+
+## Las tres rutas
+
+| Ruta | Tipo | Qué es |
+|---|---|---|
+| `GET {base}/public-controllers` | `application/json` | el **manifiesto**: el contrato del servidor + el núcleo + los módulos |
+| `GET {base}/public-controllers/core.<hash>.js` | `text/javascript` | el **núcleo**: el lado cliente de DER + zod + los JSON de cliente de los plugins de DER. UNA sola copia |
+| `GET {base}/public-controllers/<modulo>.<hash>.js` | `text/javascript` | un **módulo ESM** por cada plugin montado y por las entidades del consumidor |
+
+Todo es **público** (como `GET contratos`): el front lo carga antes de tener sesión (el login es una op de un módulo).
+
+## Montar el endpoint (server)
+
+Como cualquier plugin JSON: se arma con `createServer` y se pasa al router. **No hay que escribir código a mano**.
+
+```ts
+import { createServer, createRouter } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { publicControllersServer } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/server.ts";
+
+const publico = createServer(publicControllersServer, { db, cfg: {} });
+const router = createRouter(ctrls, { basePath: "/api", cors: true, plugins: [catalogo, pagos, publico] });
+await router.seed();
+// GET /api/public-controllers · GET /api/public-controllers/core.<hash>.js · GET /api/public-controllers/catalogo.<hash>.js
+```
+
+- `cfg.dominio` (opcional, por defecto `"dominio"`): cómo se llama el módulo de las entidades que el consumidor pasa
+  al router sin plugin.
+- `services.nucleo` (opcional): una función que devuelve el texto de `core.js`, para quien no puede leerlo del disco
+  (un Worker). Por defecto se lee el `core.js` que acompaña al plugin.
+- El `cors` del Router no hace falta para esto: la respuesta trae `access-control-allow-origin: *` (es pública y sin
+  credenciales). Si el Router tiene `cors` activo, su origen manda.
+
+## El manifiesto
+
+```json
+{
+  "version": "9f2c…",
+  "generado": "2026-12-06T18:00:00.000Z",
+  "basePath": "/api",
+  "core": { "url": "public-controllers/core.baf7903031dcf03a.js", "etag": "\"baf7…\"", "bytes": 630770, "der": "1da2edd…", "zod": "4.6.7" },
+  "modulos": [
+    {
+      "nombre": "catalogo",
+      "url": "public-controllers/catalogo.5d25f84eb67bc478.js",
+      "etag": "\"5d25…\"",
+      "bytes": 1840,
+      "entidades": ["catalogo.item"],
+      "rutas": [{ "metodo": "POST", "path": "catalogo/items/importar", "publica": false }],
+      "ops": [{ "nombre": "importar", "path": "catalogo/items/importar", "emitido": true }]
+    }
+  ],
+  "entidades": [/* las de GET contratos: nombre, singular, plural, pk, iapp, publica, esquema y rutas */],
+  "rutasExtra": [/* las de GET contratos */]
+}
+```
+
+| Campo | Qué es |
+|---|---|
+| `version` | sha256 del contenido (todo menos `generado`): cambia si cambia una definición, un módulo o el núcleo |
+| `basePath` | el del router (`"/api"` o `""`); las `url` y las `rutas` son relativas a él |
+| `core` | la URL con hash del núcleo, su ETag, sus bytes y de qué DER (`der`) y qué zod salió |
+| `modulos[].entidades` | los nombres de las entidades del módulo (sólo las que el servidor publica) |
+| `modulos[].rutas` | las rutas irregulares del módulo (las que expone `call()`), con su método y si son públicas |
+| `modulos[].ops` | las ops del módulo: `emitido` = quedó como método del plugin; `falta` = los auxiliares que le impidieron emitirse |
+
+## Consumirlo (front)
+
+```ts
+const api = "https://api.ejemplo.com/api";
+const manifiesto = await (await fetch(`${api}/public-controllers`)).json();      // se revalida en cada arranque (ETag)
+const modulo = manifiesto.modulos.find((m) => m.nombre === "catalogo");
+const { crear } = await import(`${api}/${modulo.url}`);
+
+const catalogo = crear({ baseUrl: api, token, onToken, onFail });
+const items = await catalogo.controllers["items"].query({ where: { nombre: { contains: "limonada" } } });
+const uno = await catalogo.call("importar", { archivo });
+```
+
+`crear({ baseUrl, headers, fetch, token, onToken, onFail })` devuelve **lo mismo que `createClient`** con el JSON del
+plugin: `controllers.<clave>` (un `ClientController` por entidad), `call(path, body?, keys?)`, `request`, `token`,
+`setToken`, `headers()`, `state`, `cfg` y las **ops como métodos**. No exporta ninguna clase: los pojos salen de
+`plugin.controllers.x.pojo(content?)`. El token de sesión **no** va en el módulo: lo pone el front.
+
+Cada módulo importa el núcleo por su URL con hash (`./core.<hash>.js`): como es **una sola URL**, el navegador lo carga
+una vez y hay **un solo `registry`**. Crear dos veces el mismo plugin no choca: `pluginEntity` reusa la entidad ya
+registrada (mismo plural y mismo nombre).
+
+## Qué NO sale
+
+Lo mismo que en [[220-Contratos|contratos]] y nada más: **nada de lo que el servidor no publica**.
+
+- Columnas `hidden`: no salen del schema del módulo ni del manifiesto.
+- Hooks (`pre*`/`after*`) y `endpoints[*].pre`: no se emiten. En el cliente no hay verificación previa; la hace el
+  servidor y su 400 llega como `ValidationError` (el mismo error, con el mensaje del servidor).
+- El `zod` de las columnas y de los paths: no se emite (son reglas de negocio). El `cfg` de una entidad viaja sólo como
+  `cfg: true` (el servidor publica su `/cfg`); el molde de `putCfg` lo valida el servidor.
+- El `cfg` del plugin (con sus `env:`), las puertas de seguridad, el `seed` y las entidades sin rutas publicadas.
+- Las fuentes `doc` (rutas de ficheros `.md` del servidor): no se emiten (el cliente no las usa). El `table` sí viaja: es
+  transversal y ya sale en el `/doc` de la entidad.
+
+## Las ops
+
+Las ops de cada path son **código de cliente** (hoy viajan en el vendor). El servidor las emite **como código** en el
+módulo cuando se bastan solas: sólo usan `this`, globales y lo que exporta el núcleo (`registry`, `encodeQuery`,
+`ValidationError`, `zodMessage`…).
+
+Una op que usa un **auxiliar del propio plugin** (`cerrarSesion`, `limpio`, `aQuery`…) no se puede emitir: su código
+no viaja con el closure. Entonces:
+
+- si el núcleo trae ese plugin de cliente (los 25 de DER), el módulo usa **su** op: queda como método, idéntica;
+- si es un plugin del consumidor, la op **no** queda como método: el path sigue disponible con `plugin.call(nombre, body, keys)`
+  y el manifiesto lo dice (`ops[].emitido: false`, `falta: ["auxiliar"]`).
+
+Para que una op del consumidor viaje, tiene que ser autocontenida (o usar sólo lo que exporta el núcleo).
+
+## El núcleo (`core.js`)
+
+- Se **construye** con `deno task public-controllers:core` (`tools/public-controllers-construir.ts`): un bundle ESM de
+  navegador, minificado, de `tools/public-controllers-nucleo.ts` (el barrel de cliente + `z` + los JSON de cliente de los
+  plugins de DER). **Se versiona en git** junto al plugin: es el artefacto que el servidor sirve.
+- Su primera línea declara de qué DER y de qué zod salió y qué plugins trae; el servidor la lee para el manifiesto.
+  `der` es el SHA de HEAD en el momento de construirlo (con `-sucio` si el árbol tenía cambios).
+- `tests/public-controllers/modulos.test.ts` detecta un núcleo viejo (si el barrel o los plugins cambian, hay que
+  reconstruirlo).
+
+## Caché y versión
+
+- Los módulos y el núcleo llevan el **hash de su contenido en el nombre**: `cache-control: public, max-age=31536000, immutable`
+  y ETag (sha256); con `If-None-Match` contestan 304.
+- El manifiesto se **revalida en cada arranque** (`cache-control: no-cache` + ETag = `version`): si la versión no cambió,
+  el front sigue con los módulos que ya tiene. Un módulo cacheado nunca se mezcla con rutas nuevas: el módulo cambia de
+  nombre cuando cambia la definición.
+- La versión es la del **servidor**: el manifiesto se arma del estado montado (`router.controllers` y `router.plugins`),
+  así que cliente y servidor quedan sincronizados por construcción en cada deploy.
+
+## De vendor a endpoint
+
+Lo que cambia en un front que hoy vendoriza `DER + plugins + dominio`:
+
+| Hoy (vendor) | Con el endpoint |
+|---|---|
+| `src/vendor.ts` + `scripts/vendor.ts` + `vendor/*.js` en git | nada: se borran (el servidor sirve el núcleo y los módulos) |
+| `import { createClient, identity, permisos } from "@app/vendor"` | `const { crear } = await import(`${api}/public-controllers/<modulo>.<hash>.js`)` |
+| `createClient(identity, { baseUrl })` | `crear({ baseUrl, token })` (lo que devuelve es lo mismo) |
+| `createClient(dominio, { baseUrl })` | el módulo `dominio.<hash>.js` (las entidades del consumidor, por su `name`) |
+| el `registry` del vendor | el `registry` del núcleo servido (uno solo) |
+| pines por SHA del repo del front | `core.der` del manifiesto + el hash en el nombre de cada archivo |
+
+## Límites conocidos
+
+- Una op del consumidor que use auxiliares de su módulo no viaja (ver «Las ops»).
+- Los hooks y los `zod` del consumidor no viajan: la validación previa la hace el servidor.
+- Una entidad del consumidor definida con `pojo` (clase) viaja por su `schema`: los métodos propios de la clase no.
+- Una relación cuyo `target` es una clase sin entidad registrada no viaja.
+- `services.nucleo` es necesario donde no se puede leer el disco (Workers).

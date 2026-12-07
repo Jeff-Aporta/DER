@@ -1,0 +1,59 @@
+---
+title: "Skill: public-controllers (los controllers de cliente los sirve el servidor)"
+tags: [der, skills]
+aliases: [public-controllers]
+---
+
+# Skill: public-controllers
+
+[[README|← temario]] · hoja: [[270-Public-controllers]] · lo prueban `tests/public-controllers/`
+
+## Qué es
+
+UN único endpoint, `GET {base}/public-controllers`, que sirve **exactamente los client controllers que DER genera** del
+estado montado: el manifiesto (el contrato del servidor + el núcleo + los módulos), el núcleo `core.<hash>.js` (el lado
+cliente de DER + zod: una sola copia, un solo `registry`) y un módulo `<modulo>.<hash>.js` por plugin y por las
+entidades del consumidor. Así los fronts **no tienen copias (vendor)** de los controllers de cliente.
+
+## Montarlo en un API
+
+```ts
+import { publicControllersServer } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/server.ts";
+const publico = createServer(publicControllersServer, { db, cfg: {} });
+const router = createRouter(ctrls, { basePath: "/api", cors: true, plugins: [catalogo, publico] });
+```
+
+Sin código a mano. `cfg.dominio` nombra el módulo de las entidades del consumidor; `services.nucleo` inyecta el texto de
+`core.js` donde no hay disco (un Worker). El núcleo se reconstruye con `deno task public-controllers:core` y se versiona.
+
+## Consumirlo desde un front
+
+```ts
+const m = await (await fetch(`${api}/public-controllers`)).json();          // ETag: se revalida en cada arranque
+const { crear } = await import(`${api}/${m.modulos.find((x) => x.nombre === "catalogo").url}`);
+const catalogo = crear({ baseUrl: api, token, onToken, onFail });             // = createClient(json, config)
+await catalogo.controllers["items"].list();
+await catalogo.call("importar", { archivo });
+```
+
+Lo que devuelve `crear()` es lo de `createClient`: `controllers`, `call`, `request`, `token`, `setToken`, `headers()`
+y las ops como métodos. El token lo pone el front; el módulo no lleva sesión.
+
+## Qué NO sale
+
+Columnas `hidden`, hooks, `zod` de columnas y de paths, `cfg` del plugin (con `env:`), puertas, seed, entidades sin
+rutas publicadas y fuentes `doc`. Es público como `GET contratos`: el front lo carga antes de tener sesión.
+
+## Ops
+
+Las ops viajan **como código** si se bastan solas (`this`, globales y lo que exporta el núcleo). Las de los plugins de
+DER quedan siempre (el núcleo trae su JSON de cliente). Una op del consumidor que use auxiliares de su módulo no se
+emite: queda el `call()` y el manifiesto lo dice en `ops[].emitido: false` con `falta`.
+
+## Si vas a tocarlo
+
+- Tipos y Zod en `src/02-controllers/public-controllers/schemas.ts`; el JSON transversal en `index.ts`; el server en
+  `server.ts`; el lado cliente (lo que va en el núcleo) en `cliente.ts`; la entrada del bundle y el constructor en `tools/`.
+- El núcleo es un artefacto versionado: si cambia el barrel de cliente o los plugins, `deno task public-controllers:core`
+  (lo detecta `tests/public-controllers/modulos.test.ts`).
+- Lee [[estilo|estilo.md]] antes de tocar nada.

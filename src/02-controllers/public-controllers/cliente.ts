@@ -1,0 +1,109 @@
+/**
+ * Lado cliente de PUBLIC-CONTROLLERS: lo que usa un módulo servido para armar su plugin sin que el front tenga una copia.
+ *
+ * - `fusionarDefinicion(base, montado)`: la definición serializable que envió el servidor, completada con lo que el
+ *   núcleo ya trae del plugin de cliente de DER (sus hooks, su `cfg`, sus `zod` y sus `ops`), si el núcleo lo trae.
+ * - `instalarOps(def, lista)`: monta en la definición las ops que el servidor emitió como código (ganan sobre las del
+ *   núcleo: son las del estado montado).
+ *
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md
+ */
+import { z } from "zod";
+import type { EndpointDef, IrregularPath, PluginDef, PluginEntity, PluginOps } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { DefEndpoint, DefEntidad, DefModulo, DefPath, OpInstalada } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
+
+/** Un path del módulo con lo que el núcleo aporta (su `zod` y sus `ops`), si el núcleo trae ese path. */
+function pathDe(p: DefPath, base: IrregularPath | undefined): IrregularPath {
+  const out: IrregularPath = { ...p };
+  if (base?.zod) out.zod = base.zod;
+  if (base?.ops) out.ops = base.ops;
+  return out;
+}
+
+/** Los paths de un módulo (`irregularPaths` o `rootPaths`) con lo que el núcleo aporta. */
+function pathsDe(
+  montados: Record<string, DefPath> | undefined,
+  base: Record<string, IrregularPath> | undefined,
+): Record<string, IrregularPath> | undefined {
+  if (!montados) return undefined;
+  return Object.fromEntries(
+    Object.entries(montados).map(([nombre, p]) => [nombre, pathDe(p, base?.[nombre])]),
+  );
+}
+
+/** Un endpoint del módulo con el `pre` que el núcleo aporta (si lo trae). */
+function endpointDe(ep: DefEndpoint, base: EndpointDef<any> | undefined): EndpointDef<any> {
+  const out: EndpointDef<any> = { method: ep.method, scope: ep.scope };
+  if (ep.returns !== undefined) out.returns = ep.returns;
+  if (ep.path !== undefined) out.path = ep.path;
+  if (base?.pre) out.pre = base.pre;
+  return out;
+}
+
+/** Una entidad del módulo: la definición serializable con los hooks, el `cfg` y los `zod`/`ops` que el núcleo aporta. */
+function entidadDe(e: DefEntidad, base: PluginEntity | undefined): PluginEntity {
+  const out: PluginEntity = {
+    schema: e.schema,
+    name: e.name,
+    singular: e.singular,
+    plural: e.plural,
+    table: e.table,
+    exposed: e.exposed,
+    administrable: e.administrable,
+  };
+  if (e.singularSuffix !== undefined) out.singularSuffix = e.singularSuffix;
+  if (e.pluralSuffix !== undefined) out.pluralSuffix = e.pluralSuffix;
+  if (e.getInclude !== undefined) out.getInclude = e.getInclude;
+  if (e.pageSize !== undefined) out.pageSize = e.pageSize;
+  if (e.maxPageSize !== undefined) out.maxPageSize = e.maxPageSize;
+  if (e.security !== undefined) out.security = e.security;
+  if (e.itemHooksOnLists !== undefined) out.itemHooksOnLists = e.itemHooksOnLists;
+  if (e.cfg) out.cfg = { zod: base?.cfg?.zod ?? z.looseObject({}) };
+  else if (base?.cfg) out.cfg = base.cfg;
+  if (base?.hooks) out.hooks = base.hooks;
+  if (e.endpoints) {
+    out.endpoints = Object.fromEntries(
+      Object.entries(e.endpoints).map(([n, ep]) => [n, endpointDe(ep, base?.endpoints?.[n])]),
+    );
+  }
+  if (e.paths) {
+    out.paths = Object.fromEntries(Object.entries(e.paths).map(([n, p]) => [n, pathDe(p, base?.paths?.[n])]));
+  }
+  return out;
+}
+
+/**
+ * La definición de un módulo: la serializable que envió el servidor (`montado`) con lo que el núcleo ya trae del plugin
+ * de cliente (`base`), si lo trae. El estado montado manda: las entidades y los paths que el servidor no monta no salen.
+ */
+export function fusionarDefinicion(base: PluginDef | null | undefined, montado: DefModulo): PluginDef {
+  const def: PluginDef = { name: montado.name };
+  if (montado.entities) {
+    def.entities = Object.fromEntries(
+      Object.entries(montado.entities).map(([clave, e]) => [clave, entidadDe(e, base?.entities?.[clave])]),
+    );
+  }
+  const irregulares = pathsDe(montado.irregularPaths, base?.irregularPaths);
+  if (irregulares) def.irregularPaths = irregulares;
+  const raiz = pathsDe(montado.rootPaths, base?.rootPaths);
+  if (raiz) def.rootPaths = raiz;
+  return def;
+}
+
+/** Monta en la definición las ops que el servidor emitió como código; lanza si alguna no encuentra su path. */
+export function instalarOps(def: PluginDef, lista: OpInstalada[]): PluginDef {
+  for (const { ruta, ops } of lista) {
+    let destino: Record<string, unknown> | undefined = def;
+    for (const clave of ruta) destino = destino?.[clave] as Record<string, unknown> | undefined;
+    if (!destino || typeof destino !== "object") {
+      throw new Error(
+        `public-controllers: la op "${Object.keys(ops).join(", ")}" no encontró su path (${ruta.join(".")})`,
+      );
+    }
+    const previas = destino["ops"] as PluginOps | undefined;
+    destino["ops"] = { ...previas, ...ops };
+  }
+  return def;
+}
