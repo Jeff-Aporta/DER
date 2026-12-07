@@ -165,7 +165,9 @@ export type SqliteHttpResponse = Partial<SqliteHttpResult> & { results?: SqliteH
 /** Opciones del cliente: `endpoint` del anfitrión, `db` (nombre lógico de la base), `secreto` HMAC (≥ 32), `token` Bearer opcional y `fetch` inyectable. */
 export type SqliteHttpOptions = { endpoint: string | (() => string | Promise<string>); db: string; secreto: string; token?: string | (() => string | Promise<string>); fetch?: typeof fetch };
 /** Opciones del anfitrión: carpeta de las bases, secreto HMAC, ventana de la firma, vida máxima de una transacción, filtro de bases y puerta extra. */
-export type SqliteHttpHostOptions = { dir: string; secreto: string; ventanaMs?: number; txTimeoutMs?: number; permitir?(db: string): boolean; autorizar?(req: Request): boolean | Promise<boolean> };
+/** Temporizador del anfitrión SQLite HTTP (inyectable: las pruebas vencen transacciones sin carreras de reloj). */
+export type RelojTx = { programar(fn: () => void, ms: number): number; cancelar(id: number): void };
+export type SqliteHttpHostOptions = { dir: string; secreto: string; ventanaMs?: number; txTimeoutMs?: number; reloj?: RelojTx; permitir?(db: string): boolean; autorizar?(req: Request): boolean | Promise<boolean> };
 /** Anfitrión armado: `fetch` atiende el protocolo y `close` cierra las bases abiertas. */
 export type SqliteHttpHost = { fetch(req: Request): Promise<Response>; close(): void };
 

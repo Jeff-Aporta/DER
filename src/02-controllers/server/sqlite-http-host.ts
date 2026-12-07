@@ -24,6 +24,7 @@ import type { SqliteHttpRequest } from "@Jeff-Aporta/DER/src/02-controllers/serv
 import type { SqliteHttpResponse } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import type { SqliteHttpResult } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import type { SqliteHttpValue } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { RelojTx } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { sqliteHttpDecode } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite-http.ts";
 import { sqliteHttpEncode } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite-http.ts";
 import { sqliteHttpFirma } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite-http.ts";
@@ -48,7 +49,7 @@ class BaseAbierta {
   readonly escritura: DatabaseSync;
   #fila: Promise<void> = Promise.resolve();
   /** Transacción abierta en la conexión de escritura (su id, quién suelta el turno y su reloj de vencimiento). */
-  tx: { id: string; soltar: () => void; reloj: ReturnType<typeof setTimeout> } | undefined;
+  tx: { id: string; soltar: () => void; reloj: number; cancelar: (id: number) => void } | undefined;
   constructor(ruta: string) {
     this.escritura = new DatabaseSync(ruta);
     this.escritura.exec("pragma journal_mode = wal; pragma synchronous = normal; pragma foreign_keys = on; pragma busy_timeout = 5000;");
@@ -67,7 +68,7 @@ class BaseAbierta {
   /** Cierra las dos conexiones (revierte la transacción abierta, si la hay). */
   close(): void {
     if (this.tx) {
-      clearTimeout(this.tx.reloj);
+      this.tx.cancelar(this.tx.reloj);
       this.escritura.exec("rollback");
       this.tx.soltar();
       this.tx = undefined;
@@ -101,6 +102,28 @@ function igualSeguro(a: string, b: string): boolean {
   return dif === 0;
 }
 
+/** El reloj real del anfitrión: `setTimeout` detrás de ids numéricos propios (los de `RelojTx`). */
+function relojReal(): RelojTx {
+  const timers = new Map<number, ReturnType<typeof setTimeout>>();
+  let siguiente = 0;
+  return {
+    programar(fn: () => void, ms: number): number {
+      siguiente += 1;
+      const id = siguiente;
+      timers.set(id, setTimeout(() => {
+        timers.delete(id);
+        fn();
+      }, ms));
+      return id;
+    },
+    cancelar(id: number): void {
+      const t = timers.get(id);
+      if (t !== undefined) clearTimeout(t);
+      timers.delete(id);
+    },
+  };
+}
+
 /**
  * Arma el anfitrión: `fetch(req)` valida la firma y la ventana, abre (o reusa) la base y ejecuta la operación.
  * Estados: 400 petición inválida · 401 firma · 403 base no permitida · 409 transacción desconocida o vencida · 500 SQL.
@@ -109,6 +132,7 @@ export function sqliteHttpHost(opts: SqliteHttpHostOptions): SqliteHttpHost {
   if (!opts.secreto || opts.secreto.length < 32) throw new Error("SQLite HTTP: el secreto debe tener al menos 32 caracteres");
   const ventanaMs = opts.ventanaMs ?? 60_000;
   const txTimeoutMs = opts.txTimeoutMs ?? 15_000;
+  const relojTx: RelojTx = opts.reloj ?? relojReal();
   const bases = new Map<string, BaseAbierta>();
   mkdirSync(opts.dir, { recursive: true });
 
@@ -128,7 +152,7 @@ export function sqliteHttpHost(opts: SqliteHttpHostOptions): SqliteHttpHost {
   const cerrarTx = (base: BaseAbierta, orden: "commit" | "rollback"): void => {
     const tx = base.tx;
     if (!tx) return;
-    clearTimeout(tx.reloj);
+    tx.cancelar(tx.reloj);
     base.tx = undefined;
     try {
       base.escritura.exec(orden);
@@ -149,8 +173,8 @@ export function sqliteHttpHost(opts: SqliteHttpHostOptions): SqliteHttpHost {
         throw err;
       }
       const id = crypto.randomUUID();
-      const reloj = setTimeout(() => base.tx?.id === id && cerrarTx(base, "rollback"), txTimeoutMs);
-      base.tx = { id, soltar, reloj };
+      const reloj = relojTx.programar(() => base.tx?.id === id && cerrarTx(base, "rollback"), txTimeoutMs);
+      base.tx = { id, soltar, reloj, cancelar: relojTx.cancelar };
       return { tx: id };
     }
     if (p.op === "commit" || p.op === "rollback") {

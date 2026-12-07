@@ -3,6 +3,7 @@
  * anfitrión (`sqliteHttpHost`, lo que corre en el VPS) por un `fetch` inyectado. Verifica seed, autoincrement, relación,
  * transacción real con rollback, lote atómico, firma obligatoria, ventana de la firma, nombre de base y vencimiento.
  */
+import type { RelojTx } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { assert } from "@std/assert";
 import { assertEquals } from "@std/assert";
 import { assertRejects } from "@std/assert";
@@ -19,7 +20,7 @@ const SECRETO = "secreto-de-prueba-con-mas-de-32-caracteres";
 const ENDPOINT = "http://anfitrion.test/sql";
 
 /** Anfitrión en una carpeta temporal y el `fetch` que lo alcanza sin red. */
-async function montar(extra: { txTimeoutMs?: number } = {}): Promise<{ host: SqliteHttpHost; fetch: typeof fetch; dir: string }> {
+async function montar(extra: { txTimeoutMs?: number; reloj?: RelojTx } = {}): Promise<{ host: SqliteHttpHost; fetch: typeof fetch; dir: string }> {
   const dir = await Deno.makeTempDir({ prefix: "der-sqlite-http-" });
   const host = sqliteHttpHost({ dir, secreto: SECRETO, ...extra });
   const fetchLocal: typeof fetch = (input, init) => host.fetch(new Request(input, init));
@@ -91,12 +92,30 @@ Deno.test("sqlite http: sin firma válida, fuera de la ventana o con nombre de b
 });
 
 Deno.test("sqlite http: una transacción abandonada se revierte sola y no bloquea a la siguiente", async () => {
-  const m = await montar({ txTimeoutMs: 60 });
+  // reloj manual: la transacción vence cuando la prueba lo dice (sin carreras con la carga de la máquina)
+  const pendientes = new Map<number, () => void>();
+  let n = 0;
+  const reloj: RelojTx = {
+    programar(fn) {
+      n += 1;
+      pendientes.set(n, fn);
+      return n;
+    },
+    cancelar(id) {
+      pendientes.delete(id);
+    },
+  };
+  const m = await montar({ reloj });
   const c = new SqliteHttpClient({ endpoint: ENDPOINT, db: "central", secreto: SECRETO, fetch: m.fetch });
   await c.send({ op: "exec", sql: "create table t (id integer primary key, v text)" });
   const abierta = await c.send({ op: "begin" });
   await c.send({ op: "exec", sql: "insert into t (v) values ('huérfana')", tx: abierta.tx! });
-  const siguiente = await c.send({ op: "begin" });
+  const esperando = c.send({ op: "begin" });
+  // vence la abandonada (la primera programada): se revierte y suelta el turno a la siguiente
+  const vencer = pendientes.get(1);
+  assert(vencer, "la transacción abierta programó su vencimiento");
+  vencer();
+  const siguiente = await esperando;
   await assertRejects(() => c.send({ op: "commit", tx: abierta.tx! }), Error, "vencida");
   await c.send({ op: "exec", sql: "insert into t (v) values ('buena')", tx: siguiente.tx! });
   await c.send({ op: "commit", tx: siguiente.tx! });
