@@ -642,8 +642,8 @@ function cabeceraDelNucleo(texto: string): CabeceraNucleo {
 }
 
 /** El texto de `core.js`: el que inyecta el consumidor (`services.nucleo`) o el fichero que acompaña a este plugin. */
-async function textoDelNucleo(servicios: ServiciosPublicControllers | undefined): Promise<string> {
-  if (servicios?.nucleo) return servicios.nucleo();
+function textoDelNucleo(servicios: ServiciosPublicControllers | undefined): Promise<string> {
+  if (servicios?.nucleo) return Promise.resolve(servicios.nucleo());
   if (typeof Deno === "undefined") {
     throw new HttpError(
       500,

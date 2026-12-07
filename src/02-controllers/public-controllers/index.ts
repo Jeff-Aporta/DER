@@ -52,7 +52,7 @@ export const publicControllersPlugin: PluginDef = {
           return `${base}/public-controllers/${archivo.split("/").map(encodeURIComponent).join("/")}`;
         },
         /** Importa un módulo del endpoint por su archivo (`await publico.importar("demo.<hash>.js")`). */
-        async importar(this: ClientPlugin, archivo: string): Promise<unknown> {
+        importar(this: ClientPlugin, archivo: string): Promise<unknown> {
           return import(this["url"](archivo));
         },
       },
