@@ -336,7 +336,7 @@ export const atencionServer: ServerPluginDef = Obj.insert(atencionPlugin, {
   async seed(this: ServerPlugin) {
     for (const c of this.list) {
       await c.seed();
-      await c.syncSchema({ keepExtra: true });
+      await c.syncSchema();
     }
     for (const c of cfgDe(this).canales ?? []) await registrarCanal(this, c);
   },

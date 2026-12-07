@@ -8,6 +8,7 @@
  */
 import { createRouter, sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { buildControllers, CFG_TABLA } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
+import { exposeErrors } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 
 // con la tabla de configuración, las entidades que definen `cfg` exponen `plural/cfg`
 const db = sqliteDatabase(Deno.env.get("DB") ?? ":memory:", { cfg: CFG_TABLA });
@@ -20,5 +21,5 @@ if (!(await ctrls.categorias.list()).length) {
     { nombre: "Té", precio: 2, icategoria: beb.icategoria },
   ]);
 }
-const router = createRouter(Object.values(ctrls), { basePath: "/api", exposeErrors: true });
+const router = createRouter(Object.values(ctrls), { basePath: "/api", exposeErrors });
 Deno.serve({ port: Number(Deno.env.get("PORT") ?? 8000) }, router.fetch);

@@ -178,7 +178,7 @@ export const appsServer: ServerPluginDef = Obj.insert(appsPlugin, {
   async seed(this: ServerPlugin) {
     for (const c of this.list) {
       await c.seed();
-      await c.syncSchema({ keepExtra: true });
+      await c.syncSchema();
     }
   },
 }) as ServerPluginDef;

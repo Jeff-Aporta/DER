@@ -137,7 +137,7 @@ columns: {
 new ServerController(FacturaEntity, {
   db, table: "facturas",
   indexes: [{ columns: ["iempresa", "consecutivo"], unique }],   // ux_facturas_iempresa_consecutivo
-  autoIndexes: true,                                                   // default
+  autoIndexes,                                                         // constante false de banderas.ts: APAGA los automáticos (defecto: activos)
 });
 ```
 

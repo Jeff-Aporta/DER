@@ -20,8 +20,9 @@
  * normal es que la columna acepte nulos). `default: true` NO es una bandera: es el valor por defecto de la
  * columna.
  *
- * Las banderas cuyo defecto del sistema ya es `true` (`autoIndexes`, `itemHooksOnLists`) se declaran igual, por
- * coherencia: hoy no cambian nada y el detector de `tests/objects/listado.test.ts` las vigila como a las demás.
+ * Las banderas cuyo defecto del sistema ya es `true` (`autoIndexes`, `itemHooksOnLists`) son constantes `false`: escribir
+ * `{ autoIndexes }` APAGA el comportamiento (lo único que tiene sentido declarar). El detector de
+ * `tests/objects/listado.test.ts` vigila el `true` a mano de las primeras y el `false` a mano de éstas.
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
@@ -57,7 +58,7 @@ export const exposeErrors = true;
 export const mayus = true;
 /** La ruta se sirve como stream de eventos (`text/event-stream`). */
 export const sse = true;
-/** El controller crea los índices automáticos de las FK 1:1 (el defecto del sistema ya es `true`: existe por coherencia). */
-export const autoIndexes = true;
-/** En las listas corre también el pre singular por ítem (el defecto del sistema ya es `true`: existe por coherencia). */
-export const itemHooksOnLists = true;
+/** APAGA los índices automáticos de las FK 1:1 (el defecto del sistema es crearlos): `{ autoIndexes }`. */
+export const autoIndexes = false;
+/** APAGA el pre singular por ítem en las listas (el defecto del sistema es correrlo): `{ itemHooksOnLists }`. */
+export const itemHooksOnLists = false;

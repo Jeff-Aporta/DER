@@ -574,7 +574,7 @@ export const permisosServer: ServerPluginDef = Obj.insert(permisosPlugin, {
   async seed(this: ServerPlugin) {
     for (const c of this.list) {
       await c.seed();
-      await c.syncSchema({ keepExtra: true });
+      await c.syncSchema();
     }
     await sembrar(this);
   },

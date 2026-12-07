@@ -47,7 +47,7 @@ export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
 
 - `ops` de un path son funciones con `this` = el plugin armado; quedan como métodos (`auth.login(...)`). Pueden ser de cliente (en `index.ts`) o de server (en `server.ts`).
 - Lo transversal de la entidad va a la `Entity`; lo demás (`hidden`, `actions`, `expose`, `sse`, handlers) a la config del `ServerController`.
-- **Las banderas** (`exposed`, `administrable`, `security`, `pks`, `pk`, `unique`, `autoincrement`, `virtual`, `listar`, `requerido`, `cors`, `exposeErrors`, `mayus`, `sse`, `autoIndexes`, `itemHooksOnLists`) son constantes `true` de
+- **Las banderas** (`exposed`, `administrable`, `security`, `pks`, `pk`, `unique`, `autoincrement`, `virtual`, `listar`, `requerido`, `cors`, `exposeErrors`, `mayus`, `sse`) son constantes `true` (y `autoIndexes`, `itemHooksOnLists`, constantes `false` que apagan su defecto) de
   `src/00-common/banderas.ts`, importadas por su nombre y usadas con la propiedad abreviada (`{ type: "string", pk, listar }`).
 - **El listado lo marca cada columna** con `listar` (no hay `listColumns`): el orden es el de declaración de las columnas
   marcadas; con `orden` (posición en la lista, desde 1) una columna se mueve de sitio. Sin ninguna columna marcada se

@@ -3,6 +3,7 @@
  * las rutas del front (`GET /api/app…`) y la ruta pública `GET /api/lab/usuarios` del selector de usuario.
  */
 import { createRouter } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { cors, exposeErrors } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { buildControllers } from "./controllers.ts";
 import { frontRoutes } from "./front.ts";
@@ -19,8 +20,8 @@ export function buildApp(db: Database, opts: AppOptions = {}): App {
   const plugins = buildSecurity(db);
   const router = createRouter(Object.values(controllers), {
     basePath: BASE_PATH,
-    cors: true,
-    exposeErrors: true,
+    cors,
+    exposeErrors,
     plugins: [plugins.auth, plugins.permisos],
     routes: [
       ...frontRoutes(opts.front),

@@ -160,7 +160,7 @@ export const pagosPlugin: PluginDef = {
     verificarPago: {
       method: "POST",
       path: "pagos/verificar",
-      security: { protected: true, permissions: true, action: "pagos.verificar" },
+      security: { action: "pagos.verificar" },
       zod: ZVerificarInput,
       returns: "json",
       ops: {
@@ -185,7 +185,7 @@ export const pagosPlugin: PluginDef = {
     listarPagos: {
       method: "GET",
       path: "pagos",
-      security: { protected: true, permissions: true, action: "pagos.ver" },
+      security: { action: "pagos.ver" },
       returns: "json",
       ops: {
         /** `GET pagos?estado=&metodo=&proveedor=&itiquete=&page=&pageSize=`: la pagina de pagos de la app. */

@@ -19,7 +19,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
-import { administrable, exposed, listar, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable, exposed, listar, mayus, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { type ChatTks, type Clasificacion, type ClasificarInput, type ComentarInput, type EstadoInput, type EventoTk, type ListaFiltros, type PaginaTks, type Tk, type TipoTkFila, type TipoTkInput, ZAsignar, ZClasificar, ZComentar, ZEstado, ZTipoCatalogoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 
@@ -50,7 +50,7 @@ export const tksPlugin: PluginDef = {
       security,
       schema: {
         columns: {
-          id: { type: "string", pk, length: 40, sequence: { name: "ops_tks_id", start: 1, increment: 1, base: 36, as: "string", mayus: true, pattern: "{n:6}" }, listar },
+          id: { type: "string", pk, length: 40, sequence: { name: "ops_tks_id", start: 1, increment: 1, base: 36, as: "string", mayus, pattern: "{n:6}" }, listar },
           iempresa: { type: "string", length: 40, listar },
           tipo: { type: "string", length: 40, nullable: false, default: "GENERAL", listar },
           estado: { type: "string", length: 40, nullable: false, default: "POR_HACER", listar },

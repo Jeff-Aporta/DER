@@ -97,11 +97,17 @@ async function fuentes(dir: URL): Promise<URL[]> {
   return out;
 }
 
-/** El regex de las banderas vigiladas: TODAS las constantes `true` que exporta `src/00-common/banderas.ts` (si se añade una, el detector la vigila solo). */
+/**
+ * El regex de las banderas vigiladas: las constantes `true` de `src/00-common/banderas.ts` escritas con `true` a mano y las
+ * constantes `false` (las que apagan un defecto `true`) escritas con `false` a mano. Si se añade una, el detector la vigila solo.
+ */
 async function regexBanderas(): Promise<RegExp> {
   const texto = await Deno.readTextFile(new URL("src/00-common/banderas.ts", RAIZ));
-  const nombres = [...texto.matchAll(/^export const (\w+) = true;$/gm)].map((m) => m[1]!);
-  return new RegExp(`\\b(${nombres.join("|")})\\s*:\\s*true\\b`);
+  const verdaderas = [...texto.matchAll(/^export const (\w+) = true;$/gm)].map((m) => m[1]!);
+  const falsas = [...texto.matchAll(/^export const (\w+) = false;$/gm)].map((m) => m[1]!);
+  const conTrue = `\\b(${verdaderas.join("|")})\\s*:\\s*true\\b`;
+  const conFalse = `\\b(${falsas.join("|")})\\s*:\\s*false\\b`;
+  return new RegExp(`${conTrue}|${conFalse}`);
 }
 
 /** Lo que queda de una línea sin comentarios (de bloque ni de línea), y si sigue dentro de un comentario de bloque. */
@@ -141,12 +147,7 @@ function malasDe(texto: string, banderas: RegExp): string[] {
  * Deuda conocida que este guardián no puede arreglar (está fuera del alcance de quien lo escribió): se quita de aquí cuando
  * se migre. Si una entrada deja de existir, el test falla para que la lista no se quede obsoleta.
  */
-const PENDIENTES: string[] = [
-  "src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts:53", // `mayus: true` en la secuencia (lo migra el agente de plugins)
-  "labs/examples/server.ts:23", // `exposeErrors: true` en las opciones del router
-  "labs/megaretail/api/src/app.ts:22", // `cors: true` en las opciones del router
-  "labs/megaretail/api/src/app.ts:23", // `exposeErrors: true` en las opciones del router
-];
+const PENDIENTES: string[] = [];
 
 Deno.test("definiciones: no queda `listColumns` ni un `true` a mano en las banderas (src/ y labs/)", async () => {
   const banderas = await regexBanderas();
@@ -166,8 +167,14 @@ Deno.test("definiciones: el detector falla con un `true` a mano, pasa con la con
   const banderas = await regexBanderas();
   const texto = await Deno.readTextFile(new URL("src/00-common/banderas.ts", RAIZ));
   const exportadas = [...texto.matchAll(/^export const (\w+) = true;$/gm)].map((m) => m[1]!);
-  assert(exportadas.length >= 17, `banderas.ts exporta ${exportadas.length} constantes`);
+  const apagan = [...texto.matchAll(/^export const (\w+) = false;$/gm)].map((m) => m[1]!);
+  assert(exportadas.length >= 15, `banderas.ts exporta ${exportadas.length} constantes true`);
+  assertEquals(apagan, ["autoIndexes", "itemHooksOnLists"]);
   for (const nombre of exportadas) assert(banderas.test(`  ${nombre}: true,`), `el detector no vigila la bandera "${nombre}"`);
+  for (const nombre of apagan) assert(banderas.test(`  ${nombre}: false,`), `el detector no vigila la bandera que apaga "${nombre}"`);
+  assert(!banderas.test("  autoIndexes: true,"), "autoIndexes: true es el defecto: no es una bandera a mano");
+  for (const nombre of apagan) assert(banderas.test(`  ${nombre}: false,`), `el detector no vigila la bandera que apaga "${nombre}"`);
+  assert(!banderas.test("  autoIndexes: true,"), "autoIndexes: true es el defecto, no una bandera a mano");
   assert(banderas.test('    iproducto: { type: "int", pk: true, autoincrement: true },'), "no detecta pk: true");
   assert(banderas.test("  security: true,"), "no detecta security: true");
   assert(banderas.test('  sequence: { name: "x", mayus: true },'), "no detecta mayus: true");
