@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Plugin de errores: el JSON TRANSVERSAL. Reportes de error de cualquier app, atendidos por agentes:
  *
  *   errores (ierror, titulo, descripcion, transcripcion, tipo, severidad, estado, ruta, url, html, contexto, huella, repeticiones, atendido_por, ftoma, avance, + auditoría)
