@@ -23,7 +23,8 @@ async function shaDeDer(): Promise<string> {
   };
   const head = await leer(["rev-parse", "HEAD"]);
   if (!head) return "desconocido";
-  const sucio = (await leer(["status", "--porcelain"])).length > 0;
+  // el propio core.js (lo que se está construyendo) no cuenta como cambio del árbol
+  const sucio = (await leer(["status", "--porcelain", "--", ".", ":(exclude)src/02-controllers/public-controllers/core.js"])).length > 0;
   return sucio ? `${head}-sucio` : head;
 }
 
