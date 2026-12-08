@@ -45,17 +45,17 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerP
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { notificacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/index.ts";
 import { activasDe, bandeja, borrarPreferenciaAviso, contextoDe, contadorAvisos, crearAviso, desuscribir, digestAvisos, empresaActivaDe, guardarPreferenciaAviso, leer, leerAvisos, leerTodasAvisos, listarAvisos, marcarEstado, noLeidas, notificar, preferenciasAviso, purgarExpirados, quitarSilencio, resumenAvisos, silenciar, silenciosDe, suscribir, usuarioDeNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/lu/index.ts";
-import { type Aviso, type Bandeja, type Bajas, type Borradas, type CrearAvisoInput, type DigestAvisos, type EstadoAvisoInput, type FiltroAvisos, type LeerInput, type Marcadas, type NoLeidas, type Notificacion, type NotificarInput, type PaginaAvisos, type PeriodoDigest, type PreferenciaAviso, type PreferenciaInput, type PreferenciasAviso, type ResumenAvisos, type SilencioAviso, type SilencioInput, type SuscribirInput, type SuscripcionPush, type VerbosAvisos, type VerbosNotificaciones, ZCfgNotificaciones, ZCrearAviso, ZDesuscribir, ZEstadoAviso, ZLeer, ZLeerAvisos, ZNotificar, ZPreferenciaAviso, ZSilencio, ZSuscribir } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
+import { type Aviso, type Bandeja, type Bajas, type Borradas, type CrearAvisoInput, type DigestAvisos, type EstadoAvisoInput, type FiltroAvisos, type LeerInput, type Marcadas, type NoLeidas, type Notificacion, type NotificarInput, type PaginaAvisos, type PeriodoDigest, type PreferenciaAviso, type PreferenciaInput, type PreferenciasAviso, type ResumenAvisos, type SilencioAviso, type SilencioInput, type SuscribirInput, type SuscripcionPush, type VerbosAvisos, type VerbosNotificaciones, ZCfgNotificaciones, ZCrearAviso, ZDesuscribir, ZEstadoAviso, ZLeer, ZLeerAvisos, ZNotificar, ZPreferenciaAviso, ZSilencio, ZSuscribir, MCP_NOTIFICACIONES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/lu/index.ts";
 
 /** JSON del server de notificaciones: `notificacionesPlugin` + handlers con la sesión + verbos de servidor. */
 export const notificacionesServer: ServerPluginDef = Obj.insert(notificacionesPlugin, {
+  mcp: MCP_NOTIFICACIONES,
   /** La configuración: los canales de la app y sus preferencias por defecto (lo configurado manda si el usuario no guardó nada). */
   cfg: ZCfgNotificaciones,
   /** El MCP de este plugin (lo declara su server): sus entidades y sus procedimientos reales. */
-  mcp: { entidades: ["notificaciones", "lecturas", "suscripciones", "avisos", "preferencias", "silencios"], acciones: [], procedimientos: ["bandeja", "leer", "notificar", "suscribir", "desuscribir", "avisos", "contadorAvisos", "resumenAvisos", "digestAvisos", "leerAvisos", "leerTodasAvisos", "marcarEstado", "crearAviso", "purgar", "preferencias", "guardarPreferencia", "borrarPreferencia", "silencios", "silenciar", "quitarSilencio"] },
   entities: {
     avisos: {
       indexes: [

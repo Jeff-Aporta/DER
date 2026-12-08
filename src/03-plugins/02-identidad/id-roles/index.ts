@@ -30,7 +30,6 @@ export const rolesPlugin: PluginDef = {
   name: "roles",
   singular: "roles",
   plural: "roles",
-  mcp: { entidades: ["globales", "apps"], acciones: ["listar", "ver"], procedimientos: ["mios"] },
   entities: {
     globales: {
       name: "@name.global",

@@ -31,7 +31,6 @@ export const calificacionesPlugin: PluginDef = {
   name: "calificaciones",
   singular: "calificacion",
   plural: "calificaciones",
-  mcp: { entidades: ["calificaciones"], acciones: ["listar", "ver", "crear", "editar", "borrar"], procedimientos: ["calificar"] },
   entities: {
     calificaciones: {
       name: "@name.calificacion",

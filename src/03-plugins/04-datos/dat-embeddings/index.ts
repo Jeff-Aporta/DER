@@ -40,7 +40,6 @@ export const embeddings: PluginDef = {
   name: "embeddings",
   singular: "embeddings",
   plural: "embeddings",
-  mcp: { entidades: ["cache", "proyecciones", "contadores", "cursores", "usuarios"], acciones: ["listar", "ver"], procedimientos: ["embeber", "buscar", "estadisticas", "purgar", "reglas", "alimentar", "perfil", "similares"] },
   entities: {
     cache: {
       name: "@name.cache",

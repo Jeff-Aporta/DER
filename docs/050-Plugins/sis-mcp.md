@@ -119,6 +119,7 @@ Se valida con Zod al crear el server (una clave desconocida falla).
 | `claves` | claves de máquina `{ "<clave>": { nombre, rol, iapp, acciones } }` | ninguna |
 | `oauth` | `{ servidor, recursos, scopes, audiencia }` de los metadatos | ninguno |
 | `herramientas`, `recursos`, `prompts` | lo propio de la app | vacío |
+| `plugins` | qué plugins publican su MCP (`{ "<plugin>": false }` lo apaga) | todos los que declaran MCP |
 
 ## Autenticación
 

@@ -35,7 +35,6 @@ export const vozPlugin: PluginDef = {
   name: "voz",
   singular: "voz",
   plural: "voz",
-  mcp: { entidades: ["voz_app"], procedimientos: ["config", "guardarConfig", "sintetizar", "voces"] },
   entities: {
     voz_app: {
       name: "@name.app",

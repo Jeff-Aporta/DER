@@ -31,7 +31,6 @@ export const appsPlugin: PluginDef = {
   name: "apps",
   singular: "app",
   plural: "apps",
-  mcp: { entidades: ["apps"], acciones: ["listar", "ver"], procedimientos: ["listarApps", "crearApp", "cambiarApp"] },
   entities: {
     apps: {
       name: "@name.app",

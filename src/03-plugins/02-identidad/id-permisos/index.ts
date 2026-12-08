@@ -39,7 +39,6 @@ export const permisosPlugin: PluginDef = {
   plural: "permisos",
   // @rol -> permisos/roles/{irol} (la ruta de un rol, con su llave)
   alias: { rol: "@plural/roles/{irol}" },
-  mcp: { entidades: ["roles", "acciones", "rolAccion", "usuariosRoles"], acciones: ["listar", "ver"], procedimientos: ["mios", "puede", "roles", "crearRol", "editarRol", "borrarRol", "matriz", "ponerMatriz", "acciones", "crearAccion", "rolesUsuario", "asignarRoles"] },
   entities: {
     roles: {
       name: "@name.rol",

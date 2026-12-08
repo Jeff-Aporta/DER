@@ -206,7 +206,27 @@ export const TABLAS_REPORTES_VIEJAS = ["ops_reportes", "reportes_reportes"] as c
 export const ESPACIO_TKS = "tks";
 
 /** Lo que el plugin publica por MCP: sus entidades (con su CRUD) y sus procedimientos (los del tablero y los de los flujos). */
-export const MCP_TKS: McpPluginDef = { entidades: ["tks", "tipos", "flujos", "eventos"], acciones: ["listar", "ver", "crear", "editar", "borrar"], procedimientos: ["mis", "catalogo", "tipo", "flujos", "flujo", "historial", "asignacion", "adopcion", "estado", "transicion", "comentario", "chat", "clasificar", "vencidos"] };
+export const MCP_TKS: McpPluginDef = {
+  entidades: ["tks", "tipos", "flujos", "eventos"],
+  acciones: ["listar", "ver", "crear", "editar", "borrar"],
+  procedimientos: ["mis", "catalogo", "tipo", "flujos", "flujo", "historial", "asignacion", "adopcion", "estado", "transicion", "comentario", "chat", "clasificar", "vencidos"],
+  descripciones: {
+    mis: "Los tks que la sesion puede ver (creador, asignados por usuario, rol o grupo).",
+    catalogo: "Los tipos de la empresa con sus estados y sus campos (lo declarativo).",
+    tipo: "El tipo de un tiquete con su ficha y sus estados.",
+    flujos: "Los flujos de la empresa (los pasos de cada uno).",
+    flujo: "El flujo de un tipo de tiquete, con sus pasos y sus transiciones.",
+    historial: "Los eventos del tiquete (alta, asignacion, estado, comentario y baja), en orden de llegada.",
+    asignacion: "Le pone responsable y lo pasa a `ASIGNADO` si estaba en `POR_HACER`.",
+    adopcion: "El usuario de la sesion toma el tiquete (sin responsable o ya suyo).",
+    estado: "El estado del tiquete y su paso actual en el flujo.",
+    transicion: "Avanza el tiquete al paso siguiente de su flujo (la valida el flujo).",
+    comentario: "Agrega un comentario al historial del tiquete.",
+    chat: "Los tks de esa conversacion, el mas reciente primero.",
+    clasificar: "Decide TIQUETE o ERROR del sistema y crea lo que corresponda.",
+    vencidos: "Los tiquetes que han pasado el SLA de su paso.",
+  },
+};
 
 /** Zod de un campo del catalogo. */
 export const ZCampoTk = z.strictObject({ clave: z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]*$/, "La clave del campo debe empezar por letra y usar letras, numeros o _").max(60), etiqueta: z.string().trim().min(1).max(120), tipo: z.enum(TIPOS_CAMPO_TK), requerido: z.boolean().default(false), opciones: z.array(z.string().max(120)).max(100).optional(), defecto: z.unknown().optional(), ayuda: z.string().max(500).optional() });

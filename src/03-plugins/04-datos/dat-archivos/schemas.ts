@@ -7,7 +7,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
  */
 import { z } from "zod";
-import type { BaseCtx, ConMimeArchivo, ConNombre } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { BaseCtx, ConMimeArchivo, ConNombre, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
 /** Extensiones ejecutables que nunca se aceptan. */
@@ -75,3 +75,16 @@ export type MetaDisco = ConNombre & ConMimeArchivo & { expira: number; bytes: nu
 
 /** Opciones del almacen en disco: vida de los ficheros y reloj inyectable. */
 export type OpcionesDisco = { ttlSeg?: number; ahora?: (() => number) };
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_ARCHIVOS: McpPluginDef = {
+  entidades: ["carpetas", "archivos"],
+  acciones: ["listar", "ver"],
+  procedimientos: ["urlArchivo", "descargarArchivo", "moverArchivo", "arbolArchivos"],
+  descripciones: {
+    urlArchivo: "La URL firmada de corta vida de un archivo (sirve en `<img>` o `<audio>`).",
+    descargarArchivo: "Descarga el binario de un archivo.",
+    moverArchivo: "Mueve un archivo de carpeta (`null` = la raiz).",
+    arbolArchivos: "El contenido de una carpeta (o de la raiz), en arbol.",
+  },
+};

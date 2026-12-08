@@ -5,6 +5,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
 import { z } from "zod";
+import type { McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Caducidad de los embeddings: una fila de la caché con más de estos días se purga (regla `caducidad`). */
 export const TTL_EMBEDDINGS_DIAS = 180;
@@ -234,3 +235,20 @@ export type DeltaContador = { hits: number; misses: number; purgadas: number };
 export type ClaveContador = { modelo: string; dims: number; tipo: string; entidad: string };
 /** Paso interno de la corrida de purga. */
 export type PasoPlan<R> = { paso: string; fase: "regla" | "presion"; pred: R };
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_EMBEDDINGS: McpPluginDef = {
+  entidades: ["cache", "proyecciones", "contadores", "cursores", "usuarios"],
+  acciones: ["listar", "ver"],
+  procedimientos: ["embeber", "buscar", "estadisticas", "purgar", "reglas", "alimentar", "perfil", "similares"],
+  descripciones: {
+    embeber: "Guarda los vectores (reducidos) con cache por huella.",
+    buscar: "Busca por coincidencia exacta primero y luego por embeddings.",
+    estadisticas: "Los hits, la tasa y el tamano por modelo y por referencia.",
+    purgar: "Purga la cache (con `simular: true` solo informa).",
+    reglas: "El orden efectivo, los errores y las proyecciones vigentes.",
+    alimentar: "Alimenta una tanda por entidad desde su cursor.",
+    perfil: "Guarda el perfil embebido del usuario (textos o vector) y sus preferencias.",
+    similares: "Los N usuarios mas parecidos por coseno, con sus preferencias.",
+  },
+};

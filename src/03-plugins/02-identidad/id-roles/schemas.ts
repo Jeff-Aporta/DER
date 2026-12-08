@@ -5,7 +5,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md
  */
 import { z } from "zod";
-import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { McpPluginDef, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Nombre de un rol (lo define la app): minúsculas, dígitos, `_`, `-`, `.` y `:`. */
 export const ZNombreRol = z.string().regex(/^[a-z0-9][a-z0-9_.:-]{0,79}$/, "El rol es un nombre en minúsculas (a-z, 0-9, _ . : -)");
@@ -39,3 +39,13 @@ export const ZRolesConfig: z.ZodType<RolesConfig> = z.strictObject({ catalogo: z
 export type RequisitoRoles = { globales?: string[]; app?: string[]};
 /** Política de acceso por roles (misma firma que la política de una vista). */
 export type PoliticaRoles = (sesion: SessionInfo, app: string | null) => boolean;
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_ROLES: McpPluginDef = {
+  entidades: ["globales", "apps"],
+  acciones: ["listar", "ver"],
+  procedimientos: ["mios"],
+  descripciones: {
+    mios: "Los roles globales y por app del usuario de la sesion.",
+  },
+};

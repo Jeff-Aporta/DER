@@ -43,7 +43,6 @@ export const atencionPlugin: PluginDef = {
   name: "atencion",
   singular: "atencion",
   plural: "atencion",
-  mcp: { entidades: [], procedimientos: ["capacidades", "chats", "mensajes", "enviar", "borradores", "resolver", "modo", "entrenamientos", "calificacion", "calificar"] },
   entities: {
     canales: {
       ...base,

@@ -25,7 +25,7 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerP
 import { ahora, ctrl, fila, filas, guardar, porPk, sinIndefinidos, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { appsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
 import { ambitoDe, empresaDe, filtrosDeQuery, normalizaIapp, publicaDe, whereDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/lu.ts";
-import { type App, type AppCambio, type AppInput, type AppPublica, type AppsConfig, type ContextoApp, type ListaAppsFiltros, type PurgaOpciones, type PurgaResultado, type VerbosApps, ZAppCambio, ZAppInput, ZAppsConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { type App, type AppCambio, type AppInput, type AppPublica, type AppsConfig, type ContextoApp, type ListaAppsFiltros, type PurgaOpciones, type PurgaResultado, type VerbosApps, ZAppCambio, ZAppInput, ZAppsConfig, MCP_APPS } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
 
@@ -104,6 +104,7 @@ async function purgarApp(p: ServerPlugin, iapp: string, tablas: string[], opcion
 
 /** JSON del server de apps: appsPlugin + handlers + verbos + seed. */
 export const appsServer: ServerPluginDef = Obj.insert(appsPlugin, {
+  mcp: MCP_APPS,
   acciones: [{ clave: "apps.administrar", grupo: "apps", descripcion: "Administrar las apps (crear, cambiar)" }],
   cfg: ZAppsConfig,
   irregularPaths: {

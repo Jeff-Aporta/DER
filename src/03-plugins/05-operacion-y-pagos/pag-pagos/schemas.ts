@@ -144,6 +144,12 @@ export const MCP_PAGOS: McpPluginDef = {
   entidades: ["intentos", "eventos"],
   acciones: [],
   procedimientos: ["consultaIntento", "historialIntento", "listarPagos", "verificarPago"],
+  descripciones: {
+    consultaIntento: "El pago del cliente con su token (estado, instrucciones e historial).",
+    historialIntento: "La bitacora de estados del pago (la misma que devuelve el detalle).",
+    listarPagos: "La pagina de pagos de la app (por estado, metodo, proveedor o tiquete).",
+    verificarPago: "Aprueba o rechaza el comprobante recibido (permiso `pagos.verificar`).",
+  },
 };
 
 // ===================================================================================== tipos

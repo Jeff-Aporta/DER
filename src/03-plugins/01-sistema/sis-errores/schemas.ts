@@ -14,7 +14,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import { z } from "zod";
-import type { BaseCtx } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { BaseCtx, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ArchivoPublico } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
 import type { SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
@@ -167,3 +167,27 @@ export function esTrigger(v: unknown): v is Trigger {
   const t = v as Trigger;
   return typeof t.nombre === "string" && t.nombre.length > 0 && Array.isArray(t.en) && t.en.length > 0 && typeof t.ejecutar === "function";
 }
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_ERRORES: McpPluginDef = {
+  entidades: ["errores"],
+  acciones: ["listar", "ver", "crear", "editar", "borrar"],
+  procedimientos: ["reportarError", "colaErrores", "vigilanteErrores", "detalleError", "tomarError", "tomarLoteErrores", "asignarError", "avanceError", "soltarError", "resolverError", "abrirError", "seguimientoError", "errorListo", "solicitarSolucion", "llaveReportes"],
+  descripciones: {
+    reportarError: "Reporta un error; con sesion confiable pasa directo y sin ella exige la llave del dia.",
+    colaErrores: "Lo que se puede atender ahora (filtros por estado, tipo, categoria, severidad y asignado).",
+    vigilanteErrores: "El resumen con los contadores y la lista de lo que hay que atender.",
+    detalleError: "La fila completa del error (HTML incluido) y sus archivos con URL.",
+    tomarError: "Toma el error de forma atomica (si otro lo tiene, responde 409).",
+    tomarLoteErrores: "Toma atomica un lote de errores abiertos de los tipos indicados.",
+    asignarError: "Asigna el error a un humano o a un agente (pasa a `asignado`).",
+    avanceError: "Agrega una nota a la bitacora y renueva la asignacion (latido del agente).",
+    soltarError: "No se pudo resolver: vuelve a `abierto` con la nota en la bitacora.",
+    resolverError: "Resuelve el error (pasa a `resuelto`) y deja la nota en la bitacora.",
+    abrirError: "Reabre el error (vuelve a `abierto`) con la nota en la bitacora.",
+    seguimientoError: "El estado y la bitacora del error, para quien lo reporto.",
+    errorListo: "Marca el reporte como listo: entra en la cola.",
+    solicitarSolucion: "Pide que se solucione (solo el rol auditor) y lanza el agente del consumidor.",
+    llaveReportes: "La llave publica del dia que exigen los reportes anonimos (rota a medianoche UTC).",
+  },
+};

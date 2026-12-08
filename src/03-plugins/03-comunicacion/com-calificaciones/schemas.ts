@@ -9,7 +9,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/calificaciones.md
  */
-import type { RefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { McpPluginDef, RefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ZRefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { type ValorCalificacion, ZValorCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
@@ -54,3 +54,13 @@ export const PAGINA_CALIFICADORES_POR_DEFECTO = 20;
 
 /** Cuántas referencias resume una llamada a `resumen` (el tope de la consulta). */
 export const MAX_REFS_RESUMEN = 200;
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_CALIFICACIONES: McpPluginDef = {
+  entidades: ["calificaciones"],
+  acciones: ["listar", "ver", "crear", "editar", "borrar"],
+  procedimientos: ["calificar"],
+  descripciones: {
+    calificar: "Califica (o recalifica) la entidad de la sesion.",
+  },
+};

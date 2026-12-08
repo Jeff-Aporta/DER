@@ -22,7 +22,7 @@ import type { z } from "zod";
 import type { ExtraRouteInput, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { vozPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/index.ts";
 import { aConfig, fusionaVoz } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/lu.ts";
-import { type AudioSintetizado, type FilaVoz, type GuardarVoz, type MotorVoz, type Sintetizar, type VozApp, type VozConfig, ZGuardarVoz, ZSintetizar, ZVozConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
+import { type AudioSintetizado, type FilaVoz, type GuardarVoz, type MotorVoz, type Sintetizar, type VozApp, type VozConfig, ZGuardarVoz, ZSintetizar, ZVozConfig, MCP_VOZ } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/index.ts";
 
@@ -42,6 +42,7 @@ function motorDe(p: ServerPlugin): MotorVoz {
 
 /** JSON del server de voz: la entidad `voz_app` mas las ops. */
 export const vozServer: ServerPluginDef = Obj.insert(vozPlugin, {
+  mcp: MCP_VOZ,
   cfg: ZVozConfig,
   setup(this: ServerPlugin) {
     const cfg = (): VozConfig => this.cfg as VozConfig;

@@ -19,7 +19,7 @@ import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { RolSemilla } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
 import { aplicaEnEmpresa, aplicarMatrizSemilla, cambiosDeRol, celdasDeMatriz, claveDeAccion, datosDeRol, decisionFueraDeCatalogo, desconocidasDe, exigirEditable, irolPara, motivoDeAsignacion, normalizarAmbito, permisosEfectivos, resumenDe, rolPrincipal, rolesVigentes } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/lu.ts";
 import { permisosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
-import { type AccionFila, type AccionInput, type AsignarRolesInput, CABECERA_EMPRESA_PERMISOS, type CrearRolInput, COMODIN, type DecisionPermiso, type EditarRolInput, EMPRESA_GLOBAL, type MatrizRol, type MisPermisos, type NivelActor, type PermisosConfig, type PermisosResolved, type PonerMatrizInput, type RolFila, type RolResumen, type UsuarioRolFila, ZAccionInput, ZAsignarRoles, ZCrearRol, ZEditarRol, ZPonerMatriz, ZPermisosConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
+import { type AccionFila, type AccionInput, type AsignarRolesInput, CABECERA_EMPRESA_PERMISOS, type CrearRolInput, COMODIN, type DecisionPermiso, type EditarRolInput, EMPRESA_GLOBAL, type MatrizRol, type MisPermisos, type NivelActor, type PermisosConfig, type PermisosResolved, type PonerMatrizInput, type RolFila, type RolResumen, type UsuarioRolFila, ZAccionInput, ZAsignarRoles, ZCrearRol, ZEditarRol, ZPonerMatriz, ZPermisosConfig, MCP_PERMISOS } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/lu.ts";
@@ -396,6 +396,7 @@ async function puerta(this: ServerPlugin, info: SessionInfo | null, action: stri
 
 /** JSON del server de permisos: el transversal con handlers, verbos y semilla. */
 export const permisosServer: ServerPluginDef = Obj.insert(permisosPlugin, {
+  mcp: MCP_PERMISOS,
   cfg: ZPermisosConfig,
   security: { permissions: puerta },
   entities: {

@@ -30,7 +30,7 @@ import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/se
 import { ctrl, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { erroresPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
 import { avisaA, avisaSolicitud, bitacora, clavesDe, conLinea, cambioApertura, cambioAsignacion, cambioAvance, cambioResolucion, controladorErrores, disparaUmbral, dispararTriggers, exigeFila, falloDeRuta, filtrosColaDe, huellaDeError, llaveDelDiaDe, llavesDe, llaveValida, purgarResueltos, puertaAnonima, registraFallo, registraReporte, resumenErroresDe, tituloDe, whereColaDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/index.ts";
-import { type AdjuntoResultado, type ColaOperaciones, type CtxTrigger, type DatosReporte, type DetalleError, type EnlacesErrores, type ErrorReporte, type ErroresConfig, type EstadoAbuso, type EventoTrigger, type FalloRegistrable, type LineaAvance, type ReporteCreado, type ResumenErrores, type SeguimientoError, AMBITO_ERRORES, MAX_BITACORA, MAX_FILAS_COLA, MS_MINUTO, ZAsignarInput, ZAvanceInput, ZErroresConfig, ZReportarInput, ZTomarInput, ZTomarLoteInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import { type AdjuntoResultado, type ColaOperaciones, type CtxTrigger, type DatosReporte, type DetalleError, type EnlacesErrores, type ErrorReporte, type ErroresConfig, type EstadoAbuso, type EventoTrigger, type FalloRegistrable, type LineaAvance, type ReporteCreado, type ResumenErrores, type SeguimientoError, AMBITO_ERRORES, MAX_BITACORA, MAX_FILAS_COLA, MS_MINUTO, ZAsignarInput, ZAvanceInput, ZErroresConfig, ZReportarInput, ZTomarInput, ZTomarLoteInput, MCP_ERRORES } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 import type { Veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
@@ -42,13 +42,9 @@ const plugins = new WeakMap<object, ServerPlugin>();
 
 /** JSON del server de errores: `erroresPlugin` + handlers + MCP. */
 export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
+  mcp: MCP_ERRORES,
   cfg: ZErroresConfig,
   /** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): la cola de errores y sus rutas. */
-  mcp: {
-    entidades: ["errores"],
-    acciones: ["listar", "ver", "crear", "editar", "borrar"],
-    procedimientos: ["reportarError", "colaErrores", "vigilanteErrores", "detalleError", "tomarError", "tomarLoteErrores", "asignarError", "avanceError", "soltarError", "resolverError", "abrirError", "seguimientoError", "errorListo", "solicitarSolucion", "llaveReportes"],
-  },
   entities: {
     errores: {
       hooks: {

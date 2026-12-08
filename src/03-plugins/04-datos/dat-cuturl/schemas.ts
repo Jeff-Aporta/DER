@@ -15,6 +15,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cuturl.md
  */
 import { z } from "zod";
+import type { McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Los dígitos de la base 62 (sensible a mayúsculas: `a` no es `A`). */
 export const DIGITOS_BASE62 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -66,3 +67,17 @@ export const ZAnularVarios = z.strictObject({ origin: z.string().trim().min(1).m
 
 /** Zod de los filtros del listado. */
 export const ZListarUrl = z.strictObject({ origin: z.string().trim().max(80).optional(), idorigin: z.string().trim().max(120).optional(), iempresa: z.string().trim().max(40).optional(), tipo: z.string().trim().max(40).optional(), limite: z.number().int().min(1).max(500).optional() });
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_CUTURL: McpPluginDef = {
+  entidades: [],
+  acciones: [],
+  procedimientos: ["crear", "resolver", "anular", "anularVarios", "listar"],
+  descripciones: {
+    crear: "Crea un enlace corto y devuelve su codigo y su URL publica.",
+    resolver: "El destino del enlace (o su estado, si ya no sirve).",
+    anular: "Mata el enlace (ya no resuelve).",
+    anularVarios: "Anula todos los enlaces de un origen (menos el que se conserva).",
+    listar: "Los enlaces del consumidor (por origen, empresa o tipo).",
+  },
+};

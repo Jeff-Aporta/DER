@@ -11,7 +11,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/penalizaciones.md
  */
 import { z } from "zod";
-import type { FilaId } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FilaId, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Un minuto en milisegundos (la escala de penalizaciones va en minutos). */
 export const MINUTO_MS = 60_000;
@@ -36,3 +36,10 @@ export type Intento = { ambito: string; ip?: string | null };
 
 /** Veredicto: si está penalizado, cuánto falta y qué vector decidió. */
 export type Veredicto = { penalizado: boolean; restanteMs: number; vector: VectorActivo; fallidos: number };
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_PENALIZACIONES: McpPluginDef = {
+  entidades: ["penalizaciones"],
+  acciones: ["listar", "ver"],
+  procedimientos: [],
+};

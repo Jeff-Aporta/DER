@@ -22,15 +22,15 @@ import { controladorDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/control
 import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { penalizacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
 import { anotaFallo, idVectorGlobal, idVectorIp, intentosDe, vectorActivo, veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/lu.ts";
-import { type Intento, type PenalizacionesConfig, type Veredicto, ZPenalizacionesConfig } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
+import { type Intento, type PenalizacionesConfig, type Veredicto, ZPenalizacionesConfig, MCP_PENALIZACIONES } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
 
 /** JSON del server de penalizaciones: `penalizacionesPlugin` + el MCP + los verbos. */
 export const penalizacionesServer: ServerPluginDef = Obj.insert(penalizacionesPlugin, {
+  mcp: MCP_PENALIZACIONES,
   cfg: ZPenalizacionesConfig,
   /** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): la tabla de vectores, de solo lectura. */
-  mcp: { entidades: ["penalizaciones"], acciones: ["listar", "ver"] },
   setup(this: ServerPlugin) {
     /** ¿Este intento está penalizado ahora? */
     this["verificar"] = async (i: Intento): Promise<Veredicto> => {

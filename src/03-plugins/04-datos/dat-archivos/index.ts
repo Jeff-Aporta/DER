@@ -35,7 +35,6 @@ export const archivosPlugin: PluginDef = {
   name: "archivos",
   singular: "archivos",
   plural: "archivos",
-  mcp: { entidades: ["carpetas", "archivos"], acciones: ["listar", "ver"] },
   entities: {
     carpetas: {
       name: "@name.carpeta",

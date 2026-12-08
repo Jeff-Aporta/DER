@@ -26,7 +26,7 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "
 import { mcpPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
 import { catalogoMcp, despacha, esFalloMcp, esPublico, falloMcp, origenPermitido, registroMcp, respuestaError, respuestaOk, sesionDe, validaNombre, validaPeticion } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/lu/index.ts";
 import type { McpConfig, McpPeticion, McpRespuesta } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
-import { CODIGO_AUTOR, CODIGO_INTERNO, VERSIONES_MCP, ZMcpConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
+import { CODIGO_AUTOR, CODIGO_INTERNO, VERSIONES_MCP, ZMcpConfig, MCP_MCP } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
 
@@ -94,6 +94,7 @@ async function atender(plugin: ServerPlugin, input: ExtraRouteInput, ctx: Server
 
 /** El plugin MCP del servidor: el endpoint JSON-RPC y los metadatos OAuth. */
 export const mcpServer: ServerPluginDef = Obj.insert(mcpPlugin, {
+  mcp: MCP_MCP,
   cfg: ZMcpConfig,
   rootPaths: {
     mcp: {

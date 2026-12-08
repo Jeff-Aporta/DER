@@ -9,7 +9,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md
  */
 import { z } from "zod";
-import type { ConNombre, FilaCreada, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { ConNombre, FilaCreada, McpPluginDef, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** La cabecera que lleva el ambito de la app (por defecto `x-app`). */
 export const CABECERA_APP = "x-app";
@@ -64,3 +64,15 @@ export const ZAppCambio = z.strictObject({ nombre: z.string().trim().min(1).max(
 
 /** Zod de la configuracion del plugin. */
 export const ZAppsConfig = z.strictObject({ cabecera: z.string().trim().min(1).max(40).default(CABECERA_APP) });
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_APPS: McpPluginDef = {
+  entidades: ["apps"],
+  acciones: ["listar", "ver"],
+  procedimientos: ["listarApps", "crearApp", "cambiarApp"],
+  descripciones: {
+    listarApps: "Lista las apps del ambito (la del `X-App` o las de la empresa).",
+    crearApp: "Crea una app (su `iapp` lo deduce el servidor del nombre).",
+    cambiarApp: "Cambia lo editable de una app (la `iapp` no cambia).",
+  },
+};

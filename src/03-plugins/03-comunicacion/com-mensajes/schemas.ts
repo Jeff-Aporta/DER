@@ -13,7 +13,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md
  */
 import { z } from "zod";
-import type { ConNombre, RefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { ConNombre, McpPluginDef, RefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ZRefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ContenidoMensaje } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
@@ -72,3 +72,17 @@ export type VerbosMensajes = { publicar(input: PublicarMensajeInput): Promise<Me
 export const PAGINA_POR_DEFECTO = 10;
 /** Tamaño máximo de página (raíces y respuestas). */
 export const PAGINA_MAXIMA = 100;
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_MENSAJES: McpPluginDef = {
+  entidades: ["mensajes", "adjuntos"],
+  acciones: ["listar", "ver", "crear"],
+  procedimientos: ["publicar", "raices", "respuestas", "hilo", "registrarAdjunto"],
+  descripciones: {
+    publicar: "Publica un mensaje en el hilo de una entidad (el servidor calcula el indice siguiente).",
+    raices: "El primer nivel del hilo, paginado, con el conteo de respuestas de cada mensaje.",
+    respuestas: "Las respuestas directas de un mensaje (un nivel del hilo), paginadas.",
+    hilo: "El hilo completo en arbol (el primer nivel y las respuestas anidadas).",
+    registrarAdjunto: "Registra la ficha de un adjunto ya subido al almacen (devuelve su id).",
+  },
+};

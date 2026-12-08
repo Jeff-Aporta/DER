@@ -75,9 +75,8 @@ const recursos = await mcp.recursos();   // resources/list
 | `claves` | las claves de máquina (`nombre`, `rol`, `iapp`, `acciones`) | ninguna |
 | `oauth` | los metadatos del recurso protegido (RFC 9728) | ninguno |
 | `herramientas` / `recursos` / `prompts` | lo propio de la app | vacío |
-| `plugins` | qué plugins publican su MCP y con qué (`{ nombre: true \| McpPluginDef }`) | ninguno (modo heredado) |
+| `plugins` | qué plugins publican su MCP y con qué (`{ nombre: false }` lo apaga; `true` o un `McpPluginDef` lo personalizan) | todos los que declaran MCP |
 | `extra` | herramientas propias sin plugin (`McpHerramientaPlugin[]`) | vacío |
-| `todo` | el catálogo heredado (todas las rutas) en vez del de los plugins | `false` |
 | `registro` | si se publica `entidades_registrar` | `true` |
 
 ## Los métodos (JSON-RPC)
@@ -132,10 +131,10 @@ herramientas, recursos y prompts los declara el consumidor en `cfg` (JSON) y los
 
 ## MCP por plugin (en su `index.ts`) y sis-mcp como registro
 
-- **TODOS los plugins exponen MCP** (activo por defecto): el `PluginDef` de su `index.ts` lleva la propiedad `mcp` (un `McpPluginDef`: tipo y Zod en `src/00-common/schemas.ts`). Campos: `entidades` (`true` | claves), `acciones` (`listar|ver|crear|editar|borrar`; `consultar` va con `listar`), `procedimientos` (`true` | nombres de paths), `herramientas` (`{ nombre, handler, ruta? | action?, entrada?, soloLectura? }`) y `recursos` (`{ uri, nombre, leer }`). **Inferencia**: lo omitido = todo lo del plugin.
+- **TODOS los plugins exponen MCP** (activo por defecto): el `ServerPluginDef` de su `server.ts` lleva la propiedad `mcp` (un `McpPluginDef`: tipo y Zod en `src/00-common/schemas.ts`; la constante vive en su `schemas.ts`). Campos: `entidades` (`true` | claves), `acciones` (`listar|ver|crear|editar|borrar`; `consultar` va con `listar`), `procedimientos` (`true` | nombres de paths), `herramientas` (`{ nombre, handler, ruta? | action?, entrada?, soloLectura? }`), `recursos` (`{ uri, nombre, leer }`) y `descripciones` (`{ <procedimiento>: "<texto propio>" }`). **Inferencia**: lo omitido = todo lo del plugin.
 - El consumidor lo apaga explícitamente: `cfg.plugins: { "<plugin>": false }`.
 - **Seguridad = la de su ruta**: CRUD → la de la entidad; procedimiento → la de su path; herramienta propia con `ruta` → la de ese path, con `action` → sesión + esa acción, sin nada → sesión (nunca pública).
-- **Registro** (`cfg` de sis-mcp): `plugins: { nombre: true | McpPluginDef | false }` (`false` = el consumidor lo apaga), `extra: McpHerramientaPlugin[]` (herramientas sin plugin). Sin `cfg.plugins` o con `todo: true` = **modo heredado** (todas las rutas, como antes).
+- **Registro** (`cfg` de sis-mcp): `plugins: { nombre: true | McpPluginDef | false }` (`false` = el consumidor lo apaga), `extra: McpHerramientaPlugin[]` (herramientas sin plugin). Sin `cfg.plugins` se registran TODOS los plugins que declaran MCP; las entidades de la app (las que no son de un plugin) se publican siempre.
 - **Endpoints**: `POST /mcp` (agregado), `POST /mcp/{plugin}` (uno), `GET /mcp/catalogo` (modo, plugins y cada herramienta con su seguridad; exige sesión salvo `requiereSesion: false`).
 - **Al arrancar** (`def.mounted`, lo llama el Router al terminar de montar): un plugin pedido con `true` que no declara MCP, o no montado, lanza.
 - `services["mcp.herramientas"]` es **obsoleto** (aviso una vez por proceso): use el `handler` del `mcp` del plugin o `cfg.extra`.

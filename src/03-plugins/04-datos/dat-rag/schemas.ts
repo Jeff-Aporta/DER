@@ -15,6 +15,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/rag.md
  */
 import { z } from "zod";
+import type { McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Un documento del índice: su texto (el contexto), su tipo con prefijo y su alcance. */
 export type DocumentoRag = { id: string; tipo: string; clave: string; titulo: string; texto: string; iusuario: string | null; iempresa: string | null; iapp: string | null; fhcre: string | null };
@@ -57,3 +58,16 @@ export type ControladorRag = { get(pk: Record<string, unknown>): Promise<Record<
 
 /** El nombre de la entidad en el motor de embeddings (la plural de la entidad del plugin). */
 export const ENTIDAD_RAG = "rag/documentos";
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_RAG: McpPluginDef = {
+  entidades: [],
+  acciones: [],
+  procedimientos: ["indexar", "buscar", "listar", "olvidar"],
+  descripciones: {
+    indexar: "Indexa un documento (o lo actualiza, si ya hay uno del mismo tipo y clave).",
+    buscar: "Los documentos que responden a la pregunta, con su texto.",
+    listar: "Los documentos del consumidor (por tipo, usuario, empresa o app).",
+    olvidar: "Olvida un documento (ya no se recupera).",
+  },
+};

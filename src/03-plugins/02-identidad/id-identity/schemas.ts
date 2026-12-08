@@ -4,6 +4,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/identity.md
  */
 import { z } from "zod";
+import type { McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Política de contraseña (mínimos): `minLength` default 8, nunca menos de 8. */
 export type IdentityPasswordPolicy = { minLength?: number};
@@ -78,3 +79,19 @@ export type FilaEvento = { ievento: string; iusuario: string | null; accion: str
 export type FilaIntento = { iintento: number; iusuario: string | null; ip: string | null; user_agent: string | null; dispositivo: string | null; so: string | null; navegador: string | null; resultado: string; motivo: string | null; creado: Date | string | number | null };
 /** Estado derivado de la configuración que el server de identidad guarda en `plugin.state` (lo arma `setup`). */
 export type IdentityState = { secret: string; pepper: string; alg: "HS384" | "ES256"; iterations: number; expiresIn: number; trustProxy: number; trustedIssuers: TrustedIssuer[]; renovable: boolean; cookie: string | null; maxAttempts: number; windowSeconds: number; lockSeconds: number; blockNewDevice: boolean; travelEnabled: boolean; travelMinMinutes: number; travelBlock: boolean; minLength: number; ventanaMs: number; jwksCache: Map<string, JwksCacheEntry>; es256Keys?: Promise<CryptoKeyPair>};
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_IDENTIDAD: McpPluginDef = {
+  entidades: ["usuarios"],
+  acciones: ["listar", "ver"],
+  procedimientos: ["login", "renovar", "logout", "logoutAll", "sessions", "password", "events"],
+  descripciones: {
+    login: "Inicia sesion con usuario y contrasena y devuelve el token.",
+    renovar: "Emite otro token de la misma sesion, con la vigencia completa.",
+    logout: "Revoca la sesion actual.",
+    logoutAll: "Cierra la cuenta en todos los dispositivos.",
+    sessions: "Las sesiones vigentes del usuario (con IP, dispositivo y ultimo acceso).",
+    password: "Cambia la contrasena del usuario de la sesion.",
+    events: "La auditoria de identidad, filtrable por usuario, accion y rango de fechas.",
+  },
+};

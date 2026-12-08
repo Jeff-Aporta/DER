@@ -6,7 +6,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/vistas.md
  */
 import { z } from "zod";
-import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { McpPluginDef, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Valor admitido en una variable de plantilla (se escapa para HTML al sustituir). */
 export type ValorTemplate = string | number | boolean;
@@ -62,3 +62,13 @@ export const VARIABLE = /\{\{\s*([A-Za-z_][\w.-]*)\s*\}\}/g;
 export const JSDELIVR_GH = /^(https?:\/\/cdn\.jsdelivr\.net\/gh\/[^/@]+\/[^/@]+)(@[^/]+)?\//;
 /** Escapes HTML (texto y valores de atributo). */
 export const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;" };
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_VISTAS: McpPluginDef = {
+  entidades: [],
+  acciones: [],
+  procedimientos: ["vista"],
+  descripciones: {
+    vista: "El HTML de una vista registrada por la app (plantilla por CDN y sus variables).",
+  },
+};

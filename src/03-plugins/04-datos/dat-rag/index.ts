@@ -35,7 +35,6 @@ export const ragPlugin: PluginDef = {
   plural: "rag",
   // @documento -> rag/documento (el documento, en singular)
   alias: { documento: "@singular/documento" },
-  mcp: { entidades: [], procedimientos: ["indexar", "buscar", "listar", "olvidar"] },
   entities: {
     documentos: {
       name: "@name.documento",

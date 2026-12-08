@@ -65,27 +65,42 @@ async function herramientas(router: { fetch(req: Request): Promise<Response> }, 
   return (cuerpo.result?.tools ?? []).map((t) => t.name).sort();
 }
 
-Deno.test("mcp por plugin: sólo los registrados, con inferencias y filtros del mcp.ts", async () => {
+Deno.test("mcp por plugin: por defecto se registran TODOS los plugins que declaran MCP", async () => {
   const a = pluginPrueba("mpa", { acciones: ["listar"], procedimientos: ["resumen"] });
   const b = pluginPrueba("mpb", {});
-  const c = pluginPrueba("mpc", {});
-  const { router, cerrar } = await montar([a, b, c], { plugins: { mpa: true, mpb: true } });
+  const c = pluginPrueba("mpc");
+  const { router, cerrar } = await montar([a, b, c], {});
   try {
     const todas = await herramientas(router);
     assert(todas.includes("mpa_notas_listar") && todas.includes("mpa_notas_consultar"), todas.join(","));
     assert(!todas.includes("mpa_notas_crear"), "acciones filtra el CRUD");
     assert(todas.includes("mpa_resumen") && !todas.includes("mpa_admin"), "procedimientos filtra");
-    assert(todas.includes("mpb_notas_crear") && todas.includes("mpb_admin"), "mcp.ts vacío = todo lo del plugin");
-    assert(!todas.some((n) => n.startsWith("mpc_")), "mpc no está registrado");
+    assert(todas.includes("mpb_notas_crear") && todas.includes("mpb_admin"), "MCP vacío = todo lo del plugin");
+    assert(!todas.some((n) => n.startsWith("mpc_")), "un plugin sin MCP no se registra (y no es un error)");
     const soloB = await herramientas(router, "mcp/mpb");
     assert(soloB.length > 0 && soloB.every((n) => n.startsWith("mpb_")), soloB.join(","));
     const cat = await router.fetch(new Request("http://t/mcp/catalogo"));
     const catalogo: McpCatalogo = await cat.json();
     assertEquals(catalogo.modo, "plugins");
-    assertEquals(catalogo.plugins, ["mpa", "mpb"]);
+    assertEquals(catalogo.plugins, ["mpa", "mpb", "mcp"], "el propio plugin MCP tambien publica (su catalogo)");
     const admin = catalogo.herramientas.find((h) => h.nombre === "mpb_admin");
     assertEquals(admin?.accion, "mpb.administrar", "la seguridad es la de su ruta");
     assertEquals(admin?.pidePermisos, true);
+  } finally {
+    await cerrar();
+  }
+});
+
+Deno.test("mcp por plugin: el consumidor apaga uno con false y personaliza otro", async () => {
+  const a = pluginPrueba("mpa", { acciones: ["listar"] });
+  const b = pluginPrueba("mpb", {});
+  const { router, cerrar } = await montar([a, b], { plugins: { mpb: false, mpa: { acciones: ["ver"] } } });
+  try {
+    const todas = await herramientas(router);
+    assert(todas.includes("mpa_notas_ver") && !todas.includes("mpa_notas_listar"), "la definacion del consumidor manda");
+    assert(!todas.some((n) => n.startsWith("mpb_")), "false apaga el plugin");
+    const cat: McpCatalogo = await (await router.fetch(new Request("http://t/mcp/catalogo"))).json();
+    assertEquals(cat.plugins, ["mpa", "mcp"]);
   } finally {
     await cerrar();
   }
@@ -127,12 +142,12 @@ Deno.test("mcp por plugin: pedir con true un plugin sin MCP (o no montado) detie
   registry.secure(null);
 });
 
-Deno.test("mcp por plugin: sin cfg.plugins (o con todo: true) sigue el modo heredado", async () => {
-  const { router, cerrar } = await montar([pluginPrueba("mpf")], {});
+Deno.test("mcp por plugin: apagar con false un plugin que no declara MCP no es un error", async () => {
+  const { router, cerrar } = await montar([pluginPrueba("mpf")], { plugins: { mpf: false } });
   try {
     const cat: McpCatalogo = await (await router.fetch(new Request("http://t/mcp/catalogo"))).json();
-    assertEquals(cat.modo, "heredado");
-    assert(cat.herramientas.some((h) => h.nombre === "mpf_notas_crear"));
+    assertEquals(cat.plugins, ["mcp"], "el plugin MCP sigue registrado; el otro, apagado");
+    assert(!cat.herramientas.some((h) => h.nombre.startsWith("mpf_")), "el plugin apagado no publica herramientas");
   } finally {
     await cerrar();
   }

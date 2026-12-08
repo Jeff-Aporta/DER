@@ -12,7 +12,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md
  */
 import { z } from "zod";
-import type { FilaAutor, FilaCreada, FilaEmpresa } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FilaAutor, FilaCreada, FilaEmpresa, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Sentinela de empresa para roles y asignaciones GLOBALES (aplican en cualquier empresa). */
 export const EMPRESA_GLOBAL = "*";
@@ -123,3 +123,24 @@ export const ZRolSemilla: z.ZodType<RolSemilla> = z.strictObject({ clave: ZClave
 export const ZAsignacionSemilla: z.ZodType<AsignacionSemilla> = z.strictObject({ iusuario: z.string().trim().min(1).max(120), iempresa: z.string().trim().max(40).nullish(), roles: z.array(z.string().trim().min(1).max(160)).max(50) });
 /** Zod de la configuracion del plugin. */
 export const ZPermisosConfig: z.ZodType<PermisosConfig> = z.strictObject({ cabeceraEmpresa: z.string().trim().min(1).max(60).optional(), empresaGlobal: z.string().trim().min(1).max(10).optional(), acciones: z.array(ZAccionSemilla).max(2000).optional(), roles: z.array(ZRolSemilla).max(500).optional(), accionesExtra: z.array(ZAccionInput).max(500).optional(), asignaciones: z.array(ZAsignacionSemilla).max(5000).optional(), aliases: z.record(z.string(), z.string().trim().min(1).max(120)).optional(), denyByDefault: z.boolean().optional(), admins: z.array(z.string().trim().min(1).max(120)).max(500).optional(), rolAdmin: z.string().trim().min(1).max(60).optional() });
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_PERMISOS: McpPluginDef = {
+  entidades: ["roles", "acciones", "rolAccion", "usuariosRoles"],
+  acciones: ["listar", "ver"],
+  procedimientos: ["mios", "puede", "roles", "crearRol", "editarRol", "borrarRol", "matriz", "ponerMatriz", "acciones", "crearAccion", "rolesUsuario", "asignarRoles"],
+  descripciones: {
+    mios: "El rol de la sesion y el mapa completo accion -> permitido.",
+    puede: "Si la sesion puede una accion concreta.",
+    roles: "Los roles del ambito (con su etiqueta y su nivel).",
+    crearRol: "Crea un rol (de empresa o global) y, si se pide, su matriz.",
+    editarRol: "Cambia el nombre, la descripcion, la etiqueta, el nivel o la baja de un rol.",
+    borrarRol: "Borra un rol de empresa (los de sistema no se borran).",
+    matriz: "La matriz del rol contra todo el catalogo de acciones.",
+    ponerMatriz: "Cambia celdas de la matriz de un rol y devuelve la matriz final.",
+    acciones: "El catalogo de acciones del sistema.",
+    crearAccion: "Da de alta o edita una accion del catalogo.",
+    rolesUsuario: "Los roles asignados a un usuario en la empresa activa.",
+    asignarRoles: "Reemplaza los roles de un usuario en la empresa activa.",
+  },
+};

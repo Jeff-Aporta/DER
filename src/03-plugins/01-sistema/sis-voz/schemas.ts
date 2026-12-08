@@ -10,6 +10,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md
  */
 import { z } from "zod";
+import type { McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Como habla una app: el motor, la voz y el perfil de velocidad. */
 export const ZVozApp = z.strictObject({
@@ -94,3 +95,16 @@ export type AudioSintetizado = { bytes: Uint8Array; mime: string; duracionSeg: n
 
 /** La fila de configuracion de voz de una app, como la guarda la tabla. */
 export type FilaVoz = { iapp: string; motor: string; voz: string; perfil: string; idioma: string; tono: string | null; activa: boolean };
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_VOZ: McpPluginDef = {
+  entidades: ["voz_app"],
+  acciones: [],
+  procedimientos: ["config", "guardarConfig", "sintetizar", "voces"],
+  descripciones: {
+    config: "La configuracion de voz de la app (motor, modelo y voz por defecto).",
+    guardarConfig: "Guarda la configuracion de voz de una app (motor, voz, perfil, idioma, tono).",
+    sintetizar: "Sintetiza un texto con la voz de la app y devuelve el audio.",
+    voces: "Las voces disponibles en el motor de voz.",
+  },
+};

@@ -20,13 +20,14 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerP
 import { ctrl, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { calificacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/index.ts";
 import { calificarCalificacion, calificadores, resumenCalificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/lu.ts";
-import { type Calificacion, type CalificarInput, type OpcionesCalificadores, type VerbosCalificaciones, ZCalificar } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/schemas.ts";
+import { type Calificacion, type CalificarInput, type OpcionesCalificadores, type VerbosCalificaciones, ZCalificar, MCP_CALIFICACIONES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/lu.ts";
 
 /** JSON del server de calificaciones: `calificacionesPlugin` + el autor de la sesión y la regla de no borrar. */
 export const calificacionesServer: ServerPluginDef = Obj.insert(calificacionesPlugin, {
+  mcp: MCP_CALIFICACIONES,
   entities: {
     calificaciones: {
       hooks: {

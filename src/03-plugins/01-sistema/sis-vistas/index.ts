@@ -25,7 +25,6 @@ export const vistasPlugin: PluginDef = {
   name: "vistas",
   singular: "vista",
   plural: "vistas",
-  mcp: { entidades: [], procedimientos: ["vista"] },
   rootPaths: {
     vista: {
       method: "GET",

@@ -24,7 +24,7 @@ import type { ExtraRouteInput, ServerPlugin, ServerPluginDef } from "@Jeff-Aport
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { alimentarEntidad, actualizarPerfil, buscarConPrioridad, cfgDe, embeberConCache, estadisticas, exigirReglasValidas, explicarReglas, indexarDocumentos, montarDbEmbeddings, olvidarDocumentos, proyeccionesVigentes, purgaEfectiva, purgar, similaresDeUsuario } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/lu/index.ts";
 import { embeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
-import { type ActualizarPerfilInput, type AlimentarResultado, type BusquedaResultado, type EmbeberResultado, type Estadisticas, type ExplicacionReglas, type InformePurga, type ItemEmbeber, type PerfilResultado, type SimilaresResultado, type SimilaresUsuariosInput, ZActualizarPerfilInput, ZAlimentarInput, ZBuscarInput, ZEmbeberInput, ZEmbeddingsConfig, ZSimilaresUsuariosInput } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
+import { type ActualizarPerfilInput, type AlimentarResultado, type BusquedaResultado, type EmbeberResultado, type Estadisticas, type ExplicacionReglas, type InformePurga, type ItemEmbeber, type PerfilResultado, type SimilaresResultado, type SimilaresUsuariosInput, ZActualizarPerfilInput, ZAlimentarInput, ZBuscarInput, ZEmbeberInput, ZEmbeddingsConfig, ZSimilaresUsuariosInput, MCP_EMBEDDINGS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/lu/index.ts";
@@ -38,6 +38,7 @@ function validado<T>(zod: z.ZodType<T>, v: unknown): T {
 
 /** JSON del server de embeddings: `embeddings` + particularidades (base aparte, perfiles de usuario y rutas nuevas). */
 export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
+  mcp: MCP_EMBEDDINGS,
   cfg: ZEmbeddingsConfig,
   entities: {
     cache: {

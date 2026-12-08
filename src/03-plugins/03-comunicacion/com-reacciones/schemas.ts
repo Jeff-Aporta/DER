@@ -114,4 +114,16 @@ export const ZReaccionar = ZRefDespacio.extend({ reaccion: z.string().trim().min
 export const ZQuitarReaccion = z.strictObject({ tdespacio: z.string().trim().min(1).max(60), iref: z.string().trim().min(1).max(120), reaccion: z.string().trim().min(1).max(LONGITUD_CODIGO).nullish() });
 
 /** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): la entidad y sus procedimientos. */
-export const MCP_REACCIONES: McpPluginDef = { entidades: ["reacciones"], acciones: ["listar", "ver", "crear", "editar", "borrar"], procedimientos: ["reaccionar", "cambiar", "quitar", "resumen", "votantes", "catalogo"] };
+export const MCP_REACCIONES: McpPluginDef = {
+  entidades: ["reacciones"],
+  acciones: ["listar", "ver", "crear", "editar", "borrar"],
+  procedimientos: ["reaccionar", "cambiar", "quitar", "resumen", "votantes", "catalogo"],
+  descripciones: {
+    reaccionar: "Conmuta la reaccion de la sesion sobre la entidad (si la tenia, la quita).",
+    cambiar: "Deja la reaccion de la sesion sobre la entidad exactamente como se pide.",
+    quitar: "Retira la reaccion de la sesion (la de un tipo o todas).",
+    resumen: "El resumen de reacciones de varias entidades (las de la sesion, en `mias`).",
+    votantes: "Quien reacciono (no anonimo), paginado.",
+    catalogo: "Los tipos de reaccion de la app y cuantas admite cada persona.",
+  },
+};

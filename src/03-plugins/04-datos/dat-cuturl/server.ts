@@ -28,7 +28,7 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "
 import { ahora, ctrl, fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { cuturlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
 import { anularUrl, anularVarios, comoUrl, crearUrl, deBase62, listarUrls, porCodigo, separaFragmento, urlPublica, vencido } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/lu.ts";
-import { type ConfigUrl, type ControladorCuturl, type UrlAnulada, type UrlAnuladas, type UrlCreada, type UrlCorta, ZUrlConfig } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
+import { type ConfigUrl, type ControladorCuturl, type UrlAnulada, type UrlAnuladas, type UrlCreada, type UrlCorta, ZUrlConfig, MCP_CUTURL } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
 
@@ -72,6 +72,7 @@ async function empresaDe(p: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): P
 
 /** JSON del server del acortador: el alta, la resolución, la anulación y el listado. */
 export const cuturlServer: ServerPluginDef = Obj.insert(cuturlPlugin, {
+  mcp: MCP_CUTURL,
   cfg: ZUrlConfig,
   entities: {
     urls: {

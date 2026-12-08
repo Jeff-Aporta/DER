@@ -19,7 +19,7 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerP
 import { ctrl, fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { atencionPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
 import { borradores, calificarAtencion, canalDe, cfgDeAtencion, chats, enviar, mensajes, proponer, registrarCanal, registrarEntrante, registrarSaliente, resolverBorrador, setModo, vistaCalificacion, entrenamientos } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/lu.ts";
-import { type AlmacenAtencion, type AtencionServicios, type Borrador, type CalificacionAtencion, type CalificarAtencionInput, CAPACIDADES, type ChatAtencion, type ControladorAtencion, type Entrenamiento, type EnviarAtencionInput, type MensajeAtencion, type ModoInput, type ResolverBorradorInput, SIN_INCLUDE_ATENCION, type VerbosAtencion, type VistaCalificacion, ZAtencionConfig } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/schemas.ts";
+import { type AlmacenAtencion, type AtencionServicios, type Borrador, type CalificacionAtencion, type CalificarAtencionInput, CAPACIDADES, type ChatAtencion, type ControladorAtencion, type Entrenamiento, type EnviarAtencionInput, type MensajeAtencion, type ModoInput, type ResolverBorradorInput, SIN_INCLUDE_ATENCION, type VerbosAtencion, type VistaCalificacion, ZAtencionConfig, MCP_ATENCION } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/lu.ts";
@@ -66,6 +66,7 @@ function lim(i: ExtraRouteInput, def: number): number {
 
 /** JSON del server de atención: `atencionPlugin` + handlers + verbos + seed. */
 export const atencionServer: ServerPluginDef = Obj.insert(atencionPlugin, {
+  mcp: MCP_ATENCION,
   cfg: ZAtencionConfig,
   entities: {
     canales: { indexes: [{ columns: ["canal", "icuenta"], unique, name: "ux_com_atencion_canales_cuenta" }] },

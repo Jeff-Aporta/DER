@@ -9,7 +9,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/atencion.md
  */
 import { z } from "zod";
-import type { FilaAutor, FilaCreada, FilaEmpresa, FilaId, QuerySpecShape } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FilaAutor, FilaCreada, FilaEmpresa, FilaId, McpPluginDef, QuerySpecShape } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Canales soportados. */
 export const CANALES_ATENCION = ["whatsapp", "telegram"] as const;
@@ -166,3 +166,22 @@ export const ZCalificarAtencion = z.strictObject({ ichat: id, codigo: z.string()
 
 /** Contexto de lectura sin relaciones (la lógica del plugin trabaja con filas planas). */
 export const SIN_INCLUDE_ATENCION = { include: {} };
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_ATENCION: McpPluginDef = {
+  entidades: [],
+  acciones: [],
+  procedimientos: ["capacidades", "chats", "mensajes", "enviar", "borradores", "resolver", "modo", "entrenamientos", "calificacion", "calificar"],
+  descripciones: {
+    capacidades: "La matriz canal x tipo de mensaje que permite cada canal.",
+    chats: "Los chats de la empresa (con su canal, su cliente y su estado).",
+    mensajes: "Los mensajes de los chats (entrantes y salientes).",
+    enviar: "Envia un mensaje por un canal, con el tipo que ese canal permita.",
+    borradores: "Los borradores de respuesta (lo que se puede corregir antes de enviar).",
+    resolver: "Resuelve un borrador: enviar, corregir, reportar o descartar.",
+    modo: "El modo de atencion de la empresa (entrenamiento o produccion).",
+    entrenamientos: "Los ejemplos de entrenamiento (las respuestas buenas y las corregidas).",
+    calificacion: "La calificacion de una conversacion (la nota y su comentario).",
+    calificar: "Califica (o recalifica) una conversacion.",
+  },
+};

@@ -9,7 +9,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cdn.md
  */
-import type { ConMimeArchivo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { ConMimeArchivo, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { z } from "zod";
 
 /** Una carpeta que se expone: `ruta` (donde está) y, si se quiere, el `prefijo` con el que se sirve. */
@@ -60,4 +60,14 @@ export const TIPOS_MIME: Record<string, string> = {
   ".wasm": "application/wasm",
   ".pdf": "application/pdf",
   ".zip": "application/zip",
+};
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_CDN: McpPluginDef = {
+  entidades: [],
+  acciones: [],
+  procedimientos: ["archivo"],
+  descripciones: {
+    archivo: "El archivo publico del CDN (lo que otra app importa por URL).",
+  },
 };

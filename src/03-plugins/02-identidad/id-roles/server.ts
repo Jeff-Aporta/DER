@@ -19,7 +19,7 @@ import type { AuthDecision, ContextoPermiso, Proveedores, SessionInfo } from "@J
 import { politicaPorRoles, rolesDeSesion, sesionDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/lu.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { rolesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
-import { ZFilaRolApp, ZFilaRolGlobal, ZNombreRol, ZRolesConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
+import { ZFilaRolApp, ZFilaRolGlobal, ZNombreRol, ZRolesConfig, MCP_ROLES } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
 import type { RolesConfig, RolesUsuario, SesionConRoles } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
@@ -69,6 +69,7 @@ async function asignarEnApp(this: ServerPlugin, iusuario: string, iapp: string, 
 
 /** JSON transversal + handler de `GET roles/mios`, ops y semilla. */
 export const rolesServer: ServerPluginDef = Obj.insert(rolesPlugin, {
+  mcp: MCP_ROLES,
   cfg: ZRolesConfig,
   irregularPaths: {
     mios: {

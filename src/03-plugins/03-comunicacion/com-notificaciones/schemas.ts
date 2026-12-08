@@ -19,7 +19,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/notificaciones.md
  */
 import { z } from "zod";
-import type { FilaAutor, FilaCreada, FilaId, QuerySpecShape, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FilaAutor, FilaCreada, FilaId, McpPluginDef, QuerySpecShape, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Destinatario comodín: la notificación es para todos los usuarios. */
 export const TODOS = "*";
@@ -287,3 +287,32 @@ export const ZCfgNotificaciones = z.strictObject({
 
 /** Configuración del plugin: los canales de la app y sus preferencias por defecto (la configuración actual). */
 export type CfgNotificaciones = z.infer<typeof ZCfgNotificaciones>;
+
+/** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
+export const MCP_NOTIFICACIONES: McpPluginDef = {
+  entidades: ["notificaciones", "lecturas", "suscripciones", "avisos", "preferencias", "silencios"],
+  acciones: [],
+  procedimientos: ["bandeja", "leer", "notificar", "suscribir", "desuscribir", "avisos", "contadorAvisos", "resumenAvisos", "digestAvisos", "leerAvisos", "leerTodasAvisos", "marcarEstado", "crearAviso", "purgar", "preferencias", "guardarPreferencia", "borrarPreferencia", "silencios", "silenciar", "quitarSilencio"],
+  descripciones: {
+    bandeja: "Las ultimas notificaciones de la sesion (propias y para todos) y cuantas no ha leido.",
+    leer: "Marca leidas unas notificaciones (`ids`) o todas (`todas: true`).",
+    notificar: "Crea una notificacion por destinatario (`*` = todos).",
+    suscribir: "Guarda la suscripcion de push de este navegador o dispositivo.",
+    desuscribir: "Da de baja la suscripcion de ese `endpoint`.",
+    avisos: "Los avisos de la sesion, filtrables por origen, tipo y no leidos.",
+    contadorAvisos: "Cuantas notificaciones y avisos sin leer tiene la sesion.",
+    resumenAvisos: "El conteo y las perdidas (para cuando el cliente se conecta).",
+    digestAvisos: "Lo acumulado en el periodo, agrupado por tipo y origen.",
+    leerAvisos: "Marca leidos unos avisos (`ids`).",
+    leerTodasAvisos: "Marca leidos todos los avisos de la sesion.",
+    marcarEstado: "Marca unos avisos como vistos, leidos o archivados.",
+    crearAviso: "Crea un aviso (lo usan los servicios internos).",
+    purgar: "Borra lo que ya caduco (la expiracion).",
+    preferencias: "Las preferencias de aviso del usuario, por canal y por tipo.",
+    guardarPreferencia: "Guarda la preferencia de un canal (origenes y tipos).",
+    borrarPreferencia: "Borra la preferencia de un canal.",
+    silencios: "Los objetos que el usuario silencia (de ellos no llegan avisos).",
+    silenciar: "Silencia un objeto (de el no llegan avisos).",
+    quitarSilencio: "Quita el silencio de un objeto.",
+  },
+};

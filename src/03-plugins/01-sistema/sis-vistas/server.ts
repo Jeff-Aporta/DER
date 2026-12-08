@@ -23,7 +23,7 @@ import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { vistasPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/index.ts";
-import { ZVistaDef, ZVistasConfig, ZVistasServicios } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/schemas.ts";
+import { ZVistaDef, ZVistasConfig, ZVistasServicios, MCP_VISTAS } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/schemas.ts";
 import type { VistasConfig, VistasServicios, VistaCtx, VistaDef } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/schemas.ts";
 import { esVariableFaltante, htmlDeError, htmlDeLogin, renderizarVista, resolverAcceso } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/lu.ts";
 
@@ -87,6 +87,7 @@ async function respuestaError(cfg: VistasConfig, servicios: VistasServicios, sta
 
 /** JSON transversal + el handler de `GET /views/{nombre}` y las operaciones en proceso (`registrar`, `vistas`, `renderizar`). */
 export const vistasServer: ServerPluginDef = Obj.insert(vistasPlugin, {
+  mcp: MCP_VISTAS,
   cfg: ZVistasConfig,
   rootPaths: {
     vista: {

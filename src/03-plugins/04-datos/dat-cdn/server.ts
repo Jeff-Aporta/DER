@@ -23,7 +23,7 @@ import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { cdnPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
 import { etagDe, mapaDeCarpetas, mimeDe, rutaSegura } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/lu.ts";
-import { type AlmacenCdn, type ConfigCdn, type ServiciosCdn, ZCdnConfig } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
+import { type AlmacenCdn, type ConfigCdn, type ServiciosCdn, ZCdnConfig, MCP_CDN } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
 
@@ -39,6 +39,7 @@ function servicios(p: ServerPlugin): ServiciosCdn {
 
 /** JSON del server del CDN: la regla de prefijo, la validacion de la ruta y el ETag. */
 export const cdnServer: ServerPluginDef = Obj.insert(cdnPlugin, {
+  mcp: MCP_CDN,
   cfg: ZCdnConfig,
   irregularPaths: {
     archivo: {

@@ -25,7 +25,7 @@ import { firmarHmac, verificarHmac } from "@Jeff-Aporta/DER/src/03-plugins/00-co
 import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/servicios.ts";
 import { archivosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
 import { baseDeDescarga, claveDeArchivo, expiracionDe, leerBinario, motivoRechazo, rutaDeCarpeta, urlFirmada } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/lu.ts";
-import { type AlmacenArchivos, type Archivo, type ArchivoPublico, type ArchivosConfig, type ArbolArchivos, type Carpeta, type DatosGuardar, MEGA, type PoliticaArchivos, ZArchivosConfig, ZMoverInput, ZSubirQuery } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
+import { type AlmacenArchivos, type Archivo, type ArchivoPublico, type ArchivosConfig, type ArbolArchivos, type Carpeta, type DatosGuardar, MEGA, type PoliticaArchivos, ZArchivosConfig, ZMoverInput, ZSubirQuery, MCP_ARCHIVOS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
 
@@ -48,6 +48,7 @@ function almacenDe(p: ServerPlugin): AlmacenArchivos {
 
 /** JSON del server de gestión de archivos: `archivosPlugin` + handlers, hooks y `ops`. */
 export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
+  mcp: MCP_ARCHIVOS,
   cfg: ZArchivosConfig,
   entities: {
     archivos: {

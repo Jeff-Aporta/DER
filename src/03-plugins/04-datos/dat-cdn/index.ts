@@ -29,7 +29,6 @@ export const cdnPlugin: PluginDef = {
   name: "cdn",
   singular: "cdn",
   plural: "cdn",
-  mcp: { entidades: [], procedimientos: ["archivo"] },
   irregularPaths: {
     archivo: {
       method: "GET",

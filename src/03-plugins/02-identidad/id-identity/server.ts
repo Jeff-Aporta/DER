@@ -26,7 +26,7 @@ import { b64urlDecode, generateEs256KeyPair, hashPassword, importEs256PrivateKey
 import { deviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/00-common/device.ts";
 import { identity } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 import { claimsDe, conCookie, setCookie, dispositivoDe, motivoDeLogin, esDispositivoNuevo, esViajeImposible, eventosDe, fallosDe, jtiDe, marcaDeTiempo, restanteDeBloqueo, resultadoDe, sesionRequerida, stateDe, tokenDeCabecera, tokenDeCookie, tocaRefrescar, vistasDeSesion, whereDeEventos } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/lu.ts";
-import { type AuditEventInfo, type AuditQuery, CREDENCIALES_INVALIDAS, type DeviceInfo, type FilaEvento, type FilaIntento, type FilaUsuario, type FilaSesion, type IdentityConfig, type IdentityState, type JwtClaims, type LoginResult, type SessionInfoView, TTL_JWKS_MS, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZPasswordChangeInput } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import { type AuditEventInfo, type AuditQuery, CREDENCIALES_INVALIDAS, type DeviceInfo, type FilaEvento, type FilaIntento, type FilaUsuario, type FilaSesion, type IdentityConfig, type IdentityState, type JwtClaims, type LoginResult, type SessionInfoView, TTL_JWKS_MS, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZPasswordChangeInput, MCP_IDENTIDAD } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 
@@ -156,6 +156,7 @@ async function viajeImposible(p: ServerPlugin, iusuario: string, dev: DeviceInfo
 
 /** JSON del server de identidad: `identity` + particularidades. */
 export const identityServer: ServerPluginDef = Obj.insert(identity, {
+  mcp: MCP_IDENTIDAD,
   cfg: ZIdentityConfig,
   entities: {
     usuarios: {

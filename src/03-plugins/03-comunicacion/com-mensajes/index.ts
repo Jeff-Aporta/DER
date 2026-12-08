@@ -33,8 +33,6 @@ export const mensajesPlugin: PluginDef = {
   name: "mensajes",
   singular: "mensaje",
   plural: "mensajes",
-  /** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): leer y crear (no editar ni borrar). */
-  mcp: { entidades: ["mensajes", "adjuntos"], acciones: ["listar", "ver", "crear"], procedimientos: ["publicar", "raices", "respuestas", "hilo", "registrarAdjunto"] },
   entities: {
     mensajes: {
       name: "@name.mensaje",

@@ -39,7 +39,6 @@ export const mcpPlugin: PluginDef = {
   name: "mcp",
   singular: "mcp",
   plural: "mcp",
-  mcp: { entidades: [], procedimientos: ["mcp", "mcpDePlugin", "catalogo", "oauth"] },
   rootPaths: {
     mcp: {
       method: "POST",

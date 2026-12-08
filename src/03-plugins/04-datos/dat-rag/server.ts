@@ -25,7 +25,7 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "
 import { ctrl, fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { ragPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
 import { buscar, indexar, listar, olvidar } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/lu.ts";
-import { type BusquedaRag, type ConfigRag, type ControladorRag, type DocumentoRag, type IndexadoRag, type ServicioEmbeddings, ZRagConfig } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
+import { type BusquedaRag, type ConfigRag, type ControladorRag, type DocumentoRag, type IndexadoRag, type ServicioEmbeddings, ZRagConfig, MCP_RAG } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
 
@@ -76,6 +76,7 @@ async function empresaDe(p: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): P
 
 /** JSON del server del índice de recuperación: indexar, buscar, listar y olvidar. */
 export const ragServer: ServerPluginDef = Obj.insert(ragPlugin, {
+  mcp: MCP_RAG,
   cfg: ZRagConfig,
   entities: {
     documentos: {
