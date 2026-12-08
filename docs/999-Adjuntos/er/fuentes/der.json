@@ -1222,6 +1222,18 @@
        "type": "varchar(40)"
       },
       {
+       "name": "flujo",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "paso",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "fhsla",
+       "type": "datetime"
+      },
+      {
        "name": "titulo",
        "type": "varchar(300)"
       },
@@ -1284,6 +1296,46 @@
       {
        "name": "iexterno",
        "type": "varchar(200)"
+      }
+     ]
+    },
+    {
+     "id": "tks.flujo",
+     "name": "tks/flujo",
+     "attributes": [
+      {
+       "name": "iempresa",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "flujo",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(160)"
+      },
+      {
+       "name": "descripcion",
+       "type": "text"
+      },
+      {
+       "name": "pasos",
+       "type": "json"
+      },
+      {
+       "name": "bactivo",
+       "type": "bool"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhact",
+       "type": "datetime"
       }
      ]
     },
@@ -1374,6 +1426,10 @@
       },
       {
        "name": "datos",
+       "type": "json"
+      },
+      {
+       "name": "adjuntos",
        "type": "json"
       },
       {
@@ -1497,89 +1553,6 @@
       },
       {
        "name": "fhmod",
-       "type": "datetime"
-      }
-     ]
-    },
-    {
-     "id": "reportes.reporte",
-     "name": "reportes/reporte",
-     "attributes": [
-      {
-       "name": "id",
-       "type": "varchar(40)",
-       "key": "PK"
-      },
-      {
-       "name": "iempresa",
-       "type": "varchar(40)"
-      },
-      {
-       "name": "origin",
-       "type": "varchar(80)"
-      },
-      {
-       "name": "idorigin",
-       "type": "varchar(120)"
-      },
-      {
-       "name": "ambito",
-       "type": "varchar(120)"
-      },
-      {
-       "name": "tipo",
-       "type": "varchar(40)"
-      },
-      {
-       "name": "motivo",
-       "type": "text"
-      },
-      {
-       "name": "correccion",
-       "type": "text"
-      },
-      {
-       "name": "severidad",
-       "type": "varchar(10)"
-      },
-      {
-       "name": "jcontexto",
-       "type": "json"
-      },
-      {
-       "name": "autor",
-       "type": "varchar(120)"
-      },
-      {
-       "name": "estado",
-       "type": "varchar"
-      },
-      {
-       "name": "atendido_por",
-       "type": "varchar(120)"
-      },
-      {
-       "name": "ftoma",
-       "type": "datetime"
-      },
-      {
-       "name": "javance",
-       "type": "json"
-      },
-      {
-       "name": "iaplicador",
-       "type": "varchar(120)"
-      },
-      {
-       "name": "resultado",
-       "type": "text"
-      },
-      {
-       "name": "fhcre",
-       "type": "datetime"
-      },
-      {
-       "name": "fhcierre",
        "type": "datetime"
       }
      ]
@@ -2224,44 +2197,39 @@
      "hue": 110
     },
     {
-     "id": "g_ops_reportes",
+     "id": "g_ops_penalizaciones",
      "name": "operación y soporte",
      "hue": 157
     },
     {
-     "id": "g_ops_penalizaciones",
-     "name": "operación y soporte",
-     "hue": 204
-    },
-    {
      "id": "g_dat_archivos",
      "name": "datos",
-     "hue": 251
+     "hue": 204
     },
     {
      "id": "g_dat_embeddings",
      "name": "datos",
-     "hue": 298
+     "hue": 251
     },
     {
      "id": "g_dat_cuturl",
      "name": "datos",
-     "hue": 345
+     "hue": 298
     },
     {
      "id": "g_dat_rag",
      "name": "datos",
-     "hue": 32
+     "hue": 345
     },
     {
      "id": "g_sis_apps",
      "name": "sistema",
-     "hue": 79
+     "hue": 32
     },
     {
      "id": "g_sis_voz",
      "name": "sistema",
-     "hue": 126
+     "hue": 79
     }
    ]
   }

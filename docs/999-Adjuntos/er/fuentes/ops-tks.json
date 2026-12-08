@@ -33,6 +33,18 @@
        "type": "varchar(40)"
       },
       {
+       "name": "flujo",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "paso",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "fhsla",
+       "type": "datetime"
+      },
+      {
        "name": "titulo",
        "type": "varchar(300)"
       },
@@ -95,6 +107,46 @@
       {
        "name": "iexterno",
        "type": "varchar(200)"
+      }
+     ]
+    },
+    {
+     "id": "tks.flujo",
+     "name": "tks/flujo",
+     "attributes": [
+      {
+       "name": "iempresa",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "flujo",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "nombre",
+       "type": "varchar(160)"
+      },
+      {
+       "name": "descripcion",
+       "type": "text"
+      },
+      {
+       "name": "pasos",
+       "type": "json"
+      },
+      {
+       "name": "bactivo",
+       "type": "bool"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      },
+      {
+       "name": "fhact",
+       "type": "datetime"
       }
      ]
     },
@@ -185,6 +237,10 @@
       },
       {
        "name": "datos",
+       "type": "json"
+      },
+      {
+       "name": "adjuntos",
        "type": "json"
       },
       {
