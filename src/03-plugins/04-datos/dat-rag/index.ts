@@ -31,12 +31,16 @@ const base = { exposed: false, administrable: false, security } as const;
 /** JSON transversal del índice de recuperación: los documentos y sus rutas. */
 export const ragPlugin: PluginDef = {
   name: "rag",
+  singular: "rag",
+  plural: "rag",
+  // @documento -> rag/documento (el documento, en singular)
+  alias: { documento: "@singular/documento" },
   mcp: { entidades: [], procedimientos: ["indexar", "buscar", "listar", "olvidar"] },
   entities: {
     documentos: {
-      name: "rag.documento",
-      singular: "rag/documento",
-      plural: "rag/documentos",
+      name: "@name.documento",
+      singular: "@singular/documento",
+      plural: "@plural/documentos",
       table: "dat_rag_documentos",
       ...base,
       schema: {
@@ -57,7 +61,7 @@ export const ragPlugin: PluginDef = {
   irregularPaths: {
     indexar: {
       method: "POST",
-      path: "rag/documento",
+      path: "@documento",
       security: "protected",
       zod: ZIndexarRag,
       returns: "json",
@@ -95,7 +99,7 @@ export const ragPlugin: PluginDef = {
     },
     olvidar: {
       method: "DELETE",
-      path: "rag/documento/{id}",
+      path: "@documento/{id}",
       security: "protected",
       returns: "json",
       ops: {

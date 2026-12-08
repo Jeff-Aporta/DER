@@ -13,10 +13,11 @@ import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { ClientController, clientRequest, errorMessage } from "@Jeff-Aporta/DER/src/02-controllers/client/controller.ts";
-import { findPath, pluginEntity, routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
+import { findPath, pluginEntity, registraPlugin, routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 
 /** Arma el lado cliente de un plugin JSON: controllers por entidad, `call()` de paths, token y `ops` como métodos. */
-export function createClient(def: PluginDef, config: ClientPluginConfig): ClientPlugin {
+export function createClient(defDef: PluginDef, config: ClientPluginConfig): ClientPlugin {
+  const def = defDef;
   let token: string | null = config.token ?? null;
   const entities = new Map<string, Entity<any>>();
   const headers = async (): Promise<HeadersInit> => {
@@ -65,10 +66,11 @@ export function createClient(def: PluginDef, config: ClientPluginConfig): Client
     },
   } as unknown as ClientPlugin;
   for (const [key, e] of Object.entries(def.entities ?? {})) {
-    const entity = pluginEntity(def.name, key, e);
+    const entity = pluginEntity(def, key, e);
     entities.set(key, entity);
     plugin.controllers[key] = new ClientController(entity, { baseUrl: config.baseUrl, headers, ...(config.fetch ? { fetch: config.fetch } : {}), ...(config.onFail ? { onFail: config.onFail } : {}) });
   }
+  registraPlugin(def, entities);
   const allPaths = [...Object.values(def.rootPaths ?? {}), ...Object.values(def.irregularPaths ?? {}), ...Object.values(def.entities ?? {}).flatMap((e) => Object.values(e.paths ?? {}))];
   for (const p of allPaths) for (const [name, fn] of Object.entries(p.ops ?? {})) plugin[name] = fn.bind(plugin);
   return plugin;

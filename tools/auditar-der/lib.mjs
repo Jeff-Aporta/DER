@@ -7,6 +7,7 @@
  * @module
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
+import { ambitoDe, resuelveEntity } from "../../src/02-controllers/alias.ts";
 import { join, relative } from "node:path";
 
 /** Extensiones que se auditan. */
@@ -345,6 +346,28 @@ export function entidadesDe(def) {
       table: ent && ent.table ? ent.table : "",
       columnas,
     });
+  }
+  return salida;
+}
+
+/**
+ * Las rutas de un plugin (su singular y su plural, y los de sus entidades) YA RESUELTAS: los tokens `@…`
+ * son texto plano (los alias son herméticos: se resuelven con el ámbito del propio plugin).
+ *
+ * @param {any} def la `PluginDef` del plugin
+ * @returns {{campo: string, valor: string, clave: string}[]}
+ */
+export function rutasDe(def) {
+  if (!def) return [];
+  const ambito = ambitoDe(def);
+  const salida = [
+    { campo: "singular", valor: ambito.singular, clave: "" },
+    { campo: "plural", valor: ambito.plural, clave: "" },
+  ];
+  for (const [clave, ent] of Object.entries(def.entities ?? {})) {
+    const r = resuelveEntity(ent, ambito);
+    if (r.singular) salida.push({ campo: "singular", valor: r.singular, clave });
+    if (r.plural) salida.push({ campo: "plural", valor: r.plural, clave });
   }
   return salida;
 }

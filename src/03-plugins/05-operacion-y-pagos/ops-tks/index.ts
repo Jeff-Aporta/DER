@@ -32,11 +32,15 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/t
 /** JSON transversal de tiquetes: la entidad `tks` (con su CRUD del core) y los procedimientos del tablero. */
 export const tksPlugin: PluginDef = {
   name: "tks",
+  singular: "tks",
+  plural: "tks",
+  // @tk -> tk/{id} (un tiquete, con su llave)
+  alias: { tk: "tk/{id}" },
   entities: {
     tks: {
-      name: "tks.tk",
+      name: "@name.tk",
       singular: "tk",
-      plural: "tks",
+      plural: "@plural",
       table: "ops_tks",
       exposed,
       administrable,
@@ -69,9 +73,9 @@ export const tksPlugin: PluginDef = {
       },
     },
     tipos: {
-      name: "tks.tipo",
-      singular: "tks/tipo",
-      plural: "tks/tipos",
+      name: "@name.tipo",
+      singular: "@singular/tipo",
+      plural: "@plural/tipos",
       table: "ops_tks_tipos",
       exposed: false,
       administrable: false,
@@ -92,9 +96,9 @@ export const tksPlugin: PluginDef = {
       },
     },
     eventos: {
-      name: "tks.evento",
-      singular: "tks/evento",
-      plural: "tks/eventos",
+      name: "@name.evento",
+      singular: "@singular/evento",
+      plural: "@plural/eventos",
       table: "ops_tks_eventos",
       exposed: false,
       administrable: false,
@@ -155,7 +159,7 @@ export const tksPlugin: PluginDef = {
     },
     historial: {
       method: "GET",
-      path: "tk/{id}/historial",
+      path: "@tk/historial",
       security: "protected",
       returns: "json",
       ops: {
@@ -167,7 +171,7 @@ export const tksPlugin: PluginDef = {
     },
     asignacion: {
       method: "POST",
-      path: "tk/{id}/asignacion",
+      path: "@tk/asignacion",
       security: "protected",
       zod: ZAsignar,
       returns: "json",
@@ -180,7 +184,7 @@ export const tksPlugin: PluginDef = {
     },
     adopcion: {
       method: "POST",
-      path: "tk/{id}/adopcion",
+      path: "@tk/adopcion",
       security: "protected",
       returns: "json",
       ops: {
@@ -192,7 +196,7 @@ export const tksPlugin: PluginDef = {
     },
     estado: {
       method: "POST",
-      path: "tk/{id}/estado",
+      path: "@tk/estado",
       security: "protected",
       zod: ZEstado,
       returns: "json",
@@ -205,7 +209,7 @@ export const tksPlugin: PluginDef = {
     },
     comentario: {
       method: "POST",
-      path: "tk/{id}/comentario",
+      path: "@tk/comentario",
       security: "protected",
       zod: ZComentar,
       returns: "json",

@@ -33,12 +33,14 @@ function aQuery(opciones: Record<string, unknown>): URLSearchParams {
 /** JSON transversal de gestión de archivos: carpetas y archivos, con sus paths de operación. */
 export const archivosPlugin: PluginDef = {
   name: "archivos",
+  singular: "archivos",
+  plural: "archivos",
   mcp: { entidades: ["carpetas", "archivos"], acciones: ["listar", "ver"] },
   entities: {
     carpetas: {
-      name: "archivos.carpeta",
-      singular: "archivos/carpeta",
-      plural: "archivos/carpetas",
+      name: "@name.carpeta",
+      singular: "@singular/carpeta",
+      plural: "@plural/carpetas",
       table: "dat_carpetas",
       exposed,
       administrable,
@@ -57,9 +59,9 @@ export const archivosPlugin: PluginDef = {
       },
     },
     archivos: {
-      name: "archivos.archivo",
+      name: "@name.archivo",
       singular: "archivo",
-      plural: "archivos",
+      plural: "@plural",
       table: "dat_archivos",
       exposed,
       administrable,

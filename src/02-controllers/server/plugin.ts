@@ -9,7 +9,8 @@
  */
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
-import { ENTITY_KEYS, pluginEntity, routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
+import { ENTITY_KEYS, pluginEntity, registraPlugin, routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
+import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/alias.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ExtraRoute, PathImpl, ServerControllerConfig, ServerEndpoint, ServerPath, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
@@ -41,6 +42,7 @@ function bound(p: ServerPath, plugin: ServerPlugin): PathImpl<any> {
 
 /** Arma el lado servidor de un plugin JSON: controllers por entidad, rutas de los paths, puertas enlazadas, `ops` y `seed()`. */
 export function createServer(def: ServerPluginDef, runtime: ServerPluginRuntime): ServerPlugin {
+  const ambito = ambitoDe(def);
   const raw = runtime.cfg ?? {};
   const parsed = def.cfg ? def.cfg.safeParse(raw) : { success: true as const, data: raw };
   if (!parsed.success) throw new Error(`Configuración de "${def.name}" inválida: ${zodMessage(parsed.error)}`);
@@ -65,7 +67,7 @@ export function createServer(def: ServerPluginDef, runtime: ServerPluginRuntime)
   } as ServerPlugin;
   const entities = new Map<string, Entity<any>>();
   for (const [key, e] of Object.entries(def.entities ?? {})) {
-    const entity = pluginEntity(def.name, key, e as never);
+    const entity = pluginEntity(def, key, e as never);
     entities.set(key, entity);
     const config: Record<string, unknown> = { db: runtime.db, plugin };
     for (const k of Object.keys(e)) if (!ENTITY_KEYS.has(k)) config[k] = (e as Record<string, unknown>)[k];
@@ -88,12 +90,15 @@ export function createServer(def: ServerPluginDef, runtime: ServerPluginRuntime)
     plugin.controllers[key] = ctrl;
     plugin.list.push(ctrl);
   }
-  for (const [name, p] of Object.entries(def.irregularPaths ?? {})) {
+  registraPlugin(def, entities);
+  const irregulares = resuelvePaths(def.irregularPaths, ambito) ?? {};
+  const deRaiz = resuelvePaths(def.rootPaths, ambito) ?? {};
+  for (const [name, p] of Object.entries(irregulares)) {
     if (!p.handler && !p.sse) throw new Error(`El path irregular "${name}" del plugin "${def.name}" no tiene handler ni sse en el server`);
     plugin.routes.push({ method: p.method, path: routePath(p), security: p.security, id: p.id ?? undefined, prefix: "none", ...bound(p, plugin) });
   }
   // Las rutas de RAÍZ: se montan en el origen, fuera del `basePath` del API (el MCP va en `/mcp`).
-  for (const [name, p] of Object.entries(def.rootPaths ?? {})) {
+  for (const [name, p] of Object.entries(deRaiz)) {
     if (!p.handler && !p.sse) throw new Error(`El path de raíz "${name}" del plugin "${def.name}" no tiene handler ni sse en el server`);
     plugin.rootRoutes.push({ method: p.method, path: routePath({ ...p, prefix: "none" }), security: p.security, id: p.id ?? undefined, prefix: "none", ...bound(p, plugin) });
   }
@@ -101,7 +106,7 @@ export function createServer(def: ServerPluginDef, runtime: ServerPluginRuntime)
   if (sec.extract) plugin.security.extract = sec.extract.bind(plugin);
   if (sec.protected) plugin.security.protected = sec.protected.bind(plugin);
   if (sec.permissions) plugin.security.permissions = sec.permissions.bind(plugin);
-  const allPaths = [...Object.values(def.rootPaths ?? {}), ...Object.values(def.irregularPaths ?? {}), ...Object.values(def.entities ?? {}).flatMap((e) => Object.values(e.paths ?? {}))];
+  const allPaths = [...Object.values(deRaiz), ...Object.values(irregulares), ...Object.values(def.entities ?? {}).flatMap((e) => Object.values(e.paths ?? {}))];
   for (const p of allPaths) for (const [name, fn] of Object.entries(p.ops ?? {})) plugin[name] = fn.bind(plugin);
   def.setup?.call(plugin);
   return plugin;

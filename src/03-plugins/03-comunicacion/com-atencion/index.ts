@@ -41,13 +41,15 @@ const base = { exposed: false, administrable: false, security } as const;
 /** JSON transversal de atención: siete entidades (no publicadas por CRUD) y sus rutas. */
 export const atencionPlugin: PluginDef = {
   name: "atencion",
+  singular: "atencion",
+  plural: "atencion",
   mcp: { entidades: [], procedimientos: ["capacidades", "chats", "mensajes", "enviar", "borradores", "resolver", "modo", "entrenamientos", "calificacion", "calificar"] },
   entities: {
     canales: {
       ...base,
-      name: "atencion.canal",
-      singular: "atencion/canal",
-      plural: "atencion/canales",
+      name: "@name.canal",
+      singular: "@singular/canal",
+      plural: "@plural/canales",
       table: "com_atencion_canales",
       schema: {
         columns: {
@@ -66,9 +68,9 @@ export const atencionPlugin: PluginDef = {
     },
     clientes: {
       ...base,
-      name: "atencion.cliente",
-      singular: "atencion/cliente",
-      plural: "atencion/clientes",
+      name: "@name.cliente",
+      singular: "@singular/cliente",
+      plural: "@plural/clientes",
       table: "com_atencion_clientes",
       schema: {
         columns: {
@@ -89,9 +91,9 @@ export const atencionPlugin: PluginDef = {
     },
     chats: {
       ...base,
-      name: "atencion.chat",
-      singular: "atencion/chat",
-      plural: "atencion/chats",
+      name: "@name.chat",
+      singular: "@singular/chat",
+      plural: "@plural/chats",
       table: "com_atencion_chats",
       schema: {
         columns: {
@@ -110,9 +112,9 @@ export const atencionPlugin: PluginDef = {
     },
     mensajes: {
       ...base,
-      name: "atencion.mensaje",
-      singular: "atencion/mensaje",
-      plural: "atencion/mensajes",
+      name: "@name.mensaje",
+      singular: "@singular/mensaje",
+      plural: "@plural/mensajes",
       table: "com_atencion_mensajes",
       schema: {
         columns: {
@@ -135,9 +137,9 @@ export const atencionPlugin: PluginDef = {
     },
     borradores: {
       ...base,
-      name: "atencion.borrador",
-      singular: "atencion/borrador",
-      plural: "atencion/borradores",
+      name: "@name.borrador",
+      singular: "@singular/borrador",
+      plural: "@plural/borradores",
       table: "com_atencion_borradores",
       schema: {
         columns: {
@@ -156,9 +158,9 @@ export const atencionPlugin: PluginDef = {
     },
     entrenamientos: {
       ...base,
-      name: "atencion.entrenamiento",
-      singular: "atencion/entrenamiento",
-      plural: "atencion/entrenamientos",
+      name: "@name.entrenamiento",
+      singular: "@singular/entrenamiento",
+      plural: "@plural/entrenamientos",
       table: "com_atencion_entrenamientos",
       schema: {
         columns: {
@@ -178,9 +180,9 @@ export const atencionPlugin: PluginDef = {
     },
     calificaciones: {
       ...base,
-      name: "atencion.calificacion",
-      singular: "atencion/calificacion",
-      plural: "atencion/calificaciones",
+      name: "@name.calificacion",
+      singular: "@singular/calificacion",
+      plural: "@plural/calificaciones",
       table: "com_atencion_calificaciones",
       schema: {
         columns: {

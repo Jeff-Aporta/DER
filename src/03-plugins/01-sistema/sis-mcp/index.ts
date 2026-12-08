@@ -37,6 +37,8 @@ let contador = 0;
 /** JSON transversal del MCP: la ruta del endpoint en la raiz del origen y las operaciones del cliente. */
 export const mcpPlugin: PluginDef = {
   name: "mcp",
+  singular: "mcp",
+  plural: "mcp",
   mcp: { entidades: [], procedimientos: ["mcp", "mcpDePlugin", "catalogo", "oauth"] },
   rootPaths: {
     mcp: {

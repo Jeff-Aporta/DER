@@ -28,12 +28,14 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/lu.ts";
 /** JSON transversal de roles: las dos tablas (sin CRUD publicado) y `GET roles/mios`. */
 export const rolesPlugin: PluginDef = {
   name: "roles",
+  singular: "roles",
+  plural: "roles",
   mcp: { entidades: ["globales", "apps"], acciones: ["listar", "ver"], procedimientos: ["mios"] },
   entities: {
     globales: {
-      name: "roles.global",
-      singular: "roles/global",
-      plural: "roles/globales",
+      name: "@name.global",
+      singular: "@singular/global",
+      plural: "@plural/globales",
       table: "id_roles_globales",
       exposed: false,
       administrable: false,
@@ -47,9 +49,9 @@ export const rolesPlugin: PluginDef = {
       },
     },
     apps: {
-      name: "roles.app",
-      singular: "roles/app",
-      plural: "roles/apps",
+      name: "@name.app",
+      singular: "@singular/app",
+      plural: "@plural/apps",
       table: "id_roles_app",
       exposed: false,
       administrable: false,

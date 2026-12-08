@@ -33,12 +33,14 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/lu.ts";
  */
 export const vozPlugin: PluginDef = {
   name: "voz",
+  singular: "voz",
+  plural: "voz",
   mcp: { entidades: ["voz_app"], procedimientos: ["config", "guardarConfig", "sintetizar", "voces"] },
   entities: {
     voz_app: {
-      name: "voz.app",
-      singular: "voz/app",
-      plural: "voz/apps",
+      name: "@name.app",
+      singular: "@singular/app",
+      plural: "@plural/apps",
       table: "sis_voz_app",
       exposed,
       administrable,

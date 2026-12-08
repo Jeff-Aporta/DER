@@ -35,12 +35,16 @@ const base = { exposed: false, administrable: false, security } as const;
 /** JSON transversal de permisos: las cuatro tablas (sin CRUD publicado) y los paths `permisos/...`. */
 export const permisosPlugin: PluginDef = {
   name: "permisos",
+  singular: "permisos",
+  plural: "permisos",
+  // @rol -> permisos/roles/{irol} (la ruta de un rol, con su llave)
+  alias: { rol: "@plural/roles/{irol}" },
   mcp: { entidades: ["roles", "acciones", "rolAccion", "usuariosRoles"], acciones: ["listar", "ver"], procedimientos: ["mios", "puede", "roles", "crearRol", "editarRol", "borrarRol", "matriz", "ponerMatriz", "acciones", "crearAccion", "rolesUsuario", "asignarRoles"] },
   entities: {
     roles: {
-      name: "permisos.rol",
-      singular: "permisos/rol",
-      plural: "permisos/roles",
+      name: "@name.rol",
+      singular: "@singular/rol",
+      plural: "@plural/roles",
       table: "id_roles",
       ...base,
       schema: {
@@ -61,9 +65,9 @@ export const permisosPlugin: PluginDef = {
       },
     },
     acciones: {
-      name: "permisos.accion",
-      singular: "permisos/accion",
-      plural: "permisos/acciones",
+      name: "@name.accion",
+      singular: "@singular/accion",
+      plural: "@plural/acciones",
       table: "id_acciones",
       ...base,
       schema: {
@@ -77,9 +81,9 @@ export const permisosPlugin: PluginDef = {
       },
     },
     rolAccion: {
-      name: "permisos.rolaccion",
-      singular: "permisos/celda",
-      plural: "permisos/celdas",
+      name: "@name.rolaccion",
+      singular: "@singular/celda",
+      plural: "@plural/celdas",
       table: "id_matriz",
       ...base,
       schema: {
@@ -92,9 +96,9 @@ export const permisosPlugin: PluginDef = {
       },
     },
     usuariosRoles: {
-      name: "permisos.usuariorol",
-      singular: "permisos/asignacion",
-      plural: "permisos/asignaciones",
+      name: "@name.usuariorol",
+      singular: "@singular/asignacion",
+      plural: "@plural/asignaciones",
       table: "id_asignaciones",
       ...base,
       schema: {
@@ -165,7 +169,7 @@ export const permisosPlugin: PluginDef = {
     },
     editarRol: {
       method: "PUT",
-      path: "permisos/roles/{irol}",
+      path: "@rol",
       security: "protected",
       zod: ZEditarRol,
       returns: "json",
@@ -178,7 +182,7 @@ export const permisosPlugin: PluginDef = {
     },
     borrarRol: {
       method: "DELETE",
-      path: "permisos/roles/{irol}",
+      path: "@rol",
       security: "protected",
       returns: "json",
       ops: {
@@ -190,7 +194,7 @@ export const permisosPlugin: PluginDef = {
     },
     matriz: {
       method: "GET",
-      path: "permisos/roles/{irol}/matriz",
+      path: "@rol/matriz",
       security: "protected",
       returns: "json",
       ops: {
@@ -202,7 +206,7 @@ export const permisosPlugin: PluginDef = {
     },
     ponerMatriz: {
       method: "PUT",
-      path: "permisos/roles/{irol}/matriz",
+      path: "@rol/matriz",
       security: "protected",
       zod: ZPonerMatriz,
       returns: "json",

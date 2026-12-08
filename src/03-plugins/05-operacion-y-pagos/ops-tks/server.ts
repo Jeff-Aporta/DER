@@ -27,10 +27,11 @@ import { Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { QuerySpec } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { findController } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
-import type { ComputedSql, ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { ComputedHelpers, ComputedSql, ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
-import { type AsignarInput, type ClasificarInput, type ComentarInput, type DetalleTk, type EstadoChatInput, type EstadoInput, type EventoTk, MCP_TKS, type PaginaTks, SQL_CALIFICACION_TK, SQL_MENSAJES_TK, type Tk, type TkCambio, type TkInput, type TipoTkFila, type TipoTkInput, type VerbosTks, ZAsignar, ZClasificar, ZComentar, ZEstado, ZEstadoChat, ZTksConfig, ZTkCambio, ZTkInput, ZTipoCatalogoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import { calificacionDeTk, mensajesDeTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/computed.ts";
+import { type AsignarInput, type ClasificarInput, type ComentarInput, type DetalleTk, type EstadoChatInput, type EstadoInput, type EventoTk, MCP_TKS, type PaginaTks, type Tk, type TkCambio, type TkInput, type TipoTkFila, type TipoTkInput, type VerbosTks, ZAsignar, ZClasificar, ZComentar, ZEstado, ZEstadoChat, ZTksConfig, ZTkCambio, ZTkInput, ZTipoCatalogoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 import { adoptarTique, archivarTique, asignarTique, cambiarEstadoTique, cambiarTique, catalogoDeTipos, clasificarTique, comentarTique, crearTique, definirTipo, detalleDeTique, estadoDesdeChat, listarTiques, tiquesDeChat, tiquesVisibles, validarContraTipo } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/tablero.ts";
 import { clavesDeTks, contextoTks, empresaDeTks, fuenteTks } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/servidor.ts";
 import { configDe, filtrosDesdeQuery, normalizaEstado, normalizaTipo, perfilDeTks, reglaDeCierre } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/normas.ts";
@@ -229,9 +230,9 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
     const ct = this.controllers["tks"]!;
     const computed: Record<string, ComputedSql> = { ...(ct.config.computed ?? {}) };
     const mensajes = findController("mensajes");
-    if (mensajes && mensajes.db === ct.db) computed["qtotalmensajes"] = SQL_MENSAJES_TK(mensajes.entity.table);
+    if (mensajes && mensajes.db === ct.db) computed["qtotalmensajes"] = (h: ComputedHelpers) => mensajesDeTk(h, mensajes.table);
     const calificaciones = findController("calificaciones");
-    if (calificaciones && calificaciones.db === ct.db) computed["qcalificacion"] = SQL_CALIFICACION_TK(calificaciones.entity.table);
+    if (calificaciones && calificaciones.db === ct.db) computed["qcalificacion"] = (h: ComputedHelpers) => calificacionDeTk(h, calificaciones.table);
     ct.config.computed = computed;
     for (const c of this.list) {
       await c.seed();

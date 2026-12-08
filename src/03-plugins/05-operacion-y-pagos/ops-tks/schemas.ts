@@ -167,11 +167,8 @@ export type FuenteTks = { ahora(): string; consultarTks(consulta: ConsultaTks): 
 /** Configuracion por defecto si el consumidor no declaro otra. */
 export const CFG_DEFECTO_TK: TksConfig = { estados: [...ESTADOS_TK], estadosCierran: [...ESTADOS_CIERRE_TK], transiciones: {}, permitirFinalizadoManual: true, tipoPorDefecto: TIPO_TK_POR_DEFECTO, prioridadPorDefecto: "MEDIA", tipos: [], registrarEnErrores: true };
 
-/** Metrica: cuantos mensajes tiene el tk (cuenta los del espacio `tks` con su id como referencia). */
-export const SQL_MENSAJES_TK = (tabla: string): string => `(select count(*) from ${tabla} m where m.tdespacio = 'tks' and m.iref = {id})`;
-
-/** Metrica: la calificacion promedio del tk (nulo si nadie lo ha calificado). */
-export const SQL_CALIFICACION_TK = (tabla: string): string => `(select avg(c.valor) from ${tabla} c where c.tdespacio = 'tks' and c.iref = {id})`;
+/** El espacio (tabla de mensajes) donde viven los mensajes de los tiquetes: un PARAMETRO, nunca un literal en el SQL. */
+export const ESPACIO_TKS = "tks";
 
 /** Lo que el plugin publica por MCP: sus entidades (con su CRUD) y sus procedimientos (los del tablero). */
 export const MCP_TKS: McpPluginDef = { entidades: ["tks", "tipos", "eventos"], acciones: ["listar", "ver", "crear", "editar", "borrar"], procedimientos: ["mis", "catalogo", "tipo", "historial", "asignacion", "adopcion", "estado", "comentario", "chat", "clasificar"] };

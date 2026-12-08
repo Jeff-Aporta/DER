@@ -24,6 +24,7 @@ import * as dUnicidad from "./detector-unicidad-nombres.mjs";
 import * as dMcp from "./detector-mcp-faltante.mjs";
 import * as dConstantes from "./detector-constantes-fuera-de-schemas.mjs";
 import * as dEstructura from "./detector-estructura-plugin.mjs";
+import * as dSqlCrudo from "./detector-sql-crudo.mjs";
 
 /** Los detectores, en el orden del informe. */
 export const DETECTORES = [
@@ -37,6 +38,7 @@ export const DETECTORES = [
   dMcp,
   dConstantes,
   dEstructura,
+  dSqlCrudo,
 ];
 
 /**

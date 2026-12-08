@@ -19,6 +19,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
+import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/alias.ts";
 import { pluginEntity } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import type { IrregularPath, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
@@ -151,7 +152,7 @@ export interface EntidadPlugin {
 export async function defDe(carpeta: string): Promise<readonly [def: PluginDef, crudas: Entity<any>[]] | null> {
   const mod = await import(new URL(`../src/03-plugins/${rutaPlugin(carpeta)}/index.ts`, import.meta.url).href);
   const def = defDelModulo(mod as Record<string, unknown>, aliasDe(carpeta));
-  const crudas: Entity<any>[] = Object.entries(def.entities ?? {}).map(([clave, e]) => pluginEntity(def.name, clave, e as never));
+  const crudas: Entity<any>[] = Object.entries(def.entities ?? {}).map(([clave, e]) => pluginEntity(def, clave, e as never));
   registry.clear();
   return [def, crudas];
 }
@@ -248,8 +249,9 @@ export function hojaDe(
       l.push(`| DELETE | /${e.singular}/:pk | borrar |`);
     }
   }
-  for (const [nombre, p] of Object.entries(def.irregularPaths ?? {})) l.push(`| ${p.method} | \`${rutaDe(p)}\` | \`${nombre}\` |`);
-  for (const [nombre, p] of Object.entries(def.rootPaths ?? {})) l.push(`| ${p.method} | \`${rutaDe(p)}\` (raiz) | \`${nombre}\` |`);
+  const ambito = ambitoDe(def);
+  for (const [nombre, p] of Object.entries(resuelvePaths(def.irregularPaths, ambito) ?? {})) l.push(`| ${p.method} | \`${rutaDe(p)}\` | \`${nombre}\` |`);
+  for (const [nombre, p] of Object.entries(resuelvePaths(def.rootPaths, ambito) ?? {})) l.push(`| ${p.method} | \`${rutaDe(p)}\` (raiz) | \`${nombre}\` |`);
   l.push("");
   l.push("## Configuración");
   l.push("");

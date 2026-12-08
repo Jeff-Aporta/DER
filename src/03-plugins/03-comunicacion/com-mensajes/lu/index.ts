@@ -1,12 +1,16 @@
 /**
- * lu.ts (plugin de mensajes) — la LÓGICA del hilo: las reglas del mensaje y las operaciones de negocio sobre la
+ * lu/ (plugin de mensajes) — la LÓGICA del hilo: las reglas del mensaje y las operaciones de negocio sobre la
  * fuente de datos que el server cablea. Sin SQL ni HTTP: el server arma la fuente (su controller) y aquí se decide.
+ *
+ * `index.ts` es el barrel de la lógica que comparten el cliente y el server; `metricas.ts` es la parte de SOLO
+ * server (la columna virtual), y por eso no se exporta desde aquí.
  *
  * - El índice: `0`, `1`… en el primer nivel; la respuesta a `10` es `10.0`, `10.1`… (la lógica del índice ya vive en
  *   `00-common/social.ts`: aquí no se reimplementa, se usa).
  * - El historial: `jcontenido` guarda las versiones; la última es la vigente y lo anterior nunca se pierde.
  * - La paginación: por NIVELES (raíces, luego las respuestas de cada mensaje), nunca el árbol entero.
  *
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md
  */

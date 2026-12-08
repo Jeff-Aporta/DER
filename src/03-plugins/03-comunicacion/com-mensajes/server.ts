@@ -24,12 +24,13 @@ import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/serve
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ahora, fila, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { type Adjunto, type AdjuntoInput, type ConsultaMensajes, type EditarMensajeInput, type FuenteMensajes, type LlaveMensaje, type Mensaje, type MensajeNodo, type OpcionesPagina, type PaginaMensajes, type PublicarMensajeInput, type VerbosMensajes, SQL_RESPUESTAS, ZAdjuntoInput, ZEditarMensaje, ZPublicarMensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
-import { editarMensaje, hiloDeMensajes, historialDe, mensajeDeHilo, nivelDelHilo, publicarMensaje, retirarMensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/lu.ts";
+import { type Adjunto, type AdjuntoInput, type ConsultaMensajes, type EditarMensajeInput, type FuenteMensajes, type LlaveMensaje, type Mensaje, type MensajeNodo, type OpcionesPagina, type PaginaMensajes, type PublicarMensajeInput, type VerbosMensajes, ZAdjuntoInput, ZEditarMensaje, ZPublicarMensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
+import { editarMensaje, hiloDeMensajes, historialDe, mensajeDeHilo, nivelDelHilo, publicarMensaje, retirarMensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/lu/index.ts";
+import { respuestasDeMensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/lu/metricas.ts";
 import { mensajesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/index.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/lu.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/lu/index.ts";
 
 /**
  * La fuente de datos de la lógica del hilo: el controller de la entidad `mensajes` (el server habla SQL; `lu.ts`
@@ -89,7 +90,7 @@ export const mensajesServer: ServerPluginDef = Obj.insert(mensajesPlugin, {
           return guardado as Mensaje | null;
         },
       },
-      computed: { qtotalrespuestas: SQL_RESPUESTAS },
+      computed: { qtotalrespuestas: respuestasDeMensaje },
       indexes: [{ columns: ["tdespacio", "iref"], name: "ix_com_mensajes_hilo" }],
       paths: {
         publicar: {

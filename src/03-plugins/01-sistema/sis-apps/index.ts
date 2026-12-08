@@ -29,12 +29,14 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/lu.ts";
 /** JSON transversal de apps: la entidad de las instancias de negocio y sus rutas (publica, lista, alta y cambio). */
 export const appsPlugin: PluginDef = {
   name: "apps",
+  singular: "app",
+  plural: "apps",
   mcp: { entidades: ["apps"], acciones: ["listar", "ver"], procedimientos: ["listarApps", "crearApp", "cambiarApp"] },
   entities: {
     apps: {
-      name: "apps.app",
-      singular: "app",
-      plural: "apps",
+      name: "@name.app",
+      singular: "@singular",
+      plural: "@plural",
       table: "sis_apps",
       exposed: false,
       administrable: false,

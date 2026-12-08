@@ -26,12 +26,14 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/lu
 /** JSON transversal de reacciones: la entidad `reacciones` (CRUD) y los paths `reaccionar`, `resumen` y `votantes`. */
 export const reaccionesPlugin: PluginDef = {
   name: "reacciones",
+  singular: "reaccion",
+  plural: "reacciones",
   mcp: { entidades: ["reacciones"], acciones: ["listar", "ver", "crear", "editar", "borrar"], procedimientos: ["reaccionar", "resumen", "votantes"] },
   entities: {
     reacciones: {
-      name: "reacciones.reaccion",
-      singular: "reaccion",
-      plural: "reacciones",
+      name: "@name.reaccion",
+      singular: "@singular",
+      plural: "@plural",
       table: "com_reacciones",
       exposed,
       administrable,

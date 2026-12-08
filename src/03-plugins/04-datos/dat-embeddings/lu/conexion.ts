@@ -54,7 +54,7 @@ export function montarDbEmbeddings(p: ServerPlugin): Database {
   for (const clave of CLAVES_EMBEDDINGS) {
     const e = p.def.entities?.[clave];
     if (!e) continue;
-    const entity = pluginEntity(p.def.name, clave, e as unknown as PluginEntity);
+    const entity = pluginEntity(p.def, clave, e as unknown as PluginEntity);
     const config: Record<string, unknown> = { db };
     for (const k of Object.keys(e)) if (!ENTITY_KEYS.has(k)) config[k] = (e as Record<string, unknown>)[k];
     nuevos.set(clave, new ServerController(entity, config as unknown as ServerControllerConfig<any>));

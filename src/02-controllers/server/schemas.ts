@@ -6,7 +6,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
-import type { ColumnDefinitionBuilder, Dialect, Kysely, RawBuilder } from "kysely";
+import type { ColumnDefinitionBuilder, Dialect, Kysely, RawBuilder, SelectQueryBuilder } from "kysely";
 import type { z } from "zod";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import type { AccionDeclarada, Action, AuthDecision, BaseCtx, Capacidad, McpPluginDef, Proveedores, ColumnDef, ControllerOptions, EndpointDef, ExposedName, HttpMethod, Include, IrregularPath, OrderBy, PermissionContext, PluginDef, PluginEntity, RouteSecurity, SecurityDef, SecurityHooks, SessionInfo, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
@@ -37,8 +37,13 @@ export type Engine = { name: EngineName; returning: ReturningMode; ifNotExists: 
 
 /** `exec` = la conexión o la transacción en curso; `state` = bolsa del request (`session`, `permiso`, `route`, `can`...). `body` = la entrada ya leída (la saneará quien la reporte). */
 export type ServerCtx = BaseCtx & { request?: Request; exec: Kysely<any>; inTransaction?: boolean; state: Record<string, unknown>; body?: unknown };
-/** `table`: la tabla real de la entidad (puede venir renombrada con `Obj.insert`); en los textos, `{#tabla}`. */
-type ComputedHelpers = { col(field: string): Raw; alias: string; engine: Engine; table: string };
+/**
+ * Los helpers de una columna calculada: `col` (una columna PROPIA, con el caso del motor), `alias` (el alias de la tabla
+ * en la consulta), `engine`, `table` (la tabla real de la entidad, con el caso del motor) y, para las subconsultas: `db`/`kysely` (el
+ * constructor de consultas), `ref` (una columna de otra tabla, calificada y con el caso del motor; el propio alias de la fila no se cambia) y `sub` (una
+ * subconsulta sobre otra tabla).
+ */
+export type ComputedHelpers = { col(field: string): Raw; alias: string; engine: Engine; table: string; db: Database; kysely: Kysely<any>; ref(calificador: string, campo: string): Raw; sub(tabla: string): SelectQueryBuilder<any, any, any>; concatTexto(columna: Raw, sufijo: string): Raw };
 /** SQL quemado para columnas virtuales: string con `{campo}`, `{ pg, sqlite, mysql, mssql }` por motor, o función con helpers. */
 export type ComputedSql = string | Partial<Record<EngineName, string>> | ((h: ComputedHelpers) => Raw | string);
 type SseHandler<Ctl> = (this: Ctl, arg: any, send: (text: string) => void, ctx: ServerCtx) => Promise<void> | void;

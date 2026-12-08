@@ -48,7 +48,7 @@ export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
 - `ops` de un path son funciones con `this` = el plugin armado; quedan como métodos (`auth.login(...)`). Pueden ser de cliente (en `index.ts`) o de server (en `server.ts`).
 - **MCP**: todo plugin lo expone (la propiedad `mcp` de su `PluginDef`, en el `index.ts`); el consumidor lo apaga con `mcp: false`. Ver skill `mcp.md`.
 - Lo transversal de la entidad va a la `Entity`; lo demás (`hidden`, `actions`, `expose`, `sse`, handlers) a la config del `ServerController`.
-- **Las banderas** (`exposed`, `administrable`, `security`, `pks`, `pk`, `unique`, `autoincrement`, `virtual`, `listar`, `requerido`, `cors`, `exposeErrors`, `mayus`, `sse`) son constantes `true` (y `autoIndexes`, `itemHooksOnLists`, constantes `false` que apagan su defecto) de
+- **Las banderas** (`exposed`, `administrable`, `security`, `pks`, `pk`, `unique`, `autoincrement`, `virtual`, `listar`, `nonNullable`, `cors`, `exposeErrors`, `mayus`, `sse`) son constantes `true` (y `autoIndexes`, `itemHooksOnLists`, constantes `false` que apagan su defecto) de
   `src/00-common/banderas.ts`, importadas por su nombre y usadas con la propiedad abreviada (`{ type: "string", pk, listar }`).
 - **El listado lo marca cada columna** con `listar` (no hay `listColumns`): el orden es el de declaración de las columnas
   marcadas; con `orden` (posición en la lista, desde 1) una columna se mueve de sitio. Sin ninguna columna marcada se
@@ -63,6 +63,41 @@ export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
   (`publicar`, `calificar`, `resumen`…). Ejemplo: el `tks` no repite el alta — el `POST tk` del core ya pone los
   defaults con su `prePost`.
 
+
+
+## Las rutas: alias `@` y espacio de nombres
+
+El `PluginDef` declara su **espacio de nombres** (`singular` y `plural` de raíz) y sus **alias** de ruta. Las rutas se
+escriben con TOKENS `@…` que se resuelven **dentro del plugin** (herméticos: un plugin nunca ve los alias de otro).
+
+```ts
+export const ragPlugin: PluginDef = {
+  name: "rag",
+  singular: "rag",          // el espacio de nombres del plugin
+  plural: "rag",
+  // @documento -> rag/documento (el documento, en singular)
+  alias: { documento: "@singular/documento" },
+  entities: {
+    documentos: {
+      name: "@name.documento",     // -> "rag.documento"
+      singular: "@singular/documento",
+      plural: "@plural/documentos",
+      ...
+    },
+  },
+  irregularPaths: {
+    indexar: { method: "POST", path: "@documento" },   // -> "rag/documento"
+  },
+};
+```
+
+- **Tokens reservados**: `@name` (el nombre del plugin), `@singular` y `@plural` (su espacio de nombres).
+- **Alias con nombre**: `@<clave>`, el que declare el plugin en `alias` (su valor puede traer tokens: `"@plural/roles/{irol}"`).
+  Cada alias lleva **encima un comentario con la ruta ya resuelta** (`// @rol -> permisos/roles/{irol}`).
+- **Las rutas son palabras**: el singular y el plural NO llevan `_` ni `-` (`permisos/rol`, no `permisos_rol`).
+- **La unicidad es del repo**: el singular y el plural son ÚNICOS entre plugins; al registrar uno que repite el de otro,
+  el registro **aborta** (el error nombra a los dos plugins y a la ruta). Lo vigilan los detectores `unicidad-nombres` y
+  `snake-kebab` (tools/auditar-der/) y la prueba `tests/plugins/alias.test.ts`.
 
 ## Armar
 

@@ -19,6 +19,7 @@ import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 class Registry {
   readonly #entities = new Map<string, Entity<any>>();
   readonly #pojos = new Map<string, PojoClass<any>>();
+  readonly #rutasPlugin = new Map<string, string>();
   readonly #security: SecurityHooks = {};
   /** Sesión actual (singleton). `null` = anónimo. */
   session: SessionInfo | null = null;
@@ -37,6 +38,22 @@ class Registry {
   /** Registra un POJO bajo un nombre (para `target: "nombre"` sin entidad). */
   registerPojo(name: string, cls: PojoClass<any>): void {
     this.#pojos.set(name, cls);
+  }
+
+  /**
+   * Registra una RUTA de un plugin (su singular, su plural o los de sus entidades). Dos plugins NO pueden servir la
+   * misma ruta: el segundo que llega aborta (el error nombra a los dos). El mismo plugin puede repetirla (registro
+   * idempotente: el client y el server del mismo plugin se registered en el mismo proceso).
+   */
+  registraRutaPlugin(ruta: string, plugin: string): void {
+    const previa = this.#rutasPlugin.get(ruta);
+    if (previa !== undefined && previa !== plugin) throw new Error(`Los plugins "${previa}" y "${plugin}" comparten la ruta "${ruta}"`);
+    this.#rutasPlugin.set(ruta, plugin);
+  }
+
+  /** Las rutas de plugins registradas (ruta → plugin). */
+  rutasPlugin(): Record<string, string> {
+    return Object.fromEntries(this.#rutasPlugin);
   }
 
   /** ¿Hay una entidad registrada con ese plural? */
@@ -112,6 +129,7 @@ class Registry {
   clear(): void {
     this.#entities.clear();
     this.#pojos.clear();
+    this.#rutasPlugin.clear();
     this.secure(null);
     this.session = null;
   }

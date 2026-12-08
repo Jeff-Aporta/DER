@@ -41,12 +41,14 @@ const base = { exposed: false, administrable: false, security } as const;
 /** JSON transversal de notificaciones: las entidades `notificaciones`, `lecturas` y `suscripciones` y sus paths. */
 export const notificacionesPlugin: PluginDef = {
   name: "notificaciones",
+  singular: "notificacion",
+  plural: "notificaciones",
   mcp: { entidades: ["notificaciones", "lecturas", "suscripciones", "avisos", "preferencias"], acciones: [], procedimientos: ["bandeja", "leer", "notificar", "suscribir", "desuscribir", "avisos", "contadorAvisos", "resumenAvisos", "leerAvisos", "leerTodasAvisos", "crearAviso", "preferencias", "guardarPreferencia", "borrarPreferencia"] },
   entities: {
     notificaciones: {
-      name: "notificaciones.notificacion",
-      singular: "notificacion",
-      plural: "notificaciones",
+      name: "@name.notificacion",
+      singular: "@singular",
+      plural: "@plural",
       table: "com_notificaciones",
       ...base,
       schema: {
@@ -67,7 +69,7 @@ export const notificacionesPlugin: PluginDef = {
       },
     },
     lecturas: {
-      name: "notificaciones.lectura",
+      name: "@name.lectura",
       singular: "lectura",
       plural: "lecturas",
       table: "com_lecturas",
@@ -81,7 +83,7 @@ export const notificacionesPlugin: PluginDef = {
       },
     },
     suscripciones: {
-      name: "notificaciones.suscripcion",
+      name: "@name.suscripcion",
       singular: "suscripcion",
       plural: "suscripciones",
       table: "com_suscripciones",
@@ -101,7 +103,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     /** La campana: una fila por aviso de un usuario (lo ve sólo él). */
     avisos: {
-      name: "notificaciones.aviso",
+      name: "@name.aviso",
       singular: "aviso",
       plural: "avisos",
       table: "com_avisos",
@@ -128,7 +130,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     /** Las preferencias de notificación de un usuario, por canal (la configuración de su campana). */
     preferencias: {
-      name: "notificaciones.preferencia",
+      name: "@name.preferencia",
       singular: "preferencia",
       plural: "preferencias",
       table: "com_preferencias",

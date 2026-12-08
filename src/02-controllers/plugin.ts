@@ -6,6 +6,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md
  */
 import { defineEntity, type Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
+import { ambitoDe, resuelveEntity, resuelveTokens } from "@Jeff-Aporta/DER/src/02-controllers/alias.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { EntityDef, IrregularPath, PluginDef, PluginEntity } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
@@ -26,19 +27,36 @@ function pathDef(p: IrregularPath): IrregularPath {
 }
 
 /** Entidad registrada de la clave `key` del plugin: la reusa si ya existe con ese plural (mismo nombre); si no, la define. */
-export function pluginEntity(pluginName: string, key: string, e: PluginEntity): Entity<any> {
-  const name = e.name ?? `${pluginName}.${key}`;
+export function pluginEntity(pluginDef: PluginDef, key: string, e: PluginEntity): Entity<any> {
+  const pluginName = pluginDef.name;
+  const entidad = resuelveEntity(e, ambitoDe(pluginDef));
+  const name = entidad.name ?? `${pluginName}.${key}`;
   const def: Record<string, unknown> = { name };
-  for (const k of Object.keys(e)) if (ENTITY_KEYS.has(k)) def[k] = (e as Record<string, unknown>)[k];
-  if (e.endpoints) def["endpoints"] = Object.fromEntries(Object.entries(e.endpoints).map(([n, ep]) => [n, { method: ep.method, scope: ep.scope, ...(ep.returns ? { returns: ep.returns } : {}), ...(ep.path ? { path: ep.path } : {}), ...(ep.pre ? { pre: ep.pre } : {}) }]));
-  if (e.paths) def["paths"] = Object.fromEntries(Object.entries(e.paths).map(([n, p]) => [n, pathDef(p)]));
-  const pluralSuffix = e.pluralSuffix ?? (e.singular === e.plural ? "s" : undefined);
-  const pluralKey = [e.plural, pluralSuffix].filter(Boolean).join("/");
+  for (const k of Object.keys(entidad)) if (ENTITY_KEYS.has(k)) def[k] = (entidad as Record<string, unknown>)[k];
+  if (entidad.endpoints) def["endpoints"] = Object.fromEntries(Object.entries(entidad.endpoints).map(([n, ep]) => [n, { method: ep.method, scope: ep.scope, ...(ep.returns ? { returns: ep.returns } : {}), ...(ep.path ? { path: ep.path } : {}), ...(ep.pre ? { pre: ep.pre } : {}) }]));
+  if (entidad.paths) def["paths"] = Object.fromEntries(Object.entries(entidad.paths).map(([n, p]) => [n, pathDef(p)]));
+  const pluralSuffix = entidad.pluralSuffix ?? (entidad.singular === entidad.plural ? "s" : undefined);
+  const pluralKey = [entidad.plural, pluralSuffix].filter(Boolean).join("/");
   if (registry.has(pluralKey)) {
     const existing = registry.entity(pluralKey);
     if (existing.name === name) return existing;
   }
   return defineEntity(def as EntityDef<any> & { schema: never });
+}
+
+/**
+ * Registra las rutas del plugin (su singular y su plural, y los de sus entidades): DOS PLUGINS NO PUEDEN servir la
+ * misma ruta. El segundo que llega aborta con el error (nombra a los dos plugins y a la ruta).
+ */
+export function registraPlugin(def: PluginDef, entidades: Map<string, Entity<any>>): void {
+  const ambito = ambitoDe(def);
+  const anota = (ruta: string) => registry.registraRutaPlugin(ruta, def.name);
+  anota(ambito.singular);
+  anota(ambito.plural);
+  for (const e of entidades.values()) {
+    anota(e.singularPath.join("/"));
+    anota(e.pluralPath.join("/"));
+  }
 }
 
 /** Ruta (sin basePath) de un path: con entidad cuelga de su `plural` (default) o `singular` (y con `pks` lleva `{pk}`); sin entidad (`irregularPaths`) va tal cual. */
@@ -53,15 +71,16 @@ export function routePath(r: IrregularPath, entity?: Entity<any>): string {
 
 /** Path por nombre: primero las rutas de RAÍZ del plugin, luego los irregulares y luego los `paths` de cada entidad (devuelve la entidad dueña si la hay). */
 export function findPath(def: PluginDef, name: string, entities: Map<string, Entity<any>>): { path: IrregularPath; entity?: Entity<any> } | null {
+  const ambito = ambitoDe(def);
   const raiz = def.rootPaths?.[name];
-  if (raiz) return { path: raiz };
+  if (raiz) return { path: { ...raiz, path: resuelveTokens(ambito, raiz.path) } };
   const irregular = def.irregularPaths?.[name];
-  if (irregular) return { path: irregular };
+  if (irregular) return { path: { ...irregular, path: resuelveTokens(ambito, irregular.path) } };
   for (const [key, e] of Object.entries(def.entities ?? {})) {
     const p = e.paths?.[name];
     const entity = entities.get(key);
-    if (p && entity) return { path: p, entity };
-    if (p) return { path: p };
+    if (p && entity) return { path: { ...p, path: resuelveTokens(ambito, p.path) }, entity };
+    if (p) return { path: { ...p, path: resuelveTokens(ambito, p.path) } };
   }
   return null;
 }

@@ -29,12 +29,14 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificacione
 /** JSON transversal de calificaciones: la entidad `calificaciones` (CRUD) y el path `calificar`. */
 export const calificacionesPlugin: PluginDef = {
   name: "calificaciones",
+  singular: "calificacion",
+  plural: "calificaciones",
   mcp: { entidades: ["calificaciones"], acciones: ["listar", "ver", "crear", "editar", "borrar"], procedimientos: ["calificar"] },
   entities: {
     calificaciones: {
-      name: "calificaciones.calificacion",
-      singular: "calificacion",
-      plural: "calificaciones",
+      name: "@name.calificacion",
+      singular: "@singular",
+      plural: "@plural",
       table: "com_calificaciones",
       exposed,
       administrable,

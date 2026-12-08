@@ -18,11 +18,13 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penaliza
 /** JSON transversal de penalizaciones: una entidad de solo lectura. */
 export const penalizacionesPlugin: PluginDef = {
   name: "penalizaciones",
+  singular: "penalizacion",
+  plural: "penalizaciones",
   entities: {
     penalizaciones: {
-      name: "penalizaciones.penalizacion",
-      singular: "penalizacion",
-      plural: "penalizaciones",
+      name: "@name.penalizacion",
+      singular: "@singular",
+      plural: "@plural",
       table: "ops_penalizaciones",
       exposed,
       administrable: false,

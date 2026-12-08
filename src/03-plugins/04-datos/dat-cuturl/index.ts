@@ -34,12 +34,14 @@ const base = { exposed: false, administrable: false, security } as const;
 /** JSON transversal del acortador: la tabla de las URLs cortas y sus rutas. */
 export const cuturlPlugin: PluginDef = {
   name: "cuturl",
+  singular: "cuturl",
+  plural: "cuturls",
   mcp: { entidades: [], procedimientos: ["crear", "resolver", "anular", "anularVarios", "listar"] },
   entities: {
     urls: {
-      name: "cuturl.urlcorta",
-      singular: "cuturl",
-      plural: "cuturls",
+      name: "@name.urlcorta",
+      singular: "@singular",
+      plural: "@plural",
       table: "dat_urls",
       ...base,
       schema: {

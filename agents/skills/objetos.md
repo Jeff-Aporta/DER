@@ -19,13 +19,16 @@ import { autoincrement, listar, pk, unique } from "@Jeff-Aporta/DER/src/00-commo
 const ProductoSchema = defineSchema({
   columns: {
     iproducto: { type: "int", pk, autoincrement, listar },
-    nombre: { type: "string", length: 100, nullable: false, listar },
+    nombre: { type: "string", length: 100, nonNullable, listar },
     codigo: { type: "string", length: 40, unique, listar },
   },
 });
 ```
 
-- Banderas: `pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`, `requerido` (la columna es obligatoria: el schema la traduce a `nullable: false`), `cors`, `exposeErrors`, `mayus`, `sse`. Las que apagan (constantes `false`, su defecto es `true`): `autoIndexes`, `itemHooksOnLists` (`{ autoIndexes }` = sin índices automáticos).
+- **Las columnas son NULAS por defecto**: la que tiene que estar siempre se marca con `nonNullable` (la bandera `true`
+  de `src/00-common/banderas.ts`); `nullable: false` queda sólo para el motor (nunca se escribe a mano). El detector
+  `nullable` (tools/auditar-der/) avisa si aparece.
+- Banderas: `pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`, `nonNullable` (la columna es OBLIGATORIA: las columnas son nulas por defecto), `cors`, `exposeErrors`, `mayus`, `sse`. Las que apagan (constantes `false`, su defecto es `true`): `autoIndexes`, `itemHooksOnLists` (`{ autoIndexes }` = sin índices automáticos).
 - **Lo que vale `false` no se escribe** si el defecto del sistema es `false` (lo que no está, no está). Sólo se escribe
   `false` cuando el defecto es `true`: `nullable: false` (porque lo normal es que la columna acepte nulos).
 - `default: true` NO es una bandera: es el valor por defecto de la columna.
@@ -38,8 +41,8 @@ import { administrable, autoincrement, exposed, listar, pk, unique, virtual } fr
 const ProductoSchema = defineSchema({
   columns: {
     iproducto: { type: "int", pk, autoincrement, listar },
-    nombre: { type: "string", length: 100, nullable: false, listar },
-    precio: { type: "decimal", nullable: false },
+    nombre: { type: "string", length: 100, nonNullable, listar },
+    precio: { type: "decimal", nonNullable },
     tipo: { type: "string", enum: ["fisico", "digital"], default: "fisico" },
     codigo: { type: "string", sequence: { base: 36 } },                 // "1".."z","10"… quemado en base 36
     jconfig: { type: "json", zod: ZProductoCfg },                        // json con molde: push parcial
@@ -127,8 +130,8 @@ en la entidad: la bandera vive en la columna.
 ```ts
 columns: {
   ipago: { type: "string", pk, length: 40, listar },
-  iapp: { type: "string", length: 40, nullable: false, listar },
-  fhcre: { type: "datetime", nullable: false, listar, orden: 15 },   // esta va al final de la lista
+  iapp: { type: "string", length: 40, nonNullable, listar },
+  fhcre: { type: "datetime", nonNullable, listar, orden: 15 },   // esta va al final de la lista
 }
 ```
 

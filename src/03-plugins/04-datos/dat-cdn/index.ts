@@ -27,6 +27,8 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/lu.ts";
 /** JSON transversal del CDN: no tiene entidades (sirve archivos), sólo la ruta de lectura. */
 export const cdnPlugin: PluginDef = {
   name: "cdn",
+  singular: "cdn",
+  plural: "cdn",
   mcp: { entidades: [], procedimientos: ["archivo"] },
   irregularPaths: {
     archivo: {

@@ -26,18 +26,20 @@ import { COLUMNAS_ESPACIO, COLUMNAS_MENSAJE } from "@Jeff-Aporta/DER/src/03-plug
 import { type Adjunto, type EditarMensajeInput, type Mensaje, type MensajeNodo, type PaginaMensajes, type PublicarMensajeInput, ZEditarMensaje, ZPublicarMensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/lu.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/lu/index.ts";
 
 /** JSON transversal de mensajes: la entidad `mensajes` (con su hilo) y la de `adjuntos` (fichas de R2). */
 export const mensajesPlugin: PluginDef = {
   name: "mensajes",
+  singular: "mensaje",
+  plural: "mensajes",
   /** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): leer y crear (no editar ni borrar). */
   mcp: { entidades: ["mensajes", "adjuntos"], acciones: ["listar", "ver", "crear"], procedimientos: ["publicar", "raices", "respuestas", "hilo", "registrarAdjunto"] },
   entities: {
     mensajes: {
-      name: "mensajes.mensaje",
-      singular: "mensaje",
-      plural: "mensajes",
+      name: "@name.mensaje",
+      singular: "@singular",
+      plural: "@plural",
       table: "com_mensajes",
       exposed,
       administrable,
@@ -116,7 +118,7 @@ export const mensajesPlugin: PluginDef = {
       },
     },
     adjuntos: {
-      name: "mensajes.adjunto",
+      name: "@name.adjunto",
       singular: "adjunto",
       plural: "adjuntos",
       table: "com_adjuntos",

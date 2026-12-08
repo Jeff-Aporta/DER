@@ -38,12 +38,14 @@ const base = { exposed, administrable: false, security } as const;
 /** JSON transversal de embeddings: cuatro entidades de solo lectura y los paths de operación. */
 export const embeddings: PluginDef = {
   name: "embeddings",
+  singular: "embeddings",
+  plural: "embeddings",
   mcp: { entidades: ["cache", "proyecciones", "contadores", "cursores", "usuarios"], acciones: ["listar", "ver"], procedimientos: ["embeber", "buscar", "estadisticas", "purgar", "reglas", "alimentar", "perfil", "similares"] },
   entities: {
     cache: {
-      name: "embeddings.cache",
-      singular: "embeddings/entrada",
-      plural: "embeddings/entradas",
+      name: "@name.cache",
+      singular: "@singular/entrada",
+      plural: "@plural/entradas",
       table: "dat_embeddings_cache",
       ...base,
       schema: {
@@ -66,9 +68,9 @@ export const embeddings: PluginDef = {
       security,
     },
     proyecciones: {
-      name: "embeddings.proyeccion",
-      singular: "embeddings/proyeccion",
-      plural: "embeddings/proyecciones",
+      name: "@name.proyeccion",
+      singular: "@singular/proyeccion",
+      plural: "@plural/proyecciones",
       table: "dat_embeddings_proyecciones",
       ...base,
       schema: {
@@ -87,9 +89,9 @@ export const embeddings: PluginDef = {
       security,
     },
     contadores: {
-      name: "embeddings.contador",
-      singular: "embeddings/contador",
-      plural: "embeddings/contadores",
+      name: "@name.contador",
+      singular: "@singular/contador",
+      plural: "@plural/contadores",
       table: "dat_embeddings_contadores",
       ...base,
       schema: {
@@ -107,18 +109,18 @@ export const embeddings: PluginDef = {
       security,
     },
     cursores: {
-      name: "embeddings.cursor",
-      singular: "embeddings/cursor",
-      plural: "embeddings/cursores",
+      name: "@name.cursor",
+      singular: "@singular/cursor",
+      plural: "@plural/cursores",
       table: "dat_embeddings_cursores",
       ...base,
       schema: { columns: { entidad: { type: "string", pk, length: 120 }, cursor: { type: "string", length: 200 }, factualizado: { type: "datetime", nonNullable } } },
       security,
     },
     usuarios: {
-      name: "embeddings.usuario",
-      singular: "embeddings/usuario",
-      plural: "embeddings/usuarios",
+      name: "@name.usuario",
+      singular: "@singular/usuario",
+      plural: "@plural/usuarios",
       table: "dat_embeddings_usuarios",
       ...base,
       schema: { columns: { iusuario: { type: "string", pk, length: 120 }, vector: { type: "text" }, dims: { type: "int", nonNullable, default: 0 }, modelo: { type: "string", length: 120 }, preferencias: { type: "json" }, fhactualizado: { type: "datetime" }, fhinteraccion: { type: "datetime" } } },

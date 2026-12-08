@@ -33,11 +33,13 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/
 /** JSON transversal de errores: la entidad (CRUD para administrar; `DELETE errores` borra los atendidos) y sus paths. */
 export const erroresPlugin: PluginDef = {
   name: "errores",
+  singular: "error",
+  plural: "errores",
   entities: {
     errores: {
-      name: "errores.error",
-      singular: "error",
-      plural: "errores",
+      name: "@name.error",
+      singular: "@singular",
+      plural: "@plural",
       table: "ops_errores",
       exposed,
       administrable,

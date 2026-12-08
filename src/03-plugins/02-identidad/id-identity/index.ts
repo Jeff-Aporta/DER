@@ -37,11 +37,13 @@ function cerrarSesion(plugin: ClientPlugin): void {
  */
 export const identity: PluginDef = {
   name: "identity",
+  singular: "usuario",
+  plural: "usuarios",
   mcp: { entidades: ["usuarios"], acciones: ["listar", "ver"], procedimientos: ["login", "renovar", "logout", "logoutAll", "sessions", "password", "events"] },
   entities: {
     usuarios: {
-      singular: "usuario",
-      plural: "usuarios",
+      singular: "@singular",
+      plural: "@plural",
       table: "id_usuarios",
       exposed,
       administrable,

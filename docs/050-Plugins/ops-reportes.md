@@ -38,7 +38,7 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `ops_reportes` | `reportes.reporte` | `reportes_reporte` | `reportes_reportes` | `id`, `iempresa`, `origin`, `idorigin`, `ambito`, `tipo`, `motivo`, `correccion`, `severidad`, `jcontexto`, `autor`, `estado`, `atendido_por`, `ftoma`, `javance`, `iaplicador`, `resultado`, `fhcre`, `fhcierre` |
+| `ops_reportes` | `reportes.reporte` | `reportes/reporte` | `reportes/reportes` | `id`, `iempresa`, `origin`, `idorigin`, `ambito`, `tipo`, `motivo`, `correccion`, `severidad`, `jcontexto`, `autor`, `estado`, `atendido_por`, `ftoma`, `javance`, `iaplicador`, `resultado`, `fhcre`, `fhcierre` |
 
 ## Rutas
 

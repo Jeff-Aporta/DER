@@ -72,11 +72,3 @@ export type VerbosMensajes = { publicar(input: PublicarMensajeInput): Promise<Me
 export const PAGINA_POR_DEFECTO = 10;
 /** Tamaño máximo de página (raíces y respuestas). */
 export const PAGINA_MAXIMA = 100;
-
-/** Métrica: cuántas respuestas anidadas tiene un mensaje (las que cuelgan de su índice). `{#tabla}`: su tabla real. */
-export const SQL_RESPUESTAS = {
-  sqlite: "(select count(*) from {#tabla} m where m.tdespacio = {tdespacio} and m.iref = {iref} and m.imensaje like {imensaje} || '.%')",
-  pg: "(select count(*) from {#tabla} m where m.tdespacio = {tdespacio} and m.iref = {iref} and m.imensaje like {imensaje} || '.%')",
-  mysql: "(select count(*) from {#tabla} m where m.tdespacio = {tdespacio} and m.iref = {iref} and m.imensaje like concat({imensaje}, '.%'))",
-  mssql: "(select count(*) from {#tabla} m where m.tdespacio = {tdespacio} and m.iref = {iref} and m.imensaje like {imensaje} + '.%')",
-};

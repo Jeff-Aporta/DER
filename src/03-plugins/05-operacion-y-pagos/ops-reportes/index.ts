@@ -19,7 +19,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reportes.md
  */
-import { listar, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { nonNullable, listar, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { type AvanceReporteInput, type CerrarReporteInput, ESTADOS_REPORTE, type FiltroReportes, type ReportarReporteInput, type Reporte, ZAvanceReporte, ZCerrarReporte, ZReportarReporte, ZTomarReporte } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-reportes/schemas.ts";
 
@@ -35,11 +35,13 @@ function limpio(q: object | undefined): Record<string, string> | undefined {
 /** JSON transversal de reportes: una entidad (no publicada por CRUD) y las rutas del ciclo de atención. */
 export const reportesPlugin: PluginDef = {
   name: "reportes",
+  singular: "reportes",
+  plural: "reportes",
   entities: {
     reportes: {
-      name: "reportes.reporte",
-      singular: "reportes_reporte",
-      plural: "reportes_reportes",
+      name: "@name.reporte",
+      singular: "@singular/reporte",
+      plural: "@plural/reportes",
       table: "ops_reportes",
       exposed: false,
       administrable: false,
@@ -47,23 +49,23 @@ export const reportesPlugin: PluginDef = {
       schema: {
         columns: {
           id: { type: "string", pk, length: 40, listar },
-          iempresa: { type: "string", length: 40, nullable: false, listar },
-          origin: { type: "string", length: 80, nullable: false, listar },
-          idorigin: { type: "string", length: 120, nullable: false, listar },
+          iempresa: { type: "string", length: 40, nonNullable, listar },
+          origin: { type: "string", length: 80, nonNullable, listar },
+          idorigin: { type: "string", length: 120, nonNullable, listar },
           ambito: { type: "string", length: 120 },
           tipo: { type: "string", length: 40, default: "error", listar },
-          motivo: { type: "text", nullable: false },
+          motivo: { type: "text", nonNullable },
           correccion: { type: "text" },
           severidad: { type: "string", length: 10 },
           jcontexto: { type: "json" },
-          autor: { type: "string", length: 120, nullable: false },
+          autor: { type: "string", length: 120, nonNullable },
           estado: { type: "string", enum: ESTADOS_REPORTE, default: "pendiente", listar },
           atendido_por: { type: "string", length: 120 },
           ftoma: { type: "datetime" },
           javance: { type: "json" },
           iaplicador: { type: "string", length: 120 },
           resultado: { type: "text" },
-          fhcre: { type: "datetime", nullable: false, listar },
+          fhcre: { type: "datetime", nonNullable, listar },
           fhcierre: { type: "datetime" },
         },
       },

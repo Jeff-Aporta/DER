@@ -16,7 +16,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
-import { type Kysely, sql } from "kysely";
+import { type Kysely, type SelectQueryBuilder, sql } from "kysely";
 import { CASTS, HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { BaseController } from "@Jeff-Aporta/DER/src/02-controllers/controller.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
@@ -92,6 +92,23 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     return alias ? sql.ref(`${alias}.${c}`) : sql.id(c);
   }
 
+  /** Referencia a una columna de OTRA tabla (calificada; el caso lo aplica quien la llama): `ref("m", "tdespacio")`. */
+  ref(calificador: string, campo: string): Raw {
+    return sql.ref(`${calificador}.${applyCase(campo, this.identifierCase)}`);
+  }
+
+  /** El texto de una columna con un sufijo, en el dialecto de este motor (`||`, `concat` o `+`). */
+  concatTexto(columna: Raw, sufijo: string): Raw {
+    if (this.engine.name === "mysql") return sql`concat(${columna}, ${sufijo})`;
+    if (this.engine.name === "mssql") return sql`${columna} + ${sufijo}`;
+    return sql`${columna} || ${sufijo}`;
+  }
+
+  /** Subconsulta sobre otra tabla: `sub("com_mensajes")`. Respeta el caso del motor. */
+  sub(tabla: string): SelectQueryBuilder<any, any, any> {
+    return this.db.kysely.selectFrom(applyCase(tabla, this.identifierCase));
+  }
+
   /** Expresión cruda de un campo (columna o calculado) o null si es virtual sin expresión. */
   fieldExpr(alias: string, field: string): Raw | null {
     const c = this.entity.meta.columns[field];
@@ -103,7 +120,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
 
   #compileComputed(alias: string, def: ComputedSql): Raw {
     let src: Raw | string | undefined;
-    if (typeof def === "function") src = def({ col: (f) => this.col(alias, f), alias, engine: this.engine, table: this.entity.table });
+    if (typeof def === "function") src = def({ col: (f) => this.col(alias, f), alias, engine: this.engine, table: this.table, db: this.db, kysely: this.db.kysely, ref: (c, campo) => this.ref(c === alias ? c : applyCase(c, this.identifierCase), campo), sub: (t) => this.sub(t), concatTexto: (c, s) => this.concatTexto(c, s) });
     else if (typeof def === "object") src = (def as Record<string, string | undefined>)[this.engine.name];
     else src = def;
     if (src === undefined) throw new Error(`computed sin expresión para el motor ${this.engine.name}`);

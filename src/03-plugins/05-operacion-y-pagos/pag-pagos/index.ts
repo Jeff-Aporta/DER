@@ -34,11 +34,13 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/lu
 /** JSON transversal de pagos: los intentos de una app, su historial y las rutas del flujo de pago. */
 export const pagosPlugin: PluginDef = {
   name: "pagos",
+  singular: "pagos",
+  plural: "pagos",
   entities: {
     intentos: {
-      name: "pagos.intento",
-      singular: "pagos/intento",
-      plural: "pagos/intentos",
+      name: "@name.intento",
+      singular: "@singular/intento",
+      plural: "@plural/intentos",
       table: "pag_intentos",
       exposed: false,
       administrable: false,
@@ -69,9 +71,9 @@ export const pagosPlugin: PluginDef = {
       },
     },
     eventos: {
-      name: "pagos.evento",
-      singular: "pagos/evento",
-      plural: "pagos/eventos",
+      name: "@name.evento",
+      singular: "@singular/evento",
+      plural: "@plural/eventos",
       table: "pag_eventos",
       exposed: false,
       administrable: false,
