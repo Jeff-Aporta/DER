@@ -1,13 +1,20 @@
 /**
- * Plugin de notificaciones: el JSON TRANSVERSAL. Avisos para un usuario (o para todos) con contador de no leídas, al
- * estilo de una red social (quién, qué, cuándo, visto o no), y suscripciones de push fuera de la app.
+ * Plugin de notificaciones: el JSON TRANSVERSAL. El modelo es el de una red social (tipo Facebook): el destinatario,
+ * los actores agrupados ("Ana y 3 más"), el verbo, el objeto (`tdespacio` + `iref`), el enlace profundo, y el estado
+ * del usuario ante el aviso (vista / leída / archivada). Con contador de no leídas, preferencias por tipo y canal,
+ * silencio de un objeto, digest, tiempo real (el evento «notificacion» del WebSocket) y expiración.
  *
- *   notificaciones_notificaciones (id, iusuario, iactor, actor, titulo, texto, tipo, enlace, tdespacio, iref, leida, fhcre)
- *   notificaciones_lecturas       (inotificacion, iusuario, fhcre)   ← lecturas de las notificaciones para todos (`*`)
+ *   notificaciones_notificaciones (id, iusuario, iactor, actor, actores, titulo, texto, tipo, verbo, enlace,
+ *                                   tdespacio, iref, leida, vista_en, archivada_en, expira_en, fhcre)
+ *   notificaciones_lecturas       (inotificacion, iusuario, vista_en, leida_en, archivada_en, fhcre)
+ *                                  ← el estado del usuario ante las notificaciones para todos (`*`)
  *   notificaciones_suscripciones  (id, iusuario, canal, endpoint, claves, agente, activa, fhcre) ← webpush / fcm
- *   notificaciones_avisos         (id, iusuario, iempresa, iapp, tipo, titulo, cuerpo, enlace, icono, prioridad,
- *                                   leida_en, creada_en, origen, datos)  ← LA CAMPANA: un aviso por usuario
- *   notificaciones_preferencias    (id, iusuario, iempresa, canal, origenes, bactivo, fhcre, fhmod) ← por usuario y canal
+ *   notificaciones_avisos         (id, iusuario, iempresa, iapp, tipo, verbo, titulo, cuerpo, enlace, icono, actores,
+ *                                  tdespacio, iref, prioridad, leida_en, vista_en, archivada_en, creada_en, origen,
+ *                                  datos, silenciada, expira_en)  ← LA CAMPANA: un aviso por usuario
+ *   notificaciones_preferencias    (id, iusuario, iempresa, canal, origenes, tipos, bactivo, fhcre, fhmod)
+ *                                  ← por usuario, canal y tipo
+ *   notificaciones_silencios      (id, iusuario, tdespacio, iref, fhcre) ← los objetos que el usuario silencia
  *
  * Rutas (irregulares: las tablas nunca se publican por CRUD, cada quien ve solo lo suyo): `GET notificaciones/bandeja`,
  * `POST notificaciones/leer`, `POST notificaciones/notificar` (quién puede lo decide la puerta `permissions` del
@@ -15,8 +22,11 @@
  *
  * Y la campana (por usuario): `GET notificaciones/avisos` (paginado por cursor, lo más reciente primero),
  * `GET notificaciones/avisos/contador`, `GET notificaciones/avisos/resumen` (el conteo y las perdidas al conectarse),
- * `POST notificaciones/avisos/leer`, `POST notificaciones/avisos/leer-todas`, `POST notificaciones/avisos` (crear:
- * lo usan los servicios internos) y las preferencias `GET/PUT/DELETE notificaciones/preferencias[/{canal}]`.
+ * `GET notificaciones/avisos/digest` (lo acumulado, agrupado), `POST notificaciones/avisos/leer`,
+ * `POST notificaciones/avisos/leer-todas`, `POST notificaciones/avisos/estado` (ver / leer / archivar),
+ * `POST notificaciones/avisos` (crear: lo usan los servicios internos), `POST notificaciones/purgar` (lo caducado) y
+ * las preferencias `GET/PUT/DELETE notificaciones/preferencias[/{canal}]` y los silencios
+ * `GET notificaciones/silencios`, `POST/DELETE notificaciones/silenciar`.
  *
  * ```ts
  * const notif = createClient(notificacionesPlugin, { baseUrl: "/api", headers: auth.headers });
@@ -30,10 +40,10 @@
  */
 import { listar, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type Aviso, type Bandeja, type Bajas, type Borradas, type CrearAvisoInput, type FiltroAvisos, type LeerInput, type Marcadas, type NoLeidas, type Notificacion, type NotificarInput, type PaginaAvisos, type PreferenciaAviso, type PreferenciaInput, type PreferenciasAviso, type ResumenAvisos, type SuscribirInput, type SuscripcionPush, ZCrearAviso, ZDesuscribir, ZLeer, ZLeerAvisos, ZNotificar, ZPreferenciaAviso, ZSuscribir } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
+import { type Aviso, type Bandeja, type Bajas, type Borradas, type CrearAvisoInput, type DigestAvisos, type EstadoAvisoInput, type FiltroAvisos, type LeerInput, type Marcadas, type NoLeidas, type Notificacion, type NotificarInput, type PaginaAvisos, type PreferenciaAviso, type PreferenciaInput, type PreferenciasAviso, type ResumenAvisos, type SilencioAviso, type SilencioInput, type SuscribirInput, type SuscripcionPush, CANALES_PUSH, ORIGENES_AVISO, PRIORIDADES_AVISO, TIPO_AVISO_POR_DEFECTO, VERBOS_AVISO, ZCrearAviso, ZDesuscribir, ZEstadoAviso, ZLeer, ZLeerAvisos, ZNotificar, ZPreferenciaAviso, ZSilencio, ZSuscribir } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/lu.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/lu/logica.ts";
 
 /** La puerta de las entidades de notificaciones: no se publican por CRUD (el plugin las sirve por sus rutas). */
 const base = { exposed: false, administrable: false, security } as const;
@@ -43,7 +53,6 @@ export const notificacionesPlugin: PluginDef = {
   name: "notificaciones",
   singular: "notificacion",
   plural: "notificaciones",
-  mcp: { entidades: ["notificaciones", "lecturas", "suscripciones", "avisos", "preferencias"], acciones: [], procedimientos: ["bandeja", "leer", "notificar", "suscribir", "desuscribir", "avisos", "contadorAvisos", "resumenAvisos", "leerAvisos", "leerTodasAvisos", "crearAviso", "preferencias", "guardarPreferencia", "borrarPreferencia"] },
   entities: {
     notificaciones: {
       name: "@name.notificacion",
@@ -57,13 +66,18 @@ export const notificacionesPlugin: PluginDef = {
           iusuario: { type: "string", length: 120, nonNullable, listar },
           iactor: { type: "string", length: 120 },
           actor: { type: "string", length: 120, listar },
+          actores: { type: "json" },
           titulo: { type: "string", length: 160, nonNullable, listar },
           texto: { type: "text" },
-          tipo: { type: "string", length: 40, default: "info", listar },
+          tipo: { type: "string", length: 40, default: TIPO_AVISO_POR_DEFECTO, listar },
+          verbo: { type: "string", length: 40, enum: VERBOS_AVISO },
           enlace: { type: "string", length: 300 },
           tdespacio: { type: "string", length: 60 },
           iref: { type: "string", length: 120 },
           leida: { type: "datetime", listar },
+          vista_en: { type: "datetime" },
+          archivada_en: { type: "datetime" },
+          expira_en: { type: "datetime" },
           fhcre: { type: "datetime", nonNullable, listar },
         },
       },
@@ -78,6 +92,9 @@ export const notificacionesPlugin: PluginDef = {
         columns: {
           inotificacion: { type: "string", pk, length: 40 },
           iusuario: { type: "string", pk, length: 120 },
+          vista_en: { type: "datetime" },
+          leida_en: { type: "datetime" },
+          archivada_en: { type: "datetime" },
           fhcre: { type: "datetime", nonNullable },
         },
       },
@@ -92,7 +109,7 @@ export const notificacionesPlugin: PluginDef = {
         columns: {
           id: { type: "string", pk, length: 64 },
           iusuario: { type: "string", length: 120, nonNullable },
-          canal: { type: "string", enum: ["webpush", "fcm"], default: "webpush" },
+          canal: { type: "string", enum: CANALES_PUSH, default: "webpush" },
           endpoint: { type: "string", length: 1000, nonNullable },
           claves: { type: "json" },
           agente: { type: "string", length: 200 },
@@ -115,20 +132,28 @@ export const notificacionesPlugin: PluginDef = {
           iusuario: { type: "string", length: 120, nonNullable },
           iempresa: { type: "string", length: 120 },
           iapp: { type: "string", length: 120 },
-          tipo: { type: "string", length: 40, default: "info", listar },
+          tipo: { type: "string", length: 40, default: TIPO_AVISO_POR_DEFECTO, listar },
+          verbo: { type: "string", length: 40, enum: VERBOS_AVISO },
           titulo: { type: "string", length: 160, nonNullable, listar },
           cuerpo: { type: "text" },
           enlace: { type: "string", length: 500 },
           icono: { type: "string", length: 120 },
-          prioridad: { type: "string", enum: ["baja", "normal", "alta"], default: "normal", listar },
+          actores: { type: "json" },
+          tdespacio: { type: "string", length: 60 },
+          iref: { type: "string", length: 120 },
+          prioridad: { type: "string", enum: PRIORIDADES_AVISO, default: "normal", listar },
           leida_en: { type: "datetime", listar },
+          vista_en: { type: "datetime" },
+          archivada_en: { type: "datetime" },
           creada_en: { type: "datetime", nonNullable, listar },
-          origen: { type: "string", enum: ["tiquete", "pago", "error", "mensaje", "sistema"], default: "sistema", listar, orden: 5 },
+          origen: { type: "string", enum: ORIGENES_AVISO, default: "sistema", listar, orden: 5 },
           datos: { type: "json" },
+          silenciada: { type: "bool", default: false },
+          expira_en: { type: "datetime" },
         },
       },
     },
-    /** Las preferencias de notificación de un usuario, por canal (la configuración de su campana). */
+    /** Las preferencias de notificación de un usuario, por canal y por tipo (la configuración de su campana). */
     preferencias: {
       name: "@name.preferencia",
       singular: "preferencia",
@@ -142,9 +167,27 @@ export const notificacionesPlugin: PluginDef = {
           iempresa: { type: "string", length: 120 },
           canal: { type: "string", length: 40, nonNullable, listar },
           origenes: { type: "json", listar },
+          tipos: { type: "json", listar },
           bactivo: { type: "bool", default: true, listar },
           fhcre: { type: "datetime", nonNullable },
           fhmod: { type: "datetime", listar },
+        },
+      },
+    },
+    /** Los objetos que el usuario silencia: de ellos no llegan avisos. */
+    silencios: {
+      name: "@name.silencio",
+      singular: "silencio",
+      plural: "silencios",
+      table: "com_silencios",
+      ...base,
+      schema: {
+        columns: {
+          id: { type: "string", pk, length: 40, listar },
+          iusuario: { type: "string", length: 120, nonNullable, listar },
+          tdespacio: { type: "string", length: 60, nonNullable, listar },
+          iref: { type: "string", length: 120, nonNullable, listar },
+          fhcre: { type: "datetime", nonNullable, listar },
         },
       },
     },
@@ -258,6 +301,18 @@ export const notificacionesPlugin: PluginDef = {
         },
       },
     },
+    digestAvisos: {
+      method: "GET",
+      path: "notificaciones/avisos/digest",
+      security: "protected",
+      returns: "json",
+      ops: {
+        /** `GET notificaciones/avisos/digest?periodo=diario`: lo acumulado, agrupado por tipo y origen. */
+        digestAvisos(this: ClientPlugin, periodo?: string): Promise<DigestAvisos> {
+          return this.call<DigestAvisos>("digestAvisos", periodo ? { periodo } : {});
+        },
+      },
+    },
     leerAvisos: {
       method: "POST",
       path: "notificaciones/avisos/leer",
@@ -283,6 +338,19 @@ export const notificacionesPlugin: PluginDef = {
         },
       },
     },
+    marcarEstado: {
+      method: "POST",
+      path: "notificaciones/avisos/estado",
+      security: "protected",
+      zod: ZEstadoAviso,
+      returns: "json",
+      ops: {
+        /** `POST notificaciones/avisos/estado`: marca unos avisos como vistos, leídos o archivados. */
+        marcarEstado(this: ClientPlugin, input: EstadoAvisoInput): Promise<Marcadas> {
+          return this.call<Marcadas>("marcarEstado", input);
+        },
+      },
+    },
     crearAviso: {
       method: "POST",
       path: "notificaciones/avisos",
@@ -293,6 +361,18 @@ export const notificacionesPlugin: PluginDef = {
         /** `POST notificaciones/avisos`: crea un aviso (lo usan los servicios internos). */
         crearAviso(this: ClientPlugin, input: CrearAvisoInput): Promise<Aviso> {
           return this.call<Aviso>("crearAviso", input);
+        },
+      },
+    },
+    purgar: {
+      method: "POST",
+      path: "notificaciones/purgar",
+      security: "protected",
+      returns: "json",
+      ops: {
+        /** `POST notificaciones/purgar`: borra lo que ya caducó (la expiración). */
+        purgar(this: ClientPlugin): Promise<{ notificaciones: number; avisos: number }> {
+          return this.call<{ notificaciones: number; avisos: number }>("purgar", {});
         },
       },
     },
@@ -315,7 +395,7 @@ export const notificacionesPlugin: PluginDef = {
       zod: ZPreferenciaAviso,
       returns: "json",
       ops: {
-        /** `PUT notificaciones/preferencias/{canal}`: guarda la preferencia de un canal. */
+        /** `PUT notificaciones/preferencias/{canal}`: guarda la preferencia de un canal (orígenes y tipos). */
         guardarPreferencia(this: ClientPlugin, canal: string, input: PreferenciaInput): Promise<PreferenciaAviso> {
           return this.call<PreferenciaAviso>("guardarPreferencia", input, { canal });
         },
@@ -330,6 +410,44 @@ export const notificacionesPlugin: PluginDef = {
         /** `DELETE notificaciones/preferencias/{canal}`: borra la preferencia de un canal. */
         borrarPreferencia(this: ClientPlugin, canal: string): Promise<Borradas> {
           return this.call<Borradas>("borrarPreferencia", {}, { canal });
+        },
+      },
+    },
+    silencios: {
+      method: "GET",
+      path: "notificaciones/silencios",
+      security: "protected",
+      returns: "json",
+      ops: {
+        /** `GET notificaciones/silencios`: los objetos que la sesión ha silenciado. */
+        silencios(this: ClientPlugin): Promise<SilencioAviso[]> {
+          return this.call<SilencioAviso[]>("silencios");
+        },
+      },
+    },
+    silenciar: {
+      method: "POST",
+      path: "notificaciones/silenciar",
+      security: "protected",
+      zod: ZSilencio,
+      returns: "json",
+      ops: {
+        /** `POST notificaciones/silenciar`: silencia un objeto (de él no llegan avisos). */
+        silenciar(this: ClientPlugin, input: SilencioInput): Promise<SilencioAviso> {
+          return this.call<SilencioAviso>("silenciar", input);
+        },
+      },
+    },
+    quitarSilencio: {
+      method: "POST",
+      path: "notificaciones/silenciar/quitar",
+      security: "protected",
+      zod: ZSilencio,
+      returns: "json",
+      ops: {
+        /** `POST notificaciones/silenciar/quitar`: quita el silencio de un objeto. */
+        quitarSilencio(this: ClientPlugin, input: SilencioInput): Promise<Borradas> {
+          return this.call<Borradas>("quitarSilencio", input);
         },
       },
     },

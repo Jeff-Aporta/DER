@@ -2,8 +2,12 @@
  * schemas.ts (plugin de notificaciones) — los TIPOS (uno por línea), los CONTRATOS Zod y las CONSTANTES. Sin lógica de
  * negocio: aquí no hay reglas, sólo la forma de las cosas.
  *
- * - Avisos para un usuario (o para todos) con contador de no leídas, al estilo de una red social: quién lo hizo
- *   (`iactor` + `actor`, para el avatar), qué pasó, cuándo, visto o no, y a dónde lleva.
+ * - El modelo es el de una red social (tipo Facebook): el destinatario, los ACTORES agrupados ("Ana y 3 más"), el
+ *   VERBO (lo que hizo), el OBJETO (`tdespacio` + `iref`), el enlace profundo, y el estado del usuario ante el aviso
+ *   (vista / leída / archivada). El contador de no leídas, las preferencias por tipo y por canal, el silencio de un
+ *   objeto, el digest, el tiempo real (el evento del WebSocket) y la expiración.
+ * - Avisos para un usuario (o para todos) con contador de no leídas: quién lo hizo (`iactor` + `actor`, para el
+ *   avatar), qué pasó, cuándo, visto o no, y a dónde lleva.
  * - Una notificación tiene destinatario (`iusuario`, o `*` = todos), título, texto, tipo, un enlace libre que
  *   interpreta el front y, opcional, la entidad de origen (`tdespacio` + `iref`). Las de `*` se marcan leídas POR USUARIO.
  * - Push fuera de la app: suscripciones por usuario y canal (`webpush` del navegador con VAPID; `fcm` de Android con
@@ -32,6 +36,36 @@ export const CANALES_AVISO = ["inapp", "email", "sms", "push"] as const;
 /** Prioridad del aviso (la campana la ordena y la pinta según esta). */
 export const PRIORIDADES_AVISO = ["baja", "normal", "alta"] as const;
 
+/** Los tipos de aviso (lo que pasó): los de la app y los sociales (publicación, comentario, reacción, mención). */
+export const TIPOS_AVISO = ["info", "exito", "alerta", "social", "post", "comentario", "reaccion", "mencion"] as const;
+
+/** Los verbos de la notificación (lo que hizo el actor): el modelo tipo Facebook ("Ana-acting-sobre-tu-foto"). */
+export const VERBOS_AVISO = ["comentó", "reaccionó", "publicó", "respondió", "mencionó", "asignó", "cambió", "solicitó", "invitó", "añadió"] as const;
+
+/** Los estados del usuario ante una notificación. */
+export const ESTADOS_AVISO = ["vista", "leida", "archivada"] as const;
+
+/** Las acciones de estado que se piden sobre unos avisos (la campana: marcar vista, leída o archivada). */
+export const ACCIONES_ESTADO = ["ver", "leer", "archivar"] as const;
+
+/** Los periodos del digest (el resumen agrupado de lo que se acumuló). */
+export const PERIODOS_DIGEST = ["diario", "semanal"] as const;
+
+/** El tipo por defecto de un aviso. */
+export const TIPO_AVISO_POR_DEFECTO = "info";
+
+/** El evento en vivo de las notificaciones (el del WebSocket de DER). */
+export const EVENTO_AVISO = "notificacion";
+
+/** Cuántos actores se guardan agrupados (el resto va al resumen «y N más»). */
+export const ACTORES_MAX = 5;
+
+/** Cuántos días vive un aviso por defecto (la expiración). */
+export const EXPIRACION_DIAS = 30;
+
+/** Cuántos avisos entran en cada grupo del digest. */
+export const DIGEST_MAX = 5;
+
 /** El módulo del que viene un aviso. */
 export type OrigenAviso = (typeof ORIGENES_AVISO)[number];
 
@@ -41,22 +75,55 @@ export type CanalAviso = (typeof CANALES_AVISO)[number];
 /** La prioridad de un aviso. */
 export type PrioridadAviso = (typeof PRIORIDADES_AVISO)[number];
 
-/** Fila de una notificación. */
-export type Notificacion = FilaId & FilaCreada & FilaAutor & { iactor: string | null; actor: string | null; titulo: string; texto: string | null; tipo: string; enlace: string | null; tdespacio: string | null; iref: string | null; leida: string | null };
+/** El tipo de un aviso (lo que pasó). */
+export type TipoAviso = (typeof TIPOS_AVISO)[number];
 
-/** Fila de lectura de una notificación para todos (`*`). */
-export type LecturaNotificacion = FilaCreada & FilaAutor & { inotificacion: string };
+/** El verbo de un aviso (lo que hizo el actor). */
+export type VerboAviso = (typeof VERBOS_AVISO)[number];
+
+/** El estado del usuario ante una notificación. */
+export type EstadoAviso = (typeof ESTADOS_AVISO)[number];
+
+/** La acción de estado que se pide sobre unos avisos. */
+export type AccionEstado = (typeof ACCIONES_ESTADO)[number];
+
+/** El periodo del digest. */
+export type PeriodoDigest = (typeof PERIODOS_DIGEST)[number];
+
+/** Un actor de una notificación (quién lo hizo: su id, su nombre y su avatar). */
+export type ActorAviso = { iusuario: string; nombre: string | null; avatar: string | null };
+
+/** El objeto al que apunta la notificación (la entidad y su fila: el `RefDespacio` del aviso). */
+export type ObjetoAviso = { tdespacio: string | null; iref: string | null };
+
+/** Fila de una notificación. */
+export type Notificacion = FilaId & FilaCreada & FilaAutor & { iactor: string | null; actor: string | null; actores: ActorAviso[] | null; resumen: string | null; titulo: string; texto: string | null; tipo: string; verbo: string | null; enlace: string | null; tdespacio: string | null; iref: string | null; leida: string | null; vista_en: string | null; archivada_en: string | null; expira_en: string | null };
+
+/** Fila de lectura de una notificación para todos (`*`): el estado del usuario ante ella. */
+export type LecturaNotificacion = FilaCreada & FilaAutor & { inotificacion: string; vista_en: string | null; leida_en: string | null; archivada_en: string | null };
+
+/** El estado del usuario ante una notificación (vista, leída o archivada, con su fecha). */
+export type EstadoUsuario = { vista_en: string | null; leida_en: string | null; archivada_en: string | null };
+
+/** Un silencio: el usuario no quiere avisos de ese objeto (la entidad y su fila). */
+export type SilencioAviso = FilaId & FilaCreada & FilaAutor & { tdespacio: string; iref: string };
 
 /** Datos para crear notificaciones (a uno o varios destinatarios). `iactor`/`actor` = quién lo hizo (avatar y nombre). */
-export type NotificarInput = { destinatarios: string[]; titulo: string; texto?: string | null; tipo?: string; enlace?: string | null; tdespacio?: string | null; iref?: string | null; iactor?: string | null; actor?: string | null};
+export type NotificarInput = { destinatarios: string[]; titulo: string; texto?: string | null; tipo?: string; verbo?: string | null; actores?: ActorAviso[] | null; enlace?: string | null; tdespacio?: string | null; iref?: string | null; iactor?: string | null; actor?: string | null; expiraEn?: string | null };
 
 /** Marcar leídas: unas (`ids`) o todas de la sesión (`todas`). */
-export type LeerInput = { ids?: string[]; todas?: boolean};
+export type LeerInput = { ids?: string[]; todas?: boolean };
+
+/** El estado que se pide sobre unos avisos (ver, leer o archivar). */
+export type EstadoAvisoInput = { ids: string[]; accion: AccionEstado };
+
+/** Silenciar (o quitar el silencio de) un objeto. */
+export type SilencioInput = { tdespacio: string; iref: string };
 
 /** Bandeja de un usuario: las últimas notificaciones (con `leida` resuelta para él) y el contador. */
 export type Bandeja = { items: Notificacion[]; noLeidas: number };
 
-/** Cuántas se marcaron (la respuesta de `leer`, `leerAvisos` y `leerTodasAvisos`). */
+/** Cuántas se marcaron (la respuesta de `leer`, `leerAvisos`, `leerTodasAvisos` y `marcarEstado`). */
 export type Marcadas = { marcadas: number };
 
 /** Cuántas suscripciones se dieron de baja (la respuesta de `desuscribir`). */
@@ -72,16 +139,16 @@ export type NoLeidas = { noLeidas: number };
 export type SuscripcionPush = FilaId & FilaCreada & FilaAutor & { canal: "webpush" | "fcm"; endpoint: string; claves: Record<string, string> | null; agente: string | null; activa: boolean };
 
 /** Alta de una suscripción: `webpush` trae `endpoint` + `claves` (de `PushSubscription.toJSON()`); `fcm` trae el token en `endpoint`. */
-export type SuscribirInput = { canal: "webpush" | "fcm"; endpoint: string; claves?: Record<string, string> | null; agente?: string | null};
+export type SuscribirInput = { canal: "webpush" | "fcm"; endpoint: string; claves?: Record<string, string> | null; agente?: string | null };
 
 /** Envío de push que implementa el consumidor (Web Push con VAPID, FCM…). DER no envía nada por su cuenta. */
 export type EnviarPush = (suscripcion: SuscripcionPush, notificacion: Notificacion) => Promise<"ok" | "caducada" | "error"> | "ok" | "caducada" | "error";
 
 /** Un aviso: la notificación de UN usuario (la campana). `enlace` lo interpreta el front (puede llevar `?s=`). */
-export type Aviso = FilaId & FilaAutor & { iempresa: string | null; iapp: string | null; tipo: string; titulo: string; cuerpo: string | null; enlace: string | null; icono: string | null; prioridad: PrioridadAviso; leida_en: string | null; creada_en: string; origen: OrigenAviso; datos: Record<string, unknown> | null };
+export type Aviso = FilaId & FilaAutor & { iempresa: string | null; iapp: string | null; tipo: string; verbo: string | null; titulo: string; cuerpo: string | null; enlace: string | null; icono: string | null; actores: ActorAviso[] | null; resumen: string | null; tdespacio: string | null; iref: string | null; prioridad: PrioridadAviso; leida_en: string | null; vista_en: string | null; archivada_en: string | null; creada_en: string; origen: OrigenAviso; datos: Record<string, unknown> | null; silenciada: boolean; expira_en: string | null };
 
-/** Preferencia de un usuario en un canal: qué orígenes quiere y si el canal está activo. */
-export type PreferenciaAviso = FilaAutor & { id: string | null; iempresa: string | null; canal: string; origenes: string[] | null; bactivo: boolean; fhcre: string | null; fhmod: string | null };
+/** Preferencia de un usuario en un canal: qué orígenes y qué tipos quiere, y si el canal está activo. */
+export type PreferenciaAviso = FilaAutor & { id: string | null; iempresa: string | null; canal: string; origenes: string[] | null; tipos: string[] | null; bactivo: boolean; fhcre: string | null; fhmod: string | null };
 
 /** Las preferencias de un usuario: lo efectivo (lo guardado manda sobre lo configurado) y los canales. */
 export type PreferenciasAviso = { items: PreferenciaAviso[]; canales: string[] };
@@ -93,13 +160,19 @@ export type PaginaAvisos = { items: Aviso[]; cursor: string | null; hayMas: bool
 export type ResumenAvisos = { noLeidas: number; perdidas: Aviso[] };
 
 /** Filtros del listado de avisos. */
-export type FiltroAvisos = { cursor?: string; limite?: number; noLeidas?: boolean; origen?: string; tipo?: string; iempresa?: string | null};
+export type FiltroAvisos = { cursor?: string; limite?: number; noLeidas?: boolean; origen?: string; tipo?: string; iempresa?: string | null };
 
 /** Alta de un aviso (la hacen los servicios internos: tiquetes, pagos, errores, mensajes…). */
-export type CrearAvisoInput = FilaAutor & { iempresa?: string | null; iapp?: string | null; tipo?: string; titulo: string; cuerpo?: string | null; enlace?: string | null; icono?: string | null; prioridad?: PrioridadAviso; origen?: OrigenAviso; datos?: Record<string, unknown> | null };
+export type CrearAvisoInput = FilaAutor & { iempresa?: string | null; iapp?: string | null; tipo?: string; verbo?: string | null; titulo: string; cuerpo?: string | null; enlace?: string | null; icono?: string | null; actores?: ActorAviso[] | null; tdespacio?: string | null; iref?: string | null; prioridad?: PrioridadAviso; origen?: OrigenAviso; datos?: Record<string, unknown> | null; expiraEn?: string | null };
 
 /** Cambio de la preferencia de un canal (`origenes`: los que se aceptan; vacío o `null`: todos). */
-export type PreferenciaInput = { origenes?: string[] | null; bactivo?: boolean};
+export type PreferenciaInput = { origenes?: string[] | null; tipos?: string[] | null; bactivo?: boolean };
+
+/** Un grupo del digest: los avisos del mismo tipo y origen, con su cuenta. */
+export type DigestGrupo = { tipo: string; origen: OrigenAviso; total: number; titulo: string; items: Aviso[] };
+
+/** El digest: lo que se acumuló en el periodo, agrupado (el resumen que se envía en vez de N avisos). */
+export type DigestAvisos = { periodo: PeriodoDigest; desde: string; hasta: string; total: number; noLeidas: number; grupos: DigestGrupo[] };
 
 /** La sala de avisos en vivo (el WebSocket de DER): sólo la forma que el plugin necesita (`publicar`). */
 export type SalaAvisos = { publicar(d: { tipo: string; para?: string[] | "todos"; datos: Record<string, unknown> }): void };
@@ -120,7 +193,7 @@ export type ServiciosNotificaciones = { alNotificar?: (filas: Notificacion[]) =>
 export type ControladorNotificaciones = { get(clave: Record<string, unknown>): Promise<Record<string, unknown> | null>; post(datos: Record<string, unknown>): Promise<Record<string, unknown>>; put(datos: Record<string, unknown>): Promise<Record<string, unknown> | null>; delete(clave: Record<string, unknown>): Promise<Record<string, unknown> | null>; query(consulta: QuerySpecShape): Promise<Record<string, unknown>[]> };
 
 /** Los controllers de las tablas del plugin (los que el server cablea y le pasa a la lógica). */
-export type ControllersNotificaciones = { notificaciones: ControladorNotificaciones; lecturas: ControladorNotificaciones; suscripciones: ControladorNotificaciones; avisos: ControladorNotificaciones; preferencias: ControladorNotificaciones };
+export type ControllersNotificaciones = { notificaciones: ControladorNotificaciones; lecturas: ControladorNotificaciones; suscripciones: ControladorNotificaciones; avisos: ControladorNotificaciones; preferencias: ControladorNotificaciones; silencios: ControladorNotificaciones };
 
 /** El contexto de la lógica: los controllers del plugin, su configuración y sus servicios. */
 export type ContextoNotificaciones = { controllers: ControllersNotificaciones; cfg: CfgNotificaciones; servicios: ServiciosNotificaciones };
@@ -129,7 +202,10 @@ export type ContextoNotificaciones = { controllers: ControllersNotificaciones; c
 export type VerbosNotificaciones = { notificar(input: NotificarInput): Promise<Notificacion[]>; bandeja(usuario: string, limite?: number): Promise<Bandeja>; leer(usuario: string, input: LeerInput): Promise<Marcadas>; noLeidas(usuario: string): Promise<number>; suscribir(usuario: string, input: SuscribirInput): Promise<SuscripcionPush>; desuscribir(usuario: string, endpoint: string): Promise<Bajas>; suscripciones(usuario: string): Promise<SuscripcionPush[]> };
 
 /** Verbos de servidor de los avisos (sin HTTP): la campana por usuario. */
-export type VerbosAvisos = { crearAviso(input: CrearAvisoInput): Promise<Aviso>; avisos(usuario: string, filtro?: FiltroAvisos): Promise<PaginaAvisos>; contadorAvisos(usuario: string, filtro?: FiltroAvisos): Promise<number>; leerAvisos(usuario: string, ids: string[]): Promise<Marcadas>; leerTodasAvisos(usuario: string): Promise<Marcadas>; resumenAvisos(usuario: string, limite?: number): Promise<ResumenAvisos>; preferencias(usuario: string, iempresa?: string | null): Promise<PreferenciasAviso>; guardarPreferencia(usuario: string, canal: string, input: PreferenciaInput, iempresa?: string | null): Promise<PreferenciaAviso>; borrarPreferencia(usuario: string, canal: string): Promise<Borradas> };
+export type VerbosAvisos = { crearAviso(input: CrearAvisoInput): Promise<Aviso>; avisos(usuario: string, filtro?: FiltroAvisos): Promise<PaginaAvisos>; contadorAvisos(usuario: string, filtro?: FiltroAvisos): Promise<number>; leerAvisos(usuario: string, ids: string[]): Promise<Marcadas>; leerTodasAvisos(usuario: string): Promise<Marcadas>; marcarEstado(usuario: string, input: EstadoAvisoInput): Promise<Marcadas>; resumenAvisos(usuario: string, limite?: number): Promise<ResumenAvisos>; digestAvisos(usuario: string, periodo?: PeriodoDigest): Promise<DigestAvisos>; preferencias(usuario: string, iempresa?: string | null): Promise<PreferenciasAviso>; guardarPreferencia(usuario: string, canal: string, input: PreferenciaInput, iempresa?: string | null): Promise<PreferenciaAviso>; borrarPreferencia(usuario: string, canal: string): Promise<Borradas>; silenciar(usuario: string, input: SilencioInput): Promise<SilencioAviso>; quitarSilencio(usuario: string, input: SilencioInput): Promise<Borradas>; silencios(usuario: string): Promise<SilencioAviso[]>; purgarExpirados(): Promise<{ notificaciones: number; avisos: number }> };
+
+/** Zod de un actor de la notificación. */
+export const ZActorAviso = z.strictObject({ iusuario: z.string().min(1).max(120), nombre: z.string().max(160).nullable().default(null), avatar: z.string().max(300).nullable().default(null) });
 
 /** Zod de la creación. */
 export const ZNotificar = z.strictObject({
@@ -137,15 +213,24 @@ export const ZNotificar = z.strictObject({
   titulo: z.string().min(1).max(160),
   texto: z.string().max(2000).nullish(),
   tipo: z.string().min(1).max(40).optional(),
+  verbo: z.enum(VERBOS_AVISO).nullish(),
+  actores: z.array(ZActorAviso).max(50).nullish(),
   enlace: z.string().max(300).nullish(),
   tdespacio: z.string().max(60).nullish(),
   iref: z.string().max(120).nullish(),
   iactor: z.string().max(120).nullish(),
   actor: z.string().max(120).nullish(),
+  expiraEn: z.string().max(40).nullish(),
 });
 
 /** Zod de marcar leídas. */
 export const ZLeer = z.strictObject({ ids: z.array(z.string().min(1).max(40)).max(500).optional(), todas: z.boolean().optional() });
+
+/** Zod del estado que se pide sobre unos avisos (ver, leer o archivar). */
+export const ZEstadoAviso = z.strictObject({ ids: z.array(z.string().min(1).max(40)).min(1).max(100), accion: z.enum(ACCIONES_ESTADO) });
+
+/** Zod del silencio de un objeto. */
+export const ZSilencio = z.strictObject({ tdespacio: z.string().min(1).max(60), iref: z.string().min(1).max(120) });
 
 /** Zod del alta de una suscripción de push. */
 export const ZSuscribir = z.strictObject({
@@ -164,18 +249,24 @@ export const ZCrearAviso: z.ZodType<CrearAvisoInput> = z.strictObject({
   iempresa: z.string().min(1).max(120).nullish(),
   iapp: z.string().min(1).max(120).nullish(),
   tipo: z.string().min(1).max(40).optional(),
+  verbo: z.enum(VERBOS_AVISO).nullish(),
   titulo: z.string().min(1).max(160),
   cuerpo: z.string().max(4000).nullish(),
   enlace: z.string().max(500).nullish(),
   icono: z.string().max(120).nullish(),
+  actores: z.array(ZActorAviso).max(50).nullish(),
+  tdespacio: z.string().max(60).nullish(),
+  iref: z.string().max(120).nullish(),
   prioridad: z.enum(PRIORIDADES_AVISO).optional(),
   origen: z.enum(ORIGENES_AVISO).optional(),
   datos: z.record(z.string(), z.unknown()).nullish(),
+  expiraEn: z.string().max(40).nullish(),
 });
 
 /** Zod del cambio de una preferencia de canal. */
 export const ZPreferenciaAviso: z.ZodType<PreferenciaInput> = z.strictObject({
   origenes: z.array(z.enum(ORIGENES_AVISO)).max(ORIGENES_AVISO.length).nullish(),
+  tipos: z.array(z.enum(TIPOS_AVISO)).max(TIPOS_AVISO.length).nullish(),
   bactivo: z.boolean().optional(),
 });
 
@@ -186,10 +277,12 @@ export const ZLeerAvisos: z.ZodType<{ ids: string[] }> = z.strictObject({
 
 /** Zod de la configuración del plugin (los canales y sus preferencias por defecto). */
 export const ZCfgNotificaciones = z.strictObject({
-  canales: z.array(z.string().min(1).max(40)).max(20).default(["inapp", "email", "sms", "push"]),
+  canales: z.array(z.string().min(1).max(40)).max(20).default([...CANALES_AVISO]),
   preferencias: z.record(z.string().min(1).max(40), ZPreferenciaAviso).default({}),
   limite: z.number().int().min(1).max(200).default(50),
   perdidas: z.number().int().min(1).max(200).default(20),
+  expiracion: z.strictObject({ activo: z.boolean().default(true), dias: z.number().int().min(1).max(365).default(EXPIRACION_DIAS) }).default({ activo: true, dias: EXPIRACION_DIAS }),
+  digest: z.strictObject({ activo: z.boolean().default(true), periodo: z.enum(PERIODOS_DIGEST).default("diario"), max: z.number().int().min(1).max(50).default(DIGEST_MAX) }).default({ activo: true, periodo: "diario", max: DIGEST_MAX }),
 });
 
 /** Configuración del plugin: los canales de la app y sus preferencias por defecto (la configuración actual). */

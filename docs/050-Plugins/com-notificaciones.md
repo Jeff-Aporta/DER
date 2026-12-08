@@ -10,7 +10,7 @@ Plugin `notificaciones` del dominio **comunicación**. Su carpeta es `src/03-plu
 
 ## Qué es
 
-Entidades: notificaciones, lecturas, suscripciones, avisos, preferencias. Las rutas del CRUD las da el core; el plugin sólo añade los procedimientos que son suyos.
+Entidades: notificaciones, lecturas, suscripciones, avisos, preferencias, silencios. Las rutas del CRUD las da el core; el plugin sólo añade los procedimientos que son suyos.
 
 ## Cuándo usarlo
 
@@ -38,11 +38,12 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `com_notificaciones` | `notificaciones.notificacion` | `notificacion` | `notificaciones` | `id`, `iusuario`, `iactor`, `actor`, `titulo`, `texto`, `tipo`, `enlace`, `tdespacio`, `iref`, `leida`, `fhcre` |
-| `com_lecturas` | `notificaciones.lectura` | `lectura` | `lecturas` | `inotificacion`, `iusuario`, `fhcre` |
+| `com_notificaciones` | `notificaciones.notificacion` | `notificacion` | `notificaciones` | `id`, `iusuario`, `iactor`, `actor`, `actores`, `titulo`, `texto`, `tipo`, `verbo`, `enlace`, `tdespacio`, `iref`, `leida`, `vista_en`, `archivada_en`, `expira_en`, `fhcre` |
+| `com_lecturas` | `notificaciones.lectura` | `lectura` | `lecturas` | `inotificacion`, `iusuario`, `vista_en`, `leida_en`, `archivada_en`, `fhcre` |
 | `com_suscripciones` | `notificaciones.suscripcion` | `suscripcion` | `suscripciones` | `id`, `iusuario`, `canal`, `endpoint`, `claves`, `agente`, `activa`, `fhcre` |
-| `com_avisos` | `notificaciones.aviso` | `aviso` | `avisos` | `id`, `iusuario`, `iempresa`, `iapp`, `tipo`, `titulo`, `cuerpo`, `enlace`, `icono`, `prioridad`, `leida_en`, `creada_en`, `origen`, `datos` |
-| `com_preferencias` | `notificaciones.preferencia` | `preferencia` | `preferencias` | `id`, `iusuario`, `iempresa`, `canal`, `origenes`, `bactivo`, `fhcre`, `fhmod` |
+| `com_avisos` | `notificaciones.aviso` | `aviso` | `avisos` | `id`, `iusuario`, `iempresa`, `iapp`, `tipo`, `verbo`, `titulo`, `cuerpo`, `enlace`, `icono`, `actores`, `tdespacio`, `iref`, `prioridad`, `leida_en`, `vista_en`, `archivada_en`, `creada_en`, `origen`, `datos`, `silenciada`, `expira_en` |
+| `com_preferencias` | `notificaciones.preferencia` | `preferencia` | `preferencias` | `id`, `iusuario`, `iempresa`, `canal`, `origenes`, `tipos`, `bactivo`, `fhcre`, `fhmod` |
+| `com_silencios` | `notificaciones.silencio` | `silencio` | `silencios` | `id`, `iusuario`, `tdespacio`, `iref`, `fhcre` |
 
 ## Rutas
 
@@ -56,12 +57,18 @@ await router.seed();
 | GET | `/notificaciones/avisos` | `avisos` |
 | GET | `/notificaciones/avisos/contador` | `contadorAvisos` |
 | GET | `/notificaciones/avisos/resumen` | `resumenAvisos` |
+| GET | `/notificaciones/avisos/digest` | `digestAvisos` |
 | POST | `/notificaciones/avisos/leer` | `leerAvisos` |
 | POST | `/notificaciones/avisos/leer-todas` | `leerTodasAvisos` |
+| POST | `/notificaciones/avisos/estado` | `marcarEstado` |
 | POST | `/notificaciones/avisos` | `crearAviso` |
+| POST | `/notificaciones/purgar` | `purgar` |
 | GET | `/notificaciones/preferencias` | `preferencias` |
 | PUT | `/notificaciones/preferencias/{canal}` | `guardarPreferencia` |
 | DELETE | `/notificaciones/preferencias/{canal}` | `borrarPreferencia` |
+| GET | `/notificaciones/silencios` | `silencios` |
+| POST | `/notificaciones/silenciar` | `silenciar` |
+| POST | `/notificaciones/silenciar/quitar` | `quitarSilencio` |
 
 ## Configuración
 
@@ -93,6 +100,33 @@ Las pruebas del plugin están en `tests/plugins/` y las de la plantilla de esta 
 ## Frontera con la app
 
 Lo TRANSVERSAL va aquí (el modelo, las rutas, el contrato). Lo PARTICULAR de tu app no: sus campos, sus estados, sus reglas y sus textos van en el repo de la app, con la configuración (`cfg`) y los ganchos `pre*`/`post*` del CRUD.
+
+## El modelo y su auditoría
+
+**Qué había** (antes de la auditoría): las notificaciones para todos (`*`) con su contador de no leídas y su bandeja;
+las suscripciones de push (`webpush`/`fcm`) con `services.enviarPush`; y la campana por usuario (`com_avisos`) con sus
+preferencias por canal y por origen, el contador, la paginación por cursor, la marca de leída y el aviso en vivo
+(el evento «notificacion», el de `sis-websocket`).
+
+**Qué se añadió** (el modelo tipo Facebook):
+
+| Pieza | Antes | Ahora |
+|---|---|---|
+| Destinatario | `iusuario` (o `*` = todos) | igual, y el aviso es por usuario: lo ve sólo él |
+| Actores agrupados | un solo `iactor`/`actor` (el nombre) | `actores` (hasta 5, con avatar) y `resumen`: «Ana y 3 más» |
+| Verbo | — | `verbo`: lo que hizo el actor (comentó, reaccionó, publicó…) |
+| Objeto | `tdespacio`/`iref` sólo en las notificaciones | también en los avisos: el `RefDespacio` del aviso |
+| Enlace profundo | `enlace` libre | si no viene, se arma con el objeto: `/<espacio>/<ref>` |
+| Estados | `leida` / `leida_en` | vista, leída y archivada (`marcarEstado`: ver, leer, archivar) |
+| Contador de no leídas | lo no leído | lo no leído, sin lo archivado, lo silenciado ni lo caducado |
+| Preferencias | por canal y por origen | también por tipo (`tipos`): los tipos que el usuario quiere |
+| Silenciar | — | `com_silencios`: de un objeto silenciado no llega nada (se guarda, pero no se ve ni cuenta) |
+| Digest | — | `digestAvisos`: lo acumulado, agrupado por tipo y origen (lo que se envía en vez de N avisos) |
+| Tiempo real | `services.alAviso` o `services.sala.publicar` | igual (el evento «notificacion»), con el filtro de canal, tipo y silencio |
+| Expiración | — | `expira_en` y `cfg.expiracion` (días): lo caducado no se ve, no cuenta y `purgar` lo borra |
+
+El MCP del plugin se declara en su `server.ts` (el `ServerPluginDef`), con sus entidades y sus procedimientos reales.
+
 
 ## Ver también
 

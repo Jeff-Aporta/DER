@@ -531,6 +531,10 @@
        "type": "varchar(120)"
       },
       {
+       "name": "actores",
+       "type": "json"
+      },
+      {
        "name": "titulo",
        "type": "varchar(160)"
       },
@@ -540,6 +544,10 @@
       },
       {
        "name": "tipo",
+       "type": "varchar(40)"
+      },
+      {
+       "name": "verbo",
        "type": "varchar(40)"
       },
       {
@@ -556,6 +564,18 @@
       },
       {
        "name": "leida",
+       "type": "datetime"
+      },
+      {
+       "name": "vista_en",
+       "type": "datetime"
+      },
+      {
+       "name": "archivada_en",
+       "type": "datetime"
+      },
+      {
+       "name": "expira_en",
        "type": "datetime"
       },
       {
@@ -577,6 +597,18 @@
        "name": "iusuario",
        "type": "varchar(120)",
        "key": "PK"
+      },
+      {
+       "name": "vista_en",
+       "type": "datetime"
+      },
+      {
+       "name": "leida_en",
+       "type": "datetime"
+      },
+      {
+       "name": "archivada_en",
+       "type": "datetime"
       },
       {
        "name": "fhcre",
@@ -649,6 +681,10 @@
        "type": "varchar(40)"
       },
       {
+       "name": "verbo",
+       "type": "varchar(40)"
+      },
+      {
        "name": "titulo",
        "type": "varchar(160)"
       },
@@ -665,11 +701,31 @@
        "type": "varchar(120)"
       },
       {
+       "name": "actores",
+       "type": "json"
+      },
+      {
+       "name": "tdespacio",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "iref",
+       "type": "varchar(120)"
+      },
+      {
        "name": "prioridad",
        "type": "varchar"
       },
       {
        "name": "leida_en",
+       "type": "datetime"
+      },
+      {
+       "name": "vista_en",
+       "type": "datetime"
+      },
+      {
+       "name": "archivada_en",
        "type": "datetime"
       },
       {
@@ -683,6 +739,14 @@
       {
        "name": "datos",
        "type": "json"
+      },
+      {
+       "name": "silenciada",
+       "type": "bool"
+      },
+      {
+       "name": "expira_en",
+       "type": "datetime"
       }
      ]
     },
@@ -712,6 +776,10 @@
        "type": "json"
       },
       {
+       "name": "tipos",
+       "type": "json"
+      },
+      {
        "name": "bactivo",
        "type": "bool"
       },
@@ -721,6 +789,33 @@
       },
       {
        "name": "fhmod",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
+     "id": "notificaciones.silencio",
+     "name": "silencio",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "varchar(40)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "tdespacio",
+       "type": "varchar(60)"
+      },
+      {
+       "name": "iref",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "fhcre",
        "type": "datetime"
       }
      ]

@@ -42,15 +42,48 @@ export function rutaPlugin(carpeta: string): string {
   return `${categoria}/${carpeta}`;
 }
 
+/**
+ * La nota de un plugin que se genera en su hoja (una sección propia): aquí, la auditoría del modelo de las
+ * notificaciones (qué había y qué se añadió). Vive en el generador para que la hoja no se pierda al regenerarla.
+ */
+const NOTA_NOTIFICACIONES = [
+  "## El modelo y su auditoría",
+  "",
+  "**Qué había** (antes de la auditoría): las notificaciones para todos (`*`) con su contador de no leídas y su bandeja;",
+  "las suscripciones de push (`webpush`/`fcm`) con `services.enviarPush`; y la campana por usuario (`com_avisos`) con sus",
+  "preferencias por canal y por origen, el contador, la paginación por cursor, la marca de leída y el aviso en vivo",
+  "(el evento «notificacion», el de `sis-websocket`).",
+  "",
+  "**Qué se añadió** (el modelo tipo Facebook):",
+  "",
+  "| Pieza | Antes | Ahora |",
+  "|---|---|---|",
+  "| Destinatario | `iusuario` (o `*` = todos) | igual, y el aviso es por usuario: lo ve sólo él |",
+  "| Actores agrupados | un solo `iactor`/`actor` (el nombre) | `actores` (hasta 5, con avatar) y `resumen`: «Ana y 3 más» |",
+  "| Verbo | — | `verbo`: lo que hizo el actor (comentó, reaccionó, publicó…) |",
+  "| Objeto | `tdespacio`/`iref` sólo en las notificaciones | también en los avisos: el `RefDespacio` del aviso |",
+  "| Enlace profundo | `enlace` libre | si no viene, se arma con el objeto: `/<espacio>/<ref>` |",
+  "| Estados | `leida` / `leida_en` | vista, leída y archivada (`marcarEstado`: ver, leer, archivar) |",
+  "| Contador de no leídas | lo no leído | lo no leído, sin lo archivado, lo silenciado ni lo caducado |",
+  "| Preferencias | por canal y por origen | también por tipo (`tipos`): los tipos que el usuario quiere |",
+  "| Silenciar | — | `com_silencios`: de un objeto silenciado no llega nada (se guarda, pero no se ve ni cuenta) |",
+  "| Digest | — | `digestAvisos`: lo acumulado, agrupado por tipo y origen (lo que se envía en vez de N avisos) |",
+  "| Tiempo real | `services.alAviso` o `services.sala.publicar` | igual (el evento «notificacion»), con el filtro de canal, tipo y silencio |",
+  "| Expiración | — | `expira_en` y `cfg.expiracion` (días): lo caducado no se ve, no cuenta y `purgar` lo borra |",
+  "",
+  "El MCP del plugin se declara en su `server.ts` (el `ServerPluginDef`), con sus entidades y sus procedimientos reales.",
+  "",
+].join("\n");
+
 /** Los plugins (por carpeta) de los que se genera la documentación. */
-export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: string; exportePlugin?: string; manual?: boolean }[] = [
+export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: string; exportePlugin?: string; manual?: boolean; nota?: string }[] = [
   { carpeta: "id-identity", titulo: "Identidad", dominio: "identidad y acceso", exportePlugin: "identity" },
   { carpeta: "id-permisos", titulo: "Permisos (RBAC)", dominio: "identidad y acceso" },
   { carpeta: "id-roles", titulo: "Roles globales y por app", dominio: "identidad y acceso" },
   { carpeta: "com-mensajes", titulo: "Mensajes", dominio: "comunicación" },
   { carpeta: "com-reacciones", titulo: "Reacciones", dominio: "comunicación" },
   { carpeta: "com-calificaciones", titulo: "Calificaciones", dominio: "comunicación" },
-  { carpeta: "com-notificaciones", titulo: "Notificaciones", dominio: "comunicación" },
+  { carpeta: "com-notificaciones", titulo: "Notificaciones", dominio: "comunicación", nota: NOTA_NOTIFICACIONES },
   { carpeta: "com-atencion", titulo: "Atención omnicanal", dominio: "comunicación" },
   { carpeta: "pag-pagos", titulo: "Pagos", dominio: "pagos" },
   { carpeta: "ops-tks", titulo: "Tiquetes", dominio: "operación y soporte" },
@@ -179,6 +212,7 @@ export function hojaDe(
   def: PluginDef,
   entidades: EntidadPlugin[],
   exportePlugin?: string,
+  nota?: string,
 ): string {
   const alias = aliasDe(carpeta);
   const exporte = exportePlugin ?? `${alias}Plugin`;
@@ -283,6 +317,10 @@ export function hojaDe(
   l.push("");
   l.push("Lo TRANSVERSAL va aquí (el modelo, las rutas, el contrato). Lo PARTICULAR de tu app no: sus campos, sus estados, sus reglas y sus textos van en el repo de la app, con la configuración (`cfg`) y los ganchos `pre*`/`post*` del CRUD.");
   l.push("");
+  if (nota) {
+    l.push(nota);
+    l.push("");
+  }
   l.push("## Ver también");
   l.push("");
   l.push("- Roles y permisos: [[id-permisos]] · identidad: [[id-identity]] · eventos en vivo: [[sis-websocket]].");
@@ -355,13 +393,13 @@ export function escribirIndice(): string {
 /** Genera la documentación de TODOS los plugins (las hojas, el índice del visor y el mapa de `src/`). */
 export async function generar(): Promise<string[]> {
   const escritos: string[] = [];
-  for (const { carpeta, titulo, dominio, exportePlugin, manual } of PLUGINS) {
+  for (const { carpeta, titulo, dominio, exportePlugin, manual, nota } of PLUGINS) {
     // Un plugin `manual` (el WebSocket: no es un plugin JSON) tiene su hoja escrita a mano: no se genera.
     if (manual) continue;
     const leido = await defDe(carpeta);
     if (!leido) continue;
     const [def, crudas] = leido;
-    const md = hojaDe(carpeta, titulo, dominio, def, resumenDe(def, crudas), exportePlugin);
+    const md = hojaDe(carpeta, titulo, dominio, def, resumenDe(def, crudas), exportePlugin, nota);
     const destino = new URL(rutaHoja(carpeta), RAIZ);
     mkdirSync(new URL(`docs/${CARPETA_HOJAS}/`, RAIZ), { recursive: true });
     writeFileSync(destino, md, "utf-8");

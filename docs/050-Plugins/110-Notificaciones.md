@@ -65,3 +65,28 @@ las de otro, verbos sin router, actor que no se notifica a sí mismo, suscripcio
 contador, marcado de leídos, aislamiento entre usuarios, preferencias por usuario y canal (y que lo silenciado no
 llega en vivo), persistencia sin conexión con el resumen al conectar, el evento en vivo «notificacion» y la ruta de
 creación por HTTP.
+
+`tests/plugins/notificaciones-modelo.test.ts`: el modelo tipo Facebook — los actores agrupados con su resumen, el
+verbo con el objeto y su enlace profundo, los estados (ver/leer/archivar), las preferencias por tipo y canal, el
+silencio de un objeto, el digest y la expiración.
+
+## El modelo tipo Facebook (auditoría F8)
+
+Qué había: las notificaciones para todos (`*`) con su contador, las suscripciones de push y la campana por usuario
+con preferencias por canal, cursor, lectura y evento en vivo. Qué se añadió:
+
+- **Actores agrupados**: `actores` (hasta 5, con avatar) y `resumen` («Ana y 3 más»).
+- **Verbo** (`verbo`): lo que hizo el actor; **objeto** (`tdespacio` + `iref`, el `RefDespacio` del aviso) y
+  **enlace profundo**: si no viene `enlace`, se arma con el objeto (`/<espacio>/<ref>`).
+- **Estados**: `vista_en`, `leida_en` y `archivada_en`; `POST notificaciones/avisos/estado` (`ver`, `leer`,
+  `archivar`). Lo archivado no sale en la campana ni cuenta.
+- **Preferencias por tipo y canal**: `com_preferencias.tipos` (los tipos que el usuario quiere) además de
+  `origenes` y `bactivo`; `permiteAviso(prefs, canal, origen, tipo)` decide qué pasa.
+- **Silenciar un objeto**: `com_silencios` (`iusuario`, `tdespacio`, `iref`): de ese objeto no llegan avisos (el
+  aviso se guarda marcado `silenciada`, pero no se ve, no cuenta y no se avisa en vivo).
+- **Digest**: `GET notificaciones/avisos/digest` (o `notif.digestAvisos`): lo acumulado en el periodo, agrupado por
+  tipo y origen; el consumidor lo manda en vez de N avisos sueltos.
+- **Tiempo real**: el evento «notificacion» de `sis-websocket` (o `services.alAviso` / `services.sala.publicar`),
+  ya filtrado por canal, tipo y silencio.
+- **Expiración**: `expira_en` (según `cfg.expiracion.dias`) y `POST notificaciones/purgar`: lo caducado no se ve, no
+  cuenta y se borra.

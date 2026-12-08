@@ -1,16 +1,20 @@
 /**
- * lu.ts (plugin de notificaciones) — la LÓGICA del plugin: las operaciones de negocio (el aviso para todos, la
- * bandeja, el push y la campana de avisos con sus preferencias) y las funciones puras (el cursor de paginación, la
- * fila → aviso, la empresa activa…). El `server.ts` cablea: aquí no hay rutas ni verbos, sólo reglas.
+ * lu/logica.ts (plugin de notificaciones) — la LÓGICA del plugin: el modelo tipo Facebook (el destinatario, los
+ * actores agrupados, el verbo, el objeto, el enlace profundo, los estados vista/leída/archivada, el contador de no
+ * leídas, las preferencias por tipo y canal, el silencio de un objeto, el digest, el tiempo real y la expiración).
+ * Aquí no hay rutas ni verbos: sólo reglas. El `server.ts` cablea.
  *
  * - El destinatario de la bandeja, de `leer` y de las suscripciones es el usuario que se le pase (la sesión, en el
  *   cableado del server).
- * - `*` = para todos: una sola fila, y la lectura se guarda por usuario en `com_lecturas`.
+ * - `*` = para todos: una sola fila, y el estado (vista/leída/archivada) se guarda por usuario en `com_lecturas`.
+ * - Los actores se agrupan: `actores` guarda los primeros y `resumen` los cuenta ("Ana y 3 más").
+ * - El objeto (`tdespacio` + `iref`) es el `RefDespacio` del aviso; sin `enlace`, el enlace profundo se arma con él.
  * - Push fuera de la app: `services.enviarPush(suscripcion, notificacion)` por cada suscripción activa. El consumidor
  *   implementa el envío: Web Push con VAPID en el navegador, FCM (Capacitor) en Android. Si responde «caducada», la
  *   suscripción se desactiva. Sin el servicio, no se envía nada.
- * - En vivo: `services.alAviso(aviso)` (o `services.sala.publicar(...)` si no das `alAviso`). Si el usuario silenció
- *   ese origen en la campana, no se avisa en vivo (el aviso queda guardado).
+ * - En vivo: `services.alAviso(aviso)` (o `services.sala.publicar(...)` si no das `alAviso`): el evento WS
+ *   «notificacion». Si el usuario silenció ese objeto, o apagó ese canal o ese tipo, no se avisa en vivo (el aviso
+ *   queda guardado).
  * - Los controllers se los pasa el server (`ContextoNotificaciones`): aquí no se sabe de base de datos ni de HTTP.
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
@@ -18,12 +22,14 @@
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type Aviso, type Bandeja, type Bajas, type Borradas, type ContextoNotificaciones, type CrearAvisoInput, type FiltroAvisos, type LeerInput, type Marcadas, type Notificacion, type NotificarInput, type OrigenAviso, type PaginaAvisos, type PreferenciaAviso, type PreferenciaInput, type PreferenciasAviso, type PrioridadAviso, type ResumenAvisos, type SuscribirInput, type SuscripcionPush, CANALES_AVISO, ORIGENES_AVISO, PRIORIDADES_AVISO, TODOS } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
+import { type ActorAviso, type Aviso, type Bandeja, type Bajas, type Borradas, type ContextoNotificaciones, type CrearAvisoInput, type DigestAvisos, type DigestGrupo, type EstadoAvisoInput, type EstadoUsuario, type FiltroAvisos, type LeerInput, type Marcadas, type Notificacion, type NotificarInput, type OrigenAviso, type PaginaAvisos, type PeriodoDigest, type PreferenciaAviso, type PreferenciaInput, type PreferenciasAviso, type PrioridadAviso, type ResumenAvisos, type SilencioAviso, type SilencioInput, type SuscribirInput, type SuscripcionPush, ACTORES_MAX, CANALES_AVISO, ORIGENES_AVISO, PRIORIDADES_AVISO, EVENTO_AVISO, TIPO_AVISO_POR_DEFECTO, TODOS } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
 
 /* ── Utilidades puras del plugin ───────────────────────────────────────────────────────── */
 
 /** La fecha de ahora en ISO (las columnas `datetime` se guardan así en todos los motores). */
-export const momento = (): string => new Date().toISOString();
+function momento(): string {
+  return new Date().toISOString();
+}
 
 /** Azar url-safe en hexadecimal (la parte aleatoria de los ids). */
 function azar(bytes: number): string {
@@ -49,14 +55,14 @@ function unb64url(texto: string): Uint8Array {
 }
 
 /** Fecha ISO de lo que devuelve el motor (texto o Date); vacía si no hay fecha. */
-export function fechaDe(v: unknown): string {
+function fechaDe(v: unknown): string {
   if (v == null) return "";
   const d = v instanceof Date ? v : new Date(String(v));
   return Number.isNaN(d.getTime()) ? "" : d.toISOString();
 }
 
 /** Una lista de textos (columna json) tal como la devuelve el motor. */
-export function listaDe(v: unknown): string[] | null {
+function listaDe(v: unknown): string[] | null {
   if (Array.isArray(v)) return v.map((o) => String(o));
   if (typeof v === "string" && v.trim().startsWith("[")) {
     try {
@@ -70,7 +76,7 @@ export function listaDe(v: unknown): string[] | null {
 }
 
 /** Los datos (columna json) tal como los devuelve el motor: un objeto plano o `null`. */
-export function datosDe(v: unknown): Record<string, unknown> | null {
+function datosDe(v: unknown): Record<string, unknown> | null {
   if (v == null) return null;
   if (typeof v === "string") {
     try {
@@ -84,25 +90,56 @@ export function datosDe(v: unknown): Record<string, unknown> | null {
   return Object.fromEntries(Object.entries(v));
 }
 
+/** Los actores de una notificación (columna json): los que guardó quien la creó. */
+function actoresDe(v: unknown): ActorAviso[] | null {
+  const datos = datosDe(v);
+  if (!datos) return null;
+  const lista = Array.isArray(datos["actores"]) ? datos["actores"] : null;
+  if (!lista) return null;
+  const actores: ActorAviso[] = [];
+  for (const o of lista) {
+    if (!o || typeof o !== "object") continue;
+    const iusuario = String((o as Record<string, unknown>)["iusuario"] ?? "");
+    if (!iusuario) continue;
+    actores.push({ iusuario, nombre: nombreDe(o, "nombre"), avatar: nombreDe(o, "avatar") });
+  }
+  return actores.length ? actores : null;
+}
+
+/** Un texto de un objeto plano (o `null` si no está). */
+function nombreDe(o: object, clave: string): string | null {
+  const v = (o as Record<string, unknown>)[clave];
+  return v == null ? null : String(v);
+}
+
+/** El resumen de los actores agrupados ("Ana y 3 más"), como lo muestra la campana. */
+export function resumenDeActores(actores: ActorAviso[] | null): string | null {
+  if (!actores || !actores.length) return null;
+  const primero = actores[0];
+  const nombre = primero?.nombre ?? primero?.iusuario ?? "";
+  if (actores.length === 1) return nombre;
+  return `${nombre} y ${actores.length - 1} más`;
+}
+
 /** La prioridad de un aviso (la del motor, o `normal` si no es una de las conocidas). */
-export function prioridadDe(v: unknown): PrioridadAviso {
+function prioridadDe(v: unknown): PrioridadAviso {
   const s = String(v ?? "normal");
   return PRIORIDADES_AVISO.find((p) => p === s) ?? "normal";
 }
 
 /** El origen de un aviso (el del motor, o `sistema` si no es uno de los conocidos). */
-export function origenDe(v: unknown): OrigenAviso {
+function origenDe(v: unknown): OrigenAviso {
   const s = String(v ?? "sistema");
   return ORIGENES_AVISO.find((o) => o === s) ?? "sistema";
 }
 
 /** Cursor opaco: el id del último aviso de la página, en base64url. */
-export function cursorDe(id: string): string {
+function cursorDe(id: string): string {
   return b64url(new TextEncoder().encode(id));
 }
 
 /** Id del cursor (el último aviso de la página anterior). Un cursor que no es del plugin es un 400. */
-export function idDeCursor(cursor: string): string {
+function idDeCursor(cursor: string): string {
   let id = "";
   try {
     id = new TextDecoder().decode(unb64url(cursor));
@@ -117,56 +154,73 @@ export function idDeCursor(cursor: string): string {
 let secuenciaAviso = 0;
 
 /** Id del aviso: ordenable por llegada (el reloj en base 36 + la secuencia del proceso + azar). */
-export function idAviso(): string {
+function idAviso(): string {
   secuenciaAviso = (secuenciaAviso + 1) % 36 ** 5;
   return `${Date.now().toString(36).padStart(9, "0")}${secuenciaAviso.toString(36).padStart(5, "0")}${azar(2)}`;
 }
 
 /** Id ordenable por llegada (base 36 del reloj + azar): el historial se ordena por id sin empates. */
-export function idOrdenable(): string {
+function idOrdenable(): string {
   return `${Date.now().toString(36).padStart(9, "0")}${azar(3)}`;
 }
 
 /** La fila plana de un aviso, con las fechas en ISO y los datos ya parseados. */
-export function avisoDe(f: Record<string, unknown>): Aviso {
+function avisoDe(f: Record<string, unknown>): Aviso {
+  const actores = actoresDe(f["actores"]);
   return {
     id: String(f["id"] ?? ""),
     iusuario: String(f["iusuario"] ?? ""),
     iempresa: f["iempresa"] == null ? null : String(f["iempresa"]),
     iapp: f["iapp"] == null ? null : String(f["iapp"]),
-    tipo: String(f["tipo"] ?? "info"),
+    tipo: String(f["tipo"] ?? TIPO_AVISO_POR_DEFECTO),
+    verbo: f["verbo"] == null ? null : String(f["verbo"]),
     titulo: String(f["titulo"] ?? ""),
     cuerpo: f["cuerpo"] == null ? null : String(f["cuerpo"]),
     enlace: f["enlace"] == null ? null : String(f["enlace"]),
     icono: f["icono"] == null ? null : String(f["icono"]),
+    actores,
+    resumen: resumenDeActores(actores),
+    tdespacio: f["tdespacio"] == null ? null : String(f["tdespacio"]),
+    iref: f["iref"] == null ? null : String(f["iref"]),
     prioridad: prioridadDe(f["prioridad"]),
     leida_en: f["leida_en"] == null ? null : fechaDe(f["leida_en"]) || null,
+    vista_en: f["vista_en"] == null ? null : fechaDe(f["vista_en"]) || null,
+    archivada_en: f["archivada_en"] == null ? null : fechaDe(f["archivada_en"]) || null,
     creada_en: fechaDe(f["creada_en"]),
     origen: origenDe(f["origen"]),
     datos: datosDe(f["datos"] ?? null),
+    silenciada: f["silenciada"] === true,
+    expira_en: f["expira_en"] == null ? null : fechaDe(f["expira_en"]) || null,
   };
 }
 
 /** La fila plana de una notificación (el aviso para todos o el propio). */
-export function notificacionDe(f: Record<string, unknown>): Notificacion {
+function notificacionDe(f: Record<string, unknown>, estado?: EstadoUsuario): Notificacion {
+  const actores = actoresDe(f["actores"]);
   return {
     id: String(f["id"] ?? ""),
     iusuario: String(f["iusuario"] ?? ""),
     iactor: f["iactor"] == null ? null : String(f["iactor"]),
     actor: f["actor"] == null ? null : String(f["actor"]),
+    actores,
+    resumen: resumenDeActores(actores),
     titulo: String(f["titulo"] ?? ""),
     texto: f["texto"] == null ? null : String(f["texto"]),
-    tipo: String(f["tipo"] ?? "info"),
+    tipo: String(f["tipo"] ?? TIPO_AVISO_POR_DEFECTO),
+    verbo: f["verbo"] == null ? null : String(f["verbo"]),
     enlace: f["enlace"] == null ? null : String(f["enlace"]),
     tdespacio: f["tdespacio"] == null ? null : String(f["tdespacio"]),
     iref: f["iref"] == null ? null : String(f["iref"]),
-    leida: f["leida"] == null ? null : fechaDe(f["leida"]) || null,
+    leida: estado?.leida_en ?? (f["leida"] == null ? null : fechaDe(f["leida"]) || null),
+    vista_en: estado?.vista_en ?? (f["vista_en"] == null ? null : fechaDe(f["vista_en"]) || null),
+    archivada_en: estado?.archivada_en ?? (f["archivada_en"] == null ? null : fechaDe(f["archivada_en"]) || null),
+    expira_en: f["expira_en"] == null ? null : fechaDe(f["expira_en"]) || null,
     fhcre: fechaDe(f["fhcre"]),
   };
 }
 
 /** La fila plana de una suscripción de push. */
-export function suscripcionDe(f: Record<string, unknown>): SuscripcionPush {
+function suscripcionDe(f: Record<string, unknown>): SuscripcionPush {
   const claves = f["claves"];
   return {
     id: String(f["id"] ?? ""),
@@ -181,16 +235,28 @@ export function suscripcionDe(f: Record<string, unknown>): SuscripcionPush {
 }
 
 /** La fila plana de una preferencia. */
-export function preferenciaDeFila(f: Record<string, unknown>): PreferenciaAviso {
+function preferenciaDeFila(f: Record<string, unknown>): PreferenciaAviso {
   return {
     id: f["id"] == null ? null : String(f["id"]),
     iusuario: String(f["iusuario"] ?? ""),
     iempresa: f["iempresa"] == null ? null : String(f["iempresa"]),
     canal: String(f["canal"] ?? ""),
     origenes: listaDe(f["origenes"]),
+    tipos: listaDe(f["tipos"]),
     bactivo: f["bactivo"] !== false,
     fhcre: fechaDe(f["fhcre"]) || null,
     fhmod: fechaDe(f["fhmod"]) || null,
+  };
+}
+
+/** La fila plana de un silencio (el objeto que el usuario silenció). */
+function silencioDe(f: Record<string, unknown>): SilencioAviso {
+  return {
+    id: String(f["id"] ?? ""),
+    iusuario: String(f["iusuario"] ?? ""),
+    tdespacio: String(f["tdespacio"] ?? ""),
+    iref: String(f["iref"] ?? ""),
+    fhcre: fechaDe(f["fhcre"]),
   };
 }
 
@@ -201,36 +267,54 @@ export function usuarioDeNotificaciones(sesion: SessionInfo | null | undefined):
   return u;
 }
 
-/** La configuración del plugin (los canales, las preferencias por defecto y los límites). */
-export function cfgDeNotificaciones(ctx: ContextoNotificaciones): ContextoNotificaciones["cfg"] {
-  return ctx.cfg;
-}
-
 /**
- * ¿La preferencia de ese canal deja pasar ese origen? Sin fila: sí (lo configurado manda).
- * Con la fila: si el canal está apagado, no; si tiene lista de orígenes, sólo los de la lista.
+ * ¿La preferencia de ese canal deja pasar ese origen y ese tipo? Sin fila: sí (lo configurado manda).
+ * Con la fila: si el canal está apagado, no; si tiene lista de orígenes, sólo los de la lista; y lo mismo con los tipos.
  */
-export function permiteCanal(preferencias: readonly PreferenciaAviso[], canal: string, origen: string): boolean {
+export function permiteAviso(preferencias: readonly PreferenciaAviso[], canal: string, origen: string, tipo: string): boolean {
   const p = preferencias.find((x) => x.canal === canal);
   if (!p) return true;
   if (!p.bactivo) return false;
-  if (p.origenes && p.origenes.length) return p.origenes.includes(origen);
+  if (p.origenes && p.origenes.length && !p.origenes.includes(origen)) return false;
+  if (p.tipos && p.tipos.length && !p.tipos.includes(tipo)) return false;
   return true;
 }
 
 /** La preferencia del `cfg` (la configuración actual de la app) para ese canal. */
-export function porDefecto(ctx: ContextoNotificaciones, usuario: string, iempresa: string | null, canal: string): PreferenciaAviso {
-  const d = cfgDeNotificaciones(ctx).preferencias[canal];
+function porDefecto(ctx: ContextoNotificaciones, usuario: string, iempresa: string | null, canal: string): PreferenciaAviso {
+  const d = ctx.cfg.preferencias[canal];
   return {
     id: null,
     iusuario: usuario,
     iempresa,
     canal,
     origenes: d?.origenes ? [...d.origenes] : null,
+    tipos: d?.tipos ? [...d.tipos] : null,
     bactivo: d?.bactivo ?? true,
     fhcre: null,
     fhmod: null,
   };
+}
+
+/** El enlace profundo de un objeto (el `RefDespacio`): `/<espacio>/<ref>`. */
+export function enlaceDe(tdespacio: string | null, iref: string | null): string | null {
+  if (!tdespacio || !iref) return null;
+  return `/${tdespacio}/${iref}`;
+}
+
+/** Cuándo caduca un aviso (la expiración de la configuración); `null` si no caduca. */
+function expiraEnDe(ctx: ContextoNotificaciones, ahora: string): string | null {
+  if (!ctx.cfg.expiracion.activo) return null;
+  const ms = Date.parse(ahora) + ctx.cfg.expiracion.dias * 24 * 60 * 60 * 1000;
+  return new Date(ms).toISOString();
+}
+
+/** ¿Este aviso ya caducó? (lo que caducó no aparece ni cuenta). */
+function caducado(expira_en: unknown, ahora: string): boolean {
+  if (expira_en == null) return false;
+  const f = fechaDe(expira_en);
+  if (!f) return false;
+  return f <= ahora;
 }
 
 /* ── El aviso para todos y el push ─────────────────────────────────────────────────────── */
@@ -268,41 +352,59 @@ async function empujar(ctx: ContextoNotificaciones, creadas: Notificacion[]): Pr
 export async function notificar(ctx: ContextoNotificaciones, input: NotificarInput): Promise<Notificacion[]> {
   const c = ctx.controllers.notificaciones;
   const fhcre = momento();
-  const creadas: Notificacion[] = [];
+  const ahora = fhcre;
+  const expira_en = input.expiraEn ?? expiraEnDe(ctx, ahora);
+  const creada: Notificacion[] = [];
   for (const iusuario of [...new Set(input.destinatarios)]) {
     // Nadie se notifica a sí mismo de lo que hizo (como en las redes sociales).
     if (input.iactor && iusuario === input.iactor) continue;
-    const n: Notificacion = { id: azar(9), iusuario, iactor: input.iactor ?? null, actor: input.actor ?? null, titulo: input.titulo, texto: input.texto ?? null, tipo: input.tipo ?? "info", enlace: input.enlace ?? null, tdespacio: input.tdespacio ?? null, iref: input.iref ?? null, leida: null, fhcre };
-    await c.post({ ...n });
-    creadas.push(n);
+    const actores = (input.actores ?? []).slice(0, ACTORES_MAX);
+    const n: Notificacion = { id: azar(9), iusuario, iactor: input.iactor ?? null, actor: input.actor ?? null, actores: actores.length ? actores : null, resumen: resumenDeActores(actores.length ? actores : null), titulo: input.titulo, texto: input.texto ?? null, tipo: input.tipo ?? TIPO_AVISO_POR_DEFECTO, verbo: input.verbo ?? null, enlace: input.enlace ?? enlaceDe(input.tdespacio ?? null, input.iref ?? null), tdespacio: input.tdespacio ?? null, iref: input.iref ?? null, leida: null, vista_en: null, archivada_en: null, expira_en, fhcre };
+    await c.post({ id: n.id, iusuario: n.iusuario, iactor: n.iactor, actor: n.actor, actores: n.actores, titulo: n.titulo, texto: n.texto, tipo: n.tipo, verbo: n.verbo, enlace: n.enlace, tdespacio: n.tdespacio, iref: n.iref, leida: null, vista_en: null, archivada_en: null, expira_en: n.expira_en, fhcre });
+    creada.push(n);
   }
   const al = ctx.servicios.alNotificar;
-  if (typeof al === "function" && creadas.length) await al(creadas);
-  await empujar(ctx, creadas);
-  return creadas;
+  if (typeof al === "function" && creada.length) await al(creada);
+  await empujar(ctx, creada);
+  return creada;
 }
 
-/** Las lecturas del usuario de las notificaciones para todos (`*`), con su fecha. */
-async function lecturasDe(ctx: ContextoNotificaciones, usuario: string): Promise<Map<string, string>> {
+/** El estado del usuario ante las notificaciones para todos (`*`), con sus fechas. */
+async function lecturasDe(ctx: ContextoNotificaciones, usuario: string): Promise<Map<string, EstadoUsuario>> {
   const leidas = await ctx.controllers.lecturas.query({ where: { iusuario: usuario } });
-  return new Map(leidas.map((l) => [String(l["inotificacion"]), String(l["fhcre"])]));
+  const mapa = new Map<string, EstadoUsuario>();
+  for (const l of leidas) {
+    mapa.set(String(l["inotificacion"]), {
+      vista_en: l["vista_en"] == null ? null : fechaDe(l["vista_en"]) || null,
+      leida_en: l["leida_en"] == null ? (fechaDe(l["fhcre"]) || null) : fechaDe(l["leida_en"]) || null,
+      archivada_en: l["archivada_en"] == null ? null : fechaDe(l["archivada_en"]) || null,
+    });
+  }
+  return mapa;
 }
 
-/** Las últimas `limite` del usuario (propias y para todos), con `leida` resuelta para él, y el contador. */
+/** Las últimas `limite` del usuario (propias y para todos), con su estado resuelto para él, y el contador. */
 export async function bandeja(ctx: ContextoNotificaciones, usuario: string, limite = 50): Promise<Bandeja> {
   const todas = await ctx.controllers.notificaciones.query({ where: { iusuario: [usuario, TODOS] }, orderBy: ["-fhcre"], pageSize: Math.min(Math.max(limite, 1), 200) });
   const leidas = await lecturasDe(ctx, usuario);
+  const ahora = momento();
   // Lo de `*` que hizo el propio usuario no se le muestra (él publicó la noticia).
-  const items = todas.filter((n) => !(String(n["iusuario"]) === TODOS && n["iactor"] === usuario)).map((n) => (String(n["iusuario"]) === TODOS ? { ...n, leida: leidas.get(String(n["id"])) ?? null } : n));
-  return { items: items.map((n) => notificacionDe(n)), noLeidas: await noLeidas(ctx, usuario, leidas) };
+  const items = todas
+    .filter((n) => !(String(n["iusuario"]) === TODOS && n["iactor"] === usuario))
+    .filter((n) => !caducado(n["expira_en"], ahora))
+    .map((n) => ({ fila: n, estado: String(n["iusuario"]) === TODOS ? leidas.get(String(n["id"])) : undefined }));
+  return { items: items.map((i) => notificacionDe(i.fila, i.estado)), noLeidas: await noLeidas(ctx, usuario, leidas, ahora) };
 }
 
 /** Cuántas no ha leído el usuario (propias sin `leida` + para todos sin lectura suya, salvo las que él originó). */
-export async function noLeidas(ctx: ContextoNotificaciones, usuario: string, leidas?: Map<string, string>): Promise<number> {
-  const propias = await ctx.controllers.notificaciones.query({ where: { iusuario: usuario, leida: null }, select: ["id"] });
-  const general = await ctx.controllers.notificaciones.query({ where: { iusuario: TODOS }, select: ["id", "iactor"] });
+export async function noLeidas(ctx: ContextoNotificaciones, usuario: string, leidas?: Map<string, EstadoUsuario>, ahora?: string): Promise<number> {
+  const momento_ = ahora ?? momento();
+  const propias = await ctx.controllers.notificaciones.query({ where: { iusuario: usuario, leida: null }, select: ["id", "expira_en"] });
+  const general = await ctx.controllers.notificaciones.query({ where: { iusuario: TODOS }, select: ["id", "iactor", "expira_en"] });
   const mias = leidas ?? await lecturasDe(ctx, usuario);
-  return propias.length + general.filter((g) => g["iactor"] !== usuario && !mias.has(String(g["id"]))).length;
+  const vivas = propias.filter((p) => !caducado(p["expira_en"], momento_)).length;
+  const others = general.filter((g) => g["iactor"] !== usuario && !mias.has(String(g["id"])) && !caducado(g["expira_en"], momento_)).length;
+  return vivas + others;
 }
 
 /** Marca leídas unas (`ids`) o todas del usuario. Solo toca las suyas y las de todos. */
@@ -320,10 +422,10 @@ export async function leer(ctx: ContextoNotificaciones, usuario: string, input: 
     const id = String(n["id"]);
     if (String(n["iusuario"]) === TODOS) {
       if (ya.has(id) || n["iactor"] === usuario) continue;
-      await lecturas.post({ inotificacion: id, iusuario: usuario, fhcre: ahora });
+      await lecturas.post({ inotificacion: id, iusuario: usuario, vista_en: ahora, leida_en: ahora, archivada_en: null, fhcre: ahora });
       marcadas++;
     } else if (!n["leida"]) {
-      await c.put({ id, leida: ahora });
+      await c.put({ id, leida: ahora, vista_en: ahora });
       marcadas++;
     }
   }
@@ -353,17 +455,18 @@ export async function desuscribir(ctx: ContextoNotificaciones, usuario: string, 
 
 /** La campana del usuario: sus avisos, los más recientes primero, paginados por cursor. */
 export async function listarAvisos(ctx: ContextoNotificaciones, usuario: string, filtro: FiltroAvisos = {}): Promise<PaginaAvisos> {
-  const cfg = cfgDeNotificaciones(ctx);
-  const limite = Math.min(Math.max(Math.trunc(filtro.limite ?? cfg.limite) || cfg.limite, 1), 200);
+  const limite = Math.min(Math.max(Math.trunc(filtro.limite ?? ctx.cfg.limite) || ctx.cfg.limite, 1), 200);
   const where: Record<string, unknown> = { iusuario: usuario };
   if (filtro.noLeidas) where["leida_en"] = null;
   if (filtro.origen) where["origen"] = filtro.origen;
   if (filtro.tipo) where["tipo"] = filtro.tipo;
   if (filtro.iempresa) where["iempresa"] = filtro.iempresa;
   if (filtro.cursor) where["id"] = { lt: idDeCursor(filtro.cursor) };
-  const page = await ctx.controllers.avisos.query({ where, orderBy: ["-id"], page: 1, pageSize: limite + 1 });
-  const items = page.slice(0, limite).map((f) => avisoDe(f));
-  const hayMas = page.length > limite;
+  const page = await ctx.controllers.avisos.query({ where, orderBy: ["-id"], page: 1, pageSize: limite * 3 });
+  const ahora = momento();
+  const vivos = page.filter((f) => !caducado(f["expira_en"], ahora) && f["silenciada"] !== true && f["archivada_en"] == null);
+  const items = vivos.slice(0, limite).map((f) => avisoDe(f));
+  const hayMas = vivos.length > limite;
   const ultimo = items[items.length - 1];
   return { items, cursor: hayMas && ultimo ? cursorDe(ultimo.id) : null, hayMas, noLeidas: await contadorAvisos(ctx, usuario, filtro) };
 }
@@ -372,8 +475,9 @@ export async function listarAvisos(ctx: ContextoNotificaciones, usuario: string,
 export async function contadorAvisos(ctx: ContextoNotificaciones, usuario: string, filtro: FiltroAvisos = {}): Promise<number> {
   const where: Record<string, unknown> = { iusuario: usuario, leida_en: null };
   if (filtro.iempresa) where["iempresa"] = filtro.iempresa;
-  const avisos = await ctx.controllers.avisos.query({ where, select: ["id"], page: 1, pageSize: 2000 });
-  return avisos.length;
+  const avisos = await ctx.controllers.avisos.query({ where, select: ["id", "silenciada", "archivada_en", "expira_en"], page: 1, pageSize: 2000 });
+  const ahora = momento();
+  return avisos.filter((a) => a["silenciada"] !== true && a["archivada_en"] == null && !caducado(a["expira_en"], ahora)).length;
 }
 
 /** Marca leídos unos avisos del usuario (sólo los suyos). */
@@ -385,7 +489,7 @@ export async function leerAvisos(ctx: ContextoNotificaciones, usuario: string, i
   let marcadas = 0;
   for (const f of avisos) {
     if (f["leida_en"] != null) continue;
-    await c.put({ id: String(f["id"]), leida_en: ahora });
+    await c.put({ id: String(f["id"]), leida_en: ahora, vista_en: ahora });
     marcadas++;
   }
   return { marcadas };
@@ -396,16 +500,85 @@ export async function leerTodasAvisos(ctx: ContextoNotificaciones, usuario: stri
   const c = ctx.controllers.avisos;
   const ahora = momento();
   const avisos = await c.query({ where: { iusuario: usuario, leida_en: null }, select: ["id"] });
-  for (const f of avisos) await c.put({ id: String(f["id"]), leida_en: ahora });
+  for (const f of avisos) await c.put({ id: String(f["id"]), leida_en: ahora, vista_en: ahora });
   return { marcadas: avisos.length };
+}
+
+/**
+ * El estado del usuario ante unos avisos: verlos (vista), leerlos (leída) o archivarlos (archivada).
+ * Sólo los suyos: el estado es del usuario, no del aviso.
+ */
+export async function marcarEstado(ctx: ContextoNotificaciones, usuario: string, input: EstadoAvisoInput): Promise<Marcadas> {
+  if (!input.ids.length) return { marcadas: 0 };
+  const c = ctx.controllers.avisos;
+  const ahora = momento();
+  const avisos = await c.query({ where: { iusuario: usuario, id: input.ids }, select: ["id", "vista_en", "leida_en", "archivada_en"], page: 1, pageSize: input.ids.length });
+  let marcadas = 0;
+  for (const f of avisos) {
+    const id = String(f["id"]);
+    if (input.accion === "ver") {
+      if (f["vista_en"] != null) continue;
+      await c.put({ id, vista_en: ahora });
+      marcadas++;
+      continue;
+    }
+    if (input.accion === "leer") {
+      if (f["leida_en"] != null) continue;
+      await c.put({ id, leida_en: ahora, vista_en: f["vista_en"] ?? ahora });
+      marcadas++;
+      continue;
+    }
+    if (f["archivada_en"] != null) continue;
+    await c.put({ id, archivada_en: ahora });
+    marcadas++;
+  }
+  return { marcadas };
 }
 
 /** Lo que recibe quien se conecta: cuántas no leídas tiene y las que se perdió mientras no estaba. */
 export async function resumenAvisos(ctx: ContextoNotificaciones, usuario: string, limite?: number): Promise<ResumenAvisos> {
-  const cfg = cfgDeNotificaciones(ctx);
-  const max = Math.min(Math.max(Math.trunc(limite ?? cfg.perdidas) || cfg.perdidas, 1), 200);
+  const max = Math.min(Math.max(Math.trunc(limite ?? ctx.cfg.perdidas) || ctx.cfg.perdidas, 1), 200);
+  const ahora = momento();
   const perdidas = await ctx.controllers.avisos.query({ where: { iusuario: usuario, leida_en: null }, orderBy: ["-id"], page: 1, pageSize: max });
-  return { noLeidas: await contadorAvisos(ctx, usuario), perdidas: perdidas.map((f) => avisoDe(f)) };
+  const vivos = perdidas.filter((f) => !caducado(f["expira_en"], ahora) && f["silenciada"] !== true && f["archivada_en"] == null);
+  return { noLeidas: await contadorAvisos(ctx, usuario), perdidas: vivos.map((f) => avisoDe(f)) };
+}
+
+/**
+ * El digest: lo que se acumuló en el periodo, agrupado por tipo y origen (en vez de N avisos sueltos).
+ * El que lo envía es el consumidor (una tarea diaria); aquí sólo se agrupa.
+ */
+export async function digestAvisos(ctx: ContextoNotificaciones, usuario: string, periodo?: PeriodoDigest): Promise<DigestAvisos> {
+  const el = periodo ?? ctx.cfg.digest.periodo;
+  const ahora = momento();
+  const dias = el === "semanal" ? 7 : 1;
+  const desde = new Date(Date.parse(ahora) - dias * 24 * 60 * 60 * 1000).toISOString();
+  const avisos = await ctx.controllers.avisos.query({ where: { iusuario: usuario, leida_en: null, creada_en: { gte: desde } }, orderBy: ["-id"], page: 1, pageSize: 500 });
+  const vivos = avisos.filter((f) => !caducado(f["expira_en"], ahora) && f["silenciada"] !== true && f["archivada_en"] == null);
+  const grupos = new Map<string, DigestGrupo>();
+  for (const f of vivos) {
+    const aviso = avisoDe(f);
+    const clave = `${aviso.tipo}|${aviso.origen}`;
+    const grupo = grupos.get(clave);
+    if (!grupo) {
+      grupos.set(clave, { tipo: aviso.tipo, origen: aviso.origen, total: 1, titulo: `1 ${aviso.tipo}`, items: [aviso] });
+      continue;
+    }
+    grupo.total++;
+    grupo.titulo = `${grupo.total} ${grupo.tipo}`;
+    if (grupo.items.length < ctx.cfg.digest.max) grupo.items.push(aviso);
+  }
+  return { periodo: el, desde, hasta: ahora, total: vivos.length, noLeidas: await contadorAvisos(ctx, usuario), grupos: [...grupos.values()] };
+}
+
+/** Purgar lo caducado (lo que expiró no se muestra ni se cuenta: se puede borrar). */
+export async function purgarExpirados(ctx: ContextoNotificaciones): Promise<{ notificaciones: number; avisos: number }> {
+  const ahora = momento();
+  const notificaciones = await ctx.controllers.notificaciones.query({ where: { expira_en: { lt: ahora } }, select: ["id"] });
+  for (const f of notificaciones) await ctx.controllers.notificaciones.delete({ id: String(f["id"]) });
+  const avisos = await ctx.controllers.avisos.query({ where: { expira_en: { lt: ahora } }, select: ["id"] });
+  for (const f of avisos) await ctx.controllers.avisos.delete({ id: String(f["id"]) });
+  return { notificaciones: notificaciones.length, avisos: avisos.length };
 }
 
 /** La preferencia efectiva de un canal: la guardada (de la empresa o global) o, si no hay, la del `cfg`. */
@@ -423,7 +596,6 @@ async function preferenciaDe(ctx: ContextoNotificaciones, usuario: string, canal
 
 /** Las preferencias efectivas del usuario: lo guardado (de su empresa o global) manda sobre lo configurado. */
 export async function preferenciasAviso(ctx: ContextoNotificaciones, usuario: string, iempresa: string | null = null): Promise<PreferenciasAviso> {
-  const cfg = cfgDeNotificaciones(ctx);
   const guardadas = (await ctx.controllers.preferencias.query({ where: { iusuario: usuario }, page: 1, pageSize: 200 })).map((f) => preferenciaDeFila(f));
   const porCanal = new Map<string, PreferenciaAviso>();
   for (const p of guardadas) {
@@ -431,15 +603,14 @@ export async function preferenciasAviso(ctx: ContextoNotificaciones, usuario: st
     // la de la empresa manda sobre la global
     if (!previa || (previa.iempresa === null && p.iempresa !== null)) porCanal.set(p.canal, p);
   }
-  const canales = [...new Set([...cfg.canales, ...porCanal.keys()])];
+  const canales = [...new Set([...ctx.cfg.canales, ...porCanal.keys()])];
   const items = canales.map((canal) => porCanal.get(canal) ?? porDefecto(ctx, usuario, iempresa, canal));
-  return { items, canales: cfg.canales };
+  return { items, canales: ctx.cfg.canales };
 }
 
 /** Guarda (o cambia) la preferencia de un canal del usuario. */
 export async function guardarPreferenciaAviso(ctx: ContextoNotificaciones, usuario: string, canal: string, input: PreferenciaInput, iempresa: string | null = null): Promise<PreferenciaAviso> {
-  const cfg = cfgDeNotificaciones(ctx);
-  const conocido = cfg.canales.includes(canal) || CANALES_AVISO.some((c) => c === canal);
+  const conocido = ctx.cfg.canales.includes(canal) || CANALES_AVISO.some((c) => c === canal);
   if (!conocido) throw new ValidationError(`El canal "${canal}" no está configurado`);
   const c = ctx.controllers.preferencias;
   const previas = await c.query({ where: { iusuario: usuario, canal, iempresa }, page: 1, pageSize: 5 });
@@ -451,6 +622,7 @@ export async function guardarPreferenciaAviso(ctx: ContextoNotificaciones, usuar
     iempresa,
     canal,
     origenes: input.origenes !== undefined ? input.origenes : previa?.origenes ?? null,
+    tipos: input.tipos !== undefined ? input.tipos : previa?.tipos ?? null,
     bactivo: input.bactivo ?? previa?.bactivo ?? true,
     fhcre: previa?.fhcre ?? ahora,
     fhmod: ahora,
@@ -469,43 +641,93 @@ export async function borrarPreferenciaAviso(ctx: ContextoNotificaciones, usuari
   return { borradas: prefs.length };
 }
 
+/* ── Los silencios (el usuario calla un objeto) ────────────────────────────────────────── */
+
+/** Los silencios del usuario (los objetos de los que no quiere avisos). */
+export async function silenciosDe(ctx: ContextoNotificaciones, usuario: string): Promise<SilencioAviso[]> {
+  const filas = await ctx.controllers.silencios.query({ where: { iusuario: usuario }, orderBy: ["-fhcre"], page: 1, pageSize: 200 });
+  return filas.map((f) => silencioDe(f));
+}
+
+/** Silencia un objeto (no habrá avisos de ese objeto para ese usuario). */
+export async function silenciar(ctx: ContextoNotificaciones, usuario: string, input: SilencioInput): Promise<SilencioAviso> {
+  const c = ctx.controllers.silencios;
+  const previas = await c.query({ where: { iusuario: usuario, tdespacio: input.tdespacio, iref: input.iref }, page: 1, pageSize: 5 });
+  const previa = previas[0];
+  const id = previa ? String(previa["id"]) : idOrdenable();
+  const fhcre = previa && previa["fhcre"] ? fechaDe(previa["fhcre"]) : momento();
+  if (previa) await c.put({ id, iusuario: usuario, tdespacio: input.tdespacio, iref: input.iref, fhcre });
+  else await c.post({ id, iusuario: usuario, tdespacio: input.tdespacio, iref: input.iref, fhcre });
+  return { id, iusuario: usuario, tdespacio: input.tdespacio, iref: input.iref, fhcre };
+}
+
+/** Quita el silencio de un objeto (vuelve a recibirse sus avisos). */
+export async function quitarSilencio(ctx: ContextoNotificaciones, usuario: string, input: SilencioInput): Promise<Borradas> {
+  const c = ctx.controllers.silencios;
+  const previas = await c.query({ where: { iusuario: usuario, tdespacio: input.tdespacio, iref: input.iref }, page: 1, pageSize: 50 });
+  for (const f of previas) await c.delete({ id: String(f["id"]) });
+  return { borradas: previas.length };
+}
+
+/** ¿El usuario silenció ese objeto? (si sí, sus avisos se guardan pero no se ven ni se avisan en vivo). */
+async function silenciadaDe(ctx: ContextoNotificaciones, usuario: string, tdespacio: string | null, iref: string | null): Promise<boolean> {
+  if (!tdespacio || !iref) return false;
+  const filas = await ctx.controllers.silencios.query({ where: { iusuario: usuario, tdespacio, iref }, page: 1, pageSize: 1 });
+  return filas.length > 0;
+}
+
+/* ── La campana: crear el aviso y avisar en vivo ───────────────────────────────────────── */
+
 /** Crea un aviso para un usuario (lo llaman los servicios internos) y lo avisa en vivo. */
 export async function crearAviso(ctx: ContextoNotificaciones, input: CrearAvisoInput): Promise<Aviso> {
   const c = ctx.controllers.avisos;
+  const ahora = momento();
+  const expira_en = input.expiraEn ?? expiraEnDe(ctx, ahora);
+  const silenciada = await silenciadaDe(ctx, input.iusuario, input.tdespacio ?? null, input.iref ?? null);
   const aviso: Aviso = {
     id: idAviso(),
     iusuario: input.iusuario,
     iempresa: input.iempresa ?? null,
     iapp: input.iapp ?? null,
-    tipo: input.tipo ?? "info",
+    tipo: input.tipo ?? TIPO_AVISO_POR_DEFECTO,
+    verbo: input.verbo ?? null,
     titulo: input.titulo,
     cuerpo: input.cuerpo ?? null,
-    enlace: input.enlace ?? null,
+    enlace: input.enlace ?? enlaceDe(input.tdespacio ?? null, input.iref ?? null),
     icono: input.icono ?? null,
+    actores: input.actores?.length ? input.actores.slice(0, ACTORES_MAX) : null,
+    resumen: null,
+    tdespacio: input.tdespacio ?? null,
+    iref: input.iref ?? null,
     prioridad: input.prioridad ?? "normal",
     leida_en: null,
-    creada_en: momento(),
+    vista_en: null,
+    archivada_en: null,
+    creada_en: ahora,
     origen: input.origen ?? "sistema",
     datos: input.datos ?? null,
+    silenciada,
+    expira_en,
   };
-  await c.post({ ...aviso });
+  await c.post({ id: aviso.id, iusuario: aviso.iusuario, iempresa: aviso.iempresa, iapp: aviso.iapp, tipo: aviso.tipo, verbo: aviso.verbo, titulo: aviso.titulo, cuerpo: aviso.cuerpo, enlace: aviso.enlace, icono: aviso.icono, actores: aviso.actores, tdespacio: aviso.tdespacio, iref: aviso.iref, prioridad: aviso.prioridad, leida_en: null, vista_en: null, archivada_en: null, creada_en: aviso.creada_en, origen: aviso.origen, datos: aviso.datos, silenciada: aviso.silenciada, expira_en: aviso.expira_en });
   await avisarEnVivo(ctx, aviso);
-  return aviso;
+  return { ...aviso, resumen: resumenDeActores(aviso.actores) };
 }
 
 /**
  * Avisa al consumidor del aviso nuevo (el evento WS «notificacion»). Si el usuario silenció ese
- * origen en la campana, no se avisa en vivo: el aviso queda guardado y lo ve al entrar.
+ * objeto, o apagó ese canal o ese tipo, no se avisa en vivo: el aviso queda guardado y lo ve al entrar.
  */
 export async function avisarEnVivo(ctx: ContextoNotificaciones, aviso: Aviso): Promise<void> {
+  if (aviso.silenciada) return;
   const pref = await preferenciaDe(ctx, aviso.iusuario, "inapp", aviso.iempresa);
-  if (!permiteCanal([pref], "inapp", aviso.origen)) return;
+  if (!permiteAviso([pref], "inapp", aviso.origen, aviso.tipo)) return;
   if (typeof ctx.servicios.alAviso === "function") {
     await ctx.servicios.alAviso(aviso);
     return;
   }
   const sala = ctx.servicios.sala;
   if (sala && typeof sala.publicar === "function") {
-    sala.publicar({ tipo: "notificacion", para: [aviso.iusuario], datos: { evento: "nueva", aviso } });
+    sala.publicar({ tipo: EVENTO_AVISO, para: [aviso.iusuario], datos: { evento: "nueva", aviso } });
   }
 }

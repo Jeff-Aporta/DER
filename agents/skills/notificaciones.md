@@ -34,10 +34,11 @@ propia, cursor, preferencias por canal y evento en vivo. **No rompe nada de lo d
 
 | tabla | columnas | qué es |
 |---|---|---|
-| `com_notificaciones` | `id` (pk), `iusuario`, `titulo`, `texto`, `tipo`, `enlace`, `tdespacio`, `iref`, `leida`, `fhcre` | una fila por destinatario; `iusuario = "*"` es para todos |
-| `com_lecturas` | `inotificacion` + `iusuario` (pk), `fhcre` | quién leyó cada notificación para todos (una fila general sirve a todos) |
-| `com_avisos` | `id` (pk), `iusuario`, `iempresa`, `iapp`, `tipo`, `titulo`, `cuerpo`, `enlace`, `icono`, `prioridad`, `leida_en`, `creada_en`, `origen`, `datos` | **la campana**: un aviso por usuario (lo ve sólo él) |
-| `com_preferencias` | `id` (pk), `iusuario`, `iempresa`, `canal`, `origenes`, `bactivo`, `fhcre`, `fhmod` | la configuración del usuario por canal |
+| `com_notificaciones` | `id` (pk), `iusuario`, `iactor`, `actor`, `actores` (json), `titulo`, `texto`, `tipo`, `verbo`, `enlace`, `tdespacio`, `iref`, `leida`, `vista_en`, `archivada_en`, `expira_en`, `fhcre` | una fila por destinatario; `iusuario = "*"` es para todos |
+| `com_lecturas` | `inotificacion` + `iusuario` (pk), `vista_en`, `leida_en`, `archivada_en`, `fhcre` | el estado del usuario ante cada notificación para todos (una fila general sirve a todos) |
+| `com_avisos` | `id` (pk), `iusuario`, `iempresa`, `iapp`, `tipo`, `verbo`, `titulo`, `cuerpo`, `enlace`, `icono`, `actores` (json), `tdespacio`, `iref`, `prioridad`, `leida_en`, `vista_en`, `archivada_en`, `creada_en`, `origen`, `datos`, `silenciada`, `expira_en` | **la campana**: un aviso por usuario (lo ve sólo él) |
+| `com_preferencias` | `id` (pk), `iusuario`, `iempresa`, `canal`, `origenes` (json), `tipos` (json), `bactivo`, `fhcre`, `fhmod` | la configuración del usuario por canal y por tipo |
+| `com_silencios` | `id` (pk), `iusuario`, `tdespacio`, `iref`, `fhcre` | los objetos que el usuario silencia (de ellos no hay avisos) |
 
 Las cuatro entidades van con `exposed: false`: **nunca** se publican por CRUD (cada quien ve solo lo suyo).
 
@@ -86,6 +87,34 @@ await notif.bandeja();  await notif.leer({ todas: true });  await notif.notifica
 
 `notificar` acepta `iactor` (id de quien lo hizo) y `actor` (su nombre): el front pinta su avatar y el texto
 «Ana registró a Luz». Nadie recibe la notificación de algo que hizo él mismo (ni en la suya ni en las `*`).
+
+## El modelo (tipo Facebook)
+
+La notificación no es sólo un texto: es **quién lo hizo, qué hizo, sobre qué y cómo lo vio el usuario**.
+
+| Pieza | Campo | Qué es |
+|---|---|---|
+| Destinatario | `iusuario` | quién lo recibe (`*` = todos) |
+| Actores agrupados | `actores` + `resumen` | hasta 5 actores con su avatar y el resumen «Ana y 3 más» |
+| Verbo | `verbo` | lo que hizo el actor (comentó, reaccionó, publicó…) |
+| Objeto | `tdespacio` + `iref` | el `RefDespacio` del aviso (la entidad y su fila) |
+| Enlace profundo | `enlace` | si no viene, se arma con el objeto: `/<espacio>/<ref>` |
+| Estado del usuario | `vista_en`, `leida_en`, `archivada_en` | lo que el usuario hizo con el aviso (ver / leer / archivar) |
+| Silencio | `com_silencios` | los objetos que el usuario calla (de ellos no llega nada) |
+| Expiración | `expira_en` | cuándo caduca (lo caducado no se ve, no cuenta y `purgar` lo borra) |
+
+```ts
+await notif.crearAviso({
+  iusuario: "ana",
+  titulo: "te comentó en tu foto",
+  verbo: "comentó",
+  tipo: "comentario",
+  actores: [{ iusuario: "beto", nombre: "Beto", avatar: "/a/beto.png" }],
+  tdespacio: "foto",
+  iref: "f7",
+});
+// → { resumen: "Beto", enlace: "/foto/f7", ... }
+```
 
 ## Push fuera de la app (navegador y Android)
 
@@ -152,13 +181,16 @@ await router.seed();
 | `preferencias` | la **configuración actual** por canal: lo que el usuario hereda si no guarda nada |
 | `limite` | tamaño de página del listado (por defecto 50) |
 | `perdidas` | cuántos avisos trae el resumen al conectarse (por defecto 20) |
+| `expiracion` | `{ activo, dias }`: cuándo caduca un aviso (por defecto activo, 30 días) |
+| `digest` | `{ activo, periodo, max }`: el resumen agrupado (por defecto `diario`, 5 avisos por grupo) |
 
 ## Tablas
 
 | tabla | columnas |
 |---|---|
-| `com_avisos` | `id` (pk, ordenable por llegada), `iusuario`, `iempresa`, `iapp`, `tipo`, `titulo`, `cuerpo`, `enlace`, `icono`, `prioridad` (`baja`/`normal`/`alta`), `leida_en`, `creada_en`, `origen` (`tiquete`/`pago`/`error`/`mensaje`/`sistema`), `datos` (json) |
-| `com_preferencias` | `id` (pk), `iusuario`, `iempresa`, `canal`, `origenes` (json: los que acepta; vacío = todos), `bactivo`, `fhcre`, `fhmod` |
+| `com_avisos` | `id` (pk, ordenable por llegada), `iusuario`, `iempresa`, `iapp`, `tipo`, `verbo`, `titulo`, `cuerpo`, `enlace`, `icono`, `actores` (json), `tdespacio`, `iref`, `prioridad` (`baja`/`normal`/`alta`), `leida_en`, `vista_en`, `archivada_en`, `creada_en`, `origen` (`tiquete`/`pago`/`error`/`mensaje`/`sistema`), `datos` (json), `silenciada`, `expira_en` |
+| `com_preferencias` | `id` (pk), `iusuario`, `iempresa`, `canal`, `origenes` (json: los que acepta; vacío = todos), `tipos` (json: los tipos que quiere; vacío = todos), `bactivo`, `fhcre`, `fhmod` |
+| `com_silencios` | `id` (pk), `iusuario`, `tdespacio`, `iref`, `fhcre` |
 
 El `id` del aviso lleva el reloj en base 36 + una secuencia del proceso: **los más recientes primero** y el cursor
 sale de él (un `id` opaco en base64url). `enlace` es libre y el front lo interpreta (puede llevar `?s=…`).
@@ -172,9 +204,15 @@ sale de él (un `id` opaco en base64url). `enlace` es libre y el front lo interp
 | `GET notificaciones/avisos/resumen?limite=` | `{ noLeidas, perdidas }`: lo que recibe **quien se conecta** |
 | `POST notificaciones/avisos/leer` `{ ids }` | marca leídos (sólo los suyos; tope 100 ids) |
 | `POST notificaciones/avisos/leer-todas` | marca leídos todos los no leídos |
-| `POST notificaciones/avisos` `{ iusuario, titulo, iempresa?, iapp?, tipo?, cuerpo?, enlace?, icono?, prioridad?, origen?, datos? }` | **crea** un aviso (lo usan los servicios internos) |
+| `POST notificaciones/avisos/estado` `{ ids, accion }` | el estado del usuario: `ver`, `leer` o `archivar` (sólo los suyos) |
+| `GET notificaciones/avisos/digest?periodo=diario\|semanal` | lo acumulado, agrupado por tipo y origen (lo que se envía en vez de N avisos) |
+| `POST notificaciones/purgar` | borra lo que ya caducó (la expiración) |
+| `GET notificaciones/silencios` | los objetos que la sesión ha silenciado |
+| `POST notificaciones/silenciar` `{ tdespacio, iref }` | silencia un objeto: de él no llegan avisos |
+| `POST notificaciones/silenciar/quitar` `{ tdespacio, iref }` | quita el silencio de un objeto |
+| `POST notificaciones/avisos` `{ iusuario, titulo, iempresa?, iapp?, tipo?, verbo?, cuerpo?, enlace?, icono?, actores?, tdespacio?, iref?, prioridad?, origen?, datos?, expiraEn? }` | **crea** un aviso (lo usan los servicios internos) |
 | `GET notificaciones/preferencias` | las preferencias efectivas del usuario por canal |
-| `PUT notificaciones/preferencias/{canal}` `{ origenes?, bactivo? }` | guarda la preferencia de un canal |
+| `PUT notificaciones/preferencias/{canal}` `{ origenes?, tipos?, bactivo? }` | guarda la preferencia de un canal (qué orígenes y qué tipos quiere) |
 | `DELETE notificaciones/preferencias/{canal}` | la borra (vuelve a lo configurado) |
 
 ## Verbos de servidor (sin HTTP)
@@ -186,8 +224,14 @@ await notif.contadorAvisos("ana");
 await notif.leerAvisos("ana", [id]);
 await notif.leerTodasAvisos("ana");
 const { noLeidas, perdidas } = await notif.resumenAvisos("ana");
+await notif.marcarEstado("ana", { ids: [id], accion: "archivar" });
+const digest = await notif.digestAvisos("ana", "diario");   // { periodo, desde, hasta, total, noLeidas, grupos }
+await notif.silenciar("ana", { tdespacio: "foto", iref: "f7" });
+await notif.quitarSilencio("ana", { tdespacio: "foto", iref: "f7" });
+await notif.silencios("ana");
+await notif.purgarExpirados();
 await notif.preferencias("ana");
-await notif.guardarPreferencia("ana", "inapp", { origenes: ["pago"] });
+await notif.guardarPreferencia("ana", "inapp", { origenes: ["pago"], tipos: ["comentario"] });
 await notif.borrarPreferencia("ana", "inapp");
 ```
 
@@ -206,8 +250,8 @@ sala.publicar({ tipo: "notificacion", para: [usuario], datos: { evento: "resumen
 
 - `services.alAviso(aviso)` se llama tras crear (si el usuario **no** silenció ese origen en la campana).
 - Si **no** das `alAviso`, el plugin publica en `services.sala.publicar({ tipo: "notificacion", para: [iusuario], datos: { evento: "nueva", aviso } })`.
-- El evento del WebSocket de DER es `{ tipo, ts, version, para, datos }`; aquí `tipo` es siempre `"notificacion"` y
-  `datos.evento` dice si es `"nueva"` o `"resumen"`.
+- El evento del WebSocket de DER es `{ tipo, ts, version, para, datos }`; aquí `tipo` es siempre `"notificacion"` (uno
+  de los `TIPOS_AVISO`, la lista cerrada de `sis-websocket`) y `datos.evento` dice si es `"nueva"` o `"resumen"`.
 - El push (webpush/fcm) lo sigue haciendo los servicios del consumidor: el plugin guarda la preferencia, no envía.
 
 ## Preferencias (la configuración del usuario, sub-recurso)
@@ -216,8 +260,8 @@ sala.publicar({ tipo: "notificacion", para: [usuario], datos: { evento: "resumen
 sobre lo configurado por la app; si no hay fila, sale la del `cfg` (`id: null` lo delata). El helper decide:
 
 ```ts
-import { permiteCanal } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
-permiteCanal(prefs.items, "inapp", "pago");   // ¿le pasa este origen por ese canal?
+import { permiteAviso } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/lu/logica.ts";
+permiteAviso(prefs.items, "inapp", "pago", "comentario");   // ¿le pasa este origen y este tipo por ese canal?
 ```
 
 La campana (`inapp`) es la única que aplica el plugin: si el usuario silenció ese origen, **no** le llega el evento en
@@ -234,6 +278,12 @@ consumidor: pregúntale por `preferencias` antes de mandar.
 
 ## Estructura y MCP
 
-`index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `lu.ts` (la lógica)
-· `server.ts` (sólo cableado). El plugin **expone MCP**: los procedimientos `bandeja`, `leer`, `notificar`, `suscribir`, `desuscribir`, `avisos`, `contadorAvisos`, `resumenAvisos`, `leerAvisos`, `leerTodasAvisos`, `crearAviso`, `preferencias`, `guardarPreferencia` y `borrarPreferencia` (sus entidades no se publican por CRUD). La seguridad de cada herramienta es la de su ruta.
+`index.ts` (el JSON transversal y sus rutas) · `schemas.ts` (los tipos, el Zod y las constantes) · `lu/` (la lógica:
+`lu/logica.ts` con las reglas y `lu/contexto.ts` con el puente con el server, con su barrel `lu/index.ts`) ·
+`server.ts` (sólo cableado **y su `mcp`**). El plugin **expone MCP** (declarado en su `server.ts`): sus entidades
+(`notificaciones`, `lecturas`, `suscripciones`, `avisos`, `preferencias`, `silencios`) y sus procedimientos `bandeja`,
+`leer`, `notificar`, `suscribir`, `desuscribir`, `avisos`, `contadorAvisos`, `resumenAvisos`, `digestAvisos`,
+`leerAvisos`, `leerTodasAvisos`, `marcarEstado`, `crearAviso`, `purgar`, `preferencias`, `guardarPreferencia`,
+`borrarPreferencia`, `silencios`, `silenciar` y `quitarSilencio` (sus entidades no se publican por CRUD). La
+seguridad de cada herramienta es la de su ruta.
 El consumidor lo apaga con `cfg.plugins: { "com-notificaciones": false }`.
