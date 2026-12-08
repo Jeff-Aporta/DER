@@ -66,7 +66,7 @@ type TipoPeticion = (typeof TIPOS_PETICION)[number];
 export type Aviso = { tipo: TipoAviso; ts: string; version: string; para: string[]; datos: Record<string, unknown> };
 
 /** Una peticion del cliente al servidor. `suscribir` cambia el filtro; `consultar` es de solo lectura. */
-export type Peticion = { tipo: TipoPeticion; id: string; ts: string; filtro?: Filtro; ref?: string};
+type Peticion = { tipo: TipoPeticion; id: string; ts: string; filtro?: Filtro; ref?: string};
 
 /** Lo que el socket puede hacer (lo que el servidor le entrega). Transport-agnostico: sirve para Deno y para Workers. */
 export type Socket = { enviar(texto: string): void; cerrar(codigo?: number, motivo?: string): void };
