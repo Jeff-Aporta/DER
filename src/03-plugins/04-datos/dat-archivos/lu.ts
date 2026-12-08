@@ -1,0 +1,71 @@
+/**
+ * lu.ts (plugin de gestión de archivos) — la LÓGICA del plugin: las reglas de aceptación, las rutas y las URLs
+ * firmadas. Sin base de datos ni red: el server cablea y estas funciones deciden.
+ *
+ * - La aceptación: qué se rechaza (vacío, demasiado grande, ejecutable) y con qué motivo.
+ * - El nombre: la clave segura del objeto en el almacén (sin rutas ni caracteres raros).
+ * - La ruta: la de una carpeta, que se deriva del padre (el consumidor nunca la escribe a mano).
+ * - La URL: la firmada de corta vida que sirve el archivo (con su expiración).
+ *
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
+ */
+import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import { EXTENSIONES_BLOQUEADAS, MEGA, MIMES_BLOQUEADOS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
+
+/** Nombre seguro para la clave (sin rutas ni caracteres raros, máximo 80). */
+export function nombreSeguro(nombre: string): string {
+  const base = nombre.split(/[\\/]/).pop() ?? "archivo";
+  const limpio = base.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/-+/g, "-").replace(/^[-.]+|[-.]+$/g, "");
+  return (limpio || "archivo").slice(-80);
+}
+
+/** Motivo de rechazo de un archivo (o `null` si se acepta): vacío, muy grande o ejecutable. */
+export function motivoRechazo(nombre: string, mime: string, bytes: number, maxBytes: number): string | null {
+  if (bytes <= 0) return "El archivo está vacío";
+  if (bytes > maxBytes) return `El archivo supera ${Math.round(maxBytes / MEGA)} MB`;
+  const ext = nombre.toLowerCase().split(".").pop() ?? "";
+  if (nombre.includes(".") && (EXTENSIONES_BLOQUEADAS as readonly string[]).includes(ext)) return `Tipo de archivo bloqueado (.${ext})`;
+  if ((MIMES_BLOQUEADOS as readonly string[]).includes(mime.toLowerCase())) return `Tipo de archivo bloqueado (${mime})`;
+  return null;
+}
+
+/** La ruta de una carpeta: la del padre más el nombre (la deriva el servidor, nunca el consumidor). */
+export function rutaDeCarpeta(rutaPadre: string | null, nombre: string): string {
+  return `${rutaPadre ?? ""}/${nombre}`;
+}
+
+/** La clave del objeto en el almacén: prefijo/año/mes/uuid-nombre. */
+export function claveDeArchivo(prefijo: string, fecha: Date, nombre: string): string {
+  return `${prefijo}/${fecha.getUTCFullYear()}/${String(fecha.getUTCMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}-${nombreSeguro(nombre)}`;
+}
+
+/** El instante de expiración de una URL firmada (epoch en segundos) y su fecha ISO. */
+export function expiracionDe(ttlSeg: number, ahoraMs: number): { exp: number; expira: string } {
+  const exp = Math.floor(ahoraMs / 1000) + ttlSeg;
+  return { exp, expira: new Date(exp * 1000).toISOString() };
+}
+
+/** La URL de descarga firmada de un archivo: `{base}/archivos/descarga?clave=&exp=&sig=`. */
+export function urlFirmada(base: string, clave: string, exp: number, sig: string): string {
+  const q = new URLSearchParams({ clave, exp: String(exp), sig });
+  return `${base}/archivos/descarga?${q}`;
+}
+
+/** El origen HTTP y el basePath del request: de ahí sale la URL de descarga. */
+export function baseDeDescarga(origen: string, basePath: string | null): string {
+  return `${origen}${basePath ?? ""}`;
+}
+
+/** Lee el binario del request: cuerpo crudo o primer archivo de un multipart. */
+export async function leerBinario(req: Request, nombreDado?: string): Promise<{ bytes: Uint8Array; nombre: string; mime: string }> {
+  const ct = (req.headers.get("content-type") ?? "").toLowerCase();
+  if (ct.startsWith("multipart/form-data")) {
+    const form = await req.formData();
+    const archivo = [...form.values()].find((v): v is File => typeof v !== "string");
+    if (!archivo) throw new ValidationError("El formulario no trae archivo");
+    return { bytes: new Uint8Array(await archivo.arrayBuffer()), nombre: nombreDado ?? archivo.name ?? "archivo", mime: archivo.type || "application/octet-stream" };
+  }
+  const mime = req.headers.get("x-archivo-mime")?.trim() || ct.split(";")[0]!.trim() || "application/octet-stream";
+  return { bytes: new Uint8Array(await req.arrayBuffer()), nombre: nombreDado ?? "archivo", mime };
+}

@@ -1,12 +1,12 @@
 ---
-title: "Skill: url (el acortador de URLs)"
+title: "Skill: cuturl (el acortador de URLs)"
 tags: [der, skills]
-aliases: [url]
+aliases: [cuturl, url]
 ---
 
-# Skill: url (el acortador de URLs)
+# Skill: cuturl (el acortador de URLs)
 
-[[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/240-URL.md`
+[[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/240-Cuturl.md`
 
 ## Qué es
 
@@ -20,7 +20,7 @@ la app; el plugin sólo acorta, resuelve y **anula**.
 ## Montar
 
 ```ts
-const urls = createServer(urlServer, { db, cfg: { basePublica: "https://miapp.com" }, services: { contexto } });
+const urls = createServer(cuturlServer, { db, cfg: { basePublica: "https://miapp.com" }, services: { contexto } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [urls] });
 await router.seed();
 ```
@@ -28,7 +28,7 @@ await router.seed();
 Cliente:
 
 ```ts
-const urls = createClient(urlPlugin, { baseUrl: "/api", headers: auth.headers });
+const urls = createClient(cuturlPlugin, { baseUrl: "/api", headers: auth.headers });
 const { codigo, url } = await urls.crear({ destino: "https://wompi.co/l/pago/123", tipo: "pago" });
 // url === "https://miapp.com#u-pago-000007"
 ```
@@ -57,6 +57,16 @@ const { codigo, url } = await urls.crear({ destino: "https://wompi.co/l/pago/123
 - El destino tiene que ser una URL `http(s)`: si no, 400.
 - Aislamiento: la empresa sale del `services.contexto` del consumidor (o de la cabecera `x-empresa`); sin ella, no se
   filtra.
+
+## Estructura
+
+- `index.ts`: el JSON transversal (la entidad `urls`, sus rutas y su MCP), el alias `cuturlPlugin`.
+- `schemas.ts`: los tipos, los Zod y las constantes (`DIGITOS_BASE62`, `ESTADOS_URL`, `PREFIJO_FRAGMENTO`).
+- `lu.ts`: la lógica (el código en base 62, el fragmento público, el alta, la resolución y la anulación).
+- `server.ts`: sólo el cableado (los handlers de las rutas y los verbos).
+
+El plugin expone MCP (`cfg.plugins: { cuturl: true }`): con los procedimientos `crear`, `resolver`, `anular`,
+`anularVarios` y `listar`.
 
 ## Rutas
 

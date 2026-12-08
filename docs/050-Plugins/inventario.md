@@ -42,7 +42,7 @@ verbos, quién lo consume y qué se consolidó o se fue a una app.
 | `dat-` | `dat-archivos` | carpetas y archivos con URL firmada (el almacén lo pone el consumidor) | `carpetas` (`dat_carpetas`), `archivos` (`dat_archivos`) | todos |
 | `dat-` | `dat-embeddings` | la caché de embeddings, la búsqueda y el perfil del usuario | 5 (`dat_embeddings_*`) | las apps con IA |
 | `dat-` | `dat-cdn` | compartir carpetas por HTTP (prefijo, MIME, ETag, caché) | — | los servidores que comparten |
-| `dat-` | `dat-url` | el acortador de URLs (base 62) con tipo de prefijo, un solo uso, anulación y expiración | `urls` (`dat_urls`) | las apps con links |
+| `dat-` | `dat-cuturl` | el acortador de URLs (base 62) con tipo de prefijo, un solo uso, anulación y expiración | `urls` (`dat_urls`) | las apps con links |
 | `dat-` | `dat-rag` | el índice compartido de recuperación (documentos tipados, búsqueda con contexto) | `documentos` (`dat_rag_documentos`) | las apps con IA (la trilogía, sobre la misma base) |
 | `sis-` | `sis-apps` | la instancia de negocio (`iapp`): aislamiento, ficha pública, purga | `apps` (`sis_apps`) | las apps multi-negocio |
 | `sis-` | `sis-voz` | la configuración de voz de cada app | `voz_app` (`sis_voz_app`) | las apps con voz |
@@ -122,7 +122,7 @@ Lo que **no** es transversal sale de `03-plugins` y vive en el repo de la app. C
 
 **Lo que se queda en DER** (lo que esas apps siguen usando): `id-identity`, `id-permisos`, `com-mensajes`,
 `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `pag-pagos`, `ops-tks`, `ops-errores`, `ops-reportes`,
-`ops-penalizaciones`, `dat-archivos`, `dat-cdn`, `dat-url`, `dat-rag`, `sis-apps`.
+`ops-penalizaciones`, `dat-archivos`, `dat-cdn`, `dat-cuturl`, `dat-rag`, `sis-apps`.
 
 ## La frontera: qué es transversal y qué es de la app
 

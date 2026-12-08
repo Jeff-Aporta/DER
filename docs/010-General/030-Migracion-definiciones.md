@@ -223,7 +223,7 @@ que al ordenar la base cada dominio caiga junto.
 | `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
 | `pag-` | pagos | `pag-pagos` |
 | `ops-` | operación y soporte | `ops-tks`, `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
-| `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-url` |
+| `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl` |
 | `sis-` | sistema | `sis-apps`, `sis-voz`, `sis-websocket` |
 
 Y las tablas llevan el MISMO prefijo con `_`: `id_usuarios`, `id_roles`, `id_matriz`, `id_asignaciones`,

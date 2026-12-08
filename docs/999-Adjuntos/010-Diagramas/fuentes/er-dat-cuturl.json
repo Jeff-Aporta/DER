@@ -1,10 +1,10 @@
 {
- "slug": "dat-url",
+ "slug": "er-dat-cuturl",
  "module": "DER",
- "tag": "iswd-er-diagram",
- "script": "view/vistas/components/iswd-er-diagram.min.mjs",
+ "tag": "iswc-er-diagram",
+ "script": "diagrams/er-diagram.min.js",
  "attrs": {
-  "diagram-style": "paradigm"
+  "diagram-style": "insoft"
  },
  "payload": {
   "erDiagram": {

@@ -1914,8 +1914,8 @@
      ]
     },
     {
-     "id": "url.urlcorta",
-     "name": "url",
+     "id": "cuturl.urlcorta",
+     "name": "cuturl",
      "attributes": [
       {
        "name": "idurl",
@@ -2232,7 +2232,7 @@
      "hue": 298
     },
     {
-     "id": "g_dat_url",
+     "id": "g_dat_cuturl",
      "name": "datos",
      "hue": 345
     },

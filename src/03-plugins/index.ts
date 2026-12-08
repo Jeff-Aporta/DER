@@ -12,7 +12,7 @@
  * | `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
  * | `pag-` | pagos | `pag-pagos` |
  * | `ops-` | operación y soporte | `ops-tks` (tiquetes), `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
- * | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-url`, `dat-rag` |
+ * | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag` |
  * | `sis-` | sistema | `sis-apps`, `sis-mcp`, `sis-voz`, `sis-vistas`, `sis-websocket` |
  *
  * El contrato (el que sirve `GET contratos`) y el WebSocket viven en el CORE (`src/02-controllers/contratos`).
@@ -49,7 +49,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/server.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/server.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/server.ts";
 // El WebSocket: el contrato en vivo (avisos y consultas de solo lectura) que comparten servidor y cliente.
 // No es un plugin de datos (no tiene entidades): es el transporte en vivo con el mismo contrato en los dos lados.

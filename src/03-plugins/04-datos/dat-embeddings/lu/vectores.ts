@@ -9,9 +9,6 @@
 import { b64urlDecode, b64urlEncode } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
 import type { Proyeccion } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
 
-/** Versión del algoritmo de proyección (entra al id de la proyección). */
-export const VERSION_PROYECCION = 1;
-
 /** Texto canónico de la huella y del modelo: Unicode NFKC, espacios colapsados, recorte y, si se pide, minúsculas. */
 export function normalizarTexto(texto: string, minusculas: boolean): string {
   const limpio = texto.normalize("NFKC").replace(/\s+/g, " ").trim();

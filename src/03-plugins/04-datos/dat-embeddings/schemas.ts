@@ -12,6 +12,8 @@ export const TTL_EMBEDDINGS_DIAS = 180;
 export const TTL_CACHE_SIN_HIT_DIAS = 15;
 /** Un perfil de usuario sin interacción en esta ventana pierde su vector; la fila se conserva con sus preferencias. */
 export const TTL_USUARIO_DIAS = 720;
+/** Versión del algoritmo de proyección (entra al id de la proyección): cambiarla exige subir este número. */
+export const VERSION_PROYECCION = 1;
 
 // ===================================================================================== configuración
 

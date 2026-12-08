@@ -1,5 +1,7 @@
 /**
- * Plugin `cdn` (server): sirve las carpetas que el consumidor expone, bajo un prefijo y con su ETag.
+ * Plugin `cdn` (server): sirve las carpetas que el consumidor expone, bajo un prefijo y con su ETag. Aquí NO hay
+ * lógica: la lógica vive en `lu.ts` (el prefijo, la validación de la ruta y el ETag); este fichero CABLEA (el handler
+ * de la ruta y el `setup`).
  *
  * - El PREFIJO sale de la regla del consumidor (`services.prefijo`; por defecto, la unión de las dos últimas carpetas).
  *   Si dos carpetas dan el mismo prefijo, el registro falla: es un error de configuración (dos carpetas en la misma
@@ -19,8 +21,9 @@
  */
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { type AlmacenCdn, type CarpetaCdn, type ConfigCdn, type ServiciosCdn, mimeDe, ZCdnConfig } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
 import { cdnPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
+import { etagDe, mapaDeCarpetas, mimeDe, rutaSegura } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/lu.ts";
+import { type AlmacenCdn, type ConfigCdn, type ServiciosCdn, ZCdnConfig } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
 
@@ -30,55 +33,8 @@ function cfg(p: ServerPlugin): ConfigCdn {
 }
 
 /** Los servicios opcionales del consumidor. */
-const servicios = (p: ServerPlugin): ServiciosCdn => (p.services ?? {}) as ServiciosCdn;
-
-/**
- * El prefijo por defecto: la unión de las DOS ÚLTIMAS carpetas (`a/b/iswc` → `b-iswc`). El consumidor puede cambiar la
- * regla (`services.prefijo`) o fijar el prefijo de cada carpeta (`carpeta.prefijo`).
- */
-export function prefijoPorDefecto(carpeta: CarpetaCdn): string {
-  const partes = carpeta.ruta.replace(/\\/g, "/").split("/").filter(Boolean);
-  const ultimas = partes.slice(-2);
-  return (ultimas.length ? ultimas.join("-") : (carpeta.nombre ?? "cdn")).toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
-}
-
-/** El prefijo de una carpeta: el que declara, o el que dice la regla. */
-function prefijoDe(carpeta: CarpetaCdn, regla?: (carpeta: CarpetaCdn) => string): string {
-  if (carpeta.prefijo) return carpeta.prefijo;
-  const propio = regla ? regla(carpeta) : "";
-  return (propio || prefijoPorDefecto(carpeta)).toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
-}
-
-/**
- * La ruta relativa SEGURA dentro de la carpeta: `null` si tries a salir (absoluta, `..`, vacía). Devuelve la ruta ya
- * normalizada (sin `./` ni `//`).
- */
-export function rutaSegura(relativa: string): string | null {
-  if (!relativa) return null;
-  if (relativa.includes("\0")) return null;
-  if (relativa.startsWith("/")) return null;
-  const partes = relativa.split("/").filter((p) => p !== "" && p !== ".");
-  if (!partes.length) return null;
-  if (partes.some((p) => p === "..")) return null;
-  return partes.join("/");
-}
-
-/** El hash del contenido (ETag): sha-256 en hexadecimal. */
-async function etagDe(bytes: Uint8Array): Promise<string> {
-  const buffer = await crypto.subtle.digest("SHA-256", bytes as unknown as BufferSource);
-  return [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-/** El mapa de prefijos: prefijo → carpeta. Falla si dos carpetas dan el mismo prefijo. */
-function mapaDeCarpetas(carpetas: CarpetaCdn[], regla?: (carpeta: CarpetaCdn) => string): Map<string, CarpetaCdn> {
-  const mapa = new Map<string, CarpetaCdn>();
-  for (const carpeta of carpetas) {
-    const prefijo = prefijoDe(carpeta, regla);
-    if (!prefijo) throw new Error(`La carpeta "${carpeta.ruta}" no tiene prefijo`);
-    if (mapa.has(prefijo)) throw new Error(`Dos carpetas con el mismo prefijo de CDN: "${prefijo}" (${mapa.get(prefijo)?.ruta} y ${carpeta.ruta})`);
-    mapa.set(prefijo, carpeta);
-  }
-  return mapa;
+function servicios(p: ServerPlugin): ServiciosCdn {
+  return (p.services ?? {}) as ServiciosCdn;
 }
 
 /** JSON del server del CDN: la regla de prefijo, la validacion de la ruta y el ETag. */
@@ -111,7 +67,7 @@ export const cdnServer: ServerPluginDef = Obj.insert(cdnPlugin, {
         };
         const peticion = i.request.headers.get("if-none-match");
         if (peticion && peticion.split(",").map((x) => x.trim()).includes(etag)) return new Response(null, { status: 304, headers: cabeceras });
-        return new Response(bytes as unknown as BodyInit, { status: 200, headers: cabeceras });
+        return new Response(bytes as BodyInit, { status: 200, headers: cabeceras });
       },
     },
   },

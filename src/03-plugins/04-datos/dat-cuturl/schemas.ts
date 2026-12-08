@@ -1,7 +1,7 @@
 /**
- * Tipos y Zod del plugin `url`: el acortador de URLs.
+ * schemas.ts (plugin `cuturl`) — tipos (uno por línea), contratos Zod y constantes: el acortador de URLs de DER.
  *
- * Una tabla de URLs cortas con un CÓDIGO público (base 62) y su destino. Sirve para los links de pago (y de lo que
+ * Una tabla de enlaces cortos con un CÓDIGO público (base 62) y su destino. Sirve para los links de pago (y de lo que
  * quiera la app): el enlace público es `sitio.com#u-<tipo>-<codigo>` (el TIPO va de prefijo) y el servidor lo resuelve
  * en `GET url/{codigo}`.
  *
@@ -12,7 +12,7 @@
  * digito). Por eso el código usa BASE 62 (`0-9a-zA-Z`), que sí es sensible a mayúsculas.
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
- * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/url.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cuturl.md
  */
 import { z } from "zod";
 
@@ -21,6 +21,9 @@ export const DIGITOS_BASE62 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLM
 
 /** Los estados de un enlace corto (`usado`: el de un solo uso, ya consumido). */
 export const ESTADOS_URL = ["activo", "anulado", "usado"] as const;
+
+/** El prefijo del fragmento público del enlace (`#u-<tipo>-<codigo>`). */
+export const PREFIJO_FRAGMENTO = "u-";
 
 /** Estado de un enlace corto. */
 export type EstadoUrl = (typeof ESTADOS_URL)[number];
@@ -34,6 +37,24 @@ export type UrlCreada = { codigo: string; url: string; destino: string; tipo: st
 /** Configuración del plugin: el dominio público con el que se arman los enlaces y el largo mínimo del código. */
 export type ConfigUrl = { basePublica?: string; largoMinimo?: number};
 
+/** Los filtros del listado de enlaces. */
+export type FiltrosUrl = { origin?: string; idorigin?: string; iempresa?: string; tipo?: string; limite?: number};
+
+/** Lo que devuelve la anulación de un enlace. */
+export type UrlAnulada = { codigo: string; estado: string };
+
+/** Lo que devuelve la anulación en bloque. */
+export type UrlAnuladas = { anulados: string[] };
+
+/** La fila plana de un enlace (la de la tabla). */
+export type FilaUrl = Record<string, unknown>;
+
+/**
+ * Lo que la lógica del plugin necesita del controller de enlaces (el server se lo pasa). Es un contrato propio: así
+ * `lu.ts` no depende del servidor y la misma lógica sirve para cualquier motor.
+ */
+export type ControladorCuturl = { get(pk: Record<string, unknown>): Promise<FilaUrl | null>; post(fila: Record<string, unknown>): Promise<FilaUrl>; put(fila: Record<string, unknown>): Promise<FilaUrl>; delete(pk: Record<string, unknown>): Promise<void>; query(consulta: Record<string, unknown>): Promise<FilaUrl[]> };
+
 /** Zod de la configuración del plugin. */
 export const ZUrlConfig = z.strictObject({ basePublica: z.string().trim().max(300).optional(), largoMinimo: z.number().int().min(1).max(16).default(6) });
 
@@ -45,55 +66,3 @@ export const ZAnularVarios = z.strictObject({ origin: z.string().trim().min(1).m
 
 /** Zod de los filtros del listado. */
 export const ZListarUrl = z.strictObject({ origin: z.string().trim().max(80).optional(), idorigin: z.string().trim().max(120).optional(), iempresa: z.string().trim().max(40).optional(), tipo: z.string().trim().max(40).optional(), limite: z.number().int().min(1).max(500).optional() });
-
-/**
- * Codifica un número en base 62 (sensible a mayúsculas). `0` → `0`, `61` → `z`, `62` → `A`.
- */
-export function aBase62(n: number): string {
-  let x = Math.max(0, Math.floor(n));
-  if (x === 0) return DIGITOS_BASE62[0]!;
-  let salida = "";
-  while (x > 0) {
-    salida = DIGITOS_BASE62[x % 62]! + salida;
-    x = Math.floor(x / 62);
-  }
-  return salida;
-}
-
-/**
- * Decodifica un código en base 62. `null` si el código tiene un dígito que no es de la base.
- */
-export function deBase62(codigo: string): number | null {
-  if (!codigo) return null;
-  let x = 0;
-  for (const ch of codigo) {
-    const i = DIGITOS_BASE62.indexOf(ch);
-    if (i < 0) return null;
-    x = x * 62 + i;
-  }
-  return x;
-}
-
-/** El código público de un id, con el largo mínimo pedido (relleno de ceros a la izquierda). */
-export function codigoDe(id: number, largoMinimo = 6): string {
-  return aBase62(id).padStart(largoMinimo, "0");
-}
-
-/**
- * El fragmento público del enlace: `u-<tipo>-<codigo>` (el tipo es el PREFIJO; sin tipo, `u-<codigo>`).
- */
-export function fragmentoUrl(codigo: string, tipo?: string | null): string {
-  const t = (tipo ?? "").trim();
-  return t ? `u-${t}-${codigo}` : `u-${codigo}`;
-}
-
-/**
- * Separa un fragmento (`u-<tipo>-<codigo>` o `u-<codigo>`): devuelve el tipo (null si no lo hay) y el código.
- * El código nunca lleva guiones (es base 62), así que el último guion separa el tipo del código.
- */
-export function separaFragmento(fragmento: string): { tipo: string | null; codigo: string } {
-  const limpio = (fragmento ?? "").trim().replace(/^#/, "").replace(/^u-/, "");
-  const corte = limpio.lastIndexOf("-");
-  if (corte <= 0) return { tipo: null, codigo: limpio };
-  return { tipo: limpio.slice(0, corte), codigo: limpio.slice(corte + 1) };
-}

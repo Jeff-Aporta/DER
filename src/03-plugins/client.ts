@@ -31,7 +31,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/index.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
 
 /** Alias con el NOMBRE del plugin (sin sufijo `Plugin`): `permisos`, `tks`, `pagos`… el mismo idioma para todos. */
@@ -52,7 +52,7 @@ export { reaccionesPlugin as reacciones } from "@Jeff-Aporta/DER/src/03-plugins/
 export { calificacionesPlugin as calificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/index.ts";
 export { archivosPlugin as archivos } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
 export { cdnPlugin as cdn } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
-export { urlPlugin as url } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/index.ts";
+export { cuturlPlugin as cuturl } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
 export { ragPlugin as rag } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
 
 export { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";

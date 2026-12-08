@@ -26,7 +26,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
-import { autoincrement, exposed, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { autoincrement, exposed, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { type ActualizarPerfilInput, type AlimentarInput, type AlimentarResultado, type BuscarInput, type BusquedaResultado, type EmbeberInput, type EmbeberResultado, type Estadisticas, type ExplicacionReglas, type InformePurga, type PerfilResultado, type PurgarInput, type SimilaresResultado, type SimilaresUsuariosInput, ZActualizarPerfilInput, ZAlimentarInput, ZBuscarInput, ZEmbeberInput, ZPurgarInput, ZSimilaresUsuariosInput } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
 
@@ -38,6 +38,7 @@ const base = { exposed, administrable: false, security } as const;
 /** JSON transversal de embeddings: cuatro entidades de solo lectura y los paths de operación. */
 export const embeddings: PluginDef = {
   name: "embeddings",
+  mcp: { entidades: ["cache", "proyecciones", "contadores", "cursores", "usuarios"], acciones: ["listar", "ver"], procedimientos: ["embeber", "buscar", "estadisticas", "purgar", "reglas", "alimentar", "perfil", "similares"] },
   entities: {
     cache: {
       name: "embeddings.cache",
@@ -48,18 +49,18 @@ export const embeddings: PluginDef = {
       schema: {
         columns: {
           icache: { type: "int", pk, autoincrement },
-          huella: { type: "string", length: 64, nullable: false },
-          modelo: { type: "string", length: 120, nullable: false },
-          dims: { type: "int", nullable: false },
-          iproyeccion: { type: "string", length: 40, nullable: false },
-          tipo: { type: "string", length: 20, nullable: false },
-          entidad: { type: "string", length: 120, nullable: false },
-          id: { type: "string", length: 200, nullable: false },
-          vector: { type: "text", nullable: false },
-          bytes: { type: "int", nullable: false },
-          hits: { type: "int", nullable: false, default: 0 },
+          huella: { type: "string", length: 64, nonNullable },
+          modelo: { type: "string", length: 120, nonNullable },
+          dims: { type: "int", nonNullable },
+          iproyeccion: { type: "string", length: 40, nonNullable },
+          tipo: { type: "string", length: 20, nonNullable },
+          entidad: { type: "string", length: 120, nonNullable },
+          id: { type: "string", length: 200, nonNullable },
+          vector: { type: "text", nonNullable },
+          bytes: { type: "int", nonNullable },
+          hits: { type: "int", nonNullable, default: 0 },
           fultimohit: { type: "datetime" },
-          fcreado: { type: "datetime", nullable: false },
+          fcreado: { type: "datetime", nonNullable },
         },
       },
       security,
@@ -73,14 +74,14 @@ export const embeddings: PluginDef = {
       schema: {
         columns: {
           iproyeccion: { type: "string", pk, length: 40 },
-          modelo: { type: "string", length: 120, nullable: false },
-          dimsorigen: { type: "int", nullable: false },
-          dims: { type: "int", nullable: false },
+          modelo: { type: "string", length: 120, nonNullable },
+          dimsorigen: { type: "int", nonNullable },
+          dims: { type: "int", nonNullable },
           decimales: { type: "int" },
-          metodo: { type: "string", length: 20, nullable: false },
-          semilla: { type: "bigint", nullable: false },
-          version: { type: "int", nullable: false },
-          fcreado: { type: "datetime", nullable: false },
+          metodo: { type: "string", length: 20, nonNullable },
+          semilla: { type: "bigint", nonNullable },
+          version: { type: "int", nonNullable },
+          fcreado: { type: "datetime", nonNullable },
         },
       },
       security,
@@ -97,10 +98,10 @@ export const embeddings: PluginDef = {
           dims: { type: "int", pk },
           tipo: { type: "string", pk, length: 20 },
           entidad: { type: "string", pk, length: 120 },
-          hits: { type: "int", nullable: false, default: 0 },
-          misses: { type: "int", nullable: false, default: 0 },
-          purgadas: { type: "int", nullable: false, default: 0 },
-          factualizado: { type: "datetime", nullable: false },
+          hits: { type: "int", nonNullable, default: 0 },
+          misses: { type: "int", nonNullable, default: 0 },
+          purgadas: { type: "int", nonNullable, default: 0 },
+          factualizado: { type: "datetime", nonNullable },
         },
       },
       security,
@@ -111,7 +112,7 @@ export const embeddings: PluginDef = {
       plural: "embeddings/cursores",
       table: "dat_embeddings_cursores",
       ...base,
-      schema: { columns: { entidad: { type: "string", pk, length: 120 }, cursor: { type: "string", length: 200 }, factualizado: { type: "datetime", nullable: false } } },
+      schema: { columns: { entidad: { type: "string", pk, length: 120 }, cursor: { type: "string", length: 200 }, factualizado: { type: "datetime", nonNullable } } },
       security,
     },
     usuarios: {
@@ -120,7 +121,7 @@ export const embeddings: PluginDef = {
       plural: "embeddings/usuarios",
       table: "dat_embeddings_usuarios",
       ...base,
-      schema: { columns: { iusuario: { type: "string", pk, length: 120 }, vector: { type: "text" }, dims: { type: "int", nullable: false, default: 0 }, modelo: { type: "string", length: 120 }, preferencias: { type: "json" }, fhactualizado: { type: "datetime" }, fhinteraccion: { type: "datetime" } } },
+      schema: { columns: { iusuario: { type: "string", pk, length: 120 }, vector: { type: "text" }, dims: { type: "int", nonNullable, default: 0 }, modelo: { type: "string", length: 120 }, preferencias: { type: "json" }, fhactualizado: { type: "datetime" }, fhinteraccion: { type: "datetime" } } },
       security,
     },
   },

@@ -50,7 +50,7 @@ Los plugins van por DOMINIO, y el prefijo está en la carpeta y en las tablas (`
 | `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
 | `pag-` | pagos | `pag-pagos` |
 | `ops-` | operación y soporte | `ops-tks`, `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
-| `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-url`, `dat-rag` |
+| `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag` |
 | `sis-` | sistema | `sis-apps`, `sis-voz`, `sis-websocket` |
 
 `index.ts` en la raíz equivale a `src/02-controllers/index.ts` (el núcleo compartido, solo `zod`). Cada `index.ts` reexporta todo lo de la capa anterior: con importar **una** entrada basta. Lo de is-webcomponents (`Obj`, sus contratos y los tipos de los diagramas) llega por CDN con los alias `@Jeff-Aporta/wc-base/` y `@Jeff-Aporta/wc-diagrams/` fijados a un SHA en `deno.json`.
@@ -186,7 +186,7 @@ const caros = await productos.query({ where: { precio: { gt: 10 } }, include: { 
 | [[210-Pagos|Pagos: intentos de pago por app (transferencia, tarjeta y efectivo)]] | Los **intentos de pago** de una app: cuanto se debe, como se paga y en que estado queda. Todo esta **aislado por `iapp`** (la instancia de negocio: `riogo24`, un hotel, una tien… |
 | [[220-Contratos|Contratos: el contrato homogéneo que sirve el servidor y consume el front]] | Los **contratos** son la respuesta del servidor a la pregunta «¿qué hay aquí y cómo se llama?». El servidor publica **un solo contrato para todo el API** (`GET contratos`): las… |
 | [[230-CDN|CDN: compartir carpetas por HTTP]] | Plugin transversal (`src/03-plugins/04-datos/dat-cdn/`) para que un server **comparta carpetas por HTTP** sin hacer público su repo: los bytes los pone el consumidor (`services.almacen`)… |
-| [[240-URL|Acortador de URLs]] | Plugin transversal (`src/03-plugins/04-datos/dat-url/`): una tabla de enlaces cortos con un **código público** y su destino. Sirve para los links de pago (y de lo que la app quiera): el… |
+| [[240-Cuturl|Acortador de URLs]] | Plugin transversal (`src/03-plugins/04-datos/dat-cuturl/`): una tabla de enlaces cortos con un **código público** y su destino. Sirve para los links de pago (y de lo que la app quiera): el… |
 | [[250-RAG|RAG (índice compartido de recuperación)]] | Plugin transversal (`src/03-plugins/04-datos/dat-rag/`): el índice donde una app **deja** los textos que un asistente va a **recuperar** para contestar (las preferencias de un cliente, s… |
 | [[260-Vistas-roles-y-JWT|Vistas por plantilla, roles y JWT de 48 h]] | `GET /views/<nombre>` con plantillas por CDN (SHA), roles globales y por app (`id-roles`) y la sesión JWT de 48 h renovable (`id-identity`). Runbook: `agents/runbooks/vista-protegida.md`. |
 | [[bitacora-b|Bitácora del refactor: sección B (inventario, consolidación, desaturación) + C, E y F]] | Bitácora del refactor: sección B (inventario, consolidación, desaturación) + C, E y F |
@@ -201,7 +201,7 @@ const caros = await productos.query({ where: { precio: { gt: 10 } }, include: { 
 | [[dat-cdn|CDN · plugin de DER]] | Plugin `cdn` del dominio **datos**. Su carpeta es `src/03-plugins/04-datos/dat-cdn/` y sus tablas llevan el prefijo del dominio. |
 | [[dat-embeddings|Embeddings · plugin de DER]] | Plugin `embeddings` del dominio **datos**. Su carpeta es `src/03-plugins/04-datos/dat-embeddings/` y sus tablas llevan el prefijo del dominio. |
 | [[dat-rag|RAG (índice compartido) · plugin de DER]] | Plugin `rag` del dominio **datos**. Su carpeta es `src/03-plugins/04-datos/dat-rag/` y sus tablas llevan el prefijo del dominio. |
-| [[dat-url|Acortador de URLs · plugin de DER]] | Plugin `url` del dominio **datos**. Su carpeta es `src/03-plugins/04-datos/dat-url/` y sus tablas llevan el prefijo del dominio. |
+| [[dat-cuturl|Acortador de URLs · plugin de DER]] | Plugin `url` del dominio **datos**. Su carpeta es `src/03-plugins/04-datos/dat-cuturl/` y sus tablas llevan el prefijo del dominio. |
 | [[id-identity|Identidad · plugin de DER]] | Plugin `identity` del dominio **identidad y acceso**. Su carpeta es `src/03-plugins/02-identidad/id-identity/` y sus tablas llevan el prefijo del dominio. |
 | [[id-permisos|Permisos (RBAC) · plugin de DER]] | Plugin `permisos` del dominio **identidad y acceso**. Su carpeta es `src/03-plugins/02-identidad/id-permisos/` y sus tablas llevan el prefijo del dominio. |
 | [[inventario|Inventario de plugins: qué hay, qué se fusió y qué se fue a cada app]] | Qué hay en `src/03-plugins/` **después** del refactor: el propósito de cada plugin, sus entidades (y sus tablas), sus verbos, quién lo consume y qué se consolidó o se fue a una… |

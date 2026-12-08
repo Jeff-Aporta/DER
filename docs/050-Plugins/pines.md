@@ -57,7 +57,7 @@ Estos son los que **no** son un simple renombrado de import (hay que tocar la l�
 | Plugin | Qué es | Qué tiene que hacer el consumidor |
 |---|---|---|
 | `dat-cdn` | comparte carpetas por HTTP (prefijo, MIME, ETag y caché) | nada: es aditivo |
-| `dat-url` | el acortador: el enlace público lleva el **tipo de prefijo** (`#u-<tipo>-<código>`), puede ser de **un solo uso** (se gasta al abrirlo) y caducar con `ttlMinutos` | si ya usaba el plugin `url`: el enlace público cambió de forma (guarda el `codigo` pelado, que también resuelve) |
+| `dat-cuturl` | el acortador (antes `dat-url`): el enlace público lleva el **tipo de prefijo** (`#u-<tipo>-<código>`), puede ser de **un solo uso** (se gasta al abrirlo) y caducar con `ttlMinutos` | si ya usaba el plugin `url` (ahora `dat-cuturl`): cambia el import (`urlServer` → `cuturlServer`) y el enlace público cambió de forma (guarda el `codigo` pelado, que también resuelve) |
 | `dat-rag` | el índice **compartido** de recuperación: documentos con **tipo con prefijo** (`familia.clase`) y alcance, y la búsqueda devuelve su texto | montar el plugin sobre la **misma base** que las demás apps de la trilogía y, si quieres búsqueda por significado, inyectar el motor de embeddings en `services.embeddings` |
 
 ## Lo que NO cambia (para que subir sea barato)

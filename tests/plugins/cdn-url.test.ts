@@ -11,8 +11,9 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { cdnServer, prefijoPorDefecto, rutaSegura } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/server.ts";
-import { urlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/server.ts";
-import { aBase62, codigoDe, deBase62, DIGITOS_BASE62 } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/schemas.ts";
+import { cuturlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/server.ts";
+import { DIGITOS_BASE62 } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
+import { aBase62, codigoDe, deBase62 } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/lu.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Un almacén de mentira: un mapa de ruta → bytes. */
@@ -135,7 +136,7 @@ Deno.test("url: crear, resolver (redirigir) y anular", async () => {
   registry.secure(null);
   const db = sqliteDatabase();
   try {
-    const urls = createServer(urlServer, { db, cfg: { basePublica: "https://miapp.com" } });
+    const urls = createServer(cuturlServer, { db, cfg: { basePublica: "https://miapp.com" } });
     const router = createRouter([], { basePath: "/api", plugins: [urls] });
     await router.seed();
     const creada = (await call(router, "POST", "url", { body: { destino: "https://wompi.co/l/pago/123", tipo: "pago", iempresa: "acme" } })).data as { codigo: string; url: string };
@@ -165,7 +166,7 @@ Deno.test("url: anular todos los enlaces de un origen menos el vigente (evita pa
   registry.secure(null);
   const db = sqliteDatabase();
   try {
-    const urls = createServer(urlServer, { db, cfg: {} });
+    const urls = createServer(cuturlServer, { db, cfg: {} });
     const router = createRouter([], { basePath: "/api", plugins: [urls] });
     await router.seed();
     const codigos: string[] = [];
@@ -187,7 +188,7 @@ Deno.test("url: el enlace público lleva el tipo de prefijo y resuelve igual con
   registry.secure(null);
   const db = sqliteDatabase();
   try {
-    const urls = createServer(urlServer, { db, cfg: { basePublica: "https://miapp.com" } });
+    const urls = createServer(cuturlServer, { db, cfg: { basePublica: "https://miapp.com" } });
     const router = createRouter([], { basePath: "/api", plugins: [urls] });
     await router.seed();
     const creada = (await call(router, "POST", "url", { body: { destino: "https://miapp.com/entrar", tipo: "login" } })).data as { codigo: string; url: string; tipo: string };
@@ -210,7 +211,7 @@ Deno.test("url: un enlace de un solo uso se consume al abrirlo (la segunda vez c
   registry.secure(null);
   const db = sqliteDatabase();
   try {
-    const urls = createServer(urlServer, { db, cfg: { basePublica: "https://miapp.com" } });
+    const urls = createServer(cuturlServer, { db, cfg: { basePublica: "https://miapp.com" } });
     const router = createRouter([], { basePath: "/api", plugins: [urls] });
     await router.seed();
     const creada = (await call(router, "POST", "url", { body: { destino: "https://miapp.com/entrar", tipo: "login", unSoloUso: true } })).data as { codigo: string; unSoloUso: boolean };
@@ -239,7 +240,7 @@ Deno.test("url: el enlace caduca con el TTL pedido (15 minutos) y avisa de cuán
   registry.secure(null);
   const db = sqliteDatabase();
   try {
-    const urls = createServer(urlServer, { db, cfg: {} });
+    const urls = createServer(cuturlServer, { db, cfg: {} });
     const router = createRouter([], { basePath: "/api", plugins: [urls] });
     await router.seed();
     const creada = (await call(router, "POST", "url", { body: { destino: "https://miapp.com/entrar", tipo: "login", ttlMinutos: 15 } })).data as { expira: string | null };
@@ -259,7 +260,7 @@ Deno.test("url: el enlace vencido no resuelve (410) y el aislamiento por empresa
   registry.secure(null);
   const db = sqliteDatabase();
   try {
-    const urls = createServer(urlServer, { db, cfg: {} });
+    const urls = createServer(cuturlServer, { db, cfg: {} });
     const router = createRouter([], { basePath: "/api", plugins: [urls] });
     await router.seed();
     const viejo = (await call(router, "POST", "url", { body: { destino: "https://x.com", tipo: "pago", iempresa: "acme", expira: "2020-01-01T00:00:00Z" } })).data as { codigo: string };

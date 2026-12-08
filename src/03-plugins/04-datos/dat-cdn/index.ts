@@ -22,10 +22,12 @@
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/lu.ts";
 
 /** JSON transversal del CDN: no tiene entidades (sirve archivos), sólo la ruta de lectura. */
 export const cdnPlugin: PluginDef = {
   name: "cdn",
+  mcp: { entidades: [], procedimientos: ["archivo"] },
   irregularPaths: {
     archivo: {
       method: "GET",
@@ -39,12 +41,10 @@ export const cdnPlugin: PluginDef = {
           return `${base}/cdn/${encodeURIComponent(prefijo)}/${ruta.split("/").map(encodeURIComponent).join("/")}`;
         },
         /** Importa dinámicamente un módulo del CDN por URL (Deno): `await cdn.importar("mi-app", "mod.ts")`. */
-        async importar(this: ClientPlugin, prefijo: string, ruta: string): Promise<unknown> {
-          return await import(this["url"](prefijo, ruta));
+        importar(this: ClientPlugin, prefijo: string, ruta: string): Promise<unknown> {
+          return import(this["url"](prefijo, ruta));
         },
       },
     },
   },
 };
-
-/** La carpeta por su prefijo (lo que el servidor tiene registrado). */

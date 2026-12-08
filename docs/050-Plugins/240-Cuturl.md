@@ -2,13 +2,13 @@
 title: Acortador de URLs
 Estado: vigente
 Autor: 
-tags: [plugins, url, acortador, pagos]
-aliases: [URL, url]
+tags: [plugins, cuturl, url, acortador, pagos]
+aliases: [Cuturl, cuturl, URL, url]
 ---
 
 # Acortador de URLs
 
-Plugin transversal (`src/03-plugins/04-datos/dat-url/`): una tabla de enlaces cortos con un **código público** y su destino.
+Plugin transversal (`src/03-plugins/04-datos/dat-cuturl/`): una tabla de enlaces cortos con un **código público** y su destino.
 Sirve para los links de pago (y de lo que la app quiera): el enlace público es `sitio.com#u-<tipo>-<codigo>` (el **tipo
 va de prefijo**) y el servidor lo resuelve.
 
@@ -19,9 +19,9 @@ la app; el plugin sólo acorta, resuelve, **anula** y (si lo pides) **gasta** el
 
 ```ts
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { urlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/server.ts";
+import { cuturlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/server.ts";
 
-const urls = createServer(urlServer, {
+const urls = createServer(cuturlServer, {
   db,
   cfg: { basePublica: "https://miapp.com" },
   services: { contexto },          // resuelve la empresa activa (opcional)
@@ -103,6 +103,12 @@ Al abrirlo, redirige y lo **gasta**: la segunda vez contesta **410** con `estado
 `tests/plugins/cdn-url.test.ts`: la codificación y decodificación en base 62 (y que `a` ≠ `A`), el alta y la
 resolución, el prefijo de tipo en el enlace público, el enlace de un solo uso (se consume al abrirlo, no al preguntarlo),
 la caducidad con TTL, la anulación (individual y en bloque), la expiración y el aislamiento por empresa.
+
+## El renombrado (7-dic-2026)
+
+El plugin se llamaba `dat-url` (alias `urlPlugin`/`urlServer`, carpeta `dat-url/`). Ahora es **`dat-cuturl`**
+(alias `cuturlPlugin`/`cuturlServer`, carpeta `dat-cuturl/`, skill `agents/skills/cuturl.md`). Las **rutas no cambian**
+(`/url`, `/urls`): lo que cambia es el nombre del import y de la carpeta. La tabla sigue siendo `dat_urls`.
 
 ## Frontera con la app
 

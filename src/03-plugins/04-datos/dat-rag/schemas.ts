@@ -1,6 +1,6 @@
 /**
- * Tipos y Zod del plugin `rag`: el índice COMPARTIDO de recuperación (el texto que un asistente recupera para
- * contestar).
+ * schemas.ts (plugin `rag`) — tipos (uno por línea), contratos Zod y constantes: el índice COMPARTIDO de recuperación
+ * (el texto que un asistente recupera para contestar).
  *
  * Un documento es un texto con un TIPO y un ALCANCE. El tipo se escribe `familia.clase` y la familia es el PREFIJO
  * (`usr.preferencia`, `usr.interaccion`, `cat.producto`): así se recupera toda una familia con un solo filtro y cada
@@ -49,28 +49,11 @@ export const ZBuscarRag = z.strictObject({ q: z.string().trim().min(1).max(2000)
 /** Zod de los filtros del listado. */
 export const ZListarRag = z.strictObject({ tipo: z.string().trim().min(1).max(60).optional(), iusuario: z.string().trim().max(120).nullish(), iempresa: z.string().trim().max(40).nullish(), iapp: z.string().trim().max(40).nullish(), limite: z.number().int().min(1).max(500).optional() });
 
+/**
+ * Lo que la lógica del plugin necesita del controller de documentos (el server se lo pasa). Es un contrato propio:
+ * así `lu.ts` no depende del servidor y la misma lógica sirve para cualquier motor. Las filas son planas.
+ */
+export type ControladorRag = { get(pk: Record<string, unknown>): Promise<Record<string, unknown> | null>; post(fila: Record<string, unknown>): Promise<Record<string, unknown>>; put(fila: Record<string, unknown>): Promise<Record<string, unknown>>; delete(pk: Record<string, unknown>): Promise<void>; query(consulta: Record<string, unknown>): Promise<Record<string, unknown>[]> };
+
 /** El nombre de la entidad en el motor de embeddings (la plural de la entidad del plugin). */
 export const ENTIDAD_RAG = "rag/documentos";
-
-/**
- * El prefijo de familia de un tipo (`usr.preferencia` → `usr`); null si el tipo no trae familia.
- */
-export function familiaDe(tipo: string): string | null {
-  const i = String(tipo ?? "").indexOf(".");
-  return i > 0 ? String(tipo).slice(0, i) : null;
-}
-
-/**
- * Los tipos que pide un filtro: los exactos y las familias (un valor sin punto es una familia).
- */
-export function tiposDelFiltro(tipos: string[] | undefined): { exactos: string[]; familias: string[] } {
-  const exactos: string[] = [];
-  const familias: string[] = [];
-  for (const t of tipos ?? []) {
-    const v = String(t).trim().toLowerCase();
-    if (!v) continue;
-    if (v.includes(".")) exactos.push(v);
-    else familias.push(v);
-  }
-  return { exactos, familias };
-}

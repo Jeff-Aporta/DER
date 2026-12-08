@@ -47,6 +47,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [consumo-cdn](agents/skills/consumo-cdn.md) — "Skill: consumir DER por CDN con Deno"
 - [contratos](agents/skills/contratos.md) — "Skill: contratos (el contrato homogéneo que sirve el servidor)"
 - [controllers](agents/skills/controllers.md) — "Skill: controllers (client fetch y server SQL)"
+- [cuturl](agents/skills/cuturl.md) — "Skill: cuturl (el acortador de URLs)"
 - [embeddings](agents/skills/embeddings.md) — "Skill: caché de embeddings (plugin de embeddings)"
 - [errores](agents/skills/errores.md) — "Skill: errores (reportes atendidos por agentes)"
 - [estilo](agents/skills/estilo.md) — "Skill: estilo y reglas para modificar DER"
@@ -66,7 +67,6 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [roles](agents/skills/roles.md) — "Skill: roles (globales y por app)"
 - [servidor](agents/skills/servidor.md) — "Skill: servidor (motores, seed, propagación, router, hosts)"
 - [tks](agents/skills/tks.md) — "Skill: tiquetes (tks) — EL tiquete transversal"
-- [url](agents/skills/url.md) — "Skill: url (el acortador de URLs)"
 - [vistas](agents/skills/vistas.md) — "Skill: vistas (plantillas por CDN servidas en /views)"
 - [voz](agents/skills/voz.md) — "Skill: voz"
 
@@ -109,7 +109,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [210-Pagos](docs/050-Plugins/210-Pagos.md) — "Pagos: intentos de pago por app (transferencia, tarjeta y efectivo)"
 - [220-Contratos](docs/050-Plugins/220-Contratos.md) — "Contratos: el contrato homogéneo que sirve el servidor y consume el front"
 - [230-CDN](docs/050-Plugins/230-CDN.md) — CDN: compartir carpetas por HTTP
-- [240-URL](docs/050-Plugins/240-URL.md) — Acortador de URLs
+- [240-Cuturl](docs/050-Plugins/240-Cuturl.md) — Acortador de URLs
 - [250-RAG](docs/050-Plugins/250-RAG.md) — RAG (índice compartido de recuperación)
 - [260-Vistas-roles-y-JWT](docs/050-Plugins/260-Vistas-roles-y-JWT.md) — Vistas por plantilla, roles globales y por app, y JWT de 48 h
 - [270-Public-controllers](docs/050-Plugins/270-Public-controllers.md) — "Public-controllers: los controllers de cliente que sirve el servidor"
@@ -123,9 +123,9 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [com-reacciones](docs/050-Plugins/com-reacciones.md) — Reacciones · plugin de DER
 - [dat-archivos](docs/050-Plugins/dat-archivos.md) — Archivos · plugin de DER
 - [dat-cdn](docs/050-Plugins/dat-cdn.md) — CDN · plugin de DER
+- [dat-cuturl](docs/050-Plugins/dat-cuturl.md) — Acortador de URLs · plugin de DER
 - [dat-embeddings](docs/050-Plugins/dat-embeddings.md) — Embeddings · plugin de DER
 - [dat-rag](docs/050-Plugins/dat-rag.md) — RAG (índice compartido) · plugin de DER
-- [dat-url](docs/050-Plugins/dat-url.md) — Acortador de URLs · plugin de DER
 - [id-identity](docs/050-Plugins/id-identity.md) — Identidad · plugin de DER
 - [id-permisos](docs/050-Plugins/id-permisos.md) — Permisos (RBAC) · plugin de DER
 - [id-roles](docs/050-Plugins/id-roles.md) — Roles globales y por app · plugin de DER

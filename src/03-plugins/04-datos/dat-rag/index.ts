@@ -4,7 +4,7 @@
  * - Una tabla (`dat_rag_documentos`) con un documento por fila: su TEXTO (el contexto), su tipo con prefijo
  *   (`familia.clase`: `usr.preferencia`, `cat.producto`…) y su alcance (`iusuario`, `iempresa`, `iapp`).
  * - Indexar es idempotente por (tipo, clave): volver a indexar el mismo documento lo ACTUALIZA, no lo duplica.
- * - Buscar devuelve el texto recuperado (no sólo una referencia), por texto y —si el consumidor inyecta el motor de
+ * - Buscar devuelve el texto recuperado (no sólo una referencia), por texto y —si el consumidor inyectó el motor de
  *   embeddings— por significado. Los filtros son por tipo (exacto o prefijo de familia) y por alcance.
  * - Es TRANSVERSAL: no sabe de usuarios ni de catálogos; lo particular de cada app son sus tipos y su alcance.
  *
@@ -18,11 +18,12 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/rag.md
  */
-import { autoincrement, listar, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { autoincrement, listar, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { type BusquedaRag, type DocumentoRag, type IndexadoRag, ZBuscarRag, ZIndexarRag } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/lu.ts";
 
 /** La puerta de la entidad: no se publica por CRUD (el plugin la sirve por sus rutas). */
 const base = { exposed: false, administrable: false, security } as const;
@@ -30,6 +31,7 @@ const base = { exposed: false, administrable: false, security } as const;
 /** JSON transversal del índice de recuperación: los documentos y sus rutas. */
 export const ragPlugin: PluginDef = {
   name: "rag",
+  mcp: { entidades: [], procedimientos: ["indexar", "buscar", "listar", "olvidar"] },
   entities: {
     documentos: {
       name: "rag.documento",
@@ -40,10 +42,10 @@ export const ragPlugin: PluginDef = {
       schema: {
         columns: {
           idrag: { type: "int", pk, autoincrement, listar },
-          tipo: { type: "string", length: 60, nullable: false, listar },
-          clave: { type: "string", length: 200, nullable: false, listar },
+          tipo: { type: "string", length: 60, nonNullable, listar },
+          clave: { type: "string", length: 200, nonNullable, listar },
           titulo: { type: "string", length: 200, listar },
-          texto: { type: "text", nullable: false },
+          texto: { type: "text", nonNullable },
           iusuario: { type: "string", length: 120, listar },
           iempresa: { type: "string", length: 40, listar },
           iapp: { type: "string", length: 40, listar },

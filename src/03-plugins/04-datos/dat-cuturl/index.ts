@@ -1,5 +1,5 @@
 /**
- * Plugin `url`: el acortador de URLs de DER.
+ * Plugin `cuturl`: el acortador de URLs de DER.
  *
  * - Una tabla (`dat_urls`) con un id autoincremental y su CÓDIGO público en base 62 (sensible a mayúsculas).
  * - El enlace público lleva el TIPO de prefijo: `sitio.com#u-<tipo>-<codigo>` (por ejemplo `#u-login-000007`); el
@@ -12,43 +12,46 @@
  *   tipos y sus reglas, no el plugin.
  *
  * ```ts
- * const urls = createClient(urlPlugin, { baseUrl: "/api" });
+ * const urls = createClient(cuturlPlugin, { baseUrl: "/api" });
  * const { codigo, url } = await urls.crear({ destino: "https://wompi.co/l/pago/123", tipo: "pago" });
  * ```
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
- * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/url.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cuturl.md
  */
-import { autoincrement, listar, pk, security, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { autoincrement, listar, nonNullable, pk, security, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type UrlCreada, type UrlCorta, ZAnularVarios, ZCrearUrl, fragmentoUrl } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/schemas.ts";
+import { type UrlAnulada, type UrlAnuladas, type UrlCreada, type UrlCorta, ZAnularVarios, ZCrearUrl } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
+import { fragmentoUrl } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/lu.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/schemas.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/lu.ts";
 
 /** La puerta de la entidad: no se publica por CRUD (el plugin la sirve por sus rutas). */
 const base = { exposed: false, administrable: false, security } as const;
 
 /** JSON transversal del acortador: la tabla de las URLs cortas y sus rutas. */
-export const urlPlugin: PluginDef = {
-  name: "url",
+export const cuturlPlugin: PluginDef = {
+  name: "cuturl",
+  mcp: { entidades: [], procedimientos: ["crear", "resolver", "anular", "anularVarios", "listar"] },
   entities: {
     urls: {
-      name: "url.urlcorta",
-      singular: "url",
-      plural: "urls",
+      name: "cuturl.urlcorta",
+      singular: "cuturl",
+      plural: "cuturls",
       table: "dat_urls",
       ...base,
       schema: {
         columns: {
           idurl: { type: "int", pk, autoincrement, listar },
           codigo: { type: "string", length: 24, unique, listar },
-          destino: { type: "text", nullable: false },
-          tipo: { type: "string", length: 40, nullable: false, default: "pago", listar },
+          destino: { type: "text", nonNullable },
+          tipo: { type: "string", length: 40, nonNullable, default: "pago", listar },
           iempresa: { type: "string", length: 40, listar },
           origin: { type: "string", length: 80, listar },
           idorigin: { type: "string", length: 120, listar },
-          estado: { type: "string", length: 20, nullable: false, default: "activo", listar },
+          estado: { type: "string", length: 20, nonNullable, default: "activo", listar },
           expira: { type: "datetime" },
           visitas: { type: "int", default: 0, listar },
           unSoloUso: { type: "bool", default: false, listar },
@@ -96,8 +99,8 @@ export const urlPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `POST url/{codigo}/anular`: mata el enlace (ya no resuelve). */
-        anular(this: ClientPlugin, codigo: string): Promise<{ codigo: string; estado: string }> {
-          return this.call<{ codigo: string; estado: string }>("anular", undefined, { codigo });
+        anular(this: ClientPlugin, codigo: string): Promise<UrlAnulada> {
+          return this.call<UrlAnulada>("anular", undefined, { codigo });
         },
       },
     },
@@ -109,8 +112,8 @@ export const urlPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `POST urls/anular`: anula todos los enlaces de un origen (menos el que se conserva). */
-        anularVarios(this: ClientPlugin, input: { origin: string; idorigin: string; conservar?: string | null; iempresa?: string | null}): Promise<{ anulados: string[] }> {
-          return this.call<{ anulados: string[] }>("anularVarios", input);
+        anularVarios(this: ClientPlugin, input: { origin: string; idorigin: string; conservar?: string | null; iempresa?: string | null}): Promise<UrlAnuladas> {
+          return this.call<UrlAnuladas>("anularVarios", input);
         },
       },
     },

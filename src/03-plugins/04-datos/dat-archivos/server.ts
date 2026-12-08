@@ -1,6 +1,8 @@
 /**
- * Plugin de gestión de archivos (server): las filas, las rutas y las URLs firmadas. Los bytes los mueve el almacén que vincula el
- * consumidor (`services.almacen` o `servicios.vincular("almacen", …)`): DER no conoce ningún servicio de almacenamiento.
+ * Plugin de gestión de archivos (server): las filas, las rutas y las URLs firmadas. Aquí NO hay lógica: la lógica vive
+ * en `lu.ts` (qué se acepta, la clave del objeto, la ruta de la carpeta y la URL firmada); este fichero CABLEA (los
+ * handlers de las rutas, los hooks de entidad y el `setup`). Los bytes los mueve el almacén que vincula el consumidor
+ * (`services.almacen` o `servicios.vincular("almacen", …)`): DER no conoce ningún servicio de almacenamiento.
  *
  * ```ts
  * const archivos = createServer(archivosServer, { db, cfg: { secret: "env:JWT_SECRET" }, services: { almacen: miAlmacen } });
@@ -10,24 +12,23 @@
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
  */
-import { mcp } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/mcp.ts";
 import type { z } from "zod";
 import { HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
-import { archivosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
-import { type AlmacenArchivos, type ArbolArchivos, type Archivo, type ArchivoPublico, type ArchivosConfig, type Carpeta, type DatosGuardar, EXTENSIONES_BLOQUEADAS, MIMES_BLOQUEADOS, type PoliticaArchivos, ZArchivosConfig, ZMoverInput, ZSubirQuery } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
 import { selloAlta, selloCambio } from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
 import { firmarHmac, verificarHmac } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
 import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/servicios.ts";
+import { archivosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
+import { baseDeDescarga, claveDeArchivo, expiracionDe, leerBinario, motivoRechazo, rutaDeCarpeta, urlFirmada } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/lu.ts";
+import { type AlmacenArchivos, type Archivo, type ArchivoPublico, type ArchivosConfig, type ArbolArchivos, type Carpeta, type DatosGuardar, MEGA, type PoliticaArchivos, ZArchivosConfig, ZMoverInput, ZSubirQuery } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
 
-const MEGA = 1024 * 1024;
 /** Plugin dueño de cada controller, para los hooks. */
 const plugins = new WeakMap<object, ServerPlugin>();
 
@@ -38,36 +39,6 @@ function validado<T>(zod: z.ZodType<T>, v: unknown): T {
   return r.data;
 }
 
-/** Nombre seguro para la clave (sin rutas ni caracteres raros, máximo 80). */
-function nombreSeguro(nombre: string): string {
-  const base = nombre.split(/[\\/]/).pop() ?? "archivo";
-  const limpio = base.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/-+/g, "-").replace(/^[-.]+|[-.]+$/g, "");
-  return (limpio || "archivo").slice(-80);
-}
-
-/** Motivo de rechazo de un archivo (o `null` si se acepta): vacío, muy grande o ejecutable. */
-export function motivoRechazo(nombre: string, mime: string, bytes: number, maxBytes: number): string | null {
-  if (bytes <= 0) return "El archivo está vacío";
-  if (bytes > maxBytes) return `El archivo supera ${Math.round(maxBytes / MEGA)} MB`;
-  const ext = nombre.toLowerCase().split(".").pop() ?? "";
-  if (nombre.includes(".") && (EXTENSIONES_BLOQUEADAS as readonly string[]).includes(ext)) return `Tipo de archivo bloqueado (.${ext})`;
-  if ((MIMES_BLOQUEADOS as readonly string[]).includes(mime.toLowerCase())) return `Tipo de archivo bloqueado (${mime})`;
-  return null;
-}
-
-/** Lee el binario del request: cuerpo crudo o primer archivo de un multipart. */
-export async function leerBinario(req: Request, nombreDado?: string): Promise<{ bytes: Uint8Array; nombre: string; mime: string }> {
-  const ct = (req.headers.get("content-type") ?? "").toLowerCase();
-  if (ct.startsWith("multipart/form-data")) {
-    const form = await req.formData();
-    const archivo = [...form.values()].find((v): v is File => typeof v !== "string");
-    if (!archivo) throw new ValidationError("El formulario no trae archivo");
-    return { bytes: new Uint8Array(await archivo.arrayBuffer()), nombre: nombreDado ?? archivo.name ?? "archivo", mime: archivo.type || "application/octet-stream" };
-  }
-  const mime = req.headers.get("x-archivo-mime")?.trim() || ct.split(";")[0]!.trim() || "application/octet-stream";
-  return { bytes: new Uint8Array(await req.arrayBuffer()), nombre: nombreDado ?? "archivo", mime };
-}
-
 /** El almacén vinculado, o 503. */
 function almacenDe(p: ServerPlugin): AlmacenArchivos {
   const a = servicioDe<AlmacenArchivos>(p, "almacen");
@@ -75,15 +46,8 @@ function almacenDe(p: ServerPlugin): AlmacenArchivos {
   return a;
 }
 
-/** Origen HTTP y basePath del request: de ahí sale la URL de descarga. */
-function baseDe(ctx: Partial<ServerCtx>): string {
-  const origen = ctx.request ? new URL(ctx.request.url).origin : "";
-  return `${origen}${(ctx.state?.["basePath"] as string | undefined) ?? ""}`;
-}
-
 /** JSON del server de gestión de archivos: `archivosPlugin` + handlers, hooks y `ops`. */
 export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
-  mcp,
   cfg: ZArchivosConfig,
   entities: {
     archivos: {
@@ -179,7 +143,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
         async prePost(this: ServerController<any>, c: Carpeta, ctx: ServerCtx) {
           const padre = c.ipadre ? await this.get({ icarpeta: c.ipadre }, { ...ctx, include: {} }) as Carpeta | null : null;
           if (c.ipadre && !padre) return `La carpeta padre ${c.ipadre} no existe`;
-          c.ruta = `${padre?.ruta ?? ""}/${c.nombre}`;
+          c.ruta = rutaDeCarpeta(padre?.ruta ?? null, c.nombre);
           const p = plugins.get(this);
           Object.assign(c, selloAlta(ctx, { ip: p ? ipReal(p, ctx.request) : null }));
           return null;
@@ -193,11 +157,11 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
     /** Guarda objeto + fila; si la fila falla, borra el objeto (D1 no tiene transacciones). */
     this["guardar"] = async (d: DatosGuardar, ctx: Partial<ServerCtx> = {}): Promise<Archivo> => {
       const cfg = this.cfg as ArchivosConfig;
-      const motivo = motivoRechazo(d.nombre, d.mime, d.bytes.length, d.maxBytes ?? cfg.maxMb * MEGA);
-      if (motivo) throw new HttpError(d.bytes.length > (d.maxBytes ?? cfg.maxMb * MEGA) ? 413 : 415, motivo);
-      const fecha = new Date();
+      const maxBytes = d.maxBytes ?? cfg.maxMb * MEGA;
+      const motivo = motivoRechazo(d.nombre, d.mime, d.bytes.length, maxBytes);
+      if (motivo) throw new HttpError(d.bytes.length > maxBytes ? 413 : 415, motivo);
       const prefijo = d.prefijo ?? d.origin ?? "general";
-      const clave = `${prefijo}/${fecha.getUTCFullYear()}/${String(fecha.getUTCMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}-${nombreSeguro(d.nombre)}`;
+      const clave = claveDeArchivo(prefijo, new Date(), d.nombre);
       const almacen = almacenDe(this);
       await almacen.subir(clave, d.bytes, { mime: d.mime, nombre: d.nombre.slice(0, 200) });
       const ctrl = this.controllers["archivos"]!;
@@ -212,10 +176,11 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
     this["publico"] = async (a: Archivo, ctx: Partial<ServerCtx> = {}, base?: string): Promise<ArchivoPublico> => {
       const cfg = this.cfg as ArchivosConfig;
       const clave = String(a.clave);
-      const exp = Math.floor(Date.now() / 1000) + cfg.ttlSeg;
+      const { exp, expira } = expiracionDe(cfg.ttlSeg, Date.now());
       const sig = await firmarHmac(cfg.secret, `archivo:${clave}:${exp}`);
-      const q = new URLSearchParams({ clave, exp: String(exp), sig });
-      return { iarchivo: Number(a.iarchivo), nombre: String(a.nombre), mime: String(a.mime), bytes: Number(a.bytes), ancho: a.ancho == null ? null : Number(a.ancho), alto: a.alto == null ? null : Number(a.alto), duracion: a.duracion == null ? null : Number(a.duracion), origin: a.origin ?? null, idorigin: a.idorigin ?? null, url: `${base ?? baseDe(ctx)}/archivos/descarga?${q}`, expira: new Date(exp * 1000).toISOString() };
+      const origen = ctx.request ? new URL(ctx.request.url).origin : "";
+      const baseUrl = base ?? baseDeDescarga(origen, ctx.state?.["basePath"] as string | null ?? null);
+      return { iarchivo: Number(a.iarchivo), nombre: String(a.nombre), mime: String(a.mime), bytes: Number(a.bytes), ancho: a.ancho == null ? null : Number(a.ancho), alto: a.alto == null ? null : Number(a.alto), duracion: a.duracion == null ? null : Number(a.duracion), origin: a.origin ?? null, idorigin: a.idorigin ?? null, url: urlFirmada(baseUrl, clave, exp, sig), expira };
     };
     /** ¿La sesión ve este archivo? La política manda; sin ella, lo propio y lo que no tiene dueño usuario. */
     this["puedeVer"] = async (a: Archivo, ctx: ServerCtx): Promise<boolean> => {

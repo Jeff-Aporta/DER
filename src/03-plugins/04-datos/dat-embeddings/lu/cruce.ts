@@ -12,8 +12,8 @@ import { sql } from "kysely";
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Raw, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { kyselyDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/conexion.ts";
-import { condicionDe, controllerEn } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/rules.ts";
+import { kyselyDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/lu/conexion.ts";
+import { condicionDe, controllerEn } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/lu/rules.ts";
 import type { ReglaPurga } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
 
 /** Ids por `insert`/`in` en la base de embeddings: muy por debajo del límite de parámetros de cualquier motor. */

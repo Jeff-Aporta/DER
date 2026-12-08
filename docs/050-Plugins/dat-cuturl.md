@@ -1,12 +1,12 @@
 ---
 title: Acortador de URLs · plugin de DER
-tags: [plugin, dat-url, der]
-aliases: [dat-url, url]
+tags: [plugin, dat-cuturl, der]
+aliases: [dat-cuturl, cuturl]
 ---
 
 # Acortador de URLs
 
-Plugin `url` del dominio **datos**. Su carpeta es `src/03-plugins/04-datos/dat-url/` y sus tablas llevan el prefijo del dominio.
+Plugin `cuturl` del dominio **datos**. Su carpeta es `src/03-plugins/04-datos/dat-cuturl/` y sus tablas llevan el prefijo del dominio.
 
 ## Qué es
 
@@ -19,18 +19,18 @@ Entidades: urls. Las rutas del CRUD las da el core; el plugin sólo añade los p
 
 ## Diagrama
 
-![[er/dat-url.svg]]
+![[er/dat-cuturl.svg]]
 
-[Diagrama entidad-relación de Acortador de URLs (SVG)](../999-Adjuntos/er/dat-url.svg).
+[Diagrama entidad-relación de Acortador de URLs (SVG)](../999-Adjuntos/er/dat-cuturl.svg).
 
 ## Montar
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { urlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/server.ts";
+import { cuturlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/server.ts";
 
-const url = createServer(urlServer, { db, cfg: {} });
-const router = createRouter(ctrls, { basePath: "/api", plugins: [url] });
+const cuturl = createServer(cuturlServer, { db, cfg: {} });
+const router = createRouter(ctrls, { basePath: "/api", plugins: [cuturl] });
 await router.seed();
 ```
 
@@ -38,7 +38,7 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `dat_urls` | `url.urlcorta` | `url` | `urls` | `idurl`, `codigo`, `destino`, `tipo`, `iempresa`, `origin`, `idorigin`, `estado`, `expira`, `visitas`, `unSoloUso`, `fhcre`, `fhmod` |
+| `dat_urls` | `cuturl.urlcorta` | `cuturl` | `cuturls` | `idurl`, `codigo`, `destino`, `tipo`, `iempresa`, `origin`, `idorigin`, `estado`, `expira`, `visitas`, `unSoloUso`, `fhcre`, `fhmod` |
 
 ## Rutas
 
@@ -68,9 +68,9 @@ Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MIS
 // import map del consumidor (el SHA es fijo: no hay alias)
 // "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { urlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/index.ts";
+import { cuturlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
 
-const url = createClient(urlPlugin, { baseUrl: "/api", headers: auth.headers });
+const cuturl = createClient(cuturlPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
 
 ## Pruebas

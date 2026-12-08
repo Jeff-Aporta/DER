@@ -1,5 +1,6 @@
 /**
- * Tipos y Zod del plugin `cdn`: servir carpetas del servidor por HTTP para que otra app las importe por URL.
+ * schemas.ts (plugin `cdn`) — tipos (uno por línea), contratos Zod y constantes: servir carpetas del servidor por HTTP
+ * para que otra app las importe por URL.
  *
  * Es TRANSVERSAL: no sabe de qué es la carpeta (una app, una biblioteca, un diagrama, un catálogo); sólo sabe exponerla
  * bajo un PREFIJO y servir sus archivos con su tipo MIME, su ETag y su caché. Los bytes los pone el consumidor
@@ -25,6 +26,9 @@ export type ConfigCdn = { carpetas?: CarpetaCdn[]; ttlSeg?: number; basePublica?
 
 /** Un archivo servido: lo que el servidor contesta (y lo que el cliente puede pedir). */
 export type ArchivoCdn = ConMimeArchivo & { prefijo: string; ruta: string; bytes: number; etag: string };
+
+/** Una carpeta expuesta con su prefijo (lo que el servidor tiene registrado). */
+export type CarpetaPorPrefijo = { prefijo: string; carpeta: CarpetaCdn };
 
 /** Zod de una carpeta expuesta. */
 export const ZCarpetaCdn = z.strictObject({ ruta: z.string().trim().min(1).max(400), prefijo: z.string().trim().min(1).max(120).optional(), nombre: z.string().trim().min(1).max(120).optional() });
@@ -57,11 +61,3 @@ export const TIPOS_MIME: Record<string, string> = {
   ".pdf": "application/pdf",
   ".zip": "application/zip",
 };
-
-/** El tipo MIME de una ruta (por extensión), o el genérico si no se conoce. */
-export function mimeDe(ruta: string): string {
-  const punto = ruta.lastIndexOf(".");
-  if (punto < 0) return "application/octet-stream";
-  return TIPOS_MIME[ruta.slice(punto).toLowerCase()] ?? "application/octet-stream";
-}
-export type CarpetaPorPrefijo = { prefijo: string; carpeta: CarpetaCdn };

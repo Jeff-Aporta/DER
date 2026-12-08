@@ -47,7 +47,7 @@ aliases: [README, readme]
 | Voz (notas de voz) | [voz.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md) | la voz de cada app como parte de su configuracion, y la sintesis de notas de voz |
 | Vistas por plantilla | [vistas.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/vistas.md) | plantillas HTML por CDN (SHA, caché, `{{var}}` escapadas) servidas en `GET /views/<nombre>` con la política de la app |
 | CDN (compartir carpetas por HTTP) | [cdn.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cdn.md) | sirves carpetas del server con prefijo, MIME, ETag y caché, para que otra app las importe por URL |
-| Acortador de URLs | [url.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/url.md) | enlaces cortos en base 62 (`sitio.com#u-tipo-codigo`), resolución, anulación, un solo uso y expiración |
+| Acortador de URLs | [cuturl.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cuturl.md) | enlaces cortos en base 62 (`sitio.com#u-tipo-codigo`), resolución, anulación, un solo uso y expiración |
 | RAG (índice compartido de recuperación) | [rag.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/rag.md) | documentos tipados (preferencias, interacciones) que un asistente recupera por significado |
 | Estilo y reglas para modificar DER | [estilo.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/estilo.md) | vas a editar `src/`, `tests/`, `docs/` o `agents/specs/` |
 
@@ -90,7 +90,7 @@ aliases: [README, readme]
 | `03-plugins/04-datos/dat-archivos/` | archivos.md |
 | `03-plugins/04-datos/dat-embeddings/` | embeddings.md |
 | `03-plugins/04-datos/dat-cdn/` | cdn.md |
-| `03-plugins/04-datos/dat-url/` | url.md |
+| `03-plugins/04-datos/dat-cuturl/` | cuturl.md |
 | `03-plugins/04-datos/dat-rag/` | rag.md |
 
 ## Tres reglas que siempre aplican

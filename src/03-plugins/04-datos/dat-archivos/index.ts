@@ -13,14 +13,15 @@
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
  */
-import { administrable, autoincrement, exposed, pk, pks, security, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable, autoincrement, exposed, nonNullable, pk, pks, security, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { ArbolArchivos, ArchivoPublico, MoverInput, SubirOpciones } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
 import { COLUMNAS_AUDITORIA } from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
+import type { ArchivoPublico, ArbolArchivos, MoverInput, SubirOpciones } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/lu.ts";
 
 /** Query de texto a partir de las opciones (sin los vacíos). */
 function aQuery(opciones: Record<string, unknown>): URLSearchParams {
@@ -32,6 +33,7 @@ function aQuery(opciones: Record<string, unknown>): URLSearchParams {
 /** JSON transversal de gestión de archivos: carpetas y archivos, con sus paths de operación. */
 export const archivosPlugin: PluginDef = {
   name: "archivos",
+  mcp: { entidades: ["carpetas", "archivos"], acciones: ["listar", "ver"] },
   entities: {
     carpetas: {
       name: "archivos.carpeta",
@@ -45,8 +47,8 @@ export const archivosPlugin: PluginDef = {
         columns: {
           icarpeta: { type: "int", pk, autoincrement },
           ipadre: { type: "int" },
-          nombre: { type: "string", length: 200, nullable: false },
-          ruta: { type: "string", length: 1000, nullable: false },
+          nombre: { type: "string", length: 200, nonNullable },
+          ruta: { type: "string", length: 1000, nonNullable },
           ...COLUMNAS_AUDITORIA,
         },
         relations: {
@@ -66,10 +68,10 @@ export const archivosPlugin: PluginDef = {
         columns: {
           iarchivo: { type: "int", pk, autoincrement },
           icarpeta: { type: "int" },
-          nombre: { type: "string", length: 200, nullable: false },
-          clave: { type: "string", length: 400, nullable: false, unique },
-          mime: { type: "string", length: 120, nullable: false },
-          bytes: { type: "int", nullable: false },
+          nombre: { type: "string", length: 200, nonNullable },
+          clave: { type: "string", length: 400, nonNullable, unique },
+          mime: { type: "string", length: 120, nonNullable },
+          bytes: { type: "int", nonNullable },
           ancho: { type: "int" },
           alto: { type: "int" },
           duracion: { type: "decimal", precision: 10, scale: 2 },

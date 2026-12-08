@@ -37,7 +37,7 @@ aliases: [consumo-cdn]
 | plugins (server) | `@Jeff-Aporta/DER/src/03-plugins/index.ts` |
 | plugins (client) | `@Jeff-Aporta/DER/src/03-plugins/client.ts` |
 | el contrato (`GET contratos`) | `@Jeff-Aporta/DER/src/02-controllers/contratos/index.ts` |
-| un plugin suelto | `@Jeff-Aporta/DER/src/03-plugins/<dominio>-<plugin>/index.ts` (p. ej. `ops-tks/index.ts`, `dat-url/index.ts`) |
+| un plugin suelto | `@Jeff-Aporta/DER/src/03-plugins/<dominio>-<plugin>/index.ts` (p. ej. `ops-tks/index.ts`, `dat-cuturl/index.ts`) |
 
 ## Ejemplo mínimo completo (Deno)
 
@@ -75,7 +75,7 @@ Cada plugin de `src/03-plugins/` lleva el prefijo de su dominio en la carpeta (y
 
 ```ts
 import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
-import { urlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-url/index.ts";
+import { cuturlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
 ```
 
 ## Compartir por endpoint: el patrón `/cdn/`

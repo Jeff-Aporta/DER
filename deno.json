@@ -63,8 +63,8 @@
     "./public-controllers/client": "./src/02-controllers/public-controllers/index.ts",
     "./plugins/dat-cdn": "./src/03-plugins/04-datos/dat-cdn/server.ts",
     "./plugins/dat-cdn/client": "./src/03-plugins/04-datos/dat-cdn/index.ts",
-    "./plugins/dat-url": "./src/03-plugins/04-datos/dat-url/server.ts",
-    "./plugins/dat-url/client": "./src/03-plugins/04-datos/dat-url/index.ts",
+    "./plugins/dat-cuturl": "./src/03-plugins/04-datos/dat-cuturl/server.ts",
+    "./plugins/dat-cuturl/client": "./src/03-plugins/04-datos/dat-cuturl/index.ts",
     "./plugins/dat-rag": "./src/03-plugins/04-datos/dat-rag/server.ts",
     "./plugins/dat-rag/client": "./src/03-plugins/04-datos/dat-rag/index.ts",
     "./plugins/common": "./src/03-plugins/00-common/index.ts"

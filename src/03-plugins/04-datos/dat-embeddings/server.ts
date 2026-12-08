@@ -22,17 +22,12 @@ import { Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { ExtraRouteInput, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
-import { alimentarEntidad, buscarConPrioridad, cfgDe, embeberConCache, estadisticas, indexarDocumentos, olvidarDocumentos, proyeccionesVigentes } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/cache.ts";
-import { montarDbEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/conexion.ts";
+import { alimentarEntidad, actualizarPerfil, buscarConPrioridad, cfgDe, embeberConCache, estadisticas, exigirReglasValidas, explicarReglas, indexarDocumentos, montarDbEmbeddings, olvidarDocumentos, proyeccionesVigentes, purgaEfectiva, purgar, similaresDeUsuario } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/lu/index.ts";
 import { embeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
-import { exigirReglasValidas, explicarReglas, purgaEfectiva, purgar } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/purga.ts";
 import { type ActualizarPerfilInput, type AlimentarResultado, type BusquedaResultado, type EmbeberResultado, type Estadisticas, type ExplicacionReglas, type InformePurga, type ItemEmbeber, type PerfilResultado, type SimilaresResultado, type SimilaresUsuariosInput, ZActualizarPerfilInput, ZAlimentarInput, ZBuscarInput, ZEmbeberInput, ZEmbeddingsConfig, ZSimilaresUsuariosInput } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
-import { actualizarPerfil, similaresDeUsuario } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/usuarios.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/conexion.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/proveedores.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/vectores.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/lu/index.ts";
 
 /** Valida con un Zod y lanza 400 con el detalle. */
 function validado<T>(zod: z.ZodType<T>, v: unknown): T {

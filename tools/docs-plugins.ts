@@ -59,7 +59,7 @@ export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: strin
   { carpeta: "dat-archivos", titulo: "Archivos", dominio: "datos" },
   { carpeta: "dat-embeddings", titulo: "Embeddings", dominio: "datos", exportePlugin: "embeddings" },
   { carpeta: "dat-cdn", titulo: "CDN", dominio: "datos" },
-  { carpeta: "dat-url", titulo: "Acortador de URLs", dominio: "datos" },
+  { carpeta: "dat-cuturl", titulo: "Acortador de URLs", dominio: "datos" },
   { carpeta: "dat-rag", titulo: "RAG (índice compartido)", dominio: "datos" },
   { carpeta: "sis-vistas", titulo: "Vistas por plantilla", dominio: "sistema" },
   { carpeta: "sis-apps", titulo: "Apps", dominio: "sistema" },

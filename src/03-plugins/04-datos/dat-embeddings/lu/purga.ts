@@ -11,12 +11,12 @@
 import { sql } from "kysely";
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { Raw, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { cacheDe, cfgDe, proyeccionesVigentes, sumarContador, trozos } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/cache.ts";
-import { kyselyDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/conexion.ts";
-import { limpiarCruces, resolverCruce } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/cruce.ts";
-import { erroresContraEntidades, ordenLru, predicadoGeneral, predicadoObsoletas, predicadoRegla } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/rules.ts";
+import { cacheDe, cfgDe, proyeccionesVigentes, sumarContador, trozos } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/lu/cache.ts";
+import { kyselyDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/lu/conexion.ts";
+import { limpiarCruces, resolverCruce } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/lu/cruce.ts";
+import { erroresContraEntidades, ordenLru, predicadoGeneral, predicadoObsoletas, predicadoRegla } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/lu/rules.ts";
 import { type EmbeddingsConfig, erroresDeReglas, type ExplicacionReglas, type InformePurga, type MuestraPurga, type PasoPlan, type PasoPurga, type PresionCfg, type PurgarInput, type PurgaCfg, type ReglaPurga, type TamanoCache, TTL_CACHE_SIN_HIT_DIAS, TTL_EMBEDDINGS_DIAS, TTL_USUARIO_DIAS, ZPurgarInput } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
-import { purgarPerfiles } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/usuarios.ts";
+import { purgarPerfiles } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/lu/usuarios.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 
 const MUESTRA = 5;

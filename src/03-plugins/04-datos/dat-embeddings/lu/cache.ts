@@ -12,10 +12,10 @@ import { sql } from "kysely";
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Raw, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { kyselyDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/conexion.ts";
-import { controllerEn } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/rules.ts";
-import type { AlimentacionCfg, AvanceAlimentar, BuscarInput, BusquedaCfg, BusquedaResultado, ClaveContador, DeltaContador, DocumentoIndice, EmbeberResultado, EmbeddingsConfig, EstadisticaGrupo, Estadisticas, IndiceEmbeddings, ItemEmbeber, ItemResuelto, ModeloCfg, ProveedorEmbeddings, Proyeccion, ResultadoBusqueda, TipoReferencia } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
-import { coseno, codificar, decodificar, huellaDe, normalizarTexto, proyectar, VERSION_PROYECCION } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/vectores.ts";
+import { kyselyDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/lu/conexion.ts";
+import { controllerEn } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/lu/rules.ts";
+import { type AlimentacionCfg, type AvanceAlimentar, type BuscarInput, type BusquedaCfg, type BusquedaResultado, type ClaveContador, type DeltaContador, type DocumentoIndice, type EmbeberResultado, type EmbeddingsConfig, type EstadisticaGrupo, type Estadisticas, type IndiceEmbeddings, type ItemEmbeber, type ItemResuelto, type ModeloCfg, type ProveedorEmbeddings, type Proyeccion, type ResultadoBusqueda, type TipoReferencia, VERSION_PROYECCION } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
+import { coseno, codificar, decodificar, huellaDe, normalizarTexto, proyectar } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/lu/vectores.ts";
 
 /** Elementos por sentencia: deja margen a los filtros fijos dentro del límite de 100 parámetros de D1. */
 const TROZO = 80;

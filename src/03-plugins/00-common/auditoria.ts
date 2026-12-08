@@ -11,12 +11,13 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
+import { nonNullable } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { BaseCtx, ColumnDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { DatosSello, Propietario, SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
 /** Columnas de auditoría: se esparcen en el `schema.columns` de cada entidad con dueño. */
 export const COLUMNAS_AUDITORIA: Record<string, ColumnDef> = {
-  propietario_tipo: { type: "string", length: 20, nullable: false, default: "ninguno" },
+  propietario_tipo: { type: "string", length: 20, nonNullable, default: "ninguno" },
   propietario: { type: "string", length: 400 },
   apporigin: { type: "string", length: 120 },
   iporigin: { type: "string", length: 64 },

@@ -49,7 +49,7 @@ Inventario completo de `src/03-plugins/` (una propuesta no puede repetir lo que 
 | `dat-archivos` | gestion de archivos (los bytes) | `agents/skills/archivos.md` |
 | `dat-embeddings` | cache de embeddings y perfil de usuario | `agents/skills/embeddings.md` |
 | `dat-cdn` | compartir carpetas por HTTP | `agents/skills/cdn.md` |
-| `dat-url` | acortador de URLs | `agents/skills/url.md` |
+| `dat-cuturl` | acortador de URLs | `agents/skills/cuturl.md` |
 | `dat-rag` | RAG (indices y busqueda) | `agents/skills/rag.md` |
 | `sis-apps` | las apps y sus datos | `agents/skills/apps.md` |
 | `sis-mcp` | el API publicado como herramientas de un modelo (MCP) | `agents/skills/mcp.md` |
