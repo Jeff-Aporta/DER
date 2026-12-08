@@ -3,10 +3,12 @@
  * `FormModel` base (tipo de columna → control; enum → select; fechas ISO; relaciones `one` → selector modal; pks
  * autoincrement y secuencias ocultas/sólo lectura), y encima se aplica el JSON de UI con `Obj.insert` (upsert profundo:
  * convierte un campo en radio, lo oculta, le pone un valor por defecto, agrega campos extra…).
- * También convierte valores formulario ↔ API (fechas locales ↔ ISO 8601 UTC, números) y valida con el Zod de DER.
+ * También convierte valores formulario ↔ API (fechas locales ↔ ISO 8601 UTC, números). La validación la hace el
+ * servidor (el front ya no valida con el Zod de la entidad: el API responde 400 con el mensaje).
  */
-import { ISO_DATETIME, Obj, type ColumnDef, type Schema, type SchemaZod, zodMessage } from "@megaretail/vendor";
+import type { ColumnaDef, Schema } from "../consts/schemas/der.schemas.ts";
 import type { CampoOverride, CampoUi, Control, FormModel, Opcion } from "../consts/schemas/ui.schemas.ts";
+import { nucleo, obj } from "./der.ts";
 
 /** `id_sede` → `Id sede`, `razon_social` → `Razon social`, `fecha_venta` → `Fecha venta`. */
 export function etiquetaDe(nombre: string): string {
@@ -15,7 +17,7 @@ export function etiquetaDe(nombre: string): string {
 }
 
 /** Control base según el tipo de columna DER. */
-function controlDe(c: ColumnDef): Control {
+function controlDe(c: ColumnaDef): Control {
   if (c.enum) return "select";
   switch (c.type) {
     case "int":
@@ -42,7 +44,7 @@ function controlDe(c: ColumnDef): Control {
 }
 
 /** Opciones de un enum. */
-function opcionesDe(c: ColumnDef): Opcion[] | undefined {
+function opcionesDe(c: ColumnaDef): Opcion[] | undefined {
   return c.enum?.map((v) => ({ value: String(v), label: String(v) }));
 }
 
@@ -114,7 +116,7 @@ export function aplicarUi(base: FormModel, ui: { campos?: Record<string, CampoOv
   for (const [nombre, campo] of Object.entries(base.campos)) campos[nombre] = { ...campo };
   for (const [nombre, cambios] of Object.entries(ui.campos ?? {})) {
     const actual = campos[nombre] ?? { nombre, label: etiquetaDe(nombre), control: "texto", requerido: false, soloLectura: false, oculto: false, extra: true, orden: Object.keys(campos).length };
-    campos[nombre] = Obj.insert(actual, cambios) as CampoUi;
+    campos[nombre] = obj().insert(actual, cambios);
     campos[nombre].nombre = nombre;
   }
   const nombrados = ui.orden ?? [];
@@ -143,7 +145,7 @@ export function isoALocal(iso: unknown): string {
 export function localAIso(local: unknown): string | null {
   if (local == null || local === "") return null;
   const s = String(local);
-  if (ISO_DATETIME.test(s) && /Z|[+-]\d{2}:?\d{2}$/i.test(s)) return new Date(s).toISOString();
+  if (nucleo().ISO_DATETIME.test(s) && /Z|[+-]\d{2}:?\d{2}$/i.test(s)) return new Date(s).toISOString();
   const d = new Date(s);
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
@@ -195,12 +197,6 @@ export function cuerpoDe(m: FormModel, valores: Record<string, unknown>, modo: "
     if (v !== undefined) out[nombre] = v;
   }
   return out;
-}
-
-/** Valida el cuerpo con el Zod de DER de la entidad (`insert` al crear, `update` al editar); mensaje o `null`. */
-export function validarConZod(zod: SchemaZod, cuerpo: Record<string, unknown>, modo: "crear" | "editar"): string | null {
-  const r = (modo === "crear" ? zod.insert : zod.update).safeParse(cuerpo);
-  return r.success ? null : zodMessage(r.error);
 }
 
 /** Campo al que apunta un mensaje de error de Zod/DER (`"precio_base" debe ser…` → `precio_base`), o `null`. */

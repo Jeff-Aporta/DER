@@ -7,7 +7,7 @@ import { NotFoundError, ValidationError, zodMessage, type QuerySpec, type Server
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { z } from "zod";
-import { type AjustePreciosResult, type LimpiezaResult, ZAjustePreciosInput, ZAnulacionInput, ZCompraInput, ZLimpiezaInput, ZTransferenciaInput, ZVentaInput } from "./domain/index.ts";
+import { type AjustePreciosInput, type AjustePreciosResult, type AnulacionInput, type CompraInput, type LimpiezaInput, type LimpiezaResult, type TransferenciaInput, type VentaInput, ZAjustePreciosInput, ZAnulacionInput, ZCompraInput, ZLimpiezaInput, ZTransferenciaInput, ZVentaInput } from "./domain/index.ts";
 import type { Controllers, InventarioSede, Producto, Venta } from "./schemas.ts";
 
 /** Valida un body con el mismo Zod que usa el cliente; un fallo es 400. */
@@ -57,7 +57,7 @@ async function exige<P extends Pojo>(ctrl: ServerController<P>, pk: Record<strin
 
 /** Entrada de mercancía: movimiento `Entrada` + suma en `inventario_sede` (creando la fila con stock 0 si no existe). */
 export async function comprar(c: Controllers, body: unknown, ctx: ServerCtx): Promise<InventarioSede> {
-  const input = validar(ZCompraInput, body);
+  const input: CompraInput = validar(ZCompraInput, body);
   return await enTransaccion(c, ctx, async (tx) => {
     const sede = await exige(c.sedes, { id_sede: input.id_sede }, "La sede", tx);
     const producto = await exige(c.productos, { id_producto: input.id_producto }, "El producto", tx);
@@ -81,7 +81,7 @@ export async function comprar(c: Controllers, body: unknown, ctx: ServerCtx): Pr
  * revierte TODO, cabecera incluida), inserta los detalles, descuenta stock y registra una `Salida` por ítem.
  */
 export async function registrarVenta(c: Controllers, body: unknown, ctx: ServerCtx): Promise<Venta> {
-  const input = validar(ZVentaInput, body);
+  const input: VentaInput = validar(ZVentaInput, body);
   return await enTransaccion(c, ctx, async (tx) => {
     const sede = await exige(c.sedes, { id_sede: input.id_sede }, "La sede", tx);
     const vendedor = await exige(c.vendedores, { id_vendedor: input.id_vendedor }, "El vendedor", tx);
@@ -120,7 +120,7 @@ export async function registrarVenta(c: Controllers, body: unknown, ctx: ServerC
 
 /** Mueve unidades entre sedes: resta en origen (exige stock), suma en destino (creando la fila si falta) y deja dos movimientos `Transferencia`. Atómico. */
 export async function transferir(c: Controllers, body: unknown, ctx: ServerCtx): Promise<InventarioSede[]> {
-  const input = validar(ZTransferenciaInput, body);
+  const input: TransferenciaInput = validar(ZTransferenciaInput, body);
   return await enTransaccion(c, ctx, async (tx) => {
     const origen = await exige(c.sedes, { id_sede: input.id_sede_origen }, "La sede de origen", tx);
     const destino = await exige(c.sedes, { id_sede: input.id_sede_destino }, "La sede de destino", tx);
@@ -144,7 +144,7 @@ export async function transferir(c: Controllers, body: unknown, ctx: ServerCtx):
 
 /** Anula una venta: estado `Anulada`, reintegro del stock de cada detalle y un movimiento `Entrada` inverso por ítem. */
 export async function anularVenta(c: Controllers, id_venta: number, body: unknown, ctx: ServerCtx): Promise<Venta> {
-  const input = validar(ZAnulacionInput, body);
+  const input: AnulacionInput = validar(ZAnulacionInput, body);
   if (!Number.isInteger(id_venta)) throw new ValidationError("id_venta inválido");
   return await enTransaccion(c, ctx, async (tx) => {
     const venta = await c.ventas.get({ id_venta }, { ...tx, include: { detalles: true } });
@@ -172,7 +172,7 @@ export async function anularVenta(c: Controllers, id_venta: number, body: unknow
  * para no volver a aplicar el mismo aumento.
  */
 export async function ajustarPrecios(c: Controllers, body: unknown, ctx: ServerCtx): Promise<AjustePreciosResult> {
-  const input = validar(ZAjustePreciosInput, body);
+  const input: AjustePreciosInput = validar(ZAjustePreciosInput, body);
   const categoria = input.categoria ?? "Tecnología";
   const porcentaje = input.porcentaje ?? 5;
   return await enTransaccion(c, ctx, async (tx) => {
@@ -202,7 +202,7 @@ export async function ajustarPrecios(c: Controllers, body: unknown, ctx: ServerC
  * Con `dryRun` sólo informa.
  */
 export async function limpiarProductos(c: Controllers, body: unknown, ctx: ServerCtx): Promise<LimpiezaResult> {
-  const input = validar(ZLimpiezaInput, body);
+  const input: LimpiezaInput = validar(ZLimpiezaInput, body);
   const anios = input.anios ?? 2;
   const desde = new Date();
   desde.setUTCFullYear(desde.getUTCFullYear() - anios);

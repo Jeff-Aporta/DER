@@ -4,13 +4,12 @@
  */
 import { crearComponente, define, emitir, html } from "../../base/componente.ts";
 import type { FormListaProps } from "../../consts/schemas/componentes.schemas.ts";
-import type { Schema } from "@megaretail/vendor";
 import { aplicarUi, modeloDeSchema } from "../../core/form-model.ts";
 
 const MrFormLista = crearComponente<FormListaProps>(import.meta.url, "mr-form-lista", { campo: null, filas: [] }, (root, props, host) => {
   const campo = props.campo;
   if (!campo?.schema) return;
-  const modelo = aplicarUi(modeloDeSchema(campo.schema as Schema, "crear"), {});
+  const modelo = aplicarUi(modeloDeSchema(campo.schema, "crear"), {});
   const filas = props.filas.map((f) => ({ ...f }));
   const avisar = () => emitir(host, "mr-cambio", { filas: filas.map((f) => ({ ...f })) });
   const agregar = () => {

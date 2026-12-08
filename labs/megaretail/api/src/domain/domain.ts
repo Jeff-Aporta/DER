@@ -184,7 +184,7 @@ export const InventarioSedeEntity = defineEntity({
 
 export const VendedorSchema = defineSchema({
   columns: {
-    id_vendedor: { type: "int", pk, autoincrement },
+    id_vendedor: { type: "int", pk, autoincrement, listar },
     id_sede: { type: "int", nullable: false },
     nombre: { type: "string", length: 160, nullable: false, listar },
     email: { type: "string", length: 160 },
@@ -214,7 +214,7 @@ export const VendedorEntity = defineEntity({
 
 export const ClienteSchema = defineSchema({
   columns: {
-    id_cliente: { type: "int", pk, autoincrement },
+    id_cliente: { type: "int", pk, autoincrement, listar },
     documento: { type: "string", length: 30, nullable: false, unique },
     nombre: { type: "string", length: 160, nullable: false, listar },
     email: { type: "string", length: 160 },

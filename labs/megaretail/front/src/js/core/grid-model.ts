@@ -3,7 +3,7 @@
  * de UI de la entidad (`grid.columnas`, `grid.ocultar`, `grid.orden`), y utilidades de filas: id sintético para pks
  * compuestas, aplanado de relaciones incluidas (`categoria.nombre`) y etiqueta de una fila (plantilla de UI).
  */
-import type { ColumnDef, Entity, Schema } from "@megaretail/vendor";
+import type { ColumnaDef, Entidad, Schema } from "../consts/schemas/der.schemas.ts";
 import type { ColumnaUi, EntidadUi } from "../consts/schemas/ui.schemas.ts";
 import { etiquetaDe, plantilla } from "./form-model.ts";
 
@@ -11,7 +11,7 @@ import { etiquetaDe, plantilla } from "./form-model.ts";
 export const ROW_ID = "__id";
 
 /** Tipo de celda de ag-grid según la columna DER. */
-function tipoCelda(c: ColumnDef): ColumnaUi["type"] {
+function tipoCelda(c: ColumnaDef): ColumnaUi["type"] {
   switch (c.type) {
     case "int":
     case "bigint":
@@ -90,7 +90,7 @@ export function includeDe(schema: Schema, ui: EntidadUi): Record<string, boolean
 }
 
 /** Etiqueta de una fila de la entidad: plantilla del JSON (`{sku} · {nombre}`) o la primera columna de texto. */
-export function etiquetaFila(entity: Entity<any>, ui: EntidadUi, fila: Record<string, unknown>): string {
+export function etiquetaFila(entity: Entidad, ui: EntidadUi, fila: Record<string, unknown>): string {
   if (ui.etiqueta) return plantilla(ui.etiqueta, fila);
   const texto = Object.entries(entity.meta.columns).find(([k, c]) => (c.type === "string" || c.type === "text") && !entity.meta.pks.includes(k) && !c.virtual)?.[0];
   const pk = entity.meta.pks.map((k) => fila[k]).join("/");
@@ -100,7 +100,7 @@ export function etiquetaFila(entity: Entity<any>, ui: EntidadUi, fila: Record<st
 /**
  * Fila del grid: el JSON de la API más `__id` (pks unidas) y, por cada relación `one` incluida, su etiqueta como texto.
  */
-export function filaGrid(entity: Entity<any>, fila: Record<string, unknown>, etiquetaRelacion: (target: string, rel: Record<string, unknown>) => string): Record<string, unknown> {
+export function filaGrid(entity: Entidad, fila: Record<string, unknown>, etiquetaRelacion: (target: string, rel: Record<string, unknown>) => string): Record<string, unknown> {
   const out: Record<string, unknown> = { ...fila, [ROW_ID]: entity.meta.pks.map((k) => String(fila[k] ?? "")).join("/") };
   for (const rel of relacionesUno(entity.pojo.schema)) {
     const v = fila[rel.nombre];

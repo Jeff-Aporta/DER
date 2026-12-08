@@ -13,8 +13,8 @@
   "tasks": {
     "dev": "deno run -A --watch main.ts",
     "start": "deno run -A main.ts",
-    "check": "deno check main.ts src/ scripts/ tests/",
-    "vendor": "deno run -A scripts/vendor.ts",
+    "check": "deno check main.ts src/ tests/",
+    "controllers:build": "deno run -A --config deno.json https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@66caa75281b8a268adc352b2d497fa8b52afc90b/tools/controllers-build.ts --app ./src/app.ts --salida ./public-controllers.gen.json",
     "test": "deno test -A tests/",
     "front": "deno task --cwd ../front build"
   },

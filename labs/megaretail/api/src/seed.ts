@@ -106,7 +106,7 @@ export async function seedDatos(c: Controllers): Promise<void> {
   // producto obsoleto con un único movimiento viejo (hace 3 años): candidato a limpieza; el otro no tiene nada
   await c.inventarios.post({ id_sede: sedes[0]!.id_sede, id_producto: prod("DEP-099"), stock_actual: 4, stock_minimo: 0 });
   await c.movimientos.post({ id_sede: sedes[0]!.id_sede, id_producto: prod("DEP-099"), tipo_movimiento: "Entrada", cantidad: 4, fecha: hace(365 * 3), observaciones: "Compra histórica" });
-  const vendedores = await c.vendedores.postList([
+  await c.vendedores.postList([
     { id_sede: sedes[0]!.id_sede, nombre: "Laura Gómez", email: "laura@megaretail.test", fecha_contratacion: fechaHace(900) },
     { id_sede: sedes[0]!.id_sede, nombre: "Miguel Torres", email: "miguel@megaretail.test", fecha_contratacion: fechaHace(400) },
     { id_sede: sedes[0]!.id_sede, nombre: "Sofía Ramírez", email: "sofia@megaretail.test", fecha_contratacion: fechaHace(120) },
@@ -117,7 +117,7 @@ export async function seedDatos(c: Controllers): Promise<void> {
     { id_sede: sedes[2]!.id_sede, nombre: "Diego Castro", email: "diego@megaretail.test", fecha_contratacion: fechaHace(200) },
     { id_sede: sedes[2]!.id_sede, nombre: "Valeria León", email: "valeria@megaretail.test", fecha_contratacion: fechaHace(30) },
   ]);
-  const clientes = await c.clientes.postList([
+  await c.clientes.postList([
     { documento: "1010101010", nombre: "Carlos Mendoza", email: "carlos@cliente.test", fecha_registro: fechaHace(800) },
     { documento: "2020202020", nombre: "María Fernanda López", email: "mafe@cliente.test", fecha_registro: fechaHace(600) },
     { documento: "3030303030", nombre: "Jorge Herrera", email: "jorge@cliente.test", fecha_registro: fechaHace(450) },
@@ -127,6 +127,9 @@ export async function seedDatos(c: Controllers): Promise<void> {
     { documento: "7070707070", nombre: "Ricardo Salazar", email: "ricardo@cliente.test", fecha_registro: fechaHace(90) },
     { documento: "8080808080", nombre: "Daniela Cárdenas", email: "daniela@cliente.test", fecha_registro: fechaHace(20) },
   ]);
+  // `postList` devuelve la proyección del listado (sin pks): las filas completas se leen con `query`.
+  const vendedores = await c.vendedores.query({ pageSize: 100 });
+  const clientes = await c.clientes.query({ pageSize: 100 });
   // ventas: 42 en los últimos 80 días + 3 de hace 5 meses (fuera del último trimestre), por el flujo transaccional
   const elegir = <T>(lista: T[]): T => lista[Math.floor(rnd() * lista.length)]!;
   const ventasIds: number[] = [];

@@ -2,8 +2,8 @@
  * componentes.schemas.ts — props de cada componente `mr-*` y tipos estructurales de los elementos del kit que la app toca
  * (uno por línea). Los elementos del kit se tipan por lo que se usa de ellos: nada de `as any`.
  */
-import type { QuerySpec } from "@megaretail/vendor";
-import type { CampoUi, ColumnaUi, FlujoUi, FormModel, ReporteUi, SeccionUi, StatUi } from "./ui.schemas.ts";
+import type { QuerySpec } from "./der.schemas.ts";
+import type { CampoUi, ColumnaUi, FlujoUi, FormModel, ReporteUi, Rol, StatUi } from "./ui.schemas.ts";
 
 export type ValorEl = HTMLElement & { value: string };
 export type CheckedEl = HTMLElement & { checked: boolean };
@@ -17,7 +17,7 @@ export type NavRow = { id: string; value?: string; parent?: string; tabs: NavTab
 /** Vista activa: sección + pestaña (entidad, flujo o reporte). */
 export type Vista = { seccion: string; tab: string };
 export type AppProps = { vista: Vista | null; listo: boolean; error: string | null };
-export type SessionProps = { usuarios: { iusuario: string; nombre: string | null; bactivo: boolean; roles: string[] }[]; usuario: string | null; irol: string | null; roles: string[]; perms: Record<string, unknown>; cargando: boolean };
+export type SessionProps = { usuarios: { iusuario: string; nombre: string | null; bactivo: boolean; roles: string[] }[]; usuario: string | null; irol: string | null; etiqueta: string | null; roles: Rol[]; permisos: Record<string, boolean>; cargando: boolean };
 export type EntityViewProps = { entidad: string; seleccion: Record<string, unknown> | null; modo: "lista" | "crear" | "editar"; version: number };
 export type EntityGridProps = { entidad: string; seleccion: "none" | "single" | "multiple"; pageSize: number; page: number; where: QuerySpec["where"] | undefined; version: number; alto: string; seleccionados: unknown[] };
 export type PagerProps = { page: number; pageSize: number; cantidad: number; opciones: number[] };

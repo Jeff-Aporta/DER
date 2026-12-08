@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@66caa75281b8a268adc352b2d497fa8b52afc90b/",
+    "zod": "npm:zod@4.6.7"
+  }
+}

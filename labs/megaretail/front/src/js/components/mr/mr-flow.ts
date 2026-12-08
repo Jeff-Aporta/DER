@@ -1,11 +1,10 @@
 /**
  * <mr-flow> — pantalla de un flujo de negocio definido en `ui/flujos.json`: el formulario se genera del `schema` del
  * flujo (JSON tipo DER: relaciones → selectores modales, listas → carrito) y al enviar llama el `path` del plugin DER
- * (`createClient(...).call`, que valida con el Zod del path antes del fetch). Muestra el resultado y respeta `permiso`.
+ * (el `call` del cliente del dominio). Muestra el resultado y respeta `permiso`; la validación la hace el API.
  */
 import { avisar, crearComponente, define, html, mensajeDe } from "../../base/componente.ts";
 import type { FlowProps } from "../../consts/schemas/componentes.schemas.ts";
-import type { Schema } from "@megaretail/vendor";
 import { dominio } from "../../core/der.ts";
 import { estado, puede } from "../../core/estado.ts";
 import { aplicarUi, modeloDeSchema } from "../../core/form-model.ts";
@@ -55,7 +54,7 @@ const MrFlow = crearComponente<FlowProps>(
       return;
     }
     const flujo = props.flujo;
-    const modelo = aplicarUi(modeloDeSchema(flujo.schema as Schema, "crear"), flujo);
+    const modelo = aplicarUi(modeloDeSchema(flujo.schema, "crear"), flujo);
     const enviar = async (ev: Event) => {
       const cuerpo = (ev as CustomEvent<{ cuerpo: Record<string, unknown> }>).detail.cuerpo;
       const form = ev.target as HTMLElement & { props: unknown };

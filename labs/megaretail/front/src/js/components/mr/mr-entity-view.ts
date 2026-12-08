@@ -1,14 +1,15 @@
 /**
  * <mr-entity-view> — catálogo de una entidad: título, barra de acciones (nuevo, editar, eliminar, recargar), el
  * `<mr-entity-grid>` y el `<mr-form>` generado en un `<iswc-dialog>`. Las escrituras respetan `administrable` de la
- * entidad y el permiso del JSON de UI (`permiso`), evaluado con el perfil del usuario activo.
+ * entidad y el permiso del JSON de UI (`permiso`), evaluado con el perfil del usuario activo. La validación de los
+ * datos la hace el API (responde 400 con el mensaje y el front señala el campo).
  */
 import { avisar, crearComponente, define, html, mensajeDe } from "../../base/componente.ts";
 import type { DialogEl, EntityViewProps } from "../../consts/schemas/componentes.schemas.ts";
 import { controller } from "../../core/der.ts";
 import { type EntidadResuelta, resolverEntidad } from "../../core/entidades.ts";
 import { estado, puede } from "../../core/estado.ts";
-import { aplicarUi, modeloDeSchema, validarConZod } from "../../core/form-model.ts";
+import { aplicarUi, campoDelError, modeloDeSchema } from "../../core/form-model.ts";
 import "./mr-entity-grid.ts";
 import "./mr-form.ts";
 
@@ -52,7 +53,10 @@ function pintar(root: ShadowRoot, props: EntityViewProps, host: HTMLElement & { 
       avisar(props.modo === "editar" ? "Cambios guardados" : "Registro creado", "success");
       recargar();
     } catch (err) {
-      form.props = { enviando: false, error: mensajeDe(err) };
+      // el API valida (400 con el mensaje): se marca el campo que nombra el error
+      const mensaje = mensajeDe(err);
+      const campo = campoDelError(modelo, mensaje);
+      form.props = { enviando: false, error: campo ? null : mensaje, errores: campo ? { [campo]: mensaje } : {} };
     }
   };
   const alSeleccionar = (ev: Event) => {
@@ -62,7 +66,6 @@ function pintar(root: ShadowRoot, props: EntityViewProps, host: HTMLElement & { 
   const modoForm = props.modo === "editar" ? "editar" : "crear";
   const modelo = aplicarUi(modeloDeSchema(e.entity.pojo.schema, modoForm), e.ui);
   const abierto = props.modo !== "lista";
-  const zod = e.entity.zod;
   root.append(html`
     <section class="vista" part="vista">
       <header class="cabecera" part="cabecera">
@@ -92,7 +95,7 @@ function pintar(root: ShadowRoot, props: EntityViewProps, host: HTMLElement & { 
   const grid = root.querySelector<HTMLElement & { props: unknown }>("mr-entity-grid")!;
   grid.props = { entidad: e.plural, seleccion: "single", pageSize: e.ui.pageSize ?? 25, version: props.version };
   const form = root.querySelector<HTMLElement & { props: unknown }>("mr-form");
-  if (form) form.props = { modelo, modo: modoForm, valor: props.modo === "editar" && seleccion ? { ...seleccion } : {}, validar: (cuerpo: Record<string, unknown>) => validarConZod(zod, cuerpo, modoForm), textoEnviar: props.modo === "editar" ? "Guardar cambios" : "Crear" };
+  if (form) form.props = { modelo, modo: modoForm, valor: props.modo === "editar" && seleccion ? { ...seleccion } : {}, validar: null, textoEnviar: props.modo === "editar" ? "Guardar cambios" : "Crear" };
 }
 
 const MrEntityView = crearComponente<EntityViewProps>(

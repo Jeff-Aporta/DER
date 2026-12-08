@@ -13,8 +13,9 @@ rutas locales hacia `src/` de DER ni hacia el kit; se puede copiar la carpeta a 
 ```
 labs/megaretail/
 ├── api/         Deno + DER server + SQLite (node:sqlite) · dueño del DER del lab (src/domain/) · flujos · reportes ·
-│                vendor/megaretail.js (DER cliente + zod + dominio, para el navegador) · sirve el front en /app
-└── front/       web components mr-* (estándar iswc-foundation) · todo generado desde JSON · consume el vendor del api por CDN
+│                sirve el front en /app · sirve los controllers de cliente (public-controllers.gen.json)
+└── front/       web components mr-* (estándar iswc-foundation) · todo generado desde JSON · consume los controllers
+                 que sirve el API por HTTP (sin vendor de DER)
 ```
 
 ## Levantar
@@ -28,7 +29,10 @@ cd ../api && deno task dev                      # http://localhost:8787/app  (fr
 
 - `deno task dev` crea `megaretail.db` (SQLite) con tablas, permisos, usuarios y datos de muestra la primera vez.
   `DB=:memory: deno task dev` para una base efímera; `PORT=9000` cambia el puerto.
-- `deno task vendor` (en `api/`) reconstruye `vendor/megaretail.js`; `deno task front` (en `api/`) reconstruye el front; `deno task dev` (en `front/`) lo reconstruye al guardar.
+- `deno task controllers:build` (en `api/`) regenera `public-controllers.gen.json` (el manifiesto y los módulos que el
+  front consume); `deno task front` (en `api/`) reconstruye el front; `deno task dev` (en `front/`) lo reconstruye al guardar.
+- `deno task gate` (en `front/`) = `check` + `test` + `vendor:detect`: el detector de DER pineado falla si vuelve el
+  vendor de DER o un import directo de `@Jeff-Aporta/DER`.
 - Documentación del API generada por DER: `http://localhost:8787/api/doc?v=1`.
 
 ## Probar
@@ -36,7 +40,7 @@ cd ../api && deno task dev                      # http://localhost:8787/app  (fr
 | Dónde | Comando | Qué cubre |
 |---|---|---|
 | `api/` | `deno task check` · `deno task test` | flujos transaccionales (compra, venta con rollback, transferencia, anulación, ajuste de precios, limpieza), reportes, seguridad por rol y el servido del front, todo con SQLite en memoria |
-| `front/` | `deno task check` · `deno task test` | generador de formularios (schema → controles, JSON de UI con `Obj.insert`, valores y Zod), columnas del grid, indicadores, coherencia de los JSON de UI con el DER |
+| `front/` | `deno task gate` (`check` + `test` + `vendor:detect`) | generador de formularios (schema → controles, JSON de UI con `Obj.insert`, valores y Zod), columnas del grid, indicadores, coherencia de los JSON de UI con el DER |
 
 Prueba manual end to end (con `deno task dev` arriba): abrir `http://localhost:8787/app`, elegir usuario en la barra,
 **Catálogo → Productos → Nuevo** (formulario generado, modal de categoría), **Operaciones → Registrar venta** (carrito;
@@ -52,7 +56,7 @@ secuencia con patrón en `venta.consecutivo` (`VTA-000001`), columna calculada `
 `movimiento_inventario` son `administrable: false`: sólo se escriben por los flujos.
 
 Los flujos y reportes son **`paths` de las entidades** (JSON transversal con su Zod); el server pone el handler y el front
-los llama con `createClient(megaretail).call(...)`:
+los llama con el `call()` del módulo del dominio que sirve el API (`GET /api/public-controllers`):
 
 | Path | Ruta | Qué hace |
 |---|---|---|
@@ -73,12 +77,12 @@ y luego se iguala para no repetir el aumento.
 
 ## Seguridad: usuarios y permisos sin contraseña
 
-El lab usa los plugins **identidad** (`usuarios`) y **permisos** (grupos, roles, roles por usuario, acciones) de DER tal
-cual, con CRUD libre desde el front (sección *Seguridad*). La única diferencia: la puerta `extract` la define el lab
-(`api/src/security.ts`) y lee la cabecera `x-usuario` que pone el selector de usuario del front. No hay login ni
-contraseña (el hook de `usuarios` exige una, así que el JSON de UI envía la ficticia `sin-clave-laboratorio`).
+El lab usa los plugins **identidad** (`usuarios`) y **permisos** (acciones, roles y matriz de permisos) de DER tal cual.
+La puerta `extract` la define el lab (`api/src/security.ts`) y lee la cabecera `x-usuario` que pone el selector de usuario
+del front. No hay login ni contraseña (el hook de `usuarios` exige una, así que el JSON de UI envía la ficticia
+`sin-clave-laboratorio`). Los roles del lab son **globales** (el ámbito `*` de DER): no hay empresas.
 
-Usuarios de muestra y lo que puede cada rol (el rol base `USR` sólo lee; `ADMIN` todo):
+Usuarios de muestra y lo que puede cada rol (el rol base sólo lee y ve los reportes; `ADMIN` todo):
 
 | Usuario | Rol | Puede |
 |---|---|---|
@@ -86,16 +90,18 @@ Usuarios de muestra y lo que puede cada rol (el rol base `USR` sólo lee; `ADMIN
 | `ana` | VENDEDOR | `ventas.registrar`, `ventas.anular` |
 | `beto` | BODEGA | `inventario.comprar`, `inventario.transferir` |
 | `carla` | GERENTE | `catalogo.escribir` (CRUD del catálogo), `productos.ajustar-precios`, `productos.limpiar` |
-| `dario` | — (base) | sólo lectura y reportes |
+| `dario` | BASE | sólo lectura y reportes (`reportes.*`) |
 
-Las acciones usan alias legibles (`cfg.aliases` del plugin). El botón de la llave en la barra muestra el perfil de
-`GET /api/permisos`: rol efectivo y valor de cada acción. Cambiar el usuario repinta la vista: los botones se
-deshabilitan y, si se fuerza una llamada, el API responde 401/403.
+Las acciones usan alias legibles (`cfg.aliases` del plugin: la ruta real → la clave del catálogo) y la matriz de cada rol
+guarda un booleano por acción (no un vector por verbo). El botón de la llave en la barra muestra el perfil de
+`GET /api/permisos/mios`: rol efectivo, roles vigentes y el valor de cada acción. Cambiar el usuario repinta la vista: los
+botones se deshabilitan y, si se fuerza una llamada, el API responde 401/403.
 
 ## Front: todo nace de JSON
 
 Componentes `mr-*` (prefijo del lab) sobre el kit `iswc` (`src/js/components/mr/`, cada uno con `.ts` + `.scss` + `.md`
-+ `.json`). Ninguno sabe de una entidad concreta: todo lo leen de DER (registro, schema, Zod) y de los JSON de `ui/`.
++ `.json`). Ninguno sabe de una entidad concreta: todo lo leen de DER (el registro y el schema que publica el API) y de
+los JSON de `ui/`.
 
 | JSON | Define |
 |---|---|
@@ -107,36 +113,49 @@ Componentes `mr-*` (prefijo del lab) sobre el kit `iswc` (`src/js/components/mr/
 - **Generador de formularios** (`core/form-model.ts`): del schema JSON sale el modelo base (tipo → control, enum →
   select, fechas ISO, pks/secuencias ocultas, relaciones `one` → `<mr-relation-field>`), y el JSON de UI se aplica con
   `Obj.insert` (upsert profundo del kit): convertir a `radio`, ocultar con `valor` por defecto, agregar campos extra,
-  cambiar etiquetas, orden… Antes de enviar se valida con el Zod de DER (`insert`/`update`).
+  cambiar etiquetas, orden… La validación de los datos la hace el API (el Zod de columnas no viaja en los módulos
+  públicos): el front marca el campo que nombra el mensaje del 400.
 - **Data view de relaciones** (`<mr-relation-picker>`): modal con el `<mr-entity-grid>` de la otra entidad; `one` elige
   exactamente una fila, `many` (1:N / N:M) permite selección múltiple.
 - **Listados** (`<mr-entity-grid>`): `<iswc-ag-grid>` del kit con columnas derivadas, datos por `query` (`GET
   plural?q=<base64url>`) y paginación en el server (`<mr-pager>`); las relaciones `one` se incluyen para mostrar su
   etiqueta en vez de la FK.
-- **Flujos y reportes** (`<mr-flow>`, `<mr-report>`, `<mr-stats>`): formulario generado + `plugin.call(path)` (validación
-  Zod del path en el cliente) y tabla/indicadores desde JSON.
+- **Flujos y reportes** (`<mr-flow>`, `<mr-report>`, `<mr-stats>`): formulario generado + `call(path)` del módulo del
+  dominio (el API valida con el Zod del path) y tabla/indicadores desde JSON.
 
-Pines: DER `dd6d4b733c95c42c7e652a3cf78b0e957f2e530d`; `wc-base`/`wc-diagrams` (raw) `de72fa69…` (el que trae el
-`deno.json` de DER); kit en el navegador (`dist/cdn` + íconos) `a1df39adb9e421de874dd624901b72daa9e25e5c`; vendor del api
-`70e7e10ef91056214ffd92c708b3e9ba8f31d6b9`.
+Pines: DER `66caa75281b8a268adc352b2d497fa8b52afc90b` (sólo el API: el front ya no importa DER); `wc-base`/`wc-diagrams`
+(raw) `de72fa69…` (el que trae el `deno.json` de DER); kit en el navegador (`dist/cdn` + íconos)
+`a1df39adb9e421de874dd624901b72daa9e25e5c`.
 
-## Vendor del api por CDN
+## Los controllers de DER los sirve el API (public-controllers)
 
-El dominio vive sólo en `api/src/domain/`. El front no lo importa por ruta: `api/src/vendor.ts` (núcleo y cliente de DER,
-plugins `identity`/`permissions`, `z` y el dominio) se bundlea a `api/vendor/megaretail.js` y se versiona en git. El front
-importa todo de `@megaretail/vendor`:
+El front **no tiene vendor de DER**: el API monta el plugin `public-controllers` de DER y sirve, en un único endpoint,
+el manifiesto y los módulos de cliente (núcleo + un módulo por plugin y por las entidades del lab):
 
-- En el navegador, el import map de `front/index.html` lo apunta a
-  `https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/labs/megaretail/api/vendor/megaretail.js`.
-- Para `deno check`/`deno test`, `front/deno.json` lo apunta a `…@<sha>/labs/megaretail/api/src/vendor.ts`.
+- `GET /api/public-controllers` → el manifiesto (versión, núcleo y sus módulos con su URL y su `.d.ts`).
+- `GET /api/public-controllers/core.<hash>.js` → el núcleo (el lado cliente de DER + zod: un solo `registry`).
+- `GET /api/public-controllers/<módulo>.<hash>.js` → un módulo ESM con `crear(config)`.
 
-Al cambiar el dominio: `deno task vendor` en `api/`, commit y push, y luego actualizar el SHA en `front/deno.json` y
-`front/index.html` (mismo SHA en ambos) y reconstruir el front.
+El API construye esos módulos con el **artefacto** `api/public-controllers.gen.json` (`deno task controllers:build`, que
+usa `generarControllersCliente` de DER: los mismos bytes que el runtime). El núcleo se pide al CDN pineado del DER
+(`services.nucleo`) porque el API consume DER por CDN y no tiene `core.js` en el disco; en Workers/Azure, en vez de
+disco, se pasa `services.artefacto: () => texto` y `cfg.runtime: "nunca"`.
+
+El front (`front/src/js/core/controllers.ts`) implementa el equivalente local de `cargarControllers(api)` del kit ISWC
+(el pin del kit de este front no lo trae todavía): pide el manifiesto (con `if-none-match` de la versión cacheada),
+importa el núcleo y los módulos por HTTP y arma los clientes con `crear({ baseUrl, headers })`. Los tipos del front son
+estructurales (`front/src/js/consts/schemas/der.schemas.ts`): lo que la UI lee del schema y de la entidad.
+
+Al cambiar el dominio (o los plugins): `deno task controllers:build` en `api/`, commit y push del artefacto, y
+reconstruir el front.
 
 ## Hallazgos sobre DER (no se parchó la librería)
 
-- El kit no se puede importar como TS en el navegador: el front se **bundlea** (`deno bundle --platform browser`) dejando
-  `@megaretail/vendor` como externo; DER, zod y el dominio llegan en un solo vendor por CDN (un solo `registry`).
+- El kit no se puede importar como TS en el navegador: el front se **bundlea** (`deno bundle --platform browser`). DER ya no
+  entra en el bundle: llega por HTTP (`public-controllers`), y el `import()` con URL variable lo deja el bundler como
+  import dinámico (una sola URL del núcleo ⇒ un solo `registry`).
+- El `cargarControllers(api)` del kit ISWC no está en el pin del kit de este front: el front trae su equivalente local
+  (`front/src/js/core/controllers.ts`). Cuando se suba el pin del kit, ese fichero puede delegar en el del kit.
 - El pin `f4356a41…` del kit (el de `docView` de DER) no trae `iswc-app-shell`/`iswc-app-nav` y su tarball excede el
   límite de jsDelivr (503 intermitentes): el front usa `a1df39ad…`, que lo corrige.
 - `query()` no devuelve el total de filas: el paginador del front no muestra "de N" (desactiva "siguiente" cuando la

@@ -1,4 +1,5 @@
 {
+  "routerParaControllers": "API pública del lab MegaRetail (labs/megaretail/api): la usa `deno task controllers:build` de DER (tools/controllers-build.ts) para generar el artefacto de los controllers de cliente; se importa por nombre, asi que el detector de exports no ve al consumidor.",
   "generarControllersCliente": "API pública documentada del módulo public-controllers (agents/skills/public-controllers.md y docs/050-Plugins/270-Public-controllers.md): la función que produce el artefacto de los controllers de cliente.",
   "crearClienteWebSocket": "API pública documentada del plugin WebSocket (docs/050-Plugins/sis-websocket.md): el cliente del navegador que usan las apps.",
   "Kysely": "Tipo del motor SQL reexportado por la entrada del server (`@Jeff-Aporta/DER/server`): lo consumen los plugins y las apps que escriben consultas.",

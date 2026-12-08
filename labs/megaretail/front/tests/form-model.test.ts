@@ -1,10 +1,18 @@
-/** Generador de formularios: derivación desde el schema DER, personalización por JSON (Obj.insert), valores y validación Zod. */
+/** Generador de formularios: derivación desde el schema del contrato, personalización por JSON (Obj.insert), valores y fechas. */
 import { assert, assertEquals, assertMatch } from "@std/assert";
-import { ProductoEntity, ProductoSchema, VentaEntity, VentaSchema } from "@megaretail/vendor";
-import { aplicarUi, camposVisibles, cuerpoDe, isoALocal, localAIso, modeloDeSchema, plantilla, validarConZod } from "../src/js/core/form-model.ts";
+import * as formModel from "../src/js/core/form-model.ts";
+import { aplicarUi, camposVisibles, cuerpoDe, isoALocal, localAIso, modeloDeSchema, plantilla } from "../src/js/core/form-model.ts";
+import { fijarNucleo } from "../src/js/core/der.ts";
+import { nucleoDelContrato, schemaDe } from "./fixtures/contrato.schemas.ts";
+
+// el `Obj.insert` del núcleo lo aporta el módulo que sirve el API (aquí, el del contrato)
+fijarNucleo(await nucleoDelContrato());
+
+const PRODUCTO = schemaDe("productos");
+const VENTA = schemaDe("ventas");
 
 Deno.test("modelo base: tipos → controles, pk autoincrement oculta al crear, enum → select, relación one → selector", () => {
-  const m = modeloDeSchema(ProductoSchema, "crear");
+  const m = modeloDeSchema(PRODUCTO, "crear");
   assertEquals(m.orden.slice(0, 5), ["id_producto", "id_categoria", "sku", "nombre", "precio_base"]);
   assertEquals(m.campos["id_producto"]!.oculto, true);
   assertEquals(m.campos["id_categoria"]!.control, "relacion");
@@ -16,18 +24,18 @@ Deno.test("modelo base: tipos → controles, pk autoincrement oculta al crear, e
   // relaciones many: selector múltiple, oculto por defecto (el JSON lo puede mostrar)
   assertEquals(m.campos["proveedores"]!.relacion?.kind, "many");
   assertEquals(m.campos["proveedores"]!.oculto, true);
-  const v = modeloDeSchema(VentaSchema, "editar");
+  const v = modeloDeSchema(VENTA, "editar");
   assertEquals(v.campos["estado"]!.control, "select");
   assertEquals(v.campos["estado"]!.opciones, [{ value: "Completada", label: "Completada" }, { value: "Anulada", label: "Anulada" }]);
   assertEquals(v.campos["estado"]!.valor, "Completada");
   assertEquals(v.campos["fecha_venta"]!.control, "fechahora");
   assertEquals(v.campos["id_venta"]!.soloLectura, true);
   assertEquals(v.campos["consecutivo"]!.soloLectura, true);
-  assertEquals(modeloDeSchema(VentaSchema, "crear").campos["consecutivo"]!.oculto, true);
+  assertEquals(modeloDeSchema(VENTA, "crear").campos["consecutivo"]!.oculto, true);
 });
 
 Deno.test("JSON de UI: Obj.insert convierte a radio, oculta con valor por defecto, agrega campos extra y ordena", () => {
-  const base = modeloDeSchema(VentaSchema, "crear");
+  const base = modeloDeSchema(VENTA, "crear");
   const m = aplicarUi(base, { campos: { estado: { control: "radio", label: "Estado de la venta" }, total_venta: { oculto: true, valor: 0 }, nota: { control: "textarea", label: "Nota interna" } }, orden: ["id_cliente", "estado"] });
   assertEquals(m.campos["estado"]!.control, "radio");
   assertEquals(m.campos["estado"]!.label, "Estado de la venta");
@@ -43,19 +51,17 @@ Deno.test("JSON de UI: Obj.insert convierte a radio, oculta con valor por defect
   assertEquals(base.campos["estado"]!.control, "select");
 });
 
-Deno.test("cuerpo: valores de controles → API (números, fechas locales → ISO UTC, ocultos con valor, listas) y validación Zod de DER", () => {
-  const m = aplicarUi(modeloDeSchema(ProductoSchema, "crear"), { campos: { proveedores: { oculto: false } } });
+Deno.test("cuerpo: valores de controles → API (números, fechas locales → ISO UTC, ocultos con valor, listas)", () => {
+  const m = aplicarUi(modeloDeSchema(PRODUCTO, "crear"), { campos: { proveedores: { oculto: false } } });
   const cuerpo = cuerpoDe(m, { id_categoria: "3", sku: "X-1", nombre: "Cosa", precio_base: "1500.5", proveedores: [1, 2] }, "crear");
   assertEquals(cuerpo, { id_categoria: 3, sku: "X-1", nombre: "Cosa", precio_base: 1500.5, proveedores: [1, 2] });
-  assertEquals(validarConZod(ProductoEntity.zod, cuerpo, "crear"), null);
-  assertMatch(validarConZod(ProductoEntity.zod, { ...cuerpo, precio_base: "caro" }, "crear") ?? "", /precio_base/);
-  assertMatch(validarConZod(ProductoEntity.zod, { sku: "X" }, "crear") ?? "", /nombre|id_categoria/);
-  const v = aplicarUi(modeloDeSchema(VentaSchema, "editar"), { campos: { total_venta: { oculto: true, valor: 0 } } });
+  // la validación ya no es del front: el API valida y responde 400 con el mensaje
+  assert(!("validarConZod" in formModel), "el front no valida con el Zod de la entidad");
+  const v = aplicarUi(modeloDeSchema(VENTA, "editar"), { campos: { total_venta: { oculto: true, valor: 0 } } });
   const ed = cuerpoDe(v, { id_venta: 7, estado: "Anulada", fecha_venta: "2026-02-01T10:30" }, "editar");
   assertEquals(ed["total_venta"], 0);
   assertEquals(ed["estado"], "Anulada");
   assertMatch(String(ed["fecha_venta"]), /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\.000Z$/);
-  assertEquals(validarConZod(VentaEntity.zod, { id_venta: 7, ...ed }, "editar"), null);
   assertEquals(localAIso(""), null);
   assertEquals(localAIso("2024-02-29T10:00:00Z"), "2024-02-29T10:00:00.000Z");
   assertEquals(isoALocal(null), "");

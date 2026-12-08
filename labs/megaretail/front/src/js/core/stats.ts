@@ -2,7 +2,7 @@
  * stats.ts — valor de un indicador (`StatUi`) a partir del resultado de un reporte: consulta `Obj.getValue` + formato.
  * Sin DOM: lo usa `<mr-stats>` y las pruebas.
  */
-import { Obj } from "@megaretail/vendor";
+import { obj } from "./der.ts";
 import type { StatUi } from "../consts/schemas/ui.schemas.ts";
 
 const moneda = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
@@ -12,7 +12,7 @@ const entero = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 });
 export function valorStat(stat: StatUi, datos: unknown): string {
   let v: unknown;
   try {
-    v = Obj.getValue(datos, stat.consulta as Parameters<typeof Obj.getValue>[1]);
+    v = obj().getValue(datos, stat.consulta);
   } catch {
     v = null;
   }

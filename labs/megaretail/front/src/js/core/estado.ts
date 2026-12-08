@@ -50,15 +50,11 @@ export function alCambiar(que: "usuario" | "perfil" | "vista", fn: () => void): 
 }
 
 /** ¿El perfil activo permite la acción? Sin perfil (anónimo) → false; sin valor → true (como decide DER sin `denyByDefault`). */
-export function puede(permiso: string | undefined, verbo = "POST"): boolean {
+export function puede(permiso: string | undefined, _verbo = "POST"): boolean {
   if (!permiso) return true;
   const p = estado.perfil;
   if (!p || !p.usuario) return false;
-  const v = p.perms[permiso];
+  const v = p.permisos[permiso];
   if (v === undefined) return true;
-  if (v !== null && typeof v === "object" && !Array.isArray(v)) {
-    const porVerbo = (v as Record<string, unknown>)[verbo];
-    return porVerbo !== false;
-  }
   return v !== false;
 }

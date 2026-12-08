@@ -1,7 +1,8 @@
 /**
  * <mr-app> — shell de la app (`<iswc-app-shell>` + `<iswc-app-nav>`): navegación de `ui/app.json` (secciones → entidades,
  * flujos o reportes), el selector de usuario (`<mr-session>`) y la vista activa (`<mr-entity-view>`, `<mr-flow>` o
- * `<mr-report>`). Toda la app sale de JSON: no hay código por entidad.
+ * `<mr-report>`). Toda la app sale de JSON: no hay código por entidad. Al arrancar conecta con el API (manifiesto de
+ * `public-controllers`: núcleo + módulos) antes de pintar.
  */
 import { crearComponente, define, html, mensajeDe } from "../../base/componente.ts";
 import type { AppProps, NavEl, NavRow, Vista } from "../../consts/schemas/componentes.schemas.ts";
@@ -76,7 +77,7 @@ const MrApp = crearComponente<AppProps>(import.meta.url, "mr-app", { vista: null
     void (async () => {
       try {
         ui = await appUi();
-        conectar(ui.api);
+        await conectar(ui.api);
         flujos = await flujosUi();
         reportes = await reportesUi();
         if (!estado.usuario) {
@@ -113,7 +114,7 @@ const MrApp = crearComponente<AppProps>(import.meta.url, "mr-app", { vista: null
       <mr-session slot="actions"></mr-session>
       <iswc-theme-toggle slot="actions" scope="root"></iswc-theme-toggle>
       <main class="vista" part="vista">${vistaActiva(app, vista, version)}</main>
-      <footer slot="footer" class="pie"><span>${app.subtitulo ?? ""}</span><span>DER por CDN · kit iswc · todo desde JSON</span></footer>
+      <footer slot="footer" class="pie"><span>${app.subtitulo ?? ""}</span><span>controllers por HTTP · kit iswc · todo desde JSON</span></footer>
     </iswc-app-shell>
   `);
   const nav = root.querySelector<NavEl>("iswc-app-nav")!;

@@ -1,7 +1,8 @@
 /**
  * build.ts — construye `dist/`: cada `.scss` de los componentes → `dist/<tag>.css` (sass), `src/styles/app.scss` →
  * `dist/app.css`, `src/js/boot.ts` → `dist/boot.js` y el bundle único `src/js/main.ts` → `dist/app.js`
- * (`deno bundle --platform browser`: resuelve DER por CDN y zod por npm). `--watch` reconstruye al cambiar `src/`.
+ * (`deno bundle --platform browser`: empaqueta zod por npm y deja el import dinámico de los módulos de controllers
+ * para el navegador). `--watch` reconstruye al cambiar `src/`.
  */
 import * as sass from "sass";
 
@@ -30,7 +31,7 @@ async function scss(): Promise<void> {
 }
 
 async function bundle(entrada: string, salida: string): Promise<void> {
-  const cmd = new Deno.Command(Deno.execPath(), { args: ["bundle", "--platform", "browser", "--minify", "--external", "@megaretail/vendor", "-o", ruta(new URL(salida, dist)), ruta(new URL(entrada, raiz))], cwd: ruta(raiz), stdout: "inherit", stderr: "inherit" });
+  const cmd = new Deno.Command(Deno.execPath(), { args: ["bundle", "--platform", "browser", "--minify", "-o", ruta(new URL(salida, dist)), ruta(new URL(entrada, raiz))], cwd: ruta(raiz), stdout: "inherit", stderr: "inherit" });
   const { success } = await cmd.output();
   if (!success) throw new Error(`deno bundle falló: ${entrada}`);
 }

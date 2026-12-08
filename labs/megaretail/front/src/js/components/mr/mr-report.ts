@@ -4,7 +4,6 @@
  */
 import { avisar, crearComponente, define, html, mensajeDe } from "../../base/componente.ts";
 import type { GridEl, ReportProps } from "../../consts/schemas/componentes.schemas.ts";
-import type { Schema } from "@megaretail/vendor";
 import { dominio } from "../../core/der.ts";
 import { estado, puede } from "../../core/estado.ts";
 import { aplicarUi, modeloDeSchema } from "../../core/form-model.ts";
@@ -52,7 +51,7 @@ const MrReport = crearComponente<ReportProps>(
       return;
     }
     const r = props.reporte;
-    const modelo = r.params ? aplicarUi(modeloDeSchema({ columns: r.params.columns } as Schema, "crear"), { campos: r.campos }) : null;
+    const modelo = r.params ? aplicarUi(modeloDeSchema({ columns: r.params.columns }, "crear"), { campos: r.campos }) : null;
     root.append(html`
       <section class="reporte" part="reporte">
         <header class="cabecera" part="cabecera">

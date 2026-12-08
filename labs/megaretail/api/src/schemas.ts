@@ -19,6 +19,12 @@ type MovimientoInventario = PojoOf<typeof MovimientoInventarioSchema>;
 export type Controllers = { sedes: ServerController<Sede>; proveedores: ServerController<Proveedor>; categorias: ServerController<Categoria>; productos: ServerController<Producto>; productosProveedores: ServerController<ProductoProveedor>; inventarios: ServerController<InventarioSede>; vendedores: ServerController<Vendedor>; clientes: ServerController<Cliente>; ventas: ServerController<Venta>; detalles: ServerController<DetalleVenta>; movimientos: ServerController<MovimientoInventario> };
 /** Plugins de seguridad armados: identidad (usuarios) y permisos (roles). */
 export type SecurityPlugins = { auth: ServerPlugin; permisos: ServerPlugin };
+/** Un rol del plugin de permisos (el resumen público que devuelve DER). */
+export type RolPermisos = { irol: string; iempresa: string | null; grupo: string | null; clave: string; nombre: string; descripcion: string | null; etiqueta: string | null; nivel: number; sistema: boolean };
+/** Una asignación de rol a un usuario (el plugin de permisos no publica su CRUD). */
+type AsignacionRol = { iusuario: string; iempresa: string; irol: string };
+/** Los verbos del plugin de permisos que usa el lab (el plugin los deja como métodos dinámicos). */
+export type VerbosPermisos = { roles(empresa?: string | null): Promise<RolPermisos[]>; rolesUsuario(iusuario: string, empresa: string): Promise<AsignacionRol[]>; crearRol(actor: string, empresa: string, input: { clave: string; nombre: string; etiqueta?: string; nivel?: number; permisos?: string[] }): Promise<RolPermisos>; ponerRoles(iusuario: string, empresa: string, claves: string[]): Promise<void> };
 /** Opciones de `buildApp`: `front` = carpeta del front a servir en `GET /app` (default `../front/`). */
 export type AppOptions = { front?: URL};
 /** La app armada: base, controllers, plugins, router y el seed completo (tablas + DER de permisos + usuarios de muestra). */

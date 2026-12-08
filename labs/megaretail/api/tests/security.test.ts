@@ -1,5 +1,5 @@
 /** Seguridad del lab: sesión por cabecera `x-usuario` (sin contraseña) y permisos de DER evaluados por rol en cada ruta. */
-import { assert, assertEquals, assertMatch } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { appDePrueba, at, call } from "./_setup.ts";
 import { USUARIOS_SEMILLA } from "../src/security.ts";
 
@@ -53,7 +53,7 @@ Deno.test("permisos: cada rol sólo puede lo suyo; el rol base lee todo; ADMIN t
     // admin: todo, incluido el CRUD de usuarios y permisos
     assertEquals((await call(app, "POST", "ventas/registrar", { usuario: "admin", body: venta })).status, 200);
     assertEquals((await call(app, "POST", "usuario", { usuario: "admin", body: { iusuario: "elena", nombre: "Elena", password: "sin-clave-laboratorio" } })).status, 201);
-    assertEquals((await call(app, "POST", "permisos/rolusuario", { usuario: "admin", body: { iusuario: "elena", irol: "VENDEDOR", bprincipal: true } })).status, 201);
+    assertEquals((await call(app, "PUT", "permisos/usuarios/elena/roles", { usuario: "admin", body: { roles: ["vendedor"] } })).status, 200);
     assertEquals((await call(app, "POST", "ventas/registrar", { usuario: "elena", body: venta })).status, 200);
     assertEquals((await call(app, "POST", "inventarios/compra", { usuario: "elena", body: compra })).status, 403);
     // las entidades de sólo lectura no publican escrituras por CRUD (404), ni siquiera para admin
@@ -64,33 +64,37 @@ Deno.test("permisos: cada rol sólo puede lo suyo; el rol base lee todo; ADMIN t
   }
 });
 
-Deno.test("perfil: GET permisos informa rol efectivo, roles vigentes y el valor por acción (alias legibles)", async () => {
+Deno.test("perfil: GET permisos/mios informa rol efectivo, roles vigentes y el valor por acción", async () => {
   const app = await appDePrueba();
   try {
-    const ana = (await call(app, "GET", "permisos", { usuario: "ana" })).data;
-    assertEquals(ana.irol, "VENDEDOR");
-    assertEquals(ana.roles, ["VENDEDOR"]);
-    assertEquals(ana.perms["ventas.registrar"], true);
-    assertEquals(ana.perms["inventario.comprar"], false);
-    // una acción compartida por varios verbos se informa por verbo
-    assertEquals(ana.perms["catalogo.escribir"], { POST: false, PUT: false, DELETE: false });
-    const carla = (await call(app, "GET", "permisos", { usuario: "carla" })).data;
-    assertEquals(carla.perms["catalogo.escribir"], { POST: true, PUT: true, DELETE: true });
-    const dario = (await call(app, "GET", "permisos", { usuario: "dario" })).data;
-    assertEquals(dario.irol, "USR");
-    assertEquals(dario.perms["ventas.registrar"], false);
-    assertEquals(dario.perms["reportes.cubo"], true);
-    const admin = (await call(app, "GET", "permisos", { usuario: "admin" })).data;
-    assertEquals(admin.irol, "ADMIN");
-    assertEquals(admin.perms["seguridad.administrar"], { POST: true, PUT: true, DELETE: true });
-    const anonimo = (await call(app, "GET", "permisos", { usuario: null })).data;
-    assertEquals(anonimo.usuario, null);
-    assertEquals(anonimo.perms, {});
-    // el catálogo lista las acciones con alias y sus rutas
-    const catalogo = (await call(app, "GET", "permisos?catalogo=1", { usuario: "admin" })).data as { id: string; routes: unknown[] }[];
-    const ids = catalogo.map((x) => x.id);
+    const ana = (await call(app, "GET", "permisos/mios", { usuario: "ana" })).data;
+    assertEquals(ana.rol.clave, "vendedor");
+    assertEquals(ana.roles.map((r: { clave: string }) => r.clave), ["vendedor"]);
+    assertEquals(ana.permisos["ventas.registrar"], true);
+    assertEquals(ana.permisos["inventario.comprar"], false);
+    // una acción compartida por varios verbos se informa por la clave del catálogo
+    assertEquals(ana.permisos["catalogo.escribir"], false);
+    const carla = (await call(app, "GET", "permisos/mios", { usuario: "carla" })).data;
+    assertEquals(carla.permisos["catalogo.escribir"], true);
+    assertEquals(carla.permisos["ventas.registrar"], false);
+    const dario = (await call(app, "GET", "permisos/mios", { usuario: "dario" })).data;
+    assertEquals(dario.roles.map((r: { clave: string }) => r.clave), ["base"]);
+    assertEquals(dario.permisos["ventas.registrar"], false);
+    assertEquals(dario.permisos["reportes.cubo"], true);
+    const admin = (await call(app, "GET", "permisos/mios", { usuario: "admin" })).data;
+    assertEquals(admin.rol.clave, "admin");
+    assertEquals(admin.permisos["seguridad.administrar"], true);
+    // sin sesión, la ruta de permisos está protegida
+    assertEquals((await call(app, "GET", "permisos/mios", { usuario: null })).status, 401);
+    // el catálogo de acciones lista las del lab (y las del sistema de DER)
+    const catalogo = (await call(app, "GET", "permisos/acciones", { usuario: "admin" })).data as { clave: string }[];
+    const ids = catalogo.map((x) => x.clave);
     for (const id of ["ventas.registrar", "ventas.anular", "inventario.comprar", "inventario.transferir", "catalogo.escribir", "seguridad.administrar", "reportes.ranking"]) assert(ids.includes(id), id);
-    assertMatch(JSON.stringify(catalogo.find((x) => x.id === "catalogo.escribir")!.routes), /POST:\/sede/);
+    // el catálogo de roles incluye los del lab
+    const roles = (await call(app, "GET", "permisos/roles", { usuario: "admin" })).data as { clave: string; etiqueta: string | null }[];
+    const rol = roles.find((r) => r.clave === "vendedor");
+    assert(rol, "el rol vendedor debe existir");
+    assertEquals(rol.etiqueta, "VENDEDOR");
   } finally {
     await app.db.destroy();
   }

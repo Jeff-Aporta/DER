@@ -3,9 +3,9 @@
  * `ui/flujos.json` y `ui/reportes.json`, con caché. Un JSON de entidad que no existe es `{}` (todo derivado del schema).
  */
 import { type AppUi, type EntidadUi, type FlujoUi, type ReporteUi, ZAppUi, ZEntidadUi, ZFlujosUi, ZReportesUi } from "../consts/schemas/ui.schemas.ts";
-import type { z } from "@megaretail/vendor";
+import type { z } from "zod";
 
-let base = "./ui/";
+const base = "./ui/";
 const cache = new Map<string, Promise<unknown>>();
 
 
@@ -21,7 +21,8 @@ async function leer<T>(ruta: string, schema: z.ZodType<T>, opcional: boolean): P
       return r.data;
     })());
   }
-  return await cache.get(key) as T;
+  const valor = await cache.get(key);
+  return valor as T;
 }
 
 /** `ui/app.json`. */
