@@ -66,7 +66,7 @@ Ahora hay **un** plugin `tks` con las dos caras:
 | `tiquetes.eventos` (historial) | `ops_tks_eventos` |
 | la máquina de estados `TRANSICIONES_TIQUETE` | `cfg.transiciones` (configurable; la de fábrica por defecto) |
 | los estados de cierre por tipo | `cfg.estadosCierran` + `cfg.tipos[].cierran` |
-| `clasificarReporte` (TIQUETE vs ERROR) | igual, en `ops-tks/clasificacion.ts` |
+| `clasificarReporte` (TIQUETE vs ERROR) | igual, en `ops-tks/lu/clasificacion.ts` |
 | `POST tiquetes/desde-chat` | el CRUD (`POST tk` con `iexterno` es idempotente) |
 
 **Migración de datos** (en el seed, idempotente): `tiquetes_tiquetes` → `ops_tks` (traduciendo `estado` a MAYÚSCULAS y

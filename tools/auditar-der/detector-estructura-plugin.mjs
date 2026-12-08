@@ -1,6 +1,6 @@
 /**
- * Detector `estructura-plugin`: un plugin es `index.ts` (JSON+alias+mcp) · `schemas.ts` (tipos, zod y constantes) ·
- * `lu.ts` (lógica pura; o `lu/` con barrel `index.ts` si crece) · `server.ts` (solo cableado) · `client.ts`.
+ * Detector `estructura-plugin`: un plugin es `index.ts` (JSON+alias) · `schemas.ts` (tipos, zod y constantes) ·
+ * `lu.ts` (lógica pura; o `lu/` con barrel `index.ts` si crece) · `server.ts` (cableado + el MCP del plugin) · `client.ts`.
  * Cualquier otro fichero o carpeta dentro de la carpeta del plugin es un desvío.
  */
 import { readdirSync } from "node:fs";

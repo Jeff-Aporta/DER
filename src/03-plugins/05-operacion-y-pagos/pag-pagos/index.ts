@@ -4,8 +4,8 @@
  * `tarjeta` (la resuelve un proveedor: simulado, wompi, stripe o mercadopago) y `efectivo` (se acuerda por el canal
  * configurado, whatsapp por defecto). Todo cambio de estado avisa al consumidor con `alCambiarEstado`.
  *
- *   pagos_intentos  (ipago, iapp, itiquete, monto, moneda, metodo, banco, proveedor, estado, referencia, url_pago, comprobante, jdatos, fhcre, fhact, medio_pago, txn_id, fh_pago, motivo, numero_comprobante)
- *   pagos_eventos   (id, iapp, ipago, clase, estadoAnterior, estado, datos, fhcre)
+ *   pag_intentos  (ipago, iapp, itiquete, monto, moneda, metodo, banco, proveedor, estado, referencia, url_pago, comprobante, jdatos, fhcre, fhact, medio_pago, txn_id, fh_pago, motivo, numero_comprobante)
+ *   pag_eventos   (id, iapp, ipago, clase, estadoAnterior, estado, datos, fhcre)
  *
  * `referencia` es el token publico del intento: con el, el cliente consulta su pago y sube su comprobante. El webhook de
  * cada proveedor es publico, pero solo con la firma valida de su llave.
@@ -23,21 +23,13 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
-import { listar, pk, security, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { listar, nonNullable, pk, security, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { consultaLimpia } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/lu/reglas.ts";
 import { type ComprobanteInput, type ComprobantePago, type DetalleIntento, type EventoVista, type IntentoInput, type IntentoPago, type PaginaPagos, type RespuestaWebhook, type SimularInput, type VerificarInput, ZComprobanteInput, ZIntentoInput, ZSimularInput, ZVerificarInput } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
-
-/** Quita las claves vacias (una query `?x=undefined` romperia el filtro) y vuelve texto el resto. */
-function limpio(q: Record<string, string | number | undefined> | undefined): Record<string, string> | undefined {
-  if (!q) return undefined;
-  const e = Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== "");
-  return e.length ? Object.fromEntries(e.map(([k, v]) => [k, String(v)])) : undefined;
-}
-
-/** La puerta de las entidades de pagos: no se publican por CRUD (el plugin las sirve por sus rutas). */
-const base = { exposed: false, administrable: false, security } as const;
+export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/lu/index.ts";
 
 /** JSON transversal de pagos: los intentos de una app, su historial y las rutas del flujo de pago. */
 export const pagosPlugin: PluginDef = {
@@ -45,26 +37,28 @@ export const pagosPlugin: PluginDef = {
   entities: {
     intentos: {
       name: "pagos.intento",
-      singular: "pagos_intento",
-      plural: "pagos_intentos",
+      singular: "pagos/intento",
+      plural: "pagos/intentos",
       table: "pag_intentos",
-      ...base,
+      exposed: false,
+      administrable: false,
+      security,
       schema: {
         columns: {
           ipago: { type: "string", pk, length: 40, listar },
-          iapp: { type: "string", length: 40, nullable: false, listar },
+          iapp: { type: "string", length: 40, nonNullable, listar },
           itiquete: { type: "string", length: 40, listar },
-          monto: { type: "int", nullable: false, listar },
-          moneda: { type: "string", length: 8, nullable: false, default: "COP", listar },
-          metodo: { type: "string", enum: ["transferencia", "tarjeta", "efectivo"], nullable: false, listar },
+          monto: { type: "int", nonNullable, listar },
+          moneda: { type: "string", length: 8, nonNullable, default: "COP", listar },
+          metodo: { type: "string", enum: ["transferencia", "tarjeta", "efectivo"], nonNullable, listar },
           banco: { type: "string", length: 60, listar },
-          proveedor: { type: "string", enum: ["simulado", "wompi", "stripe", "mercadopago", "manual"], nullable: false, listar },
-          estado: { type: "string", enum: ["creado", "pendiente", "en_verificacion", "aprobado", "rechazado", "anulado", "error", "expirado"], nullable: false, default: "creado", listar },
-          referencia: { type: "string", length: 64, nullable: false, unique, listar },
+          proveedor: { type: "string", enum: ["simulado", "wompi", "stripe", "mercadopago", "manual"], nonNullable, listar },
+          estado: { type: "string", enum: ["creado", "pendiente", "en_verificacion", "aprobado", "rechazado", "anulado", "error", "expirado"], nonNullable, default: "creado", listar },
+          referencia: { type: "string", length: 64, nonNullable, unique, listar },
           url_pago: { type: "string", length: 500 },
           comprobante: { type: "string", length: 200 },
           jdatos: { type: "json" },
-          fhcre: { type: "datetime", nullable: false, listar, orden: 15 },
+          fhcre: { type: "datetime", nonNullable, listar, orden: 15 },
           fhact: { type: "datetime" },
           medio_pago: { type: "string", length: 40, listar },
           txn_id: { type: "string", length: 80, listar },
@@ -76,20 +70,22 @@ export const pagosPlugin: PluginDef = {
     },
     eventos: {
       name: "pagos.evento",
-      singular: "pagos_evento",
-      plural: "pagos_eventos",
+      singular: "pagos/evento",
+      plural: "pagos/eventos",
       table: "pag_eventos",
-      ...base,
+      exposed: false,
+      administrable: false,
+      security,
       schema: {
         columns: {
           id: { type: "string", pk, length: 40, listar },
-          iapp: { type: "string", length: 40, nullable: false, listar },
-          ipago: { type: "string", length: 40, nullable: false, listar },
-          clase: { type: "string", length: 40, nullable: false, listar },
+          iapp: { type: "string", length: 40, nonNullable, listar },
+          ipago: { type: "string", length: 40, nonNullable, listar },
+          clase: { type: "string", length: 40, nonNullable, listar },
           estadoAnterior: { type: "string", length: 40 },
           estado: { type: "string", length: 40, listar },
           datos: { type: "json" },
-          fhcre: { type: "datetime", nullable: false, listar },
+          fhcre: { type: "datetime", nonNullable, listar },
         },
       },
     },
@@ -190,7 +186,7 @@ export const pagosPlugin: PluginDef = {
       ops: {
         /** `GET pagos?estado=&metodo=&proveedor=&itiquete=&page=&pageSize=`: la pagina de pagos de la app. */
         listarPagos(this: ClientPlugin, filtros?: Record<string, string | number | undefined>): Promise<PaginaPagos> {
-          return this.call<PaginaPagos>("listarPagos", limpio(filtros));
+          return this.call<PaginaPagos>("listarPagos", consultaLimpia(filtros));
         },
       },
     },

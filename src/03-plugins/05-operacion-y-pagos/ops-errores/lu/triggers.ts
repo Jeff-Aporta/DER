@@ -11,7 +11,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import { saneaTexto } from "@Jeff-Aporta/DER/src/00-common/saneo.ts";
-import type { CtxPlantillaErrores, CtxTrigger, ErrorReporte, EventoTrigger, OpcionesDshTrigger, ResultadoComando, Trigger } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/schemas.ts";
+import type { ColaOperaciones, CtxPlantillaErrores, CtxTrigger, ErroresConfig, ErrorReporte, EventoTrigger, OpcionesDshTrigger, ResultadoComando, Trigger } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/schemas.ts";
 
 /** ¿Este host puede lanzar procesos? (`Deno.Command`: PC y VPS; en Workers no, y el trigger queda de no-op). */
 export function puedeLanzarProcesos(): boolean {
@@ -166,4 +166,34 @@ export function dshTrigger(opts: OpcionesDshTrigger): Trigger {
       }
     },
   };
+}
+
+/**
+ * Dispara los triggers del `cfg` para un evento. UN TRIGGER QUE FALLA NUNCA ROMPE EL REPORTE: se registra y sigue.
+ * Devuelve cuántos corrieron (para las pruebas).
+ */
+export async function dispararTriggers(cfg: ErroresConfig, cola: ColaOperaciones, evento: EventoTrigger, extra: Partial<CtxTrigger> = {}): Promise<number> {
+  const lista = cfg.triggers ?? [];
+  if (!lista.length) return 0;
+  const ctx: CtxTrigger = { ...extra, evento, app: extra.app ?? cfg.app ?? "app", cfg, ahora: new Date(), cola };
+  let corridos = 0;
+  for (const t of lista) {
+    if (!t.en.includes(evento)) continue;
+    try {
+      if (t.cuando && !(await t.cuando(evento, ctx))) continue;
+      await t.ejecutar(evento, ctx);
+      corridos++;
+    } catch (err) {
+      console.error(`[errores] trigger "${t.nombre}" (${evento})`, err instanceof Error ? err.message : String(err));
+    }
+  }
+  return corridos;
+}
+
+/** Dispara el evento `umbral` si los pendientes de `sistema`/`reportado` llegan al umbral del `cfg`. */
+export async function disparaUmbral(cfg: ErroresConfig, cola: ColaOperaciones): Promise<void> {
+  if (!cfg.triggers?.length) return;
+  const pendientes = await cola.pendientes(["sistema", "reportado"]);
+  if (pendientes.length < cfg.umbral) return;
+  await dispararTriggers(cfg, cola, "umbral", { pendientes: pendientes.length, errores: pendientes });
 }

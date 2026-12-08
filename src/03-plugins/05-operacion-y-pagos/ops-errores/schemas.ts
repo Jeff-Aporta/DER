@@ -1,5 +1,6 @@
 /**
- * Tipos y Zod del plugin de errores.
+ * schemas.ts (plugin `errores`) — tipos, contratos Zod y constantes: el reporte de error de cualquier app, atendido por
+ * agentes.
  *
  * Además del reporte y su ciclo de vida, aquí vive el CONTRATO DE LOS TRIGGERS (plan maestro §3.2): el campo `tipo`
  * (`sistema` lo captura un controller, `reportado` una persona, `test` un test), la huella que deduplica las
@@ -12,6 +13,24 @@ import { z } from "zod";
 import type { BaseCtx } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ArchivoPublico } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
 import type { SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
+
+/** Un minuto en milisegundos (los límites del plugin van en minutos). */
+export const MS_MINUTO = 60_000;
+
+/** Una hora en milisegundos (el bloqueo por abuso). */
+export const MS_HORA = 3_600_000;
+
+/** Un día en milisegundos (la ventana de infracciones y la rotación de la llave). */
+export const MS_DIA = 86_400_000;
+
+/** Una semana en milisegundos (la ventana de bloqueos). */
+export const MS_SEMANA = 7 * MS_DIA;
+
+/** El ámbito con el que este plugin pide las penalizaciones (los reportes sin código). */
+export const AMBITO_ERRORES = "errores";
+
+/** Cuántas líneas de bitácora guarda cada error (las más viejas se caen). */
+export const MAX_BITACORA = 200;
 
 /** Estados de un error: `recibiendo` (faltan adjuntos), `pendiente` y `en_proceso`. Atendido = fila borrada. */
 export const ESTADOS_ERROR = ["recibiendo", "pendiente", "en_proceso", "atendido"] as const;
@@ -68,6 +87,24 @@ export type EnlacesErrores = { reportanteConfiable?(ctx: BaseCtx): Promise<boole
 export type FalloRegistrable = { metodo: string; ruta: string; status: number; mensaje: string; apporigin?: string; detalle?: string; controller?: string | null; schema?: string | null; entrada?: unknown; stack?: string; usuario?: string | null; version?: string; nodo?: string};
 /** Llave pública del día: la que exigen los reportes anónimos (seguridad débil, rota cada día UTC). */
 export type LlaveDelDia = { llave: string; dia: string; expira: string };
+
+/** El estado de abuso de una clave (IP o huella): marcas del último minuto, infracciones y bloqueos pasados. */
+export type EstadoAbuso = { marcas: number[]; infracciones: number[]; bloqueos: number[]; hasta: number };
+
+/** El estado de abuso de todas las claves (lo guarda el server en memoria). */
+export type EstadosAbuso = Map<string, EstadoAbuso>;
+
+/** El rechazo de un reporte anónimo: el motivo y los segundos que hay que esperar. */
+export type RechazoAnonimo = { motivo: string; segundos: number };
+
+/** El controller de la tabla de errores, como lo ve la lógica: filas tipadas y sin relaciones. */
+export type ControladorErrores = { get(pk: Record<string, unknown>, ctx?: unknown): Promise<ErrorReporte | null>; post(fila: Record<string, unknown>, ctx?: unknown): Promise<ErrorReporte>; put(fila: Record<string, unknown>, ctx?: unknown): Promise<ErrorReporte>; delete(pk: Record<string, unknown>, ctx?: unknown): Promise<void>; deleteList(lista: Record<string, unknown>[], ctx?: unknown): Promise<void>; query(consulta: Record<string, unknown>, ctx?: unknown): Promise<ErrorReporte[]> };
+
+/** Lo que hace falta para registrar un fallo del server (el server lo pasa ya armado). */
+export type OpcionesRegistro = { tabla: ControladorErrores; enVuelo: Map<string, Promise<ErrorReporte | null>>; cuentaRepeticion: (ierror: number) => Promise<boolean>; disparaTriggers: (evento: EventoTrigger, extra?: Partial<CtxTrigger>) => Promise<void>; disparaUmbral: () => Promise<void>; fallo: FalloRegistrable };
+
+/** Cuántas filas trae la cola como máximo (el tope de página del controller). */
+export const MAX_FILAS_COLA = 1000;
 
 /** Operaciones sobre la cola que un trigger necesita (las da el server; en el cliente, la API). */
 export type ColaOperaciones = { pendientes(tipos: string[]): Promise<ErrorReporte[]>; tomar(opts: { agente: string; tipos: string[]; limite: number }): Promise<ErrorReporte[]>; soltar(opts: { agente: string; ids: number[]; nota: string }): Promise<void> };

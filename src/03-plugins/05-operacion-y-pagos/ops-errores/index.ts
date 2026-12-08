@@ -20,26 +20,15 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
-import { administrable, autoincrement, exposed, pk, pks, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
-import type { ClientFail, ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { administrable, autoincrement, exposed, nonNullable, pk, pks, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { COLUMNAS_AUDITORIA } from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
+import { conToken } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/lu/contexto.ts";
 import { type AdjuntoResultado, type AvanceInput, type DetalleError, type ErrorReporte, type LlaveDelDia, type ReporteCreado, type ReportarInput, type SeguimientoError, type TomarInput, type TomarLoteInput, ZAvanceInput, ZReportarInput, ZTomarInput, ZTomarLoteInput } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/triggers.ts";
-
-/** Petición con el token de un reporte (sin sesión). */
-async function conToken(p: ClientPlugin, ruta: string, token: string, init: RequestInit = {}): Promise<unknown> {
-  const headers = new Headers(await p.headers());
-  new Headers(init.headers).forEach((v, k) => headers.set(k, v));
-  headers.set("x-reporte-token", token);
-  const base = String(p.config.baseUrl).replace(/\/+$/, "");
-  const hacer = (p.config.fetch ?? fetch) as typeof fetch;
-  const res = await hacer(`${base}/${ruta}`, { ...init, headers });
-  const data = await res.json().catch(() => null) as { error?: string } | null;
-  if (!res.ok) throw new Error(data?.error ?? `HTTP ${res.status}`);
-  return data;
-}
+export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/lu/contexto.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/lu/triggers.ts";
 
 /** JSON transversal de errores: la entidad (CRUD para administrar; `DELETE errores` borra los atendidos) y sus paths. */
 export const erroresPlugin: PluginDef = {
@@ -56,18 +45,18 @@ export const erroresPlugin: PluginDef = {
       schema: {
         columns: {
           ierror: { type: "int", pk, autoincrement },
-          titulo: { type: "string", length: 200, nullable: false },
+          titulo: { type: "string", length: 200, nonNullable },
           descripcion: { type: "text" },
           transcripcion: { type: "text" },
-          tipo: { type: "string", length: 12, nullable: false, default: "reportado" },
+          tipo: { type: "string", length: 12, nonNullable, default: "reportado" },
           severidad: { type: "string", length: 10 },
-          estado: { type: "string", length: 12, nullable: false, default: "pendiente" },
+          estado: { type: "string", length: 12, nonNullable, default: "pendiente" },
           ruta: { type: "string", length: 1000 },
           url: { type: "string", length: 2000 },
           html: { type: "text" },
           contexto: { type: "json" },
           huella: { type: "string", length: 64 },
-          repeticiones: { type: "int", nullable: false, default: 0 },
+          repeticiones: { type: "int", nonNullable, default: 0 },
           atendido_por: { type: "string", length: 120 },
           ftoma: { type: "datetime" },
           avance: { type: "json" },
@@ -272,123 +261,3 @@ export const erroresPlugin: PluginDef = {
     },
   },
 };
-
-/** Una variable del entorno (Deno o Node); sin permiso de entorno, `null`. */
-function entornoGet(nombre: string): string | undefined {
-  const g = globalThis as { Deno?: { env?: { get(n: string): string | undefined } }; process?: { env?: Record<string, string | undefined> } };
-  try {
-    const v = g.Deno?.env?.get(nombre);
-    if (v) return v;
-  } catch { /* sin permiso de entorno */ }
-  return g.process?.env?.[nombre];
-}
-
-/** La versión/SHA de la app (del entorno); `null` si no se sabe. */
-export function versionDe(): string | null {
-  for (const nombre of ["APP_SHA", "GIT_SHA", "COMMIT_SHA", "VERSION_COMMIT", "DER_SHA", "APP_VERSION", "VERSION"]) {
-    const v = entornoGet(nombre);
-    if (v) return v;
-  }
-  return null;
-}
-
-/** El nombre del nodo (del entorno o del host); `null` si no se sabe. */
-export function nodoDe(): string | null {
-  const v = entornoGet("DSH_NODO") ?? entornoGet("NODO") ?? entornoGet("HOSTNAME");
-  if (v) return v;
-  try {
-    return (globalThis as { Deno?: { hostname?: () => string } }).Deno?.hostname?.() ?? null;
-  } catch {
-    return null;
-  }
-}
-
-/** El usuario de una sesión (del JWT: `sub`, `id` o `usuario`); `null` si no hay o no se puede leer. */
-export function usuarioDe(token: string | null | undefined): string | null {
-  if (!token) return null;
-  const partes = token.split(".");
-  if (partes.length < 2) return null;
-  try {
-    const b64 = (partes[1] ?? "").replace(/-/g, "+").replace(/_/g, "/");
-    const datos = JSON.parse(atob(b64.padEnd(Math.ceil(b64.length / 4) * 4, "="))) as Record<string, unknown>;
-    const id = datos["sub"] ?? datos["id"] ?? datos["usuario"];
-    return typeof id === "string" || typeof id === "number" ? String(id) : null;
-  } catch {
-    return null;
-  }
-}
-
-/** El mensaje normalizado (para comparar fallos): sin espacios de más y recortado. */
-function mensajeNormalizado(mensaje: string): string {
-  return mensaje.trim().replace(/\s+/g, " ").slice(0, 300);
-}
-
-/** La primera línea del stack que es de la app (no de `node_modules` ni del runtime). */
-function lineaPropia(stack: string | undefined): string {
-  if (!stack) return "";
-  const lineas = stack.split("\n").map((l) => l.trim()).filter(Boolean);
-  const propia = lineas.find((l) => !/node_modules|deno[\\/]|ext:|internal[\\/]|<anonymous>|at async/.test(l));
-  return (propia ?? lineas[0] ?? "").replace(/:\d+:\d+$/, "").slice(0, 200);
-}
-
-/**
- * La huella de un fallo: hash de controller + mensaje normalizado + primera línea propia del stack.
- * Dos fallos con la misma huella son el mismo fallo (se cuentan, no se multiplican).
- */
-export async function huellaDeError(controller: string, mensaje: string, stack?: string): Promise<string> {
-  const entrada = `${controller}|${mensajeNormalizado(mensaje)}|${lineaPropia(stack)}`;
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(entrada));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 40);
-}
-
-/**
- * `onFail` listo para un controller o plugin de cliente: reporta a `errores` los fallos de la app (≥ 500 y errores de red;
- * los 4xx son del usuario y no se reportan) como `tipo: "sistema"` y con el contexto MÁXIMO y SANEADO (app, ruta, método,
- * controller, entrada sin secretos, stack, versión/SHA, nodo y usuario si lo hay). Sin sesión pide la llave pública del día.
- * Máx. 5 por minuto, sin repetir el mismo fallo en 60 s y sin reportar los de `errores/` (no se reporta a sí mismo). Nunca lanza.
- *
- * ```ts
- * const errores = createClient(erroresPlugin, { baseUrl: "/api", headers: auth.headers });
- * const crm = createClient(crmPlugin, { baseUrl: "/api", headers: auth.headers, onFail: reportarFallosCon(errores, { apporigin: "crm" }) });
- * ```
- */
-export function reportarFallosCon(errores: ClientPlugin, opts: { apporigin?: string; ruta?: () => string } = {}): (fallo: ClientFail) => void {
-  const vistos = new Map<string, number>();
-  const envios: number[] = [];
-  return (fallo) => {
-    if (fallo.path.startsWith("errores/") || fallo.path.startsWith("error/")) return;
-    if (fallo.status !== 0 && fallo.status < 500) return;
-    const ahora = Date.now();
-    const clave = `${fallo.method} ${fallo.path} ${fallo.status}`;
-    while (envios.length && envios[0]! < ahora - 60_000) envios.shift();
-    if (envios.length >= 5 || (vistos.get(clave) ?? 0) > ahora - 60_000) return;
-    vistos.set(clave, ahora);
-    envios.push(ahora);
-    void (async () => {
-      try {
-        const llave = errores.token ? undefined : (await errores["llaveReportes"]()).llave;
-        await errores["reportarError"]({
-          titulo: `${fallo.method} ${fallo.path} → ${fallo.status || "sin conexión"}`,
-          descripcion: fallo.message,
-          severidad: "alta",
-          tipo: "sistema",
-          ruta: opts.ruta?.() ?? fallo.path,
-          contexto: {
-            origen: "client",
-            metodo: fallo.method,
-            status: fallo.status,
-            controller: fallo.controller ?? fallo.path.split("/")[0] ?? "",
-            url: fallo.url ?? null,
-            stack: fallo.stack ?? null,
-            entrada: fallo.body ?? null,
-            version: versionDe(),
-            nodo: nodoDe(),
-            usuario: usuarioDe(errores.token),
-          },
-          ...(opts.apporigin ? { apporigin: opts.apporigin } : {}),
-          ...(llave ? { llave } : {}),
-        });
-      } catch { /* reportar un fallo nunca causa otro */ }
-    })();
-  };
-}

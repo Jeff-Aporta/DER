@@ -17,7 +17,7 @@ async function pluginEn(raiz, ficheros) {
   return { nombre: "x", dir, rel: "src/03-plugins/01-sistema/x", ficheros: [] };
 }
 
-Deno.test("mcp-faltante: un plugin sin mcp.ts es un hallazgo", async () => {
+Deno.test("mcp-faltante: un plugin sin MCP (ni en su index.ts ni en su server.ts) es un hallazgo", async () => {
   const raiz = await Deno.makeTempDir();
   const plugin = await pluginEn(raiz, { "index.ts": "export const xPlugin = { name: 'x' };\n" });
   const r = detectar({ raiz, plugins: [plugin] });
@@ -25,11 +25,11 @@ Deno.test("mcp-faltante: un plugin sin mcp.ts es un hallazgo", async () => {
   await limpiar(raiz);
 });
 
-Deno.test("mcp-faltante: un plugin con mcp.ts que exporta `mcp` no da hallazgos", async () => {
+Deno.test("mcp-faltante: un plugin con el MCP en su server.ts no da hallazgos", async () => {
   const raiz = await Deno.makeTempDir();
   const plugin = await pluginEn(raiz, {
     "index.ts": "export const xPlugin = { name: 'x' };\n",
-    "mcp.ts": "export const mcp = { entidades: true };\n",
+    "server.ts": "export const xServer = { name: 'x', mcp: { entidades: true } };\n",
   });
   const r = detectar({ raiz, plugins: [plugin] });
   assertEquals(r.hallazgos.length, 0);

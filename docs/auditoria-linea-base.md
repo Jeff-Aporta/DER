@@ -17,14 +17,14 @@ Generado por `deno task auditar` (detectores en `tools/auditar-der/`). Los detec
 | `undefined-opcional` | Props opcionales con `| undefined` · BLOQUEANTE | 0 |
 | `exports-muertos` | Exports que nadie importa · BLOQUEANTE | 0 |
 | `html-quemado` | HTML quemado en `server.ts` | 0 |
-| `nullable` | Columnas con `nullable:` (deben usar `nonNullable: true`) | 30 |
+| `nullable` | Columnas con `nullable:` (deben usar `nonNullable: true`) | 6 |
 | `prefijo-der` | Nombres con el prefijo `der_` | 0 |
-| `snake-kebab` | Singular/plural con `_` o `-` | 6 |
+| `snake-kebab` | Singular/plural con `_` o `-` | 2 |
 | `unicidad-nombres` | Singular/plural repetidos entre plugins | 0 |
-| `mcp-faltante` | Plugins sin MCP | 3 |
-| `constantes-fuera-de-schemas` | Constantes exportadas fuera de `schemas.ts` | 49 |
-| `estructura-plugin` | Estructura de la carpeta del plugin | 8 |
-| **TOTAL** | | **96** |
+| `mcp-faltante` | Plugins sin MCP | 1 |
+| `constantes-fuera-de-schemas` | Constantes exportadas fuera de `schemas.ts` | 45 |
+| `estructura-plugin` | Estructura de la carpeta del plugin | 0 |
+| **TOTAL** | | **54** |
 
 ## undefined-opcional — Props opcionales con `| undefined` (0)
 
@@ -51,15 +51,11 @@ Sin hallazgos.
 
 Sin hallazgos.
 
-## nullable — Columnas con `nullable:` (deben usar `nonNullable: true`) (30)
+## nullable — Columnas con `nullable:` (deben usar `nonNullable: true`) (6)
 
 | fichero | hallazgos |
 |---|---:|
-| `src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts` | 12 |
-| `src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts` | 7 |
 | `src/03-plugins/05-operacion-y-pagos/ops-reportes/index.ts` | 6 |
-| `src/03-plugins/05-operacion-y-pagos/ops-errores/index.ts` | 4 |
-| `src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts` | 1 |
 
 Detalle línea a línea: `deno task auditar -- --json`.
 
@@ -67,11 +63,10 @@ Detalle línea a línea: `deno task auditar -- --json`.
 
 Sin hallazgos.
 
-## snake-kebab — Singular/plural con `_` o `-` (6)
+## snake-kebab — Singular/plural con `_` o `-` (2)
 
 | fichero | hallazgos |
 |---|---:|
-| `src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts` | 4 |
 | `src/03-plugins/05-operacion-y-pagos/ops-reportes/index.ts` | 2 |
 
 Detalle línea a línea: `deno task auditar -- --json`.
@@ -80,17 +75,15 @@ Detalle línea a línea: `deno task auditar -- --json`.
 
 Sin hallazgos.
 
-## mcp-faltante — Plugins sin MCP (3)
+## mcp-faltante — Plugins sin MCP (1)
 
 | fichero | hallazgos |
 |---|---:|
 | `src/03-plugins/01-sistema/sis-websocket` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-errores` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-penalizaciones` | 1 |
 
 Detalle línea a línea: `deno task auditar -- --json`.
 
-## constantes-fuera-de-schemas — Constantes exportadas fuera de `schemas.ts` (49)
+## constantes-fuera-de-schemas — Constantes exportadas fuera de `schemas.ts` (45)
 
 | fichero | hallazgos |
 |---|---:|
@@ -134,30 +127,15 @@ Detalle línea a línea: `deno task auditar -- --json`.
 | `src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts` | 1 |
 | `src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/server.ts` | 1 |
 | `src/03-plugins/05-operacion-y-pagos/ops-reportes/index.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-reportes/mcp.ts` | 1 |
 | `src/03-plugins/05-operacion-y-pagos/ops-reportes/server.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-tks/clasificacion.ts` | 1 |
 | `src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-tks/mcp.ts` | 1 |
 | `src/03-plugins/05-operacion-y-pagos/ops-tks/server.ts` | 1 |
 | `src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/pag-pagos/mcp.ts` | 1 |
 | `src/03-plugins/05-operacion-y-pagos/pag-pagos/server.ts` | 1 |
 
 Detalle línea a línea: `deno task auditar -- --json`.
 
-## estructura-plugin — Estructura de la carpeta del plugin (8)
+## estructura-plugin — Estructura de la carpeta del plugin (0)
 
-| fichero | hallazgos |
-|---|---:|
-| `src/03-plugins/05-operacion-y-pagos/ops-errores/anonimos.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-errores/triggers.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/vectores.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-reportes/mcp.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-tks/clasificacion.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-tks/mcp.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/pag-pagos/mcp.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/pag-pagos/proveedores.ts` | 1 |
-
-Detalle línea a línea: `deno task auditar -- --json`.
+Sin hallazgos.
 

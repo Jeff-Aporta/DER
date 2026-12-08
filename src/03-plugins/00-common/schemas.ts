@@ -105,3 +105,12 @@ export type HostTareas = "deno" | "cloudflare" | "azure" | "manual";
 export type TareaProgramada = { nombre: string; cron: string; handler(): Promise<unknown> | unknown };
 /** Lo que devuelve `declararTareas`: los crons (para `wrangler.toml`), el `scheduled` de Cloudflare, `detener` (Azure) y `ejecutar` por nombre. */
 export type TareasDeclaradas = { host: HostTareas; crons: string[]; scheduled(evento: { cron?: string; scheduledTime?: number }): Promise<void>; detener(): void; ejecutar(nombre: string): Promise<unknown> };
+
+/** Un POJO de la entidad (el que instancia el controller): sabe serializarse. */
+type PojoFila = { toJSON(): Record<string, unknown> };
+
+/** El controller del servidor (el que trae el motor), tal y como lo ve la lógica. */
+export type ControladorServidor = { pojo(contenido?: unknown): PojoFila; get(pojo: PojoFila, ctx?: unknown): Promise<PojoFila | null>; post(pojo: PojoFila, ctx?: unknown): Promise<PojoFila>; put(pojo: PojoFila, ctx?: unknown): Promise<PojoFila | null>; delete(pojo: PojoFila, ctx?: unknown): Promise<PojoFila | null>; deleteList(lista: Record<string, unknown>[], ctx?: unknown): Promise<PojoFila[]>; query(spec: Record<string, unknown>, ctx?: unknown): Promise<PojoFila[]> };
+
+/** Un controller de filas planas (lo que la lógica usa): sin POJOs y sin relaciones. */
+export type ControladorTabla = { get(pk: Record<string, unknown>, ctx?: unknown): Promise<Record<string, unknown> | null>; post(fila: Record<string, unknown>, ctx?: unknown): Promise<Record<string, unknown>>; put(fila: Record<string, unknown>, ctx?: unknown): Promise<Record<string, unknown>>; delete(pk: Record<string, unknown>, ctx?: unknown): Promise<void>; deleteList(lista: Record<string, unknown>[], ctx?: unknown): Promise<void>; query(consulta: Record<string, unknown>, ctx?: unknown): Promise<Record<string, unknown>[]> };

@@ -41,6 +41,7 @@ export { tksPlugin as tks } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y
 export { erroresPlugin as errores } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/index.ts";
 export { reportesPlugin as reportes } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-reportes/index.ts";
 export { pagosPlugin as pagos } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts";
+export { penalizacionesPlugin as penalizaciones } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
 export { appsPlugin as apps } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
 export { mcpPlugin as mcp } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
 export { vozPlugin as voz } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/index.ts";

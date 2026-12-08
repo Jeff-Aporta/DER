@@ -2,9 +2,9 @@
  * Plugin de tiquetes (tks): EL tiquete transversal de DER. Un solo concepto para el trabajo que resuelve una persona
  * y para el trabajo que pide un negocio:
  *
- *   ops_tks_tipos    (iempresa, tipo, nombre, descripcion, estados, cierran, campos, bactivo, fhcre, fhact)
- *   ops_tks          (id, iempresa, tipo, estado, titulo, contenido, jtodo, datos, prioridad, fcha, fchaFin, bfinalizado, fhcre, fhact, bactivo, iusuario, iusuarioAsignado, jasignados, ichat, iexterno)
- *   ops_tks_eventos  (id, iempresa, itk, clase, estadoAnterior, estado, iusuario, texto, datos, fhcre)
+ *   ops_tks_tipos    (iempresa tipo, nombre descripcion, estados cierran, campos bactivo, fhcre, fhact)
+ *   ops_tks          (id iempresa, tipo estado, titulo contenido, jtodo datos, prioridad fcha, fchaFin bfinalizado, fhcre fhact, bactivo iusuario, iusuarioAsignado jasignados, ichat, iexterno)
+ *   ops_tks_eventos  (id iempresa, itk clase, estadoAnterior estado, iusuario texto, datos, fhcre)
  *
  * El CRUD lo da el core (`POST tk`, `GET tk/{id}`, `PUT tk/{id}`, `DELETE tk/{id}`, `GET tks`, `GET tks?q=`); el plugin
  * solo anade los PROCEDIMIENTOS: el tablero de lo que ve la sesion, el catalogo de tipos, el historial, la asignacion,
@@ -19,22 +19,15 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
-import { administrable, exposed, listar, mayus, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable, exposed, listar, mayus, nonNullable, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { type ChatTks, type Clasificacion, type ClasificarInput, type ComentarInput, type EstadoInput, type EventoTk, type ListaFiltros, type PaginaTks, type Tk, type TipoTkFila, type TipoTkInput, ZAsignar, ZClasificar, ZComentar, ZEstado, ZTipoCatalogoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import { limpiarFiltros } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/normas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/clasificacion.ts";
-
-/** Quita las claves vacias (una query `?x=undefined` romperia el filtro) y vuelve texto el resto. */
-function limpio(q: object | undefined): Record<string, string> | undefined {
-  if (!q) return undefined;
-  const e = Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== "");
-  return e.length ? Object.fromEntries(e.map(([k, v]) => [k, String(v)])) : undefined;
-}
-
-/** La puerta de las entidades auxiliares de tks: no se publican por CRUD (el plugin las sirve por sus rutas). */
-const base = { exposed: false, administrable: false, security } as const;
+export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/clasificacion.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/normas.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/tablero.ts";
 
 /** JSON transversal de tiquetes: la entidad `tks` (con su CRUD del core) y los procedimientos del tablero. */
 export const tksPlugin: PluginDef = {
@@ -52,13 +45,13 @@ export const tksPlugin: PluginDef = {
         columns: {
           id: { type: "string", pk, length: 40, sequence: { name: "ops_tks_id", start: 1, increment: 1, base: 36, as: "string", mayus, pattern: "{n:6}" }, listar },
           iempresa: { type: "string", length: 40, listar },
-          tipo: { type: "string", length: 40, nullable: false, default: "GENERAL", listar },
-          estado: { type: "string", length: 40, nullable: false, default: "POR_HACER", listar },
+          tipo: { type: "string", length: 40, nonNullable, default: "GENERAL", listar },
+          estado: { type: "string", length: 40, nonNullable, default: "POR_HACER", listar },
           titulo: { type: "string", length: 300, listar },
           contenido: { type: "text" },
           jtodo: { type: "json" },
           datos: { type: "json" },
-          prioridad: { type: "string", length: 40, nullable: false, default: "MEDIA", listar },
+          prioridad: { type: "string", length: 40, nonNullable, default: "MEDIA", listar },
           fcha: { type: "datetime" },
           fchaFin: { type: "datetime" },
           bfinalizado: { type: "bool", default: false, listar },
@@ -80,12 +73,14 @@ export const tksPlugin: PluginDef = {
       singular: "tks/tipo",
       plural: "tks/tipos",
       table: "ops_tks_tipos",
-      ...base,
+      exposed: false,
+      administrable: false,
+      security,
       schema: {
         columns: {
           iempresa: { type: "string", pk, length: 40, listar },
           tipo: { type: "string", pk, length: 40, listar },
-          nombre: { type: "string", length: 160, nullable: false, listar },
+          nombre: { type: "string", length: 160, nonNullable, listar },
           descripcion: { type: "text" },
           estados: { type: "json" },
           cierran: { type: "json" },
@@ -101,19 +96,21 @@ export const tksPlugin: PluginDef = {
       singular: "tks/evento",
       plural: "tks/eventos",
       table: "ops_tks_eventos",
-      ...base,
+      exposed: false,
+      administrable: false,
+      security,
       schema: {
         columns: {
           id: { type: "string", pk, length: 40, listar },
           iempresa: { type: "string", length: 40, listar },
-          itk: { type: "string", length: 40, nullable: false, listar },
-          clase: { type: "string", length: 40, nullable: false, listar },
+          itk: { type: "string", length: 40, nonNullable, listar },
+          clase: { type: "string", length: 40, nonNullable, listar },
           estadoAnterior: { type: "string", length: 40 },
           estado: { type: "string", length: 40, listar },
           iusuario: { type: "string", length: 120 },
           texto: { type: "text" },
           datos: { type: "json" },
-          fhcre: { type: "datetime", nullable: false, listar },
+          fhcre: { type: "datetime", nonNullable, listar },
         },
       },
     },
@@ -127,7 +124,7 @@ export const tksPlugin: PluginDef = {
       ops: {
         /** `GET tks/mis`: los tks que la sesion puede ver (creador, asignados por usuario, rol o grupo). */
         mis(this: ClientPlugin, filtros?: ListaFiltros): Promise<PaginaTks> {
-          return this.call<PaginaTks>("mis", limpio(filtros));
+          return this.call<PaginaTks>("mis", limpiarFiltros(filtros));
         },
       },
     },
@@ -162,7 +159,7 @@ export const tksPlugin: PluginDef = {
       security: "protected",
       returns: "json",
       ops: {
-        /** `GET tks/{id}/historial`: los eventos del tk (alta, asignacion, estado, comentario, baja), en orden de llegada. */
+        /** `GET tks/{id}/historial`: los eventos del tk (alta asignacion, estado comentario, baja), en orden de llegada. */
         historial(this: ClientPlugin, id: string): Promise<{ tk: Tk; eventos: EventoTk[] }> {
           return this.call<{ tk: Tk; eventos: EventoTk[] }>("historial", undefined, { id });
         },

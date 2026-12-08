@@ -1,6 +1,7 @@
 /**
- * Discriminacion DETERMINISTA de reportes: un reporte del cliente es (a) algo que resuelve un humano -> TIQUETE, o
- * (b) un error del SISTEMA -> cola de errores. Sin modelo, sin azar y sin red: el mismo texto da el mismo veredicto.
+ * lu/clasificacion.ts (plugin `tks`) — Discriminacion DETERMINISTA de reportes: un reporte del cliente es (a) algo que
+ * resuelve un humano -> TIQUETE, o (b) un error del SISTEMA -> cola de errores. Sin modelo, sin azar y sin red: el mismo
+ * texto da el mismo veredicto.
  *
  * Criterio (en orden; gana el primero que se cumple):
  *   1. Telemetria con HTTP >= 500 o una traza: ERROR del sistema.
@@ -9,19 +10,11 @@
  *   4. Texto con una peticion de negocio o de atencion (quiero, necesito, reservar, comprar, cotizar...): TIQUETE.
  *   5. Sin senales concluyentes: TIQUETE por defecto (el humano decide y, si es del sistema, lo escala).
  *
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
-import type { ContextoClasificacion, VeredictoClasificacion } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
-
-/** El criterio por escrito, en orden; la ruta de clasificacion lo devuelve para que el bot pueda explicarlo. */
-export const REGLAS_CLASIFICACION: readonly string[] = [
-  "(1) Telemetria con HTTP >= 500 o traza: ERROR del sistema.",
-  "(2) Fallo tecnico sobre un sujeto del sistema (app, web, formulario, login, bot, pantalla): ERROR del sistema.",
-  "(3) Fallo sobre un sujeto del negocio (pedido, entrega, reserva, plato, producto): TIQUETE (lo resuelve un humano).",
-  "(4) Peticion de negocio o de atencion (quiero, necesito, reservar, comprar, cotizar): TIQUETE.",
-  "(5) Sin senales concluyentes: TIQUETE por defecto (un humano lo revisa y, si es del sistema, lo escala).",
-];
+import { type ContextoClasificacion, REGLAS_CLASIFICACION, type VeredictoClasificacion } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 
 /** Fallos tecnicos (lo que dice el cliente cuando algo no anda). */
 const FALLA = /\b(no (?:funciona|sirve|carga|abre|guarda|responde|deja|permite|puedo|me deja|me permite)|se (?:cae|cerro|traba)|se queda (?:cargando|en blanco|pegado)|error|falla|fallo|bug|excepcion|crash|roto|rota|colgado|500|502|503)\b/g;
@@ -46,7 +39,7 @@ function senalesDe(texto: string, re: RegExp): string[] {
 }
 
 /** El veredicto con su motivo, sus senales y el criterio completo. */
-function veredicto(destino: "tiquete" | "error", motivo: string, senales: string[]): VeredictoClasificacion {
+function veredictoDeClasificacion(destino: "tiquete" | "error", motivo: string, senales: string[]): VeredictoClasificacion {
   return { destino, motivo, senales, reglas: [...REGLAS_CLASIFICACION] };
 }
 
@@ -61,13 +54,13 @@ export function clasificarReporte(texto: string, contexto: ContextoClasificacion
   const negocios = senalesDe(normalizado, SUJETO_NEGOCIO);
   const peticiones = senalesDe(normalizado, PETICION_HUMANO);
   const http = contexto.codigoHttp ?? 0;
-  if (http >= 500) return veredicto("error", "La telemetria trae HTTP " + http + ": es un fallo del sistema.", ["codigoHttp=" + http]);
-  if (contexto.traza && contexto.traza.trim()) return veredicto("error", "La telemetria trae una traza de error: es un fallo del sistema.", ["traza"]);
+  if (http >= 500) return veredictoDeClasificacion("error", "La telemetria trae HTTP " + http + ": es un fallo del sistema.", ["codigoHttp=" + http]);
+  if (contexto.traza && contexto.traza.trim()) return veredictoDeClasificacion("error", "La telemetria trae una traza de error: es un fallo del sistema.", ["traza"]);
   const tecnico = [...sistemas, ...(contexto.pantalla ? ["pantalla=" + contexto.pantalla] : []), ...(contexto.ruta ? ["ruta=" + contexto.ruta] : [])];
-  if (fallas.length && tecnico.length) return veredicto("error", "Fallo tecnico sobre un componente del sistema: va a la cola de errores.", [...fallas, ...tecnico]);
-  if (fallas.length && negocios.length) return veredicto("tiquete", "Fallo sobre un pedido, entrega o reserva: lo resuelve un humano.", [...fallas, ...negocios]);
-  if (negocios.length) return veredicto("tiquete", "Peticion de negocio: la atiende un humano con un tiquete.", negocios);
-  if (peticiones.length) return veredicto("tiquete", "Peticion de atencion humana: se abre un tiquete.", peticiones);
-  if (fallas.length) return veredicto("tiquete", "El reporte no alcanza a probar un fallo del sistema: un humano lo revisa.", fallas);
-  return veredicto("tiquete", "Sin senales de fallo del sistema: se abre un tiquete para atencion humana.", []);
+  if (fallas.length && tecnico.length) return veredictoDeClasificacion("error", "Fallo tecnico sobre un componente del sistema: va a la cola de errores.", [...fallas, ...tecnico]);
+  if (fallas.length && negocios.length) return veredictoDeClasificacion("tiquete", "Fallo sobre un pedido, entrega o reserva: lo resuelve un humano.", [...fallas, ...negocios]);
+  if (negocios.length) return veredictoDeClasificacion("tiquete", "Peticion de negocio: la atiende un humano con un tiquete.", negocios);
+  if (peticiones.length) return veredictoDeClasificacion("tiquete", "Peticion de atencion humana: se abre un tiquete.", peticiones);
+  if (fallas.length) return veredictoDeClasificacion("tiquete", "El reporte no alcanza a probar un fallo del sistema: un humano lo revisa.", fallas);
+  return veredictoDeClasificacion("tiquete", "Sin senales de fallo del sistema: se abre un tiquete para atencion humana.", []);
 }

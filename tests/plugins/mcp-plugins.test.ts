@@ -3,8 +3,8 @@
  *
  * - `POST /mcp` agrega los plugins registrados; `POST /mcp/{plugin}` sirve sólo uno; `GET /mcp/catalogo` lista todo.
  * - Inferencias: lo omitido en el `mcp.ts` = todo lo del plugin. La seguridad de cada herramienta es la de su ruta.
- * - Un plugin pedido con `true` sin `mcp.ts` detiene el arranque (`createRouter` lanza).
- * - Guardián: los `mcp.ts` de DER sólo nombran entidades y procedimientos que su plugin tiene.
+ * - Un plugin pedido con `true` sin MCP (ni en su `PluginDef` ni en su `ServerPluginDef`) detiene el arranque (`createRouter` lanza).
+ * - Guardián: el MCP de DER sólo nombra entidades y procedimientos que su plugin tiene.
  */
 import { assert, assertEquals, assertThrows } from "@std/assert";
 import { administrable, autoincrement, exposed, listar, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
@@ -150,6 +150,8 @@ const CON_MCP: [string, string][] = [
   ["05-operacion-y-pagos/pag-pagos", "pagosPlugin"],
   ["05-operacion-y-pagos/ops-tks", "tksPlugin"],
   ["05-operacion-y-pagos/ops-reportes", "reportesPlugin"],
+  ["05-operacion-y-pagos/ops-errores", "erroresPlugin"],
+  ["05-operacion-y-pagos/ops-penalizaciones", "penalizacionesPlugin"],
   ["03-comunicacion/com-mensajes", "mensajesPlugin"],
   ["03-comunicacion/com-reacciones", "reaccionesPlugin"],
   ["03-comunicacion/com-calificaciones", "calificacionesPlugin"],
@@ -171,18 +173,23 @@ function rootPathsDelServer(delServer: Record<string, unknown>): Record<string, 
   return out;
 }
 
-/** El `McpPluginDef` de un plugin: lo declara su `PluginDef` (el `index.ts`), su `schemas.ts` o su `mcp.ts`. */
+/** El `McpPluginDef` de un plugin: lo declara su `PluginDef` (el `index.ts`), su `schemas.ts` o su `ServerPluginDef` (el `server.ts`). */
 async function mcpDe(base: string, plugin: unknown): Promise<McpPluginDef | undefined> {
   const def = plugin as PluginDef;
   if (def.mcp) return def.mcp;
   const mod: Record<string, unknown> = await import(`${base}/schemas.ts`);
   const mcp = mod["mcp"] as McpPluginDef | undefined;
   if (mcp) return mcp;
-  const propio: Record<string, unknown> = await import(`${base}/mcp.ts`);
-  return propio["mcp"] as McpPluginDef | undefined;
+  const servidor: Record<string, unknown> = await import(`${base}/server.ts`);
+  for (const valor of Object.values(servidor)) {
+    if (!valor || typeof valor !== "object") continue;
+    const del = (valor as { mcp?: McpPluginDef }).mcp;
+    if (del) return del;
+  }
+  return undefined;
 }
 
-Deno.test("guardián: los mcp.ts de DER sólo nombran entidades y procedimientos que su plugin tiene", async () => {
+Deno.test("guardián: el MCP de DER sólo nombra entidades y procedimientos que su plugin tiene", async () => {
   const malos: string[] = [];
   for (const [dir, exportado] of CON_MCP) {
     const base = `@Jeff-Aporta/DER/src/03-plugins/${dir}`;

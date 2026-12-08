@@ -1,7 +1,7 @@
 /**
- * Adaptadores de proveedor de pagos: el contrato `ProveedorPago` y los cuatro adaptadores (simulado, wompi, stripe y
- * mercadopago). Cada adapter verifica la FIRMA de su webhook; sin llave en la configuracion el adaptador queda
- * DESHABILITADO y lo dice (el plugin no lo usa y la ruta del webhook lo rechaza).
+ * lu/proveedores.ts (plugin `pagos`) — los ADAPTADORES de proveedor: el contrato `ProveedorPago` y los cuatro adaptadores
+ * (simulado, wompi, stripe y mercadopago). Cada adapter verifica la FIRMA de su webhook; sin llave en la configuracion el
+ * adaptador queda DESHABILITADO y lo dice (el plugin no lo usa y la ruta del webhook lo rechaza).
  *
  * - `simulado`: aprueba o rechaza segun la regla configurada (`aprueba`, `rechaza`, `monto` o `pendiente`) y su webhook
  *   se firma con HMAC-SHA256 en la cabecera `x-simulado-firma`.
@@ -13,11 +13,14 @@
  * - `mercadopago`: la cabecera `x-signature` trae `ts=<ts>,v1=<HMAC-SHA256>` del manifiesto
  *   `id:<id>;request-id:<x-request-id>;ts:<ts>;` y el secreto es la parte alfanumerica de la llave en minusculas.
  *
+ * Aqui hay RED (la del proveedor): el server es el que la usa, pero nada de esto alcanza al servidor de DER.
+ *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { estadoDe, type ConfigProveedor, type EstadoPago, type IntentoPago, type ProveedorPago, type ResultadoCrearIntento, type ResultadoVerificar, type ResultadoWebhook } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import { type AdaptadoresPagos, type ConfigProveedor, type EstadoPago, type IntentoPago, type PagosConfig, type ProveedorPago, type ResultadoCrearIntento, type ResultadoVerificar, type ResultadoWebhook, HOSTS_WOMPI, SECRETO_SIMULADO, URL_MERCADOPAGO, URL_STRIPE, VENTANA_FIRMA_SEGUNDOS } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import { descripcionDe, estadoDe, objetoDe, textoDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/lu/reglas.ts";
 
 const enc = new TextEncoder();
 
@@ -45,18 +48,6 @@ function mismaFirma(a: string, b: string): boolean {
   return diff === 0;
 }
 
-/** Un objeto JSON de un valor cualquiera (vacio si no es un objeto). */
-export function objetoDe(v: unknown): Record<string, unknown> {
-  return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
-}
-
-/** Texto de un valor JSON (vacio si no es texto). */
-export function textoDe(v: unknown): string {
-  if (typeof v === "string") return v;
-  if (typeof v === "number" || typeof v === "boolean") return String(v);
-  return "";
-}
-
 /** Parsea un cuerpo JSON (vacio si no es JSON). */
 function parsea(cuerpo: string): Record<string, unknown> {
   try {
@@ -77,12 +68,6 @@ function partesDe(cabecera: string): Record<string, string[]> {
     out[clave] = [...(out[clave] ?? []), valor];
   }
   return out;
-}
-
-/** La descripcion del intento (lo que el consumidor puso al crearlo). */
-function descripcionDe(intento: IntentoPago): string {
-  const datos = objetoDe(intento.jdatos);
-  return textoDe(datos["descripcion"]) || `Pago ${intento.referencia}`;
 }
 
 /** El valor que hay en una ruta con puntos (`data.transaction.id`), texto vacio si no esta. */
@@ -118,7 +103,7 @@ function transaccionDe(datos: Record<string, unknown>): Record<string, unknown> 
 
 /** Adaptador de pruebas: aprueba o rechaza segun la regla configurada y deja forzar el resultado. */
 export function adaptadorSimulado(cfg: ConfigProveedor): ProveedorPago {
-  const secreto = cfg.llave ?? "simulado";
+  const secreto = cfg.llave ?? SECRETO_SIMULADO;
   const regla = cfg.regla ?? "pendiente";
   const tope = cfg.montoMaximo ?? 0;
   const memoria = new Map<string, { monto: number; estado: EstadoPago }>();
@@ -156,9 +141,6 @@ export function adaptadorSimulado(cfg: ConfigProveedor): ProveedorPago {
     },
   };
 }
-
-/** Los hosts de Wompi (produccion y sandbox): `api.wompi.co` no existe. */
-const HOSTS_WOMPI = { produccion: "https://production.wompi.co", sandbox: "https://sandbox.wompi.co" } as const;
 
 /**
  * Adaptador de Wompi (Colombia) — LEGADO de la plataforma.
@@ -232,7 +214,7 @@ export function adaptadorWompi(cfg: ConfigProveedor): ProveedorPago {
       if (!timestamp || !checksum) return null;
       // Ventana anti-replay (5 minutos, como Stripe): rechazar eventos con timestamp muy viejo o futuro
       const tsSegundos = Number(timestamp);
-      if (!Number.isFinite(tsSegundos) || Math.abs(Math.floor(Date.now() / 1000) - tsSegundos) > 300) return null;
+      if (!Number.isFinite(tsSegundos) || Math.abs(Math.floor(Date.now() / 1000) - tsSegundos) > VENTANA_FIRMA_SEGUNDOS) return null;
       // Firma real de Wompi: SHA256(valores de signature.properties tomados de `data` + timestamp + secreto de eventos).
       // `properties` llega como OBJETO (valores en su orden) o como arreglo de rutas (se resuelven contra `data`).
       const raiz = objetoDe(datos["data"]);
@@ -261,7 +243,7 @@ export function adaptadorWompi(cfg: ConfigProveedor): ProveedorPago {
 /** Adaptador de Stripe: la firma viaja en `stripe-signature` (`t=<ts>,v1=<HMAC-SHA256>` de `<ts>.<cuerpo>`). */
 export function adaptadorStripe(cfg: ConfigProveedor): ProveedorPago {
   const secreto = cfg.llave ?? "";
-  const url = cfg.url ?? "https://api.stripe.com/v1/checkout/sessions";
+  const url = cfg.url ?? URL_STRIPE;
   return {
     nombre: "stripe",
     habilitado: secreto !== "",
@@ -296,7 +278,7 @@ export function adaptadorStripe(cfg: ConfigProveedor): ProveedorPago {
       const firmas = partes["v1"] ?? [];
       if (!timestamp || !firmas.length) return null;
       const laSegundos = Number(timestamp);
-      if (!Number.isFinite(laSegundos) || Math.abs(Math.floor(Date.now() / 1000) - laSegundos) > 300) return null;
+      if (!Number.isFinite(laSegundos) || Math.abs(Math.floor(Date.now() / 1000) - laSegundos) > VENTANA_FIRMA_SEGUNDOS) return null;
       const esperado = await hmacHex(secreto, `${timestamp}.${cuerpo}`);
       if (!firmas.some((f) => mismaFirma(esperado, f))) return null;
       const evento = parsea(cuerpo);
@@ -312,7 +294,7 @@ export function adaptadorStripe(cfg: ConfigProveedor): ProveedorPago {
 /** Adaptador de MercadoPago: la firma viaja en `x-signature` (`ts=<ts>,v1=<HMAC-SHA256>` del manifiesto). */
 export function adaptadorMercadopago(cfg: ConfigProveedor): ProveedorPago {
   const llave = cfg.llave ?? "";
-  const url = cfg.url ?? "https://api.mercadopago.com/checkout/preferences";
+  const url = cfg.url ?? URL_MERCADOPAGO;
   const secreto = secretoMercadopago(llave);
   return {
     nombre: "mercadopago",
@@ -360,4 +342,15 @@ function secretoMercadopago(llave: string): string {
   const guion = llave.indexOf("-");
   const parte = guion >= 0 ? llave.slice(guion + 1) : llave;
   return parte.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+/** Los adaptadores del plugin (uno por proveedor), segun la configuracion del consumidor. */
+export function adaptadoresDe(cfg: PagosConfig): AdaptadoresPagos {
+  const proveedores = cfg.proveedores ?? {};
+  return {
+    simulado: adaptadorSimulado(proveedores["simulado"] ?? {}),
+    wompi: adaptadorWompi(proveedores["wompi"] ?? {}),
+    stripe: adaptadorStripe(proveedores["stripe"] ?? {}),
+    mercadopago: adaptadorMercadopago(proveedores["mercadopago"] ?? {}),
+  };
 }

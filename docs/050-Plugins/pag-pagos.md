@@ -38,8 +38,8 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `pag_intentos` | `pagos.intento` | `pagos_intento` | `pagos_intentos` | `ipago`, `iapp`, `itiquete`, `monto`, `moneda`, `metodo`, `banco`, `proveedor`, `estado`, `referencia`, `url_pago`, `comprobante`, `jdatos`, `fhcre`, `fhact`, `medio_pago`, `txn_id`, `fh_pago`, `motivo`, `numero_comprobante` |
-| `pag_eventos` | `pagos.evento` | `pagos_evento` | `pagos_eventos` | `id`, `iapp`, `ipago`, `clase`, `estadoAnterior`, `estado`, `datos`, `fhcre` |
+| `pag_intentos` | `pagos.intento` | `pagos/intento` | `pagos/intentos` | `ipago`, `iapp`, `itiquete`, `monto`, `moneda`, `metodo`, `banco`, `proveedor`, `estado`, `referencia`, `url_pago`, `comprobante`, `jdatos`, `fhcre`, `fhact`, `medio_pago`, `txn_id`, `fh_pago`, `motivo`, `numero_comprobante` |
+| `pag_eventos` | `pagos.evento` | `pagos/evento` | `pagos/eventos` | `id`, `iapp`, `ipago`, `clase`, `estadoAnterior`, `estado`, `datos`, `fhcre` |
 
 ## Rutas
 

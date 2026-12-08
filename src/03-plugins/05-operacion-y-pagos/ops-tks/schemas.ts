@@ -1,24 +1,29 @@
 /**
- * Tipos y Zod del plugin de tiquetes (tks): EL tiquete transversal de DER. Un solo concepto para el trabajo que
- * resuelve una persona y para el trabajo que pide un negocio:
+ * Tipos, Zod y constantes del plugin de tiquetes (tks): EL tiquete transversal de DER. Un solo concepto para el trabajo
+ * que resuelve una persona y para el trabajo que pide un negocio:
  *
  *   - el TABLERO: columnas (`estado`), pendientes (`jtodo`), a quien se asigna (`jasignados`, `iusuarioAsignado`) y la
  *     regla de cierre (`bfinalizado`, `cfg.estadosCierran`);
- *   - el TIQUETE DE NEGOCIO: el `tipo` del catalogo (pedido, entrega, reserva, solicitud…) y sus campos propios
+ *   - el TIQUETE DE NEGOCIO: el `tipo` del catalogo (pedido, entrega, reserva, solicitud...) y sus campos propios
  *     (`datos`), declarados por empresa SIN tocar codigo (`ops_tks_tipos`).
  *
  * Los estados son texto libre (MAYUSCULAS snake_case por defecto) y el catalogo de cada tipo puede declarar los suyos;
  * las reglas de cierre, las transiciones y el tipo por defecto son CONFIGURACION (`cfg`), no codigo.
  *
+ * Aqui viven los TIPOS (uno por linea), el ZOD y las CONSTANTES (los estados, las transiciones, el criterio de
+ * clasificacion, la configuracion por defecto y el SQL de las columnas virtuales). La LOGICA esta en `lu/` y el
+ * cableado, en `server.ts`.
+ *
  *   ops_tks_tipos    (iempresa, tipo, nombre, descripcion, estados, cierran, campos, bactivo, fhcre, fhact)
  *   ops_tks          (id, iempresa, tipo, estado, titulo, contenido, jtodo, datos, prioridad, fcha, fchaFin, bfinalizado, fhcre, fhact, bactivo, iusuario, iusuarioAsignado, jasignados, ichat, iexterno)
  *   ops_tks_eventos  (id, iempresa, itk, clase, estadoAnterior, estado, iusuario, texto, datos, fhcre)
  *
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
 import { z } from "zod";
-import type { FilaAutor, FilaEmpresa, FilaEvento, FilaFechas, FilaId } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FilaAutor, FilaEmpresa, FilaEvento, FilaFechas, FilaId, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Asignados, Pendientes } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 import { ZAsignados, ZPendiente } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
@@ -51,6 +56,18 @@ export const TRANSICIONES_TK: Record<string, readonly string[]> = {
   CANCELADO: [],
 };
 
+/** Empresa global (sin empresa): en el catalogo de tipos, la fila global. */
+export const EMPRESA_GLOBAL_TK = "*";
+
+/** El criterio de la clasificacion, en orden; la ruta de clasificacion lo devuelve para que el bot pueda explicarlo. */
+export const REGLAS_CLASIFICACION: readonly string[] = [
+  "(1) Telemetria con HTTP >= 500 o traza: ERROR del sistema.",
+  "(2) Fallo tecnico sobre un sujeto del sistema (app, web, formulario, login, bot, pantalla): ERROR del sistema.",
+  "(3) Fallo sobre un sujeto del negocio (pedido, entrega, reserva, plato, producto): TIQUETE (lo resuelve un humano).",
+  "(4) Peticion de negocio o de atencion (quiero, necesito, reservar, comprar, cotizar): TIQUETE.",
+  "(5) Sin senales concluyentes: TIQUETE por defecto (un humano lo revisa y, si es del sistema, lo escala).",
+];
+
 /** Tipo de tk (texto: el catalogo de la empresa decide cuales existen). */
 export type TipoTk = string;
 
@@ -74,6 +91,9 @@ export type Tk = FilaId & FilaFechas & { iempresa: string | null; tipo: TipoTk; 
 
 /** Un evento del historial de un tk (tambien es el comentario: `clase` = `comentario`). */
 export type EventoTk = FilaEvento<EstadoTk> & FilaEmpresa & { itk: string; iusuario: string | null; texto: string | null };
+
+/** Un evento del historial que se va a anotar (el server le pone el id y la fecha). */
+export type EventoNuevoTk = { iempresa: string | null; itk: string; clase: string; estadoAnterior?: string | null; estado?: string | null; iusuario?: string | null; texto?: string | null; datos?: unknown };
 
 /** Detalle: el tk y su historial completo, en orden de llegada. */
 export type DetalleTk = { tk: Tk; eventos: EventoTk[] };
@@ -130,10 +150,31 @@ export type TipoTkInput = { nombre: string; descripcion?: string | null; estados
 export type TipoConfiguradoTk = TipoTkInput & FilaEmpresa & { tipo: string };
 
 /** Configuracion del plugin: las reglas del tablero (columnas, cierre, transiciones) y el catalogo de tipos. */
-export type TksConfig = { estados?: string[]; estadosCierran?: string[]; transiciones?: Record<string, string[]> | undefined; permitirFinalizadoManual?: boolean; tipoPorDefecto?: string; prioridadPorDefecto?: string; tipos?: TipoConfiguradoTk[]; registrarEnErrores?: boolean};
+export type TksConfig = { estados?: string[]; estadosCierran?: string[]; transiciones?: Record<string, string[]>; permitirFinalizadoManual?: boolean; tipoPorDefecto?: string; prioridadPorDefecto?: string; tipos?: TipoConfiguradoTk[]; registrarEnErrores?: boolean};
 
 /** Verbos de servidor del plugin armado (sin HTTP: las mismas funciones que usan los handlers). */
 export type VerbosTks = { crearTk(iempresa: string, iusuario: string, input: TkInput): Promise<Tk>; listarTks(iempresa: string, filtros?: ListaFiltros): Promise<PaginaTks>; detalleTk(iempresa: string, id: string): Promise<DetalleTk>; cambiarTk(iempresa: string, id: string, cambio: TkCambio): Promise<Tk>; archivarTk(iempresa: string, id: string): Promise<Tk>; asignarTk(iempresa: string, id: string, input: AsignarInput): Promise<Tk>; adoptarTk(iempresa: string, iusuario: string, id: string): Promise<Tk>; cambiarEstadoTk(iempresa: string, iusuario: string, id: string, input: EstadoInput): Promise<Tk>; comentarTk(iempresa: string, iusuario: string, id: string, input: ComentarInput): Promise<EventoTk>; catalogoTk(iempresa: string): Promise<TipoTkFila[]>; definirTipoTk(iempresa: string, tipo: string, input: TipoTkInput): Promise<TipoTkFila>; tksDeChat(iempresa: string, ichat: string): Promise<Tk[]>; estadoDesdeChat(iempresa: string, iusuario: string, input: EstadoChatInput): Promise<Tk>; clasificarTk(iempresa: string, iusuario: string, input: ClasificarInput): Promise<Clasificacion> };
+
+/** Consulta de filas que pide la logica del tablero (la resuelve el controller del server). */
+export type ConsultaTks = { where: Record<string, unknown>; select?: string[]; orderBy?: string[] | string; page?: number; pageSize?: number };
+
+/** El reporte que entra en la cola de errores (la cola la lleva otro plugin: el server la cablea). */
+export type ReporteErrorTk = { titulo: string; descripcion: string; ruta: string | null; contexto: unknown };
+
+/** La fuente de datos de la logica del tablero: la implementa el server con sus controllers (la logica no sabe de SQL). */
+export type FuenteTks = { ahora(): string; consultarTks(consulta: ConsultaTks): Promise<Tk[]>; leerTque(llave: { id: string }): Promise<Tk | null>; crearTque(fila: Partial<Tk>): Promise<Tk>; actualizarTque(llave: { id: string }, cambios: Partial<Tk>): Promise<Tk>; consultarTipos(consulta: ConsultaTks): Promise<TipoTkFila[]>; leerTipo(llave: { iempresa: string; tipo: string }): Promise<TipoTkFila | null>; guardarTipo(llave: { iempresa: string; tipo: string }, fila: Partial<TipoTkFila>): Promise<TipoTkFila>; consultarEventos(consulta: ConsultaTks): Promise<EventoTk[]>; crearEvento(evento: EventoNuevoTk): Promise<EventoTk>; catalogoExiste(): Promise<boolean>; registrarError(reporte: ReporteErrorTk): Promise<number | null> };
+
+/** Configuracion por defecto si el consumidor no declaro otra. */
+export const CFG_DEFECTO_TK: TksConfig = { estados: [...ESTADOS_TK], estadosCierran: [...ESTADOS_CIERRE_TK], transiciones: {}, permitirFinalizadoManual: true, tipoPorDefecto: TIPO_TK_POR_DEFECTO, prioridadPorDefecto: "MEDIA", tipos: [], registrarEnErrores: true };
+
+/** Metrica: cuantos mensajes tiene el tk (cuenta los del espacio `tks` con su id como referencia). */
+export const SQL_MENSAJES_TK = (tabla: string): string => `(select count(*) from ${tabla} m where m.tdespacio = 'tks' and m.iref = {id})`;
+
+/** Metrica: la calificacion promedio del tk (nulo si nadie lo ha calificado). */
+export const SQL_CALIFICACION_TK = (tabla: string): string => `(select avg(c.valor) from ${tabla} c where c.tdespacio = 'tks' and c.iref = {id})`;
+
+/** Lo que el plugin publica por MCP: sus entidades (con su CRUD) y sus procedimientos (los del tablero). */
+export const MCP_TKS: McpPluginDef = { entidades: ["tks", "tipos", "eventos"], acciones: ["listar", "ver", "crear", "editar", "borrar"], procedimientos: ["mis", "catalogo", "tipo", "historial", "asignacion", "adopcion", "estado", "comentario", "chat", "clasificar"] };
 
 /** Zod de un campo del catalogo. */
 export const ZCampoTk = z.strictObject({ clave: z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]*$/, "La clave del campo debe empezar por letra y usar letras, numeros o _").max(60), etiqueta: z.string().trim().min(1).max(120), tipo: z.enum(TIPOS_CAMPO_TK), requerido: z.boolean().default(false), opciones: z.array(z.string().max(120)).max(100).optional(), defecto: z.unknown().optional(), ayuda: z.string().max(500).optional() });
@@ -169,4 +210,4 @@ export const ZEstadoChat = z.strictObject({ id: z.string().min(1).max(40), ichat
 export const ZContextoClasificacion = z.strictObject({ codigoHttp: z.number().int().min(100).max(599).optional(), traza: z.string().max(20000).optional(), ruta: z.string().max(1000).optional(), pantalla: z.string().max(200).optional() });
 
 /** Zod de la clasificacion de un reporte. */
-export const ZClasificar = z.strictObject({ texto: z.string().trim().min(1).max(20000), ichat: z.string().max(40).nullish(), tipo: z.string().trim().min(1).max(40).nullish(), titulo: z.string().max(200).nullish(), contexto: ZContextoClasificacion.optional(), crear: z.boolean().optional() });
+export const ZClasificar = z.strictObject({ texto: z.string().trim().min(1).max(20000), ichat: z.string().max(40).nullish(), tipo: z.string().max(40).nullish(), titulo: z.string().max(200).nullish(), contexto: ZContextoClasificacion.optional(), crear: z.boolean().optional() });

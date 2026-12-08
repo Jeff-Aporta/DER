@@ -1,11 +1,11 @@
 /**
- * Tipos y Zod del plugin de pagos: los intentos de pago de una APP (aislados por `iapp`), su historial y el contrato de
- * los adaptadores de proveedor. Metodos: `transferencia` (instrucciones con la cuenta de la app + comprobante + verificacion
- * de un admin), `tarjeta` (la resuelve un proveedor: simulado, wompi, stripe o mercadopago) y `efectivo` (se acuerda por el
- * canal configurado, whatsapp por defecto).
+ * Tipos, Zod y constantes del plugin de pagos: los intentos de pago de una APP (aislados por `iapp`), su historial y el
+ * contrato de los adaptadores de proveedor. Metodos: `transferencia` (instrucciones con la cuenta de la app + comprobante +
+ * verificacion de un admin), `tarjeta` (la resuelve un proveedor: simulado, wompi, stripe o mercadopago) y `efectivo` (se acuerda
+ * por el canal configurado, whatsapp por defecto).
  *
- *   pagos_intentos  (ipago, iapp, itiquete, monto, moneda, metodo, banco, proveedor, estado, referencia, url_pago, comprobante, jdatos, fhcre, fhact, medio_pago, txn_id, fh_pago, motivo, numero_comprobante)
- *   pagos_eventos   (id, iapp, ipago, clase, estadoAnterior, estado, datos, fhcre)
+ *   pag_intentos  (ipago, iapp, itiquete, monto, moneda, metodo, banco, proveedor, estado, referencia, url_pago, comprobante, jdatos, fhcre, fhact, medio_pago, txn_id, fh_pago, motivo, numero_comprobante)
+ *   pag_eventos   (id, iapp, ipago, clase, estadoAnterior, estado, datos, fhcre)
  *
  * `referencia` es el token publico del intento (el que lleva el cliente); `ipago` es su id interno. Un adaptador sin llave
  * en la configuracion queda DESHABILITADO y lo dice.
@@ -15,10 +15,13 @@
  * El mapa canonico de estados es `MAPA_ESTADO_PAGO` (la palabra del proveedor -> el estado interno): no hay un segundo mapa.
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 import { z } from "zod";
-import type { FilaCreada, FilaEvento, FilaFechas, FilaId } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FilaCreada, FilaEvento, FilaFechas, FilaId, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { ControladorTabla } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
+
+// ===================================================================================== constantes
 
 /** Metodos de pago que admite un intento. */
 export const METODOS_PAGO = ["transferencia", "tarjeta", "efectivo"] as const;
@@ -28,6 +31,12 @@ export const PROVEEDORES_PAGO = ["simulado", "wompi", "stripe", "mercadopago", "
 
 /** Estados de un intento de pago. */
 export const ESTADOS_PAGO = ["creado", "pendiente", "en_verificacion", "aprobado", "rechazado", "anulado", "error", "expirado"] as const;
+
+/** Los dos resultados de una verificacion (la de un admin o la de un webhook). */
+export const ESTADOS_VERIFICACION = ["aprobado", "rechazado"] as const;
+
+/** Reglas del proveedor simulado: que decide al crear el intento. */
+export const REGLAS_SIMULADO = ["pendiente", "aprueba", "rechaza", "monto"] as const;
 
 /**
  * EL MAPA CANONICO de estados: la palabra del proveedor -> el estado interno del pago. Es la verdad del sistema (la
@@ -57,11 +66,6 @@ export const MAPA_ESTADO_PAGO: Record<string, EstadoPago> = {
   expired: "expirado",
 };
 
-/** El estado interno de un pago segun la palabra del proveedor (null si no se conoce). */
-export function estadoDe(texto: string): EstadoPago | null {
-  return MAPA_ESTADO_PAGO[texto.trim().toLowerCase()] ?? null;
-}
-
 /** Los estados de Wompi (PENDING/APPROVED/DECLINED/VOIDED/ERROR/EXPIRED) en el estado interno. */
 export const MAPA_ESTADO_WOMPI: Record<string, EstadoPago> = {
   PENDING: "pendiente",
@@ -84,12 +88,6 @@ export const ESTADO_PASADELA: Record<EstadoPago, string> = {
   expirado: "EXPIRED",
 };
 
-/** Los dos resultados de una verificacion (la de un admin o la de un webhook). */
-export const ESTADOS_VERIFICACION = ["aprobado", "rechazado"] as const;
-
-/** Reglas del proveedor simulado: que decide al crear el intento. */
-export const REGLAS_SIMULADO = ["pendiente", "aprueba", "rechaza", "monto"] as const;
-
 /** Transiciones permitidas del estado de un pago (la misma para todos los metodos). */
 export const TRANSICIONES_PAGO: Record<string, readonly string[]> = {
   creado: ["pendiente", "en_verificacion", "aprobado", "rechazado", "anulado", "error", "expirado"],
@@ -101,6 +99,54 @@ export const TRANSICIONES_PAGO: Record<string, readonly string[]> = {
   error: ["pendiente", "aprobado", "rechazado", "anulado"],
   expirado: ["pendiente", "aprobado", "anulado"],
 };
+
+/** La moneda por defecto (la del consumidor si no dice otra). */
+export const MONEDA_DEFECTO = "COP";
+
+/** El canal por defecto para acordar un pago en efectivo. */
+export const CANAL_EFECTIVO_DEFECTO = "whatsapp";
+
+/** El proveedor por defecto del metodo `tarjeta`. */
+export const PROVEEDOR_TARJETA_DEFECTO = "wompi";
+
+/** El proveedor interno: el de la transferencia y el del efectivo (no habla con ninguna pasarela). */
+export const PROVEEDOR_MANUAL: NombreProveedor = "manual";
+
+/** La cabecera que dice en que app se actua (la app de la peticion). */
+export const CABECERA_APP_PAGOS = "x-app";
+
+/** Los hosts de Wompi (produccion y sandbox): `api.wompi.co` no existe. */
+export const HOSTS_WOMPI = { produccion: "https://production.wompi.co", sandbox: "https://sandbox.wompi.co" } as const;
+
+/** La URL por defecto de la sesion de pago de Stripe. */
+export const URL_STRIPE = "https://api.stripe.com/v1/checkout/sessions";
+
+/** La URL por defecto de la preferencia de pago de MercadoPago. */
+export const URL_MERCADOPAGO = "https://api.mercadopago.com/checkout/preferences";
+
+/** El secreto por defecto del proveedor simulado (solo pruebas: no hay pasarela detras). */
+export const SECRETO_SIMULADO = "simulado";
+
+/** La ventana anti-replay de las firmas (5 minutos, como Stripe). */
+export const VENTANA_FIRMA_SEGUNDOS = 300;
+
+/** El tamano maximo de la pagina de pagos. */
+export const LIMITE_PAGINA = 200;
+
+/** El limite de filas de una consulta (el maximo del motor). */
+export const LIMITE_CONSULTA = 1000;
+
+/** El prefijo del numero de comprobante de pago (`COM-{fecha}-{secuencia}`). */
+export const PREFIJO_COMPROBANTE = "COM-";
+
+/** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): consulta y verificacion de pagos. */
+export const MCP_PAGOS: McpPluginDef = {
+  entidades: ["intentos", "eventos"],
+  acciones: [],
+  procedimientos: ["consultaIntento", "historialIntento", "listarPagos", "verificarPago"],
+};
+
+// ===================================================================================== tipos
 
 /** Metodo de pago. */
 export type MetodoPago = (typeof METODOS_PAGO)[number];
@@ -120,7 +166,7 @@ export type EstadoVerificacion = (typeof ESTADOS_VERIFICACION)[number];
 /** Regla del proveedor simulado. */
 export type ReglaSimulado = (typeof REGLAS_SIMULADO)[number];
 
-/** Un intento de pago (fila de `pagos_intentos`): `ipago` es su id y `referencia` su token publico. */
+/** Un intento de pago (fila de `pag_intentos`): `ipago` es su id y `referencia` su token publico. */
 export type IntentoPago = FilaFechas & { ipago: string; iapp: string; itiquete: string | null; monto: number; moneda: string; metodo: MetodoPago; banco: BancoPago | null; proveedor: NombreProveedor; estado: EstadoPago; referencia: string; url_pago: string | null; comprobante: string | null; jdatos: unknown; medio_pago: string | null; txn_id: string | null; fh_pago: string | null; motivo: string | null; numero_comprobante: string | null };
 
 /** Un evento del historial de un pago. */
@@ -155,62 +201,79 @@ export type ClientePago = { telefono: string | null; nombre: string | null };
 export type ComprobantePago = { numero: string; fecha: string; empresa: { iapp: string; nombre: string | null }; cliente: { telefono: string | null; nombre: string | null } | null; referencia: string; estado: EstadoPago; estado_pago: string; conceptos: ConceptoPago[]; subtotal: number; comision: number; asume_comision: "cliente" | "empresa" | null; total: number; neto_empresa: number; medio_pago: string | null; txn_id: string | null; fh_pago: string | null; texto: string };
 
 /** Lo que devuelve `crearIntento` de un adaptador. */
-export type ResultadoCrearIntento = { referencia: string; url_pago?: string; instrucciones?: string; txn_id?: string; medio?: string};
+export type ResultadoCrearIntento = { referencia: string; url_pago?: string; instrucciones?: string; txn_id?: string; medio?: string };
 
 /** Lo que devuelve `webhook` de un adaptador (null = la peticion no venia firmada por el proveedor). */
-export type ResultadoWebhook = { referencia: string; estado: EstadoPago; txn_id?: string; medio?: string; fh_pago?: string; motivo?: string};
+export type ResultadoWebhook = { referencia: string; estado: EstadoPago; txn_id?: string; medio?: string; fh_pago?: string; motivo?: string };
 
 /** Lo que devuelve `verificar` (o `detalle`) de un adaptador: el estado y los datos de la transaccion, si los da. */
-export type ResultadoVerificar = { estado: EstadoPago; txn_id?: string; medio?: string; fh_pago?: string; motivo?: string};
+export type ResultadoVerificar = { estado: EstadoPago; txn_id?: string; medio?: string; fh_pago?: string; motivo?: string };
 
 /** El adaptador de un proveedor: crea el intento, consulta el estado y lee su webhook (con firma verificada). */
 export type ProveedorPago = { nombre: NombreProveedor; habilitado: boolean; crearIntento(intento: IntentoPago): Promise<ResultadoCrearIntento>; verificar(referencia: string, txn_id?: string | null): Promise<EstadoPago>; detalle?(referencia: string, txn_id?: string | null): Promise<ResultadoVerificar>; webhook(request: Request): Promise<ResultadoWebhook | null>; simular?(referencia: string, estado: EstadoPago): boolean };
 
+/** Los adaptadores de proveedor, por su nombre (los que arman la configuracion del plugin). */
+export type AdaptadoresPagos = Record<string, ProveedorPago>;
+
 /** Los datos de la cuenta que recibe las transferencias (se configuran por app). */
-export type CuentaPago = { banco?: string; numero?: string; tipo?: string; titular?: string; instrucciones?: string};
+export type CuentaPago = { banco?: string; numero?: string; tipo?: string; titular?: string; instrucciones?: string };
 
 /**
  * Configuracion de un proveedor: su llave (sin llave no hay firma y el adaptador queda deshabilitado) y su URL.
  * `entorno` (produccion/sandbox), `centavos` (el monto que da el consumidor ya viene en centavos) y `habilitado: false`
  * (apagar un adaptador que si tiene llave) son de los proveedores que hablan con una pasarela.
  */
-export type ConfigProveedor = { llave?: string; publica?: string; url?: string; regla?: ReglaSimulado; montoMaximo?: number; entorno?: "produccion" | "sandbox"; centavos?: boolean; habilitado?: boolean};
+export type ConfigProveedor = { llave?: string; publica?: string; url?: string; regla?: ReglaSimulado; montoMaximo?: number; entorno?: "produccion" | "sandbox"; centavos?: boolean; habilitado?: boolean };
 
 /** Configuracion del plugin: moneda, cuentas por app, canal del efectivo y proveedores. */
-export type PagosConfig = { moneda?: string; cuentas?: Record<string, CuentaPago> | undefined; cuentaPorDefecto?: CuentaPago; canalEfectivo?: string; proveedores?: Partial<Record<NombreProveedor, ConfigProveedor>> | undefined; proveedorTarjeta?: NombreProveedor};
+export type PagosConfig = { moneda?: string; cuentas?: Record<string, CuentaPago>; cuentaPorDefecto?: CuentaPago; canalEfectivo?: string; proveedores?: Partial<Record<NombreProveedor, ConfigProveedor>>; proveedorTarjeta?: NombreProveedor };
 
 /** El evento de un cambio de estado (lo que el consumidor recibe con el aviso). */
 export type EventoPagoCambio = { clase: string; estadoAnterior: EstadoPago | null; estado: EstadoPago; datos: unknown };
 
+/** El aviso de cambio de estado (lo que el consumidor recibe: `services.alCambiarEstado`). */
+export type AvisoPagos = (intento: IntentoPago, anterior: EstadoPago | null, evento: EventoPagoCambio) => Promise<void> | void;
+
 /** Servicios del consumidor: `alCambiarEstado` avisa cada cambio (para notificar y mover el tiquete). */
-export type PagosServicios = { alCambiarEstado?: ((intento: IntentoPago, anterior: EstadoPago | null, evento?: EventoPagoCambio) => Promise<void> | void)};
+export type PagosServicios = { alCambiarEstado?: ((intento: IntentoPago, anterior: EstadoPago | null, evento?: EventoPagoCambio) => Promise<void> | void) };
 
 /** Alta de un intento de pago. `iapp` no viaja en el cuerpo: sale de la cabecera `x-app` o de la sesion. */
-export type IntentoInput = { itiquete?: string | null; monto: number; moneda?: string; metodo: MetodoPago; banco?: BancoPago | null; proveedor?: NombreProveedor; descripcion?: string; items?: ConceptoPago[]; empresa?: EmpresaPago; cliente?: ClientePago; dinero?: DineroPago};
+export type IntentoInput = { itiquete?: string | null; monto: number; moneda?: string; metodo: MetodoPago; banco?: BancoPago | null; proveedor?: NombreProveedor; descripcion?: string; items?: ConceptoPago[]; empresa?: EmpresaPago; cliente?: ClientePago; dinero?: DineroPago };
 
 /** Subida del comprobante de una transferencia (`comprobante` es el id del archivo). */
 export type ComprobanteInput = { referencia: string; comprobante: string };
 
 /** Verificacion de un admin: aprueba o rechaza el pago que esta en verificacion. */
-export type VerificarInput = { ipago?: string; referencia?: string; estado: EstadoVerificacion; nota?: string | null};
+export type VerificarInput = { ipago?: string; referencia?: string; estado: EstadoVerificacion; nota?: string | null };
 
 /** Forzado del resultado en el proveedor simulado (endpoint de pruebas). */
 export type SimularInput = { resultado: EstadoVerificacion };
 
 /** Filtros de la lista de pagos de una app. */
-export type FiltrosPagos = { estado?: EstadoPago; metodo?: MetodoPago; proveedor?: NombreProveedor; itiquete?: string; desde?: string; hasta?: string; page?: number; pageSize?: number};
+export type FiltrosPagos = { estado?: EstadoPago; metodo?: MetodoPago; proveedor?: NombreProveedor; itiquete?: string; desde?: string; hasta?: string; page?: number; pageSize?: number };
 
 /** Pagina de pagos (el total es de lo que cumple los filtros, no de la pagina). */
 export type PaginaPagos = { pagos: IntentoPago[]; total: number; page: number; pageSize: number };
 
 /** Lo que responde el webhook de un proveedor (con los datos de la transaccion, si el proveedor los dio). */
-export type RespuestaWebhook = { referencia: string; estado: EstadoPago; ipago: string; txn_id?: string; medio?: string; fh_pago?: string; motivo?: string};
+export type RespuestaWebhook = { referencia: string; estado: EstadoPago; ipago: string; txn_id?: string; medio?: string; fh_pago?: string; motivo?: string };
 
 /** El resultado de mover un pago de estado: `ok: false` si la transicion no era valida (queda registrado en el historial). */
 export type ResultadoMoverEstado = { ok: boolean; intento: IntentoPago; anterior: EstadoPago | null; error: string | null };
 
+/**
+ * El controller de filas PLANAS con el que trabaja la logica del plugin (lo que ve `lu.ts`): sin POJOs y sin relaciones.
+ * Es el contrato compartido `ControladorTabla` de `03-plugins/00-common/schemas.ts`.
+ */
+export type ControladorPagos = ControladorTabla;
+
+/** Lo que la logica del plugin necesita del server: las dos tablas, la configuracion, los adaptadores y el aviso. */
+export type ContextoPagos = { intentos: ControladorPagos; eventos: ControladorPagos; cfg: PagosConfig; adaptadores: AdaptadoresPagos; avisar: AvisoPagos | null };
+
 /** Verbos de servidor del plugin armado (sin HTTP: las mismas funciones que usan los handlers). */
 export type VerbosPagos = { crearIntento(iapp: string, input: IntentoInput): Promise<IntentoPago>; consultaIntento(referencia: string): Promise<DetalleIntento>; subirComprobante(referencia: string, comprobante: string, iapp?: string | null): Promise<IntentoPago>; verificarPago(ipago: string, estado: EstadoVerificacion, nota?: string | null, iapp?: string | null): Promise<IntentoPago>; listarPagos(iapp: string, filtros?: FiltrosPagos): Promise<PaginaPagos>; webhookPago(proveedor: string, request: Request): Promise<RespuestaWebhook>; simular(ipago: string, resultado: EstadoVerificacion, iapp?: string | null): Promise<IntentoPago>; historial(ipago: string): Promise<EventoPago[]>; historialIntento(referencia: string): Promise<EventoPago[]>; moverEstado(ipago: string, nuevo: EstadoPago, clase?: string, datos?: unknown): Promise<ResultadoMoverEstado>; comprobante(referencia: string): Promise<ComprobantePago> };
+
+// ===================================================================================== zod
 
 /** Zod de los datos de la cuenta que recibe las transferencias. */
 export const ZCuentaPago = z.strictObject({ banco: z.string().trim().min(1).max(60).optional(), numero: z.string().trim().min(1).max(60).optional(), tipo: z.string().trim().min(1).max(40).optional(), titular: z.string().trim().min(1).max(160).optional(), instrucciones: z.string().trim().min(1).max(1000).optional() });
@@ -219,7 +282,7 @@ export const ZCuentaPago = z.strictObject({ banco: z.string().trim().min(1).max(
 export const ZConfigProveedor = z.strictObject({ llave: z.string().trim().min(1).max(400).optional(), publica: z.string().trim().min(1).max(200).optional(), url: z.string().trim().min(1).max(500).optional(), regla: z.enum(REGLAS_SIMULADO).optional(), montoMaximo: z.number().int().min(0).optional(), entorno: z.enum(["produccion", "sandbox"]).optional(), centavos: z.boolean().optional(), habilitado: z.boolean().optional() });
 
 /** Zod de la configuracion del plugin. */
-export const ZPagosConfig = z.strictObject({ moneda: z.string().trim().min(1).max(8).default("COP"), cuentas: z.record(z.string(), ZCuentaPago).default({}), cuentaPorDefecto: ZCuentaPago.optional(), canalEfectivo: z.string().trim().min(1).max(40).default("whatsapp"), proveedores: z.strictObject({ simulado: ZConfigProveedor.optional(), wompi: ZConfigProveedor.optional(), stripe: ZConfigProveedor.optional(), mercadopago: ZConfigProveedor.optional(), manual: ZConfigProveedor.optional() }).default({}), proveedorTarjeta: z.enum(PROVEEDORES_PAGO).default("wompi") });
+export const ZPagosConfig = z.strictObject({ moneda: z.string().trim().min(1).max(8).default(MONEDA_DEFECTO), cuentas: z.record(z.string(), ZCuentaPago).default({}), cuentaPorDefecto: ZCuentaPago.optional(), canalEfectivo: z.string().trim().min(1).max(40).default(CANAL_EFECTIVO_DEFECTO), proveedores: z.strictObject({ simulado: ZConfigProveedor.optional(), wompi: ZConfigProveedor.optional(), stripe: ZConfigProveedor.optional(), mercadopago: ZConfigProveedor.optional(), manual: ZConfigProveedor.optional() }).default({}), proveedorTarjeta: z.enum(PROVEEDORES_PAGO).default(PROVEEDOR_TARJETA_DEFECTO) });
 
 /** Zod de un concepto del comprobante. */
 export const ZConceptoPago = z.strictObject({ nombre: z.string().trim().min(1).max(200), cantidad: z.number().int().min(1).max(100000), valor_unitario: z.number().int().min(0).max(1000000000), valor_total: z.number().int().min(0).max(1000000000) });
