@@ -480,7 +480,8 @@
       },
       {
        "name": "reaccion",
-       "type": "varchar(64)"
+       "type": "varchar(64)",
+       "key": "PK"
       }
      ]
     },

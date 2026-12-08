@@ -54,7 +54,6 @@ export type Pendientes = Pendiente[];
 /** Calificación de una entidad: entero de -10 (lo peor) a 10 (lo mejor); 0 es neutro. */
 export type ValorCalificacion = number;
 /** Reacción de un usuario sobre una entidad: el emoji (o clave corta) que puso. */
-export type Reaccion = string;
 
 /** Zod de las asignaciones (usuarios, roles y grupos). */
 export const ZAsignados = z.strictObject({ usuarios: z.array(z.string()), roles: z.array(z.string()), grupos: z.array(z.string()) });

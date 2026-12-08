@@ -9,7 +9,7 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { calificacionesServer, mensajesServer, reaccionesServer, tksServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
-import type { Calificacion, Mensaje, MensajeNodo, ReaccionFila, Tk } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import type { Calificacion, Mensaje, MensajeNodo, Tk } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Sesión sin JWT: la cabecera `x-usuario` dice quién es y `x-roles`/`x-grupos` qué roles y grupos tiene. */
@@ -213,14 +213,3 @@ Deno.test("calificaciones: una por usuario, se recalifica y no se borra", async 
   await cerrar();
 });
 
-Deno.test("reacciones: una por usuario, se cambia y se puede retirar", async () => {
-  const { router, cerrar } = await montar();
-  const uno = await call(router, "POST", "reacciones/reaccionar", { body: { tdespacio: "tks", iref: "42", reaccion: "🔥" }, headers: como("ana") });
-  assertEquals(uno.status, 200, JSON.stringify(uno.data));
-  assertEquals((uno.data as ReaccionFila).reaccion, "🔥");
-  const dos = await call(router, "POST", "reacciones/reaccionar", { body: { tdespacio: "tks", iref: "42", reaccion: "👍" }, headers: como("ana") });
-  assertEquals((dos.data as ReaccionFila).reaccion, "👍");
-  const lista = await call(router, "GET", "reacciones", { headers: como("ana") });
-  assertEquals((lista.data as ReaccionFila[]).length, 1);
-  await cerrar();
-});

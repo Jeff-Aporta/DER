@@ -1,6 +1,6 @@
 /**
  * Lo social sin router (verbos de servidor): comentarios por NIVELES (raíces paginadas, respuestas de un padre aparte,
- * con su conteo), reacciones con resumen de varias entidades y votantes (no anónimos) y calificaciones con promedio.
+ * con su conteo) y calificaciones con promedio. Las reacciones tienen su propia hoja (`reacciones.test.ts`).
  * Docs: ../../docs/050-Plugins/080-Mensajes.md · ../../docs/050-Plugins/090-Calificaciones-y-reacciones.md
  */
 import { assert } from "@std/assert";
@@ -8,7 +8,6 @@ import { assertEquals } from "@std/assert";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { crearCalificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/server.ts";
 import { crearMensajes } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/server.ts";
-import { crearReacciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/server.ts";
 
 const opts = { sanitizeOps: false, sanitizeResources: false };
 
@@ -35,28 +34,6 @@ Deno.test("mensajes por niveles: raíces paginadas (recientes primero) y respues
   await m.retirar("noticia", "7", "10.2");
   assertEquals((await m.respuestas("noticia", "7", "10")).total, 4, "lo retirado no se lista (baja lógica)");
   assertEquals((await m.mensaje("noticia", "7", "10.2"))?.bactivo, false, "pero sigue en la base: auditable");
-  await db.destroy();
-});
-
-Deno.test("reacciones: una por persona, resumen de varias entidades con la propia, votantes paginados y retirar", opts, async () => {
-  const db = sqliteDatabase();
-  const r = crearReacciones({ db, cfg: {} });
-  await r.seed?.();
-  await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "👍" });
-  await r.reaccionar("beto", { tdespacio: "noticia", iref: "1", reaccion: "❤️" });
-  await r.reaccionar("caro", { tdespacio: "noticia", iref: "1", reaccion: "👍" });
-  await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "😮" });
-  await r.reaccionar("ana", { tdespacio: "noticia", iref: "2", reaccion: "👍" });
-  const res = await r.resumen("noticia", ["1", "2", "3"], "ana");
-  assertEquals(res["1"], { total: 3, porReaccion: { "😮": 1, "❤️": 1, "👍": 1 }, mia: "😮" }, "cambiar la reacción no suma otra");
-  assertEquals(res["2"]?.total, 1);
-  assertEquals(res["3"], { total: 0, porReaccion: {}, mia: null }, "las que no tienen reacciones también vienen");
-  const v = await r.votantes("noticia", "1", { pageSize: 2 });
-  assertEquals(v.total, 3);
-  assertEquals(v.filas.length, 2, "paginado");
-  assertEquals((await r.votantes("noticia", "1", { reaccion: "👍" })).filas.map((f) => f.iusuario), ["caro"], "filtrar por reacción");
-  assertEquals(await r.quitar("ana", "noticia", "1"), true);
-  assertEquals((await r.resumen("noticia", ["1"], "ana"))["1"]?.mia, null, "retirada");
   await db.destroy();
 });
 

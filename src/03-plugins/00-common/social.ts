@@ -27,6 +27,13 @@ export const COLUMNAS_VOTO: Record<string, ColumnDef> = {
   iusuario: { type: "string", pk, length: 120, listar },
 };
 
+/** Columnas de una reacción: la PK es espacio + referencia + usuario + TIPO (una persona puede dejar varias). */
+export const COLUMNAS_REACCION: Record<string, ColumnDef> = {
+  ...COLUMNAS_ESPACIO,
+  iusuario: { type: "string", pk, length: 120, listar },
+  reaccion: { type: "string", pk, length: 64, listar },
+};
+
 /** Columnas de un mensaje: su índice en el hilo, el historial de contenido, la cita y el autor. */
 export const COLUMNAS_MENSAJE: Record<string, ColumnDef> = {
   imensaje: { type: "string", pk, length: 300, listar },
