@@ -71,8 +71,8 @@ POST   crm/chat/respuesta
 **La configuración** (`cfg`): `canalToken` (el Bearer del bot, ≥16), `superadmins[]`, `bot` (el nombre del bot, por
 defecto `vps`), `empresas[]` (la semilla con sus miembros y contactos).
 
-**Lo que sigue en DER** (el CRM lo sigue usando): `id-identity`, `id-permisos`, `com-mensajes`, `ops-tks`, `ops-errores`,
-`ops-reportes`, `pag-pagos`, `dat-archivos`, `dat-embeddings`, `sis-apps`.
+**Lo que sigue en DER** (el CRM lo sigue usando): `id-identity`, `id-permisos`, `com-mensajes`, `ops-tks`, `sis-errores`,
+`pag-pagos`, `dat-archivos`, `dat-embeddings`, `sis-apps`.
 
 **El orden**:
 

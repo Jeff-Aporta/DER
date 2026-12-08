@@ -139,9 +139,9 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 `reacciones`, `calificaciones`, `tks`, `voz`, `permissions`, `contratos`, `websocket`, `common`.
 
 > **Ojo**: esos nombres son los de **antes** del refactor de prefijos. Hoy las carpetas se llaman `com-atencion`,
-> `sis-apps`, `pag-pagos`, `ops-reportes`, `ops-penalizaciones`, `id-permisos`, `com-notificaciones`,
+> `sis-apps`, `pag-pagos`, `ops-penalizaciones`, `id-permisos`, `com-notificaciones`,
 > `dat-embeddings`, `dat-archivos`, `id-identity`, `com-mensajes`, `com-reacciones`, `com-calificaciones`, `ops-tks`,
-> `sis-voz`, `ops-errores`, y el contrato y el websocket viven en el CORE
+> `sis-voz`, `sis-errores`, y el contrato y el websocket viven en el CORE
 > (`src/02-controllers/contratos/` y `src/03-plugins/01-sistema/sis-websocket/`).
 > **El canal ya no está en DER**: `com-canal` y `com-canal-vps` se mudaron al repo público `Jeff-Aporta/deno-utils`
 > (`plugins/canal/` y `plugins/canal-vps/`); sus tablas quedaron `canal_ref_*` (la de referencia) y `canal_*` (la canónica).
@@ -222,7 +222,8 @@ que al ordenar la base cada dominio caiga junto.
 | `id-` | identidad y acceso | `id-identity`, `id-permisos` |
 | `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
 | `pag-` | pagos | `pag-pagos` |
-| `ops-` | operación y soporte | `ops-tks`, `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
+| `ops-` | operación y soporte | `ops-tks`, `ops-penalizaciones` |
+| `sis-` | sistema | `sis-apps`, `sis-mcp`, `sis-errores`, `sis-vistas`, `sis-voz` |
 | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl` |
 | `sis-` | sistema | `sis-apps`, `sis-voz`, `sis-websocket` |
 

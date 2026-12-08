@@ -8,9 +8,9 @@ import { createClient, erroresPlugin, identity } from "@Jeff-Aporta/DER/src/03-p
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { cronCoincide, declararTareas, nombreCron, type ErrorReporte, erroresServer, identityServer, onErrorRegistrando, purgarAtendidos, reportarFallosCon, servicios, validarCron } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { cronCoincide, declararTareas, nombreCron, type ErrorReporte, erroresServer, identityServer, onErrorRegistrando, purgarResueltos, reportarFallosCon, servicios, validarCron } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { llaveDe as llaveDeDia } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/lu/anonimos.ts";
+import { llaveDe as llaveDeDia } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/anonimos.ts";
 import { call, identityCfg, SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 async function montar() {
@@ -87,7 +87,7 @@ Deno.test("errores: el abuso anónimo bloquea 24 h y, si persiste, 48 h (por IP 
   }
 });
 
-Deno.test("errores: solicitar solución es solo del auditor, nada se resuelve solo y atendido se purga", async () => {
+Deno.test("errores: solicitar solución es solo del auditor, nada se resuelve solo y lo resuelto se purga", async () => {
   const { router, errores, solicitudes, login, cerrar } = await montar();
   try {
     const admin = await login("admin", "admin-12345");
@@ -97,15 +97,15 @@ Deno.test("errores: solicitar solución es solo del auditor, nada se resuelve so
     assertEquals((await call(router, "POST", `error/${id}/solicitar`, { token: admin })).status, 403, "admin no es auditor");
     const ok = await call(router, "POST", `error/${id}/solicitar`, { token: aud });
     assertEquals(ok.status, 200, JSON.stringify(ok.data));
-    assertEquals([(ok.data as ErrorReporte).estado, (ok.data as { solicitado_por: string }).solicitado_por], ["pendiente", "aud"], "sigue en la cola");
+    assertEquals([(ok.data as ErrorReporte).estado, (ok.data as { solicitado_por: string }).solicitado_por], ["abierto", "aud"], "sigue en la cola");
     assertEquals(solicitudes, [id]);
     const tomado = await call(router, "POST", `error/${id}/tomar`, { token: admin, body: { agente: "dsh" } });
     assertEquals(tomado.status, 200);
-    const atendido = await call(router, "POST", `error/${id}/atendido`, { token: admin, body: { agente: "dsh", texto: "corregido" } });
-    assertEquals(atendido.status, 200, JSON.stringify(atendido.data));
-    assertEquals([(atendido.data as ErrorReporte).estado, (atendido.data as { atendido: boolean }).atendido], ["atendido", true]);
+    const resuelto = await call(router, "POST", `error/${id}/resolver`, { token: admin, body: { agente: "dsh", texto: "corregido" } });
+    assertEquals(resuelto.status, 200, JSON.stringify(resuelto.data));
+    assertEquals([(resuelto.data as ErrorReporte).estado, (resuelto.data as ErrorReporte).resuelto_por], ["resuelto", "dsh"]);
     assertEquals((await call(router, "POST", `error/${id}/solicitar`, { token: aud })).status, 409);
-    assertEquals(await purgarAtendidos(errores), 1, "la purga borra solo lo atendido");
+    assertEquals(await purgarResueltos(errores), 1, "la purga borra solo lo resuelto");
     assertEquals((await call(router, "GET", `error/${id}/detalle`, { token: admin })).status, 404);
     assertEquals((await call(router, "GET", `error/${otro}/detalle`, { token: admin })).status, 200);
   } finally {
@@ -160,7 +160,7 @@ Deno.test("tareas: cron de 5 campos en UTC y una declaración sirve para Cloudfl
   const { errores, cerrar } = await montar();
   try {
     const t = (errores as unknown as { tareas(): { nombre: string; cron: string }[] }).tareas();
-    assertEquals([t[0]?.nombre, t[0]?.cron], ["errores:purgar-atendidos", "0 0 * * *"], "por defecto a medianoche");
+    assertEquals([t[0]?.nombre, t[0]?.cron], ["errores:purgar-resueltos", "0 0 * * *"], "por defecto a medianoche");
     assertEquals([t[1]?.nombre, t[1]?.cron], ["errores:medianoche", "0 5 * * *"], "además, el evento de medianoche (UTC)");
     assertEquals(declararTareas("manual", t as never).crons, ["0 0 * * *", "0 5 * * *"]);
   } finally {
@@ -169,6 +169,6 @@ Deno.test("tareas: cron de 5 campos en UTC y una declaración sirve para Cloudfl
 });
 
 Deno.test("tareas: el nombre que recibe Deno.cron no lleva «:» (Deno solo admite letras, números, espacios, guiones y guion bajo)", () => {
-  assertEquals(nombreCron("errores:purgar-atendidos"), "errores-purgar-atendidos");
+  assertEquals(nombreCron("errores:purgar-resueltos"), "errores-purgar-resueltos");
   assertEquals(/^[A-Za-z0-9 _-]+$/.test(nombreCron("a:b/c.d")), true);
 });

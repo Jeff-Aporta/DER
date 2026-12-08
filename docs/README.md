@@ -16,7 +16,7 @@ Librería TypeScript (Deno primero, sin build) para definir **una sola vez**, en
 
 - **Client:** controllers `fetch` que validan (Zod + `pre*`) antes de llamar a la API.
 - **Server:** controllers SQL agnósticos del motor (PostgreSQL, PGlite, SQLite, MySQL, MSSQL), con relaciones anidadas, filtros, paginación, `seed()`, SSE, configuración de la entidad (`plural/cfg`) y documentación servida (`plural/doc`).
-- **Plugins JSON:** identidad, permisos (roles, catálogo de acciones y matriz en la base), tiquetes (un solo concepto: el tablero kanban y el tiquete de negocio con catálogo declarativo por empresa), mensajes, calificaciones, reacciones, notificaciones, atención omnicanal (WhatsApp y Telegram con modo entrenamiento y calificación), reportes de auditoría sobre cualquier entidad, CDN (compartir carpetas por HTTP), acortador de URLs, pagos, caché de embeddings, gestión de archivos, errores y penalizaciones: todo eso como un JSON transversal que el consumidor arma con `createClient` / `createServer`; herméticos y reemplazables por un sistema propio. Lo que **no** es transversal (el CRM, el catálogo de productos y el gateway de WhatsApp) vive en el repo de cada app: los briefs están en [[briefs]]. El **canal de bots** también salió de DER (ahora vive en el repo público `Jeff-Aporta/deno-utils`): la entrada es [[100-Canal]].
+- **Plugins JSON:** identidad, permisos (roles, catálogo de acciones y matriz en la base), tiquetes (un solo concepto: el tablero kanban y el tiquete de negocio con catálogo declarativo por empresa), mensajes, calificaciones, reacciones, notificaciones, atención omnicanal (WhatsApp y Telegram con modo entrenamiento y calificación), CDN (compartir carpetas por HTTP), acortador de URLs, pagos, caché de embeddings, gestión de archivos, errores y penalizaciones: todo eso como un JSON transversal que el consumidor arma con `createClient` / `createServer`; herméticos y reemplazables por un sistema propio. Lo que **no** es transversal (el CRM, el catálogo de productos y el gateway de WhatsApp) vive en el repo de cada app: los briefs están en [[briefs]]. El **canal de bots** también salió de DER (ahora vive en el repo público `Jeff-Aporta/deno-utils`): la entrada es [[100-Canal]].
 
 ## Mapa del paquete
 
@@ -49,9 +49,9 @@ Los plugins van por DOMINIO, y el prefijo está en la carpeta y en las tablas (`
 | `id-` | identidad y acceso | `id-identity`, `id-permisos` |
 | `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
 | `pag-` | pagos | `pag-pagos` |
-| `ops-` | operación y soporte | `ops-tks`, `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
+| `ops-` | operación y soporte | `ops-tks`, `ops-penalizaciones` |
 | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag` |
-| `sis-` | sistema | `sis-apps`, `sis-voz`, `sis-websocket` |
+| `sis-` | sistema | `sis-apps`, `sis-errores`, `sis-voz`, `sis-websocket` |
 
 `index.ts` en la raíz equivale a `src/02-controllers/index.ts` (el núcleo compartido, solo `zod`). Cada `index.ts` reexporta todo lo de la capa anterior: con importar **una** entrada basta. Lo de is-webcomponents (`Obj`, sus contratos y los tipos de los diagramas) llega por CDN con los alias `@Jeff-Aporta/wc-base/` y `@Jeff-Aporta/wc-diagrams/` fijados a un SHA en `deno.json`.
 
@@ -179,7 +179,7 @@ const caros = await productos.query({ where: { precio: { gt: 10 } }, include: { 
 | [[100-Canal|Canal de bots: la entrada]] | El canal ya **no está en DER**: sus dos plugins (`canal` de referencia y `canal-vps` canónico) viven en el repo público `Jeff-Aporta/deno-utils` (`plugins/canal/` y `plugins/canal-vps/`), se consumen por CDN con SHA pineado y usan las tablas `canal_ref_*` y `canal_*`. |
 | [[110-Notificaciones|Notificaciones: la campana con contador]] | Plugin para avisar a un usuario (o a todos) y llevar la cuenta de lo que no ha leído. Guía corta y ejemplos en la skill [[notificaciones|agents/skills/notificaciones.md]]. |
 | [[140-Atencion|Atención omnicanal: WhatsApp y Telegram con modo entrenamiento y calificación]] | Bandeja conversacional reutilizable (no depende del CRM). Guía corta en la skill [[atencion|agents/skills/atencion.md]]. |
-| [[150-Reportes|Reportes: observaciones de auditoría sobre cualquier entidad]] | Plugin hermano de [[040-Errores|errores]] para marcar y atender errores sobre **cualquier entidad** del sistema. Guía corta en la skill [`reportes`](../agents/skills/reportes.md). |
+| [[150-Reportes|Reportes: el plugin eliminado y dónde viven ahora]] | El plugin `reportes` se eliminó: lo del **sistema** (el middleware, los fallos de la app) vive en [[040-Errores|errores]] y lo **humano** (PQRS, solicitudes, trabajo con pasos y SLA) en [[ops-tks|tiquetes]], como máquina de estados con flujos. |
 | [[160-Voz|Voz: la voz de cada app y la sintesis de notas de voz]] | La voz con la que habla cada app y la sintesis de las notas de voz. |
 | [[180-Permisos|Permisos: roles, acciones y matriz (RBAC en la base)]] | El transversal de **roles y permisos**: el codigo no conoce nombres de rol, solo comprueba **ACCIONES** (`usuarios.rol`, `tiquetes.ver`). Los roles, el catalogo de acciones y la… |
 | [[190-Apps|Apps: la instancia de negocio (iapp) con su marca, su modo y su purga]] | Una **app** es el clon que se **aísla** del resto: su `iapp` (el identificador de la instancia) viaja en la cabecera `X-App` —o en la sesión— y **toda** entidad de su ámbito lo… |
@@ -205,9 +205,8 @@ const caros = await productos.query({ where: { precio: { gt: 10 } }, include: { 
 | [[id-identity|Identidad · plugin de DER]] | Plugin `identity` del dominio **identidad y acceso**. Su carpeta es `src/03-plugins/02-identidad/id-identity/` y sus tablas llevan el prefijo del dominio. |
 | [[id-permisos|Permisos (RBAC) · plugin de DER]] | Plugin `permisos` del dominio **identidad y acceso**. Su carpeta es `src/03-plugins/02-identidad/id-permisos/` y sus tablas llevan el prefijo del dominio. |
 | [[inventario|Inventario de plugins: qué hay, qué se fusió y qué se fue a cada app]] | Qué hay en `src/03-plugins/` **después** del refactor: el propósito de cada plugin, sus entidades (y sus tablas), sus verbos, quién lo consume y qué se consolidó o se fue a una… |
-| [[ops-errores|Errores · plugin de DER]] | Plugin `errores` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/05-operacion-y-pagos/ops-errores/` y sus tablas llevan el prefijo del dominio. |
+| [[sis-errores|Errores · plugin de DER]] | Plugin `errores` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sistema/sis-errores/` y sus tablas llevan el prefijo del dominio. |
 | [[ops-penalizaciones|Penalizaciones · plugin de DER]] | Plugin `penalizaciones` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/` y sus tablas llevan el prefijo del dominio. |
-| [[ops-reportes|Reportes · plugin de DER]] | Plugin `reportes` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/05-operacion-y-pagos/ops-reportes/` y sus tablas llevan el prefijo del dominio. |
 | [[ops-tks|Tiquetes · plugin de DER]] | Plugin `tks` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/05-operacion-y-pagos/ops-tks/` y sus tablas llevan el prefijo del dominio. |
 | [[pag-pagos|Pagos · plugin de DER]] | Plugin `pagos` del dominio **pagos**. Su carpeta es `src/03-plugins/05-operacion-y-pagos/pag-pagos/` y sus tablas llevan el prefijo del dominio. |
 | [[pines|Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir]] | Los consumidores **fijan el SHA** de DER en su import map (no hay alias): subir de SHA es una **decisión**, no un efecto secundario. Este documento es el informe de esa decisión… |

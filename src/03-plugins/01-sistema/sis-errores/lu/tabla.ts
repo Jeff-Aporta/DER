@@ -9,7 +9,7 @@
  */
 import { NotFoundError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ControladorServidor } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
-import type { ControladorErrores, ErrorReporte } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/schemas.ts";
+import type { ControladorErrores, ErrorReporte } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 
 /** La fila del motor como la ve la lógica (el POJO ya serializado). */
 function deFila(f: Record<string, unknown>): ErrorReporte {
@@ -37,7 +37,7 @@ export function controladorErrores(c: ControladorServidor): ControladorErrores {
 
 /** La fila abierta con esta huella (si la hay): el fallo se repite y se cuenta, no se multiplica. */
 export async function filaPorHuella(tabla: ControladorErrores, huella: string, ctx?: unknown): Promise<ErrorReporte | null> {
-  const filas = await tabla.query({ where: { huella, estado: { ne: "atendido" } }, orderBy: "fhcre", pageSize: 1 }, ctx);
+  const filas = await tabla.query({ where: { huella, estado: { ne: "resuelto" } }, orderBy: "fhcre", pageSize: 1 }, ctx);
   return filas[0] ?? null;
 }
 

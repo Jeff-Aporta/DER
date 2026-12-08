@@ -33,7 +33,6 @@ export const ZEntidadUi = z.object({ titulo: z.string().optional(), icon: z.stri
 export type EntidadUi = z.infer<typeof ZEntidadUi>;
 /** Sección de la navegación: pestañas secundarias con entidades, flujos o reportes. */
 const ZSeccionUi = z.object({ id: z.string(), label: z.string(), icon: z.string().optional(), entidades: z.array(z.string()).optional(), flujos: z.array(z.string()).optional(), reportes: z.array(z.string()).optional() }).strict();
-export type SeccionUi = z.infer<typeof ZSeccionUi>;
 /** `ui/app.json`: título, API y navegación. */
 export const ZAppUi = z.object({ titulo: z.string(), subtitulo: z.string().optional(), logo: z.string().optional(), api: z.string().default("/api"), usuarioInicial: z.string().default("admin"), nav: z.array(ZSeccionUi).min(1), entidades: z.record(z.string(), z.object({ titulo: z.string(), icon: z.string().optional() }).strict()).default({}) }).strict();
 export type AppUi = z.infer<typeof ZAppUi>;

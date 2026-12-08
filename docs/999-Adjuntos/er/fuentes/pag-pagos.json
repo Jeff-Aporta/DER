@@ -13,7 +13,7 @@
    "entities": [
     {
      "id": "pagos.intento",
-     "name": "pagos_intento",
+     "name": "pagos/intento",
      "attributes": [
       {
        "name": "ipago",
@@ -100,7 +100,7 @@
     },
     {
      "id": "pagos.evento",
-     "name": "pagos_evento",
+     "name": "pagos/evento",
      "attributes": [
       {
        "name": "id",

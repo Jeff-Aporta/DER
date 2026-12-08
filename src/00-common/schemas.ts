@@ -209,6 +209,11 @@ export type PermissionContext = { method?: string; route?: unknown };
 export type SecurityHooks = { extract?: ((req: Request) => Promise<SessionInfo | null> | SessionInfo | null); protected?: ((info: SessionInfo | null) => boolean | Promise<boolean>); permissions?: ((info: SessionInfo | null, action: string, entity: string | null, ctx: PermissionContext) => AuthDecision | Promise<AuthDecision>)};
 /** `ctx.state.can(action, entity?)`: evalúa una acción de seguridad para la sesión del request (sin puertas: permitido). */
 export type CanFn = (action: string, entity?: string | null) => Promise<AuthDecision>;
+/**
+ * Lo que el MIDDLEWARE GLOBAL de un plugin recibe cuando una ruta falla: la causa, el estado HTTP, la petición, la ruta
+ * que se ejecutó, la sesión que la llevaba y la entrada que se recibió.
+ */
+export type FalloMiddleware = { error: unknown; status: number; request: Request; ruta: { id: string; method: string; path: string; entity?: string }; sesion: SessionInfo | null; entrada?: unknown };
 
 // ===================================================================================== controller
 

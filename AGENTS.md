@@ -49,7 +49,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [controllers](agents/skills/controllers.md) — "Skill: controllers (client fetch y server SQL)"
 - [cuturl](agents/skills/cuturl.md) — "Skill: cuturl (el acortador de URLs)"
 - [embeddings](agents/skills/embeddings.md) — "Skill: caché de embeddings (plugin de embeddings)"
-- [errores](agents/skills/errores.md) — "Skill: errores (reportes atendidos por agentes)"
+- [errores](agents/skills/errores.md) — "Skill: errores (el sistema genérico de errores)"
 - [estilo](agents/skills/estilo.md) — "Skill: estilo y reglas para modificar DER"
 - [identity](agents/skills/identity.md) — "Skill: entidad usuarios (plugin de identidad)"
 - [mcp](agents/skills/mcp.md) — "Skill: MCP (Model Context Protocol)"
@@ -63,7 +63,6 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [public-controllers](agents/skills/public-controllers.md) — "Skill: public-controllers (los controllers de cliente los sirve el servidor)"
 - [rag](agents/skills/rag.md) — "Skill: rag (el índice compartido de recuperación)"
 - [reacciones](agents/skills/reacciones.md) — "Skill: reacciones"
-- [reportes](agents/skills/reportes.md) — "Skill: reportes"
 - [roles](agents/skills/roles.md) — "Skill: roles (globales y por app)"
 - [servidor](agents/skills/servidor.md) — "Skill: servidor (motores, seed, propagación, router, hosts)"
 - [tks](agents/skills/tks.md) — "Skill: tiquetes (tks) — EL tiquete transversal"
@@ -93,7 +92,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [010-Seguridad](docs/050-Plugins/010-Seguridad.md) — Seguridad: identidad y permisos
 - [020-Embeddings](docs/050-Plugins/020-Embeddings.md) — Embeddings: caché, búsqueda, perfiles de usuario y purga declarativa
 - [030-Archivos](docs/050-Plugins/030-Archivos.md) — Gestión de archivos: carpetas, archivos y almacén del consumidor
-- [040-Errores](docs/050-Plugins/040-Errores.md) — Errores: reportes de cualquier app atendidos por agentes
+- [040-Errores](docs/050-Plugins/040-Errores.md) — Errores: el sistema genérico de errores (middleware, reportes y ciclo de vida)
 - [050-Penalizaciones](docs/050-Plugins/050-Penalizaciones.md) — Penalizaciones: vectores de intentos fallidos
 - [060-Modelo-de-datos](docs/050-Plugins/060-Modelo-de-datos.md) — Modelo de datos de los plugins
 - [070-Tks](docs/050-Plugins/070-Tks.md) — Tiquetes: EL tiquete transversal (tablero + negocio)
@@ -130,13 +129,12 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [id-permisos](docs/050-Plugins/id-permisos.md) — Permisos (RBAC) · plugin de DER
 - [id-roles](docs/050-Plugins/id-roles.md) — Roles globales y por app · plugin de DER
 - [inventario](docs/050-Plugins/inventario.md) — Inventario de plugins: qué hay, qué se fusió y qué se fue a cada app
-- [ops-errores](docs/050-Plugins/ops-errores.md) — Errores · plugin de DER
 - [ops-penalizaciones](docs/050-Plugins/ops-penalizaciones.md) — Penalizaciones · plugin de DER
-- [ops-reportes](docs/050-Plugins/ops-reportes.md) — Reportes · plugin de DER
 - [ops-tks](docs/050-Plugins/ops-tks.md) — Tiquetes · plugin de DER
 - [pag-pagos](docs/050-Plugins/pag-pagos.md) — Pagos · plugin de DER
 - [pines](docs/050-Plugins/pines.md) — Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir
 - [sis-apps](docs/050-Plugins/sis-apps.md) — Apps · plugin de DER
+- [sis-errores](docs/050-Plugins/sis-errores.md) — Errores · plugin de DER
 - [sis-mcp](docs/050-Plugins/sis-mcp.md) — MCP (Model Context Protocol) · plugin de DER
 - [sis-vistas](docs/050-Plugins/sis-vistas.md) — Vistas por plantilla · plugin de DER
 - [sis-voz](docs/050-Plugins/sis-voz.md) — Voz · plugin de DER

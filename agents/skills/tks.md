@@ -15,7 +15,9 @@ Un SOLO concepto para el trabajo que resuelve una persona y para el trabajo que 
 - el **tablero**: columnas (`estado`), pendientes (`jtodo`), a quién se asigna (`jasignados`, `iusuarioAsignado`) y la
   regla de cierre (`bfinalizado`, `cfg.estadosCierran`);
 - el **tiquete de negocio**: el `tipo` del catálogo (pedido, entrega, reserva, solicitud…) y sus campos propios
-  (`datos`), declarados por empresa SIN tocar código (`cfg.tipos` o `PUT tks/catalogo/{tipo}`).
+  (`datos`), declarados por empresa SIN tocar código (`cfg.tipos` o `PUT tks/catalogo/{tipo}`);
+- la **máquina de estados**: los **flujos** que declara la app (los pasos, en orden: inicio → n intermedios → fin), el
+  paso en el que está cada tiquete (`paso`), el **SLA** de cada paso (`fhsla`) y a quién se asigna al entrar en él.
 
 Fusionó los antiguos plugins `tks` (tablero) y `tiquetes` (pedidos/reservas): si venías de `tiquetes`, el CRUD ahora
 está publicado (`POST tk`, `GET tks`) y los datos migraron solos al sembrar (ver «Migración»).
@@ -40,9 +42,10 @@ await tks.mis();
 
 | tabla | columnas |
 |---|---|
-| `ops_tks` | `id` (pk, secuencia base 36 en MAYUSCULAS: `000001`, `00000A`), `iempresa`, `tipo`, `estado`, `titulo`, `contenido`, `jtodo`, `datos`, `prioridad`, `fcha`, `fchaFin`, `bfinalizado`, `fhcre`, `fhact`, `bactivo`, `iusuario`, `iusuarioAsignado`, `jasignados`, `ichat`, `iexterno`, `qtotalmensajes` (virtual), `qcalificacion` (virtual) |
+| `ops_tks` | `id` (pk, secuencia base 36 en MAYUSCULAS: `000001`, `00000A`), `iempresa`, `tipo`, `estado`, `flujo`, `paso`, `fhsla`, `titulo`, `contenido`, `jtodo`, `datos`, `prioridad`, `fcha`, `fchaFin`, `bfinalizado`, `fhcre`, `fhact`, `bactivo`, `iusuario`, `iusuarioAsignado`, `jasignados`, `ichat`, `iexterno`, `qtotalmensajes` (virtual), `qcalificacion` (virtual) |
+| `ops_tks_flujos` | `iempresa` + `flujo` (pk), `nombre`, `descripcion`, `pasos` (json), `bactivo`, `fhcre`, `fhact` |
 | `ops_tks_tipos` | `iempresa` + `tipo` (pk), `nombre`, `descripcion`, `estados`, `cierran`, `campos`, `bactivo`, `fhcre`, `fhact` |
-| `ops_tks_eventos` | `id` (pk), `iempresa`, `itk`, `clase`, `estadoAnterior`, `estado`, `iusuario`, `texto`, `datos`, `fhcre` |
+| `ops_tks_eventos` | `id` (pk), `iempresa`, `itk`, `clase`, `estadoAnterior`, `estado`, `iusuario`, `texto`, `datos`, `adjuntos`, `fhcre` |
 
 ## Reglas
 
@@ -55,6 +58,13 @@ await tks.mis();
 - `estado` es texto libre (MAYÚSCULAS snake_case por defecto: `POR_HACER`, `ASIGNADO`, `EN_PROCESO`, `EN_ESPERA`,
   `LISTO`, `ENTREGADO`, `FINALIZADO`, `CANCELADO`, `EN_REVISION`). La máquina de estados es CONFIGURABLE
   (`cfg.transiciones`; por defecto la de fábrica).
+- Los **FLUJOS** son la máquina de estados genérica: `cfg.flujos` y `PUT tks/flujos/{flujo}` declaran, por empresa, los
+  pasos en orden (el primero es el inicio y el último el fin). Cada paso declara su `clave`, su `etiqueta`, su `slaMin`
+  (los minutos que tiene para resolverse), su `asignacion` (a quién se asigna al entrar) y, si quiere, sus
+  `siguientes` (sin ellos, del paso se pasa al siguiente de la lista). Un tiquete con `flujo` entra en el primer paso y
+  solo puede pasar a los que el flujo permite: `POST tk/{id}/transicion` valida la transición, renueva el SLA
+  (`fhsla`), deja el evento en el historial (con la nota y los adjuntos) y, al llegar al paso final, cierra el tiquete.
+  `GET tks/vencidos` lista los que han pasado su SLA.
 - `cfg.estadosCierran`: los estados que cierran un tiquete; con esa lista, `bfinalizado` lo manda el estado y el valor
   manual no cuenta. Sin lista, el usuario puede marcarlo a mano (`cfg.permitirFinalizadoManual`).
 - El CATÁLOGO por empresa es declarativo: `cfg.tipos` y `PUT tks/catalogo/{tipo}` definen qué tipos existen, qué
@@ -78,6 +88,10 @@ await tks.mis();
 | `GET/POST/PUT/DELETE tk?` | CRUD del tiquete (el verbo es el método HTTP; el singular es `tk`) |
 | `GET tks` · `GET tks?q=` | lista y consulta |
 | `GET tks/mis` | los tiquetes que la sesión ve |
+| `GET tks/flujos` | los flujos de la empresa con sus pasos |
+| `PUT tks/flujos/{flujo}` | define o cambia un flujo (los pasos, en orden) |
+| `POST tk/{id}/transicion` | avanza el tiquete al paso que su flujo permite (renueva el SLA y anota el evento) |
+| `GET tks/vencidos` | los tiquetes que han pasado el SLA de su paso |
 | `GET tks/catalogo` | los tipos de la empresa con sus estados y sus campos |
 | `PUT tks/catalogo/{tipo}` | define o cambia un tipo (declarativo, sin código) |
 | `GET tk/{id}/historial` | el tk con su historial, en orden de llegada |
@@ -97,6 +111,9 @@ await tks.mis();
   existe todavía.
 - El resto de tablas viejas (`identity_*`, `rbac_*`, `errores`, `mensajes_mensajes`…) se renombran solas al sembrar
   (ver la skill `servidor` y `deno task tablas:renombrar`).
+- El plugin `ops-reportes` (las observaciones sobre cualquier entidad) **ya no existe**: el seed copia sus filas
+  (`ops_reportes`, o `reportes_reportes` en las bases más antiguas) a tiquetes y borra la tabla vieja; lo del sistema
+  vive en el plugin `errores` y lo humano, aquí. Ver `docs/050-Plugins/150-Reportes.md`.
 
 ## Errores comunes
 
@@ -105,3 +122,4 @@ await tks.mis();
 - `jasignados` con `*` solo en `grupos`: es el comodín de "todos".
 - `PUT tks/catalogo/{tipo}` con un estado de cierre que no es del tipo → 400.
 - Un `tipo` que la empresa no declara → 400 (el catálogo manda).
+- Saltar un paso del flujo → 400 (la transición la valida el flujo, no el tablero).

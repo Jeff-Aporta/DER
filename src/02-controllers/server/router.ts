@@ -18,7 +18,7 @@
  */
 import { encodeEvent, TextChannel } from "@Jeff-Aporta/DER/src/00-common/sse.ts";
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { Ambito, CanFn, Capacidad, Include, Proveedores, RouteMatch, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { Ambito, CanFn, Capacidad, FalloMiddleware, Include, Proveedores, RouteMatch, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { decodeQuery } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
@@ -261,9 +261,30 @@ export class Router {
       await this.#security(info, req, ctx);
       const blocked = await this.options.guard?.(info, req, ctx);
       if (blocked) return this.#withCors(blocked);
-      return this.#withCors(await inner(ctx));
+      const res = await inner(ctx);
+      // el middleware global: una respuesta 5xx (sin excepción) también es un fallo de la ruta.
+      if (res.status >= 500) await this.#avisaFallo({ error: undefined, status: res.status, request: req, ruta: info, sesion: ctx.session ?? null, entrada: ctx.body });
+      return this.#withCors(res);
     } catch (err) {
-      return this.#withCors(this.#errorResponse(err, req, info, ctx));
+      const res = this.#errorResponse(err, req, info, ctx);
+      await this.#avisaFallo({ error: err, status: res.status, request: req, ruta: info, sesion: ctx.session ?? null, entrada: ctx.body });
+      return this.#withCors(res);
+    }
+  }
+
+  /**
+   * El MIDDLEWARE GLOBAL: avisa a los plugins que lo piden (`def.onFallo`) de que una ruta falló (excepción o 5xx).
+   * Un plugin que falla al avisar NUNCA rompe la respuesta.
+   */
+  async #avisaFallo(fallo: FalloMiddleware): Promise<void> {
+    for (const plugin of this.plugins) {
+      const avisa = plugin.def.onFallo;
+      if (!avisa) continue;
+      try {
+        await avisa.call(plugin, fallo);
+      } catch (err) {
+        console.error("[router] el middleware de un plugin falló", err instanceof Error ? err.message : String(err));
+      }
     }
   }
 

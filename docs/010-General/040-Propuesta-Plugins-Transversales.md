@@ -43,8 +43,7 @@ Inventario completo de `src/03-plugins/` (una propuesta no puede repetir lo que 
 | `com-atencion` | atencion omnicanal (WhatsApp y Telegram, modo entrenamiento) | `agents/skills/atencion.md` |
 | `pag-pagos` | pagos: intento por app, 3 metodos, 4 adaptadores, webhook firmado | `agents/skills/pagos.md` |
 | `ops-tks` | tiquetes (el tablero kanban y el tiquete de negocio) | `agents/skills/tks.md` |
-| `ops-errores` | errores y sus disparadores | `agents/skills/errores.md` |
-| `ops-reportes` | reportes de auditoria sobre cualquier entidad | `agents/skills/reportes.md` |
+| `sis-errores` | errores: el middleware global, los reportes y su ciclo de vida | `agents/skills/errores.md` |
 | `ops-penalizaciones` | penalizaciones | `agents/skills/penalizaciones.md` |
 | `dat-archivos` | gestion de archivos (los bytes) | `agents/skills/archivos.md` |
 | `dat-embeddings` | cache de embeddings y perfil de usuario | `agents/skills/embeddings.md` |

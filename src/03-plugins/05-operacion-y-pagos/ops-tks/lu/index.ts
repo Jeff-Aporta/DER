@@ -15,6 +15,8 @@
  */
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/clasificacion.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/computed.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/flujos.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/migracion.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/normas.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/servidor.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/tablero.ts";

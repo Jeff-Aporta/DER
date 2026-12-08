@@ -41,7 +41,6 @@ aliases: [README, readme]
 | Reacciones | [reacciones.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reacciones.md) | reaccionar con emojis a cualquier entidad |
 | Notificaciones | [notificaciones.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/notificaciones.md) | campana con contador: avisos a un usuario o a todos, bandeja y marcar leídas |
 | Atención omnicanal (WhatsApp/Telegram) | [atencion.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/atencion.md) | canales del negocio, clientes, chats con código, todos los tipos de mensaje, modo auto/entrenamiento con borradores y calificación del cliente final |
-| Reportes (observaciones y auditoría) | [reportes.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reportes.md) | marcar error sobre CUALQUIER entidad (`origin`+`idorigin`) y atenderlo como auditor/agente: toma, bitácora, cierre; por empresa y ámbito |
 | Canal de bots | [canal.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/canal.md) | la ENTRADA del canal: sus dos plugins ya viven en el repo `deno-utils` (por CDN con SHA pineado); aquí el punto de partida, las tablas y el MCP |
 | MCP (Model Context Protocol) | [mcp.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md) | el API publicado como herramientas de un modelo (JSON-RPC en `/mcp`, con sesión y claves de máquina) |
 | Voz (notas de voz) | [voz.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md) | la voz de cada app como parte de su configuracion, y la sintesis de notas de voz |
@@ -79,8 +78,7 @@ aliases: [README, readme]
 | `03-plugins/01-sistema/sis-websocket/` | plugins.md |
 | `03-plugins/05-operacion-y-pagos/pag-pagos/` | pagos.md |
 | `03-plugins/05-operacion-y-pagos/ops-tks/` | tks.md |
-| `03-plugins/05-operacion-y-pagos/ops-errores/` | errores.md |
-| `03-plugins/05-operacion-y-pagos/ops-reportes/` | reportes.md |
+| `03-plugins/01-sistema/sis-errores/` | errores.md |
 | `03-plugins/05-operacion-y-pagos/ops-penalizaciones/` | penalizaciones.md |
 | `03-plugins/03-comunicacion/com-mensajes/` | mensajes.md |
 | `03-plugins/03-comunicacion/com-reacciones/` | reacciones.md |

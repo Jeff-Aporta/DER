@@ -216,7 +216,7 @@ prefijo → categoría es `CATEGORIAS_PLUGINS` de `tools/docs-plugins.ts` (lo us
 | `id-` | identidad y acceso | `02-identidad/` | `id-identity`, `id-permisos`, `id-roles` |
 | `com-` | comunicación | `03-comunicacion/` | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
 | `dat-` | datos | `04-datos/` | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag` |
-| `ops-` | operación y soporte | `05-operacion-y-pagos/` | `ops-tks`, `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
+| `ops-` | operación y soporte | `05-operacion-y-pagos/` | `ops-tks`, `ops-penalizaciones` |
 | `pag-` | pagos | `05-operacion-y-pagos/` | `pag-pagos` (comparte carpeta: una categoría con un solo plugin rompería la regla de «al menos dos elementos») |
 
 Las tablas llevan el mismo prefijo con `_`. Los nombres viejos se renombran solos al sembrar (idempotente); para una base

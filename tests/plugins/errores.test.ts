@@ -95,7 +95,7 @@ Deno.test("errores: sin sesión exige código; el tercer fallo penaliza por IP y
     await assertRejects(() => a["reportarError"]({ descripcion: "x", codigo: CODIGO }), Error, "Demasiados intentos");
     assertEquals((await multas["verificar"]({ ambito: "errores", ip: "1.1.1.1" }) as Veredicto).fallidos, 3);
     const b = await cliente("2.2.2.2")["reportarError"]({ descripcion: "No guarda\nsegunda línea", ruta: "/crm", codigo: CODIGO });
-    assertEquals(b.estado, "pendiente");
+    assertEquals(b.estado, "abierto");
   } finally {
     await cerrar();
   }
@@ -115,7 +115,7 @@ Deno.test("errores: la sesión confiable no pide código; el consumidor decide q
   const conSesion = await montar();
   try {
     const r = await conSesion.atiende["reportarError"]({ descripcion: "desde el panel" });
-    assertEquals(r.estado, "pendiente");
+    assertEquals(r.estado, "abierto");
     assertEquals(conSesion.avisos, [r.ierror]);
   } finally {
     await conSesion.cerrar();
@@ -128,14 +128,12 @@ Deno.test("errores: la sesión confiable no pide código; el consumidor decide q
   }
 });
 
-Deno.test("errores: el audio se transcribe y no se guarda; la imagen se guarda; atendido borra fila y objetos", async () => {
+Deno.test("errores: el audio se transcribe y no se guarda; la imagen se guarda; borrar borra la fila y los objetos", async () => {
   const { cliente, atiende, objetos, avisos, router, cerrar } = await montar();
   try {
     const c = cliente("4.4.4.4");
     const { ierror, token, estado } = await c["reportarError"]({ descripcion: "", ruta: "/crm", html: "<p>hola</p>", contexto: { ancho: 390 }, apporigin: "demo", codigo: CODIGO, adjuntos: 2 });
-    assertEquals(estado, "recibiendo");
-    assertEquals(avisos, []); // aún no está en la cola
-    assertEquals(await atiende["colaErrores"](), []);
+    assertEquals(estado, "abierto");
     const audio = await c["adjuntarError"](ierror, token, new Blob([new Uint8Array([1, 2])], { type: "audio/webm" }), "nota.webm");
     assertEquals([audio.texto, audio.archivo], ["dice que no guarda", null]);
     assertEquals(objetos.size, 0);
@@ -145,7 +143,7 @@ Deno.test("errores: el audio se transcribe y no se guarda; la imagen se guarda; 
     const baja = await router.fetch(new Request(imagen.archivo!.url));
     assertEquals(new Uint8Array(await baja.arrayBuffer()), new Uint8Array([3, 4, 5]));
     await assertRejects(() => c["adjuntarError"](ierror, "1.falso", new Blob(["x"], { type: "image/png" })), Error, "Token");
-    assertEquals((await c["errorListo"](ierror, token)).estado, "pendiente");
+    assertEquals((await c["errorListo"](ierror, token)).estado, "abierto");
     assertEquals(avisos, [ierror]);
 
     const cola = await atiende["colaErrores"]();
@@ -161,30 +159,30 @@ Deno.test("errores: el audio se transcribe y no se guarda; la imagen se guarda; 
     assertEquals([uno.status, dos.status].sort(), ["fulfilled", "rejected"]);
     const dueno = uno.status === "fulfilled" ? "uno" : "dos";
     assertEquals(await atiende["colaErrores"](), []);
-    await assertRejects(() => atiende["avanceError"](ierror, { agente: "intruso", texto: "x" }), Error, "no está tomado");
+    await assertRejects(() => atiende["avanceError"](ierror, { agente: "intruso", texto: "x" }), Error, "no está asignado");
     await atiende["avanceError"](ierror, { agente: dueno, texto: "Reproducido" });
     const seguimiento = await c["seguimientoError"](ierror, token);
-    assertEquals([seguimiento.estado, seguimiento.avance[0].texto], ["en_proceso", "Reproducido"]);
+    assertEquals([seguimiento.estado, seguimiento.avance.some((a: { texto: string }) => a.texto === "Reproducido")], ["asignado", true]);
 
     // atendido: DELETE en plural; se van fila y objetos
     await atiende.controllers["errores"]!.deleteList([{ ierror }]);
     assertEquals(objetos.size, 0);
-    assertEquals((await c["seguimientoError"](ierror, token)).estado, "atendido");
+    assertEquals((await c["seguimientoError"](ierror, token)).estado, "resuelto");
   } finally {
     await cerrar();
   }
 });
 
-Deno.test("errores: soltar devuelve a la cola con la nota en la bitácora", async () => {
+Deno.test("errores: soltar devuelve a la cola (abierto) con la nota en la bitácora", async () => {
   const { atiende, cerrar } = await montar();
   try {
     const { ierror } = await atiende["reportarError"]({ descripcion: "no se pudo" });
     await atiende["tomarError"](ierror, { agente: "uno" });
     await atiende["soltarError"](ierror, { agente: "uno", texto: "falta contexto" });
     const [fila] = await atiende["colaErrores"]();
-    assertEquals(fila.estado, "pendiente");
+    assertEquals(fila.estado, "abierto");
     const detalle = await atiende["detalleError"](ierror);
-    assert(detalle.avance[0].texto.includes("falta contexto"));
+    assert(detalle.avance.some((a: { texto: string }) => a.texto.includes("falta contexto")));
   } finally {
     await cerrar();
   }

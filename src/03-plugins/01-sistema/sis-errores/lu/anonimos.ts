@@ -12,10 +12,10 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import { firmarHmac, timingSafeEqual } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
-import { type ErroresConfig, type EstadoAbuso, type EstadosAbuso, type LlaveDelDia, type RechazoAnonimo, MS_DIA, MS_HORA, MS_MINUTO, MS_SEMANA } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/schemas.ts";
+import { type ErroresConfig, type EstadoAbuso, type EstadosAbuso, type LlaveDelDia, type RechazoAnonimo, MS_DIA, MS_HORA, MS_MINUTO, MS_SEMANA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 
 /** El día (UTC) de un momento: `yyyy-mm-dd`. */
-export function diaDe(ms: number): string {
+function diaUtc(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
@@ -26,12 +26,12 @@ export async function llaveDe(secret: string, dia: string): Promise<string> {
 
 /** Las llaves válidas en un momento: la de hoy y la de ayer (la gracia pasada la medianoche). */
 export async function llavesDe(secret: string, ahora: number): Promise<string[]> {
-  return [await llaveDe(secret, diaDe(ahora)), await llaveDe(secret, diaDe(ahora - MS_DIA))];
+  return [await llaveDe(secret, diaUtc(ahora)), await llaveDe(secret, diaUtc(ahora - MS_DIA))];
 }
 
 /** La llave de hoy con su día y cuándo vence (medianoche UTC). */
 export async function llaveDelDiaDe(secret: string, ahora: number): Promise<LlaveDelDia> {
-  const dia = diaDe(ahora);
+  const dia = diaUtc(ahora);
   return { llave: await llaveDe(secret, dia), dia, expira: new Date(Date.parse(`${dia}T00:00:00Z`) + MS_DIA).toISOString() };
 }
 

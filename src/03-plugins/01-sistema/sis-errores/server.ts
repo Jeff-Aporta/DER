@@ -1,17 +1,15 @@
 /**
- * Plugin de errores (server). Solo define datos y rutas: lo externo llega por enlaces del consumidor. `services.enlaces` (quién es
- * confiable, IP real, qué hacer al recibir un reporte), `archivos` y `penalizaciones` (los otros plugins) y `llm` (controller de
- * proveedor: decide qué pasa con cada adjunto), más `ipDe` (IP real según el host). Cada uno se busca en `services` y luego en el singleton `servicios`.
+ * Plugin de errores (server). Es el CABLEADO: las rutas, los hooks, el middleware global y el MCP. La lógica vive en `lu/`.
  *
- * Aquí vive el AUTORREPORTE (los controllers capturan las excepciones no controladas y las registran como `tipo: "sistema"`,
- * deduplicadas por `huella` y con el número de repeticiones) y el SISTEMA DE TRIGGERS (`cfg.triggers`: los eventos `creado`,
- * `listo`, `umbral` y `medianoche`; un trigger que falla nunca rompe el reporte).
+ * Lo externo llega por enlaces del consumidor. `services.enlaces` (quién es confiable, IP real, qué hacer al recibir un
+ * reporte), `archivos` y `penalizaciones` (los otros plugins) y `llm` (controller de proveedor: decide qué pasa con cada
+ * adjunto), más `ipDe` (IP real según el host). Cada uno se busca en `services` y luego en el singleton `servicios`.
  *
- * Aquí NO hay lógica: la lógica vive en `lu/` (el contexto del fallo, la huella, los triggers, la puerta de los anónimos y el
- * autoreporte); este fichero CABLEA (los handlers de las rutas, los hooks, el MCP y los verbos).
+ * El MIDDLEWARE GLOBAL (`onFallo`): toda ruta que devuelva 5xx o lance una excepción deja su error en la tabla, con la
+ * causa, el stack, la ruta, el método y la sesión; la `huella` deduplica y `repeticiones` cuenta.
  *
  * ```ts
- * const errores = createServer(erroresServer, { db, cfg: { secret: "env:JWT_SECRET", codigo: "env:ERRORES_CODIGO", app: "crm", triggers: [dshTrigger({ umbral: 5, tipos: ["sistema", "reportado"], comando: "dsh-trigger", carpeta: "…/mi-app" })] }, services: { archivos, penalizaciones: multas, enlaces } });
+ * const errores = createServer(erroresServer, { db, cfg: { secret: "env:JWT_SECRET", codigo: "env:ERRORES_CODIGO", app: "crm" }, services: { archivos, penalizaciones: multas, enlaces } });
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
@@ -20,6 +18,7 @@
 import { sql } from "kysely";
 import { HttpError, Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { sanea } from "@Jeff-Aporta/DER/src/00-common/saneo.ts";
+import type { FalloMiddleware } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { MEGA } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
@@ -29,14 +28,14 @@ import { firmarHmac, verificarHmac } from "@Jeff-Aporta/DER/src/03-plugins/00-co
 import type { ProveedorLlm } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/servicios.ts";
 import { ctrl, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { erroresPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/index.ts";
-import { avisaA, avisaSolicitud, bitacora, clavesDe, controladorErrores, disparaUmbral, dispararTriggers, exigeFila, filaPorHuella, huellaDeError, llaveDelDiaDe, llavesDe, llaveValida, purgarAtendidos, puertaAnonima, registraFallo, tituloDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/lu/index.ts";
-import { type AdjuntoResultado, type ColaOperaciones, type CtxTrigger, type DetalleError, type EnlacesErrores, type ErrorReporte, type ErroresConfig, type EstadoAbuso, type EventoTrigger, type FalloRegistrable, type LineaAvance, type ReporteCreado, type SeguimientoError, AMBITO_ERRORES, MAX_BITACORA, MAX_FILAS_COLA, MS_MINUTO, ZAvanceInput, ZErroresConfig, ZReportarInput, ZTomarInput, ZTomarLoteInput } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/schemas.ts";
+import { erroresPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
+import { avisaA, avisaSolicitud, bitacora, clavesDe, conLinea, cambioApertura, cambioAsignacion, cambioAvance, cambioResolucion, controladorErrores, disparaUmbral, dispararTriggers, exigeFila, falloDeRuta, filtrosColaDe, huellaDeError, llaveDelDiaDe, llavesDe, llaveValida, purgarResueltos, puertaAnonima, registraFallo, registraReporte, resumenErroresDe, tituloDe, whereColaDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/index.ts";
+import { type AdjuntoResultado, type ColaOperaciones, type CtxTrigger, type DatosReporte, type DetalleError, type EnlacesErrores, type ErrorReporte, type ErroresConfig, type EstadoAbuso, type EventoTrigger, type FalloRegistrable, type LineaAvance, type ReporteCreado, type ResumenErrores, type SeguimientoError, AMBITO_ERRORES, MAX_BITACORA, MAX_FILAS_COLA, MS_MINUTO, ZAsignarInput, ZAvanceInput, ZErroresConfig, ZReportarInput, ZTomarInput, ZTomarLoteInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 import type { Veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/lu/on-error.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/lu/purga.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/on-error.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/purga.ts";
 
 /** Plugin dueño del controller, para los hooks. */
 const plugins = new WeakMap<object, ServerPlugin>();
@@ -48,29 +47,29 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
   mcp: {
     entidades: ["errores"],
     acciones: ["listar", "ver", "crear", "editar", "borrar"],
-    procedimientos: ["reportarError", "colaErrores", "detalleError", "tomarError", "tomarLoteErrores", "avanceError", "soltarError", "atendidoError", "seguimientoError", "errorListo", "solicitarSolucion", "llaveReportes"],
+    procedimientos: ["reportarError", "colaErrores", "vigilanteErrores", "detalleError", "tomarError", "tomarLoteErrores", "asignarError", "avanceError", "soltarError", "resolverError", "abrirError", "seguimientoError", "errorListo", "solicitarSolucion", "llaveReportes"],
   },
   entities: {
     errores: {
       hooks: {
-        /** Un error borrado (atendido) se lleva sus archivos. */
+        /** Un error borrado (resuelto) se lleva sus archivos. */
         async afterDelete(this: ServerController<any>, fila: ErrorReporte) {
           const p = plugins.get(this);
           if (!p) return;
           await p["olvidaArchivos"]([Number(fila.ierror)]);
         },
-        /** Igual en el borrado en plural (`DELETE errores`), la forma normal de cerrar lo atendido. */
+        /** Igual en el borrado en plural (`DELETE errores`), la forma normal de cerrar lo resuelto. */
         async afterDeleteList(this: ServerController<any>, filas: ErrorReporte[]) {
           const p = plugins.get(this);
           if (!p) return;
           await p["olvidaArchivos"](filas.map((f) => Number(f.ierror)));
         },
       },
-      indexes: [{ columns: ["estado", "fhcre"], name: "ix_ops_errores_estado" }],
+      indexes: [{ columns: ["estado", "fhcre"], name: "ix_sis_errores_estado" }],
       paths: {
         reportarError: {
-          /** Reporte de sesión confiable o con código válido. El HTML se recorta al máximo configurado. */
-          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ReporteCreado | Response> {
+          /** Reporte de sesión confiable o con código válido (o la llave del día). El HTML se recorta al máximo configurado. */
+          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ReporteCreado> {
             const input = validado(ZReportarInput, i.body);
             const cfg = this.cfg as ErroresConfig;
             const enlaces = (servicioDe<EnlacesErrores>(this, "enlaces") ?? {}) as EnlacesErrores;
@@ -80,58 +79,37 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
               const rechazo = input.llave !== undefined || !cfg.codigo ? await this["exigeAnonimo"](input.llave, i.request) : await this["exigeCodigo"](input.codigo, i.request);
               if (rechazo) return rechazo;
             }
-            const conAdjuntos = (input.adjuntos ?? 0) > 0;
-            const tabla = this["tabla"];
-            const tipo = input.tipo ?? "reportado";
+            const tipo = input.tipo ?? "manual";
             const contexto = input.contexto ?? {};
+            const stack = typeof contexto["stack"] === "string" ? contexto["stack"] : undefined;
             // Un fallo del sistema se deduplica por huella: si es el mismo, cuenta la repetición en vez de multiplicar filas.
-            if (tipo === "sistema") {
-              const huella = await huellaDeError(String(contexto["controller"] ?? ""), input.descripcion, String(contexto["stack"] ?? ""));
-              const previa = await filaPorHuella(tabla, huella);
-              if (previa) {
-                await this["cuentaRepeticion"](Number(previa.ierror));
-                return { ierror: Number(previa.ierror), estado: previa.estado, token: await this["firmaToken"](Number(previa.ierror)) };
-              }
-              const fila = await tabla.post({
-                ...selloAlta(confiable ? ctx : { ...ctx, session: null }, { apporigin: input.apporigin, pagina: input.ruta, ip: ipReal(this, i.request) }),
-                titulo: tituloDe(input.titulo, input.descripcion, input.ruta),
-                descripcion: input.descripcion || null,
-                tipo,
-                severidad: input.severidad ?? null,
-                estado: conAdjuntos ? "recibiendo" : "pendiente",
-                ruta: input.ruta ?? null,
-                url: input.url ?? null,
-                html: input.html?.slice(0, cfg.maxHtmlKb * 1024) ?? null,
-                contexto: sanea(contexto),
-                huella,
-                repeticiones: 1,
-                avance: [],
-              }, ctx);
-              const ierror = Number(fila.ierror);
-              if (!conAdjuntos) await avisaA(enlaces, fila, ctx);
-              await this["dispararTriggers"]("creado", { error: fila, app: fila.apporigin ?? undefined });
-              await this["disparaUmbral"]();
-              return { ierror, estado: fila.estado, token: await this["firmaToken"](ierror) };
-            }
-            const fila = await tabla.post({
-              ...selloAlta(confiable ? ctx : { ...ctx, session: null }, { apporigin: input.apporigin, pagina: input.ruta, ip: ipReal(this, i.request) }),
+            const huella = tipo === "sistema" ? await huellaDeError(String(contexto["controller"] ?? ""), `${input.ruta ?? ""}|${input.descripcion}`, stack) : null;
+            const datos: DatosReporte = {
               titulo: tituloDe(input.titulo, input.descripcion, input.ruta),
               descripcion: input.descripcion || null,
               tipo,
+              categoria: input.categoria ?? null,
               severidad: input.severidad ?? null,
-              estado: conAdjuntos ? "recibiendo" : "pendiente",
               ruta: input.ruta ?? null,
               url: input.url ?? null,
               html: input.html?.slice(0, cfg.maxHtmlKb * 1024) ?? null,
-              contexto: sanea(contexto),
-              repeticiones: 0,
-              avance: [],
-            }, ctx);
-            const ierror = Number(fila.ierror);
-            if (!conAdjuntos) await avisaA(enlaces, fila, ctx);
-            await this["dispararTriggers"]("creado", { error: fila, app: fila.apporigin ?? undefined });
-            await this["disparaUmbral"]();
-            return { ierror, estado: fila.estado, token: await this["firmaToken"](ierror) };
+              contexto: sanea(contexto) as Record<string, unknown>,
+              huella,
+              repeticiones: 1,
+            };
+            const sello = selloAlta(confiable ? ctx : { ...ctx, session: null }, { apporigin: input.apporigin, pagina: input.ruta, ip: ipReal(this, i.request) });
+            const r = await registraReporte({
+              tabla: this["tabla"],
+              enVuelo: this.state["enVuelo"] as Map<string, Promise<ErrorReporte | null>>,
+              cuentaRepeticion: (ierror) => this["cuentaRepeticion"](ierror),
+              disparaTriggers: (evento, extra) => this["dispararTriggers"](evento, extra),
+              disparaUmbral: () => this["disparaUmbral"](),
+              datos,
+              sello,
+            });
+            await avisaA(enlaces, r.fila, ctx);
+            const ierror = Number(r.fila.ierror);
+            return { ierror, estado: r.fila.estado, token: await this["firmaToken"](ierror) };
           },
         },
         adjuntarError: {
@@ -169,41 +147,43 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
           },
         },
         errorListo: {
-          /** Todo subido: entra a la cola y se avisa al consumidor. */
+          /** Todo subido: el reporte entra en la cola y se avisa al consumidor. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ReporteCreado> {
             await this["exigeToken"](i);
             const ierror = Number(i.params["ierror"]);
             const tabla = this["tabla"];
-            let fila = await exigeFila(tabla, ierror, { ...ctx, include: {} });
-            if (fila.estado === "recibiendo") {
-              fila = await tabla.put({ ierror, estado: "pendiente", ...selloCambio() }, ctx);
-              await avisaA((servicioDe<EnlacesErrores>(this, "enlaces") ?? {}) as EnlacesErrores, fila, ctx);
-            }
+            const fila = await exigeFila(tabla, ierror, { ...ctx, include: {} });
             await this["dispararTriggers"]("listo", { error: fila, app: fila.apporigin ?? undefined });
             await this["disparaUmbral"]();
             return { ierror, estado: fila.estado, token: i.request.headers.get("x-reporte-token") ?? "" };
           },
         },
         seguimientoError: {
-          /** Estado y bitácora; sin fila, ya se atendió. */
+          /** Estado y bitácora; sin fila, ya se resolvió. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<SeguimientoError> {
             await this["exigeToken"](i);
             const fila = await this["tabla"].get({ ierror: Number(i.params["ierror"]) }, { ...ctx, include: {} });
-            return fila ? { estado: fila.estado, avance: bitacora(fila.avance) } : { estado: "atendido", avance: [] };
+            return fila ? { estado: fila.estado, avance: bitacora(fila.avance) } : { estado: "resuelto", avance: [] };
           },
         },
         colaErrores: {
-          /** Lo tomable: pendientes, recibiendo que se quedaron a medias y tomas vencidas. Con `?todos=1`: todo lo que sigue abierto (la pila de medianoche). */
+          /** Lo tomable: lo que está `abierto` (con filtros: `estado`, `tipo`, `categoria`, `severidad`, `asignado_a`). Con `?todos=1`: todo lo que sigue abierto. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte[]> {
-            const cfg = this.cfg as ErroresConfig;
-            const crud = ctrl(this, "errores");
-            const ahora = Date.now();
             const todos = i.query.get("todos") === "1";
+            const filtros = filtrosColaDe(i.query);
+            const crud = ctrl(this, "errores");
             const columnas = Object.keys(crud.entity.meta.columns).filter((c) => c !== "html");
-            const where = todos
-              ? { estado: { ne: "atendido" } }
-              : { $or: [{ estado: "pendiente" }, { estado: "recibiendo", fhcre: { lt: new Date(ahora - cfg.recibiendoMin * MS_MINUTO) } }, { estado: "en_proceso", ftoma: { lt: new Date(ahora - cfg.tomaMin * MS_MINUTO) } }] };
+            const where = todos ? { ...whereColaDe(filtros), estado: { ne: "resuelto" } } : whereColaDe({ ...filtros, estado: filtros.estado ?? "abierto" });
             return await this["tabla"].query({ select: columnas, where, orderBy: "fhcre", pageSize: MAX_FILAS_COLA }, { ...ctx, include: {} });
+          },
+        },
+        vigilanteErrores: {
+          /** Lo que mira el vigilante: el resumen con los contadores y la lista de lo que hay que atender. */
+          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<{ resumen: ResumenErrores; errores: ErrorReporte[] }> {
+            const filtros = filtrosColaDe(i.query);
+            const where = Object.keys(filtros).length ? whereColaDe(filtros) : { estado: { ne: "resuelto" } };
+            const errores = await this["tabla"].query({ where, orderBy: "fhcre", pageSize: filtros.limite ?? MAX_FILAS_COLA }, { ...ctx, include: {} });
+            return { resumen: resumenErroresDe(errores), errores };
           },
         },
         detalleError: {
@@ -229,25 +209,25 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
             if (!enlaces.esAuditor || !(await enlaces.esAuditor(ctx))) throw new HttpError(403, "Solo el rol auditor puede solicitar la solución");
             const ierror = Number(i.params["ierror"]);
             const fila = await exigeFila(this["tabla"], ierror, { ...ctx, include: {} });
-            if (fila.estado === "atendido") throw new HttpError(409, `El error ${ierror} ya está atendido`);
+            if (fila.estado === "resuelto") throw new HttpError(409, `El error ${ierror} ya está resuelto`);
             const nueva = await this["tabla"].put({ ierror, solicitud: new Date(), solicitado_por: String(ctx.session?.id ?? ""), ...selloCambio() }, ctx);
             await avisaSolicitud(enlaces, nueva, ctx);
             return nueva;
           },
         },
-        atendidoError: {
-          /** Marca `atendido` (solo quien lo tiene tomado). Sigue en la tabla hasta la purga programada. */
+        asignarError: {
+          /** Asigna el error a un humano o a un agente: pasa a `asignado` y lo deja en la bitácora. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte> {
-            const { agente, texto } = validado(ZAvanceInput, i.body);
+            const input = validado(ZAsignarInput, i.body);
             const ierror = Number(i.params["ierror"]);
             const fila = await exigeFila(this["tabla"], ierror, { ...ctx, include: {} });
-            if (fila.estado !== "en_proceso" || fila.atendido_por !== agente) throw new HttpError(409, `El error ${ierror} no está tomado por ${agente}`);
-            const linea: LineaAvance = { fh: new Date().toISOString(), agente, texto: `Atendido: ${texto}` };
-            return await this["tabla"].put({ ierror, estado: "atendido", atendido: true, avance: [...bitacora(fila.avance), linea].slice(-MAX_BITACORA), ...selloCambio() }, ctx);
+            if (fila.estado === "resuelto") throw new HttpError(409, `El error ${ierror} ya está resuelto`);
+            const cambio = cambioAsignacion(fila, input.asignado_a, input.tipo, input.texto, ctx.session?.id);
+            return await this["tabla"].put({ ierror, ...cambio.cambios, ...selloCambio() }, ctx);
           },
         },
         tomarError: {
-          /** UPDATE condicional: entre dos agentes solo uno afecta la fila; una toma vencida se puede retomar. */
+          /** UPDATE condicional: entre dos agentes sólo uno afecta la fila; una asignación vencida se puede retomar. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte> {
             const { agente } = validado(ZTomarInput, i.body);
             const cfg = this.cfg as ErroresConfig;
@@ -256,12 +236,14 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
             const ahora = Date.now();
             const col = (f: string) => crud.col(null, f);
             const fecha = (campo: string, ms: number) => crud.toDb(campo, new Date(ms));
-            const r = await sql`update ${sql.table(crud.table)} set ${col("estado")} = ${"en_proceso"}, ${col("atendido_por")} = ${agente}, ${col("ftoma")} = ${fecha("ftoma", ahora)}, ${col("fhmod")} = ${fecha("fhmod", ahora)} where ${col("ierror")} = ${ierror} and (${col("estado")} = ${"pendiente"} or (${col("estado")} = ${"recibiendo"} and ${col("fhcre")} < ${fecha("fhcre", ahora - cfg.recibiendoMin * MS_MINUTO)}) or (${col("estado")} = ${"en_proceso"} and ${col("ftoma")} < ${fecha("ftoma", ahora - cfg.tomaMin * MS_MINUTO)}))`.execute(crud.db.kysely);
+            const r = await sql`update ${sql.table(crud.table)} set ${col("estado")} = ${"asignado"}, ${col("asignado_a")} = ${agente}, ${col("asignado_tipo")} = ${"agente"}, ${col("fasignado")} = ${fecha("fasignado", ahora)}, ${col("fhmod")} = ${fecha("fhmod", ahora)} where ${col("ierror")} = ${ierror} and (${col("estado")} = ${"abierto"} or (${col("estado")} = ${"asignado"} and ${col("fasignado")} < ${fecha("fasignado", ahora - cfg.tomaMin * MS_MINUTO)}))`.execute(crud.db.kysely);
             if (Number(r.numAffectedRows ?? 0) === 0) {
               const fila = await exigeFila(this["tabla"], ierror, { ...ctx, include: {} });
-              throw new HttpError(409, `El error ${ierror} ya lo atiende ${fila.atendido_por ?? "otro agente"}`);
+              throw new HttpError(409, `El error ${ierror} ya lo atiende ${fila.asignado_a ?? "otro agente"}`);
             }
-            return await exigeFila(this["tabla"], ierror, { ...ctx, include: {} });
+            const fila = await exigeFila(this["tabla"], ierror, { ...ctx, include: {} });
+            const linea: LineaAvance = { fh: new Date().toISOString(), agente, texto: `Tomado por ${agente}` };
+            return await this["tabla"].put({ ierror, avance: conLinea(fila, linea), ...selloCambio() }, ctx);
           },
         },
         tomarLoteErrores: {
@@ -270,39 +252,61 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
             const { agente, tipos, limite } = validado(ZTomarLoteInput, i.body);
             const crud = ctrl(this, "errores");
             const ahora = Date.now();
-            const where = { estado: "pendiente", ...(tipos && tipos.length ? { tipo: { in: tipos } } : {}) };
+            const where = { estado: "abierto", ...(tipos && tipos.length ? { tipo: { in: tipos } } : {}) };
             const candidatos = await this["tabla"].query({ where, orderBy: "fhcre", pageSize: limite ?? 100 }, { ...ctx, include: {} });
             const col = (f: string) => crud.col(null, f);
             const fecha = (campo: string, ms: number) => crud.toDb(campo, new Date(ms));
             const tomados: ErrorReporte[] = [];
             for (const c of candidatos) {
               const ierror = Number(c.ierror);
-              const r = await sql`update ${sql.table(crud.table)} set ${col("estado")} = ${"en_proceso"}, ${col("atendido_por")} = ${agente}, ${col("ftoma")} = ${fecha("ftoma", ahora)}, ${col("fhmod")} = ${fecha("fhmod", ahora)} where ${col("ierror")} = ${ierror} and ${col("estado")} = ${"pendiente"}`.execute(crud.db.kysely);
-              if (Number(r.numAffectedRows ?? 0) > 0) tomados.push({ ...c, estado: "en_proceso", atendido_por: agente, ftoma: new Date(ahora) });
+              const r = await sql`update ${sql.table(crud.table)} set ${col("estado")} = ${"asignado"}, ${col("asignado_a")} = ${agente}, ${col("asignado_tipo")} = ${"agente"}, ${col("fasignado")} = ${fecha("fasignado", ahora)}, ${col("fhmod")} = ${fecha("fhmod", ahora)} where ${col("ierror")} = ${ierror} and ${col("estado")} = ${"abierto"}`.execute(crud.db.kysely);
+              if (Number(r.numAffectedRows ?? 0) > 0) tomados.push({ ...c, estado: "asignado", asignado_a: agente, asignado_tipo: "agente", fasignado: new Date(ahora) });
             }
             return tomados;
           },
         },
         avanceError: {
-          /** Bitácora + latido: renueva la toma. Solo quien la tiene. */
+          /** Bitácora + latido: renueva la asignación. Sólo quien la tiene. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte> {
             const { agente, texto } = validado(ZAvanceInput, i.body);
             const ierror = Number(i.params["ierror"]);
             const fila = await exigeFila(this["tabla"], ierror, { ...ctx, include: {} });
-            if (fila.estado !== "en_proceso" || fila.atendido_por !== agente) throw new HttpError(409, `El error ${ierror} no está tomado por ${agente}`);
-            const linea: LineaAvance = { fh: new Date().toISOString(), agente, texto };
-            return await this["tabla"].put({ ierror, avance: [...bitacora(fila.avance), linea].slice(-MAX_BITACORA), ftoma: new Date(), ...selloCambio() }, ctx);
+            if (fila.estado !== "asignado" || fila.asignado_a !== agente) throw new HttpError(409, `El error ${ierror} no está asignado a ${agente}`);
+            const cambio = cambioAvance(fila, texto, agente);
+            return await this["tabla"].put({ ierror, ...cambio.cambios, fasignado: new Date(), ...selloCambio() }, ctx);
           },
         },
         soltarError: {
-          /** Vuelve a `pendiente` con la nota. Solo quien la tiene. */
+          /** Vuelve a `abierto` con la nota. Sólo quien lo tiene. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte> {
             const { agente, texto } = validado(ZAvanceInput, i.body);
             const ierror = Number(i.params["ierror"]);
             const fila = await exigeFila(this["tabla"], ierror, { ...ctx, include: {} });
-            if (fila.estado !== "en_proceso" || fila.atendido_por !== agente) throw new HttpError(409, `El error ${ierror} no está tomado por ${agente}`);
-            const linea: LineaAvance = { fh: new Date().toISOString(), agente, texto: `Soltado: ${texto}` };
-            return await this["tabla"].put({ ierror, estado: "pendiente", atendido_por: null, ftoma: null, avance: [...bitacora(fila.avance), linea].slice(-MAX_BITACORA), ...selloCambio() }, ctx);
+            if (fila.estado !== "asignado" || fila.asignado_a !== agente) throw new HttpError(409, `El error ${ierror} no está asignado a ${agente}`);
+            const cambio = cambioApertura(fila, `Soltado: ${texto}`, agente);
+            return await this["tabla"].put({ ierror, ...cambio.cambios, ...selloCambio() }, ctx);
+          },
+        },
+        resolverError: {
+          /** Resuelve el error: pasa a `resuelto` y deja la nota en la bitácora. */
+          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte> {
+            const { agente, texto } = validado(ZAvanceInput, i.body);
+            const ierror = Number(i.params["ierror"]);
+            const fila = await exigeFila(this["tabla"], ierror, { ...ctx, include: {} });
+            if (fila.estado === "resuelto") throw new HttpError(409, `El error ${ierror} ya está resuelto`);
+            if (fila.estado === "asignado" && fila.asignado_a !== agente) throw new HttpError(409, `El error ${ierror} no está asignado a ${agente}`);
+            const cambio = cambioResolucion(fila, texto, agente);
+            return await this["tabla"].put({ ierror, ...cambio.cambios, ...selloCambio() }, ctx);
+          },
+        },
+        abrirError: {
+          /** Reabre el error: vuelve a `abierto` con la nota en la bitácora. */
+          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte> {
+            const { agente, texto } = validado(ZAvanceInput, i.body);
+            const ierror = Number(i.params["ierror"]);
+            const fila = await exigeFila(this["tabla"], ierror, { ...ctx, include: {} });
+            const cambio = cambioApertura(fila, texto, agente);
+            return await this["tabla"].put({ ierror, ...cambio.cambios, ...selloCambio() }, ctx);
           },
         },
       },
@@ -363,7 +367,7 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
       const ahora = Date.now();
       const col = (f: string) => crud.col(null, f);
       const fecha = (campo: string, ms: number) => crud.toDb(campo, new Date(ms));
-      const r = await sql`update ${sql.table(crud.table)} set ${col("repeticiones")} = ${col("repeticiones")} + 1, ${col("fhmod")} = ${fecha("fhmod", ahora)} where ${col("ierror")} = ${ierror} and ${col("estado")} <> ${"atendido"}`.execute(crud.db.kysely);
+      const r = await sql`update ${sql.table(crud.table)} set ${col("repeticiones")} = ${col("repeticiones")} + 1, ${col("fhmod")} = ${fecha("fhmod", ahora)} where ${col("ierror")} = ${ierror} and ${col("estado")} <> ${"resuelto"}`.execute(crud.db.kysely);
       if (!Number(r.numAffectedRows ?? 0)) return false;
       try {
         const fila = await tabla.get({ ierror });
@@ -375,34 +379,34 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
     };
     /** Las operaciones sobre la cola que necesitan los triggers (las da el server). */
     this["cola"] = (): ColaOperaciones => ({
-      /** Los pendientes de los tipos indicados, los más viejos primero. */
+      /** Los abiertos de los tipos indicados, los más viejos primero. */
       async pendientes(tipos: string[]): Promise<ErrorReporte[]> {
-        const where = { estado: "pendiente", ...(tipos.length ? { tipo: { in: tipos } } : {}) };
+        const where = { estado: "abierto", ...(tipos.length ? { tipo: { in: tipos } } : {}) };
         return await tabla.query({ where, orderBy: "fhcre", pageSize: MAX_FILAS_COLA });
       },
       /** Toma ATÓMICA de un lote: de cada error sólo uno gana (UPDATE condicional). */
       async tomar({ agente, tipos, limite }): Promise<ErrorReporte[]> {
         const ahora = Date.now();
-        const where = { estado: "pendiente", ...(tipos.length ? { tipo: { in: tipos } } : {}) };
+        const where = { estado: "abierto", ...(tipos.length ? { tipo: { in: tipos } } : {}) };
         const candidatos = await tabla.query({ where, orderBy: "fhcre", pageSize: limite });
         const col = (f: string) => crud.col(null, f);
         const fecha = (campo: string, ms: number) => crud.toDb(campo, new Date(ms));
         const tomados: ErrorReporte[] = [];
         for (const c of candidatos) {
           const ierror = Number(c.ierror);
-          const r = await sql`update ${sql.table(crud.table)} set ${col("estado")} = ${"en_proceso"}, ${col("atendido_por")} = ${agente}, ${col("ftoma")} = ${fecha("ftoma", ahora)}, ${col("fhmod")} = ${fecha("fhmod", ahora)} where ${col("ierror")} = ${ierror} and ${col("estado")} = ${"pendiente"}`.execute(crud.db.kysely);
-          if (Number(r.numAffectedRows ?? 0) > 0) tomados.push({ ...c, estado: "en_proceso", atendido_por: agente, ftoma: new Date(ahora) });
+          const r = await sql`update ${sql.table(crud.table)} set ${col("estado")} = ${"asignado"}, ${col("asignado_a")} = ${agente}, ${col("asignado_tipo")} = ${"agente"}, ${col("fasignado")} = ${fecha("fasignado", ahora)}, ${col("fhmod")} = ${fecha("fhmod", ahora)} where ${col("ierror")} = ${ierror} and ${col("estado")} = ${"abierto"}`.execute(crud.db.kysely);
+          if (Number(r.numAffectedRows ?? 0) > 0) tomados.push({ ...c, estado: "asignado", asignado_a: agente, fasignado: new Date(ahora) });
         }
         return tomados;
       },
-      /** Suelta el lote: vuelve a `pendiente` con la nota en la bitácora. */
+      /** Suelta el lote: vuelve a `abierto` con la nota en la bitácora. */
       async soltar({ agente, ids, nota }): Promise<void> {
         for (const ierror of ids) {
           const fila = await tabla.get({ ierror });
           if (!fila) continue;
-          if (fila.estado !== "en_proceso" || fila.atendido_por !== agente) continue;
+          if (fila.estado !== "asignado" || fila.asignado_a !== agente) continue;
           const linea: LineaAvance = { fh: new Date().toISOString(), agente, texto: `Soltado: ${nota}` };
-          await tabla.put({ ierror, estado: "pendiente", atendido_por: null, ftoma: null, avance: [...bitacora(fila.avance), linea].slice(-MAX_BITACORA), ...selloCambio() });
+          await tabla.put({ ierror, estado: "abierto", asignado_a: null, asignado_tipo: null, fasignado: null, avance: [...bitacora(fila.avance), linea].slice(-MAX_BITACORA), ...selloCambio() });
         }
       },
     });
@@ -410,7 +414,7 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
     this["dispararTriggers"] = async (evento: EventoTrigger, extra: Partial<CtxTrigger> = {}): Promise<number> => {
       return await dispararTriggers(cfg, this["cola"](), evento, extra);
     };
-    /** Dispara el evento `umbral` si los pendientes de `sistema`/`reportado` llegan al umbral del `cfg`. */
+    /** Dispara el evento `umbral` si los pendientes de `sistema`/`manual` llegan al umbral del `cfg`. */
     this["disparaUmbral"] = async (): Promise<void> => {
       await disparaUmbral(cfg, this["cola"]());
     };
@@ -429,9 +433,9 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
         fallo,
       });
     };
-    /** Borra los errores `atendido` (y sus archivos); es lo que corre la tarea programada de medianoche. */
-    this["purgaAtendidos"] = async (): Promise<number> => {
-      return await purgarAtendidos(this);
+    /** Borra los errores `resuelto` (y sus archivos); es lo que corre la tarea programada de medianoche. */
+    this["purgaResueltos"] = async (): Promise<number> => {
+      return await purgarResueltos(this);
     };
     /** Borra los archivos de los errores eliminados. */
     this["olvidaArchivos"] = async (ids: number[]): Promise<void> => {
@@ -439,8 +443,15 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
       if (archivos && ids.length) await archivos["olvidarDe"](AMBITO_ERRORES, ids);
     };
     this["tareas"] = () => [
-      { nombre: "errores:purgar-atendidos", cron: cfg.purgaAtendidosCron, handler: () => this["purgaAtendidos"]() },
+      { nombre: "errores:purgar-resueltos", cron: cfg.purgaResueltosCron, handler: () => this["purgaResueltos"]() },
       { nombre: "errores:medianoche", cron: cfg.medianocheCron, handler: () => this["dispararTriggers"]("medianoche") },
     ];
+  },
+  /** El MIDDLEWARE GLOBAL: toda ruta que falle (5xx o excepción) deja su error en la tabla. */
+  async onFallo(this: ServerPlugin, fallo: FalloMiddleware): Promise<void> {
+    const cfg = this.cfg as ErroresConfig;
+    const registrable = falloDeRuta(cfg, fallo);
+    if (!registrable) return;
+    await this["registrarFallo"](registrable);
   },
 }) as ServerPluginDef;

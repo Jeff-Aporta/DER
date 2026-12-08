@@ -2,13 +2,15 @@
  * Plugin de tiquetes (tks): EL tiquete transversal de DER. Un solo concepto para el trabajo que resuelve una persona
  * y para el trabajo que pide un negocio:
  *
+ *   ops_tks_flujos   (iempresa flujo, nombre descripcion, pasos, bactivo, fhcre, fhact)
  *   ops_tks_tipos    (iempresa tipo, nombre descripcion, estados cierran, campos bactivo, fhcre, fhact)
- *   ops_tks          (id iempresa, tipo estado, titulo contenido, jtodo datos, prioridad fcha, fchaFin bfinalizado, fhcre fhact, bactivo iusuario, iusuarioAsignado jasignados, ichat, iexterno)
- *   ops_tks_eventos  (id iempresa, itk clase, estadoAnterior estado, iusuario texto, datos, fhcre)
+ *   ops_tks          (id iempresa, tipo estado, flujo paso fhsla, titulo contenido, jtodo datos, prioridad fcha, fchaFin bfinalizado, fhcre fhact, bactivo iusuario, iusuarioAsignado jasignados, ichat, iexterno)
+ *   ops_tks_eventos  (id iempresa, itk clase, estadoAnterior estado, iusuario texto, datos, adjuntos, fhcre)
  *
  * El CRUD lo da el core (`POST tk`, `GET tk/{id}`, `PUT tk/{id}`, `DELETE tk/{id}`, `GET tks`, `GET tks?q=`); el plugin
- * solo anade los PROCEDIMIENTOS: el tablero de lo que ve la sesion, el catalogo de tipos, el historial, la asignacion,
- * la adopcion, el cambio de estado, el comentario, la consulta por conversacion y la clasificacion de reportes.
+ * solo anade los PROCEDIMIENTOS: el tablero de lo que ve la sesion, el catalogo de tipos, los FLUJOS (la maquina de
+ * estados que declara la app: los pasos, el SLA y la asignacion), el historial, la asignacion, la adopcion, el cambio de
+ * estado, el comentario, la consulta por conversacion y la clasificacion de reportes.
  *
  * ```ts
  * const tks = createClient(tksPlugin, { baseUrl: "/api", headers: auth.headers });
@@ -21,11 +23,12 @@
  */
 import { administrable, exposed, listar, mayus, nonNullable, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type ChatTks, type Clasificacion, type ClasificarInput, type ComentarInput, type EstadoInput, type EventoTk, type ListaFiltros, type PaginaTks, type Tk, type TipoTkFila, type TipoTkInput, ZAsignar, ZClasificar, ZComentar, ZEstado, ZTipoCatalogoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import { type ChatTks, type Clasificacion, type ClasificarInput, type ComentarInput, type EstadoInput, type EventoTk, type FlujoFila, type FlujoInput, type ListaFiltros, type PaginaTks, type Tk, type TransicionInput, type TipoTkFila, type TipoTkInput, type VencidoTk, ZAsignar, ZClasificar, ZComentar, ZEstado, ZFlujoCatalogoTk, ZTransicion, ZTipoCatalogoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 import { limpiarFiltros } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/normas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/clasificacion.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/flujos.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/normas.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/tablero.ts";
 
@@ -51,6 +54,9 @@ export const tksPlugin: PluginDef = {
           iempresa: { type: "string", length: 40, listar },
           tipo: { type: "string", length: 40, nonNullable, default: "GENERAL", listar },
           estado: { type: "string", length: 40, nonNullable, default: "POR_HACER", listar },
+          flujo: { type: "string", length: 40, listar },
+          paso: { type: "string", length: 40, listar },
+          fhsla: { type: "datetime", listar },
           titulo: { type: "string", length: 300, listar },
           contenido: { type: "text" },
           jtodo: { type: "json" },
@@ -69,6 +75,27 @@ export const tksPlugin: PluginDef = {
           iexterno: { type: "string", length: 200, listar },
           qtotalmensajes: { type: "int", virtual },
           qcalificacion: { type: "float", virtual },
+        },
+      },
+    },
+    flujos: {
+      name: "@name.flujo",
+      singular: "@singular/flujo",
+      plural: "@plural/flujos",
+      table: "ops_tks_flujos",
+      exposed: false,
+      administrable: false,
+      security,
+      schema: {
+        columns: {
+          iempresa: { type: "string", pk, length: 40, listar },
+          flujo: { type: "string", pk, length: 40, listar },
+          nombre: { type: "string", length: 160, nonNullable, listar },
+          descripcion: { type: "text" },
+          pasos: { type: "json" },
+          bactivo: { type: "bool", default: true, listar },
+          fhcre: { type: "datetime", listar },
+          fhact: { type: "datetime" },
         },
       },
     },
@@ -114,6 +141,7 @@ export const tksPlugin: PluginDef = {
           iusuario: { type: "string", length: 120 },
           texto: { type: "text" },
           datos: { type: "json" },
+          adjuntos: { type: "json" },
           fhcre: { type: "datetime", nonNullable, listar },
         },
       },
@@ -154,6 +182,56 @@ export const tksPlugin: PluginDef = {
         /** `PUT tks/catalogo/{tipo}`: define o cambia un tipo de la empresa sin tocar codigo. */
         tipo(this: ClientPlugin, tipo: string, input: TipoTkInput): Promise<TipoTkFila> {
           return this.call<TipoTkFila>("tipo", input, { tipo });
+        },
+      },
+    },
+    flujos: {
+      method: "GET",
+      path: "tks/flujos",
+      security: "protected",
+      returns: "json",
+      ops: {
+        /** `GET tks/flujos`: los flujos de la empresa con sus pasos (la maquina de estados que declaro la app). */
+        flujos(this: ClientPlugin): Promise<FlujoFila[]> {
+          return this.call<FlujoFila[]>("flujos");
+        },
+      },
+    },
+    flujo: {
+      method: "PUT",
+      path: "tks/flujos/{flujo}",
+      security: "protected",
+      zod: ZFlujoCatalogoTk,
+      returns: "json",
+      ops: {
+        /** `PUT tks/flujos/{flujo}`: define o cambia un flujo (los pasos, en orden) sin tocar codigo. */
+        flujo(this: ClientPlugin, flujo: string, input: FlujoInput): Promise<FlujoFila> {
+          return this.call<FlujoFila>("flujo", input, { flujo });
+        },
+      },
+    },
+    transicion: {
+      method: "POST",
+      path: "@tk/transicion",
+      security: "protected",
+      zod: ZTransicion,
+      returns: "json",
+      ops: {
+        /** `POST tks/{id}/transicion`: avanza el tiquete al paso siguiente de su flujo (la transicion la valida el flujo). */
+        transicion(this: ClientPlugin, id: string, input: TransicionInput): Promise<Tk> {
+          return this.call<Tk>("transicion", input, { id });
+        },
+      },
+    },
+    vencidos: {
+      method: "GET",
+      path: "tks/vencidos",
+      security: "protected",
+      returns: "json",
+      ops: {
+        /** `GET tks/vencidos`: los tiquetes que han pasado el SLA de su paso. */
+        vencidos(this: ClientPlugin): Promise<VencidoTk[]> {
+          return this.call<VencidoTk[]>("vencidos");
         },
       },
     },

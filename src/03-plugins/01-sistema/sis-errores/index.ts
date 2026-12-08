@@ -1,14 +1,14 @@
 /**
- * Plugin de errores: el JSON TRANSVERSAL. Reportes de error de cualquier app, atendidos por agentes:
+ * Plugin de errores: el JSON TRANSVERSAL. El SISTEMA GENÉRICO DE ERRORES de cualquier app, atendido por personas o agentes:
  *
- *   errores (ierror, titulo, descripcion, transcripcion, tipo, severidad, estado, ruta, url, html, contexto, huella, repeticiones, atendido_por, ftoma, avance, + auditoría)
+ *   errores (ierror, titulo, descripcion, transcripcion, tipo, categoria, severidad, estado, ruta, url, html, contexto, huella, repeticiones, asignado_a, asignado_tipo, fasignado, resuelto_por, fhresuelto, avance, + auditoría)
+ *
+ * De dónde viene: `sistema` (el middleware global capturó un 5xx o una excepción de cualquier ruta), `cliente` (la UI/UX
+ * o el comportamiento de la app en el navegador), `manual` (una persona lo reportó) o `test`.
+ * Su ciclo de vida: `abierto` → `asignado` (a un humano o a un agente) → `resuelto`.
  *
  * Quien reporta: `reportarError` → `adjuntarError` por archivo → `errorListo`, y lo sigue con `seguimientoError`.
- * Quien atiende: `colaErrores` → `tomarError` (solo uno gana) → `avanceError`… → `DELETE errores` con los atendidos (o `soltarError`).
- *
- * El `tipo` dice de dónde viene el error: `sistema` (lo capturó un controller), `reportado` (una persona) o `test`.
- * Los de `sistema` se deduplican por `huella` (hash de controller + mensaje + primera línea propia del stack) y se cuentan
- * en `repeticiones`.
+ * Quien atiende: `colaErrores` → `tomarError` (solo uno gana) o `asignarError` → `avanceError`… → `resolverError`.
  *
  * ```ts
  * const errores = createClient(erroresPlugin, { baseUrl: "/api", headers: auth.headers });
@@ -23,14 +23,19 @@
 import { administrable, autoincrement, exposed, nonNullable, pk, pks, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { COLUMNAS_AUDITORIA } from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
-import { conToken } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/lu/contexto.ts";
-import { type AdjuntoResultado, type AvanceInput, type DetalleError, type ErrorReporte, type LlaveDelDia, type ReporteCreado, type ReportarInput, type SeguimientoError, type TomarInput, type TomarLoteInput, ZAvanceInput, ZReportarInput, ZTomarInput, ZTomarLoteInput } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/schemas.ts";
+import { conToken } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/contexto.ts";
+import { type AdjuntoResultado, type AsignarErrorInput, type AvanceInput, type DetalleError, type ErrorReporte, type FiltrosCola, type LlaveDelDia, type ReporteCreado, type ReportarInput, type ResumenErrores, type SeguimientoError, type TomarInput, type TomarLoteInput, ZAsignarInput, ZAvanceInput, ZReportarInput, ZTomarInput, ZTomarLoteInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/lu/contexto.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/lu/triggers.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/contexto.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/consulta.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/estado.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/middleware.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/registro.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/tabla.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/triggers.ts";
 
-/** JSON transversal de errores: la entidad (CRUD para administrar; `DELETE errores` borra los atendidos) y sus paths. */
+/** JSON transversal de errores: la entidad (CRUD para administrar) y sus paths. */
 export const erroresPlugin: PluginDef = {
   name: "errores",
   singular: "error",
@@ -40,7 +45,7 @@ export const erroresPlugin: PluginDef = {
       name: "@name.error",
       singular: "@singular",
       plural: "@plural",
-      table: "ops_errores",
+      table: "sis_errores",
       exposed,
       administrable,
       security,
@@ -50,19 +55,22 @@ export const erroresPlugin: PluginDef = {
           titulo: { type: "string", length: 200, nonNullable },
           descripcion: { type: "text" },
           transcripcion: { type: "text" },
-          tipo: { type: "string", length: 12, nonNullable, default: "reportado" },
+          tipo: { type: "string", length: 12, nonNullable, default: "manual" },
+          categoria: { type: "string", length: 20 },
           severidad: { type: "string", length: 10 },
-          estado: { type: "string", length: 12, nonNullable, default: "pendiente" },
+          estado: { type: "string", length: 12, nonNullable, default: "abierto" },
           ruta: { type: "string", length: 1000 },
           url: { type: "string", length: 2000 },
           html: { type: "text" },
           contexto: { type: "json" },
           huella: { type: "string", length: 64 },
           repeticiones: { type: "int", nonNullable, default: 0 },
-          atendido_por: { type: "string", length: 120 },
-          ftoma: { type: "datetime" },
+          asignado_a: { type: "string", length: 120 },
+          asignado_tipo: { type: "string", length: 10 },
+          fasignado: { type: "datetime" },
+          resuelto_por: { type: "string", length: 120 },
+          fhresuelto: { type: "datetime" },
           avance: { type: "json" },
-          atendido: { type: "bool", default: false },
           solicitud: { type: "datetime" },
           solicitado_por: { type: "string", length: 120 },
           ...COLUMNAS_AUDITORIA,
@@ -77,7 +85,7 @@ export const erroresPlugin: PluginDef = {
           zod: ZReportarInput,
           returns: "json",
           ops: {
-            /** `POST errores/reportar`: con sesión confiable pasa directo; sin ella exige `codigo` y aplica penalizaciones. */
+            /** `POST errores/reportar`: con sesión confiable pasa directo; sin ella exige `codigo` o la llave del día. */
             reportarError(this: ClientPlugin, input: ReportarInput): Promise<ReporteCreado> {
               return this.call<ReporteCreado>("reportarError", input);
             },
@@ -134,13 +142,26 @@ export const erroresPlugin: PluginDef = {
           security,
           returns: "json",
           ops: {
-            /** `GET errores/cola`: lo que se puede tomar ahora, los más viejos primero (sin el HTML). */
-            colaErrores(this: ClientPlugin): Promise<ErrorReporte[]> {
-              return this.call<ErrorReporte[]>("colaErrores");
+            /** `GET errores/cola`: lo que se puede atender ahora (filtros: `estado`, `tipo`, `categoria`, `severidad`, `asignado_a`). */
+            colaErrores(this: ClientPlugin, filtros?: FiltrosCola): Promise<ErrorReporte[]> {
+              return this.call<ErrorReporte[]>("colaErrores", filtros);
             },
             /** `GET errores/cola?todos=1`: TODO lo que sigue abierto (no sólo lo tomable): lo usa la pila de medianoche. */
             colaErroresTodos(this: ClientPlugin): Promise<ErrorReporte[]> {
-              return this.call<ErrorReporte[]>("colaErrores", { todos: "1" });
+              return this.call<ErrorReporte[]>("colaErrores", undefined, { todos: "1" });
+            },
+          },
+        },
+        vigilanteErrores: {
+          method: "GET",
+          path: "vigilante",
+          prefix: "plural",
+          security,
+          returns: "json",
+          ops: {
+            /** `GET errores/vigilante`: el resumen con los contadores y la lista de lo que hay que atender. */
+            vigilanteErrores(this: ClientPlugin, filtros?: FiltrosCola): Promise<{ resumen: ResumenErrores; errores: ErrorReporte[] }> {
+              return this.call<{ resumen: ResumenErrores; errores: ErrorReporte[] }>("vigilanteErrores", filtros);
             },
           },
         },
@@ -185,18 +206,18 @@ export const erroresPlugin: PluginDef = {
             },
           },
         },
-        atendidoError: {
+        asignarError: {
           method: "POST",
-          path: "atendido",
+          path: "asignar",
           prefix: "singular",
           pks,
           security,
-          zod: ZAvanceInput,
+          zod: ZAsignarInput,
           returns: "json",
           ops: {
-            /** `POST error/{id}/atendido`: lo marca atendido (columna `atendido`); la purga programada lo borra a medianoche. */
-            atendidoError(this: ClientPlugin, ierror: number, input: AvanceInput): Promise<ErrorReporte> {
-              return this.call<ErrorReporte>("atendidoError", input, { ierror: String(ierror) });
+            /** `POST error/{id}/asignar`: se lo asigna a un humano o a un agente (pasa a `asignado`). */
+            asignarError(this: ClientPlugin, ierror: number, input: AsignarErrorInput): Promise<ErrorReporte> {
+              return this.call<ErrorReporte>("asignarError", input, { ierror: String(ierror) });
             },
           },
         },
@@ -209,7 +230,7 @@ export const erroresPlugin: PluginDef = {
           zod: ZTomarInput,
           returns: "json",
           ops: {
-            /** `POST error/{id}/tomar`: lo marca `en_proceso` de forma atómica; si otro agente lo tiene responde 409. */
+            /** `POST error/{id}/tomar`: lo marca `asignado` a ese agente de forma atómica; si otro lo tiene responde 409. */
             tomarError(this: ClientPlugin, ierror: number, input: TomarInput): Promise<ErrorReporte> {
               return this.call<ErrorReporte>("tomarError", input, { ierror: String(ierror) });
             },
@@ -223,7 +244,7 @@ export const erroresPlugin: PluginDef = {
           zod: ZTomarLoteInput,
           returns: "json",
           ops: {
-            /** `POST errores/tomar-lote`: toma ATÓMICA un lote de errores pendientes de los tipos indicados (de cada error sólo uno gana). */
+            /** `POST errores/tomar-lote`: toma ATÓMICA un lote de errores abiertos de los tipos indicados (de cada error sólo uno gana). */
             tomarLoteErrores(this: ClientPlugin, input: TomarLoteInput): Promise<ErrorReporte[]> {
               return this.call<ErrorReporte[]>("tomarLoteErrores", input);
             },
@@ -238,7 +259,7 @@ export const erroresPlugin: PluginDef = {
           zod: ZAvanceInput,
           returns: "json",
           ops: {
-            /** `POST error/{id}/avance`: agrega a la bitácora y renueva la toma (latido del agente). */
+            /** `POST error/{id}/avance`: agrega a la bitácora y renueva la asignación (latido del agente). */
             avanceError(this: ClientPlugin, ierror: number, input: AvanceInput): Promise<ErrorReporte> {
               return this.call<ErrorReporte>("avanceError", input, { ierror: String(ierror) });
             },
@@ -253,9 +274,39 @@ export const erroresPlugin: PluginDef = {
           zod: ZAvanceInput,
           returns: "json",
           ops: {
-            /** `POST error/{id}/soltar`: no se pudo resolver; vuelve a `pendiente` con la nota en la bitácora. */
+            /** `POST error/{id}/soltar`: no se pudo resolver; vuelve a `abierto` con la nota en la bitácora. */
             soltarError(this: ClientPlugin, ierror: number, input: AvanceInput): Promise<ErrorReporte> {
               return this.call<ErrorReporte>("soltarError", input, { ierror: String(ierror) });
+            },
+          },
+        },
+        resolverError: {
+          method: "POST",
+          path: "resolver",
+          prefix: "singular",
+          pks,
+          security,
+          zod: ZAvanceInput,
+          returns: "json",
+          ops: {
+            /** `POST error/{id}/resolver`: lo resuelve (pasa a `resuelto`) y deja la nota en la bitácora. */
+            resolverError(this: ClientPlugin, ierror: number, input: AvanceInput): Promise<ErrorReporte> {
+              return this.call<ErrorReporte>("resolverError", input, { ierror: String(ierror) });
+            },
+          },
+        },
+        abrirError: {
+          method: "POST",
+          path: "abrir",
+          prefix: "singular",
+          pks,
+          security,
+          zod: ZAvanceInput,
+          returns: "json",
+          ops: {
+            /** `POST error/{id}/abrir`: lo reabre (vuelve a `abierto`) con la nota en la bitácora. */
+            abrirError(this: ClientPlugin, ierror: number, input: AvanceInput): Promise<ErrorReporte> {
+              return this.call<ErrorReporte>("abrirError", input, { ierror: String(ierror) });
             },
           },
         },

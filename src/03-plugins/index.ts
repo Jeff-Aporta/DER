@@ -11,9 +11,9 @@
  * | `id-` | identidad y acceso | `id-identity` (usuarios, sesiones, JWT), `id-permisos` (RBAC: roles, acciones, matriz), `id-roles` (roles globales y por app) |
  * | `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
  * | `pag-` | pagos | `pag-pagos` |
- * | `ops-` | operación y soporte | `ops-tks` (tiquetes), `ops-errores`, `ops-reportes`, `ops-penalizaciones` |
+ * | `ops-` | operación y soporte | `ops-tks` (tiquetes y máquina de estados), `ops-penalizaciones` |
  * | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag` |
- * | `sis-` | sistema | `sis-apps`, `sis-mcp`, `sis-voz`, `sis-vistas`, `sis-websocket` |
+ * | `sis-` | sistema | `sis-apps`, `sis-errores`, `sis-mcp`, `sis-voz`, `sis-vistas`, `sis-websocket` |
  *
  * El contrato (el que sirve `GET contratos`) y el WebSocket viven en el CORE (`src/02-controllers/contratos`).
  *
@@ -39,8 +39,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificacione
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/server.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/server.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-reportes/server.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/server.ts";

@@ -12,61 +12,53 @@
    "nodes": [
     {
      "id": "i",
-     "label": "Reporte",
-     "shape": "stadium"
+     "label": "Error",
+     "shape": "stadium",
+     "desc": "Del middleware, del cliente o de una persona."
     },
     {
-     "id": "rec",
-     "label": "recibiendo",
-     "desc": "Faltan adjuntos."
+     "id": "ab",
+     "label": "abierto",
+     "desc": "En la cola: nadie lo atiende todavía."
     },
     {
-     "id": "pen",
-     "label": "pendiente",
-     "desc": "En la cola."
+     "id": "as",
+     "label": "asignado",
+     "desc": "Un humano o un agente lo tiene."
     },
     {
-     "id": "pro",
-     "label": "en_proceso",
-     "desc": "Un agente lo tiene tomado."
-    },
-    {
-     "id": "f",
-     "label": "Atendido (fila borrada)",
-     "shape": "stadium"
+     "id": "re",
+     "label": "resuelto",
+     "desc": "Resuelto (y con sus pruebas en verde)."
     }
    ],
    "edges": [
     {
      "from": "i",
-     "to": "rec",
-     "label": "con adjuntos"
+     "to": "ab",
+     "label": "se reporta"
     },
     {
-     "from": "i",
-     "to": "pen",
-     "label": "sin adjuntos"
+     "from": "ab",
+     "to": "as",
+     "label": "asignar o tomar"
     },
     {
-     "from": "rec",
-     "to": "pen",
-     "label": "listo o vencido"
+     "from": "as",
+     "to": "re",
+     "label": "resolver"
     },
     {
-     "from": "pen",
-     "to": "pro",
-     "label": "tomar"
-    },
-    {
-     "from": "pro",
-     "to": "pen",
-     "label": "soltar o toma vencida",
+     "from": "as",
+     "to": "ab",
+     "label": "soltar",
      "kind": "dashed"
     },
     {
-     "from": "pro",
-     "to": "f",
-     "label": "DELETE errores"
+     "from": "re",
+     "to": "ab",
+     "label": "abrir (reabre)",
+     "kind": "dashed"
     }
    ]
   }

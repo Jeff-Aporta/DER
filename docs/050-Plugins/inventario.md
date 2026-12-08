@@ -36,8 +36,8 @@ verbos, quién lo consume y qué se consolidó o se fue a una app.
 | `com-` | `com-atencion` | atención omnicanal (WhatsApp/Telegram): canales, clientes, chats, borradores, calificación | 7 (`com_atencion_*`) | las apps con atención |
 | `pag-` | `pag-pagos` | los intentos de pago (transferencia, tarjeta, efectivo) y sus eventos | `intentos` (`pag_intentos`), `eventos` (`pag_eventos`) | las apps que cobran |
 | `ops-` | `ops-tks` | **EL** tiquete: tablero + tiquete de negocio, catálogo por empresa e historial | `tks` (`ops_tks`), `tipos` (`ops_tks_tipos`), `eventos` (`ops_tks_eventos`) | todos |
-| `ops-` | `ops-errores` | la bandeja de fallos que atiende un agente (anónimo o con sesión) | `errores` (`ops_errores`) | todos |
-| `ops-` | `ops-reportes` | las observaciones de auditoría sobre cualquier entidad | `reportes` (`ops_reportes`) | todos |
+| `sis-` | `sis-errores` | el sistema de errores: el middleware global, los reportes y su ciclo de vida | `errores` (`sis_errores`) | todos |
+| `ops-` | `ops-tks` | el tiquete transversal: el tablero, los tipos y la máquina de estados (los flujos, con SLA y asignación) | `tks` (`ops_tks`) | todos |
 | `ops-` | `ops-penalizaciones` | los vectores de intentos fallidos (por IP y global) | `penalizaciones` (`ops_penalizaciones`) | todos |
 | `dat-` | `dat-archivos` | carpetas y archivos con URL firmada (el almacén lo pone el consumidor) | `carpetas` (`dat_carpetas`), `archivos` (`dat_archivos`) | todos |
 | `dat-` | `dat-embeddings` | la caché de embeddings, la búsqueda y el perfil del usuario | 5 (`dat_embeddings_*`) | las apps con IA |
@@ -121,7 +121,7 @@ Lo que **no** es transversal sale de `03-plugins` y vive en el repo de la app. C
 | `whatsapp` | **whatsapp-bot** / perfil `dsh-chat-assistant` | el gateway de la Cloud API: apps, números, contactos, conversaciones, mensajes (por `wamid`), eventos y la ventana de 24 h |
 
 **Lo que se queda en DER** (lo que esas apps siguen usando): `id-identity`, `id-permisos`, `com-mensajes`,
-`com-reacciones`, `com-calificaciones`, `com-notificaciones`, `pag-pagos`, `ops-tks`, `ops-errores`, `ops-reportes`,
+`com-reacciones`, `com-calificaciones`, `com-notificaciones`, `pag-pagos`, `ops-tks`, `sis-errores`,
 `ops-penalizaciones`, `dat-archivos`, `dat-cdn`, `dat-cuturl`, `dat-rag`, `sis-apps`.
 
 ## La frontera: qué es transversal y qué es de la app

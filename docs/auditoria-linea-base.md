@@ -122,8 +122,8 @@ Detalle línea a línea: `deno task auditar -- --json`.
 | `src/03-plugins/04-datos/dat-embeddings/server.ts` | 1 |
 | `src/03-plugins/04-datos/dat-rag/index.ts` | 1 |
 | `src/03-plugins/04-datos/dat-rag/server.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-errores/index.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-errores/server.ts` | 1 |
+| `src/03-plugins/01-sistema/sis-errores/index.ts` | 1 |
+| `src/03-plugins/01-sistema/sis-errores/server.ts` | 1 |
 | `src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts` | 1 |
 | `src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/server.ts` | 1 |
 | `src/03-plugins/05-operacion-y-pagos/ops-reportes/index.ts` | 1 |

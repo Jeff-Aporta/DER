@@ -18,11 +18,11 @@
       "alto": 412
     },
     "ciclo-error": {
-      "huella": "36258a447beffe5f0a6b97d8dc253a5b32cbe17a5f44da628aeb3725d4dbd540",
+      "huella": "6f10e99bdc0421a78df9ec66eb83d1c06ab50c76495fe8cb15767373a18655e7",
       "svg": "../ciclo-error.svg",
       "png": null,
-      "fecha": "2026-11-04T00:59:21.924Z",
-      "ancho": 1580,
+      "fecha": "2026-12-08T15:11:50.350Z",
+      "ancho": 1228,
       "alto": 76
     },
     "der-permisos": {
@@ -50,12 +50,12 @@
       "alto": 560
     },
     "er-reportes": {
-      "huella": "aa58970fe6f262a5214535b9bec302dcc15f88d9167f19393126b9368b14db73",
+      "huella": "00de48d64d2c72726165e91d2708b63f90597382634678bfeae76035c9ac8c9a",
       "svg": "../er-reportes.svg",
       "png": null,
-      "fecha": "2026-12-08T07:40:24.867Z",
+      "fecha": "2026-12-08T15:11:54.235Z",
       "ancho": 673,
-      "alto": 952
+      "alto": 1008
     },
     "er-seguridad": {
       "huella": "0e0415064997c4a545270bc482ec92e59171f112fb5c07fc6b461732aac8c390",

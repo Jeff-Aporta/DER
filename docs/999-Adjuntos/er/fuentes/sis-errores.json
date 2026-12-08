@@ -1,5 +1,5 @@
 {
- "slug": "ops-errores",
+ "slug": "sis-errores",
  "module": "DER",
  "tag": "iswd-er-diagram",
  "script": "view/vistas/components/iswd-er-diagram.min.mjs",
@@ -37,6 +37,10 @@
        "type": "varchar(12)"
       },
       {
+       "name": "categoria",
+       "type": "varchar(20)"
+      },
+      {
        "name": "severidad",
        "type": "varchar(10)"
       },
@@ -69,20 +73,28 @@
        "type": "int"
       },
       {
-       "name": "atendido_por",
+       "name": "asignado_a",
        "type": "varchar(120)"
       },
       {
-       "name": "ftoma",
+       "name": "asignado_tipo",
+       "type": "varchar(10)"
+      },
+      {
+       "name": "fasignado",
+       "type": "datetime"
+      },
+      {
+       "name": "resuelto_por",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "fhresuelto",
        "type": "datetime"
       },
       {
        "name": "avance",
        "type": "json"
-      },
-      {
-       "name": "atendido",
-       "type": "bool"
       },
       {
        "name": "solicitud",

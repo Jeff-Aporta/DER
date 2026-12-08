@@ -1076,7 +1076,7 @@
     },
     {
      "id": "pagos.intento",
-     "name": "pagos_intento",
+     "name": "pagos/intento",
      "attributes": [
       {
        "name": "ipago",
@@ -1163,7 +1163,7 @@
     },
     {
      "id": "pagos.evento",
-     "name": "pagos_evento",
+     "name": "pagos/evento",
      "attributes": [
       {
        "name": "id",
@@ -1408,6 +1408,10 @@
        "type": "varchar(12)"
       },
       {
+       "name": "categoria",
+       "type": "varchar(20)"
+      },
+      {
        "name": "severidad",
        "type": "varchar(10)"
       },
@@ -1440,20 +1444,28 @@
        "type": "int"
       },
       {
-       "name": "atendido_por",
+       "name": "asignado_a",
        "type": "varchar(120)"
       },
       {
-       "name": "ftoma",
+       "name": "asignado_tipo",
+       "type": "varchar(10)"
+      },
+      {
+       "name": "fasignado",
+       "type": "datetime"
+      },
+      {
+       "name": "resuelto_por",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "fhresuelto",
        "type": "datetime"
       },
       {
        "name": "avance",
        "type": "json"
-      },
-      {
-       "name": "atendido",
-       "type": "bool"
       },
       {
        "name": "solicitud",
@@ -1491,7 +1503,7 @@
     },
     {
      "id": "reportes.reporte",
-     "name": "reportes_reporte",
+     "name": "reportes/reporte",
      "attributes": [
       {
        "name": "id",
@@ -2207,8 +2219,8 @@
      "hue": 63
     },
     {
-     "id": "g_ops_errores",
-     "name": "operación y soporte",
+     "id": "g_sis_errores",
+     "name": "sistema",
      "hue": 110
     },
     {

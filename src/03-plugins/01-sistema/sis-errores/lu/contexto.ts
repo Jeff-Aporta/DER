@@ -12,7 +12,7 @@
 import { sanea } from "@Jeff-Aporta/DER/src/00-common/saneo.ts";
 import type { ClientFail, ClientPlugin } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { BaseCtx } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { EnlacesErrores, ErrorReporte, FalloRegistrable, LineaAvance } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-errores/schemas.ts";
+import type { EnlacesErrores, ErrorReporte, FalloRegistrable, LineaAvance, ReporteCliente } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 
 /** Una variable del entorno (Deno o Node); sin permiso de entorno, `null`. */
 function entornoGet(nombre: string): string | undefined {
@@ -93,6 +93,7 @@ export function contextoFallo(fallo: FalloRegistrable): Record<string, unknown> 
     origen: "server",
     metodo: fallo.metodo,
     status: fallo.status,
+    causa: fallo.causa ?? null,
     controller: fallo.controller ?? null,
     schema: fallo.schema ?? null,
     stack: fallo.stack ?? null,
@@ -158,6 +159,35 @@ export function reportarFallosCon(errores: ClientPlugin, opts: { apporigin?: str
         });
       } catch { /* reportar un fallo nunca causa otro */ }
     })();
+  };
+}
+
+/**
+ * El helper del CLIENTE para reportar un fallo de UI/UX o de comportamiento: entra en la tabla como `tipo: "cliente"`
+ * con su categoría (`ui`, `ux` o `comportamiento`). Sin sesión pide la llave pública del día. Nunca lanza.
+ *
+ * ```ts
+ * const errores = createClient(erroresPlugin, { baseUrl: "/api", headers: auth.headers });
+ * await reportarCliente(errores, { apporigin: "crm" })({ titulo: "El botón no guarda", categoria: "ui", descripcion: "…" });
+ * ```
+ */
+export function reportarCliente(errores: ClientPlugin, opts: { apporigin?: string } = {}): (reporte: ReporteCliente) => Promise<void> {
+  return async (reporte) => {
+    try {
+      const llave = errores.token ? undefined : (await errores["llaveReportes"]()).llave;
+      await errores["reportarError"]({
+        titulo: reporte.titulo,
+        descripcion: reporte.descripcion ?? "",
+        severidad: reporte.severidad ?? "media",
+        tipo: "cliente",
+        categoria: reporte.categoria ?? "ui",
+        ...(reporte.ruta ? { ruta: reporte.ruta } : {}),
+        ...(reporte.url ? { url: reporte.url } : {}),
+        contexto: { origen: "client", version: versionDe(), nodo: nodoDe(), usuario: usuarioDe(errores.token), ...(reporte.contexto ?? {}) },
+        ...(opts.apporigin ? { apporigin: opts.apporigin } : {}),
+        ...(llave ? { llave } : {}),
+      });
+    } catch { /* reportar un fallo nunca causa otro */ }
   };
 }
 

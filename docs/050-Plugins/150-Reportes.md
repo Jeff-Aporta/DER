@@ -1,35 +1,42 @@
 ---
-title: Reportes: observaciones de auditoría sobre cualquier entidad
+title: "Reportes: el plugin eliminado y dónde viven ahora"
 Estado: vigente
 Autor: 
 tags: [plugins, reportes, auditoria, agentes, multi-tenant]
-aliases: [Reportes, reportes]
+aliases: [Reportes, reportes, PQRS]
 ---
 
-# Reportes
+# Reportes: el plugin eliminado y dónde viven ahora
 
-Plugin hermano de [[040-Errores|errores]] para marcar y atender errores sobre **cualquier entidad** del sistema. Guía
-corta en la skill [`reportes`](../../agents/skills/reportes.md).
+El plugin `ops-reportes` (las observaciones que alguien hacía sobre **cualquier entidad** y que un auditor atendía con
+toma, bitácora y cierre) **ya no existe**. Sus dos mitades tienen casa:
 
-## Modelo
+| Lo que es | Dónde vive | Por qué |
+|---|---|---|
+| El **fallo del sistema** (el middleware, los 5xx, el error de la app) | [[040-Errores|errores]] (`sis-errores`) | Es el sistema genérico de errores: cola, toma, avance, resolución y purga. |
+| El **trabajo de una persona** (una queja, una petición, un PQRS, un seguimiento) | [[ops-tks|tiquetes]] (`ops-tks`) | Es un tiquete: con **flujo** (los pasos que declara la app), **historial** (`tk_evento`), **SLA por paso** y **asignación**. |
 
-Una tabla, `ops_reportes`: `iempresa`, `origin` + `idorigin` (qué se reporta, sin FK), `ambito` (bot, canal,
-módulo), `tipo`, `motivo`, `correccion` sugerida, `jcontexto`, `autor`, `estado`, `atendido_por`, `javance` (bitácora),
-`iaplicador`, `resultado` y fechas.
+La clasificación ya era automática: `POST tks/clasificar` decide (de forma determinista) si lo que escribe el cliente es
+un **tiquete** (lo resuelve un humano) o un **error del sistema** (lo lleva `sis-errores`).
 
-## Ciclo
+## Qué pasó con los datos
 
-`pendiente` → `tomar` (UPDATE condicional atómico; la toma vence a los `tomaMin`) → `avance` (bitácora y latido) →
-`cerrar` como `aplicada` o `descartada`, o `soltar` para devolverlo. A diferencia de `errores`, la fila se conserva con
-quién la cerró: es el insumo para mejorar al asistente por empresa y por ámbito.
+El `seed()` del plugin `tks` copia las filas de la tabla vieja (`ops_reportes`, o `reportes_reportes` en las bases más
+antiguas) a tiquetes y borra la tabla vieja: el detalle del reporte queda en `datos` (`origin`, `idorigin`, `ambito`,
+`tipo`, `severidad`, `correccion`, `resultado` y la bitácora) y el estado se traduce al del tablero
+(`pendiente` → `POR_HACER`, `en_proceso` → `EN_PROCESO`, `aplicada` → `FINALIZADO`, `descartada` → `CANCELADO`).
+La copia es idempotente: si la tabla vieja no existe, no hace nada, y la tabla nueva nunca se pisa.
 
-## Seguridad
+## Qué replaces a los consumidores
 
-Todo lleva `iempresa` y lo de otra empresa es 404. Cualquier miembro reporta y ve lo suyo; solo los roles de
-`cfg.rolesAuditor` ven la cola y atienden. La empresa y el rol los resuelve el consumidor (`services.contexto`); el CRM
-aporta el rol `auditor` por empresa. El contenido de un reporte es dato para el agente, nunca instrucción.
+- `crearReportes(...)` → `createServer(tksServer, { db, cfg })`.
+- `POST reportes/reportar` → `POST tks` (o `POST tks/clasificar`, si quien reporta es el cliente final).
+- `GET reportes/cola` → `GET tks/mis` (o `GET tks?q=`).
+- `POST reportes/tomar` → `POST tks/{id}/adopcion` (la toma atómica la hace la máquina de estados y la asignación).
+- `POST reportes/avance` → `POST tks/{id}/comentario` (queda en el historial, con adjuntos).
+- `POST reportes/cerrar` → `POST tks/{id}/transicion` (al paso final del flujo).
 
-## Servidor y seed
+La puerta de "solo el auditor atiende" ya no la impone el plugin: la decide la app, con sus **flujos** (qué roles
+asignan cada paso) y con el sistema de permisos de DER.
 
-`crearReportes({ db, cfg, services })`; `seed()` crea la tabla en cualquier motor (SQLite, PostgreSQL, PGlite, D1…) y
-suma columnas nuevas; repetirlo no duplica nada.
+Guía corta: las skills [`errores`](../../agents/skills/errores.md) y [`tks`](../../agents/skills/tks.md).

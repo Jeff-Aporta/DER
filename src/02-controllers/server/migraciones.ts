@@ -43,6 +43,7 @@ export const RENOMBRES_TABLA: readonly RenombreTabla[] = [
   { de: "apps_apps", a: "sis_apps" },
   { de: "penalizaciones", a: "ops_penalizaciones" },
   { de: "errores", a: "ops_errores" },
+  { de: "ops_errores", a: "sis_errores" },
   { de: "reportes_reportes", a: "ops_reportes" },
   { de: "pagos_intentos", a: "pag_intentos" },
   { de: "pagos_eventos", a: "pag_eventos" },

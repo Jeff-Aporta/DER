@@ -1,16 +1,16 @@
 ---
-title: Reportes · plugin de DER
-tags: [plugin, ops-reportes, der]
-aliases: [ops-reportes, reportes]
+title: Errores · plugin de DER
+tags: [plugin, sis-errores, der]
+aliases: [sis-errores, errores]
 ---
 
-# Reportes
+# Errores
 
-Plugin `reportes` del dominio **operación y soporte**. Su carpeta es `src/03-plugins/05-operacion-y-pagos/ops-reportes/` y sus tablas llevan el prefijo del dominio.
+Plugin `errores` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sistema/sis-errores/` y sus tablas llevan el prefijo del dominio.
 
 ## Qué es
 
-Entidades: reportes. Las rutas del CRUD las da el core; el plugin sólo añade los procedimientos que son suyos.
+Entidades: errores. Las rutas del CRUD las da el core; el plugin sólo añade los procedimientos que son suyos.
 
 ## Cuándo usarlo
 
@@ -19,18 +19,18 @@ Entidades: reportes. Las rutas del CRUD las da el core; el plugin sólo añade l
 
 ## Diagrama
 
-![[er/ops-reportes.svg]]
+![[er/sis-errores.svg]]
 
-[Diagrama entidad-relación de Reportes (SVG)](../999-Adjuntos/er/ops-reportes.svg).
+[Diagrama entidad-relación de Errores (SVG)](../999-Adjuntos/er/sis-errores.svg).
 
 ## Montar
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { reportesServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-reportes/server.ts";
+import { erroresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/server.ts";
 
-const reportes = createServer(reportesServer, { db, cfg: {} });
-const router = createRouter(ctrls, { basePath: "/api", plugins: [reportes] });
+const errores = createServer(erroresServer, { db, cfg: {} });
+const router = createRouter(ctrls, { basePath: "/api", plugins: [errores] });
 await router.seed();
 ```
 
@@ -38,19 +38,17 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `ops_reportes` | `reportes.reporte` | `reportes/reporte` | `reportes/reportes` | `id`, `iempresa`, `origin`, `idorigin`, `ambito`, `tipo`, `motivo`, `correccion`, `severidad`, `jcontexto`, `autor`, `estado`, `atendido_por`, `ftoma`, `javance`, `iaplicador`, `resultado`, `fhcre`, `fhcierre` |
+| `sis_errores` | `errores.error` | `error` | `errores` | `ierror`, `titulo`, `descripcion`, `transcripcion`, `tipo`, `categoria`, `severidad`, `estado`, `ruta`, `url`, `html`, `contexto`, `huella`, `repeticiones`, `asignado_a`, `asignado_tipo`, `fasignado`, `resuelto_por`, `fhresuelto`, `avance`, `solicitud`, `solicitado_por`, `propietario_tipo`, `propietario`, `apporigin`, `iporigin`, `fhcre`, `fhmod` |
 
 ## Rutas
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| POST | `/reportes/reportar` | `reportar` |
-| GET | `/reportes/cola` | `cola` |
-| GET | `/reportes/de` | `de` |
-| POST | `/reportes/tomar` | `tomar` |
-| POST | `/reportes/avance` | `avance` |
-| POST | `/reportes/soltar` | `soltar` |
-| POST | `/reportes/cerrar` | `cerrar` |
+| GET | /errores | listar (y `?q=` para consultar) |
+| GET | /error/:pk | leer |
+| POST | /error | crear |
+| PUT | /error/:pk | cambiar |
+| DELETE | /error/:pk | borrar |
 
 ## Configuración
 
@@ -70,9 +68,9 @@ Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MIS
 // import map del consumidor (el SHA es fijo: no hay alias)
 // "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { reportesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-reportes/index.ts";
+import { erroresPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
 
-const reportes = createClient(reportesPlugin, { baseUrl: "/api", headers: auth.headers });
+const errores = createClient(erroresPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
 
 ## Pruebas

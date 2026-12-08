@@ -14,12 +14,13 @@ import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/serve
 import { existeTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ahora, ctrl, fila, idNuevo, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import type { EventoTk, FuenteTks, Tk, TipoTkFila, TksServicios } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import type { EventoTk, FlujoFila, FuenteTks, Tk, TipoTkFila, TksServicios } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 
 /** La fuente de datos de la lógica: el server la arma con sus controllers (la lógica no sabe de SQL). */
 export function fuenteTks(p: ServerPlugin): FuenteTks {
   const tks = ctrl(p, "tks");
   const tipos = ctrl(p, "tipos");
+  const flujos = ctrl(p, "flujos");
   const eventos = ctrl(p, "eventos");
   const servicios = (p.services ?? {}) as TksServicios;
   const pagina = (consulta: { pageSize?: number }): Record<string, unknown> => {
@@ -58,14 +59,29 @@ export function fuenteTks(p: ServerPlugin): FuenteTks {
       else await tipos.post(tipos.pojo(final));
       return final as TipoTkFila;
     },
+    consultarFlujos: async (consulta) => {
+      const rs = await flujos.query({ ...consulta, ...pagina(consulta) } as never);
+      return rs.map((r) => fila(r) as FlujoFila);
+    },
+    leerFlujo: async (llave) => {
+      const p2 = await flujos.get(flujos.pojo(llave), { include: {} } as never);
+      return p2 ? (fila(p2) as FlujoFila) : null;
+    },
+    guardarFlujo: async (llave, datos) => {
+      const previa = await porPk<Record<string, unknown>>(p, "flujos", llave);
+      const final: Record<string, unknown> = { ...(previa ?? {}), ...datos, ...llave };
+      if (previa) await flujos.put(flujos.pojo(final));
+      else await flujos.post(flujos.pojo(final));
+      return final as FlujoFila;
+    },
     consultarEventos: async (consulta) => {
       const rs = await eventos.query({ ...consulta, ...pagina(consulta) } as never);
       return rs.map((r) => fila(r) as EventoTk);
     },
     crearEvento: async (ev) => {
       // si la tabla del historial todavía no existe (migración en curso), no hay nada que anotar
-      if (!(await existeTabla(eventos.db.kysely, eventos.table))) return { id: "", fhcre: "", clase: ev.clase, estadoAnterior: ev.estadoAnterior ?? null, estado: ev.estado ?? null, datos: ev.datos ?? null, iempresa: ev.iempresa ?? "", itk: ev.itk, iusuario: ev.iusuario ?? null, texto: ev.texto ?? null };
-      const creado = await eventos.post(eventos.pojo({ id: idNuevo(), iempresa: ev.iempresa, itk: ev.itk, clase: ev.clase, estadoAnterior: ev.estadoAnterior ?? null, estado: ev.estado ?? null, iusuario: ev.iusuario ?? null, texto: ev.texto ?? null, datos: ev.datos ?? null, fhcre: ahora() }));
+      if (!(await existeTabla(eventos.db.kysely, eventos.table))) return { id: "", fhcre: "", clase: ev.clase, estadoAnterior: ev.estadoAnterior ?? null, estado: ev.estado ?? null, datos: ev.datos ?? null, adjuntos: ev.adjuntos ?? null, iempresa: ev.iempresa ?? "", itk: ev.itk, iusuario: ev.iusuario ?? null, texto: ev.texto ?? null };
+      const creado = await eventos.post(eventos.pojo({ id: idNuevo(), iempresa: ev.iempresa, itk: ev.itk, clase: ev.clase, estadoAnterior: ev.estadoAnterior ?? null, estado: ev.estado ?? null, iusuario: ev.iusuario ?? null, texto: ev.texto ?? null, datos: ev.datos ?? null, adjuntos: ev.adjuntos ?? null, fhcre: ahora() }));
       const evento = fila(creado) as EventoTk;
       const t = await porPk<Tk>(p, "tks", { id: ev.itk });
       if (t) await servicios.alEvento?.(evento, t);

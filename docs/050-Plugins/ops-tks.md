@@ -10,7 +10,7 @@ Plugin `tks` del dominio **operación y soporte**. Su carpeta es `src/03-plugins
 
 ## Qué es
 
-Entidades: tks, tipos, eventos. Las rutas del CRUD las da el core; el plugin sólo añade los procedimientos que son suyos.
+Entidades: tks, flujos, tipos, eventos. Las rutas del CRUD las da el core; el plugin sólo añade los procedimientos que son suyos.
 
 ## Cuándo usarlo
 
@@ -38,9 +38,10 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `ops_tks` | `tks.tk` | `tk` | `tks` | `id`, `iempresa`, `tipo`, `estado`, `titulo`, `contenido`, `jtodo`, `datos`, `prioridad`, `fcha`, `fchaFin`, `bfinalizado`, `fhcre`, `fhact`, `bactivo`, `iusuario`, `iusuarioAsignado`, `jasignados`, `ichat`, `iexterno` |
+| `ops_tks` | `tks.tk` | `tk` | `tks` | `id`, `iempresa`, `tipo`, `estado`, `flujo`, `paso`, `fhsla`, `titulo`, `contenido`, `jtodo`, `datos`, `prioridad`, `fcha`, `fchaFin`, `bfinalizado`, `fhcre`, `fhact`, `bactivo`, `iusuario`, `iusuarioAsignado`, `jasignados`, `ichat`, `iexterno` |
+| `ops_tks_flujos` | `tks.flujo` | `tks/flujo` | `tks/flujos` | `iempresa`, `flujo`, `nombre`, `descripcion`, `pasos`, `bactivo`, `fhcre`, `fhact` |
 | `ops_tks_tipos` | `tks.tipo` | `tks/tipo` | `tks/tipos` | `iempresa`, `tipo`, `nombre`, `descripcion`, `estados`, `cierran`, `campos`, `bactivo`, `fhcre`, `fhact` |
-| `ops_tks_eventos` | `tks.evento` | `tks/evento` | `tks/eventos` | `id`, `iempresa`, `itk`, `clase`, `estadoAnterior`, `estado`, `iusuario`, `texto`, `datos`, `fhcre` |
+| `ops_tks_eventos` | `tks.evento` | `tks/evento` | `tks/eventos` | `id`, `iempresa`, `itk`, `clase`, `estadoAnterior`, `estado`, `iusuario`, `texto`, `datos`, `adjuntos`, `fhcre` |
 
 ## Rutas
 
@@ -54,6 +55,10 @@ await router.seed();
 | GET | `/tks/mis` | `mis` |
 | GET | `/tks/catalogo` | `catalogo` |
 | PUT | `/tks/catalogo/{tipo}` | `tipo` |
+| GET | `/tks/flujos` | `flujos` |
+| PUT | `/tks/flujos/{flujo}` | `flujo` |
+| POST | `/tk/{id}/transicion` | `transicion` |
+| GET | `/tks/vencidos` | `vencidos` |
 | GET | `/tk/{id}/historial` | `historial` |
 | POST | `/tk/{id}/asignacion` | `asignacion` |
 | POST | `/tk/{id}/adopcion` | `adopcion` |
