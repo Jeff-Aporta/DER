@@ -29,6 +29,7 @@ Los runbooks de DER vivían en `runbooks/` (raíz); con el estándar `agents/` (
 |---|---|
 | [docs-centralizadas.md](docs-centralizadas.md) | Centralizar la documentación de un repo en `docs/` con un único visor HTML, wikilinks, frontmatter Obsidian y diagramas ER por módulo, sin dejar visores ni hojas dentro de `src/`. |
 | [vista-protegida.md](vista-protegida.md) | Registrar una vista protegida (`GET /views/<nombre>`) con roles globales/por app y JWT de 48 h en una API sobre DER. |
+| [tipos-derivados-del-zod.md](tipos-derivados-del-zod.md) | Derivar los tipos del Zod (`z.infer`) para que tipo y Zod no diverjan, que cada plugin exponga su `MCP_<PLUGIN>` desde su `schemas.ts` y dejar `deno task check:all` (todos los puntos de entrada, subproyectos de `labs/` incluidos) en el gate. |
 
 ## Las otras carpetas
 

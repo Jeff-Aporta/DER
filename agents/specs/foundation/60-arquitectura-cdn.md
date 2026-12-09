@@ -16,7 +16,7 @@ aliases: [arquitectura-cdn]
 - **[W-ARQ-04]** Hermeticidad: nada versionado referencia rutas absolutas de la máquina ni rutas relativas que salgan del proyecto, ni dependencias `file:`/`link:`, ni symlinks.
 - **[W-ARQ-05]** Estilo verificado: imports internos por alias con `.ts` y uno por línea; sin URLs directas a iswc; tipos (`type`, nunca `interface`) y constantes Zod solo en `schemas.ts`, cada tipo en una línea; sin `private`/`protected` con nombre (salvo `protected abstract` y las implementaciones del contrato base); ninguna carpeta de `src/`, `tests/` ni `agents/specs/` con menos de dos elementos; cada plugin con `schemas.ts`, `index.ts` (JSON `PluginDef`, sin clases) y `server.ts` (`Obj.insert` del transversal); `common/` con `crypto` y `device`.
 - **[W-ARQ-06]** Specs: cada spec del mapa de `FOUNDATION.md` existe, tiene al menos un `[W-*]` y ningún ID se repite entre specs.
-- **[W-ARQ-07]** Tests organizados por tema en `tests/<tema>/` (`arch`, `objects`, `server`, `http`, `plugins`), helpers compartidos en `tests/_util.ts`; `deno task check` verifica entradas, ejemplos y tests; `deno task test` corre todo; ambos en verde antes de cerrar un cambio.
+- **[W-ARQ-07]** Tests organizados por tema en `tests/<tema>/` (`arch`, `objects`, `server`, `http`, `plugins`), helpers compartidos en `tests/_util.ts`; `deno task check:all` verifica TODOS los puntos de entrada (el núcleo, los tests, las herramientas, los ejemplos y los subproyectos de `labs/` con su propia config); `deno task test` corre todo; ambos en verde antes de cerrar un cambio.
 
 ## 2. HOW débil
 
@@ -24,7 +24,7 @@ aliases: [arquitectura-cdn]
 
 ## 3. HOW fuerte
 
-- **[HS-ARQ-01]** `deno.json`: `exports` por entrada, `imports` con los alias, tareas `test`, `check`, `example`; `compilerOptions` estrictas (`strict`, `noImplicitAny`, `noImplicitOverride`, `noUncheckedIndexedAccess`, `noImplicitReturns`, `noUnusedLocals`, `noUnusedParameters`, `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`, `useUnknownInCatchVariables`, `exactOptionalPropertyTypes`). Solo Deno: no hay `package.json`, `node_modules` ni `tsconfig`; las dependencias npm las resuelve Deno desde `deno.json`. El editor usa el LSP de Deno (`.vscode/settings.json` con `deno.enable`).
+- **[HS-ARQ-01]** `deno.json`: `exports` por entrada, `imports` con los alias, tareas `test`, `test:all`, `check`, `check:all`, `example`; `compilerOptions` estrictas (`strict`, `noImplicitAny`, `noImplicitOverride`, `noUncheckedIndexedAccess`, `noImplicitReturns`, `noUnusedLocals`, `noUnusedParameters`, `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`, `useUnknownInCatchVariables`, `exactOptionalPropertyTypes`). Solo Deno: no hay `package.json`, `node_modules` ni `tsconfig`; las dependencias npm las resuelve Deno desde `deno.json`. El editor usa el LSP de Deno (`.vscode/settings.json` con `deno.enable`).
 - **[HS-ARQ-02]** Guardianes: `tests/arch/arch.test.ts` (todo lo de `W-ARQ-01`, `03`, `05`, `06`) y `tests/arch/hermeticidad.test.mjs` (`W-ARQ-04`).
 
 ## 6. Pruebas

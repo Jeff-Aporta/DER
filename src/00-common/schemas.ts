@@ -14,7 +14,7 @@ import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import type { ClientController } from "@Jeff-Aporta/DER/src/02-controllers/client/controller.ts";
 import type { TConsulta } from "@Jeff-Aporta/wc-base/schemas.ts";
-import type { ClassSpec, DiagramGroup, ErSpec } from "@Jeff-Aporta/wc-diagrams/diagram-types.schemas.ts";
+import type { ClassSpec, DiagramGroup, ErSpec, ErSpecEntity } from "@Jeff-Aporta/wc-diagrams/diagram-types.schemas.ts";
 
 export { type TAccionObj, type TCodigoObj, type TConsulta, type TJson, ZAccionObj, ZConsulta, ZJson } from "@Jeff-Aporta/wc-base/schemas.ts";
 
@@ -306,41 +306,46 @@ export type ClassPayload = { classDiagram: ClassSpec };
 /** Relaciones que se propagan por entidad: { pedido: ["lineas"] }. */
 export type PropagationSpec = Record<string, readonly string[]>;
 /** `groupOf` asigna cada entidad a un grupo; `propagations` → arista punteada; `nullableCards` FK nullable → zeroOrOne/zeroOrMany; `ratio` guía ancho/alto del ER (default 1.4, el del kit). */
-export type DiagramOptions = { title?: string; subtitle?: string; direction?: ErSpec["direction"]; ratio?: number; groups?: DiagramGroup[]; groupOf?: (entity: { readonly name: string }) => string; propagations?: PropagationSpec; nullableCards?: boolean };
+export type DiagramOptions = { title?: string; subtitle?: string; direction?: ErSpec["direction"]; ratio?: number; groups?: DiagramGroup[]; groupOf?: (entity: { readonly name: string }) => ErSpecEntity["group"]; propagations?: PropagationSpec; nullableCards?: boolean };
 /** Lo que `registry.entities()` entrega: la entidad y su clave (pluralPath). */
 export type RegisteredEntity = { key: string; entity: Entity<any> };
 
 // ===================================================================================== MCP por plugin (lo declara su server.ts)
 
-/** Las acciones CRUD que un plugin publica como herramientas MCP de sus entidades. */
-export type McpAccionCrud = "listar" | "ver" | "crear" | "editar" | "borrar";
 /** El contexto que recibe una herramienta propia de un plugin (el del request: la sesión, el estado y la petición). */
-export type McpCtxPlugin = { request?: Request; session?: SessionInfo | null; state?: Record<string, unknown> | undefined; [k: string]: unknown };
+export type McpCtxPlugin = { request?: Request; session?: SessionInfo | null; state?: Record<string, unknown>; [k: string]: unknown };
+/** Zod de las acciones CRUD que un plugin publica como herramientas MCP de sus entidades. */
+const ZAccionesCrud = z.enum(["listar", "ver", "crear", "editar", "borrar"]);
+/** Las acciones CRUD que un plugin publica como herramientas MCP de sus entidades. */
+export type McpAccionCrud = z.infer<typeof ZAccionesCrud>;
+/** Zod del handler de una herramienta propia de un plugin (recibe los argumentos del modelo y el contexto del request). */
+const ZHandlerMcp = z.custom<(args: Record<string, unknown>, ctx: McpCtxPlugin) => unknown>((v) => typeof v === "function", "debe ser una función");
+/** Zod del lector de un recurso propio de un plugin (recibe el contexto del request). */
+const ZLectorMcp = z.custom<(ctx: McpCtxPlugin) => unknown>((v) => typeof v === "function", "debe ser una función");
+/** Zod de una herramienta propia de un plugin. */
+export const ZMcpHerramientaPlugin = z.object({ nombre: z.string().min(1).regex(/^[A-Za-z0-9_-]+$/), descripcion: z.string().optional(), entrada: z.record(z.string(), z.unknown()).optional(), soloLectura: z.boolean().optional(), ruta: z.string().optional(), action: z.string().optional(), handler: ZHandlerMcp });
 /**
  * Una herramienta PROPIA de un plugin (la declara su `server.ts`): su código va en `handler`. Su seguridad es la de su ruta: con
  * `ruta` (nombre de un path irregular del plugin) hereda la de esa ruta; con `action`, sesión + permiso de esa acción;
  * sin ninguna de las dos, sesión (nunca pública por omisión).
  */
-export type McpHerramientaPlugin = { nombre: string; descripcion?: string; entrada?: Record<string, unknown> | undefined; soloLectura?: boolean; ruta?: string; action?: string; handler: (args: Record<string, unknown>, ctx: McpCtxPlugin) => unknown };
+export type McpHerramientaPlugin = z.infer<typeof ZMcpHerramientaPlugin>;
+/** Zod de un recurso propio de un plugin. */
+export const ZMcpRecursoPlugin = z.object({ uri: z.string().min(1), nombre: z.string().min(1), descripcion: z.string().optional(), mimeType: z.string().optional(), leer: ZLectorMcp });
 /** Un recurso PROPIO de un plugin (lo declara su `server.ts`): su URI y cómo se lee. */
-export type McpRecursoPlugin = { uri: string; nombre: string; descripcion?: string; mimeType?: string; leer: (ctx: McpCtxPlugin) => unknown };
+export type McpRecursoPlugin = z.infer<typeof ZMcpRecursoPlugin>;
+/** Zod de la definición MCP de un plugin (lo valida sis-mcp al arrancar). */
+export const ZMcpPluginDef = z.strictObject({ entidades: z.union([z.literal(true), z.array(z.string())]).optional(), acciones: z.array(ZAccionesCrud).optional(), procedimientos: z.union([z.literal(true), z.array(z.string())]).optional(), herramientas: z.array(ZMcpHerramientaPlugin).optional(), recursos: z.array(ZMcpRecursoPlugin).optional(), descripciones: z.record(z.string(), z.string()).optional() });
 /**
  * Lo que un plugin publica por MCP (lo declara su `server.ts`, en el `ServerPluginDef`). Inferencias: `entidades` y
  * `procedimientos` omitidos = todos los del plugin (`true`); `acciones` omitidas = todo el CRUD que el servidor publica.
  * La seguridad de cada herramienta es la de su ruta (el CRUD, la de la entidad; un procedimiento, la de su path).
  * `descripciones` es la personalización del plugin: la descripción propia de cada procedimiento o herramienta (por su
  * nombre), que sustituye a la genérica.
+ *
+ * El tipo lo DERIVA el Zod (`z.infer`): el tipo y el Zod no pueden divergir.
  */
-export type McpPluginDef = { entidades?: true | string[]; acciones?: McpAccionCrud[]; procedimientos?: true | string[]; herramientas?: McpHerramientaPlugin[]; recursos?: McpRecursoPlugin[]; descripciones?: Record<string, string> | undefined};
-
-/** Zod de una función (handler o lector) de una herramienta propia de un plugin. */
-const ZFuncionMcp = z.custom<(...args: never[]) => unknown>((v) => typeof v === "function", "debe ser una función");
-/** Zod de una herramienta propia de un plugin. */
-export const ZMcpHerramientaPlugin = z.object({ nombre: z.string().min(1).regex(/^[A-Za-z0-9_-]+$/), descripcion: z.string().optional(), entrada: z.record(z.string(), z.unknown()).optional(), soloLectura: z.boolean().optional(), ruta: z.string().optional(), action: z.string().optional(), handler: ZFuncionMcp });
-/** Zod de un recurso propio de un plugin. */
-export const ZMcpRecursoPlugin = z.object({ uri: z.string().min(1), nombre: z.string().min(1), descripcion: z.string().optional(), mimeType: z.string().optional(), leer: ZFuncionMcp });
-/** Zod de la definición MCP de un plugin (lo valida sis-mcp al arrancar). */
-export const ZMcpPluginDef = z.strictObject({ entidades: z.union([z.literal(true), z.array(z.string())]).optional(), acciones: z.array(z.enum(["listar", "ver", "crear", "editar", "borrar"])).optional(), procedimientos: z.union([z.literal(true), z.array(z.string())]).optional(), herramientas: z.array(ZMcpHerramientaPlugin).optional(), recursos: z.array(ZMcpRecursoPlugin).optional(), descripciones: z.record(z.string(), z.string()).optional() });
+export type McpPluginDef = z.infer<typeof ZMcpPluginDef>;
 
 // ===================================================================================== capacidades declarativas
 

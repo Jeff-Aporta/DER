@@ -79,7 +79,8 @@
   },
   "tasks": {
     "test": "deno test -A",
-    "test:all": "deno task check && deno lint && deno task test",
+    "test:all": "deno task check:all && deno lint && deno task test",
+    "check:all": "deno check index.ts src tests tools labs/examples && deno task --config labs/megaretail/front/deno.json check && deno task --config labs/megaretail/api/deno.json check",
     "check": "deno check index.ts src/02-controllers/client/index.ts src/02-controllers/public-controllers/server.ts src/02-controllers/public-controllers/index.ts tools/controllers-build.ts tools/detectar-vendor-controllers.ts tools/codemod-undefined-opcional.mjs tools/codemod-exports-muertos.mjs src/02-controllers/server/sqlite.ts src/02-controllers/server/pg.ts src/02-controllers/server/pglite.ts src/02-controllers/server/d1.ts src/02-controllers/server/sqlite-http.ts src/02-controllers/server/sqlite-http-host.ts src/02-controllers/server/hosts/azure.ts src/02-controllers/server/hosts/cloudflare.ts src/03-plugins/index.ts src/03-plugins/client.ts labs/examples/ tests/ tools/auditar-der/auditar.mjs",
     "auditar": "deno run -A tools/auditar-der/auditar.mjs",
     "codemod:undefined": "deno run -A tools/codemod-undefined-opcional.mjs",
