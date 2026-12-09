@@ -35,6 +35,14 @@ export const INTERVALO_LATIDO_MS = 25_000;
 /** Como se filtra lo que le llega a cada socket (LISTA CERRADA). */
 export const FILTROS = ["todos", "para", "mencion"] as const;
 
+/** El filtro por defecto (el que ve todo) y el destinatario "todos" de una difusion. */
+export const FILTRO_TODOS = FILTROS[0];
+/** El destinatario "todos" de una difusion (o la lista vacia). */
+export const PARA_TODOS = "todos" as const;
+
+/** Ventana (en ms) del contador anti-abuso: al pasar, el contador se reinicia. */
+export const VENTANA_LIMITE_MS = 60_000;
+
 /** Los tipos de aviso que el servidor puede mandar (LISTA CERRADA: el autor la fija). */
 export const TIPOS_AVISO = [
   "hola",
@@ -78,7 +86,7 @@ export type WebSocketLike = { send(datos: string): void; close(codigo?: number, 
 export type AdjuntoSocket = { id: string; identidad: Identidad; filtro: Filtro; desde: string; ultimoLatido: number; ventana: number; cuenta: number; socket: Socket };
 
 /** Avisos que el servidor difunde (lo pone el consumidor: `publicar`). */
-export type Difusion = { tipo: string; para?: string[] | "todos"; datos: Record<string, unknown> };
+export type Difusion = { tipo: string; para?: string[] | typeof PARA_TODOS; datos: Record<string, unknown> };
 
 /** Lo que el cliente necesita para conectar. */
 export type OpcionesCliente = { url: string; token: string; alAbrir?: (() => void); alCerrar?: (() => void)};

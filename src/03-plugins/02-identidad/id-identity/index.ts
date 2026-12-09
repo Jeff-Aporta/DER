@@ -21,14 +21,9 @@ import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/sch
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { type AuditEventInfo, type AuditQuery, type LoginInput, type LoginResult, type SessionInfoView, ZAuditQuery, ZLoginInput, ZPasswordChangeInput } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import { cerrarSesion } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/fns/cliente.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
-
-/** Olvida el token del cliente y la sesión singleton del registro. */
-function cerrarSesion(plugin: ClientPlugin): void {
-  plugin.setToken(null);
-  registry.session = null;
-}
 
 /**
  * JSON transversal de identidad. Tablas `identity_*`. La contraseña llega en `password` (virtual, nunca se guarda) y se

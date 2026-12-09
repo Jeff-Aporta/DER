@@ -5,7 +5,11 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
 import { z } from "zod";
+import { exposed, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+
+/** La puerta de las entidades de embeddings: se publican, pero sólo de lectura (el CRUD no las escribe). */
+export const BASE_SOLO_LECTURA = { exposed, administrable: false, security } as const;
 
 /** Caducidad de los embeddings: una fila de la caché con más de estos días se purga (regla `caducidad`). */
 export const TTL_EMBEDDINGS_DIAS = 180;

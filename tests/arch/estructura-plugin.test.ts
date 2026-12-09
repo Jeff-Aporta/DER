@@ -1,8 +1,8 @@
 /**
  * Guardián BLOQUEANTE de `estructura-plugin`: la carpeta de un plugin de DER sólo puede tener
  * `index.ts` (el JSON transversal y su alias) · `schemas.ts` (los tipos, el Zod y las constantes) ·
- * `lu.ts` (la lógica pura; o `lu/` con su barrel `index.ts` si crece) · `server.ts` (el cableado y el MCP del
- * plugin) · `client.ts`.
+ * `fns.ts` (el catálogo de funciones; o `fns/` si crece, SIN barrel `index.ts` e imports directos a cada
+ * archivo) · `server.ts` (el cableado y el MCP del plugin) · `client.ts`.
  *
  * El detector `estructura-plugin` (tools/auditar-der/) es el que informa; esta prueba es la que
  * BLOQUEA: si un plugin trae un fichero o una carpeta de más, el gate se pone en rojo.
@@ -19,7 +19,7 @@ Deno.test({
     assertEquals(
       lista,
       [],
-      `estructura fuera de la homologación (deja el fichero dentro de index.ts, schemas.ts, lu.ts o server.ts):\n${
+      `estructura fuera de la homologación (deja el fichero dentro de index.ts, schemas.ts, fns.ts, fns/ o server.ts):\n${
         lista.join("\n")
       }`,
     );

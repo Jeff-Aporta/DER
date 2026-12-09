@@ -10,7 +10,7 @@ import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlit
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { cronCoincide, declararTareas, nombreCron, type ErrorReporte, erroresServer, identityServer, onErrorRegistrando, purgarResueltos, reportarFallosCon, servicios, validarCron } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { llaveDe as llaveDeDia } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/anonimos.ts";
+import { llaveDe as llaveDeDia } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/anonimos.ts";
 import { call, identityCfg, SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 async function montar() {

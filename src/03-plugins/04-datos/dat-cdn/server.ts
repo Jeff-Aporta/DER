@@ -1,7 +1,7 @@
 /**
  * Plugin `cdn` (server): sirve las carpetas que el consumidor expone, bajo un prefijo y con su ETag. Aquí NO hay
- * lógica: la lógica vive en `lu.ts` (el prefijo, la validación de la ruta y el ETag); este fichero CABLEA (el handler
- * de la ruta y el `setup`).
+ * lógica: la lógica vive en el catálogo (`fns/`: el prefijo, la validación de la ruta y el ETag); este fichero CABLEA
+ * (el handler de la ruta y el `setup`).
  *
  * - El PREFIJO sale de la regla del consumidor (`services.prefijo`; por defecto, la unión de las dos últimas carpetas).
  *   Si dos carpetas dan el mismo prefijo, el registro falla: es un error de configuración (dos carpetas en la misma
@@ -22,20 +22,11 @@
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { cdnPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
-import { etagDe, mapaDeCarpetas, mimeDe, rutaSegura } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/lu.ts";
-import { type AlmacenCdn, type ConfigCdn, type ServiciosCdn, ZCdnConfig, MCP_CDN } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
+import { etagDe, mapaDeCarpetas, mimeDe, rutaSegura } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/fns/cdn.ts";
+import { cfg, servicios } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/fns/servidor.ts";
+import { type AlmacenCdn, type ConfigCdn, ZCdnConfig, MCP_CDN } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
-
-/** Configuración con los defaults aplicados. */
-function cfg(p: ServerPlugin): ConfigCdn {
-  return (p.cfg ?? {}) as ConfigCdn;
-}
-
-/** Los servicios opcionales del consumidor. */
-function servicios(p: ServerPlugin): ServiciosCdn {
-  return (p.services ?? {}) as ServiciosCdn;
-}
 
 /** JSON del server del CDN: la regla de prefijo, la validacion de la ruta y el ETag. */
 export const cdnServer: ServerPluginDef = Obj.insert(cdnPlugin, {

@@ -12,6 +12,9 @@
 import { z } from "zod";
 import type { McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
+/** Los perfiles de generacion: "rapido" (texto en vivo) y "video" (texto con tono). */
+export const PERFILES_VOZ = ["rapido", "video"] as const;
+
 /** Como habla una app: el motor, la voz y el perfil de velocidad. */
 export const ZVozApp = z.strictObject({
   /** Que motor sintetiza (lo implementa el consumidor: DER no quema ningun motor). */
@@ -22,7 +25,7 @@ export const ZVozApp = z.strictObject({
    * Perfil de generacion: "rapido" para respuestas en vivo (sin tono) y
    * "video" para texto con tono (risas, susurros). El motor decide que perfil usa.
    */
-  perfil: z.enum(["rapido", "video"]).default("rapido"),
+  perfil: z.enum(PERFILES_VOZ).default("rapido"),
   /** Idioma hint (el motor puede usarlo para elegir voz). */
   idioma: z.string().min(2).max(10).default("es"),
   /** Direccion actoral opcional ("suave", "alegre", "serio"...). */
@@ -55,7 +58,7 @@ export const ZGuardarVoz = z.strictObject({
   iapp: z.string().min(1).max(60),
   motor: z.string().trim().min(1).max(40).optional(),
   voz: z.string().min(1).max(60).optional(),
-  perfil: z.enum(["rapido", "video"]).optional(),
+  perfil: z.enum(PERFILES_VOZ).optional(),
   idioma: z.string().min(2).max(10).optional(),
   tono: z.string().max(40).nullish(),
   activa: z.boolean().optional(),
@@ -84,21 +87,69 @@ export const ZSintetizar = z.strictObject({
 /** Peticion ya validada. */
 export type Sintetizar = z.infer<typeof ZSintetizar>;
 
+/** Una voz del catalogo del motor (la que ofrece el consumidor). */
+export type VozCatalogo = { clave: string; nombre: string; genero?: string };
+
 /**
  * Contrato del motor de voz: lo implementa el consumidor (el que tiene el motor
  * TTS). DER no conoce ningun motor: solo llama a este contrato.
  */
-export type MotorVoz = { sintetizar(peticion: { texto: string; voz: string; perfil: "rapido" | "video"; idioma: string; tono?: string}): Promise<Uint8Array>; voces?(): Promise<{ clave: string; nombre: string; genero?: string}[]> };
+export type MotorVoz = { sintetizar(peticion: { texto: string; voz: string; perfil: "rapido" | "video"; idioma: string; tono?: string}): Promise<Uint8Array>; voces?(): Promise<VozCatalogo[]> };
 
 /** Un audio ya sintetizado. */
 export type AudioSintetizado = { bytes: Uint8Array; mime: string; duracionSeg: number | null; voz: string; perfil: "rapido" | "video" };
 
+/** El archivo guardado por el consumidor (la clave y, si la tiene, su URL). */
+export type ArchivoGuardado = { clave: string; url?: string };
+
+/** Lo que se le pasa al guardador del consumidor cuando el audio se guarda. */
+export type DatosGuardado = { bytes: Uint8Array; mime: string; nombre: string; origin?: string; idorigin?: string };
+
+/** El guardador del consumidor (lo aporta en `services.guardar`): guarda el audio y devuelve su clave. */
+export type GuardadorVoz = (datos: DatosGuardado) => Promise<ArchivoGuardado | void>;
+
+/** El resultado de sintetizar: el audio y, si se guardo, donde quedo. */
+export type ResultadoSintesis = AudioSintetizado & { guardado?: ArchivoGuardado };
+
 /** La fila de configuracion de voz de una app, como la guarda la tabla. */
 export type FilaVoz = { iapp: string; motor: string; voz: string; perfil: string; idioma: string; tono: string | null; activa: boolean };
 
+/** El nombre de la entidad (y de su tabla) donde vive la voz de cada app. */
+export const VOZ_APP = "voz_app";
+
+/** La tabla (en la base) donde vive la voz de cada app. */
+export const TABLA_VOZ_APP = "sis_voz_app";
+
+/** El MIME del audio sintetizado (OGG/Opus). */
+export const MIME_AUDIO_VOZ = "audio/ogg";
+
+/** El prefijo del nombre del archivo de audio guardado. */
+export const PREFIJO_ARCHIVO_VOZ = "nota-";
+
+/** La extension del archivo de audio guardado. */
+export const SUFIJO_ARCHIVO_VOZ = ".ogg";
+
+/** La cabecera con el tipo del contenido de la respuesta. */
+export const CABECERA_CONTENIDO = "content-type";
+
+/** La cabecera con la voz que se uso. */
+export const CABECERA_VOZ = "x-voz";
+
+/** La cabecera con el perfil de generacion que se uso. */
+export const CABECERA_PERFIL = "x-perfil";
+
+/** La cabecera que evita que el navegador ejecute el audio. */
+export const CABECERA_OPCIONES = "x-content-type-options";
+
+/** El valor de la cabecera que evita que el navegador ejecute el audio. */
+export const VALOR_NOSNIFF = "nosniff";
+
+/** La cabecera con la URL del archivo guardado. */
+export const CABECERA_ARCHIVO_URL = "x-archivo-url";
+
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_VOZ: McpPluginDef = {
-  entidades: ["voz_app"],
+  entidades: [VOZ_APP],
   acciones: [],
   procedimientos: ["config", "guardarConfig", "sintetizar", "voces"],
   descripciones: {

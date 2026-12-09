@@ -1,5 +1,5 @@
 /**
- * lu/migracion.ts (plugin de reacciones) — la MIGRACION de la tabla de reacciones: antes la PK era
+ * fns/migracion.ts (plugin de reacciones) — la MIGRACION de la tabla de reacciones: antes la PK era
  * (tdespacio, iref, iusuario) (una sola reacción por persona) y ahora incluye el TIPO (una persona puede dejar
  * varias según la app). La migración recrea la tabla con la PK nueva y copia las filas (su reacción es el código:
  * el mismo valor que había, y sin catálogo el código es el propio emoji).

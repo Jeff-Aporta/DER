@@ -91,7 +91,7 @@ export type ContextoReacciones = { cfg: ReaccionesConfig; iapp: string | null };
 
 /**
  * Lo que la lógica del plugin necesita del controller de reacciones (el server se lo pasa). Es un contrato propio:
- * así `lu/` no depende del servidor y la misma lógica sirve para cualquier motor.
+ * así `fns/` no depende del servidor y la misma lógica sirve para cualquier motor.
  */
 export type ControladorReacciones = { get(clave: Record<string, unknown>, ctx?: { include?: Include }): Promise<ReaccionFila | null>; post(fila: Record<string, unknown>): Promise<ReaccionFila>; delete(clave: Record<string, unknown>): Promise<ReaccionFila | null>; query(consulta: QuerySpecShape, ctx?: { include?: Include }): Promise<ReaccionFila[]> };
 

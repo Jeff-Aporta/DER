@@ -52,7 +52,7 @@ export const ZListarRag = z.strictObject({ tipo: z.string().trim().min(1).max(60
 
 /**
  * Lo que la lógica del plugin necesita del controller de documentos (el server se lo pasa). Es un contrato propio:
- * así `lu.ts` no depende del servidor y la misma lógica sirve para cualquier motor. Las filas son planas.
+ * así `fns.ts` no depende del servidor y la misma lógica sirve para cualquier motor. Las filas son planas.
  */
 export type ControladorRag = { get(pk: Record<string, unknown>): Promise<Record<string, unknown> | null>; post(fila: Record<string, unknown>): Promise<Record<string, unknown>>; put(fila: Record<string, unknown>): Promise<Record<string, unknown>>; delete(pk: Record<string, unknown>): Promise<void>; query(consulta: Record<string, unknown>): Promise<Record<string, unknown>[]> };
 

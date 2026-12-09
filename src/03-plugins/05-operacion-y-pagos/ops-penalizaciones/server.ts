@@ -3,7 +3,7 @@
  * una hora llegan 10 fallos entre todos (señal de fuerza bruta), decide el global. Un intento rechazado por estar
  * penalizado no cuenta.
  *
- * Aquí NO hay lógica: la lógica vive en `lu.ts` (qué vector decide, cuántos minutos tocan y cómo se anotan los intentos);
+ * Aquí NO hay lógica: la lógica vive en `fns.ts` (qué vector decide, cuántos minutos tocan y cómo se anotan los intentos);
  * este fichero CABLEA (el controller de la tabla y los verbos).
  *
  * ```ts
@@ -21,7 +21,7 @@ import type { ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-cont
 import { controladorDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/controladores.ts";
 import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { penalizacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
-import { anotaFallo, idVectorGlobal, idVectorIp, intentosDe, vectorActivo, veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/lu.ts";
+import { anotaFallo, idVectorGlobal, idVectorIp, intentosDe, vectorActivo, veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/fns.ts";
 import { type Intento, type PenalizacionesConfig, type Veredicto, ZPenalizacionesConfig, MCP_PENALIZACIONES } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";

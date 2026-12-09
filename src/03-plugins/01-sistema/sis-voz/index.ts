@@ -6,10 +6,10 @@
  */
 import { administrable, exposed, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { AppConfig, ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type GuardarVoz, type Sintetizar, type VozApp, ZGuardarVoz, ZSintetizar } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
+import { type GuardarVoz, type Sintetizar, type VozApp, type VozCatalogo, TABLA_VOZ_APP, VOZ_APP, ZGuardarVoz, ZSintetizar } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/lu.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/fns/logica.ts";
 
 /**
  * Plugin de voz: el JSON TRANSVERSAL. La configuracion de como habla cada app y
@@ -36,11 +36,11 @@ export const vozPlugin: PluginDef = {
   singular: "voz",
   plural: "voz",
   entities: {
-    voz_app: {
+    [VOZ_APP]: {
       name: "@name.app",
       singular: "@singular/app",
       plural: "@plural/apps",
-      table: "sis_voz_app",
+      table: TABLA_VOZ_APP,
       exposed,
       administrable,
       security,
@@ -102,8 +102,8 @@ export const vozPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** §GET voz/voces§: las voces que el motor tiene (para el selector del panel). */
-        voces(this: ClientPlugin): Promise<{ clave: string; nombre: string; genero?: string}[]> {
-          return this.call<{ clave: string; nombre: string; genero?: string}[]>("voces");
+        voces(this: ClientPlugin): Promise<VozCatalogo[]> {
+          return this.call<VozCatalogo[]>("voces");
         },
       },
     },

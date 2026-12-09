@@ -17,24 +17,26 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
-import type { z } from "zod";
-import { Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
+import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
-import { alimentarEntidad, actualizarPerfil, buscarConPrioridad, cfgDe, embeberConCache, estadisticas, exigirReglasValidas, explicarReglas, indexarDocumentos, montarDbEmbeddings, olvidarDocumentos, proyeccionesVigentes, purgaEfectiva, purgar, similaresDeUsuario } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/lu/index.ts";
+import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
+import { alimentarEntidad, buscarConPrioridad, cfgDe, embeberConCache, estadisticas, indexarDocumentos, olvidarDocumentos, proyeccionesVigentes } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/cache.ts";
+import { montarDbEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/conexion.ts";
+import { exigirReglasValidas, explicarReglas, purgaEfectiva, purgar } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/purga.ts";
+import { actualizarPerfil, similaresDeUsuario } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/usuarios.ts";
 import { embeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
 import { type ActualizarPerfilInput, type AlimentarResultado, type BusquedaResultado, type EmbeberResultado, type Estadisticas, type ExplicacionReglas, type InformePurga, type ItemEmbeber, type PerfilResultado, type SimilaresResultado, type SimilaresUsuariosInput, ZActualizarPerfilInput, ZAlimentarInput, ZBuscarInput, ZEmbeberInput, ZEmbeddingsConfig, ZSimilaresUsuariosInput, MCP_EMBEDDINGS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/lu/index.ts";
-
-/** Valida con un Zod y lanza 400 con el detalle. */
-function validado<T>(zod: z.ZodType<T>, v: unknown): T {
-  const r = zod.safeParse(v);
-  if (!r.success) throw new ValidationError(zodMessage(r.error));
-  return r.data;
-}
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/cache.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/conexion.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/cruce.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/proveedores.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/purga.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/rules.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/usuarios.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/vectores.ts";
 
 /** JSON del server de embeddings: `embeddings` + particularidades (base aparte, perfiles de usuario y rutas nuevas). */
 export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {

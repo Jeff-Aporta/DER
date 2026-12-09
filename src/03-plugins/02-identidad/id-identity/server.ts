@@ -3,8 +3,9 @@
  * contraseña, columna `hash` oculta, handlers de los paths de `usuarios` (y del JWKS), puerta `extract` (JWT → sesión) y
  * las operaciones en proceso (`auth.login`, `auth.verify`, `auth.logout`...), que son las mismas funciones que usan los handlers.
  *
- * Aquí NO hay lógica: la lógica pura vive en `lu.ts` (las reglas del login, la cookie, los claims y las vistas); este
- * fichero CABLEA (lee la base, llama a `lu.ts` y devuelve).
+ * Aquí NO hay lógica: el catálogo de funciones la tiene (`fns.ts`: las reglas puras del login, la cookie, los claims y las
+ * vistas; `fns/servidor.ts`: el puente con el server —estado, hash, llaves ES256, firma, verificación y auditoría—); este
+ * fichero CABLEA (lee la base, llama al catálogo y devuelve).
  *
  * ```ts
  * const auth = createServer(identityServer, { db, cfg: { secret: "env:JWT_SECRET", admin: { usuario: "admin", password: "env:ADMIN_PASSWORD" } } });
@@ -22,137 +23,14 @@
 import { HttpError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { b64urlDecode, generateEs256KeyPair, hashPassword, importEs256PrivateKey, importEs256PublicKey, randomId, signJwt, signJwtEs256, verifyJwt, verifyJwtEs256, verifyPassword } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
+import { hashPassword, randomId, verifyPassword } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
 import { deviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/00-common/device.ts";
 import { identity } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
-import { claimsDe, conCookie, setCookie, dispositivoDe, motivoDeLogin, esDispositivoNuevo, esViajeImposible, eventosDe, fallosDe, jtiDe, marcaDeTiempo, restanteDeBloqueo, resultadoDe, sesionRequerida, stateDe, tokenDeCabecera, tokenDeCookie, tocaRefrescar, vistasDeSesion, whereDeEventos } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/lu.ts";
-import { type AuditEventInfo, type AuditQuery, CREDENCIALES_INVALIDAS, type DeviceInfo, type FilaEvento, type FilaIntento, type FilaUsuario, type FilaSesion, type IdentityConfig, type IdentityState, type JwtClaims, type LoginResult, type SessionInfoView, TTL_JWKS_MS, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZPasswordChangeInput, MCP_IDENTIDAD } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import { claimsDe, conCookie, setCookie, dispositivoDe, motivoDeLogin, eventosDe, jtiDe, resultadoDe, sesionRequerida, stateDe, tokenDeCabecera, tokenDeCookie, tocaRefrescar, vistasDeSesion, whereDeEventos } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/fns.ts";
+import { bloqueoRestante, cfg, dispositivoNuevo, es256Keys, firmar, registrarEvento, registrarIntento, state, verificarToken, verifyExternal, viajeImposible, withHash } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/fns/servidor.ts";
+import { type AuditEventInfo, type AuditQuery, CREDENCIALES_INVALIDAS, type DeviceInfo, type FilaEvento, type FilaSesion, type FilaUsuario, type LoginResult, type SessionInfoView, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZPasswordChangeInput, MCP_IDENTIDAD } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
-
-/** Estado derivado de la configuración (lo arma `setup`). */
-function state(p: ServerPlugin): IdentityState {
-  return p.state as IdentityState;
-}
-
-/** Configuración validada del plugin. */
-function cfg(p: ServerPlugin): IdentityConfig {
-  return p.cfg as IdentityConfig;
-}
-
-/** Reemplaza `password` (virtual) por su hash antes de guardar. */
-async function withHash(p: ServerPlugin, u: Record<string, unknown>): Promise<void> {
-  if (!u["password"]) return;
-  u["hash"] = await hashPassword(String(u["password"]), state(p).pepper, state(p).iterations);
-  u["password"] = undefined;
-}
-
-/** JWKS de un emisor de confianza, con caché de 5 minutos. */
-async function getJwks(p: ServerPlugin, url: string): Promise<{ keys: JsonWebKey[] } | null> {
-  const now = Date.now();
-  const hit = state(p).jwksCache.get(url);
-  if (hit && hit.exp > now) return hit.jwks as { keys: JsonWebKey[] };
-  try {
-    const r = await fetch(url);
-    if (!r.ok) return null;
-    const jwks = await r.json() as { keys: Record<string, unknown>[] };
-    state(p).jwksCache.set(url, { jwks, exp: now + TTL_JWKS_MS });
-    return jwks as { keys: JsonWebKey[] };
-  } catch {
-    return null;
-  }
-}
-
-/** Par ES256: el configurado (JWK) o uno efímero (se avisa el público para persistirlo). Se carga una vez. */
-function es256Keys(p: ServerPlugin): Promise<CryptoKeyPair> {
-  const st = state(p);
-  st.es256Keys ??= (async () => {
-    const jwt = cfg(p).jwt;
-    if (jwt?.privateJwk) {
-      const privateKey = await importEs256PrivateKey(jwt.privateJwk as JsonWebKey);
-      const publicKey = await importEs256PublicKey(jwt.publicJwk ? jwt.publicJwk as JsonWebKey : await crypto.subtle.exportKey("jwk", privateKey));
-      return { privateKey, publicKey };
-    }
-    const kp = await generateEs256KeyPair();
-    console.warn("identity ES256 sin llave persistida: par efímero. Guarda el JWK público: " + JSON.stringify(await crypto.subtle.exportKey("jwk", kp.publicKey)));
-    return kp;
-  })();
-  return st.es256Keys;
-}
-
-/** Firma los claims con el algoritmo configurado. */
-async function firmar(p: ServerPlugin, claims: JwtClaims): Promise<string> {
-  if (state(p).alg === "ES256") return signJwtEs256(claims, (await es256Keys(p)).privateKey, cfg(p).jwt?.kid ?? undefined);
-  return signJwt(claims, state(p).secret);
-}
-
-/** Verifica firma, algoritmo, emisor y vigencia con la llave propia. */
-async function verificarToken(p: ServerPlugin, token: string): Promise<JwtClaims> {
-  if (state(p).alg === "ES256") return verifyJwtEs256(token, (await es256Keys(p)).publicKey, { issuer: cfg(p).issuer });
-  return verifyJwt(token, state(p).secret, { issuer: cfg(p).issuer });
-}
-
-/** Verifica un token ES256 contra los emisores de confianza. Devuelve la sesión externa o null si ninguno la valida. */
-async function verifyExternal(p: ServerPlugin, token: string): Promise<SessionInfo | null> {
-  const issuers = state(p).trustedIssuers;
-  if (!issuers.length) return null;
-  let header: { alg?: string; kid?: string } | null = null;
-  try {
-    header = JSON.parse(new TextDecoder().decode(b64urlDecode(token.split(".")[0] ?? "")));
-  } catch {
-    return null;
-  }
-  if (!header || header.alg !== "ES256") return null;
-  for (const iss of issuers) {
-    const jwks = await getJwks(p, iss.jwksUrl);
-    if (!jwks) continue;
-    const key = header.kid ? jwks.keys.find((k) => (k as { kid?: string }).kid === header.kid) : jwks.keys[0];
-    if (!key) continue;
-    try {
-      const claims = await verifyJwtEs256(token, await importEs256PublicKey(key), iss.issuer ? { issuer: iss.issuer } : {});
-      return { id: claims.sub, claims: { ...claims, __external: iss.name } };
-    } catch {
-      continue;
-    }
-  }
-  return null;
-}
-
-/** Un intento de login en la auditoría. */
-async function registrarIntento(p: ServerPlugin, resultado: string, motivo: string | null, dev: DeviceInfo, usuario: string | null): Promise<void> {
-  await p.controllers["intentos"]!.post({ iusuario: usuario ?? null, ip: dev.ip, user_agent: dev.userAgent, dispositivo: dev.dispositivo, so: dev.so, navegador: dev.navegador, resultado, motivo: motivo ?? null, creado: new Date() });
-}
-
-/** Un evento de seguridad en la auditoría. */
-async function registrarEvento(p: ServerPlugin, accion: string, dev: DeviceInfo, opts: { iusuario?: string | null; entidad?: string; entidadId?: string; jdata?: unknown } = {}): Promise<void> {
-  await p.controllers["eventos"]!.post({ ievento: randomId(), iusuario: opts.iusuario ?? null, accion, entidad: opts.entidad ?? null, entidad_id: opts.entidadId ?? null, ip: dev.ip, user_agent: dev.userAgent, dispositivo: dev.dispositivo, jdata: opts.jdata ?? null, creado: new Date() });
-}
-
-/** Bloqueo activo por fuerza bruta: restante en segundos (0 = sin bloqueo). */
-async function bloqueoRestante(p: ServerPlugin, dev: DeviceInfo, usuario: string | null): Promise<number> {
-  const st = state(p);
-  const desde = Date.now() - st.ventanaMs;
-  const recientes = await p.controllers["intentos"]!.select({ fields: ["iintento", "ip", "iusuario", "resultado", "creado"], orderBy: ["-creado"], limit: 500 });
-  const fallos = fallosDe(recientes as FilaIntento[], dev.ip, usuario, desde);
-  return restanteDeBloqueo(fallos, Date.now(), st.maxAttempts, st.lockSeconds);
-}
-
-/** ¿Es la primera vez que este usuario entra desde este equipo? */
-async function dispositivoNuevo(p: ServerPlugin, iusuario: string, dev: DeviceInfo): Promise<boolean> {
-  const sesiones = p.controllers["sesiones"]!;
-  const previas = await sesiones.select({ fields: ["jti", "huella"], where: { iusuario }, limit: 1 });
-  if (!previas.length) return false;
-  const mismaHuella = await sesiones.select({ fields: ["jti"], where: { iusuario, huella: dev.huella }, limit: 1 });
-  return esDispositivoNuevo(true, mismaHuella.length > 0);
-}
-
-/** Viaje imposible básico: cambio de IP en menos de `travel.minMinutes` respecto del último login correcto. */
-async function viajeImposible(p: ServerPlugin, iusuario: string, dev: DeviceInfo, ahora: number): Promise<boolean> {
-  const st = state(p);
-  const [ultimo] = await p.controllers["intentos"]!.select({ fields: ["ip", "creado"], where: { iusuario, resultado: "ok" }, orderBy: ["-creado"], limit: 1 });
-  const haceMinutos = ultimo ? (ahora - marcaDeTiempo(ultimo.creado)) / 60_000 : 0;
-  return esViajeImposible(ultimo?.ip ?? null, dev.ip, haceMinutos, st.travelMinMinutes, st.travelEnabled);
-}
 
 /** JSON del server de identidad: `identity` + particularidades. */
 export const identityServer: ServerPluginDef = Obj.insert(identity, {

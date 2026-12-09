@@ -11,7 +11,7 @@
  * las reglas de cierre, las transiciones y el tipo por defecto son CONFIGURACION (`cfg`), no codigo.
  *
  * Aqui viven los TIPOS (uno por linea), el ZOD y las CONSTANTES (los estados, las transiciones, el criterio de
- * clasificacion, la configuracion por defecto y el SQL de las columnas virtuales). La LOGICA esta en `lu/` y el
+ * clasificacion, la configuracion por defecto y el SQL de las columnas virtuales). La LOGICA esta en `fns/` y el
  * cableado, en `server.ts`.
  *
  *   ops_tks_flujos   (iempresa, flujo, nombre, descripcion, pasos, bactivo, fhcre, fhact)

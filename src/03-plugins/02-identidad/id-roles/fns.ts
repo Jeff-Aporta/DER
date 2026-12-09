@@ -1,0 +1,60 @@
+/**
+ * fns.ts (plugin de roles) — el CATÁLOGO de funciones: la LÓGICA pura de los roles (cliente y servidor): leen los
+ * roles de la sesión (`sesion.roles`, que pone `conRoles`, o `sesion.claims.roles`, p. ej. de un JWT de bot) y
+ * responden `tieneRolGlobal` / `tieneRolEnApp`. Sin base ni red: el server cablea, esta función decide.
+ * (Las funciones que leen y escriben la base viven en `fns/catalogo.ts` y `fns/asignaciones.ts`.)
+ *
+ * ```ts
+ * const politica = politicaPorRoles({ globales: ["root"], app: ["admn_main"] });   // los nombres los pone la app
+ * politica(sesion, "7");                                                              // root, o admn_main en la app 7
+ * ```
+ *
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md
+ */
+import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { ZRolesUsuario } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
+import type { PoliticaRoles, RequisitoRoles, RolesUsuario } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
+
+/** Roles vacíos (sin sesión o sin roles cargados). */
+export function sinRoles(): RolesUsuario {
+  return { globales: [], apps: {} };
+}
+
+/** Los roles que trae la sesión (validados con Zod); sin sesión o sin roles, vacíos. */
+export function rolesDeSesion(sesion: SessionInfo | null | undefined): RolesUsuario {
+  if (!sesion) return sinRoles();
+  const directos = ZRolesUsuario.safeParse(sesion["roles"]);
+  if (directos.success) return directos.data;
+  const enClaims = ZRolesUsuario.safeParse(sesion.claims?.["roles"]);
+  if (enClaims.success) return enClaims.data;
+  return sinRoles();
+}
+
+/** ¿La sesión tiene el rol GLOBAL `rol`? */
+export function tieneRolGlobal(sesion: SessionInfo | null | undefined, rol: string): boolean {
+  return rolesDeSesion(sesion).globales.includes(rol);
+}
+
+/** ¿La sesión tiene el rol `rol` EN la app `app`? (un rol en otra app no cuenta) */
+export function tieneRolEnApp(sesion: SessionInfo | null | undefined, app: string, rol: string): boolean {
+  return rolesDeSesion(sesion).apps[app]?.includes(rol) ?? false;
+}
+
+/** Política por roles: entra quien tenga ALGUNO de los globales pedidos o ALGUNO de los de la app (si hay app). */
+export function politicaPorRoles(requisito: RequisitoRoles): PoliticaRoles {
+  const globales = requisito.globales ?? [];
+  const deApp = requisito.app ?? [];
+  return (sesion: SessionInfo, app: string | null): boolean => {
+    if (globales.some((rol) => tieneRolGlobal(sesion, rol))) return true;
+    if (app === null) return false;
+    return deApp.some((rol) => tieneRolEnApp(sesion, app, rol));
+  };
+}
+
+/** La sesión del request o 401. */
+export function sesionDe(sesion: SessionInfo | null | undefined): SessionInfo {
+  if (!sesion) throw new HttpError(401, "Requiere autenticación");
+  return sesion;
+}

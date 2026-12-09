@@ -1,5 +1,6 @@
 /**
- * Plugin de apps (server): la instancia de negocio (el `iapp`) con su marca, su modo y su purga.
+ * Plugin de apps (server): la instancia de negocio (el `iapp`) con su marca, su modo y su purga. Es el CABLEADO: las
+ * rutas, los verbos y el MCP. Toda la logica vive en `fns/`.
  *
  * - Aislamiento: el ambito de la peticion (cabecera `X-App` o claim `iapp` de la sesion) decide que apps se ven. Con
  *   ambito, la lista devuelve SOLO esa app (nunca las de otro `iapp`); sin ambito, las de la empresa de la sesion
@@ -16,125 +17,50 @@
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md
  */
-import { HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
-import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
-import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ahora, ctrl, fila, filas, guardar, porPk, sinIndefinidos, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
+import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { appsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
-import { ambitoDe, empresaDe, filtrosDeQuery, normalizaIapp, publicaDe, whereDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/lu.ts";
-import { type App, type AppCambio, type AppInput, type AppPublica, type AppsConfig, type ContextoApp, type ListaAppsFiltros, type PurgaOpciones, type PurgaResultado, type VerbosApps, ZAppCambio, ZAppInput, ZAppsConfig, MCP_APPS } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { cambiarApp, cambiarAppCuerpo, crearApp, exigirApp, iappDe, listarApps, purgarApp } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/contexto.ts";
+import { filtrosDeQuery, publicaDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/logica.ts";
+import { type App, type AppPublica, type VerbosApps, MCP_APPS, NOMBRE_PLUGIN, PERMISO_ADMINISTRAR, ZAppsConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
-
-/** Configuracion del plugin (con los defaults puestos). */
-const cfgDe = (p: ServerPlugin): AppsConfig => (p.cfg ?? {}) as AppsConfig;
-
-/** La app por su clave (404 si no existe). */
-async function exigirApp(p: ServerPlugin, iapp: string): Promise<App> {
-  const app = await porPk<App>(p, "apps", { iapp });
-  if (!app) throw new NotFoundError("Esa app no existe");
-  return app;
-}
-
-/** El controller que administra esa tabla (por nombre de tabla o por plural); 400 si no lo hay o si no tiene la columna `iapp`. */
-function controllerDe(p: ServerPlugin, tabla: string): ServerController<any> {
-  const c = p.db.controllers.find((x) => x.table === tabla || x.entity.pluralPath.join("/") === tabla);
-  if (!c) throw new ValidationError("La tabla «" + tabla + "» no la administra ningun controller de esta base");
-  if (!c.entity.meta.isColumn("iapp")) throw new ValidationError("La tabla «" + tabla + "» no tiene la columna iapp");
-  return c;
-}
-
-/** Un `iapp` libre a partir del nombre ("Rio Go 24" -> "rio-go-24"; si existe, "-2", "-3"...). */
-async function iappLibre(p: ServerPlugin, nombre: string): Promise<string> {
-  const base = normalizaIapp(nombre) || "app";
-  let iapp = base;
-  let n = 2;
-  while (await porPk<App>(p, "apps", { iapp })) {
-    iapp = `${base}-${n}`;
-    n++;
-  }
-  return iapp;
-}
-
-/** Las apps que ve el llamador: la del ambito si la peticion trae uno; si no, las de su empresa; si no, todas. */
-async function listarApps(p: ServerPlugin, ctx: ServerCtx, request: Request, filtros: ListaAppsFiltros): Promise<App[]> {
-  const ambito = ambitoDe({ request, session: ctx.session } satisfies ContextoApp, cfgDe(p).cabecera);
-  const iempresa = ambito ? "" : empresaDe(ctx.session ?? null, request);
-  const where = whereDe(filtros, ambito, iempresa);
-  return await filas<App>(p, "apps", { where, orderBy: "iapp", pageSize: 500 });
-}
-
-/** Crea la app (el `iapp` lo deduce del nombre si no viene) y la devuelve. */
-async function crearApp(p: ServerPlugin, input: AppInput): Promise<App> {
-  const d = validado<AppInput>(ZAppInput, input);
-  const iapp = d.iapp ? normalizaIapp(d.iapp) : await iappLibre(p, d.nombre);
-  if (!iapp) throw new ValidationError("El iapp no puede quedar vacio");
-  if (await porPk<App>(p, "apps", { iapp })) throw new HttpError(409, "Ya existe una app con ese iapp");
-  const c = ctrl(p, "apps");
-  const creado = await c.post(c.pojo({ iapp, nombre: d.nombre, modo: d.modo, iempresa: d.iempresa ?? null, bdemo: d.bdemo ?? false, servidor: d.servidor ?? null, marca: d.marca ?? null, soporte_wa: d.soporte_wa ?? false, contacto_wa: d.contacto_wa ?? null, fhcre: ahora() }));
-  return fila(creado) as App;
-}
-
-/** Cambia lo editable de la app (el `iapp` NO cambia). */
-async function cambiarApp(p: ServerPlugin, iapp: string, cambio: AppCambio): Promise<App> {
-  const d = validado<AppCambio>(ZAppCambio, cambio);
-  const app = await exigirApp(p, iapp);
-  const cambios = sinIndefinidos({ nombre: d.nombre, modo: d.modo, iempresa: d.iempresa, bdemo: d.bdemo, servidor: d.servidor, marca: d.marca, soporte_wa: d.soporte_wa, contacto_wa: d.contacto_wa });
-  return await guardar<App>(p, "apps", { iapp: app.iapp }, cambios);
-}
-
-/** Purga los datos de una app: borra todas las filas con ese `iapp` en las tablas indicadas (en cascada). */
-async function purgarApp(p: ServerPlugin, iapp: string, tablas: string[], opciones: PurgaOpciones = {}): Promise<PurgaResultado> {
-  const app = await exigirApp(p, iapp);
-  if (!app.bdemo && !opciones.forzar) throw new HttpError(403, "La app «" + iapp + "» no es demo: la purga exige forzar");
-  const detalle: { tabla: string; borrados: number }[] = [];
-  let total = 0;
-  for (const tabla of tablas) {
-    const c = controllerDe(p, tabla);
-    const suyas = await c.query({ where: { iapp }, pageSize: 1000 } as never);
-    const borradas = await c.deleteList(suyas as never);
-    detalle.push({ tabla, borrados: borradas.length });
-    total += borradas.length;
-  }
-  return { iapp, tablas: detalle, total };
-}
 
 /** JSON del server de apps: appsPlugin + handlers + verbos + seed. */
 export const appsServer: ServerPluginDef = Obj.insert(appsPlugin, {
   mcp: MCP_APPS,
-  acciones: [{ clave: "apps.administrar", grupo: "apps", descripcion: "Administrar las apps (crear, cambiar)" }],
+  acciones: [{ clave: PERMISO_ADMINISTRAR, grupo: NOMBRE_PLUGIN, descripcion: "Administrar las apps (crear, cambiar)" }],
   cfg: ZAppsConfig,
   irregularPaths: {
     publica: {
       async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<AppPublica> {
-        return publicaDe(await exigirApp(this, (i.params["iapp"] ?? "").trim()));
+        return publicaDe(await exigirApp(this, iappDe(i)));
       },
     },
     listarApps: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<App[]> {
-        return await listarApps(this, ctx, i.request, filtrosDeQuery(i.query));
+        const apps = await listarApps(this, ctx, i.request, filtrosDeQuery(i.query));
+        return apps;
       },
     },
     crearApp: {
       async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<App> {
-        return await crearApp(this, i.body as AppInput);
+        const app = await crearApp(this, i.body);
+        return app;
       },
     },
     cambiarApp: {
       async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<App> {
-        return await cambiarApp(this, (i.params["iapp"] ?? "").trim(), i.body as AppCambio);
+        const app = await cambiarApp(this, iappDe(i), i.body);
+        return app;
       },
     },
     cambiarAppCuerpo: {
       async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<App> {
-        const cuerpo = (i.body ?? {}) as AppCambio & { iapp?: string};
-        const iapp = String(cuerpo.iapp ?? "").trim();
-        if (!iapp) throw new ValidationError("Falta el iapp de la app");
-        const cambio: AppCambio = { nombre: cuerpo.nombre, modo: cuerpo.modo, iempresa: cuerpo.iempresa, bdemo: cuerpo.bdemo, servidor: cuerpo.servidor, marca: cuerpo.marca, soporte_wa: cuerpo.soporte_wa, contacto_wa: cuerpo.contacto_wa };
-        return await cambiarApp(this, iapp, cambio);
+        const app = await cambiarAppCuerpo(this, i.body);
+        return app;
       },
     },
   },
@@ -155,7 +81,4 @@ export const appsServer: ServerPluginDef = Obj.insert(appsPlugin, {
   },
 }) as ServerPluginDef;
 
-/** createServer(appsServer, runtime) con los verbos tipados. */
-export function crearApps(runtime: ServerPluginRuntime): ServerPlugin & VerbosApps {
-  return createServer(appsServer, runtime) as ServerPlugin & VerbosApps;
-}
+export { crearApps } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/servidor.ts";

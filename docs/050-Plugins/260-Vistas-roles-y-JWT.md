@@ -16,7 +16,7 @@ El encargo está en `agents/specs/VISTAS-TEMPLATE-ROLES-JWT.md`; las skills son 
 **DER sólo da el soporte.** Las vistas (`<vista>.template.html`, hechas con componentes ISWC) viven en el repo de
 vistas y se sirven por CDN fijadas a SHA; quién entra (la política) y qué datos ve (las variables) los decide la app.
 
-## 1. Plantillas (`src/03-plugins/01-sistema/sis-vistas/lu.ts`)
+## 1. Plantillas (`src/03-plugins/01-sistema/sis-vistas/fns/logica.ts`)
 
 | Función | Qué hace |
 |---|---|

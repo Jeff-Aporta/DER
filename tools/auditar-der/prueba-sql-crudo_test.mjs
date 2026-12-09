@@ -2,7 +2,7 @@ import { assertEquals } from "@std/assert";
 import { detectar } from "./detector-sql-crudo.mjs";
 
 /** Un contexto con un fichero de plugin y su texto. */
-const ctx = (texto, fichero = "src/03-plugins/01-sistema/sis-apps/lu.ts") => ({
+const ctx = (texto, fichero = "src/03-plugins/01-sistema/sis-apps/fns/logica.ts") => ({
   raiz: "/tmp",
   ficheros: [fichero],
   textos: new Map([[fichero, texto]]),

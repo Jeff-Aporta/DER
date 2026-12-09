@@ -13,7 +13,7 @@
  * - El historial (alta asignacion, adopcion estado, comentario, cambios y baja) queda en `ops_tks_eventos`.
  * - La baja es logica: `DELETE` archiva (`bactivo` false) y nunca borra la fila.
  *
- * La LOGICA (las reglas del tablero, la clasificacion y las operaciones) vive en `lu/`; este fichero arma la FUENTE
+ * La LOGICA (las reglas del tablero, la clasificacion y las operaciones) vive en `fns/`; este fichero arma la FUENTE
  * que la logica usa (sus controllers con filas planas) y cablea los handlers, los hooks y los verbos.
  *
  * ```ts
@@ -30,13 +30,13 @@ import { findController } from "@Jeff-Aporta/DER/src/02-controllers/server/datab
 import type { ComputedHelpers, ComputedSql, ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
-import { calificacionDeTk, mensajesDeTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/computed.ts";
+import { calificacionDeTk, mensajesDeTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/computed.ts";
 import { type AsignarInput, type ClasificarInput, type ComentarInput, type DetalleTk, type EstadoChatInput, type EstadoInput, type EventoTk, type FlujoFila, type FlujoInput, MCP_TKS, type PaginaTks, type Tk, type TkCambio, type TkInput, type TransicionInput, type TipoTkFila, type TipoTkInput, type VerbosTks, type VencidoTk, ZAsignar, ZClasificar, ZComentar, ZEstado, ZEstadoChat, ZFlujoCatalogoTk, ZTksConfig, ZTkCambio, ZTkInput, ZTransicion, ZTipoCatalogoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
-import { adoptarTique, aplicarPaso, archivarTique, asignarTique, cambiarEstadoTique, cambiarTique, catalogoDeTipos, clasificarTique, comentarTique, crearTique, definirTipo, detalleDeTique, estadoDesdeChat, listarTiques, tiquesDeChat, tiquesVisibles, tksVencidos, validarContraTipo } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/tablero.ts";
-import { completaPasoDeFlujo, definirFlujo, flujosDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/flujos.ts";
-import { migraReportesATks } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/migracion.ts";
-import { clavesDeTks, contextoTks, empresaDeTks, fuenteTks } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/servidor.ts";
-import { configDe, filtrosDesdeQuery, normalizaEstado, normalizaTipo, perfilDeTks, reglaDeCierre } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/lu/normas.ts";
+import { adoptarTique, aplicarPaso, archivarTique, asignarTique, cambiarEstadoTique, cambiarTique, catalogoDeTipos, clasificarTique, comentarTique, crearTique, definirTipo, detalleDeTique, estadoDesdeChat, listarTiques, tiquesDeChat, tiquesVisibles, tksVencidos, validarContraTipo } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/tablero.ts";
+import { completaPasoDeFlujo, definirFlujo, flujosDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/flujos.ts";
+import { migraReportesATks } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/migracion.ts";
+import { clavesDeTks, contextoTks, empresaDeTks, fuenteTks } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/servidor.ts";
+import { configDe, filtrosDesdeQuery, normalizaEstado, normalizaTipo, perfilDeTks, reglaDeCierre } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/normas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
 

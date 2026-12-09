@@ -13,7 +13,7 @@ import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlit
 import { cdnServer, prefijoPorDefecto, rutaSegura } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/server.ts";
 import { cuturlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/server.ts";
 import { DIGITOS_BASE62 } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
-import { aBase62, codigoDe, deBase62 } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/lu.ts";
+import { aBase62, codigoDe, deBase62 } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/fns/cuturl.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Un almacén de mentira: un mapa de ruta → bytes. */

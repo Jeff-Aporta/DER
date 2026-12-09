@@ -5,6 +5,7 @@
  *
  *   sis_apps  (iapp, nombre, modo, iempresa, bdemo, servidor, marca, soporte_wa, contacto_wa, fhcre)
  *
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md
  */
@@ -13,6 +14,66 @@ import type { ConNombre, FilaCreada, McpPluginDef, SessionInfo } from "@Jeff-Apo
 
 /** La cabecera que lleva el ambito de la app (por defecto `x-app`). */
 export const CABECERA_APP = "x-app";
+
+/** La cabecera que lleva la empresa (además del claim `iempresa` de la sesion). */
+export const CABECERA_EMPRESA = "x-empresa";
+
+/** El nombre del plugin (la app transversal). */
+export const NOMBRE_PLUGIN = "apps";
+
+/** La accion que exige la puerta de administracion de las apps. */
+export const PERMISO_ADMINISTRAR = "apps.administrar";
+
+/** El nombre singular de la entidad (la app). */
+export const SINGULAR_APP = "app";
+
+/** El nombre plural de la entidad (la app y su coleccion). */
+export const PLURAL_APPS = "apps";
+
+/** La tabla (logica) de las apps: la que usan los controllers del plugin. */
+export const TABLA_APPS = "apps";
+
+/** La tabla fisica de las apps (la que crea el seed). */
+export const TABLA_SIS_APPS = "sis_apps";
+
+/** La columna clave de la app: el `iapp`. */
+export const CAMPO_IAPP = "iapp";
+
+/** La columna del nombre de la app. */
+export const CAMPO_NOMBRE = "nombre";
+
+/** La columna del modo de la app. */
+export const CAMPO_MODO = "modo";
+
+/** La columna de la empresa de la app. */
+export const CAMPO_IEMPRESA = "iempresa";
+
+/** El filtro del modo en la lista de apps. */
+export const FILTRO_MODO = "modo";
+
+/** El filtro de la empresa en la lista de apps. */
+export const FILTRO_IEMPRESA = "iempresa";
+
+/** El filtro de busqueda (texto libre) en la lista de apps. */
+export const FILTRO_BUSQUEDA = "q";
+
+/** La clave del filtro alternativo del `where` (`$or`). */
+export const CLAVE_ALTERNATIVA = "$or";
+
+/** El `iapp` por defecto (cuando el nombre de la app no deja nada utilizable). */
+export const IAPP_POR_DEFECTO = "app";
+
+/** La longitud maxima del `iapp`. */
+export const LONGITUD_IAPP = 40;
+
+/** La longitud maxima de la empresa. */
+export const LONGITUD_IEMPRESA = 40;
+
+/** Las filas que trae la lista de apps. */
+export const FILAS_LISTA_APPS = 500;
+
+/** Las filas que lee la purga por tabla. */
+export const FILAS_PURGA = 1000;
 
 /**
  * Modo de la app: el modo decide plantilla, textos y flujo. Lo declara cada app (es su dato, no el de la
@@ -34,6 +95,9 @@ export type AppInput = { iapp?: string; nombre: string; modo: ModoApp; iempresa?
 
 /** Cambio de una app (lo editable: el `iapp` NO cambia). */
 export type AppCambio = { nombre?: string; modo?: ModoApp; iempresa?: string | null; bdemo?: boolean; servidor?: string | null; marca?: MarcaApp | null; soporte_wa?: boolean; contacto_wa?: string | null};
+
+/** El cuerpo del cambio cuando la `iapp` viaja dentro (la ruta `PUT apps`). */
+export type AppCambioCuerpo = AppCambio & { iapp?: string};
 
 /** Contexto que resuelve el ambito de la app: la peticion (cabecera `X-App`) o la sesion. */
 export type ContextoApp = { request?: Request; session?: SessionInfo | null};
@@ -57,20 +121,24 @@ export type VerbosApps = { exigirApp(iapp: string): Promise<App>; purgarApp(iapp
 export const ZMarcaApp = z.strictObject({ colores: z.array(z.string().trim().max(32)).max(12).optional(), logo: z.string().trim().max(500).nullish(), favicon: z.string().trim().max(500).nullish() });
 
 /** Zod del alta de una app. */
-export const ZAppInput = z.strictObject({ iapp: z.string().trim().min(1).max(40).optional(), nombre: z.string().trim().min(1).max(160), modo: z.string().trim().min(1).max(40), iempresa: z.string().trim().max(40).nullish(), bdemo: z.boolean().optional(), servidor: z.string().trim().max(300).nullish(), marca: ZMarcaApp.nullish(), soporte_wa: z.boolean().optional(), contacto_wa: z.string().trim().max(60).nullish() });
+export const ZAppInput = z.strictObject({ iapp: z.string().trim().min(1).max(LONGITUD_IAPP).optional(), nombre: z.string().trim().min(1).max(160), modo: z.string().trim().min(1).max(40), iempresa: z.string().trim().max(LONGITUD_IEMPRESA).nullish(), bdemo: z.boolean().optional(), servidor: z.string().trim().max(300).nullish(), marca: ZMarcaApp.nullish(), soporte_wa: z.boolean().optional(), contacto_wa: z.string().trim().max(60).nullish() });
 
 /** Zod del cambio de una app. */
-export const ZAppCambio = z.strictObject({ nombre: z.string().trim().min(1).max(160).optional(), modo: z.string().trim().min(1).max(40).optional(), iempresa: z.string().trim().max(40).nullish(), bdemo: z.boolean().optional(), servidor: z.string().trim().max(300).nullish(), marca: ZMarcaApp.nullish(), soporte_wa: z.boolean().optional(), contacto_wa: z.string().trim().max(60).nullish() });
+export const ZAppCambio = z.strictObject({ nombre: z.string().trim().min(1).max(160).optional(), modo: z.string().trim().min(1).max(40).optional(), iempresa: z.string().trim().max(LONGITUD_IEMPRESA).nullish(), bdemo: z.boolean().optional(), servidor: z.string().trim().max(300).nullish(), marca: ZMarcaApp.nullish(), soporte_wa: z.boolean().optional(), contacto_wa: z.string().trim().max(60).nullish() });
+
+/** Zod del cambio de una app con la `iapp` en el cuerpo (`PUT apps`). */
+export const ZAppCambioCuerpo = ZAppCambio.extend({ iapp: z.string().trim().min(1).max(LONGITUD_IAPP) });
 
 /** Zod de la configuracion del plugin. */
 export const ZAppsConfig = z.strictObject({ cabecera: z.string().trim().min(1).max(40).default(CABECERA_APP) });
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_APPS: McpPluginDef = {
-  entidades: ["apps"],
+  entidades: [PLURAL_APPS],
   acciones: ["listar", "ver"],
-  procedimientos: ["listarApps", "crearApp", "cambiarApp"],
+  procedimientos: ["publica", "listarApps", "crearApp", "cambiarApp"],
   descripciones: {
+    publica: "Devuelve la app tal como la ve el front (nombre, modo, marca, servidor y contacto de WhatsApp).",
     listarApps: "Lista las apps del ambito (la del `X-App` o las de la empresa).",
     crearApp: "Crea una app (su `iapp` lo deduce el servidor del nombre).",
     cambiarApp: "Cambia lo editable de una app (la `iapp` no cambia).",

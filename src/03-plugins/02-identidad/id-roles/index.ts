@@ -23,7 +23,7 @@ import { ZRolesUsuario } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-r
 import type { RolesUsuario } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/lu.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/fns.ts";
 
 /** JSON transversal de roles: las dos tablas (sin CRUD publicado) y `GET roles/mios`. */
 export const rolesPlugin: PluginDef = {

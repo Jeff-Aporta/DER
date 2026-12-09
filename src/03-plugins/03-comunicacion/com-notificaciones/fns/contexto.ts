@@ -1,5 +1,5 @@
 /**
- * lu/contexto.ts (plugin de notificaciones) — el PUENTE entre el server y la lógica: los controllers de las tablas
+ * fns/contexto.ts (plugin de notificaciones) — el PUENTE entre el server y la lógica: los controllers de las tablas
  * del plugin (filas planas y las mismas consultas que el API), el contexto con la configuración y los servicios, y
  * la empresa activa de una petición. Sin reglas de negocio: aquí sólo se cablea.
  *

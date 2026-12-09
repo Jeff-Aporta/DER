@@ -19,16 +19,10 @@ import { administrable, autoincrement, exposed, nonNullable, pk, pks, security, 
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { COLUMNAS_AUDITORIA } from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
 import type { ArchivoPublico, ArbolArchivos, MoverInput, SubirOpciones } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
+import { queryDeSubida } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/fns/archivos.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/lu.ts";
-
-/** Query de texto a partir de las opciones (sin los vacíos). */
-function aQuery(opciones: Record<string, unknown>): URLSearchParams {
-  const q = new URLSearchParams();
-  for (const [k, v] of Object.entries(opciones)) if (v !== undefined && v !== null) q.set(k, String(v));
-  return q;
-}
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/fns/archivos.ts";
 
 /** JSON transversal de gestión de archivos: carpetas y archivos, con sus paths de operación. */
 export const archivosPlugin: PluginDef = {
@@ -100,7 +94,7 @@ export const archivosPlugin: PluginDef = {
               headers.set("x-archivo-mime", archivo.type || "application/octet-stream");
               const base = String(this.config.baseUrl).replace(/\/+$/, "");
               const hacer = (this.config.fetch ?? fetch) as typeof fetch;
-              const res = await hacer(`${base}/archivos/subir?${aQuery({ ...opciones, nombre })}`, { method: "POST", headers, body: archivo });
+              const res = await hacer(`${base}/archivos/subir?${queryDeSubida({ ...opciones, nombre })}`, { method: "POST", headers, body: archivo });
               const data = await res.json().catch(() => null) as (ArchivoPublico & { error?: string }) | null;
               if (!res.ok) throw new Error(data?.error ?? `HTTP ${res.status}`);
               return data as ArchivoPublico;

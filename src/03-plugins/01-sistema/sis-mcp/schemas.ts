@@ -30,11 +30,14 @@ import { z } from "zod";
 /** La version del protocolo MCP que habla el servidor por defecto. */
 export const VERSION_MCP = "2026-07-28";
 
+/** La version anterior del protocolo MCP (la segunda que acepta el servidor por defecto). */
+export const MCP_VERSION_ANTERIOR = "2025-11-25";
+
 /** La version del protocolo MCP que habla el cliente. */
-export const VERSION_MCP_CLIENTE = "2026-07-28";
+export const VERSION_MCP_CLIENTE = VERSION_MCP;
 
 /** Las versiones que acepta el servidor si el consumidor no dice otra cosa (la nueva y la anterior). */
-export const VERSIONES_MCP: readonly string[] = [VERSION_MCP, "2025-11-25"];
+export const VERSIONES_MCP: readonly string[] = [VERSION_MCP, MCP_VERSION_ANTERIOR];
 
 /** JSON-RPC: la peticion no es valida. */
 export const CODIGO_REQUEST = -32600;
@@ -54,11 +57,190 @@ export const CODIGO_AUTOR = -32001;
 /** MCP: el recurso pedido no existe. */
 export const CODIGO_RECURSO = -32002;
 
+// ===================================================================================== rutas y cabeceras
+
+/** La ruta por defecto del endpoint MCP (en la raiz del origen). */
+export const MCP_RUTA = "mcp";
+
+/** El nombre del parametro de ruta que dice de que plugin es la peticion. */
+export const MCP_PARAMETRO_PLUGIN = "plugin";
+
+/** La ruta del endpoint MCP de un solo plugin. */
+export const MCP_RUTA_PLUGIN = "mcp/{plugin}";
+
+/** La ruta del catalogo MCP (las herramientas publicadas). */
+export const MCP_RUTA_CATALOGO = "mcp/catalogo";
+
+/** La ruta de los metadatos del recurso protegido OAuth (RFC 9728). */
+export const MCP_RUTA_OAUTH = ".well-known/oauth-protected-resource";
+
+/** El prefijo de las rutas del endpoint MCP (para personalizarlas). */
+export const MCP_PREFIJO_RUTA = "mcp/";
+
+/** El tipo de contenido JSON (el de las respuestas del endpoint y el de los recursos). */
+export const MCP_MIME_JSON = "application/json";
+
+/** La cabecera de autenticacion del recurso protegido (RFC 9728). */
+export const MCP_CABECERA_AUTENTICACION = 'Bearer realm="mcp"';
+
+/** La cabecera con la version del protocolo MCP. */
+export const MCP_CABECERA_VERSION = "mcp-protocol-version";
+
+/** La cabecera con el metodo JSON-RPC. */
+export const MCP_CABECERA_METODO = "mcp-method";
+
+/** La cabecera con el nombre de la herramienta (o el de la URI del recurso). */
+export const MCP_CABECERA_NOMBRE = "mcp-name";
+
+/** La cabecera del tipo de contenido de la respuesta. */
+export const MCP_CABECERA_CONTENIDO = "content-type";
+
+/** La cabecera que pide la credencial al cliente (la del recurso protegido). */
+export const MCP_CABECERA_WWW = "www-authenticate";
+
+/** La cabecera del origen de la peticion (la que filtra `cfg.origenes`). */
+export const MCP_CABECERA_ORIGEN = "origin";
+
+/** La cabecera de autorizacion (la del registro de DER). */
+export const MCP_CABECERA_AUTOR = "authorization";
+
+/** La cabecera de la clave de maquina. */
+export const MCP_CABECERA_CLAVE = "x-api-key";
+
+/** El esquema de la cabecera `Authorization` (Bearer). */
+export const MCP_ESQUEMA_BEARER = /^Bearer\s+(.+)$/i;
+
+/** La cabecera `Accept` del cliente MCP. */
+export const MCP_ACEPTE = "application/json, text/event-stream";
+
+/** La clave de la version del protocolo en `_meta`. */
+export const MCP_META_VERSION = "io.modelcontextprotocol/protocolVersion";
+
+/** La clave de los datos del servidor en `_meta`. */
+export const MCP_META_SERVIDOR = "io.modelcontextprotocol/serverInfo";
+
+/** La clave de los metadatos de la peticion. */
+export const MCP_CLAVE_META = "_meta";
+
+/** La clave del nombre (de la herramienta o del prompt) en los parametros. */
+export const MCP_CLAVE_NOMBRE = "name";
+
+/** La clave de la URI del recurso en los parametros. */
+export const MCP_CLAVE_URI = "uri";
+
+/** La clave de los argumentos de la herramienta en los parametros. */
+export const MCP_CLAVE_ARGUMENTOS = "arguments";
+
+/** La clave de la version del protocolo JSON-RPC. */
+export const MCP_CLAVE_JSONRPC = "jsonrpc";
+
+/** La version del protocolo JSON-RPC. */
+export const MCP_VERSION_JSONRPC = "2.0";
+
+/** La clave de la configuracion que personaliza la ruta del endpoint. */
+export const MCP_CLAVE_CFG_RUTA = "ruta";
+
+/** El servicio (en `services`) con las implementaciones de las herramientas propias. */
+export const MCP_SERVICIO_HERRAMIENTAS = "mcp.herramientas";
+
+/** El servicio (en `services`) con las implementaciones de los recursos propios. */
+export const MCP_SERVICIO_RECURSOS = "mcp.recursos";
+
+/** El prefijo de las URIs de los recursos del API. */
+export const MCP_PREFIJO_URI = "der://";
+
+// ===================================================================================== el protocolo MCP
+
+/** Los metodos JSON-RPC del protocolo MCP (la tabla de metodos). */
+export const MCP_METODOS = {
+  initialize: "initialize",
+  discover: "server/discover",
+  ping: "ping",
+  initialized: "notifications/initialized",
+  toolsList: "tools/list",
+  toolsCall: "tools/call",
+  resourcesList: "resources/list",
+  resourcesRead: "resources/read",
+  promptsList: "prompts/list",
+  promptsGet: "prompts/get",
+} as const;
+
+/** Los metodos que NO exigen sesion (el apreton de manos). */
+export const MCP_METODOS_PUBLICOS: readonly string[] = [
+  MCP_METODOS.initialize,
+  MCP_METODOS.discover,
+  MCP_METODOS.ping,
+  MCP_METODOS.initialized,
+];
+
+/** El tipo de contenido de un texto (el de los resultados y el de los mensajes). */
+export const MCP_TIPO_TEXTO = "text";
+
+/** El tipo de resultado del protocolo MCP. */
+export const MCP_TIPO_RESULTADO = "complete";
+
+/** Los roles de un mensaje de prompt. */
+export const MCP_ROL_MENSAJE = { user: "user", assistant: "assistant" } as const;
+
+/** El nombre por defecto de una clave de maquina (la que no dice quien es). */
+export const MCP_NOMBRE_CLAVE = "maquina";
+
+/** El nombre por defecto del servidor MCP. */
+export const MCP_NOMBRE_SERVIDOR = "der";
+
+/** La version por defecto del servidor MCP. */
+export const MCP_VERSION_SERVIDOR = "1.0.0";
+
+/** El alcance de la cache de un resultado del protocolo. */
+export const MCP_ALCANCE = { publico: "public", privado: "private" } as const;
+
+/** El tiempo de vida de la cache de la respuesta de descubrimiento (en milisegundos). */
+export const MCP_TTL_DESCUBRIMIENTO = 3600000;
+
+/** El tiempo de vida de la cache del catalogo de herramientas (en milisegundos). */
+export const MCP_TTL_HERRAMIENTAS = 300000;
+
+/** El tiempo de vida de la cache de las listas de recursos y de prompts (en milisegundos). */
+export const MCP_TTL_LISTAS = 600000;
+
+/** El modo del catalogo MCP (los plugins publican sus herramientas). */
+export const MCP_MODO_PLUGINS = "plugins";
+
+/** El modo heredado del catalogo MCP (el de una sola version). */
+export const MCP_MODO_HEREDADO = "heredado";
+
+/** La accion CRUD de listar (la herramienta que devuelve la coleccion). */
+export const MCP_ACCION_LISTAR = "listar";
+
+/** La accion CRUD de consultar (la consulta con filtros, orden y paginacion). */
+export const MCP_ACCION_CONSULTAR = "consultar";
+
+/** La accion CRUD de ver (un registro por su clave primaria). */
+export const MCP_ACCION_VER = "ver";
+
+/** La accion CRUD de crear (un registro nuevo). */
+export const MCP_ACCION_CREAR = "crear";
+
+/** La accion CRUD de editar (un registro por su clave primaria). */
+export const MCP_ACCION_EDITAR = "editar";
+
+/** La accion CRUD de borrar (un registro por su clave primaria). */
+export const MCP_ACCION_BORRAR = "borrar";
+
 /** El nombre de la herramienta MCP de cada accion del CRUD (en espanol, como las rutas de DER). */
-export const ACCIONES: Record<string, string> = { list: "listar", get: "ver", post: "crear", put: "editar", delete: "borrar" };
+export const ACCIONES: Record<string, string> = { list: MCP_ACCION_LISTAR, get: MCP_ACCION_VER, post: MCP_ACCION_CREAR, put: MCP_ACCION_EDITAR, delete: MCP_ACCION_BORRAR };
+
+/** El modo del esquema de entrada de cada accion del CRUD (la forma del JSON Schema de la herramienta). */
+export const MCP_MODOS_ESQUEMA: Record<string, McpModo> = { [MCP_ACCION_LISTAR]: "listar", [MCP_ACCION_VER]: "clave", [MCP_ACCION_CREAR]: "crear", [MCP_ACCION_EDITAR]: "editar", [MCP_ACCION_BORRAR]: "clave" };
 
 /** La accion de permiso propia de la herramienta de registro de entidades (la que evalua `registry.decide`). */
 export const ACCION_REGISTRO = "MCP:/entidades";
+
+/** El nombre de la herramienta que registra entidades nuevas en caliente. */
+export const MCP_NOMBRE_HERRAMIENTA_REGISTRO = "entidades_registrar";
+
+/** El prefijo de la accion por defecto de una herramienta propia (la que no declara `accion`). */
+export const MCP_PREFIJO_ACCION = "mcp.";
 
 /** El JSON Schema de la entrada de `entidades_registrar` (lo que lee el modelo). */
 export const ESQUEMA_REGISTRO = {
@@ -94,6 +276,9 @@ export const ESQUEMA_REGISTRO = {
 
 /** Un JSON Schema (draft 2020-12) como el que produce `z.toJSONSchema` (zod 4). */
 export type McpEsquema = EsquemaJson;
+
+/** El modo del esquema de entrada de una herramienta del CRUD (la forma de su JSON Schema). */
+export type McpModo = "listar" | "consultar" | "clave" | "crear" | "editar";
 
 /** Las pistas de una herramienta (lo que el modelo lee para decidir si la llama). */
 export type McpAnotaciones = ConTitulo & { readOnlyHint?: boolean; destructiveHint?: boolean; idempotentHint?: boolean; openWorldHint?: boolean};

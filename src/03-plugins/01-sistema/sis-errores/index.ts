@@ -23,17 +23,17 @@
 import { administrable, autoincrement, exposed, nonNullable, pk, pks, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { COLUMNAS_AUDITORIA } from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
-import { conToken } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/contexto.ts";
-import { type AdjuntoResultado, type AsignarErrorInput, type AvanceInput, type DetalleError, type ErrorReporte, type FiltrosCola, type LlaveDelDia, type ReporteCreado, type ReportarInput, type ResumenErrores, type SeguimientoError, type TomarInput, type TomarLoteInput, ZAsignarInput, ZAvanceInput, ZReportarInput, ZTomarInput, ZTomarLoteInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import { conToken } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/contexto.ts";
+import { type AdjuntoResultado, type AsignarErrorInput, type AvanceInput, type DetalleError, type ErrorReporte, type FiltrosCola, type LlaveDelDia, type ReporteCreado, type ReportarInput, type ResumenErrores, type SeguimientoError, type TomarInput, type TomarLoteInput, ZAsignarInput, ZAvanceInput, ZReportarInput, ZTomarInput, ZTomarLoteInput, ESTADO_ABIERTO, TIPO_MANUAL } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/contexto.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/consulta.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/estado.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/middleware.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/registro.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/tabla.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/lu/triggers.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/contexto.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/consulta.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/estado.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/middleware.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/registro.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/tabla.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/triggers.ts";
 
 /** JSON transversal de errores: la entidad (CRUD para administrar) y sus paths. */
 export const erroresPlugin: PluginDef = {
@@ -55,10 +55,10 @@ export const erroresPlugin: PluginDef = {
           titulo: { type: "string", length: 200, nonNullable },
           descripcion: { type: "text" },
           transcripcion: { type: "text" },
-          tipo: { type: "string", length: 12, nonNullable, default: "manual" },
+          tipo: { type: "string", length: 12, nonNullable, default: TIPO_MANUAL },
           categoria: { type: "string", length: 20 },
           severidad: { type: "string", length: 10 },
-          estado: { type: "string", length: 12, nonNullable, default: "abierto" },
+          estado: { type: "string", length: 12, nonNullable, default: ESTADO_ABIERTO },
           ruta: { type: "string", length: 1000 },
           url: { type: "string", length: 2000 },
           html: { type: "text" },
@@ -103,7 +103,8 @@ export const erroresPlugin: PluginDef = {
             async adjuntarError(this: ClientPlugin, ierror: number, token: string, archivo: Blob, nombre?: string): Promise<AdjuntoResultado> {
               const n = nombre ?? (archivo as Blob & { name?: string }).name ?? "adjunto";
               const headers = { "content-type": "application/octet-stream", "x-archivo-mime": archivo.type || "application/octet-stream", "x-archivo-nombre": encodeURIComponent(n) };
-              return await conToken(this, `error/${ierror}/adjuntos`, token, { method: "POST", headers, body: archivo }) as AdjuntoResultado;
+              const r = await conToken(this, `error/${ierror}/adjuntos`, token, { method: "POST", headers, body: archivo }) as AdjuntoResultado;
+              return r;
             },
           },
         },
@@ -117,7 +118,8 @@ export const erroresPlugin: PluginDef = {
           ops: {
             /** `POST error/{id}/listo`: ya subió todo; el reporte entra a la cola. */
             async errorListo(this: ClientPlugin, ierror: number, token: string): Promise<ReporteCreado> {
-              return await conToken(this, `error/${ierror}/listo`, token, { method: "POST" }) as ReporteCreado;
+              const r = await conToken(this, `error/${ierror}/listo`, token, { method: "POST" }) as ReporteCreado;
+              return r;
             },
           },
         },
@@ -131,7 +133,8 @@ export const erroresPlugin: PluginDef = {
           ops: {
             /** `GET error/{id}/seguimiento`: estado y bitácora para quien reportó. */
             async seguimientoError(this: ClientPlugin, ierror: number, token: string): Promise<SeguimientoError> {
-              return await conToken(this, `error/${ierror}/seguimiento`, token) as SeguimientoError;
+              const r = await conToken(this, `error/${ierror}/seguimiento`, token) as SeguimientoError;
+              return r;
             },
           },
         },

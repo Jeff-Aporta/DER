@@ -20,16 +20,14 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cuturl.md
  */
-import { autoincrement, listar, nonNullable, pk, security, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { autoincrement, listar, nonNullable, pk, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { type UrlAnulada, type UrlAnuladas, type UrlCreada, type UrlCorta, ZAnularVarios, ZCrearUrl } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
-import { fragmentoUrl } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/lu.ts";
+import { fragmentoUrl } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/fns/cuturl.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/lu.ts";
-
-/** La puerta de la entidad: no se publica por CRUD (el plugin la sirve por sus rutas). */
-const base = { exposed: false, administrable: false, security } as const;
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/fns/cuturl.ts";
 
 /** JSON transversal del acortador: la tabla de las URLs cortas y sus rutas. */
 export const cuturlPlugin: PluginDef = {
@@ -42,7 +40,7 @@ export const cuturlPlugin: PluginDef = {
       singular: "@singular",
       plural: "@plural",
       table: "dat_urls",
-      ...base,
+      ...BASE_OCULTA,
       schema: {
         columns: {
           idurl: { type: "int", pk, autoincrement, listar },

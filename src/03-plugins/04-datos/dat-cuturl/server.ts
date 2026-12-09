@@ -1,7 +1,7 @@
 /**
- * Plugin `cuturl` (server): el acortador de URLs. Aquí NO hay lógica: la lógica vive en `lu.ts` (el código en base 62,
- * el fragmento público, el alta, la resolución y la anulación); este fichero CABLEA (los handlers de las rutas y los
- * verbos).
+ * Plugin `cuturl` (server): el acortador de URLs. Aquí NO hay lógica: la lógica vive en el catálogo (`fns/`: el código
+ * en base 62, el fragmento público, la alta, la resolución y la anulación); este fichero CABLEA (los handlers de las
+ * rutas y los verbos).
  *
  * - Alta: se crea la fila y se quema el CÓDIGO (base 62 del id, con relleno al largo mínimo). El id lo pone el motor
  *   (autoincremental) y el código se deriva de él: corto, estable y sensible a mayúsculas.
@@ -25,50 +25,13 @@
  */
 import { HttpError, Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ahora, ctrl, fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
+import { ahora, ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { cuturlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
-import { anularUrl, anularVarios, comoUrl, crearUrl, deBase62, listarUrls, porCodigo, separaFragmento, urlPublica, vencido } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/lu.ts";
-import { type ConfigUrl, type ControladorCuturl, type UrlAnulada, type UrlAnuladas, type UrlCreada, type UrlCorta, ZUrlConfig, MCP_CUTURL } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
+import { anularUrl, anularVarios, comoUrl, crearUrl, deBase62, listarUrls, porCodigo, separaFragmento, urlPublica, vencido } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/fns/cuturl.ts";
+import { cfg, controladorDe, empresaDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/fns/servidor.ts";
+import { type UrlAnulada, type UrlAnuladas, type UrlCreada, type UrlCorta, ZUrlConfig, MCP_CUTURL } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
-
-/** Configuración con los defaults aplicados. */
-function cfg(p: ServerPlugin): ConfigUrl {
-  return (p.cfg ?? {}) as ConfigUrl;
-}
-
-/** El controller de enlaces como lo ve la lógica: filas planas y sin relaciones. */
-function controladorDe(p: ServerPlugin): ControladorCuturl {
-  const c = ctrl(p, "urls");
-  return {
-    get: async (pk) => {
-      const r = await c.get(c.pojo(pk), { include: {} });
-      return r ? fila(r) : null;
-    },
-    post: async (datos) => fila(await c.post(c.pojo(datos))),
-    put: async (datos) => fila(await c.put(c.pojo(datos))),
-    delete: async (pk) => {
-      await c.delete(c.pojo(pk));
-    },
-    query: async (consulta) => {
-      const limite = c.entity.maxPageSize;
-      const q = { ...consulta, pageSize: Math.min(Number(consulta["pageSize"] ?? limite), limite) };
-      const rs = await c.query(q, { include: {} });
-      return rs.map((r) => fila(r));
-    },
-  };
-}
-
-/** La empresa activa (del servicio `contexto` del consumidor o de la cabecera `x-empresa`). */
-async function empresaDe(p: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<string | null> {
-  const svc = p.services?.["contexto"] as ((req: Request, sesion: unknown) => Promise<{ iempresa?: string | null }> | { iempresa?: string | null }) | undefined;
-  if (svc) {
-    const r = await svc(i.request, ctx.session);
-    if (r?.iempresa) return String(r.iempresa);
-  }
-  const cabecera = i.request.headers.get("x-empresa");
-  return cabecera ? String(cabecera).trim().slice(0, 40) : null;
-}
 
 /** JSON del server del acortador: el alta, la resolución, la anulación y el listado. */
 export const cuturlServer: ServerPluginDef = Obj.insert(cuturlPlugin, {
@@ -82,7 +45,7 @@ export const cuturlServer: ServerPluginDef = Obj.insert(cuturlPlugin, {
   irregularPaths: {
     crear: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<UrlCreada> {
-        return await crearUrl(controladorDe(this), cfg(this).basePublica ?? "", cfg(this).largoMinimo ?? 6, await empresaDe(this, i, ctx), i.body, ahora);
+        return crearUrl(controladorDe(this), cfg(this).basePublica ?? "", cfg(this).largoMinimo ?? 6, await empresaDe(this, i, ctx), i.body, ahora);
       },
     },
     resolver: {
@@ -106,13 +69,13 @@ export const cuturlServer: ServerPluginDef = Obj.insert(cuturlPlugin, {
       },
     },
     anular: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<UrlAnulada> {
-        return await anularUrl(controladorDe(this), (i.params["codigo"] ?? "").trim(), ahora);
+      handler(this: ServerPlugin, i: ExtraRouteInput): Promise<UrlAnulada> {
+        return anularUrl(controladorDe(this), (i.params["codigo"] ?? "").trim(), ahora);
       },
     },
     anularVarios: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<UrlAnuladas> {
-        return await anularVarios(controladorDe(this), await empresaDe(this, i, ctx), i.body, ahora);
+        return anularVarios(controladorDe(this), await empresaDe(this, i, ctx), i.body, ahora);
       },
     },
     listar: {
@@ -124,7 +87,7 @@ export const cuturlServer: ServerPluginDef = Obj.insert(cuturlPlugin, {
           tipo: i.query.get("tipo") ?? undefined,
           limite: Number(i.query.get("limite")) || undefined,
         };
-        return await listarUrls(controladorDe(this), await empresaDe(this, i, ctx), filtros);
+        return listarUrls(controladorDe(this), await empresaDe(this, i, ctx), filtros);
       },
     },
   },

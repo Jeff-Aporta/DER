@@ -108,7 +108,7 @@ Detalle línea a línea: `deno task auditar -- --json`.
 | `src/03-plugins/03-comunicacion/com-mensajes/index.ts` | 1 |
 | `src/03-plugins/03-comunicacion/com-mensajes/server.ts` | 1 |
 | `src/03-plugins/03-comunicacion/com-notificaciones/index.ts` | 1 |
-| `src/03-plugins/03-comunicacion/com-notificaciones/lu.ts` | 1 |
+| `src/03-plugins/03-comunicacion/com-notificaciones/fns/logica.ts` | 1 |
 | `src/03-plugins/03-comunicacion/com-notificaciones/server.ts` | 1 |
 | `src/03-plugins/03-comunicacion/com-reacciones/index.ts` | 1 |
 | `src/03-plugins/03-comunicacion/com-reacciones/server.ts` | 1 |

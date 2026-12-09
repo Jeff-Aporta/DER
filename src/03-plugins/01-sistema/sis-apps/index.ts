@@ -17,26 +17,25 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md
  */
-import { z } from "zod";
 import { listar, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type App, type AppCambio, type AppInput, type AppPublica, type ListaAppsFiltros, ZAppCambio, ZAppInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
-import { limpio } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/lu.ts";
+import { type App, type AppCambio, type AppInput, type AppPublica, type ListaAppsFiltros, NOMBRE_PLUGIN, PERMISO_ADMINISTRAR, PLURAL_APPS, SINGULAR_APP, TABLA_SIS_APPS, ZAppCambio, ZAppCambioCuerpo, ZAppInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { limpio } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/logica.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/lu.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/logica.ts";
 
 /** JSON transversal de apps: la entidad de las instancias de negocio y sus rutas (publica, lista, alta y cambio). */
 export const appsPlugin: PluginDef = {
-  name: "apps",
-  singular: "app",
-  plural: "apps",
+  name: NOMBRE_PLUGIN,
+  singular: SINGULAR_APP,
+  plural: PLURAL_APPS,
   entities: {
     apps: {
       name: "@name.app",
       singular: "@singular",
       plural: "@plural",
-      table: "sis_apps",
+      table: TABLA_SIS_APPS,
       exposed: false,
       administrable: false,
       security,
@@ -72,7 +71,7 @@ export const appsPlugin: PluginDef = {
     listarApps: {
       method: "GET",
       path: "apps",
-      security: { action: "apps.administrar" },
+      security: { action: PERMISO_ADMINISTRAR },
       returns: "json",
       ops: {
         /** `GET apps?modo=&iempresa=&q=`: las apps del ambito (la del `X-App`, si lo hay; si no, las de la empresa). */
@@ -84,7 +83,7 @@ export const appsPlugin: PluginDef = {
     crearApp: {
       method: "POST",
       path: "apps",
-      security: { action: "apps.administrar" },
+      security: { action: PERMISO_ADMINISTRAR },
       zod: ZAppInput,
       returns: "json",
       ops: {
@@ -97,7 +96,7 @@ export const appsPlugin: PluginDef = {
     cambiarApp: {
       method: "PUT",
       path: "apps/{iapp}",
-      security: { action: "apps.administrar" },
+      security: { action: PERMISO_ADMINISTRAR },
       zod: ZAppCambio,
       returns: "json",
       ops: {
@@ -110,8 +109,8 @@ export const appsPlugin: PluginDef = {
     cambiarAppCuerpo: {
       method: "PUT",
       path: "apps",
-      security: { action: "apps.administrar" },
-      zod: ZAppCambio.extend({ iapp: z.string().trim().min(1).max(40) }),
+      security: { action: PERMISO_ADMINISTRAR },
+      zod: ZAppCambioCuerpo,
       returns: "json",
       ops: {
         /** `PUT apps` (la `iapp` va en el cuerpo): cambia lo editable de la app. */

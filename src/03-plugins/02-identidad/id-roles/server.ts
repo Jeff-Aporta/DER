@@ -10,62 +10,23 @@
  * const sesion = await roles["conRoles"](ctx.session);           // la sesión con `roles` → tieneRolEnApp(sesion, "7", "admn_main")
  * ```
  *
+ * Este fichero es SOLO cableado: la lógica vive en el catálogo (`fns.ts` y `fns/`).
+ *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md
  */
-import { Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { AuthDecision, ContextoPermiso, Proveedores, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { politicaPorRoles, rolesDeSesion, sesionDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/lu.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { rolesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
-import { ZFilaRolApp, ZFilaRolGlobal, ZNombreRol, ZRolesConfig, MCP_ROLES } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
-import type { RolesConfig, RolesUsuario, SesionConRoles } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
+import { MCP_ROLES, ZFilaRolApp, ZRolesConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
+import type { RolesUsuario, SesionConRoles } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
+import { politicaPorRoles, rolesDeSesion, sesionDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/fns.ts";
+import { configDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/fns/catalogo.ts";
+import { asignarEnApp, asignarGlobal, rolesDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/fns/asignaciones.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
-
-/** La configuración validada del plugin. */
-function configDe(p: ServerPlugin): RolesConfig {
-  return ZRolesConfig.parse(p.cfg ?? {});
-}
-
-/** Valida el nombre del rol y, si la app declaró catálogo, que esté en él. */
-function validarRol(p: ServerPlugin, ambito: "globales" | "app", rol: string): string {
-  const nombre = ZNombreRol.safeParse(rol);
-  if (!nombre.success) throw new ValidationError(`Rol inválido: ${rol}`);
-  const catalogo = configDe(p).catalogo?.[ambito];
-  if (catalogo && !catalogo.includes(rol)) throw new ValidationError(`El rol ${rol} no está en el catálogo (${ambito}) de la app`);
-  return nombre.data;
-}
-
-/** Los roles de un usuario, leídos de la base (globales y por app). */
-async function rolesDe(this: ServerPlugin, iusuario: string): Promise<RolesUsuario> {
-  const globales = ZFilaRolGlobal.array().parse(await this.controllers["globales"]!.select({ fields: ["iusuario", "rol"], where: { iusuario } }));
-  const deApps = ZFilaRolApp.array().parse(await this.controllers["apps"]!.select({ fields: ["iusuario", "iapp", "rol"], where: { iusuario } }));
-  const apps: Record<string, string[]> = {};
-  for (const fila of deApps) {
-    const lista = apps[fila.iapp] ?? [];
-    lista.push(fila.rol);
-    apps[fila.iapp] = lista;
-  }
-  return { globales: globales.map((f) => f.rol), apps };
-}
-
-/** Asigna un rol global (idempotente). */
-async function asignarGlobal(this: ServerPlugin, iusuario: string, rol: string): Promise<void> {
-  const valido = validarRol(this, "globales", rol);
-  const ctrl = this.controllers["globales"]!;
-  if (await ctrl.get({ iusuario, rol: valido })) return;
-  await ctrl.post({ iusuario, rol: valido, fhcre: new Date() });
-}
-
-/** Asigna un rol en una app (idempotente). */
-async function asignarEnApp(this: ServerPlugin, iusuario: string, iapp: string, rol: string): Promise<void> {
-  const valido = validarRol(this, "app", rol);
-  const ctrl = this.controllers["apps"]!;
-  if (await ctrl.get({ iusuario, iapp, rol: valido })) return;
-  await ctrl.post({ iusuario, iapp, rol: valido, fhcre: new Date() });
-}
 
 /** JSON transversal + handler de `GET roles/mios`, ops y semilla. */
 export const rolesServer: ServerPluginDef = Obj.insert(rolesPlugin, {

@@ -18,15 +18,13 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/rag.md
  */
-import { autoincrement, listar, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { autoincrement, listar, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { type BusquedaRag, type DocumentoRag, type IndexadoRag, ZBuscarRag, ZIndexarRag } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/lu.ts";
-
-/** La puerta de la entidad: no se publica por CRUD (el plugin la sirve por sus rutas). */
-const base = { exposed: false, administrable: false, security } as const;
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/fns/rag.ts";
 
 /** JSON transversal del índice de recuperación: los documentos y sus rutas. */
 export const ragPlugin: PluginDef = {
@@ -41,7 +39,7 @@ export const ragPlugin: PluginDef = {
       singular: "@singular/documento",
       plural: "@plural/documentos",
       table: "dat_rag_documentos",
-      ...base,
+      ...BASE_OCULTA,
       schema: {
         columns: {
           idrag: { type: "int", pk, autoincrement, listar },

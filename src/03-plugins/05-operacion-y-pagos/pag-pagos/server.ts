@@ -6,7 +6,7 @@
  * - Los PROVEEDORES (simulado, wompi, stripe, mercadopago y manual) son adaptadores: el server los arma con la
  *   configuración y la lógica llama al que toca.
  *
- * Aquí NO hay lógica: la lógica vive en `lu/` (las reglas del pago, las operaciones sobre las tablas y los adaptadores);
+ * Aquí NO hay lógica: la lógica vive en `fns/` (las reglas del pago, las operaciones sobre las tablas, los adaptadores y la fábrica);
  * este fichero CABLEA (los handlers de las rutas, el MCP, los verbos y la semilla).
  *
  * ```ts
@@ -17,16 +17,17 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 import { NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
-import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { pagosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts";
-import { appDe, filtrosDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/lu/reglas.ts";
-import { comprobante, consultaIntento, crearIntento, historial, historialIntento, intentoPorRef, listarPagos, moverEstado, simular, subirComprobante, verificarPago, webhookPago } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/lu/operaciones.ts";
-import { contextoPagos, requestPara } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/lu/servidor.ts";
-import { type ComprobanteInput, type ComprobantePago, type DetalleIntento, type EventoVista, type IntentoInput, type IntentoPago, type PaginaPagos, type RespuestaWebhook, type SimularInput, type VerificarInput, type VerbosPagos, MCP_PAGOS, ZComprobanteInput, ZPagosConfig, ZSimularInput, ZVerificarInput } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import { appDe, filtrosDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/reglas.ts";
+import { comprobante, consultaIntento, crearIntento, historial, historialIntento, intentoPorRef, listarPagos, moverEstado, simular, subirComprobante, verificarPago, webhookPago } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/operaciones.ts";
+import { contextoPagos, requestPara } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/servidor.ts";
+import { MCP_PAGOS, ZComprobanteInput, ZPagosConfig, ZSimularInput, ZVerificarInput } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import type { ComprobanteInput, ComprobantePago, DetalleIntento, EventoVista, IntentoInput, IntentoPago, PaginaPagos, RespuestaWebhook, SimularInput, VerificarInput, VerbosPagos } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts";
+export { crearPagos } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/fabrica.ts";
 
 /** JSON del server de pagos: `pagosPlugin` + handlers + MCP + verbos + seed. */
 export const pagosServer: ServerPluginDef = Obj.insert(pagosPlugin, {
@@ -132,8 +133,3 @@ export const pagosServer: ServerPluginDef = Obj.insert(pagosPlugin, {
     }
   },
 }) as ServerPluginDef;
-
-/** createServer(pagosServer, runtime) con los verbos tipados (services: alCambiarEstado). */
-export function crearPagos(runtime: ServerPluginRuntime): ServerPlugin & VerbosPagos {
-  return createServer(pagosServer, runtime) as ServerPlugin & VerbosPagos;
-}

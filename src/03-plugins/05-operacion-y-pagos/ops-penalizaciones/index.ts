@@ -3,7 +3,7 @@
  *
  *   penalizaciones (id, intentos, fhmod)     id = `<ambito>:ip:<ip>` | `<ambito>:global`
  *
- * Solo lectura por API; la lógica vive en `lu.ts` (qué vector decide y cuántos minutos tocan) y el server la cablea
+ * Solo lectura por API; la lógica vive en `fns.ts` (qué vector decide y cuántos minutos tocan) y el server la cablea
  * (`verificar`, `fallo`, `acierto`), que es lo que usa quien protege algo.
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
@@ -13,7 +13,7 @@ import { exposed, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-comm
 import type { PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/lu.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/fns.ts";
 
 /** JSON transversal de penalizaciones: una entidad de solo lectura. */
 export const penalizacionesPlugin: PluginDef = {

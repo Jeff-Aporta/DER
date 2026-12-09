@@ -22,7 +22,7 @@
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/lu.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/fns/cdn.ts";
 
 /** JSON transversal del CDN: no tiene entidades (sirve archivos), sólo la ruta de lectura. */
 export const cdnPlugin: PluginDef = {

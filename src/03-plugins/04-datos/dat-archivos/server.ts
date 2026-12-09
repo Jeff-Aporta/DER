@@ -1,8 +1,9 @@
 /**
  * Plugin de gestión de archivos (server): las filas, las rutas y las URLs firmadas. Aquí NO hay lógica: la lógica vive
- * en `lu.ts` (qué se acepta, la clave del objeto, la ruta de la carpeta y la URL firmada); este fichero CABLEA (los
- * handlers de las rutas, los hooks de entidad y el `setup`). Los bytes los mueve el almacén que vincula el consumidor
- * (`services.almacen` o `servicios.vincular("almacen", …)`): DER no conoce ningún servicio de almacenamiento.
+ * en el catálogo (`fns/`: qué se acepta, la clave del objeto, la ruta de la carpeta, la URL firmada y el almacén
+ * vinculado); este fichero CABLEA (los handlers de las rutas, los hooks de entidad y el `setup`). Los bytes los mueve
+ * el almacén que vincula el consumidor (`services.almacen` o `servicios.vincular("almacen", …)`): DER no conoce ningún
+ * servicio de almacenamiento.
  *
  * ```ts
  * const archivos = createServer(archivosServer, { db, cfg: { secret: "env:JWT_SECRET" }, services: { almacen: miAlmacen } });
@@ -14,37 +15,20 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
  */
-import type { z } from "zod";
 import { HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
-import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { selloAlta, selloCambio } from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
 import { firmarHmac, verificarHmac } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
 import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/servicios.ts";
+import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { archivosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
-import { baseDeDescarga, claveDeArchivo, expiracionDe, leerBinario, motivoRechazo, rutaDeCarpeta, urlFirmada } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/lu.ts";
-import { type AlmacenArchivos, type Archivo, type ArchivoPublico, type ArchivosConfig, type ArbolArchivos, type Carpeta, type DatosGuardar, MEGA, type PoliticaArchivos, ZArchivosConfig, ZMoverInput, ZSubirQuery, MCP_ARCHIVOS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
+import { baseDeDescarga, claveDeArchivo, expiracionDe, leerBinario, motivoRechazo, rutaDeCarpeta, urlFirmada } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/fns/archivos.ts";
+import { almacenDe, marcaPlugin, pluginDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/fns/servidor.ts";
+import { type Archivo, type ArchivoPublico, type ArchivosConfig, type ArbolArchivos, type Carpeta, type DatosGuardar, MEGA, type PoliticaArchivos, ZArchivosConfig, ZMoverInput, ZSubirQuery, MCP_ARCHIVOS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
-
-/** Plugin dueño de cada controller, para los hooks. */
-const plugins = new WeakMap<object, ServerPlugin>();
-
-/** Valida con un Zod y lanza 400 con el detalle. */
-function validado<T>(zod: z.ZodType<T>, v: unknown): T {
-  const r = zod.safeParse(v);
-  if (!r.success) throw new ValidationError(zodMessage(r.error));
-  return r.data;
-}
-
-/** El almacén vinculado, o 503. */
-function almacenDe(p: ServerPlugin): AlmacenArchivos {
-  const a = servicioDe<AlmacenArchivos>(p, "almacen");
-  if (!a) throw new HttpError(503, "Almacenamiento de archivos no disponible");
-  return a;
-}
 
 /** JSON del server de gestión de archivos: `archivosPlugin` + handlers, hooks y `ops`. */
 export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
@@ -55,12 +39,12 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
       hooks: {
         /** Cada fila borrada se lleva su objeto del almacén (también por CRUD). */
         async afterDelete(this: ServerController<any>, fila: Archivo) {
-          const p = plugins.get(this);
+          const p = pluginDe(this);
           if (p && fila?.clave) await almacenDe(p).borrar(String(fila.clave)).catch((e: unknown) => console.error("[archivos] borrar objeto", String(e)));
         },
         /** Igual en el borrado en plural. */
         async afterDeleteList(this: ServerController<any>, filas: Archivo[]) {
-          const p = plugins.get(this);
+          const p = pluginDe(this);
           if (p) await Promise.all(filas.filter((f) => f?.clave).map((f) => almacenDe(p).borrar(String(f.clave)).catch((e: unknown) => console.error("[archivos] borrar objeto", String(e)))));
         },
       },
@@ -78,7 +62,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
             const cabecera = i.request.headers.get("x-archivo-nombre");
             const { bytes, nombre, mime } = await leerBinario(i.request, q.nombre ?? (cabecera ? decodeURIComponent(cabecera) : undefined));
             const fila = await this["guardar"]({ bytes, nombre, mime, icarpeta: q.icarpeta ?? null, origin: q.origin ?? null, idorigin: q.idorigin ?? null, ancho: q.ancho ?? null, alto: q.alto ?? null, duracion: q.duracion ?? null, maxBytes, ...(decision ?? {}) }, ctx);
-            return await this["publico"](fila, ctx);
+            return this["publico"](fila, ctx);
           },
         },
         urlArchivo: {
@@ -87,7 +71,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
             const fila = await this.controllers["archivos"]!.get({ iarchivo: Number(i.params["iarchivo"]) }, { ...ctx, include: {} }) as Archivo | null;
             if (!fila) throw new NotFoundError(`El archivo ${i.params["iarchivo"]} no existe`);
             if (!(await this["puedeVer"](fila, ctx))) throw new HttpError(403, "No tienes acceso a este archivo");
-            return await this["publico"](fila, ctx);
+            return this["publico"](fila, ctx);
           },
         },
         descargarArchivo: {
@@ -117,7 +101,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
             if (!fila) throw new NotFoundError(`El archivo ${i.params["iarchivo"]} no existe`);
             if (!(await this["puedeVer"](fila, ctx))) throw new HttpError(403, "No tienes acceso a este archivo");
             const nueva = await ctrl.put(ctrl.pojo({ iarchivo: fila.iarchivo, icarpeta, ...selloCambio() }), ctx) as Archivo;
-            return await this["publico"](nueva, ctx);
+            return this["publico"](nueva, ctx);
           },
         },
         arbolArchivos: {
@@ -145,7 +129,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
           const padre = c.ipadre ? await this.get({ icarpeta: c.ipadre }, { ...ctx, include: {} }) as Carpeta | null : null;
           if (c.ipadre && !padre) return `La carpeta padre ${c.ipadre} no existe`;
           c.ruta = rutaDeCarpeta(padre?.ruta ?? null, c.nombre);
-          const p = plugins.get(this);
+          const p = pluginDe(this);
           Object.assign(c, selloAlta(ctx, { ip: p ? ipReal(p, ctx.request) : null }));
           return null;
         },
@@ -154,7 +138,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
     },
   },
   setup(this: ServerPlugin) {
-    for (const c of this.list) plugins.set(c, this);
+    for (const c of this.list) marcaPlugin(c, this);
     /** Guarda objeto + fila; si la fila falla, borra el objeto (D1 no tiene transacciones). */
     this["guardar"] = async (d: DatosGuardar, ctx: Partial<ServerCtx> = {}): Promise<Archivo> => {
       const cfg = this.cfg as ArchivosConfig;
@@ -167,7 +151,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
       await almacen.subir(clave, d.bytes, { mime: d.mime, nombre: d.nombre.slice(0, 200) });
       const ctrl = this.controllers["archivos"]!;
       try {
-        return await ctrl.post(ctrl.pojo({ ...selloAlta(ctx, { apporigin: d.apporigin, pagina: d.pagina, ip: d.ip ?? ipReal(this, ctx.request) }), ...d.extras, clave, nombre: d.nombre.slice(0, 200), mime: d.mime.slice(0, 120), bytes: d.bytes.length, icarpeta: d.icarpeta ?? null, origin: d.origin ?? null, idorigin: d.idorigin ?? null, ancho: d.ancho ?? null, alto: d.alto ?? null, duracion: d.duracion ?? null }), ctx) as Archivo;
+        return (await ctrl.post(ctrl.pojo({ ...selloAlta(ctx, { apporigin: d.apporigin, pagina: d.pagina, ip: d.ip ?? ipReal(this, ctx.request) }), ...d.extras, clave, nombre: d.nombre.slice(0, 200), mime: d.mime.slice(0, 120), bytes: d.bytes.length, icarpeta: d.icarpeta ?? null, origin: d.origin ?? null, idorigin: d.idorigin ?? null, ancho: d.ancho ?? null, alto: d.alto ?? null, duracion: d.duracion ?? null }), ctx)) as Archivo;
       } catch (err) {
         await almacen.borrar(clave);
         throw err;
@@ -186,7 +170,10 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
     /** ¿La sesión ve este archivo? La política manda; sin ella, lo propio y lo que no tiene dueño usuario. */
     this["puedeVer"] = async (a: Archivo, ctx: ServerCtx): Promise<boolean> => {
       const politica = servicioDe<PoliticaArchivos>(this, "politicaArchivos");
-      if (politica?.puedeVer) return await politica.puedeVer(a, ctx);
+      if (politica?.puedeVer) {
+        const visto = await politica.puedeVer(a, ctx);
+        return visto;
+      }
       if (a.propietario_tipo !== "usuario") return true;
       return String(ctx.session?.id ?? "") === String(a.propietario);
     };

@@ -5,8 +5,6 @@
  *
  * En `fns/` no hay barrel: cada import va DIRECTO al archivo que necesita (un `fns/index.ts` es un desvío) y
  * tampoco hay subcarpetas.
- *
- * `lu.ts`/`lu/` siguen admitidos mientras la migración al catálogo `fns/` no sea completa (cada área migra la suya).
  */
 import { readdirSync } from "node:fs";
 
@@ -14,10 +12,10 @@ export const nombre = "estructura-plugin";
 export const titulo = "Estructura de la carpeta del plugin";
 
 /** Ficheros permitidos en la raíz de la carpeta del plugin. */
-export const FICHEROS_PERMITIDOS = new Set(["index.ts", "schemas.ts", "server.ts", "client.ts", "fns.ts", "lu.ts"]);
+export const FICHEROS_PERMITIDOS = new Set(["index.ts", "schemas.ts", "server.ts", "client.ts", "fns.ts"]);
 
 /** Carpetas permitidas en la carpeta del plugin. */
-export const CARPETAS_PERMITIDAS = new Set(["fns", "lu"]);
+export const CARPETAS_PERMITIDAS = new Set(["fns"]);
 
 /**
  * @param {{raiz: string, plugins: any[]}} ctx
@@ -38,7 +36,7 @@ export function detectar(ctx) {
             regla: nombre,
             fichero: `${p.rel}/${e.name}`,
             linea: 0,
-            mensaje: `carpeta '${e.name}' no permitida: solo 'fns/' (el catalogo de funciones, sin barrel) o 'lu/' (migracion pendiente)`,
+            mensaje: `carpeta '${e.name}' no permitida: solo 'fns/' (el catalogo de funciones, sin barrel)`,
             detalle: e.name,
           });
           continue;
@@ -51,7 +49,7 @@ export function detectar(ctx) {
         regla: nombre,
         fichero: `${p.rel}/${e.name}`,
         linea: 0,
-        mensaje: `fichero '${e.name}' no permitido: solo index.ts, schemas.ts, fns.ts, lu.ts, server.ts y client.ts`,
+        mensaje: `fichero '${e.name}' no permitido: solo index.ts, schemas.ts, fns.ts, server.ts y client.ts`,
         detalle: e.name,
       });
     }
@@ -61,7 +59,6 @@ export function detectar(ctx) {
 
 /**
  * El interior de `fns/`: sin barrel (`index.ts`) y sin subcarpetas (cada import va al archivo que necesita).
- * En `lu/` (migración pendiente) el barrel `index.ts` sigue siendo lo esperado.
  *
  * @param {{nombre: string, dir: string, rel: string}} p
  * @param {string} carpeta
@@ -85,7 +82,7 @@ function detectarFns(p, carpeta) {
       });
       continue;
     }
-    if (e.name === "index.ts" && carpeta === "fns") {
+    if (e.name === "index.ts") {
       hallazgos.push({
         regla: nombre,
         fichero: `${p.rel}/${carpeta}/${e.name}`,

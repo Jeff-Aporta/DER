@@ -22,15 +22,14 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md
  */
-import { listar, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { listar, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type AccionFila, type AccionInput, type AsignarRolesInput, type CrearRolInput, type EditarRolInput, type MatrizRol, type MisPermisos, type PonerMatrizInput, type RolResumen, type UsuarioRolFila, ZAccionInput, ZAsignarRoles, ZCrearRol, ZEditarRol, ZPonerMatriz } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
+import { ZAccionInput, ZAsignarRoles, ZCrearRol, ZEditarRol, ZPonerMatriz } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
+import type { AccionFila, AccionInput, AsignarRolesInput, CrearRolInput, EditarRolInput, MatrizRol, MisPermisos, PonerMatrizInput, RolResumen, UsuarioRolFila } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
-// La lógica pura vive en `lu.ts` y la consume el SERVER (`id-permisos/server.ts`): el cliente no la necesita.
-
-/** La puerta de las entidades de permisos: no se publican por CRUD (el plugin las sirve por sus rutas). */
-const base = { exposed: false, administrable: false, security } as const;
+// La lógica pura vive en el catálogo (`fns.ts` y `fns/`) y la consume el SERVER (`id-permisos/server.ts`): el cliente no la necesita.
 
 /** JSON transversal de permisos: las cuatro tablas (sin CRUD publicado) y los paths `permisos/...`. */
 export const permisosPlugin: PluginDef = {
@@ -45,7 +44,7 @@ export const permisosPlugin: PluginDef = {
       singular: "@singular/rol",
       plural: "@plural/roles",
       table: "id_roles",
-      ...base,
+      ...BASE_OCULTA,
       schema: {
         columns: {
           irol: { type: "string", pk, length: 160, listar },
@@ -68,7 +67,7 @@ export const permisosPlugin: PluginDef = {
       singular: "@singular/accion",
       plural: "@plural/acciones",
       table: "id_acciones",
-      ...base,
+      ...BASE_OCULTA,
       schema: {
         columns: {
           clave: { type: "string", pk, length: 120, listar },
@@ -84,7 +83,7 @@ export const permisosPlugin: PluginDef = {
       singular: "@singular/celda",
       plural: "@plural/celdas",
       table: "id_matriz",
-      ...base,
+      ...BASE_OCULTA,
       schema: {
         columns: {
           irol: { type: "string", pk, length: 160, listar },
@@ -99,7 +98,7 @@ export const permisosPlugin: PluginDef = {
       singular: "@singular/asignacion",
       plural: "@plural/asignaciones",
       table: "id_asignaciones",
-      ...base,
+      ...BASE_OCULTA,
       schema: {
         columns: {
           iusuario: { type: "string", pk, length: 120, listar },

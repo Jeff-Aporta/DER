@@ -18,10 +18,18 @@ export type TemplateRef = { url: string; sha?: string};
 export type FetchTemplate = (url: string) => Promise<Response>;
 /** Opciones de `cargarTemplate`: `cache` (default `true`) guarda el HTML en memoria por URL resuelta. */
 export type CargarTemplateOpciones = TemplateRef & { cache?: boolean; fetch?: FetchTemplate};
+/** El código del error tipado de variable faltante. */
+export const VISTA_CODIGO_VARIABLE_FALTA = "variable_faltante";
 /** Error tipado de `renderTemplate`: falta al menos una variable (`variable` es la primera, `variables` todas). */
-export type VariableFaltanteError = Error & { codigo: "variable_faltante"; variable: string; variables: string[] };
+export type VariableFaltanteError = Error & { codigo: typeof VISTA_CODIGO_VARIABLE_FALTA; variable: string; variables: string[] };
+/** El acceso público de una vista (sin sesión: la sirve cualquiera). */
+export const VISTA_ACCESO_PUBLICO = "publico";
+/** El acceso protegido de una vista (con sesión y, si la hay, la política de la app). */
+export const VISTA_ACCESO_PROTEGIDO = "protegido";
+/** Los accesos admitidos de una vista. */
+export const VISTA_ACCESOS_VISTA = [VISTA_ACCESO_PUBLICO, VISTA_ACCESO_PROTEGIDO] as const;
 /** Acceso de una vista: `publico` (sin sesión) o `protegido` (sesión y, si la hay, la política de la app). */
-export type AccesoVista = "publico" | "protegido";
+export type AccesoVista = (typeof VISTA_ACCESOS_VISTA)[number];
 /** Lo que recibe la vista para calcular sus variables: la sesión (enriquecida), la app, el request y su query. */
 export type VistaCtx = { sesion: SessionInfo | null; app: string | null; request: Request; query: URLSearchParams; nombre: string };
 /** Política de acceso de una vista protegida: la define la app, nunca DER. */
@@ -42,15 +50,23 @@ export type CargarPaginaOpciones = { cache?: boolean; fetch?: FetchTemplate };
 export type RenderOpciones = { cache?: boolean; fetch?: FetchTemplate };
 /** La respuesta de un `fetch` de una página remota (error o login): su URL, su status y su HTML. */
 export type PaginaRemota = { url: string; status: number; html: string };
+/** La decisión que se sirve: la propia vista. */
+export const VISTA_TIPO_DECISION_VISTA = "vista";
+/** La decisión que se sirve: el login (con redirección si la hay). */
+export const VISTA_TIPO_DECISION_LOGIN = "login";
+/** La decisión que se sirve: un error. */
+export const VISTA_TIPO_DECISION_ERROR = "error";
+/** Los tipos de decisión de una petición a una vista. */
+export const VISTA_TIPOS_DECISION = [VISTA_TIPO_DECISION_VISTA, VISTA_TIPO_DECISION_LOGIN, VISTA_TIPO_DECISION_ERROR] as const;
 /** Qué se sirve ante una petición a una vista: la vista, el login (con redirección si la hay) o un error. */
-export type DecisionVista = { tipo: "vista"; vista: VistaDef } | { tipo: "login"; redireccion: string | null } | { tipo: "error"; status: number; mensaje: string };
+export type DecisionVista = { tipo: typeof VISTA_TIPO_DECISION_VISTA; vista: VistaDef } | { tipo: typeof VISTA_TIPO_DECISION_LOGIN; redireccion: string | null } | { tipo: typeof VISTA_TIPO_DECISION_ERROR; status: number; mensaje: string };
 
 /** Zod de `TemplateRef` (URL http(s) y SHA de 7 a 40 hex). */
 export const ZTemplateRef: z.ZodType<TemplateRef> = z.strictObject({ url: z.string().regex(/^https?:\/\//, "La URL de la plantilla debe ser http(s)"), sha: z.string().regex(/^[0-9a-f]{7,40}$/i, "El SHA debe ser hexadecimal (7 a 40)").optional() });
 /** Zod de un nombre de vista: un segmento de URL legible. */
 export const ZNombreVista = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,79}$/, "El nombre de la vista es un segmento kebab/snake en minúsculas");
 /** Zod de `VistaDef` (las funciones se comprueban como funciones). */
-export const ZVistaDef: z.ZodType<VistaDef> = z.strictObject({ nombre: ZNombreVista, template: ZTemplateRef, acceso: z.enum(["publico", "protegido"]), vars: z.custom<VarsVista>((v) => typeof v === "function", "vars debe ser una función").optional(), politica: z.custom<PoliticaVista>((v) => typeof v === "function", "politica debe ser una función").optional(), app: z.string().min(1).optional() });
+export const ZVistaDef: z.ZodType<VistaDef> = z.strictObject({ nombre: ZNombreVista, template: ZTemplateRef, acceso: z.enum(VISTA_ACCESOS_VISTA), vars: z.custom<VarsVista>((v) => typeof v === "function", "vars debe ser una función").optional(), politica: z.custom<PoliticaVista>((v) => typeof v === "function", "politica debe ser una función").optional(), app: z.string().min(1).optional() });
 /** Zod de `VistasConfig` (las URL de error y de login son http(s)). */
 export const ZVistasConfig: z.ZodType<VistasConfig> = z.strictObject({ login: z.string().min(1).optional(), loginEndpoint: z.string().min(1).optional(), errorHtml: z.string().regex(/^https?:\/\//, "La URL del HTML de error debe ser http(s)").optional(), loginHtml: z.string().regex(/^https?:\/\//, "La URL del HTML de login debe ser http(s)").optional(), cache: z.boolean().optional() });
 /** Zod de `VistasServicios`. */
@@ -63,12 +79,50 @@ export const JSDELIVR_GH = /^(https?:\/\/cdn\.jsdelivr\.net\/gh\/[^/@]+\/[^/@]+)
 /** Escapes HTML (texto y valores de atributo). */
 export const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;" };
 
+/** La clave del estado del plugin donde viven las vistas registradas. */
+export const CLAVE_VISTAS = "vistas";
+/** Status HTTP: la respuesta con el HTML de la vista. */
+export const VISTA_HTTP_OK = 200;
+/** Status HTTP: el último status de la familia 2xx (el rango válido de una página remota). */
+export const VISTA_HTTP_FIN_2XX = 299;
+/** Status HTTP: la redirección al login. */
+export const VISTA_HTTP_REDIRECCION = 302;
+/** Status HTTP: falta la sesión. */
+export const VISTA_HTTP_SIN_SESION = 401;
+/** Status HTTP: la sesión no tiene permiso para la vista. */
+export const VISTA_HTTP_SIN_PERMISO = 403;
+/** Status HTTP: la vista no existe. */
+export const VISTA_HTTP_NO_EXISTE = 404;
+/** Status HTTP: fallo del servidor (una variable de la plantilla que falta). */
+export const VISTA_HTTP_FALLO = 500;
+/** El mensaje que se responde cuando falta la sesión. */
+export const VISTA_MSG_SIN_SESION = "Necesitas iniciar sesión";
+/** El mensaje que se responde cuando la sesión no tiene permiso para la vista. */
+export const VISTA_MSG_SIN_PERMISO = "No tienes permiso para ver esta vista";
+/** El mensaje que se responde cuando la vista no existe (va con el nombre detrás). */
+export const VISTA_MSG_NO_EXISTE = "No existe la vista";
+/** El mensaje de una variable que falta (va con el nombre de la vista y el de las variables detrás). */
+export const VISTA_MSG_VARIABLE_FALTA = "no recibió la variable";
+/** El endpoint de login por defecto (si el consumidor no declara `cfg.loginEndpoint`). */
+export const VISTA_LOGIN_ENDPOINT_POR_DEFECTO = "/api/usuarios/login";
+/** La cabecera `content-type` de una respuesta HTML. */
+export const VISTA_TIPO_HTML = "text/html; charset=utf-8";
+/** La cabecera `content-type` de una respuesta de texto. */
+export const VISTA_TIPO_TEXTO = "text/plain; charset=utf-8";
+/** La cabecera `cache-control` que impide que un intermediario guarde la respuesta. */
+export const VISTA_CACHE_NO_STORE = "no-store";
+/** La cabecera `location` de la redirección al login. */
+export const VISTA_CABECERA_LOCATION = "location";
+
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_VISTAS: McpPluginDef = {
   entidades: [],
   acciones: [],
   procedimientos: ["vista"],
   descripciones: {
-    vista: "El HTML de una vista registrada por la app (plantilla por CDN y sus variables).",
+    vista: "El HTML de una vista registrada por la app (plantilla por CDN con su SHA y sus variables).",
+    registrar: "Registra (o reemplaza) una vista: nombre, plantilla, acceso, variables y política (operación del servidor).",
+    vistas: "Los nombres de las vistas registradas en el servidor.",
+    renderizar: "Renderiza una vista en proceso (plantilla por CDN y las variables de la app), sin aplicar la política.",
   },
 };

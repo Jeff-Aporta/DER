@@ -39,35 +39,173 @@ export const MAX_BITACORA = 200;
 /** Cuántas filas trae la cola como máximo (el tope de página del controller). */
 export const MAX_FILAS_COLA = 1000;
 
+/** El estado `abierto`: nadie lo atiende todavía. */
+export const ESTADO_ABIERTO = "abierto";
+/** El estado `asignado`: un humano o un agente lo tiene. */
+export const ESTADO_ASIGNADO = "asignado";
+/** El estado `resuelto`: cerrado (se puede reabrir). */
+export const ESTADO_RESUELTO = "resuelto";
+
+/** El tipo `sistema`: lo capturó el middleware global. */
+export const TIPO_SISTEMA = "sistema";
+/** El tipo `cliente`: lo reportó la UI/UX o el comportamiento de la app. */
+export const TIPO_CLIENTE = "cliente";
+/** El tipo `manual`: lo reportó una persona a mano. */
+export const TIPO_MANUAL = "manual";
+/** El tipo `test`: lo registró una prueba. */
+export const TIPO_TEST = "test";
+
+/** Quien atiende el error asignado es una persona. */
+export const ASIGNADO_HUMANO = "humano";
+/** Quien atiende el error asignado es un agente. */
+export const ASIGNADO_AGENTE = "agente";
+
+/** La severidad `baja`. */
+export const SEVERIDAD_BAJA = "baja";
+/** La severidad `media` (la de un reporte sin severidad). */
+export const SEVERIDAD_MEDIA = "media";
+/** La severidad `alta` (la de un fallo del server). */
+export const SEVERIDAD_ALTA = "alta";
+/** La severidad `critica`. */
+export const SEVERIDAD_CRITICA = "critica";
+
+/** La categoría `ui`: lo que se ve. */
+export const CATEGORIA_UI = "ui";
+/** La categoría `ux`: lo que se siente. */
+export const CATEGORIA_UX = "ux";
+/** La categoría `comportamiento`: lo que hace. */
+export const CATEGORIA_COMPORTAMIENTO = "comportamiento";
+
+/** El origen `server`: el fallo lo pasó el server. */
+export const ORIGEN_SERVER = "server";
+/** El origen `client`: el fallo lo pasó el navegador. */
+export const ORIGEN_CLIENT = "client";
+
+/** La columna `ierror` (la clave de la tabla de errores). */
+export const COL_ERROR = "ierror";
+/** La columna `estado`. */
+export const COL_ESTADO = "estado";
+/** La columna `tipo`. */
+export const COL_TIPO = "tipo";
+/** La columna `asignado_a`. */
+export const COL_ASIGNADO_A = "asignado_a";
+/** La columna `asignado_tipo`. */
+export const COL_ASIGNADO_TIPO = "asignado_tipo";
+/** La columna `fasignado`. */
+export const COL_FASIGNADO = "fasignado";
+/** La columna `fhmod` (la última modificación). */
+export const COL_FHMOD = "fhmod";
+/** La columna `fhcre` (la creación). */
+export const COL_FHCRE = "fhcre";
+/** La columna `repeticiones`. */
+export const COL_REPETICIONES = "repeticiones";
+/** La columna `html` (el HTML del fallo; no se lista en la cola). */
+export const COL_HTML = "html";
+/** La columna `huella` (la que deduplica los fallos). */
+export const COL_HUELLA = "huella";
+
+/** Un kilobyte en bytes (los recortes de tamaño van en KB). */
+export const KB = 1024;
+/** El margen que se acepta de más en el tamaño de un adjunto (bytes de cabecera y borde). */
+export const MARGEN_ADJUNTO_KB = 64;
+/** Cuántos errores toma un lote si el consumidor no dice (tope de `tomar-lote`). */
+export const LIMITE_TOMA_LOTE = 100;
+/** Cuántos segundos tiene un minuto (los mensajes de espera y los recortes). */
+export const SEGUNDOS_POR_MINUTO = 60;
+/** El estado HTTP con el que empieza a ser un fallo del servidor (5xx). */
+export const HTTP_SERVIDOR = 500;
+/** El estado HTTP de una petición sin sesión o sin token válido (401). */
+export const HTTP_NO_AUTORIZADO = 401;
+/** El estado HTTP de una petición sin permiso (403). */
+export const HTTP_SIN_PERMISO = 403;
+/** El estado HTTP de un recurso que no existe (404). */
+export const HTTP_NO_ENCONTRADO = 404;
+/** El estado HTTP de un conflicto de estado (409). */
+export const HTTP_CONFLICTO = 409;
+/** El estado HTTP de un cuerpo o adjunto demasiado grande (413). */
+export const HTTP_TAMANO = 413;
+/** El estado HTTP de una dependencia que no está (503). */
+export const HTTP_NO_DISPONIBLE = 503;
+/** El largo máximo del título de un error. */
+export const MAX_TITULO = 200;
+/** El largo máximo de la ruta de un error. */
+export const MAX_RUTA = 1000;
+/** El largo máximo de la URL de un error. */
+export const MAX_URL = 2000;
+/** El largo máximo del mensaje de un error. */
+export const MAX_MENSAJE = 4000;
+/** El largo máximo del nombre de un agente o de un usuario. */
+export const MAX_ACTOR = 120;
+/** El largo máximo de la descripción de un reporte. */
+export const MAX_DESCRIPCION = 20_000;
+/** El largo máximo del mensaje normalizado (para comparar fallos). */
+export const MAX_MENSAJE_NORMALIZADO = 300;
+/** El largo máximo de la línea de stack que se guarda. */
+export const MAX_LINEA_STACK = 200;
+/** Cuántas causas se encadenan en el mensaje de un fallo. */
+export const MAX_CAUSAS = 5;
+/** El largo de la huella de un fallo (los primeros dígitos del hash). */
+export const LARGO_HUELLA = 40;
+/** El largo de la llave pública del día. */
+export const LARGO_LLAVE = 24;
+/** Cuántos reportes anónimos se permiten por minuto y por clave. */
+export const MAX_REPORTES_POR_MINUTO = 5;
+/** Cuántos tipos de error se pueden pedir en una toma de lote. */
+export const MAX_TIPOS_ERROR = 4;
+/** El tope del lote de errores que se puede pedir de una vez. */
+export const MAX_LIMITE_LOTE = 500;
+/** La cabecera con el token del reporte (`<exp>.<firma>`). */
+export const CABECERA_TOKEN_REPORTE = "x-reporte-token";
+/** La cabecera con el nombre del archivo adjunto. */
+export const CABECERA_NOMBRE_ARCHIVO = "x-archivo-nombre";
+/** La cabecera con la huella del equipo (la que cuenta para el límite de reportes anónimos). */
+export const CABECERA_HUELLA = "x-huella";
+/** La cabecera con el largo del cuerpo (el tope del adjunto). */
+export const CABECERA_CONTENT_LENGTH = "content-length";
+/** El valor del parámetro `todos` de la cola: todo lo que sigue abierto, no sólo lo tomable. */
+export const PARAM_TODOS = "1";
+/** El propietario `usuario` (la fila es de una persona con sesión). */
+export const PROPIETARIO_USUARIO = "usuario";
+/** El estado HTTP de demasiadas peticiones (el límite de los reportes anónimos). */
+export const HTTP_MUCHAS_SOLICITUDES = 429;
+/** El largo mínimo del código de reportes (el que el consumidor comparte). */
+export const MIN_CODIGO = 8;
+/** Un segundo en milisegundos (la caducidad del token del reporte). */
+export const MS_SEGUNDO = 1000;
+/** El nombre de la tarea programada que purga lo resuelto. */
+export const TAREA_PURGA = "errores:purgar-resueltos";
+/** El nombre de la tarea programada de medianoche (los triggers). */
+export const TAREA_MEDIANOCHE = "errores:medianoche";
+
 /** A qué estados se puede pasar un error desde cada estado. */
-export const TRANSICIONES: Record<EstadoError, readonly EstadoError[]> = { abierto: ["asignado"], asignado: ["resuelto", "abierto"], resuelto: ["abierto"] };
+export const TRANSICIONES: Record<EstadoError, readonly EstadoError[]> = { [ESTADO_ABIERTO]: [ESTADO_ASIGNADO], [ESTADO_ASIGNADO]: [ESTADO_RESUELTO, ESTADO_ABIERTO], [ESTADO_RESUELTO]: [ESTADO_ABIERTO] };
 /** El nombre de la entidad de este plugin (sus propias rutas no se reportan: el plugin no se reporta a sí mismo). */
 export const ENTIDAD_ERRORES = "errores";
 /** El singular de la entidad (sus rutas tampoco se reportan). */
 export const SINGULAR_ERROR = "error";
 
 /** Los estados de un error: `abierto` (nadie lo atiende), `asignado` (un humano o un agente lo tiene) y `resuelto`. */
-export const ESTADOS_ERROR = ["abierto", "asignado", "resuelto"] as const;
+export const ESTADOS_ERROR = [ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO] as const;
 /** Estado de un error. */
 export type EstadoError = (typeof ESTADOS_ERROR)[number];
 
 /** De dónde viene un error: `sistema` (el middleware global), `cliente` (la UI/UX), `manual` (una persona) o `test`. */
-export const TIPOS_ERROR = ["sistema", "cliente", "manual", "test"] as const;
+export const TIPOS_ERROR = [TIPO_SISTEMA, TIPO_CLIENTE, TIPO_MANUAL, TIPO_TEST] as const;
 /** Tipo de un error. */
 export type TipoError = (typeof TIPOS_ERROR)[number];
 
 /** La categoría de un reporte del cliente: `ui` (lo que se ve), `ux` (lo que se siente) o `comportamiento` (lo que hace). */
-export const CATEGORIAS_CLIENTE = ["ui", "ux", "comportamiento"] as const;
+export const CATEGORIAS_CLIENTE = [CATEGORIA_UI, CATEGORIA_UX, CATEGORIA_COMPORTAMIENTO] as const;
 /** Categoría de un reporte del cliente. */
 export type CategoriaCliente = (typeof CATEGORIAS_CLIENTE)[number];
 
 /** Quién atiende un error asignado: un `humano` o un `agente`. */
-export const TIPOS_ASIGNADO = ["humano", "agente"] as const;
+export const TIPOS_ASIGNADO = [ASIGNADO_HUMANO, ASIGNADO_AGENTE] as const;
 /** Quién atiende un error asignado. */
 export type TipoAsignado = (typeof TIPOS_ASIGNADO)[number];
 
 /** La gravedad de un error. */
-export const SEVERIDADES_ERROR = ["baja", "media", "alta", "critica"] as const;
+export const SEVERIDADES_ERROR = [SEVERIDAD_BAJA, SEVERIDAD_MEDIA, SEVERIDAD_ALTA, SEVERIDAD_CRITICA] as const;
 /** Gravedad de un error. */
 export type SeveridadError = (typeof SEVERIDADES_ERROR)[number];
 
@@ -77,27 +215,27 @@ export const EVENTOS_TRIGGER = ["creado", "listo", "umbral", "medianoche"] as co
 export type EventoTrigger = (typeof EVENTOS_TRIGGER)[number];
 
 /** Configuración: secreto de los tokens, código de los reportes sin sesión, vida de una toma y límites. */
-export const ZErroresConfig = z.strictObject({ secret: z.string().min(1), codigo: z.string().min(1).optional(), app: z.string().max(120).optional(), tomaMin: z.number().positive().default(60), maxHtmlKb: z.number().positive().default(512), maxAdjuntoMb: z.number().positive().default(20), maxAdjuntos: z.number().int().positive().default(10), tokenSeg: z.number().int().positive().default(3600), anonimoPorMin: z.number().int().positive().default(5), infraccionesParaBloqueo: z.number().int().positive().default(3), bloqueoHoras: z.number().positive().default(24), bloqueoPersistenteHoras: z.number().positive().default(48), purgaResueltosCron: z.string().min(9).default("0 0 * * *"), medianocheCron: z.string().min(9).default("0 5 * * *"), umbral: z.number().int().positive().default(5), ignore: z.array(z.string()).default([]), triggers: z.array(z.custom<Trigger>((v) => esTrigger(v))).optional().default([]) });
+export const ZErroresConfig = z.strictObject({ secret: z.string().min(1), codigo: z.string().min(1).optional(), app: z.string().max(MAX_ACTOR).optional(), tomaMin: z.number().positive().default(SEGUNDOS_POR_MINUTO), maxHtmlKb: z.number().positive().default(512), maxAdjuntoMb: z.number().positive().default(20), maxAdjuntos: z.number().int().positive().default(10), tokenSeg: z.number().int().positive().default(3600), anonimoPorMin: z.number().int().positive().default(MAX_REPORTES_POR_MINUTO), infraccionesParaBloqueo: z.number().int().positive().default(3), bloqueoHoras: z.number().positive().default(24), bloqueoPersistenteHoras: z.number().positive().default(48), purgaResueltosCron: z.string().min(9).default("0 0 * * *"), medianocheCron: z.string().min(9).default("0 5 * * *"), umbral: z.number().int().positive().default(5), ignore: z.array(z.string()).default([]), triggers: z.array(z.custom<Trigger>((v) => esTrigger(v))).optional().default([]) });
 /** Configuración ya validada. */
 export type ErroresConfig = z.infer<typeof ZErroresConfig>;
 /** Cuerpo de `POST errores/reportar`. */
-export const ZReportarInput = z.strictObject({ titulo: z.string().trim().min(1).max(200).optional(), descripcion: z.string().max(20000).default(""), severidad: z.enum(SEVERIDADES_ERROR).optional(), tipo: z.enum(TIPOS_ERROR).optional(), categoria: z.enum(CATEGORIAS_CLIENTE).optional(), ruta: z.string().max(1000).optional(), url: z.string().max(2000).optional(), html: z.string().optional(), contexto: z.record(z.string(), z.unknown()).optional(), apporigin: z.string().max(120).optional(), adjuntos: z.number().int().nonnegative().optional(), codigo: z.string().max(200).optional(), llave: z.string().max(200).optional() });
+export const ZReportarInput = z.strictObject({ titulo: z.string().trim().min(1).max(MAX_TITULO).optional(), descripcion: z.string().max(MAX_DESCRIPCION).default(""), severidad: z.enum(SEVERIDADES_ERROR).optional(), tipo: z.enum(TIPOS_ERROR).optional(), categoria: z.enum(CATEGORIAS_CLIENTE).optional(), ruta: z.string().max(MAX_RUTA).optional(), url: z.string().max(MAX_URL).optional(), html: z.string().optional(), contexto: z.record(z.string(), z.unknown()).optional(), apporigin: z.string().max(MAX_ACTOR).optional(), adjuntos: z.number().int().nonnegative().optional(), codigo: z.string().max(MAX_TITULO).optional(), llave: z.string().max(MAX_TITULO).optional() });
 /** Datos de un reporte. */
 export type ReportarInput = z.input<typeof ZReportarInput>;
 /** Cuerpo de `POST error/{id}/tomar` (el agente toma el error y se lo asigna). */
-export const ZTomarInput = z.strictObject({ agente: z.string().trim().min(1).max(120) });
+export const ZTomarInput = z.strictObject({ agente: z.string().trim().min(1).max(MAX_ACTOR) });
 /** Datos de una toma. */
 export type TomarInput = z.infer<typeof ZTomarInput>;
 /** Cuerpo de `POST error/{id}/asignar` (asignar a un humano o a un agente). */
-export const ZAsignarInput = z.strictObject({ asignado_a: z.string().trim().min(1).max(120), tipo: z.enum(TIPOS_ASIGNADO).default("agente"), texto: z.string().trim().max(4000).optional() });
+export const ZAsignarInput = z.strictObject({ asignado_a: z.string().trim().min(1).max(MAX_ACTOR), tipo: z.enum(TIPOS_ASIGNADO).default(ASIGNADO_AGENTE), texto: z.string().trim().max(MAX_MENSAJE).optional() });
 /** Datos de una asignación. */
 export type AsignarErrorInput = z.infer<typeof ZAsignarInput>;
 /** Cuerpo de `POST error/{id}/avance`, `.../soltar` y `.../resolver`. */
-export const ZAvanceInput = z.strictObject({ agente: z.string().trim().min(1).max(120), texto: z.string().trim().min(1).max(4000) });
+export const ZAvanceInput = z.strictObject({ agente: z.string().trim().min(1).max(MAX_ACTOR), texto: z.string().trim().min(1).max(MAX_MENSAJE) });
 /** Datos de un avance. */
 export type AvanceInput = z.infer<typeof ZAvanceInput>;
 /** Cuerpo de `POST errores/tomar-lote`: el agente, los tipos que mira y el tope de errores que toma. */
-export const ZTomarLoteInput = z.strictObject({ agente: z.string().trim().min(1).max(120), tipos: z.array(z.enum(TIPOS_ERROR)).max(4).optional(), limite: z.number().int().positive().max(500).optional() });
+export const ZTomarLoteInput = z.strictObject({ agente: z.string().trim().min(1).max(MAX_ACTOR), tipos: z.array(z.enum(TIPOS_ERROR)).max(MAX_TIPOS_ERROR).optional(), limite: z.number().int().positive().max(MAX_LIMITE_LOTE).optional() });
 /** Datos de una toma de lote. */
 export type TomarLoteInput = z.infer<typeof ZTomarLoteInput>;
 

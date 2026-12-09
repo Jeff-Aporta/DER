@@ -268,7 +268,7 @@ export type RespuestaWebhook = { referencia: string; estado: EstadoPago; ipago: 
 export type ResultadoMoverEstado = { ok: boolean; intento: IntentoPago; anterior: EstadoPago | null; error: string | null };
 
 /**
- * El controller de filas PLANAS con el que trabaja la logica del plugin (lo que ve `lu.ts`): sin POJOs y sin relaciones.
+ * El controller de filas PLANAS con el que trabaja la logica del plugin (lo que ve `fns.ts`): sin POJOs y sin relaciones.
  * Es el contrato compartido `ControladorTabla` de `03-plugins/00-common/schemas.ts`.
  */
 export type ControladorPagos = ControladorTabla;

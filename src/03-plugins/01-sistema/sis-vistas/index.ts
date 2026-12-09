@@ -18,7 +18,7 @@ import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/lu.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/fns/logica.ts";
 
 /** JSON transversal de vistas: la ruta de raíz `GET /views/{nombre}` (pública en el router: la política la aplica el plugin por vista). */
 export const vistasPlugin: PluginDef = {
