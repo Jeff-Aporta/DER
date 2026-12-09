@@ -18,13 +18,66 @@ wikilinks). En `src/` solo hay código: la hoja de cada plugin está en `docs/05
 diagrama entidad-relación en `docs/999-Adjuntos/er/`.
 
 ```bash
-deno task check     # tipos de todas las entradas, examples y tests
+deno task check     # tipos de las entradas públicas, examples, tests y herramientas
+deno task check:all # check de todo el repo (incluye los labs, p. ej. MegaRetail)
 deno task test      # unit + SQLite + PostgreSQL (PGlite) + SQL de MySQL/MSSQL + HTTP + plugins + guardianes de arquitectura
-deno task example   # servidor de ejemplo en :8000/api
+deno task test:all  # el gate: check:all + lint + test
+deno task auditar   # los detectores de arquitectura (estado actual: 0 hallazgos; ver docs/auditoria-cierre.md)
+deno task example   # servidor de ejemplo (labs/examples/server.ts)
 deno task docs:plugins        # regenera las hojas de los plugins (docs/050-Plugins/)
 deno task er:diagramas        # regenera los ER (docs/999-Adjuntos/er/)
 deno task docs:frontmatter    # normaliza el frontmatter Obsidian de todas las hojas
+deno task controllers:build   # genera el artefacto de public-controllers
 ```
+
+## Estructura
+
+| Carpeta | Qué hay |
+|---|---|
+| `src/00-common/` | tipos base, Zod de las formas (`schemas.ts`), banderas de columna, saneo, SSE |
+| `src/01-objects/` | schema → POJO / Zod, entidades, registro global, query, diagramas |
+| `src/02-controllers/` | controller base, `alias.ts` (alias de ruta), `client/`, `server/` (motores y hosts), `contratos/`, `public-controllers/` |
+| `src/03-plugins/` | los plugins JSON, agrupados por dominio (abajo); `00-common/` trae lo compartido (JWT, cripto, tablas, servicios…) |
+| `docs/` · `agents/` · `tests/` · `labs/` | documentación, skills/specs/runbooks para agentes, pruebas y ejemplos (`labs/examples`, `labs/megaretail`) |
+
+Mapa de capas y dependencias: [[transversales/der/docs/README|docs/README.md]] · specs: [[transversales/der/agents/specs/FOUNDATION|FOUNDATION]].
+
+## Plugins por dominio
+
+Cada plugin se consume por subpath (`@jeff-aporta/der/plugins/<nombre>` para el server y `…/<nombre>/client` para el client; ver `exports` en `deno.json`). La hoja de cada uno está en `docs/050-Plugins/<plugin>.md` y su skill en `agents/skills/`.
+
+| Dominio (`src/03-plugins/`) | Plugins |
+|---|---|
+| `01-sistema` | `sis-apps`, `sis-errores`, `sis-mcp`, `sis-vistas`, `sis-voz`, `sis-websocket` |
+| `02-identidad` | `id-identity`, `id-permisos`, `id-roles` |
+| `03-comunicacion` | `com-atencion`, `com-calificaciones`, `com-mensajes`, `com-notificaciones`, `com-reacciones` |
+| `04-datos` | `dat-archivos`, `dat-cdn`, `dat-cuturl`, `dat-embeddings`, `dat-rag` |
+| `05-operacion-y-pagos` | `ops-penalizaciones`, `ops-tks`, `pag-pagos` |
+
+Mapa completo: [src/03-plugins/README.md](src/03-plugins/README.md). El canal de bots ya no vive aquí (está en `Jeff-Aporta/deno-utils`; ver [[100-Canal|docs/050-Plugins/100-Canal.md]]). DER no trae filas, roles ni catálogos quemados: el consumidor siembra lo suyo.
+
+### Anatomía de un plugin
+
+```
+plugin/
+  schemas.ts   tipos, Zod y todas las constantes
+  fns.ts       el catálogo de funciones (la lógica); o fns/ si crece, sin barrel index.ts
+  index.ts     el JSON transversal (PluginDef): entities + irregularPaths + alias (client y server)
+  server.ts    Obj.insert(transversal, { particularidades }) — solo cableado; aquí vive también el MCP del plugin
+  client.ts    el cliente, si el plugin lo tiene
+```
+
+Los detectores de `deno task auditar` vigilan esta estructura. Detalle en la skill [[transversales/der/agents/skills/plugins|plugins]] y en [[mcp|mcp]]; las capacidades declarativas (`requiere` / `usa` / `ofrece`) entre plugins, en [[capacidades|capacidades]].
+
+### Alias de ruta
+
+Las rutas de un plugin se escriben con tokens `@…` que se resuelven dentro del plugin (herméticos: nunca ven los de otro). Hoy existen `@name` (nombre del plugin), `@singular` y `@plural` (su espacio de nombres, sin `_` ni `-`) y `@<clave>` para cada entrada de la tabla `alias` del `PluginDef`, p. ej. `alias: { rol: "@plural/roles/{irol}" }` en `id-permisos`. La resolución está en `src/02-controllers/alias.ts` y se explica en [[controllers|controllers]] y [[plugins|plugins]] (sección «Las rutas»). Hay un refactor en curso de estos alias; hasta que se publique, vale solo lo anterior.
+
+### Front sin vendor de DER
+
+`public-controllers` (`GET {base}/public-controllers`) sirve los client controllers que genera el propio servidor, así que un front los consume por URL sin traer DER. Hoja: [[270-Public-controllers]] · skill: [[public-controllers|public-controllers]] · runbook: `agents/runbooks/front-public-controllers.md`.
+
+Subir el SHA de DER en un consumidor es una decisión: la lista de qué cambiar está en `docs/050-Plugins/pines.md` y el cierre del refactor F0–F11 (`lu.ts` → `fns.ts`, MCP en `server.ts`, columnas con `nonNullable`, detectores en 0) en [docs/auditoria-cierre.md](docs/auditoria-cierre.md).
 
 ## Plugins de archivos, errores y penalizaciones
 
@@ -40,7 +93,7 @@ Detalle en `docs/050-Plugins/` y en las skills [[transversales/der/agents/skills
 
 ## Plugin de embeddings
 
-Caché declarativa de embeddings: el estándar de DER para buscar por significado. Optimiza todo el sistema (un texto conocido no vuelve a llamar al modelo) y se depura con los mismos JSON de DER, sin SQL. Referencia completa: [[020-Embeddings|docs/050-Plugins/020-Embeddings.md]] · skill: [[embeddings|agents/skills/embeddings.md]].
+Caché declarativa de embeddings (`dat-embeddings`): el estándar de DER para buscar por significado. Optimiza todo el sistema (un texto conocido no vuelve a llamar al modelo) y se depura con los mismos JSON de DER, sin SQL. Referencia completa: [[020-Embeddings|docs/050-Plugins/020-Embeddings.md]] · skill: [[embeddings|agents/skills/embeddings.md]].
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
@@ -112,6 +165,7 @@ await emb.purgar();                                                             
 }
 ```
 
+- **Dónde vive:** la caché usa su propio archivo SQLite (`cfg.db` o `cfg.ruta`; sin él, memoria); el perfil embebido de cada usuario (`dat_embeddings_usuarios`, rutas `embeddings/usuarios/perfil` y `…/similares`) vive en la base principal.
 - **Tablas:** `dat_embeddings_cache` (referencia `tipo` + `entidad` + `id`, `huella` SHA-256 del texto, `modelo` y `dims` como columnas, `iproyeccion`, `vector`, `bytes`, `hits`, `fultimohit`, `fcreado`), `dat_embeddings_proyecciones`, `dat_embeddings_contadores` y `dat_embeddings_cursores`. El texto nunca se guarda.
 - **Reducción sugerida:** `{ "metodo": "aleatoria", "dims": 256, "decimales": 3 }` guarda 1024 float32 (5462 caracteres) en 683: 12.5 %. La proyección queda en la tabla y se aplica igual a documentos y consultas. Mídela con tus datos antes de activarla en producción.
 - **Depuración:** `GET embeddings/entradas?q=<base64url>` con el JSON de consulta de DER (o `emb.controllers.cache.query(...)`), `GET embeddings/estadisticas`, `GET embeddings/reglas` y `POST embeddings/purgar { "simular": true }`.
