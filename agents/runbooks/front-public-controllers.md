@@ -1,0 +1,106 @@
+---
+title: Un front consume los controllers que sirve su API (sin vendor de DER)
+Estado: vigente
+Autor: Jeff Aporta
+tags: [runbook, public-controllers, front, vendor]
+aliases: [front-public-controllers, public-controllers]
+---
+
+# Un front consume los controllers que sirve su API (sin vendor de DER)
+
+> Patrón **general** para cualquier front (o app derivada) que hoy trae su copia (vendor) del lado cliente de DER:
+> el API monta el plugin `public-controllers` y el front carga **por URL** lo que el API sirve.
+> Hoja de DER: [`docs/050-Plugins/270-Public-controllers.md`](../../docs/050-Plugins/270-Public-controllers.md) ·
+> Skill: [`agents/skills/public-controllers.md`](../skills/public-controllers.md) ·
+> Detector: [`tools/detectar-vendor-controllers.ts`](../../tools/detectar-vendor-controllers.ts).
+
+## Las reglas que no se rompen
+
+1. **El API es la fuente de verdad**: el front NO lleva copia de DER, ni `zod` del cliente, ni importa
+   `@Jeff-Aporta/DER`. Ni el API versiona una copia del núcleo (eso también es vendor).
+2. **Un solo core por front**: el núcleo se sirve una vez (`core.<hash>.js`) y cada módulo lo importa por su URL con
+   hash. Los pines de `deno.json` son **solo para tipar** (los `.d.ts`); en runtime el front usa la URL del manifiesto.
+3. **La URL del módulo ES la versión**: el hash va en el nombre (`immutable` + ETag + 304).
+4. **El token lo pone el front** (`crear({ baseUrl, token, headers })`); el módulo no lleva sesión.
+5. **El detector va en el gate del front** (script + paso del gate), no en un documento. El mapa de imports que el
+   detector necesita va en un `import-map` **propio del detector**, no en el `deno.json` del front.
+6. **El gate de los repos en verde**; nada de pruebas en cuarentena; commits sin `Co-Authored-By`.
+
+## 1. En el API: montar el plugin y servirlo
+
+```ts
+// src/app.ts (o el equivalente del API)
+import { publicControllersServer } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/server.ts";
+
+const publico = createServer(publicControllersServer, {
+  db,
+  cfg: { dominio: "<dominio-de-las-entidades-propias>" },
+  services: { nucleo: textoDelNucleo },   // OBLIGATORIO si el API importa DER por CDN
+});
+// `publico` va en los `plugins` del createRouter
+```
+
+- **`services.nucleo`**: el plugin lee `core.js` con `Deno.readTextFile(new URL("./core.js", import.meta.url))`, que
+  falla con una URL https (el endpoint contestaría 500). Si el API importa DER por CDN, el núcleo se baja **del pin de
+  DER por HTTP** (una vez, en memoria) y se valida por su cabecera `/* der=… zod=… plugins=… */`. **No** se versiona
+  una copia en el repo.
+- **Guard de lista blanca**: si el API tiene una lista de rutas públicas (`permitida()`), la ruta `public-controllers`
+  tiene que estar: si no, el router responde 403 antes de llegar al plugin.
+- **Pin de DER**: tiene que ser un SHA40 **con** `public-controllers` (`git log -- src/02-controllers/public-controllers`).
+
+Verificación: `GET {api}/public-controllers` responde el manifiesto (el `version`, el `core.url` y un módulo por plugin).
+
+## 2. En el front: cargar lo servido (sin copia)
+
+```ts
+const api = "https://api.example.com/api";
+const m = await (await fetch(`${api}/public-controllers`)).json();      // ETag: se revalida en cada arranque
+const { crear } = await import(`${api}/${m.modulos.find((x) => x.nombre === "crm").url}`);
+const crm = crear({ baseUrl: api, token, headers: { "x-empresa": empresa } });
+```
+
+`crear({ baseUrl, headers, fetch, token, onToken, onFail })` devuelve **lo mismo que `createClient`**: `controllers`,
+`call(path, body, keys)`, `request`, `token`, `setToken`, `headers()`, `state`, `cfg` y las ops como métodos.
+
+- Tipado: los pines de `deno.json` son las URLs de los `.d.ts` que publica el API (`@<app>/<módulo>`).
+- Si el API tiene artefacto (Worker sin disco), el artefacto va **dentro del bundle** en base64.
+
+## 3. Quitar lo que se duplicaba
+
+Borrar el bundle de navegador (`vendor/*.js`), el `src/vendor.ts` del API, el cliente escrito a mano
+(`/cdn/plugins/cliente.ts`), el `task vendor` y sus pasos en CI, y los `*.schemas.ts` del front que redeclaraban
+entidades. **Dejar el núcleo y `zod` fuera del bundle del front**: los sirve el API.
+
+Verificación: `grep -rn "Jeff-Aporta/DER\|vendor/der" <front>/src <front>/deno.json` no devuelve nada.
+
+## 4. El detector en el gate del front
+
+```sh
+deno run -A --import-map=scripts/gate/detector-import-map.json \
+  https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<pin40>/tools/detectar-vendor-controllers.ts --front src
+```
+
+- El `import-map` del detector: `{ "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<pin40>/",
+  "zod": "npm:zod@<version>" }`.
+- Con `--contrato <url-del-manifiesto>` se evalúa también la regla de `*.schemas.ts` que redeclaran entidades.
+- Debe imprimir `detectar-vendor-controllers: limpio`; sale con **código 1** si hay `vendor-der`, `vendor-cliente`,
+  `import-der` o `schemas-duplicados`.
+- Va como **paso del gate** del front (`scripts/gate/run-test-all.mjs`) o como prueba de gobernanza en `tests/`.
+
+## 5. Documentar y publicar
+
+- El repo del API: `README.md`, `AGENTS.md` y el runbook de publicación (el artefacto, no el vendor).
+- El repo del front: `AGENTS.md` (una regla: «sin vendor de DER; el token lo pone el front») y el paso del detector.
+- Publicar: commit selectivo (nunca `git add -A`), push a `main` de cada repo, y `gh run list` en verde.
+
+## Trampas
+
+0. **El hash del módulo ES la versión**: un pin viejo da 404 y la app se queda a medias en reposo.
+0. **Los pines no son el runtime**: el front pide el manifiesto y usa su URL; los pines solo tipan.
+0. **El detector casa literales en comentarios**: un `ajuste` en un comentario es un `schemas-duplicados` igual.
+0. **Subir el pin de DER rompe imports**: los plugins se movieron a `src/03-plugins/0N-<categoría>/` (fallo real: se
+  arregla el código, no la prueba).
+0. **La huella de lo montado incluye el código de las ops**: el artefacto se construye desde el MISMO bundle que se
+  despliega; si no, los módulos cambian de hash en cada despliegue.
+0. **El Worker no tiene disco**: el artefacto viaja dentro del bundle (base64).
+0. **Guard de rutas**: sin la ruta en la lista blanca, 403 (no es un fallo del plugin).

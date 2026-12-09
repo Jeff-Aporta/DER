@@ -18,6 +18,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 
 - [README](agents/runbooks/README.md) — Los runbooks (el CÓMO)
 - [docs-centralizadas](agents/runbooks/docs-centralizadas.md) — Centralizar la documentación de un repo en docs/ con un único visor HTML, wikilinks, frontmatter Obsidian y diagramas ER por módulo, sin dejar visores ni hojas dentro de src/.
+- [front-public-controllers](agents/runbooks/front-public-controllers.md) — Un front consume los controllers que sirve su API (sin vendor de DER: el API monta `publicControllersServer`, el front importa los módulos por URL y el detector de vendor va en su gate)
 - [tipos-derivados-del-zod](agents/runbooks/tipos-derivados-del-zod.md) — Derivar los tipos del Zod y que el check cubra todo el repo
 - [vista-protegida](agents/runbooks/vista-protegida.md) — Registrar una vista protegida en una API sobre DER
 
