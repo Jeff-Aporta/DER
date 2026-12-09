@@ -12,7 +12,7 @@ aliases: [estilo]
 
 1. Ubica el WHAT en `agents/specs/FOUNDATION.md` (mapa) y la hoja de `docs/` del tema.
 2. Cambia código + tests + docs + specs en el mismo commit.
-3. `deno task check`, `deno lint`, `deno task test` en verde. Un test rojo se arregla, nunca se salta.
+3. `deno task check:all`, `deno lint`, `deno task test` en verde. Un test rojo se arregla, nunca se salta.
 
 ## Reglas de forma (todas con guardián)
 
@@ -32,6 +32,7 @@ aliases: [estilo]
 - **JSON Schema**: el `$schema` sale de la constante `JSON_SCHEMA_DRAFT` y el objeto se arma con `esquemaObjeto(props, requeridos)` de `src/00-common/schemas.ts`: el literal `"https://json-schema.org/draft/2020-12/schema"` no se escribe en ninguna parte.
 - POJOs indirectos (`controller.pojo`, `registry.pojo`); nunca exportar clases desde un plugin.
 - **Props opcionales sin `| undefined`**: `campo?: Tipo` ya significa "puede no venir"; `campo?: Tipo | undefined` sobra (y abre la puerta a asignar `undefined` explícito). Lo vigila el detector `undefined-opcional`, que es **BLOQUEANTE** (`tests/arch/undefined-opcional.test.ts`): si aparece, se arregla con `deno task codemod:undefined -- --aplicar`.
+- **El tipo de un contrato se deriva del Zod** (`export type X = z.infer<typeof ZX>`): así el tipo y el Zod no pueden divergir y un campo nuevo no rompe a quien ya lo usaba. Cuando el Zod lleva una función, el `z.custom` va **parametrizado con su firma** (`z.custom<(args: Record<string, unknown>, ctx: McpCtxPlugin) => unknown>(...)`): si no, el `z.infer` la pierde y la función deja de ser invocable con sus argumentos.
 - Capas hacia abajo (`00-common ← 01-objects ← 02-controllers ← 03-plugins`), client ⟂ server, dependencias por archivo.
 
 ## Dónde va cada cosa

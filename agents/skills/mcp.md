@@ -132,6 +132,7 @@ herramientas, recursos y prompts los declara el consumidor en `cfg` (JSON) y los
 ## MCP por plugin (en su `index.ts`) y sis-mcp como registro
 
 - **TODOS los plugins exponen MCP** (activo por defecto): el `ServerPluginDef` de su `server.ts` lleva la propiedad `mcp` (un `McpPluginDef`: tipo y Zod en `src/00-common/schemas.ts`; la constante vive en su `schemas.ts`). Campos: `entidades` (`true` | claves), `acciones` (`listar|ver|crear|editar|borrar`; `consultar` va con `listar`), `procedimientos` (`true` | nombres de paths), `herramientas` (`{ nombre, handler, ruta? | action?, entrada?, soloLectura? }`), `recursos` (`{ uri, nombre, leer }`) y `descripciones` (`{ <procedimiento>: "<texto propio>" }`). **Inferencia**: lo omitido = todo lo del plugin.
+- **El tipo lo deriva el Zod** (`McpPluginDef = z.infer<typeof ZMcpPluginDef>`): el tipo y el Zod no pueden divergir. Al añadir un campo al MCP, se añade al Zod, no al tipo.
 - El consumidor lo apaga explícitamente: `cfg.plugins: { "<plugin>": false }`.
 - **Seguridad = la de su ruta**: CRUD → la de la entidad; procedimiento → la de su path; herramienta propia con `ruta` → la de ese path, con `action` → sesión + esa acción, sin nada → sesión (nunca pública).
 - **Registro** (`cfg` de sis-mcp): `plugins: { nombre: true | McpPluginDef | false }` (`false` = el consumidor lo apaga), `extra: McpHerramientaPlugin[]` (herramientas sin plugin). Sin `cfg.plugins` se registran TODOS los plugins que declaran MCP; las entidades de la app (las que no son de un plugin) se publican siempre.

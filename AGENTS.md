@@ -18,6 +18,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 
 - [README](agents/runbooks/README.md) — Los runbooks (el CÓMO)
 - [docs-centralizadas](agents/runbooks/docs-centralizadas.md) — Centralizar la documentación de un repo en docs/ con un único visor HTML, wikilinks, frontmatter Obsidian y diagramas ER por módulo, sin dejar visores ni hojas dentro de src/.
+- [tipos-derivados-del-zod](agents/runbooks/tipos-derivados-del-zod.md) — Derivar los tipos del Zod y que el check cubra todo el repo
 - [vista-protegida](agents/runbooks/vista-protegida.md) — Registrar una vista protegida en una API sobre DER
 
 ## Especificaciones
@@ -101,7 +102,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [100-Canal](docs/050-Plugins/100-Canal.md) — Canal de bots: la entrada (ahora en deno-utils)
 - [110-Notificaciones](docs/050-Plugins/110-Notificaciones.md) — Notificaciones: la campana con contador
 - [140-Atencion](docs/050-Plugins/140-Atencion.md) — Atención omnicanal: WhatsApp y Telegram con modo entrenamiento y calificación
-- [150-Reportes](docs/050-Plugins/150-Reportes.md) — Reportes: observaciones de auditoría sobre cualquier entidad
+- [150-Reportes](docs/050-Plugins/150-Reportes.md) — "Reportes: el plugin eliminado y dónde viven ahora"
 - [160-Voz](docs/050-Plugins/160-Voz.md) — Voz: la voz de cada app y la sintesis de notas de voz
 - [180-Permisos](docs/050-Plugins/180-Permisos.md) — "Permisos: roles, acciones y matriz (RBAC en la base)"
 - [190-Apps](docs/050-Plugins/190-Apps.md) — "Apps: la instancia de negocio (iapp) con su marca, su modo y su purga"
@@ -179,7 +180,7 @@ DER/
 
 ## Reglas y comandos
 
-1. **El gate manda**: `deno task test:all` (= `deno task check` + `deno lint` + `deno task test`). Nada en rojo; no se salta, desactiva ni pone en cuarentena ninguna prueba.
+1. **El gate manda**: `deno task test:all` (= `deno task check:all` + `deno lint` + `deno task test`). Nada en rojo; no se salta, desactiva ni pone en cuarentena ninguna prueba.
 2. **Las reglas del repo** (capas `00-common ← 01-objects ← 02-controllers ← 03-plugins`, imports por el alias `@Jeff-Aporta/DER/…`, tipos solo en `schemas.ts`) están en [docs/README.md](docs/README.md) («Reglas para agentes») y **mandan**.
 3. **Los `.md` de contexto al día**: todo cambio relevante se refleja en la documentación, las specs y los runbooks, en el mismo commit.
 4. **Generar la documentación**: `deno task docs:plugins` (hojas de plugin y índice del visor), `deno task docs:frontmatter` (frontmatter y wikilinks), `deno task er:diagramas` (los SVG del diagrama entidad-relación).
