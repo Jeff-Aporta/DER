@@ -1,5 +1,5 @@
 /**
- * lu.ts (plugin de calificaciones) — la LÓGICA: las operaciones de negocio (`calificar`, `resumen`, `calificadores`) y las
+ * fns/logica.ts (plugin de calificaciones) — la LÓGICA: las operaciones de negocio (`calificar`, `resumen`, `calificadores`) y las
  * funciones puras (la paginación, el resumen por referencia y la media). Sin estado: cada función recibe lo que necesita
  * (el controller de calificaciones), así que el mismo código sirve en el servidor y en cualquier prueba.
  *

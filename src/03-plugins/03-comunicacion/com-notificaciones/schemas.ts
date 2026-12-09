@@ -204,12 +204,12 @@ export type EventoAviso = { evento: "nueva"; aviso: Aviso };
 /** El evento en vivo de quien se conecta (evento WS «notificacion»). */
 export type EventoResumen = { evento: "resumen"; noLeidas: number; perdidas: Aviso[] };
 
-/** Los servicios vivos que el consumidor puede dar al plugin (`services`): los usa la lógica de `lu.ts`. */
+/** Los servicios vivos que el consumidor puede dar al plugin (`services`): los usa la lógica de `fns/logica.ts`. */
 export type ServiciosNotificaciones = { alNotificar?: (filas: Notificacion[]) => unknown; enviarPush?: EnviarPush; alAviso?: (aviso: Aviso) => unknown; sala?: SalaAvisos; contexto?: (request: Request, sesion: SessionInfo | null) => Promise<{ iempresa?: string | null } | null> };
 
 /**
  * Lo que la lógica del plugin necesita de un controller (el server se lo pasa): consultar, escribir y borrar. Es un
- * contrato propio: así `lu.ts` no depende del servidor y la misma lógica sirve para cualquier motor.
+ * contrato propio: así `fns/logica.ts` no depende del servidor y la misma lógica sirve para cualquier motor.
  */
 export type ControladorNotificaciones = { get(clave: Record<string, unknown>): Promise<Record<string, unknown> | null>; post(datos: Record<string, unknown>): Promise<Record<string, unknown>>; put(datos: Record<string, unknown>): Promise<Record<string, unknown> | null>; delete(clave: Record<string, unknown>): Promise<Record<string, unknown> | null>; query(consulta: QuerySpecShape): Promise<Record<string, unknown>[]> };
 

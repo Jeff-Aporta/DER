@@ -179,7 +179,7 @@ export type MapaIntentos = Map<string, IntentosCodigo>;
 
 /**
  * Controlador de una entidad del plugin: el CONTRATO que usa la lógica (el server lo arma sobre su controller real).
- * Así `lu.ts` no depende del servidor y la misma lógica sirve para cualquier motor.
+ * Así `fns/logica.ts` no depende del servidor y la misma lógica sirve para cualquier motor.
  */
 export type ControladorAtencion = { get(clave: Record<string, unknown>): Promise<Record<string, unknown> | null>; post(fila: Record<string, unknown>): Promise<Record<string, unknown>>; put(fila: Record<string, unknown>): Promise<Record<string, unknown> | null>; delete(clave: Record<string, unknown>): Promise<Record<string, unknown> | null>; query(consulta: QuerySpecShape): Promise<Record<string, unknown>[]> };
 

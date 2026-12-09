@@ -1,5 +1,5 @@
 /**
- * lu.ts (plugin de atención) — la LÓGICA del plugin: las reglas de la atención omnicanal y las funciones puras que las
+ * fns/logica.ts (plugin de atención) — la LÓGICA del plugin: las reglas de la atención omnicanal y las funciones puras que las
  * sostienen. El `server.ts` sólo cablea (rutas, verbos y semilla); aquí vive el qué.
  *
  * - Aislamiento: cada fila lleva `iempresa`; todo verbo la recibe y NUNCA lee otra (un chat, borrador o mensaje de otra

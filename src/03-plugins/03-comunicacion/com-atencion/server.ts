@@ -1,6 +1,6 @@
 /**
  * server.ts (plugin de atención) — SÓLO cableado: el `ServerPluginDef` (los handlers de las rutas), los índices de las
- * entidades, `setup` con los verbos y la semilla. La lógica vive en `lu.ts`; el JSON transversal, en `index.ts`.
+ * entidades, `setup` con los verbos y la semilla. La lógica vive en `fns/logica.ts`; el JSON transversal, en `index.ts`.
  *
  * ```ts
  * const at = crearAtencion({ db, cfg: { canales: [{ iempresa: "acme", canal: "whatsapp", icuenta: "1522115", nombre: "Soporte" }] }, services: { contexto, entregar } });

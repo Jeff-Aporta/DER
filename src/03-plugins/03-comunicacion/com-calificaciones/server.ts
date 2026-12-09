@@ -5,7 +5,7 @@
  * - No hay borrado: una calificación se cambia (hasta 0, que es neutro) pero nunca se elimina.
  *
  * Aquí NO hay lógica: este fichero CABLEA (los handlers de las rutas, los hooks, los verbos y la semilla); la lógica vive
- * en `lu.ts` y los contratos en `schemas.ts`.
+ * en `fns/logica.ts` y los contratos en `schemas.ts`.
  *
  * ```ts
  * const calificaciones = createServer(calificacionesServer, { db, cfg: {} });

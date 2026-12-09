@@ -6,7 +6,7 @@
  * La PK es (tdespacio, iref, iusuario): una calificación por usuario y entidad. No hay borrado: quien califica
  * puede cambiar de opinión (hasta poner 0, que es neutro) pero el registro no se borra.
  *
- * Aquí NO hay lógica: el JSON, los contratos (`schemas.ts`) y las operaciones (`lu.ts`). El server lo reusa tal cual
+ * Aquí NO hay lógica: el JSON, los contratos (`schemas.ts`) y las operaciones (`fns/logica.ts`). El server lo reusa tal cual
  * con sus particularidades inyectadas (`server.ts`).
  *
  * ```ts

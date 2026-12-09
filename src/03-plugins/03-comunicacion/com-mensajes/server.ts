@@ -1,7 +1,7 @@
 /**
  * Plugin de mensajes (server): el transversal con sus particularidades. aquí sólo hay CABLEADO: los handlers de las
  * rutas, los hooks de entidad, los verbos y la semilla. La LÓGICA (el índice del hilo, el historial de versiones, la
- * paginación por niveles) vive en `lu.ts`; el JSON, en `index.ts`.
+ * paginación por niveles) vive en `fns/mensajes.ts`; el JSON, en `index.ts`.
  *
  * - `publicar` calcula el índice siguiente del hilo (el hijo libre de la cita) y guarda la primera versión.
  *   El autor (`iusuario`) y la fecha de la versión (`fhcre`) los puede fijar quien publica: si no, la fecha es
