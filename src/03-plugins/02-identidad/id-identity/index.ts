@@ -20,7 +20,8 @@ import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import { type AuditEventInfo, type AuditQuery, type LoginInput, type LoginResult, type SessionInfoView, ZAuditQuery, ZLoginInput, ZPasswordChangeInput } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import type { AuditEventInfo, AuditQuery, LoginInput, LoginResult, SessionInfoView } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import { ZAuditQuery, ZLoginInput, ZPasswordChangeInput } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
 import { cerrarSesion } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/fns/cliente.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
@@ -59,9 +60,7 @@ export const identity: PluginDef = {
           if (!u.password) return "Falta la contraseña";
           return u.password.length < 8 ? "La contraseña debe tener al menos 8 caracteres" : null;
         },
-        prePut(u) {
-          return u.password != null && u.password.length < 8 ? "La contraseña debe tener al menos 8 caracteres" : null;
-        },
+        prePut(u) { return u.password != null && u.password.length < 8 ? "La contraseña debe tener al menos 8 caracteres" : null; }
       },
       /** Acciones de sesión: sobre la colección (`usuarios/…`) las que aún no conocen al usuario; sobre el singular sin pks (`usuario/…`) las del usuario de la sesión. */
       paths: {
@@ -136,9 +135,7 @@ export const identity: PluginDef = {
           security: "protected",
           ops: {
             /** `GET usuario/sessions`: sesiones vigentes con IP, dispositivo y último acceso (marca la actual). */
-            sessions(this: ClientPlugin): Promise<SessionInfoView[]> {
-              return this.call<SessionInfoView[]>("sessions");
-            },
+            sessions(this: ClientPlugin): Promise<SessionInfoView[]> { return this.call<SessionInfoView[]>("sessions"); }
           },
         },
         password: {

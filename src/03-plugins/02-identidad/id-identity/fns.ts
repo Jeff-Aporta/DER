@@ -12,7 +12,8 @@
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type AuditEventInfo, type AuditQuery, type DeviceInfo, type FilaUsuario, type FilaEvento, type FilaIntento, type FilaSesion, type IdentityConfig, type IdentityState, type JwtClaims, type LoginReason, type LoginResult, type SessionInfoView, DISPOSITIVO_DESCONOCIDO, PATRON_BEARER, ULTIMO_ACCESO_MS, VIGENCIA_JWT_DEFECTO, ZJwtClaims } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaUsuario, FilaEvento, FilaIntento, FilaSesion, IdentityConfig, IdentityState, JwtClaims, LoginReason, LoginResult, SessionInfoView } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import { ALG_HS384, DISPOSITIVO_DESCONOCIDO, PATRON_BEARER, ULTIMO_ACCESO_MS, VIGENCIA_JWT_DEFECTO, ZJwtClaims } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
 
 /** El token de la cookie de sesión (si la hay configurada y el request la trae). */
 export function tokenDeCookie(req: Request, nombre: string | null): string | null {
@@ -96,7 +97,7 @@ export function stateDe(cfg: IdentityConfig): IdentityState {
   const sec = cfg.security ?? {};
   const windowSeconds = sec.windowSeconds ?? 900;
   const lockSeconds = sec.lockSeconds ?? 900;
-  return { secret: cfg.secret, pepper: cfg.pepper ?? cfg.secret, alg: cfg.jwt?.alg ?? "HS384", iterations: cfg.iterations ?? 100_000, expiresIn: cfg.expiresIn ?? VIGENCIA_JWT_DEFECTO, trustProxy: cfg.trustProxy ?? 0, trustedIssuers: cfg.trustedIssuers ?? [], renovable: cfg.renovable ?? true, cookie: cfg.cookie ?? null, maxAttempts: sec.maxAttempts ?? 5, windowSeconds, lockSeconds, blockNewDevice: sec.blockNewDevice ?? false, travelEnabled: sec.travel?.enabled ?? false, travelMinMinutes: sec.travel?.minMinutes ?? 5, travelBlock: sec.travel?.block ?? false, minLength: Math.max(8, sec.password?.minLength ?? 8), ventanaMs: Math.max(windowSeconds, lockSeconds) * 1000, jwksCache: new Map() };
+  return { secret: cfg.secret, pepper: cfg.pepper ?? cfg.secret, alg: cfg.jwt?.alg ?? ALG_HS384, iterations: cfg.iterations ?? 100_000, expiresIn: cfg.expiresIn ?? VIGENCIA_JWT_DEFECTO, trustProxy: cfg.trustProxy ?? 0, trustedIssuers: cfg.trustedIssuers ?? [], renovable: cfg.renovable ?? true, cookie: cfg.cookie ?? null, maxAttempts: sec.maxAttempts ?? 5, windowSeconds, lockSeconds, blockNewDevice: sec.blockNewDevice ?? false, travelEnabled: sec.travel?.enabled ?? false, travelMinMinutes: sec.travel?.minMinutes ?? 5, travelBlock: sec.travel?.block ?? false, minLength: Math.max(8, sec.password?.minLength ?? 8), ventanaMs: Math.max(windowSeconds, lockSeconds) * 1000, jwksCache: new Map() };
 }
 
 /** Los claims del token de sesión: identidad y vigencia (nunca permisos: el rol se lee en cada request). */
@@ -115,9 +116,7 @@ export function dispositivoDe(): DeviceInfo {
 }
 
 /** Los fallos recientes que cuentan para el bloqueo por fuerza bruta (los de esta IP o los de este usuario). */
-export function fallosDe(intentos: readonly FilaIntento[], ip: string, usuario: string | null, desde: number): FilaIntento[] {
-  return intentos.filter((x) => x.resultado === "fallo" && marcaDeTiempo(x.creado) >= desde && (x.ip === ip || (usuario != null && x.iusuario === usuario)));
-}
+export function fallosDe(intentos: readonly FilaIntento[], ip: string, usuario: string | null, desde: number): FilaIntento[] { return intentos.filter((x) => x.resultado === "fallo" && marcaDeTiempo(x.creado) >= desde && (x.ip === ip || (usuario != null && x.iusuario === usuario))); }
 
 /** El bloqueo activo por fuerza bruta: restante en segundos (0 = sin bloqueo). */
 export function restanteDeBloqueo(fallos: readonly FilaIntento[], ahora: number, maxAttempts: number, lockSeconds: number): number {
@@ -173,6 +172,4 @@ export function motivoDeLogin(u: FilaUsuario | null | undefined, valido: boolean
 }
 
 /** El throttle del refresco del último acceso (una escritura por minuto y sesión). */
-export function tocaRefrescar(ultimoAcceso: unknown, ahora: number): boolean {
-  return ahora - marcaDeTiempo(ultimoAcceso) > ULTIMO_ACCESO_MS;
-}
+export function tocaRefrescar(ultimoAcceso: unknown, ahora: number): boolean { return ahora - marcaDeTiempo(ultimoAcceso) > ULTIMO_ACCESO_MS; }

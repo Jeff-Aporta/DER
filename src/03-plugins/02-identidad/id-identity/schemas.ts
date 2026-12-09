@@ -6,6 +6,13 @@
 import { z } from "zod";
 import type { McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
+/** Algoritmo de firma simétrico del JWT de sesión (el de por defecto). */
+export const ALG_HS384 = "HS384";
+/** Algoritmo de firma asimétrico del JWT de sesión (la llave pública se publica en el JWKS). */
+export const ALG_ES256 = "ES256";
+/** Resultado de un intento de login correcto (en la auditoría de intentos). */
+export const RESULTADO_OK = "ok";
+
 /** Política de contraseña (mínimos): `minLength` default 8, nunca menos de 8. */
 export type IdentityPasswordPolicy = { minLength?: number};
 /** Viaje imposible básico: sin geolocalización, un cambio de IP en una ventana corta es sospechoso. `block` bloquea además de auditar. */
@@ -26,7 +33,7 @@ export type IdentityConfig = { secret: string; pepper?: string; expiresIn?: numb
 /** Zod estricto de `IdentitySecurityConfig` (rangos de intentos, ventanas, política). */
 export const ZIdentitySecurityConfig: z.ZodType<IdentitySecurityConfig> = z.object({ maxAttempts: z.number().int().min(1).max(100).optional(), windowSeconds: z.number().int().min(1).max(86_400).optional(), lockSeconds: z.number().int().min(1).max(86_400).optional(), blockNewDevice: z.boolean().optional(), travel: z.object({ enabled: z.boolean().optional(), minMinutes: z.number().int().min(0).max(1440).optional(), block: z.boolean().optional() }).strict().optional(), password: z.object({ minLength: z.number().int().min(8).max(256).optional() }).strict().optional() }).strict();
 /** Zod estricto de `IdentityConfig` (claves desconocidas se rechazan). */
-export const ZIdentityConfig: z.ZodType<IdentityConfig> = z.object({ secret: z.string().min(1, "secret es obligatorio"), pepper: z.string().min(32, "pepper debe tener al menos 32 caracteres").optional(), expiresIn: z.number().int().positive().optional(), issuer: z.string().optional(), iterations: z.number().int().min(10000).max(100000).optional(), admin: z.object({ usuario: z.string().min(1), password: z.string().min(8), nombre: z.string().optional() }).strict().optional(), security: ZIdentitySecurityConfig.optional(), trustProxy: z.number().int().min(0).max(10).optional(), trustedIssuers: z.array(z.object({ name: z.string().min(1), jwksUrl: z.string().url(), issuer: z.string().optional() }).strict()).optional(), jwt: z.object({ alg: z.enum(["HS384", "ES256"]).optional(), kid: z.string().min(1).optional(), privateJwk: z.record(z.string(), z.unknown()).optional(), publicJwk: z.record(z.string(), z.unknown()).optional() }).strict().optional(), renovable: z.boolean().optional(), cookie: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, "cookie: nombre de cookie (A-Z, 0-9, _ y -)").optional() }).strict();
+export const ZIdentityConfig: z.ZodType<IdentityConfig> = z.object({ secret: z.string().min(1, "secret es obligatorio"), pepper: z.string().min(32, "pepper debe tener al menos 32 caracteres").optional(), expiresIn: z.number().int().positive().optional(), issuer: z.string().optional(), iterations: z.number().int().min(10000).max(100000).optional(), admin: z.object({ usuario: z.string().min(1), password: z.string().min(8), nombre: z.string().optional() }).strict().optional(), security: ZIdentitySecurityConfig.optional(), trustProxy: z.number().int().min(0).max(10).optional(), trustedIssuers: z.array(z.object({ name: z.string().min(1), jwksUrl: z.string().url(), issuer: z.string().optional() }).strict()).optional(), jwt: z.object({ alg: z.enum([ALG_HS384, ALG_ES256]).optional(), kid: z.string().min(1).optional(), privateJwk: z.record(z.string(), z.unknown()).optional(), publicJwk: z.record(z.string(), z.unknown()).optional() }).strict().optional(), renovable: z.boolean().optional(), cookie: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, "cookie: nombre de cookie (A-Z, 0-9, _ y -)").optional() }).strict();
 /** Vigencia por defecto del JWT de sesión: 48 h (en segundos). Durante ese tiempo no se vuelve a pedir login; `renovar` la extiende. */
 export const VIGENCIA_JWT_DEFECTO = 172_800;
 /** El mensaje de credenciales inválidas: el mismo para usuario inexistente, contraseña que no cuadra y usuario inactivo (no se filtra cuál fue). */

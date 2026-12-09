@@ -34,9 +34,7 @@ export const rolesServer: ServerPluginDef = Obj.insert(rolesPlugin, {
   cfg: ZRolesConfig,
   irregularPaths: {
     mios: {
-      handler(this: ServerPlugin, _input: ExtraRouteInput, ctx: ServerCtx): Promise<RolesUsuario> {
-        return rolesDe.call(this, sesionDe(ctx.session).id);
-      },
+      handler(this: ServerPlugin, _input: ExtraRouteInput, ctx: ServerCtx): Promise<RolesUsuario> { return rolesDe.call(this, sesionDe(ctx.session).id); },
       ops: {
         rolesDe,
         asignarGlobal,

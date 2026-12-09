@@ -11,7 +11,7 @@ import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.
 import type { AuthDecision, PermissionContext, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { filas, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { CABECERA_EMPRESA_PERMISOS, COMODIN, EMPRESA_GLOBAL } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
+import { CABECERA_EMPRESA_PERMISOS, COMODIN, EMPRESA_GLOBAL, MOTIVO_SIN_SESION } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
 import type { AccionFila, DecisionPermiso, MatrizRol, NivelActor, PermisosConfig, PermisosResolved, RolFila, RolResumen, UsuarioRolFila } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
 import { aplicaEnEmpresa, celdasDeMatriz, claveDeAccion, decisionFueraDeCatalogo, normalizarAmbito, permisosEfectivos, resumenDe, rolesVigentes } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns.ts";
 
@@ -99,7 +99,7 @@ export async function permisosEfectivosDe(p: ServerPlugin, usuario: string, empr
 /** Decision con motivo (para `puede`, `exigir` y las pruebas). */
 export async function decidir(p: ServerPlugin, usuario: string | null | undefined, empresa: string | null | undefined, clave: string): Promise<DecisionPermiso> {
   const u = String(usuario ?? "").trim();
-  if (!u) return { permitido: false, motivo: "Sin sesion" };
+  if (!u) return { permitido: false, motivo: MOTIVO_SIN_SESION };
   const mapa = await permisosEfectivosDe(p, u, normalizarAmbito(empresa, cfg(p).empresaGlobal));
   const permitido = mapa[clave] === true;
   return { permitido, motivo: permitido ? "Permitido" : "El rol del usuario no tiene la accion: " + clave };
@@ -171,7 +171,7 @@ export async function puerta(this: ServerPlugin, info: SessionInfo | null, actio
   const { aliases, denyByDefault, empresaGlobal } = cfg(this);
   const clave = claveDeAccion(aliases, action);
   const usuario = usuarioDe({ session: info } as Partial<ServerCtx>);
-  if (!usuario) return { allowed: false, reason: "Sin sesion" };
+  if (!usuario) return { allowed: false, reason: MOTIVO_SIN_SESION };
   const claims = (info?.claims ?? {}) as { iempresa?: unknown };
   const empresa = normalizarAmbito(String(claims.iempresa ?? ""), empresaGlobal);
   const acciones = await clavesCatalogo(this);

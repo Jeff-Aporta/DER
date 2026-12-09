@@ -16,7 +16,7 @@
  *
  *   const permisos = createClient(permisosPlugin, { baseUrl: "/api", headers: auth.headers });
  *   const { permisos: mapa } = await permisos.misPermisos();
- *   if (mapa["usuarios.rol"]) { ... }
+ *   if (mapa["usuarios.rol"]) { ... },
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
@@ -122,9 +122,7 @@ export const permisosPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** GET permisos/mios: el rol de la sesion y el mapa COMPLETO accion -> permitido (para el front). */
-        misPermisos(this: ClientPlugin): Promise<MisPermisos> {
-          return this.call<MisPermisos>("mios");
-        },
+        misPermisos(this: ClientPlugin): Promise<MisPermisos> { return this.call<MisPermisos>("mios"); }
       },
     },
     puede: {
@@ -147,9 +145,7 @@ export const permisosPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** GET permisos/roles: catalogo de roles (globales + los de la empresa activa). */
-        roles(this: ClientPlugin): Promise<RolResumen[]> {
-          return this.call<RolResumen[]>("roles");
-        },
+        roles(this: ClientPlugin): Promise<RolResumen[]> { return this.call<RolResumen[]>("roles"); }
       },
     },
     crearRol: {
@@ -160,9 +156,7 @@ export const permisosPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** POST permisos/roles: crea un rol nuevo (de la empresa activa o global) y opcionalmente su matriz. */
-        crearRol(this: ClientPlugin, input: CrearRolInput): Promise<RolResumen> {
-          return this.call<RolResumen>("crearRol", input);
-        },
+        crearRol(this: ClientPlugin, input: CrearRolInput): Promise<RolResumen> { return this.call<RolResumen>("crearRol", input); }
       },
     },
     editarRol: {
@@ -222,9 +216,7 @@ export const permisosPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** GET permisos/acciones: el catalogo completo de acciones del sistema. */
-        acciones(this: ClientPlugin): Promise<AccionFila[]> {
-          return this.call<AccionFila[]>("acciones");
-        },
+        acciones(this: ClientPlugin): Promise<AccionFila[]> { return this.call<AccionFila[]>("acciones"); }
       },
     },
     crearAccion: {
@@ -235,9 +227,7 @@ export const permisosPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** PUT permisos/acciones: alta/edicion de una accion del catalogo (sin desplegar). */
-        crearAccion(this: ClientPlugin, input: AccionInput): Promise<AccionFila> {
-          return this.call<AccionFila>("crearAccion", input);
-        },
+        crearAccion(this: ClientPlugin, input: AccionInput): Promise<AccionFila> { return this.call<AccionFila>("crearAccion", input); }
       },
     },
     rolesUsuario: {

@@ -10,18 +10,15 @@
 import { b64urlDecode, generateEs256KeyPair, hashPassword, importEs256PrivateKey, importEs256PublicKey, randomId, signJwt, signJwtEs256, verifyJwt, verifyJwtEs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { type DeviceInfo, type FilaIntento, type IdentityConfig, type IdentityState, type JwtClaims, TTL_JWKS_MS } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import type { DeviceInfo, FilaIntento, IdentityConfig, IdentityState, JwtClaims } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import { ALG_ES256, RESULTADO_OK, TTL_JWKS_MS } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
 import { esDispositivoNuevo, esViajeImposible, fallosDe, marcaDeTiempo, restanteDeBloqueo } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/fns.ts";
 
 /** Estado derivado de la configuración (lo arma `setup`). */
-export function state(p: ServerPlugin): IdentityState {
-  return p.state as IdentityState;
-}
+export function state(p: ServerPlugin): IdentityState { return p.state as IdentityState; }
 
 /** Configuración validada del plugin. */
-export function cfg(p: ServerPlugin): IdentityConfig {
-  return p.cfg as IdentityConfig;
-}
+export function cfg(p: ServerPlugin): IdentityConfig { return p.cfg as IdentityConfig; }
 
 /** Reemplaza `password` (virtual) por su hash antes de guardar. */
 export async function withHash(p: ServerPlugin, u: Record<string, unknown>): Promise<void> {
@@ -65,13 +62,13 @@ export function es256Keys(p: ServerPlugin): Promise<CryptoKeyPair> {
 
 /** Firma los claims con el algoritmo configurado. */
 export async function firmar(p: ServerPlugin, claims: JwtClaims): Promise<string> {
-  if (state(p).alg === "ES256") return signJwtEs256(claims, (await es256Keys(p)).privateKey, cfg(p).jwt?.kid ?? undefined);
+  if (state(p).alg === ALG_ES256) return signJwtEs256(claims, (await es256Keys(p)).privateKey, cfg(p).jwt?.kid ?? undefined);
   return signJwt(claims, state(p).secret);
 }
 
 /** Verifica firma, algoritmo, emisor y vigencia con la llave propia. */
 export async function verificarToken(p: ServerPlugin, token: string): Promise<JwtClaims> {
-  if (state(p).alg === "ES256") return verifyJwtEs256(token, (await es256Keys(p)).publicKey, { issuer: cfg(p).issuer });
+  if (state(p).alg === ALG_ES256) return verifyJwtEs256(token, (await es256Keys(p)).publicKey, { issuer: cfg(p).issuer });
   return verifyJwt(token, state(p).secret, { issuer: cfg(p).issuer });
 }
 
@@ -85,7 +82,7 @@ export async function verifyExternal(p: ServerPlugin, token: string): Promise<Se
   } catch {
     return null;
   }
-  if (!header || header.alg !== "ES256") return null;
+  if (!header || header.alg !== ALG_ES256) return null;
   for (const iss of issuers) {
     const jwks = await getJwks(p, iss.jwksUrl);
     if (!jwks) continue;
@@ -132,7 +129,7 @@ export async function dispositivoNuevo(p: ServerPlugin, iusuario: string, dev: D
 /** Viaje imposible básico: cambio de IP en menos de `travel.minMinutes` respecto del último login correcto. */
 export async function viajeImposible(p: ServerPlugin, iusuario: string, dev: DeviceInfo, ahora: number): Promise<boolean> {
   const st = state(p);
-  const [ultimo] = await p.controllers["intentos"]!.select({ fields: ["ip", "creado"], where: { iusuario, resultado: "ok" }, orderBy: ["-creado"], limit: 1 });
+  const [ultimo] = await p.controllers["intentos"]!.select({ fields: ["ip", "creado"], where: { iusuario, resultado: RESULTADO_OK }, orderBy: ["-creado"], limit: 1 });
   const haceMinutos = ultimo ? (ahora - marcaDeTiempo(ultimo.creado)) / 60_000 : 0;
   return esViajeImposible(ultimo?.ip ?? null, dev.ip, haceMinutos, st.travelMinMinutes, st.travelEnabled);
 }

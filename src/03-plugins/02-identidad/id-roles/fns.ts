@@ -33,14 +33,10 @@ export function rolesDeSesion(sesion: SessionInfo | null | undefined): RolesUsua
 }
 
 /** ¿La sesión tiene el rol GLOBAL `rol`? */
-export function tieneRolGlobal(sesion: SessionInfo | null | undefined, rol: string): boolean {
-  return rolesDeSesion(sesion).globales.includes(rol);
-}
+export function tieneRolGlobal(sesion: SessionInfo | null | undefined, rol: string): boolean { return rolesDeSesion(sesion).globales.includes(rol); }
 
 /** ¿La sesión tiene el rol `rol` EN la app `app`? (un rol en otra app no cuenta) */
-export function tieneRolEnApp(sesion: SessionInfo | null | undefined, app: string, rol: string): boolean {
-  return rolesDeSesion(sesion).apps[app]?.includes(rol) ?? false;
-}
+export function tieneRolEnApp(sesion: SessionInfo | null | undefined, app: string, rol: string): boolean { return rolesDeSesion(sesion).apps[app]?.includes(rol) ?? false; }
 
 /** Política por roles: entra quien tenga ALGUNO de los globales pedidos o ALGUNO de los de la app (si hay app). */
 export function politicaPorRoles(requisito: RequisitoRoles): PoliticaRoles {

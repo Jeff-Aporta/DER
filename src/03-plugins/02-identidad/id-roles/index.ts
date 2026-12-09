@@ -10,7 +10,7 @@
  *
  * ```ts
  * const roles = createClient(rolesPlugin, { baseUrl: "/api", headers: auth.headers });
- * const mios = await roles.misRoles();                       // { globales: ["root"], apps: { "7": ["admn_main"] } }
+ * const mios = await roles.misRoles();                       // { globales: ["root"], apps: { "7": ["admn_main"] } },
  * ```
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
@@ -72,9 +72,7 @@ export const rolesPlugin: PluginDef = {
       security: "protected",
       ops: {
         /** `GET roles/mios`: los roles globales y por app del usuario de la sesión. */
-        async misRoles(this: ClientPlugin): Promise<RolesUsuario> {
-          return ZRolesUsuario.parse(await this.call<unknown>("mios"));
-        },
+        async misRoles(this: ClientPlugin): Promise<RolesUsuario> { return ZRolesUsuario.parse(await this.call<unknown>("mios")); }
       },
     },
   },

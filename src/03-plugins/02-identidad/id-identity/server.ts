@@ -28,7 +28,8 @@ import { deviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/00-common/device.ts"
 import { identity } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 import { claimsDe, conCookie, setCookie, dispositivoDe, motivoDeLogin, eventosDe, jtiDe, resultadoDe, sesionRequerida, stateDe, tokenDeCabecera, tokenDeCookie, tocaRefrescar, vistasDeSesion, whereDeEventos } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/fns.ts";
 import { bloqueoRestante, cfg, dispositivoNuevo, es256Keys, firmar, registrarEvento, registrarIntento, state, verificarToken, verifyExternal, viajeImposible, withHash } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/fns/servidor.ts";
-import { type AuditEventInfo, type AuditQuery, CREDENCIALES_INVALIDAS, type DeviceInfo, type FilaEvento, type FilaSesion, type FilaUsuario, type LoginResult, type SessionInfoView, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZPasswordChangeInput, MCP_IDENTIDAD } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaEvento, FilaSesion, FilaUsuario, LoginResult, SessionInfoView } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import { CREDENCIALES_INVALIDAS, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZPasswordChangeInput, MCP_IDENTIDAD } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 
@@ -183,9 +184,7 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
           },
         },
         sessions: {
-          handler(this: ServerPlugin, _input: ExtraRouteInput, ctx: ServerCtx) {
-            return this["sessions"](sesionRequerida(ctx.state));
-          },
+          handler(this: ServerPlugin, _input: ExtraRouteInput, ctx: ServerCtx) { return this["sessions"](sesionRequerida(ctx.state)); },
           ops: {
             /** Sesiones vigentes del usuario, marcando la actual (lo mismo que `GET usuario/sessions`). */
             async sessions(this: ServerPlugin, info: SessionInfo): Promise<SessionInfoView[]> {

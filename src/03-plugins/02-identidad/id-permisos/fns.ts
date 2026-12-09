@@ -15,7 +15,8 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { type AccionFila, type CeldaMatriz, type CeldasRol, COMODIN, type CrearRolInput, EMPRESA_GLOBAL, type EditarRolInput, type NivelActor, type RolFila, type RolResumen } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
+import type { AccionFila, CeldaMatriz, CeldasRol, CrearRolInput, EditarRolInput, NivelActor, RolFila, RolResumen } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
+import { COMODIN, EMPRESA_GLOBAL, MOTIVO_ROL_DE_OTRA_EMPRESA } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
 
 /** Etiqueta legible del rol: la configurada en la base, o la clave en mayusculas. */
 export function etiquetaDe(rol: Pick<RolResumen, "clave" | "etiqueta">): string {
@@ -37,9 +38,7 @@ export function normalizarAmbito(v: string | null | undefined, global: string = 
 }
 
 /** Ordena roles del que mas puede al que menos (nivel desc, luego clave). */
-function ordenarRoles(roles: RolResumen[]): RolResumen[] {
-  return [...roles].sort((a, b) => Number(b.nivel ?? 0) - Number(a.nivel ?? 0) || a.clave.localeCompare(b.clave));
-}
+function ordenarRoles(roles: RolResumen[]): RolResumen[] { return [...roles].sort((a, b) => Number(b.nivel ?? 0) - Number(a.nivel ?? 0) || a.clave.localeCompare(b.clave)); }
 
 /**
  * Permiso EFECTIVO de un usuario: recorre sus roles y, para cada accion del catalogo, gana la primera
@@ -74,14 +73,10 @@ export function rolesVigentes(roles: readonly RolFila[], empresa: string, global
 }
 
 /** El rol de MAYOR nivel entre los vigentes (para el badge y el endpoint de mis permisos). */
-export function rolPrincipal(roles: RolResumen[]): RolResumen | null {
-  return roles[0] ?? null;
-}
+export function rolPrincipal(roles: RolResumen[]): RolResumen | null { return roles[0] ?? null; }
 
 /** `irol` de un rol del ambito (la clave si es global, "empresa:clave" si es de empresa). */
-export function irolPara(empresa: string, clave: string, global: string = EMPRESA_GLOBAL): string {
-  return empresa === global ? clave : empresa + ":" + clave;
-}
+export function irolPara(empresa: string, clave: string, global: string = EMPRESA_GLOBAL): string { return empresa === global ? clave : empresa + ":" + clave; }
 
 /**
  * Un rol global solo lo toca quien tiene comodin; no se toca el de otra empresa ni uno de nivel igual o superior.
@@ -89,7 +84,7 @@ export function irolPara(empresa: string, clave: string, global: string = EMPRES
 export function exigirEditable(actor: NivelActor, empresa: string, rol: RolFila, global: string = EMPRESA_GLOBAL): void {
   const ambito = rol.iempresa == null ? global : String(rol.iempresa);
   if (ambito === global && !actor.comodin && !actor.editaPermisos) throw new HttpError(403, "Solo quien puede editar los permisos edita los roles globales");
-  if (ambito !== global && ambito !== empresa) throw new HttpError(403, "Ese rol es de otra empresa");
+  if (ambito !== global && ambito !== empresa) throw new HttpError(403, MOTIVO_ROL_DE_OTRA_EMPRESA);
   if (!actor.comodin && Number(rol.nivel ?? 0) >= actor.nivel) throw new HttpError(403, "No puedes editar un rol de nivel igual o superior al tuyo");
 }
 
@@ -107,9 +102,7 @@ export function aplicarMatrizSemilla(rol: { clave: string; permisos: "*" | reado
 }
 
 /** La clave de la accion que se comprueba: la de la ruta, traducida por los alias del consumidor. */
-export function claveDeAccion(aliases: Record<string, string>, accion: string): string {
-  return aliases[accion] ?? accion;
-}
+export function claveDeAccion(aliases: Record<string, string>, accion: string): string { return aliases[accion] ?? accion; }
 
 /**
  * La decision cuando la accion NO esta en el catalogo: el comodin de un rol lo permite todo (tambien lo que no
@@ -144,7 +137,7 @@ export function cambiosDeRol(input: EditarRolInput): Record<string, unknown> {
 export function motivoDeAsignacion(rol: RolFila, ambito: string, ambitoGlobal: string, actor: NivelActor): string | null {
   const ambitoRol = rol.iempresa == null ? ambitoGlobal : String(rol.iempresa);
   if (ambitoRol === ambitoGlobal && ambito !== ambitoGlobal) return "Los roles globales se asignan en ambito global";
-  if (ambitoRol !== ambitoGlobal && ambitoRol !== ambito) return "Ese rol es de otra empresa";
+  if (ambitoRol !== ambitoGlobal && ambitoRol !== ambito) return MOTIVO_ROL_DE_OTRA_EMPRESA;
   if (!actor.comodin && Number(rol.nivel ?? 0) >= actor.nivel) return "No puedes asignar un rol de nivel igual o superior al tuyo";
   return null;
 }

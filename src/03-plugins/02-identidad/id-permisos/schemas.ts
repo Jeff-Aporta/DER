@@ -20,6 +20,11 @@ export const EMPRESA_GLOBAL = "*";
 /** Comodin de la matriz: permiso para TODAS las acciones del catalogo (la celda explicita gana). */
 export const COMODIN = "*";
 
+/** Motivo de la decisión cuando la petición no trae sesión. */
+export const MOTIVO_SIN_SESION = "Sin sesion";
+/** Motivo del rechazo cuando el rol es de otra empresa. */
+export const MOTIVO_ROL_DE_OTRA_EMPRESA = "Ese rol es de otra empresa";
+
 /** Cabecera por defecto con la empresa activa. */
 export const CABECERA_EMPRESA_PERMISOS = "x-empresa";
 
