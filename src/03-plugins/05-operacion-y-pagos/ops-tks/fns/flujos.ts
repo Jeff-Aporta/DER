@@ -16,7 +16,8 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { EMPRESA_GLOBAL_TK, type FlujoFila, type FlujoInput, type FuenteTks, type PasoFlujo, MS_MINUTO_TK, type Tk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import type { FlujoFila, FlujoInput, FuenteTks, PasoFlujo, Tk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import { EMPRESA_GLOBAL_TK, MS_MINUTO_TK } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 
 /** El nombre de un flujo normalizado: MAYUSCULAS, sin espacios y con _ (asi "Delivery" y "delivery" son el mismo). */
 export function normalizaFlujo(v: string): string {

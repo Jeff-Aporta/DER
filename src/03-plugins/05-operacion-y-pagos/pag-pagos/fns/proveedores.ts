@@ -19,10 +19,9 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { type AdaptadoresPagos, type ConfigProveedor, type EstadoPago, type IntentoPago, type PagosConfig, type ProveedorPago, type ResultadoCrearIntento, type ResultadoVerificar, type ResultadoWebhook, HOSTS_WOMPI, SECRETO_SIMULADO, URL_MERCADOPAGO, URL_STRIPE, VENTANA_FIRMA_SEGUNDOS } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import type { AdaptadoresPagos, ConfigProveedor, EstadoPago, IntentoPago, PagosConfig, ProveedorPago, ResultadoCrearIntento, ResultadoVerificar, ResultadoWebhook } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import { CABECERA_CHECKSUM_WOMPI, CABECERA_FIRMA_MERCADOPAGO, CABECERA_FIRMA_SIMULADO, CABECERA_FIRMA_STRIPE, CABECERA_ID_MERCADOPAGO, CABECERA_TIMESTAMP_WOMPI, ENCODER_UTF8, ENTORNO_PRODUCCION, ENTORNO_SANDBOX, ESTADO_PAGO_APROBADO, ESTADO_PAGO_PENDIENTE, ESTADO_PAGO_RECHAZADO, HOSTS_WOMPI, PROVEEDOR_MERCADOPAGO, PROVEEDOR_SIMULADO, PROVEEDOR_STRIPE, PROVEEDOR_WOMPI, SECRETO_SIMULADO, URL_MERCADOPAGO, URL_MERCADOPAGO_VERIFICAR, URL_SIMULADO_PAGO, URL_STRIPE, VENTANA_FIRMA_SEGUNDOS } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
 import { descripcionDe, estadoDe, objetoDe, textoDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/reglas.ts";
-
-const enc = new TextEncoder();
 
 /** Bytes en hexadecimal en minusculas. */
 function aHex(bytes: Uint8Array): string {
@@ -31,13 +30,13 @@ function aHex(bytes: Uint8Array): string {
 
 /** HMAC-SHA256 en hexadecimal (las firmas de Stripe y de MercadoPago). */
 async function hmacHex(secreto: string, texto: string): Promise<string> {
-  const clave = await crypto.subtle.importKey("raw", enc.encode(secreto), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return aHex(new Uint8Array(await crypto.subtle.sign("HMAC", clave, enc.encode(texto))));
+  const clave = await crypto.subtle.importKey("raw", ENCODER_UTF8.encode(secreto), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return aHex(new Uint8Array(await crypto.subtle.sign("HMAC", clave, ENCODER_UTF8.encode(texto))));
 }
 
 /** SHA-256 en hexadecimal (el checksum de Wompi). */
 async function sha256Hex(texto: string): Promise<string> {
-  return aHex(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(texto))));
+  return aHex(new Uint8Array(await crypto.subtle.digest("SHA-256", ENCODER_UTF8.encode(texto))));
 }
 
 /** Compara dos firmas en tiempo constante (no filtra por tiempos). */
@@ -104,27 +103,27 @@ function transaccionDe(datos: Record<string, unknown>): Record<string, unknown> 
 /** Adaptador de pruebas: aprueba o rechaza segun la regla configurada y deja forzar el resultado. */
 export function adaptadorSimulado(cfg: ConfigProveedor): ProveedorPago {
   const secreto = cfg.llave ?? SECRETO_SIMULADO;
-  const regla = cfg.regla ?? "pendiente";
+  const regla = cfg.regla ?? ESTADO_PAGO_PENDIENTE;
   const tope = cfg.montoMaximo ?? 0;
   const memoria = new Map<string, { monto: number; estado: EstadoPago }>();
   return {
-    nombre: "simulado",
+    nombre: PROVEEDOR_SIMULADO,
     habilitado: true,
     crearIntento(intento: IntentoPago): Promise<ResultadoCrearIntento> {
-      memoria.set(intento.referencia, { monto: intento.monto, estado: "pendiente" });
-      return Promise.resolve({ referencia: intento.referencia, url_pago: `https://simulado.local/pago/${intento.referencia}`, instrucciones: `Paga ${intento.monto} ${intento.moneda} en el enlace de prueba` });
+      memoria.set(intento.referencia, { monto: intento.monto, estado: ESTADO_PAGO_PENDIENTE });
+      return Promise.resolve({ referencia: intento.referencia, url_pago: `${URL_SIMULADO_PAGO}/${intento.referencia}`, instrucciones: `Paga ${intento.monto} ${intento.moneda} en el enlace de prueba` });
     },
     verificar(referencia: string): Promise<EstadoPago> {
       const e = memoria.get(referencia);
-      if (!e) return Promise.resolve("pendiente");
-      if (regla === "aprueba") return Promise.resolve("aprobado");
-      if (regla === "rechaza") return Promise.resolve("rechazado");
-      if (regla === "monto") return Promise.resolve(e.monto <= tope ? "aprobado" : "rechazado");
+      if (!e) return Promise.resolve(ESTADO_PAGO_PENDIENTE);
+      if (regla === "aprueba") return Promise.resolve(ESTADO_PAGO_APROBADO);
+      if (regla === "rechaza") return Promise.resolve(ESTADO_PAGO_RECHAZADO);
+      if (regla === "monto") return Promise.resolve(e.monto <= tope ? ESTADO_PAGO_APROBADO : ESTADO_PAGO_RECHAZADO);
       return Promise.resolve(e.estado);
     },
     async webhook(request: Request): Promise<ResultadoWebhook | null> {
       const cuerpo = await request.text();
-      const firma = request.headers.get("x-simulado-firma") ?? "";
+      const firma = request.headers.get(CABECERA_FIRMA_SIMULADO) ?? "";
       if (!mismaFirma(await hmacHex(secreto, cuerpo), firma)) return null;
       const datos = parsea(cuerpo);
       const referencia = textoDe(datos["referencia"]);
@@ -158,7 +157,7 @@ export function adaptadorSimulado(cfg: ConfigProveedor): ProveedorPago {
 export function adaptadorWompi(cfg: ConfigProveedor): ProveedorPago {
   const secreto = cfg.llave ?? "";
   const publica = cfg.publica ?? "";
-  const entorno = cfg.entorno === "sandbox" ? "sandbox" : "produccion";
+  const entorno = cfg.entorno === ENTORNO_SANDBOX ? ENTORNO_SANDBOX : ENTORNO_PRODUCCION;
   const base = (cfg.url ?? `${HOSTS_WOMPI[entorno]}/v1`).replace(/\/+$/, "");
   const enCentavos = cfg.centavos === true;
   /** La consulta a Wompi: por id de transaccion si se conoce, si no por referencia. */
@@ -169,7 +168,7 @@ export function adaptadorWompi(cfg: ConfigProveedor): ProveedorPago {
     return transaccionDe(objetoDe(await r.json()));
   };
   return {
-    nombre: "wompi",
+    nombre: PROVEEDOR_WOMPI,
     habilitado: secreto !== "" && cfg.habilitado !== false,
     async crearIntento(intento: IntentoPago): Promise<ResultadoCrearIntento> {
       const cuerpo = { amount_in_cents: enCentavos ? intento.monto : Math.round(intento.monto * 100), currency: intento.moneda, reference: intento.referencia, description: descripcionDe(intento), public_key: publica };
@@ -183,17 +182,17 @@ export function adaptadorWompi(cfg: ConfigProveedor): ProveedorPago {
     async verificar(referencia: string, txn_id?: string | null): Promise<EstadoPago> {
       try {
         const t = await consulta(referencia, txn_id);
-        if (!t) return "pendiente";
-        return estadoDe(textoDe(t["status"])) ?? "pendiente";
+        if (!t) return ESTADO_PAGO_PENDIENTE;
+        return estadoDe(textoDe(t["status"])) ?? ESTADO_PAGO_PENDIENTE;
       } catch {
-        return "pendiente";
+        return ESTADO_PAGO_PENDIENTE;
       }
     },
     async detalle(referencia: string, txn_id?: string | null): Promise<ResultadoVerificar> {
       try {
         const t = await consulta(referencia, txn_id);
-        if (!t) return { estado: "pendiente" };
-        const estado = estadoDe(textoDe(t["status"])) ?? "pendiente";
+        if (!t) return { estado: ESTADO_PAGO_PENDIENTE };
+        const estado = estadoDe(textoDe(t["status"])) ?? ESTADO_PAGO_PENDIENTE;
         return {
           estado,
           txn_id: primeroDe(t["id"], txn_id) || undefined,
@@ -202,15 +201,15 @@ export function adaptadorWompi(cfg: ConfigProveedor): ProveedorPago {
           motivo: primeroDe(t["status_detail"], t["error_message"], t["failure_reason"]) || undefined,
         };
       } catch {
-        return { estado: "pendiente" };
+        return { estado: ESTADO_PAGO_PENDIENTE };
       }
     },
     async webhook(request: Request): Promise<ResultadoWebhook | null> {
       const cuerpo = await request.text();
       const datos = parsea(cuerpo);
       const firma = objetoDe(datos["signature"]);
-      const timestamp = textoDe(firma["timestamp"]) || textoDe(datos["timestamp"]) || (request.headers.get("x-wompi-timestamp") ?? "");
-      const checksum = textoDe(firma["checksum"]) || (request.headers.get("x-wompi-checksum") ?? "");
+      const timestamp = textoDe(firma["timestamp"]) || textoDe(datos["timestamp"]) || (request.headers.get(CABECERA_TIMESTAMP_WOMPI) ?? "");
+      const checksum = textoDe(firma["checksum"]) || (request.headers.get(CABECERA_CHECKSUM_WOMPI) ?? "");
       if (!timestamp || !checksum) return null;
       // Ventana anti-replay (5 minutos, como Stripe): rechazar eventos con timestamp muy viejo o futuro
       const tsSegundos = Number(timestamp);
@@ -245,7 +244,7 @@ export function adaptadorStripe(cfg: ConfigProveedor): ProveedorPago {
   const secreto = cfg.llave ?? "";
   const url = cfg.url ?? URL_STRIPE;
   return {
-    nombre: "stripe",
+    nombre: PROVEEDOR_STRIPE,
     habilitado: secreto !== "",
     async crearIntento(intento: IntentoPago): Promise<ResultadoCrearIntento> {
       const cuerpo = new URLSearchParams({
@@ -264,16 +263,16 @@ export function adaptadorStripe(cfg: ConfigProveedor): ProveedorPago {
     async verificar(referencia: string): Promise<EstadoPago> {
       try {
         const r = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(referencia)}`, { headers: { authorization: `Bearer ${secreto}` } });
-        if (!r.ok) return "pendiente";
+        if (!r.ok) return ESTADO_PAGO_PENDIENTE;
         const datos = objetoDe(await r.json());
-        return estadoDe(textoDe(datos["payment_status"])) ?? "pendiente";
+        return estadoDe(textoDe(datos["payment_status"])) ?? ESTADO_PAGO_PENDIENTE;
       } catch {
-        return "pendiente";
+        return ESTADO_PAGO_PENDIENTE;
       }
     },
     async webhook(request: Request): Promise<ResultadoWebhook | null> {
       const cuerpo = await request.text();
-      const partes = partesDe(request.headers.get("stripe-signature") ?? "");
+      const partes = partesDe(request.headers.get(CABECERA_FIRMA_STRIPE) ?? "");
       const timestamp = partes["t"]?.[0] ?? "";
       const firmas = partes["v1"] ?? [];
       if (!timestamp || !firmas.length) return null;
@@ -297,7 +296,7 @@ export function adaptadorMercadopago(cfg: ConfigProveedor): ProveedorPago {
   const url = cfg.url ?? URL_MERCADOPAGO;
   const secreto = secretoMercadopago(llave);
   return {
-    nombre: "mercadopago",
+    nombre: PROVEEDOR_MERCADOPAGO,
     habilitado: secreto !== "",
     async crearIntento(intento: IntentoPago): Promise<ResultadoCrearIntento> {
       const cuerpo = { items: [{ title: descripcionDe(intento), quantity: 1, unit_price: intento.monto, currency_id: intento.moneda }], external_reference: intento.referencia, back_urls: { success: "", failure: "", pending: "" } };
@@ -308,24 +307,24 @@ export function adaptadorMercadopago(cfg: ConfigProveedor): ProveedorPago {
     },
     async verificar(referencia: string): Promise<EstadoPago> {
       try {
-        const r = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(referencia)}`, { headers: { authorization: `Bearer ${llave}` } });
-        if (!r.ok) return "pendiente";
+        const r = await fetch(`${URL_MERCADOPAGO_VERIFICAR}/${encodeURIComponent(referencia)}`, { headers: { authorization: `Bearer ${llave}` } });
+        if (!r.ok) return ESTADO_PAGO_PENDIENTE;
         const datos = objetoDe(await r.json());
-        return estadoDe(textoDe(datos["status"])) ?? "pendiente";
+        return estadoDe(textoDe(datos["status"])) ?? ESTADO_PAGO_PENDIENTE;
       } catch {
-        return "pendiente";
+        return ESTADO_PAGO_PENDIENTE;
       }
     },
     async webhook(request: Request): Promise<ResultadoWebhook | null> {
       const cuerpo = await request.text();
-      const partes = partesDe(request.headers.get("x-signature") ?? "");
+      const partes = partesDe(request.headers.get(CABECERA_FIRMA_MERCADOPAGO) ?? "");
       const timestamp = partes["ts"]?.[0] ?? "";
       const firmas = partes["v1"] ?? [];
       if (!timestamp || !firmas.length) return null;
       const datos = parsea(cuerpo);
       const data = objetoDe(datos["data"]);
       const id = textoDe(data["id"]);
-      const requestId = request.headers.get("x-request-id") ?? "";
+      const requestId = request.headers.get(CABECERA_ID_MERCADOPAGO) ?? "";
       const manifiesto = `id:${id};request-id:${requestId};ts:${timestamp};`;
       const esperado = await hmacHex(secreto, manifiesto);
       if (!firmas.some((f) => mismaFirma(esperado, f))) return null;

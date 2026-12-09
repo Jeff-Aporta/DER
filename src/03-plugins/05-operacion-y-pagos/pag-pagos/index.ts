@@ -26,12 +26,13 @@
 import { listar, nonNullable, pk, security, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { consultaLimpia } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/reglas.ts";
-import { type ComprobanteInput, type ComprobantePago, type DetalleIntento, type EventoVista, type IntentoInput, type IntentoPago, type PaginaPagos, type RespuestaWebhook, type SimularInput, type VerificarInput, ZComprobanteInput, ZIntentoInput, ZSimularInput, ZVerificarInput } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import type { ComprobanteInput, ComprobantePago, DetalleIntento, EventoVista, IntentoInput, IntentoPago, PaginaPagos, RespuestaWebhook, SimularInput, VerificarInput } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import { ESTADO_PAGO_INICIAL, ESTADOS_PAGO, METODOS_PAGO, MONEDA_DEFECTO, PROVEEDORES_PAGO, ZComprobanteInput, ZIntentoInput, ZSimularInput, ZVerificarInput } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/reglas.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/operaciones.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/proveedores.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/reglas.ts";
 
 /** JSON transversal de pagos: los intentos de una app, su historial y las rutas del flujo de pago. */
 export const pagosPlugin: PluginDef = {
@@ -53,11 +54,11 @@ export const pagosPlugin: PluginDef = {
           iapp: { type: "string", length: 40, nonNullable, listar },
           itiquete: { type: "string", length: 40, listar },
           monto: { type: "int", nonNullable, listar },
-          moneda: { type: "string", length: 8, nonNullable, default: "COP", listar },
-          metodo: { type: "string", enum: ["transferencia", "tarjeta", "efectivo"], nonNullable, listar },
+          moneda: { type: "string", length: 8, nonNullable, default: MONEDA_DEFECTO, listar },
+          metodo: { type: "string", enum: [...METODOS_PAGO], nonNullable, listar },
           banco: { type: "string", length: 60, listar },
-          proveedor: { type: "string", enum: ["simulado", "wompi", "stripe", "mercadopago", "manual"], nonNullable, listar },
-          estado: { type: "string", enum: ["creado", "pendiente", "en_verificacion", "aprobado", "rechazado", "anulado", "error", "expirado"], nonNullable, default: "creado", listar },
+          proveedor: { type: "string", enum: [...PROVEEDORES_PAGO], nonNullable, listar },
+          estado: { type: "string", enum: [...ESTADOS_PAGO], nonNullable, default: ESTADO_PAGO_INICIAL, listar },
           referencia: { type: "string", length: 64, nonNullable, unique, listar },
           url_pago: { type: "string", length: 500 },
           comprobante: { type: "string", length: 200 },

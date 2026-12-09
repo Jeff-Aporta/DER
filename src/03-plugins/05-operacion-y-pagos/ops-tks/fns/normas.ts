@@ -15,7 +15,8 @@ import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { PerfilAsignado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 import { coincideAsignado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/social.ts";
-import { type CampoTk, CFG_DEFECTO_TK, ESTADOS_CIERRE_TK, ESTADOS_TK, type ListaFiltros, type Tk, type TksConfig, type TipoCampoTk, type TipoTkFila } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import type { CampoTk, ClaimsTks, ListaFiltros, Tk, TksConfig, TipoCampoTk, TipoTkFila } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import { CFG_DEFECTO_TK, ESTADOS_CIERRE_TK, ESTADOS_TK } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 
 /** Texto normalizado del tipo: MAYUSCULAS, sin espacios y con _ (asi "Mi Tipo" y "mi_tipo" son el mismo). */
 export function normalizaTipo(v: string): string {
@@ -61,7 +62,7 @@ export function filtrosDesdeQuery(query: URLSearchParams): ListaFiltros {
 
 /** Perfil de la sesion (usuario, roles y grupos) para evaluar las asignaciones. */
 export function perfilDeTks(sesion: SessionInfo | null | undefined): PerfilAsignado {
-  const claims = (sesion?.claims ?? {}) as { roles?: unknown; grupos?: unknown };
+  const claims = (sesion?.claims ?? {}) as ClaimsTks;
   const roles = Array.isArray(claims.roles) ? claims.roles.map(String) : sesion?.role ? [String(sesion.role)] : [];
   const grupos = Array.isArray(claims.grupos) ? claims.grupos.map(String) : [];
   return { usuario: String(sesion?.id ?? ""), roles, grupos };

@@ -13,7 +13,8 @@
  */
 import type { z } from "zod";
 import { HttpError, NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { type ComprobantePago, type ContextoPagos, type ControladorPagos, type DetalleIntento, type EstadoPago, type EstadoVerificacion, type EventoPago, type FiltrosPagos, type IntentoInput, type IntentoPago, type PaginaPagos, type RespuestaWebhook, type ResultadoMoverEstado, LIMITE_CONSULTA, LIMITE_PAGINA, MONEDA_DEFECTO, PREFIJO_COMPROBANTE, ZIntentoInput } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import type { ComprobantePago, ContextoPagos, ControladorPagos, DetalleIntento, EstadoPago, EstadoVerificacion, EventoPago, FiltrosPagos, IntentoInput, IntentoPago, PaginaPagos, RespuestaWebhook, ResultadoMoverEstado } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import { CLASE_COMPROBANTE, CLASE_CREADO, CLASE_ESTADO, CLASE_SIMULADO, CLASE_TRANSICION, CLASE_VERIFICADO, CLASE_WEBHOOK, ESTADO_PAGO_EN_VERIFICACION, ESTADO_PAGO_INICIAL, ESTADO_PAGO_PENDIENTE, LIMITE_CONSULTA, LIMITE_HISTORIAL, LIMITE_PAGINA, METODO_TRANSFERENCIA, MONEDA_DEFECTO, PAGINA_PAGOS_DEFECTO, PREFIJO_COMPROBANTE, PREFIJO_INTENTO, PROVEEDOR_SIMULADO, ZIntentoInput } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
 import { comprobanteDe, datosDeIntento, diaDe, eventoDe, eventoPagoDe, intentoDe, objetoDe, proveedorDe, transicionValida, vistaDe, whereDePagos } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/reglas.ts";
 
 /** La fecha de ahora en ISO (las columnas `datetime` se guardan asi en todos los motores). */
@@ -72,15 +73,15 @@ async function porReferencia(ctx: ContextoPagos, referencia: string): Promise<In
 }
 
 /** El intento por su id interno o, si no, por su token publico (lo que manda el cuerpo). */
-export async function intentoPorRef(ctx: ContextoPagos, ipago: string | null, referencia: string | null): Promise<IntentoPago | null> {
-  if (ipago) return await porIpago(ctx, ipago);
-  if (!referencia) return null;
-  return await porReferencia(ctx, referencia);
+export function intentoPorRef(ctx: ContextoPagos, ipago: string | null, referencia: string | null): Promise<IntentoPago | null> {
+  if (ipago) return porIpago(ctx, ipago);
+  if (!referencia) return Promise.resolve(null);
+  return porReferencia(ctx, referencia);
 }
 
 /** Los eventos del historial de un pago (en orden de llegada). */
 async function historialDe(ctx: ContextoPagos, ipago: string): Promise<EventoPago[]> {
-  const filas = await ctx.eventos.query({ where: { ipago }, orderBy: "id", pageSize: 500 });
+  const filas = await ctx.eventos.query({ where: { ipago }, orderBy: "id", pageSize: LIMITE_HISTORIAL });
   return filas.map((f) => eventoPagoDe(f));
 }
 
@@ -122,12 +123,12 @@ export async function crearIntento(ctx: ContextoPagos, iapp: string, input: Inte
   const adaptador = ctx.adaptadores[proveedor];
   if (adaptador && !adaptador.habilitado) throw new ValidationError(`El proveedor «${proveedor}» no esta habilitado: falta la llave en la configuracion`);
   const datos = datosDeIntento(d, iapp, cfg);
-  const ipago = `pg_${azar(12)}`;
+  const ipago = `${PREFIJO_INTENTO}${azar(12)}`;
   const referencia = azar(16);
   const numero = await numeroComprobante(ctx, iapp, diaDe(ahora()));
-  const creado = await ctx.intentos.post({ ipago, iapp, itiquete: d.itiquete ?? null, monto: d.monto, moneda: d.moneda ?? cfg.moneda ?? MONEDA_DEFECTO, metodo, banco: d.banco ?? null, proveedor, estado: "creado", referencia, url_pago: null, comprobante: null, jdatos: datos, fhcre: ahora(), fhact: null, medio_pago: null, txn_id: null, fh_pago: null, motivo: null, numero_comprobante: numero });
+  const creado = await ctx.intentos.post({ ipago, iapp, itiquete: d.itiquete ?? null, monto: d.monto, moneda: d.moneda ?? cfg.moneda ?? MONEDA_DEFECTO, metodo, banco: d.banco ?? null, proveedor, estado: ESTADO_PAGO_INICIAL, referencia, url_pago: null, comprobante: null, jdatos: datos, fhcre: ahora(), fhact: null, medio_pago: null, txn_id: null, fh_pago: null, motivo: null, numero_comprobante: numero });
   let intento = intentoDe(creado);
-  let destino: EstadoPago = "pendiente";
+  let destino: EstadoPago = ESTADO_PAGO_PENDIENTE;
   if (adaptador) {
     const r = await adaptador.crearIntento(intento);
     const jdatos = { ...datos, ...(r.instrucciones ? { instrucciones: r.instrucciones } : {}) };
@@ -148,8 +149,8 @@ export async function crearIntento(ctx: ContextoPagos, iapp: string, input: Inte
     }
     if (estado === "aprobado" || estado === "rechazado") destino = estado;
   }
-  const movido = await fijaEstado(ctx, intento, destino, "creado", null, { metodo, proveedor, monto: intento.monto });
-  await ctx.avisar?.(movido, null, eventoDe("creado", null, destino, { metodo, proveedor, monto: intento.monto }));
+  const movido = await fijaEstado(ctx, intento, destino, CLASE_CREADO, null, { metodo, proveedor, monto: intento.monto });
+  await ctx.avisar?.(movido, null, eventoDe(CLASE_CREADO, null, destino, { metodo, proveedor, monto: intento.monto }));
   return movido;
 }
 
@@ -167,11 +168,11 @@ export async function subirComprobante(ctx: ContextoPagos, referencia: string, c
   const intento = await porReferencia(ctx, referencia);
   if (!intento) throw new NotFoundError("Ese pago no existe");
   if (iapp && iapp !== intento.iapp) throw new NotFoundError("Ese pago no existe");
-  if (intento.metodo !== "transferencia") throw new ValidationError("Solo un pago por transferencia lleva comprobante");
+  if (intento.metodo !== METODO_TRANSFERENCIA) throw new ValidationError("Solo un pago por transferencia lleva comprobante");
   if (intento.estado !== "pendiente") throw new HttpError(409, "El pago no esta pendiente de comprobante");
   const guardado = intentoDe(await guarda(ctx.intentos, { ipago: intento.ipago }, { comprobante, fhact: ahora() }));
-  await anota(ctx, guardado, "comprobante", null, guardado.estado, { comprobante });
-  return await cambiaEstado(ctx, guardado, "en_verificacion", "estado", { comprobante });
+  await anota(ctx, guardado, CLASE_COMPROBANTE, null, guardado.estado, { comprobante });
+  return cambiaEstado(ctx, guardado, ESTADO_PAGO_EN_VERIFICACION, CLASE_ESTADO, { comprobante });
 }
 
 /** La verificacion de un admin: aprueba o rechaza el comprobante recibido. */
@@ -179,14 +180,14 @@ export async function verificarPago(ctx: ContextoPagos, ipago: string, estado: E
   const intento = await porIpago(ctx, ipago);
   if (!intento) throw new NotFoundError("Ese pago no existe");
   if (iapp && iapp !== intento.iapp) throw new NotFoundError("Ese pago no existe");
-  if (intento.estado !== "en_verificacion") throw new HttpError(409, "El pago no esta en verificacion");
-  return await cambiaEstado(ctx, intento, estado, "verificado", { nota });
+  if (intento.estado !== ESTADO_PAGO_EN_VERIFICACION) throw new HttpError(409, "El pago no esta en verificacion");
+  return cambiaEstado(ctx, intento, estado, CLASE_VERIFICADO, { nota });
 }
 
 /** La pagina de pagos de una app (filtrada). */
 export async function listarPagos(ctx: ContextoPagos, iapp: string, filtros: FiltrosPagos = {}): Promise<PaginaPagos> {
   const page = Math.max(1, Math.floor(filtros.page ?? 1));
-  const pageSize = Math.min(LIMITE_PAGINA, Math.max(1, Math.floor(filtros.pageSize ?? 50)));
+  const pageSize = Math.min(LIMITE_PAGINA, Math.max(1, Math.floor(filtros.pageSize ?? PAGINA_PAGOS_DEFECTO)));
   const where = whereDePagos(filtros, iapp);
   const todos = await ctx.intentos.query({ select: ["ipago"], where, pageSize: LIMITE_CONSULTA });
   const pagina = await ctx.intentos.query({ where, orderBy: ["-fhcre"], page, pageSize });
@@ -215,7 +216,7 @@ export async function webhookPago(ctx: ContextoPagos, nombre: string, request: R
   if (r.fh_pago) cambios["fh_pago"] = r.fh_pago;
   if (r.motivo) cambios["motivo"] = r.motivo;
   const conDatos = Object.keys(cambios).length ? intentoDe(await guarda(ctx.intentos, { ipago: intento.ipago }, cambios)) : intento;
-  const movido = await cambiaEstado(ctx, conDatos, r.estado, "webhook", { proveedor: nombre, ...(cambios) });
+  const movido = await cambiaEstado(ctx, conDatos, r.estado, CLASE_WEBHOOK, { proveedor: nombre, ...(cambios) });
   return { referencia: movido.referencia, estado: movido.estado, ipago: movido.ipago, txn_id: r.txn_id, medio: r.medio, fh_pago: r.fh_pago, motivo: r.motivo };
 }
 
@@ -224,13 +225,13 @@ export async function simular(ctx: ContextoPagos, ipago: string, resultado: Esta
   const intento = await porIpago(ctx, ipago);
   if (!intento) throw new NotFoundError("Ese pago no existe");
   if (iapp && iapp !== intento.iapp) throw new NotFoundError("Ese pago no existe");
-  ctx.adaptadores["simulado"]?.simular?.(intento.referencia, resultado);
-  return await cambiaEstado(ctx, intento, resultado, "simulado", { resultado });
+  ctx.adaptadores[PROVEEDOR_SIMULADO]?.simular?.(intento.referencia, resultado);
+  return cambiaEstado(ctx, intento, resultado, CLASE_SIMULADO, { resultado });
 }
 
 /** El historial de un pago. */
-export async function historial(ctx: ContextoPagos, ipago: string): Promise<EventoPago[]> {
-  return await historialDe(ctx, ipago);
+export function historial(ctx: ContextoPagos, ipago: string): Promise<EventoPago[]> {
+  return historialDe(ctx, ipago);
 }
 
 /** El historial de un pago por su token publico (con el aislamiento de la app). */
@@ -238,7 +239,7 @@ export async function historialIntento(ctx: ContextoPagos, referencia: string, i
   const intento = await porReferencia(ctx, referencia);
   if (!intento) throw new NotFoundError("Ese pago no existe");
   if (iapp && iapp !== intento.iapp) throw new NotFoundError("Ese pago no existe");
-  return await historialDe(ctx, intento.ipago);
+  return historialDe(ctx, intento.ipago);
 }
 
 /**
@@ -251,7 +252,7 @@ export async function moverEstado(ctx: ContextoPagos, ipago: string, nuevo: Esta
   if (intento.estado === nuevo) return { ok: true, intento, anterior: intento.estado, error: null };
   if (!transicionValida(intento.estado, nuevo)) {
     const error = `No se puede pasar de «${intento.estado}» a «${nuevo}»`;
-    await anota(ctx, intento, "transicion", intento.estado, nuevo, { error, ...(objetoDe(datos)) });
+    await anota(ctx, intento, CLASE_TRANSICION, intento.estado, nuevo, { error, ...(objetoDe(datos)) });
     return { ok: false, intento, anterior: intento.estado, error };
   }
   const guardado = await fijaEstado(ctx, intento, nuevo, clase, intento.estado, datos);

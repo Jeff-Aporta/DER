@@ -28,11 +28,26 @@ import type { FilaAutor, FilaEmpresa, FilaEvento, FilaFechas, FilaId, McpPluginD
 import type { Asignados, Pendientes } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 import { ZAsignados, ZPendiente } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
+/** Estado por defecto del tiquete: la primera columna del tablero (la que espera trabajo). */
+export const ESTADO_TK_POR_DEFECTO = "POR_HACER";
+
+/** Estado al que pasa un tiquete al que se le pone responsable (si estaba en la primera columna). */
+export const ESTADO_TK_ASIGNADO = "ASIGNADO";
+
+/** Estado que cierra un tiquete. */
+export const ESTADO_TK_FINALIZADO = "FINALIZADO";
+
+/** Estado que cancela un tiquete. */
+export const ESTADO_TK_CANCELADO = "CANCELADO";
+
+/** Prioridad por defecto del tiquete. */
+export const PRIORIDAD_TK_POR_DEFECTO = "MEDIA";
+
 /** Columnas del tablero por defecto (los estados los configura el consumidor: no son datos, son la vista). */
-export const ESTADOS_TK = ["POR_HACER", "ASIGNADO", "EN_PROCESO", "EN_ESPERA", "LISTO", "ENTREGADO", "FINALIZADO", "CANCELADO", "EN_REVISION"] as const;
+export const ESTADOS_TK = [ESTADO_TK_POR_DEFECTO, ESTADO_TK_ASIGNADO, "EN_PROCESO", "EN_ESPERA", "LISTO", "ENTREGADO", ESTADO_TK_FINALIZADO, ESTADO_TK_CANCELADO, "EN_REVISION"] as const;
 
 /** Estados que cierran un tk por defecto (configurables con `cfg.estadosCierran`). */
-export const ESTADOS_CIERRE_TK = ["FINALIZADO", "ENTREGADO", "CERRADO", "CANCELADO"] as const;
+export const ESTADOS_CIERRE_TK = [ESTADO_TK_FINALIZADO, "ENTREGADO", "CERRADO", ESTADO_TK_CANCELADO] as const;
 
 /** Prioridades del tiquete. */
 export const PRIORIDADES_TK = ["BAJA", "MEDIA", "ALTA", "URGENTE"] as const;
@@ -63,8 +78,26 @@ export const EMPRESA_GLOBAL_TK = "*";
 /** Un minuto en milisegundos (el SLA de un paso se declara en minutos). */
 export const MS_MINUTO_TK = 60_000;
 
+/** La clase del evento del alta de un tiquete. */
+export const CLASE_EVENTO_TK_CREADO = "creado";
+
+/** La clase del evento de la asignacion de un tiquete. */
+export const CLASE_EVENTO_TK_ASIGNADO = "asignado";
+
+/** La clase del evento de la adopcion de un tiquete. */
+export const CLASE_EVENTO_TK_ADOPTADO = "adoptado";
+
+/** La clase del evento del cambio de estado. */
+export const CLASE_EVENTO_TK_ESTADO = "estado";
+
+/** La clase del evento del comentario. */
+export const CLASE_EVENTO_TK_COMENTARIO = "comentario";
+
+/** La clase del evento del archivado. */
+export const CLASE_EVENTO_TK_ARCHIVADO = "archivado";
+
 /** Las clases de evento del historial de un tiquete (el tipo de la transicion que se annota). */
-export const CLASES_EVENTO_TK = ["creado", "asignado", "adoptado", "estado", "comentario", "actualizado", "archivado"] as const;
+export const CLASES_EVENTO_TK = [CLASE_EVENTO_TK_CREADO, CLASE_EVENTO_TK_ASIGNADO, CLASE_EVENTO_TK_ADOPTADO, CLASE_EVENTO_TK_ESTADO, CLASE_EVENTO_TK_COMENTARIO, "actualizado", CLASE_EVENTO_TK_ARCHIVADO] as const;
 
 /** Clase de un evento del historial. */
 export type ClaseEventoTk = (typeof CLASES_EVENTO_TK)[number];
@@ -77,6 +110,18 @@ export const REGLAS_CLASIFICACION: readonly string[] = [
   "(4) Peticion de negocio o de atencion (quiero, necesito, reservar, comprar, cotizar): TIQUETE.",
   "(5) Sin senales concluyentes: TIQUETE por defecto (un humano lo revisa y, si es del sistema, lo escala).",
 ];
+
+/** Fallos tecnicos (lo que dice el cliente cuando algo no anda). */
+export const FALLA_TK = /\b(no (?:funciona|sirve|carga|abre|guarda|responde|deja|permite|puedo|me deja|me permite)|se (?:cae|cerro|traba)|se queda (?:cargando|en blanco|pegado)|error|falla|fallo|bug|excepcion|crash|roto|rota|colgado|500|502|503)\b/g;
+
+/** Sujeto tecnico: si el fallo lo menciona, es del SISTEMA. */
+export const SUJETO_SISTEMA_TK = /\b(app|aplicacion|pagina|web|sitio|sistema|plataforma|software|portal|formulario|login|sesion|pantalla|bot|carrito|pasarela|checkout|interfaz|panel|dashboard|api|usuario y clave|contrasena)\b/g;
+
+/** Sujeto del negocio: si el fallo lo menciona, lo resuelve un HUMANO. */
+export const SUJETO_NEGOCIO_TK = /\b(pedido|pedidos|pedir|compra|comprar|entrega|entregar|domicilio|reserva|reservas|reservar|habitacion|habitaciones|mesa|mesas|cita|agendar|turno|cotizacion|solicitud|reclamo|devolucion|factura|plato|platos|producto|productos|servicio|servicios|menu|stock|inventario|envio)\b/g;
+
+/** Peticion de atencion humana (aunque no haya un sujeto explicito). */
+export const PETICION_HUMANO_TK = /\b(quiero|necesito|solicito|deseo|me gustaria|pueden|podrian|ayuda|ayudarme|informacion|precio|precios|disponibilidad|consultar|consulto)\b/g;
 
 /** Tipo de tk (texto: el catalogo de la empresa decide cuales existen). */
 export type TipoTk = string;
@@ -169,6 +214,9 @@ export type Clasificacion = VeredictoClasificacion & { tk: Tk | null; ierror: nu
 /** Sesion resuelta por el consumidor: quien actua y en que empresa (el aislamiento, si lo hay, es por `iempresa`). */
 export type ContextoTks = FilaEmpresa & FilaAutor & { rol?: string};
 
+/** Los claims de la sesion que usa el plugin: la empresa que aisla, los roles y los grupos. */
+export type ClaimsTks = { iempresa?: string | null; roles?: unknown; grupos?: unknown };
+
 /** Servicios opcionales del consumidor: `contexto` resuelve la sesion HTTP; `alEvento` avisa cada cambio. */
 export type TksServicios = { contexto?: ((req: Request, sesion: { id?: string } | null | undefined) => Promise<ContextoTks> | ContextoTks); alEvento?: ((evento: EventoTk, tk: Tk) => Promise<void> | void)};
 
@@ -194,10 +242,10 @@ export type ReporteErrorTk = { titulo: string; descripcion: string; ruta: string
 export type FuenteTks = { ahora(): string; consultarTks(consulta: ConsultaTks): Promise<Tk[]>; leerTque(llave: { id: string }): Promise<Tk | null>; crearTque(fila: Partial<Tk>): Promise<Tk>; actualizarTque(llave: { id: string }, cambios: Partial<Tk>): Promise<Tk>; consultarTipos(consulta: ConsultaTks): Promise<TipoTkFila[]>; leerTipo(llave: { iempresa: string; tipo: string }): Promise<TipoTkFila | null>; guardarTipo(llave: { iempresa: string; tipo: string }, fila: Partial<TipoTkFila>): Promise<TipoTkFila>; consultarFlujos(consulta: ConsultaTks): Promise<FlujoFila[]>; leerFlujo(llave: { iempresa: string; flujo: string }): Promise<FlujoFila | null>; guardarFlujo(llave: { iempresa: string; flujo: string }, fila: Partial<FlujoFila>): Promise<FlujoFila>; consultarEventos(consulta: ConsultaTks): Promise<EventoTk[]>; crearEvento(evento: EventoNuevoTk): Promise<EventoTk>; catalogoExiste(): Promise<boolean>; registrarError(reporte: ReporteErrorTk): Promise<number | null> };
 
 /** Configuracion por defecto si el consumidor no declaro otra. */
-export const CFG_DEFECTO_TK: TksConfig = { estados: [...ESTADOS_TK], estadosCierran: [...ESTADOS_CIERRE_TK], transiciones: {}, permitirFinalizadoManual: true, tipoPorDefecto: TIPO_TK_POR_DEFECTO, prioridadPorDefecto: "MEDIA", tipos: [], flujos: [], registrarEnErrores: true };
+export const CFG_DEFECTO_TK: TksConfig = { estados: [...ESTADOS_TK], estadosCierran: [...ESTADOS_CIERRE_TK], transiciones: {}, permitirFinalizadoManual: true, tipoPorDefecto: TIPO_TK_POR_DEFECTO, prioridadPorDefecto: PRIORIDAD_TK_POR_DEFECTO, tipos: [], flujos: [], registrarEnErrores: true };
 
 /** El estado de un reporte viejo (el plugin eliminado), al estado del tablero. */
-export const ESTADO_REPORTE_VIEJO: Record<string, string> = { pendiente: "POR_HACER", en_proceso: "EN_PROCESO", aplicada: "FINALIZADO", descartada: "CANCELADO" };
+export const ESTADO_REPORTE_VIEJO: Record<string, string> = { pendiente: ESTADO_TK_POR_DEFECTO, en_proceso: "EN_PROCESO", aplicada: ESTADO_TK_FINALIZADO, descartada: ESTADO_TK_CANCELADO };
 
 /** Las tablas viejas del plugin de reportes (eliminado): sus filas son tiquetes (PQRS) y sus datos se copian aqui. */
 export const TABLAS_REPORTES_VIEJAS = ["ops_reportes", "reportes_reportes"] as const;
@@ -247,7 +295,7 @@ export const ZFlujoCatalogoTk = z.strictObject({ nombre: z.string().trim().min(1
 export const ZFlujoConfiguradoTk = ZFlujoCatalogoTk.extend({ iempresa: z.string().min(1).max(40), flujo: z.string().trim().min(1).max(40) });
 
 /** Zod de la configuracion del plugin. */
-export const ZTksConfig = z.strictObject({ estados: z.array(z.string().min(1).max(40)).default([...ESTADOS_TK]), estadosCierran: z.array(z.string().min(1).max(40)).default([...ESTADOS_CIERRE_TK]), transiciones: z.record(z.string(), z.array(z.string().min(1).max(40))).default({}), permitirFinalizadoManual: z.boolean().default(true), tipoPorDefecto: z.string().trim().min(1).max(40).default(TIPO_TK_POR_DEFECTO), prioridadPorDefecto: z.string().trim().min(1).max(40).default("MEDIA"), tipos: z.array(ZTipoConfiguradoTk).default([]), flujos: z.array(ZFlujoConfiguradoTk).default([]), registrarEnErrores: z.boolean().default(true) });
+export const ZTksConfig = z.strictObject({ estados: z.array(z.string().min(1).max(40)).default([...ESTADOS_TK]), estadosCierran: z.array(z.string().min(1).max(40)).default([...ESTADOS_CIERRE_TK]), transiciones: z.record(z.string(), z.array(z.string().min(1).max(40))).default({}), permitirFinalizadoManual: z.boolean().default(true), tipoPorDefecto: z.string().trim().min(1).max(40).default(TIPO_TK_POR_DEFECTO), prioridadPorDefecto: z.string().trim().min(1).max(40).default(PRIORIDAD_TK_POR_DEFECTO), tipos: z.array(ZTipoConfiguradoTk).default([]), flujos: z.array(ZFlujoConfiguradoTk).default([]), registrarEnErrores: z.boolean().default(true) });
 
 /** Zod del alta de un tk. */
 export const ZTkInput = z.strictObject({ tipo: z.string().trim().min(1).max(40).optional(), titulo: z.string().max(300).nullish(), contenido: z.string().max(200000).nullish(), jtodo: z.array(ZPendiente).nullable().optional(), datos: z.unknown().optional(), estado: z.string().min(1).max(40).optional(), flujo: z.string().trim().min(1).max(40).nullish(), paso: z.string().trim().min(1).max(40).nullish(), prioridad: z.string().min(1).max(40).optional(), fcha: z.string().max(40).nullish(), fchaFin: z.string().max(40).nullish(), iusuarioAsignado: z.string().max(120).nullish(), jasignados: ZAsignados.nullable().optional(), ichat: z.string().max(40).nullish(), iexterno: z.string().max(200).nullish() });

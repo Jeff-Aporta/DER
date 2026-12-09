@@ -15,7 +15,7 @@ import { sql } from "kysely";
 import { existeTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { ESTADO_REPORTE_VIEJO, TABLAS_REPORTES_VIEJAS, type Tk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import { ESTADO_TK_CANCELADO, ESTADO_TK_FINALIZADO, ESTADO_REPORTE_VIEJO, TABLAS_REPORTES_VIEJAS, type Tk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 import { fuenteTks } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/servidor.ts";
 
 /** El texto de un dato de la fila vieja (null si no hay). */
@@ -47,7 +47,7 @@ function tiqueDeReporte(f: Record<string, unknown>, ahora: string): Partial<Tk> 
       javance: f["javance"] ?? null,
     },
     prioridad: "MEDIA",
-    bfinalizado: estado === "FINALIZADO" || estado === "CANCELADO",
+    bfinalizado: estado === ESTADO_TK_FINALIZADO || estado === ESTADO_TK_CANCELADO,
     fhcre: texto(f["fhcre"]) ?? ahora,
     fhact: texto(f["fhcierre"]),
     bactivo: true,

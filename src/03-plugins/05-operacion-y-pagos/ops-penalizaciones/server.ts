@@ -17,12 +17,13 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/penalizaciones.md
  */
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { controladorDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/controladores.ts";
 import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
+import type { ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { penalizacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
-import { anotaFallo, idVectorGlobal, idVectorIp, intentosDe, vectorActivo, veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/fns.ts";
-import { type Intento, type PenalizacionesConfig, type Veredicto, ZPenalizacionesConfig, MCP_PENALIZACIONES } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
+import { anotaFalloEnVectores, limpiaVectorIp, verificarPenalizacion } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/fns.ts";
+import type { Intento, PenalizacionesConfig, Veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
+import { MCP_PENALIZACIONES, ZPenalizacionesConfig } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
 
@@ -33,27 +34,10 @@ export const penalizacionesServer: ServerPluginDef = Obj.insert(penalizacionesPl
   /** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): la tabla de vectores, de solo lectura. */
   setup(this: ServerPlugin) {
     /** ¿Este intento está penalizado ahora? */
-    this["verificar"] = async (i: Intento): Promise<Veredicto> => {
-      const ahora = Date.now();
-      const cfg = this.cfg as PenalizacionesConfig;
-      const tabla = controladorDe(ctrl(this, "penalizaciones"));
-      const global = await intentosDe(tabla, idVectorGlobal(i));
-      const vector = vectorActivo(i.ip, global, cfg, ahora);
-      return veredicto(vector, vector === "global" ? global : await intentosDe(tabla, idVectorIp(i)), cfg, ahora);
-    };
+    this["verificar"] = (i: Intento): Promise<Veredicto> => verificarPenalizacion(controladorDe(ctrl(this, "penalizaciones")), i, this.cfg as PenalizacionesConfig);
     /** Registra un intento fallido en el vector de la IP (si la hay) y en el global. */
-    this["fallo"] = async (i: Intento): Promise<void> => {
-      const ahora = Date.now();
-      const cfg = this.cfg as PenalizacionesConfig;
-      const tabla = controladorDe(ctrl(this, "penalizaciones"));
-      await anotaFallo(tabla, idVectorGlobal(i), ahora, cfg.maxIntentos);
-      if (i.ip) await anotaFallo(tabla, idVectorIp(i), ahora, cfg.maxIntentos);
-    };
+    this["fallo"] = (i: Intento): Promise<void> => anotaFalloEnVectores(controladorDe(ctrl(this, "penalizaciones")), i, this.cfg as PenalizacionesConfig);
     /** Un acierto limpia el vector de esa IP; el global se vacía solo con su ventana. */
-    this["acierto"] = async (i: Intento): Promise<void> => {
-      if (!i.ip) return;
-      const tabla = controladorDe(ctrl(this, "penalizaciones"));
-      await tabla.delete({ id: idVectorIp(i) }).catch(() => null);
-    };
+    this["acierto"] = (i: Intento): Promise<void> => limpiaVectorIp(controladorDe(ctrl(this, "penalizaciones")), i);
   },
 }) as ServerPluginDef;

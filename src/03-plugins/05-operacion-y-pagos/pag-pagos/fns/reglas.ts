@@ -12,7 +12,8 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { type ComprobantePago, type ConceptoPago, type CuentaPago, type EstadoPago, type EventoPago, type EventoPagoCambio, type FiltrosPagos, type IntentoInput, type IntentoPago, type MetodoPago, type NombreProveedor, type PagosConfig, type VistaIntento, CANAL_EFECTIVO_DEFECTO, ESTADO_PASADELA, MAPA_ESTADO_PAGO, PROVEEDOR_MANUAL, PROVEEDOR_TARJETA_DEFECTO, TRANSICIONES_PAGO } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import type { ComprobantePago, ConceptoPago, CuentaPago, EstadoPago, EventoPago, EventoPagoCambio, EventoVista, FiltrosPagos, IntentoInput, IntentoPago, MetodoPago, NombreProveedor, PagosConfig, VistaIntento } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import { ASUME_COMISION_CLIENTE, ASUME_COMISION_EMPRESA, CANAL_EFECTIVO_DEFECTO, CANAL_SMS, CANAL_TELEGRAM, CANAL_WHATSAPP, ESTADO_PASADELA, MAPA_ESTADO_PAGO, METODO_EFECTIVO, METODO_TARJETA, METODO_TRANSFERENCIA, PROVEEDOR_MANUAL, PROVEEDOR_TARJETA_DEFECTO, TRANSICIONES_PAGO } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
 
 /** El estado interno de un pago segun la palabra del proveedor (null si no se conoce). */
 export function estadoDe(texto: string): EstadoPago | null {
@@ -68,16 +69,16 @@ export function instruccionesDe(cuenta: CuentaPago): string {
 /** El canal de un pago en efectivo, como se le dice al cliente. */
 export function canalDePago(canal: string): string {
   const c = canal.trim().toLowerCase();
-  if (c === "whatsapp") return "WhatsApp";
-  if (c === "telegram") return "Telegram";
-  if (c === "sms") return "SMS";
+  if (c === CANAL_WHATSAPP) return "WhatsApp";
+  if (c === CANAL_TELEGRAM) return "Telegram";
+  if (c === CANAL_SMS) return "SMS";
   return canal.trim();
 }
 
 /** El proveedor de un metodo: el que pidio el consumidor o el de defecto del metodo. */
 export function proveedorDe(metodo: MetodoPago, pedido: NombreProveedor | undefined, cfg: PagosConfig): NombreProveedor {
   if (pedido) return pedido;
-  if (metodo === "tarjeta") return cfg.proveedorTarjeta ?? PROVEEDOR_TARJETA_DEFECTO;
+  if (metodo === METODO_TARJETA) return cfg.proveedorTarjeta ?? PROVEEDOR_TARJETA_DEFECTO;
   return PROVEEDOR_MANUAL;
 }
 
@@ -136,6 +137,11 @@ export function eventoPagoDe(fila: Record<string, unknown>): EventoPago {
   };
 }
 
+/** Un evento del historial visto por el cliente (sin los datos internos). */
+export function eventoVista(e: EventoPago): EventoVista {
+  return { id: e.id, clase: e.clase, estadoAnterior: e.estadoAnterior, estado: e.estado, fhcre: e.fhcre };
+}
+
 /** El intento como lo ve el cliente (sin los datos internos) con las instrucciones del metodo. */
 export function vistaDe(intento: IntentoPago): VistaIntento {
   const instrucciones = textoDe(objetoDe(intento.jdatos)["instrucciones"]);
@@ -169,7 +175,7 @@ export function comprobanteDe(intento: IntentoPago): ComprobantePago {
   const comision = numeroDe(dinero["comision"]) ?? 0;
   const neto = numeroDe(dinero["neto"]) ?? bruto - comision;
   const asume = textoDe(dinero["asume_comision"]);
-  const asumeComision = asume === "empresa" ? "empresa" : asume === "cliente" ? "cliente" : null;
+  const asumeComision = asume === ASUME_COMISION_EMPRESA ? ASUME_COMISION_EMPRESA : asume === ASUME_COMISION_CLIENTE ? ASUME_COMISION_CLIENTE : null;
   const empresa = { iapp: intento.iapp, nombre: textoDe(objetoDe(datos["empresa"])["nombre"]) || null };
   const clienteDatos = objetoDe(datos["cliente"]);
   const telefono = textoDe(clienteDatos["telefono"]) || null;
@@ -224,13 +230,13 @@ export function descripcionDe(intento: IntentoPago): string {
  */
 export function datosDeIntento(d: IntentoInput, iapp: string, cfg: PagosConfig): Record<string, unknown> {
   const datos: Record<string, unknown> = { descripcion: d.descripcion ?? null };
-  if (d.metodo === "transferencia") {
+  if (d.metodo === METODO_TRANSFERENCIA) {
     const cuenta = cuentaDe(cfg, iapp);
     if (!cuenta) throw new ValidationError(`La app «${iapp}» no tiene cuenta de transferencia configurada`);
     datos["cuenta"] = cuenta;
     datos["instrucciones"] = instruccionesDe(cuenta);
   }
-  if (d.metodo === "efectivo") {
+  if (d.metodo === METODO_EFECTIVO) {
     const canal = cfg.canalEfectivo ?? CANAL_EFECTIVO_DEFECTO;
     datos["canal"] = canal;
     datos["instrucciones"] = `se acuerda por ${canalDePago(canal)}`;
@@ -280,4 +286,9 @@ export function consultaLimpia(q: Record<string, string | number | undefined> | 
   if (!q) return undefined;
   const e = Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== "");
   return e.length ? Object.fromEntries(e.map(([k, v]) => [k, String(v)])) : undefined;
+}
+
+/** El nombre del proveedor en su forma canonica (minusculas, sin espacios: el de la ruta del webhook). */
+export function proveedorNormalizado(nombre: string): string {
+  return nombre.trim().toLowerCase();
 }

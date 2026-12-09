@@ -16,6 +16,15 @@ import type { FilaId, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schema
 /** Un minuto en milisegundos (la escala de penalizaciones va en minutos). */
 export const MINUTO_MS = 60_000;
 
+/** El vector de la IP (los fallos de una dirección concreta). */
+export const VECTOR_IP = "ip";
+
+/** El vector global (los fallos de todas las IP del ámbito). */
+export const VECTOR_GLOBAL = "global";
+
+/** Los vectores de penalización (el que decide). */
+export const VECTORES_PENALIZACION = [VECTOR_IP, VECTOR_GLOBAL] as const;
+
 /** La escala por defecto: los minutos que penaliza cada intento fallido (el último se repite). */
 const ESCALA_MIN_POR_DEFECTO = [0, 0, 5, 10, 15, 20, 25, 30];
 
@@ -29,7 +38,7 @@ export type PenalizacionesConfig = z.infer<typeof ZPenalizacionesConfig>;
 export type Penalizacion = FilaId & { intentos: number[]; fhmod: Date };
 
 /** Vector que decide: el de la IP o el global. */
-export type VectorActivo = "ip" | "global";
+export type VectorActivo = (typeof VECTORES_PENALIZACION)[number];
 
 /** Quién intenta: el ámbito (qué se protege) y la IP si se conoce. */
 export type Intento = { ambito: string; ip?: string | null };

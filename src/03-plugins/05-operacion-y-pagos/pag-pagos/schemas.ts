@@ -35,6 +35,123 @@ export const ESTADOS_PAGO = ["creado", "pendiente", "en_verificacion", "aprobado
 /** Los dos resultados de una verificacion (la de un admin o la de un webhook). */
 export const ESTADOS_VERIFICACION = ["aprobado", "rechazado"] as const;
 
+/** El estado en que nace un intento de pago. */
+export const ESTADO_PAGO_INICIAL: EstadoPago = "creado";
+
+/** El estado de un intento que todavia no se ha resuelto. */
+export const ESTADO_PAGO_PENDIENTE: EstadoPago = "pendiente";
+
+/** El estado de un intento cuyo comprobante espera la verificacion de un admin. */
+export const ESTADO_PAGO_EN_VERIFICACION: EstadoPago = "en_verificacion";
+
+/** El estado de un intento aprobado. */
+export const ESTADO_PAGO_APROBADO: EstadoPago = "aprobado";
+
+/** El estado de un intento rechazado. */
+export const ESTADO_PAGO_RECHAZADO: EstadoPago = "rechazado";
+
+/** El metodo de pago por transferencia (instrucciones y comprobante). */
+export const METODO_TRANSFERENCIA: MetodoPago = "transferencia";
+
+/** El metodo de pago con tarjeta (lo resuelve un proveedor). */
+export const METODO_TARJETA: MetodoPago = "tarjeta";
+
+/** El metodo de pago en efectivo (se acuerda por un canal). */
+export const METODO_EFECTIVO: MetodoPago = "efectivo";
+
+/** El proveedor de pruebas. */
+export const PROVEEDOR_SIMULADO: NombreProveedor = "simulado";
+
+/** El proveedor de Wompi. */
+export const PROVEEDOR_WOMPI: NombreProveedor = "wompi";
+
+/** El proveedor de Stripe. */
+export const PROVEEDOR_STRIPE: NombreProveedor = "stripe";
+
+/** El proveedor de MercadoPago. */
+export const PROVEEDOR_MERCADOPAGO: NombreProveedor = "mercadopago";
+
+/** Los dos entornos de un proveedor (produccion o sandbox). */
+const ENTORNOS_PROVEEDOR = ["produccion", "sandbox"] as const;
+
+/** El entorno de produccion. */
+export const ENTORNO_PRODUCCION = "produccion";
+
+/** El entorno de pruebas (sandbox). */
+export const ENTORNO_SANDBOX = "sandbox";
+
+/** Los canales por los que se acuerda un pago en efectivo. */
+export const CANAL_WHATSAPP = "whatsapp";
+
+/** El canal Telegram (un pago en efectivo). */
+export const CANAL_TELEGRAM = "telegram";
+
+/** El canal SMS (un pago en efectivo). */
+export const CANAL_SMS = "sms";
+
+/** La clase del evento de un cambio de estado. */
+export const CLASE_ESTADO = "estado";
+
+/** La clase del evento del alta del pago. */
+export const CLASE_CREADO = "creado";
+
+/** La clase del evento de la subida del comprobante. */
+export const CLASE_COMPROBANTE = "comprobante";
+
+/** La clase del evento de la verificacion de un admin. */
+export const CLASE_VERIFICADO = "verificado";
+
+/** La clase del evento del aviso del proveedor. */
+export const CLASE_WEBHOOK = "webhook";
+
+/** La clase del evento del forzado del resultado (pruebas). */
+export const CLASE_SIMULADO = "simulado";
+
+/** La clase del evento de una transicion que no valia. */
+export const CLASE_TRANSICION = "transicion";
+
+/** Quien asume la comision: la empresa. */
+export const ASUME_COMISION_EMPRESA = "empresa";
+
+/** Quien asume la comision: el cliente. */
+export const ASUME_COMISION_CLIENTE = "cliente";
+
+/** El prefijo del id interno del intento. */
+export const PREFIJO_INTENTO = "pg_";
+
+/** La URL del enlace de pago del proveedor simulado. */
+export const URL_SIMULADO_PAGO = "https://simulado.local/pago";
+
+/** La URL donde se consulta el pago de MercadoPago. */
+export const URL_MERCADOPAGO_VERIFICAR = "https://api.mercadopago.com/v1/payments";
+
+/** El tamano de pagina por defecto de la lista de pagos. */
+export const PAGINA_PAGOS_DEFECTO = 50;
+
+/** El limite de eventos que se leen del historial de un pago. */
+export const LIMITE_HISTORIAL = 500;
+
+/** La cabecera con la firma del webhook del proveedor simulado. */
+export const CABECERA_FIRMA_SIMULADO = "x-simulado-firma";
+
+/** La cabecera con la hora del evento de Wompi. */
+export const CABECERA_TIMESTAMP_WOMPI = "x-wompi-timestamp";
+
+/** La cabecera con el checksum del evento de Wompi. */
+export const CABECERA_CHECKSUM_WOMPI = "x-wompi-checksum";
+
+/** La cabecera con la firma del webhook de Stripe. */
+export const CABECERA_FIRMA_STRIPE = "stripe-signature";
+
+/** La cabecera con la firma del webhook de MercadoPago. */
+export const CABECERA_FIRMA_MERCADOPAGO = "x-signature";
+
+/** La cabecera con el id de peticion de MercadoPago. */
+export const CABECERA_ID_MERCADOPAGO = "x-request-id";
+
+/** El codificador de texto (las firmas HMAC y los checksums). */
+export const ENCODER_UTF8 = new TextEncoder();
+
 /** Reglas del proveedor simulado: que decide al crear el intento. */
 export const REGLAS_SIMULADO = ["pendiente", "aprueba", "rechaza", "monto"] as const;
 
@@ -268,7 +385,7 @@ export type RespuestaWebhook = { referencia: string; estado: EstadoPago; ipago: 
 export type ResultadoMoverEstado = { ok: boolean; intento: IntentoPago; anterior: EstadoPago | null; error: string | null };
 
 /**
- * El controller de filas PLANAS con el que trabaja la logica del plugin (lo que ve `fns.ts`): sin POJOs y sin relaciones.
+ * El controller de filas PLANAS con el que trabaja la logica del plugin (lo que ve `fns/`): sin POJOs y sin relaciones.
  * Es el contrato compartido `ControladorTabla` de `03-plugins/00-common/schemas.ts`.
  */
 export type ControladorPagos = ControladorTabla;
@@ -285,10 +402,13 @@ export type VerbosPagos = { crearIntento(iapp: string, input: IntentoInput): Pro
 export const ZCuentaPago = z.strictObject({ banco: z.string().trim().min(1).max(60).optional(), numero: z.string().trim().min(1).max(60).optional(), tipo: z.string().trim().min(1).max(40).optional(), titular: z.string().trim().min(1).max(160).optional(), instrucciones: z.string().trim().min(1).max(1000).optional() });
 
 /** Zod de la configuracion de un proveedor. */
-export const ZConfigProveedor = z.strictObject({ llave: z.string().trim().min(1).max(400).optional(), publica: z.string().trim().min(1).max(200).optional(), url: z.string().trim().min(1).max(500).optional(), regla: z.enum(REGLAS_SIMULADO).optional(), montoMaximo: z.number().int().min(0).optional(), entorno: z.enum(["produccion", "sandbox"]).optional(), centavos: z.boolean().optional(), habilitado: z.boolean().optional() });
+export const ZConfigProveedor = z.strictObject({ llave: z.string().trim().min(1).max(400).optional(), publica: z.string().trim().min(1).max(200).optional(), url: z.string().trim().min(1).max(500).optional(), regla: z.enum(REGLAS_SIMULADO).optional(), montoMaximo: z.number().int().min(0).optional(), entorno: z.enum(ENTORNOS_PROVEEDOR).optional(), centavos: z.boolean().optional(), habilitado: z.boolean().optional() });
+
+/** Zod de la configuracion de los proveedores: uno por cada nombre del catalogo (`PROVEEDORES_PAGO`). */
+const ZProveedoresPago = z.strictObject(Object.fromEntries(PROVEEDORES_PAGO.map((p) => [p, ZConfigProveedor.optional()])) as { [K in NombreProveedor]: z.ZodOptional<typeof ZConfigProveedor> });
 
 /** Zod de la configuracion del plugin. */
-export const ZPagosConfig = z.strictObject({ moneda: z.string().trim().min(1).max(8).default(MONEDA_DEFECTO), cuentas: z.record(z.string(), ZCuentaPago).default({}), cuentaPorDefecto: ZCuentaPago.optional(), canalEfectivo: z.string().trim().min(1).max(40).default(CANAL_EFECTIVO_DEFECTO), proveedores: z.strictObject({ simulado: ZConfigProveedor.optional(), wompi: ZConfigProveedor.optional(), stripe: ZConfigProveedor.optional(), mercadopago: ZConfigProveedor.optional(), manual: ZConfigProveedor.optional() }).default({}), proveedorTarjeta: z.enum(PROVEEDORES_PAGO).default(PROVEEDOR_TARJETA_DEFECTO) });
+export const ZPagosConfig = z.strictObject({ moneda: z.string().trim().min(1).max(8).default(MONEDA_DEFECTO), cuentas: z.record(z.string(), ZCuentaPago).default({}), cuentaPorDefecto: ZCuentaPago.optional(), canalEfectivo: z.string().trim().min(1).max(40).default(CANAL_EFECTIVO_DEFECTO), proveedores: ZProveedoresPago.default({}), proveedorTarjeta: z.enum(PROVEEDORES_PAGO).default(PROVEEDOR_TARJETA_DEFECTO) });
 
 /** Zod de un concepto del comprobante. */
 export const ZConceptoPago = z.strictObject({ nombre: z.string().trim().min(1).max(200), cantidad: z.number().int().min(1).max(100000), valor_unitario: z.number().int().min(0).max(1000000000), valor_total: z.number().int().min(0).max(1000000000) });

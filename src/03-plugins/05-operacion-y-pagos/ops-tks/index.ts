@@ -23,7 +23,8 @@
  */
 import { administrable, exposed, listar, mayus, nonNullable, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type ChatTks, type Clasificacion, type ClasificarInput, type ComentarInput, type EstadoInput, type EventoTk, type FlujoFila, type FlujoInput, type ListaFiltros, type PaginaTks, type Tk, type TransicionInput, type TipoTkFila, type TipoTkInput, type VencidoTk, ZAsignar, ZClasificar, ZComentar, ZEstado, ZFlujoCatalogoTk, ZTransicion, ZTipoCatalogoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import type { ChatTks, Clasificacion, ClasificarInput, ComentarInput, EstadoInput, EventoTk, FlujoFila, FlujoInput, ListaFiltros, PaginaTks, Tk, TransicionInput, TipoTkFila, TipoTkInput, VencidoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import { ESTADO_TK_POR_DEFECTO, PRIORIDAD_TK_POR_DEFECTO, TIPO_TK_POR_DEFECTO, ZAsignar, ZClasificar, ZComentar, ZEstado, ZFlujoCatalogoTk, ZTransicion, ZTipoCatalogoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 import { limpiarFiltros } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/normas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
@@ -52,8 +53,8 @@ export const tksPlugin: PluginDef = {
         columns: {
           id: { type: "string", pk, length: 40, sequence: { name: "ops_tks_id", start: 1, increment: 1, base: 36, as: "string", mayus, pattern: "{n:6}" }, listar },
           iempresa: { type: "string", length: 40, listar },
-          tipo: { type: "string", length: 40, nonNullable, default: "GENERAL", listar },
-          estado: { type: "string", length: 40, nonNullable, default: "POR_HACER", listar },
+          tipo: { type: "string", length: 40, nonNullable, default: TIPO_TK_POR_DEFECTO, listar },
+          estado: { type: "string", length: 40, nonNullable, default: ESTADO_TK_POR_DEFECTO, listar },
           flujo: { type: "string", length: 40, listar },
           paso: { type: "string", length: 40, listar },
           fhsla: { type: "datetime", listar },
@@ -61,7 +62,7 @@ export const tksPlugin: PluginDef = {
           contenido: { type: "text" },
           jtodo: { type: "json" },
           datos: { type: "json" },
-          prioridad: { type: "string", length: 40, nonNullable, default: "MEDIA", listar },
+          prioridad: { type: "string", length: 40, nonNullable, default: PRIORIDAD_TK_POR_DEFECTO, listar },
           fcha: { type: "datetime" },
           fchaFin: { type: "datetime" },
           bfinalizado: { type: "bool", default: false, listar },

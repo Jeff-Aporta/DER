@@ -6,7 +6,7 @@
  * - Los PROVEEDORES (simulado, wompi, stripe, mercadopago y manual) son adaptadores: el server los arma con la
  *   configuración y la lógica llama al que toca.
  *
- * Aquí NO hay lógica: la lógica vive en `fns/` (las reglas del pago, las operaciones sobre las tablas, los adaptadores y la fábrica);
+ * Aquí NO hay lógica: la lógica vive en `fns/` (las reglas del pago, las operaciones sobre las tablas y los adaptadores);
  * este fichero CABLEA (los handlers de las rutas, el MCP, los verbos y la semilla).
  *
  * ```ts
@@ -16,15 +16,15 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
-import { NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { pagosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts";
-import { appDe, filtrosDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/reglas.ts";
-import { comprobante, consultaIntento, crearIntento, historial, historialIntento, intentoPorRef, listarPagos, moverEstado, simular, subirComprobante, verificarPago, webhookPago } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/operaciones.ts";
-import { contextoPagos, requestPara } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/servidor.ts";
-import { MCP_PAGOS, ZComprobanteInput, ZPagosConfig, ZSimularInput, ZVerificarInput } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import { filtrosDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/reglas.ts";
+import { comprobante, consultaIntento, crearIntento, historial, historialIntento, listarPagos, moverEstado, simular, subirComprobante, verificarPago, webhookPago } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/operaciones.ts";
+import { appDePeticion, appObligatoria, contextoPagos, eventoVista, intentoObligatorio, proveedorDeRuta, requestPara, siembraPagos } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/servidor.ts";
 import type { ComprobanteInput, ComprobantePago, DetalleIntento, EventoVista, IntentoInput, IntentoPago, PaginaPagos, RespuestaWebhook, SimularInput, VerificarInput, VerbosPagos } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import { MCP_PAGOS, ZComprobanteInput, ZPagosConfig, ZSimularInput, ZVerificarInput } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts";
 export { crearPagos } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/fabrica.ts";
@@ -41,64 +41,53 @@ export const pagosServer: ServerPluginDef = Obj.insert(pagosPlugin, {
   },
   irregularPaths: {
     crearIntento: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<IntentoPago> {
-        const iapp = appDe(ctx.request?.headers.get("x-app") ?? "", (ctx.session?.claims ?? {})["iapp"]);
-        if (!iapp) throw new ValidationError("Falta la app: envia la cabecera x-app");
-        return await crearIntento(this["contexto"], iapp, i.body as IntentoInput);
+      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<IntentoPago> {
+        return crearIntento(this["contexto"], appObligatoria(ctx), i.body as IntentoInput);
       },
     },
     consultaIntento: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<DetalleIntento> {
-        const iapp = appDe(ctx.request?.headers.get("x-app") ?? "", (ctx.session?.claims ?? {})["iapp"]);
-        return await consultaIntento(this["contexto"], i.params["referencia"] ?? "", iapp);
+      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<DetalleIntento> {
+        return consultaIntento(this["contexto"], i.params["referencia"] ?? "", appDePeticion(ctx));
       },
     },
     historialIntento: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<EventoVista[]> {
-        const iapp = appDe(ctx.request?.headers.get("x-app") ?? "", (ctx.session?.claims ?? {})["iapp"]);
-        const eventos = await historialIntento(this["contexto"], i.params["referencia"] ?? "", iapp);
-        return eventos.map((e) => ({ id: e.id, clase: e.clase, estadoAnterior: e.estadoAnterior, estado: e.estado, fhcre: e.fhcre }));
+        const eventos = await historialIntento(this["contexto"], i.params["referencia"] ?? "", appDePeticion(ctx));
+        return eventos.map(eventoVista);
       },
     },
     comprobanteIntento: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ComprobantePago> {
-        const iapp = appDe(ctx.request?.headers.get("x-app") ?? "", (ctx.session?.claims ?? {})["iapp"]);
-        return await comprobante(this["contexto"], i.params["referencia"] ?? "", iapp);
+      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ComprobantePago> {
+        return comprobante(this["contexto"], i.params["referencia"] ?? "", appDePeticion(ctx));
       },
     },
     subirComprobante: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<IntentoPago> {
+      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<IntentoPago> {
         const d = validado<ComprobanteInput>(ZComprobanteInput, i.body);
-        const iapp = appDe(ctx.request?.headers.get("x-app") ?? "", (ctx.session?.claims ?? {})["iapp"]);
-        return await subirComprobante(this["contexto"], d.referencia, d.comprobante, iapp);
+        return subirComprobante(this["contexto"], d.referencia, d.comprobante, appDePeticion(ctx));
       },
     },
     verificarPago: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<IntentoPago> {
         const d = validado<VerificarInput>(ZVerificarInput, i.body);
-        const iapp = appDe(ctx.request?.headers.get("x-app") ?? "", (ctx.session?.claims ?? {})["iapp"]);
-        const intento = await intentoPorRef(this["contexto"], d.ipago ?? null, d.referencia ?? null);
-        if (!intento) throw new NotFoundError("Ese pago no existe");
-        return await verificarPago(this["contexto"], intento.ipago, d.estado, d.nota ?? null, iapp);
+        const intento = await intentoObligatorio(this["contexto"], d.ipago ?? null, d.referencia ?? null);
+        return verificarPago(this["contexto"], intento.ipago, d.estado, d.nota ?? null, appDePeticion(ctx));
       },
     },
     webhookPago: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<RespuestaWebhook> {
-        return await webhookPago(this["contexto"], (i.params["proveedor"] ?? "").trim().toLowerCase(), requestPara(i));
+      handler(this: ServerPlugin, i: ExtraRouteInput): Promise<RespuestaWebhook> {
+        return webhookPago(this["contexto"], proveedorDeRuta(i.params["proveedor"]), requestPara(i));
       },
     },
     listarPagos: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PaginaPagos> {
-        const iapp = appDe(ctx.request?.headers.get("x-app") ?? "", (ctx.session?.claims ?? {})["iapp"]);
-        if (!iapp) throw new ValidationError("Falta la app: envia la cabecera x-app");
-        return await listarPagos(this["contexto"], iapp, filtrosDe(i.query));
+      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PaginaPagos> {
+        return listarPagos(this["contexto"], appObligatoria(ctx), filtrosDe(i.query));
       },
     },
     simularPago: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<IntentoPago> {
+      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<IntentoPago> {
         const d = validado<SimularInput>(ZSimularInput, i.body);
-        const iapp = appDe(ctx.request?.headers.get("x-app") ?? "", (ctx.session?.claims ?? {})["iapp"]);
-        return await simular(this["contexto"], i.params["ipago"] ?? "", d.resultado, iapp);
+        return simular(this["contexto"], i.params["ipago"] ?? "", d.resultado, appDePeticion(ctx));
       },
     },
   },
@@ -127,9 +116,6 @@ export const pagosServer: ServerPluginDef = Obj.insert(pagosPlugin, {
    * `numero_comprobante` se agregan solas la primera vez que corre el seed (no se borra ni se cambia nada viejo).
    */
   async seed(this: ServerPlugin) {
-    for (const c of this.list) {
-      await c.seed();
-      await c.syncSchema();
-    }
+    await siembraPagos(this);
   },
 }) as ServerPluginDef;

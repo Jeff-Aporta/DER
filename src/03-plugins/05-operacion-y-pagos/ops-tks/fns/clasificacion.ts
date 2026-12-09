@@ -14,19 +14,8 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
-import { type ContextoClasificacion, REGLAS_CLASIFICACION, type VeredictoClasificacion } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
-
-/** Fallos tecnicos (lo que dice el cliente cuando algo no anda). */
-const FALLA = /\b(no (?:funciona|sirve|carga|abre|guarda|responde|deja|permite|puedo|me deja|me permite)|se (?:cae|cerro|traba)|se queda (?:cargando|en blanco|pegado)|error|falla|fallo|bug|excepcion|crash|roto|rota|colgado|500|502|503)\b/g;
-
-/** Sujeto tecnico: si el fallo lo menciona, es del SISTEMA. */
-const SUJETO_SISTEMA = /\b(app|aplicacion|pagina|web|sitio|sistema|plataforma|software|portal|formulario|login|sesion|pantalla|bot|carrito|pasarela|checkout|interfaz|panel|dashboard|api|usuario y clave|contrasena)\b/g;
-
-/** Sujeto del negocio: si el fallo lo menciona, lo resuelve un HUMANO. */
-const SUJETO_NEGOCIO = /\b(pedido|pedidos|pedir|compra|comprar|entrega|entregar|domicilio|reserva|reservas|reservar|habitacion|habitaciones|mesa|mesas|cita|agendar|turno|cotizacion|solicitud|reclamo|devolucion|factura|plato|platos|producto|productos|servicio|servicios|menu|stock|inventario|envio)\b/g;
-
-/** Peticion de atencion humana (aunque no haya un sujeto explicito). */
-const PETICION_HUMANO = /\b(quiero|necesito|solicito|deseo|me gustaria|pueden|podrian|ayuda|ayudarme|informacion|precio|precios|disponibilidad|consultar|consulto)\b/g;
+import type { ContextoClasificacion, VeredictoClasificacion } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import { FALLA_TK, PETICION_HUMANO_TK, REGLAS_CLASIFICACION, SUJETO_NEGOCIO_TK, SUJETO_SISTEMA_TK } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 
 /** Minusculas, sin acentos y con los espacios normalizados. */
 export function normalizarReporte(texto: string): string {
@@ -49,10 +38,10 @@ function veredictoDeClasificacion(destino: "tiquete" | "error", motivo: string, 
  */
 export function clasificarReporte(texto: string, contexto: ContextoClasificacion = {}): VeredictoClasificacion {
   const normalizado = normalizarReporte(texto);
-  const fallas = senalesDe(normalizado, FALLA);
-  const sistemas = senalesDe(normalizado, SUJETO_SISTEMA);
-  const negocios = senalesDe(normalizado, SUJETO_NEGOCIO);
-  const peticiones = senalesDe(normalizado, PETICION_HUMANO);
+  const fallas = senalesDe(normalizado, FALLA_TK);
+  const sistemas = senalesDe(normalizado, SUJETO_SISTEMA_TK);
+  const negocios = senalesDe(normalizado, SUJETO_NEGOCIO_TK);
+  const peticiones = senalesDe(normalizado, PETICION_HUMANO_TK);
   const http = contexto.codigoHttp ?? 0;
   if (http >= 500) return veredictoDeClasificacion("error", "La telemetria trae HTTP " + http + ": es un fallo del sistema.", ["codigoHttp=" + http]);
   if (contexto.traza && contexto.traza.trim()) return veredictoDeClasificacion("error", "La telemetria trae una traza de error: es un fallo del sistema.", ["traza"]);

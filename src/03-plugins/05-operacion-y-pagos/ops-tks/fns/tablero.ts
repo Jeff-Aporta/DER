@@ -17,7 +17,7 @@
  */
 import { HttpError, NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { PerfilAsignado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
-import { type AsignarInput, type Clasificacion, type ClasificarInput, type ComentarInput, type DetalleTk, EMPRESA_GLOBAL_TK, ESTADOS_CIERRE_TK, ESTADOS_TK, type EstadoChatInput, type EstadoInput, type EventoTk, type FuenteTks, type ListaFiltros, type PaginaTks, type Tk, type TkCambio, type TkInput, TRANSICIONES_TK, TIPO_TK_POR_DEFECTO, type TransicionInput, type TksConfig, type TipoTkFila, type TipoTkInput, type VencidoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import { CLASE_EVENTO_TK_ADOPTADO, CLASE_EVENTO_TK_ARCHIVADO, CLASE_EVENTO_TK_ASIGNADO, CLASE_EVENTO_TK_COMENTARIO, CLASE_EVENTO_TK_CREADO, CLASE_EVENTO_TK_ESTADO, ESTADO_TK_ASIGNADO, type AsignarInput, type Clasificacion, type ClasificarInput, type ComentarInput, type DetalleTk, EMPRESA_GLOBAL_TK, ESTADOS_CIERRE_TK, ESTADOS_TK, type EstadoChatInput, type EstadoInput, type EventoTk, type FuenteTks, type ListaFiltros, type PaginaTks, type Tk, type TkCambio, type TkInput, TRANSICIONES_TK, TIPO_TK_POR_DEFECTO, type TransicionInput, type TksConfig, type TipoTkFila, type TipoTkInput, type VencidoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 import { clasificarReporte } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/clasificacion.ts";
 import { esFinalDe, flujoDe, normalizaFlujo, normalizaPaso, pasoDe, pasoInicialDe, pasosDe, siguientesDe, venceEnDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/flujos.ts";
 import { estadosAdmmitidos, estadosQueCierran, exigirAbiertoTk, fechaDeTk, normalizaEstado, normalizaTipo, tituloDeReporte, validarDatosDelTipo, visibleEnTablero } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/normas.ts";
@@ -86,8 +86,8 @@ export async function crearTique(fuente: FuenteTks, cfg: TksConfig, iempresa: st
   if (fchaFin && Date.parse(fchaFin) < Date.parse(fcha)) throw new ValidationError("fchaFin no puede ser anterior a fcha");
   const prioridad = (input.prioridad ?? cfg.prioridadPorDefecto ?? "MEDIA").toUpperCase();
   const t = await fuente.crearTque({ iempresa, tipo, estado, flujo, paso, fhsla, titulo: input.titulo ?? null, contenido: input.contenido ?? null, jtodo: input.jtodo ?? null, datos, prioridad, fcha, fchaFin, bfinalizado: false, iusuario: iusuario || null, iusuarioAsignado: asignado, jasignados: input.jasignados ?? null, ichat: input.ichat ?? null, iexterno: input.iexterno ?? null, fhcre: fuente.ahora(), fhact: null, bactivo: true });
-  await fuente.crearEvento({ iempresa, itk: t.id, clase: "creado", estado: t.estado, iusuario, texto: "Alta del tiquete", datos: { tipo: t.tipo, flujo, paso } });
-  if (t.iusuarioAsignado) await fuente.crearEvento({ iempresa, itk: t.id, clase: "asignado", estadoAnterior: t.estado, estado: t.estado, iusuario, texto: "Asignado a " + t.iusuarioAsignado, datos: { iusuarioAsignado: t.iusuarioAsignado } });
+  await fuente.crearEvento({ iempresa, itk: t.id, clase: CLASE_EVENTO_TK_CREADO, estado: t.estado, iusuario, texto: "Alta del tiquete", datos: { tipo: t.tipo, flujo, paso } });
+  if (t.iusuarioAsignado) await fuente.crearEvento({ iempresa, itk: t.id, clase: CLASE_EVENTO_TK_ASIGNADO, estadoAnterior: t.estado, estado: t.estado, iusuario, texto: "Asignado a " + t.iusuarioAsignado, datos: { iusuarioAsignado: t.iusuarioAsignado } });
   return t;
 }
 
@@ -165,7 +165,7 @@ export async function cambiarTique(fuente: FuenteTks, cfg: TksConfig, iempresa: 
 export async function archivarTique(fuente: FuenteTks, iempresa: string | null, iusuario: string, id: string): Promise<Tk> {
   const t = await leerTique(fuente, iempresa, id);
   const archivado = await fuente.actualizarTque({ id: t.id }, { bactivo: false, fhact: fuente.ahora() });
-  await fuente.crearEvento({ iempresa, itk: t.id, clase: "archivado", estado: t.estado, iusuario, texto: "Baja logica del tiquete" });
+  await fuente.crearEvento({ iempresa, itk: t.id, clase: CLASE_EVENTO_TK_ARCHIVADO, estado: t.estado, iusuario, texto: "Baja logica del tiquete" });
   return archivado;
 }
 
@@ -174,9 +174,9 @@ export async function asignarTique(fuente: FuenteTks, cfg: TksConfig, iempresa: 
   const t = await leerTique(fuente, iempresa, id);
   exigirAbiertoTk(t, cfg);
   const inicial = normalizaEstado(cfg.estados?.[0] ?? "POR_HACER");
-  const estado = normalizaEstado(String(t.estado ?? "")) === inicial ? "ASIGNADO" : t.estado;
+  const estado = normalizaEstado(String(t.estado ?? "")) === inicial ? ESTADO_TK_ASIGNADO : t.estado;
   const guardado = await fuente.actualizarTque({ id: t.id }, { iusuarioAsignado: input.iusuarioAsignado, estado, fhact: fuente.ahora() });
-  await fuente.crearEvento({ iempresa, itk: t.id, clase: "asignado", estadoAnterior: t.estado, estado, iusuario, texto: input.nota ?? "Asignado a " + input.iusuarioAsignado, datos: { iusuarioAsignado: input.iusuarioAsignado } });
+  await fuente.crearEvento({ iempresa, itk: t.id, clase: CLASE_EVENTO_TK_ASIGNADO, estadoAnterior: t.estado, estado, iusuario, texto: input.nota ?? "Asignado a " + input.iusuarioAsignado, datos: { iusuarioAsignado: input.iusuarioAsignado } });
   return guardado;
 }
 
@@ -186,9 +186,9 @@ export async function adoptarTique(fuente: FuenteTks, cfg: TksConfig, iempresa: 
   exigirAbiertoTk(t, cfg);
   if (t.iusuarioAsignado && t.iusuarioAsignado !== iusuario) throw new HttpError(409, "Ese tiquete ya lo tiene " + t.iusuarioAsignado);
   const inicial = normalizaEstado(cfg.estados?.[0] ?? "POR_HACER");
-  const estado = normalizaEstado(String(t.estado ?? "")) === inicial ? "ASIGNADO" : t.estado;
+  const estado = normalizaEstado(String(t.estado ?? "")) === inicial ? ESTADO_TK_ASIGNADO : t.estado;
   const guardado = await fuente.actualizarTque({ id: t.id }, { iusuarioAsignado: iusuario, estado, fhact: fuente.ahora() });
-  await fuente.crearEvento({ iempresa, itk: t.id, clase: "adoptado", estadoAnterior: t.estado, estado, iusuario, texto: "Tomado por " + iusuario });
+  await fuente.crearEvento({ iempresa, itk: t.id, clase: CLASE_EVENTO_TK_ADOPTADO, estadoAnterior: t.estado, estado, iusuario, texto: "Tomado por " + iusuario });
   return guardado;
 }
 
@@ -198,7 +198,7 @@ export async function cambiarEstadoTique(fuente: FuenteTks, cfg: TksConfig, iemp
   if (ichat && t.ichat !== ichat) throw new NotFoundError("Ese tiquete no pertenece a la conversacion");
   const estado = normalizaEstado(input.estado);
   if (normalizaEstado(String(t.estado ?? "")) === estado) return t;
-  if (t.flujo) return await aplicarPaso(fuente, iempresa, iusuario, id, { paso: estado, comentario: input.comentario ?? null });
+  if (t.flujo) return aplicarPaso(fuente, iempresa, iusuario, id, { paso: estado, comentario: input.comentario ?? null });
   const def = await tipoDe(fuente, iempresa, t.tipo, cfg);
   if (!estadosAdmmitidos(def, cfg).includes(estado)) throw new ValidationError("El estado «" + estado + "» no pertenece al tipo «" + t.tipo + "»");
   const maquina = Object.keys(cfg.transiciones ?? {}).length ? (cfg.transiciones ?? {}) : TRANSICIONES_TK;
@@ -206,7 +206,7 @@ export async function cambiarEstadoTique(fuente: FuenteTks, cfg: TksConfig, iemp
   if (permitidos.length && !permitidos.includes(estado)) throw new ValidationError("No se puede pasar de «" + t.estado + "» a «" + estado + "»");
   const guardado = await fuente.actualizarTque({ id: t.id }, { estado, fhact: fuente.ahora() });
   const cierra = estadosQueCierran(def, cfg).includes(estado);
-  await fuente.crearEvento({ iempresa, itk: t.id, clase: "estado", estadoAnterior: t.estado, estado, iusuario, texto: input.comentario ?? (cierra ? "Cierre del tiquete" : "Cambio de estado"), datos: { cierra } });
+  await fuente.crearEvento({ iempresa, itk: t.id, clase: CLASE_EVENTO_TK_ESTADO, estadoAnterior: t.estado, estado, iusuario, texto: input.comentario ?? (cierra ? "Cierre del tiquete" : "Cambio de estado"), datos: { cierra } });
   return guardado;
 }
 
@@ -230,14 +230,14 @@ export async function aplicarPaso(fuente: FuenteTks, iempresa: string | null, iu
   if (paso.asignacion) cambios.iusuarioAsignado = paso.asignacion;
   if (esFinalDe(pasos, destino)) cambios.bfinalizado = true;
   const guardado = await fuente.actualizarTque({ id: t.id }, cambios);
-  await fuente.crearEvento({ iempresa, itk: t.id, clase: "estado", estadoAnterior: actual, estado: destino, iusuario, texto: input.comentario ?? "Cambio de paso", datos: { flujo: definicion.flujo, paso: destino }, adjuntos: input.adjuntos ?? null });
+  await fuente.crearEvento({ iempresa, itk: t.id, clase: CLASE_EVENTO_TK_ESTADO, estadoAnterior: actual, estado: destino, iusuario, texto: input.comentario ?? "Cambio de paso", datos: { flujo: definicion.flujo, paso: destino }, adjuntos: input.adjuntos ?? null });
   return guardado;
 }
 
 /** Agrega un comentario al historial (con los adjuntos que lo acompanan). */
 export async function comentarTique(fuente: FuenteTks, iempresa: string | null, iusuario: string, id: string, input: ComentarInput): Promise<EventoTk> {
   const t = await leerTique(fuente, iempresa, id);
-  return fuente.crearEvento({ iempresa, itk: t.id, clase: "comentario", estado: t.estado, iusuario, texto: input.texto, adjuntos: input.adjuntos ?? null });
+  return fuente.crearEvento({ iempresa, itk: t.id, clase: CLASE_EVENTO_TK_COMENTARIO, estado: t.estado, iusuario, texto: input.texto, adjuntos: input.adjuntos ?? null });
 }
 
 /** Los tiquetes que han pasado el SLA de su paso (los que hay que mirar primero). */
