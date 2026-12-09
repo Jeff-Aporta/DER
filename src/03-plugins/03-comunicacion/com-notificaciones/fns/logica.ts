@@ -22,14 +22,13 @@
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type ActorAviso, type Aviso, type Bandeja, type Bajas, type Borradas, type ContextoNotificaciones, type CrearAvisoInput, type DigestAvisos, type DigestGrupo, type EstadoAvisoInput, type EstadoUsuario, type FiltroAvisos, type LeerInput, type Marcadas, type Notificacion, type NotificarInput, type OrigenAviso, type PaginaAvisos, type PeriodoDigest, type PreferenciaAviso, type PreferenciaInput, type PreferenciasAviso, type PrioridadAviso, type ResumenAvisos, type SilencioAviso, type SilencioInput, type SuscribirInput, type SuscripcionPush, ACTORES_MAX, CANALES_AVISO, ORIGENES_AVISO, PRIORIDADES_AVISO, EVENTO_AVISO, TIPO_AVISO_POR_DEFECTO, TODOS } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
+import { ACTORES_MAX, CANALES_AVISO, ORIGENES_AVISO, PRIORIDADES_AVISO, EVENTO_AVISO, LIMITE_BANDEJA_POR_DEFECTO, LIMITE_LISTAS_MAXIMO, TIPO_AVISO_POR_DEFECTO, TODOS } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
+import type { ActorAviso, Aviso, Bandeja, Bajas, Borradas, ContextoNotificaciones, CrearAvisoInput, DigestAvisos, DigestGrupo, EstadoAvisoInput, EstadoUsuario, FiltroAvisos, LeerInput, Marcadas, Notificacion, NotificarInput, OrigenAviso, PaginaAvisos, PeriodoDigest, PreferenciaAviso, PreferenciaInput, PreferenciasAviso, PrioridadAviso, ResumenAvisos, SilencioAviso, SilencioInput, SuscribirInput, SuscripcionPush } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
 
 /* ── Utilidades puras del plugin ───────────────────────────────────────────────────────── */
 
 /** La fecha de ahora en ISO (las columnas `datetime` se guardan así en todos los motores). */
-function momento(): string {
-  return new Date().toISOString();
-}
+function momento(): string { return new Date().toISOString(); }
 
 /** Azar url-safe en hexadecimal (la parte aleatoria de los ids). */
 function azar(bytes: number): string {
@@ -134,9 +133,7 @@ function origenDe(v: unknown): OrigenAviso {
 }
 
 /** Cursor opaco: el id del último aviso de la página, en base64url. */
-function cursorDe(id: string): string {
-  return b64url(new TextEncoder().encode(id));
-}
+function cursorDe(id: string): string { return b64url(new TextEncoder().encode(id)); }
 
 /** Id del cursor (el último aviso de la página anterior). Un cursor que no es del plugin es un 400. */
 function idDeCursor(cursor: string): string {
@@ -384,8 +381,8 @@ async function lecturasDe(ctx: ContextoNotificaciones, usuario: string): Promise
 }
 
 /** Las últimas `limite` del usuario (propias y para todos), con su estado resuelto para él, y el contador. */
-export async function bandeja(ctx: ContextoNotificaciones, usuario: string, limite = 50): Promise<Bandeja> {
-  const todas = await ctx.controllers.notificaciones.query({ where: { iusuario: [usuario, TODOS] }, orderBy: ["-fhcre"], pageSize: Math.min(Math.max(limite, 1), 200) });
+export async function bandeja(ctx: ContextoNotificaciones, usuario: string, limite = LIMITE_BANDEJA_POR_DEFECTO): Promise<Bandeja> {
+  const todas = await ctx.controllers.notificaciones.query({ where: { iusuario: [usuario, TODOS] }, orderBy: ["-fhcre"], pageSize: Math.min(Math.max(limite, 1), LIMITE_LISTAS_MAXIMO) });
   const leidas = await lecturasDe(ctx, usuario);
   const ahora = momento();
   // Lo de `*` que hizo el propio usuario no se le muestra (él publicó la noticia).
@@ -455,7 +452,7 @@ export async function desuscribir(ctx: ContextoNotificaciones, usuario: string, 
 
 /** La campana del usuario: sus avisos, los más recientes primero, paginados por cursor. */
 export async function listarAvisos(ctx: ContextoNotificaciones, usuario: string, filtro: FiltroAvisos = {}): Promise<PaginaAvisos> {
-  const limite = Math.min(Math.max(Math.trunc(filtro.limite ?? ctx.cfg.limite) || ctx.cfg.limite, 1), 200);
+  const limite = Math.min(Math.max(Math.trunc(filtro.limite ?? ctx.cfg.limite) || ctx.cfg.limite, 1), LIMITE_LISTAS_MAXIMO);
   const where: Record<string, unknown> = { iusuario: usuario };
   if (filtro.noLeidas) where["leida_en"] = null;
   if (filtro.origen) where["origen"] = filtro.origen;
@@ -537,7 +534,7 @@ export async function marcarEstado(ctx: ContextoNotificaciones, usuario: string,
 
 /** Lo que recibe quien se conecta: cuántas no leídas tiene y las que se perdió mientras no estaba. */
 export async function resumenAvisos(ctx: ContextoNotificaciones, usuario: string, limite?: number): Promise<ResumenAvisos> {
-  const max = Math.min(Math.max(Math.trunc(limite ?? ctx.cfg.perdidas) || ctx.cfg.perdidas, 1), 200);
+  const max = Math.min(Math.max(Math.trunc(limite ?? ctx.cfg.perdidas) || ctx.cfg.perdidas, 1), LIMITE_LISTAS_MAXIMO);
   const ahora = momento();
   const perdidas = await ctx.controllers.avisos.query({ where: { iusuario: usuario, leida_en: null }, orderBy: ["-id"], page: 1, pageSize: max });
   const vivos = perdidas.filter((f) => !caducado(f["expira_en"], ahora) && f["silenciada"] !== true && f["archivada_en"] == null);
@@ -731,3 +728,26 @@ export async function avisarEnVivo(ctx: ContextoNotificaciones, aviso: Aviso): P
     sala.publicar({ tipo: EVENTO_AVISO, para: [aviso.iusuario], datos: { evento: "nueva", aviso } });
   }
 }
+
+/** El filtro de los avisos que pide la ruta (`cursor`, `limite`, `noLeidas`, `origen` y `tipo`). */
+export function filtroDeAvisos(query: URLSearchParams): FiltroAvisos {
+  return {
+    cursor: query.get("cursor") ?? undefined,
+    limite: Number(query.get("limite") ?? 0) || undefined,
+    noLeidas: query.get("noLeidas") === "1" || query.get("noLeidas") === "true",
+    origen: query.get("origen") ?? undefined,
+    tipo: query.get("tipo") ?? undefined,
+  };
+}
+
+/** El periodo del digest que pide la ruta (`diario` o `semanal`). */
+export function periodoDe(query: URLSearchParams): PeriodoDigest | undefined {
+  const periodo = query.get("periodo");
+  return periodo === "semanal" ? "semanal" : periodo === "diario" ? "diario" : undefined;
+}
+
+/** El canal de la ruta de preferencias (en minúsculas). */
+export function canalDePreferencia(params: Record<string, string>): string { return String(params["canal"] ?? "").trim().toLowerCase(); }
+
+/** El límite de las rutas de listado (si no viene, no se limita). */
+export function limiteDe(query: URLSearchParams): number | undefined { return Number(query.get("limite") ?? 0) || undefined; }

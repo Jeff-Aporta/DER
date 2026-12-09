@@ -40,15 +40,17 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/notificaciones.md
  */
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
-import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { notificacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/index.ts";
-import { activasDe, bandeja, borrarPreferenciaAviso, contextoDe, contadorAvisos, crearAviso, desuscribir, digestAvisos, empresaActivaDe, guardarPreferenciaAviso, leer, leerAvisos, leerTodasAvisos, listarAvisos, marcarEstado, noLeidas, notificar, preferenciasAviso, purgarExpirados, quitarSilencio, resumenAvisos, silenciar, silenciosDe, suscribir, usuarioDeNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/lu/index.ts";
-import { type Aviso, type Bandeja, type Bajas, type Borradas, type CrearAvisoInput, type DigestAvisos, type EstadoAvisoInput, type FiltroAvisos, type LeerInput, type Marcadas, type NoLeidas, type Notificacion, type NotificarInput, type PaginaAvisos, type PeriodoDigest, type PreferenciaAviso, type PreferenciaInput, type PreferenciasAviso, type ResumenAvisos, type SilencioAviso, type SilencioInput, type SuscribirInput, type SuscripcionPush, type VerbosAvisos, type VerbosNotificaciones, ZCfgNotificaciones, ZCrearAviso, ZDesuscribir, ZEstadoAviso, ZLeer, ZLeerAvisos, ZNotificar, ZPreferenciaAviso, ZSilencio, ZSuscribir, MCP_NOTIFICACIONES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
+import { contextoDe, empresaActivaDe } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/fns/contexto.ts";
+import { activasDe, bandeja, borrarPreferenciaAviso, canalDePreferencia, contadorAvisos, crearAviso, desuscribir, digestAvisos, filtroDeAvisos, guardarPreferenciaAviso, leer, leerAvisos, leerTodasAvisos, limiteDe, listarAvisos, marcarEstado, noLeidas, notificar, periodoDe, preferenciasAviso, purgarExpirados, quitarSilencio, resumenAvisos, silenciar, silenciosDe, suscribir, usuarioDeNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/fns/logica.ts";
+import { ZCfgNotificaciones, ZCrearAviso, ZDesuscribir, ZEstadoAviso, ZLeer, ZLeerAvisos, ZNotificar, ZPreferenciaAviso, ZSilencio, ZSuscribir, MCP_NOTIFICACIONES, LIMITE_BANDEJA_POR_DEFECTO } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
+import type { Aviso, Bandeja, Bajas, Borradas, CrearAvisoInput, DigestAvisos, EstadoAvisoInput, FiltroAvisos, LeerInput, Marcadas, NoLeidas, Notificacion, NotificarInput, PaginaAvisos, PeriodoDigest, PreferenciaAviso, PreferenciaInput, PreferenciasAviso, ResumenAvisos, SilencioAviso, SilencioInput, SuscribirInput, SuscripcionPush } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/lu/index.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/fns/logica.ts";
+export { crearNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/fns/servidor.ts";
 
 /** JSON del server de notificaciones: `notificacionesPlugin` + handlers con la sesión + verbos de servidor. */
 export const notificacionesServer: ServerPluginDef = Obj.insert(notificacionesPlugin, {
@@ -73,7 +75,7 @@ export const notificacionesServer: ServerPluginDef = Obj.insert(notificacionesPl
   irregularPaths: {
     bandeja: {
       handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Bandeja> {
-        return bandeja(contextoDe(this), usuarioDeNotificaciones(ctx.session), Number(i.query.get("limite") ?? 50) || 50);
+        return bandeja(contextoDe(this), usuarioDeNotificaciones(ctx.session), limiteDe(i.query) ?? LIMITE_BANDEJA_POR_DEFECTO);
       },
     },
     leer: {
@@ -104,15 +106,8 @@ export const notificacionesServer: ServerPluginDef = Obj.insert(notificacionesPl
     /* ── la campana (avisos por usuario) ── */
     avisos: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PaginaAvisos> {
-        const q = i.query;
-        const filtro: FiltroAvisos = {
-          cursor: q.get("cursor") ?? undefined,
-          limite: Number(q.get("limite") ?? 0) || undefined,
-          noLeidas: q.get("noLeidas") === "1" || q.get("noLeidas") === "true",
-          origen: q.get("origen") ?? undefined,
-          tipo: q.get("tipo") ?? undefined,
-          iempresa: await empresaActivaDe(this, i.request, ctx.session ?? null),
-        };
+        const filtro = filtroDeAvisos(i.query);
+        filtro.iempresa = await empresaActivaDe(this, i.request, ctx.session ?? null);
         return listarAvisos(contextoDe(this), usuarioDeNotificaciones(ctx.session), filtro);
       },
     },
@@ -124,13 +119,12 @@ export const notificacionesServer: ServerPluginDef = Obj.insert(notificacionesPl
     },
     resumenAvisos: {
       handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ResumenAvisos> {
-        return resumenAvisos(contextoDe(this), usuarioDeNotificaciones(ctx.session), Number(i.query.get("limite") ?? 0) || undefined);
+        return resumenAvisos(contextoDe(this), usuarioDeNotificaciones(ctx.session), limiteDe(i.query));
       },
     },
     digestAvisos: {
       handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<DigestAvisos> {
-        const periodo = i.query.get("periodo") ?? undefined;
-        return digestAvisos(contextoDe(this), usuarioDeNotificaciones(ctx.session), periodo === "semanal" ? "semanal" : periodo === "diario" ? "diario" : undefined);
+        return digestAvisos(contextoDe(this), usuarioDeNotificaciones(ctx.session), periodoDe(i.query));
       },
     },
     leerAvisos: {
@@ -170,7 +164,7 @@ export const notificacionesServer: ServerPluginDef = Obj.insert(notificacionesPl
     },
     guardarPreferencia: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PreferenciaAviso> {
-        const canal = String(i.params["canal"] ?? "").trim().toLowerCase();
+        const canal = canalDePreferencia(i.params);
         const d = validado<PreferenciaInput>(ZPreferenciaAviso, i.body);
         const iempresa = await empresaActivaDe(this, i.request, ctx.session ?? null);
         return guardarPreferenciaAviso(contextoDe(this), usuarioDeNotificaciones(ctx.session), canal, d, iempresa);
@@ -178,7 +172,7 @@ export const notificacionesServer: ServerPluginDef = Obj.insert(notificacionesPl
     },
     borrarPreferencia: {
       handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Borradas> {
-        const canal = String(i.params["canal"] ?? "").trim().toLowerCase();
+        const canal = canalDePreferencia(i.params);
         return borrarPreferenciaAviso(contextoDe(this), usuarioDeNotificaciones(ctx.session), canal);
       },
     },
@@ -234,8 +228,3 @@ export const notificacionesServer: ServerPluginDef = Obj.insert(notificacionesPl
     }
   },
 }) as ServerPluginDef;
-
-/** `createServer(notificacionesServer, runtime)` con los verbos tipados (`services.alNotificar` y `enviarPush` opcionales). */
-export function crearNotificaciones(runtime: ServerPluginRuntime): ServerPlugin & VerbosNotificaciones & VerbosAvisos {
-  return createServer(notificacionesServer, runtime) as ServerPlugin & VerbosNotificaciones & VerbosAvisos;
-}

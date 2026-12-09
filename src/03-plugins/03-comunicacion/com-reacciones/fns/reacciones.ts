@@ -13,7 +13,8 @@
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import { type CatalogoReacciones, type CatalogoVisto, type ControladorReacciones, type ContextoReacciones, MAX_FILAS_RESUMEN, MAX_FILAS_VOTANTES, MAX_IREFS_RESUMEN, MAX_PAGE_VOTANTES, type OpcionesVotantes, type PaginaVotantes, PAGE_SIZE_VOTANTES, type ReaccionarInput, type ReaccionFila, type ResumenReacciones, type ResultadoReaccion, type TipoReaccion, type VotanteReaccion, ZReaccionar } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
+import { MAX_FILAS_RESUMEN, MAX_FILAS_VOTANTES, MAX_IREFS_RESUMEN, MAX_PAGE_VOTANTES, PAGE_SIZE_VOTANTES, ZReaccionar } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
+import type { CatalogoReacciones, CatalogoVisto, ControladorReacciones, ContextoReacciones, OpcionesVotantes, PaginaVotantes, ReaccionarInput, ReaccionFila, ResumenReacciones, ResultadoReaccion, TipoReaccion, VotanteReaccion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
 
 /** El catálogo de la app activa: sus tipos y el máximo por persona (si el app no tiene catálogo, el general). */
 export function catalogoDe(ctx: ContextoReacciones): CatalogoReacciones {
@@ -33,9 +34,7 @@ export function tiposDe(ctx: ContextoReacciones): TipoReaccion[] {
 }
 
 /** Cuántas reacciones admite cada persona en esta app (una, si nadie dice otra cosa). */
-export function maxDe(ctx: ContextoReacciones): number {
-  return catalogoDe(ctx).maxPorUsuario ?? ctx.cfg.maxPorUsuario;
-}
+export function maxDe(ctx: ContextoReacciones): number { return catalogoDe(ctx).maxPorUsuario ?? ctx.cfg.maxPorUsuario; }
 
 /** El emoji de un código: el del catálogo o el propio código (si la app no tiene catálogo, el código es el emoji). */
 export function emojiDe(ctx: ContextoReacciones, codigo: string): string {
@@ -161,4 +160,12 @@ export async function votantes(ctrl: ControladorReacciones, tdespacio: string, i
 /** El catálogo que ve el front: los tipos de la app y cuántas reacciones admite cada persona. */
 export function catalogoVisto(ctx: ContextoReacciones): CatalogoVisto {
   return { iapp: ctx.iapp, tipos: tiposDe(ctx), maxPorUsuario: maxDe(ctx) };
+}
+
+/** Las referencias de una consulta (`irefs=a,b,c`). */
+export function irefsDe(texto: string): string[] { return texto.split(",").map((x) => x.trim()).filter(Boolean); }
+
+/** Las opciones de la ruta de votantes (el tipo y la paginación; el tamaño por defecto es el del plugin). */
+export function opcionesDeVotantes(query: URLSearchParams): OpcionesVotantes {
+  return { reaccion: query.get("reaccion"), page: Number(query.get("page") ?? 1), pageSize: Number(query.get("pageSize") ?? PAGE_SIZE_VOTANTES) };
 }

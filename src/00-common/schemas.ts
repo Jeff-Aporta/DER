@@ -9,6 +9,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 import { z } from "zod";
+import { security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import type { ClientController } from "@Jeff-Aporta/DER/src/02-controllers/client/controller.ts";
@@ -234,6 +235,15 @@ export type HeadersSource = HeadersInit | (() => HeadersInit | Promise<HeadersIn
 /** Fallo de una petición del cliente (≥ 400 salvo 404, o error de red): lo que recibe `onFail`. */
 export type ClientFail = { method: string; path: string; status: number; message: string; body?: unknown; stack?: string; controller?: string; url?: string };
 export type ClientConfig<P extends Pojo, Ctl = any> = ControllerOptions<P, Ctl, ClientCtx> & { baseUrl: string; fetch?: typeof fetch; headers?: HeadersSource; onFail?: ((fallo: ClientFail) => void)};
+
+// ===================================================================================== constantes de banderas
+
+/**
+ * La puerta de las entidades que el plugin sirve por sus rutas (no se publican por CRUD): `exposed` y
+ * `administrable` a `false` y la seguridad activada. Es la misma constante para todos los plugins (no se reescribe
+ * en cada `index.ts`).
+ */
+export const BASE_OCULTA = { exposed: false, administrable: false, security } as const;
 
 // ===================================================================================== plugins (JSON transversal)
 

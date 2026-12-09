@@ -15,15 +15,16 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/calificaciones.md
  */
 import { Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
-import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ctrl, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { calificacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/index.ts";
-import { calificarCalificacion, calificadores, resumenCalificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/lu.ts";
-import { type Calificacion, type CalificarInput, type OpcionesCalificadores, type VerbosCalificaciones, ZCalificar, MCP_CALIFICACIONES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/schemas.ts";
+import { calificarCalificacion, calificadores, resumenCalificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/fns/logica.ts";
+import { ZCalificar, MCP_CALIFICACIONES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/schemas.ts";
+import type { Calificacion, CalificarInput, OpcionesCalificadores } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/lu.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/fns/logica.ts";
+export { crearCalificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/fns/servidor.ts";
 
 /** JSON del server de calificaciones: `calificacionesPlugin` + el autor de la sesión y la regla de no borrar. */
 export const calificacionesServer: ServerPluginDef = Obj.insert(calificacionesPlugin, {
@@ -78,8 +79,3 @@ export const calificacionesServer: ServerPluginDef = Obj.insert(calificacionesPl
     }
   },
 }) as ServerPluginDef;
-
-/** `createServer(calificacionesServer, runtime)` con los verbos tipados: calificar, resumen (varias), calificadores. */
-export function crearCalificaciones(runtime: ServerPluginRuntime): ServerPlugin & VerbosCalificaciones {
-  return createServer(calificacionesServer, runtime) as ServerPlugin & VerbosCalificaciones;
-}

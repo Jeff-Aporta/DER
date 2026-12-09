@@ -21,13 +21,36 @@ Deno.test("estructura-plugin: la estructura canónica no da hallazgos", async ()
   const raiz = await Deno.makeTempDir();
   const dir = `${raiz}/src/03-plugins/01-sistema/x`;
   await Deno.mkdir(dir, { recursive: true });
-  for (const nombre of ["index.ts", "schemas.ts", "server.ts", "client.ts", "lu.ts"]) {
+  for (const nombre of ["index.ts", "schemas.ts", "server.ts", "client.ts", "fns.ts"]) {
     await Deno.writeTextFile(`${dir}/${nombre}`, "export const X = 1;\n");
   }
-  await Deno.mkdir(`${dir}/lu`);
-  await Deno.writeTextFile(`${dir}/lu/index.ts`, "export const Y = 1;\n");
+  await Deno.mkdir(`${dir}/fns`);
+  await Deno.writeTextFile(`${dir}/fns/logica.ts`, "export const Y = 1;\n");
   const plugin = { nombre: "x", dir, rel: "src/03-plugins/01-sistema/x", ficheros: [] };
   const r = detectar({ raiz, plugins: [plugin] });
   assertEquals(r.hallazgos.length, 0);
+  await limpiar(raiz);
+});
+
+Deno.test("estructura-plugin: el barrel de 'fns/' es un hallazgo (los imports van directos)", async () => {
+  const raiz = await Deno.makeTempDir();
+  const dir = `${raiz}/src/03-plugins/01-sistema/x`;
+  await Deno.mkdir(`${dir}/fns`, { recursive: true });
+  await Deno.writeTextFile(`${dir}/fns/index.ts`, "export const Y = 1;\n");
+  const plugin = { nombre: "x", dir, rel: "src/03-plugins/01-sistema/x", ficheros: [] };
+  const r = detectar({ raiz, plugins: [plugin] });
+  assertEquals(r.hallazgos.length, 1);
+  assertEquals(r.hallazgos[0].fichero, "src/03-plugins/01-sistema/x/fns/index.ts");
+  await limpiar(raiz);
+});
+
+Deno.test("estructura-plugin: una subcarpeta dentro de 'fns/' es un hallazgo", async () => {
+  const raiz = await Deno.makeTempDir();
+  const dir = `${raiz}/src/03-plugins/01-sistema/x`;
+  await Deno.mkdir(`${dir}/fns/sub`, { recursive: true });
+  const plugin = { nombre: "x", dir, rel: "src/03-plugins/01-sistema/x", ficheros: [] };
+  const r = detectar({ raiz, plugins: [plugin] });
+  assertEquals(r.hallazgos.length, 1);
+  assertEquals(r.hallazgos[0].detalle, "sub");
   await limpiar(raiz);
 });

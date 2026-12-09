@@ -15,17 +15,20 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reacciones.md
  */
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
-import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { reaccionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/index.ts";
-import { catalogoVisto, cambiar, quitar, reaccionar, resumenReacciones, validarReaccion, votantes } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/lu/reacciones.ts";
-import { migraPkReacciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/lu/migracion.ts";
-import { avisarReaccion, contextoDeReacciones, contextoDeVerboReacciones, controladorDeReacciones, usuarioDeReacciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/lu/servidor.ts";
-import { type CatalogoVisto, MCP_REACCIONES, type OpcionesVotantes, type PaginaVotantes, type ReaccionarInput, type ResumenReacciones, type ResultadoReaccion, type VerbosReacciones, ZQuitarReaccion, ZReaccionar, ZReaccionesConfig } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
+import { catalogoVisto, cambiar, irefsDe, opcionesDeVotantes, quitar, reaccionar, resumenReacciones, validarReaccion, votantes } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/fns/reacciones.ts";
+import { migraPkReacciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/fns/migracion.ts";
+import { avisarReaccion, contextoDeReacciones, contextoDeVerboReacciones, controladorDeReacciones, usuarioDeReacciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/fns/servidor.ts";
+import { MCP_REACCIONES, ZQuitarReaccion, ZReaccionar, ZReaccionesConfig } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
+import type { CatalogoVisto, OpcionesVotantes, PaginaVotantes, ReaccionarInput, ResumenReacciones, ResultadoReaccion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/lu/index.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/fns/migracion.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/fns/reacciones.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/fns/servidor.ts";
+export { crearReacciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/fns/servidor.ts";
 
 /** JSON del server de reacciones: `reaccionesPlugin` + handlers, MCP, verbos y seed. */
 export const reaccionesServer: ServerPluginDef = Obj.insert(reaccionesPlugin, {
@@ -71,7 +74,7 @@ export const reaccionesServer: ServerPluginDef = Obj.insert(reaccionesPlugin, {
         resumen: {
           /** `GET reacciones/resumen?tdespacio=&irefs=a,b,c`: resumen de varias entidades a la vez (las de la sesión en `mias`). */
           handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Record<string, ResumenReacciones>> {
-            const irefs = (i.query.get("irefs") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+            const irefs = irefsDe(i.query.get("irefs") ?? "");
             const usuario = usuarioDeReacciones(ctx);
             return resumenReacciones(controladorDeReacciones(this), i.query.get("tdespacio") ?? "", irefs, usuario || null);
           },
@@ -79,14 +82,14 @@ export const reaccionesServer: ServerPluginDef = Obj.insert(reaccionesPlugin, {
         votantes: {
           /** `GET reacciones/votantes?tdespacio=&iref=&reaccion=&page=&pageSize=`: quién reaccionó (no es anónimo). */
           handler(this: ServerPlugin, i: ExtraRouteInput): Promise<PaginaVotantes> {
-            const opciones: OpcionesVotantes = { reaccion: i.query.get("reaccion"), page: Number(i.query.get("page") ?? 1), pageSize: Number(i.query.get("pageSize") ?? 20) };
+            const opciones: OpcionesVotantes = opcionesDeVotantes(i.query);
             return votantes(controladorDeReacciones(this), i.query.get("tdespacio") ?? "", i.query.get("iref") ?? "", opciones);
           },
         },
         catalogo: {
           /** `GET reacciones/catalogo?iapp=`: los tipos de reacción de la app y cuántas admite cada persona. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<CatalogoVisto> {
-            const pedida = (i.query.get("iapp") ?? "").trim();
+            const pedida = i.query.get("iapp")?.trim() ?? "";
             const contexto = pedida ? contextoDeVerboReacciones(this, pedida) : await contextoDeReacciones(this, i, ctx);
             return catalogoVisto(contexto);
           },
@@ -129,8 +132,3 @@ export const reaccionesServer: ServerPluginDef = Obj.insert(reaccionesPlugin, {
     }
   },
 }) as ServerPluginDef;
-
-/** `createServer(reaccionesServer, runtime)` con los verbos tipados: reaccionar, cambiar, quitar, resumen, votantes y catálogo. */
-export function crearReacciones(runtime: ServerPluginRuntime): ServerPlugin & VerbosReacciones {
-  return createServer(reaccionesServer, runtime) as ServerPlugin & VerbosReacciones;
-}

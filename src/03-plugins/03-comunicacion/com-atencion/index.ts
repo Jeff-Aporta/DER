@@ -28,15 +28,15 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/atencion.md
  */
-import { nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { limpioAtencion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/lu.ts";
-import { type Borrador, type CalificacionAtencion, type CalificarAtencionInput, CANALES_ATENCION, type ChatAtencion, type Entrenamiento, type EnviarAtencionInput, type MensajeAtencion, MODOS, type ModoInput, ORIGENES, type ResolverBorradorInput, TIPOS_MENSAJE, type VistaCalificacion, ZCalificarAtencion, ZEnviarAtencion, ZModo, ZResolverBorrador, type CAPACIDADES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/schemas.ts";
+import { limpioAtencion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/fns/logica.ts";
+import type { Borrador, CAPACIDADES, CalificacionAtencion, CalificarAtencionInput, ChatAtencion, Entrenamiento, EnviarAtencionInput, MensajeAtencion, ModoInput, ResolverBorradorInput, VistaCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/schemas.ts";
+import { CANALES_ATENCION, CLASES_ENTRENAMIENTO, DIRECCIONES, ESTADO_BORRADOR_PENDIENTE, ESTADO_CHAT_ABIERTO, ESTADO_MENSAJE_RECIBIDO, ESTADOS_BORRADOR, ESTADOS_CHAT, MODOS, MODO_POR_DEFECTO, ORIGENES, TIPO_MENSAJE_POR_DEFECTO, TIPOS_MENSAJE, ZCalificarAtencion, ZEnviarAtencion, ZModo, ZResolverBorrador } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/lu.ts";
-
-const base = { exposed: false, administrable: false, security } as const;
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/fns/logica.ts";
 
 /** JSON transversal de atención: siete entidades (no publicadas por CRUD) y sus rutas. */
 export const atencionPlugin: PluginDef = {
@@ -45,7 +45,7 @@ export const atencionPlugin: PluginDef = {
   plural: "atencion",
   entities: {
     canales: {
-      ...base,
+      ...BASE_OCULTA,
       name: "@name.canal",
       singular: "@singular/canal",
       plural: "@plural/canales",
@@ -58,7 +58,7 @@ export const atencionPlugin: PluginDef = {
           icuenta: { type: "string", length: 120, nonNullable },
           nombre: { type: "string", length: 160, nonNullable },
           cuenta: { type: "string", length: 160 },
-          modo: { type: "string", enum: MODOS, default: "entrenamiento" },
+          modo: { type: "string", enum: MODOS, default: MODO_POR_DEFECTO },
           bactivo: { type: "bool", default: true },
           jdata: { type: "json" },
           fhcre: { type: "datetime", nonNullable },
@@ -66,7 +66,7 @@ export const atencionPlugin: PluginDef = {
       },
     },
     clientes: {
-      ...base,
+      ...BASE_OCULTA,
       name: "@name.cliente",
       singular: "@singular/cliente",
       plural: "@plural/clientes",
@@ -89,7 +89,7 @@ export const atencionPlugin: PluginDef = {
       },
     },
     chats: {
-      ...base,
+      ...BASE_OCULTA,
       name: "@name.chat",
       singular: "@singular/chat",
       plural: "@plural/chats",
@@ -102,7 +102,7 @@ export const atencionPlugin: PluginDef = {
           icliente: { type: "string", length: 40, nonNullable },
           modo: { type: "string", enum: MODOS },
           codigo: { type: "string", length: 4, nonNullable },
-          estado: { type: "string", enum: ["abierto", "cerrado"], default: "abierto" },
+          estado: { type: "string", enum: ESTADOS_CHAT, default: ESTADO_CHAT_ABIERTO },
           fhventana: { type: "datetime" },
           fhultimo: { type: "datetime", nonNullable },
           fhcre: { type: "datetime", nonNullable },
@@ -110,7 +110,7 @@ export const atencionPlugin: PluginDef = {
       },
     },
     mensajes: {
-      ...base,
+      ...BASE_OCULTA,
       name: "@name.mensaje",
       singular: "@singular/mensaje",
       plural: "@plural/mensajes",
@@ -120,22 +120,22 @@ export const atencionPlugin: PluginDef = {
           id: { type: "string", pk, length: 40 },
           iempresa: { type: "string", length: 40, nonNullable },
           ichat: { type: "string", length: 40, nonNullable },
-          direccion: { type: "string", enum: ["entrante", "saliente"], nonNullable },
+          direccion: { type: "string", enum: DIRECCIONES, nonNullable },
           origen: { type: "string", enum: ORIGENES, nonNullable },
           iusuario: { type: "string", length: 120 },
-          tipo: { type: "string", enum: TIPOS_MENSAJE, default: "texto" },
+          tipo: { type: "string", enum: TIPOS_MENSAJE, default: TIPO_MENSAJE_POR_DEFECTO },
           texto: { type: "text" },
           jcontenido: { type: "json" },
           ireply: { type: "string", length: 40 },
           iexterno: { type: "string", length: 200 },
-          estado: { type: "string", length: 20, default: "recibido" },
+          estado: { type: "string", length: 20, default: ESTADO_MENSAJE_RECIBIDO },
           error: { type: "text" },
           fhcre: { type: "datetime", nonNullable },
         },
       },
     },
     borradores: {
-      ...base,
+      ...BASE_OCULTA,
       name: "@name.borrador",
       singular: "@singular/borrador",
       plural: "@plural/borradores",
@@ -145,10 +145,10 @@ export const atencionPlugin: PluginDef = {
           id: { type: "string", pk, length: 40 },
           iempresa: { type: "string", length: 40, nonNullable },
           ichat: { type: "string", length: 40, nonNullable },
-          tipo: { type: "string", enum: TIPOS_MENSAJE, default: "texto" },
+          tipo: { type: "string", enum: TIPOS_MENSAJE, default: TIPO_MENSAJE_POR_DEFECTO },
           texto: { type: "text" },
           jcontenido: { type: "json" },
-          estado: { type: "string", enum: ["pendiente", "enviado", "corregido", "reportado", "descartado"], default: "pendiente" },
+          estado: { type: "string", enum: ESTADOS_BORRADOR, default: ESTADO_BORRADOR_PENDIENTE },
           iusuario: { type: "string", length: 120 },
           fhcre: { type: "datetime", nonNullable },
           fhresuelto: { type: "datetime" },
@@ -156,7 +156,7 @@ export const atencionPlugin: PluginDef = {
       },
     },
     entrenamientos: {
-      ...base,
+      ...BASE_OCULTA,
       name: "@name.entrenamiento",
       singular: "@singular/entrenamiento",
       plural: "@plural/entrenamientos",
@@ -167,7 +167,7 @@ export const atencionPlugin: PluginDef = {
           iempresa: { type: "string", length: 40, nonNullable },
           ichat: { type: "string", length: 40, nonNullable },
           iborrador: { type: "string", length: 40, nonNullable },
-          clase: { type: "string", enum: ["correccion", "error_redaccion"], nonNullable },
+          clase: { type: "string", enum: CLASES_ENTRENAMIENTO, nonNullable },
           propuesto: { type: "text" },
           corregido: { type: "text" },
           motivo: { type: "text" },
@@ -178,7 +178,7 @@ export const atencionPlugin: PluginDef = {
       },
     },
     calificaciones: {
-      ...base,
+      ...BASE_OCULTA,
       name: "@name.calificacion",
       singular: "@singular/calificacion",
       plural: "@plural/calificaciones",

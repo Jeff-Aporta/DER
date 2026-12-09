@@ -18,46 +18,21 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md
  */
-import { NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
-import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
-import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ahora, fila, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { type Adjunto, type AdjuntoInput, type ConsultaMensajes, type EditarMensajeInput, type FuenteMensajes, type LlaveMensaje, type Mensaje, type MensajeNodo, type OpcionesPagina, type PaginaMensajes, type PublicarMensajeInput, type VerbosMensajes, ZAdjuntoInput, ZEditarMensaje, ZPublicarMensaje, MCP_MENSAJES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
-import { editarMensaje, hiloDeMensajes, historialDe, mensajeDeHilo, nivelDelHilo, publicarMensaje, retirarMensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/lu/index.ts";
-import { respuestasDeMensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/lu/metricas.ts";
+import { ZAdjuntoInput, ZEditarMensaje, ZPublicarMensaje, MCP_MENSAJES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
+import type { Adjunto, AdjuntoInput, EditarMensajeInput, LlaveMensaje, Mensaje, MensajeNodo, OpcionesPagina, PaginaMensajes, PublicarMensajeInput } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
+import { editarMensaje, hiloDeMensajes, historialDe, mensajeDeHilo, nivelDelHilo, opcionesDe, publicarMensaje, referenciaDe, referenciaDePadre, retirarMensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/fns/mensajes.ts";
+import { filaDeAdjunto, fuenteDe } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/fns/fuente.ts";
+import { respuestasDeMensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/fns/metricas.ts";
 import { mensajesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/index.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/lu/index.ts";
-
-/**
- * La fuente de datos de la lógica del hilo: el controller de la entidad `mensajes` (el server habla SQL; `lu.ts`
- * no sabe de él). Las filas vuelven planas (sin POJO) para que la lógica sólo vea `Mensaje`.
- */
-function fuenteDe(plugin: ServerPlugin, ctx: Partial<ServerCtx>): FuenteMensajes {
-  const c = plugin.controllers["mensajes"]!;
-  return {
-    async consultar(consulta: ConsultaMensajes): Promise<Mensaje[]> {
-      const filas = await c.query({ where: consulta.where, select: consulta.select, pageSize: consulta.pageSize ?? c.entity.maxPageSize }, { ...ctx, include: {} });
-      return filas.map((f) => fila(f) as Mensaje);
-    },
-    async leer(llave: LlaveMensaje): Promise<Mensaje | null> {
-      const p = await c.get(c.pojo({ tdespacio: llave.tdespacio, iref: llave.iref, imensaje: llave.imensaje }), { ...ctx, include: {} });
-      return p ? (fila(p) as Mensaje) : null;
-    },
-    async crear(mensaje: Mensaje): Promise<Mensaje> {
-      const p = await c.post(c.pojo({ tdespacio: mensaje.tdespacio, iref: mensaje.iref, imensaje: mensaje.imensaje, jcontenido: mensaje.jcontenido, indexcita: mensaje.indexcita, bactivo: mensaje.bactivo, iusuario: mensaje.iusuario }), { ...ctx, include: {} });
-      return fila(p) as Mensaje;
-    },
-    async actualizar(llave: LlaveMensaje, cambios: Partial<Mensaje>): Promise<Mensaje> {
-      const p = await c.put(c.pojo({ tdespacio: llave.tdespacio, iref: llave.iref, imensaje: llave.imensaje, ...cambios }), { ...ctx, include: {} });
-      if (!p) throw new NotFoundError("El mensaje no existe");
-      return fila(p) as Mensaje;
-    },
-  };
-}
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/fns/mensajes.ts";
+export { crearMensajes } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/fns/servidor.ts";
 
 /** JSON transversal del server de mensajes: `mensajesPlugin` + el hilo, las versiones y los adjuntos. */
 export const mensajesServer: ServerPluginDef = Obj.insert(mensajesPlugin, {
@@ -114,28 +89,21 @@ export const mensajesServer: ServerPluginDef = Obj.insert(mensajesPlugin, {
         raices: {
           /** Primer nivel del hilo, paginado (lo más reciente primero), con cuántas respuestas tiene cada uno. */
           handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PaginaMensajes> {
-            const tdespacio = i.query.get("tdespacio") ?? "";
-            const iref = i.query.get("iref") ?? "";
-            if (!tdespacio || !iref) throw new ValidationError("Faltan tdespacio o iref");
-            return nivelDelHilo(fuenteDe(this, ctx), tdespacio, iref, null, { page: Number(i.query.get("page") ?? 1), pageSize: Number(i.query.get("pageSize") ?? 10) });
+            const { tdespacio, iref } = referenciaDe(i.query);
+            return nivelDelHilo(fuenteDe(this, ctx), tdespacio, iref, null, opcionesDe(i.query));
           },
         },
         respuestas: {
           /** Respuestas DIRECTAS de un mensaje (`padre`), paginadas: cada nivel se pide aparte, al abrirlo. */
           handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PaginaMensajes> {
-            const tdespacio = i.query.get("tdespacio") ?? "";
-            const iref = i.query.get("iref") ?? "";
-            const padre = i.query.get("padre") ?? "";
-            if (!tdespacio || !iref || !padre) throw new ValidationError("Faltan tdespacio, iref o padre");
-            return nivelDelHilo(fuenteDe(this, ctx), tdespacio, iref, padre, { page: Number(i.query.get("page") ?? 1), pageSize: Number(i.query.get("pageSize") ?? 10) });
+            const { tdespacio, iref, padre } = referenciaDePadre(i.query);
+            return nivelDelHilo(fuenteDe(this, ctx), tdespacio, iref, padre, opcionesDe(i.query));
           },
         },
         hilo: {
           /** El hilo completo en árbol: el primer nivel y las respuestas anidadas. */
           handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<MensajeNodo[]> {
-            const tdespacio = i.query.get("tdespacio") ?? "";
-            const iref = i.query.get("iref") ?? "";
-            if (!tdespacio || !iref) throw new ValidationError("Faltan tdespacio o iref");
+            const { tdespacio, iref } = referenciaDe(i.query);
             return hiloDeMensajes(fuenteDe(this, ctx), tdespacio, iref);
           },
         },
@@ -156,17 +124,8 @@ export const mensajesServer: ServerPluginDef = Obj.insert(mensajesPlugin, {
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Adjunto> {
             const input = validado<AdjuntoInput>(ZAdjuntoInput, i.body);
             const ctrl = this.controllers["adjuntos"]!;
-            const guardado = await ctrl.post(ctrl.pojo({
-              iadjunto: crypto.randomUUID(),
-              nombre: input.nombre,
-              mime: input.mime ?? null,
-              bytes: input.bytes ?? null,
-              clave: input.clave ?? null,
-              url: input.url ?? null,
-              fhcre: new Date(),
-              iusuario: ctx.session?.id ? String(ctx.session.id) : null,
-              jmeta: input.jmeta ?? null,
-            }), ctx);
+            const iusuario = ctx.session?.id ? String(ctx.session.id) : null;
+            const guardado = await ctrl.post(ctrl.pojo(filaDeAdjunto(input, iusuario)), ctx);
             return guardado as Adjunto;
           },
         },
@@ -189,8 +148,3 @@ export const mensajesServer: ServerPluginDef = Obj.insert(mensajesPlugin, {
     }
   },
 }) as ServerPluginDef;
-
-/** `createServer(mensajesServer, runtime)` con los verbos tipados: publicar, raices, respuestas (por niveles), mensaje, retirar. */
-export function crearMensajes(runtime: ServerPluginRuntime): ServerPlugin & VerbosMensajes {
-  return createServer(mensajesServer, runtime) as ServerPlugin & VerbosMensajes;
-}

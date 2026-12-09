@@ -96,6 +96,7 @@ Enlace = id del chat + código de 4 dígitos. `GET atencion/calificacion?ichat=&
 
 ## Estructura y MCP
 
-`index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `lu.ts` (la lógica)
-· `server.ts` (sólo cableado). El plugin **expone MCP**: los procedimientos `capacidades`, `chats`, `mensajes`, `enviar`, `borradores`, `resolver`, `modo`, `entrenamientos`, `calificacion` y `calificar` (sus entidades no se publican por CRUD). La seguridad de cada herramienta es la de su ruta.
+`index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo de
+funciones, SIN barrel: `fns/logica.ts` con las reglas, `fns/contexto.ts` con el puente con el server y `fns/servidor.ts`
+con la fábrica) · `server.ts` (sólo cableado). El plugin **expone MCP**: los procedimientos `capacidades`, `chats`, `mensajes`, `enviar`, `borradores`, `resolver`, `modo`, `entrenamientos`, `calificacion` y `calificar` (sus entidades no se publican por CRUD). La seguridad de cada herramienta es la de su ruta.
 El consumidor lo apaga con `cfg.plugins: { "com-atencion": false }`.

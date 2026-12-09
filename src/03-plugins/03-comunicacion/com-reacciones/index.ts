@@ -19,10 +19,11 @@
 import { administrable, exposed, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { COLUMNAS_REACCION } from "@Jeff-Aporta/DER/src/03-plugins/00-common/social.ts";
-import { type CatalogoVisto, type PaginaVotantes, type ReaccionarInput, type ResumenReacciones, type ResultadoReaccion, ZQuitarReaccion, ZReaccionar } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
+import { ZQuitarReaccion, ZReaccionar } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
+import type { CatalogoVisto, PaginaVotantes, ReaccionarInput, ResumenReacciones, ResultadoReaccion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/lu/reacciones.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/fns/reacciones.ts";
 
 /** JSON transversal de reacciones: la entidad `reacciones` (CRUD) y los paths `reaccionar`, `cambiar`, `quitar`, `resumen`, `votantes` y `catalogo`. */
 export const reaccionesPlugin: PluginDef = {

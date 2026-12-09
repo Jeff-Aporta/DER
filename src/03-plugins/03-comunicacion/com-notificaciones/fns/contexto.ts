@@ -9,7 +9,8 @@
 import type { QuerySpecShape, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ctrl, fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { type ControladorNotificaciones, type ContextoNotificaciones, type ServiciosNotificaciones, ZCfgNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
+import { ZCfgNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
+import type { ControladorNotificaciones, ContextoNotificaciones, ServiciosNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
 
 /**
  * El controller de una tabla del plugin como lo necesita la lógica: filas planas (el `fila` común) y las mismas

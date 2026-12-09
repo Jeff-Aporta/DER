@@ -23,10 +23,11 @@
 import { administrable, exposed, listar, nonNullable, pk, pks, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { COLUMNAS_ESPACIO, COLUMNAS_MENSAJE } from "@Jeff-Aporta/DER/src/03-plugins/00-common/social.ts";
-import { type Adjunto, type EditarMensajeInput, type Mensaje, type MensajeNodo, type PaginaMensajes, type PublicarMensajeInput, ZEditarMensaje, ZPublicarMensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
+import { ZEditarMensaje, ZPublicarMensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
+import type { Adjunto, EditarMensajeInput, Mensaje, MensajeNodo, PaginaMensajes, PublicarMensajeInput } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/lu/index.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/fns/mensajes.ts";
 
 /** JSON transversal de mensajes: la entidad `mensajes` (con su hilo) y la de `adjuntos` (fichas de R2). */
 export const mensajesPlugin: PluginDef = {

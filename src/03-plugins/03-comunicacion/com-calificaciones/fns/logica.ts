@@ -15,7 +15,8 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/calificaciones.md
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { type Calificacion, type CalificarInput, type CtrlCalificaciones, type OpcionesCalificadores, type PaginaCalificadores, type Paginacion, type ResumenCalificaciones, MAX_PAGINA_CALIFICADORES, MAX_REFS_RESUMEN, PAGINA_CALIFICADORES_POR_DEFECTO, SIN_INCLUDE_CALIFICACIONES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/schemas.ts";
+import type { Calificacion, CalificarInput, CtrlCalificaciones, OpcionesCalificadores, PaginaCalificadores, Paginacion, ResumenCalificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/schemas.ts";
+import { MAX_PAGINA_CALIFICADORES, MAX_REFS_RESUMEN, PAGINA_CALIFICADORES_POR_DEFECTO, SIN_INCLUDE_CALIFICACIONES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/schemas.ts";
 
 /** Normaliza la paginación: `page` desde 1 y `pageSize` entre 1 y 100 (20 por defecto). */
 export function paginaCalificadores(o: OpcionesCalificadores): Paginacion {

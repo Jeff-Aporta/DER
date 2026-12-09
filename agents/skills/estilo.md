@@ -34,6 +34,27 @@ aliases: [estilo]
 - **Props opcionales sin `| undefined`**: `campo?: Tipo` ya significa "puede no venir"; `campo?: Tipo | undefined` sobra (y abre la puerta a asignar `undefined` explícito). Lo vigila el detector `undefined-opcional`, que es **BLOQUEANTE** (`tests/arch/undefined-opcional.test.ts`): si aparece, se arregla con `deno task codemod:undefined -- --aplicar`.
 - Capas hacia abajo (`00-common ← 01-objects ← 02-controllers ← 03-plugins`), client ⟂ server, dependencias por archivo.
 
+## Las reglas del autor sobre los plugins (8-dic-2026)
+
+1. **NADA QUEMADO SI YA EXISTE SU CONSTANTE**: si un valor ya tiene su `const` (p. ej. `CANALES_AVISO` en
+   `com-notificaciones/schemas.ts`), se REUSA (`z.enum(CANALES_AVISO)`, `.default([...CANALES_AVISO])`). Nunca se
+   reescribe la lista a mano.
+2. **TODA LA LÓGICA EN EL CATÁLOGO DE FUNCIONES**: `fns.ts` (o `fns/` si crece, SIN barrel `index.ts`: cada import va
+   DIRECTO al archivo que necesita). `server.ts` e `index.ts` son SOLO cableado: ninguna función con lógica y ninguna
+   `const` de valor (sólo el `PluginDef`/`ServerPluginDef`, imports, re-exports y handlers que llaman al catálogo).
+3. **TODAS LAS CONSTANTES EN `schemas.ts`**: tipos, Zod y constantes (listas, números, cabeceras, rutas).
+4. **EL MCP EN `server.ts`**: no existe ningún `mcp.ts`; la definición MCP vive en el `ServerPluginDef` de `server.ts`,
+   mínima pero personalizada por plugin (acciones reales, descripciones propias, rutas extra como herramientas).
+   `index.ts` queda con el JSON y los alias.
+5. **FUNCIÓN DE UNA SENTENCIA**: si el cuerpo de una función es UNA sola sentencia, la función completa va en UNA
+   línea (firma + cuerpo).
+6. **IMPORT TYPE**: los tipos se importan en su PROPIA línea (`import type { X } from "…"`); los valores, en otra.
+   Nunca `type` suelto dentro de un import de valores.
+
+Estructura de un plugin: `schemas.ts` (tipos, Zod, constantes y `MCP_<PLUGIN>`) · `index.ts` (el `PluginDef` y los
+alias) · `server.ts` (sólo cableado + el MCP) · `fns.ts`/`fns/` (el catálogo de funciones) · `client.ts` cuando el
+plugin tiene cliente. La fábrica (`crear<Plugin>`) vive en `fns/servidor.ts` y el `server.ts` la re-exporta.
+
 ## Dónde va cada cosa
 
 | Cambio | Archivos |

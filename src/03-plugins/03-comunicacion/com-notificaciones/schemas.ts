@@ -66,6 +66,27 @@ export const EXPIRACION_DIAS = 30;
 /** Cuántos avisos entran en cada grupo del digest. */
 export const DIGEST_MAX = 5;
 
+/** Límite de notificaciones por defecto en la bandeja. */
+export const LIMITE_BANDEJA_POR_DEFECTO = 50;
+
+/** Límite de filas máximo en las listas del plugin. */
+export const LIMITE_LISTAS_MAXIMO = 200;
+
+/** Notificaciones perdidas por defecto en el resumen. */
+export const PERDIDAS_POR_DEFECTO = 20;
+
+/** Canal de push por defecto. */
+export const CANAL_PUSH_POR_DEFECTO = "webpush";
+
+/** Prioridad de un aviso por defecto. */
+export const PRIORIDAD_AVISO_POR_DEFECTO = "normal";
+
+/** Origen de un aviso por defecto. */
+export const ORIGEN_AVISO_POR_DEFECTO = "sistema";
+
+/** Periodo del digest por defecto. */
+export const PERIODO_DIGEST_POR_DEFECTO = "diario";
+
 /** El módulo del que viene un aviso. */
 export type OrigenAviso = (typeof ORIGENES_AVISO)[number];
 
@@ -136,10 +157,10 @@ export type Borradas = { borradas: number };
 export type NoLeidas = { noLeidas: number };
 
 /** Suscripción de push de un usuario (una por dispositivo/navegador). `claves` = p256dh/auth de Web Push. */
-export type SuscripcionPush = FilaId & FilaCreada & FilaAutor & { canal: "webpush" | "fcm"; endpoint: string; claves: Record<string, string> | null; agente: string | null; activa: boolean };
+export type SuscripcionPush = FilaId & FilaCreada & FilaAutor & { canal: (typeof CANALES_PUSH)[number]; endpoint: string; claves: Record<string, string> | null; agente: string | null; activa: boolean };
 
 /** Alta de una suscripción: `webpush` trae `endpoint` + `claves` (de `PushSubscription.toJSON()`); `fcm` trae el token en `endpoint`. */
-export type SuscribirInput = { canal: "webpush" | "fcm"; endpoint: string; claves?: Record<string, string> | null; agente?: string | null };
+export type SuscribirInput = { canal: (typeof CANALES_PUSH)[number]; endpoint: string; claves?: Record<string, string> | null; agente?: string | null };
 
 /** Envío de push que implementa el consumidor (Web Push con VAPID, FCM…). DER no envía nada por su cuenta. */
 export type EnviarPush = (suscripcion: SuscripcionPush, notificacion: Notificacion) => Promise<"ok" | "caducada" | "error"> | "ok" | "caducada" | "error";
@@ -279,10 +300,10 @@ export const ZLeerAvisos: z.ZodType<{ ids: string[] }> = z.strictObject({
 export const ZCfgNotificaciones = z.strictObject({
   canales: z.array(z.string().min(1).max(40)).max(20).default([...CANALES_AVISO]),
   preferencias: z.record(z.string().min(1).max(40), ZPreferenciaAviso).default({}),
-  limite: z.number().int().min(1).max(200).default(50),
-  perdidas: z.number().int().min(1).max(200).default(20),
+  limite: z.number().int().min(1).max(LIMITE_LISTAS_MAXIMO).default(LIMITE_BANDEJA_POR_DEFECTO),
+  perdidas: z.number().int().min(1).max(LIMITE_LISTAS_MAXIMO).default(PERDIDAS_POR_DEFECTO),
   expiracion: z.strictObject({ activo: z.boolean().default(true), dias: z.number().int().min(1).max(365).default(EXPIRACION_DIAS) }).default({ activo: true, dias: EXPIRACION_DIAS }),
-  digest: z.strictObject({ activo: z.boolean().default(true), periodo: z.enum(PERIODOS_DIGEST).default("diario"), max: z.number().int().min(1).max(50).default(DIGEST_MAX) }).default({ activo: true, periodo: "diario", max: DIGEST_MAX }),
+  digest: z.strictObject({ activo: z.boolean().default(true), periodo: z.enum(PERIODOS_DIGEST).default(PERIODO_DIGEST_POR_DEFECTO), max: z.number().int().min(1).max(50).default(DIGEST_MAX) }).default({ activo: true, periodo: PERIODO_DIGEST_POR_DEFECTO, max: DIGEST_MAX }),
 });
 
 /** Configuración del plugin: los canales de la app y sus preferencias por defecto (la configuración actual). */

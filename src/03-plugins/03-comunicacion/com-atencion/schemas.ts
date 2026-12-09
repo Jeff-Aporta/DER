@@ -29,6 +29,60 @@ export const CAPACIDADES: Record<(typeof CANALES_ATENCION)[number], readonly (ty
   telegram: ["texto", "imagen", "audio", "video", "documento", "reaccion", "botones", "opciones", "encuesta", "ubicacion", "contacto", "sticker"],
 };
 
+/** Estado de un chat: abierto (en curso) o cerrado. */
+export const ESTADOS_CHAT = ["abierto", "cerrado"] as const;
+
+/** Estado por defecto de un chat nuevo. */
+export const ESTADO_CHAT_ABIERTO = "abierto";
+
+/** Dirección de un mensaje: entra del canal o sale hacia él. */
+export const DIRECCIONES = ["entrante", "saliente"] as const;
+
+/** Estados de un borrador: lo que pasó con la propuesta del bot. */
+export const ESTADOS_BORRADOR = ["pendiente", "enviado", "corregido", "reportado", "descartado"] as const;
+
+/** Estado por defecto de un borrador. */
+export const ESTADO_BORRADOR_PENDIENTE = "pendiente";
+
+/** Clases de un ejemplo de entrenamiento: la corrección o el error de redacción. */
+export const CLASES_ENTRENAMIENTO = ["correccion", "error_redaccion"] as const;
+
+/** Qué se puede hacer con un borrador. */
+export const ACCIONES_BORRADOR = ["enviar", "corregir", "reportar", "descartar"] as const;
+
+/** Quién origina un envío: el usuario interno o el bot. */
+export const ORIGENES_ENVIO = ["usuario", "bot"] as const;
+
+/** Modo por defecto de un canal nuevo. */
+export const MODO_POR_DEFECTO = "entrenamiento";
+
+/** Tipo de mensaje por defecto. */
+export const TIPO_MENSAJE_POR_DEFECTO = "texto";
+
+/** Estado por defecto de un mensaje recién registrado. */
+export const ESTADO_MENSAJE_RECIBIDO = "recibido";
+
+/** Límite de filas por defecto en las rutas de listado del plugin. */
+export const LIMITE_ATENCION_POR_DEFECTO = 50;
+
+/** Límite de filas máximo en las rutas de listado del plugin. */
+export const LIMITE_ATENCION_MAXIMO = 200;
+
+/** Intentos de código de calificación por defecto (después, bloqueo). */
+export const MAX_INTENTOS_CODIGO = 5;
+
+/** Minutos de bloqueo tras agotar los intentos del código. */
+export const BLOQUEO_CODIGO_MINUTOS = 15;
+
+/** Milisegundos de un día (el plazo de calificación se cuenta en días). */
+export const MS_POR_DIA = 86_400_000;
+
+/** Mensajes de contexto que guarda un ejemplo de entrenamiento. */
+export const CONTEXTO_ENTRENAMIENTO_MAXIMO = 10;
+
+/** Mensajes que se revisan en la vista de calificación. */
+export const MENSAJES_CALIFICACION_MAXIMO = 100;
+
 /** Días por defecto para calificar un mensaje. */
 export const PLAZO_CALIFICACION_DIAS = 10;
 
@@ -54,10 +108,10 @@ export type Canal = FilaId & FilaCreada & FilaEmpresa & { canal: CanalAtencion; 
 export type ClienteAtencion = FilaId & FilaEmpresa & { icanal: string; iexterno: string; nombre: string | null; username: string | null; idioma: string | null; jetiquetas: string[] | null; icontacto: string | null; jdata: unknown; fhprimero: string; fhultimo: string };
 
 /** Chat = un cliente en un canal; `codigo` (4 dígitos) con el id da acceso al enlace de calificación. `modo` null hereda el del canal. */
-export type ChatAtencion = FilaId & FilaCreada & FilaEmpresa & { icanal: string; icliente: string; modo: ModoAtencion | null; codigo: string; estado: "abierto" | "cerrado"; fhventana: string | null; fhultimo: string };
+export type ChatAtencion = FilaId & FilaCreada & FilaEmpresa & { icanal: string; icliente: string; modo: ModoAtencion | null; codigo: string; estado: (typeof ESTADOS_CHAT)[number]; fhventana: string | null; fhultimo: string };
 
 /** Mensaje. `iexterno` = id del canal (wamid, message_id): idempotencia. `ireply` cita otro mensaje. `jcontenido` = lo propio del tipo (media, botones, ubicación…). */
-export type MensajeAtencion = FilaId & FilaCreada & FilaEmpresa & { ichat: string; direccion: "entrante" | "saliente"; origen: OrigenMensaje; iusuario: string | null; tipo: TipoMensaje; texto: string | null; jcontenido: unknown; ireply: string | null; iexterno: string | null; estado: string; error: string | null };
+export type MensajeAtencion = FilaId & FilaCreada & FilaEmpresa & { ichat: string; direccion: (typeof DIRECCIONES)[number]; origen: OrigenMensaje; iusuario: string | null; tipo: TipoMensaje; texto: string | null; jcontenido: unknown; ireply: string | null; iexterno: string | null; estado: string; error: string | null };
 
 /**
  * Un mensaje SALIENTE que el canal ya envió (el bot respondió, o el CRM lo mandó): se registra con su
@@ -66,10 +120,10 @@ export type MensajeAtencion = FilaId & FilaCreada & FilaEmpresa & { ichat: strin
 export type SalienteInput = { canal: CanalAtencion; icuenta: string; cliente: { iexterno: string; nombre?: string | null; username?: string | null; idioma?: string | null}; mensaje: { iexterno: string; tipo?: TipoMensaje; texto?: string | null; contenido?: unknown; origen?: OrigenMensaje; fh?: string} };
 
 /** Propuesta del bot en modo entrenamiento. */
-export type Borrador = FilaId & FilaCreada & FilaEmpresa & { ichat: string; tipo: TipoMensaje; texto: string | null; jcontenido: unknown; estado: "pendiente" | "enviado" | "corregido" | "reportado" | "descartado"; iusuario: string | null; fhresuelto: string | null };
+export type Borrador = FilaId & FilaCreada & FilaEmpresa & { ichat: string; tipo: TipoMensaje; texto: string | null; jcontenido: unknown; estado: (typeof ESTADOS_BORRADOR)[number]; iusuario: string | null; fhresuelto: string | null };
 
 /** Ejemplo de entrenamiento: lo propuesto, lo corregido o el error reportado, con el contexto de la conversación. */
-export type Entrenamiento = FilaId & FilaCreada & FilaEmpresa & FilaAutor & { ichat: string; iborrador: string; clase: "correccion" | "error_redaccion"; propuesto: string | null; corregido: string | null; motivo: string | null; jcontexto: unknown };
+export type Entrenamiento = FilaId & FilaCreada & FilaEmpresa & FilaAutor & { ichat: string; iborrador: string; clase: (typeof CLASES_ENTRENAMIENTO)[number]; propuesto: string | null; corregido: string | null; motivo: string | null; jcontexto: unknown };
 
 /** Calificación del cliente final a un mensaje (1 a 5) con motivos. */
 export type CalificacionAtencion = FilaId & FilaCreada & FilaEmpresa & { ichat: string; imensaje: string; valor: number; jmotivos: string[] | null; comentario: string | null };
@@ -87,13 +141,13 @@ export type EntranteInput = { canal: CanalAtencion; icuenta: string; cliente: { 
 export type EntranteResultado = { nuevo: boolean; canal: Canal | null; chat: ChatAtencion | null; mensaje: MensajeAtencion | null; modo: ModoAtencion | null };
 
 /** Envío de un mensaje a un chat. `origen` `bot` solo en modo auto o al aprobar un borrador. */
-export type EnviarAtencionInput = { ichat: string; tipo?: TipoMensaje; texto?: string | null; contenido?: unknown; ireply?: string | null; origen?: "usuario" | "bot"; iusuario?: string | null};
+export type EnviarAtencionInput = { ichat: string; tipo?: TipoMensaje; texto?: string | null; contenido?: unknown; ireply?: string | null; origen?: (typeof ORIGENES_ENVIO)[number]; iusuario?: string | null};
 
 /** Propuesta del bot: en `auto` se envía sola; en `entrenamiento` queda como borrador. */
 export type ProponerInput = { ichat: string; tipo?: TipoMensaje; texto?: string | null; contenido?: unknown };
 
 /** Cómo resuelve el humano un borrador. */
-export type ResolverBorradorInput = FilaId & { accion: "enviar" | "corregir" | "reportar" | "descartar"; texto?: string | null; motivo?: string | null};
+export type ResolverBorradorInput = FilaId & { accion: (typeof ACCIONES_BORRADOR)[number]; texto?: string | null; motivo?: string | null};
 
 /** Cambio de modo por chat o por canal. */
 export type ModoInput = { ichat?: string; icanal?: string; modo: ModoAtencion | null };
@@ -150,13 +204,13 @@ export const ZEntrante = z.strictObject({ canal: z.enum(CANALES_ATENCION), icuen
 export const ZSaliente = z.strictObject({ canal: z.enum(CANALES_ATENCION), icuenta: z.string().min(1).max(120), cliente: z.strictObject({ iexterno: z.string().min(1).max(120), nombre: z.string().max(160).nullish(), username: z.string().max(120).nullish(), idioma: z.string().max(20).nullish() }), mensaje: z.strictObject({ iexterno: z.string().min(1).max(200), tipo: z.enum(TIPOS_MENSAJE).optional(), texto: z.string().max(8000).nullish(), contenido: z.unknown().optional(), origen: z.enum(ORIGENES).optional(), fh: z.string().max(40).optional() }) });
 
 /** Zod del envío. */
-export const ZEnviarAtencion = z.strictObject({ ichat: id, tipo: z.enum(TIPOS_MENSAJE).optional(), texto: z.string().max(8000).nullish(), contenido: z.unknown().optional(), ireply: z.string().max(40).nullish(), origen: z.enum(["usuario", "bot"]).optional(), iusuario: z.string().max(120).nullish() });
+export const ZEnviarAtencion = z.strictObject({ ichat: id, tipo: z.enum(TIPOS_MENSAJE).optional(), texto: z.string().max(8000).nullish(), contenido: z.unknown().optional(), ireply: z.string().max(40).nullish(), origen: z.enum(ORIGENES_ENVIO).optional(), iusuario: z.string().max(120).nullish() });
 
 /** Zod de la propuesta del bot. */
 export const ZProponer = z.strictObject({ ichat: id, tipo: z.enum(TIPOS_MENSAJE).optional(), texto: z.string().max(8000).nullish(), contenido: z.unknown().optional() });
 
 /** Zod de resolver un borrador. */
-export const ZResolverBorrador = z.strictObject({ id, accion: z.enum(["enviar", "corregir", "reportar", "descartar"]), texto: z.string().max(8000).nullish(), motivo: z.string().max(2000).nullish() });
+export const ZResolverBorrador = z.strictObject({ id, accion: z.enum(ACCIONES_BORRADOR), texto: z.string().max(8000).nullish(), motivo: z.string().max(2000).nullish() });
 
 /** Zod del cambio de modo. */
 export const ZModo = z.strictObject({ ichat: id.optional(), icanal: id.optional(), modo: z.enum(MODOS).nullable() });

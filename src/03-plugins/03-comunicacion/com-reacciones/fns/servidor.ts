@@ -6,11 +6,14 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reacciones.md
  */
-import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
+import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ctrl, fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { CABECERA_APP } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
-import { reaccionDe } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/lu/reacciones.ts";
-import { type ControladorReacciones, type ContextoReacciones, type EventoReaccion, type ReaccionesConfig, type ResultadoReaccion, type ServiciosReacciones, ZReaccionesConfig } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
+import { reaccionDe } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/fns/reacciones.ts";
+import type { ControladorReacciones, ContextoReacciones, EventoReaccion, ReaccionesConfig, ResultadoReaccion, ServiciosReacciones, VerbosReacciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
+import { ZReaccionesConfig } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
+import { reaccionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/server.ts";
 
 /** El controller de reacciones como lo ve la lógica: filas planas y sin relaciones. */
 export function controladorDeReacciones(p: ServerPlugin): ControladorReacciones {
@@ -65,9 +68,7 @@ export function contextoDeVerboReacciones(p: ServerPlugin, iapp: string | null):
 }
 
 /** Quien reacciona es la sesión (el front no inventa el `iusuario`). */
-export function usuarioDeReacciones(ctx: ServerCtx): string {
-  return ctx.session?.id ? String(ctx.session.id) : "";
-}
+export function usuarioDeReacciones(ctx: ServerCtx): string { return ctx.session?.id ? String(ctx.session.id) : ""; }
 
 /** Avisa hacia las notificaciones (el consumidor cablea `services.alReaccionar` con su campana). */
 export async function avisarReaccion(p: ServerPlugin, contexto: ContextoReacciones, usuario: string, resultado: ResultadoReaccion, tdespacio: string, iref: string): Promise<void> {
@@ -80,3 +81,6 @@ export async function avisarReaccion(p: ServerPlugin, contexto: ContextoReaccion
     // la reacción ya está guardada: que falle el aviso no puede deshacerla (y no se responde con error).
   }
 }
+
+/** `createServer(reaccionesServer, runtime)` con los verbos tipados: reaccionar, cambiar, quitar, resumen, votantes y catálogo. */
+export function crearReacciones(runtime: ServerPluginRuntime): ServerPlugin & VerbosReacciones { return createServer(reaccionesServer, runtime) as ServerPlugin & VerbosReacciones; }

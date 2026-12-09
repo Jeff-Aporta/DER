@@ -39,14 +39,13 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/notificaciones.md
  */
 import { listar, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type Aviso, type Bandeja, type Bajas, type Borradas, type CrearAvisoInput, type DigestAvisos, type EstadoAvisoInput, type FiltroAvisos, type LeerInput, type Marcadas, type NoLeidas, type Notificacion, type NotificarInput, type PaginaAvisos, type PreferenciaAviso, type PreferenciaInput, type PreferenciasAviso, type ResumenAvisos, type SilencioAviso, type SilencioInput, type SuscribirInput, type SuscripcionPush, CANALES_PUSH, ORIGENES_AVISO, PRIORIDADES_AVISO, TIPO_AVISO_POR_DEFECTO, VERBOS_AVISO, ZCrearAviso, ZDesuscribir, ZEstadoAviso, ZLeer, ZLeerAvisos, ZNotificar, ZPreferenciaAviso, ZSilencio, ZSuscribir } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
+import { CANAL_PUSH_POR_DEFECTO, CANALES_PUSH, ORIGEN_AVISO_POR_DEFECTO, ORIGENES_AVISO, PRIORIDAD_AVISO_POR_DEFECTO, PRIORIDADES_AVISO, TIPO_AVISO_POR_DEFECTO, VERBOS_AVISO, ZCrearAviso, ZDesuscribir, ZEstadoAviso, ZLeer, ZLeerAvisos, ZNotificar, ZPreferenciaAviso, ZSilencio, ZSuscribir } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
+import type { Aviso, Bandeja, Bajas, Borradas, CrearAvisoInput, DigestAvisos, EstadoAvisoInput, FiltroAvisos, LeerInput, Marcadas, NoLeidas, Notificacion, NotificarInput, PaginaAvisos, PreferenciaAviso, PreferenciaInput, PreferenciasAviso, ResumenAvisos, SilencioAviso, SilencioInput, SuscribirInput, SuscripcionPush } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/lu/logica.ts";
-
-/** La puerta de las entidades de notificaciones: no se publican por CRUD (el plugin las sirve por sus rutas). */
-const base = { exposed: false, administrable: false, security } as const;
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/fns/logica.ts";
 
 /** JSON transversal de notificaciones: las entidades `notificaciones`, `lecturas` y `suscripciones` y sus paths. */
 export const notificacionesPlugin: PluginDef = {
@@ -59,7 +58,7 @@ export const notificacionesPlugin: PluginDef = {
       singular: "@singular",
       plural: "@plural",
       table: "com_notificaciones",
-      ...base,
+      ...BASE_OCULTA,
       schema: {
         columns: {
           id: { type: "string", pk, length: 40, listar },
@@ -87,7 +86,7 @@ export const notificacionesPlugin: PluginDef = {
       singular: "lectura",
       plural: "lecturas",
       table: "com_lecturas",
-      ...base,
+      ...BASE_OCULTA,
       schema: {
         columns: {
           inotificacion: { type: "string", pk, length: 40 },
@@ -104,12 +103,12 @@ export const notificacionesPlugin: PluginDef = {
       singular: "suscripcion",
       plural: "suscripciones",
       table: "com_suscripciones",
-      ...base,
+      ...BASE_OCULTA,
       schema: {
         columns: {
           id: { type: "string", pk, length: 64 },
           iusuario: { type: "string", length: 120, nonNullable },
-          canal: { type: "string", enum: CANALES_PUSH, default: "webpush" },
+          canal: { type: "string", enum: CANALES_PUSH, default: CANAL_PUSH_POR_DEFECTO },
           endpoint: { type: "string", length: 1000, nonNullable },
           claves: { type: "json" },
           agente: { type: "string", length: 200 },
@@ -124,7 +123,7 @@ export const notificacionesPlugin: PluginDef = {
       singular: "aviso",
       plural: "avisos",
       table: "com_avisos",
-      ...base,
+      ...BASE_OCULTA,
       maxPageSize: 2000,
       schema: {
         columns: {
@@ -141,12 +140,12 @@ export const notificacionesPlugin: PluginDef = {
           actores: { type: "json" },
           tdespacio: { type: "string", length: 60 },
           iref: { type: "string", length: 120 },
-          prioridad: { type: "string", enum: PRIORIDADES_AVISO, default: "normal", listar },
+          prioridad: { type: "string", enum: PRIORIDADES_AVISO, default: PRIORIDAD_AVISO_POR_DEFECTO, listar },
           leida_en: { type: "datetime", listar },
           vista_en: { type: "datetime" },
           archivada_en: { type: "datetime" },
           creada_en: { type: "datetime", nonNullable, listar },
-          origen: { type: "string", enum: ORIGENES_AVISO, default: "sistema", listar, orden: 5 },
+          origen: { type: "string", enum: ORIGENES_AVISO, default: ORIGEN_AVISO_POR_DEFECTO, listar, orden: 5 },
           datos: { type: "json" },
           silenciada: { type: "bool", default: false },
           expira_en: { type: "datetime" },
@@ -159,7 +158,7 @@ export const notificacionesPlugin: PluginDef = {
       singular: "preferencia",
       plural: "preferencias",
       table: "com_preferencias",
-      ...base,
+      ...BASE_OCULTA,
       schema: {
         columns: {
           id: { type: "string", pk, length: 40, listar },
@@ -180,7 +179,7 @@ export const notificacionesPlugin: PluginDef = {
       singular: "silencio",
       plural: "silencios",
       table: "com_silencios",
-      ...base,
+      ...BASE_OCULTA,
       schema: {
         columns: {
           id: { type: "string", pk, length: 40, listar },

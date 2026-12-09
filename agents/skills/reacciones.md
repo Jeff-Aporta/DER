@@ -75,8 +75,9 @@ La app activa sale de `services.contexto`, de la cabecera `X-App` o de la sesió
 
 ## Estructura y MCP
 
-`index.ts` (el JSON transversal) · `schemas.ts` (los tipos, el Zod y las constantes) · `lu/` (la lógica: `reacciones.ts`
-y la migración `migracion.ts`, con su barrel `index.ts`) · `server.ts` (sólo cableado y el MCP). El plugin **expone MCP**:
+`index.ts` (el JSON transversal) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo de funciones,
+SIN barrel: `fns/reacciones.ts` con las reglas, `fns/migracion.ts` con la migración y `fns/servidor.ts` con el puente y
+la fábrica) · `server.ts` (sólo cableado y el MCP). El plugin **expone MCP**:
 la entidad `reacciones` (leer y escribir) y los procedimientos `reaccionar`, `cambiar`, `quitar`, `resumen`, `votantes` y
 `catalogo`. La seguridad de cada herramienta es la de su ruta.
 El consumidor lo apaga con `cfg.plugins: { "com-reacciones": false }`.

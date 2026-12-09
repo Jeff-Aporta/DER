@@ -260,7 +260,7 @@ sala.publicar({ tipo: "notificacion", para: [usuario], datos: { evento: "resumen
 sobre lo configurado por la app; si no hay fila, sale la del `cfg` (`id: null` lo delata). El helper decide:
 
 ```ts
-import { permiteAviso } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/lu/logica.ts";
+import { permiteAviso } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/fns/logica.ts";
 permiteAviso(prefs.items, "inapp", "pago", "comentario");   // ¿le pasa este origen y este tipo por ese canal?
 ```
 
@@ -278,9 +278,9 @@ consumidor: pregúntale por `preferencias` antes de mandar.
 
 ## Estructura y MCP
 
-`index.ts` (el JSON transversal y sus rutas) · `schemas.ts` (los tipos, el Zod y las constantes) · `lu/` (la lógica:
-`lu/logica.ts` con las reglas y `lu/contexto.ts` con el puente con el server, con su barrel `lu/index.ts`) ·
-`server.ts` (sólo cableado **y su `mcp`**). El plugin **expone MCP** (declarado en su `server.ts`): sus entidades
+`index.ts` (el JSON transversal y sus rutas) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo de
+funciones, SIN barrel: `fns/logica.ts` con las reglas, `fns/contexto.ts` con el puente con el server y `fns/servidor.ts`
+con la fábrica) · `server.ts` (sólo cableado **y su `mcp`**). El plugin **expone MCP** (declarado en su `server.ts`): sus entidades
 (`notificaciones`, `lecturas`, `suscripciones`, `avisos`, `preferencias`, `silencios`) y sus procedimientos `bandeja`,
 `leer`, `notificar`, `suscribir`, `desuscribir`, `avisos`, `contadorAvisos`, `resumenAvisos`, `digestAvisos`,
 `leerAvisos`, `leerTodasAvisos`, `marcarEstado`, `crearAviso`, `purgar`, `preferencias`, `guardarPreferencia`,

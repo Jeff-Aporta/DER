@@ -1,9 +1,9 @@
 /**
- * lu/ (plugin de mensajes) — la LÓGICA del hilo: las reglas del mensaje y las operaciones de negocio sobre la
- * fuente de datos que el server cablea. Sin SQL ni HTTP: el server arma la fuente (su controller) y aquí se decide.
+ * fns/mensajes.ts (plugin de mensajes) — la LÓGICA del hilo: las reglas del mensaje y las operaciones de negocio
+ * sobre la fuente de datos que el server cablea. Sin SQL ni HTTP: el server arma la fuente (su controller) y aquí
+ * se decide.
  *
- * `index.ts` es el barrel de la lógica que comparten el cliente y el server; `metricas.ts` es la parte de SOLO
- * server (la columna virtual), y por eso no se exporta desde aquí.
+ * `fns/metricas.ts` es la parte de SOLO server (la columna virtual) y `fns/fuente.ts` el puente con el server.
  *
  * - El índice: `0`, `1`… en el primer nivel; la respuesta a `10` es `10.0`, `10.1`… (la lógica del índice ya vive en
  *   `00-common/social.ts`: aquí no se reimplementa, se usa).
@@ -14,10 +14,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md
  */
-import { NotFoundError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import { NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ContenidoMensaje, VersionMensaje } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 import { compararIndices, indiceHijo, indicePadre, segmentosIndice } from "@Jeff-Aporta/DER/src/03-plugins/00-common/social.ts";
-import { type EditarMensajeInput, type FuenteMensajes, type LlaveMensaje, type Mensaje, type MensajeConRespuestas, type MensajeNodo, type OpcionesPagina, type Pagina, type PaginaMensajes, type PublicarMensajeInput, PAGINA_MAXIMA, PAGINA_POR_DEFECTO } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
+import { PAGINA_MAXIMA, PAGINA_POR_DEFECTO } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
+import type { EditarMensajeInput, FuenteMensajes, LlaveMensaje, Mensaje, MensajeConRespuestas, MensajeNodo, OpcionesPagina, Pagina, PaginaMensajes, PublicarMensajeInput } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
 
 /** Normaliza el contenido: un texto suelto se convierte en la primera versión del historial. */
 export function historialDe(valor: unknown, fhcre: string, adjuntos: string[] = []): ContenidoMensaje {
@@ -132,4 +133,25 @@ export async function retirarMensaje(fuente: FuenteMensajes, tdespacio: string, 
   const actual = await fuente.leer({ tdespacio, iref, imensaje });
   if (!actual) return null;
   return fuente.actualizar({ tdespacio, iref, imensaje }, { bactivo: false });
+}
+
+/** La referencia que pide la ruta (`tdespacio` e `iref`): 400 si falta alguna. */
+export function referenciaDe(query: URLSearchParams): { tdespacio: string; iref: string } {
+  const tdespacio = query.get("tdespacio") ?? "";
+  const iref = query.get("iref") ?? "";
+  if (!tdespacio || !iref) throw new ValidationError("Faltan tdespacio o iref");
+  return { tdespacio, iref };
+}
+
+/** La referencia y el padre de un mensaje (las respuestas de un hilo): 400 si falta alguno. */
+export function referenciaDePadre(query: URLSearchParams): { tdespacio: string; iref: string; padre: string } {
+  const { tdespacio, iref } = referenciaDe(query);
+  const padre = query.get("padre") ?? "";
+  if (!padre) throw new ValidationError("Faltan tdespacio, iref o padre");
+  return { tdespacio, iref, padre };
+}
+
+/** Las opciones de página de la ruta (el tamaño por defecto es el del plugin). */
+export function opcionesDe(query: URLSearchParams): OpcionesPagina {
+  return { page: Number(query.get("page") ?? 1), pageSize: Number(query.get("pageSize") ?? PAGINA_POR_DEFECTO) };
 }

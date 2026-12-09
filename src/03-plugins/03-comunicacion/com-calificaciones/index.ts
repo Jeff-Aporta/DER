@@ -21,10 +21,11 @@ import { administrable, exposed, listar, nonNullable, security } from "@Jeff-Apo
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ZValorCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 import { COLUMNAS_VOTO } from "@Jeff-Aporta/DER/src/03-plugins/00-common/social.ts";
-import { type Calificacion, type CalificarInput, ZCalificar } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/schemas.ts";
+import { ZCalificar } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/schemas.ts";
+import type { Calificacion, CalificarInput } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/lu.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/fns/logica.ts";
 
 /** JSON transversal de calificaciones: la entidad `calificaciones` (CRUD) y el path `calificar`. */
 export const calificacionesPlugin: PluginDef = {

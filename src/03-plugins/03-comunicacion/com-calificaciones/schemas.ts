@@ -11,7 +11,8 @@
  */
 import type { McpPluginDef, RefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ZRefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type ValorCalificacion, ZValorCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
+import { ZValorCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
+import type { ValorCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
 /** Fila de una calificación. */
 export type Calificacion = RefDespacio & { iusuario: string; valor: ValorCalificacion };
