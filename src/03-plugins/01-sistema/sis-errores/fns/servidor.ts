@@ -25,16 +25,15 @@ import { purgarResueltos } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-
 import { registraFallo } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/registro.ts";
 import { controladorErrores } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/tabla.ts";
 import { disparaUmbral, dispararTriggers } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/triggers.ts";
-import { type ColaOperaciones, type CtxTrigger, type ErrorReporte, type ErroresConfig, type EstadoAbuso, type EventoTrigger, type FalloRegistrable, type LineaAvance, AMBITO_ERRORES, CABECERA_HUELLA, CABECERA_TOKEN_REPORTE, COL_ASIGNADO_A, COL_ERROR, COL_ESTADO, COL_FASIGNADO, COL_FHMOD, COL_REPETICIONES, ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, HTTP_MUCHAS_SOLICITUDES, HTTP_NO_AUTORIZADO, HTTP_NO_DISPONIBLE, HTTP_SIN_PERMISO, MAX_BITACORA, MAX_FILAS_COLA, MIN_CODIGO, MS_SEGUNDO, SEGUNDOS_POR_MINUTO, TAREA_MEDIANOCHE, TAREA_PURGA, TIPO_SISTEMA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import type { ColaOperaciones, CtxTrigger, ErrorReporte, ErroresConfig, EstadoAbuso, EventoTrigger, FalloRegistrable, LineaAvance } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import { AMBITO_ERRORES, CABECERA_HUELLA, CABECERA_TOKEN_REPORTE, COL_ASIGNADO_A, COL_ERROR, COL_ESTADO, COL_FASIGNADO, COL_FHMOD, COL_REPETICIONES, ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, HTTP_MUCHAS_SOLICITUDES, HTTP_NO_AUTORIZADO, HTTP_NO_DISPONIBLE, HTTP_SIN_PERMISO, MAX_BITACORA, MAX_FILAS_COLA, MIN_CODIGO, MS_SEGUNDO, SEGUNDOS_POR_MINUTO, TAREA_MEDIANOCHE, TAREA_PURGA, TIPO_SISTEMA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 import type { Veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
 
 /** Los plugins montados (para los hooks de la entidad): el de cada controller. */
 const plugins = new WeakMap<object, ServerPlugin>();
 
 /** La configuración ya validada del plugin. */
-function cfgDe(p: ServerPlugin): ErroresConfig {
-  return p.cfg as ErroresConfig;
-}
+function cfgDe(p: ServerPlugin): ErroresConfig { return p.cfg as ErroresConfig; }
 
 /** Token de un reporte: `<exp>.<firma>`. */
 async function firmaTokenDe(cfg: ErroresConfig, ierror: number): Promise<string> {
@@ -140,9 +139,7 @@ function colaDe(p: ServerPlugin): ColaOperaciones {
 }
 
 /** Los plugins montados: el de cada controller (lo usan los hooks de la entidad). */
-function registraControladores(p: ServerPlugin): void {
-  for (const c of p.list) plugins.set(c, p);
-}
+function registraControladores(p: ServerPlugin): void { for (const c of p.list) plugins.set(c, p); }
 
 /** Un error borrado (resuelto) se lleva sus archivos. */
 export async function hookBorraError(this: ServerController<any>, fila: ErrorReporte): Promise<void> {

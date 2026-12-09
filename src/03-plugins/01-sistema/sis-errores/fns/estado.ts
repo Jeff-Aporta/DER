@@ -6,12 +6,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
-import { ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, MAX_BITACORA, TRANSICIONES, type CambioEstado, type ErrorReporte, type EstadoError, type LineaAvance, type TipoAsignado } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import type { CambioEstado, ErrorReporte, EstadoError, LineaAvance, TipoAsignado } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import { ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, MAX_BITACORA, TRANSICIONES } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 
 /** ¿Se puede pasar de un estado a otro? */
-export function puedeTransitar(desde: EstadoError, hacia: EstadoError): boolean {
-  return (TRANSICIONES[desde] ?? []).includes(hacia);
-}
+export function puedeTransitar(desde: EstadoError, hacia: EstadoError): boolean { return (TRANSICIONES[desde] ?? []).includes(hacia); }
 
 /** La bitácora con una línea más (las más viejas se caen). */
 export function conLinea(fila: ErrorReporte, linea: LineaAvance): LineaAvance[] {

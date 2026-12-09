@@ -12,7 +12,8 @@ import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/serve
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ahora, ctrl, fila, filas, guardar, porPk, sinIndefinidos, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { ambitoDe, empresaDe, normalizaIapp, whereDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/logica.ts";
-import { type App, type AppCambio, type AppCambioCuerpo, type AppInput, type AppsConfig, type ContextoApp, type ListaAppsFiltros, type PurgaOpciones, type PurgaResultado, CAMPO_IAPP, FILAS_LISTA_APPS, FILAS_PURGA, IAPP_POR_DEFECTO, TABLA_APPS, ZAppCambio, ZAppInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import type { App, AppCambio, AppCambioCuerpo, AppInput, AppsConfig, ContextoApp, ListaAppsFiltros, PurgaOpciones, PurgaResultado } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { CAMPO_IAPP, FILAS_LISTA_APPS, FILAS_PURGA, IAPP_POR_DEFECTO, TABLA_APPS, ZAppCambio, ZAppInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
 
 /** Configuracion del plugin (con los defaults puestos). */
 export const cfgDe = (p: ServerPlugin): AppsConfig => (p.cfg ?? {}) as AppsConfig;
@@ -45,9 +46,7 @@ async function iappLibre(p: ServerPlugin, nombre: string): Promise<string> {
 }
 
 /** La `iapp` de los parametros de la ruta (la que viaja en el path). */
-export function iappDe(i: ExtraRouteInput): string {
-  return String(i.params[CAMPO_IAPP] ?? "").trim();
-}
+export function iappDe(i: ExtraRouteInput): string { return String(i.params[CAMPO_IAPP] ?? "").trim(); }
 
 /** Las apps que ve el llamador: la del ambito si la peticion trae uno; si no, las de su empresa; si no, todas. */
 export async function listarApps(p: ServerPlugin, ctx: ServerCtx, request: Request, filtros: ListaAppsFiltros): Promise<App[]> {

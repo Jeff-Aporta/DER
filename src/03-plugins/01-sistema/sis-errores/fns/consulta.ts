@@ -5,7 +5,8 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
-import { CATEGORIAS_CLIENTE, ESTADO_ASIGNADO, ESTADO_RESUELTO, ESTADOS_ERROR, MAX_FILAS_COLA, SEVERIDADES_ERROR, SEVERIDAD_MEDIA, TIPOS_ERROR, TIPO_MANUAL, type ErrorReporte, type FiltrosCola, type ResumenErrores } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import type { ErrorReporte, FiltrosCola, ResumenErrores } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import { CATEGORIAS_CLIENTE, ESTADO_ASIGNADO, ESTADO_RESUELTO, ESTADOS_ERROR, MAX_FILAS_COLA, SEVERIDADES_ERROR, SEVERIDAD_MEDIA, TIPOS_ERROR, TIPO_MANUAL } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 
 /** Los filtros de la cola que salen de la query (`?estado=abierto&tipo=sistema…`). Lo que no vale, se ignora. */
 export function filtrosColaDe(query: URLSearchParams): FiltrosCola {

@@ -22,9 +22,7 @@ import { FILTRO_TODOS, INTERVALO_LATIDO_MS, MAX_BYTES, MAX_POR_MINUTO, PARA_TODO
 import type { AdjuntoSocket, ConfigServidor, Difusion, Socket, WebSocketLike } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/schemas.ts";
 
 /** Monta la sala para el consumidor, con su configuracion (secreto, emisor, sesion y consultas). */
-export function crearSalaWebSocket(cfg: ConfigServidor): SalaWebSocket {
-  return new SalaWebSocket(cfg);
-}
+export function crearSalaWebSocket(cfg: ConfigServidor): SalaWebSocket { return new SalaWebSocket(cfg); }
 
 /** Convierte el WebSocket del transporte (Deno o Workers) en el socket que la sala entiende. */
 export function adaptarWebSocket(ws: WebSocketLike): Socket {

@@ -30,34 +30,22 @@ import { MCP_ACCION_BORRAR, MCP_ACCION_CONSULTAR, MCP_ACCION_CREAR, MCP_ACCION_E
 import { z } from "zod";
 
 /** Un fallo del protocolo MCP (con su codigo HTTP y su codigo JSON-RPC). */
-export function falloMcp(status: number, codigo: number, mensaje: string, datos?: unknown): McpFallo {
-  return { status, codigo, mensaje, ...(datos !== undefined ? { datos } : {}) };
-}
+export function falloMcp(status: number, codigo: number, mensaje: string, datos?: unknown): McpFallo { return { status, codigo, mensaje, ...(datos !== undefined ? { datos } : {}) }; }
 
 /** ¿Es un fallo del protocolo MCP? (para distinguirlo de un error de la app). */
-export function esFalloMcp(x: unknown): x is McpFallo {
-  return typeof x === "object" && x !== null && typeof (x as McpFallo).codigo === "number";
-}
+export function esFalloMcp(x: unknown): x is McpFallo { return typeof x === "object" && x !== null && typeof (x as McpFallo).codigo === "number"; }
 
 /** La respuesta JSON-RPC de resultado. */
-export function respuestaOk(id: string | number | null, result: unknown): McpRespuesta {
-  return { [MCP_CLAVE_JSONRPC]: MCP_VERSION_JSONRPC, id, result };
-}
+export function respuestaOk(id: string | number | null, result: unknown): McpRespuesta { return { [MCP_CLAVE_JSONRPC]: MCP_VERSION_JSONRPC, id, result }; }
 
 /** La respuesta JSON-RPC de error. */
-export function respuestaError(id: string | number | null, codigo: number, mensaje: string, datos?: unknown): McpRespuesta {
-  return { [MCP_CLAVE_JSONRPC]: MCP_VERSION_JSONRPC, id, error: { code: codigo, message: mensaje, ...(datos !== undefined ? { data: datos } : {}) } };
-}
+export function respuestaError(id: string | number | null, codigo: number, mensaje: string, datos?: unknown): McpRespuesta { return { [MCP_CLAVE_JSONRPC]: MCP_VERSION_JSONRPC, id, error: { code: codigo, message: mensaje, ...(datos !== undefined ? { data: datos } : {}) } }; }
 
 /** Un nombre de herramienta MCP solo con letras, digitos, guiones y guiones bajos. */
-function nombreMcp(texto: string): string {
-  return texto.replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
-}
+function nombreMcp(texto: string): string { return texto.replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, ""); }
 
 /** Los nombres de parametro de una ruta (`producto/{iprod}` -> `iprod`). */
-function parametrosDe(ruta: string): string[] {
-  return [...ruta.matchAll(/\{\*?(\w+)\}/g)].map((m) => m[1] ?? "");
-}
+function parametrosDe(ruta: string): string[] { return [...ruta.matchAll(/\{\*?(\w+)\}/g)].map((m) => m[1] ?? ""); }
 
 /** El JSON Schema de un objeto Zod (con los requeridos que se declaran aparte). */
 function jsonDe(props: Record<string, z.ZodType>, requeridos: string[]): McpEsquema {
@@ -416,9 +404,7 @@ export function registroMcp(router: Router, cfg: McpConfig): Map<string, McpPlug
 }
 
 /** La acción CRUD de una herramienta de entidad (`<plural>_<accion>`). */
-function accionDe(nombre: string): string {
-  return nombre.slice(nombre.lastIndexOf("_") + 1);
-}
+function accionDe(nombre: string): string { return nombre.slice(nombre.lastIndexOf("_") + 1); }
 
 /** ¿La herramienta de entidad entra según `acciones`? (`consultar` va con `listar`). */
 function entraAccion(h: McpHerramientaInterna, acciones: string[] | undefined): boolean {

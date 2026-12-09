@@ -12,6 +12,4 @@ import { appsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/
 import type { VerbosApps } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
 
 /** createServer(appsServer, runtime) con los verbos tipados. */
-export function crearApps(runtime: ServerPluginRuntime): ServerPlugin & VerbosApps {
-  return createServer(appsServer, runtime) as ServerPlugin & VerbosApps;
-}
+export function crearApps(runtime: ServerPluginRuntime): ServerPlugin & VerbosApps { return createServer(appsServer, runtime) as ServerPlugin & VerbosApps; }

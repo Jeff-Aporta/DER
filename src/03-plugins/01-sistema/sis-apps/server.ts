@@ -24,7 +24,8 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "
 import { appsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
 import { cambiarApp, cambiarAppCuerpo, crearApp, exigirApp, iappDe, listarApps, purgarApp } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/contexto.ts";
 import { filtrosDeQuery, publicaDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/logica.ts";
-import { type App, type AppPublica, type VerbosApps, MCP_APPS, NOMBRE_PLUGIN, PERMISO_ADMINISTRAR, ZAppsConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import type { App, AppPublica, VerbosApps } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { MCP_APPS, NOMBRE_PLUGIN, PERMISO_ADMINISTRAR, ZAppsConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
 

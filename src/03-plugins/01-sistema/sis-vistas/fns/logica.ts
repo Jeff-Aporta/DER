@@ -23,9 +23,7 @@ const cachePlantillas = new Map<string, string>();
 const cachePaginas = new Map<string, PaginaRemota>();
 
 /** Escapa un valor para HTML (texto y atributos entre comillas): nunca inyecta etiquetas ni cierra el atributo. */
-export function escaparHtml(valor: ValorTemplate): string {
-  return String(valor).replace(/[&<>"'`]/g, (c) => ESCAPES[c] ?? c);
-}
+export function escaparHtml(valor: ValorTemplate): string { return String(valor).replace(/[&<>"'`]/g, (c) => ESCAPES[c] ?? c); }
 
 /**
  * La URL efectiva de una plantilla: con `sha`, la ref de jsdelivr se cambia por el SHA (o se añade si no la hay) y un
@@ -83,9 +81,7 @@ function variableFaltante(variables: string[]): VariableFaltanteError {
 }
 
 /** Guarda de tipo: ¿es el error de variable faltante de `renderTemplate`? */
-export function esVariableFaltante(e: unknown): e is VariableFaltanteError {
-  return e instanceof Error && "codigo" in e && e.codigo === VISTA_CODIGO_VARIABLE_FALTA;
-}
+export function esVariableFaltante(e: unknown): e is VariableFaltanteError { return e instanceof Error && "codigo" in e && e.codigo === VISTA_CODIGO_VARIABLE_FALTA; }
 
 /**
  * Sustituye `{{nombre}}` (en texto y en atributos) por su valor escapado para HTML. Todas las variables que pide la
@@ -101,9 +97,7 @@ export function renderTemplate(html: string, vars: VarsTemplate): string {
  * Sustituye en una página remota las variables que se le dan (escapadas) y deja intactas las demás: así el HTML de error
  * o de login puede llevar `{{status}}` o `{{mensaje}}` sin que falte ninguna.
  */
-export function renderPagina(html: string, vars: VarsTemplate): string {
-  return html.replace(VARIABLE, (m: string, nombre: string) => Object.hasOwn(vars, nombre) ? escaparHtml(vars[nombre] ?? "") : m);
-}
+export function renderPagina(html: string, vars: VarsTemplate): string { return html.replace(VARIABLE, (m: string, nombre: string) => Object.hasOwn(vars, nombre) ? escaparHtml(vars[nombre] ?? "") : m); }
 
 /**
  * Trae el HTML de una página remota (el HTML de error o el de login que declara el consumidor en `cfg`). Con caché

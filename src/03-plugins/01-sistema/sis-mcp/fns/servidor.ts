@@ -21,14 +21,10 @@ import type { McpConfig, McpPeticion, McpRespuesta } from "@Jeff-Aporta/DER/src/
 import { MCP_CABECERA_AUTENTICACION, MCP_CABECERA_CONTENIDO, MCP_CABECERA_ORIGEN, MCP_CABECERA_WWW, MCP_CLAVE_CFG_RUTA, CODIGO_AUTOR, CODIGO_INTERNO, MCP_MIME_JSON, MCP_PREFIJO_RUTA, MCP_RUTA, MCP_RUTA_OAUTH, VERSIONES_MCP } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
 
 /** La configuracion efectiva del plugin (la del consumidor, ya validada con Zod). */
-export function configDe(p: ServerPlugin): McpConfig {
-  return (p.cfg ?? {}) as McpConfig;
-}
+export function configDe(p: ServerPlugin): McpConfig { return (p.cfg ?? {}) as McpConfig; }
 
 /** Las versiones del protocolo que acepta el servidor (las del consumidor, o las de fabrica). */
-function versionesDe(cfg: McpConfig): string[] {
-  return cfg.versiones?.length ? cfg.versiones : [...VERSIONES_MCP];
-}
+function versionesDe(cfg: McpConfig): string[] { return cfg.versiones?.length ? cfg.versiones : [...VERSIONES_MCP]; }
 
 /** La respuesta JSON-RPC (con su codigo HTTP y sus cabeceras). */
 function jsonRpc(cuerpo: McpRespuesta, status = 200, cabeceras?: Record<string, string>): Response {

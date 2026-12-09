@@ -24,7 +24,8 @@ import { administrable, autoincrement, exposed, nonNullable, pk, pks, security }
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { COLUMNAS_AUDITORIA } from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
 import { conToken } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/contexto.ts";
-import { type AdjuntoResultado, type AsignarErrorInput, type AvanceInput, type DetalleError, type ErrorReporte, type FiltrosCola, type LlaveDelDia, type ReporteCreado, type ReportarInput, type ResumenErrores, type SeguimientoError, type TomarInput, type TomarLoteInput, ZAsignarInput, ZAvanceInput, ZReportarInput, ZTomarInput, ZTomarLoteInput, ESTADO_ABIERTO, TIPO_MANUAL } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import type { AdjuntoResultado, AsignarErrorInput, AvanceInput, DetalleError, ErrorReporte, FiltrosCola, LlaveDelDia, ReporteCreado, ReportarInput, ResumenErrores, SeguimientoError, TomarInput, TomarLoteInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import { ZAsignarInput, ZAvanceInput, ZReportarInput, ZTomarInput, ZTomarLoteInput, ESTADO_ABIERTO, TIPO_MANUAL } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/contexto.ts";

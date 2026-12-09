@@ -9,12 +9,11 @@
  */
 import { NotFoundError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ControladorServidor } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
-import { type ControladorErrores, type ErrorReporte, ESTADO_RESUELTO } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import type { ControladorErrores, ErrorReporte } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import { ESTADO_RESUELTO } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 
 /** La fila del motor como la ve la lógica (el POJO ya serializado). */
-function deFila(f: Record<string, unknown>): ErrorReporte {
-  return f as ErrorReporte;
-}
+function deFila(f: Record<string, unknown>): ErrorReporte { return f as ErrorReporte; }
 
 /** El controller de la tabla de errores a partir del del servidor: filas tipadas (la lógica no ve POJOs). */
 export function controladorErrores(c: ControladorServidor): ControladorErrores {

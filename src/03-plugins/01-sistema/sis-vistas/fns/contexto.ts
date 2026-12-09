@@ -17,14 +17,10 @@ import { CLAVE_VISTAS, VISTA_CACHE_NO_STORE, VISTA_CABECERA_LOCATION, VISTA_HTTP
 import { esVariableFaltante, htmlDeError, htmlDeLogin, renderizarVista, resolverAcceso } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/fns/logica.ts";
 
 /** La configuración validada del plugin. */
-export function configDe(p: ServerPlugin): VistasConfig {
-  return ZVistasConfig.parse(p.cfg ?? {});
-}
+export function configDe(p: ServerPlugin): VistasConfig { return ZVistasConfig.parse(p.cfg ?? {}); }
 
 /** Los servicios validados del plugin (vistas iniciales, enriquecedor y fetch). */
-function serviciosDe(p: ServerPlugin): VistasServicios {
-  return ZVistasServicios.parse(p.services ?? {});
-}
+function serviciosDe(p: ServerPlugin): VistasServicios { return ZVistasServicios.parse(p.services ?? {}); }
 
 /** El mapa de vistas registradas (lo crea `setup`). */
 function vistasDe(p: ServerPlugin): Map<string, VistaDef> {
@@ -46,14 +42,10 @@ export async function sesionDe(p: ServerPlugin, ctx: ServerCtx): Promise<Session
 }
 
 /** Una respuesta HTML con su status (las protegidas no se cachean en intermediarios). */
-function respuestaHtml(status: number, cuerpo: string): Response {
-  return new Response(cuerpo, { status, headers: { "content-type": VISTA_TIPO_HTML, "cache-control": VISTA_CACHE_NO_STORE } });
-}
+function respuestaHtml(status: number, cuerpo: string): Response { return new Response(cuerpo, { status, headers: { "content-type": VISTA_TIPO_HTML, "cache-control": VISTA_CACHE_NO_STORE } }); }
 
 /** Una respuesta mínima SIN HTML (cuando el consumidor no declara la URL de su página de error o de login). */
-function respuestaMinima(status: number, mensaje: string): Response {
-  return new Response(`${status} ${mensaje}`, { status, headers: { "content-type": VISTA_TIPO_TEXTO, "cache-control": VISTA_CACHE_NO_STORE } });
-}
+function respuestaMinima(status: number, mensaje: string): Response { return new Response(`${status} ${mensaje}`, { status, headers: { "content-type": VISTA_TIPO_TEXTO, "cache-control": VISTA_CACHE_NO_STORE } }); }
 
 /** La respuesta del login: el HTML que trae `cfg.loginHtml` o, si no lo hay, una respuesta mínima sin HTML. */
 async function respuestaLogin(cfg: VistasConfig, servicios: VistasServicios): Promise<Response> {
@@ -107,9 +99,7 @@ export function registrarVista(p: ServerPlugin, vista: VistaDef): void {
 }
 
 /** Los nombres de las vistas registradas. */
-export function nombresDeVistas(p: ServerPlugin): string[] {
-  return [...vistasDe(p).keys()];
-}
+export function nombresDeVistas(p: ServerPlugin): string[] { return [...vistasDe(p).keys()]; }
 
 /** Registra las vistas iniciales que declara la app en `services.vistas`. */
 export function registrarVistasIniciales(p: ServerPlugin): void {

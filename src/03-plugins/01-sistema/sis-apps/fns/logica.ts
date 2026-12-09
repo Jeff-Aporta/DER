@@ -9,14 +9,13 @@
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type App, type AppPublica, type ContextoApp, type ListaAppsFiltros, CABECERA_APP, CABECERA_EMPRESA, CAMPO_IAPP, CAMPO_IEMPRESA, CAMPO_MODO, CAMPO_NOMBRE, CLAVE_ALTERNATIVA, FILTRO_BUSQUEDA, FILTRO_IEMPRESA, FILTRO_MODO, LONGITUD_IAPP, LONGITUD_IEMPRESA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import type { App, AppPublica, ContextoApp, ListaAppsFiltros } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { CABECERA_APP, CABECERA_EMPRESA, CAMPO_IAPP, CAMPO_IEMPRESA, CAMPO_MODO, CAMPO_NOMBRE, CLAVE_ALTERNATIVA, FILTRO_BUSQUEDA, FILTRO_IEMPRESA, FILTRO_MODO, LONGITUD_IAPP, LONGITUD_IEMPRESA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
 
 /**
  * El `iapp` normalizado: minusculas, sin espacios y solo `[a-z0-9._-]` ("Rio Go 24" y "rio go 24" son la misma app).
  */
-export function normalizaIapp(v: string): string {
-  return v.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9._-]/g, "").slice(0, LONGITUD_IAPP);
-}
+export function normalizaIapp(v: string): string { return v.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9._-]/g, "").slice(0, LONGITUD_IAPP); }
 
 /** Quita las claves vacias (una query `?x=undefined` romperia el filtro) y vuelve texto el resto. */
 export function limpio(q: object | undefined): Record<string, string> | undefined {
@@ -45,9 +44,7 @@ export function ambitoApp(ctx: ContextoApp, cabecera = CABECERA_APP): string {
 }
 
 /** La vista publica de la app: lo unico que el front puede ver (nada de datos internos). */
-export function publicaDe(app: App): AppPublica {
-  return { nombre: app.nombre, modo: app.modo, marca: app.marca ?? null, servidor: app.servidor ?? null, contacto_wa: app.contacto_wa ?? null };
-}
+export function publicaDe(app: App): AppPublica { return { nombre: app.nombre, modo: app.modo, marca: app.marca ?? null, servidor: app.servidor ?? null, contacto_wa: app.contacto_wa ?? null }; }
 
 /** La empresa de la sesion (claim `iempresa`) o de la cabecera `X-Empresa` (el consumidor decide como validarla). */
 export function empresaDe(session: SessionInfo | null, request: Request): string {

@@ -12,22 +12,17 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import { firmarHmac, timingSafeEqual } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
-import { type ErroresConfig, type EstadoAbuso, type EstadosAbuso, type LlaveDelDia, type RechazoAnonimo, LARGO_LLAVE, MAX_ACTOR, MS_DIA, MS_HORA, MS_MINUTO, MS_SEGUNDO, MS_SEMANA, SEGUNDOS_POR_MINUTO } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import type { ErroresConfig, EstadoAbuso, EstadosAbuso, LlaveDelDia, RechazoAnonimo } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import { LARGO_LLAVE, MAX_ACTOR, MS_DIA, MS_HORA, MS_MINUTO, MS_SEGUNDO, MS_SEMANA, SEGUNDOS_POR_MINUTO } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 
 /** El día (UTC) de un momento: `yyyy-mm-dd`. */
-function diaUtc(ms: number): string {
-  return new Date(ms).toISOString().slice(0, 10);
-}
+function diaUtc(ms: number): string { return new Date(ms).toISOString().slice(0, 10); }
 
 /** La llave pública de un día (`yyyy-mm-dd` UTC): HMAC del día con el secreto del plugin, recortada. */
-export async function llaveDe(secret: string, dia: string): Promise<string> {
-  return (await firmarHmac(secret, `llave-publica:${dia}`)).slice(0, LARGO_LLAVE);
-}
+export async function llaveDe(secret: string, dia: string): Promise<string> { return (await firmarHmac(secret, `llave-publica:${dia}`)).slice(0, LARGO_LLAVE); }
 
 /** Las llaves válidas en un momento: la de hoy y la de ayer (la gracia pasada la medianoche). */
-export async function llavesDe(secret: string, ahora: number): Promise<string[]> {
-  return [await llaveDe(secret, diaUtc(ahora)), await llaveDe(secret, diaUtc(ahora - MS_DIA))];
-}
+export async function llavesDe(secret: string, ahora: number): Promise<string[]> { return [await llaveDe(secret, diaUtc(ahora)), await llaveDe(secret, diaUtc(ahora - MS_DIA))]; }
 
 /** La llave de hoy con su día y cuándo vence (medianoche UTC). */
 export async function llaveDelDiaDe(secret: string, ahora: number): Promise<LlaveDelDia> {
@@ -47,9 +42,7 @@ export function llaveValida(llave: string | undefined, llaves: string[]): boolea
 }
 
 /** Un estado de abuso nuevo (marcas, infracciones y bloqueos vacíos). */
-function estadoNuevo(): EstadoAbuso {
-  return { marcas: [], infracciones: [], bloqueos: [], hasta: 0 };
-}
+function estadoNuevo(): EstadoAbuso { return { marcas: [], infracciones: [], bloqueos: [], hasta: 0 }; }
 
 /** Las claves que cuentan: la IP y la huella del equipo (`x-huella`). */
 export function clavesDe(ip: string | null, huella: string | null): string[] {

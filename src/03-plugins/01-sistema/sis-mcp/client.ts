@@ -21,9 +21,7 @@ import { MCP_ACEPTE, MCP_CABECERA_METODO, MCP_CABECERA_NOMBRE, MCP_CABECERA_VERS
 let contador = 0;
 
 /** La ruta del endpoint MCP (la que pidio el consumidor o la de fabrica). */
-function rutaDe(cli: ClientPlugin): string {
-  return String(cli.cfg?.[MCP_CLAVE_CFG_RUTA] ?? MCP_RUTA).replace(/^\/+/, "");
-}
+function rutaDe(cli: ClientPlugin): string { return String(cli.cfg?.[MCP_CLAVE_CFG_RUTA] ?? MCP_RUTA).replace(/^\/+/, ""); }
 
 /** El cuerpo JSON-RPC de la peticion (con su `id`, su metodo y sus parametros). */
 function cuerpoDe(metodo: string, params?: Record<string, unknown>): McpPeticion {

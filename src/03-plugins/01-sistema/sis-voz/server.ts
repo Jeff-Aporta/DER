@@ -23,7 +23,8 @@ import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { vozPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/index.ts";
 import { configDe, configurar, rutaConfig, rutaGuardarConfig, rutaSintetizar, rutaVoces, sintetizar, voces } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/fns/contexto.ts";
-import { type VozApp, MCP_VOZ, ZVozConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
+import type { VozApp } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
+import { MCP_VOZ, ZVozConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/index.ts";
 

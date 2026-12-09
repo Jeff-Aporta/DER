@@ -16,7 +16,8 @@ import { sql } from "kysely";
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { sanea } from "@Jeff-Aporta/DER/src/00-common/saneo.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { type ArchivoPublico, MEGA } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
+import type { ArchivoPublico } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
+import { MEGA } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
 import { leerBinario } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/server.ts";
 import { selloAlta, selloCambio } from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
 import type { ProveedorLlm } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
@@ -27,17 +28,14 @@ import { filtrosColaDe, resumenErroresDe, whereColaDe } from "@Jeff-Aporta/DER/s
 import { cambioApertura, cambioAsignacion, cambioAvance, cambioResolucion, conLinea } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/estado.ts";
 import { registraReporte } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/registro.ts";
 import { exigeFila } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/tabla.ts";
-import { type AdjuntoResultado, type DatosReporte, type DetalleError, type ErrorReporte, type ErroresConfig, type EnlacesErrores, type LineaAvance, type ReporteCreado, type ResumenErrores, type SeguimientoError, AMBITO_ERRORES, ASIGNADO_AGENTE, CABECERA_CONTENT_LENGTH, CABECERA_NOMBRE_ARCHIVO, CABECERA_TOKEN_REPORTE, COL_ASIGNADO_A, COL_ASIGNADO_TIPO, COL_ERROR, COL_ESTADO, COL_FASIGNADO, COL_FHMOD, COL_HTML, ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, HTTP_CONFLICTO, HTTP_NO_DISPONIBLE, HTTP_SIN_PERMISO, HTTP_TAMANO, KB, LIMITE_TOMA_LOTE, MARGEN_ADJUNTO_KB, MAX_FILAS_COLA, MS_MINUTO, PARAM_TODOS, PROPIETARIO_USUARIO, TIPO_MANUAL, TIPO_SISTEMA, ZAsignarInput, ZAvanceInput, ZReportarInput, ZTomarInput, ZTomarLoteInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import type { AdjuntoResultado, DatosReporte, DetalleError, ErrorReporte, ErroresConfig, EnlacesErrores, LineaAvance, ReporteCreado, ResumenErrores, SeguimientoError } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import { AMBITO_ERRORES, ASIGNADO_AGENTE, CABECERA_CONTENT_LENGTH, CABECERA_NOMBRE_ARCHIVO, CABECERA_TOKEN_REPORTE, COL_ASIGNADO_A, COL_ASIGNADO_TIPO, COL_ERROR, COL_ESTADO, COL_FASIGNADO, COL_FHMOD, COL_HTML, ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, HTTP_CONFLICTO, HTTP_NO_DISPONIBLE, HTTP_SIN_PERMISO, HTTP_TAMANO, KB, LIMITE_TOMA_LOTE, MARGEN_ADJUNTO_KB, MAX_FILAS_COLA, MS_MINUTO, PARAM_TODOS, PROPIETARIO_USUARIO, TIPO_MANUAL, TIPO_SISTEMA, ZAsignarInput, ZAvanceInput, ZReportarInput, ZTomarInput, ZTomarLoteInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 
 /** La configuración ya validada del plugin. */
-function cfgDe(p: ServerPlugin): ErroresConfig {
-  return p.cfg as ErroresConfig;
-}
+function cfgDe(p: ServerPlugin): ErroresConfig { return p.cfg as ErroresConfig; }
 
 /** El número del error de la ruta (el `ierror` de los params). */
-function ierrorDe(i: ExtraRouteInput): number {
-  return Number(i.params[COL_ERROR]);
-}
+function ierrorDe(i: ExtraRouteInput): number { return Number(i.params[COL_ERROR]); }
 
 /** La fila del error o 404. */
 async function filaDe(p: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte> {

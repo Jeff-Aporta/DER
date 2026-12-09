@@ -19,7 +19,8 @@
  */
 import { listar, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type App, type AppCambio, type AppInput, type AppPublica, type ListaAppsFiltros, NOMBRE_PLUGIN, PERMISO_ADMINISTRAR, PLURAL_APPS, SINGULAR_APP, TABLA_SIS_APPS, ZAppCambio, ZAppCambioCuerpo, ZAppInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import type { App, AppCambio, AppInput, AppPublica, ListaAppsFiltros } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { NOMBRE_PLUGIN, PERMISO_ADMINISTRAR, PLURAL_APPS, SINGULAR_APP, TABLA_SIS_APPS, ZAppCambio, ZAppCambioCuerpo, ZAppInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
 import { limpio } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/logica.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";

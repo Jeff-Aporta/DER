@@ -99,9 +99,7 @@ function tomaPrompt(cfg: McpConfig, peticion: McpPeticion): unknown {
 }
 
 /** Los metodos que NO exigen sesion: el apretón de manos (el cliente negocia antes de tener credencial). */
-export function esPublico(metodo: string): boolean {
-  return MCP_METODOS_PUBLICOS.includes(metodo);
-}
+export function esPublico(metodo: string): boolean { return MCP_METODOS_PUBLICOS.includes(metodo); }
 
 /** Despacha el metodo MCP (la tabla de metodos del protocolo). */
 export async function despacha(plugin: ServerPlugin, peticion: McpPeticion, ctx: ServerCtx, sesion: SessionInfo | null, cfg: McpConfig, soloPlugin: string | null, versiones: string[]): Promise<unknown> {

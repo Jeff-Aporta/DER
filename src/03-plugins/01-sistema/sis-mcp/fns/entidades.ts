@@ -39,9 +39,7 @@ function columnaDe(c: McpColumna): ColumnDef {
 }
 
 /** La relacion del schema de DER que pide el modelo. */
-function relacionDe(r: McpRelacion): RelationDef {
-  return { kind: r.kind, target: r.target, on: r.on };
-}
+function relacionDe(r: McpRelacion): RelationDef { return { kind: r.kind, target: r.target, on: r.on }; }
 
 /** La definicion de la entidad que pide el modelo, ya con el schema de DER. */
 function defDe(e: McpEntidad): Omit<EntityDef<PojoOf<Schema>>, "schema" | "pojo"> & { schema: Schema } {

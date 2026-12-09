@@ -12,7 +12,8 @@
 import { sanea } from "@Jeff-Aporta/DER/src/00-common/saneo.ts";
 import type { ClientFail, ClientPlugin } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { BaseCtx } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type EnlacesErrores, type ErrorReporte, type FalloRegistrable, type LineaAvance, type ReporteCliente, CATEGORIA_UI, HTTP_SERVIDOR, MAX_LINEA_STACK, MAX_MENSAJE_NORMALIZADO, MAX_REPORTES_POR_MINUTO, LARGO_HUELLA, MAX_TITULO, MS_MINUTO, ORIGEN_CLIENT, ORIGEN_SERVER, SEVERIDAD_ALTA, SEVERIDAD_MEDIA, TIPO_CLIENTE, TIPO_SISTEMA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import type { EnlacesErrores, ErrorReporte, FalloRegistrable, LineaAvance, ReporteCliente } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import { CATEGORIA_UI, HTTP_SERVIDOR, MAX_LINEA_STACK, MAX_MENSAJE_NORMALIZADO, MAX_REPORTES_POR_MINUTO, LARGO_HUELLA, MAX_TITULO, MS_MINUTO, ORIGEN_CLIENT, ORIGEN_SERVER, SEVERIDAD_ALTA, SEVERIDAD_MEDIA, TIPO_CLIENTE, TIPO_SISTEMA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 
 /** Una variable del entorno (Deno o Node); sin permiso de entorno, `null`. */
 function entornoGet(nombre: string): string | undefined {
@@ -60,9 +61,7 @@ export function usuarioDe(token: string | null | undefined): string | null {
 }
 
 /** El mensaje normalizado (para comparar fallos): sin espacios de más y recortado. */
-function mensajeNormalizado(mensaje: string): string {
-  return mensaje.trim().replace(/\s+/g, " ").slice(0, MAX_MENSAJE_NORMALIZADO);
-}
+function mensajeNormalizado(mensaje: string): string { return mensaje.trim().replace(/\s+/g, " ").slice(0, MAX_MENSAJE_NORMALIZADO); }
 
 /** La primera línea del stack que es de la app (no de `node_modules` ni del runtime). */
 function lineaPropia(stack: string | undefined): string {
@@ -83,9 +82,7 @@ export async function huellaDeError(controller: string, mensaje: string, stack?:
 }
 
 /** Título por defecto: el comienzo de la descripción o la ruta. */
-export function tituloDe(titulo: string | undefined, descripcion: string, ruta: string | undefined): string {
-  return (titulo ?? (descripcion.trim().split("\n")[0] || `Reporte en ${ruta ?? "la app"}`)).slice(0, MAX_TITULO);
-}
+export function tituloDe(titulo: string | undefined, descripcion: string, ruta: string | undefined): string { return (titulo ?? (descripcion.trim().split("\n")[0] || `Reporte en ${ruta ?? "la app"}`)).slice(0, MAX_TITULO); }
 
 /** El contexto MÁXIMO y SANEADO de un fallo: lo que se guarda en `contexto` (nunca secretos). */
 export function contextoFallo(fallo: FalloRegistrable): Record<string, unknown> {

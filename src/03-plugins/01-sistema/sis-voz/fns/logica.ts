@@ -6,7 +6,8 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md
  */
-import { type FilaVoz, type VozApp, PREFIJO_ARCHIVO_VOZ, SUFIJO_ARCHIVO_VOZ } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
+import type { FilaVoz, VozApp } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
+import { PREFIJO_ARCHIVO_VOZ, SUFIJO_ARCHIVO_VOZ } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
 
 /** De la fila a la configuración tipada (con lo de por defecto si no se reconoce). */
 export function aConfig(fila: FilaVoz | undefined, porDefecto: VozApp): VozApp {
@@ -34,6 +35,4 @@ export function fusionaVoz(previa: VozApp, cambios: Partial<VozApp>): VozApp {
 }
 
 /** El nombre del archivo del audio de una app (lo que se guarda en el almacen del consumidor). */
-export function nombreAudio(iapp: string): string {
-  return PREFIJO_ARCHIVO_VOZ + iapp + SUFIJO_ARCHIVO_VOZ;
-}
+export function nombreAudio(iapp: string): string { return PREFIJO_ARCHIVO_VOZ + iapp + SUFIJO_ARCHIVO_VOZ; }
