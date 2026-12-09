@@ -55,6 +55,15 @@ await archivos.olvidarDe("errores", [17]);   // borra filas y objetos
 await cliente.controllers.archivos.query({ where: { origin: "errores", idorigin: "17" } });
 ```
 
+## Estructura
+
+- `index.ts`: el JSON transversal (las entidades `carpetas` y `archivos`, sus rutas) y el alias `archivosPlugin`.
+- `schemas.ts`: los tipos, los Zod y las constantes (`MEGA`, `TTL_URL_DEFECTO`, `MAX_MB_DEFECTO`,
+  `EXTENSIONES_BLOQUEADAS`, `MIMES_BLOQUEADOS`, `MIME_GENERICO`, `NOMBRE_GENERAL`, `PREFIJO_GENERAL`).
+- `fns/`: el catálogo de funciones — `fns/logica.ts` (qué se acepta, la clave del objeto, la ruta de la carpeta y la URL
+  firmada), `fns/servidor.ts` (el almacén, los hooks y las rutas) y `fns/cliente.ts` (la subida del binario).
+- `server.ts`: sólo el cableado (los handlers, los hooks y los verbos) y el MCP del plugin.
+
 ## Rutas
 
 | Ruta | Qué hace |

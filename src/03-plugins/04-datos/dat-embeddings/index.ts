@@ -26,14 +26,12 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
-import { autoincrement, exposed, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { autoincrement, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type ActualizarPerfilInput, type AlimentarInput, type AlimentarResultado, type BuscarInput, type BusquedaResultado, type EmbeberInput, type EmbeberResultado, type Estadisticas, type ExplicacionReglas, type InformePurga, type PerfilResultado, type PurgarInput, type SimilaresResultado, type SimilaresUsuariosInput, ZActualizarPerfilInput, ZAlimentarInput, ZBuscarInput, ZEmbeberInput, ZPurgarInput, ZSimilaresUsuariosInput } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
+import type { ActualizarPerfilInput, AlimentarInput, AlimentarResultado, BuscarInput, BusquedaResultado, EmbeberInput, EmbeberResultado, Estadisticas, ExplicacionReglas, InformePurga, PerfilResultado, PurgarInput, SimilaresResultado, SimilaresUsuariosInput } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
+import { PUERTA_EMBEDDINGS, ZActualizarPerfilInput, ZAlimentarInput, ZBuscarInput, ZEmbeberInput, ZPurgarInput, ZSimilaresUsuariosInput } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
-
-/** La puerta de las entidades de embeddings: se publican, pero solo de lectura (el CRUD no las escribe). */
-const base = { exposed, administrable: false, security } as const;
 
 /** JSON transversal de embeddings: cuatro entidades de solo lectura y los paths de operación. */
 export const embeddings: PluginDef = {
@@ -46,7 +44,7 @@ export const embeddings: PluginDef = {
       singular: "@singular/entrada",
       plural: "@plural/entradas",
       table: "dat_embeddings_cache",
-      ...base,
+      ...PUERTA_EMBEDDINGS,
       schema: {
         columns: {
           icache: { type: "int", pk, autoincrement },
@@ -71,7 +69,7 @@ export const embeddings: PluginDef = {
       singular: "@singular/proyeccion",
       plural: "@plural/proyecciones",
       table: "dat_embeddings_proyecciones",
-      ...base,
+      ...PUERTA_EMBEDDINGS,
       schema: {
         columns: {
           iproyeccion: { type: "string", pk, length: 40 },
@@ -92,7 +90,7 @@ export const embeddings: PluginDef = {
       singular: "@singular/contador",
       plural: "@plural/contadores",
       table: "dat_embeddings_contadores",
-      ...base,
+      ...PUERTA_EMBEDDINGS,
       schema: {
         columns: {
           modelo: { type: "string", pk, length: 120 },
@@ -112,7 +110,7 @@ export const embeddings: PluginDef = {
       singular: "@singular/cursor",
       plural: "@plural/cursores",
       table: "dat_embeddings_cursores",
-      ...base,
+      ...PUERTA_EMBEDDINGS,
       schema: { columns: { entidad: { type: "string", pk, length: 120 }, cursor: { type: "string", length: 200 }, factualizado: { type: "datetime", nonNullable } } },
       security,
     },
@@ -121,7 +119,7 @@ export const embeddings: PluginDef = {
       singular: "@singular/usuario",
       plural: "@plural/usuarios",
       table: "dat_embeddings_usuarios",
-      ...base,
+      ...PUERTA_EMBEDDINGS,
       schema: { columns: { iusuario: { type: "string", pk, length: 120 }, vector: { type: "text" }, dims: { type: "int", nonNullable, default: 0 }, modelo: { type: "string", length: 120 }, preferencias: { type: "json" }, fhactualizado: { type: "datetime" }, fhinteraccion: { type: "datetime" } } },
       security,
     },

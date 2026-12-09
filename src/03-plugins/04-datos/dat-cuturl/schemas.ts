@@ -15,13 +15,32 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cuturl.md
  */
 import { z } from "zod";
+import { security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Los dígitos de la base 62 (sensible a mayúsculas: `a` no es `A`). */
 export const DIGITOS_BASE62 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
+/** El estado de un enlace que sirve (el de fábrica). */
+export const ESTADO_ACTIVO = "activo";
+
+/** El estado de un enlace que ya no sirve porque se anuló. */
+export const ESTADO_ANULADO = "anulado";
+
+/** El estado de un enlace de UN SOLO USO que ya se consumió. */
+export const ESTADO_USADO = "usado";
+
+/** El estado de un enlace que ya no sirve porque venció. */
+export const ESTADO_VENCIDO = "vencido";
+
 /** Los estados de un enlace corto (`usado`: el de un solo uso, ya consumido). */
-export const ESTADOS_URL = ["activo", "anulado", "usado"] as const;
+export const ESTADOS_URL = [ESTADO_ACTIVO, ESTADO_ANULADO, ESTADO_USADO] as const;
+
+/** El tipo de enlace por defecto (el de los links de pago). */
+export const TIPO_PAGO = "pago";
+
+/** El largo mínimo del código público del enlace (relleno de ceros a la izquierda). */
+export const LARGO_MINIMO_CODIGO = 6;
 
 /** El prefijo del fragmento público del enlace (`#u-<tipo>-<codigo>`). */
 export const PREFIJO_FRAGMENTO = "u-";
@@ -52,15 +71,21 @@ export type FilaUrl = Record<string, unknown>;
 
 /**
  * Lo que la lógica del plugin necesita del controller de enlaces (el server se lo pasa). Es un contrato propio: así
- * `lu.ts` no depende del servidor y la misma lógica sirve para cualquier motor.
+ * `fns/logica.ts` no depende del servidor y la misma lógica sirve para cualquier motor.
  */
 export type ControladorCuturl = { get(pk: Record<string, unknown>): Promise<FilaUrl | null>; post(fila: Record<string, unknown>): Promise<FilaUrl>; put(fila: Record<string, unknown>): Promise<FilaUrl>; delete(pk: Record<string, unknown>): Promise<void>; query(consulta: Record<string, unknown>): Promise<FilaUrl[]> };
 
+/** La puerta de la entidad de enlaces: no se publica por CRUD (el plugin la sirve por sus rutas). */
+export const PUERTA_URLS = { exposed: false, administrable: false, security } as const;
+
+/** La cabecera con la que el plugin contesta los errores en JSON. */
+export const CONTENT_TYPE_JSON_CUTURL = "application/json";
+
 /** Zod de la configuración del plugin. */
-export const ZUrlConfig = z.strictObject({ basePublica: z.string().trim().max(300).optional(), largoMinimo: z.number().int().min(1).max(16).default(6) });
+export const ZUrlConfig = z.strictObject({ basePublica: z.string().trim().max(300).optional(), largoMinimo: z.number().int().min(1).max(16).default(LARGO_MINIMO_CODIGO) });
 
 /** Zod del alta de un enlace corto. */
-export const ZCrearUrl = z.strictObject({ destino: z.string().trim().min(1).max(2000), tipo: z.string().trim().min(1).max(40).default("pago"), iempresa: z.string().trim().max(40).nullish(), origin: z.string().trim().max(80).nullish(), idorigin: z.string().trim().max(120).nullish(), expira: z.string().trim().max(40).nullish(), unSoloUso: z.boolean().default(false), ttlMinutos: z.number().int().min(1).max(10080).optional() });
+export const ZCrearUrl = z.strictObject({ destino: z.string().trim().min(1).max(2000), tipo: z.string().trim().min(1).max(40).default(TIPO_PAGO), iempresa: z.string().trim().max(40).nullish(), origin: z.string().trim().max(80).nullish(), idorigin: z.string().trim().max(120).nullish(), expira: z.string().trim().max(40).nullish(), unSoloUso: z.boolean().default(false), ttlMinutos: z.number().int().min(1).max(10080).optional() });
 
 /** Zod de la anulación en bloque: todos los del origen menos el que se conserva. */
 export const ZAnularVarios = z.strictObject({ origin: z.string().trim().min(1).max(80), idorigin: z.string().trim().min(1).max(120), conservar: z.string().trim().min(1).max(24).nullish(), iempresa: z.string().trim().max(40).nullish() });

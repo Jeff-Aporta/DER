@@ -61,9 +61,13 @@ const { codigo, url } = await urls.crear({ destino: "https://wompi.co/l/pago/123
 ## Estructura
 
 - `index.ts`: el JSON transversal (la entidad `urls`, sus rutas y su MCP), el alias `cuturlPlugin`.
-- `schemas.ts`: los tipos, los Zod y las constantes (`DIGITOS_BASE62`, `ESTADOS_URL`, `PREFIJO_FRAGMENTO`).
-- `lu.ts`: la lógica (el código en base 62, el fragmento público, el alta, la resolución y la anulación).
-- `server.ts`: sólo el cableado (los handlers de las rutas y los verbos).
+- `schemas.ts`: los tipos, los Zod y las constantes (`DIGITOS_BASE62`, `ESTADOS_URL`, `ESTADO_ACTIVO`,
+  `ESTADO_ANULADO`, `ESTADO_USADO`, `ESTADO_VENCIDO`, `PREFIJO_FRAGMENTO`, `TIPO_PAGO`, `LARGO_MINIMO_CODIGO`,
+  `PUERTA_URLS`).
+- `fns/`: el catálogo de funciones — `fns/logica.ts` (el código en base 62, el fragmento público, el alta, la resolución
+  y la anulación), `fns/servidor.ts` (el cableado del server: la configuración, el controller y las rutas) y
+  `fns/cliente.ts` (la URL pública del enlace).
+- `server.ts`: sólo el cableado (los handlers de las rutas y los verbos) y el MCP del plugin.
 
 El plugin expone MCP (`cfg.plugins: { cuturl: true }`): con los procedimientos `crear`, `resolver`, `anular`,
 `anularVarios` y `listar`.

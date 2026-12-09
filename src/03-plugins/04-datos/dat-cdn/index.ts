@@ -19,10 +19,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cdn.md
  */
-import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { importarCdn, urlCdn } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/fns/cliente.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/lu.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/fns/logica.ts";
 
 /** JSON transversal del CDN: no tiene entidades (sirve archivos), sólo la ruta de lectura. */
 export const cdnPlugin: PluginDef = {
@@ -37,14 +38,9 @@ export const cdnPlugin: PluginDef = {
       returns: "void",
       ops: {
         /** La URL pública de un archivo del CDN (lo que se importa por URL desde otra app). */
-        url(this: ClientPlugin, prefijo: string, ruta: string): string {
-          const base = String(this.config?.baseUrl ?? "").replace(/\/+$/, "");
-          return `${base}/cdn/${encodeURIComponent(prefijo)}/${ruta.split("/").map(encodeURIComponent).join("/")}`;
-        },
+        url: urlCdn,
         /** Importa dinámicamente un módulo del CDN por URL (Deno): `await cdn.importar("mi-app", "mod.ts")`. */
-        importar(this: ClientPlugin, prefijo: string, ruta: string): Promise<unknown> {
-          return import(this["url"](prefijo, ruta));
-        },
+        importar: importarCdn,
       },
     },
   },

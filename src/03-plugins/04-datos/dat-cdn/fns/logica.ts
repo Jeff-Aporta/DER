@@ -1,5 +1,5 @@
 /**
- * lu.ts (plugin `cdn`) — la LÓGICA del plugin: el prefijo con el que se sirve cada carpeta, la validación de la ruta
+ * fns/logica.ts (plugin `cdn`) — la LÓGICA del plugin: el prefijo con el que se sirve cada carpeta, la validación de la ruta
  * relativa y el ETag. Sin base de datos ni red: el server cablea y estas funciones deciden.
  *
  * - El prefijo: el que declara la carpeta, o el que dice la regla del consumidor; por defecto, la unión de las DOS
@@ -11,7 +11,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cdn.md
  */
 import type { CarpetaCdn } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
-import { TIPOS_MIME } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
+import { MIME_CDN, TIPOS_MIME } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
 
 /**
  * El prefijo por defecto: la unión de las DOS ÚLTIMAS carpetas (`a/b/iswc` → `b-iswc`). El consumidor puede cambiar la
@@ -47,14 +47,19 @@ export function rutaSegura(relativa: string): string | null {
 /** El tipo MIME de una ruta (por extensión), o el genérico si no se conoce. */
 export function mimeDe(ruta: string): string {
   const punto = ruta.lastIndexOf(".");
-  if (punto < 0) return "application/octet-stream";
-  return TIPOS_MIME[ruta.slice(punto).toLowerCase()] ?? "application/octet-stream";
+  if (punto < 0) return MIME_CDN;
+  return TIPOS_MIME[ruta.slice(punto).toLowerCase()] ?? MIME_CDN;
 }
 
 /** El hash del contenido (ETag): sha-256 en hexadecimal. */
 export async function etagDe(bytes: Uint8Array): Promise<string> {
   const buffer = await crypto.subtle.digest("SHA-256", bytes as BufferSource);
   return [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** La clave del objeto en el almacén: la ruta de la carpeta (normalizada) más la ruta relativa. */
+export function claveDeCdn(rutaCarpeta: string, relativa: string): string {
+  return `${rutaCarpeta.replace(/\\/g, "/").replace(/\/+$/, "")}/${relativa}`;
 }
 
 /** El mapa de prefijos: prefijo → carpeta. Falla si dos carpetas dan el mismo prefijo. */

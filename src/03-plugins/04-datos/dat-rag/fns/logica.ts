@@ -1,7 +1,7 @@
 /**
- * lu.ts (plugin `rag`) — la LÓGICA del plugin: el tipo con familia, los filtros de alcance y las operaciones del índice
- * (indexar, buscar, listar y olvidar). Sin base de datos propia ni HTTP: las operaciones trabajan sobre el controller
- * que les pasa el server (que lo cablea).
+ * fns/logica.ts (plugin `rag`) — la LÓGICA del plugin: el tipo con familia, los filtros de alcance y las operaciones del
+ * índice (indexar, buscar, listar y olvidar). Sin base de datos propia ni HTTP: las operaciones trabajan sobre el
+ * controller que les pasa el server (que lo cablea).
  *
  * - El tipo: `familia.clase`; el filtro acepta el tipo exacto o el prefijo de familia (`usr` trae `usr.preferencia`…).
  * - El alcance: aísla por dimensión (lo del usuario o lo compartido, lo de la empresa, lo de la app).
@@ -11,9 +11,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/rag.md
  */
+import type { z } from "zod";
 import { NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import { type BusquedaRag, type ControladorRag, type DocumentoRag, type IndexadoRag, type ResultadoRag, type ServicioEmbeddings, ENTIDAD_RAG, ZBuscarRag, ZIndexarRag, ZListarRag } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
+import type { BusquedaRag, ControladorRag, DocumentoRag, IndexadoRag, ResultadoRag, ServicioEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
+import { ENTIDAD_RAG, ZBuscarRag, ZIndexarRag, ZListarRag } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
 
 /**
  * El prefijo de familia de un tipo (`usr.preferencia` → `usr`); null si el tipo no trae familia.
@@ -81,10 +83,10 @@ export function documento(f: Record<string, unknown>): DocumentoRag {
 }
 
 /** Valida con un Zod y lanza 400 con el detalle. */
-function validado<T>(zod: { safeParse(v: unknown): { success: boolean; data?: T; error?: unknown } }, v: unknown): T {
+function validado<T>(zod: z.ZodType<T>, v: unknown): T {
   const r = zod.safeParse(v);
-  if (!r.success) throw new ValidationError(zodMessage(r.error as never));
-  return r.data as T;
+  if (!r.success) throw new ValidationError(zodMessage(r.error));
+  return r.data;
 }
 
 /** Indexa un documento (o lo actualiza si ya hay uno con el mismo tipo y clave). */

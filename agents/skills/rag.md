@@ -40,6 +40,14 @@ const { resultados } = await rag.buscar({ q: "como le gusta que le hablen", tipo
 |---|---|
 | `dat_rag_documentos` | `idrag` (pk, autoincremental), `tipo` (`familia.clase`), `clave` (la llave que da la app), `titulo`, `texto`, `iusuario`, `iempresa`, `iapp`, `fhcre` |
 
+## Estructura
+
+- `index.ts`: el JSON transversal (la entidad `documentos` y sus rutas) y el alias `ragPlugin`.
+- `schemas.ts`: los tipos, los Zod y las constantes (`ENTIDAD_RAG`, `PUERTA_RAG`, `LIMITE_RAG_DEFECTO`).
+- `fns/`: el catálogo de funciones — `fns/logica.ts` (el tipo con familia, los filtros de alcance y las operaciones) y
+  `fns/servidor.ts` (la configuración, el controller, el motor de embeddings y la empresa activa).
+- `server.ts`: sólo el cableado (los handlers de las rutas y los verbos) y el MCP del plugin.
+
 ## Reglas
 
 - **Indexar es idempotente** por (tipo, clave): volver a indexar el mismo documento lo **actualiza**, no lo duplica. La

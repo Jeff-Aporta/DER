@@ -25,6 +25,18 @@ export const TTL_URL_DEFECTO = 900;
 /** Tamaño por defecto del archivo (30 MB). */
 export const MAX_MB_DEFECTO = 30;
 
+/** El tipo MIME de lo que no se sabe: lo que no trae `content-type` ni `x-archivo-mime`. */
+export const MIME_ARCHIVOS = "application/octet-stream";
+
+/** El nombre por defecto de un archivo (si el cliente no lo manda). */
+export const NOMBRE_GENERAL = "archivo";
+
+/** El prefijo por defecto de la clave del objeto (si no hay `origin`). */
+export const PREFIJO_GENERAL = "general";
+
+/** El margen que se acepta sobre el límite (la cabecera `content-length` no siempre es exacta). */
+export const MARGEN_SUBIDA = 64 * 1024;
+
 /** Configuración: secreto de las URLs firmadas, vida de la URL y tamaño máximo por archivo. */
 export const ZArchivosConfig = z.strictObject({ secret: z.string().min(1), ttlSeg: z.number().int().positive().default(TTL_URL_DEFECTO), maxMb: z.number().positive().default(MAX_MB_DEFECTO) });
 

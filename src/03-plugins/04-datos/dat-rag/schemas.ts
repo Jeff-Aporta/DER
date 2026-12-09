@@ -15,6 +15,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/rag.md
  */
 import { z } from "zod";
+import { security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Un documento del índice: su texto (el contexto), su tipo con prefijo y su alcance. */
@@ -38,8 +39,14 @@ export type ServicioEmbeddings = { embeber(input: { items: { texto: string; enti
 /** El tipo de un documento: `familia.clase` (la familia es el prefijo). */
 export const ZTipoRag = z.string().trim().min(3).max(60).regex(/^[a-z0-9][a-z0-9_-]*\.[a-z0-9][a-z0-9_-]*$/, "el tipo se escribe familia.clase (la familia es el prefijo)");
 
+/** La puerta de la entidad de documentos: no se publica por CRUD (el plugin la sirve por sus rutas). */
+export const PUERTA_RAG = { exposed: false, administrable: false, security } as const;
+
+/** Cuántos resultados trae la búsqueda si el consumidor no dice otra cosa. */
+export const LIMITE_RAG_DEFECTO = 10;
+
 /** Zod de la configuración del plugin. */
-export const ZRagConfig = z.strictObject({ limite: z.number().int().min(1).max(50).default(10) });
+export const ZRagConfig = z.strictObject({ limite: z.number().int().min(1).max(50).default(LIMITE_RAG_DEFECTO) });
 
 /** Zod del alta (o la actualización) de un documento. */
 export const ZIndexarRag = z.strictObject({ tipo: ZTipoRag, clave: z.string().trim().min(1).max(200), titulo: z.string().trim().max(200).default(""), texto: z.string().trim().min(1).max(20000), iusuario: z.string().trim().max(120).nullish(), iempresa: z.string().trim().max(40).nullish(), iapp: z.string().trim().max(40).nullish() });
@@ -52,7 +59,7 @@ export const ZListarRag = z.strictObject({ tipo: z.string().trim().min(1).max(60
 
 /**
  * Lo que la lógica del plugin necesita del controller de documentos (el server se lo pasa). Es un contrato propio:
- * así `lu.ts` no depende del servidor y la misma lógica sirve para cualquier motor. Las filas son planas.
+ * así `fns/logica.ts` no depende del servidor y la misma lógica sirve para cualquier motor. Las filas son planas.
  */
 export type ControladorRag = { get(pk: Record<string, unknown>): Promise<Record<string, unknown> | null>; post(fila: Record<string, unknown>): Promise<Record<string, unknown>>; put(fila: Record<string, unknown>): Promise<Record<string, unknown>>; delete(pk: Record<string, unknown>): Promise<void>; query(consulta: Record<string, unknown>): Promise<Record<string, unknown>[]> };
 

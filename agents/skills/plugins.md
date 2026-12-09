@@ -12,10 +12,25 @@ aliases: [plugins]
 
 ```
 plugin/
-  schemas.ts   tipos (uno por línea) y Zod compartidos (solo zod)
-  index.ts     el JSON TRANSVERSAL (PluginDef): entities + irregularPaths
-  server.ts    Obj.insert(transversal, { particularidades del server })
+  schemas.ts   tipos (uno por línea) y Zod compartidos (solo zod) + TODAS las constantes
+  index.ts     el JSON TRANSVERSAL (PluginDef): entities + irregularPaths (y el alias)
+  fns.ts       el CATÁLOGO DE FUNCIONES (o fns/ si crece: sin barrel index.ts, imports directos)
+  server.ts    Obj.insert(transversal, { particularidades del server }) + el MCP del plugin
 ```
+
+### Las reglas de la carpeta del plugin (obligatorias)
+
+1. **Nada quemado si ya existe su constante**: si un valor ya tiene su `const` (en `schemas.ts`), se REUSA
+   (`z.enum(CANALES_AVISO)`, `.default([...CANALES_AVISO])`); nunca se reescribe la lista a mano.
+2. **Toda la lógica en el catálogo de funciones** (`fns.ts` o `fns/`): `server.ts` e `index.ts` son SÓLO cableado
+   (el `PluginDef`/`ServerPluginDef`, los imports, los re-exports y los handlers que llaman a `fns/`). Ninguna función
+   con lógica ni ninguna constante de valor a nivel de módulo en `server.ts`/`index.ts`.
+3. **Todas las constantes en `schemas.ts`** (junto con los tipos y el Zod).
+4. **El MCP en `server.ts`**: no hay `mcp.ts`; la definición vive en el `ServerPluginDef` (mínima y propia del plugin:
+   sus acciones, sus descripciones y sus rutas extra como herramientas). `index.ts` queda con JSON + alias.
+
+El detector que lo vigila es `cableado-plugin` (`tools/auditar-der/`), con su prueba bloqueante en
+`tests/arch/cableado-plugin.test.ts`.
 
 ```ts
 export const miPlugin: PluginDef = {

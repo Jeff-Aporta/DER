@@ -49,6 +49,15 @@ const url = cdn.url("iswc-diagrams", "index.ts");  // la URL pública
 - `cfg.token` (opcional) exige el token en la query (`?token=`): el CDN puede ser privado.
 - El plugin **no toca el disco**: los bytes salen de `services.almacen.leer(ruta)`.
 
+## Estructura
+
+- `index.ts`: el JSON transversal (la ruta de lectura del archivo) y el alias `cdnPlugin`.
+- `schemas.ts`: los tipos, los Zod y las constantes (`TIPOS_MIME`, `MIME_GENERICO`, `CONTENT_TYPE_JSON`,
+  `TTL_CDN_DEFECTO`).
+- `fns/`: el catálogo de funciones — `fns/logica.ts` (el prefijo, la ruta segura y el ETag), `fns/servidor.ts` (la
+  configuración, los servicios y la respuesta del archivo) y `fns/cliente.ts` (la URL pública y la importación por URL).
+- `server.ts`: sólo el cableado (el handler de la ruta y el `setup`) y el MCP del plugin.
+
 ## Rutas
 
 | Ruta | Qué hace |

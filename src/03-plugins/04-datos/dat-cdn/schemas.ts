@@ -33,8 +33,17 @@ export type CarpetaPorPrefijo = { prefijo: string; carpeta: CarpetaCdn };
 /** Zod de una carpeta expuesta. */
 export const ZCarpetaCdn = z.strictObject({ ruta: z.string().trim().min(1).max(400), prefijo: z.string().trim().min(1).max(120).optional(), nombre: z.string().trim().min(1).max(120).optional() });
 
+/** El tipo MIME de lo que no se conoce: lo que no está en `TIPOS_MIME`. */
+export const MIME_CDN = "application/octet-stream";
+
+/** La cabecera con la que el plugin contesta los errores en JSON. */
+export const CONTENT_TYPE_JSON_CDN = "application/json";
+
+/** Los segundos que se cachea un archivo del CDN si el consumidor no dice otra cosa. */
+export const TTL_CDN_DEFECTO = 3600;
+
 /** Zod de la configuración del plugin. */
-export const ZCdnConfig = z.strictObject({ carpetas: z.array(ZCarpetaCdn).max(200).default([]), ttlSeg: z.number().int().min(0).max(31_536_000).default(3600), basePublica: z.string().trim().max(300).optional(), token: z.string().trim().min(8).max(200).optional() });
+export const ZCdnConfig = z.strictObject({ carpetas: z.array(ZCarpetaCdn).max(200).default([]), ttlSeg: z.number().int().min(0).max(31_536_000).default(TTL_CDN_DEFECTO), basePublica: z.string().trim().max(300).optional(), token: z.string().trim().min(8).max(200).optional() });
 
 /** Los tipos MIME que el plugin conoce; lo demás se sirve como `application/octet-stream`. */
 export const TIPOS_MIME: Record<string, string> = {

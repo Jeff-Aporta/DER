@@ -44,6 +44,18 @@ await emb.similares({ iusuario: "beto", limite: 5 });   // [{ iusuario, score, p
 
 Se reemplazan declarando una regla con el mismo nombre; se apagan con `"activa": false`. `purgar({ simular: true })` informa también `usuarios: { dias, expirados, muestra }`.
 
+## Estructura
+
+- `index.ts`: el JSON transversal (las entidades de solo lectura y sus rutas) y el alias `embeddings`.
+- `schemas.ts`: los tipos, los Zod y las constantes (`TTL_EMBEDDINGS_DIAS`, `TTL_CACHE_SIN_HIT_DIAS`,
+  `TTL_USUARIO_DIAS`, `VERSION_PROYECCION`, `PASOS_RESERVADOS`, `PUERTA_EMBEDDINGS`).
+- `fns/`: el catálogo de funciones, repartido en módulos SIN barrel (se importa cada fichero directamente):
+  `fns/vectores.ts` (la matemática), `fns/proveedores.ts` (los adaptadores de Cloudflare), `fns/conexion.ts` (la base
+  propia), `fns/cache.ts` (la caché y la búsqueda), `fns/rules.ts` (el motor de reglas), `fns/cruce.ts` (el cruce con
+  la base principal), `fns/purga.ts` (la purga), `fns/usuarios.ts` (los perfiles) y `fns/operaciones.ts` (las
+  operaciones que el server expone).
+- `server.ts`: sólo el cableado (los handlers, las ops, el `setup` y el `seed`) y el MCP del plugin.
+
 ## Reglas que no debes romper
 
 - `entidad` en la caché es el **plural** de la entidad DER. Como la caché y las entidades están en bases distintas, `donde`/`huerfanos` se resuelven por ids contra la principal y se materializan en una tabla temporal (`cruce.ts`) antes de armar el predicado: nunca un join entre bases.

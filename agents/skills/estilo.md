@@ -34,6 +34,23 @@ aliases: [estilo]
 - **Props opcionales sin `| undefined`**: `campo?: Tipo` ya significa "puede no venir"; `campo?: Tipo | undefined` sobra (y abre la puerta a asignar `undefined` explícito). Lo vigila el detector `undefined-opcional`, que es **BLOQUEANTE** (`tests/arch/undefined-opcional.test.ts`): si aparece, se arregla con `deno task codemod:undefined -- --aplicar`.
 - Capas hacia abajo (`00-common ← 01-objects ← 02-controllers ← 03-plugins`), client ⟂ server, dependencias por archivo.
 
+## Las 4 reglas de un plugin (autor, 8-dic-2026)
+
+Mandan sobre cualquier decisión anterior que las contradiga (lo vigila el detector `cableado-plugin`,
+`tools/auditar-der/detector-cableado-plugin.mjs`, con su prueba bloqueante `tests/arch/cableado-plugin.test.ts`):
+
+1. **NADA QUEMADO SI YA EXISTE SU CONSTANTE**: si un valor ya tiene su `const` (en `schemas.ts`), se REUSA
+   (`z.enum(CANALES_AVISO)`, `.default([...CANALES_AVISO])`). Nunca se reescribe la lista a mano.
+2. **TODA LA LÓGICA EN EL CATÁLOGO DE FUNCIONES**: `server.ts` e `index.ts` son SÓLO cableado (el `PluginDef` /
+   `ServerPluginDef`, los imports, los re-exports y los handlers que llaman al catálogo). Toda función con lógica se
+   mueve a `fns.ts` (o a la carpeta `fns/`, SIN barrel `index.ts`: cada import va DIRECTO al archivo que necesita) y se
+   importa desde allí. Si el plugin aún tiene `lu.ts`/`lu/`, se MUEVE con `git mv` (no se dejan los dos).
+3. **TODAS LAS CONSTANTES EN `schemas.ts`**: los tipos, el Zod y las constantes (flags, acciones, límites, textos) viven
+   juntos. En `server.ts`/`index.ts` no hay constantes de valor a nivel de módulo.
+4. **EL MCP EN `server.ts`**: no hay `mcp.ts`; la definición MCP vive en el `ServerPluginDef` de `server.ts` (mínima pero
+   personalizada por plugin: sus acciones, sus descripciones y sus rutas extra como herramientas) y la constante, en
+   `schemas.ts`. El `index.ts` queda con JSON + alias.
+
 ## Dónde va cada cosa
 
 | Cambio | Archivos |

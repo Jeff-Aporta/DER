@@ -1,5 +1,5 @@
 /**
- * lu.ts (plugin de gestión de archivos) — la LÓGICA del plugin: las reglas de aceptación, las rutas y las URLs
+ * fns/logica.ts (plugin de gestión de archivos) — la LÓGICA del plugin: las reglas de aceptación, las rutas y las URLs
  * firmadas. Sin base de datos ni red: el server cablea y estas funciones deciden.
  *
  * - La aceptación: qué se rechaza (vacío, demasiado grande, ejecutable) y con qué motivo.
@@ -11,13 +11,13 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { EXTENSIONES_BLOQUEADAS, MEGA, MIMES_BLOQUEADOS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
+import { EXTENSIONES_BLOQUEADAS, MEGA, MIME_ARCHIVOS, MIMES_BLOQUEADOS, NOMBRE_GENERAL } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
 
 /** Nombre seguro para la clave (sin rutas ni caracteres raros, máximo 80). */
 export function nombreSeguro(nombre: string): string {
-  const base = nombre.split(/[\\/]/).pop() ?? "archivo";
+  const base = nombre.split(/[\\/]/).pop() ?? NOMBRE_GENERAL;
   const limpio = base.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/-+/g, "-").replace(/^[-.]+|[-.]+$/g, "");
-  return (limpio || "archivo").slice(-80);
+  return (limpio || NOMBRE_GENERAL).slice(-80);
 }
 
 /** Motivo de rechazo de un archivo (o `null` si se acepta): vacío, muy grande o ejecutable. */
@@ -64,8 +64,8 @@ export async function leerBinario(req: Request, nombreDado?: string): Promise<{ 
     const form = await req.formData();
     const archivo = [...form.values()].find((v): v is File => typeof v !== "string");
     if (!archivo) throw new ValidationError("El formulario no trae archivo");
-    return { bytes: new Uint8Array(await archivo.arrayBuffer()), nombre: nombreDado ?? archivo.name ?? "archivo", mime: archivo.type || "application/octet-stream" };
+    return { bytes: new Uint8Array(await archivo.arrayBuffer()), nombre: nombreDado ?? archivo.name ?? NOMBRE_GENERAL, mime: archivo.type || MIME_ARCHIVOS };
   }
-  const mime = req.headers.get("x-archivo-mime")?.trim() || ct.split(";")[0]!.trim() || "application/octet-stream";
-  return { bytes: new Uint8Array(await req.arrayBuffer()), nombre: nombreDado ?? "archivo", mime };
+  const mime = req.headers.get("x-archivo-mime")?.trim() || ct.split(";")[0]!.trim() || MIME_ARCHIVOS;
+  return { bytes: new Uint8Array(await req.arrayBuffer()), nombre: nombreDado ?? NOMBRE_GENERAL, mime };
 }

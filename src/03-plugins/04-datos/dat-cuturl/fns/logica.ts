@@ -1,5 +1,5 @@
 /**
- * lu.ts (plugin `cuturl`) — la LÓGICA del plugin: el código en base 62, el fragmento público y las operaciones del
+ * fns/logica.ts (plugin `cuturl`) — la LÓGICA del plugin: el código en base 62, el fragmento público y las operaciones del
  * acortador. Sin base de datos propia ni HTTP: las operaciones trabajan sobre el controller que les pasa el server
  * (que lo cablea).
  *
@@ -8,21 +8,23 @@
  *   fragmento con tipo.
  * - Crear: quema el código, guarda la fila y devuelve el enlace público.
  * - Resolver: redirige (302) si el enlace está activo y no ha vencido; si está anulado, usado o vencido, contesta 410;
- *   si no existe, 404. Cada visita suma al contador. Un enlace de UN SOLO USO se consume al abrirlo.
- * - Anular: mata un enlace (o todos los de un origen menos el que se conserva): es lo que evita pagar dos veces.
+ *   si no existe, 404. Cada visita suma el contador. Un enlace de UN SOLO USO se consume al abrirlo.
+ * - Anular: mata un enlace (o todos de un origen menos el que se conserva): es lo que evita pagar dos veces.
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cuturl.md
  */
+import type { z } from "zod";
 import { NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import { type ControladorCuturl, DIGITOS_BASE62, type EstadoUrl, type FilaUrl, PREFIJO_FRAGMENTO, type UrlAnulada, type UrlAnuladas, type UrlCreada, type UrlCorta, ZAnularVarios, ZCrearUrl, ZListarUrl } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
+import type { ControladorCuturl, EstadoUrl, FilaUrl, UrlAnulada, UrlAnuladas, UrlCreada, UrlCorta } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
+import { DIGITOS_BASE62, ESTADO_ACTIVO, ESTADO_ANULADO, ESTADO_USADO, ESTADO_VENCIDO, LARGO_MINIMO_CODIGO, PREFIJO_FRAGMENTO, TIPO_PAGO, ZAnularVarios, ZCrearUrl, ZListarUrl } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
 
 /** Valida con un Zod y lanza 400 con el detalle. */
-function validado<T>(zod: { safeParse(v: unknown): { success: boolean; data?: T; error?: unknown } }, v: unknown): T {
+function validado<T>(zod: z.ZodType<T>, v: unknown): T {
   const r = zod.safeParse(v);
-  if (!r.success) throw new ValidationError(zodMessage(r.error as never));
-  return r.data as T;
+  if (!r.success) throw new ValidationError(zodMessage(r.error));
+  return r.data;
 }
 
 /**
@@ -54,7 +56,7 @@ export function deBase62(codigo: string): number | null {
 }
 
 /** El código público de un id, con el largo mínimo pedido (relleno de ceros a la izquierda). */
-export function codigoDe(id: number, largoMinimo = 6): string {
+export function codigoDe(id: number, largoMinimo = LARGO_MINIMO_CODIGO): string {
   return aBase62(id).padStart(largoMinimo, "0");
 }
 
@@ -88,11 +90,11 @@ export function comoUrl(f: FilaUrl): UrlCorta {
   return {
     codigo: String(f["codigo"] ?? ""),
     destino: String(f["destino"] ?? ""),
-    tipo: String(f["tipo"] ?? "pago"),
+    tipo: String(f["tipo"] ?? TIPO_PAGO),
     iempresa: f["iempresa"] == null ? null : String(f["iempresa"]),
     origin: f["origin"] == null ? null : String(f["origin"]),
     idorigin: f["idorigin"] == null ? null : String(f["idorigin"]),
-    estado: String(f["estado"] ?? "activo") as EstadoUrl,
+    estado: String(f["estado"] ?? ESTADO_ACTIVO) as EstadoUrl,
     expira: f["expira"] == null ? null : String(f["expira"]),
     visitas: Number(f["visitas"] ?? 0),
     unSoloUso: f["unSoloUso"] === true || f["unSoloUso"] === 1 || f["unSoloUso"] === "1",
@@ -115,11 +117,11 @@ export async function crearUrl(ctrl: ControladorCuturl, basePublica: string, lar
   const expira = d.expira ?? (d.ttlMinutos ? new Date(Date.now() + d.ttlMinutos * 60000).toISOString() : null);
   const id = await ctrl.post({
     destino: d.destino,
-    tipo: d.tipo ?? "pago",
+    tipo: d.tipo ?? TIPO_PAGO,
     iempresa: d.iempresa ?? iempresa,
     origin: d.origin ?? null,
     idorigin: d.idorigin ?? null,
-    estado: "activo",
+    estado: ESTADO_ACTIVO,
     expira,
     visitas: 0,
     unSoloUso: d.unSoloUso ?? false,
@@ -127,7 +129,7 @@ export async function crearUrl(ctrl: ControladorCuturl, basePublica: string, lar
   });
   const codigo = codigoDe(Number(id["idurl"] ?? 0), largoMinimo);
   await ctrl.put({ ...id, codigo });
-  return { codigo, url: urlPublica(basePublica, codigo, d.tipo ?? "pago"), destino: d.destino, tipo: d.tipo ?? "pago", estado: "activo", expira, unSoloUso: d.unSoloUso ?? false };
+  return { codigo, url: urlPublica(basePublica, codigo, d.tipo ?? TIPO_PAGO), destino: d.destino, tipo: d.tipo ?? TIPO_PAGO, estado: ESTADO_ACTIVO, expira, unSoloUso: d.unSoloUso ?? false };
 }
 
 /** El enlace por su código (null si no existe). */
@@ -142,15 +144,15 @@ export async function anularUrl(ctrl: ControladorCuturl, pedido: string, ahora: 
   const codigo = separaFragmento(pedido).codigo;
   const f = await porCodigo(ctrl, codigo);
   if (!f) throw new NotFoundError("No existe ese enlace");
-  if (String(f["estado"]) === "anulado") return { codigo, estado: "anulado" };
-  await ctrl.put({ ...f, estado: "anulado", fhmod: ahora() });
-  return { codigo, estado: "anulado" };
+  if (String(f["estado"]) === ESTADO_ANULADO) return { codigo, estado: ESTADO_ANULADO };
+  await ctrl.put({ ...f, estado: ESTADO_ANULADO, fhmod: ahora() });
+  return { codigo, estado: ESTADO_ANULADO };
 }
 
 /** Anula todos los enlaces de un origen, menos el que se conserva. */
 export async function anularVarios(ctrl: ControladorCuturl, iempresa: string | null, input: unknown, ahora: () => string): Promise<UrlAnuladas> {
   const d = validado(ZAnularVarios, input);
-  const where: Record<string, unknown> = { origin: d.origin, idorigin: d.idorigin, estado: "activo" };
+  const where: Record<string, unknown> = { origin: d.origin, idorigin: d.idorigin, estado: ESTADO_ACTIVO };
   const empresa = d.iempresa ?? iempresa;
   if (empresa) where["iempresa"] = empresa;
   const candidatos = await ctrl.query({ where, pageSize: 500 });
@@ -158,7 +160,7 @@ export async function anularVarios(ctrl: ControladorCuturl, iempresa: string | n
   for (const f of candidatos) {
     const codigo = String(f["codigo"] ?? "");
     if (d.conservar && codigo === d.conservar) continue;
-    await ctrl.put({ ...f, estado: "anulado", fhmod: ahora() });
+    await ctrl.put({ ...f, estado: ESTADO_ANULADO, fhmod: ahora() });
     anulados.push(codigo);
   }
   return { anulados };
@@ -180,8 +182,8 @@ export async function listarUrls(ctrl: ControladorCuturl, iempresa: string | nul
 /** El estado de un enlace para el que se pide el destino (sin gastarlo). */
 export function estadoDeUrl(f: FilaUrl): { codigo: string; estado: string } {
   const codigo = String(f["codigo"] ?? "");
-  const estado = String(f["estado"] ?? "activo");
-  if (estado === "anulado" || estado === "usado") return { codigo, estado };
-  if (vencido(f)) return { codigo, estado: "vencido" };
-  return { codigo, estado: "activo" };
+  const estado = String(f["estado"] ?? ESTADO_ACTIVO);
+  if (estado === ESTADO_ANULADO || estado === ESTADO_USADO) return { codigo, estado };
+  if (vencido(f)) return { codigo, estado: ESTADO_VENCIDO };
+  return { codigo, estado: ESTADO_ACTIVO };
 }
