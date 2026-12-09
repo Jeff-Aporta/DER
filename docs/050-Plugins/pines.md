@@ -70,6 +70,37 @@ Estos son los que **no** son un simple renombrado de import (hay que tocar la l�
 - Los **nombres de las acciones** del catálogo de permisos (`usuarios.rol`, `tiquetes.ver`…): no cambian; lo que cambia
   es la puerta que los aplica.
 
+## El refactor de estructura (F1–F10): lo que hay que tocar para subir
+
+El SHA nuevo (el del refactor) **cambia rutas de ficheros** y **el comportamiento de dos cosas**. Con el SHA viejo
+todo sigue sirviendo (los pines por SHA no se mueven); para subir, esto es lo que hay que cambiar:
+
+### Los imports (renombrados de carpeta o de fichero)
+
+| El import viejo | El nuevo | Afecta a |
+|---|---|---|
+| `src/03-plugins/common/tablas.ts` | `src/03-plugins/00-common/tablas.ts` | `muestralo-api`, `muestralo-api-utils` |
+| `src/03-plugins/common/tareas.ts` | `src/03-plugins/00-common/tareas.ts` | `muestralo-api` |
+| `src/03-plugins/common/almacen-disco.ts` | `src/03-plugins/00-common/almacen-disco.ts` | `muestralo-api` |
+| `src/03-plugins/05-operacion-y-pagos/ops-errores/schemas.ts` | `src/03-plugins/01-sistema/sis-errores/schemas.ts` | `muestralo-api` |
+| `src/03-plugins/05-operacion-y-pagos/ops-errores/server.ts` | `src/03-plugins/01-sistema/sis-errores/fns/on-error.ts` | `muestralo-api` |
+| `src/03-plugins/02-identidad/id-roles/roles.ts` | `src/03-plugins/02-identidad/id-roles/fns.ts` | `muestralo-api-utils` |
+| `urlServer` / `urlPlugin` (el plugin `url`) | `cuturlServer` / `cuturlPlugin` (el plugin `cuturl`) | `muestralo-api` |
+
+Los ficheros de **lógica** que estaban sueltos (`lu.ts`, `lu/`, `mcp.ts`) ya no existen: la lógica vive en el catálogo de
+funciones (`fns.ts` o `fns/`, sin barrel) y el MCP de cada plugin en su `server.ts`. Quien importaba de dentro del
+plugin (por ejemplo `…/id-roles/roles.ts`) importa ahora del catálogo o del `index.ts` del plugin.
+
+### El comportamiento (no son imports)
+
+| Cambio | Qué se ve | Qué hacer |
+|---|---|---|
+| `sis-vistas` no escribe HTML | vista protegida sin sesión y sin `cfg.login`: 401 de texto (`401 Necesitas iniciar sesión`), no la página de login genérica | declarar `cfg.loginHtml` (o `cfg.login`); las pruebas que esperaban `/api/usuarios/login` en el 401 quedan obsoletas |
+| `sis-errores`: el fallo sale `abierto` | la fila de la bandeja de errores tiene `estado: "abierto"` | actualizar la expectativa de la prueba |
+| `TemplateRef.sha` sin `| undefined` | con `exactOptionalPropertyTypes`, `{ sha: undefined }` ya no es un `TemplateRef` | armar la plantilla omitiendo `sha` si no viene |
+
+El detalle y la verificación están en [[auditoria-cierre|auditoria-cierre.md]].
+
 ## Cómo se sube (el orden)
 
 1. Publicar el SHA nuevo de DER (commit + push).

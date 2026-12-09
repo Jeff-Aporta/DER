@@ -30,7 +30,8 @@ const ProductoSchema = defineSchema({
   `nullable` (tools/auditar-der/) avisa si aparece.
 - Banderas: `pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`, `nonNullable` (la columna es OBLIGATORIA: las columnas son nulas por defecto), `cors`, `exposeErrors`, `mayus`, `sse`. Las que apagan (constantes `false`, su defecto es `true`): `autoIndexes`, `itemHooksOnLists` (`{ autoIndexes }` = sin índices automáticos).
 - **Lo que vale `false` no se escribe** si el defecto del sistema es `false` (lo que no está, no está). Sólo se escribe
-  `false` cuando el defecto es `true`: `nullable: false` (porque lo normal es que la columna acepte nulos).
+  `false` cuando el defecto es `true`: `autoIndexes` e `itemHooksOnLists` (los apagados). Las columnas son NULAS por
+  defecto: la obligatoria se marca con `nonNullable` (la bandera `true`); `nullable: false` ya no se escribe.
 - `default: true` NO es una bandera: es el valor por defecto de la columna.
 
 ## Definir una entidad (lo único que comparten client y server)

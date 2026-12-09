@@ -38,7 +38,7 @@ import { vistasServer } from "@Jeff-Aporta/DER/plugins/sis-vistas";
 
 const vistas = createServer(vistasServer, {
   db,
-  cfg: { login: "/login" },                    // opcional: sin sesión → 302 a /login?volver=…; sin él, página de login genérica (401)
+  cfg: { login: "/login", loginHtml: "https://…/login.html" },  // opcional: sin sesión → 302 a /login?volver=…
   services: {
     vistas: [{
       nombre: "admin-agentes",
@@ -58,10 +58,12 @@ vistas["registrar"]({ nombre: "doc", template: { url, sha }, acceso: "publico" }
 |---|---|
 | vista inexistente | 404 HTML |
 | pública | 200 HTML (`cache-control: no-store`) |
-| protegida sin sesión | 302 a `cfg.login?volver=<ruta>` o 401 con la página de login genérica (POST JSON a `cfg.loginEndpoint`, default `/api/usuarios/login`) |
+| protegida sin sesión | 302 a `cfg.login?volver=<ruta>`; si no hay `cfg.login`, 401 con el HTML de `cfg.loginHtml` (el que trae el consumidor, con `{{status}}`, `{{mensaje}}` y `{{endpoint}}`); si tampoco lo hay, 401 mínimo de texto (`401 Necesitas iniciar sesión`) |
 | protegida, la política dice no | 403 HTML |
 | falta una variable | 500 con el nombre de la variable |
 
+- El servidor NO escribe HTML: las páginas las trae el CONSUMIDOR por URL (`cfg.loginHtml` y `cfg.errorHtml`); sin
+  esas URLs, la respuesta es mínima y sin HTML.
 - `app` = `vista.app` (fija) o `?app=` de la query. La política recibe `(sesion, app)`.
 - La sesión la pone la puerta `extract` del registro (identidad: JWT por `Authorization: Bearer` o por la cookie
   de sesión, ver [[identity|identity.md]]). La ruta es `public` en el router: el plugin aplica el acceso por vista.

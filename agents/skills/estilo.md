@@ -17,7 +17,7 @@ aliases: [estilo]
 ## Reglas de forma (todas con guardián)
 
 - Tipos solo en `schemas.ts`, con `type` (nunca `interface`) y **cada tipo en una línea**. Constantes Zod `Z…` también solo ahí.
-- **Un import por línea** (nada de `import {` multilínea); internos por `@Jeff-Aporta/DER/…` con `.ts`; iswc por `@Jeff-Aporta/wc-*` fijado a SHA; nunca URLs directas.
+- **Un import por línea** para los VALORES; los TIPOS van en su PROPIA línea (`import type { X } from "…"`), nunca `type` suelto dentro de un import de valores. Internos por `@Jeff-Aporta/DER/…` con `.ts` (o el alias hermético del plugin: `@Jeff-Aporta/DER/plugins/<plugin>`); iswc por `@Jeff-Aporta/wc-*` fijado a SHA; nunca URLs directas.
 - Barrels `index.ts`; carpetas kebab-case; ninguna carpeta de `src/`, `tests/` o `agents/specs/` con menos de dos elementos.
 - Miembros privados con `#`; `protected` solo para el contrato abstracto base→hijos.
 - **JSDoc en todo lo exportado y en todo método público** (una línea basta, con el "para qué" y el caso borde).
@@ -25,7 +25,7 @@ aliases: [estilo]
 - Una sentencia por línea; sin funciones de una línea que solo deleguen; aplanar antes que ramificar.
 - Plugins como JSON (`PluginDef` en `index.ts`, `Obj.insert` en `server.ts`); `irregularPaths` para lo que no es de una entidad, `paths` dentro de la entidad; `exposed` y `administrable` con el `false` explícito (su defecto es `true`).
 - **Banderas por constante**: las propiedades booleanas que se activan se importan de `src/00-common/banderas.ts` (`pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`, `requerido`, `cors`, `exposeErrors`, `mayus`, `sse`) y se usan con la propiedad abreviada (`{ type: "string", pk, listar }`). `autoIndexes` e `itemHooksOnLists` son constantes `false` (su defecto es `true`): `{ autoIndexes }` APAGA. Nunca `true` a mano en una definición (ni `false` a mano en esas dos): lo vigila `tests/objects/listado.test.ts` en `src/` y `labs/`.
-- **Lo que vale `false` no se escribe** si el defecto del sistema es `false`; sólo si el defecto es `true` (p. ej. `nullable: false`). `nullable: true` no se escribe nunca: es el defecto.
+- **Lo que vale `false` no se escribe** si el defecto del sistema es `false`; sólo si el defecto es `true` (p. ej. `autoIndexes`). Las COLUMNAS son nulas por defecto: la obligatoria se marca con `nonNullable` (la bandera `true`); `nullable: false` ya no se escribe (lo vigila el detector `nullable`).
 - **El listado lo marca cada columna** con `listar` (no hay `listColumns`): orden = orden de declaración; `orden` (posición, desde 1) sólo donde haga falta mover una columna.
 - **Tipos base**: lo que se repite (id, fechas, empresa, autor, origen, evento) se hereda de los tipos base de `src/00-common/schemas.ts` (`FilaId`, `FilaCreada`, `FilaFechas`, `FilaEmpresa`, `FilaAutor`, `FilaOrigen`, `FilaEvento<S>`) con `type X = Base & { … }` en una línea.
 - **Tipos base de las formas**: lo que se repite en los CONTRATOS (`nombre`, `uri`, `title`/`description`, `mime`, `tdespacio`+`iref`, `iapp`+`config`) se hereda igual (`ConNombre`, `ConNombreEn`, `ConUri`, `ConTitulo`, `ConTituloEs`, `ConMime`, `ConMimeArchivo`, `RefDespacio`, `AppConfig<T>`): un tipo que ya existe NO se re-declara.
@@ -51,6 +51,11 @@ aliases: [estilo]
    línea (firma + cuerpo).
 6. **IMPORT TYPE**: los tipos se importan en su PROPIA línea (`import type { X } from "…"`); los valores, en otra.
    Nunca `type` suelto dentro de un import de valores.
+7. **DETECTORES**: `deno task auditar` informa de 12 reglas; dos son **BLOQUEANTES** (`undefined-opcional` y
+   `exports-muertos`: las vigilan `tests/arch/`). Los demás avisan: `nullable`, `html-quemado`, `prefijo-der`,
+   `snake-kebab`, `unicidad-nombres`, `mcp-faltante` (todo plugin con `PluginDef` lo expone), `constantes-fuera-de-schemas`
+   (sólo las constantes de VALOR: el `PluginDef`/`ServerPluginDef` y las funciones no lo son), `estructura-plugin`,
+   `sql-crudo` y `cableado-plugin`.
 
 Estructura de un plugin: `schemas.ts` (tipos, Zod, constantes y `MCP_<PLUGIN>`) · `index.ts` (el `PluginDef` y los
 alias) · `server.ts` (sólo cableado + el MCP) · `fns.ts`/`fns/` (el catálogo de funciones) · `client.ts` cuando el

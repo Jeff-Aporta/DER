@@ -35,3 +35,12 @@ Deno.test("mcp-faltante: un plugin con el MCP en su server.ts no da hallazgos", 
   assertEquals(r.hallazgos.length, 0);
   await limpiar(raiz);
 });
+
+Deno.test("mcp-faltante: una carpeta que NO es plugin (sin PluginDef) no se mira", async () => {
+  const raiz = await Deno.makeTempDir();
+  const plugin = await pluginEn(raiz, { "index.ts": "export const VERSION = 1;\n" });
+  const cargados = [{ ...plugin, def: null, error: "no se encontró la PluginDef exportada" }];
+  const r = detectar({ raiz, plugins: [plugin], cargados });
+  assertEquals(r.hallazgos.length, 0);
+  await limpiar(raiz);
+});

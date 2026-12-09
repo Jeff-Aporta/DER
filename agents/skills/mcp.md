@@ -109,7 +109,7 @@ entidad nueva sale por REST **y** por MCP.
 // tools/call → entidades_registrar
 { "entidades": [{ "singular": "tarea", "plural": "tareas",
   "columnas": { "itarea": { "type": "int", "pk": true, "autoincrement": true, "listar": true },
-                "titulo": { "type": "string", "length": 80, "nullable": false, "listar": true } } }],
+                "titulo": { "type": "string", "length": 80, "nonNullable": true, "listar": true } } }],
   "sembrar": true }
 ```
 
@@ -129,7 +129,7 @@ herramientas, recursos y prompts los declara el consumidor en `cfg` (JSON) y los
 
 - Identidad: [[id-identity]] · permisos: [[id-permisos]] · el contrato: [[contratos]].
 
-## MCP por plugin (en su `index.ts`) y sis-mcp como registro
+## MCP por plugin (en su `server.ts`) y sis-mcp como registro
 
 - **TODOS los plugins exponen MCP** (activo por defecto): el `ServerPluginDef` de su `server.ts` lleva la propiedad `mcp` (un `McpPluginDef`: tipo y Zod en `src/00-common/schemas.ts`; la constante vive en su `schemas.ts`). Campos: `entidades` (`true` | claves), `acciones` (`listar|ver|crear|editar|borrar`; `consultar` va con `listar`), `procedimientos` (`true` | nombres de paths), `herramientas` (`{ nombre, handler, ruta? | action?, entrada?, soloLectura? }`), `recursos` (`{ uri, nombre, leer }`) y `descripciones` (`{ <procedimiento>: "<texto propio>" }`). **Inferencia**: lo omitido = todo lo del plugin.
 - **El tipo lo deriva el Zod** (`McpPluginDef = z.infer<typeof ZMcpPluginDef>`): el tipo y el Zod no pueden divergir. Al añadir un campo al MCP, se añade al Zod, no al tipo.

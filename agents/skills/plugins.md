@@ -12,10 +12,15 @@ aliases: [plugins]
 
 ```
 plugin/
-  schemas.ts   tipos (uno por línea) y Zod compartidos (solo zod)
-  index.ts     el JSON TRANSVERSAL (PluginDef): entities + irregularPaths
-  server.ts    Obj.insert(transversal, { particularidades del server })
+  schemas.ts   tipos (uno por línea), Zod y TODAS las constantes
+  fns.ts       el catálogo de funciones (la lógica); o fns/ si crece, SIN barrel index.ts
+  index.ts     el JSON TRANSVERSAL (PluginDef): entities + irregularPaths, y los alias
+  server.ts    Obj.insert(transversal, { particularidades del server }) — SOLO cableado
+  client.ts    el cliente (si el plugin lo tiene)
 ```
+
+`server.ts` e `index.ts` son SÓLO cableado: ninguna función con lógica y ninguna `const` de valor (sólo el
+`PluginDef`/`ServerPluginDef`, los imports, los re-exports y los handlers que llaman al catálogo de funciones).
 
 ```ts
 export const miPlugin: PluginDef = {
@@ -46,7 +51,9 @@ export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
 ```
 
 - `ops` de un path son funciones con `this` = el plugin armado; quedan como métodos (`auth.login(...)`). Pueden ser de cliente (en `index.ts`) o de server (en `server.ts`).
-- **MCP**: todo plugin lo expone (la propiedad `mcp` de su `PluginDef`, en el `index.ts`); el consumidor lo apaga con `mcp: false`. Ver skill `mcp.md`.
+- **MCP**: todo plugin lo expone (activo por defecto): la definición vive en su `server.ts` (`ServerPluginDef.mcp`, con
+  la constante `MCP_<PLUGIN>` en su `schemas.ts`), mínima pero personalizada por plugin; el consumidor lo apaga con
+  `mcp: false` en `cfg.plugins`. Ver skill `mcp.md`.
 - Lo transversal de la entidad va a la `Entity`; lo demás (`hidden`, `actions`, `expose`, `sse`, handlers) a la config del `ServerController`.
 - **Las banderas** (`exposed`, `administrable`, `security`, `pks`, `pk`, `unique`, `autoincrement`, `virtual`, `listar`, `nonNullable`, `cors`, `exposeErrors`, `mayus`, `sse`) son constantes `true` (y `autoIndexes`, `itemHooksOnLists`, constantes `false` que apagan su defecto) de
   `src/00-common/banderas.ts`, importadas por su nombre y usadas con la propiedad abreviada (`{ type: "string", pk, listar }`).

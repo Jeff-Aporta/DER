@@ -141,6 +141,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [sis-voz](docs/050-Plugins/sis-voz.md) — Voz · plugin de DER
 - [sis-websocket](docs/050-Plugins/sis-websocket.md) — WebSocket · plugin de DER
 - [README](docs/README.md) — DER · Punto de entrada
+- [auditoria-cierre](docs/auditoria-cierre.md) — Auditoría DER · cierre del refactor (comparado con la línea base)
 - [auditoria-linea-base](docs/auditoria-linea-base.md) — Auditoría DER · línea base
 - [productos-faq](labs/examples/docs/productos-faq.md) — - **¿Por qué `list()` no trae la categoría?** `list()` es aplanado; usa `query({ include: { categoria: true } })`.
 - [productos](labs/examples/docs/productos.md) — Catálogo de productos vendibles. Cada producto pertenece (opcionalmente) a una categoría.

@@ -1,6 +1,12 @@
 /**
- * Detector `constantes-fuera-de-schemas`: TODAS las constantes de un plugin viven en su `schemas.ts`
- * (junto con los tipos y los zod). `index.ts` es el JSON+alias+mcp, `server.ts` el cableado: nada de constantes ahí.
+ * Detector `constantes-fuera-de-schemas`: TODAS las constantes de VALOR de un plugin viven en su `schemas.ts`
+ * (junto con los tipos y los zod). `index.ts` es el JSON+alias, `server.ts` el cableado: nada de constantes ahí.
+ *
+ * EXCEPCIONES (no son constantes de valor):
+ * - El `PluginDef` (`index.ts`) y el `ServerPluginDef` (`server.ts`): son el JSON del plugin y su cableado, no un
+ *   valor; la anotación de tipo (`: PluginDef` / `: ServerPluginDef`) los delata.
+ * - Las constantes que son FUNCIONES (`const f = (x) => …`): su sitio es `fns.ts` / `fns/`, no `schemas.ts`; lo
+ *   vigila el detector de cableado.
  */
 import { exportsDeclarados, leer, relativa } from "./lib.mjs";
 
@@ -9,6 +15,23 @@ export const titulo = "Constantes exportadas fuera de `schemas.ts`";
 
 /** Ficheros donde sí se admiten constantes: los tipos y el zod. */
 const PERMITIDOS = new Set(["schemas.ts"]);
+
+/** Las anotaciones que delatan el JSON del plugin (no son constantes de valor). */
+const ANOTACIONES_DEF = /:\s*(PluginDef|ServerPluginDef)\b/;
+
+/**
+ * ¿La constante es una función? (`const f = (…) => …` o `const f = function (…) { … }`).
+ * @param {string} texto El texto del fichero.
+ * @param {number} pos La posición del `export const`.
+ * @returns {boolean} `true` si es una función.
+ */
+function esFuncion(texto, pos) {
+  const resto = texto.slice(pos);
+  const m = /^export\s+const\s+[A-Za-z_$][\w$]*\s*(?::[^=]+)?=\s*/.exec(resto);
+  if (!m) return false;
+  const init = resto.slice(m[0].length);
+  return /^(async\s*)?(\(|function\b)/.test(init);
+}
 
 /**
  * @param {{raiz: string, plugins: any[]}} ctx
@@ -23,6 +46,9 @@ export function detectar(ctx) {
       const texto = leer(fichero);
       for (const e of exportsDeclarados(texto)) {
         if (e.clase !== "const") continue;
+        const desde = texto.slice(e.pos, e.pos + 200);
+        if (ANOTACIONES_DEF.test(desde.split("\n")[0] ?? "")) continue;
+        if (esFuncion(texto, e.pos)) continue;
         hallazgos.push({
           regla: nombre,
           fichero: rel,

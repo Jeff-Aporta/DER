@@ -47,7 +47,7 @@ import { autoincrement, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { createRouter, createServer, ServerController, sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { identityServer, permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 
-const Producto = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk, autoincrement }, nombre: { type: "string", nullable: false } } }), singular: "producto", plural: "productos", security: { public: ["list", "get"] } });
+const Producto = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk, autoincrement }, nombre: { type: "string", nonNullable: true } } }), singular: "producto", plural: "productos", security: { public: ["list", "get"] } });
 const db = sqliteDatabase("app.db");
 const productos = new ServerController(Producto, { db });
 const auth = createServer(identityServer, { db, cfg: { secret: "env:JWT_SECRET", admin: { usuario: "admin", password: "env:ADMIN_PASSWORD" } } });
