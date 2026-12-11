@@ -9,5 +9,6 @@ export * from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 export * from "@Jeff-Aporta/DER/src/00-common/base.ts";
 export * from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 export * from "@Jeff-Aporta/DER/src/00-common/saneo.ts";
+export * from "@Jeff-Aporta/DER/src/00-common/secuencias.ts";
 export * from "@Jeff-Aporta/DER/src/00-common/sse.ts";
 export { z } from "zod";

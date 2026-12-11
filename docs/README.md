@@ -156,6 +156,7 @@ const caros = await productos.query({ where: { precio: { gt: 10 } }, include: { 
 | [[020-Propagacion-y-multi-db|Propagación de detalles y multi-db]] | Las relaciones del schema (`kind: "one" | "many"`, `on`) definen la **cardinalidad**. El consumidor decide qué detalles se **leen** y cuáles se **escriben** junto al padre, que… |
 | [[030-SSE-y-cfg|SSE y configuración JSON]] | Cualquier acción o endpoint tiene su variante SSE agregando `/sse` a la ruta, con el **mismo método** (`POST producto/sse`, `GET productos/sse`, `POST producto/1/ajustarStock/ss… |
 | [[040-Documentacion-servida|Documentación servida (/doc)]] | Cada controller expone su documentación para que humanos y agentes LLM se contextualicen. La base es **siempre el md autogenerado** (una utilidad de la librería). El controller… |
+| [[050-Motor-navegador|Motor de navegador (los datos en el frente)]] | El motor de datos del navegador: las mismas entidades y schemas que el servidor, guardados en IndexedDB (con `localStorage` de respaldo). CRUD, consultas, secuencias base 36, caducidad, migración y bundle por CDN. |
 
 ### `040-Servidor/`
 

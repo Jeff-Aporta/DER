@@ -3,29 +3,15 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
-import type { ColumnDef, Schema, SchemaMeta, SequenceDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { ColumnDef, Schema, SchemaMeta } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { sequenceOf } from "@Jeff-Aporta/DER/src/00-common/secuencias.ts";
 
 /** Identidad tipada: conserva los literales del JSON para inferir los tipos de los campos. */
 export function defineSchema<const S extends Schema>(schema: S): S { return schema; }
 
 const IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
-const NUMERIC = new Set(["int", "bigint", "float", "decimal"]);
 const TEXT = new Set(["string", "text"]);
 const metaCache = new WeakMap<Schema, SchemaMeta>();
-
-/** Definición normalizada de la secuencia de una columna (`null` si no tiene): base 2..36 (default 10) y `as` resuelto según el tipo. */
-export function sequenceOf(name: string, c: ColumnDef): (SequenceDef & { base: number; as: "number" | "string" }) | null {
-  if (c.b36) return { base: 36, as: "string" };
-  if (c.sequence === undefined) return null;
-  const def = c.sequence === true ? {} : c.sequence;
-  const base = def.base ?? 10;
-  if (!Number.isInteger(base) || base < 2 || base > 36) throw new Error(`"${name}": la base de la secuencia debe ser un entero entre 2 y 36`);
-  const as = def.as ?? (NUMERIC.has(c.type) ? "number" : "string");
-  if (as === "number" && !NUMERIC.has(c.type)) throw new Error(`"${name}": una secuencia numérica exige una columna numérica`);
-  if (as === "string" && !TEXT.has(c.type)) throw new Error(`"${name}": una secuencia en texto exige una columna string/text`);
-  if (base !== 10 && as !== "string") throw new Error(`"${name}": una secuencia en base ${base} debe quemarse como texto (as: "string" en columna string)`);
-  return { ...def, base, as };
-}
 
 /**
  * Definición normalizada de una pk `b36` (`null` si la columna no la es): texto en base 36 con la secuencia del motor.
@@ -41,6 +27,33 @@ export function b36Of(name: string, c: ColumnDef): { base: 36 } | null {
 
 /** ¿La columna es una pk en base 36? */
 export function isB36(c: ColumnDef): boolean { return c.b36 === true; }
+
+/**
+ * Las columnas que devuelve `list()`: las que marcan `listar`. El orden es el de declaración, salvo que una
+ * columna declare `orden` (su posición en la lista, contada desde 1): las que lo declaran ocupan ese lugar y
+ * las demás llenan los huecos que quedan, en su orden de declaración.
+ *
+ * Si ninguna columna marca `listar`, se listan todas las persistidas (el comportamiento de siempre).
+ */
+export function columnasDeListado(meta: SchemaMeta): string[] {
+  const marcadas = meta.persisted.filter((k) => meta.column(k).listar);
+  if (!marcadas.length) return [...meta.persisted];
+  const salida: (string | null)[] = new Array(marcadas.length).fill(null);
+  const sueltos: string[] = [];
+  for (const k of marcadas) {
+    const orden = meta.column(k).orden;
+    const puesto = orden === undefined ? -1 : Math.min(Math.max(orden - 1, 0), salida.length - 1);
+    if (puesto < 0 || salida[puesto] !== null) sueltos.push(k);
+    else salida[puesto] = k;
+  }
+  const huecos = salida.map((v, i) => (v === null ? i : -1)).filter((i) => i >= 0);
+  for (const k of sueltos) {
+    const hueco = huecos.shift();
+    if (hueco === undefined) break;
+    salida[hueco] = k;
+  }
+  return salida.filter((v): v is string => v !== null);
+}
 
 /**
  * Columnas resueltas: la que marca `requerido` o `nonNullable` queda como `nullable: false`; cualquiera de las dos

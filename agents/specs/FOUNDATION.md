@@ -26,6 +26,7 @@ aliases: [FOUNDATION, foundation]
 |---|---|---|---|
 | 10 | [[10-objetos|foundation/10-objetos.md]] | `OBJ` | schemas JSON, columnas, secuencias, POJOs y casteos, Zod generado, registro global, entidades y rutas, query, diagramas |
 | 20 | [[20-controllers|foundation/20-controllers.md]] | `CTL` | controller base (flujo, verificación, overrides, cfg, doc, endpoints, SSE, permisos) y client fetch |
+| 25 | [[25-navegador|foundation/25-navegador.md]] | `NAV` | motor de datos del navegador (IndexedDB con respaldo a localStorage): CRUD, consultas, secuencias, caducidad, migración y bundle por CDN |
 | 30 | [[30-servidor|foundation/30-servidor.md]] | `SRV` | ServerController, motores (PG, PGlite, SQLite, MySQL, MSSQL), seed, syncSchema, secuencias, índices, propagación, multi-db |
 | 40 | [[40-router-hosts|foundation/40-router-hosts.md]] | `RTR` | tabla de rutas, Router, seguridad por ruta con las puertas del registro, CORS, guard, documentación servida, hosts |
 | 50 | [[50-plugins|foundation/50-plugins.md]] | `PLG` | plugins JSON (`createClient` / `createServer`), identidad, permisos, embeddings, hermeticidad |

@@ -27,6 +27,7 @@
  */
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { pojoOf } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
+import { columnasDeListado } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { Action, EndpointDef, EntityDef, Hooks, HttpMethod, Patch, PojoClass, PojoOf, RouteMatch, Schema, SchemaMeta, SchemaZod } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ACTIONS } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
@@ -40,33 +41,6 @@ const SEGMENT = /^[A-Za-z0-9_.~-]+(\/[A-Za-z0-9_.~-]+)*$/;
 /** Nombre de tabla a partir de un segmento de ruta (`permisos/s/roles` → `permisos_roles`). */
 function tableName(segment: string): string {
   return segment.replace(/[^A-Za-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
-}
-
-/**
- * Las columnas que devuelve `list()`: las que marcan `listar`. El orden es el de declaración, salvo que una
- * columna declare `orden` (su posición en la lista, contada desde 1): las que lo declaran ocupan ese lugar y
- * las demás llenan los huecos que quedan, en su orden de declaración.
- *
- * Si ninguna columna marca `listar`, se listan todas las persistidas (el comportamiento de siempre).
- */
-function columnasDeListado(meta: SchemaMeta): string[] {
-  const marcadas = meta.persisted.filter((k) => meta.column(k).listar);
-  if (!marcadas.length) return [...meta.persisted];
-  const salida: (string | null)[] = new Array(marcadas.length).fill(null);
-  const sueltos: string[] = [];
-  for (const k of marcadas) {
-    const orden = meta.column(k).orden;
-    const puesto = orden === undefined ? -1 : Math.min(Math.max(orden - 1, 0), salida.length - 1);
-    if (puesto < 0 || salida[puesto] !== null) sueltos.push(k);
-    else salida[puesto] = k;
-  }
-  const huecos = salida.map((v, i) => (v === null ? i : -1)).filter((i) => i >= 0);
-  for (const k of sueltos) {
-    const hueco = huecos.shift();
-    if (hueco === undefined) break;
-    salida[hueco] = k;
-  }
-  return salida.filter((v): v is string => v !== null);
 }
 
 /** Entidad REST resuelta: POJO, nombres, rutas, tabla, hooks, endpoints y seguridad. Se registra en el registro global al construirse. */

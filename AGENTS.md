@@ -30,6 +30,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [W2H](agents/specs/W2H.md) — W2H — Cómo mantener las specs fundación (What → How)
 - [10-objetos](agents/specs/foundation/10-objetos.md) — "10 — Objetos: schemas, POJOs, Zod, registro, entidades, query, diagramas"
 - [20-controllers](agents/specs/foundation/20-controllers.md) — "20 — Controllers: base común y client fetch"
+- [25-navegador](agents/specs/foundation/25-navegador.md) — "25 — Motor de navegador: datos en el navegador (IndexedDB)"
 - [30-servidor](agents/specs/foundation/30-servidor.md) — "30 — Servidor: ServerController, motores, seed, sync, secuencias, índices, propagación"
 - [40-router-hosts](agents/specs/foundation/40-router-hosts.md) — 40 — Router, tabla de rutas, seguridad por ruta, documentación servida y hosts
 - [50-plugins](agents/specs/foundation/50-plugins.md) — "50 — Plugins JSON: createClient / createServer, identidad, permisos, embeddings, archivos, errores y penalizaciones"
@@ -56,6 +57,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [identity](agents/skills/identity.md) — "Skill: entidad usuarios (plugin de identidad)"
 - [mcp](agents/skills/mcp.md) — "Skill: MCP (Model Context Protocol)"
 - [mensajes](agents/skills/mensajes.md) — "Skill: mensajes"
+- [navegador](agents/skills/navegador.md) — "Skill: motor de navegador (los datos en el frente)"
 - [notificaciones](agents/skills/notificaciones.md) — "Skill: notificaciones"
 - [objetos](agents/skills/objetos.md) — "Skill: objetos (schemas, POJOs, registro, secuencias, query)"
 - [pagos](agents/skills/pagos.md) — "Skill: pagos (intentos por app)"
@@ -89,6 +91,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [020-Propagacion-y-multi-db](docs/030-Controllers/020-Propagacion-y-multi-db.md) — Propagación de detalles y multi-db
 - [030-SSE-y-cfg](docs/030-Controllers/030-SSE-y-cfg.md) — SSE y configuración JSON
 - [040-Documentacion-servida](docs/030-Controllers/040-Documentacion-servida.md) — Documentación servida (/doc)
+- [050-Motor-navegador](docs/030-Controllers/050-Motor-navegador.md) — Motor de navegador (los datos en el frente)
 - [010-Motores-seed-y-sync](docs/040-Servidor/010-Motores-seed-y-sync.md) — Motores, seed, syncSchema, secuencias e índices
 - [020-Hosts](docs/040-Servidor/020-Hosts.md) — Hosts: Azure, Workers, Deno
 - [010-Seguridad](docs/050-Plugins/010-Seguridad.md) — Seguridad: identidad y permisos
