@@ -25,11 +25,11 @@ import type { RolesUsuario } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/fns.ts";
 
-/** JSON transversal de roles: las dos tablas (sin CRUD publicado) y `GET roles/mios`. */
+/** JSON transversal de roles: las dos tablas (sin CRUD publicado) y `GET roles/s/mios`. */
 export const rolesPlugin: PluginDef = {
   name: "roles",
   singular: "roles",
-  plural: "roles",
+  plural: "roles/s",
   entities: {
     globales: {
       name: "@name.global",
@@ -71,7 +71,7 @@ export const rolesPlugin: PluginDef = {
       path: "@plural/mios",
       security: "protected",
       ops: {
-        /** `GET roles/mios`: los roles globales y por app del usuario de la sesión. */
+        /** `GET roles/s/mios`: los roles globales y por app del usuario de la sesión. */
         async misRoles(this: ClientPlugin): Promise<RolesUsuario> { return ZRolesUsuario.parse(await this.call<unknown>("mios")); }
       },
     },

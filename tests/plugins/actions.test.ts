@@ -53,12 +53,12 @@ Deno.test("acciones personalizadas: compartidas, partidas por verbo, en rutas ir
     const admin = await login(router, "admin", "admin-12345");
     for (const u of ["base", "sup"]) await call(router, "POST", "usuario", { token: admin, body: { iusuario: u, password: `${u}-clave-123` } });
     // el rol del supervisor: todo menos `productos.eliminar`, y la matriz se edita por API
-    const sup = await call(router, "POST", "permisos/roles", { token: admin, body: { clave: "supervisor", nombre: "Supervisor", permisos: ["productos.editar", "productos.config", "productos.config.ver", "reportes.ver", "reportes.auditoria"] } });
+    const sup = await call(router, "POST", "permisos/s/roles", { token: admin, body: { clave: "supervisor", nombre: "Supervisor", permisos: ["productos.editar", "productos.config", "productos.config.ver", "reportes.ver", "reportes.auditoria"] } });
     assertEquals(sup.status, 200, JSON.stringify(sup.data));
-    assertEquals((await call(router, "PUT", "permisos/usuarios/sup/roles", { token: admin, body: { roles: ["supervisor"] } })).status, 200);
+    assertEquals((await call(router, "PUT", "permisos/s/usuarios/sup/roles", { token: admin, body: { roles: ["supervisor"] } })).status, 200);
     // leer la configuracion es OTRA accion que cambiarla: un rol puede tener una y no la otra
-    await call(router, "POST", "permisos/roles", { token: admin, body: { clave: "consultor", nombre: "Consultor", permisos: ["productos.config.ver"] } });
-    await call(router, "PUT", "permisos/usuarios/base/roles", { token: admin, body: { roles: ["lector", "consultor"] } });
+    await call(router, "POST", "permisos/s/roles", { token: admin, body: { clave: "consultor", nombre: "Consultor", permisos: ["productos.config.ver"] } });
+    await call(router, "PUT", "permisos/s/usuarios/base/roles", { token: admin, body: { roles: ["lector", "consultor"] } });
     const base = await login(router, "base", "base-clave-123");
     const superv = await login(router, "sup", "sup-clave-123");
     const p = (await call(router, "POST", "producto", { token: base, body: { nombre: "A", precio: 1 } })).data;
@@ -76,8 +76,8 @@ Deno.test("acciones personalizadas: compartidas, partidas por verbo, en rutas ir
     // el supervisor tampoco tiene `productos.eliminar`: esa accion es de otro rol
     assertEquals((await call(router, "DELETE", `producto/${p.iproducto}`, { token: superv })).status, 403);
     // el perfil es el MISMO mapa que usa la puerta
-    const perfilBase = (await call(router, "GET", "permisos/mios", { token: base })).data;
-    const perfilSup = (await call(router, "GET", "permisos/mios", { token: superv })).data;
+    const perfilBase = (await call(router, "GET", "permisos/s/mios", { token: base })).data;
+    const perfilSup = (await call(router, "GET", "permisos/s/mios", { token: superv })).data;
     assertEquals(perfilBase.permisos["productos.config"], false);
     assertEquals(perfilSup.permisos["productos.config"], true);
     assertEquals([perfilBase.permisos["reportes.auditoria"], perfilSup.permisos["reportes.auditoria"]], [false, true]);

@@ -15,7 +15,7 @@ Un SOLO concepto para el trabajo que resuelve una persona y para el trabajo que 
 - el **tablero**: columnas (`estado`), pendientes (`jtodo`), a quién se asigna (`jasignados`, `iusuarioAsignado`) y la
   regla de cierre (`bfinalizado`, `cfg.estadosCierran`);
 - el **tiquete de negocio**: el `tipo` del catálogo (pedido, entrega, reserva, solicitud…) y sus campos propios
-  (`datos`), declarados por empresa SIN tocar código (`cfg.tipos` o `PUT tks/catalogo/{tipo}`);
+  (`datos`), declarados por empresa SIN tocar código (`cfg.tipos` o `PUT tks/s/catalogo/{tipo}`);
 - la **máquina de estados**: los **flujos** que declara la app (los pasos, en orden: inicio → n intermedios → fin), el
   paso en el que está cada tiquete (`paso`), el **SLA** de cada paso (`fhsla`) y a quién se asigna al entrar en él.
 
@@ -58,16 +58,16 @@ await tks.mis();
 - `estado` es texto libre (MAYÚSCULAS snake_case por defecto: `POR_HACER`, `ASIGNADO`, `EN_PROCESO`, `EN_ESPERA`,
   `LISTO`, `ENTREGADO`, `FINALIZADO`, `CANCELADO`, `EN_REVISION`). La máquina de estados es CONFIGURABLE
   (`cfg.transiciones`; por defecto la de fábrica).
-- Los **FLUJOS** son la máquina de estados genérica: `cfg.flujos` y `PUT tks/flujos/{flujo}` declaran, por empresa, los
+- Los **FLUJOS** son la máquina de estados genérica: `cfg.flujos` y `PUT tks/s/flujos/{flujo}` declaran, por empresa, los
   pasos en orden (el primero es el inicio y el último el fin). Cada paso declara su `clave`, su `etiqueta`, su `slaMin`
   (los minutos que tiene para resolverse), su `asignacion` (a quién se asigna al entrar) y, si quiere, sus
   `siguientes` (sin ellos, del paso se pasa al siguiente de la lista). Un tiquete con `flujo` entra en el primer paso y
   solo puede pasar a los que el flujo permite: `POST tk/{id}/transicion` valida la transición, renueva el SLA
   (`fhsla`), deja el evento en el historial (con la nota y los adjuntos) y, al llegar al paso final, cierra el tiquete.
-  `GET tks/vencidos` lista los que han pasado su SLA.
+  `GET tks/s/vencidos` lista los que han pasado su SLA.
 - `cfg.estadosCierran`: los estados que cierran un tiquete; con esa lista, `bfinalizado` lo manda el estado y el valor
   manual no cuenta. Sin lista, el usuario puede marcarlo a mano (`cfg.permitirFinalizadoManual`).
-- El CATÁLOGO por empresa es declarativo: `cfg.tipos` y `PUT tks/catalogo/{tipo}` definen qué tipos existen, qué
+- El CATÁLOGO por empresa es declarativo: `cfg.tipos` y `PUT tks/s/catalogo/{tipo}` definen qué tipos existen, qué
   estados usan, cuáles cierran y qué campos propios lleva `datos` (un restaurante: pedidos con dirección y platos; un
   hotel, reservas con habitación y fechas). Un tipo nuevo no toca código.
 - `datos` se valida contra los campos del tipo (los requeridos existen y cada valor respeta su tipo y sus opciones).
@@ -87,20 +87,20 @@ await tks.mis();
 |---|---|
 | `GET/POST/PUT/DELETE tk?` | CRUD del tiquete (el verbo es el método HTTP; el singular es `tk`) |
 | `GET tks` · `GET tks?q=` | lista y consulta |
-| `GET tks/mis` | los tiquetes que la sesión ve |
-| `GET tks/flujos` | los flujos de la empresa con sus pasos |
-| `PUT tks/flujos/{flujo}` | define o cambia un flujo (los pasos, en orden) |
+| `GET tks/s/mis` | los tiquetes que la sesión ve |
+| `GET tks/s/flujos` | los flujos de la empresa con sus pasos |
+| `PUT tks/s/flujos/{flujo}` | define o cambia un flujo (los pasos, en orden) |
 | `POST tk/{id}/transicion` | avanza el tiquete al paso que su flujo permite (renueva el SLA y anota el evento) |
-| `GET tks/vencidos` | los tiquetes que han pasado el SLA de su paso |
-| `GET tks/catalogo` | los tipos de la empresa con sus estados y sus campos |
-| `PUT tks/catalogo/{tipo}` | define o cambia un tipo (declarativo, sin código) |
+| `GET tks/s/vencidos` | los tiquetes que han pasado el SLA de su paso |
+| `GET tks/s/catalogo` | los tipos de la empresa con sus estados y sus campos |
+| `PUT tks/s/catalogo/{tipo}` | define o cambia un tipo (declarativo, sin código) |
 | `GET tk/{id}/historial` | el tk con su historial, en orden de llegada |
 | `POST tk/{id}/asignacion` | le pone responsable (y pasa a `ASIGNADO` si estaba en la primera columna) |
 | `POST tk/{id}/adopcion` | el usuario de la sesión toma el tk |
 | `POST tk/{id}/estado` | mueve el tk por la máquina de estados (con comentario opcional) |
 | `POST tk/{id}/comentario` | agrega un comentario al historial |
-| `GET tks/chat?ichat=` | los tiquetes de una conversación (el bot) |
-| `POST tks/clasificar` | decide TIQUETE vs ERROR del sistema y crea lo que corresponda (determinista) |
+| `GET tks/s/chat?ichat=` | los tiquetes de una conversación (el bot) |
+| `POST tks/s/clasificar` | decide TIQUETE vs ERROR del sistema y crea lo que corresponda (determinista) |
 
 ## Las rutas: los comodines `@ # $ %`
 
@@ -159,6 +159,6 @@ irregularPaths: {
 - `POST` va al singular (`/api/tk`), no al plural: en el plural es `postList`.
 - Sin `extract` no hay seguridad: sin sesión, las rutas protegidas responden 401.
 - `jasignados` con `*` solo en `grupos`: es el comodín de "todos".
-- `PUT tks/catalogo/{tipo}` con un estado de cierre que no es del tipo → 400.
+- `PUT tks/s/catalogo/{tipo}` con un estado de cierre que no es del tipo → 400.
 - Un `tipo` que la empresa no declara → 400 (el catálogo manda).
 - Saltar un paso del flujo → 400 (la transición la valida el flujo, no el tablero).

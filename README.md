@@ -75,12 +75,26 @@ Las rutas de un plugin se escriben con **COMODINES** que se resuelven dentro del
 
 | Comodín | Cita a | Ejemplo | Se expande a |
 |---|---|---|---|
-| `@name` `@singular` `@plural` | el espacio de nombres del PLUGIN | `@plural/mios` | `roles/mios` |
-| `@<clave>#<attr>` | una ENTIDAD del plugin (su clave en `entities`) | `@roles#plural` | `permisos/roles` (su atributo RESUELTO) |
-| `$<clave>` | un PATH IRREGULAR del plugin (su clave en `irregularPaths` o `rootPaths`) | `$roles` | `permisos/roles` (su `path` RESUELTO) |
-| `%<clave>` | un ALIAS del plugin (la tabla `alias`, o el `alias:` de una ruta) | `%rol` | `permisos/roles/{irol}` |
+| `@name` `@singular` `@plural` | el espacio de nombres del PLUGIN | `@plural/mios` | `roles/s/mios` |
+| `@<clave>#<attr>` | una ENTIDAD del plugin (su clave en `entities`) | `@roles#plural` | `permisos/s/roles` (su atributo RESUELTO) |
+| `$<clave>` | un PATH IRREGULAR del plugin (su clave en `irregularPaths` o `rootPaths`) | `$roles` | `permisos/s/roles` (su `path` RESUELTO) |
+| `%<clave>` | un ALIAS del plugin (la tabla `alias`, o el `alias:` de una ruta) | `%rol` | `permisos/s/roles/{irol}` |
 
-Ejemplo real (`id-permisos`): `alias: { rol: "@roles#plural/{irol}" }` (`%rol` = `permisos/roles/{irol}`), `roles.path: "@roles#plural"`, `crearRol.path: "$roles"` (la misma URL, otro método) y `matriz.path: "%rol/matriz"`. Además, una RUTA puede declarar su propio alias detrás de su `path` (`{ path: "notificaciones/avisos", alias: "avisos" }`): las demás rutas del MISMO plugin escriben su path como `%avisos/…`. Todos los comodines son **OPCIONALES**: un path literal y extenso (`permisos/roles`) sigue siendo válido y sirve lo mismo (sólo se compactan los mappings de los plugins de DER). El motor **aborta al cargar** si un comodín no existe, si una entidad se cita sin selector (`@roles` a secas), si una clave se repite en un espacio o si hay un ciclo (`$a` → `$b` → `$a`). La resolución está en `src/02-controllers/fns/alias.ts` y `src/02-controllers/fns/comodines.ts`; lo vigilan los detectores `alias-rutas` y `alias-comodines` (`tools/auditar-der/`) y las pruebas `tests/arch/alias-comodines.test.ts` (bloqueante) y `tests/plugins/urls.test.ts` (las URLs no cambian).
+Ejemplo real (`id-permisos`): `alias: { rol: "@roles#plural/{irol}" }` (`%rol` = `permisos/s/roles/{irol}`), `roles.path: "@roles#plural"`, `crearRol.path: "$roles"` (la misma URL, otro método) y `matriz.path: "%rol/matriz"`. Además, una RUTA puede declarar su propio alias detrás de su `path` (`{ path: "notificaciones/avisos", alias: "avisos" }`): las demás rutas del MISMO plugin escriben su path como `%avisos/…`. Todos los comodines son **OPCIONALES**: un path literal y extenso (`permisos/s/roles`) sigue siendo válido y sirve lo mismo (sólo se compactan los mappings de los plugins de DER). El motor **aborta al cargar** si un comodín no existe, si una entidad se cita sin selector (`@roles` a secas), si una clave se repite en un espacio o si hay un ciclo (`$a` → `$b` → `$a`). La resolución está en `src/02-controllers/fns/alias.ts` y `src/02-controllers/fns/comodines.ts`; lo vigilan los detectores `alias-rutas` y `alias-comodines` (`tools/auditar-der/`) y las pruebas `tests/arch/alias-comodines.test.ts` (bloqueante) y `tests/plugins/urls.test.ts` (las URLs no cambian).
+
+### El singular y el plural no pueden ser lo mismo
+
+El **singular** de un plugin es el espacio de las acciones sobre **UNO** y el **plural** el de las acciones **en LOTE**: en las URLs del API no hay verbos (`/list`, `/one` están prohibidos), así que si los dos espacios fueran el mismo, la ruta de uno y la de un lote colisionarían. El generador de paths lo **detecta al cargar el plugin y aborta** (el error dice el plugin, la entidad, las dos rutas en choque y la corrección); nunca corrige en silencio. El autor lo resuelve en el **JSON del plugin** con el comodín `/s` (el único que admite el `plural`):
+
+```ts
+export const embeddings: PluginDef = {
+  name: "embeddings",
+  singular: "embeddings",      // las acciones sobre uno: /embeddings/entrada…
+  plural: "embeddings/s",      // las acciones en lote: /embeddings/s/entradas…
+};
+```
+
+Sin colisión el plural va **sin** `/s` (el motor no lo añade nunca por su cuenta); un `/s` de más lo acepta el motor y lo avisa el detector `plural-s-redundante` (`tools/auditar-der/`). Detalle en [[transversales/der/agents/skills/plugins|plugins]] y en la spec `50-plugins.md` (W-PLG-150).
 
 ### Front sin vendor de DER
 
@@ -174,10 +188,10 @@ await emb.purgar();                                                             
 }
 ```
 
-- **Dónde vive:** la caché usa su propio archivo SQLite (`cfg.db` o `cfg.ruta`; sin él, memoria); el perfil embebido de cada usuario (`dat_embeddings_usuarios`, rutas `embeddings/usuarios/perfil` y `…/similares`) vive en la base principal.
+- **Dónde vive:** la caché usa su propio archivo SQLite (`cfg.db` o `cfg.ruta`; sin él, memoria); el perfil embebido de cada usuario (`dat_embeddings_usuarios`, rutas `embeddings/s/usuarios/perfil` y `…/similares`) vive en la base principal.
 - **Tablas:** `dat_embeddings_cache` (referencia `tipo` + `entidad` + `id`, `huella` SHA-256 del texto, `modelo` y `dims` como columnas, `iproyeccion`, `vector`, `bytes`, `hits`, `fultimohit`, `fcreado`), `dat_embeddings_proyecciones`, `dat_embeddings_contadores` y `dat_embeddings_cursores`. El texto nunca se guarda.
 - **Reducción sugerida:** `{ "metodo": "aleatoria", "dims": 256, "decimales": 3 }` guarda 1024 float32 (5462 caracteres) en 683: 12.5 %. La proyección queda en la tabla y se aplica igual a documentos y consultas. Mídela con tus datos antes de activarla en producción.
-- **Depuración:** `GET embeddings/entradas?q=<base64url>` con el JSON de consulta de DER (o `emb.controllers.cache.query(...)`), `GET embeddings/estadisticas`, `GET embeddings/reglas` y `POST embeddings/purgar { "simular": true }`.
+- **Depuración:** `GET embeddings/s/entradas?q=<base64url>` con el JSON de consulta de DER (o `emb.controllers.cache.query(...)`), `GET embeddings/s/estadisticas`, `GET embeddings/s/reglas` y `POST embeddings/s/purgar { "simular": true }`.
 
 ## Norma
 

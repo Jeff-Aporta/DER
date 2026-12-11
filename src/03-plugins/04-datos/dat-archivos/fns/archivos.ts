@@ -47,10 +47,10 @@ export function expiracionDe(ttlSeg: number, ahoraMs: number): { exp: number; ex
   return { exp, expira: new Date(exp * 1000).toISOString() };
 }
 
-/** La URL de descarga firmada de un archivo: `{base}/archivos/descarga?clave=&exp=&sig=`. */
+/** La URL de descarga firmada de un archivo: `{base}/archivos/s/descarga?clave=&exp=&sig=`. */
 export function urlFirmada(base: string, clave: string, exp: number, sig: string): string {
   const q = new URLSearchParams({ clave, exp: String(exp), sig });
-  return `${base}/archivos/descarga?${q}`;
+  return `${base}/archivos/s/descarga?${q}`;
 }
 
 /** El origen HTTP y el basePath del request: de ahí sale la URL de descarga. */

@@ -12,9 +12,9 @@
  * | `%<clave>` | un ALIAS (la tabla `alias`, o el `alias:` de una ruta) | su valor RESUELTO |
  *
  * El detector avisa de CUATRO cosas:
- *   1. un path (irregular, de raíz o de una entidad) que repite el prefijo LITERAL del plugin (`embeddings/embeber` → `@plural/embeber`);
- *   2. un path que repite el prefijo LITERAL de una entidad (`embeddings/usuarios/perfil` → `@usuarios#plural/perfil`);
- *   3. el singular o el plural de una entidad que repite el prefijo LITERAL del plugin (`archivos/carpeta` → `@plural/carpeta`);
+ *   1. un path (irregular, de raíz o de una entidad) que repite el prefijo LITERAL del plugin (`embeddings/s/embeber` → `@plural/embeber`);
+ *   2. un path que repite el prefijo LITERAL de una entidad (`embeddings/s/usuarios/perfil` → `@usuarios#plural/perfil`);
+ *   3. el singular o el plural de una entidad que repite el prefijo LITERAL del plugin (`tks/s/flujos` → `@plural/flujos`);
  *   4. dos paths del mismo plugin que sirven la MISMA URL (el repetido usa `$<clave>`).
  *
  * Los comodines son OPCIONALES (un path literal y extenso sigue siendo válido): el detector sólo señala lo que se

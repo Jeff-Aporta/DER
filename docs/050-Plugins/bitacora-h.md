@@ -24,7 +24,7 @@ aliases: [bitacora-h]
 >        después lo que se parece por significado, si el consumidor inyectó el motor de embeddings en
 >        `services.embeddings` (el plugin `dat-embeddings`). Sin motor, la búsqueda es literal.
 >      - **El alcance aísla** por dimensión (lo del usuario o lo compartido, lo de la empresa, lo de la app).
->      - **Rutas**: `POST rag/documento` (indexa), `POST rag/buscar` (busca), `GET rag/documentos` (lista),
+>      - **Rutas**: `POST rag/documento` (indexa), `POST rag/s/buscar` (busca), `GET rag/s/documentos` (lista),
 >        `DELETE rag/documento/{id}` (olvida). El plugin no decide la base: la trilogy lo monta sobre la **misma base**.
 >   2. **Prefijos de tipo**: en `url`, el enlace público pasa a ser `{base}#u-<tipo>-<código>` (por ejemplo
 >      `#u-login-000007`): el tipo es el prefijo y el servidor resuelve igual el código pelado (`000007`) y el código con

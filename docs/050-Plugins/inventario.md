@@ -74,7 +74,7 @@ Ahora hay **un** plugin `tks` con las dos caras:
 viejas se borran. La tabla vieja del tablero (`tks_tks`) se **renombra** a `ops_tks`.
 
 **Qué debe cambiar el consumidor**: las rutas de `tiquetes` (`/api/tiquetes`, `/api/tiquetes/{id}/estado`,
-`/api/tiquetes/catalogo`…) ahora son `/api/tks`, `/api/tks/{id}/estado`, `/api/tks/catalogo`; el alta y el cambio van
+`/api/tiquetes/catalogo`…) ahora son `/api/tks`, `/api/tks/{id}/estado`, `/api/tks/s/catalogo`; el alta y el cambio van
 por el CRUD (`POST /api/tk`, `PUT /api/tk/{id}`) y la lista por `GET /api/tks`. El verbo `archivarTiquete` sigue siendo
 `DELETE /api/tk/{id}` (baja lógica).
 
@@ -87,7 +87,7 @@ aislamiento por empresa. Los dos coexistían y hasta chocaban (ambos declaraban 
 Ahora `permisos` es **el** sistema de permisos y **también** es la puerta del registro (`security.permissions`), así que
 el servidor decide con la misma matriz que ve el front:
 
-- `cfg.aliases` traduce el id estable de la ruta (`GET:/permisos/roles`) a una clave del catálogo.
+- `cfg.aliases` traduce el id estable de la ruta (`GET:/permisos/s/roles`) a una clave del catálogo.
 - Si la clave no está en el catálogo, se permite (o se **niega** si `cfg.denyByDefault`).
 - `cfg.admins` + `cfg.rolAdmin` (por defecto `admin`): quién recibe el rol de administrador al sembrar.
 - Los roles base son **root**, **admin** y **auditor** (más los de trabajo: `gerente`, `agente`, `wrkr`, `lector`,
@@ -97,8 +97,8 @@ el servidor decide con la misma matriz que ve el front:
 `permisos_rolesusuario` → `id_asignaciones` (las tablas viejas se borran). Las `rbac_*` se renombran a `id_*`.
 
 **Qué debe cambiar el consumidor**: `GET /permisos` (perfil) y `PUT /permisos` (carga del DER) ya no existen: ahora son
-`GET /permisos/mios` y `GET /permisos/puede?clave=`. Se elimina el `load` (el catálogo y la matriz se editan con
-`PUT /permisos/acciones` y `PUT /permisos/roles/{irol}/matriz`).
+`GET /permisos/s/mios` y `GET /permisos/s/puede?clave=`. Se elimina el `load` (el catálogo y la matriz se editan con
+`PUT /permisos/s/acciones` y `PUT /permisos/s/roles/{irol}/matriz`).
 
 ### Lo demás que se consolidó
 
@@ -163,10 +163,10 @@ Los consumidores **fijan el SHA** de DER (no hay alias): subir de SHA es una dec
 | Consumidor | Qué usa de DER | Qué necesitaría para subir |
 |---|---|---|
 | `crm/api-crm` | identidad, permisos, mensajes, tiquetes, pagos, errores, archivos | el CRM usaba el plugin `crm` (que salió de DER) y `tiquetes`: hay que absorber el CRM en su propio repo, migrar sus rutas a `ops-tks` y ajustar el login por empresa |
-| `peon/api-peon` | identidad, permisos, canal, websocket | renombrar imports (carpetas con prefijo) y los ids de ruta de los permisos (`GET:/permisos` → `GET:/permisos/mios`) |
+| `peon/api-peon` | identidad, permisos, canal, websocket | renombrar imports (carpetas con prefijo) y los ids de ruta de los permisos (`GET:/permisos` → `GET:/permisos/s/mios`) |
 | `whatsapp-bot` | el gateway de WhatsApp (que salió de DER), identidad, tiquetes | absorber el gateway en su repo y migrar sus rutas a `ops-tks` |
 | `cocontable` | identidad, permisos, pagos, archivos | renombrar imports y las rutas de permisos |
 | `avatar` | identidad, permisos, canal | renombrar imports y las rutas de permisos |
-| `labs/megaretail` (el lab del repo) | identidad, permisos (el plugin viejo `permissions`), el dominio | está pineado a un DER viejo (`dd6d4b73…`): para subir hay que migrarlo al `permisos` actual (matriz booleana, `GET /permisos/mios`) y a las carpetas con prefijo |
+| `labs/megaretail` (el lab del repo) | identidad, permisos (el plugin viejo `permissions`), el dominio | está pineado a un DER viejo (`dd6d4b73…`): para subir hay que migrarlo al `permisos` actual (matriz booleana, `GET /permisos/s/mios`) y a las carpetas con prefijo |
 
 El detalle (SHA actual, ficheros que toca y orden) está en `docs/050-Plugins/pines.md`.

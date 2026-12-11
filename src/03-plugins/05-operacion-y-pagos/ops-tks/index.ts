@@ -36,7 +36,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/
 export const tksPlugin: PluginDef = {
   name: "tks",
   singular: "tks",
-  plural: "tks",
+  plural: "tks/s",
   // %tk -> tk/{id} (un tiquete, con su llave)
   alias: { tk: "@tks#singular/{id}" },
   entities: {
@@ -154,7 +154,7 @@ export const tksPlugin: PluginDef = {
       security: "protected",
       returns: "json",
       ops: {
-        /** `GET tks/mis`: los tks que la sesion puede ver (creador, asignados por usuario, rol o grupo). */
+        /** `GET tks/s/mis`: los tks que la sesion puede ver (creador, asignados por usuario, rol o grupo). */
         mis(this: ClientPlugin, filtros?: ListaFiltros): Promise<PaginaTks> {
           return this.call<PaginaTks>("mis", limpiarFiltros(filtros));
         },
@@ -166,7 +166,7 @@ export const tksPlugin: PluginDef = {
       security: "protected",
       returns: "json",
       ops: {
-        /** `GET tks/catalogo`: los tipos de la empresa con sus estados y sus campos (lo declarativo). */
+        /** `GET tks/s/catalogo`: los tipos de la empresa con sus estados y sus campos (lo declarativo). */
         catalogo(this: ClientPlugin): Promise<TipoTkFila[]> {
           return this.call<TipoTkFila[]>("catalogo");
         },
@@ -179,7 +179,7 @@ export const tksPlugin: PluginDef = {
       zod: ZTipoCatalogoTk,
       returns: "json",
       ops: {
-        /** `PUT tks/catalogo/{tipo}`: define o cambia un tipo de la empresa sin tocar codigo. */
+        /** `PUT tks/s/catalogo/{tipo}`: define o cambia un tipo de la empresa sin tocar codigo. */
         tipo(this: ClientPlugin, tipo: string, input: TipoTkInput): Promise<TipoTkFila> {
           return this.call<TipoTkFila>("tipo", input, { tipo });
         },
@@ -191,7 +191,7 @@ export const tksPlugin: PluginDef = {
       security: "protected",
       returns: "json",
       ops: {
-        /** `GET tks/flujos`: los flujos de la empresa con sus pasos (la maquina de estados que declaro la app). */
+        /** `GET tks/s/flujos`: los flujos de la empresa con sus pasos (la maquina de estados que declaro la app). */
         flujos(this: ClientPlugin): Promise<FlujoFila[]> {
           return this.call<FlujoFila[]>("flujos");
         },
@@ -204,7 +204,7 @@ export const tksPlugin: PluginDef = {
       zod: ZFlujoCatalogoTk,
       returns: "json",
       ops: {
-        /** `PUT tks/flujos/{flujo}`: define o cambia un flujo (los pasos, en orden) sin tocar codigo. */
+        /** `PUT tks/s/flujos/{flujo}`: define o cambia un flujo (los pasos, en orden) sin tocar codigo. */
         flujo(this: ClientPlugin, flujo: string, input: FlujoInput): Promise<FlujoFila> {
           return this.call<FlujoFila>("flujo", input, { flujo });
         },
@@ -229,7 +229,7 @@ export const tksPlugin: PluginDef = {
       security: "protected",
       returns: "json",
       ops: {
-        /** `GET tks/vencidos`: los tiquetes que han pasado el SLA de su paso. */
+        /** `GET tks/s/vencidos`: los tiquetes que han pasado el SLA de su paso. */
         vencidos(this: ClientPlugin): Promise<VencidoTk[]> {
           return this.call<VencidoTk[]>("vencidos");
         },
@@ -304,7 +304,7 @@ export const tksPlugin: PluginDef = {
       security: "protected",
       returns: "json",
       ops: {
-        /** `GET tks/chat?ichat=`: los tks de esa conversacion, el mas reciente primero. */
+        /** `GET tks/s/chat?ichat=`: los tks de esa conversacion, el mas reciente primero. */
         chat(this: ClientPlugin, ichat: string): Promise<ChatTks> {
           return this.call<ChatTks>("chat", { ichat });
         },
@@ -317,7 +317,7 @@ export const tksPlugin: PluginDef = {
       zod: ZClasificar,
       returns: "json",
       ops: {
-        /** `POST tks/clasificar`: decide TIQUETE vs ERROR del sistema y crea lo que corresponda (el bot la llama). */
+        /** `POST tks/s/clasificar`: decide TIQUETE vs ERROR del sistema y crea lo que corresponda (el bot la llama). */
         clasificar(this: ClientPlugin, input: ClasificarInput): Promise<Clasificacion> {
           return this.call<Clasificacion>("clasificar", input);
         },

@@ -56,7 +56,7 @@ await roles["usuariosConRolEnApp"]("7", "admn_main");    // sólo los de ESA app
 const sesion = await roles["conRoles"](ctx.session);     // la sesión con `roles`
 ```
 
-- `GET roles/mios` (protegida): los roles del usuario de la sesión. Cliente: `createClient(rolesPlugin, …).misRoles()`.
+- `GET roles/s/mios` (protegida): los roles del usuario de la sesión. Cliente: `createClient(rolesPlugin, …).misRoles()`.
 - Con vistas: `services.enriquecer: (s) => roles["conRoles"](s)` y `politica: politicaPorRoles({...})`.
 - No hay CRUD publicado de las tablas: la app decide quién asigna (con sus propias rutas y su política) y llama a las ops.
 - Pruebas: `tests/plugins/roles.test.ts`.

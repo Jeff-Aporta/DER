@@ -54,8 +54,8 @@ if (mapa["usuarios.rol"]) { ... }                             // el boton solo s
 
 **DER no trae ni un rol ni una accion quemados**: el catalogo es dato de la app, que lo declara en `cfg.acciones`
 (acciones) y `cfg.roles` (roles) — y `seed()` inserta **solo lo que falta**: si el rol o la accion ya existe, no se
-toca (el dueno manda). Para anadir sin desplegar: `PUT permisos/acciones` (accion nueva) o
-`PUT permisos/roles/{irol}/matriz` (celdas). Cambiar la matriz de un rol de sistema es lo previsto: **los roles de
+toca (el dueno manda). Para anadir sin desplegar: `PUT permisos/s/acciones` (accion nueva) o
+`PUT permisos/s/roles/{irol}/matriz` (celdas). Cambiar la matriz de un rol de sistema es lo previsto: **los roles de
 sistema no se borran, su matriz se edita**.
 
 El catalogo de la base (`muestralo-api`) son **8 roles** (el primero es `root`) y **55 acciones**:
@@ -77,18 +77,18 @@ El catalogo de la base (`muestralo-api`) son **8 roles** (el primero es `root`) 
 
 | Ruta | Que hace |
 |---|---|
-| `GET permisos/mios` | el rol de la sesion y el mapa COMPLETO accion -> permitido (lo que pinta el front) |
-| `GET permisos/puede?clave=usuarios.rol` | decision para la sesion en la empresa activa |
-| `GET permisos/roles` | catalogo de roles (globales + los de la empresa) — exige `permisos.ver` |
-| `POST permisos/roles` | crea un rol (de empresa o global) y opcionalmente su matriz |
-| `PUT permisos/roles/{irol}` | nombre, descripcion, etiqueta, nivel o baja del rol |
-| `DELETE permisos/roles/{irol}` | borra un rol de empresa (los de sistema no se borran) |
-| `GET permisos/roles/{irol}/matriz` | la matriz del rol contra TODO el catalogo |
-| `PUT permisos/roles/{irol}/matriz` | cambia celdas (`{ acciones: [{ clave, permitido }], reemplazar? }`) |
-| `GET permisos/acciones` | el catalogo completo de acciones |
-| `PUT permisos/acciones` | alta/edicion de una accion (sin desplegar) |
-| `GET permisos/usuarios/{iusuario}/roles` | roles del usuario en la empresa activa |
-| `PUT permisos/usuarios/{iusuario}/roles` | reemplaza los roles del usuario en la empresa activa |
+| `GET permisos/s/mios` | el rol de la sesion y el mapa COMPLETO accion -> permitido (lo que pinta el front) |
+| `GET permisos/s/puede?clave=usuarios.rol` | decision para la sesion en la empresa activa |
+| `GET permisos/s/roles` | catalogo de roles (globales + los de la empresa) — exige `permisos.ver` |
+| `POST permisos/s/roles` | crea un rol (de empresa o global) y opcionalmente su matriz |
+| `PUT permisos/s/roles/{irol}` | nombre, descripcion, etiqueta, nivel o baja del rol |
+| `DELETE permisos/s/roles/{irol}` | borra un rol de empresa (los de sistema no se borran) |
+| `GET permisos/s/roles/{irol}/matriz` | la matriz del rol contra TODO el catalogo |
+| `PUT permisos/s/roles/{irol}/matriz` | cambia celdas (`{ acciones: [{ clave, permitido }], reemplazar? }`) |
+| `GET permisos/s/acciones` | el catalogo completo de acciones |
+| `PUT permisos/s/acciones` | alta/edicion de una accion (sin desplegar) |
+| `GET permisos/s/usuarios/{iusuario}/roles` | roles del usuario en la empresa activa |
+| `PUT permisos/s/usuarios/{iusuario}/roles` | reemplaza los roles del usuario en la empresa activa |
 
 ## Verbos (desde codigo)
 
@@ -111,7 +111,7 @@ const puede = await permisos["tienePermiso"](ctx, "tiquetes.cerrar");
 - Los roles de una empresa **no aplican** en otra (salvo los globales).
 - Alias de compatibilidad: si el usuario no tiene filas en `id_asignaciones`, el servidor puede derivar su
   rol del `servicios.rolesDerivados` (en el CRM, `crm_miembros.rol`).
-- La **puerta del registro** usa la MISMA matriz: la acción de la ruta es su id estable (`GET:/permisos/roles`) y
+- La **puerta del registro** usa la MISMA matriz: la acción de la ruta es su id estable (`GET:/permisos/s/roles`) y
   `cfg.aliases` la traduce a una clave del catálogo. Si la clave no está en el catálogo, se permite (o se NIEGA si
   `cfg.denyByDefault`): así la puerta sólo empieza a negar cuando el consumidor lo configura.
 - `cfg.admins` + `cfg.rolAdmin` (por defecto `admin`): los usuarios que reciben el rol de administrador al sembrar
@@ -128,7 +128,7 @@ tablas `rbac_*` se renombran (idempotente) a `id_*`.
 - Cambiar la semilla no cambia nada: la semilla es de arranque. Edita la **matriz** (`PUT .../matriz`) o la fila.
 - `403` en una ruta: al usuario le falta la accion en la **empresa activa**; revisa `x-empresa` y la asignacion.
 - Asignar un rol de otra empresa da 403: los roles de empresa no se comparten.
-- Anadir una accion a la matriz que no esta en el catalogo da 400: primero `PUT permisos/acciones`.
+- Anadir una accion a la matriz que no esta en el catalogo da 400: primero `PUT permisos/s/acciones`.
 
 ## Estructura y MCP
 

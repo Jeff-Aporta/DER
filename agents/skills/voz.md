@@ -57,10 +57,10 @@ Si el consumidor da el servicio `guardar`, el audio queda guardado con su caduci
 
 ## Rutas
 
-- `GET /api/voz/config?iapp=` — la voz de esa app.
-- `POST /api/voz/config` — cambia la voz (`{ iapp, voz, perfil, motor, idioma, tono, activa }`).
-- `GET /api/voz/voces` — las voces que el motor tiene (para el selector del panel).
-- `POST /api/voz/sintetizar` — sintetiza; devuelve el audio binario (no JSON).
+- `GET /api/voz/s/config?iapp=` — la voz de esa app.
+- `POST /api/voz/s/config` — cambia la voz (`{ iapp, voz, perfil, motor, idioma, tono, activa }`).
+- `GET /api/voz/s/voces` — las voces que el motor tiene (para el selector del panel).
+- `POST /api/voz/s/sintetizar` — sintetiza; devuelve el audio binario (no JSON).
 
 ## Las rutas: los comodines `@ # $ %`
 

@@ -28,13 +28,13 @@ const CASOS: Caso[] = [
   { dir: "03-comunicacion/com-mensajes", export: "mensajesServer", herramienta: "mensajes_listar" },
   { dir: "03-comunicacion/com-notificaciones", export: "notificacionesServer", herramienta: "notificaciones_avisos" },
   { dir: "03-comunicacion/com-reacciones", export: "reaccionesServer", herramienta: "reacciones_listar" },
-  { dir: "04-datos/dat-archivos", export: "archivosServer", cfg: { secret: "secreto-de-prueba" }, herramienta: "archivos_listar" },
+  { dir: "04-datos/dat-archivos", export: "archivosServer", cfg: { secret: "secreto-de-prueba" }, herramienta: "archivos_s_listar" },
   { dir: "04-datos/dat-cdn", export: "cdnServer", herramienta: "cdn_archivo", args: { prefijo: "docs", ruta: "a.txt" } },
   { dir: "04-datos/dat-cuturl", export: "cuturlServer", herramienta: "cuturl_listar" },
   { dir: "04-datos/dat-embeddings", export: "embeddingsServer", cfg: { modelos: { bge: { id: "prueba", dims: 8, proveedor: "prueba" } } }, herramienta: "embeddings_reglas" },
   { dir: "04-datos/dat-rag", export: "ragServer", herramienta: "rag_listar" },
   { dir: "05-operacion-y-pagos/ops-penalizaciones", export: "penalizacionesServer", herramienta: "penalizaciones_listar" },
-  { dir: "05-operacion-y-pagos/ops-tks", export: "tksServer", herramienta: "tks_listar" },
+  { dir: "05-operacion-y-pagos/ops-tks", export: "tksServer", herramienta: "tks_s_listar" },
   { dir: "05-operacion-y-pagos/pag-pagos", export: "pagosServer", herramienta: "pagos_listarPagos", cabeceras: { "x-app": "prueba" } },
 ];
 

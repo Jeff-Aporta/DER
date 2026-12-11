@@ -38,7 +38,7 @@ Los tres roles base son **root**, **admin** y **auditor** (mas los de trabajo: `
 
 **DER no trae ni un rol ni una accion quemados**: el catalogo de permisos es DATO de la app. Lo siembra el
 CONSUMIDOR, y `seed()` inserta **solo lo que falta** (si el rol o la accion ya existe, no se toca: el dueno manda).
-Para anadir sin desplegar: `PUT permisos/acciones` (accion nueva) o `PUT permisos/roles/{irol}/matriz` (celdas).
+Para anadir sin desplegar: `PUT permisos/s/acciones` (accion nueva) o `PUT permisos/s/roles/{irol}/matriz` (celdas).
 
 - `cfg.acciones`: el catalogo de acciones que declara la app (`{ clave, grupo, descripcion }`).
 - `cfg.roles`: los roles que declara la app (`{ clave, nombre, descripcion, etiqueta, nivel, grupo, permisos }`, donde
@@ -53,18 +53,18 @@ El catalogo de la base (`muestralo-api`) son **8 roles** (`root`, `gerente`, `ad
 
 | Ruta | Que hace |
 |---|---|
-| `GET permisos/mios` | el rol de la sesion y el mapa COMPLETO accion -> permitido (lo que pinta el front) |
-| `GET permisos/puede?clave=usuarios.rol` | decision para la sesion en la empresa activa |
-| `GET permisos/roles` | catalogo de roles (globales + los de la empresa) — exige `permisos.ver` |
-| `POST permisos/roles` | crea un rol (de empresa o global) y opcionalmente su matriz |
-| `PUT permisos/roles/{irol}` | nombre, descripcion, etiqueta, nivel o baja del rol |
-| `DELETE permisos/roles/{irol}` | borra un rol de empresa (los de sistema no se borran) |
-| `GET permisos/roles/{irol}/matriz` | la matriz del rol contra TODO el catalogo |
-| `PUT permisos/roles/{irol}/matriz` | cambia celdas (`{ acciones: [{ clave, permitido }], reemplazar? }`) |
-| `GET permisos/acciones` | el catalogo completo de acciones |
-| `PUT permisos/acciones` | alta/edicion de una accion (sin desplegar) |
-| `GET permisos/usuarios/{iusuario}/roles` | roles del usuario en la empresa activa |
-| `PUT permisos/usuarios/{iusuario}/roles` | reemplaza los roles del usuario en la empresa activa |
+| `GET permisos/s/mios` | el rol de la sesion y el mapa COMPLETO accion -> permitido (lo que pinta el front) |
+| `GET permisos/s/puede?clave=usuarios.rol` | decision para la sesion en la empresa activa |
+| `GET permisos/s/roles` | catalogo de roles (globales + los de la empresa) — exige `permisos.ver` |
+| `POST permisos/s/roles` | crea un rol (de empresa o global) y opcionalmente su matriz |
+| `PUT permisos/s/roles/{irol}` | nombre, descripcion, etiqueta, nivel o baja del rol |
+| `DELETE permisos/s/roles/{irol}` | borra un rol de empresa (los de sistema no se borran) |
+| `GET permisos/s/roles/{irol}/matriz` | la matriz del rol contra TODO el catalogo |
+| `PUT permisos/s/roles/{irol}/matriz` | cambia celdas (`{ acciones: [{ clave, permitido }], reemplazar? }`) |
+| `GET permisos/s/acciones` | el catalogo completo de acciones |
+| `PUT permisos/s/acciones` | alta/edicion de una accion (sin desplegar) |
+| `GET permisos/s/usuarios/{iusuario}/roles` | roles del usuario en la empresa activa |
+| `PUT permisos/s/usuarios/{iusuario}/roles` | reemplaza los roles del usuario en la empresa activa |
 
 ## Verbos (server)
 
@@ -86,7 +86,7 @@ El catalogo de la base (`muestralo-api`) son **8 roles** (`root`, `gerente`, `ad
 
 Este plugin tambien es la puerta de permisos del router (`security.permissions`):
 
-- La **accion** de la ruta es su id estable (`GET:/permisos/roles`, `DELETE:/producto/{iproducto}`).
+- La **accion** de la ruta es su id estable (`GET:/permisos/s/roles`, `DELETE:/producto/{iproducto}`).
 - `cfg.aliases` la traduce a una clave del catalogo (`{ "DELETE:/producto/{iproducto}": "productos.borrar" }`).
 - Si la clave **no esta en el catalogo**, se permite (o se **niega** si `cfg.denyByDefault`): la puerta solo empieza a
   negar cuando el consumidor lo configura.
@@ -98,8 +98,8 @@ Este plugin tambien es la puerta de permisos del router (`security.permissions`)
 Al sembrar, los datos del plugin antiguo se copian al esquema nuevo (`permisos_roles` → `id_roles`,
 `permisos_acciones` → `id_matriz`, `permisos_rolesusuario` → `id_asignaciones`) y las tablas viejas se borran. Las
 tablas `rbac_*` se renombran (idempotente) a `id_*`. Los ids de ruta viejos (`GET /permisos` para el perfil y
-`PUT /permisos` para la carga) ya no existen: ahora son `GET /permisos/mios` y `GET/PUT /permisos/acciones` +
-`PUT /permisos/roles/{irol}/matriz`.
+`PUT /permisos` para la carga) ya no existen: ahora son `GET /permisos/s/mios` y `GET/PUT /permisos/s/acciones` +
+`PUT /permisos/s/roles/{irol}/matriz`.
 
 ## Reglas
 
@@ -126,4 +126,4 @@ createServer(permisosServer, {
 - Cambiar la semilla no cambia nada: la semilla es de arranque. Edita la **matriz** (`PUT .../matriz`) o la fila.
 - `403` en una ruta: al usuario le falta la accion en la **empresa activa**; revisa `x-empresa` y la asignacion.
 - Asignar un rol de otra empresa da 403: los roles de empresa no se comparten.
-- Poner en la matriz una accion que no esta en el catalogo da 400: primero `PUT permisos/acciones`.
+- Poner en la matriz una accion que no esta en el catalogo da 400: primero `PUT permisos/s/acciones`.

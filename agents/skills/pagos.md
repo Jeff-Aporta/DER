@@ -66,11 +66,11 @@ corre: no borra ni cambia nada viejo. Correr el seed al desplegar.
 | `GET pagos/intento/{referencia}` | el pago del cliente con sus instrucciones y su historial (publica: el token) |
 | `GET pagos/intento/{referencia}/historial` | la bitacora de estados del pago (publica: el token; aislada por app) |
 | `GET pagos/intento/{referencia}/comprobante` | el comprobante de pago con su texto para WhatsApp (publica: el token) |
-| `POST pagos/comprobante` | el cliente sube el comprobante: pasa a `en_verificacion` (publica: el token) |
-| `POST pagos/verificar` | un admin (permiso `pagos.verificar`) aprueba o rechaza (hace falta `ipago` o `referencia`) |
-| `POST pagos/webhook/{proveedor}` | el aviso del proveedor (publica, solo con firma valida) |
+| `POST pagos/s/comprobante` | el cliente sube el comprobante: pasa a `en_verificacion` (publica: el token) |
+| `POST pagos/s/verificar` | un admin (permiso `pagos.verificar`) aprueba o rechaza (hace falta `ipago` o `referencia`) |
+| `POST pagos/s/webhook/{proveedor}` | el aviso del proveedor (publica, solo con firma valida) |
 | `GET pagos?estado=&metodo=&proveedor=&itiquete=&desde=&hasta=&page=&pageSize=` | la pagina de pagos de la app (permiso `pagos.ver`) |
-| `POST pagos/simular/{ipago}` | endpoint de pruebas: fuerza el resultado |
+| `POST pagos/s/simular/{ipago}` | endpoint de pruebas: fuerza el resultado |
 
 `desde`/`hasta` filtran por la fecha de creacion (un solo dia se toma entero: de 00:00 a 23:59:59).
 
@@ -194,7 +194,7 @@ configura `simulado` (su Wompi real es BYOK): el que manda es el del consumidor,
 - Un comprobante sobre un pago que no esta `pendiente` da 409; sobre un pago que no es transferencia, 400.
 - Verificar un pago que no esta `en_verificacion` da 409; sin `ipago` ni `referencia`, 400.
 - Un webhook sin firma valida da 401 y el pago no se mueve.
-- `pagos/verificar` sin `ipago` ni `referencia` da 400 (no 404: no se sabe que pago es).
+- `pagos/s/verificar` sin `ipago` ni `referencia` da 400 (no 404: no se sabe que pago es).
 
 ## El pin en api-crm
 

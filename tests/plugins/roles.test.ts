@@ -3,7 +3,7 @@
  *
  * - Los helpers puros leen `sesion.roles` (o `sesion.claims.roles`): un rol en otra app no cuenta.
  * - El plugin asigna/quita (idempotente), respeta el catálogo de la app, siembra desde la config y carga los roles
- *   en la sesión (`conRoles`); `GET roles/mios` devuelve los del usuario de la sesión.
+ *   en la sesión (`conRoles`); `GET roles/s/mios` devuelve los del usuario de la sesión.
  * - Integración: con identidad (login real) y con vistas (`enriquecer` + `politicaPorRoles`).
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
@@ -64,7 +64,7 @@ Deno.test("roles (plugin): asignar/quitar idempotente, catálogo, semilla, conRo
   }
 });
 
-Deno.test("roles + identidad + vistas: GET roles/mios y una vista protegida por roles (root global o admn_main de la app)", async () => {
+Deno.test("roles + identidad + vistas: GET roles/s/mios y una vista protegida por roles (root global o admn_main de la app)", async () => {
   limpiarCacheTemplates();
   const db = sqliteDatabase();
   registry.secure(null);
@@ -92,10 +92,10 @@ Deno.test("roles + identidad + vistas: GET roles/mios y una vista protegida por 
     await auth.controllers["usuarios"]!.post({ iusuario: "ana", nombre: "Ana", password: "ana-12345678" });
     await roles["asignarEnApp"]("ana", "7", "admn_main");
     const token = await login(router, "ana", "ana-12345678");
-    const mios = await call(router, "GET", "roles/mios", { token });
+    const mios = await call(router, "GET", "roles/s/mios", { token });
     assertEquals(mios.status, 200);
     assertEquals(mios.data, { globales: [], apps: { "7": ["admn_main"] } });
-    const sin = await call(router, "GET", "roles/mios");
+    const sin = await call(router, "GET", "roles/s/mios");
     assertEquals(sin.status, 401);
     const pedir = (ruta: string, t?: string): Promise<Response> => router.fetch(new Request(`http://t/${ruta}`, { headers: t ? { authorization: `Bearer ${t}` } : {} }));
     const ok = await pedir("views/admin?app=7", token);

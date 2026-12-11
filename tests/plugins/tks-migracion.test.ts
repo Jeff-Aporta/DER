@@ -35,7 +35,7 @@ Deno.test("tks-migracion: los reportes viejos se copian a tiquetes y su tabla se
     registry.secure({ extract: sesionDe });
     await router.seed();
 
-    const lista = await call(router, "GET", "tks", { headers: { "x-usuario": "ana" } });
+    const lista = await call(router, "GET", "tks/s", { headers: { "x-usuario": "ana" } });
     assertEquals((lista.data as Tk[]).length, 2, "las dos observaciones son tiquetes");
     const primero = (await call(router, "GET", "tk/rep-1", { headers: { "x-usuario": "ana" } })).data as Tk;
     assertEquals(primero.estado, "POR_HACER", "el estado viejo se traduce al del tablero");

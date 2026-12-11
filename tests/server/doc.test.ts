@@ -108,7 +108,7 @@ Deno.test("doc: general {base}/doc (índice autogenerado) y {base}/doc?v=1 (una 
       "productos.md",
       "pedidos.md",
       "pedido-lineas.md",
-      "crisis.md",
+      "crisis-s.md",
     ]);
   } finally {
     await db.destroy();

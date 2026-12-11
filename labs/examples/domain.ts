@@ -158,5 +158,5 @@ const CrisisSchema = defineSchema({
 
 export class Crisis extends pojoOf(CrisisSchema) {}
 
-/** singular === plural → el plural usa `crisis/s` automáticamente. */
-export const CrisisEntity = defineEntity({ pojo: Crisis, singular: "crisis", plural: "crisis" });
+/** singular === plural → el AUTOR declara el comodín "/s" del plural (el motor nunca lo añade solo). */
+export const CrisisEntity = defineEntity({ pojo: Crisis, singular: "crisis", plural: "crisis/s" });

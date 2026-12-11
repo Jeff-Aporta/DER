@@ -62,14 +62,14 @@ Las reglas de caducidad vienen puestas. Para **reemplazar** una, declara una reg
 
 | Op (server y client) | Ruta | Qué hace |
 |---|---|---|
-| `embeber({ items, modelo? })` | `POST embeddings/embeber` | `items`: textos o `{ texto, entidad?, id?, tipo? }`. Devuelve `{ modelo, dims, iproyeccion, vectores, hits, misses }` |
-| `buscar({ q, entidades?, limite?, filtros?, filtroIndice? })` | `POST embeddings/buscar` | `{ q, semantica, resultados: [{ entidad, id, score, origen }] }` |
-| `estadisticas()` | `GET embeddings/estadisticas` | hits, misses, tasa, filas, bytes y purgadas: total, por modelo y por referencia |
-| `purgar({ simular?, reglas?, solo?, ahora? })` | `POST embeddings/purgar` | informe con pasos, muestra, tamaño antes y después, presión y `usuarios` |
-| `reglas()` | `GET embeddings/reglas` | orden efectivo (con las caducidades puestas), errores contra las entidades y proyecciones vigentes |
-| `alimentar({ entidad?, lote?, reiniciar? })` | `POST embeddings/alimentar` | una tanda por entidad desde su cursor |
-| `perfil({ iusuario, textos?, vector?, preferencias?, modelo?, interaccion? })` | `POST embeddings/usuarios/perfil` | crea/actualiza el perfil embebido del usuario (vector y preferencias) |
-| `similares({ iusuario, limite?, minimo?, modelo? })` | `POST embeddings/usuarios/similares` | `{ iusuario, modelo, dims, resultados: [{ iusuario, score, preferencias }] }` |
+| `embeber({ items, modelo? })` | `POST embeddings/s/embeber` | `items`: textos o `{ texto, entidad?, id?, tipo? }`. Devuelve `{ modelo, dims, iproyeccion, vectores, hits, misses }` |
+| `buscar({ q, entidades?, limite?, filtros?, filtroIndice? })` | `POST embeddings/s/buscar` | `{ q, semantica, resultados: [{ entidad, id, score, origen }] }` |
+| `estadisticas()` | `GET embeddings/s/estadisticas` | hits, misses, tasa, filas, bytes y purgadas: total, por modelo y por referencia |
+| `purgar({ simular?, reglas?, solo?, ahora? })` | `POST embeddings/s/purgar` | informe con pasos, muestra, tamaño antes y después, presión y `usuarios` |
+| `reglas()` | `GET embeddings/s/reglas` | orden efectivo (con las caducidades puestas), errores contra las entidades y proyecciones vigentes |
+| `alimentar({ entidad?, lote?, reiniciar? })` | `POST embeddings/s/alimentar` | una tanda por entidad desde su cursor |
+| `perfil({ iusuario, textos?, vector?, preferencias?, modelo?, interaccion? })` | `POST embeddings/s/usuarios/perfil` | crea/actualiza el perfil embebido del usuario (vector y preferencias) |
+| `similares({ iusuario, limite?, minimo?, modelo? })` | `POST embeddings/s/usuarios/similares` | `{ iusuario, modelo, dims, resultados: [{ iusuario, score, preferencias }] }` |
 | `indexar(docs, modelo?)` (server) | — | embeber documentos y subirlos al índice externo |
 | `olvidar(entidad, ids)` (server) | — | borrar referencias (hook `afterDelete`) y sacarlas del índice |
 
@@ -120,11 +120,11 @@ El vector se normaliza (L2), se proyecta, se normaliza otra vez y se redondea. L
 
 **Sugerencia:** `{ "metodo": "aleatoria", "dims": 256, "decimales": 3 }`. Una fila de 1024 float32 ocupa 5462 caracteres; reducida, 683 (12.5 %). No uses 1 o 2 decimales con muchas dimensiones: los componentes de un vector unitario de 1024 rondan 0.03 y se perderían. La prueba del repo conserva el vecino más cercano en datos sintéticos; mide el recall con tus datos antes de activarla en producción.
 
-Un índice externo debe tener las dimensiones de la proyección. `vectorizeIndice(binding, { dims })` hace que `buscar` falle con un mensaje claro si no coinciden. Un front que hornea vectores puede leer la proyección de `embeddings/proyecciones`, pero hoy solo `proyectar` en TypeScript la implementa.
+Un índice externo debe tener las dimensiones de la proyección. `vectorizeIndice(binding, { dims })` hace que `buscar` falle con un mensaje claro si no coinciden. Un front que hornea vectores puede leer la proyección de `embeddings/s/proyecciones`, pero hoy solo `proyectar` en TypeScript la implementa.
 
 ## Reglas de purga
 
-Las reglas son datos. Zod valida su forma, y sus columnas se validan contra la definición de la entidad en `seed()`, en `purgar` y en `GET embeddings/reglas`. No hay SQL libre ni `eval`: los identificadores salen del metadata de los controllers y los valores van como parámetros. El cruce con la base principal se resuelve por ids (tabla temporal), no por join.
+Las reglas son datos. Zod valida su forma, y sus columnas se validan contra la definición de la entidad en `seed()`, en `purgar` y en `GET embeddings/s/reglas`. No hay SQL libre ni `eval`: los identificadores salen del metadata de los controllers y los valores van como parámetros. El cruce con la base principal se resuelve por ids (tabla temporal), no por join.
 
 ```json
 { "nombre": "mensajes-inactivos", "alcance": { "entidad": "mensajes" }, "sinHitsDias": 3, "donde": [{ "columna": "bactivo", "op": "eq", "valor": false }] }

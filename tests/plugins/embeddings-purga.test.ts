@@ -377,7 +377,7 @@ Deno.test("HTTP y JSON de DER: paths de operación, entradas de solo lectura sin
   assertEquals([x.orden, x.errores, x.proyecciones[0].modelo], [["obsoletas", "cache-sin-hit", "caducidad", "viejas", "general", "usuarios"], [], MODELO.id]);
   const s = await emb["purgar"]({ simular: true });
   assertEquals(s.simulacion, true);
-  const mala = await router.fetch(new Request("http://t/api/embeddings/purgar", { method: "POST", body: JSON.stringify({ reglas: [{ nombre: "x", sql: "1=1" }] }) }));
+  const mala = await router.fetch(new Request("http://t/api/embeddings/s/purgar", { method: "POST", body: JSON.stringify({ reglas: [{ nombre: "x", sql: "1=1" }] }) }));
   assertEquals(mala.status, 400);
   await m.cerrar();
 });

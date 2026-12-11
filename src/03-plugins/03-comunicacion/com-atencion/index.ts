@@ -17,7 +17,7 @@
  * son los que se hablan en HTTP.
  *
  * Rutas `protected` (la empresa sale de `services.contexto`) y dos públicas del cliente final (`atencion/calificacion`
- * y `atencion/calificar`, protegidas por id de chat + código de 4 dígitos y por el plazo configurable).
+ * y `atencion/s/calificar`, protegidas por id de chat + código de 4 dígitos y por el plazo configurable).
  *
  * ```ts
  * const at = createClient(atencionPlugin, { baseUrl: "/api", headers: auth.headers });
@@ -42,7 +42,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/fns/
 export const atencionPlugin: PluginDef = {
   name: "atencion",
   singular: "atencion",
-  plural: "atencion",
+  plural: "atencion/s",
   entities: {
     canales: {
       ...BASE_OCULTA,
@@ -204,7 +204,7 @@ export const atencionPlugin: PluginDef = {
       security: "protected",
       returns: "json",
       ops: {
-        /** `GET atencion/capacidades`: la matriz canal × tipo de mensaje que permite cada canal. */
+        /** `GET atencion/s/capacidades`: la matriz canal × tipo de mensaje que permite cada canal. */
         capacidades(this: ClientPlugin): Promise<typeof CAPACIDADES> {
           return this.call<typeof CAPACIDADES>("capacidades");
         },
@@ -216,7 +216,7 @@ export const atencionPlugin: PluginDef = {
       security: "protected",
       returns: "json",
       ops: {
-        /** `GET atencion/chats?limite=`: los chats de la empresa activa, el más reciente primero. */
+        /** `GET atencion/s/chats?limite=`: los chats de la empresa activa, el más reciente primero. */
         chats(this: ClientPlugin, query?: { limite?: number }): Promise<ChatAtencion[]> {
           return this.call<ChatAtencion[]>("chats", limpioAtencion(query));
         },
@@ -228,7 +228,7 @@ export const atencionPlugin: PluginDef = {
       security: "protected",
       returns: "json",
       ops: {
-        /** `GET atencion/mensajes?ichat=&limite=&antes=`: la conversación en orden cronológico. */
+        /** `GET atencion/s/mensajes?ichat=&limite=&antes=`: la conversación en orden cronológico. */
         mensajes(this: ClientPlugin, query: { ichat: string; limite?: number; antes?: string }): Promise<MensajeAtencion[]> {
           return this.call<MensajeAtencion[]>("mensajes", limpioAtencion(query));
         },
@@ -241,7 +241,7 @@ export const atencionPlugin: PluginDef = {
       zod: ZEnviarAtencion,
       returns: "json",
       ops: {
-        /** `POST atencion/enviar`: un humano envía cualquier tipo que el canal permita (en WhatsApp, fuera de las 24 h, solo plantilla). */
+        /** `POST atencion/s/enviar`: un humano envía cualquier tipo que el canal permita (en WhatsApp, fuera de las 24 h, solo plantilla). */
         enviar(this: ClientPlugin, input: EnviarAtencionInput): Promise<MensajeAtencion> {
           return this.call<MensajeAtencion>("enviar", input);
         },
@@ -253,7 +253,7 @@ export const atencionPlugin: PluginDef = {
       security: "protected",
       returns: "json",
       ops: {
-        /** `GET atencion/borradores?ichat=`: lo que el bot propuso y espera decisión (modo entrenamiento). */
+        /** `GET atencion/s/borradores?ichat=`: lo que el bot propuso y espera decisión (modo entrenamiento). */
         borradores(this: ClientPlugin, query?: { ichat?: string }): Promise<Borrador[]> {
           return this.call<Borrador[]>("borradores", limpioAtencion(query));
         },
@@ -266,7 +266,7 @@ export const atencionPlugin: PluginDef = {
       zod: ZResolverBorrador,
       returns: "json",
       ops: {
-        /** `POST atencion/borradores/resolver`: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`. */
+        /** `POST atencion/s/borradores/resolver`: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`. */
         resolver(this: ClientPlugin, input: ResolverBorradorInput): Promise<{ borrador: Borrador; mensaje: MensajeAtencion | null; entrenamiento: Entrenamiento | null }> {
           return this.call("resolver", input);
         },
@@ -279,7 +279,7 @@ export const atencionPlugin: PluginDef = {
       zod: ZModo,
       returns: "json",
       ops: {
-        /** `POST atencion/modo`: `auto` o `entrenamiento` por chat o por canal (`modo: null` en un chat hereda el del canal). */
+        /** `POST atencion/s/modo`: `auto` o `entrenamiento` por chat o por canal (`modo: null` en un chat hereda el del canal). */
         modo(this: ClientPlugin, input: ModoInput): Promise<{ actualizados: number }> {
           return this.call<{ actualizados: number }>("modo", input);
         },
@@ -291,7 +291,7 @@ export const atencionPlugin: PluginDef = {
       security: "protected",
       returns: "json",
       ops: {
-        /** `GET atencion/entrenamientos?limite=`: correcciones y errores reportados (para mejorar el contrato del bot). */
+        /** `GET atencion/s/entrenamientos?limite=`: correcciones y errores reportados (para mejorar el contrato del bot). */
         entrenamientos(this: ClientPlugin, query?: { limite?: number }): Promise<Entrenamiento[]> {
           return this.call<Entrenamiento[]>("entrenamientos", limpioAtencion(query));
         },
@@ -316,7 +316,7 @@ export const atencionPlugin: PluginDef = {
       zod: ZCalificarAtencion,
       returns: "json",
       ops: {
-        /** `POST atencion/calificar`: PÚBLICA: califica un mensaje (1 a 5, motivos) dentro del plazo; una por mensaje (se reemplaza). */
+        /** `POST atencion/s/calificar`: PÚBLICA: califica un mensaje (1 a 5, motivos) dentro del plazo; una por mensaje (se reemplaza). */
         calificar(this: ClientPlugin, input: CalificarAtencionInput): Promise<CalificacionAtencion> {
           return this.call<CalificacionAtencion>("calificar", input);
         },

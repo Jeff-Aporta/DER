@@ -11,6 +11,7 @@ import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { ENTITY_KEYS, pluginEntity, registraPlugin, routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
+import { compruebaColisiones } from "@Jeff-Aporta/DER/src/02-controllers/fns/colisiones.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ExtraRoute, PathImpl, ServerControllerConfig, ServerEndpoint, ServerPath, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
@@ -42,6 +43,8 @@ function bound(p: ServerPath, plugin: ServerPlugin): PathImpl<any> {
 
 /** Arma el lado servidor de un plugin JSON: controllers por entidad, rutas de los paths, puertas enlazadas, `ops` y `seed()`. */
 export function createServer(def: ServerPluginDef, runtime: ServerPluginRuntime): ServerPlugin {
+  // el GENERADOR de paths falla si el singular y el plural chocan (el autor lo resuelve en el JSON con el comodín "/s")
+  compruebaColisiones(def);
   const ambito = ambitoDe(def);
   const raw = runtime.cfg ?? {};
   const parsed = def.cfg ? def.cfg.safeParse(raw) : { success: true as const, data: raw };

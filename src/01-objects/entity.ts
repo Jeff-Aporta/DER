@@ -35,7 +35,7 @@ import { schemaZod } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 const RESERVED_SEGMENTS = new Set(["sse", "cfg", "doc"]);
 const SEGMENT = /^[A-Za-z0-9_.~-]+(\/[A-Za-z0-9_.~-]+)*$/;
 
-/** Nombre de tabla a partir de un segmento de ruta (`permisos/roles` → `permisos_roles`). */
+/** Nombre de tabla a partir de un segmento de ruta (`permisos/s/roles` → `permisos_roles`). */
 function tableName(segment: string): string {
   return segment.replace(/[^A-Za-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
 }
@@ -104,10 +104,11 @@ export class Entity<P extends Pojo = Pojo> {
     for (const s of [def.singular, def.plural, def.singularSuffix, def.pluralSuffix]) {
       if (s !== undefined && !SEGMENT.test(s)) throw new Error(`Segmento de ruta inválido "${s}"`);
     }
-    const pluralSuffix = def.pluralSuffix ?? (def.singular === def.plural ? "s" : undefined);
+    // el comodín "/s" lo pone el AUTOR (en el JSON del plugin o con `pluralSuffix`): el motor NUNCA lo añade por su cuenta
+    const pluralSuffix = def.pluralSuffix;
     this.singularPath = [...def.singular.split("/"), ...(def.singularSuffix ? def.singularSuffix.split("/") : [])];
     this.pluralPath = [...def.plural.split("/"), ...(pluralSuffix ? pluralSuffix.split("/") : [])];
-    if (this.singularPath.join("/") === this.pluralPath.join("/")) throw new Error(`"${def.singular}": la ruta singular y plural no pueden ser iguales`);
+    if (this.singularPath.join("/") === this.pluralPath.join("/")) throw new Error(`"${def.singular}": la ruta singular y plural no pueden ser iguales (declara el plural con el comodín "/s")`);
     this.table = def.table ?? tableName(def.plural) ?? tableName(def.singular);
     if (!this.table) throw new Error(`"${def.singular}": no se pudo determinar el nombre de la tabla (defina table, plural o singular)`);
     const meta = this.meta;

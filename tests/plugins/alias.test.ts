@@ -81,8 +81,8 @@ Deno.test("A3 los alias son herméticos: cada plugin resuelve los suyos", () => 
 });
 
 Deno.test("A4 dos plugins con el mismo singular abortan al registrarse", () => {
-  const a = pluginDePrueba("pruebacompartea", "pruebacomparte");
-  const b = pluginDePrueba("pruebacomparteb", "pruebacomparte");
+  const a = pluginDePrueba("pruebacompartea", "pruebacomparte", "pruebacomparte/s");
+  const b = pluginDePrueba("pruebacomparteb", "pruebacomparte", "pruebacomparte/s");
   createClient(a, { baseUrl: "/api" });
   assertThrows(() => createClient(b, { baseUrl: "/api" }), Error, "comparten la ruta");
   // el MISMO plugin dos veces no aborta (el client y el server del mismo plugin conviven)

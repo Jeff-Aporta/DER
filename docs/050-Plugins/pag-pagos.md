@@ -38,8 +38,8 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `pag_intentos` | `pagos.intento` | `pagos/intento` | `pagos/intentos` | `ipago`, `iapp`, `itiquete`, `monto`, `moneda`, `metodo`, `banco`, `proveedor`, `estado`, `referencia`, `url_pago`, `comprobante`, `jdatos`, `fhcre`, `fhact`, `medio_pago`, `txn_id`, `fh_pago`, `motivo`, `numero_comprobante` |
-| `pag_eventos` | `pagos.evento` | `pagos/evento` | `pagos/eventos` | `id`, `iapp`, `ipago`, `clase`, `estadoAnterior`, `estado`, `datos`, `fhcre` |
+| `pag_intentos` | `pagos.intento` | `pagos/intento` | `pagos/s/intentos` | `ipago`, `iapp`, `itiquete`, `monto`, `moneda`, `metodo`, `banco`, `proveedor`, `estado`, `referencia`, `url_pago`, `comprobante`, `jdatos`, `fhcre`, `fhact`, `medio_pago`, `txn_id`, `fh_pago`, `motivo`, `numero_comprobante` |
+| `pag_eventos` | `pagos.evento` | `pagos/evento` | `pagos/s/eventos` | `id`, `iapp`, `ipago`, `clase`, `estadoAnterior`, `estado`, `datos`, `fhcre` |
 
 ## Rutas
 
@@ -49,11 +49,11 @@ await router.seed();
 | GET | `/pagos/intento/{referencia}` | `consultaIntento` |
 | GET | `/pagos/intento/{referencia}/historial` | `historialIntento` |
 | GET | `/pagos/intento/{referencia}/comprobante` | `comprobanteIntento` |
-| POST | `/pagos/comprobante` | `subirComprobante` |
-| POST | `/pagos/verificar` | `verificarPago` |
-| POST | `/pagos/webhook/{proveedor}` | `webhookPago` |
-| GET | `/pagos` | `listarPagos` |
-| POST | `/pagos/simular/{ipago}` | `simularPago` |
+| POST | `/pagos/s/comprobante` | `subirComprobante` |
+| POST | `/pagos/s/verificar` | `verificarPago` |
+| POST | `/pagos/s/webhook/{proveedor}` | `webhookPago` |
+| GET | `/pagos/s` | `listarPagos` |
+| POST | `/pagos/s/simular/{ipago}` | `simularPago` |
 
 Las rutas de este plugin se escriben con los **comodines** de la gramática (`@ # $ %`): `@name`/`@singular`/`@plural` (el espacio de nombres del plugin), `@<entidad>#<attr>` (un atributo de una entidad: `#singular`, `#plural`, `#name`), `$<clave>` (el `path` de un irregular) y `%<clave>` (un alias). Un comodín NO cambia la URL servida: sólo la compacta (y todos son opcionales). La gramática completa está en [[030-Entidades-y-rutas|Entidades y rutas REST]] y en la spec `50-plugins.md` (W-PLG-148).
 

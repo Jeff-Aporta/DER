@@ -84,7 +84,7 @@ defecto `vps`), `empresas[]` (la semilla con sus miembros y contactos).
 4. `src/tiquetes.ts` (el que envuelve `tiquetesServer`): pasa a `ops-tks`. Las rutas `/api/tiquetes…` → `/api/tks…`
    y los verbos (`crearTiquete`, `detalleTiquete`, `comentarTiquete`…) → los del `tks` (`crearTk`, `detalleTk`,
    `comentarTk`…). La tabla `tiquetes` → `ops_tks`.
-5. La variable `rbac`: el rol `propietario` pasa a **`root`**; y `GET /permisos` (el perfil) → `GET /permisos/mios`.
+5. La variable `rbac`: el rol `propietario` pasa a **`root`**; y `GET /permisos` (el perfil) → `GET /permisos/s/mios`.
 6. Sembrar: los datos de `tiquetes_tiquetes` migran solos a `ops_tks` (idempotente).
 
 ## Brief 2 — `catalogo` → **muestralo-v2** (su API)

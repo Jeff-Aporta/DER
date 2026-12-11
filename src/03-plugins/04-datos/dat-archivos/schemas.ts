@@ -34,7 +34,7 @@ export const ZArchivosConfig = z.strictObject({ secret: z.string().min(1), ttlSe
 /** Configuración ya validada. */
 export type ArchivosConfig = z.infer<typeof ZArchivosConfig>;
 
-/** Query de `POST archivos/subir`: lo común; el resto de la query llega a la política del consumidor. */
+/** Query de `POST archivos/s/subir`: lo común; el resto de la query llega a la política del consumidor. */
 export const ZSubirQuery = z.looseObject({ nombre: z.string().min(1).max(200).optional(), icarpeta: z.string().min(1).max(40).optional(), origin: z.string().min(1).max(60).optional(), idorigin: z.string().min(1).max(120).optional(), ancho: z.coerce.number().int().positive().optional(), alto: z.coerce.number().int().positive().optional(), duracion: z.coerce.number().positive().optional() });
 
 /** Query de subida ya validada. */

@@ -95,21 +95,21 @@ export async function voces(plugin: ServerPlugin): Promise<VozCatalogo[]> {
   return (await motor.voces?.()) ?? [];
 }
 
-/** La ruta `GET voz/config`: la voz de la app (la suya o la de por defecto). */
+/** La ruta `GET voz/s/config`: la voz de la app (la suya o la de por defecto). */
 export async function rutaConfig(plugin: ServerPlugin, i: ExtraRouteInput): Promise<AppConfig<VozApp>> {
   const iapp = i.query.get("iapp") ?? "";
   if (!iapp) throw new ValidationError("Falta iapp");
   return { iapp, config: await configDe(plugin, iapp) };
 }
 
-/** La ruta `POST voz/config`: cambia la voz de una app. */
+/** La ruta `POST voz/s/config`: cambia la voz de una app. */
 export async function rutaGuardarConfig(plugin: ServerPlugin, i: ExtraRouteInput): Promise<AppConfig<VozApp>> {
   const d = validado<GuardarVoz>(ZGuardarVoz, i.body);
   const { iapp, ...cambios } = d;
   return { iapp, config: await configurar(plugin, iapp, cambios) };
 }
 
-/** La ruta `GET voz/voces`: las voces que el motor tiene. */
+/** La ruta `GET voz/s/voces`: las voces que el motor tiene. */
 export async function rutaVoces(plugin: ServerPlugin): Promise<{ voces: VozCatalogo[] }> {
   return { voces: await voces(plugin) };
 }
@@ -121,7 +121,7 @@ function cuerpo(audio: Uint8Array): ArrayBuffer {
   return copia.buffer;
 }
 
-/** La ruta `POST voz/sintetizar`: el audio binario (con las cabeceras de la voz usada). */
+/** La ruta `POST voz/s/sintetizar`: el audio binario (con las cabeceras de la voz usada). */
 export async function rutaSintetizar(plugin: ServerPlugin, i: ExtraRouteInput): Promise<Response> {
   const a = await sintetizar(plugin, i.body);
   const headers = new Headers({

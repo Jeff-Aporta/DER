@@ -49,22 +49,22 @@ export type CeldaMatriz = { clave: string; grupo: string; descripcion: string | 
 /** La matriz de un rol: el rol y todas las acciones del catalogo con su valor. */
 export type MatrizRol = { rol: RolResumen; acciones: CeldaMatriz[] };
 
-/** Lo que devuelve `GET permisos/mios`: el rol de la sesion y el mapa COMPLETO accion -> permitido. */
+/** Lo que devuelve `GET permisos/s/mios`: el rol de la sesion y el mapa COMPLETO accion -> permitido. */
 export type MisPermisos = FilaEmpresa & FilaAutor & { rol: RolResumen | null; roles: RolResumen[]; permisos: Record<string, boolean>; permitidas: string[] };
 
-/** Cuerpo de `POST permisos/roles`. `permisos` siembra la matriz del rol nuevo. */
+/** Cuerpo de `POST permisos/s/roles`. `permisos` siembra la matriz del rol nuevo. */
 export type CrearRolInput = { clave: string; nombre: string; iempresa?: string | null; descripcion?: string | null; etiqueta?: string | null; nivel?: number; permisos?: string[]};
 
-/** Cuerpo de `PUT permisos/roles/{irol}` (todo opcional). `sistema` no se puede cambiar. */
+/** Cuerpo de `PUT permisos/s/roles/{irol}` (todo opcional). `sistema` no se puede cambiar. */
 export type EditarRolInput = { nombre?: string; descripcion?: string | null; etiqueta?: string | null; nivel?: number; bactivo?: boolean};
 
-/** Cuerpo de `PUT permisos/roles/{irol}/matriz`. `reemplazar` = deja en false las acciones que no vengan. */
+/** Cuerpo de `PUT permisos/s/roles/{irol}/matriz`. `reemplazar` = deja en false las acciones que no vengan. */
 export type PonerMatrizInput = { acciones: { clave: string; permitido: boolean }[]; reemplazar?: boolean};
 
-/** Cuerpo de `PUT permisos/usuarios/{iusuario}/roles`: los roles del usuario EN ESA empresa. */
+/** Cuerpo de `PUT permisos/s/usuarios/{iusuario}/roles`: los roles del usuario EN ESA empresa. */
 export type AsignarRolesInput = { iempresa?: string | null; roles: string[] };
 
-/** Cuerpo de `PUT permisos/acciones`: alta/edicion de una accion del catalogo. */
+/** Cuerpo de `PUT permisos/s/acciones`: alta/edicion de una accion del catalogo. */
 export type AccionInput = { clave: string; grupo: string; descripcion?: string | null; orden?: number};
 
 /** Resultado de una decision de permiso con su motivo (para logs y pruebas). */

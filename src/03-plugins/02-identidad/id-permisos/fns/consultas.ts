@@ -163,7 +163,7 @@ export function rolesUsuarioDe(p: ServerPlugin, usuario: string, empresa: string
 
 /**
  * La PUERTA de permisos del registro: decide con la MISMA matriz que ven los front. La accion de la ruta es su id
- * estable (`GET:/permisos/roles`); `cfg.aliases` la traduce a una clave del catalogo (`permisos.ver`). Si la clave
+ * estable (`GET:/permisos/s/roles`); `cfg.aliases` la traduce a una clave del catalogo (`permisos.ver`). Si la clave
  * no esta en el catalogo se permite (o se niega si `cfg.denyByDefault`), de modo que la puerta solo empieza a
  * negar cuando el consumidor la configura.
  */

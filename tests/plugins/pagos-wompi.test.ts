@@ -7,7 +7,7 @@
  * - `crearIntento` con Wompi manda el monto en CENTAVOS al host del entorno y consulta por el id de transaccion;
  * - el adaptador pregunta a Wompi por el id de transaccion y, si no hay, por la referencia;
  * - los filtros `desde`/`hasta` de la lista se aplican (no son un filtro muerto);
- * - la ruta del historial da la bitacora y aisla por app; `pagos/verificar` sin `ipago` ni `referencia` da 400;
+ * - la ruta del historial da la bitacora y aisla por app; `pagos/s/verificar` sin `ipago` ni `referencia` da 400;
  * - `moverEstado` con una transicion invalida NO lanza: la deja registrada y devuelve el error;
  * - el comprobante de pago trae numero, fecha, empresa, cliente, conceptos, subtotal, comision, total, estado y
  *   referencia, y su texto no inventa NIT ni direccion.
@@ -153,7 +153,7 @@ async function crear(router: Awaited<ReturnType<typeof montar>>["router"], cuerp
 Deno.test("pagos: el webhook de wompi con `properties` como objeto (la forma real) mueve el pago y guarda los datos de la transaccion", async () => {
   const { router, cerrar, pagos } = await montar();
   const intento = await crear(router, { metodo: "transferencia", monto: 25000 });
-  const r = await call(router, "POST", "pagos/webhook/wompi", { body: await eventoReal(intento.referencia, "APPROVED") });
+  const r = await call(router, "POST", "pagos/s/webhook/wompi", { body: await eventoReal(intento.referencia, "APPROVED") });
   assertEquals(r.status, 200, JSON.stringify(r.data));
   const resp = r.data as RespuestaWebhook;
   assertEquals(resp.estado, "aprobado");
@@ -180,7 +180,7 @@ Deno.test("pagos: el webhook de wompi con `properties` como objeto (la forma rea
 Deno.test("pagos: el webhook de wompi con `properties` como arreglo de rutas (la forma antigua) tambien mueve el pago", async () => {
   const { router, cerrar } = await montar();
   const intento = await crear(router, { metodo: "transferencia", monto: 25000 });
-  const r = await call(router, "POST", "pagos/webhook/wompi", { body: await eventoRutas(intento.referencia, "APPROVED") });
+  const r = await call(router, "POST", "pagos/s/webhook/wompi", { body: await eventoRutas(intento.referencia, "APPROVED") });
   assertEquals(r.status, 200, JSON.stringify(r.data));
   assertEquals((r.data as RespuestaWebhook).estado, "aprobado");
   assertEquals((r.data as RespuestaWebhook).medio, "CARD");
@@ -193,7 +193,7 @@ Deno.test("pagos: un checksum de wompi malo da 401 y el pago no se mueve", async
   const evento = await eventoReal(intento.referencia, "APPROVED");
   const firma = evento["signature"] as { checksum: string };
   firma.checksum = "0".repeat(64);
-  const r = await call(router, "POST", "pagos/webhook/wompi", { body: evento });
+  const r = await call(router, "POST", "pagos/s/webhook/wompi", { body: evento });
   assertEquals(r.status, 401, JSON.stringify(r.data));
   const detalle = await call(router, "GET", `pagos/intento/${intento.referencia}`);
   assertEquals((detalle.data as DetalleIntento).intento.estado, "pendiente", "el pago no se movio");
@@ -254,12 +254,12 @@ Deno.test("pagos: los filtros `desde` y `hasta` de la lista se aplican (no son u
   await crear(router, { metodo: "efectivo", monto: 6000 });
   const hoy = new Date().toISOString().slice(0, 10);
   const manana = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-  const deHoy = await call(router, "GET", `pagos?desde=${hoy}&hasta=${hoy}`, { headers: como("ana", "riogo24") });
+  const deHoy = await call(router, "GET", `pagos/s?desde=${hoy}&hasta=${hoy}`, { headers: como("ana", "riogo24") });
   assertEquals(deHoy.status, 200, JSON.stringify(deHoy.data));
   assertEquals((deHoy.data as PaginaPagos).total, 2, "hoy esta todo");
-  const deManana = await call(router, "GET", `pagos?desde=${manana}`, { headers: como("ana", "riogo24") });
+  const deManana = await call(router, "GET", `pagos/s?desde=${manana}`, { headers: como("ana", "riogo24") });
   assertEquals((deManana.data as PaginaPagos).total, 0, "manana no hay nada");
-  const deAyer = await call(router, "GET", `pagos?hasta=2000-01-01`, { headers: como("ana", "riogo24") });
+  const deAyer = await call(router, "GET", `pagos/s?hasta=2000-01-01`, { headers: como("ana", "riogo24") });
   assertEquals((deAyer.data as PaginaPagos).total, 0, "hasta el ano 2000 no hay nada");
   await cerrar();
 });
@@ -278,9 +278,9 @@ Deno.test("pagos: la ruta del historial da la bitacora y aisla por app", async (
   await cerrar();
 });
 
-Deno.test("pagos: `pagos/verificar` sin `ipago` ni `referencia` da 400 (no un 404)", async () => {
+Deno.test("pagos: `pagos/s/verificar` sin `ipago` ni `referencia` da 400 (no un 404)", async () => {
   const { router, cerrar } = await montar();
-  const r = await call(router, "POST", "pagos/verificar", { body: { estado: "aprobado" }, headers: como("beto", "riogo24") });
+  const r = await call(router, "POST", "pagos/s/verificar", { body: { estado: "aprobado" }, headers: como("beto", "riogo24") });
   assertEquals(r.status, 400, JSON.stringify(r.data));
   const error = (r.data as { error?: string }).error ?? "";
   assert(error.includes("ipago") || error.includes("referencia"), `el error dice que falta cual de los dos: ${error}`);
@@ -291,7 +291,7 @@ Deno.test("pagos: `moverEstado` con una transicion invalida no lanza: la deja re
   const { router, cerrar, pagos } = await montar();
   const intento = await crear(router, { metodo: "transferencia", monto: 25000 });
   // el webhook lo anula (estado terminal) y luego la conciliacion intenta aprobarlo
-  const anulado = await call(router, "POST", "pagos/webhook/wompi", { body: await eventoReal(intento.referencia, "VOIDED") });
+  const anulado = await call(router, "POST", "pagos/s/webhook/wompi", { body: await eventoReal(intento.referencia, "VOIDED") });
   assertEquals((anulado.data as RespuestaWebhook).estado, "anulado");
   const res = await pagos.moverEstado(intento.ipago, "aprobado", "conciliacion");
   assertEquals(res.ok, false, "la transicion no vale");
@@ -390,7 +390,7 @@ Deno.test("pagos: P1 - conciliacion con link vencido pero APPROVED en Wompi qued
     const vencido = await pagos.moverEstado(intento.ipago, "expirado", "conciliacion");
     assertEquals(vencido.ok, true, `el link vencido se puede marcar: ${vencido.error}`);
     // ... y Wompi avisa que la transaccion quedo APPROVED: el webhook manda y lo aprueba
-    const r = await call(router, "POST", "pagos/webhook/wompi", { body: await eventoReal(intento.referencia, "APPROVED") });
+    const r = await call(router, "POST", "pagos/s/webhook/wompi", { body: await eventoReal(intento.referencia, "APPROVED") });
     assertEquals(r.status, 200, JSON.stringify(r.data));
     assertEquals((r.data as RespuestaWebhook).estado, "aprobado");
     // Verificar que el intento quedó aprobado
@@ -433,7 +433,7 @@ Deno.test("pagos: P4 - webhook de wompi con payment_method NEQUI guarda el medio
   const { router, cerrar, pagos } = await montar();
   const intento = await crear(router, { metodo: "transferencia", monto: 25000 });
   const evento = await eventoReal(intento.referencia, "APPROVED", { payment_method: "NEQUI" });
-  const r = await call(router, "POST", "pagos/webhook/wompi", { body: evento });
+  const r = await call(router, "POST", "pagos/s/webhook/wompi", { body: evento });
   assertEquals(r.status, 200, JSON.stringify(r.data));
   assertEquals((r.data as RespuestaWebhook).medio, "NEQUI");
   // El intento guarda el medio real
@@ -452,7 +452,7 @@ Deno.test("pagos: P5 - webhook de wompi DECLINED con status_detail guarda el mot
   const { router, cerrar, pagos } = await montar();
   const intento = await crear(router, { metodo: "transferencia", monto: 25000 });
   const evento = await eventoReal(intento.referencia, "DECLINED", { status_detail: "rechazado por el banco emisor", payment_method: "CARD" });
-  const r = await call(router, "POST", "pagos/webhook/wompi", { body: evento });
+  const r = await call(router, "POST", "pagos/s/webhook/wompi", { body: evento });
   assertEquals(r.status, 200, JSON.stringify(r.data));
   assertEquals((r.data as RespuestaWebhook).estado, "rechazado");
   assertEquals((r.data as RespuestaWebhook).motivo, "rechazado por el banco emisor");
@@ -475,10 +475,10 @@ Deno.test("pagos: P7 - webhook de wompi reintento tras fallo intermedio no dupli
   const { router, cerrar } = await montar();
   const intento = await crear(router, { metodo: "transferencia", monto: 25000 });
   // Primer envio: webhook valido
-  const r1 = await call(router, "POST", "pagos/webhook/wompi", { body: await eventoReal(intento.referencia, "APPROVED") });
+  const r1 = await call(router, "POST", "pagos/s/webhook/wompi", { body: await eventoReal(intento.referencia, "APPROVED") });
   assertEquals(r1.status, 200);
   // Segundo envio (duplicado): debe responder "ya procesado" sin error
-  const r2 = await call(router, "POST", "pagos/webhook/wompi", { body: await eventoReal(intento.referencia, "APPROVED") });
+  const r2 = await call(router, "POST", "pagos/s/webhook/wompi", { body: await eventoReal(intento.referencia, "APPROVED") });
   assertEquals(r2.status, 200);
   assertEquals((r2.data as RespuestaWebhook).estado, "aprobado");
   // El pago sigue aprobado (no se movio)
@@ -516,7 +516,7 @@ Deno.test("pagos: P12 - webhook de wompi con timestamp viejo (anti-replay 5 min)
     },
     signature: { properties, timestamp: timestampViejo, checksum },
   };
-  const r = await call(router, "POST", "pagos/webhook/wompi", { body: eventoViejo });
+  const r = await call(router, "POST", "pagos/s/webhook/wompi", { body: eventoViejo });
   // Con la ventana anti-replay implementada, debe dar 401
   assertEquals(r.status, 401, "Evento con timestamp viejo debe ser rechazado por anti-replay");
   // El pago no debe haberse movido
@@ -554,7 +554,7 @@ Deno.test("pagos: P12b - webhook de wompi con timestamp en el futuro (anti-repla
     },
     signature: { properties, timestamp: timestampFuturo, checksum },
   };
-  const r = await call(router, "POST", "pagos/webhook/wompi", { body: eventoFuturo });
+  const r = await call(router, "POST", "pagos/s/webhook/wompi", { body: eventoFuturo });
   assertEquals(r.status, 401, "Evento con timestamp en el futuro debe ser rechazado por anti-replay");
   const detalle = await call(router, "GET", `pagos/intento/${intento.referencia}`);
   assertEquals((detalle.data as DetalleIntento).intento.estado, "pendiente", "el pago no se movio con timestamp futuro");

@@ -63,7 +63,7 @@ const RECLAMACION = {
 Deno.test("tks-flujos: la app declara sus flujos (los pasos, en orden) y el tiquete entra en el primero", async () => {
   const { router, cerrar } = await montar();
   try {
-    const d = await call(router, "PUT", "tks/flujos/DELIVERY", { body: DELIVERY, headers: como("ana") });
+    const d = await call(router, "PUT", "tks/s/flujos/DELIVERY", { body: DELIVERY, headers: como("ana") });
     assertEquals(d.status, 200, JSON.stringify(d.data));
     assertEquals((d.data as FlujoFila).flujo, "DELIVERY");
     assertEquals((d.data as FlujoFila).pasos?.length, 5);
@@ -75,7 +75,7 @@ Deno.test("tks-flujos: la app declara sus flujos (los pasos, en orden) y el tiqu
     assertEquals(tk.paso, "INICIO", "el tiquete entra en el primer paso del flujo");
     assertEquals(tk.estado, "INICIO", "el estado del tablero es el paso del flujo");
 
-    const fluidos = await call(router, "GET", "tks/flujos", { headers: como("ana") });
+    const fluidos = await call(router, "GET", "tks/s/flujos", { headers: como("ana") });
     assertEquals(((fluidos.data as FlujoFila[]).map((f) => f.flujo)), ["DELIVERY"]);
   } finally {
     await cerrar();
@@ -85,7 +85,7 @@ Deno.test("tks-flujos: la app declara sus flujos (los pasos, en orden) y el tiqu
 Deno.test("tks-flujos: la transicion la valida el flujo (no se salta un paso) y deja el historial con actor, nota y adjuntos", async () => {
   const { router, cerrar } = await montar();
   try {
-    await call(router, "PUT", "tks/flujos/DELIVERY", { body: DELIVERY, headers: como("ana") });
+    await call(router, "PUT", "tks/s/flujos/DELIVERY", { body: DELIVERY, headers: como("ana") });
     const alta = await call(router, "POST", "tk", { body: { titulo: "Pedido 42", flujo: "DELIVERY" }, headers: como("ana") });
     const id = (alta.data as Tk).id;
 
@@ -119,19 +119,19 @@ Deno.test("tks-flujos: la transicion la valida el flujo (no se salta un paso) y 
 Deno.test("tks-flujos: el SLA del paso vence y el tiquete aparece entre los vencidos", async () => {
   const { router, cerrar } = await montar();
   try {
-    await call(router, "PUT", "tks/flujos/RECLAMACION", { body: RECLAMACION, headers: como("ana") });
+    await call(router, "PUT", "tks/s/flujos/RECLAMACION", { body: RECLAMACION, headers: como("ana") });
     const alta = await call(router, "POST", "tk", { body: { titulo: "Pedido sin llegar", flujo: "RECLAMACION" }, headers: como("ana") });
     const id = (alta.data as Tk).id;
     const salto = await call(router, "POST", `tk/${id}/transicion`, { body: { paso: "REVISION" }, headers: como("ana") });
     assertEquals(salto.status, 200, JSON.stringify(salto.data));
     assertEquals((salto.data as Tk).iusuarioAsignado, "soporte");
 
-    const ninguno = await call(router, "GET", "tks/vencidos", { headers: como("ana") });
+    const ninguno = await call(router, "GET", "tks/s/vencidos", { headers: como("ana") });
     assertEquals(((ninguno.data as VencidoTk[]).length), 0, "todavia no vence");
 
     const vencido = await call(router, "PUT", `tk/${id}`, { body: { fhsla: new Date(Date.now() - 3600_000).toISOString() }, headers: como("ana") });
     assertEquals(vencido.status, 200, JSON.stringify(vencido.data));
-    const lista = await call(router, "GET", "tks/vencidos", { headers: como("ana") });
+    const lista = await call(router, "GET", "tks/s/vencidos", { headers: como("ana") });
     const vencidos = lista.data as VencidoTk[];
     assertEquals(vencidos.length, 1, "el tiquete vencido aparece");
     assertEquals(vencidos[0]?.paso, "REVISION");
@@ -144,7 +144,7 @@ Deno.test("tks-flujos: el SLA del paso vence y el tiquete aparece entre los venc
 Deno.test("tks-flujos: el fin del flujo cierra el tiquete y no admite mas transiciones", async () => {
   const { router, cerrar } = await montar();
   try {
-    await call(router, "PUT", "tks/flujos/RECLAMACION", { body: RECLAMACION, headers: como("ana") });
+    await call(router, "PUT", "tks/s/flujos/RECLAMACION", { body: RECLAMACION, headers: como("ana") });
     const alta = await call(router, "POST", "tk", { body: { titulo: "Reclamacion 7", flujo: "RECLAMACION" }, headers: como("ana") });
     const id = (alta.data as Tk).id;
     await call(router, "POST", `tk/${id}/transicion`, { body: { paso: "REVISION" }, headers: como("ana") });
@@ -169,7 +169,7 @@ Deno.test("tks-flujos: los flujos se declaran tambien en la configuracion del pl
     const router = createRouter([], { basePath: "/api", plugins: [tks] });
     registry.secure({ extract: sesionDe });
     await router.seed();
-    const fluidos = await call(router, "GET", "tks/flujos", { headers: como("ana") });
+    const fluidos = await call(router, "GET", "tks/s/flujos", { headers: como("ana") });
     assertEquals(((fluidos.data as FlujoFila[]).map((f) => f.flujo)), ["DELIVERY"]);
     const alta = await call(router, "POST", "tk", { body: { titulo: "Pedido 9", flujo: "DELIVERY" }, headers: como("ana") });
     assertEquals((alta.data as Tk).paso, "INICIO");

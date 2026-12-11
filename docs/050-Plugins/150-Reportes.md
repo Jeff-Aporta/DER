@@ -16,7 +16,7 @@ toma, bitácora y cierre) **ya no existe**. Sus dos mitades tienen casa:
 | El **fallo del sistema** (el middleware, los 5xx, el error de la app) | [[040-Errores|errores]] (`sis-errores`) | Es el sistema genérico de errores: cola, toma, avance, resolución y purga. |
 | El **trabajo de una persona** (una queja, una petición, un PQRS, un seguimiento) | [[ops-tks|tiquetes]] (`ops-tks`) | Es un tiquete: con **flujo** (los pasos que declara la app), **historial** (`tk_evento`), **SLA por paso** y **asignación**. |
 
-La clasificación ya era automática: `POST tks/clasificar` decide (de forma determinista) si lo que escribe el cliente es
+La clasificación ya era automática: `POST tks/s/clasificar` decide (de forma determinista) si lo que escribe el cliente es
 un **tiquete** (lo resuelve un humano) o un **error del sistema** (lo lleva `sis-errores`).
 
 ## Qué pasó con los datos
@@ -30,8 +30,8 @@ La copia es idempotente: si la tabla vieja no existe, no hace nada, y la tabla n
 ## Qué replaces a los consumidores
 
 - `crearReportes(...)` → `createServer(tksServer, { db, cfg })`.
-- `POST reportes/reportar` → `POST tks` (o `POST tks/clasificar`, si quien reporta es el cliente final).
-- `GET reportes/cola` → `GET tks/mis` (o `GET tks?q=`).
+- `POST reportes/reportar` → `POST tks` (o `POST tks/s/clasificar`, si quien reporta es el cliente final).
+- `GET reportes/cola` → `GET tks/s/mis` (o `GET tks?q=`).
 - `POST reportes/tomar` → `POST tks/{id}/adopcion` (la toma atómica la hace la máquina de estados y la asignación).
 - `POST reportes/avance` → `POST tks/{id}/comentario` (queda en el historial, con adjuntos).
 - `POST reportes/cerrar` → `POST tks/{id}/transicion` (al paso final del flujo).

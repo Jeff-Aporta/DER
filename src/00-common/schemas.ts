@@ -298,6 +298,26 @@ export const ATRIBUTOS_CITA: readonly string[] = ["name", "singular", "plural"];
  */
 export type AmbitoAlias = { name: string; singular: string; plural: string; alias: Record<string, string>; entidades: Record<string, AliasEntidad>; irregulares: Record<string, string> };
 export type PluginDef = { name: string; singular?: string; plural?: string; alias?: Record<string, string>; entities?: Record<string, PluginEntity>; irregularPaths?: Record<string, IrregularPath>; rootPaths?: Record<string, IrregularPath>; mcp?: McpPluginDef };
+/**
+ * El comodín del plural: "/s" (el ÚNICO que admite el JSON de un plugin). Cuando el singular y el plural de un plugin
+ * son iguales, el AUTOR lo resuelve en el JSON (`plural: "embeddings/s"`): las rutas de lote cuelgan de `.../embeddings/s`
+ * y las de uno de `.../embeddings`. El motor NUNCA lo añade por su cuenta (nunca corrige en silencio).
+ */
+export const COMODIN_PLURAL: string = "/s";
+/** Una ruta de plugin: segmentos separados por "/" (letras, números, "_", ".", "~" y "-"). */
+const RUTA_PLUGIN: RegExp = /^[A-Za-z0-9_.~-]+(\/[A-Za-z0-9_.~-]+)*$/;
+/** El singular de un plugin: su espacio de nombres (las acciones sobre UNO). */
+export const ZSingularPlugin: z.ZodType<string> = z.string().trim().min(1).max(240).regex(RUTA_PLUGIN, "el singular del plugin son segmentos separados por \"/\"");
+/** El plural de un plugin: su espacio de nombres (las acciones en LOTE); puede acabar en el comodín "/s" (el único admitido). */
+export const ZPluralPlugin: z.ZodType<string> = z.string().trim().min(1).max(240).regex(RUTA_PLUGIN, "el plural del plugin son segmentos separados por \"/\"");
+/** Las rutas raíz de un plugin: su singular y su plural (el plural admite el comodín "/s"). */
+type PluginRutas = { name: string; singular?: string; plural?: string };
+/** Zod de las rutas raíz de un plugin: valida su singular y su plural (con el comodín "/s"). */
+export const ZPluginRutas: z.ZodType<PluginRutas> = z.strictObject({ name: z.string().trim().min(1).max(80), singular: ZSingularPlugin.optional(), plural: ZPluralPlugin.optional() });
+/** De qué espacio cuelga una ruta: "uno" (acción sobre uno), "lote" (acción en lote) o "neutro" (de ningún espacio). */
+export type EspacioRuta = "uno" | "lote" | "neutro";
+/** Una ruta del plugin con su espacio: método, path y de dónde sale. */
+export type RutaEspacio = { metodo: string; ruta: string; espacio: EspacioRuta; entidad: string; origen: string };
 /** Config de `createClient`: `baseUrl` del API, `fetch` inyectable, `headers` fijas o función, `token` inicial, `onToken` para persistirlo y `cfg` (la configuración del plugin, en JSON). */
 export type ClientPluginConfig = { baseUrl: string; fetch?: typeof fetch; headers?: HeadersSource; token?: string | null; onToken?: ((token: string | null) => void); onFail?: ((fallo: ClientFail) => void); cfg?: Record<string, unknown> | undefined };
 /** Plugin armado en el cliente: un `ClientController` por entidad (clave del JSON), `call(path, body?, pks?)` para cualquier path irregular (del plugin o de una entidad), token de sesión y las `ops` de los paths como métodos. */

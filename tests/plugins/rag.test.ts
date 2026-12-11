@@ -59,7 +59,7 @@ Deno.test("rag: indexar es idempotente por (tipo, clave): actualiza, no duplica"
     const segundo = (await call(router, "POST", "rag/documento", { body: { tipo: "usr.preferencia", clave: "idioma", texto: "Habla español y no inglés" } })).data as { id: string; creado: boolean };
     assertEquals(segundo.creado, false, "el mismo tipo y clave actualizan");
     assertEquals(segundo.id, primero.id, "es el mismo documento");
-    const lista = (await call(router, "GET", "rag/documentos")).data as { clave: string; texto: string }[];
+    const lista = (await call(router, "GET", "rag/s/documentos")).data as { clave: string; texto: string }[];
     assertEquals(lista.length, 1, "no se duplica");
     assertEquals(lista[0]?.texto, "Habla español y no inglés", "queda el texto nuevo");
   } finally {
@@ -73,11 +73,11 @@ Deno.test("rag: el tipo lleva el prefijo de familia (el filtro por familia trae 
     await call(router, "POST", "rag/documento", { body: { tipo: "usr.preferencia", clave: "idioma", texto: "Habla español" } });
     await call(router, "POST", "rag/documento", { body: { tipo: "usr.interaccion", clave: "2026-11-30", texto: "Habla poco inglés" } });
     await call(router, "POST", "rag/documento", { body: { tipo: "cat.producto", clave: "pizza", texto: "Pizza de pepperoni" } });
-    const familia = (await call(router, "POST", "rag/buscar", { body: { q: "habla", tipos: ["usr"] } })).data as { resultados: { tipo: string }[] };
+    const familia = (await call(router, "POST", "rag/s/buscar", { body: { q: "habla", tipos: ["usr"] } })).data as { resultados: { tipo: string }[] };
     assertEquals(familia.resultados.map((r) => r.tipo).sort(), ["usr.interaccion", "usr.preferencia"], "la familia trae sus dos tipos");
-    const exacto = (await call(router, "POST", "rag/buscar", { body: { q: "habla", tipos: ["usr.preferencia"] } })).data as { resultados: { tipo: string }[] };
+    const exacto = (await call(router, "POST", "rag/s/buscar", { body: { q: "habla", tipos: ["usr.preferencia"] } })).data as { resultados: { tipo: string }[] };
     assertEquals(exacto.resultados.map((r) => r.tipo), ["usr.preferencia"], "el tipo exacto trae sólo el suyo");
-    const otra = (await call(router, "POST", "rag/buscar", { body: { q: "habla", tipos: ["cat"] } })).data as { resultados: unknown[] };
+    const otra = (await call(router, "POST", "rag/s/buscar", { body: { q: "habla", tipos: ["cat"] } })).data as { resultados: unknown[] };
     assertEquals(otra.resultados.length, 0, "la familia de los productos no trae los de los usuarios");
     // un tipo sin familia (sin prefijo) no es un tipo: se rechaza
     const malo = await call(router, "POST", "rag/documento", { body: { tipo: "preferencia", clave: "x", texto: "sin familia" } });
@@ -91,7 +91,7 @@ Deno.test("rag: la búsqueda devuelve el texto (el contexto), no sólo una refer
   const { router, cerrar } = await montarRag();
   try {
     await call(router, "POST", "rag/documento", { body: { tipo: "usr.preferencia", clave: "idioma", titulo: "Idioma", texto: "Habla español de Colombia" } });
-    const busqueda = (await call(router, "POST", "rag/buscar", { body: { q: "español" } })).data as { resultados: { texto: string; titulo: string; origen: string }[] };
+    const busqueda = (await call(router, "POST", "rag/s/buscar", { body: { q: "español" } })).data as { resultados: { texto: string; titulo: string; origen: string }[] };
     assertEquals(busqueda.resultados.length, 1);
     assertEquals(busqueda.resultados[0]?.texto, "Habla español de Colombia", "vuelve el texto del documento");
     assertEquals(busqueda.resultados[0]?.titulo, "Idioma");
@@ -106,10 +106,10 @@ Deno.test("rag: el alcance aísla (lo de un usuario no sale para otro; lo compar
   try {
     await call(router, "POST", "rag/documento", { body: { tipo: "usr.preferencia", clave: "idioma", texto: "Ana habla español", iusuario: "ana" } });
     await call(router, "POST", "rag/documento", { body: { tipo: "cat.producto", clave: "pizza", texto: "La casa habla de pizza" } });
-    const deAna = (await call(router, "POST", "rag/buscar", { body: { q: "habla", iusuario: "ana" } })).data as { resultados: { texto: string }[] };
+    const deAna = (await call(router, "POST", "rag/s/buscar", { body: { q: "habla", iusuario: "ana" } })).data as { resultados: { texto: string }[] };
     assert(deAna.resultados.some((r) => r.texto.includes("Ana")), "la de Ana sale");
     assert(deAna.resultados.some((r) => r.texto.includes("casa")), "lo compartido sale también");
-    const deBeto = (await call(router, "POST", "rag/buscar", { body: { q: "habla", iusuario: "beto" } })).data as { resultados: { texto: string }[] };
+    const deBeto = (await call(router, "POST", "rag/s/buscar", { body: { q: "habla", iusuario: "beto" } })).data as { resultados: { texto: string }[] };
     assert(!deBeto.resultados.some((r) => r.texto.includes("Ana")), "lo de Ana no sale para Beto");
     assert(deBeto.resultados.some((r) => r.texto.includes("casa")), "lo compartido sigue saliendo");
   } finally {
@@ -124,7 +124,7 @@ Deno.test("rag: con motor de embeddings, la búsqueda trae lo que se parece (y s
     await call(router, "POST", "rag/documento", { body: { tipo: "cat.producto", clave: "pizza", texto: "Pizza de pepperoni" } });
     assertEquals(motor.textos.size, 2, "el motor recibe los documentos indexados");
     // la pregunta NO aparece literally en el texto de la pizza: sale por parecido
-    const busqueda = (await call(router, "POST", "rag/buscar", { body: { q: "hablar español" } })).data as { semantica: boolean; resultados: { texto: string; origen: string }[] };
+    const busqueda = (await call(router, "POST", "rag/s/buscar", { body: { q: "hablar español" } })).data as { semantica: boolean; resultados: { texto: string; origen: string }[] };
     assertEquals(busqueda.semantica, true, "la búsqueda fue por significado");
     const porPalabra = busqueda.resultados.filter((r) => r.texto.includes("español"));
     assertEquals(porPalabra.length, 1, "el que habla de español sale");
@@ -142,7 +142,7 @@ Deno.test("rag: olvidar saca el documento del índice (y del motor de embeddings
     const creado = (await call(router, "POST", "rag/documento", { body: { tipo: "usr.preferencia", clave: "idioma", texto: "Habla español" } })).data as { id: string };
     const borrado = await call(router, "DELETE", `rag/documento/${creado.id}`);
     assertEquals(borrado.status, 200);
-    const busqueda = (await call(router, "POST", "rag/buscar", { body: { q: "español" } })).data as { resultados: unknown[] };
+    const busqueda = (await call(router, "POST", "rag/s/buscar", { body: { q: "español" } })).data as { resultados: unknown[] };
     assertEquals(busqueda.resultados.length, 0, "ya no se recupera");
     assertEquals(motor.textos.size, 0, "el motor tampoco lo guarda");
     // un id que no existe: 404
@@ -173,7 +173,7 @@ Deno.test("rag: sin motor de embeddings el índice funciona igual (por texto)", 
   try {
     await call(router, "POST", "rag/documento", { body: { tipo: "usr.preferencia", clave: "idioma", texto: "Habla español" } });
     assertEquals(motor.textos.size, 0, "sin motor no hay vectores");
-    const busqueda = (await call(router, "POST", "rag/buscar", { body: { q: "español" } })).data as { semantica: boolean; resultados: unknown[] };
+    const busqueda = (await call(router, "POST", "rag/s/buscar", { body: { q: "español" } })).data as { semantica: boolean; resultados: unknown[] };
     assertEquals(busqueda.semantica, false);
     assertEquals(busqueda.resultados.length, 1);
   } finally {

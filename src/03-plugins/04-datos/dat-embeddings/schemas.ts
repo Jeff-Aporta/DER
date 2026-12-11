@@ -182,37 +182,37 @@ export type AlimentarResultado = { avances: AvanceAlimentar[] };
 export type PerfilUsuario = { iusuario: string; vector: string | null; dims: number; modelo: string | null; preferencias: Record<string, unknown> | null; fhactualizado: string | null; fhinteraccion: string | null };
 /** Fila cruda del perfil leída de la base principal (preferencias sin tipar; la fecha ya como texto). */
 export type FilaPerfil = { iusuario: string; vector: string | null; dims: number; modelo: string | null; preferencias: unknown; fhactualizado: string | null; fhinteraccion: string | null };
-/** Entrada de `POST embeddings/usuarios/perfil`: `textos` o `vector` crudo del modelo (al menos uno) y `preferencias`. */
+/** Entrada de `POST embeddings/s/usuarios/perfil`: `textos` o `vector` crudo del modelo (al menos uno) y `preferencias`. */
 export type ActualizarPerfilInput = { iusuario: string; textos?: string[]; vector?: number[]; preferencias?: Record<string, unknown> | undefined; modelo?: string; interaccion?: boolean};
-/** Resultado de `POST embeddings/usuarios/perfil`. */
+/** Resultado de `POST embeddings/s/usuarios/perfil`. */
 export type PerfilResultado = { iusuario: string; modelo: string | null; dims: number; iproyeccion: string | null; actualizado: boolean; fhactualizado: string | null; fhinteraccion: string | null };
-/** Entrada de `POST embeddings/usuarios/similares`. */
+/** Entrada de `POST embeddings/s/usuarios/similares`. */
 export type SimilaresUsuariosInput = { iusuario: string; limite?: number; minimo?: number; modelo?: string};
 /** Un usuario parecido por coseno, con sus preferencias para recomendar. */
 export type SimilarUsuario = { iusuario: string; score: number; preferencias: Record<string, unknown> | null };
-/** Resultado de `POST embeddings/usuarios/similares`. */
+/** Resultado de `POST embeddings/s/usuarios/similares`. */
 export type SimilaresResultado = { iusuario: string; modelo: string | null; dims: number; resultados: SimilarUsuario[] };
 /** Muestra del paso `usuarios` de la purga (el vector retirado; `fhinteraccion` es la última interacción). */
 export type MuestraUsuario = { iusuario: string; fhinteraccion: string | null };
 /** Paso `usuarios` del informe de purga: `expirados` perdieron el vector; la fila y sus preferencias se conservan. */
 export type InformeUsuarios = { dias: number; expirados: number; muestra: MuestraUsuario[] };
-/** Depuración de `GET embeddings/reglas`: orden efectivo, errores contra las entidades y proyecciones vigentes. */
+/** Depuración de `GET embeddings/s/reglas`: orden efectivo, errores contra las entidades y proyecciones vigentes. */
 export type ExplicacionReglas = { orden: string[]; presion: string[]; errores: string[]; reglas: ReglaPurga[]; proyecciones: Proyeccion[] };
 
-/** Zod de `POST embeddings/embeber`. */
+/** Zod de `POST embeddings/s/embeber`. */
 export const ZEmbeberInput: z.ZodType<EmbeberInput> = z.object({ items: z.array(z.union([z.string(), z.object({ texto: z.string(), entidad: ZPlural.optional(), id: z.union([z.string().max(200), z.number()]).optional(), tipo: z.enum(["documento", "consulta"]).optional() }).strict()])).min(1).max(500), modelo: z.string().min(1).optional() }).strict();
-/** Zod de `POST embeddings/buscar`. */
+/** Zod de `POST embeddings/s/buscar`. */
 export const ZBuscarInput: z.ZodType<BuscarInput> = z.object({ q: z.string().trim().min(1).max(2000), entidades: z.array(ZPlural).min(1).max(50).optional(), limite: z.number().int().min(1).max(100).optional(), modelo: z.string().min(1).optional(), filtros: z.record(ZPlural, z.record(z.string(), z.unknown())).optional(), filtroIndice: z.record(z.string(), z.unknown()).optional() }).strict();
-/** Zod de `POST embeddings/purgar`. */
+/** Zod de `POST embeddings/s/purgar`. */
 export const ZPurgarInput: z.ZodType<PurgarInput> = z.object({ simular: z.boolean().optional(), reglas: z.array(ZReglaPurga).max(20).optional(), solo: z.array(z.string().min(1)).min(1).optional(), ahora: z.iso.datetime().optional() }).strict();
-/** Zod de `POST embeddings/alimentar`. */
+/** Zod de `POST embeddings/s/alimentar`. */
 export const ZAlimentarInput: z.ZodType<AlimentarInput> = z.object({ entidad: ZPlural.optional(), lote: z.number().int().min(1).max(500).optional(), reiniciar: z.boolean().optional() }).strict();
-/** Zod de `POST embeddings/usuarios/perfil`: exige textos, vector o preferencias. */
+/** Zod de `POST embeddings/s/usuarios/perfil`: exige textos, vector o preferencias. */
 export const ZActualizarPerfilInput: z.ZodType<ActualizarPerfilInput> = z.object({ iusuario: z.string().min(1).max(120), textos: z.array(z.string().trim().min(1).max(8000)).min(1).max(200).optional(), vector: z.array(z.number().finite()).min(1).max(8192).optional(), preferencias: z.record(z.string(), z.unknown()).optional(), modelo: z.string().min(1).max(120).optional(), interaccion: z.boolean().optional() }).strict().superRefine((v, ctx) => {
   if (v.textos === undefined && v.vector === undefined && v.preferencias === undefined) ctx.addIssue({ code: "custom", message: "perfil requiere textos, vector o preferencias" });
   if (v.textos !== undefined && v.vector !== undefined) ctx.addIssue({ code: "custom", message: "Use textos o vector, no ambos" });
 });
-/** Zod de `POST embeddings/usuarios/similares`. */
+/** Zod de `POST embeddings/s/usuarios/similares`. */
 export const ZSimilaresUsuariosInput: z.ZodType<SimilaresUsuariosInput> = z.object({ iusuario: z.string().min(1).max(120), limite: z.number().int().min(1).max(100).optional(), minimo: z.number().min(-1).max(1).optional(), modelo: z.string().min(1).max(120).optional() }).strict();
 
 // ===================================================================================== proveedores y estado

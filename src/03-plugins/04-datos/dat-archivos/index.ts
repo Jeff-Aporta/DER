@@ -29,7 +29,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/fns/archivo
 export const archivosPlugin: PluginDef = {
   name: ESPACIO_ARCHIVOS,
   singular: ESPACIO_ARCHIVOS,
-  plural: ESPACIO_ARCHIVOS,
+  plural: `${ESPACIO_ARCHIVOS}/s`,
   entities: {
     carpetas: {
       name: "@name.carpeta",
@@ -87,7 +87,7 @@ export const archivosPlugin: PluginDef = {
           security,
           returns: "json",
           ops: {
-            /** `POST archivos/subir?...`: cuerpo binario con el mime en `x-archivo-mime`; devuelve el archivo con su URL firmada. */
+            /** `POST archivos/s/subir?...`: cuerpo binario con el mime en `x-archivo-mime`; devuelve el archivo con su URL firmada. */
             async subirArchivo(this: ClientPlugin, archivo: Blob, opciones: SubirOpciones = {}): Promise<ArchivoPublico> {
               const nombre = opciones.nombre ?? (archivo as Blob & { name?: string }).name ?? "archivo";
               const headers = new Headers(await this.headers());
@@ -144,7 +144,7 @@ export const archivosPlugin: PluginDef = {
           security,
           returns: "json",
           ops: {
-            /** `GET archivos/arbol[?icarpeta=]`: contenido de una carpeta (o de la raíz). */
+            /** `GET archivos/s/arbol[?icarpeta=]`: contenido de una carpeta (o de la raíz). */
             arbolArchivos(this: ClientPlugin, icarpeta?: string): Promise<ArbolArchivos> {
               return this.call<ArbolArchivos>("arbolArchivos", icarpeta ? { icarpeta } : undefined);
             },

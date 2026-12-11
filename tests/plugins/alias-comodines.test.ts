@@ -2,9 +2,9 @@
  * alias-comodines.test.ts — la GRAMÁTICA de los comodines (`@ # $ %`): cómo se expanden y qué falla al cargar.
  *
  * El QUÉ:
- *   C1 `@<clave>#<attr>` se expande al atributo RESUELTO de la entidad (`@usuarios#plural` → `embeddings/usuarios`);
- *   C2 `$<clave>` se expande al `path` RESUELTO del path irregular (`$roles` → `permisos/roles`);
- *   C3 `%<clave>` se expande al valor RESUELTO del alias (`%rol` → `permisos/roles/{irol}`);
+ *   C1 `@<clave>#<attr>` se expande al atributo RESUELTO de la entidad (`@usuarios#plural` → `embeddings/s/usuarios`);
+ *   C2 `$<clave>` se expande al `path` RESUELTO del path irregular (`$roles` → `permisos/s/roles`);
+ *   C3 `%<clave>` se expande al valor RESUELTO del alias (`%rol` → `permisos/s/roles/{irol}`);
  *   C4 una entidad citada SIN SELECTOR falla al cargar (con plugin, ruta y token en el mensaje);
  *   C5 un selector desconocido falla al cargar;
  *   C6 HERMÉTICO: la entidad (y el alias) de otro plugin no existen en éste;
@@ -204,21 +204,21 @@ Deno.test("C9 el piloto (dat-embeddings): las rutas que cuelgan de la entidad us
   const ambito = ambitoDe(embeddings);
   const rutas = resuelvePaths(embeddings.irregularPaths, ambito)!;
   const esperadas: Record<string, string> = {
-    embeber: "embeddings/embeber",
-    buscar: "embeddings/buscar",
-    estadisticas: "embeddings/estadisticas",
-    purgar: "embeddings/purgar",
-    reglas: "embeddings/reglas",
-    alimentar: "embeddings/alimentar",
-    perfil: "embeddings/usuarios/perfil",
-    similares: "embeddings/usuarios/similares",
+    embeber: "embeddings/s/embeber",
+    buscar: "embeddings/s/buscar",
+    estadisticas: "embeddings/s/estadisticas",
+    purgar: "embeddings/s/purgar",
+    reglas: "embeddings/s/reglas",
+    alimentar: "embeddings/s/alimentar",
+    perfil: "embeddings/s/usuarios/perfil",
+    similares: "embeddings/s/usuarios/similares",
   };
   for (const [nombre, ruta] of Object.entries(esperadas)) {
     assertEquals(rutas[nombre]?.path, ruta, `la ruta "${nombre}" cambió`);
   }
   // la entidad "usuarios" se cita con su alias y su selector
   const entidad = resuelveEntity(embeddings.entities!["usuarios"]!, ambito);
-  assertEquals(entidad.plural, "embeddings/usuarios");
+  assertEquals(entidad.plural, "embeddings/s/usuarios");
   assertEquals(entidad.singular, "embeddings/usuario");
 });
 

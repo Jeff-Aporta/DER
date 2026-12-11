@@ -103,7 +103,7 @@ export function validaPasos(pasos: PasoFlujo[]): PasoFlujo[] {
   return salida;
 }
 
-/** Los flujos de la empresa (los declara la app: `cfg.flujos` o `PUT tks/flujos/{flujo}`). */
+/** Los flujos de la empresa (los declara la app: `cfg.flujos` o `PUT tks/s/flujos/{flujo}`). */
 export async function flujosDe(fuente: FuenteTks, iempresa: string | null): Promise<FlujoFila[]> {
   const empresa = iempresa ?? EMPRESA_GLOBAL_TK;
   const propias = await fuente.consultarFlujos({ where: { iempresa: empresa }, pageSize: 200 });

@@ -75,7 +75,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
           },
         },
         descargarArchivo: {
-          /** `GET archivos/descarga?clave=&exp=&sig=`: pública pero firmada, así sirve en `<img>`/`<audio>`. */
+          /** `GET archivos/s/descarga?clave=&exp=&sig=`: pública pero firmada, así sirve en `<img>`/`<audio>`. */
           async handler(this: ServerPlugin, i: ExtraRouteInput) {
             const clave = i.query.get("clave") ?? "";
             const exp = Number(i.query.get("exp"));

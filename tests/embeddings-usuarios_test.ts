@@ -95,10 +95,10 @@ Deno.test("similares: los N usuarios más parecidos por coseno, sin incluirse y 
   await m.cerrar();
 });
 
-Deno.test("similares por HTTP: el cliente usa POST embeddings/usuarios/perfil y /similares", async () => {
+Deno.test("similares por HTTP: el cliente usa POST embeddings/s/usuarios/perfil y /similares", async () => {
   const m = await montar();
-  await m.router.fetch(new Request("http://t/api/embeddings/usuarios/perfil", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ iusuario: "ana", vector: vec(1, 0), preferencias: { grupo: "café" } }) }));
-  await m.router.fetch(new Request("http://t/api/embeddings/usuarios/perfil", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ iusuario: "beto", vector: vec(0.9, 0.1) }) }));
+  await m.router.fetch(new Request("http://t/api/embeddings/s/usuarios/perfil", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ iusuario: "ana", vector: vec(1, 0), preferencias: { grupo: "café" } }) }));
+  await m.router.fetch(new Request("http://t/api/embeddings/s/usuarios/perfil", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ iusuario: "beto", vector: vec(0.9, 0.1) }) }));
   const similares = await m.cliente["similares"]({ iusuario: "ana" });
   assertEquals(similares.resultados.map((x: any) => x.iusuario), ["beto"]);
   const creado = await m.cliente["perfil"]({ iusuario: "caro", vector: vec(0, 1) });

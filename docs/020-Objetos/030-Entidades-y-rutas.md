@@ -14,9 +14,9 @@ export const ProductoEntity = defineEntity({
   singular: "producto",
   plural: "productos",
   name: "producto",                 // opcional (default singular): nombre para `target` en relaciones
-  table: "productos",               // opcional: default el plural (`permisos/roles` → `permisos_roles`), luego el singular
+  table: "productos",               // opcional: default el plural (`permisos/s/roles` → `permisos_roles`), luego el singular
   singularSuffix: undefined,        // segmento extra tras el singular
-  pluralSuffix: undefined,          // default "s" SOLO si singular === plural
+  pluralSuffix: undefined,          // segmento extra tras el plural (lo declara el autor; el motor NUNCA lo añade solo)
   getInclude: { categoria: true },  // include por defecto de get()
   pageSize: 50, maxPageSize: 1000,
   hooks: { prePost(p) { if (p.precio! < 0) return "El precio no puede ser negativo"; } },
@@ -64,7 +64,15 @@ const ProductoSchema = defineSchema({
 
 ## Registro global
 
-`defineEntity` registra la entidad en el **registro global** (`registry`, singleton) por su plural (la ruta plural completa: `productos`, `permisos/roles`, `crisis/s`). Dos entidades con el mismo plural es un error: el consumidor define otro plural. También registra el POJO por `name` (lo que resuelve `target: "nombre"` en las relaciones); dos entidades con el mismo `name` es un error.
+## El singular y el plural no pueden ser la misma ruta
+
+El **singular** es el espacio de las acciones sobre **UNO** y el **plural** el de las acciones **en LOTE**. En las URLs
+no hay verbos (`/list`, `/one` están prohibidos), así que si fueran la misma ruta, el `POST` de uno y el `POST` de un
+lote chocarían. El motor **aborta**: la entidad dice que la ruta singular y plural no pueden ser iguales y el autor
+declara el plural con el comodín **`/s`** (el único admitido): `plural: "crisis/s"` → el lote cuelga de `crisis/s` y el
+uno de `crisis`. El motor **nunca** añade el `/s` por su cuenta (mínima verbosidad) y nunca corrige en silencio.
+
+`defineEntity` registra la entidad en el **registro global** (`registry`, singleton) por su plural (la ruta plural completa: `productos`, `permisos/s/roles`, `crisis/s`). Dos entidades con el mismo plural es un error: el consumidor define otro plural. También registra el POJO por `name` (lo que resuelve `target: "nombre"` en las relaciones); dos entidades con el mismo `name` es un error.
 
 ```ts
 registry.entity("productos")              // la Entity

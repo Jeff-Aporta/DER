@@ -15,10 +15,13 @@ import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { ClientController, clientRequest, errorMessage } from "@Jeff-Aporta/DER/src/02-controllers/client/controller.ts";
 import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import { findPath, pluginEntity, registraPlugin, routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
+import { compruebaColisiones } from "@Jeff-Aporta/DER/src/02-controllers/fns/colisiones.ts";
 
 /** Arma el lado cliente de un plugin JSON: controllers por entidad, `call()` de paths, token y `ops` como métodos. */
 export function createClient(defDef: PluginDef, config: ClientPluginConfig): ClientPlugin {
   const def = defDef;
+  // el GENERADOR de paths falla si el singular y el plural chocan (el autor lo resuelve en el JSON con el comodín "/s")
+  compruebaColisiones(def);
   let token: string | null = config.token ?? null;
   const entities = new Map<string, Entity<any>>();
   const headers = async (): Promise<HeadersInit> => {

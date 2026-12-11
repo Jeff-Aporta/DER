@@ -29,6 +29,7 @@ import * as dCableado from "./detector-cableado-plugin.mjs";
 import * as dAliasRutas from "./detector-alias-rutas.mjs";
 import * as dAliasComodines from "./detector-alias-comodines.mjs";
 import * as dPkB36 from "./detector-pk-b36.mjs";
+import * as dPluralS from "./detector-plural-s-redundante.mjs";
 
 /** Los detectores, en el orden del informe. */
 export const DETECTORES = [
@@ -47,6 +48,7 @@ export const DETECTORES = [
   dAliasRutas,
   dAliasComodines,
   dPkB36,
+  dPluralS,
 ];
 
 /**

@@ -59,12 +59,12 @@ await cliente.controllers.archivos.query({ where: { origin: "errores", idorigin:
 
 | Ruta | Qué hace |
 |---|---|
-| `POST archivos/subir?nombre=&icarpeta=&origin=&idorigin=&…` | cuerpo binario con `x-archivo-mime`, o multipart; rechaza vacíos, excesos y ejecutables |
+| `POST archivos/s/subir?nombre=&icarpeta=&origin=&idorigin=&…` | cuerpo binario con `x-archivo-mime`, o multipart; rechaza vacíos, excesos y ejecutables |
 | `GET archivo/{id}/url` | el archivo con URL firmada de corta vida |
-| `GET archivos/descarga?clave=&exp=&sig=` | pública pero firmada: sirve en `<img>` y `<audio>` |
+| `GET archivos/s/descarga?clave=&exp=&sig=` | pública pero firmada: sirve en `<img>` y `<audio>` |
 | `POST archivo/{id}/mover` | cambia de carpeta (`icarpeta: null` = raíz) |
-| `GET archivos/arbol[?icarpeta=]` | subcarpetas y archivos de una carpeta: lo que pinta un explorador |
-| CRUD `archivos`, `archivos/carpetas` | administrar; borrar una fila borra su objeto |
+| `GET archivos/s/arbol[?icarpeta=]` | subcarpetas y archivos de una carpeta: lo que pinta un explorador |
+| CRUD `archivos`, `archivos/s/carpetas` | administrar; borrar una fila borra su objeto |
 
 La `ruta` de una carpeta la deriva el server del padre; `(ipadre, nombre)` es único.
 
@@ -83,11 +83,11 @@ export const archivosPlugin: PluginDef = {
     archivos: {
       name: "@name.archivo", singular: "archivo", plural: "@plural",
       paths: {
-        subirArchivo:     { method: "POST", path: "subir", prefix: "plural" },               // -> archivos/subir
+        subirArchivo:     { method: "POST", path: "subir", prefix: "plural" },               // -> archivos/s/subir
         urlArchivo:       { method: "GET",  path: "url", prefix: "singular", pks },           // -> archivo/{iarchivo}/url
-        descargarArchivo: { method: "GET",  path: "descarga", prefix: "plural" },            // -> archivos/descarga
+        descargarArchivo: { method: "GET",  path: "descarga", prefix: "plural" },            // -> archivos/s/descarga
         moverArchivo:     { method: "POST", path: "mover", prefix: "singular", pks },         // -> archivo/{iarchivo}/mover
-        arbolArchivos:    { method: "GET",  path: "arbol", prefix: "plural" },               // -> archivos/arbol
+        arbolArchivos:    { method: "GET",  path: "arbol", prefix: "plural" },               // -> archivos/s/arbol
       },
     },
   },
@@ -96,7 +96,7 @@ export const archivosPlugin: PluginDef = {
 
 - `@name`/`@singular`/`@plural` son el espacio de nombres del plugin; `@<clave>#plural` (o `#singular`) el de una entidad.
 - El `prefix` de un path de ENTIDAD (`plural`/`singular`) cuelga del plural/singular de la entidad: el `path` es el sufijo.
-- Un comodín NO cambia la URL servida: sólo la compacta. **TODOS SON OPCIONALES**: un `path: "archivos/subir"` literal
+- Un comodín NO cambia la URL servida: sólo la compacta. **TODOS SON OPCIONALES**: un `path: "archivos/s/subir"` literal
   sigue siendo válido y sirve lo mismo.
 
 ## Reglas

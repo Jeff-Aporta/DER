@@ -38,19 +38,19 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `dat_carpetas` | `archivos.carpeta` | `archivos/carpeta` | `archivos/carpetas` | `icarpeta`, `ipadre`, `nombre`, `ruta`, `propietario_tipo`, `propietario`, `apporigin`, `iporigin`, `fhcre`, `fhmod` |
-| `dat_archivos` | `archivos.archivo` | `archivo` | `archivos` | `iarchivo`, `icarpeta`, `nombre`, `clave`, `mime`, `bytes`, `ancho`, `alto`, `duracion`, `origin`, `idorigin`, `propietario_tipo`, `propietario`, `apporigin`, `iporigin`, `fhcre`, `fhmod` |
+| `dat_carpetas` | `archivos.carpeta` | `archivos/carpeta` | `archivos/s/carpetas` | `icarpeta`, `ipadre`, `nombre`, `ruta`, `propietario_tipo`, `propietario`, `apporigin`, `iporigin`, `fhcre`, `fhmod` |
+| `dat_archivos` | `archivos.archivo` | `archivo` | `archivos/s` | `iarchivo`, `icarpeta`, `nombre`, `clave`, `mime`, `bytes`, `ancho`, `alto`, `duracion`, `origin`, `idorigin`, `propietario_tipo`, `propietario`, `apporigin`, `iporigin`, `fhcre`, `fhmod` |
 
 ## Rutas
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| GET | /archivos/carpetas | listar (y `?q=` para consultar) |
+| GET | /archivos/s/carpetas | listar (y `?q=` para consultar) |
 | GET | /archivos/carpeta/:pk | leer |
 | POST | /archivos/carpeta | crear |
 | PUT | /archivos/carpeta/:pk | cambiar |
 | DELETE | /archivos/carpeta/:pk | borrar |
-| GET | /archivos | listar (y `?q=` para consultar) |
+| GET | /archivos/s | listar (y `?q=` para consultar) |
 | GET | /archivo/:pk | leer |
 | POST | /archivo | crear |
 | PUT | /archivo/:pk | cambiar |

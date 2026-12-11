@@ -38,14 +38,14 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `id_roles_globales` | `roles.global` | `roles/global` | `roles/globales` | `iusuario`, `rol`, `fhcre` |
-| `id_roles_app` | `roles.app` | `roles/app` | `roles/apps` | `iusuario`, `iapp`, `rol`, `fhcre` |
+| `id_roles_globales` | `roles.global` | `roles/global` | `roles/s/globales` | `iusuario`, `rol`, `fhcre` |
+| `id_roles_app` | `roles.app` | `roles/app` | `roles/s/apps` | `iusuario`, `iapp`, `rol`, `fhcre` |
 
 ## Rutas
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| GET | `/roles/mios` | `mios` |
+| GET | `/roles/s/mios` | `mios` |
 
 Las rutas de este plugin se escriben con los **comodines** de la gramática (`@ # $ %`): `@name`/`@singular`/`@plural` (el espacio de nombres del plugin), `@<entidad>#<attr>` (un atributo de una entidad: `#singular`, `#plural`, `#name`), `$<clave>` (el `path` de un irregular) y `%<clave>` (un alias). Un comodín NO cambia la URL servida: sólo la compacta (y todos son opcionales). La gramática completa está en [[030-Entidades-y-rutas|Entidades y rutas REST]] y en la spec `50-plugins.md` (W-PLG-148).
 

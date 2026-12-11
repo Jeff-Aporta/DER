@@ -38,15 +38,15 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `dat_rag_documentos` | `rag.documento` | `rag/documento` | `rag/documentos` | `idrag`, `tipo`, `clave`, `titulo`, `texto`, `iusuario`, `iempresa`, `iapp`, `fhcre` |
+| `dat_rag_documentos` | `rag.documento` | `rag/documento` | `rag/s/documentos` | `idrag`, `tipo`, `clave`, `titulo`, `texto`, `iusuario`, `iempresa`, `iapp`, `fhcre` |
 
 ## Rutas
 
 | Método | Ruta | Qué hace |
 |---|---|---|
 | POST | `/rag/documento` | `indexar` |
-| POST | `/rag/buscar` | `buscar` |
-| GET | `/rag/documentos` | `listar` |
+| POST | `/rag/s/buscar` | `buscar` |
+| GET | `/rag/s/documentos` | `listar` |
 | DELETE | `/rag/documento/{id}` | `olvidar` |
 
 Las rutas de este plugin se escriben con los **comodines** de la gramática (`@ # $ %`): `@name`/`@singular`/`@plural` (el espacio de nombres del plugin), `@<entidad>#<attr>` (un atributo de una entidad: `#singular`, `#plural`, `#name`), `$<clave>` (el `path` de un irregular) y `%<clave>` (un alias). Un comodín NO cambia la URL servida: sólo la compacta (y todos son opcionales). La gramática completa está en [[030-Entidades-y-rutas|Entidades y rutas REST]] y en la spec `50-plugins.md` (W-PLG-148).

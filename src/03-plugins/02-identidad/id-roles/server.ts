@@ -1,5 +1,5 @@
 /**
- * Plugin de roles (server): el JSON transversal con sus particularidades (`Obj.insert`): `GET roles/mios`, las ops en
+ * Plugin de roles (server): el JSON transversal con sus particularidades (`Obj.insert`): `GET roles/s/mios`, las ops en
  * proceso (asignar/quitar roles globales y por app, `rolesDe`, `conRoles`, `usuariosConRolEnApp`) y la semilla de la
  * config (p. ej. el `root` inicial de la app: viene de SU config, nunca del código de DER).
  *
@@ -28,7 +28,7 @@ import { asignarEnApp, asignarGlobal, rolesDe } from "@Jeff-Aporta/DER/src/03-pl
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
 
-/** JSON transversal + handler de `GET roles/mios`, ops y semilla. */
+/** JSON transversal + handler de `GET roles/s/mios`, ops y semilla. */
 export const rolesServer: ServerPluginDef = Obj.insert(rolesPlugin, {
   mcp: MCP_ROLES,
   cfg: ZRolesConfig,

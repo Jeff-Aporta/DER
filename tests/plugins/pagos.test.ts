@@ -101,16 +101,16 @@ Deno.test("pagos: transferencia con las instrucciones de la cuenta, el comproban
   assert((datos.instrucciones ?? "").includes("3001234567"), "las instrucciones traen la cuenta de la app");
   assertEquals(datos.cuenta?.numero, "3001234567");
   // el cliente sube el comprobante con su token (ruta publica)
-  const comp = await call(router, "POST", "pagos/comprobante", { body: { referencia: intento.referencia, comprobante: "arch_1" } });
+  const comp = await call(router, "POST", "pagos/s/comprobante", { body: { referencia: intento.referencia, comprobante: "arch_1" } });
   assertEquals(comp.status, 200, JSON.stringify(comp.data));
   assertEquals((comp.data as IntentoPago).estado, "en_verificacion");
   assertEquals((comp.data as IntentoPago).comprobante, "arch_1");
   // el admin verifica (permiso pagos.verificar)
-  const verifica = await call(router, "POST", "pagos/verificar", { body: { ipago: intento.ipago, estado: "aprobado" }, headers: como("beto", "riogo24") });
+  const verifica = await call(router, "POST", "pagos/s/verificar", { body: { ipago: intento.ipago, estado: "aprobado" }, headers: como("beto", "riogo24") });
   assertEquals(verifica.status, 200, JSON.stringify(verifica.data));
   assertEquals((verifica.data as IntentoPago).estado, "aprobado");
   // quien no tiene el permiso no puede verificar
-  const sinPermiso = await call(router, "POST", "pagos/verificar", { body: { ipago: intento.ipago, estado: "rechazado" }, headers: como("carla", "riogo24") });
+  const sinPermiso = await call(router, "POST", "pagos/s/verificar", { body: { ipago: intento.ipago, estado: "rechazado" }, headers: como("carla", "riogo24") });
   assertEquals(sinPermiso.status, 403, JSON.stringify(sinPermiso.data));
   assertEquals(acciones.includes("beto:pagos.verificar"), true, "la ruta pide el permiso pagos.verificar");
   // el hook se llamo en cada cambio de estado
@@ -151,7 +151,7 @@ Deno.test("pagos: tarjeta con el proveedor simulado (aprueba, rechaza y el endpo
   const prueba = await montar();
   const pendiente = await crear(prueba.router, { metodo: "tarjeta", monto: 42000, proveedor: "simulado" });
   assertEquals(pendiente.estado, "pendiente");
-  const forzado = await call(prueba.router, "POST", `pagos/simular/${pendiente.ipago}`, { body: { resultado: "aprobado" }, headers: como("beto", "riogo24") });
+  const forzado = await call(prueba.router, "POST", `pagos/s/simular/${pendiente.ipago}`, { body: { resultado: "aprobado" }, headers: como("beto", "riogo24") });
   assertEquals(forzado.status, 200, JSON.stringify(forzado.data));
   assertEquals((forzado.data as IntentoPago).estado, "aprobado");
   await prueba.cerrar();
@@ -163,7 +163,7 @@ Deno.test("pagos: un proveedor sin llave en la configuracion queda deshabilitado
   assertEquals(r.status, 400, JSON.stringify(r.data));
   const error = (r.data as { error?: string }).error ?? "";
   assert(error.includes("wompi") && error.includes("habilitado"), `el error dice que esta deshabilitado: ${error}`);
-  const webhook = await call(router, "POST", "pagos/webhook/wompi", { body: { data: {} } });
+  const webhook = await call(router, "POST", "pagos/s/webhook/wompi", { body: { data: {} } });
   assertEquals(webhook.status, 400, JSON.stringify(webhook.data));
   await cerrar();
 });
@@ -178,18 +178,18 @@ Deno.test("pagos: webhook real de wompi (properties), VOIDED, ERROR y EXPIRED", 
     timestamp: ts,
   });
   const a = await crear(router, { metodo: "transferencia", monto: 15000 });
-  const r1 = await call(router, "POST", "pagos/webhook/wompi", { body: await evento(a.referencia, "APPROVED", "t1") });
+  const r1 = await call(router, "POST", "pagos/s/webhook/wompi", { body: await evento(a.referencia, "APPROVED", "t1") });
   assertEquals(r1.status, 200, JSON.stringify(r1.data));
   assertEquals((r1.data as RespuestaWebhook).estado, "aprobado");
-  const r2 = await call(router, "POST", "pagos/webhook/wompi", { body: await evento(a.referencia, "VOIDED", "t1") });
+  const r2 = await call(router, "POST", "pagos/s/webhook/wompi", { body: await evento(a.referencia, "VOIDED", "t1") });
   assertEquals((r2.data as RespuestaWebhook).estado, "anulado");
   const b = await crear(router, { metodo: "transferencia", monto: 15000 });
-  assertEquals(((await call(router, "POST", "pagos/webhook/wompi", { body: await evento(b.referencia, "ERROR", "t2") })).data as RespuestaWebhook).estado, "error");
+  assertEquals(((await call(router, "POST", "pagos/s/webhook/wompi", { body: await evento(b.referencia, "ERROR", "t2") })).data as RespuestaWebhook).estado, "error");
   const c = await crear(router, { metodo: "transferencia", monto: 15000 });
-  assertEquals(((await call(router, "POST", "pagos/webhook/wompi", { body: await evento(c.referencia, "EXPIRED", "t3") })).data as RespuestaWebhook).estado, "expirado");
+  assertEquals(((await call(router, "POST", "pagos/s/webhook/wompi", { body: await evento(c.referencia, "EXPIRED", "t3") })).data as RespuestaWebhook).estado, "expirado");
   const mala = await evento(c.referencia, "APPROVED", "t4");
   mala.signature.checksum = "0".repeat(64);
-  assertEquals((await call(router, "POST", "pagos/webhook/wompi", { body: mala })).status, 401);
+  assertEquals((await call(router, "POST", "pagos/s/webhook/wompi", { body: mala })).status, 401);
   await cerrar();
 });
 
@@ -200,32 +200,32 @@ Deno.test("pagos: la firma del webhook (wompi, stripe y mercadopago): la valida 
   const stripe = await crear(router, { metodo: "transferencia", monto: 15000 });
   const cuerpoStripe = { id: "evt_1", type: "checkout.session.completed", data: { object: { client_reference_id: stripe.referencia, payment_status: "paid" } } };
   const firmaStripe = await hmacHex("sk_test_1234567890", `${ts}.${JSON.stringify(cuerpoStripe)}`);
-  const okStripe = await call(router, "POST", "pagos/webhook/stripe", { body: cuerpoStripe, headers: { "stripe-signature": `t=${ts},v1=${firmaStripe}` } });
+  const okStripe = await call(router, "POST", "pagos/s/webhook/stripe", { body: cuerpoStripe, headers: { "stripe-signature": `t=${ts},v1=${firmaStripe}` } });
   assertEquals(okStripe.status, 200, JSON.stringify(okStripe.data));
   assertEquals((okStripe.data as RespuestaWebhook).estado, "aprobado");
   const trasStripe = await call(router, "GET", `pagos/intento/${stripe.referencia}`);
   assertEquals((trasStripe.data as DetalleIntento).intento.estado, "aprobado");
-  const malaStripe = await call(router, "POST", "pagos/webhook/stripe", { body: cuerpoStripe, headers: { "stripe-signature": `t=${ts},v1=${"0".repeat(64)}` } });
+  const malaStripe = await call(router, "POST", "pagos/s/webhook/stripe", { body: cuerpoStripe, headers: { "stripe-signature": `t=${ts},v1=${"0".repeat(64)}` } });
   assertEquals(malaStripe.status, 401, "una firma invalida no se acepta");
   // wompi: el checksum es SHA256 del timestamp con el secreto de integridad
   const wompi = await crear(router, { metodo: "transferencia", monto: 15000 });
   const cuerpoWompi = { data: { event: "transaction.status.updated", data: { transaction: { id: "tx_1", status: "APPROVED", reference: wompi.referencia } } }, signature: { timestamp: ts, checksum: await sha256Hex(ts + "wompi-secreto-de-pruebas") } };
-  const okWompi = await call(router, "POST", "pagos/webhook/wompi", { body: cuerpoWompi });
+  const okWompi = await call(router, "POST", "pagos/s/webhook/wompi", { body: cuerpoWompi });
   assertEquals(okWompi.status, 200, JSON.stringify(okWompi.data));
   assertEquals((okWompi.data as RespuestaWebhook).estado, "aprobado");
-  const malaWompi = await call(router, "POST", "pagos/webhook/wompi", { body: { ...cuerpoWompi, signature: { timestamp: ts, checksum: await sha256Hex(ts + "otro-secreto") } } });
+  const malaWompi = await call(router, "POST", "pagos/s/webhook/wompi", { body: { ...cuerpoWompi, signature: { timestamp: ts, checksum: await sha256Hex(ts + "otro-secreto") } } });
   assertEquals(malaWompi.status, 401, "un checksum invalido no se acepta");
   // mercadopago: `x-signature` firma el manifiesto `id;request-id;ts`
   const mp = await crear(router, { metodo: "transferencia", monto: 15000 });
   const cuerpoMp = { id: 123456, type: "payment", data: { id: "mp_1", status: "approved", external_reference: mp.referencia } };
   const manifiesto = `id:mp_1;request-id:req-1;ts:${ts};`;
-  const okMp = await call(router, "POST", "pagos/webhook/mercadopago", { body: cuerpoMp, headers: { "x-signature": `ts=${ts},v1=${await hmacHex(SECRETO_MP, manifiesto)}`, "x-request-id": "req-1" } });
+  const okMp = await call(router, "POST", "pagos/s/webhook/mercadopago", { body: cuerpoMp, headers: { "x-signature": `ts=${ts},v1=${await hmacHex(SECRETO_MP, manifiesto)}`, "x-request-id": "req-1" } });
   assertEquals(okMp.status, 200, JSON.stringify(okMp.data));
   assertEquals((okMp.data as RespuestaWebhook).estado, "aprobado");
-  const malaMp = await call(router, "POST", "pagos/webhook/mercadopago", { body: cuerpoMp, headers: { "x-signature": `ts=${ts},v1=${"a".repeat(64)}`, "x-request-id": "req-1" } });
+  const malaMp = await call(router, "POST", "pagos/s/webhook/mercadopago", { body: cuerpoMp, headers: { "x-signature": `ts=${ts},v1=${"a".repeat(64)}`, "x-request-id": "req-1" } });
   assertEquals(malaMp.status, 401, "una firma invalida no se acepta");
   // un proveedor que no existe
-  const otro = await call(router, "POST", "pagos/webhook/otro", { body: {} });
+  const otro = await call(router, "POST", "pagos/s/webhook/otro", { body: {} });
   assertEquals(otro.status, 404);
   await cerrar();
 });
@@ -233,9 +233,9 @@ Deno.test("pagos: la firma del webhook (wompi, stripe y mercadopago): la valida 
 Deno.test("pagos: aislamiento por app (la lista, el detalle y el comprobante)", async () => {
   const { router, cerrar } = await montar();
   const intento = await crear(router, { metodo: "efectivo", monto: 5000 });
-  const lista = await call(router, "GET", "pagos", { headers: como("ana", "riogo24") });
+  const lista = await call(router, "GET", "pagos/s", { headers: como("ana", "riogo24") });
   assertEquals((lista.data as PaginaPagos).total, 1);
-  const listaAjena = await call(router, "GET", "pagos", { headers: como("ana", "otra") });
+  const listaAjena = await call(router, "GET", "pagos/s", { headers: como("ana", "otra") });
   assertEquals((listaAjena.data as PaginaPagos).total, 0, "otra app no ve los pagos de riogo24");
   const detalleAjeno = await call(router, "GET", `pagos/intento/${intento.referencia}`, { headers: como("ana", "otra") });
   assertEquals(detalleAjeno.status, 404, "el pago de otra app no existe");
@@ -243,21 +243,21 @@ Deno.test("pagos: aislamiento por app (la lista, el detalle y el comprobante)", 
   assertEquals(detalle.status, 200, JSON.stringify(detalle.data));
   assertEquals((detalle.data as DetalleIntento).intento.estado, "pendiente");
   assertEquals((detalle.data as DetalleIntento).eventos.length, 1);
-  const comprobanteAjeno = await call(router, "POST", "pagos/comprobante", { body: { referencia: intento.referencia, comprobante: "arch_9" }, headers: como("ana", "otra") });
+  const comprobanteAjeno = await call(router, "POST", "pagos/s/comprobante", { body: { referencia: intento.referencia, comprobante: "arch_9" }, headers: como("ana", "otra") });
   assertEquals(comprobanteAjeno.status, 404, "otra app no puede subir el comprobante");
-  const verificarAjeno = await call(router, "POST", "pagos/verificar", { body: { ipago: intento.ipago, estado: "aprobado" }, headers: como("beto", "otra") });
+  const verificarAjeno = await call(router, "POST", "pagos/s/verificar", { body: { ipago: intento.ipago, estado: "aprobado" }, headers: como("beto", "otra") });
   assertEquals(verificarAjeno.status, 404, "otra app no puede verificar el pago");
   await cerrar();
 });
 
 Deno.test("pagos: la lista pide el permiso pagos.ver y el pago necesita la app", async () => {
   const { router, cerrar, acciones } = await montar();
-  const sinApp = await call(router, "GET", "pagos", { headers: como("ana", "") });
+  const sinApp = await call(router, "GET", "pagos/s", { headers: como("ana", "") });
   assertEquals(sinApp.status, 400, "sin app no hay lista");
-  const denegada = await call(router, "GET", "pagos", { headers: como("carla", "riogo24") });
+  const denegada = await call(router, "GET", "pagos/s", { headers: como("carla", "riogo24") });
   assertEquals(denegada.status, 403, JSON.stringify(denegada.data));
   assertEquals(acciones.includes("carla:pagos.ver"), true, "la ruta pide el permiso pagos.ver");
-  const permitida = await call(router, "GET", "pagos?estado=pendiente", { headers: como("ana", "riogo24") });
+  const permitida = await call(router, "GET", "pagos/s?estado=pendiente", { headers: como("ana", "riogo24") });
   assertEquals(permitida.status, 200, JSON.stringify(permitida.data));
   assertEquals((permitida.data as PaginaPagos).total, 0);
   await cerrar();

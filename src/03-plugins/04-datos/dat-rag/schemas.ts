@@ -57,7 +57,7 @@ export const ZListarRag = z.strictObject({ tipo: z.string().trim().min(1).max(60
 export type ControladorRag = { get(pk: Record<string, unknown>): Promise<Record<string, unknown> | null>; post(fila: Record<string, unknown>): Promise<Record<string, unknown>>; put(fila: Record<string, unknown>): Promise<Record<string, unknown>>; delete(pk: Record<string, unknown>): Promise<void>; query(consulta: Record<string, unknown>): Promise<Record<string, unknown>[]> };
 
 /** El nombre de la entidad en el motor de embeddings (la plural de la entidad del plugin). */
-export const ENTIDAD_RAG = "rag/documentos";
+export const ENTIDAD_RAG = "rag/s/documentos";
 
 /**
  * El formato del id de un documento: el número de su secuencia en BASE 36 (`1`, `2`… `9`, `a`… `z`, `10`…). Lo

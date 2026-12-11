@@ -1,7 +1,7 @@
 /**
  * Registro GLOBAL (singleton): todo lo que existe se registra aquí y desde aquí se recupera.
  *
- * - Entidades por su plural (la ruta plural: `productos`, `permisos/roles`): `defineEntity` las registra; dos entidades
+ * - Entidades por su plural (la ruta plural: `productos`, `permisos/s/roles`): `defineEntity` las registra; dos entidades
  *   con el mismo plural es un error (el consumidor define otro plural). Desde cualquier controller se obtienen
  *   instancias de otra entidad: `registry.pojo("productos", { nombre: "A" })`.
  * - POJOs por nombre de entidad (`name`, default `singular`): es lo que resuelve `RelationDef.target` en formato string.

@@ -38,34 +38,34 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `ops_tks` | `tks.tk` | `tk` | `tks` | `id`, `iempresa`, `tipo`, `estado`, `flujo`, `paso`, `fhsla`, `titulo`, `contenido`, `jtodo`, `datos`, `prioridad`, `fcha`, `fchaFin`, `bfinalizado`, `fhcre`, `fhact`, `bactivo`, `iusuario`, `iusuarioAsignado`, `jasignados`, `ichat`, `iexterno` |
-| `ops_tks_flujos` | `tks.flujo` | `tks/flujo` | `tks/flujos` | `iempresa`, `flujo`, `nombre`, `descripcion`, `pasos`, `bactivo`, `fhcre`, `fhact` |
-| `ops_tks_tipos` | `tks.tipo` | `tks/tipo` | `tks/tipos` | `iempresa`, `tipo`, `nombre`, `descripcion`, `estados`, `cierran`, `campos`, `bactivo`, `fhcre`, `fhact` |
-| `ops_tks_eventos` | `tks.evento` | `tks/evento` | `tks/eventos` | `id`, `iempresa`, `itk`, `clase`, `estadoAnterior`, `estado`, `iusuario`, `texto`, `datos`, `adjuntos`, `fhcre` |
+| `ops_tks` | `tks.tk` | `tk` | `tks/s` | `id`, `iempresa`, `tipo`, `estado`, `flujo`, `paso`, `fhsla`, `titulo`, `contenido`, `jtodo`, `datos`, `prioridad`, `fcha`, `fchaFin`, `bfinalizado`, `fhcre`, `fhact`, `bactivo`, `iusuario`, `iusuarioAsignado`, `jasignados`, `ichat`, `iexterno` |
+| `ops_tks_flujos` | `tks.flujo` | `tks/flujo` | `tks/s/flujos` | `iempresa`, `flujo`, `nombre`, `descripcion`, `pasos`, `bactivo`, `fhcre`, `fhact` |
+| `ops_tks_tipos` | `tks.tipo` | `tks/tipo` | `tks/s/tipos` | `iempresa`, `tipo`, `nombre`, `descripcion`, `estados`, `cierran`, `campos`, `bactivo`, `fhcre`, `fhact` |
+| `ops_tks_eventos` | `tks.evento` | `tks/evento` | `tks/s/eventos` | `id`, `iempresa`, `itk`, `clase`, `estadoAnterior`, `estado`, `iusuario`, `texto`, `datos`, `adjuntos`, `fhcre` |
 
 ## Rutas
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| GET | /tks | listar (y `?q=` para consultar) |
+| GET | /tks/s | listar (y `?q=` para consultar) |
 | GET | /tk/:pk | leer |
 | POST | /tk | crear |
 | PUT | /tk/:pk | cambiar |
 | DELETE | /tk/:pk | borrar |
-| GET | `/tks/mis` | `mis` |
-| GET | `/tks/catalogo` | `catalogo` |
-| PUT | `/tks/catalogo/{tipo}` | `tipo` |
-| GET | `/tks/flujos` | `flujos` |
-| PUT | `/tks/flujos/{flujo}` | `flujo` |
+| GET | `/tks/s/mis` | `mis` |
+| GET | `/tks/s/catalogo` | `catalogo` |
+| PUT | `/tks/s/catalogo/{tipo}` | `tipo` |
+| GET | `/tks/s/flujos` | `flujos` |
+| PUT | `/tks/s/flujos/{flujo}` | `flujo` |
 | POST | `/tk/{id}/transicion` | `transicion` |
-| GET | `/tks/vencidos` | `vencidos` |
+| GET | `/tks/s/vencidos` | `vencidos` |
 | GET | `/tk/{id}/historial` | `historial` |
 | POST | `/tk/{id}/asignacion` | `asignacion` |
 | POST | `/tk/{id}/adopcion` | `adopcion` |
 | POST | `/tk/{id}/estado` | `estado` |
 | POST | `/tk/{id}/comentario` | `comentario` |
-| GET | `/tks/chat` | `chat` |
-| POST | `/tks/clasificar` | `clasificar` |
+| GET | `/tks/s/chat` | `chat` |
+| POST | `/tks/s/clasificar` | `clasificar` |
 
 Las rutas de este plugin se escriben con los **comodines** de la gramática (`@ # $ %`): `@name`/`@singular`/`@plural` (el espacio de nombres del plugin), `@<entidad>#<attr>` (un atributo de una entidad: `#singular`, `#plural`, `#name`), `$<clave>` (el `path` de un irregular) y `%<clave>` (un alias). Un comodín NO cambia la URL servida: sólo la compacta (y todos son opcionales). La gramática completa está en [[030-Entidades-y-rutas|Entidades y rutas REST]] y en la spec `50-plugins.md` (W-PLG-148).
 

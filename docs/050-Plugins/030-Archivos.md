@@ -42,11 +42,11 @@ URL servida: sólo la compacta, y **todos son opcionales**. La gramática comple
 
 ## Descarga
 
-`publico(fila, ctx)` da una URL `archivos/descarga?clave=&exp=&sig=` firmada con HMAC-SHA256 y `ttlSeg` de vida (900 por defecto). Es pública para que sirva en `<img>` y `<audio>`, que no mandan `Authorization`.
+`publico(fila, ctx)` da una URL `archivos/s/descarga?clave=&exp=&sig=` firmada con HMAC-SHA256 y `ttlSeg` de vida (900 por defecto). Es pública para que sirva en `<img>` y `<audio>`, que no mandan `Authorization`.
 
 ## Para un explorador de archivos
 
-`GET archivos/arbol[?icarpeta=]` devuelve `{ carpeta, carpetas, archivos }` ya filtrado por lo que la sesión puede ver (el `icarpeta` de la query es el id en base 36 de la carpeta; sin él, la raíz). Con eso, `mover` y el CRUD de carpetas, un web component puede pintar carpetas y archivos sin más endpoints.
+`GET archivos/s/arbol[?icarpeta=]` devuelve `{ carpeta, carpetas, archivos }` ya filtrado por lo que la sesión puede ver (el `icarpeta` de la query es el id en base 36 de la carpeta; sin él, la raíz). Con eso, `mover` y el CRUD de carpetas, un web component puede pintar carpetas y archivos sin más endpoints.
 
 ## Configuración
 

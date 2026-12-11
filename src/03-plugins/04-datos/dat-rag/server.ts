@@ -5,7 +5,7 @@
  *
  * - INDEXAR un documento (`POST rag/documento`) es idempotente por (tipo, clave): si ya hay uno, lo actualiza. El
  *   texto es el CONTEXTO: lo que se recupera después.
- * - BUSCAR (`POST rag/buscar`) devuelve el texto recuperado: primero lo que coincide con la pregunta (por texto) y
+ * - BUSCAR (`POST rag/s/buscar`) devuelve el texto recuperado: primero lo que coincide con la pregunta (por texto) y
  *   después lo que se parece (por significado, si el consumidor inyectó el motor de embeddings). Los filtros son por
  *   TIPO (exacto o prefijo de familia: `usr` trae `usr.preferencia`, `usr.interaccion`…) y por ALCANCE.
  * - El alcance aísla: un documento con `iusuario` sólo sale para ese usuario; uno sin alcance es compartido.

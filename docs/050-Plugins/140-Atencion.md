@@ -37,8 +37,8 @@ con origen cliente/usuario/bot, cita y estado), `com_atencion_borradores`, `com_
 
 - **Modo Manual**: la interfaz del CRM llama **Manual** a `entrenamiento`. El API del CRM guarda el modo por **chat**
   en `crm_modos` (no toca `com_atencion_chats.modo`, que sigue siendo el modo del canal) y lo traduce al verbo
-  `setModo`/`atencion/modo`. La ruta propia es `POST /api/inbox/modo` (`{ ichat, modo: "auto"|"manual"|"entrenamiento" }`);
-  `POST /api/atencion/modo` queda para el modo por canal (compatibilidad).
+  `setModo`/`atencion/s/modo`. La ruta propia es `POST /api/inbox/modo` (`{ ichat, modo: "auto"|"manual"|"entrenamiento" }`);
+  `POST /api/atencion/s/modo` queda para el modo por canal (compatibilidad).
 - **Temporal**: el modo manual de un chat se apaga solo a los 30 minutos sin actividad del equipo (`MODO_MANUAL_MIN`)
   y el front lo devuelve a `auto` al cerrar o esconder la pestaña.
 - **Con presencia**: en modo manual el bot solo debe proponer si hay alguien del equipo con ese chat abierto. Esa
@@ -46,6 +46,6 @@ con origen cliente/usuario/bot, cita y estado), `com_atencion_borradores`, `com_
   aceptando `proponer` como siempre.
 - **Borradores compartidos**: ademas de `com_atencion_borradores` (lo que propone el bot), el CRM guarda el borrador de
   CADA agente por chat (`crm_borradores`, `GET/POST /api/borrador`) y lo difunde por WebSocket ("X esta escribiendo...").
-- **Adjuntos y transcripcion**: el envio de una nota de voz o de video se envuelve en `POST /api/atencion/enviar`
+- **Adjuntos y transcripcion**: el envio de una nota de voz o de video se envuelve en `POST /api/atencion/s/enviar`
   para transcribirla; el texto queda en `crm_transcripciones` y en el mensaje, porque el audio caduca a los 30 dias.
 - **Grupos de chats** (carpetas de la bandeja) NO son de este plugin: viven en el API del CRM (`crm_grupos`).

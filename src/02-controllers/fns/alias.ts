@@ -18,7 +18,7 @@ import { resuelveTokens } from "@Jeff-Aporta/DER/src/02-controllers/fns/comodine
  * Los alias declarados por las RUTAS del plugin (cada `alias:` detrás de un `path`): su valor (el `path` de la ruta
  * que lo declara) y su ORIGEN (dónde está el `alias:`, para que el error diga dónde buscar).
  */
-function aliasDeRutas(def: PluginDef): Map<string, { valor: string; origen: string }> {
+export function aliasDeRutas(def: PluginDef): Map<string, { valor: string; origen: string }> {
   const salida = new Map<string, { valor: string; origen: string }>();
   const anota = (ruta: { path?: string; alias?: string }, origen: string) => {
     const nombre = ruta.alias;

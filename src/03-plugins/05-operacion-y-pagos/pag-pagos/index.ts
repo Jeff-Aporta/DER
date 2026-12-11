@@ -37,7 +37,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fn
 export const pagosPlugin: PluginDef = {
   name: "pagos",
   singular: "pagos",
-  plural: "pagos",
+  plural: "pagos/s",
   // %intento -> pagos/intento/{referencia} (el pago de un cliente, con su token)
   alias: { intento: "@intentos#singular/{referencia}" },
   entities: {
@@ -153,7 +153,7 @@ export const pagosPlugin: PluginDef = {
       zod: ZComprobanteInput,
       returns: "json",
       ops: {
-        /** `POST pagos/comprobante`: el cliente sube el comprobante de su transferencia (pasa a `en_verificacion`). */
+        /** `POST pagos/s/comprobante`: el cliente sube el comprobante de su transferencia (pasa a `en_verificacion`). */
         subirComprobante(this: ClientPlugin, input: ComprobanteInput): Promise<IntentoPago> {
           return this.call<IntentoPago>("subirComprobante", input);
         },
@@ -166,7 +166,7 @@ export const pagosPlugin: PluginDef = {
       zod: ZVerificarInput,
       returns: "json",
       ops: {
-        /** `POST pagos/verificar`: un admin (permiso `pagos.verificar`) aprueba o rechaza el comprobante recibido. */
+        /** `POST pagos/s/verificar`: un admin (permiso `pagos.verificar`) aprueba o rechaza el comprobante recibido. */
         verificarPago(this: ClientPlugin, input: VerificarInput): Promise<IntentoPago> {
           return this.call<IntentoPago>("verificarPago", input);
         },
@@ -178,7 +178,7 @@ export const pagosPlugin: PluginDef = {
       security: "public",
       returns: "json",
       ops: {
-        /** `POST pagos/webhook/{proveedor}`: el aviso del proveedor (solo con la firma valida de su llave). */
+        /** `POST pagos/s/webhook/{proveedor}`: el aviso del proveedor (solo con la firma valida de su llave). */
         webhookPago(this: ClientPlugin, proveedor: string, cuerpo: unknown): Promise<RespuestaWebhook> {
           return this.call<RespuestaWebhook>("webhookPago", cuerpo, { proveedor });
         },
@@ -203,7 +203,7 @@ export const pagosPlugin: PluginDef = {
       zod: ZSimularInput,
       returns: "json",
       ops: {
-        /** `POST pagos/simular/{ipago}`: endpoint de pruebas: fuerza el resultado del proveedor simulado. */
+        /** `POST pagos/s/simular/{ipago}`: endpoint de pruebas: fuerza el resultado del proveedor simulado. */
         simularPago(this: ClientPlugin, ipago: string, input: SimularInput): Promise<IntentoPago> {
           return this.call<IntentoPago>("simularPago", input, { ipago });
         },

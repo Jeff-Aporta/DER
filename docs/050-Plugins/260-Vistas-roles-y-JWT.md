@@ -60,7 +60,7 @@ roles) antes de la política. `app` es la fija de la vista o `?app=` de la query
 Helpers puros: `tieneRolGlobal(sesion, rol)`, `tieneRolEnApp(sesion, app, rol)`, `rolesDeSesion(sesion)`,
 `politicaPorRoles({ globales, app })`. Leen `sesion.roles` (lo pone la op `conRoles`) o `sesion.claims.roles`.
 Ops del server: `asignarGlobal`, `quitarGlobal`, `asignarEnApp`, `quitarEnApp`, `rolesDe`, `usuariosConRolEnApp`,
-`conRoles`. `GET roles/mios` (protegida). `cfg.catalogo` (opcional) limita los nombres; `cfg.semilla` siembra
+`conRoles`. `GET roles/s/mios` (protegida). `cfg.catalogo` (opcional) limita los nombres; `cfg.semilla` siembra
 (el root inicial viene de la config de la app, p. ej. `"env:ROOT_INICIAL"`, nunca del código de DER).
 
 Convive con `id-permisos` (RBAC por empresa con matriz de acciones): `id-roles` responde "¿quién entra?",

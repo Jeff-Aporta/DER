@@ -261,9 +261,9 @@ Los briefs están en `docs/050-Plugins/briefs.md`.
 |---|---|
 | `POST /api/tiquetes` · `GET/PUT/DELETE /api/tiquetes/{id}` | `POST /api/tk` · `GET/PUT/DELETE /api/tk/{id}` (el CRUD del core) |
 | `GET /api/tiquetes` | `GET /api/tks` |
-| `GET /api/tiquetes/catalogo` · `PUT /api/tiquetes/catalogo/{tipo}` | `GET /api/tks/catalogo` · `PUT /api/tks/catalogo/{tipo}` |
+| `GET /api/tiquetes/catalogo` · `PUT /api/tiquetes/catalogo/{tipo}` | `GET /api/tks/s/catalogo` · `PUT /api/tks/s/catalogo/{tipo}` |
 | `POST /api/tiquetes/{id}/estado` · `.../comentar` · `.../asignar` · `.../adoptar` | `POST /api/tks/{id}/estado` · `.../comentario` · `.../asignacion` · `.../adopcion` |
-| `GET /api/permisos` (el perfil) | `GET /api/permisos/mios` |
-| `PUT /api/permisos` (la carga del DER) | `PUT /api/permisos/acciones` + `PUT /api/permisos/roles/{irol}/matriz` |
+| `GET /api/permisos` (el perfil) | `GET /api/permisos/s/mios` |
+| `PUT /api/permisos` (la carga del DER) | `PUT /api/permisos/s/acciones` + `PUT /api/permisos/s/roles/{irol}/matriz` |
 
 El detalle por consumidor está en `docs/050-Plugins/pines.md`.

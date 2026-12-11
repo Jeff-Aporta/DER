@@ -35,7 +35,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/fns/logica.ts"
 export const vozPlugin: PluginDef = {
   name: "voz",
   singular: "voz",
-  plural: "voz",
+  plural: "voz/s",
   entities: {
     [VOZ_APP]: {
       name: "@name.app",
@@ -65,7 +65,7 @@ export const vozPlugin: PluginDef = {
       security: "protected",
       returns: "json",
       ops: {
-        /** §GET voz/config?iapp=§: la voz de esa app (o la de por defecto). */
+        /** §GET voz/s/config?iapp=§: la voz de esa app (o la de por defecto). */
         config(this: ClientPlugin, query: { iapp: string }): Promise<AppConfig<VozApp>> {
           return this.call<AppConfig<VozApp>>("config", query);
         },
@@ -78,7 +78,7 @@ export const vozPlugin: PluginDef = {
       zod: ZGuardarVoz,
       returns: "json",
       ops: {
-        /** §POST voz/config§: cambia la voz de una app (motor, voz, perfil, idioma, tono, activa). */
+        /** §POST voz/s/config§: cambia la voz de una app (motor, voz, perfil, idioma, tono, activa). */
         guardarConfig(this: ClientPlugin, input: GuardarVoz): Promise<AppConfig<VozApp>> {
           return this.call<AppConfig<VozApp>>("guardarConfig", input);
         },
@@ -90,7 +90,7 @@ export const vozPlugin: PluginDef = {
       security: "protected",
       zod: ZSintetizar,
       ops: {
-        /** §POST voz/sintetizar§: sintetiza el texto; devuelve el audio binario (OGG/Opus). */
+        /** §POST voz/s/sintetizar§: sintetiza el texto; devuelve el audio binario (OGG/Opus). */
         sintetizar(this: ClientPlugin, input: Sintetizar): Promise<Uint8Array> {
           return this.call<Uint8Array>("sintetizar", input);
         },
@@ -102,7 +102,7 @@ export const vozPlugin: PluginDef = {
       security: "protected",
       returns: "json",
       ops: {
-        /** §GET voz/voces§: las voces que el motor tiene (para el selector del panel). */
+        /** §GET voz/s/voces§: las voces que el motor tiene (para el selector del panel). */
         voces(this: ClientPlugin): Promise<VozCatalogo[]> {
           return this.call<VozCatalogo[]>("voces");
         },

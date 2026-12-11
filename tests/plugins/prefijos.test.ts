@@ -205,7 +205,7 @@ Deno.test("contratos: los verbos del CRUD son los del core y no hay verbos en lo
     const conVerbo = rutas.filter((r) => /\/(crear|editar|borrar|listar|obtener|nuevo|guardar|actualizar|eliminar)\b/.test(r));
     assertEquals(conVerbo, [], "ninguna ruta lleva el verbo en el path");
     // el CRUD del core existe para la entidad
-    assert(rutas.includes("GET tks"), "la lista es el plural");
+    assert(rutas.includes("GET tks/s"), "la lista es el plural");
     assert(rutas.includes("POST tk"), "el alta es el singular");
     assert(rutas.includes("GET tk/{id}"), "la lectura es el singular con la pk");
     assert(rutas.includes("PUT tk/{id}"), "el cambio es el singular con la pk");
@@ -231,7 +231,7 @@ Deno.test("contratos: la respuesta de error es siempre la misma forma (error en 
     const noExiste = await call(router, "GET", "tk/no-existe");
     assertEquals([noExiste.status, typeof noExiste.data.error], [404, "string"]);
     // el cuerpo que no encaja: la lista de lo que se cambia en el plural tiene que ser un arreglo
-    const malo = await call(router, "PUT", "tks", { body: { titulo: 123 } });
+    const malo = await call(router, "PUT", "tks/s", { body: { titulo: 123 } });
     assertEquals(malo.status, 400);
     assertEquals(typeof malo.data.error, "string");
   } finally {

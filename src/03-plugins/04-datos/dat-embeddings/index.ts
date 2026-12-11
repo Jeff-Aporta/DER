@@ -1,7 +1,7 @@
 /**
  * Plugin de embeddings: el JSON TRANSVERSAL. La caché vive en su PROPIA SQLite (`cfg.db`/`cfg.ruta`), no en la base principal;
  * el perfil embebido de cada usuario vive en la base principal. Una fila de caché por referencia y huella del texto, con modelo
- * y dimensiones como columnas, que se depura con los mismos JSON de DER (`query` sobre `embeddings/entradas`):
+ * y dimensiones como columnas, que se depura con los mismos JSON de DER (`query` sobre `embeddings/s/entradas`):
  *
  *   embeddings_cache (icache, huella, modelo, dims, iproyeccion, tipo, entidad, id, vector, bytes, hits, fultimohit, fcreado)
  *   embeddings_proyecciones (iproyeccion, modelo, dimsorigen, dims, decimales, metodo, semilla, version, fcreado)
@@ -11,8 +11,8 @@
  *
  * Las de la caché son de solo lectura por API (el vector nunca sale por CRUD) y no guardan el texto. Caducidad: embeddings a 180
  * días, caché sin hit a 15 días; el perfil de usuario no caduca, pero a los 720 días sin interacción pierde su vector. Paths
- * irregulares: `POST embeddings/embeber`, `POST embeddings/buscar`, `GET embeddings/estadisticas`, `POST embeddings/purgar`,
- * `GET embeddings/reglas`, `POST embeddings/alimentar`, `POST embeddings/usuarios/perfil`, `POST embeddings/usuarios/similares`.
+ * irregulares: `POST embeddings/s/embeber`, `POST embeddings/s/buscar`, `GET embeddings/s/estadisticas`, `POST embeddings/s/purgar`,
+ * `GET embeddings/s/reglas`, `POST embeddings/s/alimentar`, `POST embeddings/s/usuarios/perfil`, `POST embeddings/s/usuarios/similares`.
  *
  * ```ts
  * const emb = createClient(embeddings, { baseUrl: "/api", headers: auth.headers });
@@ -36,7 +36,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.t
 export const embeddings: PluginDef = {
   name: "embeddings",
   singular: "embeddings",
-  plural: "embeddings",
+  plural: "embeddings/s",
   entities: {
     cache: {
       name: "@name.cache",
@@ -132,7 +132,7 @@ export const embeddings: PluginDef = {
       security,
       zod: ZEmbeberInput,
       ops: {
-        /** `POST embeddings/embeber`: vectores (reducidos) con caché por huella. */
+        /** `POST embeddings/s/embeber`: vectores (reducidos) con caché por huella. */
         embeber(this: ClientPlugin, input: EmbeberInput): Promise<EmbeberResultado> {
           return this.call<EmbeberResultado>("embeber", input);
         },
@@ -144,7 +144,7 @@ export const embeddings: PluginDef = {
       security,
       zod: ZBuscarInput,
       ops: {
-        /** `POST embeddings/buscar`: coincidencia exacta primero, luego embeddings. */
+        /** `POST embeddings/s/buscar`: coincidencia exacta primero, luego embeddings. */
         buscar(this: ClientPlugin, input: BuscarInput): Promise<BusquedaResultado> {
           return this.call<BusquedaResultado>("buscar", input);
         },
@@ -155,7 +155,7 @@ export const embeddings: PluginDef = {
       path: "@plural/estadisticas",
       security,
       ops: {
-        /** `GET embeddings/estadisticas`: hits, tasa y tamaño por modelo y por referencia. */
+        /** `GET embeddings/s/estadisticas`: hits, tasa y tamaño por modelo y por referencia. */
         estadisticas(this: ClientPlugin): Promise<Estadisticas> {
           return this.call<Estadisticas>("estadisticas");
         },
@@ -167,7 +167,7 @@ export const embeddings: PluginDef = {
       security,
       zod: ZPurgarInput,
       ops: {
-        /** `POST embeddings/purgar`: bajo demanda; `{ simular: true }` informa sin borrar. */
+        /** `POST embeddings/s/purgar`: bajo demanda; `{ simular: true }` informa sin borrar. */
         purgar(this: ClientPlugin, input: PurgarInput = {}): Promise<InformePurga> {
           return this.call<InformePurga>("purgar", input);
         },
@@ -178,7 +178,7 @@ export const embeddings: PluginDef = {
       path: "@plural/reglas",
       security,
       ops: {
-        /** `GET embeddings/reglas`: orden efectivo, errores y proyecciones vigentes. */
+        /** `GET embeddings/s/reglas`: orden efectivo, errores y proyecciones vigentes. */
         reglas(this: ClientPlugin): Promise<ExplicacionReglas> {
           return this.call<ExplicacionReglas>("reglas");
         },
@@ -190,7 +190,7 @@ export const embeddings: PluginDef = {
       security,
       zod: ZAlimentarInput,
       ops: {
-        /** `POST embeddings/alimentar`: una tanda por entidad desde su cursor. */
+        /** `POST embeddings/s/alimentar`: una tanda por entidad desde su cursor. */
         alimentar(this: ClientPlugin, input: AlimentarInput = {}): Promise<AlimentarResultado> {
           return this.call<AlimentarResultado>("alimentar", input);
         },
@@ -202,7 +202,7 @@ export const embeddings: PluginDef = {
       security,
       zod: ZActualizarPerfilInput,
       ops: {
-        /** `POST embeddings/usuarios/perfil`: guarda el perfil embebido del usuario (textos o vector) y sus preferencias. */
+        /** `POST embeddings/s/usuarios/perfil`: guarda el perfil embebido del usuario (textos o vector) y sus preferencias. */
         perfil(this: ClientPlugin, input: ActualizarPerfilInput): Promise<PerfilResultado> {
           return this.call<PerfilResultado>("perfil", input);
         },
@@ -214,7 +214,7 @@ export const embeddings: PluginDef = {
       security,
       zod: ZSimilaresUsuariosInput,
       ops: {
-        /** `POST embeddings/usuarios/similares`: los N usuarios más parecidos por coseno, con sus preferencias. */
+        /** `POST embeddings/s/usuarios/similares`: los N usuarios más parecidos por coseno, con sus preferencias. */
         similares(this: ClientPlugin, input: SimilaresUsuariosInput): Promise<SimilaresResultado> {
           return this.call<SimilaresResultado>("similares", input);
         },

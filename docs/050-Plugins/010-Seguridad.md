@@ -134,8 +134,8 @@ createServer(permisosServer, { db, cfg: { accionesExtra: [{ clave: "auditoria.ve
 - Una acción compartida por varios verbos admite un valor partido: `{ "GET": true, "PUT": false }`.
 - **`ctx.state.can(accion, entidad?)`** evalúa la puerta de permisos desde el handler o los hooks. Sin puertas responde permitido (skip); con sesión anónima, el plugin de permisos niega.
 - **Catálogo** (`GET /permisos?catalogo=1`): `[{ id, routes: [{ id, method, path }] }]`. Las capacidades solo de código aparecen con `routes: []`.
-- **Perfil** (`GET /permisos/mios`): el mapa completo accion -> permitido (lo que pinta el front).
-- **Matriz** (`PUT /permisos/roles/{irol}/matriz`): cambia celdas de un rol; una acción que no esté en el catálogo no concede nada.
+- **Perfil** (`GET /permisos/s/mios`): el mapa completo accion -> permitido (lo que pinta el front).
+- **Matriz** (`PUT /permisos/s/roles/{irol}/matriz`): cambia celdas de un rol; una acción que no esté en el catálogo no concede nada.
 
 ## Anatomía de un plugin JSON
 

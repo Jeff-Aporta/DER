@@ -33,7 +33,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/fns/rag.ts";
 export const ragPlugin: PluginDef = {
   name: "rag",
   singular: "rag",
-  plural: "rag",
+  plural: "rag/s",
   // %documento -> rag/documento (el documento, en singular)
   alias: { documento: "@documentos#singular" },
   entities: {
@@ -79,7 +79,7 @@ export const ragPlugin: PluginDef = {
       zod: ZBuscarRag,
       returns: "json",
       ops: {
-        /** `POST rag/buscar`: los documentos que responden a la pregunta, con su texto. */
+        /** `POST rag/s/buscar`: los documentos que responden a la pregunta, con su texto. */
         buscar(this: ClientPlugin, input: { q: string; tipos?: string[]; iusuario?: string | null; iempresa?: string | null; iapp?: string | null; limite?: number}): Promise<BusquedaRag> {
           return this.call<BusquedaRag>("buscar", input);
         },
@@ -91,7 +91,7 @@ export const ragPlugin: PluginDef = {
       security: "protected",
       returns: "json",
       ops: {
-        /** `GET rag/documentos?tipo=&iusuario=&iempresa=&iapp=`: los documentos del consumidor. */
+        /** `GET rag/s/documentos?tipo=&iusuario=&iempresa=&iapp=`: los documentos del consumidor. */
         listar(this: ClientPlugin, filtros?: { tipo?: string; iusuario?: string | null; iempresa?: string | null; iapp?: string | null; limite?: number}): Promise<DocumentoRag[]> {
           return this.call<DocumentoRag[]>("listar", filtros);
         },

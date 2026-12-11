@@ -154,7 +154,7 @@ Deno.test("apps: el permiso apps.administrar protege la lista, el alta y el camb
   const admin = await login(router, "admin", "admin-12345");
   await call(router, "POST", "usuario", { token: admin, body: { iusuario: "carla", password: "carla-clave-123" } });
   const carla = await login(router, "carla", "carla-clave-123");
-  const carga = await call(router, "GET", "permisos/mios", { token: admin });
+  const carga = await call(router, "GET", "permisos/s/mios", { token: admin });
   assertEquals(carga.status, 200, JSON.stringify(carga.data));
   assertEquals((await call(router, "GET", "apps", { token: carla })).status, 403, "la lista exige apps.administrar");
   assertEquals((await call(router, "POST", "apps", { token: carla, body: { nombre: "X", modo: "tienda" } })).status, 403, "el alta exige apps.administrar");
@@ -162,9 +162,9 @@ Deno.test("apps: el permiso apps.administrar protege la lista, el alta y el camb
   assertEquals((await call(router, "GET", "apps", { token: admin })).status, 200, "el administrador si puede");
   const publica = await call(router, "GET", "apps/riogo24/publica");
   assertEquals(publica.status, 404, "la publica es publica (la app no existe todavia)");
-  const rol = await call(router, "POST", "permisos/roles", { token: admin, body: { clave: "jefe", nombre: "Jefe", permisos: ["apps.administrar"] } });
+  const rol = await call(router, "POST", "permisos/s/roles", { token: admin, body: { clave: "jefe", nombre: "Jefe", permisos: ["apps.administrar"] } });
   assertEquals(rol.status, 200, JSON.stringify(rol.data));
-  const conRol = await call(router, "PUT", "permisos/usuarios/carla/roles", { token: admin, body: { roles: ["jefe"] } });
+  const conRol = await call(router, "PUT", "permisos/s/usuarios/carla/roles", { token: admin, body: { roles: ["jefe"] } });
   assertEquals(conRol.status, 200, JSON.stringify(conRol.data));
   assertEquals((await call(router, "GET", "apps", { token: carla })).status, 200, "con la accion en su rol, ya puede");
   await cerrar();

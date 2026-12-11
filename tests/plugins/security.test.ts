@@ -137,7 +137,7 @@ Deno.test("permisos: la puerta del registro decide con la MISMA matriz que ve el
     const negada = await call(router, "DELETE", `producto/${p.iproducto}`, { token: ana });
     assertEquals(negada.status, 403);
     // el front ve el mismo mapa de permisos que usa la puerta
-    const mios = (await call(router, "GET", "permisos/mios", { token: ana })).data;
+    const mios = (await call(router, "GET", "permisos/s/mios", { token: ana })).data;
     assertEquals(mios.permisos["productos.borrar"], false);
     assertEquals(mios.permisos["productos.editar"], undefined);
   } finally {
@@ -151,7 +151,7 @@ Deno.test("permisos: sólo identidad (sin plugin de permisos = sólo sesión)", 
     const admin = await login(soloJwt.router, "admin", "admin-12345");
     assertEquals((await call(soloJwt.router, "DELETE", "producto/1", { token: admin })).status, 404);
     assertEquals((await call(soloJwt.router, "DELETE", "producto/1")).status, 401);
-    assertEquals((await call(soloJwt.router, "GET", "permisos/mios")).status, 404);
+    assertEquals((await call(soloJwt.router, "GET", "permisos/s/mios")).status, 404);
   } finally {
     await soloJwt.cerrar();
   }
@@ -170,8 +170,8 @@ Deno.test("hermeticidad: permisos con un sistema de identidad propio del consumi
     assertEquals((await call(router, "POST", "producto", { body: { nombre: "A", precio: 1 } })).status, 401);
     assertEquals((await call(router, "POST", "producto", { ...as("root"), body: { nombre: "A", precio: 1 } })).status, 201);
     // el que no tiene rol, no puede ni ver sus permisos
-    assertEquals((await call(router, "GET", "permisos/mios", as("pepe"))).status, 200);
-    assertEquals((await call(router, "GET", "permisos/mios", as("root"))).status, 200);
+    assertEquals((await call(router, "GET", "permisos/s/mios", as("pepe"))).status, 200);
+    assertEquals((await call(router, "GET", "permisos/s/mios", as("root"))).status, 200);
   } finally {
     registry.secure(null);
     await db.destroy();

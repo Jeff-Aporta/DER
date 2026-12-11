@@ -38,28 +38,28 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `com_atencion_canales` | `atencion.canal` | `atencion/canal` | `atencion/canales` | `id`, `iempresa`, `canal`, `icuenta`, `nombre`, `cuenta`, `modo`, `bactivo`, `jdata`, `fhcre` |
-| `com_atencion_clientes` | `atencion.cliente` | `atencion/cliente` | `atencion/clientes` | `id`, `iempresa`, `icanal`, `iexterno`, `nombre`, `username`, `idioma`, `jetiquetas`, `icontacto`, `jdata`, `fhprimero`, `fhultimo` |
-| `com_atencion_chats` | `atencion.chat` | `atencion/chat` | `atencion/chats` | `id`, `iempresa`, `icanal`, `icliente`, `modo`, `codigo`, `estado`, `fhventana`, `fhultimo`, `fhcre` |
-| `com_atencion_mensajes` | `atencion.mensaje` | `atencion/mensaje` | `atencion/mensajes` | `id`, `iempresa`, `ichat`, `direccion`, `origen`, `iusuario`, `tipo`, `texto`, `jcontenido`, `ireply`, `iexterno`, `estado`, `error`, `fhcre` |
-| `com_atencion_borradores` | `atencion.borrador` | `atencion/borrador` | `atencion/borradores` | `id`, `iempresa`, `ichat`, `tipo`, `texto`, `jcontenido`, `estado`, `iusuario`, `fhcre`, `fhresuelto` |
-| `com_atencion_entrenamientos` | `atencion.entrenamiento` | `atencion/entrenamiento` | `atencion/entrenamientos` | `id`, `iempresa`, `ichat`, `iborrador`, `clase`, `propuesto`, `corregido`, `motivo`, `jcontexto`, `iusuario`, `fhcre` |
-| `com_atencion_calificaciones` | `atencion.calificacion` | `atencion/calificacion` | `atencion/calificaciones` | `id`, `iempresa`, `ichat`, `imensaje`, `valor`, `jmotivos`, `comentario`, `fhcre` |
+| `com_atencion_canales` | `atencion.canal` | `atencion/canal` | `atencion/s/canales` | `id`, `iempresa`, `canal`, `icuenta`, `nombre`, `cuenta`, `modo`, `bactivo`, `jdata`, `fhcre` |
+| `com_atencion_clientes` | `atencion.cliente` | `atencion/cliente` | `atencion/s/clientes` | `id`, `iempresa`, `icanal`, `iexterno`, `nombre`, `username`, `idioma`, `jetiquetas`, `icontacto`, `jdata`, `fhprimero`, `fhultimo` |
+| `com_atencion_chats` | `atencion.chat` | `atencion/chat` | `atencion/s/chats` | `id`, `iempresa`, `icanal`, `icliente`, `modo`, `codigo`, `estado`, `fhventana`, `fhultimo`, `fhcre` |
+| `com_atencion_mensajes` | `atencion.mensaje` | `atencion/mensaje` | `atencion/s/mensajes` | `id`, `iempresa`, `ichat`, `direccion`, `origen`, `iusuario`, `tipo`, `texto`, `jcontenido`, `ireply`, `iexterno`, `estado`, `error`, `fhcre` |
+| `com_atencion_borradores` | `atencion.borrador` | `atencion/borrador` | `atencion/s/borradores` | `id`, `iempresa`, `ichat`, `tipo`, `texto`, `jcontenido`, `estado`, `iusuario`, `fhcre`, `fhresuelto` |
+| `com_atencion_entrenamientos` | `atencion.entrenamiento` | `atencion/entrenamiento` | `atencion/s/entrenamientos` | `id`, `iempresa`, `ichat`, `iborrador`, `clase`, `propuesto`, `corregido`, `motivo`, `jcontexto`, `iusuario`, `fhcre` |
+| `com_atencion_calificaciones` | `atencion.calificacion` | `atencion/calificacion` | `atencion/s/calificaciones` | `id`, `iempresa`, `ichat`, `imensaje`, `valor`, `jmotivos`, `comentario`, `fhcre` |
 
 ## Rutas
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| GET | `/atencion/capacidades` | `capacidades` |
-| GET | `/atencion/chats` | `chats` |
-| GET | `/atencion/mensajes` | `mensajes` |
-| POST | `/atencion/enviar` | `enviar` |
-| GET | `/atencion/borradores` | `borradores` |
-| POST | `/atencion/borradores/resolver` | `resolver` |
-| POST | `/atencion/modo` | `modo` |
-| GET | `/atencion/entrenamientos` | `entrenamientos` |
+| GET | `/atencion/s/capacidades` | `capacidades` |
+| GET | `/atencion/s/chats` | `chats` |
+| GET | `/atencion/s/mensajes` | `mensajes` |
+| POST | `/atencion/s/enviar` | `enviar` |
+| GET | `/atencion/s/borradores` | `borradores` |
+| POST | `/atencion/s/borradores/resolver` | `resolver` |
+| POST | `/atencion/s/modo` | `modo` |
+| GET | `/atencion/s/entrenamientos` | `entrenamientos` |
 | GET | `/atencion/calificacion` | `calificacion` |
-| POST | `/atencion/calificar` | `calificar` |
+| POST | `/atencion/s/calificar` | `calificar` |
 
 Las rutas de este plugin se escriben con los **comodines** de la gramática (`@ # $ %`): `@name`/`@singular`/`@plural` (el espacio de nombres del plugin), `@<entidad>#<attr>` (un atributo de una entidad: `#singular`, `#plural`, `#name`), `$<clave>` (el `path` de un irregular) y `%<clave>` (un alias). Un comodín NO cambia la URL servida: sólo la compacta (y todos son opcionales). La gramática completa está en [[030-Entidades-y-rutas|Entidades y rutas REST]] y en la spec `50-plugins.md` (W-PLG-148).
 

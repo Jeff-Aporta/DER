@@ -7,7 +7,7 @@
  * - La regla de cierre: los estados que el consumidor declara como de cierre (`cfg.estadosCierran`) marcan
  *   `bfinalizado`; si no hay ninguno, el usuario puede marcarlo a mano.
  * - La maquina de estados es CONFIGURABLE (`cfg.transiciones`; por defecto la de fabrica).
- * - El catalogo de tipos es DECLARATIVO por empresa (`cfg.tipos` y `PUT tks/catalogo/{tipo}`): que tipos existen, que
+ * - El catalogo de tipos es DECLARATIVO por empresa (`cfg.tipos` y `PUT tks/s/catalogo/{tipo}`): que tipos existen, que
  *   estados usan, cuales cierran y que campos propios lleva `datos`. Un tipo nuevo no toca codigo.
  * - Aislamiento: si la sesion trae `iempresa`, las consultas y las filas se limitan a esa empresa.
  * - El historial (alta asignacion, adopcion estado, comentario, cambios y baja) queda en `ops_tks_eventos`.
@@ -134,35 +134,35 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
   },
   irregularPaths: {
     mis: {
-      /** `GET tks/mis`: los tks que la sesion puede ver (creador, asignados por usuario, rol o grupo). */
+      /** `GET tks/s/mis`: los tks que la sesion puede ver (creador, asignados por usuario, rol o grupo). */
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PaginaTks> {
         const c = await contextoTks(this, i, ctx);
         return tiquesVisibles(fuenteTks(this), c.iempresa, perfilDeTks(ctx.session), filtrosDesdeQuery(i.query));
       },
     },
     catalogo: {
-      /** `GET tks/catalogo`: los tipos de la empresa con sus estados y sus campos. */
+      /** `GET tks/s/catalogo`: los tipos de la empresa con sus estados y sus campos. */
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<TipoTkFila[]> {
         const c = await contextoTks(this, i, ctx);
         return catalogoDeTipos(fuenteTks(this), c.iempresa);
       },
     },
     tipo: {
-      /** `PUT tks/catalogo/{tipo}`: define o cambia un tipo de la empresa sin tocar codigo. */
+      /** `PUT tks/s/catalogo/{tipo}`: define o cambia un tipo de la empresa sin tocar codigo. */
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<TipoTkFila> {
         const c = await contextoTks(this, i, ctx);
         return definirTipo(fuenteTks(this), configDe(this.cfg), c.iempresa, i.params["tipo"] ?? "", validado<TipoTkInput>(ZTipoCatalogoTk, i.body));
       },
     },
     flujos: {
-      /** `GET tks/flujos`: los flujos de la empresa con sus pasos (la maquina de estados que declaro la app). */
+      /** `GET tks/s/flujos`: los flujos de la empresa con sus pasos (la maquina de estados que declaro la app). */
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<FlujoFila[]> {
         const c = await contextoTks(this, i, ctx);
         return flujosDe(fuenteTks(this), c.iempresa);
       },
     },
     flujo: {
-      /** `PUT tks/flujos/{flujo}`: define o cambia un flujo (los pasos, en orden) sin tocar codigo. */
+      /** `PUT tks/s/flujos/{flujo}`: define o cambia un flujo (los pasos, en orden) sin tocar codigo. */
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<FlujoFila> {
         const c = await contextoTks(this, i, ctx);
         return definirFlujo(fuenteTks(this), c.iempresa, i.params["flujo"] ?? "", validado<FlujoInput>(ZFlujoCatalogoTk, i.body));
@@ -176,7 +176,7 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
       },
     },
     vencidos: {
-      /** `GET tks/vencidos`: los tiquetes que han pasado el SLA de su paso. */
+      /** `GET tks/s/vencidos`: los tiquetes que han pasado el SLA de su paso. */
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<VencidoTk[]> {
         const c = await contextoTks(this, i, ctx);
         return tksVencidos(fuenteTks(this), c.iempresa);
@@ -220,7 +220,7 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
       },
     },
     chat: {
-      /** `GET tks/chat?ichat=`: los tks de esa conversacion, el mas reciente primero. */
+      /** `GET tks/s/chat?ichat=`: los tks de esa conversacion, el mas reciente primero. */
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<{ ichat: string; tks: Tk[] }> {
         const c = await contextoTks(this, i, ctx);
         const ichat = i.query.get("ichat") ?? "";
@@ -230,7 +230,7 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
       },
     },
     clasificar: {
-      /** `POST tks/clasificar`: decide TIQUETE vs ERROR del sistema y crea lo que corresponda (el bot la llama). */
+      /** `POST tks/s/clasificar`: decide TIQUETE vs ERROR del sistema y crea lo que corresponda (el bot la llama). */
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<import("@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts").Clasificacion> {
         const c = await contextoTks(this, i, ctx);
         return clasificarTique(fuenteTks(this), configDe(this.cfg), c.iempresa, c.iusuario, validado<ClasificarInput>(ZClasificar, i.body));

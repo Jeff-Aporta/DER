@@ -9,6 +9,7 @@ import { defineEntity, type Entity } from "@Jeff-Aporta/DER/src/01-objects/entit
 import { ambitoDe, resuelveEntity } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import { resuelveTokens } from "@Jeff-Aporta/DER/src/02-controllers/fns/comodines.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
+import { COMODIN_PLURAL } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { EntityDef, IrregularPath, PluginDef, PluginEntity } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Llaves de `EntityDef` (lo transversal); todo lo demás que traiga la entidad de un plugin es configuración de servidor. */
@@ -37,7 +38,13 @@ export function pluginEntity(pluginDef: PluginDef, key: string, e: PluginEntity)
   for (const k of Object.keys(entidad)) if (ENTITY_KEYS.has(k)) def[k] = (entidad as Record<string, unknown>)[k];
   if (entidad.endpoints) def["endpoints"] = Object.fromEntries(Object.entries(entidad.endpoints).map(([n, ep]) => [n, { method: ep.method, scope: ep.scope, ...(ep.returns ? { returns: ep.returns } : {}), ...(ep.path ? { path: ep.path } : {}), ...(ep.alias ? { alias: ep.alias } : {}), ...(ep.pre ? { pre: ep.pre } : {}) }]));
   if (entidad.paths) def["paths"] = Object.fromEntries(Object.entries(entidad.paths).map(([n, p]) => [n, pathDef(p)]));
-  const pluralSuffix = entidad.pluralSuffix ?? (entidad.singular === entidad.plural ? "s" : undefined);
+  // el comodín "/s" lo pone el AUTOR en el JSON: el motor NUNCA lo añade por su cuenta (nunca corrige en silencio)
+  const pluralSuffix = entidad.pluralSuffix;
+  const singularPath = [...entidad.singular.split("/"), ...(entidad.singularSuffix ? entidad.singularSuffix.split("/") : [])].join("/");
+  const pluralPath = [...entidad.plural.split("/"), ...(pluralSuffix ? pluralSuffix.split("/") : [])].join("/");
+  if (singularPath === pluralPath) {
+    throw new Error(`El plugin "${pluginName}" choca sus rutas en la entidad "${key}": el singular "${singularPath}" y el plural "${pluralPath}" son la misma ruta (las acciones sobre uno y las acciones en lote no pueden colgar del mismo sitio). Declara el plural con el comodín "${COMODIN_PLURAL}": plural: "${pluralPath}${COMODIN_PLURAL}"`);
+  }
   const pluralKey = [entidad.plural, pluralSuffix].filter(Boolean).join("/");
   if (registry.has(pluralKey)) {
     const existing = registry.entity(pluralKey);

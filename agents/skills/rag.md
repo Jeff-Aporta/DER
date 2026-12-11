@@ -61,14 +61,14 @@ const { resultados } = await rag.buscar({ q: "como le gusta que le hablen", tipo
 | Ruta | Qué hace |
 |---|---|
 | `POST rag/documento` | indexa un documento (o lo actualiza si ya hay uno con el mismo tipo y clave) |
-| `POST rag/buscar` | los documentos que responden a la pregunta, con su texto |
-| `GET rag/documentos?tipo=&iusuario=&iempresa=&iapp=` | los documentos del consumidor |
+| `POST rag/s/buscar` | los documentos que responden a la pregunta, con su texto |
+| `GET rag/s/documentos?tipo=&iusuario=&iempresa=&iapp=` | los documentos del consumidor |
 | `DELETE rag/documento/{id}` | olvida un documento |
 
 ## Errores comunes
 
 - 400 al indexar: el tipo no trae familia (`preferencia` en vez de `usr.preferencia`) o falta el texto.
 - La búsqueda no trae nada: el filtro de alcance no deja pasar lo que buscas (lo de otro usuario no sale) o el tipo no
-  es el que pensabas (mira `GET rag/documentos` para ver los tipos que hay).
+  es el que pensabas (mira `GET rag/s/documentos` para ver los tipos que hay).
 - La búsqueda es literal y no encuentra nada: no hay motor de embeddings inyectado (sin él, el texto tiene que
   CONTAIN la consulta).

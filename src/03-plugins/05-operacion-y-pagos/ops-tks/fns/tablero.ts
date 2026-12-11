@@ -30,7 +30,7 @@ export async function leerTique(fuente: FuenteTks, iempresa: string | null, id: 
   return t;
 }
 
-/** Catalogo vivo de la empresa: los tipos que hay en la base (los declara la app: `cfg.tipos` o `PUT tks/catalogo/{tipo}`). */
+/** Catalogo vivo de la empresa: los tipos que hay en la base (los declara la app: `cfg.tipos` o `PUT tks/s/catalogo/{tipo}`). */
 export async function catalogoDeTipos(fuente: FuenteTks, iempresa: string | null): Promise<TipoTkFila[]> {
   const empresa = iempresa ?? EMPRESA_GLOBAL_TK;
   const propias = await fuente.consultarTipos({ where: { iempresa: empresa }, pageSize: 200 });

@@ -36,7 +36,7 @@ aliases: [objetos]
 
 ### Registro global
 
-- **[W-OBJ-13]** Definir una entidad la registra por su plural completo (la ruta plural: `productos`, `permisos/roles`, `crisis/s`). Dos entidades con el mismo plural es un error cuyo mensaje nombra el plural y la entidad previa. También registra el POJO por `name`; dos entidades distintas con el mismo `name` es un error.
+- **[W-OBJ-13]** Definir una entidad la registra por su plural completo (la ruta plural: `productos`, `permisos/s/roles`, `crisis/s`). Dos entidades con el mismo plural es un error cuyo mensaje nombra el plural y la entidad previa. También registra el POJO por `name`; dos entidades distintas con el mismo `name` es un error.
 - **[W-OBJ-14]** Desde el registro se recupera una entidad por su plural, la lista de entidades, y una instancia de POJO por plural y contenido (`registry.pojo`). Pedir un plural inexistente es un error que nombra el plural.
 - **[W-OBJ-15]** El registro guarda las puertas de seguridad (`extract`, `protected`, `permissions`) y la sesión singleton (`session`); `secure(null)` las borra; `clear()` vacía todo (pruebas).
 

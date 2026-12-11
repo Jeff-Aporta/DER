@@ -69,7 +69,7 @@ Deno.test("archivos: subir, mover y árbol con los ids en base 36", async () => 
     const carpetas = archivos.controllers["carpetas"]!;
     await carpetas.post(carpetas.pojo({ nombre: "padre", ruta: "/padre" }));
     await carpetas.post(carpetas.pojo({ nombre: "hijo", ruta: "/hijo" }));
-    const subir = await router.fetch(new Request("http://t/api/archivos/subir?nombre=a.txt&icarpeta=1", {
+    const subir = await router.fetch(new Request("http://t/api/archivos/s/subir?nombre=a.txt&icarpeta=1", {
       method: "POST",
       headers: { "content-type": "application/octet-stream", "x-archivo-mime": "text/plain" },
       body: new Uint8Array([1, 2, 3]),
@@ -78,7 +78,7 @@ Deno.test("archivos: subir, mover y árbol con los ids en base 36", async () => 
     const fila = await subir.json() as { iarchivo: string; nombre: string };
     assertEquals([fila.iarchivo, fila.nombre], ["1", "a.txt"], "la pk vuelve en base 36");
     // el árbol por el id de la carpeta (en base 36) y el CRUD por el id del archivo
-    const arbol = await router.fetch(new Request("http://t/api/archivos/arbol?icarpeta=1"));
+    const arbol = await router.fetch(new Request("http://t/api/archivos/s/arbol?icarpeta=1"));
     assertEquals(arbol.status, 200);
     const arbolBody = await arbol.json() as { carpeta: { icarpeta: string } | null; archivos: { iarchivo: string }[] };
     assertEquals(arbolBody.carpeta?.icarpeta, "1");
@@ -92,7 +92,7 @@ Deno.test("archivos: subir, mover y árbol con los ids en base 36", async () => 
       body: JSON.stringify({ icarpeta: "2" }),
     }));
     assertEquals(mover.status, 200);
-    const despues = await router.fetch(new Request("http://t/api/archivos/arbol?icarpeta=2"));
+    const despues = await router.fetch(new Request("http://t/api/archivos/s/arbol?icarpeta=2"));
     const cuerpo = await despues.json() as { archivos: { iarchivo: string }[] };
     assertEquals(cuerpo.archivos.map((a) => a.iarchivo), ["1"], "el archivo se movió a la carpeta 2");
   } finally {

@@ -38,21 +38,21 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `sis_voz_app` | `voz.app` | `voz/app` | `voz/apps` | `iapp`, `motor`, `voz`, `perfil`, `idioma`, `tono`, `activa` |
+| `sis_voz_app` | `voz.app` | `voz/app` | `voz/s/apps` | `iapp`, `motor`, `voz`, `perfil`, `idioma`, `tono`, `activa` |
 
 ## Rutas
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| GET | /voz/apps | listar (y `?q=` para consultar) |
+| GET | /voz/s/apps | listar (y `?q=` para consultar) |
 | GET | /voz/app/:pk | leer |
 | POST | /voz/app | crear |
 | PUT | /voz/app/:pk | cambiar |
 | DELETE | /voz/app/:pk | borrar |
-| GET | `/voz/config` | `config` |
-| POST | `/voz/config` | `guardarConfig` |
-| POST | `/voz/sintetizar` | `sintetizar` |
-| GET | `/voz/voces` | `voces` |
+| GET | `/voz/s/config` | `config` |
+| POST | `/voz/s/config` | `guardarConfig` |
+| POST | `/voz/s/sintetizar` | `sintetizar` |
+| GET | `/voz/s/voces` | `voces` |
 
 Las rutas de este plugin se escriben con los **comodines** de la gramática (`@ # $ %`): `@name`/`@singular`/`@plural` (el espacio de nombres del plugin), `@<entidad>#<attr>` (un atributo de una entidad: `#singular`, `#plural`, `#name`), `$<clave>` (el `path` de un irregular) y `%<clave>` (un alias). Un comodín NO cambia la URL servida: sólo la compacta (y todos son opcionales). La gramática completa está en [[030-Entidades-y-rutas|Entidades y rutas REST]] y en la spec `50-plugins.md` (W-PLG-148).
 

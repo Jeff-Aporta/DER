@@ -8,7 +8,7 @@
  *   P-RBAC-05 (d) aislamiento por empresa (los roles de una empresa no aplican en otra)
  *   P-RBAC-06 (e) mis permisos coincide con la matriz del rol
  *   P-RBAC-07 protecciones: rol de sistema no se borra, sin escalada de privilegios
- *   P-RBAC-08 HTTP: GET permisos/mios, permisos/puede y la puerta de permisos.ver
+ *   P-RBAC-08 HTTP: GET permisos/s/mios, permisos/s/puede y la puerta de permisos.ver
  *   P-RBAC-09 la matriz por defecto: errores.gestionar solo para propietario y gerente
  */
 import { sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
@@ -207,7 +207,7 @@ Deno.test("P-RBAC-07 protecciones: sistema no se borra, sin escalada", async () 
   }
 });
 
-Deno.test("P-RBAC-08 HTTP: permisos/mios, permisos/puede y la puerta permisos.ver", async () => {
+Deno.test("P-RBAC-08 HTTP: permisos/s/mios, permisos/s/puede y la puerta permisos.ver", async () => {
   const { permisos, router, cerrar } = await setup();
   try {
     await permisos["ponerRoles"]("admin", "acme", ["root"]);
@@ -217,23 +217,23 @@ Deno.test("P-RBAC-08 HTTP: permisos/mios, permisos/puede y la puerta permisos.ve
     await call(router, "POST", "usuario", { token: tokenAdmin, body: { iusuario: "wanda", password: "wanda-clave-123" } });
     const tokenWanda = await login(router, "wanda", "wanda-clave-123");
     const cabecera = { "x-empresa": "acme" };
-    const mios = await call(router, "GET", "permisos/mios", { token: tokenAdmin, headers: cabecera });
+    const mios = await call(router, "GET", "permisos/s/mios", { token: tokenAdmin, headers: cabecera });
     assertEquals(mios.status, 200);
     assertEquals(mios.data.rol.clave, "root");
     assertEquals(mios.data.permisos["usuarios.rol"], true);
     assertEquals(mios.data.iempresa, "acme");
-    const suyos = await call(router, "GET", "permisos/mios", { token: tokenWanda, headers: cabecera });
+    const suyos = await call(router, "GET", "permisos/s/mios", { token: tokenWanda, headers: cabecera });
     assertEquals(suyos.status, 200);
     assertEquals(suyos.data.rol.clave, "wrkr");
     assertEquals(suyos.data.permisos["tiquetes.ver"], true);
     assertEquals(suyos.data.permisos["usuarios.rol"], false);
-    const puede = await call(router, "GET", "permisos/puede?clave=tiquetes.ver", { token: tokenWanda, headers: cabecera });
+    const puede = await call(router, "GET", "permisos/s/puede?clave=tiquetes.ver", { token: tokenWanda, headers: cabecera });
     assertEquals(puede.data.permitido, true);
-    const noPuede = await call(router, "GET", "permisos/puede?clave=usuarios.rol", { token: tokenWanda, headers: cabecera });
+    const noPuede = await call(router, "GET", "permisos/s/puede?clave=usuarios.rol", { token: tokenWanda, headers: cabecera });
     assertEquals(noPuede.data.permitido, false);
     // wanda no tiene permisos.ver: no ve el catalogo de roles de la empresa
-    assertEquals((await call(router, "GET", "permisos/roles", { token: tokenWanda, headers: cabecera })).status, 403);
-    assertEquals((await call(router, "GET", "permisos/roles", { token: tokenAdmin, headers: cabecera })).status, 200);
+    assertEquals((await call(router, "GET", "permisos/s/roles", { token: tokenWanda, headers: cabecera })).status, 403);
+    assertEquals((await call(router, "GET", "permisos/s/roles", { token: tokenAdmin, headers: cabecera })).status, 200);
   } finally {
     await cerrar();
   }

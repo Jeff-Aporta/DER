@@ -38,27 +38,27 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `id_roles` | `permisos.rol` | `permisos/rol` | `permisos/roles` | `irol`, `iempresa`, `grupo`, `clave`, `nombre`, `descripcion`, `etiqueta`, `nivel`, `sistema`, `bactivo`, `fhcre` |
-| `id_acciones` | `permisos.accion` | `permisos/accion` | `permisos/acciones` | `clave`, `grupo`, `descripcion`, `orden`, `sistema` |
-| `id_matriz` | `permisos.rolaccion` | `permisos/celda` | `permisos/celdas` | `irol`, `clave`, `permitido` |
-| `id_asignaciones` | `permisos.usuariorol` | `permisos/asignacion` | `permisos/asignaciones` | `iusuario`, `iempresa`, `irol`, `fhcre`, `fhasigno`, `finicial`, `ffinal`, `bprincipal` |
+| `id_roles` | `permisos.rol` | `permisos/rol` | `permisos/s/roles` | `irol`, `iempresa`, `grupo`, `clave`, `nombre`, `descripcion`, `etiqueta`, `nivel`, `sistema`, `bactivo`, `fhcre` |
+| `id_acciones` | `permisos.accion` | `permisos/accion` | `permisos/s/acciones` | `clave`, `grupo`, `descripcion`, `orden`, `sistema` |
+| `id_matriz` | `permisos.rolaccion` | `permisos/celda` | `permisos/s/celdas` | `irol`, `clave`, `permitido` |
+| `id_asignaciones` | `permisos.usuariorol` | `permisos/asignacion` | `permisos/s/asignaciones` | `iusuario`, `iempresa`, `irol`, `fhcre`, `fhasigno`, `finicial`, `ffinal`, `bprincipal` |
 
 ## Rutas
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| GET | `/permisos/mios` | `mios` |
-| GET | `/permisos/puede` | `puede` |
-| GET | `/permisos/roles` | `roles` |
-| POST | `/permisos/roles` | `crearRol` |
-| PUT | `/permisos/roles/{irol}` | `editarRol` |
-| DELETE | `/permisos/roles/{irol}` | `borrarRol` |
-| GET | `/permisos/roles/{irol}/matriz` | `matriz` |
-| PUT | `/permisos/roles/{irol}/matriz` | `ponerMatriz` |
-| GET | `/permisos/acciones` | `acciones` |
-| PUT | `/permisos/acciones` | `crearAccion` |
-| GET | `/permisos/usuarios/{iusuario}/roles` | `rolesUsuario` |
-| PUT | `/permisos/usuarios/{iusuario}/roles` | `asignarRoles` |
+| GET | `/permisos/s/mios` | `mios` |
+| GET | `/permisos/s/puede` | `puede` |
+| GET | `/permisos/s/roles` | `roles` |
+| POST | `/permisos/s/roles` | `crearRol` |
+| PUT | `/permisos/s/roles/{irol}` | `editarRol` |
+| DELETE | `/permisos/s/roles/{irol}` | `borrarRol` |
+| GET | `/permisos/s/roles/{irol}/matriz` | `matriz` |
+| PUT | `/permisos/s/roles/{irol}/matriz` | `ponerMatriz` |
+| GET | `/permisos/s/acciones` | `acciones` |
+| PUT | `/permisos/s/acciones` | `crearAccion` |
+| GET | `/permisos/s/usuarios/{iusuario}/roles` | `rolesUsuario` |
+| PUT | `/permisos/s/usuarios/{iusuario}/roles` | `asignarRoles` |
 
 Las rutas de este plugin se escriben con los **comodines** de la gramática (`@ # $ %`): `@name`/`@singular`/`@plural` (el espacio de nombres del plugin), `@<entidad>#<attr>` (un atributo de una entidad: `#singular`, `#plural`, `#name`), `$<clave>` (el `path` de un irregular) y `%<clave>` (un alias). Un comodín NO cambia la URL servida: sólo la compacta (y todos son opcionales). La gramática completa está en [[030-Entidades-y-rutas|Entidades y rutas REST]] y en la spec `50-plugins.md` (W-PLG-148).
 
