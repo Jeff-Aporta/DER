@@ -81,6 +81,12 @@ Las pruebas del plugin están en `tests/plugins/` y las de la plantilla de esta 
 
 Lo TRANSVERSAL va aquí (el modelo, las rutas, el contrato). Lo PARTICULAR de tu app no: sus campos, sus estados, sus reglas y sus textos van en el repo de la app, con la configuración (`cfg`) y los ganchos `pre*`/`post*` del CRUD.
 
+## El alias de ruta
+
+Las rutas de este plugin que se repiten se declaran en el JSON transversal con un **alias de ruta** (`alias: "codigo"` detrás de su `path`): las demás escriben su `path` como `@codigo/…` y el motor lo expande al `path` de quien lo declara. **La URL servida no cambia**: `@codigo/anular` = `url/{codigo}/anular`.
+
+El alias es **hermético** (sólo vale dentro de este plugin) y el motor **falla al cargar** el plugin si un alias se repite, si un `@x/` no existe o si hay un ciclo. El estándar completo está en [[030-Entidades-y-rutas|Entidades y rutas REST]] (sección «Alias de ruta»).
+
 ## Ver también
 
 - Roles y permisos: [[id-permisos]] · identidad: [[id-identity]] · eventos en vivo: [[sis-websocket]].

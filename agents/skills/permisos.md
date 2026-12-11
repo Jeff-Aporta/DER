@@ -54,8 +54,8 @@ if (mapa["usuarios.rol"]) { ... }                             // el boton solo s
 
 **DER no trae ni un rol ni una accion quemados**: el catalogo es dato de la app, que lo declara en `cfg.acciones`
 (acciones) y `cfg.roles` (roles) — y `seed()` inserta **solo lo que falta**: si el rol o la accion ya existe, no se
-toca (el dueno manda). Para anadir sin desplegar: `PUT permisos/acciones` (accion nueva) o
-`PUT permisos/roles/{irol}/matriz` (celdas). Cambiar la matriz de un rol de sistema es lo previsto: **los roles de
+toca (el dueno manda). Para anadir sin desplegar: `PUT @plural/acciones` (accion nueva) o
+`PUT @rol/matriz` (celdas). Cambiar la matriz de un rol de sistema es lo previsto: **los roles de
 sistema no se borran, su matriz se edita**.
 
 El catalogo de la base (`muestralo-api`) son **8 roles** (el primero es `root`) y **55 acciones**:
@@ -75,20 +75,24 @@ El catalogo de la base (`muestralo-api`) son **8 roles** (el primero es `root`) 
 
 ## Rutas
 
+Las rutas de este plugin se declaran en el JSON con el token del espacio de nombres (`@plural/…`) o con su alias de
+ruta (`@rol/…`), que el motor expande dentro del plugin: `@plural/mios` = `permisos/mios` y `@rol/matriz` =
+`permisos/roles/{irol}/matriz`. **La URL servida no cambia**; solo se compacta el prefijo repetido.
+
 | Ruta | Que hace |
 |---|---|
-| `GET permisos/mios` | el rol de la sesion y el mapa COMPLETO accion -> permitido (lo que pinta el front) |
-| `GET permisos/puede?clave=usuarios.rol` | decision para la sesion en la empresa activa |
-| `GET permisos/roles` | catalogo de roles (globales + los de la empresa) — exige `permisos.ver` |
-| `POST permisos/roles` | crea un rol (de empresa o global) y opcionalmente su matriz |
-| `PUT permisos/roles/{irol}` | nombre, descripcion, etiqueta, nivel o baja del rol |
-| `DELETE permisos/roles/{irol}` | borra un rol de empresa (los de sistema no se borran) |
-| `GET permisos/roles/{irol}/matriz` | la matriz del rol contra TODO el catalogo |
-| `PUT permisos/roles/{irol}/matriz` | cambia celdas (`{ acciones: [{ clave, permitido }], reemplazar? }`) |
-| `GET permisos/acciones` | el catalogo completo de acciones |
-| `PUT permisos/acciones` | alta/edicion de una accion (sin desplegar) |
-| `GET permisos/usuarios/{iusuario}/roles` | roles del usuario en la empresa activa |
-| `PUT permisos/usuarios/{iusuario}/roles` | reemplaza los roles del usuario en la empresa activa |
+| `GET @plural/mios` | el rol de la sesion y el mapa COMPLETO accion -> permitido (lo que pinta el front) |
+| `GET @plural/puede?clave=usuarios.rol` | decision para la sesion en la empresa activa |
+| `GET @plural/roles` | catalogo de roles (globales + los de la empresa) — exige `permisos.ver` |
+| `POST @plural/roles` | crea un rol (de empresa o global) y opcionalmente su matriz |
+| `PUT @rol` | nombre, descripcion, etiqueta, nivel o baja del rol |
+| `DELETE @rol` | borra un rol de empresa (los de sistema no se borran) |
+| `GET @rol/matriz` | la matriz del rol contra TODO el catalogo |
+| `PUT @rol/matriz` | cambia celdas (`{ acciones: [{ clave, permitido }], reemplazar? }`) |
+| `GET @plural/acciones` | el catalogo completo de acciones |
+| `PUT @plural/acciones` | alta/edicion de una accion (sin desplegar) |
+| `GET @plural/usuarios/{iusuario}/roles` | roles del usuario en la empresa activa |
+| `PUT @plural/usuarios/{iusuario}/roles` | reemplaza los roles del usuario en la empresa activa |
 
 ## Verbos (desde codigo)
 
@@ -128,7 +132,7 @@ tablas `rbac_*` se renombran (idempotente) a `id_*`.
 - Cambiar la semilla no cambia nada: la semilla es de arranque. Edita la **matriz** (`PUT .../matriz`) o la fila.
 - `403` en una ruta: al usuario le falta la accion en la **empresa activa**; revisa `x-empresa` y la asignacion.
 - Asignar un rol de otra empresa da 403: los roles de empresa no se comparten.
-- Anadir una accion a la matriz que no esta en el catalogo da 400: primero `PUT permisos/acciones`.
+- Anadir una accion a la matriz que no esta en el catalogo da 400: primero `PUT @plural/acciones`.
 
 ## Estructura y MCP
 

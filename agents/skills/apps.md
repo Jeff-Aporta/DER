@@ -49,9 +49,13 @@ front).
 
 ## Rutas
 
+> Las rutas de este plugin se escriben en la forma compacta, con el alias que declara la ruta que abre el prefijo
+> (`@app/…`), que el motor expande dentro del plugin: `@app/publica` = `apps/{iapp}/publica`. **La URL servida no cambia**;
+> sólo se compacta el prefijo repetido.
+
 | Ruta | Que hace |
 |---|---|
-| `GET apps/{iapp}/publica` | la app PUBLICA (sin sesion): `nombre`, `modo`, `marca`, `servidor`, `contacto_wa` y nada mas |
+| `GET @app/publica` | la app PUBLICA (sin sesion): `nombre`, `modo`, `marca`, `servidor`, `contacto_wa` y nada mas |
 | `GET apps?modo=&iempresa=&q=` | las apps del ambito (permiso `apps.administrar`) |
 | `POST apps` | crea la app (el `iapp` se deduce del nombre si no viene) |
 | `PUT apps/{iapp}` | cambia lo editable (el `iapp` NO cambia) |

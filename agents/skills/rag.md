@@ -8,6 +8,10 @@ aliases: [rag]
 
 [[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/250-RAG.md`
 
+> **Rutas de plugin**: se escriben en la forma compacta, con el token del espacio de nombres (`@plural/…`) o con el alias que
+> declara el plugin (`@documento/…`), que el motor expande dentro del plugin: `@plural/buscar` = `rag/buscar` y
+> `@documento/{id}` = `rag/documento/{id}`. **La URL servida no cambia**; sólo se compacta el prefijo repetido.
+
 ## Qué es
 
 El índice **compartido** de DER: los textos que un asistente recupera para contestar. Cada documento tiene un **tipo con
@@ -52,7 +56,7 @@ const { resultados } = await rag.buscar({ q: "como le gusta que le hablen", tipo
   filtro es por dimensión: lo del usuario (o lo compartido), lo de la empresa y lo de la app.
 - **Sin motor de embeddings** el índice funciona igual, pero la búsqueda es literal (el título o el texto contienen la
   consulta). Con motor (el plugin `dat-embeddings` inyectado en `services.embeddings`), la búsqueda es por significado.
-- **Olvidar** saca el documento del índice (y del motor de embeddings): `DELETE rag/documento/{id}`.
+- **Olvidar** saca el documento del índice (y del motor de embeddings): `DELETE @documento/{id}`.
 - **No es lo mismo que el perfil de usuario del plugin `dat-embeddings`**: aquel guarda el VECTOR del usuario (para
   comparar usuarios entre sí); el `rag` guarda el TEXTO (la preferencia, la interacción) para devolverlo como contexto.
 
@@ -60,15 +64,15 @@ const { resultados } = await rag.buscar({ q: "como le gusta que le hablen", tipo
 
 | Ruta | Qué hace |
 |---|---|
-| `POST rag/documento` | indexa un documento (o lo actualiza si ya hay uno con el mismo tipo y clave) |
-| `POST rag/buscar` | los documentos que responden a la pregunta, con su texto |
-| `GET rag/documentos?tipo=&iusuario=&iempresa=&iapp=` | los documentos del consumidor |
-| `DELETE rag/documento/{id}` | olvida un documento |
+| `POST @documento` | indexa un documento (o lo actualiza si ya hay uno con el mismo tipo y clave) |
+| `POST @plural/buscar` | los documentos que responden a la pregunta, con su texto |
+| `GET @plural/documentos?tipo=&iusuario=&iempresa=&iapp=` | los documentos del consumidor |
+| `DELETE @documento/{id}` | olvida un documento |
 
 ## Errores comunes
 
 - 400 al indexar: el tipo no trae familia (`preferencia` en vez de `usr.preferencia`) o falta el texto.
 - La búsqueda no trae nada: el filtro de alcance no deja pasar lo que buscas (lo de otro usuario no sale) o el tipo no
-  es el que pensabas (mira `GET rag/documentos` para ver los tipos que hay).
+  es el que pensabas (mira `GET @plural/documentos` para ver los tipos que hay).
 - La búsqueda es literal y no encuentra nada: no hay motor de embeddings inyectado (sin él, el texto tiene que
   CONTAIN la consulta).

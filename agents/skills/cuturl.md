@@ -8,6 +8,10 @@ aliases: [cuturl, url]
 
 [[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/240-Cuturl.md`
 
+> **Rutas de plugin**: se escriben en la forma compacta, con el alias que declara la ruta que abre el prefijo (`@codigo/…`),
+> que el motor expande dentro del plugin: `@codigo` = `url/{codigo}` y `@codigo/anular` = `url/{codigo}/anular`.
+> **La URL servida no cambia**; sólo se compacta el prefijo repetido.
+
 ## Qué es
 
 El acortador de URLs de DER: una tabla de enlaces cortos con un **código público** y su destino. Sirve para los links de
@@ -47,12 +51,12 @@ const { codigo, url } = await urls.crear({ destino: "https://wompi.co/l/pago/123
   el mismo dígito). Base 62 sí (`a` = 10, `A` = 36): por eso el código es sensible a mayúsculas.
 - El **tipo va de prefijo** en el enlace público: `#u-<tipo>-<codigo>` (por ejemplo `#u-login-000007`). El servidor
   resuelve igual el código pelado (`000007`) y el código con el prefijo (`login-000007`).
-- Resolver (`GET url/{codigo}`) **redirige (302)** al destino si el enlace está activo y no ha vencido; si está
+- Resolver (`GET @codigo`) **redirige (302)** al destino si el enlace está activo y no ha vencido; si está
   **anulado**, **usado** o **vencido**, contesta **410** con el estado; si no existe, 404. Cada visita suma al contador.
 - Un enlace de **un solo uso** (`unSoloUso: true`) se **consume al abrirlo**: la segunda vez contesta 410 `usado`.
-  Preguntar el destino (`GET url/{codigo}?json=1`) **no** lo consume: sólo lo gasta abrirlo.
+  Preguntar el destino (`GET @codigo?json=1`) **no** lo consume: sólo lo gasta abrirlo.
 - Un enlace **caduca** con `expira` (fecha) o con `ttlMinutos` (minutos desde ahora): el que se crea dice cuándo.
-- **Anular** es parte del contrato: `POST url/{codigo}/anular` mata un enlace, y `POST urls/anular` mata TODOS los de un
+- **Anular** es parte del contrato: `POST @codigo/anular` mata un enlace, y `POST urls/anular` mata TODOS los de un
   `origin`+`idorigin` menos el que se conserva: es lo que evita pagar dos veces el mismo pago.
 - El destino tiene que ser una URL `http(s)`: si no, 400.
 - Aislamiento: la empresa sale del `services.contexto` del consumidor (o de la cabecera `x-empresa`); sin ella, no se
@@ -73,8 +77,8 @@ El plugin expone MCP (`cfg.plugins: { cuturl: true }`): con los procedimientos `
 | Ruta | Qué hace |
 |---|---|
 | `POST url` | crea un enlace corto (destino, tipo, origin/idorigin, expiración, un solo uso) |
-| `GET url/{codigo}` | resuelve (redirige) o dice el estado (anulado / usado / vencido) |
-| `POST url/{codigo}/anular` | mata el enlace |
+| `GET @codigo` | resuelve (redirige) o dice el estado (anulado / usado / vencido) |
+| `POST @codigo/anular` | mata el enlace |
 | `POST urls/anular` | anula todos los de un origen menos el vigente |
 | `GET urls?origin=&idorigin=&iempresa=&tipo=` | los enlaces del consumidor |
 

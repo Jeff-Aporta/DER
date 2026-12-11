@@ -77,6 +77,7 @@ export const cuturlPlugin: PluginDef = {
     resolver: {
       method: "GET",
       path: "url/{codigo}",
+      alias: "codigo",
       security: "public",
       returns: "json",
       ops: {
@@ -93,7 +94,7 @@ export const cuturlPlugin: PluginDef = {
     },
     anular: {
       method: "POST",
-      path: "url/{codigo}/anular",
+      path: "@codigo/anular",
       security: "protected",
       returns: "json",
       ops: {

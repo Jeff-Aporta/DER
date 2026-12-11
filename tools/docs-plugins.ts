@@ -75,29 +75,77 @@ const NOTA_NOTIFICACIONES = [
   "",
 ].join("\n");
 
+/**
+ * La nota del ALIAS DE RUTA de un plugin (su sección en la hoja): las rutas se declaran con el token del espacio de
+ * nombres y el motor las expande dentro del plugin. La URL servida no cambia.
+ *
+ * @param {string} url el prefijo real de las rutas del plugin
+ * @param {string} ejemplo un ejemplo de ruta (la parte que va detrás del prefijo)
+ */
+function notaToken(url: string, ejemplo: string): string {
+  return [
+    "## El alias de ruta",
+    "",
+    "Las rutas de este plugin se declaran en el JSON transversal con el **token del espacio de nombres** `@plural`: su `path` se escribe `@plural/…` y el motor lo expande dentro del plugin. **La URL servida no cambia**: `@plural/" + ejemplo + "` = `" + url + "/" + ejemplo + "`.",
+    "",
+    "Es **hermético** (el token sólo vale dentro de este plugin) y el motor **falla al cargar** el plugin si un alias se repite, si un `@x/` no existe o si hay un ciclo de alias. El estándar completo está en [[030-Entidades-y-rutas|Entidades y rutas REST]] (sección «Alias de ruta»).",
+  ].join("\n");
+}
+
+/**
+ * La nota del ALIAS DE RUTA de un plugin que usa un alias propio (no el token del espacio de nombres).
+ *
+ * @param {string} alias el nombre del alias de ruta
+ * @param {string} url el `path` de la ruta que lo declara
+ * @param {string} ejemplo un ejemplo de ruta (la parte que va detrás del prefijo)
+ */
+function notaAliasRuta(alias: string, url: string, ejemplo: string): string {
+  return [
+    "## El alias de ruta",
+    "",
+    "Las rutas de este plugin que se repiten se declaran en el JSON transversal con un **alias de ruta** (`alias: \"" + alias + "\"` detrás de su `path`): las demás escriben su `path` como `@" + alias + "/…` y el motor lo expande al `path` de quien lo declara. **La URL servida no cambia**: `@" + alias + "/" + ejemplo + "` = `" + url + "/" + ejemplo + "`.",
+    "",
+    "El alias es **hermético** (sólo vale dentro de este plugin) y el motor **falla al cargar** el plugin si un alias se repite, si un `@x/` no existe o si hay un ciclo. El estándar completo está en [[030-Entidades-y-rutas|Entidades y rutas REST]] (sección «Alias de ruta»).",
+  ].join("\n");
+}
+
+/**
+ * La nota del ALIAS DE RUTA de las notificaciones: el token del espacio de nombres para el resto de rutas y el alias
+ * propio de la campana (`avisos`). Vive en el generador para que la hoja no se pierda al regenerarla.
+ */
+const NOTA_ALIAS_NOTIFICACIONES = [
+  "## El alias de ruta",
+  "",
+  "Las rutas de este plugin se declaran en el JSON transversal con el **token del espacio de nombres** `@plural`: su `path` se escribe `@plural/…` y el motor lo expande dentro del plugin. **La URL servida no cambia**: `@plural/bandeja` = `notificaciones/bandeja`.",
+  "",
+  "Las rutas de la campana se declaran con el **alias de ruta** `avisos`: la ruta que las anuncia declara `path: \"notificaciones/avisos\", alias: \"avisos\"` y las demás escriben su `path` como `@avisos/…` (`@avisos/contador`, `@avisos/leer`, `@avisos/digest`…). El motor expande el alias al `path` de quien lo declara, así que **la URL servida no cambia** (`@avisos/contador` = `/notificaciones/avisos/contador`).",
+  "",
+  "El alias es **hermético**: sólo vale dentro de este plugin (nunca se ve el de otro). Y el motor **falla al cargar** el plugin si un alias se repite (el error dice dónde está cada `alias:`), si un `@x/` no existe o si hay un ciclo de alias. El estándar completo está en [[030-Entidades-y-rutas|Entidades y rutas REST]] (sección «Alias de ruta»).",
+].join("\n");
+
 /** Los plugins (por carpeta) de los que se genera la documentación. */
 export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: string; exportePlugin?: string; manual?: boolean; nota?: string }[] = [
   { carpeta: "id-identity", titulo: "Identidad", dominio: "identidad y acceso", exportePlugin: "identity" },
-  { carpeta: "id-permisos", titulo: "Permisos (RBAC)", dominio: "identidad y acceso" },
+  { carpeta: "id-permisos", titulo: "Permisos (RBAC)", dominio: "identidad y acceso", nota: notaToken("permisos", "mios") },
   { carpeta: "id-roles", titulo: "Roles globales y por app", dominio: "identidad y acceso" },
   { carpeta: "com-mensajes", titulo: "Mensajes", dominio: "comunicación" },
   { carpeta: "com-reacciones", titulo: "Reacciones", dominio: "comunicación" },
   { carpeta: "com-calificaciones", titulo: "Calificaciones", dominio: "comunicación" },
-  { carpeta: "com-notificaciones", titulo: "Notificaciones", dominio: "comunicación", nota: NOTA_NOTIFICACIONES },
-  { carpeta: "com-atencion", titulo: "Atención omnicanal", dominio: "comunicación" },
-  { carpeta: "pag-pagos", titulo: "Pagos", dominio: "pagos" },
-  { carpeta: "ops-tks", titulo: "Tiquetes", dominio: "operación y soporte" },
+  { carpeta: "com-notificaciones", titulo: "Notificaciones", dominio: "comunicación", nota: NOTA_NOTIFICACIONES + "\n" + NOTA_ALIAS_NOTIFICACIONES },
+  { carpeta: "com-atencion", titulo: "Atención omnicanal", dominio: "comunicación", nota: notaToken("atencion", "capacidades") },
+  { carpeta: "pag-pagos", titulo: "Pagos", dominio: "pagos", nota: notaToken("pagos", "intento") },
+  { carpeta: "ops-tks", titulo: "Tiquetes", dominio: "operación y soporte", nota: notaToken("tks", "mis") },
   { carpeta: "sis-errores", titulo: "Errores", dominio: "sistema" },
   { carpeta: "ops-penalizaciones", titulo: "Penalizaciones", dominio: "operación y soporte", exportePlugin: "penalizaciones" },
   { carpeta: "dat-archivos", titulo: "Archivos", dominio: "datos" },
-  { carpeta: "dat-embeddings", titulo: "Embeddings", dominio: "datos", exportePlugin: "embeddings" },
+  { carpeta: "dat-embeddings", titulo: "Embeddings", dominio: "datos", exportePlugin: "embeddings", nota: notaToken("embeddings", "embeber") },
   { carpeta: "dat-cdn", titulo: "CDN", dominio: "datos" },
-  { carpeta: "dat-cuturl", titulo: "Acortador de URLs", dominio: "datos" },
-  { carpeta: "dat-rag", titulo: "RAG (índice compartido)", dominio: "datos" },
+  { carpeta: "dat-cuturl", titulo: "Acortador de URLs", dominio: "datos", nota: notaAliasRuta("codigo", "url/{codigo}", "anular") },
+  { carpeta: "dat-rag", titulo: "RAG (índice compartido)", dominio: "datos", nota: notaToken("rag", "buscar") },
   { carpeta: "sis-vistas", titulo: "Vistas por plantilla", dominio: "sistema" },
-  { carpeta: "sis-apps", titulo: "Apps", dominio: "sistema" },
+  { carpeta: "sis-apps", titulo: "Apps", dominio: "sistema", nota: notaAliasRuta("app", "apps/{iapp}", "publica") },
   { carpeta: "sis-mcp", titulo: "MCP (Model Context Protocol)", dominio: "sistema", manual: true },
-  { carpeta: "sis-voz", titulo: "Voz", dominio: "sistema" },
+  { carpeta: "sis-voz", titulo: "Voz", dominio: "sistema", nota: notaToken("voz", "config") },
   // El WebSocket NO es un plugin JSON (es el contrato en vivo): su hoja se escribe a mano, no se genera.
   { carpeta: "sis-websocket", titulo: "WebSocket", dominio: "sistema", manual: true },
 ];

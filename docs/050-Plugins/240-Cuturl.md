@@ -45,11 +45,15 @@ await router.seed();
 
 ## Rutas
 
+> Las rutas de este plugin que se repiten se declaran en el JSON transversal con un **alias de ruta** (`alias: "codigo"`
+> detrás de su `path`): las demás escriben su `path` como `@codigo/…` y el motor lo expande al `path` de quien lo declara.
+> **La URL servida no cambia**: `@codigo/anular` = `url/{codigo}/anular`.
+
 | Método | Ruta | Qué hace |
 |---|---|---|
 | POST | `/url` | crea un enlace corto (destino, tipo, origin/idorigin, expiración, un solo uso) |
-| GET | `/url/{codigo}` | resuelve (redirige, 302) o dice el estado (410: anulado, usado o vencido; 404: no existe) |
-| POST | `/url/{codigo}/anular` | mata el enlace |
+| GET | `@codigo` | resuelve (redirige, 302) o dice el estado (410: anulado, usado o vencido; 404: no existe) |
+| POST | `@codigo/anular` | mata el enlace |
 | POST | `/urls/anular` | anula todos los de un `origin`+`idorigin` menos el que se conserva |
 | GET | `/urls?origin=&idorigin=&iempresa=&tipo=` | los enlaces del consumidor |
 
@@ -63,7 +67,7 @@ await router.seed();
   (`000007`) y el código con el prefijo (`login-000007`).
 - Cada visita suma el contador (`visitas`).
 - Un enlace de **un solo uso** (`unSoloUso: true`) se **consume al abrirlo**: la segunda vez contesta 410 `usado`.
-  Preguntar el destino (`GET url/{codigo}?json=1`) **no** lo consume: sólo lo gasta abrirlo.
+  Preguntar el destino (`GET @codigo?json=1`) **no** lo consume: sólo lo gasta abrirlo.
 - Un enlace **caduca** con `expira` (fecha) o con `ttlMinutos` (minutos desde ahora); el alta devuelve cuándo caduca.
 - El destino tiene que ser una URL `http(s)`: si no, 400.
 - El aislamiento es por empresa (del `services.contexto` del consumidor o de la cabecera `x-empresa`): sin ella, no se
@@ -96,7 +100,7 @@ const { codigo, url, expira } = await urls.crear({
 ```
 
 Al abrirlo, redirige y lo **gasta**: la segunda vez contesta **410** con `estado: "usado"`. Preguntar el destino
-(`GET url/{codigo}?json=1`) no lo gasta, así el front puede preguntar el destino antes de redirigir.
+(`GET @codigo?json=1`) no lo gasta, así el front puede preguntar el destino antes de redirigir.
 
 ## Pruebas
 

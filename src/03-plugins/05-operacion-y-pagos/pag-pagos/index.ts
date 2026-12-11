@@ -97,7 +97,7 @@ export const pagosPlugin: PluginDef = {
   irregularPaths: {
     crearIntento: {
       method: "POST",
-      path: "pagos/intento",
+      path: "@plural/intento",
       security: "protected",
       zod: ZIntentoInput,
       returns: "json",
@@ -110,7 +110,7 @@ export const pagosPlugin: PluginDef = {
     },
     consultaIntento: {
       method: "GET",
-      path: "pagos/intento/{referencia}",
+      path: "@plural/intento/{referencia}",
       security: "public",
       returns: "json",
       ops: {
@@ -122,7 +122,7 @@ export const pagosPlugin: PluginDef = {
     },
     historialIntento: {
       method: "GET",
-      path: "pagos/intento/{referencia}/historial",
+      path: "@plural/intento/{referencia}/historial",
       security: "public",
       returns: "json",
       ops: {
@@ -134,7 +134,7 @@ export const pagosPlugin: PluginDef = {
     },
     comprobanteIntento: {
       method: "GET",
-      path: "pagos/intento/{referencia}/comprobante",
+      path: "@plural/intento/{referencia}/comprobante",
       security: "public",
       returns: "json",
       ops: {
@@ -146,7 +146,7 @@ export const pagosPlugin: PluginDef = {
     },
     subirComprobante: {
       method: "POST",
-      path: "pagos/comprobante",
+      path: "@plural/comprobante",
       security: "public",
       zod: ZComprobanteInput,
       returns: "json",
@@ -159,7 +159,7 @@ export const pagosPlugin: PluginDef = {
     },
     verificarPago: {
       method: "POST",
-      path: "pagos/verificar",
+      path: "@plural/verificar",
       security: { action: "pagos.verificar" },
       zod: ZVerificarInput,
       returns: "json",
@@ -172,7 +172,7 @@ export const pagosPlugin: PluginDef = {
     },
     webhookPago: {
       method: "POST",
-      path: "pagos/webhook/{proveedor}",
+      path: "@plural/webhook/{proveedor}",
       security: "public",
       returns: "json",
       ops: {
@@ -196,7 +196,7 @@ export const pagosPlugin: PluginDef = {
     },
     simularPago: {
       method: "POST",
-      path: "pagos/simular/{ipago}",
+      path: "@plural/simular/{ipago}",
       security: "protected",
       zod: ZSimularInput,
       returns: "json",

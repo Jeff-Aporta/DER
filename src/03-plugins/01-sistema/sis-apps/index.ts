@@ -59,7 +59,7 @@ export const appsPlugin: PluginDef = {
   irregularPaths: {
     publica: {
       method: "GET",
-      path: "apps/{iapp}/publica",
+      path: "@app/publica",
       security: "public",
       returns: "json",
       ops: {
@@ -97,6 +97,7 @@ export const appsPlugin: PluginDef = {
     cambiarApp: {
       method: "PUT",
       path: "apps/{iapp}",
+      alias: "app",
       security: { action: PERMISO_ADMINISTRAR },
       zod: ZAppCambio,
       returns: "json",

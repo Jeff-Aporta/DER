@@ -5,9 +5,15 @@
  * rutas del MISMO plugin escriben su path como `@avisos/…` y el motor lo expande. Este detector informa de los plugins
  * que repiten un prefijo literal (el prefijo de la campana, el del dominio…) en lugar de usar un alias.
  *
- * Sólo informa: el barrido de todos los plugins (compactarlos) es otra tarea.
+ * Vigila DOS cosas:
+ * 1. El JSON de los plugins: un prefijo literal repetido (o un alias declarado y sin usar).
+ * 2. Los EJEMPLOS del repo (los `.md`: skills, docs, hojas): una ruta que se muestra con el prefijo repetido y SIN
+ *    alias (ni token). La URL real se puede decir (es la que se sirve), pero junto al token: `@plural/mios`
+ *    (= `permisos/mios`). Las hojas GENERADAS de plugin (las de `docs/050-Plugins/<plugin>.md`) muestran la ruta
+ *    resuelta y quedan fuera.
  */
-import { buscarEnPlugin } from "./lib.mjs";
+import { buscarEnPlugin, listarFicheros, relativa } from "./lib.mjs";
+import { ambitoDe, resuelveTokens } from "../../src/02-controllers/alias.ts";
 
 export const nombre = "alias-rutas";
 export const titulo = "Prefijos de ruta repetidos sin alias";
@@ -114,5 +120,119 @@ export function detectar(ctx) {
       });
     }
   }
+  hallazgos.push(...hallazgosDeEjemplos(ctx));
   return { hallazgos };
+}
+
+/** El primer token de un path (`@plural/…`, `@avisos/…`). */
+const PRIMER_TOKEN = /^@([A-Za-z][A-Za-z0-9_]*)/;
+
+/** Los tokens que el plugin puede usar (los del espacio de nombres y los de sus alias). */
+function tokensDe(ambito) {
+  return ["name", "singular", "plural", ...Object.keys(ambito.alias ?? {})];
+}
+
+/**
+ * Los PREFIJOS que un plugin compacta con un token: el valor resuelto del primer token de sus rutas
+ * (`@plural/mios` → `permisos`; `@codigo/anular` → `url/{codigo}`).
+ *
+ * @param {{cargados: any[]}} ctx
+ * @returns {{plugin: string, prefijo: string, tokens: string[]}[]}
+ */
+function prefijosCompactados(ctx) {
+  const salida = [];
+  for (const p of ctx.cargados ?? []) {
+    if (!p.def) continue;
+    let ambito;
+    try {
+      ambito = ambitoDe(p.def);
+    } catch {
+      continue;
+    }
+    const tokens = tokensDe(ambito);
+    for (const r of rutasDe(p.def)) {
+      const path = r.ruta?.path;
+      if (typeof path !== "string" || !path.includes("@")) continue;
+      const m = PRIMER_TOKEN.exec(path);
+      if (!m) continue;
+      let valor;
+      try {
+        valor = resuelveTokens(ambito, `@${m[1]}`);
+      } catch {
+        continue;
+      }
+      if (!valor || valor.includes("@")) continue;
+      salida.push({ plugin: p.nombre, prefijo: valor, tokens });
+    }
+  }
+  const vistos = new Set();
+  return salida.filter((s) => {
+    const clave = `${s.plugin}|${s.prefijo}`;
+    if (vistos.has(clave)) return false;
+    vistos.add(clave);
+    return true;
+  });
+}
+
+/** Los informes de auditoría (históricos): no son ejemplos de rutas. */
+function fueraDelAlcance(rel) {
+  return rel === "docs/auditoria-linea-base.md" || rel === "docs/auditoria-cierre.md";
+}
+
+/** ¿La línea es la de un id de acción estable (`GET:/permisos/roles`)? Es un valor resuelto, no una declaración. */
+function esIdDeAccion(linea) {
+  return /(?:GET|POST|PUT|DELETE|PATCH):\//.test(linea);
+}
+
+/**
+ * Los EJEMPLOS del repo (los `.md`): una línea que muestra una ruta con el prefijo repetido y SIN el token ni el alias.
+ *
+ * @param {{raiz: string, cargados: any[]}} ctx
+ * @returns {any[]}
+ */
+function hallazgosDeEjemplos(ctx) {
+  const prefijos = prefijosCompactados(ctx);
+  if (!prefijos.length) return [];
+  const salida = [];
+  for (const fichero of listarFicheros(ctx.raiz, [".md"])) {
+    const rel = relativa(ctx.raiz, fichero);
+    if (fueraDelAlcance(rel)) continue;
+    let texto;
+    try {
+      texto = Deno.readTextFileSync(fichero);
+    } catch {
+      continue;
+    }
+    if (texto.includes("· plugin de DER")) continue;
+    const lineas = texto.split("\n");
+    for (let i = 0; i < lineas.length; i++) {
+      const linea = lineas[i];
+      for (const p of prefijos) {
+        const marca = `${p.prefijo}/`;
+        const at = linea.indexOf(marca);
+        if (at < 0) continue;
+        // El prefijo tiene que empezar la palabra: `id-permisos/` no es la ruta `permisos/…`.
+        if (at > 0 && /[\w-]/.test(linea[at - 1])) continue;
+        // La línea tiene que MOSTRAR una ruta (con su verbo o como `path:`): el plural de una entidad
+        // (`permisos/roles`) no es una ruta y no se toca.
+        const antes = linea.slice(0, at);
+        if (!/(?:GET|POST|PUT|DELETE|PATCH)\s/.test(antes) && !antes.includes("path:")) continue;
+        // Con el token o el alias en la misma línea: es la forma compacta (o su equivalencia): vale.
+        if (p.tokens.some((t) => linea.includes(`@${t}`))) continue;
+        // La línea que DECLARA el alias: es el ancla de la ruta (el prefijo literal, por definición).
+        if (linea.includes("alias:")) continue;
+        // El id de una acción es un valor resuelto (`GET:/permisos/roles`): no es una declaración.
+        if (esIdDeAccion(linea)) continue;
+        salida.push({
+          regla: nombre,
+          fichero: rel,
+          linea: i + 1,
+          mensaje: `el ejemplo muestra la ruta con el prefijo repetido "${p.prefijo}" sin alias: usa el token (\`@plural/…\`, \`@singular/…\`) o el alias del plugin`,
+          detalle: `plugin=${p.plugin} prefijo=${p.prefijo}`,
+        });
+        break;
+      }
+    }
+  }
+  return salida;
 }

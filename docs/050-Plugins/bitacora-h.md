@@ -24,15 +24,17 @@ aliases: [bitacora-h]
 >        después lo que se parece por significado, si el consumidor inyectó el motor de embeddings en
 >        `services.embeddings` (el plugin `dat-embeddings`). Sin motor, la búsqueda es literal.
 >      - **El alcance aísla** por dimensión (lo del usuario o lo compartido, lo de la empresa, lo de la app).
->      - **Rutas**: `POST rag/documento` (indexa), `POST rag/buscar` (busca), `GET rag/documentos` (lista),
->        `DELETE rag/documento/{id}` (olvida). El plugin no decide la base: la trilogy lo monta sobre la **misma base**.
+>      - **Rutas**: en la forma compacta (el token del espacio de nombres `@plural/…` y el alias `@documento/…` que el motor
+>        expande dentro del plugin: `@documento` = `rag/documento`; **la URL servida no cambia**): `POST @documento` (indexa),
+>        `POST @plural/buscar` (busca), `GET @plural/documentos` (lista), `DELETE @documento/{id}` (olvida). El plugin no decide
+>        la base: la trilogy lo monta sobre la **misma base**.
 >   2. **Prefijos de tipo**: en `url`, el enlace público pasa a ser `{base}#u-<tipo>-<código>` (por ejemplo
 >      `#u-login-000007`): el tipo es el prefijo y el servidor resuelve igual el código pelado (`000007`) y el código con
 >      el prefijo (`login-000007`). En `rag`, el tipo de cada documento se escribe `familia.clase` y el filtro por tipo
 >      acepta el tipo exacto o el **prefijo de familia** (`tipos: ["usr"]` trae `usr.preferencia` y `usr.interaccion`);
 >      un tipo sin familia es un 400.
 >   3. **Enlaces de un solo uso** (`url`): `unSoloUso: true` → el enlace se **gasta al abrirlo** (la segunda vez
->      contesta 410 con `estado: "usado"`); preguntar el destino (`GET url/{codigo}?json=1`) **no** lo gasta. Además,
+>      contesta 410 con `estado: "usado"`); preguntar el destino (`GET @codigo?json=1`) **no** lo gasta. Además,
 >      `ttlMinutos` (1..10080) para que el enlace caduca (el alta dice cuándo) y el estado nuevo `usado`.
 >   4. **Specs y pruebas (orientadas al QUÉ)**: `agents/specs/foundation/50-plugins.md` (los requisitos `[W-PLG-124]`…`[W-PLG-129]`
 >      del acortador y los `[W-PLG-130]`…`[W-PLG-136]` del `rag`, y la sección 6 de pruebas);

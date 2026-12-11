@@ -8,6 +8,10 @@ aliases: [atencion]
 
 [[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/140-Atencion.md` · relacionadas: [[transversales/der/docs/050-Plugins/inventario|inventario]], [[mensajes|mensajes.md]], [[calificaciones|calificaciones.md]]
 
+> **Rutas de plugin**: se escriben en la forma compacta, con el token del espacio de nombres (`@plural/…`) que el motor
+> expande dentro del plugin: `@plural/capacidades` = `atencion/capacidades`. **La URL servida no cambia**; sólo se compacta
+> el prefijo repetido.
+
 ## Cuando usarla
 
 - Vas a montar una **bandeja conversacional** (WhatsApp o Telegram) con bot y atencion humana, o a integrar la que
@@ -37,7 +41,7 @@ Bandeja de **atención conversacional omnicanal** (WhatsApp y Telegram) REUTILIZ
 | `com_atencion_entrenamientos` | ejemplos: `correccion` (propuesto vs corregido) o `error_redaccion` (motivo) con `jcontexto` (últimos 10 mensajes) |
 | `com_atencion_calificaciones` | nota 1–5 por mensaje con `jmotivos` y comentario |
 
-## Matriz canal × capacidad (`CAPACIDADES`, `GET atencion/capacidades`)
+## Matriz canal × capacidad (`CAPACIDADES`, `GET @plural/capacidades`)
 
 Tipos: texto, imagen, audio (notas de voz), video, documento, reaccion, botones (sí/no), opciones, lista, encuesta, ubicacion, contacto, plantilla, sticker.
 WhatsApp: todos menos `encuesta` (usa lista/botones); fuera de la ventana de 24 h solo `plantilla`. Telegram: todos menos `plantilla` y `lista` (usa `opciones` como teclado inline); `encuesta` nativa.
@@ -62,12 +66,12 @@ await router.seed();   // tablas en cualquier motor + canales de cfg (idempotent
 
 1. El gateway (que verifica la firma) llama `at.registrarEntrante({ canal, icuenta, cliente, mensaje })`: la cuenta decide la empresa; idempotente por `mensaje.iexterno`; devuelve `{ nuevo, chat, mensaje, modo }`. Cuenta sin vincular → `canal: null`, nada se guarda.
 2. El bot llama `at.proponer(iempresa, { ichat, texto })`: en `auto` se envía solo (`origen: bot`); en `entrenamiento` queda un borrador.
-3. El humano: `POST atencion/borradores/resolver { id, accion }`: `enviar` tal cual, `corregir` (+`texto`: se envía corregido y se guarda el ejemplo), `reportar` (+`motivo`: error de redacción con contexto, no se envía) o `descartar`.
-4. `POST atencion/enviar` (humano, cualquier tipo permitido), `POST atencion/modo { ichat | icanal, modo }`, `GET atencion/chats|mensajes|borradores|entrenamientos`.
+3. El humano: `POST @plural/borradores/resolver { id, accion }`: `enviar` tal cual, `corregir` (+`texto`: se envía corregido y se guarda el ejemplo), `reportar` (+`motivo`: error de redacción con contexto, no se envía) o `descartar`.
+4. `POST @plural/enviar` (humano, cualquier tipo permitido), `POST @plural/modo { ichat | icanal, modo }`, `GET @plural/chats|mensajes|borradores|entrenamientos`.
 
 ## Calificación del cliente final (rutas públicas)
 
-Enlace = id del chat + código de 4 dígitos. `GET atencion/calificacion?ichat=&codigo=` lista los mensajes enviados con su plazo (`vigente`); `POST atencion/calificar { ichat, codigo, imensaje, valor 1..5, motivos[], comentario }`. Plazo `cfg.plazoCalificacionDias` (10 por defecto); recalificar reemplaza; tras `maxIntentosCodigo` códigos malos el chat se bloquea 15 min (429). Código y chat inválidos dan el mismo 404.
+Enlace = id del chat + código de 4 dígitos. `GET @plural/calificacion?ichat=&codigo=` lista los mensajes enviados con su plazo (`vigente`); `POST @plural/calificar { ichat, codigo, imensaje, valor 1..5, motivos[], comentario }`. Plazo `cfg.plazoCalificacionDias` (10 por defecto); recalificar reemplaza; tras `maxIntentosCodigo` códigos malos el chat se bloquea 15 min (429). Código y chat inválidos dan el mismo 404.
 
 ## Verbos de servidor
 

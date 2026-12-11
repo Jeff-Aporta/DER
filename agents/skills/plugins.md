@@ -108,6 +108,9 @@ export const ragPlugin: PluginDef = {
 - **La unicidad es del repo**: el singular y el plural son ÚNICOS entre plugins; al registrar uno que repite el de otro,
   el registro **aborta** (el error nombra a los dos plugins y a la ruta). Lo vigilan los detectores `unicidad-nombres` y
   `snake-kebab` (tools/auditar-der/) y la prueba `tests/plugins/alias.test.ts`.
+- **EL ESTÁNDAR**: toda ruta de plugin cuyo prefijo se repite se escribe en la **forma compacta** — el token del espacio de
+  nombres (`@plural/…`, `@singular/…`) o el alias que declara la ruta que abre el prefijo (`@avisos/…`, `@rol/…`, `@tk/…`).
+  **La URL servida no cambia**: `@plural/mios` se sigue sirviendo en `permisos/mios`.
 
 ### El alias de ruta (`alias:` detrás del `path`)
 
@@ -136,6 +139,33 @@ export const notificacionesPlugin: PluginDef = {
   un grupo de rutas propio (la campana, los roles…), se declara un **alias de ruta**.
 - Lo avisa el detector `alias-rutas` (`tools/auditar-der/`): los prefijos repetidos que no usan alias y los alias
   declarados y sin usar. Lo comprueba `tests/plugins/alias-rutas.test.ts` (expansión, hermeticidad y los tres fallos).
+
+### El estándar: las rutas de cada plugin, en forma compacta
+
+Los plugins repiten su prefijo, así que sus rutas se declaran (y se documentan) en la forma **compacta**: el token del
+espacio de nombres (`@plural/…`) o el alias del plugin (`@avisos/…`, `@rol/…`, `@tk/…`, `@codigo/…`). El motor lo expande
+**dentro del plugin**; **la URL servida no cambia** (la URL real se dice una vez, aquí).
+
+| Plugin | Forma compacta (así se escribe) | URL servida (la misma) |
+|---|---|---|
+| `id-permisos` | `@plural/mios`, `@plural/puede`, `@plural/roles`, `@plural/acciones`, `@plural/usuarios/{iusuario}/roles` | `permisos/mios`, `permisos/puede`, `permisos/roles`, `permisos/acciones`, `permisos/usuarios/{iusuario}/roles` |
+| `id-permisos` (los roles) | `@rol`, `@rol/matriz` | `permisos/roles/{irol}`, `permisos/roles/{irol}/matriz` |
+| `sis-voz` | `@plural/config`, `@plural/sintetizar`, `@plural/voces` | `voz/config`, `voz/sintetizar`, `voz/voces` |
+| `com-atencion` | `@plural/capacidades`, `@plural/chats`, `@plural/mensajes`, `@plural/enviar`, `@plural/borradores`, `@plural/borradores/resolver`, `@plural/modo`, `@plural/entrenamientos`, `@plural/calificacion`, `@plural/calificar` | `atencion/…` |
+| `com-notificaciones` | `@plural/bandeja`, `@plural/leer`, `@plural/notificar`, `@plural/suscribir`, `@plural/desuscribir`, `@plural/purgar`, `@plural/preferencias`, `@plural/preferencias/{canal}`, `@plural/silencios`, `@plural/silenciar`, `@plural/silenciar/quitar` | `notificaciones/…` |
+| `com-notificaciones` (la campana) | `@avisos`, `@avisos/contador`, `@avisos/resumen`, `@avisos/digest`, `@avisos/leer`, `@avisos/leer-todas`, `@avisos/estado` | `notificaciones/avisos…` (SIN cambios: ya estaba) |
+| `dat-embeddings` | `@plural/embeber`, `@plural/buscar`, `@plural/estadisticas`, `@plural/purgar`, `@plural/reglas`, `@plural/alimentar`, `@plural/usuarios/perfil`, `@plural/usuarios/similares` | `embeddings/…` |
+| `dat-rag` | `@plural/buscar`, `@plural/documentos` | `rag/buscar`, `rag/documentos` |
+| `dat-rag` (el documento) | `@documento`, `@documento/{id}` | `rag/documento`, `rag/documento/{id}` (SIN cambios) |
+| `ops-tks` | `@plural/mis`, `@plural/catalogo`, `@plural/catalogo/{tipo}`, `@plural/flujos`, `@plural/flujos/{flujo}`, `@plural/vencidos`, `@plural/chat`, `@plural/clasificar` | `tks/…` |
+| `ops-tks` (el tiquete) | `@tk`, `@tk/transicion`, `@tk/historial`… | `tk/{id}…` (SIN cambios) |
+| `pag-pagos` | `@plural/intento`, `@plural/intento/{referencia}`, `@plural/intento/{referencia}/historial`, `@plural/intento/{referencia}/comprobante`, `@plural/comprobante`, `@plural/verificar`, `@plural/webhook/{proveedor}`, `@plural/simular/{ipago}` | `pagos/…` |
+| `sis-apps` | `@app/publica` | `apps/{iapp}/publica` |
+| `dat-cuturl` | `@codigo`, `@codigo/anular` | `url/{codigo}`, `url/{codigo}/anular` |
+
+Los **ids de acción estables** (`GET:/permisos/roles`, `POST:/tks/mis`…) NO cambian: son el id RESUELTO de la ruta, no su
+declaración. Lo vigila el detector `alias-rutas` sobre los `.md` del repo: una línea que muestre una ruta con el prefijo
+repetido y sin el token avisa.
 
 ## Armar
 

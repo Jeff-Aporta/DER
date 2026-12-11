@@ -71,7 +71,7 @@ Los detectores de `deno task auditar` vigilan esta estructura. Detalle en la ski
 
 ### Alias de ruta
 
-Las rutas de un plugin se escriben con tokens `@…` que se resuelven dentro del plugin (herméticos: nunca ven los de otro). Hoy existen `@name` (nombre del plugin), `@singular` y `@plural` (su espacio de nombres, sin `_` ni `-`) y `@<clave>` para cada entrada de la tabla `alias` del `PluginDef`, p. ej. `alias: { rol: "@plural/roles/{irol}" }` en `id-permisos`. Además, una RUTA puede declarar su propio alias detrás de su `path` (`{ path: "notificaciones/avisos", alias: "avisos" }`): las demás rutas del MISMO plugin escriben su path como `@avisos/…` y el motor lo expande al `path` de quien lo declara (la URL servida no cambia). El alias es hermético (sólo vale dentro de su plugin) y el motor falla al cargar si un alias se repite, si un `@x/` no existe o si hay un ciclo de alias. La resolución está en `src/02-controllers/alias.ts` y se explica en [[controllers|controllers]] y [[plugins|plugins]] (sección «Las rutas»); el estándar completo, en [[transversales/der/docs/020-Objetos/030-Entidades-y-rutas|Entidades y rutas REST]] (sección «Alias de ruta»). Hay un refactor en curso de estos alias; hasta que se publique, vale solo lo anterior.
+Las rutas de un plugin se escriben con tokens `@…` que se resuelven dentro del plugin (herméticos: nunca ven los de otro). Es el **estándar en todos los plugins**: cada `path` se declara con el token de su espacio de nombres (`@plural/mios` = `permisos/mios`) o con el alias de su tabla (`@rol` = `permisos/roles/{irol}`), y **la URL servida no cambia**: sólo se compacta el prefijo repetido. Existen `@name` (nombre del plugin), `@singular` y `@plural` (su espacio de nombres, sin `_` ni `-`) y `@<clave>` para cada entrada de la tabla `alias` del `PluginDef`, p. ej. `alias: { rol: "@plural/roles/{irol}" }` en `id-permisos`. Además, una RUTA puede declarar su propio alias detrás de su `path` (`{ path: "notificaciones/avisos", alias: "avisos" }`): las demás rutas del MISMO plugin escriben su path como `@avisos/…` y el motor lo expande al `path` de quien lo declara (la URL servida no cambia). El alias es hermético (sólo vale dentro de su plugin) y el motor falla al cargar si un alias se repite, si un `@x/` no existe o si hay un ciclo de alias. La resolución está en `src/02-controllers/alias.ts` y se explica en [[controllers|controllers]] y [[plugins|plugins]] (sección «Las rutas»); el estándar completo, en [[transversales/der/docs/020-Objetos/030-Entidades-y-rutas|Entidades y rutas REST]] (sección «Alias de ruta»).
 
 ### Front sin vendor de DER
 
@@ -165,10 +165,12 @@ await emb.purgar();                                                             
 }
 ```
 
-- **Dónde vive:** la caché usa su propio archivo SQLite (`cfg.db` o `cfg.ruta`; sin él, memoria); el perfil embebido de cada usuario (`dat_embeddings_usuarios`, rutas `embeddings/usuarios/perfil` y `…/similares`) vive en la base principal.
+> **Rutas en forma compacta**: las rutas de este plugin se declaran con el token de su espacio de nombres (`@plural/…`), que el motor expande dentro del plugin: `@plural/entradas` = `embeddings/entradas`, `@plural/estadisticas` = `embeddings/estadisticas`. **La URL servida no cambia**; sólo se compacta el prefijo repetido.
+
+- **Dónde vive:** la caché usa su propio archivo SQLite (`cfg.db` o `cfg.ruta`; sin él, memoria); el perfil embebido de cada usuario (`dat_embeddings_usuarios`, rutas `@plural/usuarios/perfil` y `@plural/usuarios/similares`) vive en la base principal.
 - **Tablas:** `dat_embeddings_cache` (referencia `tipo` + `entidad` + `id`, `huella` SHA-256 del texto, `modelo` y `dims` como columnas, `iproyeccion`, `vector`, `bytes`, `hits`, `fultimohit`, `fcreado`), `dat_embeddings_proyecciones`, `dat_embeddings_contadores` y `dat_embeddings_cursores`. El texto nunca se guarda.
 - **Reducción sugerida:** `{ "metodo": "aleatoria", "dims": 256, "decimales": 3 }` guarda 1024 float32 (5462 caracteres) en 683: 12.5 %. La proyección queda en la tabla y se aplica igual a documentos y consultas. Mídela con tus datos antes de activarla en producción.
-- **Depuración:** `GET embeddings/entradas?q=<base64url>` con el JSON de consulta de DER (o `emb.controllers.cache.query(...)`), `GET embeddings/estadisticas`, `GET embeddings/reglas` y `POST embeddings/purgar { "simular": true }`.
+- **Depuración:** `GET @plural/entradas?q=<base64url>` con el JSON de consulta de DER (o `emb.controllers.cache.query(...)`), `GET @plural/estadisticas`, `GET @plural/reglas` y `POST @plural/purgar { "simular": true }`.
 
 ## Norma
 

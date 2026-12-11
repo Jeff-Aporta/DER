@@ -57,10 +57,14 @@ Si el consumidor da el servicio `guardar`, el audio queda guardado con su caduci
 
 ## Rutas
 
-- `GET /api/voz/config?iapp=` — la voz de esa app.
-- `POST /api/voz/config` — cambia la voz (`{ iapp, voz, perfil, motor, idioma, tono, activa }`).
-- `GET /api/voz/voces` — las voces que el motor tiene (para el selector del panel).
-- `POST /api/voz/sintetizar` — sintetiza; devuelve el audio binario (no JSON).
+> Las rutas de este plugin se escriben en la forma compacta, con el token del espacio de nombres (`@plural/…`) que el motor
+> expande dentro del plugin: `@plural/config` = `voz/config` (el `/api/` es el `basePath` del router del consumidor).
+> **La URL servida no cambia**; sólo se compacta el prefijo repetido.
+
+- `GET /api/@plural/config?iapp=` — la voz de esa app.
+- `POST /api/@plural/config` — cambia la voz (`{ iapp, voz, perfil, motor, idioma, tono, activa }`).
+- `GET /api/@plural/voces` — las voces que el motor tiene (para el selector del panel).
+- `POST /api/@plural/sintetizar` — sintetiza; devuelve el audio binario (no JSON).
 
 ## Cuando usarla
 
@@ -74,6 +78,6 @@ const a = await voz.sintetizar({ texto: "Listo", iapp: "chat-assistant" });   //
 
 ## Como lo usa el CRM del estudio (api-crm)
 
-- `POST /api/voz/nota` (token del canal) sintetiza la nota que manda el bot y devuelve el audio binario.
+- `POST /api/voz/nota` (token del canal; es la ruta del CRM, no la del plugin: en el plugin la síntesis es `@plural/sintetizar`) sintetiza la nota que manda el bot y devuelve el audio binario.
 - La transcripcion (voz -> texto) **no** es de este plugin: el API del CRM usa un motor STT (`QWEN_STT_URL` o whisper
   de Groq) y guarda el texto en `crm_transcripciones`; sin motor queda `pendiente` (nunca se inventa).

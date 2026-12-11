@@ -73,8 +73,10 @@ Ahora hay **un** plugin `tks` con las dos caras:
 `iusuarioCreador` → `iusuario`), `tiquetes_tipos` → `ops_tks_tipos`, `tiquetes_eventos` → `ops_tks_eventos`; las tablas
 viejas se borran. La tabla vieja del tablero (`tks_tks`) se **renombra** a `ops_tks`.
 
+> **Rutas en forma compacta**: las rutas de `tks` se declaran con el token de su espacio de nombres (`@plural/…`) o con el alias de su tabla (`@tk` = `tk/{id}`): `@plural/catalogo` = `tks/catalogo`, `@tk/estado` = `tk/{id}/estado`. **La URL servida no cambia**; sólo se compacta el prefijo repetido.
+
 **Qué debe cambiar el consumidor**: las rutas de `tiquetes` (`/api/tiquetes`, `/api/tiquetes/{id}/estado`,
-`/api/tiquetes/catalogo`…) ahora son `/api/tks`, `/api/tks/{id}/estado`, `/api/tks/catalogo`; el alta y el cambio van
+`/api/tiquetes/catalogo`…) ahora son `/api/tks`, `@tk/estado`, `@plural/catalogo`; el alta y el cambio van
 por el CRUD (`POST /api/tk`, `PUT /api/tk/{id}`) y la lista por `GET /api/tks`. El verbo `archivarTiquete` sigue siendo
 `DELETE /api/tk/{id}` (baja lógica).
 
@@ -96,9 +98,11 @@ el servidor decide con la misma matriz que ve el front:
 **Migración de datos** (idempotente): `permisos_roles` → `id_roles`, `permisos_acciones` → `id_matriz`,
 `permisos_rolesusuario` → `id_asignaciones` (las tablas viejas se borran). Las `rbac_*` se renombran a `id_*`.
 
+> **Rutas en forma compacta**: las rutas de `permisos` se declaran con el token de su espacio de nombres (`@plural/…`) o con el alias de su tabla (`@rol` = `permisos/roles/{irol}`): `@plural/mios` = `permisos/mios`, `@rol/matriz` = `permisos/roles/{irol}/matriz`. **La URL servida no cambia**; sólo se compacta el prefijo repetido.
+
 **Qué debe cambiar el consumidor**: `GET /permisos` (perfil) y `PUT /permisos` (carga del DER) ya no existen: ahora son
-`GET /permisos/mios` y `GET /permisos/puede?clave=`. Se elimina el `load` (el catálogo y la matriz se editan con
-`PUT /permisos/acciones` y `PUT /permisos/roles/{irol}/matriz`).
+`GET @plural/mios` y `GET @plural/puede?clave=`. Se elimina el `load` (el catálogo y la matriz se editan con
+`PUT @plural/acciones` y `PUT @rol/matriz`).
 
 ### Lo demás que se consolidó
 
@@ -160,6 +164,8 @@ En cambio, "el precio de un pedido se calcula con el IVA del producto" es de la 
 
 Los consumidores **fijan el SHA** de DER (no hay alias): subir de SHA es una decisión, no un efecto secundario.
 
+> **Rutas en forma compacta**: las rutas de los plugins se declaran con el token de su espacio de nombres (`@plural/…`): `@plural/mios` = `permisos/mios`. **La URL servida no cambia**; sólo se compacta el prefijo repetido.
+
 | Consumidor | Qué usa de DER | Qué necesitaría para subir |
 |---|---|---|
 | `crm/api-crm` | identidad, permisos, mensajes, tiquetes, pagos, errores, archivos | el CRM usaba el plugin `crm` (que salió de DER) y `tiquetes`: hay que absorber el CRM en su propio repo, migrar sus rutas a `ops-tks` y ajustar el login por empresa |
@@ -167,6 +173,6 @@ Los consumidores **fijan el SHA** de DER (no hay alias): subir de SHA es una dec
 | `whatsapp-bot` | el gateway de WhatsApp (que salió de DER), identidad, tiquetes | absorber el gateway en su repo y migrar sus rutas a `ops-tks` |
 | `cocontable` | identidad, permisos, pagos, archivos | renombrar imports y las rutas de permisos |
 | `avatar` | identidad, permisos, canal | renombrar imports y las rutas de permisos |
-| `labs/megaretail` (el lab del repo) | identidad, permisos (el plugin viejo `permissions`), el dominio | está pineado a un DER viejo (`dd6d4b73…`): para subir hay que migrarlo al `permisos` actual (matriz booleana, `GET /permisos/mios`) y a las carpetas con prefijo |
+| `labs/megaretail` (el lab del repo) | identidad, permisos (el plugin viejo `permissions`), el dominio | está pineado a un DER viejo (`dd6d4b73…`): para subir hay que migrarlo al `permisos` actual (matriz booleana, `GET @plural/mios`) y a las carpetas con prefijo |
 
 El detalle (SHA actual, ficheros que toca y orden) está en `docs/050-Plugins/pines.md`.

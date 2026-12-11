@@ -106,6 +106,8 @@ de `src/00-common/schemas.ts`: el `$schema` no se escribe a mano en ninguna part
 
 ## La lista de los cambios (simplificaciones)
 
+> **Rutas en forma compacta**: las rutas de los plugins se escriben con el token de su espacio de nombres (`@plural/…`), que el motor expande dentro del plugin: `@plural/crear` = `tks/crear`. **La URL servida no cambia**; sólo se compacta el prefijo repetido.
+
 | Cambio | Antes | Después |
 |---|---|---|
 | Listado | array `listColumns` en la entidad | bandera `listar` en la columna |
@@ -117,7 +119,7 @@ de `src/00-common/schemas.ts`: el `$schema` no se escribe a mano en ninguna part
 | Origen | repetido en cada fila | heredado (`FilaOrigen`) |
 | Tabla | `table: "pagos_intentos"` repetido en 31 entidades | se infiere del plural (sólo se declara cuando difiere) |
 | Nulos en la pk | `nullable: false` en columnas pk | se omite (la pk es obligatoria de serie) |
-| CRUD repetido | `POST tks/crear` reescribía el alta del core | `POST tk` (el CRUD del core, con los defaults en su `prePost`) |
+| CRUD repetido | `POST @plural/crear` reescribía el alta del core | `POST tk` (el CRUD del core, con los defaults en su `prePost`) |
 
 ### Tabla: cuándo se declara y cuándo no
 
@@ -148,6 +150,8 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 
 ## Bitácora del refactor
 
+> **Rutas en forma compacta**: las rutas de los plugins se escriben con el token de su espacio de nombres (`@plural/…`), que el motor expande dentro del plugin: `@plural/crear` = `tks/crear`. **La URL servida no cambia**; sólo se compacta el prefijo repetido.
+
 - `listColumns` desaparece de `EntityDef` (breaking): los consumidores con SHA fijo siguen en verde (usan el DER
   viejo); al subir el pin hay que migrar a `listar`.
 - El core expone la lista calculada como `entity.listFields` (antes `entity.listColumns`): el nombre viejo no queda
@@ -159,7 +163,7 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
   anterior. La única diferencia es `pagos.intentos`, que creció con las columnas nuevas del cambio de pagos
   (`medio_pago`, `txn_id`, `fh_pago`, `numero_comprobante`): la entidad es `exposed: false` y su lista la sirve el
   plugin con `query` (no con `list()`), así que no se ve por API.
-- **El CRUD no se repite** (A4): el alta de `tks` (`POST tks/crear`) reescribía lo que el core ya hace
+- **El CRUD no se repite** (A4): el alta de `tks` (`POST @plural/crear`) reescribía lo que el core ya hace
   (`ctrl.post` + el `prePost` de los defaults) → se borra; ahora se crea con `POST tk` (el CRUD del core). Ningún
   consumidor lo usaba. El resto de los `paths` de los plugins (`publicar`, `calificar`, `reaccionar`, `reportar`,
   `asignar`, `catalogo`…) NO son CRUD: son procedimientos de dominio, y se quedan.
@@ -197,14 +201,14 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 >   (5) skills (`objetos.md`, `plugins.md`, `estilo.md`), docs y ejemplos al día, con el antes/después en
 >   `docs/010-General/030-Migracion-definiciones.md`; (6) pruebas nuevas en `tests/objects/listado.test.ts`
 >   (orden del listado, bandera, `orden` y guardián de que no quede `listColumns` ni un `true` a mano);
->   (7) **A4**: el CRUD no se reescribe en los plugins — fuera `POST tks/crear` (repetía el `post` del core): ahora
+>   (7) **A4**: el CRUD no se reescribe en los plugins — fuera `POST @plural/crear` (repetía el `post` del core): ahora
 >   se crea con `POST tk`. Los `paths` que quedan son procedimientos de dominio, no CRUD.
 >   Las 2 pruebas rojas que traía el encargo (hermeticidad y pagos P1) quedan verdes. **Sin commit.**
 >   Consumidores: todos tienen el SHA de DER quemado (ninguno usa `@main` ni una rama): `whatsapp-bot`
 >   `445e10dd…`, `api-peon` `5f73804f…`, `api-cocontable` `2b2bae6…`, `api-crm` `2b2bae6…`, `api-avatar` `22eaf81a…`,
 >   `estudio-videos/canal` `63a744d2…`/`0e549c41…`. `listColumns` es breaking para los que definen entidades
 >   (`api-crm`, `api-avatar`, `estudio-videos/canal`, `labs/megaretail`): al subir el pin hay que migrar a `listar`.
->   **Breaking también**: `entity.listColumns` → `entity.listFields` y `POST tks/crear` desaparece (usar `POST tk`).
+>   **Breaking también**: `entity.listColumns` → `entity.listFields` y `POST @plural/crear` desaparece (usar `POST tk`).
 >   **SHA a pinear**: el del commit de DER que traiga este cambio (40 hex, **nunca** `@main`); este trabajo está
 >   **sin commitear**, así que su SHA aún no existe: se escribe cuando el orquestador lo commitee
 >   (`git rev-parse HEAD` en la raíz de DER) y luego se suben los pines de los consumidores y se rehace el lock.
@@ -257,13 +261,15 @@ Los briefs están en `docs/050-Plugins/briefs.md`.
 
 **Lo que cambió en las rutas** (para el consumidor):
 
+> **Rutas en forma compacta**: las rutas de los plugins se declaran con el token de su espacio de nombres (`@plural/…`) o con el alias de su tabla (`@rol`, `@tk`); el motor los expande dentro del plugin (`@plural/catalogo` = `tks/catalogo`, `@tk/estado` = `tk/{id}/estado`, `@plural/mios` = `permisos/mios`). **La URL servida no cambia**; sólo se compacta el prefijo repetido.
+
 | Antes | Ahora |
 |---|---|
 | `POST /api/tiquetes` · `GET/PUT/DELETE /api/tiquetes/{id}` | `POST /api/tk` · `GET/PUT/DELETE /api/tk/{id}` (el CRUD del core) |
 | `GET /api/tiquetes` | `GET /api/tks` |
-| `GET /api/tiquetes/catalogo` · `PUT /api/tiquetes/catalogo/{tipo}` | `GET /api/tks/catalogo` · `PUT /api/tks/catalogo/{tipo}` |
-| `POST /api/tiquetes/{id}/estado` · `.../comentar` · `.../asignar` · `.../adoptar` | `POST /api/tks/{id}/estado` · `.../comentario` · `.../asignacion` · `.../adopcion` |
-| `GET /api/permisos` (el perfil) | `GET /api/permisos/mios` |
-| `PUT /api/permisos` (la carga del DER) | `PUT /api/permisos/acciones` + `PUT /api/permisos/roles/{irol}/matriz` |
+| `GET /api/tiquetes/catalogo` · `PUT /api/tiquetes/catalogo/{tipo}` | `GET @plural/catalogo` · `PUT @plural/catalogo/{tipo}` |
+| `POST /api/tiquetes/{id}/estado` · `.../comentar` · `.../asignar` · `.../adoptar` | `POST @tk/estado` · `.../comentario` · `.../asignacion` · `.../adopcion` |
+| `GET /api/permisos` (el perfil) | `GET @plural/mios` |
+| `PUT /api/permisos` (la carga del DER) | `PUT @plural/acciones` + `PUT @rol/matriz` |
 
 El detalle por consumidor está en `docs/050-Plugins/pines.md`.

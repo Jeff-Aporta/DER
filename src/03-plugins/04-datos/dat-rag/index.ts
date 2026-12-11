@@ -71,7 +71,7 @@ export const ragPlugin: PluginDef = {
     },
     buscar: {
       method: "POST",
-      path: "rag/buscar",
+      path: "@plural/buscar",
       security: "protected",
       zod: ZBuscarRag,
       returns: "json",
@@ -84,7 +84,7 @@ export const ragPlugin: PluginDef = {
     },
     listar: {
       method: "GET",
-      path: "rag/documentos",
+      path: "@plural/documentos",
       security: "protected",
       returns: "json",
       ops: {

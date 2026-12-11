@@ -66,8 +66,8 @@ aliases: [bitacora-b]
 >   9. **Sección F — plugin `url`** (`src/03-plugins/04-datos/dat-url/`): tabla `dat_urls` con **id autoincremental codificado en
 >      base 62** (`0-9a-zA-Z`, sensible a mayúsculas: se pidió «base 36 case sensitive», pero base 36 no distingue
 >      mayúsculas), destino, tipo, `origin`+`idorigin`, `iempresa`, estado `activo`/`anulado`, expiración y contador de
->      visitas; formato público `sitio.com#u-<código>`; `GET url/{codigo}` resuelve (302 / 410 anulado o vencido / 404),
->      `POST url/{codigo}/anular` mata un enlace y `POST urls/anular` mata los de un `origin`+`idorigin` menos el
+>      visitas; formato público `sitio.com#u-<código>`; `GET @codigo` (= `url/{codigo}`) resuelve (302 / 410 anulado o vencido / 404),
+>      `POST @codigo/anular` (= `url/{codigo}/anular`) mata un enlace y `POST urls/anular` mata los de un `origin`+`idorigin` menos el
 >      vigente (evita el pago doble). Pruebas: `tests/plugins/cdn-url.test.ts`.
 >   10. **Documentación y skills al día**: nombres de tabla con prefijo en `docs/050-Plugins/*.md`, `agents/skills/*.md`,
 >      `docs/README.md`, `README.md` y `agents/specs/foundation/50-plugins.md` (el bloque de permisos reescrito con el modelo

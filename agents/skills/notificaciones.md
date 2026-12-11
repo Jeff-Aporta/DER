@@ -52,11 +52,15 @@ const router = createRouter(ctrls, { basePath: "/api", plugins: [notif] });
 await router.seed();
 ```
 
+Las rutas de este plugin se declaran en el JSON con el token del espacio de nombres (`@plural/…`), que el motor expande
+dentro del plugin: `@plural/bandeja` = `notificaciones/bandeja`. **La URL servida no cambia**; sólo se compacta el
+prefijo repetido.
+
 | Ruta | Seguridad | Qué hace |
 |---|---|---|
-| `GET notificaciones/bandeja?limite=50` | protected | las últimas de la sesión (propias + `*`, con `leida` resuelta para ella) y `noLeidas` |
-| `POST notificaciones/leer` `{ ids? , todas? }` | protected | marca leídas; solo toca las suyas y las de todos |
-| `POST notificaciones/notificar` `{ destinatarios, titulo, texto?, tipo?, enlace?, tdespacio?, iref? }` | protected (+ `permissions` del consumidor) | crea una por destinatario (repetidos fuera) |
+| `GET @plural/bandeja?limite=50` | protected | las últimas de la sesión (propias + `*`, con `leida` resuelta para ella) y `noLeidas` |
+| `POST @plural/leer` `{ ids? , todas? }` | protected | marca leídas; solo toca las suyas y las de todos |
+| `POST @plural/notificar` `{ destinatarios, titulo, texto?, tipo?, enlace?, tdespacio?, iref? }` | protected (+ `permissions` del consumidor) | crea una por destinatario (repetidos fuera) |
 
 ## Montar (API con rutas propias, sin puertas del registro)
 
@@ -124,8 +128,8 @@ await notif.crearAviso({
 
 | Ruta | Qué hace |
 |---|---|
-| `POST notificaciones/suscribir` `{ canal, endpoint, claves? }` | guarda la suscripción del dispositivo de la sesión (sin duplicados) |
-| `POST notificaciones/desuscribir` `{ endpoint }` | la desactiva |
+| `POST @plural/suscribir` `{ canal, endpoint, claves? }` | guarda la suscripción del dispositivo de la sesión (sin duplicados) |
+| `POST @plural/desuscribir` `{ endpoint }` | la desactiva |
 
 DER **no envía** push: tras crear, llama `services.enviarPush(suscripcion, notificacion)` por cada suscripción activa
 del destinatario (las `*` a todas). Si devuelve `"caducada"`, la suscripción se desactiva.
@@ -199,21 +203,21 @@ sale de él (un `id` opaco en base64url). `enlace` es libre y el front lo interp
 
 | Ruta | Qué hace |
 |---|---|
-| `GET notificaciones/avisos?cursor=&limite=&noLeidas=1&origen=&tipo=` | la campana: los más recientes primero, con `cursor` para seguir y `noLeidas` (la cuenta) |
-| `GET notificaciones/avisos/contador` | `{ noLeidas }`: la cuenta de la campana |
-| `GET notificaciones/avisos/resumen?limite=` | `{ noLeidas, perdidas }`: lo que recibe **quien se conecta** |
-| `POST notificaciones/avisos/leer` `{ ids }` | marca leídos (sólo los suyos; tope 100 ids) |
-| `POST notificaciones/avisos/leer-todas` | marca leídos todos los no leídos |
-| `POST notificaciones/avisos/estado` `{ ids, accion }` | el estado del usuario: `ver`, `leer` o `archivar` (sólo los suyos) |
-| `GET notificaciones/avisos/digest?periodo=diario\|semanal` | lo acumulado, agrupado por tipo y origen (lo que se envía en vez de N avisos) |
-| `POST notificaciones/purgar` | borra lo que ya caducó (la expiración) |
-| `GET notificaciones/silencios` | los objetos que la sesión ha silenciado |
-| `POST notificaciones/silenciar` `{ tdespacio, iref }` | silencia un objeto: de él no llegan avisos |
-| `POST notificaciones/silenciar/quitar` `{ tdespacio, iref }` | quita el silencio de un objeto |
-| `POST notificaciones/avisos` `{ iusuario, titulo, iempresa?, iapp?, tipo?, verbo?, cuerpo?, enlace?, icono?, actores?, tdespacio?, iref?, prioridad?, origen?, datos?, expiraEn? }` | **crea** un aviso (lo usan los servicios internos) |
-| `GET notificaciones/preferencias` | las preferencias efectivas del usuario por canal |
-| `PUT notificaciones/preferencias/{canal}` `{ origenes?, tipos?, bactivo? }` | guarda la preferencia de un canal (qué orígenes y qué tipos quiere) |
-| `DELETE notificaciones/preferencias/{canal}` | la borra (vuelve a lo configurado) |
+| `GET @avisos?cursor=&limite=&noLeidas=1&origen=&tipo=` | la campana: los más recientes primero, con `cursor` para seguir y `noLeidas` (la cuenta) |
+| `GET @avisos/contador` | `{ noLeidas }`: la cuenta de la campana |
+| `GET @avisos/resumen?limite=` | `{ noLeidas, perdidas }`: lo que recibe **quien se conecta** |
+| `POST @avisos/leer` `{ ids }` | marca leídos (sólo los suyos; tope 100 ids) |
+| `POST @avisos/leer-todas` | marca leídos todos los no leídos |
+| `POST @avisos/estado` `{ ids, accion }` | el estado del usuario: `ver`, `leer` o `archivar` (sólo los suyos) |
+| `GET @avisos/digest?periodo=diario\|semanal` | lo acumulado, agrupado por tipo y origen (lo que se envía en vez de N avisos) |
+| `POST @plural/purgar` | borra lo que ya caducó (la expiración) |
+| `GET @plural/silencios` | los objetos que la sesión ha silenciado |
+| `POST @plural/silenciar` `{ tdespacio, iref }` | silencia un objeto: de él no llegan avisos |
+| `POST @plural/silenciar/quitar` `{ tdespacio, iref }` | quita el silencio de un objeto |
+| `POST @avisos` `{ iusuario, titulo, iempresa?, iapp?, tipo?, verbo?, cuerpo?, enlace?, icono?, actores?, tdespacio?, iref?, prioridad?, origen?, datos?, expiraEn? }` | **crea** un aviso (lo usan los servicios internos) |
+| `GET @plural/preferencias` | las preferencias efectivas del usuario por canal |
+| `PUT @plural/preferencias/{canal}` `{ origenes?, tipos?, bactivo? }` | guarda la preferencia de un canal (qué orígenes y qué tipos quiere) |
+| `DELETE @plural/preferencias/{canal}` | la borra (vuelve a lo configurado) |
 
 ## Alias de ruta (`@avisos/…`)
 
@@ -230,6 +234,9 @@ crearAviso:   { method: "POST", path: "@avisos", ... },              // = notifi
 
 - **El alias NO cambia la URL servida**: `@avisos/contador` se sigue sirviendo en `notificaciones/avisos/contador`. El
   alias es sólo la forma compacta de escribir el prefijo repetido.
+- **El RESTO del plugin usa el token del espacio de nombres**: las rutas que no son de la campana (bandeja, leer,
+  notificar, suscribir, desuscribir, purgar, preferencias, silencios, silenciar) se declaran como `@plural/…`
+  (= `notificaciones/…`), y las de la campana, `@avisos/…` (= `notificaciones/avisos/…`). **La URL servida no cambia.**
 - **Es HERMÉTICO**: `@avisos` vale sólo dentro de este plugin. Otro plugin que declare `avisos` no lo ve, y aquí no
   vale el alias de ningún otro plugin.
 - **Los alias son OPCIONALES**: un `path` literal y extenso (`notificaciones/avisos/contador`) sigue siendo válido. El
@@ -278,7 +285,7 @@ sala.publicar({ tipo: "notificacion", para: [usuario], datos: { evento: "resumen
 
 ## Preferencias (la configuración del usuario, sub-recurso)
 
-`GET notificaciones/preferencias` devuelve lo **efectivo**: lo que el usuario guardó (de su empresa o global) manda
+`GET @plural/preferencias` devuelve lo **efectivo**: lo que el usuario guardó (de su empresa o global) manda
 sobre lo configurado por la app; si no hay fila, sale la del `cfg` (`id: null` lo delata). El helper decide:
 
 ```ts
@@ -294,7 +301,7 @@ consumidor: pregúntale por `preferencias` antes de mandar.
 
 - `cursor` que no es del plugin → 400 «cursor inválido».
 - `leer` con `ids` de otro usuario → `marcadas: 0` (nadie marca lo de otro).
-- `POST notificaciones/avisos` por HTTP exige sesión **y** permiso (`permissions` del consumidor): es para servicios
+- `POST @avisos` por HTTP exige sesión **y** permiso (`permissions` del consumidor): es para servicios
   internos, no para el usuario final.
 - Un canal que no está en `cfg.canales` ni en la lista known → 400 «El canal "…" no está configurado».
 

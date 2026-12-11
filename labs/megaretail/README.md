@@ -92,9 +92,13 @@ Usuarios de muestra y lo que puede cada rol (el rol base sólo lee y ve los repo
 | `carla` | GERENTE | `catalogo.escribir` (CRUD del catálogo), `productos.ajustar-precios`, `productos.limpiar` |
 | `dario` | BASE | sólo lectura y reportes (`reportes.*`) |
 
+> **Rutas en forma compacta**: las rutas del plugin `permisos` se declaran con el token de su espacio de nombres
+> (`@plural/…`), que el motor expande dentro del plugin: `@plural/mios` = `permisos/mios`. **La URL servida no cambia**;
+> sólo se compacta el prefijo repetido.
+
 Las acciones usan alias legibles (`cfg.aliases` del plugin: la ruta real → la clave del catálogo) y la matriz de cada rol
 guarda un booleano por acción (no un vector por verbo). El botón de la llave en la barra muestra el perfil de
-`GET /api/permisos/mios`: rol efectivo, roles vigentes y el valor de cada acción. Cambiar el usuario repinta la vista: los
+`GET @plural/mios`: rol efectivo, roles vigentes y el valor de cada acción. Cambiar el usuario repinta la vista: los
 botones se deshabilitan y, si se fuerza una llamada, el API responde 401/403.
 
 ## Front: todo nace de JSON

@@ -46,21 +46,25 @@ corre: no borra ni cambia nada viejo.
 
 ## Rutas
 
+> Las rutas de este plugin se declaran en el JSON con el token del espacio de nombres (`@plural/…`), que el motor expande
+> dentro del plugin: `@plural/intento` = `pagos/intento`. **La URL servida no cambia**; sólo se compacta el prefijo
+> repetido.
+
 | Ruta | Seguridad | Que hace |
 |---|---|---|
-| `POST pagos/intento` | sesion | crea el intento (la app sale de la cabecera `x-app` o de la sesion) |
-| `GET pagos/intento/{referencia}` | publica (el token) | el pago del cliente con sus instrucciones y su historial |
-| `GET pagos/intento/{referencia}/historial` | publica (el token) | la bitacora de estados del pago (aislada por app) |
-| `GET pagos/intento/{referencia}/comprobante` | publica (el token) | el comprobante de pago con su texto para WhatsApp |
-| `POST pagos/comprobante` | publica (el token) | el cliente sube el comprobante: el pago pasa a `en_verificacion` |
-| `POST pagos/verificar` | permiso `pagos.verificar` | un admin aprueba o rechaza el comprobante recibido |
-| `POST pagos/webhook/{proveedor}` | publica (solo con firma valida) | el aviso del proveedor: mueve el pago |
-| `GET pagos?estado=&metodo=&proveedor=&itiquete=&desde=&hasta=&page=&pageSize=` | permiso `pagos.ver` | la pagina de pagos de la app |
-| `POST pagos/simular/{ipago}` | sesion | endpoint de pruebas: fuerza el resultado (el del proveedor simulado) |
+| `POST @plural/intento` | sesion | crea el intento (la app sale de la cabecera `x-app` o de la sesion) |
+| `GET @plural/intento/{referencia}` | publica (el token) | el pago del cliente con sus instrucciones y su historial |
+| `GET @plural/intento/{referencia}/historial` | publica (el token) | la bitacora de estados del pago (aislada por app) |
+| `GET @plural/intento/{referencia}/comprobante` | publica (el token) | el comprobante de pago con su texto para WhatsApp |
+| `POST @plural/comprobante` | publica (el token) | el cliente sube el comprobante: el pago pasa a `en_verificacion` |
+| `POST @plural/verificar` | permiso `pagos.verificar` | un admin aprueba o rechaza el comprobante recibido |
+| `POST @plural/webhook/{proveedor}` | publica (solo con firma valida) | el aviso del proveedor: mueve el pago |
+| `GET @plural?estado=&metodo=&proveedor=&itiquete=&desde=&hasta=&page=&pageSize=` | permiso `pagos.ver` | la pagina de pagos de la app |
+| `POST @plural/simular/{ipago}` | sesion | endpoint de pruebas: fuerza el resultado (el del proveedor simulado) |
 
-`POST pagos/intento` acepta `{ metodo, monto, moneda?, banco?, itiquete?, proveedor?, descripcion?, items?, empresa?,
+`POST @plural/intento` acepta `{ metodo, monto, moneda?, banco?, itiquete?, proveedor?, descripcion?, items?, empresa?,
 cliente?, dinero? }` y devuelve el intento con su `referencia`. `desde`/`hasta` filtran por la fecha de creacion (un solo
-dia se toma entero). `POST pagos/verificar` exige `ipago` o `referencia`: sin ninguno responde 400.
+dia se toma entero). `POST @plural/verificar` exige `ipago` o `referencia`: sin ninguno responde 400.
 
 ## Maquina de estados
 
@@ -156,7 +160,7 @@ const pg = crearPagos({
 
 ## El comprobante de pago
 
-`GET pagos/intento/{referencia}/comprobante` (o el verbo `comprobante(referencia)`) devuelve el comprobante:
+`GET @plural/intento/{referencia}/comprobante` (o el verbo `comprobante(referencia)`) devuelve el comprobante:
 
 ```ts
 {
@@ -207,6 +211,6 @@ estado.
 `tests/plugins/pagos-wompi.test.ts`: el webhook de Wompi con la **forma real** del evento (`signature.properties` como
 objeto y la transaccion en `data.data.transaction`) y con la forma antigua (arreglo de rutas), el checksum malo (401 y el
 pago no se mueve), `crearIntento` con Wompi (el monto en centavos, el host del entorno y la consulta por el id de
-transaccion), los filtros `desde`/`hasta`, la ruta del historial con su aislamiento, `pagos/verificar` sin `ipago` ni
+transaccion), los filtros `desde`/`hasta`, la ruta del historial con su aislamiento, `@plural/verificar` sin `ipago` ni
 `referencia` (400), `moverEstado` con una transicion invalida (no lanza: la registra) y el comprobante de pago. El
 `fetch` de Wompi es simulado en todas: nunca sale a la red.

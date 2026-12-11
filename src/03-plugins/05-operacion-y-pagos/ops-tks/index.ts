@@ -150,7 +150,7 @@ export const tksPlugin: PluginDef = {
   irregularPaths: {
     mis: {
       method: "GET",
-      path: "tks/mis",
+      path: "@plural/mis",
       security: "protected",
       returns: "json",
       ops: {
@@ -162,7 +162,7 @@ export const tksPlugin: PluginDef = {
     },
     catalogo: {
       method: "GET",
-      path: "tks/catalogo",
+      path: "@plural/catalogo",
       security: "protected",
       returns: "json",
       ops: {
@@ -174,7 +174,7 @@ export const tksPlugin: PluginDef = {
     },
     tipo: {
       method: "PUT",
-      path: "tks/catalogo/{tipo}",
+      path: "@plural/catalogo/{tipo}",
       security: "protected",
       zod: ZTipoCatalogoTk,
       returns: "json",
@@ -187,7 +187,7 @@ export const tksPlugin: PluginDef = {
     },
     flujos: {
       method: "GET",
-      path: "tks/flujos",
+      path: "@plural/flujos",
       security: "protected",
       returns: "json",
       ops: {
@@ -199,7 +199,7 @@ export const tksPlugin: PluginDef = {
     },
     flujo: {
       method: "PUT",
-      path: "tks/flujos/{flujo}",
+      path: "@plural/flujos/{flujo}",
       security: "protected",
       zod: ZFlujoCatalogoTk,
       returns: "json",
@@ -225,7 +225,7 @@ export const tksPlugin: PluginDef = {
     },
     vencidos: {
       method: "GET",
-      path: "tks/vencidos",
+      path: "@plural/vencidos",
       security: "protected",
       returns: "json",
       ops: {
@@ -300,7 +300,7 @@ export const tksPlugin: PluginDef = {
     },
     chat: {
       method: "GET",
-      path: "tks/chat",
+      path: "@plural/chat",
       security: "protected",
       returns: "json",
       ops: {
@@ -312,7 +312,7 @@ export const tksPlugin: PluginDef = {
     },
     clasificar: {
       method: "POST",
-      path: "tks/clasificar",
+      path: "@plural/clasificar",
       security: "protected",
       zod: ZClasificar,
       returns: "json",

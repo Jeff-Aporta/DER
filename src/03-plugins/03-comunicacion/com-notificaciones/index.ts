@@ -194,7 +194,7 @@ export const notificacionesPlugin: PluginDef = {
   irregularPaths: {
     bandeja: {
       method: "GET",
-      path: "notificaciones/bandeja",
+      path: "@plural/bandeja",
       security: "protected",
       returns: "json",
       ops: {
@@ -206,7 +206,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     leer: {
       method: "POST",
-      path: "notificaciones/leer",
+      path: "@plural/leer",
       security: "protected",
       zod: ZLeer,
       returns: "json",
@@ -219,7 +219,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     notificar: {
       method: "POST",
-      path: "notificaciones/notificar",
+      path: "@plural/notificar",
       security: "protected",
       zod: ZNotificar,
       returns: "json",
@@ -232,7 +232,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     suscribir: {
       method: "POST",
-      path: "notificaciones/suscribir",
+      path: "@plural/suscribir",
       security: "protected",
       zod: ZSuscribir,
       returns: "json",
@@ -245,7 +245,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     desuscribir: {
       method: "POST",
-      path: "notificaciones/desuscribir",
+      path: "@plural/desuscribir",
       security: "protected",
       zod: ZDesuscribir,
       returns: "json",
@@ -366,7 +366,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     purgar: {
       method: "POST",
-      path: "notificaciones/purgar",
+      path: "@plural/purgar",
       security: "protected",
       returns: "json",
       ops: {
@@ -378,7 +378,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     preferencias: {
       method: "GET",
-      path: "notificaciones/preferencias",
+      path: "@plural/preferencias",
       security: "protected",
       returns: "json",
       ops: {
@@ -390,7 +390,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     guardarPreferencia: {
       method: "PUT",
-      path: "notificaciones/preferencias/{canal}",
+      path: "@plural/preferencias/{canal}",
       security: "protected",
       zod: ZPreferenciaAviso,
       returns: "json",
@@ -403,7 +403,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     borrarPreferencia: {
       method: "DELETE",
-      path: "notificaciones/preferencias/{canal}",
+      path: "@plural/preferencias/{canal}",
       security: "protected",
       returns: "json",
       ops: {
@@ -415,7 +415,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     silencios: {
       method: "GET",
-      path: "notificaciones/silencios",
+      path: "@plural/silencios",
       security: "protected",
       returns: "json",
       ops: {
@@ -427,7 +427,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     silenciar: {
       method: "POST",
-      path: "notificaciones/silenciar",
+      path: "@plural/silenciar",
       security: "protected",
       zod: ZSilencio,
       returns: "json",
@@ -440,7 +440,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     quitarSilencio: {
       method: "POST",
-      path: "notificaciones/silenciar/quitar",
+      path: "@plural/silenciar/quitar",
       security: "protected",
       zod: ZSilencio,
       returns: "json",

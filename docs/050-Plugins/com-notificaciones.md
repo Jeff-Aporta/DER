@@ -70,10 +70,6 @@ await router.seed();
 | POST | `/notificaciones/silenciar` | `silenciar` |
 | POST | `/notificaciones/silenciar/quitar` | `quitarSilencio` |
 
-Las rutas de la campana se declaran en el JSON transversal con el **alias de ruta** `avisos`: la ruta que las anuncia declara `path: "notificaciones/avisos", alias: "avisos"` y las demás escriben su `path` como `@avisos/…` (`@avisos/contador`, `@avisos/leer`, `@avisos/digest`…). El motor expande el alias al `path` de quien lo declara, así que **la URL servida no cambia** (`@avisos/contador` = `/notificaciones/avisos/contador`).
-
-El alias es **hermético**: sólo vale dentro de este plugin (nunca se ve el de otro). Y el motor **falla al cargar** el plugin si un alias se repite (el error dice dónde está cada `alias:`), si un `@x/` no existe o si hay un ciclo de alias. El estándar completo está en [[030-Entidades-y-rutas|Entidades y rutas REST]] (sección «Alias de ruta»).
-
 ## Configuración
 
 La configuración se valida con Zod al crear el server (lo que no declares, toma su valor por defecto).
@@ -131,6 +127,13 @@ preferencias por canal y por origen, el contador, la paginación por cursor, la 
 
 El MCP del plugin se declara en su `server.ts` (el `ServerPluginDef`), con sus entidades y sus procedimientos reales.
 
+## El alias de ruta
+
+Las rutas de este plugin se declaran en el JSON transversal con el **token del espacio de nombres** `@plural`: su `path` se escribe `@plural/…` y el motor lo expande dentro del plugin. **La URL servida no cambia**: `@plural/bandeja` = `notificaciones/bandeja`.
+
+Las rutas de la campana se declaran con el **alias de ruta** `avisos`: la ruta que las anuncia declara `path: "notificaciones/avisos", alias: "avisos"` y las demás escriben su `path` como `@avisos/…` (`@avisos/contador`, `@avisos/leer`, `@avisos/digest`…). El motor expande el alias al `path` de quien lo declara, así que **la URL servida no cambia** (`@avisos/contador` = `/notificaciones/avisos/contador`).
+
+El alias es **hermético**: sólo vale dentro de este plugin (nunca se ve el de otro). Y el motor **falla al cargar** el plugin si un alias se repite (el error dice dónde está cada `alias:`), si un `@x/` no existe o si hay un ciclo de alias. El estándar completo está en [[030-Entidades-y-rutas|Entidades y rutas REST]] (sección «Alias de ruta»).
 
 ## Ver también
 

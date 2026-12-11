@@ -131,11 +131,15 @@ new ServerController(ProductoEntity, {
 createServer(permisosServer, { db, cfg: { accionesExtra: [{ clave: "auditoria.ver", grupo: "auditoria" }] } });   // capacidades sólo de código
 ```
 
+> **Rutas de plugin**: se escriben en la forma compacta, con el token del espacio de nombres (`@plural/…`) y el alias que
+> declara el plugin (`@rol/…`), que el motor expande dentro del plugin: `@plural/mios` = `permisos/mios` (`@rol/matriz` =
+> `permisos/roles/{irol}/matriz`). **La URL servida no cambia**; sólo se compacta el prefijo repetido.
+
 - Una acción compartida por varios verbos admite un valor partido: `{ "GET": true, "PUT": false }`.
 - **`ctx.state.can(accion, entidad?)`** evalúa la puerta de permisos desde el handler o los hooks. Sin puertas responde permitido (skip); con sesión anónima, el plugin de permisos niega.
 - **Catálogo** (`GET /permisos?catalogo=1`): `[{ id, routes: [{ id, method, path }] }]`. Las capacidades solo de código aparecen con `routes: []`.
-- **Perfil** (`GET /permisos/mios`): el mapa completo accion -> permitido (lo que pinta el front).
-- **Matriz** (`PUT /permisos/roles/{irol}/matriz`): cambia celdas de un rol; una acción que no esté en el catálogo no concede nada.
+- **Perfil** (`GET @plural/mios`): el mapa completo accion -> permitido (lo que pinta el front).
+- **Matriz** (`PUT @rol/matriz`): cambia celdas de un rol; una acción que no esté en el catálogo no concede nada.
 
 ## Anatomía de un plugin JSON
 

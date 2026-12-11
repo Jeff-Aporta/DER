@@ -130,6 +130,7 @@ Una ruta de un plugin JSON puede declarar, detrás de su `path`, un `alias`: las
 - **Cómo se llama**: sólo letras, números y `_`, empezando por letra; no puede ser un token reservado (`name`, `singular`, `plural`).
 - **Hermético**: un alias sólo vale dentro de su plugin. Al interpretar un plugin sólo se ven los suyos, nunca los de otro.
 - **El motor falla al cargar** (no en la primera llamada): si un alias se repite en el plugin (el error dice dónde está cada `alias:`), si un `@x/` no existe o si hay un ciclo de alias.
+- **Es el ESTÁNDAR (8-dic-2026, G5)**: cuando el prefijo se repite, las rutas de un plugin se escriben con el token del espacio de nombres (`@plural/…`, `@singular/…`) o con un alias de ruta; y los md, skills, docs y ejemplos del repo que muestran una ruta la muestran con su token (la URL real se dice una vez, en la nota). Lo vigila el detector `alias-rutas` (`tools/auditar-der/`): avisa de los prefijos repetidos sin alias, en el JSON de los plugins **y** en los ejemplos del repo.
 
 La tabla `alias` del plugin (`alias: { rol: "@plural/roles/{irol}" }`) es lo mismo pero con sus parámetros: un alias por ruta y uno de la tabla no pueden llamarse igual. La resolución está en `src/02-controllers/alias.ts`.
 

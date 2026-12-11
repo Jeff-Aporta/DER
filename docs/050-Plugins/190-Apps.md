@@ -34,13 +34,17 @@ viven en sus propios plugins, siempre con `iapp`.
 
 ## Rutas
 
+> Las rutas de este plugin que se repiten se declaran en el JSON transversal con un **alias de ruta** (`alias: "app"` detrás
+> de su `path`): las demás escriben su `path` como `@app/…` y el motor lo expande al `path` de quien lo declara.
+> **La URL servida no cambia**: `@app/publica` = `apps/{iapp}/publica` (el espacio de nombres del plugin es `@plural`).
+
 | Ruta | Seguridad | Que hace |
 |---|---|---|
-| `GET apps/{iapp}/publica` | publica | la app tal como la ve el front: `nombre`, `modo`, `marca`, `servidor`, `contacto_wa` (nada de datos internos) |
-| `GET apps?modo=&iempresa=&q=` | `apps.administrar` | las apps del ámbito (la del `X-App` si lo hay; si no, las de la empresa de la sesión) |
-| `POST apps` | `apps.administrar` | crea la app (el `iapp` se deduce del nombre si no viene) |
-| `PUT apps/{iapp}` | `apps.administrar` | cambia lo editable de la app (el `iapp` **no** cambia) |
-| `PUT apps` | `apps.administrar` | lo mismo, con el `iapp` en el cuerpo |
+| `GET @app/publica` | publica | la app tal como la ve el front: `nombre`, `modo`, `marca`, `servidor`, `contacto_wa` (nada de datos internos) |
+| `GET @plural?modo=&iempresa=&q=` | `apps.administrar` | las apps del ámbito (la del `X-App` si lo hay; si no, las de la empresa de la sesión) |
+| `POST @plural` | `apps.administrar` | crea la app (el `iapp` se deduce del nombre si no viene) |
+| `PUT @app` | `apps.administrar` | cambia lo editable de la app (el `iapp` **no** cambia) |
+| `PUT @plural` | `apps.administrar` | lo mismo, con el `iapp` en el cuerpo |
 
 La **publica** no exige sesión y filtra: no devuelve ni la empresa, ni si es demo, ni la fecha de creación, ni la clave.
 Solo lo que el front puede pintar.

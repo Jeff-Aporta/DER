@@ -117,7 +117,7 @@ export const permisosPlugin: PluginDef = {
   irregularPaths: {
     mios: {
       method: "GET",
-      path: "permisos/mios",
+      path: "@plural/mios",
       security: "protected",
       returns: "json",
       ops: {
@@ -127,7 +127,7 @@ export const permisosPlugin: PluginDef = {
     },
     puede: {
       method: "GET",
-      path: "permisos/puede",
+      path: "@plural/puede",
       security: "protected",
       returns: "json",
       ops: {
@@ -140,7 +140,7 @@ export const permisosPlugin: PluginDef = {
     },
     roles: {
       method: "GET",
-      path: "permisos/roles",
+      path: "@plural/roles",
       security: "protected",
       returns: "json",
       ops: {
@@ -150,7 +150,7 @@ export const permisosPlugin: PluginDef = {
     },
     crearRol: {
       method: "POST",
-      path: "permisos/roles",
+      path: "@plural/roles",
       security: "protected",
       zod: ZCrearRol,
       returns: "json",
@@ -211,7 +211,7 @@ export const permisosPlugin: PluginDef = {
     },
     acciones: {
       method: "GET",
-      path: "permisos/acciones",
+      path: "@plural/acciones",
       security: "protected",
       returns: "json",
       ops: {
@@ -221,7 +221,7 @@ export const permisosPlugin: PluginDef = {
     },
     crearAccion: {
       method: "PUT",
-      path: "permisos/acciones",
+      path: "@plural/acciones",
       security: "protected",
       zod: ZAccionInput,
       returns: "json",
@@ -232,7 +232,7 @@ export const permisosPlugin: PluginDef = {
     },
     rolesUsuario: {
       method: "GET",
-      path: "permisos/usuarios/{iusuario}/roles",
+      path: "@plural/usuarios/{iusuario}/roles",
       security: "protected",
       returns: "json",
       ops: {
@@ -244,7 +244,7 @@ export const permisosPlugin: PluginDef = {
     },
     asignarRoles: {
       method: "PUT",
-      path: "permisos/usuarios/{iusuario}/roles",
+      path: "@plural/usuarios/{iusuario}/roles",
       security: "protected",
       zod: ZAsignarRoles,
       returns: "json",
