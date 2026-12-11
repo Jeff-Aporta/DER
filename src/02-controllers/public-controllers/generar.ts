@@ -33,6 +33,7 @@ import * as nucleo from "@Jeff-Aporta/DER/src/02-controllers/client/index.ts";
 import { contratoDelRouter, hashDe } from "@Jeff-Aporta/DER/src/02-controllers/contratos/server.ts";
 import type { Contratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
 import { routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
+import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/alias.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
 import { controllerRouteSpecs, joinPath } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
@@ -568,13 +569,23 @@ function dueniosDe(router: Router): Map<ServerController<any>, string> {
   return out;
 }
 
+/** Las rutas del plugin YA RESUELTAS (los tokens `@…` del JSON, incluidos los alias de ruta). */
+function rutasResueltas(plugin: ServerPlugin): { irregulares: Record<string, IrregularPath>; raiz: Record<string, IrregularPath> } {
+  const ambito = ambitoDe(plugin.def);
+  return {
+    irregulares: resuelvePaths(plugin.def.irregularPaths, ambito) ?? {},
+    raiz: resuelvePaths(plugin.def.rootPaths, ambito) ?? {},
+  };
+}
+
 /** Los paths que expone el módulo de un plugin: sus irregulares, sus rutas de raíz y los de cada entidad publicada. */
 function entradasDePlugin(plugin: ServerPlugin): EntradaPath[] {
   const out: EntradaPath[] = [];
-  for (const [nombre, def] of Object.entries(plugin.def.irregularPaths ?? {})) {
+  const resueltas = rutasResueltas(plugin);
+  for (const [nombre, def] of Object.entries(resueltas.irregulares)) {
     out.push({ ruta: ["irregularPaths", nombre], def });
   }
-  for (const [nombre, def] of Object.entries(plugin.def.rootPaths ?? {})) {
+  for (const [nombre, def] of Object.entries(resueltas.raiz)) {
     out.push({ ruta: ["rootPaths", nombre], def });
   }
   for (const [clave, ctrl] of Object.entries(plugin.controllers)) {
@@ -597,9 +608,10 @@ function moduloDePlugin(plugin: ServerPlugin): ModuloEnConstruccion {
     nombres.push(ctrl.entity.name);
   }
   if (nombres.length) def.entities = entidades;
-  const irregulares = pathsDe(plugin.def.irregularPaths);
+  const resueltas = rutasResueltas(plugin);
+  const irregulares = pathsDe(resueltas.irregulares);
   if (irregulares) def.irregularPaths = irregulares;
-  const raiz = pathsDe(plugin.def.rootPaths);
+  const raiz = pathsDe(resueltas.raiz);
   if (raiz) def.rootPaths = raiz;
   return { nombre: plugin.name, def, entradas: entradasDePlugin(plugin), entidades: nombres };
 }

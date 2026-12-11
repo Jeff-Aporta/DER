@@ -167,7 +167,7 @@ export type Hooks<P extends Pojo, Ctl = any, Ctx = any> = { preConfirm?(this: Ct
 /** Configuración JSON de la ENTIDAD (`GET/PUT plural/cfg`): `zod` = molde con defaults; el PUT aplica `Obj.update` (sólo llaves del molde). */
 export type CfgDef = { zod: z.ZodType };
 /** Endpoint especial: `one` → singular/pks.../nombre con un pojo; `many` → plural/nombre con pojo[]. `returns` cómo castea el client. */
-export type EndpointDef<P extends Pojo = any> = { method: HttpMethod; scope: "one" | "many"; returns?: "pojo" | "list" | "json"; path?: string; pre?(this: any, arg: P | P[], ctx: any): CheckResult };
+export type EndpointDef<P extends Pojo = any> = { method: HttpMethod; scope: "one" | "many"; returns?: "pojo" | "list" | "json"; path?: string; alias?: string; pre?(this: any, arg: P | P[], ctx: any): CheckResult };
 /**
  * Definición de una entidad REST. `pojo` (clase) o `schema` (JSON: el POJO se genera); `name` para relaciones (default
  * `singular`); `table` nombre en BD (default: plural, luego singular, con `/` → `_`); `security` compartida con el
@@ -256,8 +256,12 @@ export type PluginOps = Record<string, (this: any, ...args: any[]) => unknown>;
  * dentro de una entidad (`paths`) cuelga de su `plural` (default) o `singular`; con `pks` (solo `singular`) lleva las pks de la
  * entidad (`usuario/{iusuario}/sufijo`) y el handler las recibe en `input.pks`. `zod` valida el body en el client; `returns` cómo
  * castea el client; `ops` las operaciones (cliente o server) que lo usan.
+ *
+ * `alias` (tras `path`) declara el ALIAS DE RUTA de esa ruta: las demás rutas del MISMO plugin escriben su path como
+ * `@<alias>/…` y el motor lo expande al `path` de la ruta que lo declara (`path: "notificaciones/avisos", alias: "avisos"`
+ * → `path: "@avisos/contador"` = `notificaciones/avisos/contador`). Es HERMÉTICO: el alias solo vale dentro de su plugin.
  */
-export type IrregularPath = { method: HttpMethod; path: string; prefix?: RoutePrefix; pks?: boolean; security?: SecurityInput; zod?: z.ZodType; returns?: "pojo" | "list" | "json" | "void"; id?: string; ops?: PluginOps};
+export type IrregularPath = { method: HttpMethod; path: string; alias?: string; prefix?: RoutePrefix; pks?: boolean; security?: SecurityInput; zod?: z.ZodType; returns?: "pojo" | "list" | "json" | "void"; id?: string; ops?: PluginOps};
 /** Entidad de un plugin: la definición compartida con su schema JSON y, EXPLÍCITOS, `exposed` (se publica por API) y `administrable` (admite escrituras por CRUD). */
 export type PluginEntity = Omit<EntityDef<any>, "pojo" | "schema" | "exposed" | "administrable"> & { schema: Schema; exposed: boolean; administrable: boolean };
 /**

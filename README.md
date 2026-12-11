@@ -62,7 +62,7 @@ Mapa completo: [src/03-plugins/README.md](src/03-plugins/README.md). El canal de
 plugin/
   schemas.ts   tipos, Zod y todas las constantes
   fns.ts       el catálogo de funciones (la lógica); o fns/ si crece, sin barrel index.ts
-  index.ts     el JSON transversal (PluginDef): entities + irregularPaths + alias (client y server)
+  index.ts     el JSON transversal (PluginDef): entities + irregularPaths + alias (la tabla de alias del plugin y el `alias:` de cada ruta) (client y server)
   server.ts    Obj.insert(transversal, { particularidades }) — solo cableado; aquí vive también el MCP del plugin
   client.ts    el cliente, si el plugin lo tiene
 ```
@@ -71,7 +71,7 @@ Los detectores de `deno task auditar` vigilan esta estructura. Detalle en la ski
 
 ### Alias de ruta
 
-Las rutas de un plugin se escriben con tokens `@…` que se resuelven dentro del plugin (herméticos: nunca ven los de otro). Hoy existen `@name` (nombre del plugin), `@singular` y `@plural` (su espacio de nombres, sin `_` ni `-`) y `@<clave>` para cada entrada de la tabla `alias` del `PluginDef`, p. ej. `alias: { rol: "@plural/roles/{irol}" }` en `id-permisos`. La resolución está en `src/02-controllers/alias.ts` y se explica en [[controllers|controllers]] y [[plugins|plugins]] (sección «Las rutas»). Hay un refactor en curso de estos alias; hasta que se publique, vale solo lo anterior.
+Las rutas de un plugin se escriben con tokens `@…` que se resuelven dentro del plugin (herméticos: nunca ven los de otro). Hoy existen `@name` (nombre del plugin), `@singular` y `@plural` (su espacio de nombres, sin `_` ni `-`) y `@<clave>` para cada entrada de la tabla `alias` del `PluginDef`, p. ej. `alias: { rol: "@plural/roles/{irol}" }` en `id-permisos`. Además, una RUTA puede declarar su propio alias detrás de su `path` (`{ path: "notificaciones/avisos", alias: "avisos" }`): las demás rutas del MISMO plugin escriben su path como `@avisos/…` y el motor lo expande al `path` de quien lo declara (la URL servida no cambia). El alias es hermético (sólo vale dentro de su plugin) y el motor falla al cargar si un alias se repite, si un `@x/` no existe o si hay un ciclo de alias. La resolución está en `src/02-controllers/alias.ts` y se explica en [[controllers|controllers]] y [[plugins|plugins]] (sección «Las rutas»); el estándar completo, en [[transversales/der/docs/020-Objetos/030-Entidades-y-rutas|Entidades y rutas REST]] (sección «Alias de ruta»). Hay un refactor en curso de estos alias; hasta que se publique, vale solo lo anterior.
 
 ### Front sin vendor de DER
 

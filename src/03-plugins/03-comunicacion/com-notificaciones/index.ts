@@ -261,6 +261,7 @@ export const notificacionesPlugin: PluginDef = {
     avisos: {
       method: "GET",
       path: "notificaciones/avisos",
+      alias: "avisos",
       security: "protected",
       returns: "json",
       ops: {
@@ -278,7 +279,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     contadorAvisos: {
       method: "GET",
-      path: "notificaciones/avisos/contador",
+      path: "@avisos/contador",
       security: "protected",
       returns: "json",
       ops: {
@@ -290,7 +291,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     resumenAvisos: {
       method: "GET",
-      path: "notificaciones/avisos/resumen",
+      path: "@avisos/resumen",
       security: "protected",
       returns: "json",
       ops: {
@@ -302,7 +303,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     digestAvisos: {
       method: "GET",
-      path: "notificaciones/avisos/digest",
+      path: "@avisos/digest",
       security: "protected",
       returns: "json",
       ops: {
@@ -314,7 +315,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     leerAvisos: {
       method: "POST",
-      path: "notificaciones/avisos/leer",
+      path: "@avisos/leer",
       security: "protected",
       zod: ZLeerAvisos,
       returns: "json",
@@ -327,7 +328,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     leerTodasAvisos: {
       method: "POST",
-      path: "notificaciones/avisos/leer-todas",
+      path: "@avisos/leer-todas",
       security: "protected",
       returns: "json",
       ops: {
@@ -339,7 +340,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     marcarEstado: {
       method: "POST",
-      path: "notificaciones/avisos/estado",
+      path: "@avisos/estado",
       security: "protected",
       zod: ZEstadoAviso,
       returns: "json",
@@ -352,7 +353,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     crearAviso: {
       method: "POST",
-      path: "notificaciones/avisos",
+      path: "@avisos",
       security,
       zod: ZCrearAviso,
       returns: "json",

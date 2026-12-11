@@ -113,6 +113,26 @@ Los paths que no siguen REST (`IrregularPath`) se declaran en JSON. **Dentro de 
 
 `exposed: false` no publica ninguna ruta de la entidad; `administrable: false` publica solo lecturas (list, get, query, doc, getCfg). Ambos son explícitos en las entidades de los plugins.
 
+## Alias de ruta
+
+Una ruta de un plugin JSON puede declarar, detrás de su `path`, un `alias`: las demás rutas del **mismo** plugin escriben su `path` como `@<alias>/…` y el motor lo expande al `path` de la ruta que declara el alias. Es una forma compacta de escribir el prefijo repetido: **no cambia la URL servida** (`@avisos/contador` sigue sirviendo `notificaciones/avisos/contador`).
+
+```json
+{
+  "irregularPaths": {
+    "avisos": { "method": "GET", "path": "notificaciones/avisos", "alias": "avisos" },
+    "contadorAvisos": { "method": "GET", "path": "@avisos/contador" }
+  }
+}
+```
+
+- **Dónde se declara**: en `irregularPaths`, en `rootPaths` y en las rutas de las entidades (`entities.<entidad>.paths` y `entities.<entidad>.endpoints`).
+- **Cómo se llama**: sólo letras, números y `_`, empezando por letra; no puede ser un token reservado (`name`, `singular`, `plural`).
+- **Hermético**: un alias sólo vale dentro de su plugin. Al interpretar un plugin sólo se ven los suyos, nunca los de otro.
+- **El motor falla al cargar** (no en la primera llamada): si un alias se repite en el plugin (el error dice dónde está cada `alias:`), si un `@x/` no existe o si hay un ciclo de alias.
+
+La tabla `alias` del plugin (`alias: { rol: "@plural/roles/{irol}" }`) es lo mismo pero con sus parámetros: un alias por ruta y uno de la tabla no pueden llamarse igual. La resolución está en `src/02-controllers/alias.ts`.
+
 ## Endpoints especiales
 
 La entidad declara el **contrato** (método, scope, retorno y `pre` compartido). El server da la implementación y el client la llama:

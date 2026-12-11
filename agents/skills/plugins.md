@@ -38,13 +38,16 @@ export const miPlugin: PluginDef = {
     },
   },
   irregularPaths: {           // los que NO pertenecen a ninguna entidad
+    // una ruta puede declarar su ALIAS (detrás de su path): las demás la usan como "@campana/…"
+    campana: { method: "GET", path: "mi/campana", alias: "campana" },
+    contador: { method: "GET", path: "@campana/contador" },                    // -> mi/campana/contador
     salud: { method: "GET", path: "mi/salud", ops: { salud(this: ClientPlugin) { return this.call("salud"); } } },
   },
 };
 export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
   cfg: ZMiConfig,
   entities: { cosas: { hidden: ["secreto"], paths: { activar: { async handler(this: ServerPlugin, { pks }, ctx) { ... } }, resumen: { handler() { ... } } } } },
-  irregularPaths: { salud: { handler() { return { ok: true }; } } },
+  irregularPaths: { campana: { handler() { ... } }, contador: { handler() { ... } }, salud: { handler() { return { ok: true }; } } },
   security: { permissions(this: ServerPlugin, info, action, entity, { method }) { ... } },
   async seed(this: ServerPlugin) { ... },
 });
@@ -105,6 +108,34 @@ export const ragPlugin: PluginDef = {
 - **La unicidad es del repo**: el singular y el plural son ÚNICOS entre plugins; al registrar uno que repite el de otro,
   el registro **aborta** (el error nombra a los dos plugins y a la ruta). Lo vigilan los detectores `unicidad-nombres` y
   `snake-kebab` (tools/auditar-der/) y la prueba `tests/plugins/alias.test.ts`.
+
+### El alias de ruta (`alias:` detrás del `path`)
+
+Una ruta puede declarar **su alias**, detrás de su `path`. Las demás rutas del **MISMO** plugin escriben su path como
+`@<alias>/…` y el motor lo expande al `path` de la ruta que lo declara:
+
+```ts
+export const notificacionesPlugin: PluginDef = {
+  name: "notificaciones",
+  singular: "notificacion",
+  plural: "notificaciones",
+  irregularPaths: {
+    avisos:  { method: "GET",  path: "notificaciones/avisos", alias: "avisos" },   // declara el alias
+    contador:{ method: "GET",  path: "@avisos/contador" },                        // -> notificaciones/avisos/contador
+    resumen: { method: "GET",  path: "@avisos/resumen" },                         // -> notificaciones/avisos/resumen
+  },
+};
+```
+
+- **No cambia la URL servida**: sólo compacta el prefijo repetido (`notificaciones/avisos/contador` sigue siendo ésa).
+- **Es HERMÉTICO**: el alias sólo vale dentro de su plugin; el de otro plugin no existe (y el motor lo dice).
+- **El motor ABORTA al cargar** si un alias se **repite** en el plugin (el error dice dónde está cada `alias:`), si un
+  `@x/` **no existe** o si hay un **ciclo** de alias (`@a` → `@b` → `@a`).
+- **Es opcional**: un path literal y extenso sigue siendo válido; el alias es para escribirlo compacto.
+- Cuando el prefijo repetido es el del **espacio de nombres** del plugin, se usa `@plural/…` (o `@singular/…`); cuando es
+  un grupo de rutas propio (la campana, los roles…), se declara un **alias de ruta**.
+- Lo avisa el detector `alias-rutas` (`tools/auditar-der/`): los prefijos repetidos que no usan alias y los alias
+  declarados y sin usar. Lo comprueba `tests/plugins/alias-rutas.test.ts` (expansión, hermeticidad y los tres fallos).
 
 ## Armar
 

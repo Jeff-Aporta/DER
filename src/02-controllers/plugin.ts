@@ -16,6 +16,7 @@ export const ENTITY_KEYS: ReadonlySet<string> = new Set(["schema", "name", "sing
 /** La parte transversal de un path (sin handler/sse/ops del server). */
 function pathDef(p: IrregularPath): IrregularPath {
   const out: IrregularPath = { method: p.method, path: p.path };
+  if (p.alias !== undefined) out.alias = p.alias;
   if (p.prefix !== undefined) out.prefix = p.prefix;
   if (p.pks !== undefined) out.pks = p.pks;
   if (p.security !== undefined) out.security = p.security;
@@ -33,7 +34,7 @@ export function pluginEntity(pluginDef: PluginDef, key: string, e: PluginEntity)
   const name = entidad.name ?? `${pluginName}.${key}`;
   const def: Record<string, unknown> = { name };
   for (const k of Object.keys(entidad)) if (ENTITY_KEYS.has(k)) def[k] = (entidad as Record<string, unknown>)[k];
-  if (entidad.endpoints) def["endpoints"] = Object.fromEntries(Object.entries(entidad.endpoints).map(([n, ep]) => [n, { method: ep.method, scope: ep.scope, ...(ep.returns ? { returns: ep.returns } : {}), ...(ep.path ? { path: ep.path } : {}), ...(ep.pre ? { pre: ep.pre } : {}) }]));
+  if (entidad.endpoints) def["endpoints"] = Object.fromEntries(Object.entries(entidad.endpoints).map(([n, ep]) => [n, { method: ep.method, scope: ep.scope, ...(ep.returns ? { returns: ep.returns } : {}), ...(ep.path ? { path: ep.path } : {}), ...(ep.alias ? { alias: ep.alias } : {}), ...(ep.pre ? { pre: ep.pre } : {}) }]));
   if (entidad.paths) def["paths"] = Object.fromEntries(Object.entries(entidad.paths).map(([n, p]) => [n, pathDef(p)]));
   const pluralSuffix = entidad.pluralSuffix ?? (entidad.singular === entidad.plural ? "s" : undefined);
   const pluralKey = [entidad.plural, pluralSuffix].filter(Boolean).join("/");

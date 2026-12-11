@@ -215,6 +215,28 @@ sale de él (un `id` opaco en base64url). `enlace` es libre y el front lo interp
 | `PUT notificaciones/preferencias/{canal}` `{ origenes?, tipos?, bactivo? }` | guarda la preferencia de un canal (qué orígenes y qué tipos quiere) |
 | `DELETE notificaciones/preferencias/{canal}` | la borra (vuelve a lo configurado) |
 
+## Alias de ruta (`@avisos/…`)
+
+Las rutas de la campana se declaran en el JSON del plugin (`index.ts`) con un **alias de ruta** detrás del `path`: la
+ruta que abre el prefijo lo declara y las demás lo escriben corto.
+
+```jsonc
+// src/03-plugins/03-comunicacion/com-notificaciones/index.ts
+avisos:       { method: "GET",  path: "notificaciones/avisos", alias: "avisos", ... },
+contadorAvisos:{ method: "GET",  path: "@avisos/contador", ... },   // = notificaciones/avisos/contador
+leerAvisos:   { method: "POST", path: "@avisos/leer", ... },         // = notificaciones/avisos/leer
+crearAviso:   { method: "POST", path: "@avisos", ... },              // = notificaciones/avisos
+```
+
+- **El alias NO cambia la URL servida**: `@avisos/contador` se sigue sirviendo en `notificaciones/avisos/contador`. El
+  alias es sólo la forma compacta de escribir el prefijo repetido.
+- **Es HERMÉTICO**: `@avisos` vale sólo dentro de este plugin. Otro plugin que declare `avisos` no lo ve, y aquí no
+  vale el alias de ningún otro plugin.
+- **Los alias son OPCIONALES**: un `path` literal y extenso (`notificaciones/avisos/contador`) sigue siendo válido. El
+  alias es la forma recomendada cuando el prefijo se repite.
+- El motor **FALLA al cargar** el plugin en tres casos: un alias **repetido** (el error dice dónde está cada `alias:`),
+  un **token inexistente** (`@x/` que ningún `alias:` declara) y un **ciclo** de alias.
+
 ## Verbos de servidor (sin HTTP)
 
 ```ts

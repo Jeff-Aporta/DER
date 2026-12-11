@@ -13,6 +13,10 @@
  *  - fuera de DER (los repos consumidores de todo el árbol de repos del equipo: la carpeta que
  *    contiene `transversales`).
  *
+ * El árbol de consumidores se localiza con `git worktree list` (el checkout CANÓNICO del repo): así
+ * el detector funciona igual desde el checkout y desde un WORKTREE (encargo). El checkout canónico NO
+ * cuenta como consumidor de sí mismo (es el mismo DER).
+ *
  * El consumo se reconoce por el ORIGEN del import:
  *  - `@Jeff-Aporta/DER...` o una URL de CDN de `Jeff-Aporta/DER` → es DER;
  *  - una ruta relativa que resuelve dentro del repo DER → es DER (interno);
@@ -22,6 +26,7 @@
  * exportada del módulo (por eso hay que resolver la superficie con los `export *`).
  */
 import { esComentario, exportsDeclarados, leer, listarFicheros, relativa } from "./lib.mjs";
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
@@ -64,13 +69,40 @@ export function existeDirectorio(dir) {
 }
 
 /**
+ * El checkout CANÓNICO del repo (el worktree principal): el resto de worktrees son del MISMO repo y sus
+ * imports no son «consumidores». `git worktree list` lo dice (la primera entrada es el principal).
+ *
+ * @param {string} raiz
+ * @returns {string|null}
+ */
+export function checkoutCanonico(raiz) {
+  try {
+    const salida = execFileSync("git", ["worktree", "list", "--porcelain"], { cwd: raiz, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    for (const linea of salida.split("\n")) {
+      if (linea.startsWith("worktree ")) return linea.slice("worktree ".length).trim();
+    }
+  } catch {
+    // sin git (o sin worktrees): se sigue con la heurística de la carpeta
+  }
+  return null;
+}
+
+/**
  * Raíz del árbol de repos donde viven los consumidores de DER: la carpeta que contiene `transversales`.
+ *
+ * Desde un WORKTREE (el trabajo de un encargo) el repo vive en una carpeta de trabajo, no en el árbol de
+ * repos: por eso se pregunta a git por el checkout canónico, que sí está en él (si no, la carpeta de al lado).
  *
  * @param {string} raiz raíz del repo DER
  * @param {string} [transversales]
  * @returns {string}
  */
 export function raizDeConsumidores(raiz, transversales) {
+  const canonico = checkoutCanonico(raiz);
+  if (canonico && canonico !== raiz) {
+    const trans = dirname(canonico);
+    if (existeDirectorio(trans)) return dirname(trans);
+  }
   if (transversales) return dirname(transversales);
   return dirname(dirname(raiz));
 }
@@ -416,8 +448,11 @@ export function mapaDeImports(raiz, raizVPS) {
 
   for (const f of listarFicheros(raiz, CODIGO)) barrer(f);
   if (raizVPS && existeDirectorio(raizVPS)) {
+    // El checkout canónico del repo NO es un consumidor de sí mismo (es el mismo DER).
+    const canonico = checkoutCanonico(raiz);
     for (const f of listarCodigo(raizVPS)) {
       if (f.startsWith(raiz + "/") || f.startsWith(raiz + "\\")) continue;
+      if (canonico && (f === canonico || f.startsWith(canonico + "/") || f.startsWith(canonico + "\\"))) continue;
       barrer(f);
     }
   }

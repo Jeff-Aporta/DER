@@ -26,6 +26,7 @@ import * as dConstantes from "./detector-constantes-fuera-de-schemas.mjs";
 import * as dEstructura from "./detector-estructura-plugin.mjs";
 import * as dSqlCrudo from "./detector-sql-crudo.mjs";
 import * as dCableado from "./detector-cableado-plugin.mjs";
+import * as dAliasRutas from "./detector-alias-rutas.mjs";
 
 /** Los detectores, en el orden del informe. */
 export const DETECTORES = [
@@ -41,6 +42,7 @@ export const DETECTORES = [
   dEstructura,
   dSqlCrudo,
   dCableado,
+  dAliasRutas,
 ];
 
 /**
