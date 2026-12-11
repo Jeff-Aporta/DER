@@ -276,3 +276,28 @@ Deno.test("motor: la entidad que no existe da un error claro", async () => {
   await motor.abrir();
   await assertRejects(() => motor.insertar("clientes", {}), Error, "clientes");
 });
+
+Deno.test("motor: una operación que falla no deja nada a medias (es atómica)", async () => {
+  instalarDobles();
+  const motor = new MotorNavegador({ base: "atomica", entidades: [pedidos], almacen: "indexeddb" });
+  await motor.abrir();
+  await motor.insertar("pedidos", { cliente: "Ana", total: 10 });
+  // el cambio con una columna que no existe falla: la fila sigue como estaba
+  await assertRejects(() => motor.actualizar("pedidos", "P-0001", { inventada: 1 }), Error, "inventada");
+  const fila = await motor.obtener("pedidos", "P-0001");
+  assertEquals(fila?.["cliente"], "Ana");
+  assertEquals(fila?.["total"], 10);
+  assertEquals((await motor.listar("pedidos")).length, 1);
+  // una transacción que falla a medias no deja la fila escrita (se aborta)
+  await assertRejects(
+    () =>
+      motor.almacen.transaccion(["pedidos"], async (ctx) => {
+        await ctx.put("pedidos", "P-0002", { cliente: "Beto" });
+        throw new Error("boom");
+      }),
+    Error,
+    "boom",
+  );
+  assertEquals((await motor.listar("pedidos")).length, 1);
+  assertEquals(await motor.obtener("pedidos", "P-0002"), null);
+});

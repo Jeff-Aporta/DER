@@ -132,6 +132,9 @@ class TransaccionFalsa {
     this.#programar();
   }
 
+  /** Aborta la transacción (lo que hace el motor cuando una operación falla: no queda nada a medias). */
+  abort(): void { this.#abortar(this.error ?? new Error("La transacción se abortó")); }
+
   /** Programa el vaciado de la cola (una sola vez). */
   #programar(): void {
     if (this.#programada) return;

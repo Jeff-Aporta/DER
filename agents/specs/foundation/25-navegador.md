@@ -62,9 +62,10 @@ navegador (IndexedDB, con `localStorage` como respaldo). Un frente puede trabaja
 ## 3. HOW fuerte
 
 - **[HS-NAV-01]** Archivos: `src/02-controllers/navegador/{schemas,almacen,almacen-indexeddb,consulta,secuencias,motor,index}.ts`.
-  Exportes: `crearMotorNavegador`, `MotorNavegador`, `crearAlmacen`, `crearAlmacenIndexedDb`, `crearAlmacenLocalStorage`,
-  `hayIndexedDb`, `siguienteSecuencia`, `nombreSecuencia`, `claveContador`, `maximoAmbito`, `cumpleWhere`,
-  `normalizarOrden`, `ordenaFilas`, `paginaFilas`, `seleccionaCampos`, `claveDe`, `claveDeValores`, `valoresDePk`.
+  Exportes (los que tienen consumidor; el repo no admite exports muertos): `crearMotorNavegador`, `MotorNavegador`,
+  `huellaDe`, `crearAlmacen`, `crearAlmacenIndexedDb`, `siguienteSecuencia`, `normalizarOrden`, `validaWhere`,
+  `cumpleWhere`, `ordenaFilas`, `paginaFilas`, `seleccionaCampos`, los tipos de `schemas.ts` y las tablas internas
+  (`TABLA_SECUENCIAS`, `TABLA_CADUCIDAD`, `TABLA_META`).
 - **[HS-NAV-02]** El FORMATO de la secuencia (base, `pattern`, `mayus`) tiene UNA sola implementación: la del módulo
   común `src/00-common/secuencias.ts`, que usan el servidor y el navegador.
 - **[HS-NAV-03]** El bundle ESM del navegador se publica versionado, como el de `public-controllers`:

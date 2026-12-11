@@ -63,9 +63,20 @@ export function crearAlmacenIndexedDb(base: string): Almacen {
         put: async (tabla, clave, fila) => { await pedir(tx.objectStore(tabla).put(fila, clave)); },
         delete: async (tabla, clave) => { await pedir(tx.objectStore(tabla).delete(clave)); },
       };
-      const resultado = await fn(ctx);
-      await fin;
-      return resultado;
+      try {
+        const resultado = await fn(ctx);
+        await fin;
+        return resultado;
+      } catch (err) {
+        // la operación es atómica: si algo falla, la transacción se aborta y no queda nada a medias
+        try {
+          tx.abort();
+        } catch {
+          // la transacción ya estaba cerrada
+        }
+        await fin.catch(() => undefined);
+        throw err;
+      }
     },
     cerrar(): void {
       db?.close();

@@ -42,7 +42,7 @@ export type PeticionIdb<T> = { result: T; error: unknown; onsuccess: (() => void
 /** Un store de IndexedDB (las operaciones que usa el motor). */
 type AlmacenIdb = { get(clave: string): PeticionIdb<Fila | undefined>; getAll(): PeticionIdb<Fila[]>; put(valor: Fila, clave: string): PeticionIdb<Fila>; delete(clave: string): PeticionIdb<undefined> };
 /** Una transacción de IndexedDB (atómica). */
-export type TransaccionIdb = { objectStore(nombre: string): AlmacenIdb; oncomplete: (() => void) | null; onerror: (() => void) | null; onabort: (() => void) | null; error: unknown };
+export type TransaccionIdb = { objectStore(nombre: string): AlmacenIdb; oncomplete: (() => void) | null; onerror: (() => void) | null; onabort: (() => void) | null; error: unknown; abort(): void };
 /** La base de datos de IndexedDB (los stores y las transacciones). */
 export type BaseIdb = { objectStoreNames: { contains(nombre: string): boolean }; createObjectStore(nombre: string): AlmacenIdb; transaction(tablas: string[], modo: "readwrite"): TransaccionIdb; version: number; close(): void };
 /** La petición de apertura de la base (con su `onupgradeneeded`). */
