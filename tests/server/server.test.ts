@@ -52,7 +52,7 @@ for (const [name, make] of ENGINES) {
     try {
       const cafe = at(prods, 0);
       assertInstanceOf(cafe, Producto);
-      assertEquals(typeof cafe.iproducto, "number");
+      assertEquals(typeof cafe.iproducto, "string"); // pk b36: texto en base 36
       assertEquals(cafe.precio, 3.5);
       assertEquals(cafe.meta, { origen: "CO" });
 

@@ -86,7 +86,7 @@ Deno.test("sqlite asíncrono (sqlite3-like): seed, post con autoincrement, query
     await db.seed();
     const beb = await categorias.post({ nombre: "Bebidas" });
     const cafe = await productos.post({ nombre: "Café", precio: 3, icategoria: beb.icategoria });
-    assertEquals([typeof cafe.iproducto, (await productos.get({ iproducto: cafe.iproducto }))?.categoria?.nombre], ["number", "Bebidas"]);
+    assertEquals([typeof cafe.iproducto, (await productos.get({ iproducto: cafe.iproducto }))?.categoria?.nombre], ["string", "Bebidas"]);
     assertEquals((await productos.query({ where: { nombre: { contains: "caf" } } })).length, 1);
     await db.transaction(async (tx) => {
       await categorias.post({ nombre: "Temporal" }, tx);

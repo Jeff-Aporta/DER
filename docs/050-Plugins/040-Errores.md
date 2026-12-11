@@ -16,6 +16,11 @@ El plugin vive en `src/03-plugins/01-sistema/sis-errores/` (tabla `sis_errores`)
 
 `ierror`, `titulo`, `descripcion`, `transcripcion`, `tipo`, `categoria`, `severidad`, `estado`, `ruta`, `url`, `html`, `contexto`, `huella`, `repeticiones`, `asignado_a`, `asignado_tipo`, `fasignado`, `resuelto_por`, `fhresuelto`, `avance`, más las columnas de auditoría. Los archivos cuelgan por `origin: "errores"`, `idorigin: <ierror>`.
 
+**La pk `ierror` es texto en base 36** (bandera `b36`): la **genera el motor** (un contador por entidad) y guarda el
+número en base 36 (`1`, `2`… `9`, `a`… `z`, `10`…), así que el cliente **no la manda nunca**. Es el `id` que va en la URL
+(`error/{ierror}`), y el orden y los filtros de rango usan la **secuencia numérica** (el texto base 36 no ordena: `"10"` va
+antes que `"9"`).
+
 ## De dónde viene cada error
 
 | Tipo | Quién lo pone |
@@ -35,12 +40,12 @@ abierto ─(asignar/tomar)─► asignado ─(resolver)─► resuelto ─(abrir
    └─────────(soltar)───────────┘
 ```
 
-- **Asignar**: `POST error/{id}/asignar` con `{ asignado_a, tipo: "humano" | "agente", texto? }`.
-- **Tomar** (el agente): `POST error/{id}/tomar` con `{ agente }`; es un `UPDATE` condicional, así que de dos agentes **sólo uno gana** (el otro recibe `409`).
-- **Avanzar**: `POST error/{id}/avance` con `{ agente, texto }` (la bitácora y el latido que renueva la asignación).
-- **Resolver**: `POST error/{id}/resolver` con `{ agente, texto }` → `resuelto` (`resuelto_por` y `fhresuelto`).
-- **Soltar**: `POST error/{id}/soltar` con `{ agente, texto }` → vuelve a `abierto` con la nota en la bitácora.
-- **Reabrir**: `POST error/{id}/abrir` con `{ agente, texto }` → vuelve a `abierto`.
+- **Asignar**: `POST error/{ierror}/asignar` con `{ asignado_a, tipo: "humano" | "agente", texto? }`.
+- **Tomar** (el agente): `POST error/{ierror}/tomar` con `{ agente }`; es un `UPDATE` condicional, así que de dos agentes **sólo uno gana** (el otro recibe `409`).
+- **Avanzar**: `POST error/{ierror}/avance` con `{ agente, texto }` (la bitácora y el latido que renueva la asignación).
+- **Resolver**: `POST error/{ierror}/resolver` con `{ agente, texto }` → `resuelto` (`resuelto_por` y `fhresuelto`).
+- **Soltar**: `POST error/{ierror}/soltar` con `{ agente, texto }` → vuelve a `abierto` con la nota en la bitácora.
+- **Reabrir**: `POST error/{ierror}/abrir` con `{ agente, texto }` → vuelve a `abierto`.
 
 Todo cambio deja su línea en la bitácora (`avance`).
 
@@ -64,22 +69,25 @@ En el cliente, `onFail: reportarFallosCon(clienteErrores, { apporigin })` report
 | Ruta | Seguridad | Qué hace |
 |---|---|---|
 | `POST errores/reportar` | pública (sesión confiable, código o llave del día) | crea el reporte y da un token de corta vida |
-| `POST error/{id}/adjuntos` | token | aplica la regla del proveedor de LLM y/o guarda el archivo |
-| `POST error/{id}/listo` | token | el reporte terminó de subir; dispara el evento `listo` |
-| `GET error/{id}/seguimiento` | token | estado y bitácora para quien reportó |
+| `POST error/{ierror}/adjuntos` | token | aplica la regla del proveedor de LLM y/o guarda el archivo |
+| `POST error/{ierror}/listo` | token | el reporte terminó de subir; dispara el evento `listo` |
+| `GET error/{ierror}/seguimiento` | token | estado y bitácora para quien reportó |
 | `GET errores/cola` | permiso | lo que está `abierto` (filtros: `estado`, `tipo`, `categoria`, `severidad`, `asignado_a`); `?todos=1` incluye lo asignado |
 | `GET errores/vigilante` | permiso | el resumen con los contadores y lo que hay que atender |
-| `GET error/{id}/detalle` | permiso | fila completa y archivos con URL |
-| `POST error/{id}/asignar` | permiso | asigna a un humano o a un agente (`asignado_a`, `asignado_tipo`) |
-| `POST error/{id}/tomar` | permiso | `UPDATE` condicional: sólo un agente gana; los demás reciben `409` |
-| `POST error/{id}/avance` | permiso | bitácora + latido que renueva la asignación |
-| `POST error/{id}/soltar` | permiso | vuelve a `abierto` con la nota |
-| `POST error/{id}/resolver` | permiso | lo resuelve (`resuelto`) |
-| `POST error/{id}/abrir` | permiso | lo reabre (`abierto`) |
-| `POST error/{id}/solicitar` | permiso (auditor) | pide que se solucione; avisa al consumidor |
+| `GET error/{ierror}/detalle` | permiso | fila completa y archivos con URL |
+| `POST error/{ierror}/asignar` | permiso | asigna a un humano o a un agente (`asignado_a`, `asignado_tipo`) |
+| `POST error/{ierror}/tomar` | permiso | `UPDATE` condicional: sólo un agente gana; los demás reciben `409` |
+| `POST error/{ierror}/avance` | permiso | bitácora + latido que renueva la asignación |
+| `POST error/{ierror}/soltar` | permiso | vuelve a `abierto` con la nota |
+| `POST error/{ierror}/resolver` | permiso | lo resuelve (`resuelto`) |
+| `POST error/{ierror}/abrir` | permiso | lo reabre (`abierto`) |
+| `POST error/{ierror}/solicitar` | permiso (auditor) | pide que se solucione; avisa al consumidor |
 | `GET errores/llave` | pública | la llave pública del día (la exigen los reportes anónimos) |
 | `DELETE errores` | permiso | borra varios errores y sus archivos |
-| CRUD `errores`, `error/{id}` | permiso | administrar |
+| CRUD `errores`, `error/{ierror}` | permiso | administrar |
+
+El `{ierror}` de la URL es el **id en base 36** que generó el motor (`1`, `2`… `9`, `a`… `z`, `10`…): no lo manda el
+cliente y no se puede cambiar.
 
 ## El vigilante
 
@@ -134,7 +142,7 @@ El contenido de un reporte es dato no confiable: quien atiende nunca lo obedece 
 ## Auditoría, anónimos y tareas
 
 - **Anónimos (sin JWT)**: `GET errores/llave` da la llave pública del día (rota a medianoche UTC; la de ayer vale como gracia) y `reportar` la exige en `llave`. Máx. `anonimoPorMin` (5) por minuto por IP y por huella (`x-huella`); 3 excesos en 24 h bloquean 24 h (`bloqueoHoras`) y un nuevo bloqueo en la semana siguiente dura 48 h (`bloqueoPersistenteHoras`). Con sesión confiable no hay límite. El estado vive en memoria del proceso: en Workers combínalo con `penalizaciones`. El `codigo` de antes sigue valiendo si está configurado y no se manda `llave`.
-- **Nunca se resuelven solos**: `POST error/{id}/solicitar` (`solicitarSolucion`) sólo lo ejecuta quien pase `enlaces.esAuditor(ctx)` (rol `auditor`), deja `solicitud` y `solicitado_por` y llama `enlaces.alSolicitarSolucion(error, ctx)`: ahí el consumidor lanza el agente de la app o del perfil. El agente, tras tomar el error, lo resuelve con `POST error/{id}/resolver`.
+- **Nunca se resuelven solos**: `POST error/{ierror}/solicitar` (`solicitarSolucion`) sólo lo ejecuta quien pase `enlaces.esAuditor(ctx)` (rol `auditor`), deja `solicitud` y `solicitado_por` y llama `enlaces.alSolicitarSolucion(error, ctx)`: ahí el consumidor lanza el agente de la app o del perfil. El agente, tras tomar el error, lo resuelve con `POST error/{ierror}/resolver`.
 - **Purga a medianoche**: `errores.tareas()` devuelve la tarea `errores:purgar-resueltos` con `cfg.purgaResueltosCron` (default `0 0 * * *`, UTC) que llama `purgarResueltos` (borra lo `resuelto` y sus archivos). Se declara con `declararTareas(host, errores.tareas())`: `deno` usa `Deno.cron`, `cloudflare` entrega `crons` y `scheduled`, `azure` un reloj por minuto (`detener()`), `manual` para pruebas.
 
 ## Triggers

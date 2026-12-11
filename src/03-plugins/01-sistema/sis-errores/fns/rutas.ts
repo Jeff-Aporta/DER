@@ -34,8 +34,8 @@ import { AMBITO_ERRORES, ASIGNADO_AGENTE, CABECERA_CONTENT_LENGTH, CABECERA_NOMB
 /** La configuración ya validada del plugin. */
 function cfgDe(p: ServerPlugin): ErroresConfig { return p.cfg as ErroresConfig; }
 
-/** El número del error de la ruta (el `ierror` de los params). */
-function ierrorDe(i: ExtraRouteInput): number { return Number(i.params[COL_ERROR]); }
+/** El id del error de la ruta (el `ierror` de los params; en base 36). */
+function ierrorDe(i: ExtraRouteInput): string { return i.params[COL_ERROR] ?? ""; }
 
 /** La fila del error o 404. */
 async function filaDe(p: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte> {
@@ -83,7 +83,7 @@ export async function rutaReportarError(this: ServerPlugin, i: ExtraRouteInput, 
     sello,
   });
   await avisaA(enlaces, r.fila, ctx);
-  const ierror = Number(r.fila.ierror);
+  const ierror = r.fila.ierror;
   const token = await this["firmaToken"](ierror);
   return { ierror, estado: r.fila.estado, token };
 }
@@ -118,7 +118,7 @@ export async function rutaAdjuntarError(this: ServerPlugin, i: ExtraRouteInput, 
   if (!archivos) throw new HttpError(HTTP_NO_DISPONIBLE, "Gestión de archivos no disponible");
   const previos = await archivos["archivosDe"](AMBITO_ERRORES, [ierror]);
   if (previos.length >= cfg.maxAdjuntos) throw new HttpError(HTTP_TAMANO, `Máximo ${cfg.maxAdjuntos} adjuntos por reporte`);
-  const guardado = await archivos["guardar"]({ bytes, nombre, mime, origin: AMBITO_ERRORES, idorigin: String(ierror), apporigin: fila.apporigin, pagina: fila.ruta, ip: fila.iporigin, maxBytes }, { ...ctx, session: fila.propietario_tipo === PROPIETARIO_USUARIO ? ctx.session : null });
+  const guardado = await archivos["guardar"]({ bytes, nombre, mime, origin: AMBITO_ERRORES, idorigin: ierror, apporigin: fila.apporigin, pagina: fila.ruta, ip: fila.iporigin, maxBytes }, { ...ctx, session: fila.propietario_tipo === PROPIETARIO_USUARIO ? ctx.session : null });
   const publico = await archivos["publico"](guardado, ctx);
   return { texto, archivo: publico };
 }
@@ -233,7 +233,7 @@ export async function rutaTomarLoteErrores(this: ServerPlugin, i: ExtraRouteInpu
   const fecha = (campo: string, ms: number) => crud.toDb(campo, new Date(ms));
   const tomados: ErrorReporte[] = [];
   for (const c of candidatos) {
-    const ierror = Number(c.ierror);
+    const ierror = c.ierror;
     const r = await sql`update ${sql.table(crud.table)} set ${col(COL_ESTADO)} = ${ESTADO_ASIGNADO}, ${col(COL_ASIGNADO_A)} = ${agente}, ${col(COL_ASIGNADO_TIPO)} = ${ASIGNADO_AGENTE}, ${col(COL_FASIGNADO)} = ${fecha(COL_FASIGNADO, ahora)}, ${col(COL_FHMOD)} = ${fecha(COL_FHMOD, ahora)} where ${col(COL_ERROR)} = ${ierror} and ${col(COL_ESTADO)} = ${ESTADO_ABIERTO}`.execute(crud.db.kysely);
     if (Number(r.numAffectedRows ?? 0) > 0) tomados.push({ ...c, estado: ESTADO_ASIGNADO, asignado_a: agente, asignado_tipo: ASIGNADO_AGENTE, fasignado: new Date(ahora) });
   }

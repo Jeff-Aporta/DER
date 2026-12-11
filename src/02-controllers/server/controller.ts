@@ -20,7 +20,7 @@ import { type Kysely, type SelectQueryBuilder, sql } from "kysely";
 import { CASTS, HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { BaseController } from "@Jeff-Aporta/DER/src/02-controllers/controller.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
-import { sequenceOf } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
+import { b36Of, sequenceOf } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
 import { type Pojo, resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { expandInclude, isOpsObject, normalizeOrder } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
 import type { Action, CfgAction, ColumnDef, EndpointDef, FieldOps, Include, QuerySpec, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
@@ -29,7 +29,7 @@ import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { type Database, registeredControllers } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import { composeFromSources, entityContractMd, entitySheetPath, vaultHtml } from "@Jeff-Aporta/DER/src/02-controllers/server/doc.ts";
 import { applyCase } from "@Jeff-Aporta/DER/src/02-controllers/server/engines.ts";
-import { avanzarSecuencias, migrarDatos, tablasViejasDe } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
+import { avanzarSecuencias, migrarPkAB36, migrarDatos, tablasViejasDe } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
 import type { z } from "zod";
 import type { BuiltSelect, CfgTableDef, ComputedSql, DeferredInclude, DocSheet, DocViewOptions, Engine, IdentifierCase, OutField, Raw, ResolvedIndex, SelectOptions, ServerControllerConfig, ServerCtx, SyncSchemaOptions, SyncSchemaResult, WritePropagation } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
@@ -97,6 +97,75 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     return sql.ref(`${calificador}.${applyCase(campo, this.identifierCase)}`);
   }
 
+  // ================================================================ pk en base 36 (b36)
+
+  /** La pk en base 36 de la entidad (su campo), o `null` si no la tiene. */
+  b36Field(): string | null {
+    const meta = this.entity.meta;
+    for (const f of meta.pks) if (b36Of(f, meta.column(f))) return f;
+    return null;
+  }
+
+  /**
+   * La columna INTERNA con la secuencia numérica de la pk b36 (`_b36_<campo>`): el id público es el texto en base 36,
+   * pero el orden (y las comparaciones de rango) usan el número, no el texto (`"10"` va después de `"9"`).
+   */
+  b36Col(field: string): string {
+    return applyCase(`_b36_${field}`, this.identifierCase);
+  }
+
+  /** Referencia a la columna de la secuencia numérica de una pk b36 (calificada si se da alias). */
+  b36Ref(alias: string | null, field: string): Raw {
+    const c = this.b36Col(field);
+    return alias ? sql.ref(`${alias}.${c}`) : sql.id(c);
+  }
+
+  /** El número de un id en base 36 (`null` si no lo es). */
+  static b36Number(v: unknown): number | null {
+    if (typeof v === "number") return Number.isFinite(v) ? v : null;
+    const s = String(v ?? "").trim();
+    if (!s || !/^[0-9a-z]+$/i.test(s)) return null;
+    const n = parseInt(s, 36);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  /**
+   * El id de una pk b36: lo genera el motor (su contador por entidad) si el pojo no lo trae; si lo trae, se valida y se
+   * canonicaliza (minúsculas, sin relleno). Devuelve el número (el orden) y el texto (el id público).
+   */
+  async b36Value(field: string, pojo: P, exec: Kysely<any> = this.db.kysely): Promise<{ n: number; id: string }> {
+    const self = pojo as unknown as Record<string, unknown>;
+    const dado = self[field];
+    if (dado != null) {
+      const n = ServerController.b36Number(dado);
+      if (n === null) throw new ValidationError(`"${field}" no es un id en base 36: ${String(dado)}`);
+      const id = n.toString(36);
+      self[field] = id;
+      // la secuencia avanza (sólo hacia adelante): el id siguiente no puede repetir el que se puso a mano
+      await this.engine.setValue(exec, this.sequenceName(field), n);
+      return { n, id };
+    }
+    const n = await this.engine.nextValue(exec, this.sequenceName(field));
+    const id = n.toString(36);
+    self[field] = id;
+    return { n, id };
+  }
+
+  /** Rellena la columna interna de la pk b36 con el NÚMERO de su id (los ids que no son base 36 se quedan sin número). */
+  async #backfillB36(exec: Kysely<any>): Promise<number> {
+    const field = this.b36Field();
+    if (!field) return 0;
+    const { rows } = await sql<{ v: unknown }>`select ${this.col(null, field)} as ${sql.id("v")} from ${sql.table(this.table)}`.execute(exec);
+    let n = 0;
+    for (const r of rows) {
+      const numero = ServerController.b36Number(r.v);
+      if (numero === null) continue;
+      await sql`update ${sql.table(this.table)} set ${sql.id(this.b36Col(field))} = ${numero} where ${this.col(null, field)} = ${r.v}`.execute(exec);
+      n++;
+    }
+    return n;
+  }
+
   /** El texto de una columna con un sufijo, en el dialecto de este motor (`||`, `concat` o `+`). */
   concatTexto(columna: Raw, sufijo: string): Raw {
     if (this.engine.name === "mysql") return sql`concat(${columna}, ${sufijo})`;
@@ -116,6 +185,18 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     if (!c.virtual) return this.col(alias, field);
     const def = this.config.computed?.[field];
     return def === undefined ? null : this.#compileComputed(alias, def);
+  }
+
+  /**
+   * La expresión con la que se ORDENA un campo: en una pk b36, la SECUENCIA NUMÉRICA (el texto base 36 ordena mal:
+   * `"10"` va antes que `"9"`), en el resto, la columna.
+   */
+  orderExpr(alias: string, field: string): Raw {
+    const c = this.entity.meta.columns[field];
+    if (c?.b36) return this.b36Ref(alias, field);
+    const e = this.fieldExpr(alias, field);
+    if (!e) throw new ValidationError(`"${field}" no tiene expresión en el servidor`);
+    return e;
   }
 
   #compileComputed(alias: string, def: ComputedSql): Raw {
@@ -190,8 +271,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     if (conds.length) q = sql`${q} where ${sql.join(conds, sql` and `)}`;
     const order = normalizeOrder(opts.orderBy ?? this.config.defaultOrder);
     const orderSql = (order.length ? order : meta.pks.map((field) => ({ field, dir: "asc" as const }))).map((o) => {
-      const e = this.fieldExpr(A, o.field);
-      if (!e) throw new ValidationError(`"${o.field}" no tiene expresión en el servidor`);
+      const e = this.orderExpr(A, o.field);
       return sql`${e} ${sql.raw(o.dir)}`;
     });
     q = sql`${q} order by ${sql.join(orderSql)}`;
@@ -267,13 +347,21 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
       if (this.isHidden(k)) throw new ValidationError(`"${k}" no es consultable`);
       const e = this.fieldExpr(A, k);
       if (!e) throw new ValidationError(`"${k}" no tiene expresión en el servidor`);
-      parts.push(...this.#fieldConditions(k, e, v));
+      parts.push(...this.#fieldConditions(k, A, e, v));
     }
     return parts.length ? sql.join(parts, sql` and `) : null;
   }
 
-  #fieldConditions(field: string, e: Raw, v: unknown): Raw[] {
+  #fieldConditions(field: string, alias: string, e: Raw, v: unknown): Raw[] {
     const p = (x: unknown) => this.toDb(field, x);
+    // en una pk b36 las comparaciones de RANGO van por la secuencia numérica (el texto base 36 no ordena)
+    const b36 = this.entity.meta.columns[field]?.b36 === true;
+    const rango = b36 ? this.b36Ref(alias, field) : e;
+    const numero = (x: unknown): number => {
+      const n = ServerController.b36Number(x);
+      if (n === null) throw new ValidationError(`"${field}" no es un id en base 36: ${String(x)}`);
+      return n;
+    };
     if (v === null) return [sql`${e} is null`];
     if (Array.isArray(v)) return [v.length ? sql`${e} in (${sql.join(v.map(p))})` : sql`1 = 0`];
     if (!isOpsObject(v)) return [sql`${e} = ${p(v)}`];
@@ -283,14 +371,14 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
       if (x === undefined) continue;
       if (op === "eq") out.push(x === null ? sql`${e} is null` : sql`${e} = ${p(x)}`);
       else if (op === "ne") out.push(x === null ? sql`${e} is not null` : sql`${e} <> ${p(x)}`);
-      else if (op === "gt") out.push(sql`${e} > ${p(x)}`);
-      else if (op === "gte") out.push(sql`${e} >= ${p(x)}`);
-      else if (op === "lt") out.push(sql`${e} < ${p(x)}`);
-      else if (op === "lte") out.push(sql`${e} <= ${p(x)}`);
+      else if (op === "gt") out.push(b36 ? sql`${rango} > ${numero(x)}` : sql`${e} > ${p(x)}`);
+      else if (op === "gte") out.push(b36 ? sql`${rango} >= ${numero(x)}` : sql`${e} >= ${p(x)}`);
+      else if (op === "lt") out.push(b36 ? sql`${rango} < ${numero(x)}` : sql`${e} < ${p(x)}`);
+      else if (op === "lte") out.push(b36 ? sql`${rango} <= ${numero(x)}` : sql`${e} <= ${p(x)}`);
       else if (op === "in") out.push((x as unknown[]).length ? sql`${e} in (${sql.join((x as unknown[]).map(p))})` : sql`1 = 0`);
       else if (op === "nin" && (x as unknown[]).length) out.push(sql`${e} not in (${sql.join((x as unknown[]).map(p))})`);
       else if (op === "nin") continue;
-      else if (op === "between") out.push(sql`${e} between ${p((x as [unknown, unknown])[0])} and ${p((x as [unknown, unknown])[1])}`);
+      else if (op === "between") out.push(b36 ? sql`${rango} between ${numero((x as [unknown, unknown])[0])} and ${numero((x as [unknown, unknown])[1])}` : sql`${e} between ${p((x as [unknown, unknown])[0])} and ${p((x as [unknown, unknown])[1])}`);
       else if (op === "like") out.push(sql`${e} like ${String(x)}`);
       else if (op === "ilike") out.push(this.engine.ilike(e, String(x)));
       else if (op === "contains") out.push(like(`%${escapeLike(x as string)}%`));
@@ -450,11 +538,18 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
   async insertOne(pojo: P, exec: Kysely<any> = this.db.kysely): Promise<P> {
     const meta = this.entity.meta;
     const self = pojo as unknown as Record<string, unknown>;
-    await this.#fillSequences(pojo, exec);
+    const sombras = await this.#fillSequences(pojo, exec);
     const fields = meta.persisted.filter((k) => self[k] !== undefined && !(meta.column(k).autoincrement && self[k] == null));
+    const b36 = this.b36Field();
     const tbl = sql.table(this.table);
-    const cols = sql.join(fields.map((f) => sql.id(this.dbCol(f))));
-    const vals = sql.join(fields.map((f) => this.toDb(f, self[f])));
+    const cols = sql.join([
+      ...fields.map((f) => sql.id(this.dbCol(f))),
+      ...(b36 && sombras.has(b36) ? [sql.id(this.b36Col(b36))] : []),
+    ]);
+    const vals = sql.join([
+      ...fields.map((f) => this.toDb(f, self[f])),
+      ...(b36 && sombras.has(b36) ? [sombras.get(b36)] : []),
+    ]);
     const mode = this.engine.returning;
     if (mode === "returning") {
       const q = fields.length ? sql`insert into ${tbl} (${cols}) values (${vals}) returning ${this.#returning()}` : sql`insert into ${tbl} ${this.engine.defaultValues} returning ${this.#returning()}`;
@@ -807,6 +902,9 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     const exec = opts.exec ?? this.db.kysely;
     // Si esta tabla NACIO de la consolidacion de un plugin (tiquetes -> tks, permissions -> permisos), los datos
     // viejos se copian al esquema nuevo antes de sembrar (y la tabla vieja se borra).
+    // La pk en base 36: si la tabla ya existia con la pk numerica, se migra (sin perdida: `n` -> `n.toString(36)`,
+    // con sus FKs y la secuencia desde el maximo). Es idempotente: si ya esta migrada, no hace nada.
+    if (this.b36Field()) await migrarPkAB36(this, exec);
     const viejas = await tablasViejasDe(this, exec);
     if (viejas.length) {
       await this.seedTable(exec);
@@ -895,12 +993,23 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     return def.pattern ? formatSequence(def.pattern, quemado) : quemado;
   }
 
-  /** Completa las columnas con secuencia que no vienen en el pojo (antes del INSERT). */
-  async #fillSequences(pojo: P, exec: Kysely<any>): Promise<void> {
+  /**
+   * Completa las columnas con secuencia que no vienen en el pojo (antes del INSERT) y devuelve el NÚMERO de la
+   * secuencia de las pks b36 (para la columna interna que ordena por la secuencia, no por el texto).
+   */
+  async #fillSequences(pojo: P, exec: Kysely<any>): Promise<Map<string, number>> {
     const self = pojo as unknown as Record<string, unknown>;
+    const sombras = new Map<string, number>();
     for (const f of this.entity.meta.persisted) {
-      if (this.entity.meta.column(f).sequence !== undefined && self[f] == null) self[f] = await this.nextSequence(f, pojo, exec);
+      const c = this.entity.meta.column(f);
+      if (c.b36) {
+        const v = await this.b36Value(f, pojo, exec);
+        sombras.set(f, v.n);
+        continue;
+      }
+      if (c.sequence !== undefined && self[f] == null) self[f] = await this.nextSequence(f, pojo, exec);
     }
+    return sombras;
   }
 
   // ================================================================ índices
@@ -1012,7 +1121,9 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     }
     const existing = new Set(current.columns.map((c) => c.name));
     result.added = [...expected.keys()].filter((c) => !existing.has(c));
-    result.dropped = opts.keepExtra === false ? [...existing].filter((c) => !expected.has(c)) : [];
+    const b36 = this.b36Field();
+    const interna = b36 ? this.b36Col(b36) : "";
+    result.dropped = opts.keepExtra === false ? [...existing].filter((c) => !expected.has(c) && c !== interna) : [];
     const pkFaltante = meta.pks.map((k) => this.dbCol(k)).find((c) => result.added.includes(c));
     if (pkFaltante) throw new Error(`syncSchema: la pk "${pkFaltante}" no existe en la tabla; recréela (no se migra la pk)`);
     if (opts.dryRun) return result;
@@ -1020,6 +1131,11 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
       for (const col of result.added) {
         const c = meta.column(expected.get(col) ?? col);
         await tx.schema.alterTable(this.table).addColumn(col, sql.raw(this.engine.columnType(c)), (cb) => (c.default === undefined ? cb : cb.defaultTo(this.#defaultTo(c) as never))).execute();
+      }
+      // la columna interna de la pk b36 (la secuencia numérica): si falta, se agrega y se rellena
+      if (b36 && !existing.has(interna)) {
+        await tx.schema.alterTable(this.table).addColumn(interna, sql.raw(this.engine.columnType({ type: "bigint" })), (cb) => cb).execute();
+        await this.#backfillB36(tx);
       }
       if (opts.migrate) {
         const { rows } = await sql<Record<string, unknown>>`select * from ${sql.table(this.table)}`.execute(tx);
@@ -1063,6 +1179,8 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
         });
       }
       if (!single) b = b.addPrimaryKeyConstraint(`${this.table}_pk`, pks.map((k) => this.dbCol(k)) as never);
+      const b36 = this.b36Field();
+      if (b36) b = b.addColumn(this.b36Col(b36), sql.raw(this.engine.columnType({ type: "bigint" })), (cb) => cb);
       await b.execute();
     }
     await this.ensureSequences(exec);

@@ -41,7 +41,8 @@ Deno.test("multi-db: seed propagado crea cada tabla en SU base y motor", async (
     await lite.seed(); // pedidos → lineas → producto (PG) → categoria (SQLite)
     const liteTables = (await sql<{ name: string }>`select name from sqlite_master where type = 'table' order by name`
       .execute(lite.kysely)).rows.map((r) => r.name).filter((n) => !n.startsWith("sqlite_"));
-    assertEquals(liteTables, ["categorias", "pedido_lineas", "pedidos"]);
+    // la pk b36 de `pedidos` usa su secuencia: la tabla `_sequences` también está
+    assertEquals(liteTables, ["_sequences", "categorias", "pedido_lineas", "pedidos"]);
     const pgTables = (await sql<{ tablename: string }>`select tablename from pg_tables where schemaname = 'public'`
       .execute(pg.kysely)).rows.map((r) => r.tablename);
     assertEquals(pgTables, ["productos"]);

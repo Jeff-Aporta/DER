@@ -43,7 +43,7 @@ Deno.test("sqlite http: seed, autoincrement, relación y transacción real con r
   await productos.seed();
   const cat = await categorias.post(categorias.pojo({ nombre: "Bebidas" }));
   const cafe = await productos.post(productos.pojo({ nombre: "Café", precio: 3.5, stock: 10, icategoria: cat.icategoria }));
-  assert(typeof cafe.iproducto === "number" && cafe.iproducto > 0, "autoincrement");
+  assert(typeof cafe.iproducto === "string" && cafe.iproducto.length > 0, "id en base 36");
   const filas = await productos.query({ include: { categoria: true }, where: { nombre: { contains: "caf" } } });
   assertEquals(filas[0]?.categoria?.nombre, "Bebidas");
   await db.transaction(async (tx) => {

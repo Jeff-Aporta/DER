@@ -63,8 +63,12 @@ export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
   la constante `MCP_<PLUGIN>` en su `schemas.ts`), mínima pero personalizada por plugin; el consumidor lo apaga con
   `mcp: false` en `cfg.plugins`. Ver skill `mcp.md`.
 - Lo transversal de la entidad va a la `Entity`; lo demás (`hidden`, `actions`, `expose`, `sse`, handlers) a la config del `ServerController`.
-- **Las banderas** (`exposed`, `administrable`, `security`, `pks`, `pk`, `unique`, `autoincrement`, `virtual`, `listar`, `nonNullable`, `cors`, `exposeErrors`, `mayus`, `sse`) son constantes `true` (y `autoIndexes`, `itemHooksOnLists`, constantes `false` que apagan su defecto) de
+- **Las banderas** (`exposed`, `administrable`, `security`, `pks`, `pk`, `unique`, `autoincrement`, `b36`, `virtual`, `listar`, `nonNullable`, `cors`, `exposeErrors`, `mayus`, `sse`) son constantes `true` (y `autoIndexes`, `itemHooksOnLists`, constantes `false` que apagan su defecto) de
   `src/00-common/banderas.ts`, importadas por su nombre y usadas con la propiedad abreviada (`{ type: "string", pk, listar }`).
+- **La pk de una entidad expuesta es `b36`** (texto base 36 que genera el motor) cuando la genera el motor: es el
+  defecto para los ids que viajan por una URL (rutas con `:id`, enlaces, QR, cuturl, compartir, deep links). Las pks de
+  texto que pone la entidad (el slug de la app, el id del usuario, la clave del rol) NO se tocan; las numéricas que
+  nunca salen (tablas puente, logs, contadores) pueden quedarse en `autoincrement`. Lo vigila el detector `pk-b36`.
 - **El listado lo marca cada columna** con `listar` (no hay `listColumns`): el orden es el de declaración de las columnas
   marcadas; con `orden` (posición en la lista, desde 1) una columna se mueve de sitio. Sin ninguna columna marcada se
   listan todas las persistidas.

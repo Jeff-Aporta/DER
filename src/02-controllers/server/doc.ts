@@ -76,6 +76,7 @@ const cell = (v: unknown): string => String(v ?? "").replace(/\|/g, "\\|").repla
 function columnNotes(c: ColumnDef): string {
   const notes: string[] = [];
   if (c.autoincrement) notes.push("autoincrement");
+  if (c.b36) notes.push("id en base 36 (lo pone el motor)");
   if (c.unique) notes.push("unique");
   if (c.virtual) notes.push("virtual (calculada en el server)");
   if (c.length) notes.push(`máx ${c.length}`);

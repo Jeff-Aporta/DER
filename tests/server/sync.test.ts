@@ -17,10 +17,11 @@ for (const [name, make] of ENGINES) {
   Deno.test(`[${name}] syncSchema: agrega, conserva, migra con la fila anterior y por defecto no elimina lo que sobra`, async () => {
     const db = make();
     try {
-      // tabla "vieja": tiene `viejo` (ya no está en el POJO) y le faltan varias columnas del POJO
-      await sql`create table productos (iproducto integer primary key, nombre text not null, precio numeric not null, viejo text)`
+      // tabla "vieja": tiene `viejo` (ya no está en el POJO) y le faltan varias columnas del POJO.
+      // La pk ya es de texto en base 36 (con su columna interna de la secuencia, que es lo que ordena).
+      await sql`create table productos (iproducto text primary key, _b36_iproducto bigint, nombre text not null, precio numeric not null, viejo text)`
         .execute(db.kysely);
-      await sql`insert into productos (iproducto, nombre, precio, viejo) values (1, 'Café', 3.5, 'CO'), (2, 'Té', 2, null)`
+      await sql`insert into productos (iproducto, _b36_iproducto, nombre, precio, viejo) values ('1', 1, 'Café', 3.5, 'CO'), ('2', 2, 'Té', 2, null)`
         .execute(db.kysely);
       const productos = new ServerController(ProductoEntity, { db, table: "productos" });
 
@@ -74,8 +75,8 @@ for (const [name, make] of ENGINES) {
   Deno.test(`[${name}] seed: una tabla de una version anterior recibe las columnas nuevas antes de crear indices`, async () => {
     const db = make();
     try {
-      await sql`create table productos_viejos (iproducto integer primary key, nombre text not null, precio numeric not null)`.execute(db.kysely);
-      await sql`insert into productos_viejos (iproducto, nombre, precio) values (1, 'Café', 3.5)`.execute(db.kysely);
+      await sql`create table productos_viejos (iproducto text primary key, _b36_iproducto bigint, nombre text not null, precio numeric not null)`.execute(db.kysely);
+      await sql`insert into productos_viejos (iproducto, _b36_iproducto, nombre, precio) values ('1', 1, 'Café', 3.5)`.execute(db.kysely);
       const productos = new ServerController(ProductoEntity, { db, table: "productos_viejos", indexes: [{ columns: ["icategoria", "nombre"] }] } as never);
       await productos.seed({ propagate: false }); // antes: "no such column: icategoria" al crear el indice
       const cafe = (await productos.get({ iproducto: 1 }, { include: {} }))!;

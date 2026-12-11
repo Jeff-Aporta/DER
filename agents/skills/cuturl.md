@@ -78,6 +78,33 @@ El plugin expone MCP (`cfg.plugins: { cuturl: true }`): con los procedimientos `
 | `POST urls/anular` | anula todos los de un origen menos el vigente |
 | `GET urls?origin=&idorigin=&iempresa=&tipo=` | los enlaces del consumidor |
 
+## Las rutas: los comodines `@ # $ %`
+
+El JSON transversal escribe sus rutas con COMODINES (la gramática completa, con la tabla, en
+[[transversales/der/agents/skills/plugins|plugins.md]]):
+
+```ts
+export const cuturlPlugin: PluginDef = {
+  name: "cuturl",
+  singular: "cuturl",
+  plural: "cuturls",
+  // %url -> url/{codigo} (el enlace corto, con su codigo)
+  alias: { url: "url/{codigo}" },
+  entities: { urls: { name: "@name.urlcorta", singular: "@singular", plural: "@plural", ... } },
+  irregularPaths: {
+    crear:        { method: "POST", path: "url" },            // -> url
+    resolver:     { method: "GET",  path: "%url" },            // -> url/{codigo}
+    anular:       { method: "POST", path: "%url/anular" },     // -> url/{codigo}/anular
+    listar:       { method: "GET",  path: "urls" },            // -> urls
+    anularVarios: { method: "POST", path: "$listar/anular" },  // -> urls/anular
+  },
+};
+```
+
+- `%url` es el ALIAS del fragmento con parámetro (`url/{codigo}`); `$listar` repite la URL que define `listar` (`urls`).
+- Un comodín NO cambia la URL servida: sólo la compacta. **TODOS SON OPCIONALES**: un `path: "urls/anular"` literal
+  sigue siendo válido y sirve lo mismo.
+
 ## Errores comunes
 
 - 410 al abrir el enlace: está anulado (otro enlace del mismo pago lo sustituyó), ya se usó (era de un solo uso) o

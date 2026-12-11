@@ -6,6 +6,8 @@
  * - El tipo: `familia.clase`; el filtro acepta el tipo exacto o el prefijo de familia (`usr` trae `usr.preferencia`…).
  * - El alcance: aísla por dimensión (lo del usuario o lo compartido, lo de la empresa, lo de la app).
  * - Indexar: idempotente por (tipo, clave): volver a indexar lo ACTUALIZA.
+ * - El id: lo genera el motor y es su número en BASE 36 (`1`, `2`… `z`, `10`…); es el que viaja por la URL
+ *   (`DELETE rag/documento/{id}`) y el que indexa el motor de embeddings (texto).
  * - Buscar: primero lo que contiene la consulta y después lo que se parece (si el consumidor inyectó el motor).
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
@@ -15,7 +17,8 @@
 import type { z } from "zod";
 import { NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import { type BusquedaRag, type ControladorRag, type DocumentoRag, type IndexadoRag, type ResultadoRag, type ServicioEmbeddings, ENTIDAD_RAG, ZBuscarRag, ZIndexarRag, ZListarRag } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
+import type { BusquedaRag, ControladorRag, DocumentoRag, IndexadoRag, ResultadoRag, ServicioEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
+import { ENTIDAD_RAG, RE_ID_RAG, ZBuscarRag, ZIndexarRag, ZListarRag } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
 
 /**
  * El prefijo de familia de un tipo (`usr.preferencia` → `usr`); null si el tipo no trae familia.
@@ -87,6 +90,16 @@ function validado<T>(zod: z.ZodType<T>, v: unknown): T {
   const r = zod.safeParse(v);
   if (!r.success) throw new ValidationError(zodMessage(r.error));
   return r.data;
+}
+
+/**
+ * El id de un documento tal como lo genera el motor: su número en BASE 36 (`1`, `2`… `z`, `10`…), en minúsculas.
+ * Lo que no tiene ese formato no es un id (400).
+ */
+export function idDeRag(valor: string): string {
+  const id = String(valor).trim().toLowerCase();
+  if (!RE_ID_RAG.test(id)) throw new ValidationError("El id del documento no es valido");
+  return id;
 }
 
 /** Indexa un documento (o lo actualiza si ya hay uno con el mismo tipo y clave). */
@@ -162,14 +175,13 @@ export async function listar(ctrl: ControladorRag, iempresa: string | null, filt
 
 /** Olvida un documento (y lo saca del motor de embeddings). */
 export async function olvidar(ctrl: ControladorRag, motor: ServicioEmbeddings | null, iempresa: string | null, id: string): Promise<{ id: string; olvidado: boolean }> {
-  const numero = Number(id);
-  if (!Number.isInteger(numero)) throw new ValidationError("El id del documento no es valido");
-  const guardado = await ctrl.get({ idrag: numero });
+  const clave = idDeRag(id);
+  const guardado = await ctrl.get({ idrag: clave });
   if (!guardado) throw new NotFoundError("No existe ese documento");
-  const visible = junta(filtroAlcance(null, iempresa, null), { idrag: numero });
+  const visible = junta(filtroAlcance(null, iempresa, null), { idrag: clave });
   const alcance = await ctrl.query({ where: visible, pageSize: 1 });
   if (!alcance.length) throw new NotFoundError("No existe ese documento");
-  await ctrl.delete({ idrag: numero });
-  if (motor?.olvidar) await motor.olvidar(ENTIDAD_RAG, [numero]);
-  return { id: String(guardado["idrag"] ?? id), olvidado: true };
+  await ctrl.delete({ idrag: clave });
+  if (motor?.olvidar) await motor.olvidar(ENTIDAD_RAG, [clave]);
+  return { id: String(guardado["idrag"] ?? clave), olvidado: true };
 }

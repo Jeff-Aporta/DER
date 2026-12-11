@@ -34,6 +34,13 @@ export const pk = true;
 export const unique = true;
 /** La pk la genera el motor (identity/autoIncrement): sólo en pks enteras. */
 export const autoincrement = true;
+/**
+ * La pk es un id EN BASE 36 (texto): el motor infiere la secuencia (un contador entero por entidad) y guarda el
+ * número convertido (`n.toString(36)`: `1`, `2`… `z`, `10`…). Es el ESTÁNDAR para los ids que viajan por una URL
+ * (REST con `:id`, enlaces, QR, cuturl, compartir, deep links): compacto y con ordenación por la secuencia numérica.
+ * Sólo puede marcar la pk (de una sola columna) y es incompatible con `autoincrement` y con `sequence`.
+ */
+export const b36 = true;
 /** La columna no se persiste: la calcula el server (`computed`). */
 export const virtual = true;
 /** La columna se llena al insertar (secuencia). */

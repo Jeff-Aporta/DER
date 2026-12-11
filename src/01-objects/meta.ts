@@ -17,6 +17,7 @@ const metaCache = new WeakMap<Schema, SchemaMeta>();
 
 /** Definición normalizada de la secuencia de una columna (`null` si no tiene): base 2..36 (default 10) y `as` resuelto según el tipo. */
 export function sequenceOf(name: string, c: ColumnDef): (SequenceDef & { base: number; as: "number" | "string" }) | null {
+  if (c.b36) return { base: 36, as: "string" };
   if (c.sequence === undefined) return null;
   const def = c.sequence === true ? {} : c.sequence;
   const base = def.base ?? 10;
@@ -26,6 +27,23 @@ export function sequenceOf(name: string, c: ColumnDef): (SequenceDef & { base: n
   if (as === "string" && !TEXT.has(c.type)) throw new Error(`"${name}": una secuencia en texto exige una columna string/text`);
   if (base !== 10 && as !== "string") throw new Error(`"${name}": una secuencia en base ${base} debe quemarse como texto (as: "string" en columna string)`);
   return { ...def, base, as };
+}
+
+/**
+ * Definición normalizada de una pk `b36` (`null` si la columna no la es): texto en base 36 con la secuencia del motor.
+ * La columna es de texto, la marca sola (ni `autoincrement` ni `sequence`) y sólo puede ser la pk.
+ */
+export function b36Of(name: string, c: ColumnDef): { base: 36 } | null {
+  if (!c.b36) return null;
+  if (c.sequence !== undefined) throw new Error(`"${name}": b36 y sequence son incompatibles (b36 ya lleva su secuencia)`);
+  if (c.autoincrement) throw new Error(`"${name}": b36 y autoincrement son incompatibles (b36 genera el id en texto)`);
+  if (!TEXT.has(c.type)) throw new Error(`"${name}": b36 exige una columna de texto (string/text)`);
+  return { base: 36 };
+}
+
+/** ¿La columna es una pk en base 36? */
+export function isB36(c: ColumnDef): boolean {
+  return c.b36 === true;
 }
 
 /**
@@ -61,6 +79,13 @@ export function schemaMeta(schema: Schema): SchemaMeta {
     if (!columns[pk]) throw new Error(`La pk "${pk}" no es una columna`);
     if (columns[pk].virtual) throw new Error(`La pk "${pk}" no puede ser virtual`);
   }
+  const b36s = Object.entries(columns).filter(([, c]) => c.b36);
+  for (const [name, c] of b36s) {
+    b36Of(name, c);
+    if (!pks.includes(name)) throw new Error(`"${name}": sólo la pk puede ser b36`);
+  }
+  if (b36s.length > 1) throw new Error("Sólo una columna por entidad puede ser b36");
+  if (b36s.length === 1 && pks.length > 1) throw new Error("b36 exige una pk de una sola columna");
   const column = (n: string): ColumnDef => {
     const c = Object.hasOwn(columns, n) ? columns[n] : undefined;
     if (!c) throw new Error(`"${n}" no es una columna`);
@@ -76,8 +101,8 @@ export function schemaMeta(schema: Schema): SchemaMeta {
   return m;
 }
 
-/** Columna obligatoria al insertar: no nullable (o `requerido`, que el schema traduce a `nullable: false`), sin default, sin `sequence` (la genera el motor), sin `autoincrement` y sin `virtual`. */
+/** Columna obligatoria al insertar: no nullable (o `requerido`, que el schema traduce a `nullable: false`), sin default, sin `sequence` (la genera el motor), sin `autoincrement`, sin `b36` (la genera el motor) y sin `virtual`. */
 export function isRequiredOnInsert(c: ColumnDef, isPk: boolean): boolean {
-  if (c.virtual || c.autoincrement || c.sequence || c.default !== undefined) return false;
+  if (c.virtual || c.autoincrement || c.b36 || c.sequence || c.default !== undefined) return false;
   return isPk || c.nullable === false;
 }

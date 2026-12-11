@@ -25,7 +25,8 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "
 import { ragPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
 import { buscar, indexar, listar, olvidar } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/fns/rag.ts";
 import { cfg, controladorDe, empresaDe, motorDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/fns/servidor.ts";
-import { type BusquedaRag, type DocumentoRag, type IndexadoRag, ZRagConfig, MCP_RAG } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
+import type { BusquedaRag, DocumentoRag, IndexadoRag } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
+import { ZRagConfig, MCP_RAG } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
 

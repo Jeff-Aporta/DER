@@ -40,13 +40,13 @@ async function montar(opciones: { confiable?: boolean } = {}) {
   servicios.limpiar();
   const db = sqliteDatabase();
   const { almacen, objetos } = almacenMemoria();
-  const avisos: number[] = [];
+  const avisos: string[] = [];
   const auth = createServer(identityServer, { db, cfg: identityCfg() });
   const multas = createServer(penalizacionesServer, { db, cfg: {} });
   const archivos = createServer(archivosServer, { db, cfg: { secret: SECRET }, services: { almacen } });
   const llm = proveedorLlm({ acciones: { transcribir: () => Promise.resolve("dice que no guarda") }, reglas: [{ mime: "audio/*", accion: "transcribir", conservar: false }, { mime: "image/*", conservar: true }] });
   const enlaces = {
-    alReportar: (e: { ierror: number }) => void avisos.push(Number(e.ierror)),
+    alReportar: (e: { ierror: string }) => void avisos.push(e.ierror),
     ...(opciones.confiable === false ? { reportanteConfiable: () => false } : {}),
   };
   const errores = createServer(erroresServer, { db, cfg: { secret: SECRET, codigo: CODIGO }, services: { archivos, penalizaciones: multas, llm, enlaces, ipDe: (r: Request) => r.headers.get("x-ip-prueba") } });
@@ -147,7 +147,7 @@ Deno.test("errores: el audio se transcribe y no se guarda; la imagen se guarda; 
     assertEquals(avisos, [ierror]);
 
     const cola = await atiende["colaErrores"]();
-    assertEquals(cola.map((e: { ierror: number }) => e.ierror), [ierror]);
+    assertEquals(cola.map((e: { ierror: string }) => e.ierror), [ierror]);
     assertEquals("html" in cola[0], false);
     const detalle = await atiende["detalleError"](ierror);
     assertEquals([detalle.html, detalle.apporigin, detalle.iporigin, detalle.propietario_tipo, detalle.propietario], ["<p>hola</p>", "demo", "4.4.4.4", "pagina", "/crm"]);

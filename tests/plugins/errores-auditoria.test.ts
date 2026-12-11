@@ -17,9 +17,9 @@ async function montar() {
   registry.secure(null);
   servicios.limpiar();
   const db = sqliteDatabase();
-  const solicitudes: number[] = [];
+  const solicitudes: string[] = [];
   const auth = createServer(identityServer, { db, cfg: identityCfg() });
-  const errores = createServer(erroresServer, { db, cfg: { secret: SECRET }, services: { enlaces: { esAuditor: (ctx: { session?: { id?: string } | null }) => ctx.session?.id === "aud", alSolicitarSolucion: (e: { ierror: number }) => void solicitudes.push(Number(e.ierror)) }, ipDe: (r: Request) => r.headers.get("x-ip-prueba") } });
+  const errores = createServer(erroresServer, { db, cfg: { secret: SECRET }, services: { enlaces: { esAuditor: (ctx: { session?: { id?: string } | null }) => ctx.session?.id === "aud", alSolicitarSolucion: (e: { ierror: string }) => void solicitudes.push(e.ierror) }, ipDe: (r: Request) => r.headers.get("x-ip-prueba") } });
   const router = createRouter([], { basePath: "/api", plugins: [auth, errores] });
   await router.seed();
   const usuarios = auth.controllers["usuarios"]!;
@@ -92,8 +92,8 @@ Deno.test("errores: solicitar solución es solo del auditor, nada se resuelve so
   try {
     const admin = await login("admin", "admin-12345");
     const aud = await login("aud", "auditor-clave-1");
-    const id = ((await call(router, "POST", "errores/reportar", { token: admin, body: { descripcion: "se cae" } })).data as { ierror: number }).ierror;
-    const otro = ((await call(router, "POST", "errores/reportar", { token: admin, body: { descripcion: "otro" } })).data as { ierror: number }).ierror;
+    const id = ((await call(router, "POST", "errores/reportar", { token: admin, body: { descripcion: "se cae" } })).data as { ierror: string }).ierror;
+    const otro = ((await call(router, "POST", "errores/reportar", { token: admin, body: { descripcion: "otro" } })).data as { ierror: string }).ierror;
     assertEquals((await call(router, "POST", `error/${id}/solicitar`, { token: admin })).status, 403, "admin no es auditor");
     const ok = await call(router, "POST", `error/${id}/solicitar`, { token: aud });
     assertEquals(ok.status, 200, JSON.stringify(ok.data));

@@ -28,7 +28,7 @@ Deno.test("diagram: ER cubre todas las entidades y marca PK/FK", () => {
   assertEquals(pk?.key, "PK");
   const fk = producto.attributes.find((a) => a.name === "icategoria");
   assertEquals(fk?.key, "FK");
-  assertEquals(fk?.type, "int");
+  assertEquals(fk?.type, "varchar");
 });
 
 Deno.test("diagram: cardinalidades one→1 y many→N", () => {

@@ -62,6 +62,27 @@ Si el consumidor da el servicio `guardar`, el audio queda guardado con su caduci
 - `GET /api/voz/voces` — las voces que el motor tiene (para el selector del panel).
 - `POST /api/voz/sintetizar` — sintetiza; devuelve el audio binario (no JSON).
 
+## Las rutas: los comodines `@ # $ %`
+
+Las rutas de la voz cuelgan del espacio de nombres del plugin (`voz`), no de su entidad (`voz_app`, que vive en
+`voz/apps`): se citan con `@plural/…` y las que sirven la misma URL se reutilizan con `$<clave>`.
+
+```ts
+// src/03-plugins/01-sistema/sis-voz/index.ts
+config:       { method: "GET",  path: "@plural/config" },      // = voz/config
+guardarConfig:{ method: "POST", path: "$config" },             // = voz/config (la misma URL)
+voces:        { method: "GET",  path: "@plural/voces" },       // = voz/voces
+sintetizar:   { method: "POST", path: "@plural/sintetizar" },  // = voz/sintetizar
+```
+
+- **Los comodines NO cambian la URL servida**: `@plural/config` se sigue sirviendo en `voz/config`; son sólo la forma
+  compacta de escribir el prefijo repetido.
+- **Son HERMÉTICOS**: `@plural` vale sólo dentro de este plugin, y el motor **FALLA al cargar** si un comodín no
+  existe, si una entidad se cita sin selector (`@voz_app` a secas), si una clave se repite en un espacio o si hay un
+  **ciclo** (`$a` → `$b` → `$a`).
+- **Los comodines son OPCIONALES**: un `path` literal y extenso (`voz/config`) sigue siendo válido y sirve lo mismo.
+- La gramática completa está en la skill `plugins.md` y en la spec `50-plugins.md` (W-PLG-148).
+
 ## Cuando usarla
 
 - Una app necesita **hablar**: notas de voz o audios con una voz configurable por app (`sis_voz_app`).

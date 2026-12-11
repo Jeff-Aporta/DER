@@ -67,6 +67,11 @@ Deno.serve({ hostname: "127.0.0.1", port: 8098 }, sqliteHttpHost({ dir: "/var/li
 
 - `db.seed()` / `router.seed()`: `CREATE TABLE IF NOT EXISTS` + secuencias + índices + tabla de cfg, en cascada por la propagación (cada controller en su base).
 - `ctrl.syncSchema({ dryRun })` planea; sin `dryRun` agrega columnas y migra filas con `migrate(anterior)`. Por DEFECTO conserva las columnas que el POJO ya no tiene: sólo `keepExtra: false` las elimina.
+- **Pk en base 36 (`b36`)**: la pk de una entidad cuyo id viaja por una URL es texto base 36 y lo genera el motor (un
+  contador por entidad): `iddoc: { type: "string", pk, b36, length: 40 }` → `"1"`, `"2"`… `"9"`, `"a"`… `"z"`, `"10"`.
+  El índice lo infiere el motor; el orden y los filtros de rango usan la secuencia NUMÉRICA (columna interna
+  `_b36_<campo>`), no el texto. `migrarPkAB36(ctrl)` migra una pk numérica a base 36 sin pérdida (`n` → `n.toString(36)`),
+  migra las FKs que la apuntan y deja la secuencia desde el máximo (idempotente).
 
 ## Propagación y multi-db
 
