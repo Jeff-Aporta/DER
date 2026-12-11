@@ -68,6 +68,37 @@ await cliente.controllers.archivos.query({ where: { origin: "errores", idorigin:
 
 La `ruta` de una carpeta la deriva el server del padre; `(ipadre, nombre)` es único.
 
+## Las rutas: los comodines `@ # $ %`
+
+El JSON transversal escribe sus rutas con COMODINES (la gramática completa, con la tabla, en
+[[transversales/der/agents/skills/plugins|plugins.md]]):
+
+```ts
+export const archivosPlugin: PluginDef = {
+  name: ESPACIO_ARCHIVOS,   // "archivos"
+  singular: ESPACIO_ARCHIVOS,
+  plural: ESPACIO_ARCHIVOS,
+  entities: {
+    carpetas: { name: "@name.carpeta", singular: "@singular/carpeta", plural: "@plural/carpetas", ... },
+    archivos: {
+      name: "@name.archivo", singular: "archivo", plural: "@plural",
+      paths: {
+        subirArchivo:     { method: "POST", path: "subir", prefix: "plural" },               // -> archivos/subir
+        urlArchivo:       { method: "GET",  path: "url", prefix: "singular", pks },           // -> archivo/{iarchivo}/url
+        descargarArchivo: { method: "GET",  path: "descarga", prefix: "plural" },            // -> archivos/descarga
+        moverArchivo:     { method: "POST", path: "mover", prefix: "singular", pks },         // -> archivo/{iarchivo}/mover
+        arbolArchivos:    { method: "GET",  path: "arbol", prefix: "plural" },               // -> archivos/arbol
+      },
+    },
+  },
+};
+```
+
+- `@name`/`@singular`/`@plural` son el espacio de nombres del plugin; `@<clave>#plural` (o `#singular`) el de una entidad.
+- El `prefix` de un path de ENTIDAD (`plural`/`singular`) cuelga del plural/singular de la entidad: el `path` es el sufijo.
+- Un comodín NO cambia la URL servida: sólo la compacta. **TODOS SON OPCIONALES**: un `path: "archivos/subir"` literal
+  sigue siendo válido y sirve lo mismo.
+
 ## Reglas
 
 - Sin transacciones en algunos motores: primero el objeto y luego la fila; si la fila falla, se borra el objeto.

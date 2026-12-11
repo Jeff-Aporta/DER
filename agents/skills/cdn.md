@@ -55,6 +55,26 @@ const url = cdn.url("iswc-diagrams", "index.ts");  // la URL pública
 |---|---|
 | `GET cdn/{prefijo}/{*ruta}` | sirve el archivo (con su MIME, su ETag y su caché) |
 
+## Las rutas: los comodines `@ # $ %`
+
+El JSON transversal escribe su ruta con COMODINES (la gramática completa, con la tabla, en
+[[transversales/der/agents/skills/plugins|plugins.md]]):
+
+```ts
+export const cdnPlugin: PluginDef = {
+  name: ESPACIO_CDN,        // "cdn"
+  singular: ESPACIO_CDN,
+  plural: ESPACIO_CDN,
+  irregularPaths: {
+    archivo: { method: "GET", path: "@plural/{prefijo}/{*ruta}" },  // -> cdn/{prefijo}/{*ruta}
+  },
+};
+```
+
+- `@plural` es el espacio de nombres del plugin (`ESPACIO_CDN`): la URL se escribe una vez y el prefijo no se repite a mano.
+- Un comodín NO cambia la URL servida: sólo la compacta. **TODOS SON OPCIONALES**: un `path: "cdn/{prefijo}/{*ruta}"`
+  literal sigue siendo válido y sirve lo mismo.
+
 ## Errores comunes
 
 - 404 con el prefijo bien escrito: la carpeta no está en `cfg.carpetas` (o el prefijo no es el que creías).

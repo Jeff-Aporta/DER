@@ -10,6 +10,9 @@ import { z } from "zod";
 import type { BaseCtx, ConMimeArchivo, ConNombre, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 
+/** El espacio de nombres del plugin (lo que se sirve por URL: `/archivos/…`). */
+export const ESPACIO_ARCHIVOS = "archivos";
+
 /** Extensiones ejecutables que nunca se aceptan. */
 export const EXTENSIONES_BLOQUEADAS = ["exe", "msi", "msp", "bat", "cmd", "com", "scr", "pif", "cpl", "vbs", "vbe", "js", "jse", "wsf", "wsh", "ps1", "psm1", "jar", "app", "dmg", "pkg", "deb", "rpm", "apk", "sh", "lnk", "reg", "hta", "dll", "sys", "gadget", "msc"] as const;
 

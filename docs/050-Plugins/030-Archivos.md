@@ -35,6 +35,11 @@ numérica** (el texto base 36 no ordena: `"10"` va antes que `"9"`). Las FKs sig
 
 La clave queda `<prefijo>/<año>/<mes>/<uuid>-<nombre seguro>`.
 
+Las rutas del plugin se escriben en el JSON transversal con los **comodines** de la gramática (`@ # $ %`): el espacio de
+nombres del plugin (`@name`, `@singular`, `@plural`) y el de cada entidad (`@<clave>#plural`). Un comodín NO cambia la
+URL servida: sólo la compacta, y **todos son opcionales**. La gramática completa está en
+[[transversales/der/agents/skills/plugins|plugins.md]].
+
 ## Descarga
 
 `publico(fila, ctx)` da una URL `archivos/descarga?clave=&exp=&sig=` firmada con HMAC-SHA256 y `ttlSeg` de vida (900 por defecto). Es pública para que sirva en `<img>` y `<audio>`, que no mandan `Authorization`.
