@@ -31,8 +31,8 @@ export const ragPlugin: PluginDef = {
   name: "rag",
   singular: "rag",
   plural: "rag",
-  // @documento -> rag/documento (el documento, en singular)
-  alias: { documento: "@singular/documento" },
+  // %documento -> rag/documento (el documento, en singular)
+  alias: { documento: "@documentos#singular" },
   entities: {
     documentos: {
       name: "@name.documento",
@@ -58,7 +58,7 @@ export const ragPlugin: PluginDef = {
   irregularPaths: {
     indexar: {
       method: "POST",
-      path: "@documento",
+      path: "%documento",
       security: "protected",
       zod: ZIndexarRag,
       returns: "json",
@@ -71,7 +71,7 @@ export const ragPlugin: PluginDef = {
     },
     buscar: {
       method: "POST",
-      path: "rag/buscar",
+      path: "@plural/buscar",
       security: "protected",
       zod: ZBuscarRag,
       returns: "json",
@@ -84,7 +84,7 @@ export const ragPlugin: PluginDef = {
     },
     listar: {
       method: "GET",
-      path: "rag/documentos",
+      path: "@documentos#plural",
       security: "protected",
       returns: "json",
       ops: {
@@ -96,7 +96,7 @@ export const ragPlugin: PluginDef = {
     },
     olvidar: {
       method: "DELETE",
-      path: "@documento/{id}",
+      path: "%documento/{id}",
       security: "protected",
       returns: "json",
       ops: {

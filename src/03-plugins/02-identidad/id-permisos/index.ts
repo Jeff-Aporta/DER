@@ -36,8 +36,8 @@ export const permisosPlugin: PluginDef = {
   name: "permisos",
   singular: "permisos",
   plural: "permisos",
-  // @rol -> permisos/roles/{irol} (la ruta de un rol, con su llave)
-  alias: { rol: "@plural/roles/{irol}" },
+  // %rol -> permisos/roles/{irol} (la ruta de un rol, con su llave)
+  alias: { rol: "@roles#plural/{irol}" },
   entities: {
     roles: {
       name: "@name.rol",
@@ -117,7 +117,7 @@ export const permisosPlugin: PluginDef = {
   irregularPaths: {
     mios: {
       method: "GET",
-      path: "permisos/mios",
+      path: "@plural/mios",
       security: "protected",
       returns: "json",
       ops: {
@@ -127,7 +127,7 @@ export const permisosPlugin: PluginDef = {
     },
     puede: {
       method: "GET",
-      path: "permisos/puede",
+      path: "@plural/puede",
       security: "protected",
       returns: "json",
       ops: {
@@ -140,7 +140,7 @@ export const permisosPlugin: PluginDef = {
     },
     roles: {
       method: "GET",
-      path: "permisos/roles",
+      path: "@roles#plural",
       security: "protected",
       returns: "json",
       ops: {
@@ -150,7 +150,7 @@ export const permisosPlugin: PluginDef = {
     },
     crearRol: {
       method: "POST",
-      path: "permisos/roles",
+      path: "$roles",
       security: "protected",
       zod: ZCrearRol,
       returns: "json",
@@ -161,7 +161,7 @@ export const permisosPlugin: PluginDef = {
     },
     editarRol: {
       method: "PUT",
-      path: "@rol",
+      path: "%rol",
       security: "protected",
       zod: ZEditarRol,
       returns: "json",
@@ -174,7 +174,7 @@ export const permisosPlugin: PluginDef = {
     },
     borrarRol: {
       method: "DELETE",
-      path: "@rol",
+      path: "$editarRol",
       security: "protected",
       returns: "json",
       ops: {
@@ -186,7 +186,7 @@ export const permisosPlugin: PluginDef = {
     },
     matriz: {
       method: "GET",
-      path: "@rol/matriz",
+      path: "%rol/matriz",
       security: "protected",
       returns: "json",
       ops: {
@@ -198,7 +198,7 @@ export const permisosPlugin: PluginDef = {
     },
     ponerMatriz: {
       method: "PUT",
-      path: "@rol/matriz",
+      path: "$matriz",
       security: "protected",
       zod: ZPonerMatriz,
       returns: "json",
@@ -211,7 +211,7 @@ export const permisosPlugin: PluginDef = {
     },
     acciones: {
       method: "GET",
-      path: "permisos/acciones",
+      path: "@acciones#plural",
       security: "protected",
       returns: "json",
       ops: {
@@ -221,7 +221,7 @@ export const permisosPlugin: PluginDef = {
     },
     crearAccion: {
       method: "PUT",
-      path: "permisos/acciones",
+      path: "$acciones",
       security: "protected",
       zod: ZAccionInput,
       returns: "json",
@@ -232,7 +232,7 @@ export const permisosPlugin: PluginDef = {
     },
     rolesUsuario: {
       method: "GET",
-      path: "permisos/usuarios/{iusuario}/roles",
+      path: "@plural/usuarios/{iusuario}/roles",
       security: "protected",
       returns: "json",
       ops: {
@@ -244,7 +244,7 @@ export const permisosPlugin: PluginDef = {
     },
     asignarRoles: {
       method: "PUT",
-      path: "permisos/usuarios/{iusuario}/roles",
+      path: "$rolesUsuario",
       security: "protected",
       zod: ZAsignarRoles,
       returns: "json",

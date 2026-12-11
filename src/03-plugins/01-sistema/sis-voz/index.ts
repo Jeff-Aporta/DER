@@ -61,7 +61,7 @@ export const vozPlugin: PluginDef = {
   irregularPaths: {
     config: {
       method: "GET",
-      path: "voz/config",
+      path: "@plural/config",
       security: "protected",
       returns: "json",
       ops: {
@@ -73,7 +73,7 @@ export const vozPlugin: PluginDef = {
     },
     guardarConfig: {
       method: "POST",
-      path: "voz/config",
+      path: "$config",
       security: "protected",
       zod: ZGuardarVoz,
       returns: "json",
@@ -86,7 +86,7 @@ export const vozPlugin: PluginDef = {
     },
     sintetizar: {
       method: "POST",
-      path: "voz/sintetizar",
+      path: "@plural/sintetizar",
       security: "protected",
       zod: ZSintetizar,
       ops: {
@@ -98,7 +98,7 @@ export const vozPlugin: PluginDef = {
     },
     voces: {
       method: "GET",
-      path: "voz/voces",
+      path: "@plural/voces",
       security: "protected",
       returns: "json",
       ops: {

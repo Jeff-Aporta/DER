@@ -10,7 +10,7 @@
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { ENTITY_KEYS, pluginEntity, registraPlugin, routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
-import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/alias.ts";
+import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ExtraRoute, PathImpl, ServerControllerConfig, ServerEndpoint, ServerPath, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
@@ -91,8 +91,8 @@ export function createServer(def: ServerPluginDef, runtime: ServerPluginRuntime)
     plugin.list.push(ctrl);
   }
   registraPlugin(def, entities);
-  const irregulares = resuelvePaths(def.irregularPaths, ambito) ?? {};
-  const deRaiz = resuelvePaths(def.rootPaths, ambito) ?? {};
+  const irregulares = resuelvePaths(def.irregularPaths, ambito, "irregularPaths") ?? {};
+  const deRaiz = resuelvePaths(def.rootPaths, ambito, "rootPaths") ?? {};
   for (const [name, p] of Object.entries(irregulares)) {
     if (!p.handler && !p.sse) throw new Error(`El path irregular "${name}" del plugin "${def.name}" no tiene handler ni sse en el server`);
     plugin.routes.push({ method: p.method, path: routePath(p), security: p.security, id: p.id ?? undefined, prefix: "none", ...bound(p, plugin) });

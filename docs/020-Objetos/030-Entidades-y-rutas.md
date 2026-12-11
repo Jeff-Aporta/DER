@@ -113,23 +113,35 @@ Los paths que no siguen REST (`IrregularPath`) se declaran en JSON. **Dentro de 
 
 `exposed: false` no publica ninguna ruta de la entidad; `administrable: false` publica solo lecturas (list, get, query, doc, getCfg). Ambos son explícitos en las entidades de los plugins.
 
-## Alias de ruta
+## Los comodines de las rutas (`@ # $ %`)
 
-Una ruta de un plugin JSON puede declarar, detrás de su `path`, un `alias`: las demás rutas del **mismo** plugin escriben su `path` como `@<alias>/…` y el motor lo expande al `path` de la ruta que declara el alias. Es una forma compacta de escribir el prefijo repetido: **no cambia la URL servida** (`@avisos/contador` sigue sirviendo `notificaciones/avisos/contador`).
+Las rutas de un plugin JSON se escriben con **comodines** que el motor expande **dentro del plugin** (herméticos): es una
+forma compacta de escribir el prefijo repetido y **no cambia la URL servida** (`$avisos/contador` sigue sirviendo
+`notificaciones/avisos/contador`).
+
+| Comodín | Cita a | Ejemplo | Se expande a |
+|---|---|---|---|
+| `@name` `@singular` `@plural` | el espacio de nombres del PLUGIN | `@plural/avisos` | `notificaciones/avisos` |
+| `@<clave>#<attr>` | una ENTIDAD del plugin (su clave en `entities`) | `@usuarios#plural` | su `plural` resuelto |
+| `$<clave>` | un PATH IRREGULAR del plugin (su clave en `irregularPaths` o `rootPaths`) | `$avisos` | su `path` resuelto |
+| `%<clave>` | un ALIAS del plugin (la tabla `alias`, o el `alias:` de una ruta) | `%rol` | su valor resuelto |
 
 ```json
 {
+  "alias": { "rol": "@roles#plural/{irol}" },
   "irregularPaths": {
-    "avisos": { "method": "GET", "path": "notificaciones/avisos", "alias": "avisos" },
-    "contadorAvisos": { "method": "GET", "path": "@avisos/contador" }
+    "avisos": { "method": "GET", "path": "@plural/avisos" },
+    "contadorAvisos": { "method": "GET", "path": "$avisos/contador" }
   }
 }
 ```
 
-- **Dónde se declara**: en `irregularPaths`, en `rootPaths` y en las rutas de las entidades (`entities.<entidad>.paths` y `entities.<entidad>.endpoints`).
+- **Dónde se declara un alias**: en `irregularPaths`, en `rootPaths` y en las rutas de las entidades (`entities.<entidad>.paths` y `entities.<entidad>.endpoints`); el `alias:` va detrás de su `path`.
 - **Cómo se llama**: sólo letras, números y `_`, empezando por letra; no puede ser un token reservado (`name`, `singular`, `plural`).
-- **Hermético**: un alias sólo vale dentro de su plugin. Al interpretar un plugin sólo se ven los suyos, nunca los de otro.
-- **El motor falla al cargar** (no en la primera llamada): si un alias se repite en el plugin (el error dice dónde está cada `alias:`), si un `@x/` no existe o si hay un ciclo de alias.
+- **Una entidad se cita SIEMPRE con selector** (`@usuarios#plural`): `@usuarios` a secas es un error de carga, y un selector desconocido también.
+- **Hermético**: un comodín sólo vale dentro de su plugin. Al interpretar un plugin sólo se ven los suyos, nunca los de otro.
+- **El motor falla al cargar** (no en la primera llamada): si un comodín no existe, si una entidad se cita sin selector, si una clave se repite en un espacio (la clave de una entidad igual a un alias) o si hay un ciclo (`$a` → `$b` → `$a`).
+- **Los comodines son OPCIONALES**: un `path` literal y extenso sigue siendo válido; sirven para compactar los mappings de los plugins de DER. Lo vigila el detector `alias-comodines` (`tests/arch/alias-comodines.test.ts`), que sólo mira los plugins de este repo.
 
 La tabla `alias` del plugin (`alias: { rol: "@plural/roles/{irol}" }`) es lo mismo pero con sus parámetros: un alias por ruta y uno de la tabla no pueden llamarse igual. La resolución está en `src/02-controllers/alias.ts`.
 

@@ -13,7 +13,8 @@ import { assert, assertEquals, assertThrows } from "@std/assert";
 import { pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/index.ts";
-import { ambitoDe, resuelveEntity, resuelveTokens } from "@Jeff-Aporta/DER/src/02-controllers/alias.ts";
+import { ambitoDe, resuelveEntity } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
+import { resuelveTokens } from "@Jeff-Aporta/DER/src/02-controllers/fns/comodines.ts";
 import * as plugins from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
 
 /** Un plugin de prueba: una entidad mínima con su singular y su plural. */
@@ -66,17 +67,17 @@ Deno.test("A1 los tokens @name, @singular y @plural se resuelven con el ámbito 
 Deno.test("A2 un alias con nombre resuelve a su ruta (y no cambia la ruta escrita a mano)", () => {
   const def = pluginDePrueba("pruebarol", "pruebaroles", "pruebaroles", { rol: "@plural/roles/{irol}" });
   const ambito = ambitoDe(def);
-  assertEquals(resuelveTokens(ambito, "@rol"), "pruebaroles/roles/{irol}");
-  assertEquals(resuelveTokens(ambito, "@rol/matriz"), "pruebaroles/roles/{irol}/matriz");
+  assertEquals(resuelveTokens(ambito, "%rol"), "pruebaroles/roles/{irol}");
+  assertEquals(resuelveTokens(ambito, "%rol/matriz"), "pruebaroles/roles/{irol}/matriz");
 });
 
 Deno.test("A3 los alias son herméticos: cada plugin resuelve los suyos", () => {
   const a = pluginDePrueba("pruebauno", "pruebasuno", "pruebasuno", { rol: "@plural/roles/{irol}" });
   const b = pluginDePrueba("pruebados", "pruebasdos", "pruebasdos", { rol: "@plural/roles/{otro}" });
-  assertEquals(resuelveTokens(ambitoDe(a), "@rol"), "pruebasuno/roles/{irol}");
-  assertEquals(resuelveTokens(ambitoDe(b), "@rol"), "pruebasdos/roles/{otro}");
+  assertEquals(resuelveTokens(ambitoDe(a), "%rol"), "pruebasuno/roles/{irol}");
+  assertEquals(resuelveTokens(ambitoDe(b), "%rol"), "pruebasdos/roles/{otro}");
   // el alias de un plugin NO existe en el otro: lo dice el error, con el nombre del plugin
-  assertThrows(() => resuelveTokens(ambitoDe(a), "@otroAlias"), Error, "pruebauno");
+  assertThrows(() => resuelveTokens(ambitoDe(a), "%otroAlias"), Error, "pruebauno");
 });
 
 Deno.test("A4 dos plugins con el mismo singular abortan al registrarse", () => {

@@ -7,7 +7,7 @@
  * @module
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { ambitoDe, resuelveEntity } from "../../src/02-controllers/alias.ts";
+import { ambitoDe, resuelveEntity } from "../../src/02-controllers/fns/alias.ts";
 import { join, relative } from "node:path";
 
 /** Extensiones que se auditan. */

@@ -1,11 +1,11 @@
 /**
- * Detector `alias-rutas`: avisa de los PREFIJOS DE RUTA repetidos que no usan un alias.
+ * Detector `alias-rutas`: avisa de los PREFIJOS DE RUTA repetidos que no usan un COMODÍN.
  *
- * Una ruta puede declarar su alias detrás de su `path` (`path: "notificaciones/avisos", alias: "avisos"`); las demás
- * rutas del MISMO plugin escriben su path como `@avisos/…` y el motor lo expande. Este detector informa de los plugins
- * que repiten un prefijo literal (el prefijo de la campana, el del dominio…) en lugar de usar un alias.
+ * Con la gramática (`@ # $ %`, la del 9-dic-2026) las rutas se citan con `@plural/…`, `@<entidad>#plural/…`,
+ * `$<clave>` o `%<clave>`. Este detector informa de los plugins que repiten un prefijo LITERAL; el detector
+ * `alias-comodines` (que BLOQUEA) es el que además sabe qué comodín toca en cada caso.
  *
- * Sólo informa: el barrido de todos los plugins (compactarlos) es otra tarea.
+ * Sólo informa (no bloquea): el barrido de todos los plugins lo hace el codemod `tools/codemod-alias-comodines.mjs`.
  */
 import { buscarEnPlugin } from "./lib.mjs";
 
@@ -72,7 +72,8 @@ export function detectar(ctx) {
   for (const p of ctx.cargados ?? []) {
     if (!p.def) continue;
     const rutas = rutasDe(p.def);
-    const literales = rutas.filter((r) => typeof r.ruta?.path === "string" && !r.ruta.path.includes("@"));
+    // Sólo las rutas escritas a mano (sin comodín) pueden tener un prefijo literal redundante.
+    const literales = rutas.filter((r) => typeof r.ruta?.path === "string" && !/[@$%]/.test(r.ruta.path));
     const grupos = new Map();
     for (const r of literales) {
       const seg = r.ruta.path.split("/").filter(Boolean);
@@ -102,14 +103,14 @@ export function detectar(ctx) {
     // Un alias declarado y nunca usado: sobra (o falta el `@<alias>` en las rutas que lo repiten).
     const declarados = rutas.filter((r) => typeof r.ruta?.alias === "string" && r.ruta.alias);
     for (const r of declarados) {
-      const usados = rutas.some((o) => o !== r && typeof o.ruta?.path === "string" && o.ruta.path.includes(`@${r.ruta.alias}`));
+      const usados = rutas.some((o) => o !== r && typeof o.ruta?.path === "string" && new RegExp(`[%@]${r.ruta.alias}(?![A-Za-z0-9_])`).test(o.ruta.path));
       if (usados) continue;
       const donde = buscarEnPlugin(ctx.raiz, p, new RegExp(`alias\\s*:\\s*"${escapa(r.ruta.alias)}"`));
       hallazgos.push({
         regla: nombre,
         fichero: donde.fichero,
         linea: donde.linea,
-        mensaje: `el alias "${r.ruta.alias}" (${r.origen}) no lo usa ninguna otra ruta: o se usa (\`@${r.ruta.alias}/…\`) o sobra`,
+        mensaje: `el alias "${r.ruta.alias}" (${r.origen}) no lo usa ninguna otra ruta: o se usa (\`%${r.ruta.alias}/…\`) o sobra`,
         detalle: `plugin=${p.nombre} alias=${r.ruta.alias} origen=${r.origen}`,
       });
     }

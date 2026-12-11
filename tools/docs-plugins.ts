@@ -19,7 +19,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/alias.ts";
+import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import { pluginEntity } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import type { IrregularPath, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
@@ -72,6 +72,18 @@ const NOTA_NOTIFICACIONES = [
   "| Expiración | — | `expira_en` y `cfg.expiracion` (días): lo caducado no se ve, no cuenta y `purgar` lo borra |",
   "",
   "El MCP del plugin se declara en su `server.ts` (el `ServerPluginDef`), con sus entidades y sus procedimientos reales.",
+  "",
+  "### Los comodines de la campana",
+  "",
+  "Las rutas de la campana se declaran en el JSON transversal con los **comodines** de la gramática: la ruta que las",
+  "anuncia se escribe en el espacio de nombres del plugin (`path: \"@plural/avisos\"`) y las demás la reutilizan",
+  "(`path: \"$avisos/contador\"`, `\"$avisos/leer\"`, `\"$avisos/digest\"…`). El motor expande el comodín al `path` de",
+  "quien lo declara, así que **la URL servida no cambia**: `$avisos/contador` = `/notificaciones/avisos/contador`.",
+  "",
+  "Los comodines son **herméticos**: sólo valen dentro de este plugin (nunca se ve lo de otro). Y el motor **falla al",
+  "cargar** el plugin si un comodín no existe, si una entidad se cita sin selector, si una clave se repite en un espacio o",
+  "si hay un ciclo. El estándar completo está en [[030-Entidades-y-rutas|Entidades y rutas REST]] (sección «Los comodines de",
+  "las rutas») y en la spec `50-plugins.md` (W-PLG-148).",
   "",
 ].join("\n");
 
@@ -285,6 +297,8 @@ export function hojaDe(
   const ambito = ambitoDe(def);
   for (const [nombre, p] of Object.entries(resuelvePaths(def.irregularPaths, ambito) ?? {})) l.push(`| ${p.method} | \`${rutaDe(p)}\` | \`${nombre}\` |`);
   for (const [nombre, p] of Object.entries(resuelvePaths(def.rootPaths, ambito) ?? {})) l.push(`| ${p.method} | \`${rutaDe(p)}\` (raiz) | \`${nombre}\` |`);
+  l.push("");
+  l.push("Las rutas de este plugin se escriben con los **comodines** de la gramática (`@ # $ %`): `@name`/`@singular`/`@plural` (el espacio de nombres del plugin), `@<entidad>#<attr>` (un atributo de una entidad: `#singular`, `#plural`, `#name`), `$<clave>` (el `path` de un irregular) y `%<clave>` (un alias). Un comodín NO cambia la URL servida: sólo la compacta (y todos son opcionales). La gramática completa está en [[030-Entidades-y-rutas|Entidades y rutas REST]] y en la spec `50-plugins.md` (W-PLG-148).");
   l.push("");
   l.push("## Configuración");
   l.push("");

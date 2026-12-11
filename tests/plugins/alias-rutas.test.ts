@@ -1,20 +1,20 @@
 /**
  * alias-rutas.test.ts — el ALIAS DE RUTA del JSON de un plugin: una ruta declara `alias` detrás de su `path` y las
- * demás rutas del MISMO plugin escriben su path como `@<alias>/…`.
+ * demás rutas del MISMO plugin escriben su path como `%<alias>/…` (los alias se citan con `%`).
  *
  * El QUÉ:
- *   B1 una ruta declara su alias y las demás lo usan: la URL servida es la misma que si el prefijo se escribiera a mano;
+ *   B1 una ruta declara su alias y las demás lo usan (`%<alias>/…`): la URL servida es la misma que si el prefijo se escribiera a mano;
  *   B2 el alias es HERMÉTICO: el de un plugin no existe en otro (y el motor lo dice al cargar);
  *   B3 un alias repetido en el plugin falla al cargar (y el error dice dónde está cada `alias:`);
  *   B4 un token que no existe falla al cargar;
  *   B5 un ciclo de alias falla al cargar;
  *   B6 el piloto (com-notificaciones): la campana se sirve en las MISMAS rutas que antes.
  */
-import { assertEquals, assertThrows } from "@std/assert";
+import { assert, assertEquals, assertThrows } from "@std/assert";
 import type { PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/index.ts";
-import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/alias.ts";
+import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import { createRouter } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { notificacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/index.ts";
@@ -29,8 +29,8 @@ function pluginConAlias(nombre: string): PluginDef {
     plural: nombre,
     irregularPaths: {
       avisos: { method: "GET", path: `${nombre}/avisos`, alias: "avisos" },
-      contador: { method: "GET", path: "@avisos/contador" },
-      resumen: { method: "GET", path: "@avisos/resumen" },
+      contador: { method: "GET", path: "%avisos/contador" },
+      resumen: { method: "GET", path: "%avisos/resumen" },
     },
   };
 }
@@ -57,7 +57,7 @@ Deno.test("B2 el alias es hermético: el de un plugin no existe en otro", () => 
     name: "pruebasinalias",
     singular: "pruebasinalias",
     plural: "pruebasinalias",
-    irregularPaths: { contador: { method: "GET", path: "@avisos/contador" } },
+    irregularPaths: { contador: { method: "GET", path: "%avisos/contador" } },
   };
   assertEquals(resuelvePaths(conAlias.irregularPaths, ambitoDe(conAlias))!["contador"]!.path, "pruebahermetica/avisos/contador");
   assertThrows(() => createClient(sinAlias, { baseUrl: "/api" }), Error, "pruebasinalias");
@@ -94,8 +94,8 @@ Deno.test("B5 un ciclo de alias falla al cargar", () => {
     singular: "pruebaciclo",
     plural: "pruebaciclo",
     irregularPaths: {
-      uno: { method: "GET", path: "@dos/x", alias: "uno" },
-      dos: { method: "GET", path: "@uno/y", alias: "dos" },
+      uno: { method: "GET", path: "%dos/x", alias: "uno" },
+      dos: { method: "GET", path: "%uno/y", alias: "dos" },
     },
   };
   assertThrows(() => createClient(ciclo, { baseUrl: "/api" }), Error, "ciclo");
@@ -117,8 +117,9 @@ Deno.test("B6 el piloto (com-notificaciones): la campana se sirve en las mismas 
   for (const [nombre, ruta] of Object.entries(esperadas)) {
     assertEquals(rutas[nombre]?.path, ruta, `la ruta "${nombre}" cambió`);
   }
-  // el alias lo declara la ruta "avisos" y solo vale dentro del plugin
-  assertEquals(ambito.alias["avisos"], "notificaciones/avisos");
+  // la campana se cita con `$<clave>` (el path irregular que la declara) y sólo vale dentro del plugin
+  assertEquals(rutas["contadorAvisos"]?.path, "notificaciones/avisos/contador");
+  assert(ambito.irregulares["avisos"] !== undefined, "la ruta \"avisos\" no es un path irregular del plugin");
 });
 
 Deno.test("B7 el servidor sirve la campana en las rutas resueltas (el alias no cambia la URL)", async () => {

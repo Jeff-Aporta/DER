@@ -6,7 +6,8 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md
  */
 import { defineEntity, type Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
-import { ambitoDe, resuelveEntity, resuelveTokens } from "@Jeff-Aporta/DER/src/02-controllers/alias.ts";
+import { ambitoDe, resuelveEntity } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
+import { resuelveTokens } from "@Jeff-Aporta/DER/src/02-controllers/fns/comodines.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { EntityDef, IrregularPath, PluginDef, PluginEntity } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 

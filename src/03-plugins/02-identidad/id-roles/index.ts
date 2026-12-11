@@ -68,7 +68,7 @@ export const rolesPlugin: PluginDef = {
   irregularPaths: {
     mios: {
       method: "GET",
-      path: "roles/mios",
+      path: "@plural/mios",
       security: "protected",
       ops: {
         /** `GET roles/mios`: los roles globales y por app del usuario de la sesión. */

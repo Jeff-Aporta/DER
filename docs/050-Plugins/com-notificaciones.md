@@ -70,9 +70,7 @@ await router.seed();
 | POST | `/notificaciones/silenciar` | `silenciar` |
 | POST | `/notificaciones/silenciar/quitar` | `quitarSilencio` |
 
-Las rutas de la campana se declaran en el JSON transversal con el **alias de ruta** `avisos`: la ruta que las anuncia declara `path: "notificaciones/avisos", alias: "avisos"` y las demás escriben su `path` como `@avisos/…` (`@avisos/contador`, `@avisos/leer`, `@avisos/digest`…). El motor expande el alias al `path` de quien lo declara, así que **la URL servida no cambia** (`@avisos/contador` = `/notificaciones/avisos/contador`).
-
-El alias es **hermético**: sólo vale dentro de este plugin (nunca se ve el de otro). Y el motor **falla al cargar** el plugin si un alias se repite (el error dice dónde está cada `alias:`), si un `@x/` no existe o si hay un ciclo de alias. El estándar completo está en [[030-Entidades-y-rutas|Entidades y rutas REST]] (sección «Alias de ruta»).
+Las rutas de este plugin se escriben con los **comodines** de la gramática (`@ # $ %`): `@name`/`@singular`/`@plural` (el espacio de nombres del plugin), `@<entidad>#<attr>` (un atributo de una entidad: `#singular`, `#plural`, `#name`), `$<clave>` (el `path` de un irregular) y `%<clave>` (un alias). Un comodín NO cambia la URL servida: sólo la compacta (y todos son opcionales). La gramática completa está en [[030-Entidades-y-rutas|Entidades y rutas REST]] y en la spec `50-plugins.md` (W-PLG-148).
 
 ## Configuración
 
@@ -130,6 +128,18 @@ preferencias por canal y por origen, el contador, la paginación por cursor, la 
 | Expiración | — | `expira_en` y `cfg.expiracion` (días): lo caducado no se ve, no cuenta y `purgar` lo borra |
 
 El MCP del plugin se declara en su `server.ts` (el `ServerPluginDef`), con sus entidades y sus procedimientos reales.
+
+### Los comodines de la campana
+
+Las rutas de la campana se declaran en el JSON transversal con los **comodines** de la gramática: la ruta que las
+anuncia se escribe en el espacio de nombres del plugin (`path: "@plural/avisos"`) y las demás la reutilizan
+(`path: "$avisos/contador"`, `"$avisos/leer"`, `"$avisos/digest"…`). El motor expande el comodín al `path` de
+quien lo declara, así que **la URL servida no cambia**: `$avisos/contador` = `/notificaciones/avisos/contador`.
+
+Los comodines son **herméticos**: sólo valen dentro de este plugin (nunca se ve lo de otro). Y el motor **falla al
+cargar** el plugin si un comodín no existe, si una entidad se cita sin selector, si una clave se repite en un espacio o
+si hay un ciclo. El estándar completo está en [[030-Entidades-y-rutas|Entidades y rutas REST]] (sección «Los comodines de
+las rutas») y en la spec `50-plugins.md` (W-PLG-148).
 
 
 ## Ver también

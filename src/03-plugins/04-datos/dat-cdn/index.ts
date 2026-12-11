@@ -32,7 +32,7 @@ export const cdnPlugin: PluginDef = {
   irregularPaths: {
     archivo: {
       method: "GET",
-      path: "cdn/{prefijo}/{*ruta}",
+      path: "@plural/{prefijo}/{*ruta}",
       security: "public",
       returns: "void",
       ops: {

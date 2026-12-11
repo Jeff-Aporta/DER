@@ -23,8 +23,8 @@ Deno.test("alias-rutas: con alias no hay prefijos repetidos que avisar", () => {
     entities: {},
     irregularPaths: {
       avisos: { method: "GET", path: "campana/avisos", alias: "avisos" },
-      contador: { method: "GET", path: "@avisos/contador" },
-      resumen: { method: "GET", path: "@avisos/resumen" },
+      contador: { method: "GET", path: "%avisos/contador" },
+      resumen: { method: "GET", path: "%avisos/resumen" },
     },
   };
   const r = detectar({ raiz: "/tmp", cargados: [pluginFalso({ def })] });

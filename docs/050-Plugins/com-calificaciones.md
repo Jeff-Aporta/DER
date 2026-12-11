@@ -50,6 +50,8 @@ await router.seed();
 | PUT | /calificacion/:pk | cambiar |
 | DELETE | /calificacion/:pk | borrar |
 
+Las rutas de este plugin se escriben con los **comodines** de la gramática (`@ # $ %`): `@name`/`@singular`/`@plural` (el espacio de nombres del plugin), `@<entidad>#<attr>` (un atributo de una entidad: `#singular`, `#plural`, `#name`), `$<clave>` (el `path` de un irregular) y `%<clave>` (un alias). Un comodín NO cambia la URL servida: sólo la compacta (y todos son opcionales). La gramática completa está en [[030-Entidades-y-rutas|Entidades y rutas REST]] y en la spec `50-plugins.md` (W-PLG-148).
+
 ## Configuración
 
 La configuración se valida con Zod al crear el server (lo que no declares, toma su valor por defecto).

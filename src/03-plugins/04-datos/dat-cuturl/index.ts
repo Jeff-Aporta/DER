@@ -60,6 +60,8 @@ export const cuturlPlugin: PluginDef = {
       },
     },
   },
+  // %url -> url/{codigo} (el enlace corto, con su codigo)
+  alias: { url: "url/{codigo}" },
   irregularPaths: {
     crear: {
       method: "POST",
@@ -76,7 +78,7 @@ export const cuturlPlugin: PluginDef = {
     },
     resolver: {
       method: "GET",
-      path: "url/{codigo}",
+      path: "%url",
       security: "public",
       returns: "json",
       ops: {
@@ -93,7 +95,7 @@ export const cuturlPlugin: PluginDef = {
     },
     anular: {
       method: "POST",
-      path: "url/{codigo}/anular",
+      path: "%url/anular",
       security: "protected",
       returns: "json",
       ops: {

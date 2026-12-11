@@ -178,9 +178,9 @@ export const auditoria: PluginDef = {
     },
   },
   irregularPaths: {
-    campana: { method: "GET", path: "auditoria/campana", alias: "campana" },   // la ruta DECLARA el alias
-    contador: { method: "GET", path: "@campana/contador" },                    // -> auditoria/campana/contador
-    salud: { method: "GET", path: "auditoria/salud" },                         // no pertenece a una entidad
+    campana: { method: "GET", path: "@plural/campana" },                      // el espacio de nombres del plugin
+    contador: { method: "GET", path: "$campana/contador" },                    // -> auditoria/campana/contador
+    salud: { method: "GET", path: "@plural/salud" },                           // no pertenece a una entidad
   },
 };
 export const auditoriaServer: ServerPluginDef = Obj.insert(auditoria, {
@@ -191,11 +191,12 @@ export const auditoriaServer: ServerPluginDef = Obj.insert(auditoria, {
 });
 ```
 
-**El alias de ruta**: una ruta puede declarar, detrás de su `path`, su `alias` (`alias: "campana"`); las demás rutas del
-**MISMO** plugin escriben su path como `@campana/…` y el motor lo expande al `path` de la ruta que lo declara. Es
-**hermético** (el alias sólo vale dentro de su plugin), **no cambia la URL servida** (sólo compacta el prefijo repetido) y
-el motor **aborta al cargar** si un alias se repite, si un `@x/` no existe o si hay un ciclo. Skill:
-[[transversales/der/agents/skills/plugins|plugins.md]].
+**Los comodines de las rutas**: las rutas de un plugin se escriben con comodines que el motor expande **dentro del
+plugin**: `@name`/`@singular`/`@plural` (su espacio de nombres), `@<entidad>#<attr>` (un atributo de una entidad),
+`$<clave>` (el `path` de un irregular) y `%<clave>` (un alias). Una entidad se cita **siempre** con selector. Es
+**hermético** (lo de un plugin no se ve en otro), **no cambia la URL servida** (sólo compacta el prefijo repetido) y el
+motor **aborta al cargar** si un comodín no existe, si una entidad se cita sin selector, si una clave se repite en un
+espacio o si hay un ciclo. Skill: [[transversales/der/agents/skills/plugins|plugins.md]].
 
 ## Endurecimiento del login (`cfg.security` de identidad)
 

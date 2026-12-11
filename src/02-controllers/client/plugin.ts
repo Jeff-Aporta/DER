@@ -13,7 +13,7 @@ import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { ClientController, clientRequest, errorMessage } from "@Jeff-Aporta/DER/src/02-controllers/client/controller.ts";
-import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/alias.ts";
+import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import { findPath, pluginEntity, registraPlugin, routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 
 /** Arma el lado cliente de un plugin JSON: controllers por entidad, `call()` de paths, token y `ops` como métodos. */
@@ -73,8 +73,8 @@ export function createClient(defDef: PluginDef, config: ClientPluginConfig): Cli
   }
   // Las rutas se resuelven AL CARGAR: un token que no existe, un alias repetido o un ciclo fallan aquí (no en la primera llamada).
   const ambito = ambitoDe(def);
-  resuelvePaths(def.rootPaths, ambito);
-  resuelvePaths(def.irregularPaths, ambito);
+  resuelvePaths(def.rootPaths, ambito, "rootPaths");
+  resuelvePaths(def.irregularPaths, ambito, "irregularPaths");
   registraPlugin(def, entities);
   const allPaths = [...Object.values(def.rootPaths ?? {}), ...Object.values(def.irregularPaths ?? {}), ...Object.values(def.entities ?? {}).flatMap((e) => Object.values(e.paths ?? {}))];
   for (const p of allPaths) for (const [name, fn] of Object.entries(p.ops ?? {})) plugin[name] = fn.bind(plugin);

@@ -25,9 +25,12 @@ plugin/
 ```ts
 export const miPlugin: PluginDef = {
   name: "mi",
+  singular: "mi",             // el espacio de nombres del plugin (sus rutas raíz)
+  plural: "mi",
   entities: {
     cosas: {
-      singular: "cosa", plural: "cosas", schema: { columns: { ... } },
+      name: "@name.cosa",      // -> "mi.cosa"
+      singular: "@singular/cosa", plural: "@plural/cosas", schema: { columns: { ... } },
       exposed,                 // ¿se publica por API?           (explícito; bandera)
       administrable,           // ¿admite escrituras por CRUD?   (explícito; false = solo lectura)
       security,
@@ -38,10 +41,12 @@ export const miPlugin: PluginDef = {
     },
   },
   irregularPaths: {           // los que NO pertenecen a ninguna entidad
-    // una ruta puede declarar su ALIAS (detrás de su path): las demás la usan como "@campana/…"
-    campana: { method: "GET", path: "mi/campana", alias: "campana" },
-    contador: { method: "GET", path: "@campana/contador" },                    // -> mi/campana/contador
-    salud: { method: "GET", path: "mi/salud", ops: { salud(this: ClientPlugin) { return this.call("salud"); } } },
+    // las rutas del espacio de nombres del plugin se citan con "@plural/…" (o "@singular/…")
+    campana:  { method: "GET", path: "@plural/campana" },                   // -> mi/campana
+    contador: { method: "GET", path: "$campana/contador" },                 // -> mi/campana/contador (misma URL)
+    salud:    { method: "GET", path: "@plural/salud", ops: { salud(this: ClientPlugin) { return this.call("salud"); } } },
+    // las que cuelgan de una entidad se citan con su alias y su selector: "@<clave>#plural/…"
+    perfil:   { method: "GET", path: "@cosas#plural/perfil" },              // -> mi/cosas/perfil
   },
 };
 export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
@@ -75,18 +80,26 @@ export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
 
 
 
-## Las rutas: alias `@` y espacio de nombres
+## Las rutas: los COMODINES `@ # $ %` y el espacio de nombres
 
 El `PluginDef` declara su **espacio de nombres** (`singular` y `plural` de raíz) y sus **alias** de ruta. Las rutas se
-escriben con TOKENS `@…` que se resuelven **dentro del plugin** (herméticos: un plugin nunca ve los alias de otro).
+escriben con COMODINES que se resuelven **dentro del plugin** (herméticos: un plugin nunca ve lo de otro). Cada
+comodín tiene UN solo significado:
+
+| Comodín | Cita a | Ejemplo | Se expande a |
+|---|---|---|---|
+| `@name` `@singular` `@plural` | el espacio de nombres del PLUGIN | `@plural/embeber` | `embeddings/embeber` |
+| `@<clave>#<attr>` | una ENTIDAD del plugin (su clave en `entities`) | `@usuarios#plural` | `embeddings/usuarios` (su `plural` RESUELTO) |
+| `$<clave>` | un PATH IRREGULAR del plugin (su clave en `irregularPaths` o `rootPaths`) | `$roles` | `permisos/roles` (su `path` RESUELTO) |
+| `%<clave>` | un ALIAS del plugin (la tabla `alias`, o el `alias:` de una ruta) | `%rol` | `permisos/roles/{irol}` |
 
 ```ts
 export const ragPlugin: PluginDef = {
   name: "rag",
   singular: "rag",          // el espacio de nombres del plugin
   plural: "rag",
-  // @documento -> rag/documento (el documento, en singular)
-  alias: { documento: "@singular/documento" },
+  // %documento -> rag/documento (el documento, en singular)
+  alias: { documento: "@documentos#singular" },
   entities: {
     documentos: {
       name: "@name.documento",     // -> "rag.documento"
@@ -96,46 +109,69 @@ export const ragPlugin: PluginDef = {
     },
   },
   irregularPaths: {
-    indexar: { method: "POST", path: "@documento" },   // -> "rag/documento"
+    indexar: { method: "POST", path: "%documento" },        // -> "rag/documento"
+    listar:  { method: "GET",  path: "@documentos#plural" }, // -> "rag/documentos"
+    buscar:  { method: "POST", path: "@plural/buscar" },     // -> "rag/buscar"
   },
 };
 ```
 
-- **Tokens reservados**: `@name` (el nombre del plugin), `@singular` y `@plural` (su espacio de nombres).
-- **Alias con nombre**: `@<clave>`, el que declare el plugin en `alias` (su valor puede traer tokens: `"@plural/roles/{irol}"`).
-  Cada alias lleva **encima un comentario con la ruta ya resuelta** (`// @rol -> permisos/roles/{irol}`).
+- **Una entidad se cita SIEMPRE con selector**: `@usuarios` a secas es un ERROR de carga (el mensaje nombra el plugin,
+  la ruta y el token); `@usuarios#otro` (un selector que no existe) también. Los atributos son `#singular`, `#plural`
+  y `#name`.
+- **Los alias se citan con `%`** (antes con `@`, que ya no vale): la tabla `alias` del plugin y el `alias:` de una ruta.
+  Cada alias lleva **encima un comentario con la ruta ya resuelta** (`// %rol -> permisos/roles/{irol}`).
+- **`$` es para repetir una URL ENTERA**: dos o más paths del mismo plugin que sirven lo mismo → todos menos uno usan
+  `$<clave>` (el mismo path, otro método, SIEMPRE se reutiliza con `$`).
+- **`%` es para el fragmento con PARÁMETROS**: `%rol/matriz` = `permisos/roles/{irol}/matriz`.
 - **Las rutas son palabras**: el singular y el plural NO llevan `_` ni `-` (`permisos/rol`, no `permisos_rol`).
 - **La unicidad es del repo**: el singular y el plural son ÚNICOS entre plugins; al registrar uno que repite el de otro,
   el registro **aborta** (el error nombra a los dos plugins y a la ruta). Lo vigilan los detectores `unicidad-nombres` y
   `snake-kebab` (tools/auditar-der/) y la prueba `tests/plugins/alias.test.ts`.
+- **TODOS LOS COMODINES SON OPCIONALES**: un path literal y extenso (`permisos/roles`) sigue siendo válido y sirve lo
+  mismo; los comodines sólo COMPACTAN los mappings de los plugins de DER. El detector del gate, por eso, se limita a
+  los plugins de ESTE repo (`src/03-plugins`): nunca rechaza un plugin externo con literales.
+- **HERMÉTICOS y con fallo al cargar**: el motor ABORTA con un comodín inexistente, con una entidad sin selector, con
+  una clave repetida en un espacio (la clave de una entidad igual a un alias, o a `name`/`singular`/`plural`) o con un
+  ciclo (`$a` → `$b` → `$a`).
 
-### El alias de ruta (`alias:` detrás del `path`)
-
-Una ruta puede declarar **su alias**, detrás de su `path`. Las demás rutas del **MISMO** plugin escriben su path como
-`@<alias>/…` y el motor lo expande al `path` de la ruta que lo declara:
+### El caso real: `id-permisos` (los cuatro comodines)
 
 ```ts
-export const notificacionesPlugin: PluginDef = {
-  name: "notificaciones",
-  singular: "notificacion",
-  plural: "notificaciones",
+export const permisosPlugin: PluginDef = {
+  name: "permisos",
+  singular: "permisos",
+  plural: "permisos",
+  // %rol -> permisos/roles/{irol} (la ruta de un rol, con su llave)
+  alias: { rol: "@roles#plural/{irol}" },
+  entities: {
+    roles: { name: "@name.rol", singular: "@singular/rol", plural: "@plural/roles", ... },
+    acciones: { name: "@name.accion", singular: "@singular/accion", plural: "@plural/acciones", ... },
+  },
   irregularPaths: {
-    avisos:  { method: "GET",  path: "notificaciones/avisos", alias: "avisos" },   // declara el alias
-    contador:{ method: "GET",  path: "@avisos/contador" },                        // -> notificaciones/avisos/contador
-    resumen: { method: "GET",  path: "@avisos/resumen" },                         // -> notificaciones/avisos/resumen
+    roles:        { method: "GET",  path: "@roles#plural" },        // -> permisos/roles
+    crearRol:     { method: "POST", path: "$roles" },               // -> permisos/roles (la misma URL)
+    editarRol:    { method: "PUT",  path: "%rol" },                  // -> permisos/roles/{irol}
+    matriz:       { method: "GET",  path: "%rol/matriz" },           // -> permisos/roles/{irol}/matriz
+    ponerMatriz:  { method: "PUT",  path: "$matriz" },               // -> la misma URL, otro método
+    acciones:     { method: "GET",  path: "@acciones#plural" },      // -> permisos/acciones
+    crearAccion:  { method: "PUT",  path: "$acciones" },             // -> la misma URL
+    rolesUsuario: { method: "GET",  path: "@plural/usuarios/{iusuario}/roles" },
+    asignarRoles: { method: "PUT",  path: "$rolesUsuario" },         // -> la misma URL
   },
 };
 ```
 
-- **No cambia la URL servida**: sólo compacta el prefijo repetido (`notificaciones/avisos/contador` sigue siendo ésa).
-- **Es HERMÉTICO**: el alias sólo vale dentro de su plugin; el de otro plugin no existe (y el motor lo dice).
-- **El motor ABORTA al cargar** si un alias se **repite** en el plugin (el error dice dónde está cada `alias:`), si un
-  `@x/` **no existe** o si hay un **ciclo** de alias (`@a` → `@b` → `@a`).
-- **Es opcional**: un path literal y extenso sigue siendo válido; el alias es para escribirlo compacto.
-- Cuando el prefijo repetido es el del **espacio de nombres** del plugin, se usa `@plural/…` (o `@singular/…`); cuando es
-  un grupo de rutas propio (la campana, los roles…), se declara un **alias de ruta**.
-- Lo avisa el detector `alias-rutas` (`tools/auditar-der/`): los prefijos repetidos que no usan alias y los alias
-  declarados y sin usar. Lo comprueba `tests/plugins/alias-rutas.test.ts` (expansión, hermeticidad y los tres fallos).
+### Las reglas de compactación (las vigila el detector `alias-comodines`)
+
+1. Un prefijo que coincide con el **singular/plural del plugin** → `@plural/…` o `@singular/…`.
+2. Un prefijo que coincide con el **singular/plural de una entidad** → `@<clave>#plural/…` o `@<clave>#singular/…`.
+3. Dos o más paths del mismo plugin con la **MISMA URL resuelta** → todos menos uno usan `$<clave>`.
+4. Un prefijo repetido **sin entidad** → entrada en la tabla de alias y `%…`.
+
+El detector (`tools/auditar-der/detector-alias-comodines.mjs`) BLOQUEA el gate (`tests/arch/alias-comodines.test.ts`)
+y el codemod (`tools/codemod-alias-comodines.mjs`, `--aplicar`) aplica los cambios sin tocar ninguna URL (lo
+comprueba `tests/plugins/urls.test.ts`, con la foto de la línea base en `tests/plugins/urls-doradas.json`).
 
 ## Armar
 

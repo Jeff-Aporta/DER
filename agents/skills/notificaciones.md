@@ -215,27 +215,28 @@ sale de él (un `id` opaco en base64url). `enlace` es libre y el front lo interp
 | `PUT notificaciones/preferencias/{canal}` `{ origenes?, tipos?, bactivo? }` | guarda la preferencia de un canal (qué orígenes y qué tipos quiere) |
 | `DELETE notificaciones/preferencias/{canal}` | la borra (vuelve a lo configurado) |
 
-## Alias de ruta (`@avisos/…`)
+## Los comodines de las rutas (`$avisos/…`, `@plural/…`)
 
-Las rutas de la campana se declaran en el JSON del plugin (`index.ts`) con un **alias de ruta** detrás del `path`: la
-ruta que abre el prefijo lo declara y las demás lo escriben corto.
+Las rutas de la campana se declaran en el JSON del plugin (`index.ts`) con los **comodines** de la gramática: la ruta
+que abre el prefijo se cita con su espacio de nombres y las demás la reutilizan con `$<clave>` (la misma URL).
 
 ```jsonc
 // src/03-plugins/03-comunicacion/com-notificaciones/index.ts
-avisos:       { method: "GET",  path: "notificaciones/avisos", alias: "avisos", ... },
-contadorAvisos:{ method: "GET",  path: "@avisos/contador", ... },   // = notificaciones/avisos/contador
-leerAvisos:   { method: "POST", path: "@avisos/leer", ... },         // = notificaciones/avisos/leer
-crearAviso:   { method: "POST", path: "@avisos", ... },              // = notificaciones/avisos
+avisos:       { method: "GET",  path: "@plural/avisos", ... },      // = notificaciones/avisos
+contadorAvisos:{ method: "GET",  path: "$avisos/contador", ... },   // = notificaciones/avisos/contador
+leerAvisos:   { method: "POST", path: "$avisos/leer", ... },         // = notificaciones/avisos/leer
+crearAviso:   { method: "POST", path: "$avisos", ... },              // = notificaciones/avisos
 ```
 
-- **El alias NO cambia la URL servida**: `@avisos/contador` se sigue sirviendo en `notificaciones/avisos/contador`. El
-  alias es sólo la forma compacta de escribir el prefijo repetido.
-- **Es HERMÉTICO**: `@avisos` vale sólo dentro de este plugin. Otro plugin que declare `avisos` no lo ve, y aquí no
+- **Los comodines NO cambian la URL servida**: `$avisos/contador` se sigue sirviendo en `notificaciones/avisos/contador`.
+  Son sólo la forma compacta de escribir el prefijo repetido.
+- **Son HERMÉTICOS**: `$avisos` vale sólo dentro de este plugin. Otro plugin que declare `avisos` no lo ve, y aquí no
   vale el alias de ningún otro plugin.
-- **Los alias son OPCIONALES**: un `path` literal y extenso (`notificaciones/avisos/contador`) sigue siendo válido. El
-  alias es la forma recomendada cuando el prefijo se repite.
-- El motor **FALLA al cargar** el plugin en tres casos: un alias **repetido** (el error dice dónde está cada `alias:`),
-  un **token inexistente** (`@x/` que ningún `alias:` declara) y un **ciclo** de alias.
+- **Los comodines son OPCIONALES**: un `path` literal y extenso (`notificaciones/avisos/contador`) sigue siendo válido.
+  Los comodines son la forma recomendada cuando el prefijo se repite.
+- El motor **FALLA al cargar** el plugin si un comodín no existe, si una entidad se cita sin selector, si una clave se
+  repite en un espacio o si hay un **ciclo** (`$a` → `$b` → `$a`).
+- La gramática completa está en la skill `plugins.md` y en la spec `50-plugins.md` (W-PLG-148).
 
 ## Verbos de servidor (sin HTTP)
 

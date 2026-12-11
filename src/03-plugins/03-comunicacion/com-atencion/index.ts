@@ -200,7 +200,7 @@ export const atencionPlugin: PluginDef = {
   irregularPaths: {
     capacidades: {
       method: "GET",
-      path: "atencion/capacidades",
+      path: "@plural/capacidades",
       security: "protected",
       returns: "json",
       ops: {
@@ -212,7 +212,7 @@ export const atencionPlugin: PluginDef = {
     },
     chats: {
       method: "GET",
-      path: "atencion/chats",
+      path: "@chats#plural",
       security: "protected",
       returns: "json",
       ops: {
@@ -224,7 +224,7 @@ export const atencionPlugin: PluginDef = {
     },
     mensajes: {
       method: "GET",
-      path: "atencion/mensajes",
+      path: "@mensajes#plural",
       security: "protected",
       returns: "json",
       ops: {
@@ -236,7 +236,7 @@ export const atencionPlugin: PluginDef = {
     },
     enviar: {
       method: "POST",
-      path: "atencion/enviar",
+      path: "@plural/enviar",
       security: "protected",
       zod: ZEnviarAtencion,
       returns: "json",
@@ -249,7 +249,7 @@ export const atencionPlugin: PluginDef = {
     },
     borradores: {
       method: "GET",
-      path: "atencion/borradores",
+      path: "@borradores#plural",
       security: "protected",
       returns: "json",
       ops: {
@@ -261,7 +261,7 @@ export const atencionPlugin: PluginDef = {
     },
     resolver: {
       method: "POST",
-      path: "atencion/borradores/resolver",
+      path: "@borradores#plural/resolver",
       security: "protected",
       zod: ZResolverBorrador,
       returns: "json",
@@ -274,7 +274,7 @@ export const atencionPlugin: PluginDef = {
     },
     modo: {
       method: "POST",
-      path: "atencion/modo",
+      path: "@plural/modo",
       security: "protected",
       zod: ZModo,
       returns: "json",
@@ -287,7 +287,7 @@ export const atencionPlugin: PluginDef = {
     },
     entrenamientos: {
       method: "GET",
-      path: "atencion/entrenamientos",
+      path: "@entrenamientos#plural",
       security: "protected",
       returns: "json",
       ops: {
@@ -299,7 +299,7 @@ export const atencionPlugin: PluginDef = {
     },
     calificacion: {
       method: "GET",
-      path: "atencion/calificacion",
+      path: "@calificaciones#singular",
       security: "public",
       returns: "json",
       ops: {
@@ -311,7 +311,7 @@ export const atencionPlugin: PluginDef = {
     },
     calificar: {
       method: "POST",
-      path: "atencion/calificar",
+      path: "@plural/calificar",
       security: "public",
       zod: ZCalificarAtencion,
       returns: "json",

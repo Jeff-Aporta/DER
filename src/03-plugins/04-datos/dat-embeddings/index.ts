@@ -126,7 +126,7 @@ export const embeddings: PluginDef = {
   irregularPaths: {
     embeber: {
       method: "POST",
-      path: "embeddings/embeber",
+      path: "@plural/embeber",
       security,
       zod: ZEmbeberInput,
       ops: {
@@ -138,7 +138,7 @@ export const embeddings: PluginDef = {
     },
     buscar: {
       method: "POST",
-      path: "embeddings/buscar",
+      path: "@plural/buscar",
       security,
       zod: ZBuscarInput,
       ops: {
@@ -150,7 +150,7 @@ export const embeddings: PluginDef = {
     },
     estadisticas: {
       method: "GET",
-      path: "embeddings/estadisticas",
+      path: "@plural/estadisticas",
       security,
       ops: {
         /** `GET embeddings/estadisticas`: hits, tasa y tamaño por modelo y por referencia. */
@@ -161,7 +161,7 @@ export const embeddings: PluginDef = {
     },
     purgar: {
       method: "POST",
-      path: "embeddings/purgar",
+      path: "@plural/purgar",
       security,
       zod: ZPurgarInput,
       ops: {
@@ -173,7 +173,7 @@ export const embeddings: PluginDef = {
     },
     reglas: {
       method: "GET",
-      path: "embeddings/reglas",
+      path: "@plural/reglas",
       security,
       ops: {
         /** `GET embeddings/reglas`: orden efectivo, errores y proyecciones vigentes. */
@@ -184,7 +184,7 @@ export const embeddings: PluginDef = {
     },
     alimentar: {
       method: "POST",
-      path: "embeddings/alimentar",
+      path: "@plural/alimentar",
       security,
       zod: ZAlimentarInput,
       ops: {
@@ -196,7 +196,7 @@ export const embeddings: PluginDef = {
     },
     perfil: {
       method: "POST",
-      path: "embeddings/usuarios/perfil",
+      path: "@usuarios#plural/perfil",
       security,
       zod: ZActualizarPerfilInput,
       ops: {
@@ -208,7 +208,7 @@ export const embeddings: PluginDef = {
     },
     similares: {
       method: "POST",
-      path: "embeddings/usuarios/similares",
+      path: "@usuarios#plural/similares",
       security,
       zod: ZSimilaresUsuariosInput,
       ops: {

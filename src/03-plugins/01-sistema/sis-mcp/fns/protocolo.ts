@@ -21,7 +21,7 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
-import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/alias.ts";
+import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import { routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import { controllerRouteSpecs, controllerSecurity, routeId, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import type { ExtraRouteInput, ServerPath } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
@@ -274,7 +274,7 @@ function esquemaDePath(molde: z.ZodType | undefined, parametros: string[]): McpE
 /** Las herramientas de los procedimientos irregulares de un plugin (sus `irregularPaths`). */
 function herramientasPathPlugin(plugin: Router["plugins"][number]): McpHerramientaInterna[] {
   const out: McpHerramientaInterna[] = [];
-  const irregulares: Record<string, ServerPath> = resuelvePaths(plugin.def.irregularPaths, ambitoDe(plugin.def)) ?? {};
+  const irregulares: Record<string, ServerPath> = resuelvePaths(plugin.def.irregularPaths, ambitoDe(plugin.def), "irregularPaths") ?? {};
   for (const [nombre, p] of Object.entries(irregulares)) {
     const ruta = plugin.routes.find((r) => r.method === p.method && r.path === routePath(p));
     if (!ruta?.handler) continue;
@@ -311,7 +311,7 @@ function herramientasPathPlugin(plugin: Router["plugins"][number]): McpHerramien
 /** Las herramientas de las rutas de RAÍZ de un plugin (las que cuelgan del origen, fuera del `basePath` del API). */
 function herramientasPathRaiz(plugin: Router["plugins"][number]): McpHerramientaInterna[] {
   const out: McpHerramientaInterna[] = [];
-  const deRaiz: Record<string, ServerPath> = resuelvePaths(plugin.def.rootPaths, ambitoDe(plugin.def)) ?? {};
+  const deRaiz: Record<string, ServerPath> = resuelvePaths(plugin.def.rootPaths, ambitoDe(plugin.def), "rootPaths") ?? {};
   for (const [nombre, p] of Object.entries(deRaiz)) {
     const ruta = plugin.rootRoutes.find((r) => r.method === p.method && r.path === routePath({ ...p, prefix: "none" }));
     if (!ruta?.handler) continue;

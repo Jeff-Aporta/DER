@@ -33,7 +33,7 @@ import * as nucleo from "@Jeff-Aporta/DER/src/02-controllers/client/index.ts";
 import { contratoDelRouter, hashDe } from "@Jeff-Aporta/DER/src/02-controllers/contratos/server.ts";
 import type { Contratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
 import { routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
-import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/alias.ts";
+import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
 import { controllerRouteSpecs, joinPath } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
@@ -573,8 +573,8 @@ function dueniosDe(router: Router): Map<ServerController<any>, string> {
 function rutasResueltas(plugin: ServerPlugin): { irregulares: Record<string, IrregularPath>; raiz: Record<string, IrregularPath> } {
   const ambito = ambitoDe(plugin.def);
   return {
-    irregulares: resuelvePaths(plugin.def.irregularPaths, ambito) ?? {},
-    raiz: resuelvePaths(plugin.def.rootPaths, ambito) ?? {},
+    irregulares: resuelvePaths(plugin.def.irregularPaths, ambito, "irregularPaths") ?? {},
+    raiz: resuelvePaths(plugin.def.rootPaths, ambito, "rootPaths") ?? {},
   };
 }
 

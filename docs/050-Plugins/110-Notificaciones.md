@@ -44,23 +44,29 @@ Lo de arriba difunde a todos. La **campana** es lo contrario: una fila por usuar
 lectura propia (`leida_en`), su empresa/app, su origen (`tiquete`/`pago`/`error`/`mensaje`/`sistema`), su prioridad y
 sus datos libres; las preferencias van en `com_preferencias` (por usuario y canal).
 
-- **Listado por cursor**: `GET @avisos` (= `notificaciones/avisos`; los más recientes primero; `cursor` opaco, `limite`,
-  `noLeidas=1`, `origen`, `tipo`), `GET @avisos/contador` y `GET @avisos/resumen`
-  (= `notificaciones/avisos/contador` y `notificaciones/avisos/resumen`; el conteo y las perdidas de quien se conecta).
-- **Lectura**: `POST @avisos/leer` (`ids`) y `POST @avisos/leer-todas` (= `notificaciones/avisos/leer` y
-  `notificaciones/avisos/leer-todas`): sólo los avisos del propio usuario.
-- **Creación**: `POST @avisos` (= `notificaciones/avisos`; sesión + `permissions`): lo usan los servicios internos; el
+- **Listado por cursor**: `GET notificaciones/avisos` (los más recientes primero; `cursor` opaco, `limite`,
+  `noLeidas=1`, `origen`, `tipo`), `GET notificaciones/avisos/contador` y `GET notificaciones/avisos/resumen`
+  (el conteo y las perdidas de quien se conecta).
+- **Lectura**: `POST notificaciones/avisos/leer` (`ids`) y `POST notificaciones/avisos/leer-todas`: sólo los avisos del
+  propio usuario.
+- **Creación**: `POST notificaciones/avisos` (sesión + `permissions`): lo usan los servicios internos; el
   aviso se guarda aunque el usuario no esté conectado.
 - **Preferencias**: `GET/PUT/DELETE notificaciones/preferencias[/{canal}]` — la configuración del usuario por canal;
   lo guardado manda sobre lo configurado por la app (`cfg.preferencias`).
 - **En vivo**: `services.alAviso(aviso)` (o `services.sala.publicar({ tipo: "notificacion", … })` si no se da el
   servicio) con el evento WS «notificacion»; si el usuario silenció ese origen, no hay evento en vivo.
 
-### El alias de la campana
+### Los comodines de la campana
 
-Las rutas de la campana se declaran en el JSON del plugin con el alias `avisos`: la ruta que las anuncia declara `path: "notificaciones/avisos", alias: "avisos"` y las demás escriben su `path` como `@avisos/…` (`@avisos/contador`, `@avisos/leer`…). El motor expande el alias al `path` de quien lo declara, así que **la URL servida no cambia**: `@avisos/contador` = `notificaciones/avisos/contador`.
+Las rutas de la campana se declaran en el JSON del plugin con los comodines de la gramática: la ruta que las anuncia se
+escribe en el espacio de nombres del plugin (`path: "@plural/avisos"`) y las demás la reutilizan (`path: "$avisos/contador"`,
+`"$avisos/leer"`…). El motor expande el comodín al `path` de quien lo declara, así que **la URL servida no cambia**:
+`$avisos/contador` = `notificaciones/avisos/contador`.
 
-El alias es **hermético**: sólo vale dentro de este plugin (nunca se ve el de otro). Y el motor **falla al cargar** el plugin si un alias se repite (el error dice dónde está cada `alias:`), si un `@x/` no existe o si hay un ciclo de alias. El estándar completo está en [[030-Entidades-y-rutas|Entidades y rutas REST]] (sección «Alias de ruta»).
+Los comodines son **herméticos**: sólo valen dentro de este plugin (nunca se ve lo de otro). Y el motor **falla al
+cargar** el plugin si un comodín no existe, si una entidad se cita sin selector, si una clave se repite en un espacio o
+si hay un ciclo. El estándar completo está en [[030-Entidades-y-rutas|Entidades y rutas REST]] (sección «Los comodines de
+las rutas») y en la spec `50-plugins.md` (W-PLG-148).
 
 ## Pruebas
 

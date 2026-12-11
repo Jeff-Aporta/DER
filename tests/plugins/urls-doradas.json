@@ -1,0 +1,529 @@
+{
+  "apps": {
+    "entidades": {
+      "apps": {
+        "name": "apps.app",
+        "plural": "apps",
+        "singular": "app"
+      }
+    },
+    "plural": "apps",
+    "rutas": {
+      "irregularPaths.cambiarApp": "apps/{iapp}",
+      "irregularPaths.cambiarAppCuerpo": "apps",
+      "irregularPaths.crearApp": "apps",
+      "irregularPaths.listarApps": "apps",
+      "irregularPaths.publica": "apps/{iapp}/publica"
+    },
+    "singular": "app"
+  },
+  "archivos": {
+    "entidades": {
+      "archivos": {
+        "name": "archivos.archivo",
+        "plural": "archivos",
+        "singular": "archivo"
+      },
+      "carpetas": {
+        "name": "archivos.carpeta",
+        "plural": "archivos/carpetas",
+        "singular": "archivos/carpeta"
+      }
+    },
+    "plural": "archivos",
+    "rutas": {
+      "entities.archivos.paths.arbolArchivos": "arbol",
+      "entities.archivos.paths.descargarArchivo": "descarga",
+      "entities.archivos.paths.moverArchivo": "mover",
+      "entities.archivos.paths.subirArchivo": "subir",
+      "entities.archivos.paths.urlArchivo": "url"
+    },
+    "singular": "archivos"
+  },
+  "atencion": {
+    "entidades": {
+      "borradores": {
+        "name": "atencion.borrador",
+        "plural": "atencion/borradores",
+        "singular": "atencion/borrador"
+      },
+      "calificaciones": {
+        "name": "atencion.calificacion",
+        "plural": "atencion/calificaciones",
+        "singular": "atencion/calificacion"
+      },
+      "canales": {
+        "name": "atencion.canal",
+        "plural": "atencion/canales",
+        "singular": "atencion/canal"
+      },
+      "chats": {
+        "name": "atencion.chat",
+        "plural": "atencion/chats",
+        "singular": "atencion/chat"
+      },
+      "clientes": {
+        "name": "atencion.cliente",
+        "plural": "atencion/clientes",
+        "singular": "atencion/cliente"
+      },
+      "entrenamientos": {
+        "name": "atencion.entrenamiento",
+        "plural": "atencion/entrenamientos",
+        "singular": "atencion/entrenamiento"
+      },
+      "mensajes": {
+        "name": "atencion.mensaje",
+        "plural": "atencion/mensajes",
+        "singular": "atencion/mensaje"
+      }
+    },
+    "plural": "atencion",
+    "rutas": {
+      "irregularPaths.borradores": "atencion/borradores",
+      "irregularPaths.calificacion": "atencion/calificacion",
+      "irregularPaths.calificar": "atencion/calificar",
+      "irregularPaths.capacidades": "atencion/capacidades",
+      "irregularPaths.chats": "atencion/chats",
+      "irregularPaths.entrenamientos": "atencion/entrenamientos",
+      "irregularPaths.enviar": "atencion/enviar",
+      "irregularPaths.mensajes": "atencion/mensajes",
+      "irregularPaths.modo": "atencion/modo",
+      "irregularPaths.resolver": "atencion/borradores/resolver"
+    },
+    "singular": "atencion"
+  },
+  "calificaciones": {
+    "entidades": {
+      "calificaciones": {
+        "name": "calificaciones.calificacion",
+        "plural": "calificaciones",
+        "singular": "calificacion"
+      }
+    },
+    "plural": "calificaciones",
+    "rutas": {
+      "entities.calificaciones.paths.calificar": "calificar"
+    },
+    "singular": "calificacion"
+  },
+  "cdn": {
+    "entidades": {},
+    "plural": "cdn",
+    "rutas": {
+      "irregularPaths.archivo": "cdn/{prefijo}/{*ruta}"
+    },
+    "singular": "cdn"
+  },
+  "cuturl": {
+    "entidades": {
+      "urls": {
+        "name": "cuturl.urlcorta",
+        "plural": "cuturls",
+        "singular": "cuturl"
+      }
+    },
+    "plural": "cuturls",
+    "rutas": {
+      "irregularPaths.anular": "url/{codigo}/anular",
+      "irregularPaths.anularVarios": "urls/anular",
+      "irregularPaths.crear": "url",
+      "irregularPaths.listar": "urls",
+      "irregularPaths.resolver": "url/{codigo}"
+    },
+    "singular": "cuturl"
+  },
+  "embeddings": {
+    "entidades": {
+      "cache": {
+        "name": "embeddings.cache",
+        "plural": "embeddings/entradas",
+        "singular": "embeddings/entrada"
+      },
+      "contadores": {
+        "name": "embeddings.contador",
+        "plural": "embeddings/contadores",
+        "singular": "embeddings/contador"
+      },
+      "cursores": {
+        "name": "embeddings.cursor",
+        "plural": "embeddings/cursores",
+        "singular": "embeddings/cursor"
+      },
+      "proyecciones": {
+        "name": "embeddings.proyeccion",
+        "plural": "embeddings/proyecciones",
+        "singular": "embeddings/proyeccion"
+      },
+      "usuarios": {
+        "name": "embeddings.usuario",
+        "plural": "embeddings/usuarios",
+        "singular": "embeddings/usuario"
+      }
+    },
+    "plural": "embeddings",
+    "rutas": {
+      "irregularPaths.alimentar": "embeddings/alimentar",
+      "irregularPaths.buscar": "embeddings/buscar",
+      "irregularPaths.embeber": "embeddings/embeber",
+      "irregularPaths.estadisticas": "embeddings/estadisticas",
+      "irregularPaths.perfil": "embeddings/usuarios/perfil",
+      "irregularPaths.purgar": "embeddings/purgar",
+      "irregularPaths.reglas": "embeddings/reglas",
+      "irregularPaths.similares": "embeddings/usuarios/similares"
+    },
+    "singular": "embeddings"
+  },
+  "errores": {
+    "entidades": {
+      "errores": {
+        "name": "errores.error",
+        "plural": "errores",
+        "singular": "error"
+      }
+    },
+    "plural": "errores",
+    "rutas": {
+      "entities.errores.paths.abrirError": "abrir",
+      "entities.errores.paths.adjuntarError": "adjuntos",
+      "entities.errores.paths.asignarError": "asignar",
+      "entities.errores.paths.avanceError": "avance",
+      "entities.errores.paths.colaErrores": "cola",
+      "entities.errores.paths.detalleError": "detalle",
+      "entities.errores.paths.errorListo": "listo",
+      "entities.errores.paths.llaveReportes": "llave",
+      "entities.errores.paths.reportarError": "reportar",
+      "entities.errores.paths.resolverError": "resolver",
+      "entities.errores.paths.seguimientoError": "seguimiento",
+      "entities.errores.paths.solicitarSolucion": "solicitar",
+      "entities.errores.paths.soltarError": "soltar",
+      "entities.errores.paths.tomarError": "tomar",
+      "entities.errores.paths.tomarLoteErrores": "tomar-lote",
+      "entities.errores.paths.vigilanteErrores": "vigilante"
+    },
+    "singular": "error"
+  },
+  "identity": {
+    "entidades": {
+      "eventos": {
+        "plural": "eventos",
+        "singular": "evento"
+      },
+      "intentos": {
+        "plural": "intentos",
+        "singular": "intento"
+      },
+      "sesiones": {
+        "plural": "sesiones",
+        "singular": "sesion"
+      },
+      "usuarios": {
+        "plural": "usuarios",
+        "singular": "usuario"
+      }
+    },
+    "plural": "usuarios",
+    "rutas": {
+      "entities.usuarios.paths.events": "events",
+      "entities.usuarios.paths.login": "login",
+      "entities.usuarios.paths.logout": "logout",
+      "entities.usuarios.paths.logoutAll": "logout/all",
+      "entities.usuarios.paths.password": "password",
+      "entities.usuarios.paths.renovar": "renovar",
+      "entities.usuarios.paths.sessions": "sessions",
+      "irregularPaths.jwks": ".well-known/jwks.json"
+    },
+    "singular": "usuario"
+  },
+  "mcp": {
+    "entidades": {},
+    "plural": "mcp",
+    "rutas": {
+      "rootPaths.mcp": "mcp"
+    },
+    "singular": "mcp"
+  },
+  "mensajes": {
+    "entidades": {
+      "adjuntos": {
+        "name": "mensajes.adjunto",
+        "plural": "adjuntos",
+        "singular": "adjunto"
+      },
+      "mensajes": {
+        "name": "mensajes.mensaje",
+        "plural": "mensajes",
+        "singular": "mensaje"
+      }
+    },
+    "plural": "mensajes",
+    "rutas": {
+      "entities.adjuntos.paths.registrarAdjunto": "registrar",
+      "entities.mensajes.paths.editar": "editar",
+      "entities.mensajes.paths.hilo": "hilo",
+      "entities.mensajes.paths.publicar": "publicar",
+      "entities.mensajes.paths.raices": "raices",
+      "entities.mensajes.paths.respuestas": "respuestas"
+    },
+    "singular": "mensaje"
+  },
+  "notificaciones": {
+    "entidades": {
+      "avisos": {
+        "name": "notificaciones.aviso",
+        "plural": "avisos",
+        "singular": "aviso"
+      },
+      "lecturas": {
+        "name": "notificaciones.lectura",
+        "plural": "lecturas",
+        "singular": "lectura"
+      },
+      "notificaciones": {
+        "name": "notificaciones.notificacion",
+        "plural": "notificaciones",
+        "singular": "notificacion"
+      },
+      "preferencias": {
+        "name": "notificaciones.preferencia",
+        "plural": "preferencias",
+        "singular": "preferencia"
+      },
+      "silencios": {
+        "name": "notificaciones.silencio",
+        "plural": "silencios",
+        "singular": "silencio"
+      },
+      "suscripciones": {
+        "name": "notificaciones.suscripcion",
+        "plural": "suscripciones",
+        "singular": "suscripcion"
+      }
+    },
+    "plural": "notificaciones",
+    "rutas": {
+      "irregularPaths.avisos": "notificaciones/avisos",
+      "irregularPaths.bandeja": "notificaciones/bandeja",
+      "irregularPaths.borrarPreferencia": "notificaciones/preferencias/{canal}",
+      "irregularPaths.contadorAvisos": "notificaciones/avisos/contador",
+      "irregularPaths.crearAviso": "notificaciones/avisos",
+      "irregularPaths.desuscribir": "notificaciones/desuscribir",
+      "irregularPaths.digestAvisos": "notificaciones/avisos/digest",
+      "irregularPaths.guardarPreferencia": "notificaciones/preferencias/{canal}",
+      "irregularPaths.leer": "notificaciones/leer",
+      "irregularPaths.leerAvisos": "notificaciones/avisos/leer",
+      "irregularPaths.leerTodasAvisos": "notificaciones/avisos/leer-todas",
+      "irregularPaths.marcarEstado": "notificaciones/avisos/estado",
+      "irregularPaths.notificar": "notificaciones/notificar",
+      "irregularPaths.preferencias": "notificaciones/preferencias",
+      "irregularPaths.purgar": "notificaciones/purgar",
+      "irregularPaths.quitarSilencio": "notificaciones/silenciar/quitar",
+      "irregularPaths.resumenAvisos": "notificaciones/avisos/resumen",
+      "irregularPaths.silenciar": "notificaciones/silenciar",
+      "irregularPaths.silencios": "notificaciones/silencios",
+      "irregularPaths.suscribir": "notificaciones/suscribir"
+    },
+    "singular": "notificacion"
+  },
+  "pagos": {
+    "entidades": {
+      "eventos": {
+        "name": "pagos.evento",
+        "plural": "pagos/eventos",
+        "singular": "pagos/evento"
+      },
+      "intentos": {
+        "name": "pagos.intento",
+        "plural": "pagos/intentos",
+        "singular": "pagos/intento"
+      }
+    },
+    "plural": "pagos",
+    "rutas": {
+      "irregularPaths.comprobanteIntento": "pagos/intento/{referencia}/comprobante",
+      "irregularPaths.consultaIntento": "pagos/intento/{referencia}",
+      "irregularPaths.crearIntento": "pagos/intento",
+      "irregularPaths.historialIntento": "pagos/intento/{referencia}/historial",
+      "irregularPaths.listarPagos": "pagos",
+      "irregularPaths.simularPago": "pagos/simular/{ipago}",
+      "irregularPaths.subirComprobante": "pagos/comprobante",
+      "irregularPaths.verificarPago": "pagos/verificar",
+      "irregularPaths.webhookPago": "pagos/webhook/{proveedor}"
+    },
+    "singular": "pagos"
+  },
+  "penalizaciones": {
+    "entidades": {
+      "penalizaciones": {
+        "name": "penalizaciones.penalizacion",
+        "plural": "penalizaciones",
+        "singular": "penalizacion"
+      }
+    },
+    "plural": "penalizaciones",
+    "rutas": {},
+    "singular": "penalizacion"
+  },
+  "permisos": {
+    "entidades": {
+      "acciones": {
+        "name": "permisos.accion",
+        "plural": "permisos/acciones",
+        "singular": "permisos/accion"
+      },
+      "rolAccion": {
+        "name": "permisos.rolaccion",
+        "plural": "permisos/celdas",
+        "singular": "permisos/celda"
+      },
+      "roles": {
+        "name": "permisos.rol",
+        "plural": "permisos/roles",
+        "singular": "permisos/rol"
+      },
+      "usuariosRoles": {
+        "name": "permisos.usuariorol",
+        "plural": "permisos/asignaciones",
+        "singular": "permisos/asignacion"
+      }
+    },
+    "plural": "permisos",
+    "rutas": {
+      "irregularPaths.acciones": "permisos/acciones",
+      "irregularPaths.asignarRoles": "permisos/usuarios/{iusuario}/roles",
+      "irregularPaths.borrarRol": "permisos/roles/{irol}",
+      "irregularPaths.crearAccion": "permisos/acciones",
+      "irregularPaths.crearRol": "permisos/roles",
+      "irregularPaths.editarRol": "permisos/roles/{irol}",
+      "irregularPaths.matriz": "permisos/roles/{irol}/matriz",
+      "irregularPaths.mios": "permisos/mios",
+      "irregularPaths.ponerMatriz": "permisos/roles/{irol}/matriz",
+      "irregularPaths.puede": "permisos/puede",
+      "irregularPaths.roles": "permisos/roles",
+      "irregularPaths.rolesUsuario": "permisos/usuarios/{iusuario}/roles"
+    },
+    "singular": "permisos"
+  },
+  "rag": {
+    "entidades": {
+      "documentos": {
+        "name": "rag.documento",
+        "plural": "rag/documentos",
+        "singular": "rag/documento"
+      }
+    },
+    "plural": "rag",
+    "rutas": {
+      "irregularPaths.buscar": "rag/buscar",
+      "irregularPaths.indexar": "rag/documento",
+      "irregularPaths.listar": "rag/documentos",
+      "irregularPaths.olvidar": "rag/documento/{id}"
+    },
+    "singular": "rag"
+  },
+  "reacciones": {
+    "entidades": {
+      "reacciones": {
+        "name": "reacciones.reaccion",
+        "plural": "reacciones",
+        "singular": "reaccion"
+      }
+    },
+    "plural": "reacciones",
+    "rutas": {
+      "entities.reacciones.paths.cambiar": "cambiar",
+      "entities.reacciones.paths.catalogo": "catalogo",
+      "entities.reacciones.paths.quitar": "quitar",
+      "entities.reacciones.paths.reaccionar": "reaccionar",
+      "entities.reacciones.paths.resumen": "resumen",
+      "entities.reacciones.paths.votantes": "votantes"
+    },
+    "singular": "reaccion"
+  },
+  "roles": {
+    "entidades": {
+      "apps": {
+        "name": "roles.app",
+        "plural": "roles/apps",
+        "singular": "roles/app"
+      },
+      "globales": {
+        "name": "roles.global",
+        "plural": "roles/globales",
+        "singular": "roles/global"
+      }
+    },
+    "plural": "roles",
+    "rutas": {
+      "irregularPaths.mios": "roles/mios"
+    },
+    "singular": "roles"
+  },
+  "tks": {
+    "entidades": {
+      "eventos": {
+        "name": "tks.evento",
+        "plural": "tks/eventos",
+        "singular": "tks/evento"
+      },
+      "flujos": {
+        "name": "tks.flujo",
+        "plural": "tks/flujos",
+        "singular": "tks/flujo"
+      },
+      "tipos": {
+        "name": "tks.tipo",
+        "plural": "tks/tipos",
+        "singular": "tks/tipo"
+      },
+      "tks": {
+        "name": "tks.tk",
+        "plural": "tks",
+        "singular": "tk"
+      }
+    },
+    "plural": "tks",
+    "rutas": {
+      "irregularPaths.adopcion": "tk/{id}/adopcion",
+      "irregularPaths.asignacion": "tk/{id}/asignacion",
+      "irregularPaths.catalogo": "tks/catalogo",
+      "irregularPaths.chat": "tks/chat",
+      "irregularPaths.clasificar": "tks/clasificar",
+      "irregularPaths.comentario": "tk/{id}/comentario",
+      "irregularPaths.estado": "tk/{id}/estado",
+      "irregularPaths.flujo": "tks/flujos/{flujo}",
+      "irregularPaths.flujos": "tks/flujos",
+      "irregularPaths.historial": "tk/{id}/historial",
+      "irregularPaths.mis": "tks/mis",
+      "irregularPaths.tipo": "tks/catalogo/{tipo}",
+      "irregularPaths.transicion": "tk/{id}/transicion",
+      "irregularPaths.vencidos": "tks/vencidos"
+    },
+    "singular": "tks"
+  },
+  "vistas": {
+    "entidades": {},
+    "plural": "vistas",
+    "rutas": {
+      "rootPaths.vista": "views/{nombre}"
+    },
+    "singular": "vista"
+  },
+  "voz": {
+    "entidades": {
+      "voz_app": {
+        "name": "voz.app",
+        "plural": "voz/apps",
+        "singular": "voz/app"
+      }
+    },
+    "plural": "voz",
+    "rutas": {
+      "irregularPaths.config": "voz/config",
+      "irregularPaths.guardarConfig": "voz/config",
+      "irregularPaths.sintetizar": "voz/sintetizar",
+      "irregularPaths.voces": "voz/voces"
+    },
+    "singular": "voz"
+  }
+}

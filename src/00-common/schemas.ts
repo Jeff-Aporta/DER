@@ -276,7 +276,26 @@ export type PluginEntity = Omit<EntityDef<any>, "pojo" | "schema" | "exposed" | 
  * escriben con TOKENS `@…` que se resuelven DENTRO del plugin (herméticos): `@name` (el nombre del plugin), `@singular`,
  * `@plural` y `@<clave>` (un alias declarado por el plugin). El singular y el plural NO llevan `_` ni `-`.
  */
-export type AmbitoAlias = { name: string; singular: string; plural: string; alias: Record<string, string> };
+/**
+ * Los atributos de ruta de una entidad que se pueden CITAR con `#…` (`name`, `singular` y `plural`): son los que
+ * el motor resuelve cuando se cita `@<clave>#<attr>`.
+ */
+export type AliasEntidad = { name?: string; singular?: string; plural?: string };
+/** Los tokens RESERVADOS del plugin: no se pueden declarar como alias ni como entidad (`@name`, `@singular`, `@plural`). */
+export const TOKENS_RESERVADOS: readonly string[] = ["name", "singular", "plural"];
+/** Los atributos de ruta de una entidad que se pueden CITAR con `#…` (`#name`, `#singular`, `#plural`). */
+export const ATRIBUTOS_CITA: readonly string[] = ["name", "singular", "plural"];
+/**
+ * ÁMBITO de resolución de los comodines de UN plugin (hermético: sólo se ven sus entidades, sus paths y sus alias).
+ *
+ * - `name`, `singular` y `plural`: el espacio de nombres del plugin (`@name`, `@singular`, `@plural`), ya RESUELTOS.
+ * - `entidades`: las entidades del plugin por clave (`@<clave>#<attr>`), con sus atributos CRUDOS.
+ * - `irregulares`: los paths irregulares y de raíz por clave (`$<clave>`), con su `path` CRUDO.
+ * - `alias`: los alias del plugin por clave (`%<clave>`), con su valor CRUDO.
+ *
+ * Los valores CRUDOS se resuelven al CITARLOS (así una entidad puede citar a otra sin ciclos de carga).
+ */
+export type AmbitoAlias = { name: string; singular: string; plural: string; alias: Record<string, string>; entidades: Record<string, AliasEntidad>; irregulares: Record<string, string> };
 export type PluginDef = { name: string; singular?: string; plural?: string; alias?: Record<string, string>; entities?: Record<string, PluginEntity>; irregularPaths?: Record<string, IrregularPath>; rootPaths?: Record<string, IrregularPath>; mcp?: McpPluginDef };
 /** Config de `createClient`: `baseUrl` del API, `fetch` inyectable, `headers` fijas o función, `token` inicial, `onToken` para persistirlo y `cfg` (la configuración del plugin, en JSON). */
 export type ClientPluginConfig = { baseUrl: string; fetch?: typeof fetch; headers?: HeadersSource; token?: string | null; onToken?: ((token: string | null) => void); onFail?: ((fallo: ClientFail) => void); cfg?: Record<string, unknown> | undefined };
