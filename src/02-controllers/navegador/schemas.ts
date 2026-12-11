@@ -49,3 +49,5 @@ export type BaseIdb = { objectStoreNames: { contains(nombre: string): boolean };
 export type PeticionAbiertaIdb = { result: BaseIdb; error: unknown; onupgradeneeded: (() => void) | null; onsuccess: (() => void) | null; onerror: (() => void) | null; onblocked: (() => void) | null };
 /** La fábrica de IndexedDB del entorno. */
 export type FabricaIdb = { open(nombre: string): PeticionAbiertaIdb; open(nombre: string, version: number): PeticionAbiertaIdb };
+/** El estado completo de una base en `localStorage`: las tablas (por clave) y la metadata. */
+export type EstadoAlmacen = { tablas: Record<string, Record<string, Fila>>; meta: Record<string, Fila> };

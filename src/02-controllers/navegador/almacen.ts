@@ -6,10 +6,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md
  */
 import { crearAlmacenIndexedDb } from "@Jeff-Aporta/DER/src/02-controllers/navegador/almacen-indexeddb.ts";
-import type { Almacen, CtxAlmacen, FabricaIdb, Fila, TipoAlmacen } from "@Jeff-Aporta/DER/src/02-controllers/navegador/schemas.ts";
-
-/** El estado completo de la base en `localStorage`: las tablas (por clave) y la metadata. */
-type Estado = { tablas: Record<string, Record<string, Fila>>; meta: Record<string, Fila> };
+import type { Almacen, CtxAlmacen, EstadoAlmacen, FabricaIdb, Fila, TipoAlmacen } from "@Jeff-Aporta/DER/src/02-controllers/navegador/schemas.ts";
 
 /** El `localStorage` del entorno (si lo hay). */
 function almacenLocal(): Storage | null {
@@ -23,7 +20,7 @@ function almacenLocal(): Storage | null {
 /** El almacén con `localStorage`: una clave por base y una escritura atómica por operación. */
 export function crearAlmacenLocalStorage(base: string): Almacen {
   const clave = `der:${base}:estado`;
-  let estado: Estado = { tablas: {}, meta: {} };
+  let estado: EstadoAlmacen = { tablas: {}, meta: {} };
   let cola: Promise<unknown> = Promise.resolve();
 
   /** Lee el estado del `localStorage` (otra pestaña pudo escribir mientras tanto). */
@@ -36,7 +33,7 @@ export function crearAlmacenLocalStorage(base: string): Almacen {
       return;
     }
     try {
-      const leido = JSON.parse(texto) as Estado;
+      const leido = JSON.parse(texto) as EstadoAlmacen;
       estado = { tablas: leido.tablas ?? {}, meta: leido.meta ?? {} };
     } catch {
       estado = { tablas: {}, meta: {} };
