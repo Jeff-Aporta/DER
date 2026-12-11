@@ -37,7 +37,7 @@ export const tksPlugin: PluginDef = {
   name: "tks",
   singular: "tks",
   plural: "tks",
-  // @tk -> tk/{id} (un tiquete, con su llave)
+  // %tk -> tk/{id} (un tiquete, con su llave)
   alias: { tk: "@tks#singular/{id}" },
   entities: {
     tks: {
@@ -174,7 +174,7 @@ export const tksPlugin: PluginDef = {
     },
     tipo: {
       method: "PUT",
-      path: "@plural/catalogo/{tipo}",
+      path: "$catalogo/{tipo}",
       security: "protected",
       zod: ZTipoCatalogoTk,
       returns: "json",

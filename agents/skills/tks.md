@@ -102,6 +102,45 @@ await tks.mis();
 | `GET tks/chat?ichat=` | los tiquetes de una conversación (el bot) |
 | `POST tks/clasificar` | decide TIQUETE vs ERROR del sistema y crea lo que corresponda (determinista) |
 
+## Las rutas: los comodines `@ # $ %`
+
+Las rutas del plugin se declaran en su JSON (`index.ts`) con los **comodines** de la gramática (cada uno con UN solo
+significado):
+
+| Comodín | Cita a | Ejemplo (este plugin) | Se expande a |
+|---|---|---|---|
+| `@name` `@singular` `@plural` | el espacio de nombres del PLUGIN | `@plural/mis` | `tks/mis` |
+| `@<clave>#<attr>` | una ENTIDAD del plugin (su clave en `entities`) | `@tks#singular` | `tk` (su `singular` RESUELTO) |
+| `$<clave>` | el `path` de un PATH IRREGULAR del plugin | `$catalogo/{tipo}` | `tks/catalogo/{tipo}` |
+| `%<clave>` | un ALIAS del plugin (la tabla `alias` o el `alias:` de una ruta) | `%tk/transicion` | `tk/{id}/transicion` |
+
+```jsonc
+// src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts
+alias: { tk: "@tks#singular/{id}" },                        // %tk -> tk/{id}
+entities: {
+  tks:    { name: "@name.tk", singular: "tk", plural: "@plural", ... },
+  flujos: { name: "@name.flujo", singular: "@singular/flujo", plural: "@plural/flujos", ... },
+},
+irregularPaths: {
+  mis:      { method: "GET",  path: "@plural/mis", ... },             // = tks/mis
+  catalogo: { method: "GET",  path: "@plural/catalogo", ... },        // = tks/catalogo
+  tipo:     { method: "PUT",  path: "$catalogo/{tipo}", ... },         // = tks/catalogo/{tipo}
+  flujos:   { method: "GET",  path: "@flujos#plural", ... },           // = tks/flujos
+  flujo:    { method: "PUT",  path: "@flujos#plural/{flujo}", ... },   // = tks/flujos/{flujo}
+  transicion: { method: "POST", path: "%tk/transicion", ... },        // = tk/{id}/transicion
+},
+```
+
+- **Un comodín NO cambia la URL servida**: sólo la compacta. `%tk/transicion` se sigue sirviendo en
+  `tk/{id}/transicion`.
+- **Un prefijo que es el de una entidad se cita con `@<clave>#plural`** (aquí, `@flujos#plural/{flujo}`); el de una
+  ruta irregular, con `$<clave>` (aquí, `$catalogo/{tipo}`); el del espacio de nombres del plugin, con `@plural`.
+- **Son HERMÉTICOS**: un comodín sólo vale dentro de este plugin (nunca se ve el de otro).
+- **Son OPCIONALES**: un `path` literal y extenso (`tks/catalogo/{tipo}`) sigue siendo válido y sirve lo mismo.
+- El motor **FALLA al cargar** el plugin si un comodín no existe, si una entidad se cita sin selector, si una clave se
+  repite en un espacio o si hay un **ciclo** (`$a` → `$b` → `$a`).
+- La gramática completa está en la skill `plugins.md` y en la spec `50-plugins.md` (W-PLG-148).
+
 ## Migración (de `tiquetes` y del `tks` viejo)
 
 - El **seed** copia los datos de `tiquetes_tiquetes` → `ops_tks` (traduciendo `estado` a MAYÚSCULAS y

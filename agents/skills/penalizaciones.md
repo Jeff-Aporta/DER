@@ -35,3 +35,35 @@ else await multas.acierto(intento);              // limpia la IP; el global se v
 Verifica **antes** de comparar el secreto: durante la penalización ni el secreto correcto pasa. La IP debe ser la real del host (`ipReal` / servicio `ipDe`): una IP falsificable anula el vector.
 
 Lectura y escritura no son atómicas: en una ráfaga concurrente se pueden colar unos pocos intentos de más. El vector global acota el daño.
+
+## Las rutas: los comodines `@ # $ %`
+
+Este plugin no declara rutas propias: su entidad `penalizaciones` publica el CRUD (`GET/POST/PUT/DELETE
+penalizaciones`) y el resto del espacio de nombres (`penalizacion`) sale del **core**. Aun así, el JSON declara su
+espacio de nombres con los **comodines** de la gramática (cada uno con UN solo significado):
+
+| Comodín | Cita a | Ejemplo (este plugin) | Se expande a |
+|---|---|---|---|
+| `@name` `@singular` `@plural` | el espacio de nombres del PLUGIN | `@singular` | `penalizacion` |
+| `@<clave>#<attr>` | una ENTIDAD del plugin (su clave en `entities`) | `@penalizaciones#plural` | `penalizaciones` (su `plural` RESUELTO) |
+| `$<clave>` | el `path` de un PATH IRREGULAR del plugin | — | — |
+| `%<clave>` | un ALIAS del plugin (la tabla `alias` o el `alias:` de una ruta) | — | — |
+
+```jsonc
+// src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts
+entities: {
+  penalizaciones: {
+    name: "@name.penalizacion",   // -> "penalizaciones.penalizacion"
+    singular: "@singular",         // -> "penalizacion"
+    plural: "@plural",             // -> "penalizaciones"
+    ...
+  },
+},
+```
+
+- **Un comodín NO cambia la URL servida**: sólo la compacta.
+- **Son HERMÉTICOS**: un comodín sólo vale dentro de este plugin (nunca se ve el de otro).
+- **Son OPCIONALES**: un `path` literal y extenso sigue siendo válido y sirve lo mismo.
+- El motor **FALLA al cargar** el plugin si un comodín no existe, si una entidad se cita sin selector, si una clave se
+  repite en un espacio o si hay un **ciclo** (`$a` → `$b` → `$a`).
+- La gramática completa está en la skill `plugins.md` y en la spec `50-plugins.md` (W-PLG-148).

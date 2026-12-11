@@ -74,6 +74,45 @@ corre: no borra ni cambia nada viejo. Correr el seed al desplegar.
 
 `desde`/`hasta` filtran por la fecha de creacion (un solo dia se toma entero: de 00:00 a 23:59:59).
 
+## Las rutas: los comodines `@ # $ %`
+
+Las rutas del plugin se declaran en su JSON (`index.ts`) con los **comodines** de la gramática (cada uno con UN solo
+significado):
+
+| Comodín | Cita a | Ejemplo (este plugin) | Se expande a |
+|---|---|---|---|
+| `@name` `@singular` `@plural` | el espacio de nombres del PLUGIN | `@plural/verificar` | `pagos/verificar` |
+| `@<clave>#<attr>` | una ENTIDAD del plugin (su clave en `entities`) | `@intentos#singular` | `pagos/intento` (su `singular` RESUELTO) |
+| `$<clave>` | el `path` de un PATH IRREGULAR del plugin | — | — |
+| `%<clave>` | un ALIAS del plugin (la tabla `alias` o el `alias:` de una ruta) | `%intento/historial` | `pagos/intento/{referencia}/historial` |
+
+```jsonc
+// src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts
+alias: { intento: "@intentos#singular/{referencia}" },  // %intento -> pagos/intento/{referencia}
+entities: {
+  intentos: { name: "@name.intento", singular: "@singular/intento", plural: "@plural/intentos", ... },
+  eventos:  { name: "@name.evento",  singular: "@singular/evento",  plural: "@plural/eventos", ... },
+},
+irregularPaths: {
+  crearIntento:     { method: "POST", path: "@intentos#singular", ... },        // = pagos/intento
+  consultaIntento:  { method: "GET",  path: "%intento", ... },                  // = pagos/intento/{referencia}
+  historialIntento: { method: "GET",  path: "%intento/historial", ... },        // = pagos/intento/{referencia}/historial
+  comprobanteIntento: { method: "GET", path: "%intento/comprobante", ... },    // = pagos/intento/{referencia}/comprobante
+  verificarPago:    { method: "POST", path: "@plural/verificar", ... },         // = pagos/verificar
+},
+```
+
+- **Un comodín NO cambia la URL servida**: sólo la compacta. `%intento/historial` se sigue sirviendo en
+  `pagos/intento/{referencia}/historial`.
+- **`%` es para el fragmento con PARÁMETROS** (`%intento` lleva el `{referencia}`); `@<clave>#<attr>` es para el
+  atributo de una entidad; `@plural`/`@singular`, para el espacio de nombres del plugin.
+- **Son HERMÉTICOS**: un comodín sólo vale dentro de este plugin (nunca se ve el de otro).
+- **Son OPCIONALES**: un `path` literal y extenso (`pagos/intento/{referencia}/historial`) sigue siendo válido y sirve
+  lo mismo.
+- El motor **FALLA al cargar** el plugin si un comodín no existe, si una entidad se cita sin selector, si una clave se
+  repite en un espacio o si hay un **ciclo** (`$a` → `$b` → `$a`).
+- La gramática completa está en la skill `plugins.md` y en la spec `50-plugins.md` (W-PLG-148).
+
 ## Maquina de estados
 
 `creado → pendiente | en_verificacion | aprobado | rechazado | anulado | error | expirado`; `pendiente → en_verificacion |

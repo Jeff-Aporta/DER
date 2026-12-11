@@ -38,6 +38,8 @@ export const pagosPlugin: PluginDef = {
   name: "pagos",
   singular: "pagos",
   plural: "pagos",
+  // %intento -> pagos/intento/{referencia} (el pago de un cliente, con su token)
+  alias: { intento: "@intentos#singular/{referencia}" },
   entities: {
     intentos: {
       name: "@name.intento",
@@ -110,7 +112,7 @@ export const pagosPlugin: PluginDef = {
     },
     consultaIntento: {
       method: "GET",
-      path: "@intentos#singular/{referencia}",
+      path: "%intento",
       security: "public",
       returns: "json",
       ops: {
@@ -122,7 +124,7 @@ export const pagosPlugin: PluginDef = {
     },
     historialIntento: {
       method: "GET",
-      path: "@intentos#singular/{referencia}/historial",
+      path: "%intento/historial",
       security: "public",
       returns: "json",
       ops: {
@@ -134,7 +136,7 @@ export const pagosPlugin: PluginDef = {
     },
     comprobanteIntento: {
       method: "GET",
-      path: "@intentos#singular/{referencia}/comprobante",
+      path: "%intento/comprobante",
       security: "public",
       returns: "json",
       ops: {
