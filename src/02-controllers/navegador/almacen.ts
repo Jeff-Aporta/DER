@@ -93,9 +93,7 @@ function crearAlmacenLocalStorage(base: string): Almacen {
 }
 
 /** ¿El entorno tiene IndexedDB? */
-function hayIndexedDb(): boolean {
-  return Boolean((globalThis as { indexedDB?: FabricaIdb }).indexedDB);
-}
+function hayIndexedDb(): boolean { return Boolean((globalThis as { indexedDB?: FabricaIdb }).indexedDB); }
 
 /** El almacén que pide el consumidor: IndexedDB si lo hay (o si lo pide), `localStorage` si no. */
 export function crearAlmacen(base: string, tipo: TipoAlmacen = "auto"): Almacen {
