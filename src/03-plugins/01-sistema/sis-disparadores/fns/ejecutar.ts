@@ -18,14 +18,10 @@ import { avanzaCursor, cursorDe } from "@Jeff-Aporta/DER/src/03-plugins/01-siste
 import { columnaIdDe, controllerDe, nuevosDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/origen.ts";
 
 /** La configuración ya validada del plugin. */
-function cfgDe(p: ServerPlugin): DisparadoresConfig {
-  return p.cfg as DisparadoresConfig;
-}
+function cfgDe(p: ServerPlugin): DisparadoresConfig { return p.cfg as DisparadoresConfig; }
 
 /** El mensaje de un fallo. */
-function mensaje(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
-}
+function mensaje(err: unknown): string { return err instanceof Error ? err.message : String(err); }
 
 /** Ejecuta TODOS los disparadores del `cfg` (uno que falla no impide a los demás). */
 export async function ejecutaDisparadores(p: ServerPlugin, momento: Date): Promise<ResultadoDisparador[]> {

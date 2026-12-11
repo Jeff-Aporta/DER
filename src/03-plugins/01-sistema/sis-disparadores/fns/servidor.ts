@@ -13,9 +13,7 @@ import { cursoresDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-dispa
 import { ejecutaDisparadores } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/ejecutar.ts";
 
 /** La configuración ya validada del plugin. */
-function cfgDe(p: ServerPlugin): DisparadoresConfig {
-  return p.cfg as DisparadoresConfig;
-}
+function cfgDe(p: ServerPlugin): DisparadoresConfig { return p.cfg as DisparadoresConfig; }
 
 /** Instala el plugin en el server: los verbos del plugin y las tareas programadas. */
 export function instalaDisparadores(this: ServerPlugin): void {
@@ -29,9 +27,7 @@ export function instalaDisparadores(this: ServerPlugin): void {
     return { resultados: await ejecutaDisparadores(this, new Date()) };
   };
   /** El mismo verbo de la ruta, pero en el server (sin HTTP): `GET disparadores/estado`. */
-  this["estadoDisparadores"] = async (): Promise<CursorDisparador[]> => {
-    return await cursoresDe(this);
-  };
+  this["estadoDisparadores"] = async (): Promise<CursorDisparador[]> => { return await cursoresDe(this); };
   /** Las tareas programadas del plugin (la que ejecuta los disparadores). */
   this["tareas"] = () => [
     { nombre: TAREA_EJECUTAR, cron: cfg.cron, handler: () => this["ejecutar"]() },

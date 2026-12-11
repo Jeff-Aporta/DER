@@ -40,9 +40,7 @@ async function montar(opciones: { sinAdaptador?: boolean; ventanaMin?: number } 
         modelo: "modelo-del-consumidor",
         comando: "comando-del-consumidor",
       },
-      alResolver: async (lote) => {
-        await borrarErrores(lote.registros);
-      },
+      alResolver: async (lote) => { await borrarErrores(lote.registros); },
     },
   ];
   const disparadores = createServer(disparadoresServer, {

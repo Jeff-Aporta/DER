@@ -18,9 +18,7 @@ export function controllerDe(entidad: string): ServerController<any> | undefined
 }
 
 /** La columna de la llave primaria de la entidad (la que ordena lo nuevo). */
-export function columnaIdDe(c: ServerController<any>): string {
-  return c.entity.meta.pks[0] ?? "id";
-}
+export function columnaIdDe(c: ServerController<any>): string { return c.entity.meta.pks[0] ?? "id"; }
 
 /** Los registros nuevos de la entidad: los que van después del cursor, en orden de llegada. */
 export async function nuevosDe(c: ServerController<any>, filtro: FiltroDisparador, cursor: CursorDisparador | null, limite: number): Promise<Record<string, unknown>[]> {

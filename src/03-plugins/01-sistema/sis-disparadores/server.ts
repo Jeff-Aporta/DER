@@ -38,7 +38,5 @@ export const disparadoresServer: ServerPluginDef = Obj.insert(disparadoresPlugin
     ejecutarDisparadores: { handler: rutaEjecutarDisparadores },
     estadoDisparadores: { handler: rutaEstadoDisparadores },
   },
-  setup(this: ServerPlugin) {
-    instalaDisparadores.call(this);
-  },
+  setup(this: ServerPlugin) { instalaDisparadores.call(this); },
 }) as ServerPluginDef;
