@@ -58,9 +58,9 @@ await motor.purgar();                             // quita lo caducado
 
 | Pieza | Qué |
 |---|---|
-| **CRUD** | `insertar`, `insertarVarios`, `obtener`, `actualizar`, `eliminar`, `listar` (por plural, con los pks) |
+| **CRUD** | `insertar`, `insertarVarios`, `obtener`, `actualizar`, `eliminar`, `limpiar`, `listar` (por plural, con los pks) |
 | **Consultas** | `consultar` con `where` (los operadores de `query.ts`), `select`, `orderBy`, `page` y `pageSize` |
-| **Secuencias** | el MISMO formato que el servidor (base 2..36, `pattern`, `mayus`, `start`, `increment`, `scope`), con el contador persistente por secuencia y por ámbito |
+| **Secuencias** | el MISMO formato que el servidor (base 2..36, `pattern`, `mayus`, `start`, `increment`, `scope`), con el contador persistente por secuencia y por ámbito (una pk `b36` recibe el mismo id que el servidor) |
 | **Caducidad** | por tabla o por fila, con purga (`purgar`) |
 | **Aislamiento** | el `base` es el namespace de cada app (`der-<base>`) |
 | **Migración** | si cambia el schema o la versión, las filas ganan las columnas nuevas y conservan las suyas |

@@ -18,7 +18,7 @@ function almacenLocal(): Storage | null {
 }
 
 /** El almacén con `localStorage`: una clave por base y una escritura atómica por operación. */
-export function crearAlmacenLocalStorage(base: string): Almacen {
+function crearAlmacenLocalStorage(base: string): Almacen {
   const clave = `der:${base}:estado`;
   let estado: EstadoAlmacen = { tablas: {}, meta: {} };
   let cola: Promise<unknown> = Promise.resolve();
@@ -93,7 +93,7 @@ export function crearAlmacenLocalStorage(base: string): Almacen {
 }
 
 /** ¿El entorno tiene IndexedDB? */
-export function hayIndexedDb(): boolean {
+function hayIndexedDb(): boolean {
   return Boolean((globalThis as { indexedDB?: FabricaIdb }).indexedDB);
 }
 

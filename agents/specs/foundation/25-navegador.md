@@ -24,9 +24,9 @@ navegador (IndexedDB, con `localStorage` como respaldo). Un frente puede trabaja
 
 ### CRUD y consulta
 
-- **[W-NAV-04]** El motor ofrece `insertar`, `insertarVarios`, `obtener`, `actualizar`, `eliminar`, `listar`,
+- **[W-NAV-04]** El motor ofrece `insertar`, `insertarVarios`, `obtener`, `actualizar`, `eliminar`, `limpiar`, `listar`,
   `consultar` y `purgar` por entidad (su plural). `obtener` y `actualizar` y `eliminar` reciben los valores de la pk
-  (uno por pk, en el orden del schema). `actualizar` no cambia la pk.
+  (uno por pk, en el orden del schema). `actualizar` no cambia la pk. `limpiar` vacía la tabla y dice cuántas quitó.
 - **[W-NAV-05]** `listar` devuelve las columnas que marcan `listar` (en su orden; si ninguna marca, todas las
   persistidas): lo mismo que el `list()` del servidor.
 - **[W-NAV-06]** `consultar` acepta la consulta de DER: `where` (los operadores `eq ne gt gte lt lte in nin between

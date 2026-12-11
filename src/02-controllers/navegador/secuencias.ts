@@ -14,17 +14,17 @@ import type { CtxAlmacen, Fila } from "@Jeff-Aporta/DER/src/02-controllers/naveg
 import { TABLA_SECUENCIAS } from "@Jeff-Aporta/DER/src/02-controllers/navegador/schemas.ts";
 
 /** El nombre de la secuencia de una columna (el del servidor: `<tabla>_<campo>_seq` si no se nombra). */
-export function nombreSecuencia(tabla: string, campo: string, nombre?: string): string {
+function nombreSecuencia(tabla: string, campo: string, nombre?: string): string {
   return nombre ?? `${tabla}_${campo}_seq`;
 }
 
 /** La clave del contador: la de la secuencia global o la de su ámbito (con los valores del ámbito). */
-export function claveContador(nombre: string, scope: string[] | undefined, valores: unknown[]): string {
+function claveContador(nombre: string, scope: string[] | undefined, valores: unknown[]): string {
   return scope?.length ? `${nombre}|${valores.map((v) => String(v)).join("|")}` : nombre;
 }
 
 /** El mayor número ya quemado en el ámbito de la fila (leído en la base de la secuencia). */
-export function maximoAmbito(filas: Fila[], scope: string[], campo: string, fila: Fila, base: number): number | null {
+function maximoAmbito(filas: Fila[], scope: string[], campo: string, fila: Fila, base: number): number | null {
   let max: number | null = null;
   for (const f of filas) {
     if (!scope.every((k) => f[k] === fila[k])) continue;

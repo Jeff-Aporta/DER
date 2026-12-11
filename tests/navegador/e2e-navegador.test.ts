@@ -1,20 +1,27 @@
 /**
- * E2E del MOTOR DE NAVEGADOR en Edge headless: una página de ejemplo crea registros (con el consecutivo base 36),
- * se recarga y comprueba que los datos persisten y que el consecutivo sigue.
+ * E2E del MOTOR DE NAVEGADOR en un navegador headless (Edge o Chromium): una página de ejemplo crea registros (con el
+ * consecutivo base 36), se recarga y comprueba que los datos persisten y que el consecutivo sigue.
  *
  * La página importa el BUNDLE del motor (el mismo que se sirve por CDN) y avisa al servidor de la prueba por HTTP
- * (con `fetch` a su propia origen). El navegador es el Edge de Windows en modo headless (sin ventanas). Si el Edge
- * no está instalado, la prueba se omite.
+ * (con `fetch` a su propia origen). El navegador es el Edge o el Chromium del sistema en modo headless (sin ventanas).
+ * Si no hay ninguno instalado, la prueba se omite.
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md
  */
 import { assertEquals } from "@std/assert";
 
-/** Los sitios donde puede estar el Edge de Windows. */
-const RUTAS_EDGE = [
+/** Los sitios donde puede estar el navegador: el de Windows y el del VPS (Edge, Chrome o Chromium). */
+const RUTAS_NAVEGADOR = [
   "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
   "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+  "/usr/bin/microsoft-edge",
+  "/usr/bin/microsoft-edge-stable",
+  "/usr/bin/google-chrome",
+  "/usr/bin/google-chrome-stable",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+  "/snap/bin/chromium",
 ];
 
 /** El bundle del motor (el que se sirve por CDN): si no está, la prueba falla con el aviso de construirlo. */
@@ -75,9 +82,11 @@ if (fase === "1") {
 }
 </script></body></html>`;
 
-/** El Edge de Windows (o `null` si no está). */
-function edge(): string | null {
-  for (const ruta of RUTAS_EDGE) {
+/** El navegador headless del sistema (Edge, Chrome o Chromium), o `null` si no está ninguno. */
+function binarioHeadless(): string | null {
+  const porDefecto = Deno.env.get("DER_NAVEGADOR");
+  const candidatas = porDefecto ? [porDefecto, ...RUTAS_NAVEGADOR] : RUTAS_NAVEGADOR;
+  for (const ruta of candidatas) {
     try {
       if (Deno.statSync(ruta).isFile) return ruta;
     } catch {
@@ -96,10 +105,10 @@ function puertoLibre(): number {
 }
 
 Deno.test({
-  name: "e2e: el motor en Edge headless crea, recarga y el consecutivo base 36 sigue",
-  ignore: edge() === null,
+  name: "e2e: el motor en un navegador headless crea, recarga y el consecutivo base 36 sigue",
+  ignore: binarioHeadless() === null,
   async fn() {
-    const binario = edge();
+    const binario = binarioHeadless();
     if (!binario) return;
     const bundle = await Deno.readTextFile(BUNDLE);
     const puerto = puertoLibre();
@@ -113,11 +122,12 @@ Deno.test({
       }
       return new Response(PAGINA, { headers: { "content-type": "text/html; charset=utf-8" } });
     });
-    const perfil = await Deno.makeTempDir({ prefix: "der-edge-e2e-" });
+    const perfil = await Deno.makeTempDir({ prefix: "der-navegador-e2e-" });
     const navegador = new Deno.Command(binario, {
       args: [
         "--headless=new",
         "--disable-gpu",
+        "--no-sandbox",
         "--no-first-run",
         "--no-default-browser-check",
         "--disable-extensions",

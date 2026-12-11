@@ -6,7 +6,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md
  */
 import type { NormalizedOrder } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { ConsultaNavegador, Fila } from "@Jeff-Aporta/DER/src/02-controllers/navegador/schemas.ts";
+import type { ConsultaNavegador, EntidadResuelta, Fila } from "@Jeff-Aporta/DER/src/02-controllers/navegador/schemas.ts";
 
 /** Los operadores de campo que admite un `where` (los mismos que el server). */
 const OPERADORES = new Set(["eq", "ne", "gt", "gte", "lt", "lte", "in", "nin", "between", "like", "ilike", "contains", "startsWith", "endsWith", "isNull"]);
@@ -89,6 +89,28 @@ function cumpleOperadores(valor: unknown, ops: Record<string, unknown>): boolean
     }
   }
   return true;
+}
+
+/** Valida el `where` (que sus campos sean columnas de la entidad y sus operadores, los conocidos). */
+export function validaWhere(ent: EntidadResuelta, where: Record<string, unknown> | undefined, ruta = "where"): void {
+  if (!where) return;
+  for (const [k, v] of Object.entries(where)) {
+    if (k === "$and" || k === "$or") {
+      if (!Array.isArray(v)) throw new Error(`${ruta}.${k} debe ser un arreglo`);
+      v.forEach((w, i) => validaWhere(ent, w as Record<string, unknown>, `${ruta}.${k}[${i}]`));
+      continue;
+    }
+    if (k === "$not") {
+      validaWhere(ent, v as Record<string, unknown>, `${ruta}.$not`);
+      continue;
+    }
+    if (!ent.meta.isColumn(k)) throw new Error(`"${k}" no es una columna de "${ent.plural}"`);
+    if (v !== null && typeof v === "object" && !Array.isArray(v) && !(v instanceof Date)) {
+      for (const op of Object.keys(v as Record<string, unknown>)) {
+        if (!OPERADORES.has(op)) throw new Error(`Operador desconocido "${op}"`);
+      }
+    }
+  }
 }
 
 /** ¿La fila cumple el `where`? (los lógicos `$and`, `$or` y `$not` incluidos). */

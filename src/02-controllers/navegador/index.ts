@@ -2,7 +2,7 @@
  * MOTOR DE NAVEGADOR: el motor de datos del navegador (IndexedDB, con `localStorage` como respaldo) que usa las
  * MISMAS entidades y schemas que el servidor.
  *
- * - CRUD por entidad (`insertar`, `obtener`, `actualizar`, `eliminar`, `listar`) y consultas (filtros, selección,
+ * - CRUD por entidad (`insertar`, `obtener`, `actualizar`, `eliminar`, `limpiar`, `listar`) y consultas (filtros, selección,
  *   orden y paginación: lo de `query.ts`).
  * - Secuencias con el MISMO formato que el servidor (base 2..36, `pattern`, `mayus`, `start`, `increment` y `scope`),
  *   con el contador persistente por secuencia y por ámbito.

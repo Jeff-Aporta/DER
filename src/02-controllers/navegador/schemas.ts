@@ -40,13 +40,13 @@ export const TABLA_META = "__meta";
 /** Una petición de IndexedDB (el resultado y su error). */
 export type PeticionIdb<T> = { result: T; error: unknown; onsuccess: (() => void) | null; onerror: (() => void) | null };
 /** Un store de IndexedDB (las operaciones que usa el motor). */
-export type AlmacenIdb = { get(clave: string): PeticionIdb<Fila | undefined>; getAll(): PeticionIdb<Fila[]>; put(valor: Fila, clave: string): PeticionIdb<Fila>; delete(clave: string): PeticionIdb<undefined> };
+type AlmacenIdb = { get(clave: string): PeticionIdb<Fila | undefined>; getAll(): PeticionIdb<Fila[]>; put(valor: Fila, clave: string): PeticionIdb<Fila>; delete(clave: string): PeticionIdb<undefined> };
 /** Una transacción de IndexedDB (atómica). */
 export type TransaccionIdb = { objectStore(nombre: string): AlmacenIdb; oncomplete: (() => void) | null; onerror: (() => void) | null; onabort: (() => void) | null; error: unknown };
 /** La base de datos de IndexedDB (los stores y las transacciones). */
 export type BaseIdb = { objectStoreNames: { contains(nombre: string): boolean }; createObjectStore(nombre: string): AlmacenIdb; transaction(tablas: string[], modo: "readwrite"): TransaccionIdb; version: number; close(): void };
 /** La petición de apertura de la base (con su `onupgradeneeded`). */
-export type PeticionAbiertaIdb = { result: BaseIdb; error: unknown; onupgradeneeded: (() => void) | null; onsuccess: (() => void) | null; onerror: (() => void) | null; onblocked: (() => void) | null };
+type PeticionAbiertaIdb = { result: BaseIdb; error: unknown; onupgradeneeded: (() => void) | null; onsuccess: (() => void) | null; onerror: (() => void) | null; onblocked: (() => void) | null };
 /** La fábrica de IndexedDB del entorno. */
 export type FabricaIdb = { open(nombre: string): PeticionAbiertaIdb; open(nombre: string, version: number): PeticionAbiertaIdb };
 /** El estado completo de una base en `localStorage`: las tablas (por clave) y la metadata. */

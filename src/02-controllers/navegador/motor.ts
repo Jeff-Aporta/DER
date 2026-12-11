@@ -15,7 +15,7 @@
 import { sequenceOf } from "@Jeff-Aporta/DER/src/00-common/secuencias.ts";
 import { columnasDeListado, schemaMeta } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
 import { crearAlmacen } from "@Jeff-Aporta/DER/src/02-controllers/navegador/almacen.ts";
-import { cumpleWhere, normalizarOrden, ordenaFilas, paginaFilas, seleccionaCampos } from "@Jeff-Aporta/DER/src/02-controllers/navegador/consulta.ts";
+import { cumpleWhere, normalizarOrden, ordenaFilas, paginaFilas, seleccionaCampos, validaWhere } from "@Jeff-Aporta/DER/src/02-controllers/navegador/consulta.ts";
 import { siguienteSecuencia } from "@Jeff-Aporta/DER/src/02-controllers/navegador/secuencias.ts";
 import { TABLA_CADUCIDAD, TABLA_META, TABLA_SECUENCIAS } from "@Jeff-Aporta/DER/src/02-controllers/navegador/schemas.ts";
 import type { Almacen, ConsultaNavegador, CtxAlmacen, EntidadNavegador, EntidadResuelta, Fila, OpcionesCaducidad, OpcionesMotor, ValorPk } from "@Jeff-Aporta/DER/src/02-controllers/navegador/schemas.ts";
@@ -137,6 +137,23 @@ export class MotorNavegador {
     });
   }
 
+  /** Vacía una tabla (sus filas y su caducidad) y dice cuántas quitó. */
+  async limpiar(plural: string): Promise<number> {
+    const ent = this.#entidad(plural);
+    return await this.almacen.transaccion([plural, TABLA_CADUCIDAD], async (ctx) => {
+      const filas = await ctx.getAll(plural);
+      for (const f of filas) await ctx.delete(plural, claveDe(ent, f));
+      const caducidades = await ctx.getAll(TABLA_CADUCIDAD);
+      for (const c of caducidades) {
+        if (c["tabla"] !== plural) continue;
+        const clave = typeof c["clave"] === "string" ? c["clave"] : "";
+        if (!clave) continue;
+        await ctx.delete(TABLA_CADUCIDAD, `${plural}|${clave}`);
+      }
+      return filas.length;
+    });
+  }
+
   /** La lista de una entidad (las columnas que marcan `listar`, como el `list()` del servidor). */
   async listar(plural: string): Promise<Fila[]> {
     const ent = this.#entidad(plural);
@@ -151,6 +168,10 @@ export class MotorNavegador {
     if (consulta.pageSize !== undefined && (!Number.isInteger(consulta.pageSize) || consulta.pageSize < 1)) throw new Error("pageSize debe ser un entero >= 1");
     const tam = consulta.pageSize ?? ent.pageSize;
     if (tam > ent.maxPageSize) throw new Error(`pageSize no puede superar ${ent.maxPageSize}`);
+    validaWhere(ent, consulta.where);
+    for (const c of consulta.select ?? []) {
+      if (!ent.meta.isColumn(c)) throw new Error(`"${c}" no es una columna de "${plural}"`);
+    }
     const filas = (await this.#filasVivas(plural)).filter((f) => cumpleWhere(f, consulta.where));
     const ordenadas = ordenaFilas(filas, normalizarOrden(consulta.orderBy));
     return seleccionaCampos(paginaFilas(ordenadas, consulta.page ?? 1, tam), consulta.select);
@@ -298,15 +319,15 @@ function resolverEntidad(e: EntidadNavegador): EntidadResuelta {
 }
 
 /** La clave de una fila: los valores de su pk (en el orden del schema). */
-export function claveDe(ent: EntidadResuelta, fila: Fila): string {
+function claveDe(ent: EntidadResuelta, fila: Fila): string {
   return claveDeValores(ent.meta.pks.map((k) => (fila[k] ?? null) as ValorPk));
 }
 
 /** La clave de unos valores de pk. */
-export function claveDeValores(valores: ValorPk[]): string { return JSON.stringify(valores); }
+function claveDeValores(valores: ValorPk[]): string { return JSON.stringify(valores); }
 
 /** Los valores de la pk que pide el consumidor (uno o varios). */
-export function valoresDePk(ent: EntidadResuelta, pk: ValorPk | ValorPk[]): ValorPk[] {
+function valoresDePk(ent: EntidadResuelta, pk: ValorPk | ValorPk[]): ValorPk[] {
   const lista = Array.isArray(pk) ? pk : [pk];
   if (lista.length !== ent.meta.pks.length) throw new Error(`"${ent.plural}" tiene ${ent.meta.pks.length} pks y se pasaron ${lista.length}`);
   return lista;

@@ -46,7 +46,8 @@ export function crearAlmacenIndexedDb(base: string): Almacen {
     if (!faltan.length) return existente;
     existente.close();
     // hay que subir la versión para que IndexedDB cree los stores nuevos
-    return await abrir(f, nombre, tablas, true, existente.version + 1);  }
+    return await abrir(f, nombre, tablas, true, existente.version + 1);
+  }
 
   return {
     tipo: "indexeddb",

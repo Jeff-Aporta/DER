@@ -75,6 +75,7 @@ await motor.purgar();                 // quita lo caducado
 | `obtener(plural, pk)` | la fila por sus pks (o `null` si no está o caducó) |
 | `actualizar(plural, pk, cambios)` | el cambio (la pk no cambia) |
 | `eliminar(plural, pk)` | la baja (dice si estaba) |
+| `limpiar(plural)` | vacía la tabla (sus filas y su caducidad) y dice cuántas quitó |
 | `listar(plural)` | la lista con las columnas que marcan `listar` (como el `list()` del server) |
 | `consultar(plural, spec)` | la consulta de DER: `where`, `select`, `orderBy`, `page`, `pageSize` |
 | `purgar()` | borra lo caducado y dice cuántos quitó |
@@ -83,6 +84,8 @@ await motor.purgar();                 // quita lo caducado
 ## Secuencias (el MISMO formato que el servidor)
 
 - La secuencia de una columna se rellena al insertar si el valor no viene (un valor explícito manda).
+- Una pk marcada `b36` recibe el MISMO id que el servidor: el número de la secuencia en base 36, en texto y en minúsculas
+  (`"1"`, `"2"`, … `"9"`, `"a"`).
 - Misma base (2..36, 10 por defecto), mismo `pattern` (`"FAC-{n:5}"` → `FAC-00001`), mismo `mayus`, mismo `start`
   e `increment`, y el mismo `scope` (consecutivo por grupo).
 - El **contador es persistente**: vive en el almacén, así que sobrevive a una recarga y no se repite un consecutivo

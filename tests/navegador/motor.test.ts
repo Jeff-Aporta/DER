@@ -52,9 +52,17 @@ const PedidoSchema = defineSchema({
   },
 });
 
+const B36Schema = defineSchema({
+  columns: {
+    id: { type: "string", pk, b36: true, length: 20 },
+    nombre: { type: "string", length: 40 },
+  },
+});
+
 const facturas = { plural: "facturas", singular: "factura", schema: FacturaSchema };
 const codigos = { plural: "codigos", singular: "codigo", schema: CodigoSchema };
 const pedidos = { plural: "pedidos", singular: "pedido", schema: PedidoSchema };
+const b36 = { plural: "tickets", singular: "ticket", schema: B36Schema };
 
 Deno.test("motor: inserta, lee, cambia y borra (CRUD por entidad)", async () => {
   instalarDobles();
@@ -123,6 +131,17 @@ Deno.test("motor: secuencias en base 2..36 (pk en base 36, ámbito en base 16 co
   assertEquals((await motor.insertar("codigos", { iempresa: "A" }))["folio"], "F-010");
 });
 
+Deno.test("motor: la pk b36 se genera en base 36 como texto (el mismo id que el servidor)", async () => {
+  instalarDobles();
+  const motor = new MotorNavegador({ base: "b36", entidades: [b36], almacen: "indexeddb" });
+  await motor.abrir();
+  const ids: string[] = [];
+  for (let i = 0; i < 11; i++) ids.push(String((await motor.insertar("tickets", { nombre: `t${i}` }))["id"]));
+  assertEquals(ids, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b"]);
+  const fila = await motor.obtener("tickets", "a");
+  assertEquals(fila?.["nombre"], "t9");
+});
+
 Deno.test("motor: el contador de la secuencia sobrevive a una recarga (no se repite un consecutivo)", async () => {
   instalarDobles();
   const primero = new MotorNavegador({ base: "recarga", entidades: [pedidos], almacen: "indexeddb" });
@@ -171,6 +190,27 @@ Deno.test("motor: la caducidad por fila (la que decide la fila) manda sobre la d
   assertEquals((await motor.listar("pedidos")).length, 1);
   ahora += 60_000;
   assertEquals((await motor.listar("pedidos")).length, 0);
+});
+
+Deno.test("motor: la consulta inválida es un error (columna que no existe, operador desconocido, page)", async () => {
+  instalarDobles();
+  const motor = new MotorNavegador({ base: "consulta-invalida", entidades: [facturas], almacen: "indexeddb" });
+  await motor.abrir();
+  await assertRejects(() => motor.consultar("facturas", { where: { inexistente: "A" } }), Error, "inexistente");
+  await assertRejects(() => motor.consultar("facturas", { where: { total: { raro: 1 } } }), Error, "raro");
+  await assertRejects(() => motor.consultar("facturas", { select: ["inexistente"] }), Error, "inexistente");
+  await assertRejects(() => motor.consultar("facturas", { page: 0 }), Error, "page");
+});
+
+Deno.test("motor: limpiar vacía la tabla (las filas y su caducidad)", async () => {
+  instalarDobles();
+  const motor = new MotorNavegador({ base: "limpiar", entidades: [pedidos], almacen: "indexeddb", caducidad: { tablas: { pedidos: 60_000 } } });
+  await motor.abrir();
+  await motor.insertarVarios("pedidos", [{ cliente: "Ana" }, { cliente: "Beto" }]);
+  assertEquals((await motor.listar("pedidos")).length, 2);
+  assertEquals(await motor.limpiar("pedidos"), 2);
+  assertEquals((await motor.listar("pedidos")).length, 0);
+  assertEquals(await motor.limpiar("pedidos"), 0);
 });
 
 Deno.test("motor: dos bases no se pisan (el namespace de cada app)", async () => {
