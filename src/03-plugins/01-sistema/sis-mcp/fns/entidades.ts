@@ -27,6 +27,7 @@ function columnaDe(c: McpColumna): ColumnDef {
   const out: ColumnDef = { type: c.type as ColumnDef["type"] };
   if (c.pk) out.pk = true;
   if (c.autoincrement) out.autoincrement = true;
+  if (c.b36) out.b36 = true;
   if (c.nullable !== undefined) out.nullable = c.nullable;
   if (c.requerido) out.requerido = true;
   if (c.length !== undefined) out.length = c.length;

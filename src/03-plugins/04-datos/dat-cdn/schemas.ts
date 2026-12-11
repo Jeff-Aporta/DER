@@ -30,6 +30,9 @@ export type ArchivoCdn = ConMimeArchivo & { prefijo: string; ruta: string; bytes
 /** Una carpeta expuesta con su prefijo (lo que el servidor tiene registrado). */
 export type CarpetaPorPrefijo = { prefijo: string; carpeta: CarpetaCdn };
 
+/** El espacio de nombres del plugin (el prefijo por el que se sirven sus archivos: `/cdn/<prefijo>/<ruta>`). */
+export const ESPACIO_CDN = "cdn";
+
 /** Zod de una carpeta expuesta. */
 export const ZCarpetaCdn = z.strictObject({ ruta: z.string().trim().min(1).max(400), prefijo: z.string().trim().min(1).max(120).optional(), nombre: z.string().trim().min(1).max(120).optional() });
 

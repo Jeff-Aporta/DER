@@ -37,6 +37,8 @@ Columnas de la caché: `icache`, `huella` (SHA-256 del texto canónico), `modelo
 
 **Una fila por referencia.** Dos registros con el mismo texto cuestan una sola llamada al modelo, pero tienen una fila cada uno: así una regla por entidad borra exactamente lo suyo y no deja sin vector al otro. Un documento cuyo texto cambia pierde su fila anterior.
 
+**El `id` de la caché es de TEXTO**, tal como lo da la entidad de origen. Para los documentos del RAG es el id en base 36 que genera el motor (`1`, `2`… `z`, `10`…): al migrar la pk de `dat_rag_documentos` los valores de la caché pasan de `17` a `h`. No hace falta migrarlos —la caché **caduca** (TTL de 180 días) y se puede purgar—: la siguiente indexación vuelve a escribir la fila con el id nuevo.
+
 Columnas de `dat_embeddings_usuarios`: `iusuario` (pk, el mismo id de `usuarios`), `vector` (base64url — oculto por CRUD), `dims`, `modelo`, `preferencias` (JSON libre: categorías, productos, etc.), `fhactualizado` (última escritura del perfil) y `fhinteraccion` (última interacción del usuario; manda para la caducidad).
 
 ## Tablas de tiempos de vida (TTL)

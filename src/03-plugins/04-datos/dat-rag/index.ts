@@ -3,6 +3,8 @@
  *
  * - Una tabla (`dat_rag_documentos`) con un documento por fila: su TEXTO (el contexto), su tipo con prefijo
  *   (`familia.clase`: `usr.preferencia`, `cat.producto`…) y su alcance (`iusuario`, `iempresa`, `iapp`).
+ * - El `id` del documento lo genera el motor y es su número en BASE 36 (`1`, `2`… `z`, `10`…): es el que viaja por
+ *   la URL (`DELETE rag/documento/{id}`) y el que indexa el motor de embeddings.
  * - Indexar es idempotente por (tipo, clave): volver a indexar el mismo documento lo ACTUALIZA, no lo duplica.
  * - Buscar devuelve el texto recuperado (no sólo una referencia), por texto y —si el consumidor inyectó el motor de
  *   embeddings— por significado. Los filtros son por tipo (exacto o prefijo de familia) y por alcance.
@@ -18,10 +20,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/rag.md
  */
-import { autoincrement, listar, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { b36, listar, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type BusquedaRag, type DocumentoRag, type IndexadoRag, ZBuscarRag, ZIndexarRag } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
+import type { BusquedaRag, DocumentoRag, IndexadoRag } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
+import { ZBuscarRag, ZIndexarRag } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/fns/rag.ts";
@@ -42,7 +45,7 @@ export const ragPlugin: PluginDef = {
       ...BASE_OCULTA,
       schema: {
         columns: {
-          idrag: { type: "int", pk, autoincrement, listar },
+          idrag: { type: "string", pk, b36, length: 40, listar },
           tipo: { type: "string", length: 60, nonNullable, listar },
           clave: { type: "string", length: 200, nonNullable, listar },
           titulo: { type: "string", length: 200, listar },

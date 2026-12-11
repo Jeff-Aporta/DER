@@ -29,9 +29,9 @@ type ReturningMode = "returning" | "output" | "none";
 export type ResolvedIndex = { name: string; table: string; columns: string[]; unique: boolean };
 /**
  * Contrato de un motor: tipos SQL, lectura/escritura de valores, agregación JSON de las relaciones, LIKE sin mayúsculas,
- * paginación, identity, secuencias e índices. El ServerController arma la consulta sólo con estas primitivas.
+ * paginación, identity, secuencias (`createSequence`, `nextValue`, `setValue`) e índices. El ServerController arma la consulta sólo con estas primitivas.
  */
-export type Engine = { name: EngineName; returning: ReturningMode; ifNotExists: boolean; escape: Raw | null; defaultValues: Raw; columnType(c: ColumnDef): string; selectExpr(ref: Raw, c: ColumnDef): Raw; toDb(c: ColumnDef, v: unknown): unknown; readJson(v: unknown): unknown; jsonOne(sub: Raw, alias: string, fields: OutField[]): Raw; jsonMany(sub: Raw, alias: string, fields: OutField[]): Raw; ilike(left: Raw, pattern: unknown): Raw; page(limit: number | undefined, offset: number | undefined): Raw | null; autoincrement(cb: ColumnDefinitionBuilder): ColumnDefinitionBuilder; createSequence(exec: Kysely<any>, name: string, start: number, increment: number): Promise<void>; nextValue(exec: Kysely<any>, name: string): Promise<number>; createIndex(exec: Kysely<any>, ix: ResolvedIndex): Promise<void> };
+export type Engine = { name: EngineName; returning: ReturningMode; ifNotExists: boolean; escape: Raw | null; defaultValues: Raw; columnType(c: ColumnDef): string; selectExpr(ref: Raw, c: ColumnDef): Raw; toDb(c: ColumnDef, v: unknown): unknown; readJson(v: unknown): unknown; jsonOne(sub: Raw, alias: string, fields: OutField[]): Raw; jsonMany(sub: Raw, alias: string, fields: OutField[]): Raw; ilike(left: Raw, pattern: unknown): Raw; page(limit: number | undefined, offset: number | undefined): Raw | null; autoincrement(cb: ColumnDefinitionBuilder): ColumnDefinitionBuilder; createSequence(exec: Kysely<any>, name: string, start: number, increment: number): Promise<void>; nextValue(exec: Kysely<any>, name: string): Promise<number>; setValue(exec: Kysely<any>, name: string, value: number): Promise<void>; createIndex(exec: Kysely<any>, ix: ResolvedIndex): Promise<void> };
 
 // ===================================================================================== controller
 
@@ -174,6 +174,10 @@ export type SqliteHttpHostOptions = { dir: string; secreto: string; ventanaMs?: 
 /** Anfitrión armado: `fetch` atiende el protocolo y `close` cierra las bases abiertas. */
 export type SqliteHttpHost = { fetch(req: Request): Promise<Response>; close(): void };
 
+/**
+ * El resultado de migrar una pk (o una FK que la apunta) a base 36: `cambiada` dice si se tocó el tipo de la columna.
+ */
+export type MigracionB36 = { tabla: string; columna: string; filas: number; cambiada: boolean };
 /** Renombre de tabla: `de` (la vieja) pasa a `a` (la nueva). */
 export type RenombreTabla = { de: string; a: string };
 /** Migraci?n de DATOS: la tabla `de` (vieja) se copia a la `a` (la nueva, ya creada con el esquema actual). */

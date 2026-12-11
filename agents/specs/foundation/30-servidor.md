@@ -53,6 +53,7 @@ aliases: [servidor]
 
 - **[W-SRV-20]** `/cfg` se expone solo si la entidad define `cfg` y hay tabla de configuración (en la base o en el controller; `cfg: false` la apaga): una fila por entidad (pk = plural) con el JSON y la fecha de la última actualización; sin tabla → 404 «no expone configuración».
 - **[W-SRV-21]** `doc()` compone el contrato autogenerado de la entidad (rutas, columnas, relaciones, diagrama, consulta, cfg si aplica, verificaciones) con las fuentes `.md` del controller o de la entidad (ruta local, `file:` o URL, indistinto) como secciones con encabezados bajados un nivel; `docView()` lo entrega en la vista del kit iswc.
+- **[W-SRV-22]** Pk en base 36 (`b36`): el motor lleva un CONTADOR entero por entidad (una secuencia, como las de `sequence`) y guarda el número como texto base 36 (`n.toString(36)`); la tabla lleva una columna interna `_b36_<campo>` con la secuencia NUMÉRICA, y el orden (`orderBy`, el orden por defecto) y los filtros de rango (`gt`, `gte`, `lt`, `lte`, `between`) usan ese número, no el texto. El índice lo infiere el motor (la pk es la llave primaria). La migración `migrarPkAB36` (idempotente) pasa una pk numérica a base 36 sin pérdida (`n` → `n.toString(36)`), migra las FKs que la apuntan y deja la secuencia desde el máximo; en PostgreSQL/MySQL/MSSQL cambia el tipo de la columna y en SQLite/D1 rehace la tabla (los tipos son dinámicos).
 
 ## 2. HOW débil
 
@@ -73,6 +74,7 @@ aliases: [servidor]
 - Propagación de 1 y 2 niveles con secuencias por ámbito: post/get/put/delete en cascada, detalle inválido que revierte, seed propagado sin ciclos; multi-db (SQLite + PGlite) con lectura mixta, filtros cross-db en ambos sentidos, escritura propagada y seed en cada base.
 - Secuencias: global con inicio, con formato, por ámbito numérica y con formato, valor explícito respetado, base 36 en pk, por ámbito en base 16 con patrón (lectura del máximo en su base), numérica quemada como texto; índices explícitos únicos y automáticos sin depender del orden del seed; `syncSchema` recrea un índice faltante.
 - `syncSchema`: agrega, conserva, migra con la fila anterior, elimina, crea si no existe, falla sin accessor.
+- Pk en base 36 (`b36`): generación del id (`n.toString(36)`), unicidad bajo concurrencia, orden por la secuencia (no por el texto), ida y vuelta (`parseInt(id, 36)`), rango por la secuencia, y migración idempotente con datos (pk numérica → base 36, FKs intactas, orden y secuencia desde el máximo).
 
 ## 7. Notas
 

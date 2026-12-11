@@ -24,8 +24,9 @@
  */
 import { sql, type Kysely } from "kysely";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
+import { registeredControllers } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import { sequenceOf } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
-import type { EstadoMigracion, MigracionDatos, RenombreTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { EstadoMigracion, MigracionB36, MigracionDatos, RenombreTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /**
  * Los renombres de tabla (idempotentes). El prefijo de dominio entra en el nombre de TODAS las tablas, así que al
@@ -345,6 +346,236 @@ export async function tablasViejasDe(ctrl: ServerController<any>, exec: Kysely<a
 }
 
 
+// ===================================================================================== migración de pk a base 36
+
+/** ¿El tipo declarado de la columna es de texto? */
+function esTexto(tipo: string | undefined): boolean {
+  if (!tipo) return false;
+  const t = tipo.toLowerCase();
+  return t.includes("text") || t.includes("char");
+}
+
+/** El DDL de una tabla en SQLite (`sqlite_master.sql`): `null` si no existe. */
+async function ddlDeTabla(exec: Kysely<any>, tabla: string): Promise<string | null> {
+  const { rows } = await sql<{ sql: string | null }>`select sql from sqlite_master where type = 'table' and name = ${tabla}`.execute(exec);
+  return rows[0]?.sql ?? null;
+}
+
+/** Cambia en el DDL el tipo declarado de una columna (`iproducto integer` → `iproducto text`). */
+function tiparColumna(ddl: string, col: string, tipo: string): string {
+  const re = new RegExp(`(\\b${col}\\s+)([A-Za-z]+)`, "i");
+  return ddl.replace(re, `$1${tipo}`);
+}
+
+/** Quita el `autoincrement` de un DDL de SQLite: sólo es válido en una `integer primary key`. */
+function sinAutoincrement(ddl: string): string {
+  return ddl.replace(/\s+autoincrement\b/gi, "");
+}
+
+/** Cambia en el DDL el nombre de la tabla (sólo la primera mención: la de la creación). */
+function renombrarEnDdl(ddl: string, de: string, a: string): string {
+  const i = ddl.search(/create\s+table/i);
+  if (i < 0) return ddl;
+  const j = ddl.slice(i).search(new RegExp(`\\b${de}\\b`, "i"));
+  if (j < 0) return ddl;
+  const pos = i + j;
+  return ddl.slice(0, pos) + a + ddl.slice(pos + de.length);
+}
+
+/** Los nombres de las columnas de una tabla (introspección). */
+async function columnasDe(exec: Kysely<any>, tabla: string): Promise<string[]> {
+  const tablas = await exec.introspection.getTables();
+  const t = tablas.find((x) => x.name === tabla);
+  return t ? t.columns.map((c) => c.name) : [];
+}
+
+/** El tipo declarado de una columna (`undefined` si la tabla no existe). */
+async function tipoDeColumna(exec: Kysely<any>, tabla: string, col: string): Promise<string | undefined> {
+  const tablas = await exec.introspection.getTables();
+  const t = tablas.find((x) => x.name === tabla);
+  return t?.columns.find((c) => c.name === col)?.dataType;
+}
+
+/**
+ * Convierte una columna numérica en una columna de TEXTO con los ids en base 36 (`n` → `n.toString(36)`), con el
+ * mapa de la conversión (valor viejo → valor nuevo). En PostgreSQL/MySQL/MSSQL cambia el tipo de la columna; en
+ * SQLite/D1 (tipos dinámicos) RECREA la tabla, porque una columna `integer` guardaría `"10"` como número.
+ */
+async function convertirColumnaAB36(
+  ctrl: ServerController<any>,
+  campo: string,
+  mapa: Map<string, string>,
+  exec: Kysely<any>,
+): Promise<number> {
+  const tabla = ctrl.table;
+  const col = ctrl.dbCol(campo);
+  const motor = ctrl.engine.name;
+  const { rows } = await sql<Record<string, unknown>>`select * from ${sql.table(tabla)}`.execute(exec);
+  if (!rows.length) return 0;
+  if (motor === "sqlite") return recrearTablaSqlite(ctrl, campo, mapa, exec);
+  if (motor === "mysql") await sql.raw(`alter table ${tabla} modify column ${col} text`).execute(exec);
+  else if (motor === "mssql") await sql.raw(`alter table ${tabla} alter column ${col} nvarchar(400)`).execute(exec);
+  else {
+    // en PostgreSQL la columna puede tener el default de la secuencia (serial): se quita antes de cambiar el tipo
+    try {
+      await sql.raw(`alter table ${tabla} alter column ${col} drop default`).execute(exec);
+    } catch {
+      // la columna no tiene default: se sigue
+    }
+    await sql.raw(`alter table ${tabla} alter column ${col} type text using ${col}::text`).execute(exec);
+  }
+  for (const fila of rows) {
+    const viejo = String(fila[col] ?? "");
+    const nuevo = mapa.get(viejo);
+    if (nuevo === undefined) continue;
+    await sql`update ${sql.table(tabla)} set ${sql.id(col)} = ${nuevo} where ${sql.id(col)} = ${viejo}`.execute(exec);
+  }
+  return rows.length;
+}
+
+/**
+ * Recrea una tabla de SQLite con la columna en TEXTO y los valores convertidos (SQLite no cambia el tipo de una
+ * columna: hay que rehacer la tabla). Los índices de la tabla se pierden: los rehace el controller después.
+ */
+async function recrearTablaSqlite(
+  ctrl: ServerController<any>,
+  campo: string,
+  mapa: Map<string, string>,
+  exec: Kysely<any>,
+): Promise<number> {
+  const tabla = ctrl.table;
+  const col = ctrl.dbCol(campo);
+  const ddl = await ddlDeTabla(exec, tabla);
+  if (!ddl) throw new Error(`migración b36: no se encuentra el DDL de "${tabla}"`);
+  const tmp = `${tabla}_b36_tmp`;
+  await sql.raw(`drop table if exists ${tmp}`).execute(exec);
+  const nuevoDdl = sinAutoincrement(tiparColumna(renombrarEnDdl(ddl, tabla, tmp), col, "text"));
+  await sql.raw(nuevoDdl).execute(exec);
+  const cols = await columnasDe(exec, tabla);
+  const { rows } = await sql<Record<string, unknown>>`select * from ${sql.table(tabla)}`.execute(exec);
+  for (const fila of rows) {
+    const viejo = String(fila[col] ?? "");
+    const valor = mapa.get(viejo) ?? viejo;
+    const columnas = sql.join(cols.map((c) => sql.id(c)));
+    const valores = sql.join(cols.map((c) => (c === col ? sql`${valor}` : sql`${fila[c] ?? null}`)));
+    await sql`insert into ${sql.table(tmp)} (${columnas}) values (${valores})`.execute(exec);
+  }
+  try {
+    await sql.raw("pragma foreign_keys = off").execute(exec);
+  } catch {
+    // D1 no permite el pragma: se sigue (la migración es de una base ya existente)
+  }
+  await sql.raw(`drop table ${tabla}`).execute(exec);
+  await sql.raw(`alter table ${tmp} rename to ${tabla}`).execute(exec);
+  try {
+    await sql.raw("pragma foreign_keys = on").execute(exec);
+  } catch {
+    // sin pragma no hay nada que restaurar
+  }
+  return rows.length;
+}
+
+/**
+ * Las columnas FK que apuntan a la pk `campo` de esta entidad (en los controllers de la MISMA base): la tabla y el
+ * campo local (el que guarda la referencia).
+ */
+function fksDePk(ctrl: ServerController<any>, campo: string): { tabla: string; campo: string }[] {
+  const out: { tabla: string; campo: string }[] = [];
+  for (const otro of registeredControllers()) {
+    if (otro.db !== ctrl.db) continue;
+    for (const [rel, def] of Object.entries(otro.entity.meta.relations)) {
+      let destino: ServerController<any> | undefined;
+      try {
+        destino = otro.relationController(rel);
+      } catch {
+        continue;
+      }
+      if (!destino || destino.table !== ctrl.table) continue;
+      // `on` va del padre al hijo: la llave es la columna del padre (la pk) y el valor la del hijo (la FK)
+      const apunta = Object.entries(def.on).find(([padre]) => padre === campo);
+      if (!apunta) continue;
+      out.push({ tabla: otro.table, campo: apunta[1] });
+    }
+  }
+  return out;
+}
+
+/**
+ * MIGRA la pk de la entidad a base 36 (sin pérdida): el número `n` pasa a `n.toString(36)` (biyectivo: el mismo
+ * número, otra base), las FKs que la apuntan siguen vivas y la secuencia continúa desde el máximo. Es IDEMPOTENTE:
+ * si la tabla ya tiene la columna interna de la secuencia (la marca de la migración), no se vuelve a tocar.
+ */
+export async function migrarPkAB36(ctrl: ServerController<any>, exec: Kysely<any> = ctrl.db.kysely): Promise<MigracionB36> {
+  const campo = ctrl.b36Field();
+  const vacio: MigracionB36 = { tabla: ctrl.table, columna: ctrl.dbCol(campo ?? ""), filas: 0, cambiada: false };
+  if (!campo) return vacio;
+  if (!(await existeTabla(exec, ctrl.table))) return vacio;
+  const interna = ctrl.b36Col(campo);
+  const yaMigrada = (await columnasDe(exec, ctrl.table)).includes(interna);
+  const tipo = await tipoDeColumna(exec, ctrl.table, ctrl.dbCol(campo));
+  if (yaMigrada && esTexto(tipo)) {
+    // ya está migrada: no se toca (ni se escribe: en cada arranque no hay escrituras)
+    const maximo = await maximoB36(ctrl, exec);
+    return { tabla: ctrl.table, columna: ctrl.dbCol(campo), filas: maximo, cambiada: false };
+  }
+  // el mapa: el número viejo → su id en base 36
+  const { rows } = await sql<Record<string, unknown>>`select * from ${sql.table(ctrl.table)}`.execute(exec);
+  const mapa = new Map<string, string>();
+  let maximo = 0;
+  for (const fila of rows) {
+    const viejo = Number(fila[ctrl.dbCol(campo)]);
+    if (!Number.isFinite(viejo)) continue;
+    mapa.set(String(viejo), viejo.toString(36));
+    if (viejo > maximo) maximo = viejo;
+  }
+  const col = ctrl.dbCol(campo);
+  await convertirColumnaAB36(ctrl, campo, mapa, exec);
+  // las FKs que la apuntan: los mismos números, en base 36
+  for (const fk of fksDePk(ctrl, campo)) {
+    const hijo = registeredControllers().find((c) => c.table === fk.tabla);
+    if (!hijo) continue;
+    await convertirColumnaAB36(hijo, fk.campo, mapa, exec);
+  }
+  // la columna interna con la secuencia numérica (el orden) y el relleno
+  const columnas = await columnasDe(exec, ctrl.table);
+  if (!columnas.includes(interna)) {
+    await sql.raw(`alter table ${ctrl.table} add column ${interna} bigint`).execute(exec);
+  }
+  await rellenarSecuenciaB36(ctrl, exec);
+  await ctrl.ensureSequences(exec);
+  await avanzarSecuencia(ctrl, campo, maximo, exec);
+  await ctrl.ensureIndexes(ctrl.resolvedIndexes(), exec);
+  await ctrl.ensureIndexes(ctrl.requestedIndexes(), exec);
+  return { tabla: ctrl.table, columna: col, filas: rows.length, cambiada: true };
+}
+
+/** Rellena la columna interna de la pk b36 con el número de su id en base 36. */
+async function rellenarSecuenciaB36(ctrl: ServerController<any>, exec: Kysely<any>): Promise<void> {
+  const campo = ctrl.b36Field();
+  if (!campo) return;
+  const col = ctrl.dbCol(campo);
+  const interna = ctrl.b36Col(campo);
+  const { rows } = await sql<{ v: unknown }>`select ${sql.id(col)} as ${sql.id("v")} from ${sql.table(ctrl.table)}`.execute(exec);
+  for (const r of rows) {
+    const n = typeof r.v === "number" ? r.v : parseInt(String(r.v), 36);
+    if (!Number.isFinite(n)) continue;
+    await sql`update ${sql.table(ctrl.table)} set ${sql.id(interna)} = ${n} where ${sql.id(col)} = ${r.v}`.execute(exec);
+  }
+}
+
+/** El número mayor de la secuencia de una pk b36 (0 si no hay filas). */
+async function maximoB36(ctrl: ServerController<any>, exec: Kysely<any>): Promise<number> {
+  const campo = ctrl.b36Field();
+  if (!campo) return 0;
+  const { rows } = await sql<{ v: unknown }>`select ${sql.id(ctrl.dbCol(campo))} as ${sql.id("v")} from ${sql.table(ctrl.table)}`.execute(exec);
+  let max = 0;
+  for (const r of rows) {
+    const n = typeof r.v === "number" ? r.v : parseInt(String(r.v), 36);
+    if (Number.isFinite(n) && n > max) max = n;
+  }
+  return max;
+}
+
 /**
  * Avanza la secuencia de una columna para que el siguiente valor NO choque con los ids migrados (los ids viejos
  * venian de la misma secuencia: si no se avanza, el primer alta nueva repetiria uno).
@@ -352,11 +583,8 @@ export async function tablasViejasDe(ctrl: ServerController<any>, exec: Kysely<a
 async function avanzarSecuencia(ctrl: ServerController<any>, campo: string, minimo: number, exec: Kysely<any> = ctrl.db.kysely): Promise<void> {
   if (minimo <= 0) return;
   const nombre = ctrl.sequenceName(campo);
-  const motor = ctrl.engine.name;
   try {
-    if (motor === "pg" || motor === "pglite") await sql`select setval(${nombre}, ${minimo})`.execute(exec);
-    else if (motor === "mssql") await sql.raw(`alter sequence ${nombre} restart with ${minimo}`).execute(exec);
-    else await sql`update _sequences set value = ${minimo} where name = ${nombre}`.execute(exec);
+    await ctrl.engine.setValue(exec, nombre, minimo);
   } catch {
     // si el motor no lo permite, se deja como estaba: el valor quemado en la base manda
   }

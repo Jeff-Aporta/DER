@@ -35,15 +35,15 @@ export async function registraReporte(opts: OpcionesReporte): Promise<ResultadoR
   if (esperando) {
     const previa = await esperando;
     if (previa) {
-      await cuentaRepeticion(Number(previa.ierror));
-      const fresca = await exigeFila(tabla, Number(previa.ierror)).catch(() => previa);
+      await cuentaRepeticion(previa.ierror);
+      const fresca = await exigeFila(tabla, previa.ierror).catch(() => previa);
       return { fila: fresca, repetido: true };
     }
   }
   const tarea = (async (): Promise<{ fila: ErrorReporte; repetido: boolean }> => {
     const previa = await filaPorHuella(tabla, datos.huella ?? "");
     if (previa) {
-      await cuentaRepeticion(Number(previa.ierror));
+      await cuentaRepeticion(previa.ierror);
       return { fila: previa, repetido: true };
     }
     return { fila: await creaFila(opts), repetido: false };

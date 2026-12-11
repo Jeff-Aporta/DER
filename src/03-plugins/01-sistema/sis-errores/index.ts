@@ -20,7 +20,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
-import { administrable, autoincrement, exposed, nonNullable, pk, pks, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable, b36, exposed, nonNullable, pk, pks, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { COLUMNAS_AUDITORIA } from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
 import { conToken } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/contexto.ts";
@@ -52,7 +52,7 @@ export const erroresPlugin: PluginDef = {
       security,
       schema: {
         columns: {
-          ierror: { type: "int", pk, autoincrement },
+          ierror: { type: "string", pk, b36, length: 40 },
           titulo: { type: "string", length: 200, nonNullable },
           descripcion: { type: "text" },
           transcripcion: { type: "text" },
@@ -101,7 +101,7 @@ export const erroresPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `POST error/{id}/adjuntos`: un archivo (captura, nota de voz…); lo que pase con él lo decide el proveedor de LLM del consumidor. */
-            async adjuntarError(this: ClientPlugin, ierror: number, token: string, archivo: Blob, nombre?: string): Promise<AdjuntoResultado> {
+            async adjuntarError(this: ClientPlugin, ierror: string, token: string, archivo: Blob, nombre?: string): Promise<AdjuntoResultado> {
               const n = nombre ?? (archivo as Blob & { name?: string }).name ?? "adjunto";
               const headers = { "content-type": "application/octet-stream", "x-archivo-mime": archivo.type || "application/octet-stream", "x-archivo-nombre": encodeURIComponent(n) };
               const r = await conToken(this, `error/${ierror}/adjuntos`, token, { method: "POST", headers, body: archivo }) as AdjuntoResultado;
@@ -118,7 +118,7 @@ export const erroresPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `POST error/{id}/listo`: ya subió todo; el reporte entra a la cola. */
-            async errorListo(this: ClientPlugin, ierror: number, token: string): Promise<ReporteCreado> {
+            async errorListo(this: ClientPlugin, ierror: string, token: string): Promise<ReporteCreado> {
               const r = await conToken(this, `error/${ierror}/listo`, token, { method: "POST" }) as ReporteCreado;
               return r;
             },
@@ -133,7 +133,7 @@ export const erroresPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `GET error/{id}/seguimiento`: estado y bitácora para quien reportó. */
-            async seguimientoError(this: ClientPlugin, ierror: number, token: string): Promise<SeguimientoError> {
+            async seguimientoError(this: ClientPlugin, ierror: string, token: string): Promise<SeguimientoError> {
               const r = await conToken(this, `error/${ierror}/seguimiento`, token) as SeguimientoError;
               return r;
             },
@@ -178,8 +178,8 @@ export const erroresPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `GET error/{id}/detalle`: la fila completa (HTML incluido) y sus archivos con URL. */
-            detalleError(this: ClientPlugin, ierror: number): Promise<DetalleError> {
-              return this.call<DetalleError>("detalleError", undefined, { ierror: String(ierror) });
+            detalleError(this: ClientPlugin, ierror: string): Promise<DetalleError> {
+              return this.call<DetalleError>("detalleError", undefined, { ierror });
             },
           },
         },
@@ -205,8 +205,8 @@ export const erroresPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `POST error/{id}/solicitar`: pide que se solucione (solo el rol auditor); lanza el agente del consumidor. Nunca se resuelve solo. */
-            solicitarSolucion(this: ClientPlugin, ierror: number): Promise<ErrorReporte> {
-              return this.call<ErrorReporte>("solicitarSolucion", {}, { ierror: String(ierror) });
+            solicitarSolucion(this: ClientPlugin, ierror: string): Promise<ErrorReporte> {
+              return this.call<ErrorReporte>("solicitarSolucion", {}, { ierror });
             },
           },
         },
@@ -220,8 +220,8 @@ export const erroresPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `POST error/{id}/asignar`: se lo asigna a un humano o a un agente (pasa a `asignado`). */
-            asignarError(this: ClientPlugin, ierror: number, input: AsignarErrorInput): Promise<ErrorReporte> {
-              return this.call<ErrorReporte>("asignarError", input, { ierror: String(ierror) });
+            asignarError(this: ClientPlugin, ierror: string, input: AsignarErrorInput): Promise<ErrorReporte> {
+              return this.call<ErrorReporte>("asignarError", input, { ierror });
             },
           },
         },
@@ -235,8 +235,8 @@ export const erroresPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `POST error/{id}/tomar`: lo marca `asignado` a ese agente de forma atómica; si otro lo tiene responde 409. */
-            tomarError(this: ClientPlugin, ierror: number, input: TomarInput): Promise<ErrorReporte> {
-              return this.call<ErrorReporte>("tomarError", input, { ierror: String(ierror) });
+            tomarError(this: ClientPlugin, ierror: string, input: TomarInput): Promise<ErrorReporte> {
+              return this.call<ErrorReporte>("tomarError", input, { ierror });
             },
           },
         },
@@ -264,8 +264,8 @@ export const erroresPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `POST error/{id}/avance`: agrega a la bitácora y renueva la asignación (latido del agente). */
-            avanceError(this: ClientPlugin, ierror: number, input: AvanceInput): Promise<ErrorReporte> {
-              return this.call<ErrorReporte>("avanceError", input, { ierror: String(ierror) });
+            avanceError(this: ClientPlugin, ierror: string, input: AvanceInput): Promise<ErrorReporte> {
+              return this.call<ErrorReporte>("avanceError", input, { ierror });
             },
           },
         },
@@ -279,8 +279,8 @@ export const erroresPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `POST error/{id}/soltar`: no se pudo resolver; vuelve a `abierto` con la nota en la bitácora. */
-            soltarError(this: ClientPlugin, ierror: number, input: AvanceInput): Promise<ErrorReporte> {
-              return this.call<ErrorReporte>("soltarError", input, { ierror: String(ierror) });
+            soltarError(this: ClientPlugin, ierror: string, input: AvanceInput): Promise<ErrorReporte> {
+              return this.call<ErrorReporte>("soltarError", input, { ierror });
             },
           },
         },
@@ -294,8 +294,8 @@ export const erroresPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `POST error/{id}/resolver`: lo resuelve (pasa a `resuelto`) y deja la nota en la bitácora. */
-            resolverError(this: ClientPlugin, ierror: number, input: AvanceInput): Promise<ErrorReporte> {
-              return this.call<ErrorReporte>("resolverError", input, { ierror: String(ierror) });
+            resolverError(this: ClientPlugin, ierror: string, input: AvanceInput): Promise<ErrorReporte> {
+              return this.call<ErrorReporte>("resolverError", input, { ierror });
             },
           },
         },
@@ -309,8 +309,8 @@ export const erroresPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `POST error/{id}/abrir`: lo reabre (vuelve a `abierto`) con la nota en la bitácora. */
-            abrirError(this: ClientPlugin, ierror: number, input: AvanceInput): Promise<ErrorReporte> {
-              return this.call<ErrorReporte>("abrirError", input, { ierror: String(ierror) });
+            abrirError(this: ClientPlugin, ierror: string, input: AvanceInput): Promise<ErrorReporte> {
+              return this.call<ErrorReporte>("abrirError", input, { ierror });
             },
           },
         },

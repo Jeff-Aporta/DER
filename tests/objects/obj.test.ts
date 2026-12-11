@@ -44,22 +44,22 @@ Deno.test("pojo: json SIN molde se reemplaza directo; insertIgnore/update/delete
   assertEquals(p.meta, undefined);
   assertEquals(p.get({ nombre: true, precio: true }), { nombre: "A", precio: 8 });
   p.replace({ iproducto: 2 });
-  assertEquals(p.toJSON(), { iproducto: 2 });
+  assertEquals(p.toJSON(), { iproducto: "2" });
 });
 
 Deno.test("pojo: push sobre relaciones usa el molde del detalle", () => {
   const l = new Linea({ ipedido: 1, ilinea: 1, producto: { iproducto: 1, nombre: "A" } });
   l.insert({ producto: { precio: 3 } });
-  assertEquals(l.producto!.toJSON(), { iproducto: 1, nombre: "A", precio: 3 });
+  assertEquals(l.producto!.toJSON(), { iproducto: "1", nombre: "A", precio: 3 });
 });
 
 Deno.test("zod: schemas generados por acción", () => {
   const z = zodOf(Producto);
   assertEquals(z.insert.safeParse({ nombre: "A", precio: 1 }).success, true);
   assertEquals(z.insert.safeParse({ precio: 1 }).success, false);
-  assertEquals(z.update.safeParse({ iproducto: 1 }).success, true);
+  assertEquals(z.update.safeParse({ iproducto: "1" }).success, true);
   assertEquals(z.update.safeParse({ nombre: "A" }).success, false);
-  assertEquals(z.pk.safeParse({ iproducto: 1 }).success, true);
+  assertEquals(z.pk.safeParse({ iproducto: "1" }).success, true);
   assertEquals(z.row.safeParse({ tipo: "otro" }).success, false);
   assertEquals(z.row.safeParse({ jconfig: { ui: { orden: 1.5 } } }).success, false);
 });

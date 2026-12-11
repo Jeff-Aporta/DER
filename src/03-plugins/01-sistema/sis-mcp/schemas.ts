@@ -259,7 +259,7 @@ export const ESQUEMA_REGISTRO = {
           tabla: { type: "string", description: "Nombre de la tabla en la base (default: el plural)." },
           columnas: {
             type: "object",
-            description: "Las columnas: `{ campo: { type, pk, autoincrement, nullable, requerido, length, unique, default, enum, listar, orden } }`. `type`: string | text | int | bigint | float | decimal | bool | date | datetime | time | json | uuid.",
+            description: "Las columnas: `{ campo: { type, pk, autoincrement, b36, nullable, requerido, length, unique, default, enum, listar, orden } }`. `type`: string | text | int | bigint | float | decimal | bool | date | datetime | time | json | uuid.",
           },
           relaciones: {
             type: "object",
@@ -378,7 +378,7 @@ export type McpCatalogo = { modo: "heredado" | "plugins"; plugins: string[]; her
 export type McpSeguridad = { protected: boolean; permissions: boolean; action: string | null };
 
 /** Una columna de la entidad que se registra desde el MCP (el JSON que manda el modelo). */
-export type McpColumna = { type: string; pk?: boolean; autoincrement?: boolean; nullable?: boolean; requerido?: boolean; length?: number; unique?: boolean; default?: string | number | boolean | null; enum?: (string | number)[]; listar?: boolean; orden?: number};
+export type McpColumna = { type: string; pk?: boolean; autoincrement?: boolean; b36?: boolean; nullable?: boolean; requerido?: boolean; length?: number; unique?: boolean; default?: string | number | boolean | null; enum?: (string | number)[]; listar?: boolean; orden?: number};
 /** Una relacion de la entidad que se registra desde el MCP (`target` es el nombre de la otra entidad). */
 export type McpRelacion = { kind: "one" | "many"; target: string; on: Record<string, string> };
 /** Una entidad que se registra desde el MCP: su schema en JSON y sus rutas. */
@@ -389,7 +389,7 @@ export type McpRegistro = { entidades: McpEntidad[]; sembrar?: boolean};
 export type McpEntidadRegistrada = { nombre: string; plural: string; tabla: string; rutas: string[]; sembrada: boolean };
 
 /** Zod de una columna de la entidad que se registra desde el MCP. */
-export const ZMcpColumna = z.object({ type: z.enum(["string", "text", "int", "bigint", "float", "decimal", "bool", "date", "datetime", "time", "json", "uuid"]), pk: z.boolean().optional(), autoincrement: z.boolean().optional(), nullable: z.boolean().optional(), requerido: z.boolean().optional(), length: z.number().int().positive().optional(), unique: z.boolean().optional(), default: z.union([z.string(), z.number(), z.boolean(), z.null()]).optional(), enum: z.array(z.union([z.string(), z.number()])).optional(), listar: z.boolean().optional(), orden: z.number().int().optional() });
+export const ZMcpColumna = z.object({ type: z.enum(["string", "text", "int", "bigint", "float", "decimal", "bool", "date", "datetime", "time", "json", "uuid"]), pk: z.boolean().optional(), autoincrement: z.boolean().optional(), b36: z.boolean().optional(), nullable: z.boolean().optional(), requerido: z.boolean().optional(), length: z.number().int().positive().optional(), unique: z.boolean().optional(), default: z.union([z.string(), z.number(), z.boolean(), z.null()]).optional(), enum: z.array(z.union([z.string(), z.number()])).optional(), listar: z.boolean().optional(), orden: z.number().int().optional() });
 
 /** Zod de una relacion de la entidad que se registra desde el MCP. */
 export const ZMcpRelacion = z.object({ kind: z.enum(["one", "many"]), target: z.string().min(1), on: z.record(z.string(), z.string()) });

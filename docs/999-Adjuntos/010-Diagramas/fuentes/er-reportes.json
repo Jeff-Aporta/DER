@@ -17,12 +17,12 @@
      "attributes": [
       {
        "name": "icarpeta",
-       "type": "int",
+       "type": "varchar(40)",
        "key": "PK"
       },
       {
        "name": "ipadre",
-       "type": "int",
+       "type": "varchar",
        "key": "FK"
       },
       {
@@ -65,12 +65,12 @@
      "attributes": [
       {
        "name": "iarchivo",
-       "type": "int",
+       "type": "varchar(40)",
        "key": "PK"
       },
       {
        "name": "icarpeta",
-       "type": "int",
+       "type": "varchar",
        "key": "FK"
       },
       {
@@ -141,7 +141,7 @@
      "attributes": [
       {
        "name": "ierror",
-       "type": "int",
+       "type": "varchar(40)",
        "key": "PK"
       },
       {

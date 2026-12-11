@@ -62,6 +62,7 @@ export const cuturlPlugin: PluginDef = {
   },
   // %url -> url/{codigo} (el enlace corto, con su codigo)
   alias: { url: "url/{codigo}" },
+  // "urls" es la familia plural (listar y anular varios): la define `listar` y la repite `$listar`.
   irregularPaths: {
     crear: {
       method: "POST",
@@ -107,7 +108,7 @@ export const cuturlPlugin: PluginDef = {
     },
     anularVarios: {
       method: "POST",
-      path: "urls/anular",
+      path: "$listar/anular",
       security: "protected",
       zod: ZAnularVarios,
       returns: "json",

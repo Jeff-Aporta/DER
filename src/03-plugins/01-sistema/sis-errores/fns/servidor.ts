@@ -36,7 +36,7 @@ const plugins = new WeakMap<object, ServerPlugin>();
 function cfgDe(p: ServerPlugin): ErroresConfig { return p.cfg as ErroresConfig; }
 
 /** Token de un reporte: `<exp>.<firma>`. */
-async function firmaTokenDe(cfg: ErroresConfig, ierror: number): Promise<string> {
+async function firmaTokenDe(cfg: ErroresConfig, ierror: string): Promise<string> {
   const exp = Math.floor(Date.now() / MS_SEGUNDO) + cfg.tokenSeg;
   const firma = await firmarHmac(cfg.secret, `reporte:${ierror}:${exp}`);
   return `${exp}.${firma}`;
@@ -46,7 +46,7 @@ async function firmaTokenDe(cfg: ErroresConfig, ierror: number): Promise<string>
 async function exigeTokenEn(cfg: ErroresConfig, i: ExtraRouteInput): Promise<void> {
   const [exp, sig] = (i.request.headers.get(CABECERA_TOKEN_REPORTE) ?? "").split(".");
   const vigente = Number(exp) >= Math.floor(Date.now() / MS_SEGUNDO);
-  if (!exp || !sig || !vigente || !(await verificarHmac(cfg.secret, `reporte:${Number(i.params[COL_ERROR])}:${exp}`, sig))) throw new HttpError(HTTP_NO_AUTORIZADO, "Token del reporte inválido o vencido");
+  if (!exp || !sig || !vigente || !(await verificarHmac(cfg.secret, `reporte:${i.params[COL_ERROR] ?? ""}:${exp}`, sig))) throw new HttpError(HTTP_NO_AUTORIZADO, "Token del reporte inválido o vencido");
 }
 
 /** Sin sesión confiable: la llave del día y el límite de abuso. Lanza o responde 429 si no pasa. */
@@ -82,7 +82,7 @@ async function exigeCodigoEn(p: ServerPlugin, cfg: ErroresConfig, codigo: string
 }
 
 /** Cuenta una repetición del mismo fallo (atómico: `repeticiones + 1`) y lo deja en la bitácora. */
-async function cuentaRepeticionEn(p: ServerPlugin, ierror: number): Promise<boolean> {
+async function cuentaRepeticionEn(p: ServerPlugin, ierror: string): Promise<boolean> {
   const ahora = Date.now();
   const crud = ctrl(p, "errores");
   const tabla = controladorErrores(crud);
@@ -119,7 +119,7 @@ function colaDe(p: ServerPlugin): ColaOperaciones {
       const fecha = (campo: string, ms: number) => crud.toDb(campo, new Date(ms));
       const tomados: ErrorReporte[] = [];
       for (const c of candidatos) {
-        const ierror = Number(c.ierror);
+        const ierror = c.ierror;
         const r = await sql`update ${sql.table(crud.table)} set ${col(COL_ESTADO)} = ${ESTADO_ASIGNADO}, ${col(COL_ASIGNADO_A)} = ${agente}, ${col(COL_FASIGNADO)} = ${fecha(COL_FASIGNADO, ahora)}, ${col(COL_FHMOD)} = ${fecha(COL_FHMOD, ahora)} where ${col(COL_ERROR)} = ${ierror} and ${col(COL_ESTADO)} = ${ESTADO_ABIERTO}`.execute(crud.db.kysely);
         if (Number(r.numAffectedRows ?? 0) > 0) tomados.push({ ...c, estado: ESTADO_ASIGNADO, asignado_a: agente, fasignado: new Date(ahora) });
       }
@@ -145,14 +145,14 @@ function registraControladores(p: ServerPlugin): void { for (const c of p.list) 
 export async function hookBorraError(this: ServerController<any>, fila: ErrorReporte): Promise<void> {
   const p = plugins.get(this);
   if (!p) return;
-  await p["olvidaArchivos"]([Number(fila.ierror)]);
+  await p["olvidaArchivos"]([fila.ierror]);
 }
 
 /** Igual en el borrado en plural (`DELETE errores`), la forma normal de cerrar lo resuelto. */
 export async function hookBorraErrores(this: ServerController<any>, filas: ErrorReporte[]): Promise<void> {
   const p = plugins.get(this);
   if (!p) return;
-  await p["olvidaArchivos"](filas.map((f) => Number(f.ierror)));
+  await p["olvidaArchivos"](filas.map((f) => f.ierror));
 }
 
 /**
@@ -170,7 +170,7 @@ export function instalaErrores(this: ServerPlugin): void {
   /** La tabla de errores, como la ve la lógica. */
   this["tabla"] = tabla;
   /** Token de un reporte: `<exp>.<firma>`. */
-  this["firmaToken"] = (ierror: number): Promise<string> => firmaTokenDe(cfg, ierror);
+  this["firmaToken"] = (ierror: string): Promise<string> => firmaTokenDe(cfg, ierror);
   /** Exige el token del reporte en `x-reporte-token`. */
   this["exigeToken"] = (i: ExtraRouteInput): Promise<void> => exigeTokenEn(cfg, i);
   /** Sin sesión confiable: la llave del día y el límite de abuso. Lanza o responde 429 si no pasa. */
@@ -178,7 +178,7 @@ export function instalaErrores(this: ServerPlugin): void {
   /** Sin sesión confiable: penalizaciones y código. Lanza o responde 429 si no pasa. */
   this["exigeCodigo"] = (codigo: string | undefined, req: Request | undefined): Promise<Response | null> => exigeCodigoEn(this, cfg, codigo, req);
   /** Cuenta una repetición del mismo fallo (atómico: `repeticiones + 1`) y lo deja en la bitácora. */
-  this["cuentaRepeticion"] = (ierror: number): Promise<boolean> => cuentaRepeticionEn(this, ierror);
+  this["cuentaRepeticion"] = (ierror: string): Promise<boolean> => cuentaRepeticionEn(this, ierror);
   /** Las operaciones sobre la cola que necesitan los triggers (las da el server). */
   this["cola"] = (): ColaOperaciones => colaDe(this);
   /** Dispara los triggers del `cfg` para un evento (uno que falla nunca rompe el reporte). */
@@ -213,7 +213,7 @@ export function instalaErrores(this: ServerPlugin): void {
     return borrados;
   };
   /** Borra los archivos de los errores eliminados. */
-  this["olvidaArchivos"] = async (ids: number[]): Promise<void> => {
+  this["olvidaArchivos"] = async (ids: string[]): Promise<void> => {
     const archivos = servicioDe<ServerPlugin>(this, "archivos");
     if (archivos && ids.length) await archivos["olvidarDe"](AMBITO_ERRORES, ids);
   };

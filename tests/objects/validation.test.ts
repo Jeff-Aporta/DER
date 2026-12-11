@@ -30,7 +30,7 @@ Deno.test("Entity.patch (copia con push, el original no cambia) y Entity.aplicar
   assertEquals([p.precio, q.precio], [1, 2]);
   assertEquals(q.jconfig, { ui: { color: "rojo", orden: 1 } });
   const r = ProductoEntity.aplicar(p, [{ op: "update", valor: { nombre: "B", nada: 1 } }, { op: "delete", query: { jconfig: true } }]);
-  assertEquals(r.toJSON(), { iproducto: 1, nombre: "B", precio: 1 });
+  assertEquals(r.toJSON(), { iproducto: "1", nombre: "B", precio: 1 });
 });
 
 Deno.test("registro: entidad por plural, pojo indirecto, tabla por defecto (plural con / → _) y plural duplicado", () => {

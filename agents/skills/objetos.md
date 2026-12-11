@@ -28,7 +28,7 @@ const ProductoSchema = defineSchema({
 - **Las columnas son NULAS por defecto**: la que tiene que estar siempre se marca con `nonNullable` (la bandera `true`
   de `src/00-common/banderas.ts`); `nullable: false` queda sólo para el motor (nunca se escribe a mano). El detector
   `nullable` (tools/auditar-der/) avisa si aparece.
-- Banderas: `pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`, `nonNullable` (la columna es OBLIGATORIA: las columnas son nulas por defecto), `cors`, `exposeErrors`, `mayus`, `sse`. Las que apagan (constantes `false`, su defecto es `true`): `autoIndexes`, `itemHooksOnLists` (`{ autoIndexes }` = sin índices automáticos).
+- Banderas: `pk`, `unique`, `autoincrement`, `b36`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`, `nonNullable` (la columna es OBLIGATORIA: las columnas son nulas por defecto), `cors`, `exposeErrors`, `mayus`, `sse`. Las que apagan (constantes `false`, su defecto es `true`): `autoIndexes`, `itemHooksOnLists` (`{ autoIndexes }` = sin índices automáticos).
 - **Lo que vale `false` no se escribe** si el defecto del sistema es `false` (lo que no está, no está). Sólo se escribe
   `false` cuando el defecto es `true`: `autoIndexes` e `itemHooksOnLists` (los apagados). Las columnas son NULAS por
   defecto: la obligatoria se marca con `nonNullable` (la bandera `true`); `nullable: false` ya no se escribe.
@@ -70,6 +70,23 @@ export const ProductoEntity = defineEntity({
 - Fechas: `datetime` SOLO ISO 8601 (`2024-02-29T10:00:00Z`, con offset, o sin zona = UTC); se transporta y guarda en UTC con `Z` (`toIso`). `date` es `YYYY-MM-DD`, `time` es `HH:MM:SS`. Nunca formatos locales.
 - Query por HTTP: `GET plural?q=<encodeQuery(spec)>` (base64url; sin `q` es `list`). No existe `POST plural/query`.
 - Secuencias: `sequence` (shorthand) o `sequence: { name, start, increment, scope, pattern, base (2..36), as }`. Base > 10 exige columna de texto. Con `scope` es un consecutivo por grupo.
+- **Pk en base 36 (`b36`)**: es el DEFECTO para los ids que viajan por una URL (rutas con `:id`, enlaces, QR, cuturl,
+  compartir, deep links): la columna es de TEXTO y el MOTOR genera el id (un contador por entidad) como `n.toString(36)`
+  (`"1"`, `"2"`… `"9"`, `"a"`… `"z"`, `"10"`…). El cliente no manda el id. El orden y los filtros de rango usan la
+  SECUENCIA numérica (el texto base 36 no ordena). Sólo puede marcar la pk, de una columna, y es incompatible con
+  `autoincrement` y con `sequence`:
+  ```ts
+  import { b36, listar, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+
+  const DocumentoSchema = defineSchema({
+    columns: {
+      iddoc: { type: "string", pk, b36, length: 40, listar },   // el id lo pone el motor
+      nombre: { type: "string", length: 60, nonNullable, listar },
+    },
+  });
+  ```
+  Las FKs que apuntan a una pk `b36` son de texto. Si la tabla ya tenía la pk numérica, la migración
+  (`migrarPkAB36`) pasa `n` a `n.toString(36)` (sin pérdida), migra las FKs y la secuencia continúa desde el máximo.
 - Nunca dos entidades con el mismo plural ni el mismo `name` (error al definir).
 
 ## Tipos base de las filas

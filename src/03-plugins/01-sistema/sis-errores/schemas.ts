@@ -242,9 +242,9 @@ export type TomarLoteInput = z.infer<typeof ZTomarLoteInput>;
 /** Una línea de la bitácora del error. */
 export type LineaAvance = { fh: string; agente: string; texto: string };
 /** Fila de error. */
-export type ErrorReporte = SelloAuditoria & { ierror: number; titulo: string; descripcion: string | null; transcripcion: string | null; tipo: TipoError; categoria: CategoriaCliente | null; severidad: SeveridadError | null; estado: EstadoError; ruta: string | null; url: string | null; html: string | null; contexto: Record<string, unknown> | null; huella: string | null; repeticiones: number; asignado_a: string | null; asignado_tipo: TipoAsignado | null; fasignado: Date | null; resuelto_por: string | null; fhresuelto: Date | null; avance: LineaAvance[] | null };
+export type ErrorReporte = SelloAuditoria & { ierror: string; titulo: string; descripcion: string | null; transcripcion: string | null; tipo: TipoError; categoria: CategoriaCliente | null; severidad: SeveridadError | null; estado: EstadoError; ruta: string | null; url: string | null; html: string | null; contexto: Record<string, unknown> | null; huella: string | null; repeticiones: number; asignado_a: string | null; asignado_tipo: TipoAsignado | null; fasignado: Date | null; resuelto_por: string | null; fhresuelto: Date | null; avance: LineaAvance[] | null };
 /** Respuesta de un reporte: el id y el token de corta vida para adjuntar y seguirlo. */
-export type ReporteCreado = { ierror: number; estado: EstadoError; token: string };
+export type ReporteCreado = { ierror: string; estado: EstadoError; token: string };
 /** Resultado de un adjunto: el texto si se transcribió, el archivo si se conservó. */
 export type AdjuntoResultado = { texto: string | null; archivo: ArchivoPublico | null };
 /** Error completo para quien lo atiende: la fila y sus archivos con URL. */
@@ -279,19 +279,19 @@ export type RechazoAnonimo = { motivo: string; segundos: number };
 export type ControladorErrores = { get(pk: Record<string, unknown>, ctx?: unknown): Promise<ErrorReporte | null>; post(fila: Record<string, unknown>, ctx?: unknown): Promise<ErrorReporte>; put(fila: Record<string, unknown>, ctx?: unknown): Promise<ErrorReporte>; delete(pk: Record<string, unknown>, ctx?: unknown): Promise<void>; deleteList(lista: Record<string, unknown>[], ctx?: unknown): Promise<void>; query(consulta: Record<string, unknown>, ctx?: unknown): Promise<ErrorReporte[]> };
 
 /** Lo que hace falta para registrar un fallo del server (el server lo pasa ya armado). */
-export type OpcionesRegistro = { tabla: ControladorErrores; enVuelo: Map<string, Promise<ErrorReporte | null>>; cuentaRepeticion: (ierror: number) => Promise<boolean>; disparaTriggers: (evento: EventoTrigger, extra?: Partial<CtxTrigger>) => Promise<void>; disparaUmbral: () => Promise<void>; fallo: FalloRegistrable };
+export type OpcionesRegistro = { tabla: ControladorErrores; enVuelo: Map<string, Promise<ErrorReporte | null>>; cuentaRepeticion: (ierror: string) => Promise<boolean>; disparaTriggers: (evento: EventoTrigger, extra?: Partial<CtxTrigger>) => Promise<void>; disparaUmbral: () => Promise<void>; fallo: FalloRegistrable };
 
 /** Los datos con los que se crea un error en la tabla. */
 export type DatosReporte = { titulo: string; descripcion: string | null; tipo: TipoError; categoria: CategoriaCliente | null; severidad: SeveridadError | null; ruta: string | null; url: string | null; html: string | null; contexto: Record<string, unknown> | null; huella: string | null; repeticiones: number };
 /** Lo que hace falta para dejar un error en la tabla (el server lo pasa ya armado). */
-export type OpcionesReporte = { tabla: ControladorErrores; enVuelo: Map<string, Promise<ErrorReporte | null>>; cuentaRepeticion: (ierror: number) => Promise<boolean>; disparaTriggers: (evento: EventoTrigger, extra?: Partial<CtxTrigger>) => Promise<unknown>; disparaUmbral: () => Promise<void>; datos: DatosReporte; sello: Record<string, unknown> };
+export type OpcionesReporte = { tabla: ControladorErrores; enVuelo: Map<string, Promise<ErrorReporte | null>>; cuentaRepeticion: (ierror: string) => Promise<boolean>; disparaTriggers: (evento: EventoTrigger, extra?: Partial<CtxTrigger>) => Promise<unknown>; disparaUmbral: () => Promise<void>; datos: DatosReporte; sello: Record<string, unknown> };
 /** El resultado de dejar un error en la tabla: la fila y si fue una repetición de otra. */
 export type ResultadoReporte = { fila: ErrorReporte; repetido: boolean };
 /** Un cambio de estado: el estado nuevo, los campos que deja y la línea de bitácora. */
 export type CambioEstado = { estado: EstadoError; cambios: Record<string, unknown>; linea: LineaAvance };
 
 /** Operaciones sobre la cola que un trigger necesita (las da el server; en el cliente, la API). */
-export type ColaOperaciones = { pendientes(tipos: string[]): Promise<ErrorReporte[]>; tomar(opts: { agente: string; tipos: string[]; limite: number }): Promise<ErrorReporte[]>; soltar(opts: { agente: string; ids: number[]; nota: string }): Promise<void> };
+export type ColaOperaciones = { pendientes(tipos: string[]): Promise<ErrorReporte[]>; tomar(opts: { agente: string; tipos: string[]; limite: number }): Promise<ErrorReporte[]>; soltar(opts: { agente: string; ids: string[]; nota: string }): Promise<void> };
 
 /** Contexto que recibe un trigger: el evento, la app, el error o el lote, y las operaciones sobre la cola. */
 export type CtxTrigger = { evento: EventoTrigger; app: string | undefined; cfg: ErroresConfig; error?: ErrorReporte | null; errores?: ErrorReporte[]; pendientes?: number; ahora: Date; cola: ColaOperaciones };

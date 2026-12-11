@@ -53,6 +53,11 @@ await router.seed();
 | POST | `/urls/anular` | anula todos los de un `origin`+`idorigin` menos el que se conserva |
 | GET | `/urls?origin=&idorigin=&iempresa=&tipo=` | los enlaces del consumidor |
 
+En el JSON transversal estas rutas se escriben con los **comodines** de la gramática (`@ # $ %`): `alias: { url: "url/{codigo}" }`
+(`%url`), `path: "$listar/anular"` (`$listar` → `urls`) y el espacio de nombres del plugin (`@name`, `@singular`, `@plural`).
+Un comodín NO cambia la URL servida: sólo la compacta, y **todos son opcionales** (un `path` literal y extenso sigue
+valiendo). La gramática completa está en [[transversales/der/agents/skills/plugins|plugins.md]].
+
 ## Reglas
 
 - El **código** es el id autoincremental en **base 62** (`0-9a-zA-Z`), con relleno al largo mínimo: `000007`, `00000A`,

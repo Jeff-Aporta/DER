@@ -1,24 +1,25 @@
 /**
  * Plugin de gestión de archivos: el JSON TRANSVERSAL. Carpetas y archivos como en un sistema de ficheros; `origin` + `idorigin`
- * relacionan un archivo con una fila de cualquier otra tabla (p. ej. `errores` / `17`). El almacén lo pone el consumidor.
+ * relacionan un archivo con una fila de cualquier otra tabla (p. ej. `errores` / `h`). El almacén lo pone el consumidor.
  *
  *   archivos_carpetas (icarpeta, ipadre, nombre, ruta, + auditoría)
  *   archivos (iarchivo, icarpeta, nombre, clave, mime, bytes, ancho, alto, duracion, origin, idorigin, + auditoría)
  *
  * ```ts
  * const archivos = createClient(archivosPlugin, { baseUrl: "/api", headers: auth.headers });
- * const a = await archivos.subirArchivo(blob, { origin: "errores", idorigin: "17" });
- * await archivos.arbolArchivos();  await archivos.moverArchivo(a.iarchivo, { icarpeta: 3 });
- * await archivos.controllers.archivos.query({ where: { origin: "errores", idorigin: "17" } });
+ * const a = await archivos.subirArchivo(blob, { origin: "errores", idorigin: "h" });
+ * await archivos.arbolArchivos();  await archivos.moverArchivo(a.iarchivo, { icarpeta: "2" });
+ * await archivos.controllers.archivos.query({ where: { origin: "errores", idorigin: "h" } });
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
  */
-import { administrable, autoincrement, exposed, nonNullable, pk, pks, security, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable, b36, exposed, nonNullable, pk, pks, security, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { COLUMNAS_AUDITORIA } from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
 import type { ArchivoPublico, ArbolArchivos, MoverInput, SubirOpciones } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
+import { ESPACIO_ARCHIVOS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
 import { queryDeSubida } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/fns/archivos.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
@@ -26,9 +27,9 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/fns/archivo
 
 /** JSON transversal de gestión de archivos: carpetas y archivos, con sus paths de operación. */
 export const archivosPlugin: PluginDef = {
-  name: "archivos",
-  singular: "archivos",
-  plural: "archivos",
+  name: ESPACIO_ARCHIVOS,
+  singular: ESPACIO_ARCHIVOS,
+  plural: ESPACIO_ARCHIVOS,
   entities: {
     carpetas: {
       name: "@name.carpeta",
@@ -40,8 +41,8 @@ export const archivosPlugin: PluginDef = {
       security,
       schema: {
         columns: {
-          icarpeta: { type: "int", pk, autoincrement },
-          ipadre: { type: "int" },
+          icarpeta: { type: "string", pk, b36, length: 40 },
+          ipadre: { type: "string" },
           nombre: { type: "string", length: 200, nonNullable },
           ruta: { type: "string", length: 1000, nonNullable },
           ...COLUMNAS_AUDITORIA,
@@ -61,8 +62,8 @@ export const archivosPlugin: PluginDef = {
       security,
       schema: {
         columns: {
-          iarchivo: { type: "int", pk, autoincrement },
-          icarpeta: { type: "int" },
+          iarchivo: { type: "string", pk, b36, length: 40 },
+          icarpeta: { type: "string" },
           nombre: { type: "string", length: 200, nonNullable },
           clave: { type: "string", length: 400, nonNullable, unique },
           mime: { type: "string", length: 120, nonNullable },
@@ -94,7 +95,7 @@ export const archivosPlugin: PluginDef = {
               headers.set("x-archivo-mime", archivo.type || "application/octet-stream");
               const base = String(this.config.baseUrl).replace(/\/+$/, "");
               const hacer = (this.config.fetch ?? fetch) as typeof fetch;
-              const res = await hacer(`${base}/archivos/subir?${queryDeSubida({ ...opciones, nombre })}`, { method: "POST", headers, body: archivo });
+              const res = await hacer(`${base}/${ESPACIO_ARCHIVOS}/subir?${queryDeSubida({ ...opciones, nombre })}`, { method: "POST", headers, body: archivo });
               const data = await res.json().catch(() => null) as (ArchivoPublico & { error?: string }) | null;
               if (!res.ok) throw new Error(data?.error ?? `HTTP ${res.status}`);
               return data as ArchivoPublico;
@@ -110,8 +111,8 @@ export const archivosPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `GET archivo/{iarchivo}/url`: el archivo con una URL firmada de corta vida (sirve en `<img>`/`<audio>`). */
-            urlArchivo(this: ClientPlugin, iarchivo: number): Promise<ArchivoPublico> {
-              return this.call<ArchivoPublico>("urlArchivo", undefined, { iarchivo: String(iarchivo) });
+            urlArchivo(this: ClientPlugin, iarchivo: string): Promise<ArchivoPublico> {
+              return this.call<ArchivoPublico>("urlArchivo", undefined, { iarchivo });
             },
           },
         },
@@ -131,8 +132,8 @@ export const archivosPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `POST archivo/{iarchivo}/mover`: cambia de carpeta (`null` = raíz). */
-            moverArchivo(this: ClientPlugin, iarchivo: number, input: MoverInput): Promise<ArchivoPublico> {
-              return this.call<ArchivoPublico>("moverArchivo", input, { iarchivo: String(iarchivo) });
+            moverArchivo(this: ClientPlugin, iarchivo: string, input: MoverInput): Promise<ArchivoPublico> {
+              return this.call<ArchivoPublico>("moverArchivo", input, { iarchivo });
             },
           },
         },
@@ -144,8 +145,8 @@ export const archivosPlugin: PluginDef = {
           returns: "json",
           ops: {
             /** `GET archivos/arbol[?icarpeta=]`: contenido de una carpeta (o de la raíz). */
-            arbolArchivos(this: ClientPlugin, icarpeta?: number): Promise<ArbolArchivos> {
-              return this.call<ArbolArchivos>("arbolArchivos", icarpeta ? { icarpeta: String(icarpeta) } : undefined);
+            arbolArchivos(this: ClientPlugin, icarpeta?: string): Promise<ArbolArchivos> {
+              return this.call<ArbolArchivos>("arbolArchivos", icarpeta ? { icarpeta } : undefined);
             },
           },
         },

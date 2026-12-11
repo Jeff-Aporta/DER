@@ -71,7 +71,16 @@ Los detectores de `deno task auditar` vigilan esta estructura. Detalle en la ski
 
 ### Alias de ruta
 
-Las rutas de un plugin se escriben con tokens `@…` que se resuelven dentro del plugin (herméticos: nunca ven los de otro). Hoy existen `@name` (nombre del plugin), `@singular` y `@plural` (su espacio de nombres, sin `_` ni `-`) y `@<clave>` para cada entrada de la tabla `alias` del `PluginDef`, p. ej. `alias: { rol: "@plural/roles/{irol}" }` en `id-permisos`. Además, una RUTA puede declarar su propio alias detrás de su `path` (`{ path: "notificaciones/avisos", alias: "avisos" }`): las demás rutas del MISMO plugin escriben su path como `@avisos/…` y el motor lo expande al `path` de quien lo declara (la URL servida no cambia). El alias es hermético (sólo vale dentro de su plugin) y el motor falla al cargar si un alias se repite, si un `@x/` no existe o si hay un ciclo de alias. La resolución está en `src/02-controllers/alias.ts` y se explica en [[controllers|controllers]] y [[plugins|plugins]] (sección «Las rutas»); el estándar completo, en [[transversales/der/docs/020-Objetos/030-Entidades-y-rutas|Entidades y rutas REST]] (sección «Alias de ruta»). Hay un refactor en curso de estos alias; hasta que se publique, vale solo lo anterior.
+Las rutas de un plugin se escriben con **COMODINES** que se resuelven dentro del plugin (herméticos: nunca ven los de otro). La gramática completa (`@ # $ %`) está en [[transversales/der/docs/020-Objetos/030-Entidades-y-rutas|Entidades y rutas REST]] y en la spec `50-plugins.md` (W-PLG-148):
+
+| Comodín | Cita a | Ejemplo | Se expande a |
+|---|---|---|---|
+| `@name` `@singular` `@plural` | el espacio de nombres del PLUGIN | `@plural/mios` | `roles/mios` |
+| `@<clave>#<attr>` | una ENTIDAD del plugin (su clave en `entities`) | `@roles#plural` | `permisos/roles` (su atributo RESUELTO) |
+| `$<clave>` | un PATH IRREGULAR del plugin (su clave en `irregularPaths` o `rootPaths`) | `$roles` | `permisos/roles` (su `path` RESUELTO) |
+| `%<clave>` | un ALIAS del plugin (la tabla `alias`, o el `alias:` de una ruta) | `%rol` | `permisos/roles/{irol}` |
+
+Ejemplo real (`id-permisos`): `alias: { rol: "@roles#plural/{irol}" }` (`%rol` = `permisos/roles/{irol}`), `roles.path: "@roles#plural"`, `crearRol.path: "$roles"` (la misma URL, otro método) y `matriz.path: "%rol/matriz"`. Además, una RUTA puede declarar su propio alias detrás de su `path` (`{ path: "notificaciones/avisos", alias: "avisos" }`): las demás rutas del MISMO plugin escriben su path como `%avisos/…`. Todos los comodines son **OPCIONALES**: un path literal y extenso (`permisos/roles`) sigue siendo válido y sirve lo mismo (sólo se compactan los mappings de los plugins de DER). El motor **aborta al cargar** si un comodín no existe, si una entidad se cita sin selector (`@roles` a secas), si una clave se repite en un espacio o si hay un ciclo (`$a` → `$b` → `$a`). La resolución está en `src/02-controllers/fns/alias.ts` y `src/02-controllers/fns/comodines.ts`; lo vigilan los detectores `alias-rutas` y `alias-comodines` (`tools/auditar-der/`) y las pruebas `tests/arch/alias-comodines.test.ts` (bloqueante) y `tests/plugins/urls.test.ts` (las URLs no cambian).
 
 ### Front sin vendor de DER
 
