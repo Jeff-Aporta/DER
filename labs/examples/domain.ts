@@ -74,9 +74,7 @@ export class Producto extends pojoOf(ProductoSchema) {
   declare categoria: Categoria | null;
 
   /** Getter propio (no es columna, no se serializa). */
-  get etiqueta(): string {
-    return `${this.nombre} ($${this.precio})`;
-  }
+  get etiqueta(): string { return `${this.nombre} ($${this.precio})`; }
 }
 
 export const ProductoEntity = defineEntity({
@@ -86,12 +84,8 @@ export const ProductoEntity = defineEntity({
   getInclude: { categoria: true },
   cfg: { zod: ZProductosCfg },
   hooks: {
-    prePost(p) {
-      return p.precio != null && p.precio < 0 ? "El precio no puede ser negativo" : null;
-    },
-    prePut(p) {
-      return p.precio != null && p.precio < 0 ? "El precio no puede ser negativo" : null;
-    },
+    prePost(p) { return p.precio != null && p.precio < 0 ? "El precio no puede ser negativo" : null; },
+    prePut(p) { return p.precio != null && p.precio < 0 ? "El precio no puede ser negativo" : null; },
   },
   endpoints: {
     ajustarStock: { method: "POST", scope: "one", returns: "pojo" },
@@ -141,9 +135,7 @@ export const LineaEntity = defineEntity({
   singular: "pedido/linea",
   plural: "pedido/lineas",
   hooks: {
-    prePost(l) {
-      return l.cantidad != null && l.cantidad <= 0 ? "La cantidad debe ser mayor a 0" : null;
-    },
+    prePost(l) { return l.cantidad != null && l.cantidad <= 0 ? "La cantidad debe ser mayor a 0" : null; },
   },
 });
 

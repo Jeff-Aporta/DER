@@ -117,15 +117,11 @@ Deno.test("capacidades: el seed corre en orden topológico (proveedor antes que 
   registry.secure(null);
   const db = sqliteDatabase();
   const orden: string[] = [];
-  const usa: ServerPluginDef = { name: "usa", requiere: ["auditoria"], seed: () => {
-    orden.push("usa");
-  } };
+  const usa: ServerPluginDef = { name: "usa", requiere: ["auditoria"], seed: () => { orden.push("usa"); } };
   const da: ServerPluginDef = {
     name: "da",
     ofrece: () => ({ auditoria: { registrar: () => Promise.resolve() } }),
-    seed: () => {
-      orden.push("da");
-    },
+    seed: () => { orden.push("da"); },
   };
   const router = createRouter([], { plugins: [createServer(usa, { db }), createServer(da, { db })] });
   await router.seed();

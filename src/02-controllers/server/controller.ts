@@ -16,17 +16,20 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
-import { type Kysely, type SelectQueryBuilder, sql } from "kysely";
+import type { Kysely, SelectQueryBuilder } from "kysely";
+import { sql } from "kysely";
 import { CASTS, HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { BaseController } from "@Jeff-Aporta/DER/src/02-controllers/controller.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { b36Of, sequenceOf } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
-import { type Pojo, resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
+import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
+import { resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { expandInclude, isOpsObject, normalizeOrder } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
 import type { Action, CfgAction, ColumnDef, EndpointDef, FieldOps, Include, QuerySpec, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { TextChannel } from "@Jeff-Aporta/DER/src/00-common/sse.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import { type Database, registeredControllers } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
+import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
+import { registeredControllers } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import { composeFromSources, entityContractMd, entitySheetPath, vaultHtml } from "@Jeff-Aporta/DER/src/02-controllers/server/doc.ts";
 import { applyCase } from "@Jeff-Aporta/DER/src/02-controllers/server/engines.ts";
 import { avanzarSecuencias, migrarPkAB36, migrarDatos, tablasViejasDe } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
@@ -37,9 +40,7 @@ import type { BuiltSelect, CfgTableDef, ComputedSql, DeferredInclude, DocSheet, 
 class Aliases {
   #n = 0;
   /** Siguiente alias (`t0`, `t1`…). */
-  next(): string {
-    return `t${this.#n++}`;
-  }
+  next(): string { return `t${this.#n++}`; }
 }
 
 const escapeLike = (s: string) => String(s).replace(/[\\%_]/g, (m) => "\\" + m);
@@ -70,16 +71,12 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
   }
 
   /** Motor de la base. */
-  get engine(): Engine {
-    return this.db.engine;
-  }
+  get engine(): Engine { return this.db.engine; }
 
   // ================================================================ identificadores
 
   /** Columna oculta: nunca se devuelve (`config.hidden`). */
-  isHidden(field: string): boolean {
-    return this.config.hidden?.includes(field) ?? false;
-  }
+  isHidden(field: string): boolean { return this.config.hidden?.includes(field) ?? false; }
 
   /** Nombre de la columna en BD. */
   dbCol(field: string): string {
@@ -110,9 +107,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
    * La columna INTERNA con la secuencia numérica de la pk b36 (`_b36_<campo>`): el id público es el texto en base 36,
    * pero el orden (y las comparaciones de rango) usan el número, no el texto (`"10"` va después de `"9"`).
    */
-  b36Col(field: string): string {
-    return applyCase(`_b36_${field}`, this.identifierCase);
-  }
+  b36Col(field: string): string { return applyCase(`_b36_${field}`, this.identifierCase); }
 
   /** Referencia a la columna de la secuencia numérica de una pk b36 (calificada si se da alias). */
   b36Ref(alias: string | null, field: string): Raw {
@@ -281,9 +276,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
   }
 
   /** ¿El otro controller vive en la misma base (mismo SQL posible)? */
-  isSameDb(other: ServerController<any>): boolean {
-    return other.db === this.db;
-  }
+  isSameDb(other: ServerController<any>): boolean { return other.db === this.db; }
 
   /** Controller que maneja el detalle de una relación. */
   relationController(rel: string): ServerController<any> {
@@ -641,9 +634,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
   }
 
   /** Detalles que se escriben junto al padre en post/put/delete (config `setPropagation`). */
-  setPropagation(): WritePropagation {
-    return this.config.setPropagation?.call(this) ?? {};
-  }
+  setPropagation(): WritePropagation { return this.config.setPropagation?.call(this) ?? {}; }
 
   /** Valores de un detalle (arreglo en 1:N, objeto o nada en 1:1) como lista. */
   #detailItems(rel: string, value: unknown): Pojo[] {
@@ -807,9 +798,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
   }
 
   /** ¿Se exponen `GET/PUT plural/cfg`? */
-  hasCfg(): boolean {
-    return this.cfgTable() !== null;
-  }
+  hasCfg(): boolean { return this.cfgTable() !== null; }
 
   protected async executeCfg(action: CfgAction, cambios: Record<string, unknown> | undefined, ctx: ServerCtx): Promise<unknown> {
     const t = this.cfgTable();

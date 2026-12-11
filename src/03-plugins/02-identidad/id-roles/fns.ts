@@ -18,9 +18,7 @@ import { ZRolesUsuario } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-r
 import type { PoliticaRoles, RequisitoRoles, RolesUsuario } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
 
 /** Roles vacíos (sin sesión o sin roles cargados). */
-export function sinRoles(): RolesUsuario {
-  return { globales: [], apps: {} };
-}
+export function sinRoles(): RolesUsuario { return { globales: [], apps: {} }; }
 
 /** Los roles que trae la sesión (validados con Zod); sin sesión o sin roles, vacíos. */
 export function rolesDeSesion(sesion: SessionInfo | null | undefined): RolesUsuario {

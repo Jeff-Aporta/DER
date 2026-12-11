@@ -5,23 +5,20 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
-import { type Kysely, type RawBuilder, sql } from "kysely";
+import type { Kysely, RawBuilder } from "kysely";
+import { sql } from "kysely";
 import type { ColumnDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { toIso } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { Engine, IdentifierCase, OutField, ResolvedIndex } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /** `Date` → ISO 8601 UTC; cualquier otro valor tal cual. */
-function dateToIso(v: unknown): unknown {
-  return v instanceof Date ? v.toISOString() : v;
-}
+function dateToIso(v: unknown): unknown { return v instanceof Date ? v.toISOString() : v; }
 
 /**
  * Fecha-hora para motores sin zona (`datetime` de MySQL, `datetime2` de MSSQL): ISO 8601 en UTC sin la `Z`
  * (`2024-02-29T10:00:00.000`). Nunca se entrega un `Date` al driver: lo convertiría a la zona local del proceso.
  */
-function naiveUtc(v: unknown): string | null {
-  return toIso(v)?.slice(0, 23) ?? null;
-}
+function naiveUtc(v: unknown): string | null { return toIso(v)?.slice(0, 23) ?? null; }
 
 /** JSON.parse si es texto parseable; si no, el valor tal cual (lectura de json/relaciones). */
 function parseMaybe(v: unknown): unknown {
@@ -111,9 +108,7 @@ export const postgres: Engine = {
     const a = sql.id(alias);
     return sql`(select coalesce(json_agg(${a}), '[]'::json) from (${sub}) as ${a})`;
   },
-  ilike(left, pattern) {
-    return sql`${left} ilike ${pattern}`;
-  },
+  ilike(left, pattern) { return sql`${left} ilike ${pattern}`; },
   page: limitOffset,
   autoincrement: (cb) => cb.generatedByDefaultAsIdentity(),
   async createSequence(exec, name, start, increment) {
@@ -159,9 +154,7 @@ export const sqlite: Engine = {
     if (c.type === "decimal") return "numeric";
     return "text";
   },
-  selectExpr(ref) {
-    return ref;
-  },
+  selectExpr(ref) { return ref; },
   toDb(c, v) {
     if (c.type === "json") return toDbCommon(c, v);
     if (typeof v === "boolean") return v ? 1 : 0;
@@ -174,9 +167,7 @@ export const sqlite: Engine = {
   jsonMany(sub, alias, fields) {
     return sql`(select coalesce(json_group_array(json_object(${sqlitePairs(alias, fields)})), '[]') from (${sub}) as ${sql.id(alias)})`;
   },
-  ilike(left, pattern) {
-    return sql`lower(${left}) like lower(${pattern})`;
-  },
+  ilike(left, pattern) { return sql`lower(${left}) like lower(${pattern})`; },
   page: limitOffset,
   autoincrement: (cb) => cb.autoIncrement(),
   async createSequence(exec, name, start, increment) {
@@ -243,9 +234,7 @@ export const mysql: Engine = {
   jsonMany(sub, alias, fields) {
     return sql`(select coalesce(json_arrayagg(json_object(${mysqlPairs(alias, fields)})), json_array()) from (${sub}) as ${sql.id(alias)})`;
   },
-  ilike(left, pattern) {
-    return sql`lower(${left}) like lower(${pattern})`;
-  },
+  ilike(left, pattern) { return sql`lower(${left}) like lower(${pattern})`; },
   page: limitOffset,
   autoincrement: (cb) => cb.autoIncrement(),
   async createSequence(exec, name, start, increment) {
@@ -313,9 +302,7 @@ export const mssql: Engine = {
   jsonMany(sub, alias, fields) {
     return sql`isnull((select ${mssqlProjection(alias, fields)} from (${sub}) as ${sql.id(alias)} for json path), '[]')`;
   },
-  ilike(left, pattern) {
-    return sql`lower(${left}) like lower(${pattern})`;
-  },
+  ilike(left, pattern) { return sql`lower(${left}) like lower(${pattern})`; },
   // Toda consulta ordenada lleva OFFSET: así también vale como subconsulta (ORDER BY exige OFFSET/FETCH en T-SQL).
   page(limit, offset) {
     const q = sql`offset ${sql.lit(offset ?? 0)} rows`;

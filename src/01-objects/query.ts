@@ -20,7 +20,8 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 import { resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
-import { FIELD_OPS, type FieldOps, type Include, type NormalizedOrder, type OrderBy, type PageLimits, type QuerySpec, type SchemaMeta, ZQuerySpec } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FieldOps, Include, NormalizedOrder, OrderBy, PageLimits, QuerySpec, SchemaMeta } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { FIELD_OPS, ZQuerySpec } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 
 /** `orderBy` normalizado: `"-campo"` → desc, `"campo"`/`"+campo"` → asc, `{ field, dir }` tal cual. */

@@ -10,17 +10,14 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/penalizaciones.md
  */
 import type { ControladorTabla } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
-import { type Intento, type PenalizacionesConfig, type VectorActivo, type Veredicto, MINUTO_MS } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
+import type { Intento, PenalizacionesConfig, VectorActivo, Veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
+import { MINUTO_MS } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
 
 /** La llave del vector de la IP (`<ambito>:ip:<ip>`). */
-export function idVectorIp(i: Intento): string {
-  return `${i.ambito}:ip:${i.ip}`;
-}
+export function idVectorIp(i: Intento): string { return `${i.ambito}:ip:${i.ip}`; }
 
 /** La llave del vector global (`<ambito>:global`). */
-export function idVectorGlobal(i: Intento): string {
-  return `${i.ambito}:global`;
-}
+export function idVectorGlobal(i: Intento): string { return `${i.ambito}:global`; }
 
 /** Minutos de penalización tras el intento fallido número `n` (1 = el primero); desde el último de la escala, se repite. */
 export function minutosDe(n: number, escala: number[]): number {

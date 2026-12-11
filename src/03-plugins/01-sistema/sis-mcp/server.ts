@@ -69,17 +69,11 @@ export const mcpServer: ServerPluginDef = Obj.insert(mcpPlugin, {
       path: MCP_RUTA_OAUTH,
       security: "public",
       /** Los metadatos del recurso protegido OAuth (RFC 9728): donde esta el servidor de autorizacion. */
-      handler(this: ServerPlugin): Response | Record<string, unknown> {
-        return metadatosOauth(this);
-      },
+      handler(this: ServerPlugin): Response | Record<string, unknown> { return metadatosOauth(this); },
     },
   },
   /** Ya montado el router: valida el registro (`cfg.plugins`); un plugin pedido con `true` sin MCP declarado detiene el arranque. */
-  mounted(this: ServerPlugin) {
-    montaRegistro(this);
-  },
+  mounted(this: ServerPlugin) { montaRegistro(this); },
   /** Al arrancar: aplica la ruta que pidio el consumidor y publica los metadatos OAuth con ese camino. */
-  setup(this: ServerPlugin) {
-    aplicaRuta(this);
-  },
+  setup(this: ServerPlugin) { aplicaRuta(this); },
 }) as ServerPluginDef;

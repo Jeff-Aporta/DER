@@ -25,9 +25,7 @@ function hace(dias: number, hora = 10): string {
 }
 
 /** `YYYY-MM-DD` de hace `dias` días. */
-function fechaHace(dias: number): string {
-  return hace(dias).slice(0, 10);
-}
+function fechaHace(dias: number): string { return hace(dias).slice(0, 10); }
 
 /** ¿Ya hay datos? */
 async function haySemilla(c: Controllers): Promise<boolean> {

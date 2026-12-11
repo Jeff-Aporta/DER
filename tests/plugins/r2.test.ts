@@ -22,9 +22,7 @@ function r2Falso(reloj: { ahora: number }): R2BucketLike {
       });
       return Promise.resolve(objetos.get(key));
     },
-    get(key: string) {
-      return Promise.resolve(objetos.get(key) ?? null);
-    },
+    get(key: string) { return Promise.resolve(objetos.get(key) ?? null); },
     delete(key: string | string[]) {
       for (const k of Array.isArray(key) ? key : [key]) objetos.delete(k);
       return Promise.resolve();

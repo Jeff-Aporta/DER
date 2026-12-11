@@ -7,7 +7,8 @@
  * El lab es de una sola empresa: los roles del lab son GLOBALES (el ámbito `*` de DER), así que no hace falta la
  * cabecera `x-empresa` y la matriz de cada rol se resuelve en el ámbito global.
  */
-import { createServer, HttpError, type Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { createServer, HttpError } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { identityServer, permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

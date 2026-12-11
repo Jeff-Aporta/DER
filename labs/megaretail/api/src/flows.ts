@@ -3,11 +3,13 @@
  * falla (stock insuficiente, entidad inexistente), la transacción se revierte y no queda ninguna fila a medias.
  * Nada de SQL a mano: sólo acciones de los controllers (get/post/put/query/delete).
  */
-import { NotFoundError, ValidationError, zodMessage, type QuerySpec, type ServerCtx, type Where } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import type { QuerySpec, ServerCtx, Where } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { NotFoundError, ValidationError, zodMessage } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { z } from "zod";
-import { type AjustePreciosInput, type AjustePreciosResult, type AnulacionInput, type CompraInput, type LimpiezaInput, type LimpiezaResult, type TransferenciaInput, type VentaInput, ZAjustePreciosInput, ZAnulacionInput, ZCompraInput, ZLimpiezaInput, ZTransferenciaInput, ZVentaInput } from "./domain/index.ts";
+import type { AjustePreciosInput, AjustePreciosResult, AnulacionInput, CompraInput, LimpiezaInput, LimpiezaResult, TransferenciaInput, VentaInput } from "./domain/index.ts";
+import { ZAjustePreciosInput, ZAnulacionInput, ZCompraInput, ZLimpiezaInput, ZTransferenciaInput, ZVentaInput } from "./domain/index.ts";
 import type { Controllers, InventarioSede, Producto, Venta } from "./schemas.ts";
 
 /** Valida un body con el mismo Zod que usa el cliente; un fallo es 400. */
@@ -35,9 +37,7 @@ export async function todas<P extends Pojo>(ctrl: ServerController<P>, spec: Que
 }
 
 /** Redondeo a dos decimales (dinero). */
-export function redondear(n: number): number {
-  return Math.round(n * 100) / 100;
-}
+export function redondear(n: number): number { return Math.round(n * 100) / 100; }
 
 /** Fila de inventario de la sede/producto; si no existe la crea con stock 0 (dentro de la transacción). */
 async function inventarioDe(c: Controllers, id_sede: number, id_producto: number, tx: ServerCtx): Promise<InventarioSede> {

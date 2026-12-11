@@ -9,7 +9,8 @@ import { defineEntity } from "@Jeff-Aporta/DER/index.ts";
 import { createServer, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { d1Database } from "@Jeff-Aporta/DER/src/02-controllers/server/d1.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { codificar, coseno, decodificar, embeddingsServer, erroresContraEntidades, huellaDe, normalizarL2, normalizarTexto, proyectar, type Proyeccion, type ReglaPurga, ZEmbeddingsConfig, ZReglaPurga } from "@Jeff-Aporta/DER/tests/plugins/_embeddings.ts";
+import type { Proyeccion, ReglaPurga } from "@Jeff-Aporta/DER/tests/plugins/_embeddings.ts";
+import { codificar, coseno, decodificar, embeddingsServer, erroresContraEntidades, huellaDe, normalizarL2, normalizarTexto, proyectar, ZEmbeddingsConfig, ZReglaPurga } from "@Jeff-Aporta/DER/tests/plugins/_embeddings.ts";
 import { d1Simulado } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 const NotaEntity = defineEntity({ name: "pruebas.nota", singular: "nota", plural: "notas", schema: { columns: { inota: { type: "int", pk, autoincrement }, bactivo: { type: "bool", default: true }, titulo: { type: "string", length: 80 }, secreto: { type: "string" }, jdata: { type: "json" }, creado: { type: "datetime" }, doble: { type: "int", virtual } } } });

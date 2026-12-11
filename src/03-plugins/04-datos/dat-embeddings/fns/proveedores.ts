@@ -34,8 +34,6 @@ export function vectorizeIndice(v: VectorizeBindingLike, o: { dims?: number} = {
     subir(docs) {
       return v.upsert(docs.map((d) => ({ id: `${d.entidad}:${d.id}`, values: d.vector, metadata: { entidad: d.entidad, id: d.id, ...d.metadata } })));
     },
-    borrar(refs) {
-      return v.deleteByIds(refs.map((r) => `${r.entidad}:${r.id}`));
-    },
+    borrar(refs) { return v.deleteByIds(refs.map((r) => `${r.entidad}:${r.id}`)); },
   };
 }

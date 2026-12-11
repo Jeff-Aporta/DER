@@ -11,7 +11,8 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
-import { PostgresDialect, type PostgresPool } from "kysely";
+import type { PostgresPool } from "kysely";
+import { PostgresDialect } from "kysely";
 import { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import type { DbFactoryOptions } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { postgres } from "@Jeff-Aporta/DER/src/02-controllers/server/engines.ts";

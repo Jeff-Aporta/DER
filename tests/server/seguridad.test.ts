@@ -124,8 +124,6 @@ Deno.test("seguridad: lo contradictorio en la seguridad de la entidad/controller
 
 Deno.test("seguridad: la ruta pública es un singleton congelado (nadie la contamina)", () => {
   const publica = routeSecurity(false);
-  assertThrows(() => {
-    publica.action = "x";
-  }, TypeError);
+  assertThrows(() => { publica.action = "x"; }, TypeError);
   assertEquals(routeSecurity(undefined), { protected: false, permissions: false });
 });

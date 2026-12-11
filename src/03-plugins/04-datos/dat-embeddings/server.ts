@@ -26,7 +26,8 @@ import { montarDbEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat
 import { exigirReglasValidas, explicarReglas, purgaEfectiva, purgar as purgarDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/purga.ts";
 import { actualizarPerfil, similaresDeUsuario } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/usuarios.ts";
 import { embeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
-import { type ActualizarPerfilInput, type AlimentarResultado, type BusquedaResultado, type EmbeberResultado, type Estadisticas, type ExplicacionReglas, type InformePurga, type ItemEmbeber, type PerfilResultado, type SimilaresResultado, type SimilaresUsuariosInput, ZActualizarPerfilInput, ZAlimentarInput, ZBuscarInput, ZEmbeberInput, ZEmbeddingsConfig, ZSimilaresUsuariosInput, MCP_EMBEDDINGS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
+import type { ActualizarPerfilInput, AlimentarResultado, BusquedaResultado, EmbeberResultado, Estadisticas, ExplicacionReglas, InformePurga, ItemEmbeber, PerfilResultado, SimilaresResultado, SimilaresUsuariosInput } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
+import { ZActualizarPerfilInput, ZAlimentarInput, ZBuscarInput, ZEmbeberInput, ZEmbeddingsConfig, ZSimilaresUsuariosInput, MCP_EMBEDDINGS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/cache.ts";
@@ -54,9 +55,7 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
   },
   irregularPaths: {
     embeber: {
-      handler(this: ServerPlugin, { body }: ExtraRouteInput) {
-        return this["embeber"](body);
-      },
+      handler(this: ServerPlugin, { body }: ExtraRouteInput) { return this["embeber"](body); },
       action: {
         /** Embeber con caché: hit incrementa y devuelve sin llamar al modelo. */
         fn: function embeber(this: ServerPlugin, input: unknown): Promise<EmbeberResultado> {
@@ -66,9 +65,7 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
       },
     },
     buscar: {
-      handler(this: ServerPlugin, { body }: ExtraRouteInput) {
-        return this["buscar"](body);
-      },
+      handler(this: ServerPlugin, { body }: ExtraRouteInput) { return this["buscar"](body); },
       action: {
         /** Exacta primero, luego contenida y embeddings. `filtros` por entidad acota a un inquilino. */
         fn: function buscar(this: ServerPlugin, input: unknown): Promise<BusquedaResultado> {
@@ -77,20 +74,14 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
       },
     },
     estadisticas: {
-      handler(this: ServerPlugin) {
-        return this["estadisticas"]();
-      },
+      handler(this: ServerPlugin) { return this["estadisticas"](); },
       action: {
         /** Hits, tasa y tamaño por modelo y por referencia. */
-        fn: function estadisticas(this: ServerPlugin): Promise<Estadisticas> {
-          return estadisticasDe(this);
-        },
+        fn: function estadisticas(this: ServerPlugin): Promise<Estadisticas> { return estadisticasDe(this); },
       },
     },
     purgar: {
-      handler(this: ServerPlugin, { body }: ExtraRouteInput) {
-        return this["purgar"](body);
-      },
+      handler(this: ServerPlugin, { body }: ExtraRouteInput) { return this["purgar"](body); },
       action: {
         /** Purga por cron o bajo demanda; `{ simular: true }` informa qué borraría (caché y perfiles). */
         fn: function purgar(this: ServerPlugin, input?: unknown): Promise<InformePurga> {
@@ -99,20 +90,14 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
       },
     },
     reglas: {
-      handler(this: ServerPlugin) {
-        return this["reglas"]();
-      },
+      handler(this: ServerPlugin) { return this["reglas"](); },
       action: {
         /** Orden efectivo de los pasos, errores contra las entidades y proyecciones vigentes. */
-        fn: function reglas(this: ServerPlugin): Promise<ExplicacionReglas> {
-          return explicarReglas(this);
-        },
+        fn: function reglas(this: ServerPlugin): Promise<ExplicacionReglas> { return explicarReglas(this); },
       },
     },
     alimentar: {
-      handler(this: ServerPlugin, { body }: ExtraRouteInput) {
-        return this["alimentar"](body);
-      },
+      handler(this: ServerPlugin, { body }: ExtraRouteInput) { return this["alimentar"](body); },
       action: {
         /** Una tanda por entidad desde su cursor (o de una sola): para cron. */
         fn: async function alimentar(this: ServerPlugin, input?: unknown): Promise<AlimentarResultado> {
@@ -125,9 +110,7 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
       },
     },
     perfil: {
-      handler(this: ServerPlugin, { body }: ExtraRouteInput) {
-        return this["perfil"](body);
-      },
+      handler(this: ServerPlugin, { body }: ExtraRouteInput) { return this["perfil"](body); },
       action: {
         /** Guarda el perfil embebido del usuario (textos o vector) en `embeddings_usuarios`, con sus preferencias. */
         fn: function perfil(this: ServerPlugin, input: unknown): Promise<PerfilResultado> {
@@ -136,9 +119,7 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
       },
     },
     similares: {
-      handler(this: ServerPlugin, { body }: ExtraRouteInput) {
-        return this["similares"](body);
-      },
+      handler(this: ServerPlugin, { body }: ExtraRouteInput) { return this["similares"](body); },
       action: {
         /** Los N usuarios más parecidos por coseno al perfil pedido, con sus preferencias. */
         fn: function similares(this: ServerPlugin, input: unknown): Promise<SimilaresResultado> {
@@ -148,9 +129,7 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
     },
   },
   /** Abre la base de embeddings y monta allí los controllers de la caché antes de que el router siembre las tablas. */
-  setup(this: ServerPlugin) {
-    montarDbEmbeddings(this);
-  },
+  setup(this: ServerPlugin) { montarDbEmbeddings(this); },
   /** Valida las reglas efectivas contra las entidades y guarda las proyecciones vigentes. */
   async seed(this: ServerPlugin) {
     exigirReglasValidas(this, purgaEfectiva(cfgDe(this)).reglas ?? []);

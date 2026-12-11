@@ -14,7 +14,8 @@ import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/serve
 import type { Raw, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { kyselyDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/conexion.ts";
 import { controllerEn } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/rules.ts";
-import { type AlimentacionCfg, type AvanceAlimentar, type BuscarInput, type BusquedaCfg, type BusquedaResultado, type ClaveContador, type DeltaContador, type DocumentoIndice, type EmbeberResultado, type EmbeddingsConfig, type EstadisticaGrupo, type Estadisticas, type IndiceEmbeddings, type ItemEmbeber, type ItemResuelto, type ModeloCfg, type ProveedorEmbeddings, type Proyeccion, type ResultadoBusqueda, type TipoReferencia, VERSION_PROYECCION } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
+import type { AlimentacionCfg, AvanceAlimentar, BuscarInput, BusquedaCfg, BusquedaResultado, ClaveContador, DeltaContador, DocumentoIndice, EmbeberResultado, EmbeddingsConfig, EstadisticaGrupo, Estadisticas, IndiceEmbeddings, ItemEmbeber, ItemResuelto, ModeloCfg, ProveedorEmbeddings, Proyeccion, ResultadoBusqueda, TipoReferencia } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
+import { VERSION_PROYECCION } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
 import { coseno, codificar, decodificar, huellaDe, normalizarTexto, proyectar } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/vectores.ts";
 
 /** Elementos por sentencia: deja margen a los filtros fijos dentro del límite de 100 parámetros de D1. */
@@ -27,14 +28,10 @@ const FILAS_INSERT = 8;
 const MAX_TEXTO = 8000;
 
 /** Configuración tipada del plugin. */
-export function cfgDe(p: ServerPlugin): EmbeddingsConfig {
-  return p.cfg as EmbeddingsConfig;
-}
+export function cfgDe(p: ServerPlugin): EmbeddingsConfig { return p.cfg as EmbeddingsConfig; }
 
 /** Controller de la caché. */
-export function cacheDe(p: ServerPlugin): ServerController<any> {
-  return p.controllers["cache"]!;
-}
+export function cacheDe(p: ServerPlugin): ServerController<any> { return p.controllers["cache"]!; }
 
 /** Parte una lista en trozos. */
 export function trozos<T>(lista: T[], n: number = TROZO): T[][] {

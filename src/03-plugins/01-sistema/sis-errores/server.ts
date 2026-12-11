@@ -61,9 +61,7 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
       },
     },
   },
-  setup(this: ServerPlugin) {
-    instalaErrores.call(this);
-  },
+  setup(this: ServerPlugin) { instalaErrores.call(this); },
   /** El MIDDLEWARE GLOBAL: toda ruta que falle (5xx o excepción) deja su error en la tabla. */
   async onFallo(this: ServerPlugin, fallo: FalloMiddleware): Promise<void> {
     await operaFallo.call(this, fallo);

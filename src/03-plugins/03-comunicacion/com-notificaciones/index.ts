@@ -199,9 +199,7 @@ export const notificacionesPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET notificaciones/bandeja`: las últimas de la sesión (propias y para todos) y cuántas no ha leído. */
-        fn: function bandeja(this: ClientPlugin): Promise<Bandeja> {
-          return this.call<Bandeja>("bandeja");
-        },
+        fn: function bandeja(this: ClientPlugin): Promise<Bandeja> { return this.call<Bandeja>("bandeja"); },
       },
     },
     leer: {

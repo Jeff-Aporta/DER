@@ -56,18 +56,10 @@ Deno.test("pojo: estilo manual con getters/setters propios", () => {
   const S = defineSchema({ columns: { id: { type: "int", pk }, nombre: { type: "string" } } });
   class Manual extends Pojo {
     static override schema = S;
-    get id(): number | null {
-      return this.f["id"] as number;
-    }
-    set id(v: unknown) {
-      this.f["id"] = Number(v);
-    }
-    get nombre(): string | null {
-      return this.f["nombre"] as string;
-    }
-    set nombre(v: unknown) {
-      this.f["nombre"] = toStr(v)?.trim() ?? null;
-    }
+    get id(): number | null { return this.f["id"] as number; }
+    set id(v: unknown) { this.f["id"] = Number(v); }
+    get nombre(): string | null { return this.f["nombre"] as string; }
+    set nombre(v: unknown) { this.f["nombre"] = toStr(v)?.trim() ?? null; }
   }
   const m = Manual.fromJSON({ id: "4", nombre: "  x  " });
   assertEquals(m.toJSON(), { id: 4, nombre: "x" });

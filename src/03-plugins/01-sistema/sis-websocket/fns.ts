@@ -51,9 +51,7 @@ export class SalaWebSocket {
   }
 
   /** Cuantos sockets hay conectados. */
-  get cantidad(): number {
-    return this.#sockets.size;
-  }
+  get cantidad(): number { return this.#sockets.size; }
 
   /**
    * Entra un socket. El token se verifica **antes**: si no vale, se cierra con 4401 y no entra en la sala.
@@ -110,9 +108,7 @@ export class SalaWebSocket {
   }
 
   /** Sale un socket. */
-  salir(id: string): void {
-    this.#sockets.delete(id);
-  }
+  salir(id: string): void { this.#sockets.delete(id); }
 
   /**
    * Llega un mensaje del cliente. Se valida con Zod; si no encaja, se avisa y se sigue (no se cierra el socket:

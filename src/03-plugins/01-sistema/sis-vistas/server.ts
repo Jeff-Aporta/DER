@@ -51,7 +51,5 @@ export const vistasServer: ServerPluginDef = Obj.insert(vistasPlugin, {
     renderizar(this: ServerPlugin, vista: VistaDef, vctx: VistaCtx): Promise<string> { return renderizarEnProceso(this, vista, vctx); },
   },
   /** Registra las vistas iniciales de `services.vistas`. */
-  setup(this: ServerPlugin) {
-    registrarVistasIniciales(this);
-  },
+  setup(this: ServerPlugin) { registrarVistasIniciales(this); },
 }) as ServerPluginDef;

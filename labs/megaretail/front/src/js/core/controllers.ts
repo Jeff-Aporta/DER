@@ -5,7 +5,8 @@
  * clientes ya armados con `crear({ baseUrl, headers })` (la cabecera `x-usuario` del usuario de la sesión).
  */
 import type { Cargadores } from "../consts/schemas/controllers.schemas.ts";
-import { RUTA_MANIFIESTO, type Manifiesto, type OpcionesCarga, ZManifiesto } from "../consts/schemas/controllers.schemas.ts";
+import type { Manifiesto, OpcionesCarga } from "../consts/schemas/controllers.schemas.ts";
+import { RUTA_MANIFIESTO, ZManifiesto } from "../consts/schemas/controllers.schemas.ts";
 import type { Cliente, ClientePermisos, ConfigCliente, Modulo, ModuloPermisos, Nucleo } from "../consts/schemas/der.schemas.ts";
 
 /** Clave del manifiesto cacheado en el navegador. */
@@ -18,14 +19,10 @@ const MODULOS = ["dominio", "identity", "permisos"];
 type Cache = { version: string; manifiesto: Manifiesto };
 
 /** Importa un módulo ESM por URL (el bundle del navegador deja el import dinámico tal cual). */
-function importar<T>(url: string): Promise<T> {
-  return import(url) as Promise<T>;
-}
+function importar<T>(url: string): Promise<T> { return import(url) as Promise<T>; }
 
 /** La `baseUrl` sin barra final. */
-function base(api: string): string {
-  return api.replace(/\/+$/, "");
-}
+function base(api: string): string { return api.replace(/\/+$/, ""); }
 
 /** Lee el manifiesto cacheado (o `null`). */
 function leerCache(): Cache | null {

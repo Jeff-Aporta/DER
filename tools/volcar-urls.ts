@@ -124,9 +124,7 @@ export function textoDe(foto: Foto): string {
 }
 
 /** La foto del repo con el motor que se le pase (el del árbol, por defecto). */
-export async function fotoCon(motor: Motor): Promise<Foto> {
-  return await fotoDeRepo(motor);
-}
+export async function fotoCon(motor: Motor): Promise<Foto> { return await fotoDeRepo(motor); }
 
 /** El motor de comodines de una ruta (el del árbol, por defecto). */
 export async function motorDe(ruta?: string): Promise<Motor> {

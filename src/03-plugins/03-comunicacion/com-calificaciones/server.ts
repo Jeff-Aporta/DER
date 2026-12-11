@@ -45,12 +45,8 @@ export const calificacionesServer: ServerPluginDef = Obj.insert(calificacionesPl
       },
       actions: {
         /** Las calificaciones no se borran: se cambian (0 = neutro). */
-        delete() {
-          throw new ValidationError("Las calificaciones no se borran: ponle 0 (neutro)");
-        },
-        deleteList() {
-          throw new ValidationError("Las calificaciones no se borran: ponle 0 (neutro)");
-        },
+        delete() { throw new ValidationError("Las calificaciones no se borran: ponle 0 (neutro)"); },
+        deleteList() { throw new ValidationError("Las calificaciones no se borran: ponle 0 (neutro)"); },
       },
       paths: {
         calificar: {

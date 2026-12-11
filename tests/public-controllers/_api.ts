@@ -9,7 +9,8 @@ import type { ClientPlugin, ColumnDef, PluginDef } from "@Jeff-Aporta/DER/src/00
 import { defineEntity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
-import { createRouter, createServer, type Router } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import type { ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { publicControllersServer } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/server.ts";
@@ -21,9 +22,7 @@ const ZSaludo = z.object({ nombre: z.string().min(2) }).refine(
 );
 
 /** Auxiliar del módulo del plugin: lo que una op NO puede usar si quiere emitirse como código. */
-function auxiliarMayusculas(s: string): string {
-  return s.toUpperCase();
-}
+function auxiliarMayusculas(s: string): string { return s.toUpperCase(); }
 
 /** Las columnas de la entidad de prueba (la que tiene la columna oculta `secreto`). */
 export const COLUMNAS: Record<string, ColumnDef> = {
@@ -61,9 +60,7 @@ export function pluginDemo(sufijo = "", columnas: Record<string, ColumnDef> = CO
         security: false,
         schema: { columns: columnas },
         hooks: {
-          prePost(u) {
-            return u.nombre === "prohibido" ? "ESTE-HOOK-NO-SALE" : null;
-          },
+          prePost(u) { return u.nombre === "prohibido" ? "ESTE-HOOK-NO-SALE" : null; },
         },
         paths: {
           saludar: {
@@ -117,24 +114,18 @@ export async function montar(
         hidden: ["secreto"],
         paths: {
           saludar: {
-            handler() {
-              return { ok: true, saludado: true };
-            },
+            handler() { return { ok: true, saludado: true }; },
           },
         },
       },
     },
     irregularPaths: {
       salud: {
-        handler() {
-          return { ok: true };
-        },
+        handler() { return { ok: true }; },
       },
     },
     security: {
-      extract() {
-        return { id: "NO-SALE-LA-PUERTA" };
-      },
+      extract() { return { id: "NO-SALE-LA-PUERTA" }; },
     },
     seed() {
       /* NO-SALE-EL-SEED */

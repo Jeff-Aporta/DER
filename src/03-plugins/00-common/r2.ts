@@ -90,9 +90,7 @@ export function r2Almacen(bucket: R2BucketLike, options: R2Opciones = {}): R2Alm
       };
     },
     /** Borra un objeto (si no existe, no falla). */
-    async borrar(clave: string): Promise<void> {
-      await bucket.delete(clave);
-    },
+    async borrar(clave: string): Promise<void> { await bucket.delete(clave); },
     /** Purga los vencidos de este almacén. */
     async purgarVencidos(): Promise<R2PurgeResult> {
       return await r2PurgeExpired(bucket, { ...options, ttlSeg });

@@ -18,9 +18,7 @@ let nucleoCargado: Nucleo | null = null;
 let clientesCargados: { dominio: Cliente; identity: Cliente; permisos: ClientePermisos } | null = null;
 
 /** Cabeceras de toda petición: el usuario activo (si lo hay). */
-function headers(): HeadersInit {
-  return estado.usuario ? { [CABECERA_USUARIO]: estado.usuario } : {};
-}
+function headers(): HeadersInit { return estado.usuario ? { [CABECERA_USUARIO]: estado.usuario } : {}; }
 
 /** Conecta el front con el API: carga el manifiesto, el núcleo y los módulos, y arma los clientes. */
 export async function conectar(api = "/api"): Promise<void> {
@@ -34,9 +32,7 @@ export async function conectar(api = "/api"): Promise<void> {
  * Fija el núcleo de DER sin pasar por el API (lo usa el cargador al conectar y las pruebas, que toman el núcleo del
  * contrato publicado). Los clientes siguen necesitando `conectar()`.
  */
-export function fijarNucleo(nucleo: Nucleo): void {
-  nucleoCargado = nucleo;
-}
+export function fijarNucleo(nucleo: Nucleo): void { nucleoCargado = nucleo; }
 
 /** El núcleo de DER servido por el API (registro, `Obj` e `ISO_DATETIME`). */
 export function nucleo(): Nucleo {
@@ -45,9 +41,7 @@ export function nucleo(): Nucleo {
 }
 
 /** Las utilidades `Obj` del núcleo. */
-export function obj(): ObjUtil {
-  return nucleo().Obj;
-}
+export function obj(): ObjUtil { return nucleo().Obj; }
 
 /** Los clientes (lanza si el front todavía no conectó). */
 function armados(): { dominio: Cliente; identity: Cliente; permisos: ClientePermisos } {
@@ -56,19 +50,13 @@ function armados(): { dominio: Cliente; identity: Cliente; permisos: ClientePerm
 }
 
 /** El cliente del dominio (las entidades del lab y sus paths). */
-export function dominio(): Cliente {
-  return armados().dominio;
-}
+export function dominio(): Cliente { return armados().dominio; }
 
 /** El cliente de identidad (usuarios). */
-function identidad(): Cliente {
-  return armados().identity;
-}
+function identidad(): Cliente { return armados().identity; }
 
 /** El cliente de permisos (perfil, roles y matriz). */
-export function permisos(): ClientePermisos {
-  return armados().permisos;
-}
+export function permisos(): ClientePermisos { return armados().permisos; }
 
 /** Entidad registrada por su plural, o `null`. */
 export function entidad(plural: string): Entidad | null {

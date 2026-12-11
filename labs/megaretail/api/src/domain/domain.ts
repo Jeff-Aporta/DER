@@ -9,7 +9,8 @@
  * Los flujos de negocio son `paths` de las entidades (JSON transversal con su Zod): el server pone el handler y el
  * front los llama con `createClient(megaretail).call("registrarVenta", …)`.
  */
-import { defineEntity, defineSchema, type PluginDef, type PluginEntity } from "@Jeff-Aporta/DER/index.ts";
+import type { PluginDef, PluginEntity } from "@Jeff-Aporta/DER/index.ts";
+import { defineEntity, defineSchema } from "@Jeff-Aporta/DER/index.ts";
 import { administrable, autoincrement, exposed, listar, pk, pks, security, unique, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { ZAjustePreciosInput, ZAnulacionInput, ZCompraInput, ZLimpiezaInput, ZTransferenciaInput, ZVentaInput } from "./schemas.ts";
 

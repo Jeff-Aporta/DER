@@ -44,9 +44,7 @@ export function createClient(defDef: PluginDef, config: ClientPluginConfig): Cli
     cfg: config.cfg ?? {},
     controllers: {} as Record<string, ClientController<any>>,
     state: {} as Record<string, unknown>,
-    get token(): string | null {
-      return token;
-    },
+    get token(): string | null { return token; },
     setToken(t: string | null): void {
       token = t;
       config.onToken?.(t);

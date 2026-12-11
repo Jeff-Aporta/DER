@@ -2,8 +2,10 @@
  * Controllers de servidor para el dominio de ejemplo. Sólo aquí aparece lo específico de SQL:
  * nombre de tabla, caso de identificadores, columnas calculadas, acciones y SSE.
  */
-import { type CfgTableDef, type Database, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { CategoriaEntity, CrisisEntity, LineaEntity, PedidoEntity, ProductoEntity, type Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import type { CfgTableDef, Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import type { Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { CategoriaEntity, CrisisEntity, LineaEntity, PedidoEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 /**
  * Tabla de configuración de las entidades (`plural/cfg`), se pasa al crear la base (`sqliteDatabase(ruta, { cfg })`).
@@ -42,9 +44,7 @@ export function buildControllers(db: Database) {
         },
       },
       importar: {
-        handler(list: Producto[], ctx) {
-          return this.postList(list, ctx);
-        },
+        handler(list: Producto[], ctx) { return this.postList(list, ctx); },
       },
     },
     sse: {
@@ -55,9 +55,7 @@ export function buildControllers(db: Database) {
         send(JSON.stringify({ paso: "creado", iproducto: creado.iproducto }));
       },
       // GET productos/sse: efecto "type write" de un texto multilínea
-      list(_arg, send) {
-        for (const t of ["Hola", "mundo\nmultilínea"]) send(t);
-      },
+      list(_arg, send) { for (const t of ["Hola", "mundo\nmultilínea"]) send(t); },
     },
   });
 

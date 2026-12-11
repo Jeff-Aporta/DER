@@ -17,7 +17,8 @@
  */
 import { HttpError, NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { PerfilAsignado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
-import { type AsignarInput, type Clasificacion, type ClasificarInput, type ComentarInput, type DetalleTk, EMPRESA_GLOBAL_TK, ESTADOS_CIERRE_TK, ESTADOS_TK, type EstadoChatInput, type EstadoInput, type EventoTk, type FuenteTks, type ListaFiltros, type PaginaTks, type Tk, type TkCambio, type TkInput, TRANSICIONES_TK, TIPO_TK_POR_DEFECTO, type TransicionInput, type TksConfig, type TipoTkFila, type TipoTkInput, type VencidoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import type { AsignarInput, Clasificacion, ClasificarInput, ComentarInput, DetalleTk, EstadoChatInput, EstadoInput, EventoTk, FuenteTks, ListaFiltros, PaginaTks, Tk, TkCambio, TkInput, TransicionInput, TksConfig, TipoTkFila, TipoTkInput, VencidoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import { EMPRESA_GLOBAL_TK, ESTADOS_CIERRE_TK, ESTADOS_TK, TRANSICIONES_TK, TIPO_TK_POR_DEFECTO } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 import { clasificarReporte } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/clasificacion.ts";
 import { esFinalDe, flujoDe, normalizaFlujo, normalizaPaso, pasoDe, pasoInicialDe, pasosDe, siguientesDe, venceEnDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/flujos.ts";
 import { estadosAdmmitidos, estadosQueCierran, exigirAbiertoTk, fechaDeTk, normalizaEstado, normalizaTipo, tituloDeReporte, validarDatosDelTipo, visibleEnTablero } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/normas.ts";

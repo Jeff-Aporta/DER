@@ -959,9 +959,7 @@ export async function generarControllersCliente(
 }
 
 /** El texto del artefacto (lo que escribe el build y lo que recibe `services.guardar`): JSON en una línea y salto final. */
-function serializarArtefacto(a: ArtefactoControllers): string {
-  return `${JSON.stringify(a)}\n`;
-}
+function serializarArtefacto(a: ArtefactoControllers): string { return `${JSON.stringify(a)}\n`; }
 
 /** El artefacto de un texto si es válido y está íntegro (sha256); `null` si no (y entonces el runtime regenera). */
 export async function leerArtefacto(texto: string): Promise<ArtefactoControllers | null> {

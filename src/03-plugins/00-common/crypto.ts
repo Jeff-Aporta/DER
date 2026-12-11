@@ -9,7 +9,8 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { type JwtClaims, ZJwtClaims } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import type { JwtClaims } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import { ZJwtClaims } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();

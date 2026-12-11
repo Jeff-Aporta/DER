@@ -36,9 +36,7 @@ class Registry {
   }
 
   /** Registra un POJO bajo un nombre (para `target: "nombre"` sin entidad). */
-  registerPojo(name: string, cls: PojoClass<any>): void {
-    this.#pojos.set(name, cls);
-  }
+  registerPojo(name: string, cls: PojoClass<any>): void { this.#pojos.set(name, cls); }
 
   /**
    * Registra una RUTA de un plugin (su singular, su plural o los de sus entidades). Dos plugins NO pueden servir la
@@ -52,14 +50,10 @@ class Registry {
   }
 
   /** Las rutas de plugins registradas (ruta → plugin). */
-  rutasPlugin(): Record<string, string> {
-    return Object.fromEntries(this.#rutasPlugin);
-  }
+  rutasPlugin(): Record<string, string> { return Object.fromEntries(this.#rutasPlugin); }
 
   /** ¿Hay una entidad registrada con ese plural? */
-  has(plural: string): boolean {
-    return this.#entities.has(plural);
-  }
+  has(plural: string): boolean { return this.#entities.has(plural); }
 
   /** Entidad por su plural (lanza si no existe). */
   entity<P extends Pojo = Pojo>(plural: string): Entity<P> {
@@ -74,9 +68,7 @@ class Registry {
   }
 
   /** Todas las entidades registradas, con su clave (plural). */
-  entities(): RegisteredEntity[] {
-    return [...this.#entities].map(([key, entity]) => ({ key, entity }));
-  }
+  entities(): RegisteredEntity[] { return [...this.#entities].map(([key, entity]) => ({ key, entity })); }
 
   /** Instancia del POJO de la entidad `plural` con el contenido dado (indirecta: nunca la clase). */
   pojo<P extends Pojo = Pojo>(plural: string, content?: unknown): P {
@@ -91,9 +83,7 @@ class Registry {
   }
 
   /** Puertas de seguridad vigentes. */
-  get security(): SecurityHooks {
-    return this.#security;
-  }
+  get security(): SecurityHooks { return this.#security; }
 
   /** Define (o reemplaza) puertas: `secure({ extract, protected, permissions })`. `null` las borra todas. */
   secure(hooks: SecurityHooks | null): void {
@@ -109,9 +99,7 @@ class Registry {
   }
 
   /** ¿Hay sistema de seguridad conectado? (sin `extract`, toda ruta se sirve). */
-  get secured(): boolean {
-    return this.#security.extract !== undefined;
-  }
+  get secured(): boolean { return this.#security.extract !== undefined; }
 
   /** ¿`info` es una sesión válida? (`protected` del consumidor, o `info !== null`). */
   async isLogged(info: SessionInfo | null): Promise<boolean> {

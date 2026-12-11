@@ -24,9 +24,7 @@ export function controladorDe(p: ServerPlugin): ControladorCuturl {
     },
     post: async (datos) => fila(await c.post(c.pojo(datos))),
     put: async (datos) => fila(await c.put(c.pojo(datos))),
-    delete: async (pk) => {
-      await c.delete(c.pojo(pk));
-    },
+    delete: async (pk) => { await c.delete(c.pojo(pk)); },
     query: async (consulta) => {
       const limite = c.entity.maxPageSize;
       const q = { ...consulta, pageSize: Math.min(Number(consulta["pageSize"] ?? limite), limite) };

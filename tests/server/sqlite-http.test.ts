@@ -101,9 +101,7 @@ Deno.test("sqlite http: una transacción abandonada se revierte sola y no bloque
       pendientes.set(n, fn);
       return n;
     },
-    cancelar(id) {
-      pendientes.delete(id);
-    },
+    cancelar(id) { pendientes.delete(id); },
   };
   const m = await montar({ reloj });
   const c = new SqliteHttpClient({ endpoint: ENDPOINT, db: "central", secreto: SECRETO, fetch: m.fetch });

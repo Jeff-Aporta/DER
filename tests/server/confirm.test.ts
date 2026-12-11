@@ -1,8 +1,10 @@
 /** `preConfirm`: regla general que corre en TODAS las acciones (antes del pre* específico). */
 import { assertEquals, assertRejects } from "@std/assert";
-import { type ConfirmInput, ServerController, ValidationError } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import type { ConfirmInput } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { ServerController, ValidationError } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { CategoriaEntity, ProductoEntity, type Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import type { Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 import { CFG_TABLA } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
 
 Deno.test("preConfirm: corre en todas las acciones con su entrada tipada, antes del pre* específico", async () => {
@@ -24,9 +26,7 @@ Deno.test("preConfirm: corre en todas las acciones con su entrada tipada, antes 
         if (input.action === "query" && (input.arg.pageSize ?? 0) > 100) return "Máximo 100 por página";
         return null;
       },
-      prePost() {
-        orden.push("prePost");
-      },
+      prePost() { orden.push("prePost"); },
     },
     endpoints: { ajustarStock: { handler: (p: Producto) => p }, importar: { handler: (l: Producto[]) => l } },
   });

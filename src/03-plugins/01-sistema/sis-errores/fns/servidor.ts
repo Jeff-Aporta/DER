@@ -187,9 +187,7 @@ export function instalaErrores(this: ServerPlugin): void {
     return corridos;
   };
   /** Dispara el evento `umbral` si los pendientes de `sistema`/`manual` llegan al umbral del `cfg`. */
-  this["disparaUmbral"] = async (): Promise<void> => {
-    await disparaUmbral(cfg, this["cola"]());
-  };
+  this["disparaUmbral"] = async (): Promise<void> => { await disparaUmbral(cfg, this["cola"]()); };
   /** La llave pública del día (rota a medianoche UTC) que exigen los reportes anónimos. */
   this["llaveDelDia"] = async (): Promise<{ llave: string; dia: string; expira: string }> => {
     const llave = await llaveDelDiaDe(cfg.secret, Date.now());

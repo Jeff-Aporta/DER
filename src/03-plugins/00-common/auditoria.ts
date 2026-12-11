@@ -39,6 +39,4 @@ export function selloAlta(ctx: Partial<BaseCtx>, datos: DatosSello = {}): SelloA
 }
 
 /** Sello de un cambio: solo `fhmod`. */
-export function selloCambio(): { fhmod: Date } {
-  return { fhmod: new Date() };
-}
+export function selloCambio(): { fhmod: Date } { return { fhmod: new Date() }; }

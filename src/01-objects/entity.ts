@@ -25,9 +25,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
-import { type Pojo, pojoOf } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
+import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
+import { pojoOf } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { type Action, ACTIONS, type EndpointDef, type EntityDef, type Hooks, type HttpMethod, type Patch, type PojoClass, type PojoOf, type RouteMatch, type Schema, type SchemaMeta, type SchemaZod } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { Action, EndpointDef, EntityDef, Hooks, HttpMethod, Patch, PojoClass, PojoOf, RouteMatch, Schema, SchemaMeta, SchemaZod } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { ACTIONS } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { z } from "zod";
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { schemaZod } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
@@ -129,14 +131,10 @@ export class Entity<P extends Pojo = Pojo> {
   }
 
   /** Schemas Zod de la entidad (row / insert / update / pk / molde), iguales en client y server. */
-  get zod(): SchemaZod {
-    return schemaZod(this.pojo.schema);
-  }
+  get zod(): SchemaZod { return schemaZod(this.pojo.schema); }
 
   /** Copia del pojo con un upsert parcial tipado aplicado (`Obj.insert` con el molde Zod). No muta el original. */
-  patch(pojo: P, cambios: Patch<P>): P {
-    return this.toPojo(pojo.toJSON()).insert(cambios as Patch<P>);
-  }
+  patch(pojo: P, cambios: Patch<P>): P { return this.toPojo(pojo.toJSON()).insert(cambios as Patch<P>); }
 
   /** Aplica una lista de acciones `Obj` sobre el JSON del pojo y lo valida contra el molde. */
   aplicar(pojo: P, acciones: Parameters<typeof Obj.aplicar>[1]): P {
@@ -144,9 +142,7 @@ export class Entity<P extends Pojo = Pojo> {
   }
 
   /** Molde Zod de la configuración de la entidad (`plural/cfg`); `undefined` si la entidad no define `cfg`. */
-  get cfgZod(): z.ZodType | undefined {
-    return this.def.cfg?.zod;
-  }
+  get cfgZod(): z.ZodType | undefined { return this.def.cfg?.zod; }
 
   /** Schema Zod de un PUT parcial de la config: cada llave opcional, y sólo las que el molde define. */
   get cfgPatchZod(): z.ZodType | undefined {
@@ -155,14 +151,10 @@ export class Entity<P extends Pojo = Pojo> {
   }
 
   /** Metadata resuelta del schema (pks, persistidas, virtuales, relaciones). */
-  get meta(): SchemaMeta {
-    return this.pojo.meta;
-  }
+  get meta(): SchemaMeta { return this.pojo.meta; }
 
   /** Convierte objetos planos en el POJO de la entidad (las acciones siempre trabajan con pojos). */
-  toPojo(v: unknown): P {
-    return this.pojo.fromJSON(v) as P;
-  }
+  toPojo(v: unknown): P { return this.pojo.fromJSON(v) as P; }
 
   /** Convierte un arreglo de objetos planos en POJOs (lanza si no es arreglo). */
   toPojos(v: unknown): P[] {
@@ -266,6 +258,4 @@ export class Entity<P extends Pojo = Pojo> {
 /** Con `pojo` (clase) la entidad queda tipada por la clase; con `schema` (JSON) el POJO se genera y se tipa por el schema. */
 export function defineEntity<P extends Pojo>(def: EntityDef<P> & { pojo: PojoClass<P> }): Entity<P>;
 export function defineEntity<const S extends Schema>(def: Omit<EntityDef<PojoOf<S>>, "pojo" | "schema"> & { schema: S }): Entity<PojoOf<S>>;
-export function defineEntity(def: EntityDef<any>): Entity<any> {
-  return new Entity(def);
-}
+export function defineEntity(def: EntityDef<any>): Entity<any> { return new Entity(def); }

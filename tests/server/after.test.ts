@@ -15,25 +15,15 @@ Deno.test("after*: corren tras post/put/delete y sus listas, entidad y controlle
     table: "after_categorias",
     register: false,
     hooks: {
-      afterPost(c) {
-        log.push(`post:${c.nombre}:${c.icategoria}`);
-      },
+      afterPost(c) { log.push(`post:${c.nombre}:${c.icategoria}`); },
       async afterPut(c) {
         await Promise.resolve();
         log.push(`put:${c.nombre}`);
       },
-      afterDelete(c) {
-        log.push(`delete:${c.icategoria}`);
-      },
-      afterPostList(l) {
-        log.push(`postList:${l.length}`);
-      },
-      afterPutList(l) {
-        log.push(`putList:${l.length}`);
-      },
-      afterDeleteList(l) {
-        log.push(`deleteList:${l.length}`);
-      },
+      afterDelete(c) { log.push(`delete:${c.icategoria}`); },
+      afterPostList(l) { log.push(`postList:${l.length}`); },
+      afterPutList(l) { log.push(`putList:${l.length}`); },
+      afterDeleteList(l) { log.push(`deleteList:${l.length}`); },
     },
   });
   try {
@@ -60,9 +50,7 @@ Deno.test("after*: un error del hook sube al llamador y la escritura ya quedó h
     table: "after_errores",
     register: false,
     hooks: {
-      afterPost() {
-        throw new Error("falló el índice");
-      },
+      afterPost() { throw new Error("falló el índice"); },
     },
   });
   try {

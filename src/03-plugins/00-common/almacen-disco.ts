@@ -45,9 +45,7 @@ export function rutaDe(base: string, clave: string): string {
 }
 
 /** El fichero de metadatos de un objeto. */
-function metaDe(base: string, clave: string): string {
-  return rutaDe(base, clave) + META_DISCO;
-}
+function metaDe(base: string, clave: string): string { return rutaDe(base, clave) + META_DISCO; }
 
 /** Escribe los metadatos al lado del objeto. */
 async function escribirMeta(base: string, clave: string, meta: MetaDisco): Promise<void> {

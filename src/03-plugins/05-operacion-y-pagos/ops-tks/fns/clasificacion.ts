@@ -14,7 +14,8 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
-import { type ContextoClasificacion, REGLAS_CLASIFICACION, type VeredictoClasificacion } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import type { ContextoClasificacion, VeredictoClasificacion } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import { REGLAS_CLASIFICACION } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 
 /** Fallos tecnicos (lo que dice el cliente cuando algo no anda). */
 const FALLA = /\b(no (?:funciona|sirve|carga|abre|guarda|responde|deja|permite|puedo|me deja|me permite)|se (?:cae|cerro|traba)|se queda (?:cargando|en blanco|pegado)|error|falla|fallo|bug|excepcion|crash|roto|rota|colgado|500|502|503)\b/g;

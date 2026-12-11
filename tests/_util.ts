@@ -3,8 +3,10 @@ import { assertEquals } from "@std/assert";
 import type { DatabaseSync } from "node:sqlite";
 import type { D1Like, D1StatementLike } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { createRouter, createServer, type Database, type Router, type ServerController, type ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { identityServer, type IdentityConfig, type LoginResult, permisosServer, type PermisosConfig } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import type { Database, Router, ServerController, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import type { IdentityConfig, LoginResult, PermisosConfig } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { identityServer, permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import { ACCIONES_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/tests/_semilla.ts";
 
 /** Elemento `i` de un arreglo, o falla el test si no existe (tipado sin `undefined`). */

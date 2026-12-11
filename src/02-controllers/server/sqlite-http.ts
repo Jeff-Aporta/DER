@@ -84,9 +84,7 @@ export class SqliteHttpClient {
     this.#opts = opts;
   }
   /** Nombre lógico de la base en el anfitrión. */
-  get db(): string {
-    return this.#opts.db;
-  }
+  get db(): string { return this.#opts.db; }
   /** Envía una operación del protocolo y devuelve su respuesta; un fallo del anfitrión se lanza con su mensaje. */
   async send(peticion: Omit<SqliteHttpRequest, "db">): Promise<SqliteHttpResponse> {
     const doFetch = this.#opts.fetch ?? fetch;
@@ -142,13 +140,9 @@ class SqliteHttpConnection implements DatabaseConnection {
 /** Driver de Kysely sobre el protocolo: una conexión lógica por adquisición y transacciones reales en el anfitrión. */
 class SqliteHttpDriver implements Driver {
   readonly #client: SqliteHttpClient;
-  constructor(client: SqliteHttpClient) {
-    this.#client = client;
-  }
+  constructor(client: SqliteHttpClient) { this.#client = client; }
   /** Nada que abrir: cada petición es independiente. */
-  init(): Promise<void> {
-    return Promise.resolve();
-  }
+  init(): Promise<void> { return Promise.resolve(); }
   /** Conexión nueva (sin estado compartido: dos transacciones concurrentes no se mezclan). */
   acquireConnection(): Promise<DatabaseConnection> {
     return Promise.resolve(new SqliteHttpConnection(this.#client));
@@ -175,13 +169,9 @@ class SqliteHttpDriver implements Driver {
     if (tx) await this.#client.send({ op: "rollback", tx }).catch(() => undefined);
   }
   /** Nada que liberar. */
-  releaseConnection(): Promise<void> {
-    return Promise.resolve();
-  }
+  releaseConnection(): Promise<void> { return Promise.resolve(); }
   /** Nada que cerrar: las bases son del anfitrión. */
-  destroy(): Promise<void> {
-    return Promise.resolve();
-  }
+  destroy(): Promise<void> { return Promise.resolve(); }
 }
 
 /** Dialecto de Kysely para una SQLite remota (compilador, adaptador e introspector de SQLite). */

@@ -109,8 +109,6 @@ export function aplicaRuta(plugin: ServerPlugin): void {
     path: `${MCP_RUTA_OAUTH}/${ruta}`,
     prefix: "none",
     security: "public",
-    handler(this: ServerPlugin): Response | Record<string, unknown> {
-      return metadatosOauth(this);
-    },
+    handler(this: ServerPlugin): Response | Record<string, unknown> { return metadatosOauth(this); },
   });
 }

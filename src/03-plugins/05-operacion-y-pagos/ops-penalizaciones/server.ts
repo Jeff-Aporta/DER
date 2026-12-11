@@ -22,7 +22,8 @@ import { controladorDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/control
 import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { penalizacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
 import { anotaFallo, idVectorGlobal, idVectorIp, intentosDe, vectorActivo, veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/fns.ts";
-import { type Intento, type PenalizacionesConfig, type Veredicto, ZPenalizacionesConfig, MCP_PENALIZACIONES } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
+import type { Intento, PenalizacionesConfig, Veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
+import { ZPenalizacionesConfig, MCP_PENALIZACIONES } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
 

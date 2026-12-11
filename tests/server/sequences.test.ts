@@ -1,7 +1,8 @@
 /** Secuencias (globales, por ámbito, con formato) e índices (explícitos y automáticos) en ambos motores. */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { pk, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
-import { type Database, ServerController, sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { ServerController, sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
 import { defineEntity, defineSchema, pojoOf, zodOf } from "@Jeff-Aporta/DER/index.ts";

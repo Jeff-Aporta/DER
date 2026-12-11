@@ -13,7 +13,8 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
-import { type CompiledQuery, type DatabaseConnection, type DatabaseIntrospector, type DatabaseMetadata, type Dialect, type Driver, type Kysely, type QueryResult, type SchemaMetadata, sql, SqliteAdapter, SqliteQueryCompiler, type TableMetadata } from "kysely";
+import type { CompiledQuery, DatabaseConnection, DatabaseIntrospector, DatabaseMetadata, Dialect, Driver, Kysely, QueryResult, SchemaMetadata, TableMetadata } from "kysely";
+import { sql, SqliteAdapter, SqliteQueryCompiler } from "kysely";
 import { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import type { D1ColumnRow, D1HttpEnv, D1HttpOptions, D1Like, D1RunResult, D1StatementLike, DbFactoryOptions } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { sqlite } from "@Jeff-Aporta/DER/src/02-controllers/server/engines.ts";
@@ -35,45 +36,27 @@ class D1Connection implements DatabaseConnection {
     return { rows, ...affected, ...inserted };
   }
   /** D1 no transmite por filas. */
-  streamQuery(): AsyncIterableIterator<QueryResult<any>> {
-    throw new Error("D1: streaming no soportado");
-  }
+  streamQuery(): AsyncIterableIterator<QueryResult<any>> { throw new Error("D1: streaming no soportado"); }
 }
 
 /** Driver de Kysely sobre D1: transacciones como no-op (D1 no las tiene interactivas), sin pool. */
 class D1Driver implements Driver {
   readonly #conn: D1Connection;
-  constructor(d1: D1Like) {
-    this.#conn = new D1Connection(d1);
-  }
+  constructor(d1: D1Like) { this.#conn = new D1Connection(d1); }
   /** Nada que abrir: el binding ya está listo. */
-  init(): Promise<void> {
-    return Promise.resolve();
-  }
+  init(): Promise<void> { return Promise.resolve(); }
   /** La misma conexión para todos: D1 serializa en su extremo. */
-  acquireConnection(): Promise<DatabaseConnection> {
-    return Promise.resolve(this.#conn);
-  }
+  acquireConnection(): Promise<DatabaseConnection> { return Promise.resolve(this.#conn); }
   /** No-op: D1 rechaza `BEGIN` (las sentencias se confirman una a una). */
-  beginTransaction(): Promise<void> {
-    return Promise.resolve();
-  }
+  beginTransaction(): Promise<void> { return Promise.resolve(); }
   /** No-op (ver `beginTransaction`). */
-  commitTransaction(): Promise<void> {
-    return Promise.resolve();
-  }
+  commitTransaction(): Promise<void> { return Promise.resolve(); }
   /** No-op: no hay nada que revertir en D1. */
-  rollbackTransaction(): Promise<void> {
-    return Promise.resolve();
-  }
+  rollbackTransaction(): Promise<void> { return Promise.resolve(); }
   /** Nada que liberar. */
-  releaseConnection(): Promise<void> {
-    return Promise.resolve();
-  }
+  releaseConnection(): Promise<void> { return Promise.resolve(); }
   /** Nada que cerrar: el binding es del Worker. */
-  destroy(): Promise<void> {
-    return Promise.resolve();
-  }
+  destroy(): Promise<void> { return Promise.resolve(); }
 }
 
 /**
@@ -82,13 +65,9 @@ class D1Driver implements Driver {
  */
 class D1Introspector implements DatabaseIntrospector {
   readonly #db: Kysely<any>;
-  constructor(db: Kysely<any>) {
-    this.#db = db;
-  }
+  constructor(db: Kysely<any>) { this.#db = db; }
   /** SQLite no tiene esquemas. */
-  getSchemas(): Promise<SchemaMetadata[]> {
-    return Promise.resolve([]);
-  }
+  getSchemas(): Promise<SchemaMetadata[]> { return Promise.resolve([]); }
   /** Tablas y vistas del usuario (sin `sqlite_*` ni `_cf_*`) con sus columnas. */
   async getTables(): Promise<TableMetadata[]> {
     const tablas = await sql<
@@ -122,9 +101,7 @@ class D1Introspector implements DatabaseIntrospector {
     });
   }
   /** Metadatos completos (sólo tablas). */
-  async getMetadata(): Promise<DatabaseMetadata> {
-    return { tables: await this.getTables() };
-  }
+  async getMetadata(): Promise<DatabaseMetadata> { return { tables: await this.getTables() }; }
 }
 
 /** Dialecto de Kysely para un binding D1 (compilador y adaptador de SQLite; introspector que ignora `_cf_*`). */
@@ -193,9 +170,7 @@ class D1HttpStatement implements D1StatementLike {
     return result;
   }
   /** Alias de `all()`, igual que en el binding D1. */
-  run(): Promise<D1RunResult> {
-    return this.all();
-  }
+  run(): Promise<D1RunResult> { return this.all(); }
   /** Primera fila; con `columnName`, el valor de esa columna. */
   async first(columnName?: string): Promise<unknown | null> {
     const result = await this.all();
@@ -215,9 +190,7 @@ export function d1HttpD1(options: D1HttpOptions): D1Like {
   if (!options.endpoint) throw new Error("D1 HTTP: falta el endpoint");
   if (!options.token) throw new Error("D1 HTTP: falta el token");
   return {
-    prepare(sql: string): D1StatementLike {
-      return new D1HttpStatement(sql, options);
-    },
+    prepare(sql: string): D1StatementLike { return new D1HttpStatement(sql, options); },
   };
 }
 

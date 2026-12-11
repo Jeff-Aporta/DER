@@ -7,7 +7,8 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
-import { CompiledQuery, type DatabaseConnection, type Dialect, type Driver, type QueryResult, SqliteAdapter, SqliteDialect, SqliteIntrospector, SqliteQueryCompiler, type SqliteDatabase } from "kysely";
+import type { DatabaseConnection, Dialect, Driver, QueryResult, SqliteDatabase } from "kysely";
+import { CompiledQuery, SqliteAdapter, SqliteDialect, SqliteIntrospector, SqliteQueryCompiler } from "kysely";
 import { DatabaseSync } from "node:sqlite";
 import { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import type { AsyncSqlite, DbFactoryOptions } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
@@ -41,9 +42,7 @@ class AsyncSqliteDriver implements Driver {
   #chain: Promise<void> = Promise.resolve();
   constructor(readonly db: AsyncSqlite) {}
   /** Nada que inicializar: el driver ya está abierto. */
-  init(): Promise<void> {
-    return Promise.resolve();
-  }
+  init(): Promise<void> { return Promise.resolve(); }
   /** Toma la única conexión (en serie: espera a que la anterior se libere). */
   async acquireConnection(): Promise<DatabaseConnection> {
     let release!: () => void;

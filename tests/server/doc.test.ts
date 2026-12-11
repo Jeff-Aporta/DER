@@ -126,9 +126,7 @@ Deno.test("doc: fuentes indistintas (ruta relativa, file:, http) y función que 
     const ctrl = new ServerController(CategoriaEntity, {
       db,
       table: "categorias",
-      doc() {
-        return [url, import.meta.resolve("@Jeff-Aporta/DER/labs/examples/docs/productos.md")];
-      },
+      doc() { return [url, import.meta.resolve("@Jeff-Aporta/DER/labs/examples/docs/productos.md")]; },
     });
     const md = await ctrl.doc();
     assert(md.startsWith("# categoria · categorias\n"));

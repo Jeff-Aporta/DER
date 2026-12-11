@@ -85,6 +85,4 @@ export function declararTareas(host: HostTareas, tareas: TareaProgramada[]): Tar
 }
 
 /** Nombre apto para `Deno.cron` (solo letras, números, espacios, guiones y guiones bajos): «errores:purgar-atendidos» → «errores-purgar-atendidos». */
-export function nombreCron(nombre: string): string {
-  return nombre.replace(/[^A-Za-z0-9 _-]+/g, "-");
-}
+export function nombreCron(nombre: string): string { return nombre.replace(/[^A-Za-z0-9 _-]+/g, "-"); }

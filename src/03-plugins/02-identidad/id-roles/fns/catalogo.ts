@@ -12,9 +12,7 @@ import { ZNombreRol, ZRolesConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-ide
 import type { RolesConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
 
 /** La configuración validada del plugin. */
-export function configDe(p: ServerPlugin): RolesConfig {
-  return ZRolesConfig.parse(p.cfg ?? {});
-}
+export function configDe(p: ServerPlugin): RolesConfig { return ZRolesConfig.parse(p.cfg ?? {}); }
 
 /** Valida el nombre del rol y, si la app declaró catálogo, que esté en él. */
 export function validarRol(p: ServerPlugin, ambito: "globales" | "app", rol: string): string {

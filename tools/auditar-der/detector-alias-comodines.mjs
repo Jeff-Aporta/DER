@@ -62,9 +62,7 @@ function rutasDe(def) {
  * @param {string} texto
  * @returns {string}
  */
-function escapa(texto) {
-  return texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
+function escapa(texto) { return texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
 /**
  * Los prefijos que se pueden citar con un comodín: el del plugin y el de cada entidad (con su token).

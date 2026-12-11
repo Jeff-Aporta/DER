@@ -177,9 +177,7 @@ export function crearComponente<P extends object>(
       this.#pintar();
     }
 
-    get props(): P {
-      return this.#props;
-    }
+    get props(): P { return this.#props; }
 
     set props(v: Partial<P> | null | undefined) {
       const previos = this.#props;

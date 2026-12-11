@@ -29,7 +29,8 @@ import { ahora, ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts
 import { cuturlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
 import { anularUrl, anularVarios, comoUrl, crearUrl, deBase62, listarUrls, porCodigo, separaFragmento, urlPublica, vencido } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/fns/cuturl.ts";
 import { cfg, controladorDe, empresaDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/fns/servidor.ts";
-import { type UrlAnulada, type UrlAnuladas, type UrlCreada, type UrlCorta, ZUrlConfig, MCP_CUTURL } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
+import type { UrlAnulada, UrlAnuladas, UrlCreada, UrlCorta } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
+import { ZUrlConfig, MCP_CUTURL } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
 

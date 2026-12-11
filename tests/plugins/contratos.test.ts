@@ -167,9 +167,7 @@ function fetchDe(respuestas: Record<string, unknown>): { fetch: typeof fetch; pe
   const fake = (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const u = String(url);
     const cabeceras: Record<string, string> = {};
-    new Headers(init?.headers).forEach((v, k) => {
-      cabeceras[k] = v;
-    });
+    new Headers(init?.headers).forEach((v, k) => { cabeceras[k] = v; });
     pedidas.push({ url: u, metodo: init?.method ?? "GET", cabeceras });
     const camino = new URL(u).pathname;
     const cuerpo = respuestas[camino] ?? respuestas[u];

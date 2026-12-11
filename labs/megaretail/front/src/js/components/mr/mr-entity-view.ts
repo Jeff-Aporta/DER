@@ -7,7 +7,8 @@
 import { avisar, crearComponente, define, html, mensajeDe } from "../../base/componente.ts";
 import type { DialogEl, EntityViewProps } from "../../consts/schemas/componentes.schemas.ts";
 import { controller } from "../../core/der.ts";
-import { type EntidadResuelta, resolverEntidad } from "../../core/entidades.ts";
+import type { EntidadResuelta } from "../../core/entidades.ts";
+import { resolverEntidad } from "../../core/entidades.ts";
 import { estado, puede } from "../../core/estado.ts";
 import { aplicarUi, campoDelError, modeloDeSchema } from "../../core/form-model.ts";
 import "./mr-entity-grid.ts";
@@ -19,15 +20,9 @@ function pintar(root: ShadowRoot, props: EntityViewProps, host: HTMLElement & { 
   const permiso = e.ui.permiso;
   const escribe = administrable && puede(permiso, "POST");
   const seleccion = props.seleccion;
-  const abrir = (modo: "crear" | "editar") => {
-    host.props = { modo };
-  };
-  const cerrar = () => {
-    host.props = { modo: "lista" };
-  };
-  const recargar = () => {
-    host.props = { version: props.version + 1, seleccion: null, modo: "lista" };
-  };
+  const abrir = (modo: "crear" | "editar") => { host.props = { modo }; };
+  const cerrar = () => { host.props = { modo: "lista" }; };
+  const recargar = () => { host.props = { version: props.version + 1, seleccion: null, modo: "lista" }; };
   const eliminar = async () => {
     if (!seleccion) return;
     const pk = Object.fromEntries(e.entity.meta.pks.map((k) => [k, seleccion[k]]));

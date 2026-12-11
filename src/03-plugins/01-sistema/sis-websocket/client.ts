@@ -110,8 +110,6 @@ export function crearClienteWebSocket(opciones: OpcionesCliente): ClienteWebSock
       } catch { /* ya estaba cerrado */ }
       socket = null;
     },
-    get conectado() {
-      return socket?.readyState === WebSocket.OPEN;
-    },
+    get conectado() { return socket?.readyState === WebSocket.OPEN; },
   };
 }

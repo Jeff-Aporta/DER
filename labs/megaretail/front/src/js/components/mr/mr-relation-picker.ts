@@ -26,9 +26,7 @@ const MrRelationPicker = crearComponente<RelationPickerProps>(
       host.props = { abierto: false };
       emitir(host, "mr-cancel");
     };
-    const alOcultar = () => {
-      if (host.props.abierto) cerrar();
-    };
+    const alOcultar = () => { if (host.props.abierto) cerrar(); };
     root.append(html`
       <iswc-dialog label=${props.titulo} backdrop-variant="basic" ?open=${props.abierto} oniswc-after-hide=${alOcultar}>
         <p class="ayuda" part="ayuda">${props.kind === "one" ? "Elige exactamente una fila." : "Marca todas las filas que quieras relacionar."}</p>

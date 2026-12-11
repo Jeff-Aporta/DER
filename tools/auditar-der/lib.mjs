@@ -71,9 +71,7 @@ export function leer(ruta) {
 }
 
 /** Ruta relativa al repo con separadores "/" (para informes estables). */
-export function relativa(raiz, ruta) {
-  return relative(raiz, ruta).replace(/\\/g, "/");
-}
+export function relativa(raiz, ruta) { return relative(raiz, ruta).replace(/\\/g, "/"); }
 
 /** Número de línea (1-based) de la posición `pos` dentro del texto. */
 export function lineaDe(texto, pos) {
@@ -399,6 +397,4 @@ export function buscarEnPlugin(raiz, plugin, patron) {
 }
 
 /** Convierte un hallazgo en una línea de texto. */
-export function formatear(h) {
-  return `${h.fichero}:${h.linea} · ${h.regla} · ${h.mensaje}`;
-}
+export function formatear(h) { return `${h.fichero}:${h.linea} · ${h.regla} · ${h.mensaje}`; }

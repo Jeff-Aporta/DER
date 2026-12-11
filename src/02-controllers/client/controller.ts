@@ -74,9 +74,7 @@ export class ClientController<P extends Pojo> extends BaseController<P, ClientCt
   }
 
   /** URL absoluta de una ruta relativa al `baseUrl` (normaliza la barra final). */
-  url(path: string): string {
-    return `${this.config.baseUrl.replace(/\/+$/, "")}/${path}`;
-  }
+  url(path: string): string { return `${this.config.baseUrl.replace(/\/+$/, "")}/${path}`; }
 
   /** fetch de bajo nivel con las cabeceras de la config: 400 → `ValidationError`, ≥400 → `HttpError`, 404 se devuelve. */
   request(method: string, path: string, body?: unknown, ctx?: ClientCtx, accept = "application/json"): Promise<Response> {

@@ -14,7 +14,8 @@
 import { sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { assertEquals } from "@std/assert";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { createRouter, createServer, type ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { identityServer, permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import type { MisPermisos } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";

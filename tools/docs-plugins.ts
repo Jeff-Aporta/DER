@@ -151,14 +151,10 @@ export const CARPETA_HOJAS = "050-Plugins";
 export const CARPETA_ER = "999-Adjuntos/er";
 
 /** La ruta (relativa al repo) de la hoja de un plugin. */
-export function rutaHoja(carpeta: string): string {
-  return `docs/${CARPETA_HOJAS}/${carpeta}.md`;
-}
+export function rutaHoja(carpeta: string): string { return `docs/${CARPETA_HOJAS}/${carpeta}.md`; }
 
 /** La ruta (relativa al repo) del SVG del diagrama entidad-relación de un plugin. */
-export function rutaSvgEr(carpeta: string): string {
-  return `docs/${CARPETA_ER}/${carpeta}.svg`;
-}
+export function rutaSvgEr(carpeta: string): string { return `docs/${CARPETA_ER}/${carpeta}.svg`; }
 
 /** El PluginDef que exporta el módulo de un plugin (el JSON transversal). */
 function defDelModulo(mod: Record<string, unknown>, nombre: string): PluginDef {
@@ -174,9 +170,7 @@ function defDelModulo(mod: Record<string, unknown>, nombre: string): PluginDef {
 }
 
 /** La ruta de una ruta irregular (con sus `{param}`). */
-function rutaDe(p: IrregularPath): string {
-  return "/" + p.path.split("/").filter(Boolean).join("/");
-}
+function rutaDe(p: IrregularPath): string { return "/" + p.path.split("/").filter(Boolean).join("/"); }
 
 /** Una entidad de plugin con lo que la hoja y el diagrama necesitan. */
 export interface EntidadPlugin {

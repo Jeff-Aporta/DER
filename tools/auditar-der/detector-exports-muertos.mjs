@@ -546,6 +546,4 @@ export function consumidoresDetectados(ctx) {
 }
 
 /** ¿El repositorio `transversales` existe? (para la prueba) */
-export function existeTransversales(dir) {
-  return existeDirectorio(dir);
-}
+export function existeTransversales(dir) { return existeDirectorio(dir); }

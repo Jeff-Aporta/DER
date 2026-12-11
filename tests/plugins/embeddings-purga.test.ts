@@ -8,10 +8,12 @@ import { DatabaseSync } from "node:sqlite";
 import { autoincrement, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { defineEntity } from "@Jeff-Aporta/DER/index.ts";
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { createRouter, createServer, type Database, ServerController, sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { createRouter, createServer, ServerController, sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { d1Database } from "@Jeff-Aporta/DER/src/02-controllers/server/d1.ts";
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
-import { dbEmbeddingsDe, embeddings, embeddingsServer, type EmbeddingsConfig, proveedorFalso, vectorizeIndice, workersAi } from "@Jeff-Aporta/DER/tests/plugins/_embeddings.ts";
+import type { EmbeddingsConfig } from "@Jeff-Aporta/DER/tests/plugins/_embeddings.ts";
+import { dbEmbeddingsDe, embeddings, embeddingsServer, proveedorFalso, vectorizeIndice, workersAi } from "@Jeff-Aporta/DER/tests/plugins/_embeddings.ts";
 import { d1Simulado } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 const MensajeEntity = defineEntity({ name: "pruebas.mensaje", singular: "mensaje", plural: "mensajes", schema: { columns: { imensaje: { type: "int", pk, autoincrement }, contenido: { type: "text" }, bactivo: { type: "bool", default: true }, iempresa: { type: "int" }, editado: { type: "datetime" } } } });

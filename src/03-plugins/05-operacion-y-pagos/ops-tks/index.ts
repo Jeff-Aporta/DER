@@ -23,7 +23,8 @@
  */
 import { administrable, exposed, listar, mayus, nonNullable, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { type ChatTks, type Clasificacion, type ClasificarInput, type ComentarInput, type EstadoInput, type EventoTk, type FlujoFila, type FlujoInput, type ListaFiltros, type PaginaTks, type Tk, type TransicionInput, type TipoTkFila, type TipoTkInput, type VencidoTk, ZAsignar, ZClasificar, ZComentar, ZEstado, ZFlujoCatalogoTk, ZTransicion, ZTipoCatalogoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import type { ChatTks, Clasificacion, ClasificarInput, ComentarInput, EstadoInput, EventoTk, FlujoFila, FlujoInput, ListaFiltros, PaginaTks, Tk, TransicionInput, TipoTkFila, TipoTkInput, VencidoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import { ZAsignar, ZClasificar, ZComentar, ZEstado, ZFlujoCatalogoTk, ZTransicion, ZTipoCatalogoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 import { limpiarFiltros } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/normas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";

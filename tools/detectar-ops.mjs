@@ -75,9 +75,7 @@ function finDeCadena(src, i) {
 }
 
 /** La línea (1-based) donde está el índice `i`. */
-function lineaDe(src, i) {
-  return src.slice(0, i).split("\n").length;
-}
+function lineaDe(src, i) { return src.slice(0, i).split("\n").length; }
 
 /** Los `action: {` de un fichero: su bloque, la clave de su ruta y su línea. */
 function accionesDe(src) {

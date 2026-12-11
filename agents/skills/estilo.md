@@ -13,16 +13,21 @@ aliases: [estilo]
 1. Ubica el WHAT en `agents/specs/FOUNDATION.md` (mapa) y la hoja de `docs/` del tema.
 2. Cambia código + tests + docs + specs en el mismo commit.
 3. `deno task check:all`, `deno lint`, `deno task test` en verde. Un test rojo se arregla, nunca se salta.
+4. **`deno fmt` NO formatea DER** (está excluido en `fmt.exclude` a propósito): su configuración no puede expresar las
+   dos reglas de estilo de arriba (parte siempre el cuerpo de una función y reparte un import largo en varias líneas, lo
+   que además rompe el guardián «un import por línea»). El formateador de DER es el plugin de estilo: `deno lint` +
+   `deno task codemod:estilo -- --aplicar`.
 
 ## Reglas de forma (todas con guardián)
 
 - Tipos solo en `schemas.ts`, con `type` (nunca `interface`) y **cada tipo en una línea**. Constantes Zod `Z…` también solo ahí.
-- **Un import por línea** para los VALORES; los TIPOS van en su PROPIA línea (`import type { X } from "…"`), nunca `type` suelto dentro de un import de valores. Internos por `@Jeff-Aporta/DER/…` con `.ts` (o el alias hermético del plugin: `@Jeff-Aporta/DER/plugins/<plugin>`); iswc por `@Jeff-Aporta/wc-*` fijado a SHA; nunca URLs directas.
+- **Un import por línea** para los VALORES; los TIPOS van en su PROPIA línea (`import type { X } from "…"`), nunca `type` suelto dentro de un import de valores. Lo vigila la regla de lint `estilo/import-type-propio` y el guardián BLOQUEANTE `tests/arch/estilo.test.ts` (se arregla con `deno task codemod:estilo -- --aplicar`). Internos por `@Jeff-Aporta/DER/…` con `.ts` (o el alias hermético del plugin: `@Jeff-Aporta/DER/plugins/<plugin>`); iswc por `@Jeff-Aporta/wc-*` fijado a SHA; nunca URLs directas.
 - Barrels `index.ts`; carpetas kebab-case; ninguna carpeta de `src/`, `tests/` o `agents/specs/` con menos de dos elementos.
 - Miembros privados con `#`; `protected` solo para el contrato abstracto base→hijos.
 - **JSDoc en todo lo exportado y en todo método público** (una línea basta, con el "para qué" y el caso borde).
 - Cada archivo de `src/` enlaza por CDN la skill general y su skill particular.
-- Una sentencia por línea; sin funciones de una línea que solo deleguen; aplanar antes que ramificar.
+- Una sentencia por línea; una función que sólo delega en otra no aporta: se aplana antes que ramificar.
+- **Una función de UNA sola sentencia va COMPLETA en una línea** (firma + cuerpo): `export function totalDe(xs: number[]): number { return xs.reduce(sumar, 0); }`, `const doble = (n: number): number => n * 2;`. Lo vigila la regla de lint `estilo/funcion-una-sentencia` y el guardián BLOQUEANTE `tests/arch/estilo.test.ts`. **Excepción**: si la línea resultante pasa del ancho máximo del repo (110), o la sentencia ocupa varias líneas, o el cuerpo tiene un comentario, se deja como está.
 - Plugins como JSON (`PluginDef` en `index.ts`, `Obj.insert` en `server.ts`); `irregularPaths` para lo que no es de una entidad, `paths` dentro de la entidad; `exposed` y `administrable` con el `false` explícito (su defecto es `true`).
 - **Comodines en las rutas**: en el JSON de un plugin las rutas se citan con `@name`/`@singular`/`@plural` (el espacio de nombres del plugin), `@<entidad>#<attr>` (un atributo de una entidad: `#singular`, `#plural`, `#name`), `$<clave>` (el `path` de un irregular) y `%<clave>` (un alias: la tabla `alias` o el `alias:` de una ruta). Una entidad se cita SIEMPRE con selector. Es HERMÉTICO (un plugin sólo ve lo suyo), NO cambia la URL servida y es OPCIONAL (un `path` literal y extenso sigue siendo válido). El motor FALLA al cargar si un comodín no existe, si una entidad se cita sin selector, si una clave se repite en un espacio o si hay un ciclo. Lo vigila el detector BLOQUEANTE `alias-comodines` (`tests/arch/alias-comodines.test.ts`). Ver la skill `plugins.md`.
 - **Banderas por constante**: las propiedades booleanas que se activan se importan de `src/00-common/banderas.ts` (`pk`, `unique`, `autoincrement`, `b36`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`, `requerido`, `cors`, `exposeErrors`, `mayus`, `sse`) y se usan con la propiedad abreviada (`{ type: "string", pk, listar }`). `autoIndexes` e `itemHooksOnLists` son constantes `false` (su defecto es `true`): `{ autoIndexes }` APAGA. Nunca `true` a mano en una definición (ni `false` a mano en esas dos): lo vigila `tests/objects/listado.test.ts` en `src/` y `labs/`.
@@ -57,6 +62,11 @@ aliases: [estilo]
    `snake-kebab`, `unicidad-nombres`, `mcp-faltante` (todo plugin con `PluginDef` lo expone), `constantes-fuera-de-schemas`
    (sólo las constantes de VALOR: el `PluginDef`/`ServerPluginDef` y las funciones no lo son), `estructura-plugin`,
    `sql-crudo` y `cableado-plugin`.
+8. **LAS DOS REGLAS DE ESTILO SON REGLAS DE LINT** (no del `auditar`): viven en el plugin `tools/lint/estilo.ts`, que
+   `deno.json` registra en `lint.plugins`. `deno lint` (parte del gate) las hace fallar sobre `src/`, `tests/`, `tools/` y
+   `agents/`; el guardián BLOQUEANTE `tests/arch/estilo.test.ts` las repite sobre TODO el repo, incluidos los `labs/`
+   (que `deno lint` no cubre). Las dos: `estilo/import-type-propio` y `estilo/funcion-una-sentencia`.
+   El codemod que las arregla es `tools/codemod-estilo.mjs` (`deno task codemod:estilo -- --aplicar`).
 
 Estructura de un plugin: `schemas.ts` (tipos, Zod, constantes y `MCP_<PLUGIN>`) · `index.ts` (el `PluginDef` y los
 alias) · `server.ts` (sólo cableado + el MCP) · `fns.ts`/`fns/` (el catálogo de funciones) · `client.ts` cuando el

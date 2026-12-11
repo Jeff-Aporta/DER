@@ -8,9 +8,11 @@ import { assert, assertEquals, assertMatch, assertNotEquals, assertThrows } from
 import { security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { encodeQuery } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
-import { createRouter, createServer, type Database, resolveEnv, ServerController, sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { createRouter, createServer, resolveEnv, ServerController, sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { identityServer, type LoginResult, permisosServer, signJwt } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import type { LoginResult } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { identityServer, permisosServer, signJwt } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 import { ADMIN, apiConPlugins, call, identityCfg, login, SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
 import { ACCIONES_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/tests/_semilla.ts";

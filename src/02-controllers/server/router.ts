@@ -86,14 +86,10 @@ export class Router {
   #orden: ServerPlugin[] = [];
 
   /** El proveedor de una capacidad (`null` si nadie la ofrece: una capacidad opcional es `T | null`, sin casts). */
-  capacidad<K extends Capacidad>(cap: K): Proveedores[K] | null {
-    return this.#proveedores[cap] ?? null;
-  }
+  capacidad<K extends Capacidad>(cap: K): Proveedores[K] | null { return this.#proveedores[cap] ?? null; }
 
   /** basePath normalizado (`/api` o ""). */
-  get basePathStr(): string {
-    return this.basePath.length ? `/${this.basePath.join("/")}` : "";
-  }
+  get basePathStr(): string { return this.basePath.length ? `/${this.basePath.join("/")}` : ""; }
 
   // ================================================================ tabla de rutas
 
@@ -245,9 +241,7 @@ export class Router {
   fetch = async (req: Request): Promise<Response> => (await this.handle(req)) ?? this.#withCors(json(404, { error: "Ruta no encontrada" }));
 
   /** Respuesta del preflight CORS. */
-  preflight(): Response {
-    return this.#withCors(new Response(null, { status: 204 }));
-  }
+  preflight(): Response { return this.#withCors(new Response(null, { status: 204 })); }
 
   // ================================================================ ejecución común
 
@@ -471,9 +465,7 @@ function sseResponse(it: AsyncIterable<string>): Response {
         controller.close();
       }
     },
-    async cancel() {
-      await iter.return?.();
-    },
+    async cancel() { await iter.return?.(); },
   });
   return new Response(stream, { headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", "x-accel-buffering": "no" } });
 }

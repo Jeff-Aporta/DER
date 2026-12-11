@@ -15,7 +15,8 @@ import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { PerfilAsignado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 import { coincideAsignado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/social.ts";
-import { type CampoTk, CFG_DEFECTO_TK, ESTADOS_CIERRE_TK, ESTADOS_TK, type ListaFiltros, type Tk, type TksConfig, type TipoCampoTk, type TipoTkFila } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import type { CampoTk, ListaFiltros, Tk, TksConfig, TipoCampoTk, TipoTkFila } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import { CFG_DEFECTO_TK, ESTADOS_CIERRE_TK, ESTADOS_TK } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
 
 /** Texto normalizado del tipo: MAYUSCULAS, sin espacios y con _ (asi "Mi Tipo" y "mi_tipo" son el mismo). */
 export function normalizaTipo(v: string): string {
@@ -23,9 +24,7 @@ export function normalizaTipo(v: string): string {
 }
 
 /** El estado normalizado a MAYUSCULAS (el tablero compara sin distinguir mayusculas). */
-export function normalizaEstado(v: string): string {
-  return v.trim().toUpperCase().slice(0, 40);
-}
+export function normalizaEstado(v: string): string { return v.trim().toUpperCase().slice(0, 40); }
 
 /** Fecha ISO valida (o null); una fecha invalida es 400 de validacion. */
 export function fechaDeTk(v: string | null | undefined, campo: string): string | null {

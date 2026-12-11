@@ -3,7 +3,8 @@
  * Cada caso corre igual en ambos motores: misma definición, mismo resultado.
  */
 import { assert, assertEquals, assertInstanceOf, assertRejects } from "@std/assert";
-import { type Database, NotFoundError, sql, ValidationError } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { NotFoundError, sql, ValidationError } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
 import { PGlite } from "@electric-sql/pglite";

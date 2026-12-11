@@ -22,16 +22,15 @@ import { isRequiredOnInsert } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { validateQuery } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
-import { type Action, type ActionArgs, type ActionOverride, type ActionResults, ACTIONS, type AuthDecision, type BaseCtx, type CfgAction, type Check, type ConfirmInput, type ControllerOptions, type EndpointDef, type Hooks, type PermissionContext, type PojoInit, type QuerySpec } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { Action, ActionArgs, ActionOverride, ActionResults, AuthDecision, BaseCtx, CfgAction, Check, ConfirmInput, ControllerOptions, EndpointDef, Hooks, PermissionContext, PojoInit, QuerySpec } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { ACTIONS } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { pojoValues, zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 
 const ITEM_ACTION: Partial<Record<Action, Action>> = { postList: "post", putList: "put", deleteList: "delete" };
 /** Acciones de escritura que disparan los hooks `after*`. */
 const AFTER_ACTIONS: ReadonlySet<Action> = new Set<Action>(["post", "put", "delete", "postList", "putList", "deleteList"]);
 
-function isEmpty(v: unknown): boolean {
-  return v === undefined || v === null || v === "";
-}
+function isEmpty(v: unknown): boolean { return v === undefined || v === null || v === ""; }
 
 function toMessage(r: Check): string | null {
   if (!r) return null;
@@ -49,14 +48,10 @@ export abstract class BaseController<P extends Pojo, Ctx extends BaseCtx = BaseC
   // ------------------------------------------------------------------ pojos (siempre indirectos)
 
   /** Instancia del POJO de la entidad con el contenido dado (o vacía). */
-  pojo(content?: unknown): P {
-    return this.entity.toPojo(content ?? {});
-  }
+  pojo(content?: unknown): P { return this.entity.toPojo(content ?? {}); }
 
   /** Lista de POJOs de la entidad a partir de objetos planos. */
-  pojos(list?: unknown): P[] {
-    return this.entity.toPojos(list ?? []);
-  }
+  pojos(list?: unknown): P[] { return this.entity.toPojos(list ?? []); }
 
   // ------------------------------------------------------------------ CRUD
 
@@ -81,14 +76,10 @@ export abstract class BaseController<P extends Pojo, Ctx extends BaseCtx = BaseC
   }
 
   /** Listado básico y aplanado (sin relaciones) de toda la colección. */
-  list(ctx?: Partial<Ctx>): Promise<P[]> {
-    return this.#dispatch("list", undefined, ctx);
-  }
+  list(ctx?: Partial<Ctx>): Promise<P[]> { return this.#dispatch("list", undefined, ctx); }
 
   /** Filtrado + paginación + selección de columnas + relaciones. Siempre retorna un arreglo. */
-  query(q: QuerySpec<P> = {}, ctx?: Partial<Ctx>): Promise<P[]> {
-    return this.#dispatch("query", q, ctx);
-  }
+  query(q: QuerySpec<P> = {}, ctx?: Partial<Ctx>): Promise<P[]> { return this.#dispatch("query", q, ctx); }
 
   /** Crea varios en una transacción (en el server); un ítem inválido revierte todo. */
   postList(list: (P | PojoInit)[], ctx?: Partial<Ctx>): Promise<P[]> {
@@ -144,9 +135,7 @@ export abstract class BaseController<P extends Pojo, Ctx extends BaseCtx = BaseC
   // ------------------------------------------------------------------ documentación (/doc)
 
   /** Markdown de la documentación del controller (md autogenerado + fuentes `doc` como secciones): `GET plural/doc`. */
-  doc(ctx?: Partial<Ctx>): Promise<string> {
-    return this.executeDoc(this.makeCtx(ctx));
-  }
+  doc(ctx?: Partial<Ctx>): Promise<string> { return this.executeDoc(this.makeCtx(ctx)); }
 
   // ------------------------------------------------------------------ endpoints y SSE
 

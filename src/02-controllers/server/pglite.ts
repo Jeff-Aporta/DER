@@ -6,7 +6,8 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import { PGlite } from "@electric-sql/pglite";
-import { PostgresDialect, type PostgresPool, type PostgresPoolClient } from "kysely";
+import type { PostgresPool, PostgresPoolClient } from "kysely";
+import { PostgresDialect } from "kysely";
 import { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import type { DbFactoryOptions } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { postgres } from "@Jeff-Aporta/DER/src/02-controllers/server/engines.ts";

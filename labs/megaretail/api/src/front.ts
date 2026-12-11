@@ -10,9 +10,7 @@ const TIPOS: Record<string, string> = { ".html": "text/html; charset=utf-8", ".j
 const PUBLICAS = new Set(["dist", "ui", "assets"]);
 
 /** Carpeta del front por defecto: `labs/megaretail/front/`, relativa a este archivo. */
-export function frontPorDefecto(): URL {
-  return new URL("../../front/", import.meta.url);
-}
+export function frontPorDefecto(): URL { return new URL("../../front/", import.meta.url); }
 
 /** Content-type por extensión (octet-stream si no se conoce). */
 function contentType(nombre: string): string {

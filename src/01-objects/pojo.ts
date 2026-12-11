@@ -52,13 +52,9 @@ export abstract class Pojo {
   }
 
   /** Metadata resuelta del schema de la clase. */
-  static get meta(): SchemaMeta {
-    return schemaMeta(this.schema);
-  }
+  static get meta(): SchemaMeta { return schemaMeta(this.schema); }
 
-  get $meta(): SchemaMeta {
-    return (this.constructor as typeof Pojo).meta;
-  }
+  get $meta(): SchemaMeta { return (this.constructor as typeof Pojo).meta; }
 
   /** Crea una instancia casteando un objeto plano (o devuelve la misma si ya es de la clase). */
   static fromJSON<T extends Pojo>(this: new (init?: PojoInit) => T, obj: unknown): T {
@@ -84,9 +80,7 @@ export abstract class Pojo {
   }
 
   /** Valores de las pks en orden. */
-  pkValues(): unknown[] {
-    return this.$meta.pks.map((k) => (this as unknown as Record<string, unknown>)[k]);
-  }
+  pkValues(): unknown[] { return this.$meta.pks.map((k) => (this as unknown as Record<string, unknown>)[k]); }
 
   /** Copia con sólo las pks. */
   pkOnly(): this {
@@ -118,19 +112,13 @@ export abstract class Pojo {
   // ------------------------------------------------------------------ acciones JSON (Obj + Zod)
 
   /** Upsert profundo: lo no mencionado se conserva; `null` → null si la columna lo admite, si no se quita. Valida con el molde. */
-  insert(cambios: Patch<this>): this {
-    return this.#partial("insert", cambios);
-  }
+  insert(cambios: Patch<this>): this { return this.#partial("insert", cambios); }
 
   /** Agrega solo lo que no está definido (nunca pisa). */
-  insertIgnore(cambios: Patch<this>): this {
-    return this.#partial("insertIgnore", cambios);
-  }
+  insertIgnore(cambios: Patch<this>): this { return this.#partial("insertIgnore", cambios); }
 
   /** Cambia solo lo que ya está definido (no crea llaves). */
-  update(cambios: Patch<this>): this {
-    return this.#partial("update", cambios);
-  }
+  update(cambios: Patch<this>): this { return this.#partial("update", cambios); }
 
   /** Quita (deja sin definir) lo que marque la consulta; en json con molde quita dentro del json. */
   delete(query: PojoQuery<this>): this {
@@ -143,9 +131,7 @@ export abstract class Pojo {
   }
 
   /** Reemplazo directo de todo el contenido (validado con el molde). */
-  replace(obj: PojoInit | Pojo): this {
-    return this.#commit(obj instanceof Pojo ? obj.toJSON() : obj);
-  }
+  replace(obj: PojoInit | Pojo): this { return this.#commit(obj instanceof Pojo ? obj.toJSON() : obj); }
 
   #partial(op: PojoPartialOp, cambios: Record<string, unknown>): this {
     const base = this.toJSON();

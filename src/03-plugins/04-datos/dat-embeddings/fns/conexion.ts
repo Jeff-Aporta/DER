@@ -20,9 +20,7 @@ import type { EmbeddingsConfig } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/
 const CLAVES_EMBEDDINGS: readonly string[] = ["cache", "proyecciones", "contadores", "cursores"];
 
 /** Configuración del plugin en crudo (la tipada). */
-function cfgDeConexion(p: ServerPlugin): EmbeddingsConfig {
-  return p.cfg as unknown as EmbeddingsConfig;
-}
+function cfgDeConexion(p: ServerPlugin): EmbeddingsConfig { return p.cfg as unknown as EmbeddingsConfig; }
 
 /** Ruta del archivo SQLite de embeddings, o `null` para memoria (también si la ruta es `":memory:"`). */
 function rutaDe(c: EmbeddingsConfig): string | null {
@@ -81,9 +79,7 @@ export function dbEmbeddingsDe(p: ServerPlugin): Database {
 }
 
 /** Conexión Kysely de la base de embeddings: la que usan la caché, la purga y las estadísticas. */
-export function kyselyDe(p: ServerPlugin): Database["kysely"] {
-  return dbEmbeddingsDe(p).kysely;
-}
+export function kyselyDe(p: ServerPlugin): Database["kysely"] { return dbEmbeddingsDe(p).kysely; }
 
 /** Cierra la base de embeddings si la abrió el plugin (una inyectada en `services` la cierra su dueño). */
 export async function cerrarDbEmbeddings(p: ServerPlugin): Promise<void> {

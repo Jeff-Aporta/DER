@@ -12,7 +12,8 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
-import { MysqlDialect, type MysqlPool } from "kysely";
+import type { MysqlPool } from "kysely";
+import { MysqlDialect } from "kysely";
 import { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import type { DbFactoryOptions } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { mysql } from "@Jeff-Aporta/DER/src/02-controllers/server/engines.ts";

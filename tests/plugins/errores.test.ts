@@ -7,7 +7,8 @@ import { createClient, erroresPlugin, identity } from "@Jeff-Aporta/DER/src/03-p
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { type AlmacenArchivos, archivosServer, COLUMNAS_AUDITORIA, dataUrl, entradaConImagenes, erroresServer, identityServer, minutosDe, penalizacionesServer, propietarioDe, proveedorLlm, servicios, type Veredicto, vectorActivo, veredicto, ZPenalizacionesConfig } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import type { AlmacenArchivos, Veredicto } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { archivosServer, COLUMNAS_AUDITORIA, dataUrl, entradaConImagenes, erroresServer, identityServer, minutosDe, penalizacionesServer, propietarioDe, proveedorLlm, servicios, vectorActivo, veredicto, ZPenalizacionesConfig } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 import { identityCfg, SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
 import { fuentesModelo, hojaModelo } from "@Jeff-Aporta/DER/labs/examples/diagramas-plugins.ts";
 

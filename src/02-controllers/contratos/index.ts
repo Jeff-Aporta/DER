@@ -22,7 +22,8 @@ import { z } from "zod";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { encodeQuery } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import { type AlmacenContratos, type ClienteContratos, type ContratoEntidad, type Contratos, type JsonSchema, type JsonSchemaZod, type OpcionesClienteContratos, type OpcionesLlamar, type OpcionesLista, ZContratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
+import type { AlmacenContratos, ClienteContratos, ContratoEntidad, Contratos, JsonSchema, JsonSchemaZod, OpcionesClienteContratos, OpcionesLlamar, OpcionesLista } from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
+import { ZContratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
 
@@ -46,9 +47,7 @@ export const contratosPlugin: PluginDef = {
 };
 
 /** La clave del caché local: el contrato de cada servidor (con su versión). */
-function claveDe(servidor: string): string {
-  return `der.contratos:${servidor}`;
-}
+function claveDe(servidor: string): string { return `der.contratos:${servidor}`; }
 
 /** El `localStorage` del navegador, si este entorno lo tiene (en el servidor no). */
 function almacenLocal(): AlmacenContratos | null {

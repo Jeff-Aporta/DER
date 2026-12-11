@@ -60,9 +60,7 @@ function prefijoComun(listas) {
  * @param {string} texto
  * @returns {string}
  */
-function escapa(texto) {
-  return texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
+function escapa(texto) { return texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
 /**
  * @param {{raiz: string, cargados: any[]}} ctx

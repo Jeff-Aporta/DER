@@ -26,9 +26,7 @@ export function controllerEn(db: Database, plural: string): ServerController<any
 }
 
 /** Fecha `dias` antes de `ahora`. */
-function hace(ahora: Date, dias: number): Date {
-  return new Date(ahora.getTime() - dias * DIA_MS);
-}
+function hace(ahora: Date, dias: number): Date { return new Date(ahora.getTime() - dias * DIA_MS); }
 
 /** Errores de un valor frente al tipo de su columna. */
 function errorDeValor(c: Condicion, columna: ColumnDef): string | null {

@@ -83,9 +83,7 @@ function rutasDelPlugin(def: PluginDef): RutaEspacio[] {
 }
 
 /** ¿La ruta cuelga del espacio `ns` (es su prefijo de segmentos)? */
-function cuelgaDe(ruta: string, ns: string): boolean {
-  return ruta === ns || ruta.startsWith(`${ns}/`);
-}
+function cuelgaDe(ruta: string, ns: string): boolean { return ruta === ns || ruta.startsWith(`${ns}/`); }
 
 /**
  * Lanza si el espacio del singular y el del plural son el MISMO y el plugin usa los dos (las acciones sobre uno y las

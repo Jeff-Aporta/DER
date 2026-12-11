@@ -4,10 +4,12 @@
  */
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { DatabaseSync } from "node:sqlite";
-import { type Database, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { mysqlDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/mysql.ts";
 import { mssqlDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/mssql.ts";
-import { type AsyncSqlite, sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
+import type { AsyncSqlite } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
+import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 /** Pool mysql2 falso: Kysely sólo lo usa al ejecutar. */

@@ -5,7 +5,8 @@
  */
 import { assertEquals, assertInstanceOf, assertRejects } from "@std/assert";
 import { autoincrement, pk, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
-import { type Database, ServerController, sql, ValidationError } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { ServerController, sql, ValidationError } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
 import { defineEntity, defineSchema, pojoOf } from "@Jeff-Aporta/DER/index.ts";

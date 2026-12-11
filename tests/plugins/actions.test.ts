@@ -4,7 +4,8 @@
  * (`ctx.state.can`). El catálogo de acciones, la matriz y el perfil usan esos ids (plugin `permisos`).
  */
 import { assertEquals } from "@std/assert";
-import { type CanFn, createRouter, type Database, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import type { CanFn, Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { createRouter, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";

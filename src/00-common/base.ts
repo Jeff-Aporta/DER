@@ -117,9 +117,7 @@ export function toDateTime(v: unknown): Date | null {
 }
 
 /** Fecha-hora como texto ISO 8601 en UTC (`2024-02-29T10:00:00.000Z`), el formato único de transporte y almacenamiento. */
-export function toIso(v: unknown): string | null {
-  return toDateTime(v)?.toISOString() ?? null;
-}
+export function toIso(v: unknown): string | null { return toDateTime(v)?.toISOString() ?? null; }
 
 /** Hora sin fecha, siempre `HH:MM:SS`. */
 export function toTime(v: unknown): string | null {
@@ -132,9 +130,7 @@ export function toTime(v: unknown): string | null {
 }
 
 /** JSON: se conserva el valor tal cual (los drivers/transportes ya entregan objetos). */
-export function toJson(v: unknown): unknown {
-  return v === undefined ? null : v;
-}
+export function toJson(v: unknown): unknown { return v === undefined ? null : v; }
 
 /** Casteo por tipo de columna (lo que aplica cada setter del POJO). */
 export const CASTS: Record<ColumnType, (v: unknown) => unknown> = { string: toStr, text: toStr, uuid: toStr, int: toInt, bigint: toInt, float: toFloat, decimal: toFloat, bool: toBool, date: toDate, datetime: toDateTime, time: toTime, json: toJson };

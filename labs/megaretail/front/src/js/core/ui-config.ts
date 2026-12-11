@@ -2,7 +2,8 @@
  * ui-config.ts — carga y valida (Zod, `safeParse`) los JSON de UI: `ui/app.json`, `ui/entidades/<plural>.json`,
  * `ui/flujos.json` y `ui/reportes.json`, con caché. Un JSON de entidad que no existe es `{}` (todo derivado del schema).
  */
-import { type AppUi, type EntidadUi, type FlujoUi, type ReporteUi, ZAppUi, ZEntidadUi, ZFlujosUi, ZReportesUi } from "../consts/schemas/ui.schemas.ts";
+import type { AppUi, EntidadUi, FlujoUi, ReporteUi } from "../consts/schemas/ui.schemas.ts";
+import { ZAppUi, ZEntidadUi, ZFlujosUi, ZReportesUi } from "../consts/schemas/ui.schemas.ts";
 import type { z } from "zod";
 
 const base = "./ui/";
@@ -26,9 +27,7 @@ async function leer<T>(ruta: string, schema: z.ZodType<T>, opcional: boolean): P
 }
 
 /** `ui/app.json`. */
-export function appUi(): Promise<AppUi> {
-  return leer("app.json", ZAppUi, false);
-}
+export function appUi(): Promise<AppUi> { return leer("app.json", ZAppUi, false); }
 
 /** Nombre de archivo del JSON de una entidad: el plural con `/` → `_` (`permisos/roles` → `permisos_roles.json`). */
 export function archivoEntidad(plural: string): string {
@@ -41,9 +40,7 @@ export function entidadUi(plural: string): Promise<EntidadUi> {
 }
 
 /** `ui/flujos.json`. */
-export function flujosUi(): Promise<Record<string, FlujoUi>> {
-  return leer("flujos.json", ZFlujosUi, false);
-}
+export function flujosUi(): Promise<Record<string, FlujoUi>> { return leer("flujos.json", ZFlujosUi, false); }
 
 /** `ui/reportes.json`. */
 export function reportesUi(): Promise<Record<string, ReporteUi>> {

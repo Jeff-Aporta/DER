@@ -64,9 +64,7 @@ export function createServer(def: ServerPluginDef, runtime: ServerPluginRuntime)
     security: {},
     state: {} as Record<string, unknown>,
     router: null,
-    async seed() {
-      await def.seed?.call(plugin);
-    },
+    async seed() { await def.seed?.call(plugin); },
   } as ServerPlugin;
   const entities = new Map<string, Entity<any>>();
   for (const [key, e] of Object.entries(def.entities ?? {})) {

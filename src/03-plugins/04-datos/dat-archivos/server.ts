@@ -26,7 +26,8 @@ import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { archivosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
 import { baseDeDescarga, claveDeArchivo, expiracionDe, leerBinario, motivoRechazo, rutaDeCarpeta, urlFirmada } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/fns/archivos.ts";
 import { almacenDe, marcaPlugin, pluginDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/fns/servidor.ts";
-import { type Archivo, type ArchivoPublico, type ArchivosConfig, type ArbolArchivos, type Carpeta, type DatosGuardar, MEGA, type PoliticaArchivos, ZArchivosConfig, ZMoverInput, ZSubirQuery, MCP_ARCHIVOS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
+import type { Archivo, ArchivoPublico, ArchivosConfig, ArbolArchivos, Carpeta, DatosGuardar, PoliticaArchivos } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
+import { MEGA, ZArchivosConfig, ZMoverInput, ZSubirQuery, MCP_ARCHIVOS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
 

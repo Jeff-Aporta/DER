@@ -32,9 +32,7 @@ async function setup() {
       },
       tocar: { handler: () => undefined }, // → 204
       romper: {
-        handler() {
-          throw new Error("explotó adentro");
-        },
+        handler() { throw new Error("explotó adentro"); },
       },
     },
   });

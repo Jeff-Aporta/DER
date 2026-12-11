@@ -29,17 +29,11 @@ export const servicios = {
     for (const [nombre, impl] of Object.entries(cfg.vinculos ?? {})) vinculados.set(nombre, impl);
   },
   /** Datos de una credencial, o `null` si no está configurada. */
-  credencial(nombre: string): Credencial | null {
-    return credenciales.get(nombre) ?? null;
-  },
+  credencial(nombre: string): Credencial | null { return credenciales.get(nombre) ?? null; },
   /** Vincula la implementación de un servicio (la escribe el consumidor). */
-  vincular(nombre: string, impl: unknown): void {
-    vinculados.set(nombre, impl);
-  },
+  vincular(nombre: string, impl: unknown): void { vinculados.set(nombre, impl); },
   /** Implementación vinculada, o `null`. */
-  servicio<T>(nombre: string): T | null {
-    return (vinculados.get(nombre) as T | undefined) ?? null;
-  },
+  servicio<T>(nombre: string): T | null { return (vinculados.get(nombre) as T | undefined) ?? null; },
   /** Vacía el singleton (tests). */
   limpiar(): void {
     credenciales.clear();

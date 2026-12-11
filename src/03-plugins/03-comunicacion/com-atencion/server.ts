@@ -40,9 +40,7 @@ export const atencionServer: ServerPluginDef = Obj.insert(atencionPlugin, {
   },
   irregularPaths: {
     capacidades: {
-      handler() {
-        return CAPACIDADES;
-      },
+      handler() { return CAPACIDADES; },
     },
     chats: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ChatAtencion[]> {

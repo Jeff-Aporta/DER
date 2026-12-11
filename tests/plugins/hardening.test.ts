@@ -8,7 +8,8 @@ import { security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { createClient, identity, type IdentitySecurityConfig, type LoginResult } from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
+import type { IdentitySecurityConfig, LoginResult } from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
+import { createClient, identity } from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
 import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 import { apiConPlugins, call, identityCfg } from "@Jeff-Aporta/DER/tests/_util.ts";
 

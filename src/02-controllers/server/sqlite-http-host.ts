@@ -36,9 +36,7 @@ const SOLO_LECTURA = /^\s*(select|pragma|explain)\b/i;
 
 /** Error del protocolo con su estado HTTP. */
 class ErrorProtocolo extends Error {
-  constructor(readonly estado: number, mensaje: string) {
-    super(mensaje);
-  }
+  constructor(readonly estado: number, mensaje: string) { super(mensaje); }
 }
 
 /** Una base abierta: conexión de lectura, conexión de escritura, la fila de escritores y la transacción abierta. */

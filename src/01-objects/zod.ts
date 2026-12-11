@@ -14,7 +14,8 @@
 import { z } from "zod";
 import { ISO_DATETIME } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { isRequiredOnInsert, schemaMeta } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
-import { type Pojo, resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
+import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
+import { resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import type { ColumnDef, PojoClass, Schema, SchemaZod } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 const EXPECTED: Record<ColumnDef["type"], string> = { string: "texto", text: "texto", uuid: "texto", int: "un entero", bigint: "un entero", float: "un número", decimal: "un número", bool: "un booleano", date: "una fecha YYYY-MM-DD", datetime: "una fecha/hora ISO 8601 (2024-02-29T10:00:00Z)", time: "una hora HH:MM:SS", json: "JSON" };
@@ -101,9 +102,7 @@ export function schemaZod(schema: Schema): SchemaZod {
 }
 
 /** Los Zod del schema de una clase POJO. */
-export function zodOf(pojo: PojoClass<any>): SchemaZod {
-  return schemaZod(pojo.schema);
-}
+export function zodOf(pojo: PojoClass<any>): SchemaZod { return schemaZod(pojo.schema); }
 
 /** Valores de columnas definidos (sin `undefined`) tal como los dejaron los setters. */
 export function pojoValues(p: Pojo): Record<string, unknown> {

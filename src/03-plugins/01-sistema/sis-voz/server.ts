@@ -47,24 +47,16 @@ export const vozServer: ServerPluginDef = Obj.insert(vozPlugin, {
   },
   irregularPaths: {
     config: {
-      handler(this: ServerPlugin, i: ExtraRouteInput) {
-        return rutaConfig(this, i);
-      },
+      handler(this: ServerPlugin, i: ExtraRouteInput) { return rutaConfig(this, i); },
     },
     guardarConfig: {
-      handler(this: ServerPlugin, i: ExtraRouteInput) {
-        return rutaGuardarConfig(this, i);
-      },
+      handler(this: ServerPlugin, i: ExtraRouteInput) { return rutaGuardarConfig(this, i); },
     },
     voces: {
-      handler(this: ServerPlugin) {
-        return rutaVoces(this);
-      },
+      handler(this: ServerPlugin) { return rutaVoces(this); },
     },
     sintetizar: {
-      handler(this: ServerPlugin, i: ExtraRouteInput) {
-        return rutaSintetizar(this, i);
-      },
+      handler(this: ServerPlugin, i: ExtraRouteInput) { return rutaSintetizar(this, i); },
     },
   },
   /** Crea sus tablas (y les suma columnas nuevas) en cualquier motor. */

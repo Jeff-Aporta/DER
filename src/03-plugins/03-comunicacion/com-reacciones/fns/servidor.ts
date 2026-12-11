@@ -38,9 +38,7 @@ export function controladorDeReacciones(p: ServerPlugin): ControladorReacciones 
 }
 
 /** La configuración del plugin (la validó `createServer`): el catálogo por app y la política de reacciones. */
-function cfgDeReacciones(p: ServerPlugin): ReaccionesConfig {
-  return ZReaccionesConfig.parse(p.cfg ?? {});
-}
+function cfgDeReacciones(p: ServerPlugin): ReaccionesConfig { return ZReaccionesConfig.parse(p.cfg ?? {}); }
 
 /** La app activa: la que resuelve el consumidor (`services.contexto`), la cabecera de la app o la sesión. */
 async function iappDeReacciones(p: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<string | null> {

@@ -19,9 +19,7 @@ export function joinPath(...parts: string[]): string {
 }
 
 /** Id estable de una ruta: `GET:/producto/{iproducto}`. */
-export function routeId(method: HttpMethod, path: string): string {
-  return `${method}:/${joinPath(path)}`;
-}
+export function routeId(method: HttpMethod, path: string): string { return `${method}:/${joinPath(path)}`; }
 
 /** Clave para detectar duplicados y ambigüedades (`{a}` y `{b}` en el mismo lugar son la misma ruta). */
 export function routeKey(method: string, path: string): string {
@@ -120,9 +118,7 @@ export function entityPathRoutes(ctrl: ServerController<any>): ExtraRoute<Server
 const PUBLIC: RouteSecurity = Object.freeze({ protected: false, permissions: false });
 
 /** Acción de seguridad de `/cfg`: una sola para GET y PUT (`CFG:/plural`), salvo que el registro la personalice. */
-function cfgAction(ctrl: ServerController<any>): string {
-  return `CFG:/${ctrl.entity.pluralPath.join("/")}`;
-}
+function cfgAction(ctrl: ServerController<any>): string { return `CFG:/${ctrl.entity.pluralPath.join("/")}`; }
 
 /** ¿La acción `name` es pública según la seguridad declarada? (`doc` lo es salvo que se proteja explícitamente). */
 function isPublicAction(sec: boolean | SecurityDef | undefined, name: string): boolean {

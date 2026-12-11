@@ -6,9 +6,7 @@
 import type { ColumnDef, Schema, SchemaMeta, SequenceDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Identidad tipada: conserva los literales del JSON para inferir los tipos de los campos. */
-export function defineSchema<const S extends Schema>(schema: S): S {
-  return schema;
-}
+export function defineSchema<const S extends Schema>(schema: S): S { return schema; }
 
 const IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const NUMERIC = new Set(["int", "bigint", "float", "decimal"]);
@@ -42,9 +40,7 @@ export function b36Of(name: string, c: ColumnDef): { base: 36 } | null {
 }
 
 /** ¿La columna es una pk en base 36? */
-export function isB36(c: ColumnDef): boolean {
-  return c.b36 === true;
-}
+export function isB36(c: ColumnDef): boolean { return c.b36 === true; }
 
 /**
  * Columnas resueltas: la que marca `requerido` o `nonNullable` queda como `nullable: false`; cualquiera de las dos

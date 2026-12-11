@@ -111,9 +111,7 @@ export function resultadoDe(token: string, iusuario: string, nombre: string | nu
 }
 
 /** El dispositivo de una petición que no trae ninguno (un login en proceso, sin `request`). */
-export function dispositivoDe(): DeviceInfo {
-  return { ...DISPOSITIVO_DESCONOCIDO };
-}
+export function dispositivoDe(): DeviceInfo { return { ...DISPOSITIVO_DESCONOCIDO }; }
 
 /** Los fallos recientes que cuentan para el bloqueo por fuerza bruta (los de esta IP o los de este usuario). */
 export function fallosDe(intentos: readonly FilaIntento[], ip: string, usuario: string | null, desde: number): FilaIntento[] { return intentos.filter((x) => x.resultado === "fallo" && marcaDeTiempo(x.creado) >= desde && (x.ip === ip || (usuario != null && x.iusuario === usuario))); }

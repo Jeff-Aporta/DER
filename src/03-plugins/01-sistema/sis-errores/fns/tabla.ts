@@ -24,12 +24,8 @@ export function controladorErrores(c: ControladorServidor): ControladorErrores {
     },
     post: async (datos, ctx) => deFila((await c.post(c.pojo(datos), ctx)).toJSON()),
     put: async (datos, ctx) => deFila((await c.put(c.pojo(datos), ctx))?.toJSON() ?? {}),
-    delete: async (pk, ctx) => {
-      await c.delete(c.pojo(pk), ctx);
-    },
-    deleteList: async (lista, ctx) => {
-      await c.deleteList(lista, ctx);
-    },
+    delete: async (pk, ctx) => { await c.delete(c.pojo(pk), ctx); },
+    deleteList: async (lista, ctx) => { await c.deleteList(lista, ctx); },
     query: async (consulta, ctx) => (await c.query(consulta, ctx)).map((f) => deFila(f.toJSON())),
   };
 }

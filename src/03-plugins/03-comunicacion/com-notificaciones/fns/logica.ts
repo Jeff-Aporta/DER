@@ -157,9 +157,7 @@ function idAviso(): string {
 }
 
 /** Id ordenable por llegada (base 36 del reloj + azar): el historial se ordena por id sin empates. */
-function idOrdenable(): string {
-  return `${Date.now().toString(36).padStart(9, "0")}${azar(3)}`;
-}
+function idOrdenable(): string { return `${Date.now().toString(36).padStart(9, "0")}${azar(3)}`; }
 
 /** La fila plana de un aviso, con las fechas en ISO y los datos ya parseados. */
 function avisoDe(f: Record<string, unknown>): Aviso {

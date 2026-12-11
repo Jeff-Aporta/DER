@@ -14,9 +14,7 @@ import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/serve
 const globalRegistry = new Map<PojoClass<any>, ServerController<any>>();
 
 /** Todos los controllers registrados (de todas las bases). */
-export function registeredControllers(): ServerController<any>[] {
-  return [...globalRegistry.values()];
-}
+export function registeredControllers(): ServerController<any>[] { return [...globalRegistry.values()]; }
 
 /** Controller registrado para un POJO (clase) o para el plural de su entidad, en cualquier base (o `undefined`). */
 export function findController<P extends Pojo>(key: PojoClass<P> | string): ServerController<P> | undefined {
@@ -58,9 +56,7 @@ export class Database {
   }
 
   /** Controllers registrados en esta base. */
-  get controllers(): ServerController<any>[] {
-    return [...this.#controllers.values()];
-  }
+  get controllers(): ServerController<any>[] { return [...this.#controllers.values()]; }
 
   /** Seed de todos los controllers de esta base y, propagado, de todo lo que sus propagaciones alcanzan (aunque viva en otra base). */
   async seed(visited: Set<ServerController<any>> = new Set()): Promise<void> {
@@ -73,7 +69,5 @@ export class Database {
   }
 
   /** Cierra la conexión. */
-  destroy(): Promise<void> {
-    return this.kysely.destroy();
-  }
+  destroy(): Promise<void> { return this.kysely.destroy(); }
 }

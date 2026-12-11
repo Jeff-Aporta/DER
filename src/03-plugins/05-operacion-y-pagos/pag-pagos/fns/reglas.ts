@@ -12,7 +12,8 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { type ComprobantePago, type ConceptoPago, type CuentaPago, type EstadoPago, type EventoPago, type EventoPagoCambio, type FiltrosPagos, type IntentoInput, type IntentoPago, type MetodoPago, type NombreProveedor, type PagosConfig, type VistaIntento, CANAL_EFECTIVO_DEFECTO, ESTADO_PASADELA, MAPA_ESTADO_PAGO, PROVEEDOR_MANUAL, PROVEEDOR_TARJETA_DEFECTO, TRANSICIONES_PAGO } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import type { ComprobantePago, ConceptoPago, CuentaPago, EstadoPago, EventoPago, EventoPagoCambio, FiltrosPagos, IntentoInput, IntentoPago, MetodoPago, NombreProveedor, PagosConfig, VistaIntento } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import { CANAL_EFECTIVO_DEFECTO, ESTADO_PASADELA, MAPA_ESTADO_PAGO, PROVEEDOR_MANUAL, PROVEEDOR_TARJETA_DEFECTO, TRANSICIONES_PAGO } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
 
 /** El estado interno de un pago segun la palabra del proveedor (null si no se conoce). */
 export function estadoDe(texto: string): EstadoPago | null {
@@ -143,9 +144,7 @@ export function vistaDe(intento: IntentoPago): VistaIntento {
 }
 
 /** La fecha del dia (sin hora) para el numero del comprobante. */
-export function diaDe(fecha: string): string {
-  return fecha.slice(0, 10).replace(/-/g, "");
-}
+export function diaDe(fecha: string): string { return fecha.slice(0, 10).replace(/-/g, ""); }
 
 /** Los conceptos del comprobante: los que dio el consumidor o, si no hay, uno con la descripcion y el monto. */
 export function conceptosDe(intento: IntentoPago): ConceptoPago[] {

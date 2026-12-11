@@ -25,12 +25,8 @@ export function controladorDe(c: ControladorServidor): ControladorTabla {
       const f = await c.put(c.pojo(datos), ctx);
       return f ? f.toJSON() : {};
     },
-    delete: async (pk, ctx) => {
-      await c.delete(c.pojo(pk), ctx);
-    },
-    deleteList: async (lista, ctx) => {
-      await c.deleteList(lista, ctx);
-    },
+    delete: async (pk, ctx) => { await c.delete(c.pojo(pk), ctx); },
+    deleteList: async (lista, ctx) => { await c.deleteList(lista, ctx); },
     query: async (consulta, ctx) => (await c.query(consulta, ctx)).map((f) => f.toJSON()),
   };
 }

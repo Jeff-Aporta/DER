@@ -4,16 +4,8 @@
  */
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { autoincrement, pk, pks } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
-import {
-  type AzureApp,
-  type AzureHttpRequest,
-  type AzureHttpResponseInit,
-  createRouter,
-  createServer,
-  type Database,
-  HttpError,
-  ServerController,
-} from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import type { AzureApp, AzureHttpRequest, AzureHttpResponseInit, Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { createRouter, createServer, HttpError, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/server.ts";
 import { registerAzure } from "@Jeff-Aporta/DER/src/02-controllers/server/hosts/azure.ts";

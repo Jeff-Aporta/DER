@@ -19,7 +19,8 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { type AdaptadoresPagos, type ConfigProveedor, type EstadoPago, type IntentoPago, type PagosConfig, type ProveedorPago, type ResultadoCrearIntento, type ResultadoVerificar, type ResultadoWebhook, HOSTS_WOMPI, SECRETO_SIMULADO, URL_MERCADOPAGO, URL_STRIPE, VENTANA_FIRMA_SEGUNDOS } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import type { AdaptadoresPagos, ConfigProveedor, EstadoPago, IntentoPago, PagosConfig, ProveedorPago, ResultadoCrearIntento, ResultadoVerificar, ResultadoWebhook } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import { HOSTS_WOMPI, SECRETO_SIMULADO, URL_MERCADOPAGO, URL_STRIPE, VENTANA_FIRMA_SEGUNDOS } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
 import { descripcionDe, estadoDe, objetoDe, textoDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/reglas.ts";
 
 const enc = new TextEncoder();

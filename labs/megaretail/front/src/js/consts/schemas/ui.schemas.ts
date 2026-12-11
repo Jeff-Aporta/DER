@@ -3,7 +3,8 @@
  * `ui/flujos.json` y `ui/reportes.json`. Todo lo que personaliza la app nace de estos JSON; el código es genérico.
  */
 import { z } from "zod";
-import { TIPOS_COLUMNA, type Schema } from "./der.schemas.ts";
+import type { Schema } from "./der.schemas.ts";
+import { TIPOS_COLUMNA } from "./der.schemas.ts";
 
 /** Una columna de schema (la que declaran los JSON de UI: flujos, listas y parámetros de reportes). */
 const ZColumnaJson = z.object({ type: z.enum(TIPOS_COLUMNA).optional(), pk: z.boolean().optional(), nullable: z.boolean().optional(), default: z.unknown().optional(), autoincrement: z.boolean().optional(), sequence: z.object({ name: z.string(), pattern: z.string().optional() }).optional(), virtual: z.boolean().optional(), enum: z.array(z.string()).optional(), length: z.number().optional(), unique: z.boolean().optional(), listar: z.boolean().optional(), precision: z.number().optional(), scale: z.number().optional() }).strict();

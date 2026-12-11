@@ -22,7 +22,8 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
-import { sql, type Kysely } from "kysely";
+import type { Kysely } from "kysely";
+import { sql } from "kysely";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { registeredControllers } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import { sequenceOf } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
@@ -368,9 +369,7 @@ function tiparColumna(ddl: string, col: string, tipo: string): string {
 }
 
 /** Quita el `autoincrement` de un DDL de SQLite: sólo es válido en una `integer primary key`. */
-function sinAutoincrement(ddl: string): string {
-  return ddl.replace(/\s+autoincrement\b/gi, "");
-}
+function sinAutoincrement(ddl: string): string { return ddl.replace(/\s+autoincrement\b/gi, ""); }
 
 /** Cambia en el DDL el nombre de la tabla (sólo la primera mención: la de la creación). */
 function renombrarEnDdl(ddl: string, de: string, a: string): string {
