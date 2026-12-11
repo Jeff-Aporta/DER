@@ -70,9 +70,10 @@ export const rolesPlugin: PluginDef = {
       method: "GET",
       path: "@plural/mios",
       security: "protected",
-      ops: {
+      action: {
         /** `GET roles/s/mios`: los roles globales y por app del usuario de la sesión. */
-        async misRoles(this: ClientPlugin): Promise<RolesUsuario> { return ZRolesUsuario.parse(await this.call<unknown>("mios")); }
+        fn: async function misRoles(this: ClientPlugin): Promise<RolesUsuario> { return ZRolesUsuario.parse(await this.call<unknown>("mios")); },
+        nombre: "misRoles",
       },
     },
   },

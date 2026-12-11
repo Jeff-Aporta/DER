@@ -194,7 +194,7 @@ export const notificacionesServer: ServerPluginDef = Obj.insert(notificacionesPl
       },
     },
   },
-  /** En el server, los verbos son métodos directos (sin HTTP): sustituyen a los `ops` de cliente. */
+  /** En el server, los verbos son métodos directos (sin HTTP): sustituyen a las acciones de cliente. */
   setup(this: ServerPlugin) {
     this["notificar"] = (input: NotificarInput) => notificar(contextoDe(this), validado<NotificarInput>(ZNotificar, input));
     this["bandeja"] = (usuario: string, limite?: number) => bandeja(contextoDe(this), usuario, limite);

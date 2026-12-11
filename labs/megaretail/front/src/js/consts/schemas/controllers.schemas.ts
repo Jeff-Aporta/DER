@@ -31,7 +31,7 @@ const ZModulo = z.object({
   bytes: z.number().optional(),
   entidades: z.array(z.string()).optional(),
   rutas: z.array(ZRuta).optional(),
-  ops: z.array(ZOp).optional(),
+  acciones: z.array(ZOp).optional(),
 });
 
 /** El módulo del núcleo (el lado cliente de DER con su zod). */

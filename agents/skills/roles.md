@@ -58,7 +58,7 @@ const sesion = await roles["conRoles"](ctx.session);     // la sesión con `role
 
 - `GET roles/s/mios` (protegida): los roles del usuario de la sesión. Cliente: `createClient(rolesPlugin, …).misRoles()`.
 - Con vistas: `services.enriquecer: (s) => roles["conRoles"](s)` y `politica: politicaPorRoles({...})`.
-- No hay CRUD publicado de las tablas: la app decide quién asigna (con sus propias rutas y su política) y llama a las ops.
+- No hay CRUD publicado de las tablas: la app decide quién asigna (con sus propias rutas y su política) y llama a las operaciones del plugin (las `action` y las variantes).
 - Pruebas: `tests/plugins/roles.test.ts`.
 
 ## Como proveedor de la capacidad `permisos`

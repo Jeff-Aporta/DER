@@ -73,7 +73,7 @@ Las reglas de caducidad vienen puestas. Para **reemplazar** una, declara una reg
 | `indexar(docs, modelo?)` (server) | — | embeber documentos y subirlos al índice externo |
 | `olvidar(entidad, ids)` (server) | — | borrar referencias (hook `afterDelete`) y sacarlas del índice |
 
-Todas las rutas llevan `security: true`. `buscar` devuelve solo `entidad` + `id`: quien muestra el resultado resuelve la visibilidad. Con varios inquilinos usa `filtros` por entidad (where de DER), que se aplica a todas las fuentes, y llama la op en proceso desde tu propia ruta.
+Todas las rutas llevan `security: true`. `buscar` devuelve solo `entidad` + `id`: quien muestra el resultado resuelve la visibilidad. Con varios inquilinos usa `filtros` por entidad (where de DER), que se aplica a todas las fuentes, y llama la operación en proceso (`enProceso`) desde tu propia ruta.
 
 ### Perfiles de usuario
 

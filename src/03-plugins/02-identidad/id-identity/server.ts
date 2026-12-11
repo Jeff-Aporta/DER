@@ -65,9 +65,9 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
             const result: LoginResult = await this["login"](body, request);
             return conCookie(state(this).cookie, result, request);
           },
-          ops: {
+          action: {
             /** Login en proceso (lo mismo que `POST usuarios/login`). `req` alimenta la auditoría; sin él se registra como `desconocido`. */
-            async login(this: ServerPlugin, input: unknown, req?: Request): Promise<LoginResult> {
+            fn: async function login(this: ServerPlugin, input: unknown, req?: Request): Promise<LoginResult> {
               const parsed = ZLoginInput.safeParse(input);
               if (!parsed.success) throw new ValidationError(parsed.error.issues[0]?.message ?? "Credenciales inválidas");
               const { usuario, password } = parsed.data;
@@ -111,18 +111,6 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
               await registrarEvento(this, "login", dev, { iusuario, jdata: { jti, dispositivoNuevo: nuevo } });
               return resultadoDe(token, iusuario, u.nombre ?? null, exp);
             },
-            /** Verifica un token (firma, vigencia, sesión no revocada, usuario activo) y devuelve la sesión. Es lo que usa la puerta `extract`. */
-            async verify(this: ServerPlugin, token: string): Promise<SessionInfo> {
-              const claims = await verificarToken(this, token);
-              const sesiones = this.controllers["sesiones"]!;
-              const sesion = await sesiones.get({ jti: claims.jti });
-              if (!sesion || sesion.brevocado || sesion.iusuario !== claims.sub) throw new HttpError(401, "Sesión cerrada o inexistente");
-              const [u] = await this.controllers["usuarios"]!.select({ fields: ["iusuario", "bactivo"], where: { iusuario: claims.sub } });
-              if (!u || u.bactivo === false) throw new HttpError(401, "Usuario inactivo");
-              // refresco del último acceso con throttle (una escritura por minuto y sesión)
-              if (tocaRefrescar(sesion.ultimo_acceso, Date.now())) await sesiones.put({ jti: claims.jti, ultimo_acceso: new Date() });
-              return { id: claims.sub, claims: { ...claims } };
-            },
           },
         },
         renovar: {
@@ -130,12 +118,12 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
             const result: LoginResult = await this["renovar"](sesionRequerida(ctx.state));
             return conCookie(state(this).cookie, result, request);
           },
-          ops: {
+          action: {
             /**
              * Renueva la sesión de un token VIGENTE: misma sesión (`jti`), nueva vigencia completa (`expiresIn`, 48 h por
              * defecto) y un token nuevo. Una sesión revocada o un token vencido no se renuevan (401); `renovable: false` → 403.
              */
-            async renovar(this: ServerPlugin, info: SessionInfo): Promise<LoginResult> {
+            fn: async function renovar(this: ServerPlugin, info: SessionInfo): Promise<LoginResult> {
               const st = state(this);
               if (!st.renovable) throw new HttpError(403, "La renovación de sesión está deshabilitada");
               const jti = jtiDe(info);
@@ -161,9 +149,9 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
             if (!nombre) return undefined;
             return new Response(null, { status: 204, headers: { "set-cookie": setCookie(nombre, "", 0, request) } });
           },
-          ops: {
+          action: {
             /** Revoca la sesión del token (lo mismo que `DELETE usuario/logout`). */
-            async logout(this: ServerPlugin, info: SessionInfo): Promise<void> {
+            fn: async function logout(this: ServerPlugin, info: SessionInfo): Promise<void> {
               await this.controllers["sesiones"]!.put({ jti: jtiDe(info), brevocado: true });
             },
           },
@@ -172,9 +160,9 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
           async handler(this: ServerPlugin, input: ExtraRouteInput, ctx: ServerCtx) {
             return { revocadas: await this["logoutAll"](sesionRequerida(ctx.state), await deviceInfo(input.request, state(this).trustProxy)) };
           },
-          ops: {
+          action: {
             /** Revoca todas las sesiones vigentes del usuario y devuelve cuántas cerró (lo mismo que `DELETE usuario/logout/all`). */
-            async logoutAll(this: ServerPlugin, info: SessionInfo, dev?: DeviceInfo): Promise<number> {
+            fn: async function logoutAll(this: ServerPlugin, info: SessionInfo, dev?: DeviceInfo): Promise<number> {
               const sesiones = this.controllers["sesiones"]!;
               const vigentes = await sesiones.select({ fields: ["jti"], where: { iusuario: info.id, brevocado: false } });
               for (const s of vigentes) await sesiones.put({ jti: s.jti, brevocado: true });
@@ -185,9 +173,9 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
         },
         sessions: {
           handler(this: ServerPlugin, _input: ExtraRouteInput, ctx: ServerCtx) { return this["sessions"](sesionRequerida(ctx.state)); },
-          ops: {
+          action: {
             /** Sesiones vigentes del usuario, marcando la actual (lo mismo que `GET usuario/sessions`). */
-            async sessions(this: ServerPlugin, info: SessionInfo): Promise<SessionInfoView[]> {
+            fn: async function sessions(this: ServerPlugin, info: SessionInfo): Promise<SessionInfoView[]> {
               const jtiActual = jtiDe(info);
               const ahora = Date.now();
               const vigentes = await this.controllers["sesiones"]!.select({ where: { iusuario: info.id, brevocado: false }, orderBy: ["-emitido"] });
@@ -199,9 +187,9 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
           async handler(this: ServerPlugin, { body, request }: ExtraRouteInput, ctx: ServerCtx) {
             return { revocadas: await this["changePassword"](sesionRequerida(ctx.state), body, await deviceInfo(request, state(this).trustProxy)) };
           },
-          ops: {
+          action: {
             /** Cambia la contraseña (exige la actual, aplica la política) y revoca las demás sesiones (lo mismo que `PUT usuario/password`). */
-            async changePassword(this: ServerPlugin, info: SessionInfo, input: unknown, dev?: DeviceInfo): Promise<number> {
+            fn: async function changePassword(this: ServerPlugin, info: SessionInfo, input: unknown, dev?: DeviceInfo): Promise<number> {
               const parsed = ZPasswordChangeInput.safeParse(input);
               if (!parsed.success) throw new ValidationError(parsed.error.issues[0]?.message ?? "Datos inválidos");
               const { actual, nueva } = parsed.data;
@@ -219,6 +207,7 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
               if (dev) await registrarEvento(this, "password", dev, { iusuario: info.id, jdata: { sesionesRevocadas: otras.length } });
               return otras.length;
             },
+            nombre: "changePassword",
           },
         },
         events: {
@@ -233,9 +222,9 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
             if (!parsed.success) throw new ValidationError(parsed.error.issues[0]?.message ?? "Filtro inválido");
             return this["events"](parsed.data);
           },
-          ops: {
+          action: {
             /** Eventos de auditoría filtrables por usuario, acción y rango de fechas (lo mismo que `GET usuarios/events`). */
-            async events(this: ServerPlugin, query: AuditQuery): Promise<AuditEventInfo[]> {
+            fn: async function events(this: ServerPlugin, query: AuditQuery): Promise<AuditEventInfo[]> {
               const where = whereDeEventos(query);
               const filas = await this.controllers["eventos"]!.select({ where: where as Where, orderBy: ["-creado"], limit: query.limit ?? 100, offset: query.offset ?? 0 });
               return eventosDe(filas as FilaEvento[]);
@@ -289,5 +278,20 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
     const usuarios = this.controllers["usuarios"]!;
     if (!admin || await usuarios.get({ iusuario: admin.usuario })) return;
     await usuarios.post({ iusuario: admin.usuario, nombre: admin.nombre ?? admin.usuario, password: admin.password });
+  },
+  /** Las operaciones EN PROCESO del plugin (las que NO cuelgan de una url): quedan como métodos del plugin. */
+  enProceso: {
+    /** Verifica un token (firma, vigencia, sesión no revocada, usuario activo) y devuelve la sesión. Es lo que usa la puerta `extract`. */
+    async verify(this: ServerPlugin, token: string): Promise<SessionInfo> {
+      const claims = await verificarToken(this, token);
+      const sesiones = this.controllers["sesiones"]!;
+      const sesion = await sesiones.get({ jti: claims.jti });
+      if (!sesion || sesion.brevocado || sesion.iusuario !== claims.sub) throw new HttpError(401, "Sesión cerrada o inexistente");
+      const [u] = await this.controllers["usuarios"]!.select({ fields: ["iusuario", "bactivo"], where: { iusuario: claims.sub } });
+      if (!u || u.bactivo === false) throw new HttpError(401, "Usuario inactivo");
+      // refresco del último acceso con throttle (una escritura por minuto y sesión)
+      if (tocaRefrescar(sesion.ultimo_acceso, Date.now())) await sesiones.put({ jti: claims.jti, ultimo_acceso: new Date() });
+      return { id: claims.sub, claims: { ...claims } };
+    },
   },
 }) as ServerPluginDef;

@@ -131,9 +131,9 @@ export const embeddings: PluginDef = {
       path: "@plural/embeber",
       security,
       zod: ZEmbeberInput,
-      ops: {
+      action: {
         /** `POST embeddings/s/embeber`: vectores (reducidos) con caché por huella. */
-        embeber(this: ClientPlugin, input: EmbeberInput): Promise<EmbeberResultado> {
+        fn: function embeber(this: ClientPlugin, input: EmbeberInput): Promise<EmbeberResultado> {
           return this.call<EmbeberResultado>("embeber", input);
         },
       },
@@ -143,9 +143,9 @@ export const embeddings: PluginDef = {
       path: "@plural/buscar",
       security,
       zod: ZBuscarInput,
-      ops: {
+      action: {
         /** `POST embeddings/s/buscar`: coincidencia exacta primero, luego embeddings. */
-        buscar(this: ClientPlugin, input: BuscarInput): Promise<BusquedaResultado> {
+        fn: function buscar(this: ClientPlugin, input: BuscarInput): Promise<BusquedaResultado> {
           return this.call<BusquedaResultado>("buscar", input);
         },
       },
@@ -154,9 +154,9 @@ export const embeddings: PluginDef = {
       method: "GET",
       path: "@plural/estadisticas",
       security,
-      ops: {
+      action: {
         /** `GET embeddings/s/estadisticas`: hits, tasa y tamaño por modelo y por referencia. */
-        estadisticas(this: ClientPlugin): Promise<Estadisticas> {
+        fn: function estadisticas(this: ClientPlugin): Promise<Estadisticas> {
           return this.call<Estadisticas>("estadisticas");
         },
       },
@@ -166,9 +166,9 @@ export const embeddings: PluginDef = {
       path: "@plural/purgar",
       security,
       zod: ZPurgarInput,
-      ops: {
+      action: {
         /** `POST embeddings/s/purgar`: bajo demanda; `{ simular: true }` informa sin borrar. */
-        purgar(this: ClientPlugin, input: PurgarInput = {}): Promise<InformePurga> {
+        fn: function purgar(this: ClientPlugin, input: PurgarInput = {}): Promise<InformePurga> {
           return this.call<InformePurga>("purgar", input);
         },
       },
@@ -177,9 +177,9 @@ export const embeddings: PluginDef = {
       method: "GET",
       path: "@plural/reglas",
       security,
-      ops: {
+      action: {
         /** `GET embeddings/s/reglas`: orden efectivo, errores y proyecciones vigentes. */
-        reglas(this: ClientPlugin): Promise<ExplicacionReglas> {
+        fn: function reglas(this: ClientPlugin): Promise<ExplicacionReglas> {
           return this.call<ExplicacionReglas>("reglas");
         },
       },
@@ -189,9 +189,9 @@ export const embeddings: PluginDef = {
       path: "@plural/alimentar",
       security,
       zod: ZAlimentarInput,
-      ops: {
+      action: {
         /** `POST embeddings/s/alimentar`: una tanda por entidad desde su cursor. */
-        alimentar(this: ClientPlugin, input: AlimentarInput = {}): Promise<AlimentarResultado> {
+        fn: function alimentar(this: ClientPlugin, input: AlimentarInput = {}): Promise<AlimentarResultado> {
           return this.call<AlimentarResultado>("alimentar", input);
         },
       },
@@ -201,9 +201,9 @@ export const embeddings: PluginDef = {
       path: "@usuarios#plural/perfil",
       security,
       zod: ZActualizarPerfilInput,
-      ops: {
+      action: {
         /** `POST embeddings/s/usuarios/perfil`: guarda el perfil embebido del usuario (textos o vector) y sus preferencias. */
-        perfil(this: ClientPlugin, input: ActualizarPerfilInput): Promise<PerfilResultado> {
+        fn: function perfil(this: ClientPlugin, input: ActualizarPerfilInput): Promise<PerfilResultado> {
           return this.call<PerfilResultado>("perfil", input);
         },
       },
@@ -213,9 +213,9 @@ export const embeddings: PluginDef = {
       path: "@usuarios#plural/similares",
       security,
       zod: ZSimilaresUsuariosInput,
-      ops: {
+      action: {
         /** `POST embeddings/s/usuarios/similares`: los N usuarios más parecidos por coseno, con sus preferencias. */
-        similares(this: ClientPlugin, input: SimilaresUsuariosInput): Promise<SimilaresResultado> {
+        fn: function similares(this: ClientPlugin, input: SimilaresUsuariosInput): Promise<SimilaresResultado> {
           return this.call<SimilaresResultado>("similares", input);
         },
       },

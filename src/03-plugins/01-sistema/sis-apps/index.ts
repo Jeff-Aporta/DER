@@ -62,9 +62,9 @@ export const appsPlugin: PluginDef = {
       path: "@apps#plural/{iapp}/publica",
       security: "public",
       returns: "json",
-      ops: {
+      action: {
         /** `GET apps/{iapp}/publica`: la app tal como la ve el front (sin datos internos). */
-        publica(this: ClientPlugin, iapp: string): Promise<AppPublica> {
+        fn: function publica(this: ClientPlugin, iapp: string): Promise<AppPublica> {
           return this.call<AppPublica>("publica", undefined, { iapp });
         },
       },
@@ -74,9 +74,9 @@ export const appsPlugin: PluginDef = {
       path: "@apps#plural",
       security: { action: PERMISO_ADMINISTRAR },
       returns: "json",
-      ops: {
+      action: {
         /** `GET apps?modo=&iempresa=&q=`: las apps del ambito (la del `X-App`, si lo hay; si no, las de la empresa). */
-        listarApps(this: ClientPlugin, filtros?: ListaAppsFiltros): Promise<App[]> {
+        fn: function listarApps(this: ClientPlugin, filtros?: ListaAppsFiltros): Promise<App[]> {
           return this.call<App[]>("listarApps", limpio(filtros));
         },
       },
@@ -87,9 +87,9 @@ export const appsPlugin: PluginDef = {
       security: { action: PERMISO_ADMINISTRAR },
       zod: ZAppInput,
       returns: "json",
-      ops: {
+      action: {
         /** `POST apps`: crea la app (el `iapp` lo deduce el servidor del nombre si no viene). */
-        crearApp(this: ClientPlugin, input: AppInput): Promise<App> {
+        fn: function crearApp(this: ClientPlugin, input: AppInput): Promise<App> {
           return this.call<App>("crearApp", input);
         },
       },
@@ -100,9 +100,9 @@ export const appsPlugin: PluginDef = {
       security: { action: PERMISO_ADMINISTRAR },
       zod: ZAppCambio,
       returns: "json",
-      ops: {
+      action: {
         /** `PUT apps/{iapp}`: cambia lo editable de la app (el `iapp` NO cambia). */
-        cambiarApp(this: ClientPlugin, iapp: string, cambio: AppCambio): Promise<App> {
+        fn: function cambiarApp(this: ClientPlugin, iapp: string, cambio: AppCambio): Promise<App> {
           return this.call<App>("cambiarApp", cambio, { iapp });
         },
       },
@@ -113,9 +113,9 @@ export const appsPlugin: PluginDef = {
       security: { action: PERMISO_ADMINISTRAR },
       zod: ZAppCambioCuerpo,
       returns: "json",
-      ops: {
+      action: {
         /** `PUT apps` (la `iapp` va en el cuerpo): cambia lo editable de la app. */
-        cambiarAppCuerpo(this: ClientPlugin, iapp: string, cambio: AppCambio): Promise<App> {
+        fn: function cambiarAppCuerpo(this: ClientPlugin, iapp: string, cambio: AppCambio): Promise<App> {
           return this.call<App>("cambiarAppCuerpo", { ...cambio, iapp });
         },
       },

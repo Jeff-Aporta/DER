@@ -23,7 +23,7 @@ dice qué hay; los módulos son el código de cliente que lo usa.
 | `GET {base}/public-controllers/core.<hash>.js` | `text/javascript` | el **núcleo**: el lado cliente de DER + zod + los JSON de cliente de los plugins de DER. UNA sola copia |
 | `GET {base}/public-controllers/<modulo>.<hash>.js` | `text/javascript` | un **módulo ESM** por cada plugin montado y por las entidades del consumidor |
 
-Todo es **público** (como `GET contratos`): el front lo carga antes de tener sesión (el login es una op de un módulo).
+Todo es **público** (como `GET contratos`): el front lo carga antes de tener sesión (el login es una acción de un módulo).
 
 ## Montar el endpoint (server)
 
@@ -62,7 +62,7 @@ await router.seed();
       "bytes": 1840,
       "entidades": ["catalogo.item"],
       "rutas": [{ "metodo": "POST", "path": "catalogo/items/importar", "publica": false }],
-      "ops": [{ "nombre": "importar", "path": "catalogo/items/importar", "emitido": true }]
+      "acciones": [{ "nombre": "importar", "path": "catalogo/items/importar", "emitido": true }]
     }
   ],
   "entidades": [/* las de GET contratos: nombre, singular, plural, pk, iapp, publica, esquema y rutas */],
@@ -77,7 +77,7 @@ await router.seed();
 | `core` | la URL con hash del núcleo, su ETag, sus bytes y de qué DER (`der`) y qué zod salió |
 | `modulos[].entidades` | los nombres de las entidades del módulo (sólo las que el servidor publica) |
 | `modulos[].rutas` | las rutas irregulares del módulo (las que expone `call()`), con su método y si son públicas |
-| `modulos[].ops` | las ops del módulo: `emitido` = quedó como método del plugin; `falta` = los auxiliares que le impidieron emitirse |
+| `modulos[].acciones` | las acciones del módulo (`{ nombre, path, emitido, falta? }`): `emitido` = quedó como método del plugin; `falta` = los auxiliares que le impidieron emitirse |
 
 ## Consumirlo (front)
 
@@ -94,7 +94,7 @@ const uno = await catalogo.call("importar", { archivo });
 
 `crear({ baseUrl, headers, fetch, token, onToken, onFail })` devuelve **lo mismo que `createClient`** con el JSON del
 plugin: `controllers.<clave>` (un `ClientController` por entidad), `call(path, body?, keys?)`, `request`, `token`,
-`setToken`, `headers()`, `state`, `cfg` y las **ops como métodos**. No exporta ninguna clase: los pojos salen de
+`setToken`, `headers()`, `state`, `cfg` y las **acciones como métodos**. No exporta ninguna clase: los pojos salen de
 `plugin.controllers.x.pojo(content?)`. El token de sesión **no** va en el módulo: lo pone el front.
 
 Cada módulo importa el núcleo por su URL con hash (`./core.<hash>.js`): como es **una sola URL**, el navegador lo carga
@@ -114,20 +114,20 @@ Lo mismo que en [[220-Contratos|contratos]] y nada más: **nada de lo que el ser
 - Las fuentes `doc` (rutas de ficheros `.md` del servidor): no se emiten (el cliente no las usa). El `table` sí viaja: es
   transversal y ya sale en el `/doc` de la entidad.
 
-## Las ops
+## Las acciones
 
-Las ops de cada path son **código de cliente** (hoy viajan en el vendor). El servidor las emite **como código** en el
-módulo cuando se bastan solas: sólo usan `this`, globales y lo que exporta el núcleo (`registry`, `encodeQuery`,
-`ValidationError`, `zodMessage`…).
+Las acciones de cada path (la `action` principal y sus `variant`) son **código de cliente** (hoy viajan en el vendor). El
+servidor las emite **como código** en el módulo cuando se bastan solas: sólo usan `this`, globales y lo que exporta el
+núcleo (`registry`, `encodeQuery`, `ValidationError`, `zodMessage`…).
 
-Una op que usa un **auxiliar del propio plugin** (`cerrarSesion`, `limpio`, `aQuery`…) no se puede emitir: su código
+Una acción que usa un **auxiliar del propio plugin** (`cerrarSesion`, `limpio`, `aQuery`…) no se puede emitir: su código
 no viaja con el closure. Entonces:
 
-- si el núcleo trae ese plugin de cliente (los 25 de DER), el módulo usa **su** op: queda como método, idéntica;
-- si es un plugin del consumidor, la op **no** queda como método: el path sigue disponible con `plugin.call(nombre, body, keys)`
-  y el manifiesto lo dice (`ops[].emitido: false`, `falta: ["auxiliar"]`).
+- si el núcleo trae ese plugin de cliente (los 25 de DER), el módulo usa **su** acción: queda como método, idéntica;
+- si es un plugin del consumidor, la acción **no** queda como método: el path sigue disponible con `plugin.call(nombre, body, keys)`
+  y el manifiesto lo dice (`modulos[].acciones[].emitido: false`, `falta: ["auxiliar"]`).
 
-Para que una op del consumidor viaje, tiene que ser autocontenida (o usar sólo lo que exporta el núcleo).
+Para que una acción del consumidor viaje, tiene que ser autocontenida (o usar sólo lo que exporta el núcleo).
 
 ## El núcleo (`core.js`)
 
@@ -164,7 +164,7 @@ Lo que cambia en un front que hoy vendoriza `DER + plugins + dominio`:
 
 ## Límites conocidos
 
-- Una op del consumidor que use auxiliares de su módulo no viaja (ver «Las ops»).
+- Una acción del consumidor que use auxiliares de su módulo no viaja (ver «Las acciones»).
 - Los hooks y los `zod` del consumidor no viajan: la validación previa la hace el servidor.
 - Una entidad del consumidor definida con `pojo` (clase) viaja por su `schema`: los métodos propios de la clase no.
 - Una relación cuyo `target` es una clase sin entidad registrada no viaja.
@@ -175,5 +175,5 @@ Lo que cambia en un front que hoy vendoriza `DER + plugins + dominio`:
 - **Una sola función**: `generarControllersCliente(router, cfg, servicios)` (`src/02-controllers/public-controllers/generar.ts`) produce el artefacto (manifiesto canónico, núcleo, un módulo `.js` por plugin y su `.d.ts`, `contrato` = huella de lo montado, `sha256` de integridad). La usan igual el build y el runtime: **mismos bytes** (lo prueba `tests/public-controllers/artefacto.test.ts`).
 - **Build (defecto)**: `deno task controllers:build --app ./src/app.ts --salida ./public-controllers.gen.json` (`tools/controllers-build.ts`); el módulo de la app exporta `routerParaControllers()` o `router`. El artefacto va con la API (Workers/Azure: `services.artefacto: () => texto`; Deno: `cfg.artefacto: "ruta"`).
 - **Runtime** (`cfg.runtime`): `"si-falta"` (defecto) sirve el artefacto si está íntegro y su huella coincide con lo montado; si falta o no coincide, regenera, cachea por versión (memoria + `services.guardar(texto, version)` o reescribe `cfg.artefacto`). `"siempre"` genera sin mirar el artefacto; `"nunca"` exige el artefacto (500 si falta o está viejo). La cabecera `x-der-origen` dice `artefacto` o `generado`.
-- **Tipos**: cada módulo se sirve con `x-typescript-types: ./<modulo>.d.ts` (filas por entidad, `controllers`, ops emitidas, `crear(config)`): `deno check` del front tipa contra la API sin vendor.
+- **Tipos**: cada módulo se sirve con `x-typescript-types: ./<modulo>.d.ts` (filas por entidad, `controllers`, acciones emitidas, `crear(config)`): `deno check` del front tipa contra la API sin vendor.
 - **Detector**: `tools/detectar-vendor-controllers.ts --front <dir> [--contrato <manifiesto>]` falla (código 1) con `vendor/der/**`, cliente de DER vendorizado, import directo de `@Jeff-Aporta/DER` en el front o `*.schemas.ts` que redeclaran entidades del contrato.

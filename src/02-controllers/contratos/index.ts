@@ -35,9 +35,9 @@ export const contratosPlugin: PluginDef = {
       path: "contratos",
       security: "public",
       returns: "json",
-      ops: {
+      action: {
         /** `GET contratos`: el contrato del servidor (entidades, esquemas, rutas y versión). */
-        contratos(this: ClientPlugin): Promise<Contratos> {
+        fn: function contratos(this: ClientPlugin): Promise<Contratos> {
           return this.call<Contratos>("contratos");
         },
       },

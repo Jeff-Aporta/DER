@@ -3,13 +3,13 @@
  * con las particularidades inyectadas (`Obj.insert`): por cada entidad un `ServerController` en `db` (lo transversal va a
  * la entidad, el resto a la config del controller: hidden, actions, expose, sse, handlers de endpoints y de `paths`...),
  * los `irregularPaths` con su `handler`/`sse` (`this` = el plugin), las puertas de seguridad enlazadas (`plugin.security`),
- * la configuración validada con `cfg` (Zod) y con `"env:NOMBRE"` resuelto, `seed()` y las `ops` de los paths como métodos.
+ * la configuración validada con `cfg` (Zod) y con `"env:NOMBRE"` resuelto, `seed()` y las acciones de los paths como métodos.
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
-import { ENTITY_KEYS, pluginEntity, registraPlugin, routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
+import { ENTITY_KEYS, pluginEntity, registraPlugin, routePath, rutasConClave } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import { compruebaColisiones } from "@Jeff-Aporta/DER/src/02-controllers/fns/colisiones.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
@@ -41,7 +41,7 @@ function bound(p: ServerPath, plugin: ServerPlugin): PathImpl<any> {
   return impl;
 }
 
-/** Arma el lado servidor de un plugin JSON: controllers por entidad, rutas de los paths, puertas enlazadas, `ops` y `seed()`. */
+/** Arma el lado servidor de un plugin JSON: controllers por entidad, rutas de los paths, puertas enlazadas, acciones y `seed()`. */
 export function createServer(def: ServerPluginDef, runtime: ServerPluginRuntime): ServerPlugin {
   // el GENERADOR de paths falla si el singular y el plural chocan (el autor lo resuelve en el JSON con el comodín "/s")
   compruebaColisiones(def);
@@ -109,8 +109,14 @@ export function createServer(def: ServerPluginDef, runtime: ServerPluginRuntime)
   if (sec.extract) plugin.security.extract = sec.extract.bind(plugin);
   if (sec.protected) plugin.security.protected = sec.protected.bind(plugin);
   if (sec.permissions) plugin.security.permissions = sec.permissions.bind(plugin);
-  const allPaths = [...Object.values(deRaiz), ...Object.values(irregulares), ...Object.values(def.entities ?? {}).flatMap((e) => Object.values(e.paths ?? {}))];
-  for (const p of allPaths) for (const [name, fn] of Object.entries(p.ops ?? {})) plugin[name] = fn.bind(plugin);
+  // La ACCIÓN principal de cada ruta queda como método con el nombre de la clave de la ruta (o el que declare su `nombre`);
+  // sus VARIANTES, con el nombre de la variante; y las `acciones` del plugin (lo que no cuelga de una url), con el suyo.
+  for (const [clave, p] of rutasConClave(def)) {
+    if (p.action === undefined) continue;
+    plugin[p.action.nombre ?? clave] = p.action.fn.bind(plugin);
+    for (const [nombre, fn] of Object.entries(p.variant ?? {})) plugin[nombre] = fn.bind(plugin);
+  }
+  for (const [nombre, fn] of Object.entries(def.enProceso ?? {})) plugin[nombre] = fn.bind(plugin);
   def.setup?.call(plugin);
   return plugin;
 }

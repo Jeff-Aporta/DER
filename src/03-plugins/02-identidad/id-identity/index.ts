@@ -1,7 +1,7 @@
 /**
  * Plugin de identidad: el JSON TRANSVERSAL (lo que comparten client y server). Entidades (usuario, sesión, intento, evento)
  * con su schema JSON, `exposed`/`administrable` explícitos y, en `usuarios`, los `paths` de las acciones de sesión
- * (login, logout, sessions, password, events) con sus `ops` de cliente. El único path sin entidad es el JWKS.
+ * (login, logout, sessions, password, events) con sus acciones de cliente. El único path sin entidad es el JWKS.
  * El server lo reusa tal cual con sus particularidades inyectadas (`identity/server.ts`). Dependencias: sólo `zod`.
  *
  * ```ts
@@ -69,9 +69,9 @@ export const identity: PluginDef = {
           path: "login",
           prefix: "plural",
           zod: ZLoginInput,
-          ops: {
+          action: {
             /** `POST usuarios/login`: valida en el cliente (mismo Zod que el server), guarda el token y deja la sesión singleton. */
-            async login(this: ClientPlugin, input: LoginInput): Promise<LoginResult> {
+            fn: async function login(this: ClientPlugin, input: LoginInput): Promise<LoginResult> {
               const result = await this.call<LoginResult>("login", input);
               this.setToken(result.token);
               registry.session = { id: result.usuario.iusuario, nombre: result.usuario.nombre, expira: result.expira };
@@ -84,9 +84,9 @@ export const identity: PluginDef = {
           path: "renovar",
           prefix: "singular",
           security: "protected",
-          ops: {
+          action: {
             /** `POST usuario/renovar`: con un token vigente, emite otro de la misma sesión con la vigencia completa (48 h por defecto) y lo guarda. */
-            async renovar(this: ClientPlugin): Promise<LoginResult> {
+            fn: async function renovar(this: ClientPlugin): Promise<LoginResult> {
               const result = await this.call<LoginResult>("renovar");
               this.setToken(result.token);
               registry.session = { id: result.usuario.iusuario, nombre: result.usuario.nombre, expira: result.expira };
@@ -100,9 +100,9 @@ export const identity: PluginDef = {
           prefix: "singular",
           security: "protected",
           returns: "void",
-          ops: {
+          action: {
             /** `DELETE usuario/logout`: revoca la sesión en el server y olvida el token (aunque ya estuviera vencido). */
-            async logout(this: ClientPlugin): Promise<void> {
+            fn: async function logout(this: ClientPlugin): Promise<void> {
               try {
                 if (this.token) await this.call("logout");
               } finally {
@@ -116,9 +116,9 @@ export const identity: PluginDef = {
           path: "logout/all",
           prefix: "singular",
           security: "protected",
-          ops: {
+          action: {
             /** `DELETE usuario/logout/all`: cierra la cuenta en todos los dispositivos y olvida el token. Devuelve cuántas sesiones revocó. */
-            async logoutAll(this: ClientPlugin): Promise<number> {
+            fn: async function logoutAll(this: ClientPlugin): Promise<number> {
               try {
                 const data = await this.call<{ revocadas?: number } | undefined>("logoutAll");
                 return data?.revocadas ?? 0;
@@ -133,9 +133,9 @@ export const identity: PluginDef = {
           path: "sessions",
           prefix: "singular",
           security: "protected",
-          ops: {
+          action: {
             /** `GET usuario/sessions`: sesiones vigentes con IP, dispositivo y último acceso (marca la actual). */
-            sessions(this: ClientPlugin): Promise<SessionInfoView[]> { return this.call<SessionInfoView[]>("sessions"); }
+            fn: function sessions(this: ClientPlugin): Promise<SessionInfoView[]> { return this.call<SessionInfoView[]>("sessions"); }
           },
         },
         password: {
@@ -144,12 +144,13 @@ export const identity: PluginDef = {
           prefix: "singular",
           security: "protected",
           zod: ZPasswordChangeInput,
-          ops: {
+          action: {
             /** `PUT usuario/password`: cambia la contraseña (exige la actual) y cierra las demás sesiones. Devuelve cuántas revocó. */
-            async changePassword(this: ClientPlugin, actual: string, nueva: string): Promise<number> {
+            fn: async function changePassword(this: ClientPlugin, actual: string, nueva: string): Promise<number> {
               const data = await this.call<{ revocadas?: number } | undefined>("password", { actual, nueva });
               return data?.revocadas ?? 0;
             },
+            nombre: "changePassword",
           },
         },
         events: {
@@ -157,9 +158,9 @@ export const identity: PluginDef = {
           path: "events",
           prefix: "plural",
           security: "protected",
-          ops: {
+          action: {
             /** `GET usuarios/events`: auditoría filtrable por usuario, acción y rango de fechas. */
-            events(this: ClientPlugin, query: AuditQuery = {}): Promise<AuditEventInfo[]> {
+            fn: function events(this: ClientPlugin, query: AuditQuery = {}): Promise<AuditEventInfo[]> {
               const parsed = ZAuditQuery.safeParse(query);
               if (!parsed.success) throw new ValidationError(zodMessage(parsed.error));
               const qs = Object.fromEntries(Object.entries(parsed.data).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)]));

@@ -21,9 +21,9 @@ import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { alimentarEntidad, buscarConPrioridad, cfgDe, embeberConCache, estadisticas, indexarDocumentos, olvidarDocumentos, proyeccionesVigentes } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/cache.ts";
+import { alimentarEntidad, buscarConPrioridad, cfgDe, embeberConCache, estadisticas as estadisticasDe, indexarDocumentos, olvidarDocumentos, proyeccionesVigentes } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/cache.ts";
 import { montarDbEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/conexion.ts";
-import { exigirReglasValidas, explicarReglas, purgaEfectiva, purgar } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/purga.ts";
+import { exigirReglasValidas, explicarReglas, purgaEfectiva, purgar as purgarDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/purga.ts";
 import { actualizarPerfil, similaresDeUsuario } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/usuarios.ts";
 import { embeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
 import { type ActualizarPerfilInput, type AlimentarResultado, type BusquedaResultado, type EmbeberResultado, type Estadisticas, type ExplicacionReglas, type InformePurga, type ItemEmbeber, type PerfilResultado, type SimilaresResultado, type SimilaresUsuariosInput, ZActualizarPerfilInput, ZAlimentarInput, ZBuscarInput, ZEmbeberInput, ZEmbeddingsConfig, ZSimilaresUsuariosInput, MCP_EMBEDDINGS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
@@ -57,19 +57,11 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
       handler(this: ServerPlugin, { body }: ExtraRouteInput) {
         return this["embeber"](body);
       },
-      ops: {
+      action: {
         /** Embeber con caché: hit incrementa y devuelve sin llamar al modelo. */
-        embeber(this: ServerPlugin, input: unknown): Promise<EmbeberResultado> {
+        fn: function embeber(this: ServerPlugin, input: unknown): Promise<EmbeberResultado> {
           const i = validado(ZEmbeberInput, input);
           return embeberConCache(this, i.items, i.modelo);
-        },
-        /** Embebe documentos y, si hay índice externo con `subir`, los sube (`metadata` viaja al índice). */
-        indexar(this: ServerPlugin, docs: (ItemEmbeber & { metadata?: Record<string, unknown> })[], modelo?: string): Promise<EmbeberResultado> {
-          return indexarDocumentos(this, docs, modelo);
-        },
-        /** Borra las filas de unas referencias (hook `afterDelete`) y las saca del índice externo. */
-        olvidar(this: ServerPlugin, entidad: string, ids: (string | number)[]): Promise<number> {
-          return olvidarDocumentos(this, entidad, ids);
         },
       },
     },
@@ -77,9 +69,9 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
       handler(this: ServerPlugin, { body }: ExtraRouteInput) {
         return this["buscar"](body);
       },
-      ops: {
+      action: {
         /** Exacta primero, luego contenida y embeddings. `filtros` por entidad acota a un inquilino. */
-        buscar(this: ServerPlugin, input: unknown): Promise<BusquedaResultado> {
+        fn: function buscar(this: ServerPlugin, input: unknown): Promise<BusquedaResultado> {
           return buscarConPrioridad(this, validado(ZBuscarInput, input));
         },
       },
@@ -88,10 +80,10 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
       handler(this: ServerPlugin) {
         return this["estadisticas"]();
       },
-      ops: {
+      action: {
         /** Hits, tasa y tamaño por modelo y por referencia. */
-        estadisticas(this: ServerPlugin): Promise<Estadisticas> {
-          return estadisticas(this);
+        fn: function estadisticas(this: ServerPlugin): Promise<Estadisticas> {
+          return estadisticasDe(this);
         },
       },
     },
@@ -99,10 +91,10 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
       handler(this: ServerPlugin, { body }: ExtraRouteInput) {
         return this["purgar"](body);
       },
-      ops: {
+      action: {
         /** Purga por cron o bajo demanda; `{ simular: true }` informa qué borraría (caché y perfiles). */
-        purgar(this: ServerPlugin, input?: unknown): Promise<InformePurga> {
-          return purgar(this, input);
+        fn: function purgar(this: ServerPlugin, input?: unknown): Promise<InformePurga> {
+          return purgarDe(this, input);
         },
       },
     },
@@ -110,9 +102,9 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
       handler(this: ServerPlugin) {
         return this["reglas"]();
       },
-      ops: {
+      action: {
         /** Orden efectivo de los pasos, errores contra las entidades y proyecciones vigentes. */
-        reglas(this: ServerPlugin): Promise<ExplicacionReglas> {
+        fn: function reglas(this: ServerPlugin): Promise<ExplicacionReglas> {
           return explicarReglas(this);
         },
       },
@@ -121,9 +113,9 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
       handler(this: ServerPlugin, { body }: ExtraRouteInput) {
         return this["alimentar"](body);
       },
-      ops: {
+      action: {
         /** Una tanda por entidad desde su cursor (o de una sola): para cron. */
-        async alimentar(this: ServerPlugin, input?: unknown): Promise<AlimentarResultado> {
+        fn: async function alimentar(this: ServerPlugin, input?: unknown): Promise<AlimentarResultado> {
           const i = validado(ZAlimentarInput, input ?? {});
           const entidades = i.entidad ? [i.entidad] : Object.keys(cfgDe(this).alimentacion ?? {});
           const avances = [];
@@ -136,9 +128,9 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
       handler(this: ServerPlugin, { body }: ExtraRouteInput) {
         return this["perfil"](body);
       },
-      ops: {
+      action: {
         /** Guarda el perfil embebido del usuario (textos o vector) en `embeddings_usuarios`, con sus preferencias. */
-        perfil(this: ServerPlugin, input: unknown): Promise<PerfilResultado> {
+        fn: function perfil(this: ServerPlugin, input: unknown): Promise<PerfilResultado> {
           return actualizarPerfil(this, validado(ZActualizarPerfilInput, input) as ActualizarPerfilInput);
         },
       },
@@ -147,9 +139,9 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
       handler(this: ServerPlugin, { body }: ExtraRouteInput) {
         return this["similares"](body);
       },
-      ops: {
+      action: {
         /** Los N usuarios más parecidos por coseno al perfil pedido, con sus preferencias. */
-        similares(this: ServerPlugin, input: unknown): Promise<SimilaresResultado> {
+        fn: function similares(this: ServerPlugin, input: unknown): Promise<SimilaresResultado> {
           return similaresDeUsuario(this, validado(ZSimilaresUsuariosInput, input) as SimilaresUsuariosInput);
         },
       },
@@ -163,5 +155,16 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
   async seed(this: ServerPlugin) {
     exigirReglasValidas(this, purgaEfectiva(cfgDe(this)).reglas ?? []);
     await proyeccionesVigentes(this);
+  },
+  /** Las operaciones EN PROCESO del plugin (las que NO cuelgan de una url): quedan como métodos del plugin. */
+  enProceso: {
+    /** Embebe documentos y, si hay índice externo con `subir`, los sube (`metadata` viaja al índice). */
+    indexar(this: ServerPlugin, docs: (ItemEmbeber & { metadata?: Record<string, unknown> })[], modelo?: string): Promise<EmbeberResultado> {
+      return indexarDocumentos(this, docs, modelo);
+    },
+    /** Borra las filas de unas referencias (hook `afterDelete`) y las saca del índice externo. */
+    olvidar(this: ServerPlugin, entidad: string, ids: (string | number)[]): Promise<number> {
+      return olvidarDocumentos(this, entidad, ids);
+    },
   },
 }) as ServerPluginDef;

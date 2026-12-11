@@ -58,8 +58,8 @@ roles) antes de la política. `app` es la fija de la vista o `?app=` de la query
 | por app | `id_roles_app (iusuario, iapp, rol, fhcre)` | `admn_main` en la app 7, `usr_cli` en la 8 |
 
 Helpers puros: `tieneRolGlobal(sesion, rol)`, `tieneRolEnApp(sesion, app, rol)`, `rolesDeSesion(sesion)`,
-`politicaPorRoles({ globales, app })`. Leen `sesion.roles` (lo pone la op `conRoles`) o `sesion.claims.roles`.
-Ops del server: `asignarGlobal`, `quitarGlobal`, `asignarEnApp`, `quitarEnApp`, `rolesDe`, `usuariosConRolEnApp`,
+`politicaPorRoles({ globales, app })`. Leen `sesion.roles` (lo pone la acción `conRoles`) o `sesion.claims.roles`.
+Operaciones en proceso del server (`ServerPluginDef.enProceso`): `asignarGlobal`, `quitarGlobal`, `asignarEnApp`, `quitarEnApp`, `rolesDe`, `usuariosConRolEnApp`,
 `conRoles`. `GET roles/s/mios` (protegida). `cfg.catalogo` (opcional) limita los nombres; `cfg.semilla` siembra
 (el root inicial viene de la config de la app, p. ej. `"env:ROOT_INICIAL"`, nunca del código de DER).
 
@@ -88,5 +88,5 @@ El paso a paso para que una app registre una vista protegida: `agents/runbooks/v
 ## Pruebas
 
 `tests/plugins/vistas.test.ts` (sustitución, escape, variable faltante, caché, 401/403/200/302/404),
-`tests/plugins/roles.test.ts` (helpers, ops, semilla, integración con identidad y vistas) y
+`tests/plugins/roles.test.ts` (helpers, acciones, semilla, integración con identidad y vistas) y
 `tests/plugins/jwt-sesion.test.ts` (48 h, configurable, renovación, firma inválida, cookie).

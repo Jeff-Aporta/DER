@@ -30,7 +30,7 @@ import { type Archivo, type ArchivoPublico, type ArchivosConfig, type ArbolArchi
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
 
-/** JSON del server de gestión de archivos: `archivosPlugin` + handlers, hooks y `ops`. */
+/** JSON del server de gestión de archivos: `archivosPlugin` + handlers, hooks y acciones. */
 export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
   mcp: MCP_ARCHIVOS,
   cfg: ZArchivosConfig,

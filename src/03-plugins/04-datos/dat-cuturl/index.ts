@@ -70,9 +70,9 @@ export const cuturlPlugin: PluginDef = {
       security: "protected",
       zod: ZCrearUrl,
       returns: "json",
-      ops: {
+      action: {
         /** `POST url`: crea un enlace corto y devuelve su código y su URL pública. */
-        crear(this: ClientPlugin, input: { destino: string; tipo?: string; iempresa?: string | null; origin?: string | null; idorigin?: string | null; expira?: string | null; unSoloUso?: boolean; ttlMinutos?: number}): Promise<UrlCreada> {
+        fn: function crear(this: ClientPlugin, input: { destino: string; tipo?: string; iempresa?: string | null; origin?: string | null; idorigin?: string | null; expira?: string | null; unSoloUso?: boolean; ttlMinutos?: number}): Promise<UrlCreada> {
           return this.call<UrlCreada>("crear", input);
         },
       },
@@ -82,11 +82,13 @@ export const cuturlPlugin: PluginDef = {
       path: "%url",
       security: "public",
       returns: "json",
-      ops: {
+      action: {
         /** `GET url/{codigo}`: el destino del enlace (o su estado si ya no sirve). */
-        resolver(this: ClientPlugin, codigo: string): Promise<UrlCorta> {
+        fn: function resolver(this: ClientPlugin, codigo: string): Promise<UrlCorta> {
           return this.call<UrlCorta>("resolver", undefined, { codigo });
         },
+      },
+      variant: {
         /** La URL pública del enlace (`basePublica#u-<tipo>-<codigo>`). */
         publica(this: ClientPlugin, codigo: string, basePublica = "", tipo?: string | null): string {
           const base = basePublica.replace(/#.*$/, "").replace(/\/+$/, "");
@@ -99,9 +101,9 @@ export const cuturlPlugin: PluginDef = {
       path: "%url/anular",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `POST url/{codigo}/anular`: mata el enlace (ya no resuelve). */
-        anular(this: ClientPlugin, codigo: string): Promise<UrlAnulada> {
+        fn: function anular(this: ClientPlugin, codigo: string): Promise<UrlAnulada> {
           return this.call<UrlAnulada>("anular", undefined, { codigo });
         },
       },
@@ -112,9 +114,9 @@ export const cuturlPlugin: PluginDef = {
       security: "protected",
       zod: ZAnularVarios,
       returns: "json",
-      ops: {
+      action: {
         /** `POST urls/anular`: anula todos los enlaces de un origen (menos el que se conserva). */
-        anularVarios(this: ClientPlugin, input: { origin: string; idorigin: string; conservar?: string | null; iempresa?: string | null}): Promise<UrlAnuladas> {
+        fn: function anularVarios(this: ClientPlugin, input: { origin: string; idorigin: string; conservar?: string | null; iempresa?: string | null}): Promise<UrlAnuladas> {
           return this.call<UrlAnuladas>("anularVarios", input);
         },
       },
@@ -124,9 +126,9 @@ export const cuturlPlugin: PluginDef = {
       path: "urls",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET urls?origin=&idorigin=&iempresa=&tipo=`: los enlaces del consumidor. */
-        listar(this: ClientPlugin, filtros?: { origin?: string; idorigin?: string; iempresa?: string; tipo?: string; limite?: number}): Promise<UrlCorta[]> {
+        fn: function listar(this: ClientPlugin, filtros?: { origin?: string; idorigin?: string; iempresa?: string; tipo?: string; limite?: number}): Promise<UrlCorta[]> {
           return this.call<UrlCorta[]>("listar", filtros);
         },
       },

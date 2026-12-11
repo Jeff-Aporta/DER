@@ -6,7 +6,7 @@
  * - Del lado del servidor, este JSON solo declara la ruta: las HERRAMIENTAS se generan solas de las rutas que el
  *   API publica (el CRUD de cada entidad y sus procedimientos) y de las herramientas propias que declara el
  *   consumidor en su configuracion.
- * - Del lado del cliente, las `ops` hablan JSON-RPC con el servidor MCP: listar herramientas, llamarlas, listar
+ * - Del lado del cliente, las acciones hablan JSON-RPC con el servidor MCP: listar herramientas, llamarlas, listar
  *   recursos e inicializar la sesion (la logica, en `cliente.ts`).
  *
  * ```ts
@@ -42,12 +42,15 @@ export const mcpPlugin: PluginDef = {
       path: MCP_RUTA,
       security: "public",
       returns: "json",
-      ops: {
+      action: {
         /** Envia una peticion JSON-RPC al servidor MCP y devuelve su `result` (si hay error, lo lanza). Con `plugin`, habla con `/mcp/<plugin>` (solo el catalogo de ese plugin). */
-        async peticion(this: ClientPlugin, metodo: string, params?: Record<string, unknown>, plugin?: string): Promise<unknown> {
+        fn: async function peticion(this: ClientPlugin, metodo: string, params?: Record<string, unknown>, plugin?: string): Promise<unknown> {
           const r = await peticionMcp(this, metodo, params, plugin);
           return r;
         },
+        nombre: "peticion",
+      },
+      variant: {
         /** `initialize`: lo que el servidor MCP dice de si mismo (version, capacidades y como usarlo). */
         async inicializar(this: ClientPlugin, plugin?: string): Promise<McpServidor> {
           const r = await inicializarMcp(this, plugin);

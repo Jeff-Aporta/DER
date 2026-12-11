@@ -4,13 +4,13 @@
  * - QUÉ SIRVE: el manifiesto (el contrato del servidor + el núcleo + los módulos), el núcleo `core.<hash>.js` (el lado
  *   cliente de DER + zod: UNA sola copia, un solo `registry`) y un módulo `<nombre>.<hash>.js` por cada plugin montado y
  *   por las entidades del consumidor. Cada módulo exporta `crear(config)`, que devuelve lo mismo que `createClient` con
- *   el JSON del plugin: `controllers`, `call`, `token`, `setToken` y las ops como métodos.
+ *   el JSON del plugin: `controllers`, `call`, `token`, `setToken` y las acciones como métodos.
  * - QUÉ NO SIRVE: nada de lo que el servidor no publica. No salen columnas `hidden`, ni hooks, ni el `zod` de columnas
  *   y de paths, ni el `cfg` del plugin (con sus `env:`), ni las puertas de seguridad, ni el seed, ni las entidades sin
  *   rutas publicadas.
  * - LAS OPS: las de cada path viajan como CÓDIGO cuando se bastan solas (sólo `this`, globales y lo que exporta el
  *   núcleo). Las que usan auxiliares del propio plugin no se pueden emitir: quedan en `call()` y el manifiesto lo dice
- *   (`ops[].emitido: false` y `falta`); si el núcleo trae ese plugin de cliente, sus ops sí quedan como métodos.
+ *   (`acciones[].emitido: false` y `falta`); si el núcleo trae ese plugin de cliente, sus acciones sí quedan como métodos.
  * - LA VERSIÓN: el sha256 del contenido (sin `generado`). Los módulos llevan el hash en el nombre y se cachean para
  *   siempre; el manifiesto se revalida en cada arranque (ETag + 304).
  * - CORS: la respuesta trae `access-control-allow-origin: *` (es pública y sin credenciales); si el Router tiene `cors`
@@ -26,7 +26,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { ColumnDef, ColumnType, EndpointDef, IrregularPath, PojoClass, RelationDef, Schema } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { ColumnDef, ColumnType, EndpointDef, FuncionRuta, IrregularPath, PojoClass, RelationDef, Schema } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import * as nucleo from "@Jeff-Aporta/DER/src/02-controllers/client/index.ts";
@@ -38,7 +38,7 @@ import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/serve
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
 import { controllerRouteSpecs, joinPath } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { AnalisisOp, ArchivoServido, ArtefactoControllers, CabeceraNucleo, ConfigPublicControllers, DefEndpoint, DefEntidad, DefModulo, DefPath, EntradaPath, ManifiestoCanonico, MarcoOp, ModuloEnConstruccion, ModuloGenerado, NucleoCargado, OpModulo, OpsDeModulo, Publicado, PublicModulo, PublicNucleo, PublicOp, PublicRuta, ServiciosPublicControllers, TokenOp } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
+import type { AccionModulo, AccionesDeModulo, AnalisisAccion, ArchivoServido, ArtefactoControllers, CabeceraNucleo, ConfigPublicControllers, DefEndpoint, DefEntidad, DefModulo, DefPath, EntradaPath, ManifiestoCanonico, MarcoAccion, ModuloEnConstruccion, ModuloGenerado, NucleoCargado, Publicado, PublicAccion, PublicModulo, PublicNucleo, PublicRuta, ServiciosPublicControllers, TokenAccion } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
 import { publicControllersPlugin } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/index.ts";
 import { ZArtefactoControllers, ZCrudoArtefacto, ZPublicControllersConfig } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
 
@@ -223,10 +223,10 @@ const NOMBRES_NUCLEO: ReadonlySet<string> = new Set(
   [...Object.keys(nucleo), "z"].filter((n) => /^[A-Za-z_$][\w$]*$/.test(n)),
 );
 
-// ===================================================================================== análisis de las ops
+// ===================================================================================== análisis de las acciones
 
 /** ¿El `/` que sigue abre una expresión regular? (lo que va antes es un operador o una palabra clave, no un valor). */
-function abreRegex(previo: TokenOp | undefined): boolean {
+function abreRegex(previo: TokenAccion | undefined): boolean {
   if (!previo) return true;
   if (previo.tipo === "id") return ANTES_DE_REGEX.has(previo.valor);
   if (previo.tipo === "v") return false;
@@ -271,7 +271,7 @@ function finDeRegex(src: string, i: number): number {
 }
 
 /** El final de una plantilla que empieza en `i`; las expresiones `${…}` se tokenizan (sus identificadores cuentan). */
-function plantilla(src: string, inicio: number, out: TokenOp[]): number {
+function plantilla(src: string, inicio: number, out: TokenAccion[]): number {
   let i = inicio + 1;
   while (i < src.length) {
     const c = src[i];
@@ -290,7 +290,7 @@ function plantilla(src: string, inicio: number, out: TokenOp[]): number {
 }
 
 /** Tokeniza el código de una op (sin comentarios, cadenas ni regex) hasta `cierre` (la llave que cierra una expresión de plantilla) o hasta el final. */
-function escanear(src: string, i: number, out: TokenOp[], cierre: string | null): number {
+function escanear(src: string, i: number, out: TokenAccion[], cierre: string | null): number {
   let nivel = 0;
   while (i < src.length) {
     const c = src[i]!;
@@ -357,14 +357,14 @@ function escanear(src: string, i: number, out: TokenOp[], cierre: string | null)
 }
 
 /** Los tokens del código de una op. */
-function tokensDe(codigo: string): TokenOp[] {
-  const out: TokenOp[] = [];
+function tokensDe(codigo: string): TokenAccion[] {
+  const out: TokenAccion[] = [];
   escanear(codigo, 0, out, null);
   return out;
 }
 
 /** El paréntesis que cierra cada paréntesis abierto (por su posición en los tokens). */
-function paresDe(tokens: TokenOp[]): Map<number, number> {
+function paresDe(tokens: TokenAccion[]): Map<number, number> {
   const pares = new Map<number, number>();
   const abiertos: number[] = [];
   tokens.forEach((t, k) => {
@@ -376,7 +376,7 @@ function paresDe(tokens: TokenOp[]): Map<number, number> {
 }
 
 /** ¿Este paréntesis abre una lista de parámetros? (función, método, flecha o `catch`; no una llamada ni una condición). */
-function esListaDeParametros(previo: TokenOp | undefined, cierre: TokenOp | undefined): boolean {
+function esListaDeParametros(previo: TokenAccion | undefined, cierre: TokenAccion | undefined): boolean {
   if (!cierre) return false;
   if (cierre.valor === "=>") return true;
   if (previo?.tipo !== "id") return false;
@@ -388,7 +388,7 @@ function esListaDeParametros(previo: TokenOp | undefined, cierre: TokenOp | unde
  * Analiza el código de una op: qué identificadores usa que el módulo no puede resolver (`libres`: auxiliares del propio
  * plugin) y cuáles salen del núcleo (`nucleo`). Una op con `libres` vacíos se puede emitir tal cual en el módulo.
  */
-export function analizarOp(codigo: string): AnalisisOp {
+export function analizarAccion(codigo: string): AnalisisAccion {
   const fuente = codigo.trim();
   if (/\[native code\]/.test(fuente) || !FORMA_DE_OP.test(fuente)) {
     return { libres: ["<sintaxis>"], nucleo: [] };
@@ -397,7 +397,7 @@ export function analizarOp(codigo: string): AnalisisOp {
   const pares = paresDe(tokens);
   const locales = new Set<string>();
   const candidatos: string[] = [];
-  const pila: MarcoOp[] = [];
+  const pila: MarcoAccion[] = [];
   tokens.forEach((t, k) => {
     const previo = tokens[k - 1];
     const siguiente = tokens[k + 1];
@@ -517,7 +517,7 @@ function endpointsDe(endpoints: Record<string, EndpointDef<any>>): Record<string
   return out;
 }
 
-/** Un path tal como viaja: su parte transversal (sin `zod` ni `ops`). */
+/** Un path tal como viaja: su parte transversal (sin `zod` ni acciones). */
 function pathDe(p: IrregularPath): DefPath {
   const out: DefPath = { method: p.method, path: p.path };
   if (p.prefix !== undefined) out.prefix = p.prefix;
@@ -689,19 +689,19 @@ function irregularesDelRouter(
 }
 
 /** El código de una op listo para emitir como valor de una propiedad: un método (`login (a) {}`) pasa a función (`function login (a) {}`). */
-function codigoDeOp(fuente: string): string {
+function codigoDeAccion(fuente: string): string {
   if (!/^(?:async\s+)?(?:\*\s*)?(?!function\b)[A-Za-z_$][\w$]*\s*\(/.test(fuente)) return fuente;
   return fuente.replace(/^(async\s+)?/, (p) => `${p ?? ""}function `);
 }
 
 /**
- * Las ops y las rutas de un módulo: las rutas que el servidor publica de sus paths, las ops que se pueden emitir como
+ * Las acciones y las rutas de un módulo: las rutas que el servidor publica de sus paths, las acciones que se pueden emitir como
  * código (las que se bastan solas) y las que no (con lo que les falta), y los nombres del núcleo que el módulo importa.
  */
-function opsDeModulo(router: Router, m: ModuloEnConstruccion, nucleo: NucleoCargado): OpsDeModulo {
-  const ops: PublicOp[] = [];
+function accionesDeModulo(router: Router, m: ModuloEnConstruccion, nucleo: NucleoCargado): AccionesDeModulo {
+  const acciones: PublicAccion[] = [];
   const rutas: PublicRuta[] = [];
-  const emitidas: OpModulo[] = [];
+  const emitidas: AccionModulo[] = [];
   const imports = new Set<string>();
   const irregulares = irregularesDelRouter(router);
   for (const e of m.entradas) {
@@ -710,24 +710,28 @@ function opsDeModulo(router: Router, m: ModuloEnConstruccion, nucleo: NucleoCarg
     );
     if (!registrada) continue;
     rutas.push({ metodo: registrada.method, path: registrada.path, publica: !registrada.security.protected });
-    for (const [nombre, fn] of Object.entries(e.def.ops ?? {})) {
+    // La acción PRINCIPAL de la ruta y sus VARIANTES: cada una es un método del plugin del módulo.
+    const accionesRuta: [string, FuncionRuta, "accion" | "variante"][] = [];
+    if (e.def.action) accionesRuta.push([e.def.action.nombre ?? e.ruta[e.ruta.length - 1] ?? "", e.def.action.fn, "accion"]);
+    for (const [nombre, fn] of Object.entries(e.def.variant ?? {})) accionesRuta.push([nombre, fn, "variante"]);
+    for (const [nombre, fn, clase] of accionesRuta) {
       const codigo = String(fn);
-      const analisis = analizarOp(codigo);
+      const analisis = analizarAccion(codigo);
       const autocontenida = analisis.libres.length === 0;
       if (autocontenida) {
-        emitidas.push({ ruta: e.ruta, nombre, codigo: codigoDeOp(codigo) });
+        emitidas.push({ ruta: e.ruta, nombre, codigo: codigoDeAccion(codigo), clase });
         for (const n of analisis.nucleo) imports.add(n);
       }
-      const op: PublicOp = {
+      const accion: PublicAccion = {
         nombre,
         path: registrada.path,
         emitido: autocontenida || nucleo.plugins.has(m.nombre),
       };
-      if (!op.emitido) op.falta = analisis.libres;
-      ops.push(op);
+      if (!accion.emitido) accion.falta = analisis.libres;
+      acciones.push(accion);
     }
   }
-  return { ops, rutas, emitidas, imports: [...imports].sort() };
+  return { acciones, rutas, emitidas, imports: [...imports].sort() };
 }
 
 /** El nombre del archivo de un módulo: el nombre del plugin saneado y el hash de su contenido. */
@@ -739,7 +743,7 @@ function archivoDe(nombre: string, sha: string): string {
 /** El código de un módulo: importa el núcleo, monta la definición del estado montado y exporta `crear(config)`. */
 function codigoDeModulo(
   m: ModuloEnConstruccion,
-  ops: OpModulo[],
+  acciones: AccionModulo[],
   nucleo: NucleoCargado,
   imports: string[],
   conPlugins: boolean,
@@ -747,22 +751,22 @@ function codigoDeModulo(
   const nombres = [
     "createClient",
     "fusionarDefinicion",
-    "instalarOps",
+    "instalarAcciones",
     ...(conPlugins ? ["plugins"] : []),
     ...imports,
   ];
   const fuente = conPlugins ? `plugins[${JSON.stringify(m.nombre)}] ?? null` : "null";
-  const lista = ops.map((o) =>
-    `{ ruta: ${JSON.stringify(o.ruta)}, ops: { ${
-      /^[A-Za-z_$][\w$]*$/.test(o.nombre) ? o.nombre : JSON.stringify(o.nombre)
-    }: ${o.codigo} } }`
-  ).join(", ");
+  const lista = acciones.map((o) => {
+    const clave = /^[A-Za-z_$][\w$]*$/.test(o.nombre) ? o.nombre : JSON.stringify(o.nombre);
+    if (o.clase === "variante") return `{ ruta: ${JSON.stringify(o.ruta)}, variant: { ${clave}: ${o.codigo} } }`;
+    return `{ ruta: ${JSON.stringify(o.ruta)}, accion: { fn: ${o.codigo}, nombre: ${JSON.stringify(o.nombre)} } }`;
+  }).join(", ");
   return [
     `// DER · public-controllers · módulo "${m.nombre}" · lo genera el servidor: NO EDITAR.`,
     `import { ${nombres.join(", ")} } from "./${nucleo.archivo}";`,
     `const montado = ${JSON.stringify(m.def)};`,
-    `const OPS = [${lista}];`,
-    `const def = instalarOps(fusionarDefinicion(${fuente}, montado), OPS);`,
+    `const ACCIONES = [${lista}];`,
+    `const def = instalarAcciones(fusionarDefinicion(${fuente}, montado), ACCIONES);`,
     `export const nombre = ${JSON.stringify(m.nombre)};`,
     "export const definicion = def;",
     "export function crear(config) { return createClient(def, config); }",
@@ -791,8 +795,8 @@ function claveTs(nombre: string): string {
   return /^[A-Za-z_$][\w$]*$/.test(nombre) ? nombre : JSON.stringify(nombre);
 }
 
-/** El `.d.ts` de un módulo: las filas de sus entidades, sus controllers, sus ops y `crear(config)` (para `deno check` del front). */
-function tiposDeModulo(m: ModuloEnConstruccion, ops: PublicOp[]): string {
+/** El `.d.ts` de un módulo: las filas de sus entidades, sus controllers, sus acciones y `crear(config)` (para `deno check` del front). */
+function tiposDeModulo(m: ModuloEnConstruccion, acciones: PublicAccion[]): string {
   const lineas: string[] = [
     `// DER · public-controllers · tipos del módulo "${m.nombre}" · lo genera el servidor: NO EDITAR.`,
     "export interface Controller<F> {",
@@ -835,10 +839,10 @@ function tiposDeModulo(m: ModuloEnConstruccion, ops: PublicOp[]): string {
   lineas.push("  setToken(token: string | null): void;");
   lineas.push("  call<R = unknown>(path: string, body?: unknown, keys?: Record<string, string>): Promise<R>;");
   const vistas = new Set<string>();
-  for (const op of ops) {
-    if (!op.emitido || vistas.has(op.nombre)) continue;
-    vistas.add(op.nombre);
-    lineas.push(`  ${claveTs(op.nombre)}(...args: unknown[]): Promise<unknown>;`);
+  for (const accion of acciones) {
+    if (!accion.emitido || vistas.has(accion.nombre)) continue;
+    vistas.add(accion.nombre);
+    lineas.push(`  ${claveTs(accion.nombre)}(...args: unknown[]): Promise<unknown>;`);
   }
   lineas.push("}");
   lineas.push(`export declare const nombre: ${JSON.stringify(m.nombre)};`);
@@ -858,14 +862,17 @@ function modulosDe(router: Router, cfg: ConfigPublicControllers): ModuloEnConstr
 }
 
 /**
- * La huella de lo montado: el contrato, el núcleo y la definición y el código de las ops de cada módulo. Si la del router
+ * La huella de lo montado: el contrato, el núcleo y la definición y el código de las acciones de cada módulo. Si la del router
  * vivo no coincide con la del artefacto construido, el artefacto está viejo y el runtime lo regenera.
  */
 function huellaDe(router: Router, modulos: ModuloEnConstruccion[], nucleoEtag: string, contrato: Contratos): Promise<string> {
   const defs = modulos.map((m) => ({
     nombre: m.nombre,
     def: m.def,
-    ops: m.entradas.map((e) => Object.entries(e.def.ops ?? {}).map(([n, fn]) => `${n}:${String(fn)}`)),
+    acciones: m.entradas.map((e) => [
+      e.def.action ? `${e.def.action.nombre ?? e.ruta[e.ruta.length - 1] ?? ""}:${String(e.def.action.fn)}` : "",
+      ...Object.entries(e.def.variant ?? {}).map(([n, fn]) => `${n}:${String(fn)}`),
+    ]),
   }));
   return hashDe({
     formato: 1,
@@ -884,7 +891,7 @@ function integridadDe(a: Omit<ArtefactoControllers, "sha256">): Promise<string> 
 
 /** Un módulo generado: su `.js`, su `.d.ts` y su entrada del manifiesto. */
 async function generarModulo(router: Router, m: ModuloEnConstruccion, nucleo: NucleoCargado): Promise<ModuloGenerado> {
-  const { ops, rutas, emitidas, imports } = opsDeModulo(router, m, nucleo);
+  const { acciones, rutas, emitidas, imports } = accionesDeModulo(router, m, nucleo);
   const texto = codigoDeModulo(m, emitidas, nucleo, imports, nucleo.plugins.has(m.nombre));
   const sha = await sha256De(texto);
   const archivo = archivoDe(m.nombre, sha);
@@ -898,9 +905,9 @@ async function generarModulo(router: Router, m: ModuloEnConstruccion, nucleo: Nu
       bytes: new TextEncoder().encode(texto).length,
       entidades: m.entidades,
       rutas,
-      ops,
+      acciones,
     },
-    archivos: { [archivo]: texto, [tipos]: tiposDeModulo(m, ops) },
+    archivos: { [archivo]: texto, [tipos]: tiposDeModulo(m, acciones) },
   };
 }
 

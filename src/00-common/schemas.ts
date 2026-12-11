@@ -250,19 +250,47 @@ export const BASE_OCULTA = { exposed: false, administrable: false, security } as
 
 /** Dónde cuelga un path: del `singular` de la entidad, de su `plural` o de ninguna entidad (`none`). */
 export type RoutePrefix = "singular" | "plural" | "none";
-/** Operaciones ligadas a un path: funciones con `this` = el plugin armado (`createClient`/`createServer`); quedan como métodos del plugin. */
-export type PluginOps = Record<string, (this: any, ...args: any[]) => unknown>;
+/** Una función de ruta: la acción principal de una ruta o una de sus variantes (`this` = el plugin armado). */
+export type FuncionRuta = (this: any, ...args: any[]) => unknown;
+/**
+ * La acción PRINCIPAL de una ruta: su función y su nombre público. El nombre público es, por defecto, la CLAVE de la ruta
+ * (`action: { fn }` en la ruta `crear` → `plugin.crear`); si la operación tiene otro nombre histórico, se declara
+ * (`action: { fn, nombre: "misPermisos" }` → `plugin.misPermisos`) y NUNCA se cambia el nombre ya publicado.
+ */
+export type AccionRuta = { fn: FuncionRuta; nombre?: string };
+/** Las variantes de una ruta: otra forma de la MISMA url (mismo path, método y seguridad): se declaran con su nombre. */
+export type VariantesRuta = Record<string, FuncionRuta>;
+/** Lo que una variante puede CAMBIAR de la acción principal: el zod de la entrada y el `returns` (lo que no aparece, se hereda). */
+export type CfgVariante = { zod?: z.ZodType; returns?: "pojo" | "list" | "json" | "void" };
+/** Los ajustes de las variantes: un vector PARALELO a `variant` (sus claves son las de `variant`; una de más no compila). */
+export type CfgVariantes<V extends VariantesRuta = VariantesRuta> = { [K in keyof V]?: CfgVariante };
+/** La parte TRANSVERSAL de una ruta: su método, su path y lo demás (sin sus operaciones). */
+export type RutaBase = { method: HttpMethod; path: string; alias?: string; prefix?: RoutePrefix; pks?: boolean; security?: SecurityInput; zod?: z.ZodType; returns?: "pojo" | "list" | "json" | "void"; id?: string };
 /**
  * Path irregular (no sigue las reglas REST). A nivel de plugin (`irregularPaths`) no pertenece a ninguna entidad (`prefix` `none`);
  * dentro de una entidad (`paths`) cuelga de su `plural` (default) o `singular`; con `pks` (solo `singular`) lleva las pks de la
  * entidad (`usuario/{iusuario}/sufijo`) y el handler las recibe en `input.pks`. `zod` valida el body en el client; `returns` cómo
- * castea el client; `ops` las operaciones (cliente o server) que lo usan.
+ * castea el client.
+ *
+ * SUS OPERACIONES: `action` (la acción PRINCIPAL de la ruta: la función de esa url) y, si la misma url tiene otras formas,
+ * `variant` (un objeto `{ nombre: función }`) con sus ajustes en `cfgVariants` (las mismas claves que `variant`). Una ruta que
+ * declara operaciones SIEMPRE tiene `action`: el TIPO no deja declarar `variant` sin `action` (ni las dos cosas a la vez: son
+ * campos distintos, no se pueden mezclar).
  *
  * `alias` (tras `path`) declara el ALIAS DE RUTA de esa ruta: las demás rutas del MISMO plugin escriben su path como
  * `@<alias>/…` y el motor lo expande al `path` de la ruta que lo declara (`path: "notificaciones/avisos", alias: "avisos"`
  * → `path: "@avisos/contador"` = `notificaciones/avisos/contador`). Es HERMÉTICO: el alias solo vale dentro de su plugin.
  */
-export type IrregularPath = { method: HttpMethod; path: string; alias?: string; prefix?: RoutePrefix; pks?: boolean; security?: SecurityInput; zod?: z.ZodType; returns?: "pojo" | "list" | "json" | "void"; id?: string; ops?: PluginOps};
+export type IrregularPath<V extends VariantesRuta = VariantesRuta> = RutaBase & { action?: AccionRuta; variant?: V; cfgVariants?: CfgVariantes<V> };
+/**
+ * Declara una ruta con sus variantes: INFIERE las claves de `variant` y EXIGE que `cfgVariants` hable de esas mismas
+ * (un cfg de una acción que no existe NO compila). Las rutas sin variantes se escriben como una ruta normal.
+ */
+export function defineRuta<const V extends VariantesRuta, const C extends CfgVariantes<V>>(
+  ruta: RutaBase & { action: AccionRuta; variant?: V; cfgVariants?: C },
+): RutaBase & { action: AccionRuta; variant?: V; cfgVariants?: C } {
+  return ruta;
+}
 /** Entidad de un plugin: la definición compartida con su schema JSON y, EXPLÍCITOS, `exposed` (se publica por API), `administrable` (admite escrituras por CRUD) y `expose` (qué acciones se publican: si no está, todas; sin `get`/`put`/`delete` la pk NO sale en ninguna URL). */
 export type PluginEntity = Omit<EntityDef<any>, "pojo" | "schema" | "exposed" | "administrable"> & { schema: Schema; exposed: boolean; administrable: boolean; expose?: ExposedName[] };
 /**
@@ -320,14 +348,62 @@ export type EspacioRuta = "uno" | "lote" | "neutro";
 export type RutaEspacio = { metodo: string; ruta: string; espacio: EspacioRuta; entidad: string; origen: string };
 /** Config de `createClient`: `baseUrl` del API, `fetch` inyectable, `headers` fijas o función, `token` inicial, `onToken` para persistirlo y `cfg` (la configuración del plugin, en JSON). */
 export type ClientPluginConfig = { baseUrl: string; fetch?: typeof fetch; headers?: HeadersSource; token?: string | null; onToken?: ((token: string | null) => void); onFail?: ((fallo: ClientFail) => void); cfg?: Record<string, unknown> | undefined };
-/** Plugin armado en el cliente: un `ClientController` por entidad (clave del JSON), `call(path, body?, pks?)` para cualquier path irregular (del plugin o de una entidad), token de sesión y las `ops` de los paths como métodos. */
-export type ClientPlugin = { name: string; def: PluginDef; config: ClientPluginConfig; cfg: Record<string, unknown>; controllers: Record<string, ClientController<any>>; state: Record<string, unknown>; token: string | null; setToken(token: string | null): void; headers(): HeadersInit | Promise<HeadersInit>; request(method: string, path: string, body?: unknown, ctx?: ClientCtx): Promise<Response>; call<R = unknown>(path: string, body?: unknown, keys?: Record<string, string> | Pojo): Promise<R> } & Record<string, any>;
+/** Plugin armado en el cliente: un `ClientController` por entidad (clave del JSON), `call(path, body?, pks?)` para cualquier path irregular (del plugin o de una entidad), token de sesión y las acciones de los paths (su `action` y sus `variant`) como métodos. */
+export type ClientPlugin = { name: string; def: PluginDef; config: ClientPluginConfig; cfg: Record<string, unknown>; controllers: Record<string, ClientController<any>>; state: Record<string, unknown>; token: string | null; setToken(token: string | null): void; headers(): HeadersInit | Promise<HeadersInit>; request(method: string, path: string, body?: unknown, ctx?: ClientCtx): Promise<Response>; call<R = unknown>(path: string, body?: unknown, keys?: Record<string, string> | Pojo, cfg?: CfgVariante): Promise<R> } & Record<string, any>;
 
 // ===================================================================================== sse
 
 export type SseEvent = { event: string; data: string };
 
 // ===================================================================================== zod
+
+/** Zod de la parte transversal de una ruta. */
+const ZRutaBase = z.object({
+  method: z.enum(["GET", "POST", "PUT", "DELETE", "PATCH"]),
+  path: z.string().min(1),
+  alias: z.string().min(1).optional(),
+  prefix: z.enum(["singular", "plural", "none"]).optional(),
+  pks: z.boolean().optional(),
+  security: z.unknown().optional(),
+  zod: z.custom<z.ZodType>((v) => v instanceof z.ZodType, "el zod de la ruta debe ser un Zod").optional(),
+  returns: z.enum(["pojo", "list", "json", "void"]).optional(),
+  id: z.string().optional(),
+});
+/** Zod de una función de ruta (la acción principal o una variante). */
+const ZFuncionRuta = z.custom<FuncionRuta>((v) => typeof v === "function", "la operación de una ruta debe ser una función");
+/** Zod de la acción principal de una ruta. */
+const ZAccionRuta = z.object({ fn: ZFuncionRuta, nombre: z.string().min(1).optional() });
+/** Zod de los ajustes de una variante (lo que cambia de la acción principal). */
+const ZCfgVariante = z.object({
+  zod: z.custom<z.ZodType>((v) => v instanceof z.ZodType, "el zod de la variante debe ser un Zod").optional(),
+  returns: z.enum(["pojo", "list", "json", "void"]).optional(),
+});
+/**
+ * Zod de una ruta: la acción principal es OBLIGATORIA en cuanto la ruta declara operaciones, `variant` necesita al menos una
+ * variante y `cfgVariants` solo puede hablar de las variantes DECLARADAS (sus claves son las de `variant`).
+ */
+export const ZRuta = ZRutaBase.extend({
+  action: ZAccionRuta.optional(),
+  variant: z.record(z.string(), ZFuncionRuta).optional(),
+  cfgVariants: z.record(z.string(), ZCfgVariante).optional(),
+}).superRefine((ruta, ctx) => {
+  const declara = ruta.variant !== undefined || ruta.cfgVariants !== undefined;
+  if (declara && ruta.action === undefined) {
+    ctx.addIssue({ code: "custom", message: "la ruta declara operaciones y necesita su acción principal (`action`)", path: ["action"] });
+    return;
+  }
+  if (ruta.variant !== undefined && Object.keys(ruta.variant).length === 0) {
+    ctx.addIssue({ code: "custom", message: "`variant` necesita al menos una variante (con una sola, se usa `action`)", path: ["variant"] });
+  }
+  const variantes = Object.keys(ruta.variant ?? {});
+  for (const clave of Object.keys(ruta.cfgVariants ?? {})) {
+    if (!variantes.includes(clave)) {
+      ctx.addIssue({ code: "custom", message: `el cfg de «${clave}» no tiene variante: sus claves son las de \`variant\``, path: ["cfgVariants", clave] });
+    }
+  }
+});
+/** Una ruta validada por `ZRuta`. */
+export type RutaValidada = z.infer<typeof ZRuta>;
 
 /** Schemas Zod generados de un schema JSON (ver `zodOf`): `row` lectura (todo opcional), `insert` POST, `update` PUT (pks requeridas), `pk` GET/DELETE, `molde` de `Obj.insert`. */
 export type SchemaZod = { row: z.ZodObject; insert: z.ZodObject; update: z.ZodObject; pk: z.ZodObject; molde: z.ZodObject };

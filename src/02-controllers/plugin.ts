@@ -15,7 +15,7 @@ import type { EntityDef, IrregularPath, PluginDef, PluginEntity } from "@Jeff-Ap
 /** Llaves de `EntityDef` (lo transversal); todo lo demás que traiga la entidad de un plugin es configuración de servidor. */
 export const ENTITY_KEYS: ReadonlySet<string> = new Set(["schema", "name", "singular", "plural", "table", "singularSuffix", "pluralSuffix", "getInclude", "pageSize", "maxPageSize", "hooks", "endpoints", "paths", "cfg", "doc", "itemHooksOnLists", "security", "exposed", "administrable"]);
 
-/** La parte transversal de un path (sin handler/sse/ops del server). */
+/** La parte transversal de un path (sin handler/sse del server). */
 function pathDef(p: IrregularPath): IrregularPath {
   const out: IrregularPath = { method: p.method, path: p.path };
   if (p.alias !== undefined) out.alias = p.alias;
@@ -25,7 +25,20 @@ function pathDef(p: IrregularPath): IrregularPath {
   if (p.zod !== undefined) out.zod = p.zod;
   if (p.returns !== undefined) out.returns = p.returns;
   if (p.id !== undefined) out.id = p.id;
-  if (p.ops !== undefined) out.ops = p.ops;
+  if (p.action !== undefined) out.action = p.action;
+  if (p.variant !== undefined) out.variant = p.variant;
+  if (p.cfgVariants !== undefined) out.cfgVariants = p.cfgVariants;
+  return out;
+}
+
+/** Las rutas del plugin con su clave: las de raíz, las irregulares y las de cada entidad (la clave es el nombre de la ruta). */
+export function rutasConClave(def: PluginDef): [string, IrregularPath][] {
+  const out: [string, IrregularPath][] = [];
+  for (const [clave, p] of Object.entries(def.rootPaths ?? {})) out.push([clave, p]);
+  for (const [clave, p] of Object.entries(def.irregularPaths ?? {})) out.push([clave, p]);
+  for (const e of Object.values(def.entities ?? {})) {
+    for (const [clave, p] of Object.entries(e.paths ?? {})) out.push([clave, p]);
+  }
   return out;
 }
 

@@ -54,9 +54,9 @@ export const calificacionesPlugin: PluginDef = {
           prefix: "plural",
           zod: ZCalificar,
           returns: "json",
-          ops: {
+          action: {
             /** `POST calificaciones/calificar`: califica (o recalifica) la entidad de la sesión. */
-            calificar(this: ClientPlugin, input: CalificarInput): Promise<Calificacion> {
+            fn: function calificar(this: ClientPlugin, input: CalificarInput): Promise<Calificacion> {
               return this.call<Calificacion>("calificar", input);
             },
           },

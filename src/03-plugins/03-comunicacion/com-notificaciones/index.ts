@@ -197,9 +197,9 @@ export const notificacionesPlugin: PluginDef = {
       path: "@plural/bandeja",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET notificaciones/bandeja`: las últimas de la sesión (propias y para todos) y cuántas no ha leído. */
-        bandeja(this: ClientPlugin): Promise<Bandeja> {
+        fn: function bandeja(this: ClientPlugin): Promise<Bandeja> {
           return this.call<Bandeja>("bandeja");
         },
       },
@@ -210,9 +210,9 @@ export const notificacionesPlugin: PluginDef = {
       security: "protected",
       zod: ZLeer,
       returns: "json",
-      ops: {
+      action: {
         /** `POST notificaciones/leer`: marca leídas unas (`ids`) o todas (`todas: true`). */
-        leer(this: ClientPlugin, input: LeerInput): Promise<Marcadas> {
+        fn: function leer(this: ClientPlugin, input: LeerInput): Promise<Marcadas> {
           return this.call<Marcadas>("leer", input);
         },
       },
@@ -223,9 +223,9 @@ export const notificacionesPlugin: PluginDef = {
       security: "protected",
       zod: ZNotificar,
       returns: "json",
-      ops: {
+      action: {
         /** `POST notificaciones/notificar`: crea una por destinatario (`*` = todos). */
-        notificar(this: ClientPlugin, input: NotificarInput): Promise<Notificacion[]> {
+        fn: function notificar(this: ClientPlugin, input: NotificarInput): Promise<Notificacion[]> {
           return this.call<Notificacion[]>("notificar", input);
         },
       },
@@ -236,9 +236,9 @@ export const notificacionesPlugin: PluginDef = {
       security: "protected",
       zod: ZSuscribir,
       returns: "json",
-      ops: {
+      action: {
         /** `POST notificaciones/suscribir`: guarda la suscripción de push de este navegador/dispositivo. */
-        suscribir(this: ClientPlugin, input: SuscribirInput): Promise<SuscripcionPush> {
+        fn: function suscribir(this: ClientPlugin, input: SuscribirInput): Promise<SuscripcionPush> {
           return this.call<SuscripcionPush>("suscribir", input);
         },
       },
@@ -249,9 +249,9 @@ export const notificacionesPlugin: PluginDef = {
       security: "protected",
       zod: ZDesuscribir,
       returns: "json",
-      ops: {
+      action: {
         /** `POST notificaciones/desuscribir`: da de baja la suscripción de ese `endpoint`. */
-        desuscribir(this: ClientPlugin, input: { endpoint: string }): Promise<Bajas> {
+        fn: function desuscribir(this: ClientPlugin, input: { endpoint: string }): Promise<Bajas> {
           return this.call<Bajas>("desuscribir", input);
         },
       },
@@ -263,9 +263,9 @@ export const notificacionesPlugin: PluginDef = {
       path: "@plural/avisos",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET notificaciones/avisos?cursor=&limite=&noLeidas=1`: la campana, los más recientes primero. */
-        avisos(this: ClientPlugin, filtro?: FiltroAvisos): Promise<PaginaAvisos> {
+        fn: function avisos(this: ClientPlugin, filtro?: FiltroAvisos): Promise<PaginaAvisos> {
           const q: Record<string, string | number> = {};
           if (filtro?.cursor) q["cursor"] = filtro.cursor;
           if (filtro?.limite) q["limite"] = filtro.limite;
@@ -281,9 +281,9 @@ export const notificacionesPlugin: PluginDef = {
       path: "$avisos/contador",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET notificaciones/avisos/contador`: cuántas no leídas tiene la sesión. */
-        contadorAvisos(this: ClientPlugin): Promise<NoLeidas> {
+        fn: function contadorAvisos(this: ClientPlugin): Promise<NoLeidas> {
           return this.call<NoLeidas>("contadorAvisos");
         },
       },
@@ -293,9 +293,9 @@ export const notificacionesPlugin: PluginDef = {
       path: "$avisos/resumen",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET notificaciones/avisos/resumen`: el conteo y las perdidas (para cuando se conecta). */
-        resumenAvisos(this: ClientPlugin, limite?: number): Promise<ResumenAvisos> {
+        fn: function resumenAvisos(this: ClientPlugin, limite?: number): Promise<ResumenAvisos> {
           return this.call<ResumenAvisos>("resumenAvisos", limite ? { limite } : {});
         },
       },
@@ -305,9 +305,9 @@ export const notificacionesPlugin: PluginDef = {
       path: "$avisos/digest",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET notificaciones/avisos/digest?periodo=diario`: lo acumulado, agrupado por tipo y origen. */
-        digestAvisos(this: ClientPlugin, periodo?: string): Promise<DigestAvisos> {
+        fn: function digestAvisos(this: ClientPlugin, periodo?: string): Promise<DigestAvisos> {
           return this.call<DigestAvisos>("digestAvisos", periodo ? { periodo } : {});
         },
       },
@@ -318,9 +318,9 @@ export const notificacionesPlugin: PluginDef = {
       security: "protected",
       zod: ZLeerAvisos,
       returns: "json",
-      ops: {
+      action: {
         /** `POST notificaciones/avisos/leer`: marca leídos unos avisos (`ids`). */
-        leerAvisos(this: ClientPlugin, input: { ids: string[] }): Promise<Marcadas> {
+        fn: function leerAvisos(this: ClientPlugin, input: { ids: string[] }): Promise<Marcadas> {
           return this.call<Marcadas>("leerAvisos", input);
         },
       },
@@ -330,9 +330,9 @@ export const notificacionesPlugin: PluginDef = {
       path: "$avisos/leer-todas",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `POST notificaciones/avisos/leer-todas`: marca leídos todos los avisos de la sesión. */
-        leerTodasAvisos(this: ClientPlugin): Promise<Marcadas> {
+        fn: function leerTodasAvisos(this: ClientPlugin): Promise<Marcadas> {
           return this.call<Marcadas>("leerTodasAvisos", {});
         },
       },
@@ -343,9 +343,9 @@ export const notificacionesPlugin: PluginDef = {
       security: "protected",
       zod: ZEstadoAviso,
       returns: "json",
-      ops: {
+      action: {
         /** `POST notificaciones/avisos/estado`: marca unos avisos como vistos, leídos o archivados. */
-        marcarEstado(this: ClientPlugin, input: EstadoAvisoInput): Promise<Marcadas> {
+        fn: function marcarEstado(this: ClientPlugin, input: EstadoAvisoInput): Promise<Marcadas> {
           return this.call<Marcadas>("marcarEstado", input);
         },
       },
@@ -356,9 +356,9 @@ export const notificacionesPlugin: PluginDef = {
       security,
       zod: ZCrearAviso,
       returns: "json",
-      ops: {
+      action: {
         /** `POST notificaciones/avisos`: crea un aviso (lo usan los servicios internos). */
-        crearAviso(this: ClientPlugin, input: CrearAvisoInput): Promise<Aviso> {
+        fn: function crearAviso(this: ClientPlugin, input: CrearAvisoInput): Promise<Aviso> {
           return this.call<Aviso>("crearAviso", input);
         },
       },
@@ -368,9 +368,9 @@ export const notificacionesPlugin: PluginDef = {
       path: "@plural/purgar",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `POST notificaciones/purgar`: borra lo que ya caducó (la expiración). */
-        purgar(this: ClientPlugin): Promise<{ notificaciones: number; avisos: number }> {
+        fn: function purgar(this: ClientPlugin): Promise<{ notificaciones: number; avisos: number }> {
           return this.call<{ notificaciones: number; avisos: number }>("purgar", {});
         },
       },
@@ -380,9 +380,9 @@ export const notificacionesPlugin: PluginDef = {
       path: "@plural/preferencias",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET notificaciones/preferencias`: las preferencias de la sesión por canal (lo guardado manda). */
-        preferencias(this: ClientPlugin): Promise<PreferenciasAviso> {
+        fn: function preferencias(this: ClientPlugin): Promise<PreferenciasAviso> {
           return this.call<PreferenciasAviso>("preferencias");
         },
       },
@@ -393,9 +393,9 @@ export const notificacionesPlugin: PluginDef = {
       security: "protected",
       zod: ZPreferenciaAviso,
       returns: "json",
-      ops: {
+      action: {
         /** `PUT notificaciones/preferencias/{canal}`: guarda la preferencia de un canal (orígenes y tipos). */
-        guardarPreferencia(this: ClientPlugin, canal: string, input: PreferenciaInput): Promise<PreferenciaAviso> {
+        fn: function guardarPreferencia(this: ClientPlugin, canal: string, input: PreferenciaInput): Promise<PreferenciaAviso> {
           return this.call<PreferenciaAviso>("guardarPreferencia", input, { canal });
         },
       },
@@ -405,9 +405,9 @@ export const notificacionesPlugin: PluginDef = {
       path: "$guardarPreferencia",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `DELETE notificaciones/preferencias/{canal}`: borra la preferencia de un canal. */
-        borrarPreferencia(this: ClientPlugin, canal: string): Promise<Borradas> {
+        fn: function borrarPreferencia(this: ClientPlugin, canal: string): Promise<Borradas> {
           return this.call<Borradas>("borrarPreferencia", {}, { canal });
         },
       },
@@ -417,9 +417,9 @@ export const notificacionesPlugin: PluginDef = {
       path: "@plural/silencios",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET notificaciones/silencios`: los objetos que la sesión ha silenciado. */
-        silencios(this: ClientPlugin): Promise<SilencioAviso[]> {
+        fn: function silencios(this: ClientPlugin): Promise<SilencioAviso[]> {
           return this.call<SilencioAviso[]>("silencios");
         },
       },
@@ -430,9 +430,9 @@ export const notificacionesPlugin: PluginDef = {
       security: "protected",
       zod: ZSilencio,
       returns: "json",
-      ops: {
+      action: {
         /** `POST notificaciones/silenciar`: silencia un objeto (de él no llegan avisos). */
-        silenciar(this: ClientPlugin, input: SilencioInput): Promise<SilencioAviso> {
+        fn: function silenciar(this: ClientPlugin, input: SilencioInput): Promise<SilencioAviso> {
           return this.call<SilencioAviso>("silenciar", input);
         },
       },
@@ -443,9 +443,9 @@ export const notificacionesPlugin: PluginDef = {
       security: "protected",
       zod: ZSilencio,
       returns: "json",
-      ops: {
+      action: {
         /** `POST notificaciones/silenciar/quitar`: quita el silencio de un objeto. */
-        quitarSilencio(this: ClientPlugin, input: SilencioInput): Promise<Borradas> {
+        fn: function quitarSilencio(this: ClientPlugin, input: SilencioInput): Promise<Borradas> {
           return this.call<Borradas>("quitarSilencio", input);
         },
       },

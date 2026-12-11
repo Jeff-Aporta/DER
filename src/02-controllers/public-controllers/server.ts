@@ -19,7 +19,7 @@ import type { PublicControllers } from "@Jeff-Aporta/DER/src/02-controllers/publ
 import { ZPublicControllersConfig } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/index.ts";
-export { analizarOp, construirArtefacto, generarControllersCliente, leerArtefacto, publicar } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/generar.ts";
+export { analizarAccion, construirArtefacto, generarControllersCliente, leerArtefacto, publicar } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/generar.ts";
 
 // ===================================================================================== el plugin
 

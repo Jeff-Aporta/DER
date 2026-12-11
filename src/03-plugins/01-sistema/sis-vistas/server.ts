@@ -39,21 +39,16 @@ export const vistasServer: ServerPluginDef = Obj.insert(vistasPlugin, {
       handler(this: ServerPlugin, entrada: ExtraRouteInput, ctx: ServerCtx): Promise<Response> {
         return servirVista(this, entrada, ctx);
       },
-      ops: {
-        /** Registra (o reemplaza) una vista; valida su forma con Zod. */
-        registrar(this: ServerPlugin, vista: VistaDef): void {
-          registrarVista(this, vista);
-        },
-        /** Los nombres de las vistas registradas. */
-        vistas(this: ServerPlugin): string[] {
-          return nombresDeVistas(this);
-        },
-        /** Renderiza una vista en proceso (sin política): plantilla por CDN + variables de la app. */
-        renderizar(this: ServerPlugin, vista: VistaDef, vctx: VistaCtx): Promise<string> {
-          return renderizarEnProceso(this, vista, vctx);
-        },
-      },
     },
+  },
+  /** Las operaciones EN PROCESO del plugin (las que NO cuelgan de una url): quedan como métodos del plugin. */
+  enProceso: {
+    /** Registra (o reemplaza) una vista; valida su forma con Zod. */
+    registrar(this: ServerPlugin, vista: VistaDef): void { registrarVista(this, vista); },
+    /** Los nombres de las vistas registradas. */
+    vistas(this: ServerPlugin): string[] { return nombresDeVistas(this); },
+    /** Renderiza una vista en proceso (sin política): plantilla por CDN + variables de la app. */
+    renderizar(this: ServerPlugin, vista: VistaDef, vctx: VistaCtx): Promise<string> { return renderizarEnProceso(this, vista, vctx); },
   },
   /** Registra las vistas iniciales de `services.vistas`. */
   setup(this: ServerPlugin) {

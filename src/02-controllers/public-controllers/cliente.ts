@@ -2,23 +2,25 @@
  * Lado cliente de PUBLIC-CONTROLLERS: lo que usa un módulo servido para armar su plugin sin que el front tenga una copia.
  *
  * - `fusionarDefinicion(base, montado)`: la definición serializable que envió el servidor, completada con lo que el
- *   núcleo ya trae del plugin de cliente de DER (sus hooks, su `cfg`, sus `zod` y sus `ops`), si el núcleo lo trae.
- * - `instalarOps(def, lista)`: monta en la definición las ops que el servidor emitió como código (ganan sobre las del
- *   núcleo: son las del estado montado).
+ *   núcleo ya trae del plugin de cliente de DER (sus hooks, su `cfg`, sus `zod` y sus acciones), si el núcleo lo trae.
+ * - `instalarAcciones(def, lista)`: monta en la definición las acciones (y sus variantes) que el servidor emitió como
+ *   código (ganan sobre las del núcleo: son las del estado montado).
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md
  */
 import { z } from "zod";
-import type { EndpointDef, IrregularPath, PluginDef, PluginEntity, PluginOps } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { DefEndpoint, DefEntidad, DefModulo, DefPath, OpInstalada } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
+import type { EndpointDef, IrregularPath, PluginDef, PluginEntity } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { AccionInstalada, DefEndpoint, DefEntidad, DefModulo, DefPath } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
 
-/** Un path del módulo con lo que el núcleo aporta (su `zod` y sus `ops`), si el núcleo trae ese path. */
+/** Un path del módulo con lo que el núcleo aporta (su `zod` y sus operaciones), si el núcleo trae ese path. */
 function pathDe(p: DefPath, base: IrregularPath | undefined): IrregularPath {
   const out: IrregularPath = { ...p };
   if (base?.zod) out.zod = base.zod;
-  if (base?.ops) out.ops = base.ops;
+  if (base?.action) out.action = base.action;
+  if (base?.variant) out.variant = base.variant;
+  if (base?.cfgVariants) out.cfgVariants = base.cfgVariants;
   return out;
 }
 
@@ -42,7 +44,7 @@ function endpointDe(ep: DefEndpoint, base: EndpointDef<any> | undefined): Endpoi
   return out;
 }
 
-/** Una entidad del módulo: la definición serializable con los hooks, el `cfg` y los `zod`/`ops` que el núcleo aporta. */
+/** Una entidad del módulo: la definición serializable con los hooks, el `cfg` y los `zod` que el núcleo aporta. */
 function entidadDe(e: DefEntidad, base: PluginEntity | undefined): PluginEntity {
   const out: PluginEntity = {
     schema: e.schema,
@@ -92,18 +94,21 @@ export function fusionarDefinicion(base: PluginDef | null | undefined, montado: 
   return def;
 }
 
-/** Monta en la definición las ops que el servidor emitió como código; lanza si alguna no encuentra su path. */
-export function instalarOps(def: PluginDef, lista: OpInstalada[]): PluginDef {
-  for (const { ruta, ops } of lista) {
+/** Monta en la definición las acciones (y sus variantes) que el servidor emitió como código; lanza si alguna no encuentra su path. */
+export function instalarAcciones(def: PluginDef, lista: AccionInstalada[]): PluginDef {
+  for (const { ruta, accion, variant } of lista) {
     let destino: Record<string, unknown> | undefined = def;
     for (const clave of ruta) destino = destino?.[clave] as Record<string, unknown> | undefined;
     if (!destino || typeof destino !== "object") {
       throw new Error(
-        `public-controllers: la op "${Object.keys(ops).join(", ")}" no encontró su path (${ruta.join(".")})`,
+        `public-controllers: la acción "${ruta.join(".")}" no encontró su path (${ruta.join(".")})`,
       );
     }
-    const previas = destino["ops"] as PluginOps | undefined;
-    destino["ops"] = { ...previas, ...ops };
+    if (accion) destino["action"] = accion;
+    if (variant) {
+      const previas = destino["variant"] as Record<string, unknown> | undefined;
+      destino["variant"] = { ...previas, ...variant };
+    }
   }
   return def;
 }

@@ -37,18 +37,18 @@ await catalogo.call("importar", { archivo });
 ```
 
 Lo que devuelve `crear()` es lo de `createClient`: `controllers`, `call`, `request`, `token`, `setToken`, `headers()`
-y las ops como métodos. El token lo pone el front; el módulo no lleva sesión.
+y las acciones como métodos. El token lo pone el front; el módulo no lleva sesión.
 
 ## Qué NO sale
 
 Columnas `hidden`, hooks, `zod` de columnas y de paths, `cfg` del plugin (con `env:`), puertas, seed, entidades sin
 rutas publicadas y fuentes `doc`. Es público como `GET contratos`: el front lo carga antes de tener sesión.
 
-## Ops
+## Acciones
 
-Las ops viajan **como código** si se bastan solas (`this`, globales y lo que exporta el núcleo). Las de los plugins de
-DER quedan siempre (el núcleo trae su JSON de cliente). Una op del consumidor que use auxiliares de su módulo no se
-emite: queda el `call()` y el manifiesto lo dice en `ops[].emitido: false` con `falta`.
+Las acciones viajan **como código** si se bastan solas (`this`, globales y lo que exporta el núcleo). Las de los plugins de
+DER quedan siempre (el núcleo trae su JSON de cliente). Una acción del consumidor que use auxiliares de su módulo no se
+emite: queda el `call()` y el manifiesto lo dice en `modulos[].acciones[].emitido: false` con `falta`.
 
 ## Si vas a tocarlo
 
@@ -63,5 +63,5 @@ emite: queda el `call()` y el manifiesto lo dice en `ops[].emitido: false` con `
 - **Una sola función**: `generarControllersCliente(router, cfg, servicios)` (`src/02-controllers/public-controllers/generar.ts`) produce el artefacto (manifiesto canónico, núcleo, un módulo `.js` por plugin y su `.d.ts`, `contrato` = huella de lo montado, `sha256` de integridad). La usan igual el build y el runtime: **mismos bytes** (lo prueba `tests/public-controllers/artefacto.test.ts`).
 - **Build (defecto)**: `deno task controllers:build --app ./src/app.ts --salida ./public-controllers.gen.json` (`tools/controllers-build.ts`); el módulo de la app exporta `routerParaControllers()` o `router`. El artefacto va con la API (Workers/Azure: `services.artefacto: () => texto`; Deno: `cfg.artefacto: "ruta"`).
 - **Runtime** (`cfg.runtime`): `"si-falta"` (defecto) sirve el artefacto si está íntegro y su huella coincide con lo montado; si falta o no coincide, regenera, cachea por versión (memoria + `services.guardar(texto, version)` o reescribe `cfg.artefacto`). `"siempre"` genera sin mirar el artefacto; `"nunca"` exige el artefacto (500 si falta o está viejo). La cabecera `x-der-origen` dice `artefacto` o `generado`.
-- **Tipos**: cada módulo se sirve con `x-typescript-types: ./<modulo>.d.ts` (filas por entidad, `controllers`, ops emitidas, `crear(config)`): `deno check` del front tipa contra la API sin vendor.
+- **Tipos**: cada módulo se sirve con `x-typescript-types: ./<modulo>.d.ts` (filas por entidad, `controllers`, acciones emitidas, `crear(config)`): `deno check` del front tipa contra la API sin vendor.
 - **Detector**: `tools/detectar-vendor-controllers.ts --front <dir> [--contrato <manifiesto>]` falla (código 1) con `vendor/der/**`, cliente de DER vendorizado, import directo de `@Jeff-Aporta/DER` en el front o `*.schemas.ts` que redeclaran entidades del contrato.

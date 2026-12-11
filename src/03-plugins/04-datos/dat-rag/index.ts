@@ -65,9 +65,9 @@ export const ragPlugin: PluginDef = {
       security: "protected",
       zod: ZIndexarRag,
       returns: "json",
-      ops: {
+      action: {
         /** `POST rag/documento`: indexa un documento (o lo actualiza si ya hay uno con el mismo tipo y clave). */
-        indexar(this: ClientPlugin, input: { tipo: string; clave: string; titulo?: string; texto: string; iusuario?: string | null; iempresa?: string | null; iapp?: string | null}): Promise<IndexadoRag> {
+        fn: function indexar(this: ClientPlugin, input: { tipo: string; clave: string; titulo?: string; texto: string; iusuario?: string | null; iempresa?: string | null; iapp?: string | null}): Promise<IndexadoRag> {
           return this.call<IndexadoRag>("indexar", input);
         },
       },
@@ -78,9 +78,9 @@ export const ragPlugin: PluginDef = {
       security: "protected",
       zod: ZBuscarRag,
       returns: "json",
-      ops: {
+      action: {
         /** `POST rag/s/buscar`: los documentos que responden a la pregunta, con su texto. */
-        buscar(this: ClientPlugin, input: { q: string; tipos?: string[]; iusuario?: string | null; iempresa?: string | null; iapp?: string | null; limite?: number}): Promise<BusquedaRag> {
+        fn: function buscar(this: ClientPlugin, input: { q: string; tipos?: string[]; iusuario?: string | null; iempresa?: string | null; iapp?: string | null; limite?: number}): Promise<BusquedaRag> {
           return this.call<BusquedaRag>("buscar", input);
         },
       },
@@ -90,9 +90,9 @@ export const ragPlugin: PluginDef = {
       path: "@documentos#plural",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET rag/s/documentos?tipo=&iusuario=&iempresa=&iapp=`: los documentos del consumidor. */
-        listar(this: ClientPlugin, filtros?: { tipo?: string; iusuario?: string | null; iempresa?: string | null; iapp?: string | null; limite?: number}): Promise<DocumentoRag[]> {
+        fn: function listar(this: ClientPlugin, filtros?: { tipo?: string; iusuario?: string | null; iempresa?: string | null; iapp?: string | null; limite?: number}): Promise<DocumentoRag[]> {
           return this.call<DocumentoRag[]>("listar", filtros);
         },
       },
@@ -102,9 +102,9 @@ export const ragPlugin: PluginDef = {
       path: "%documento/{id}",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `DELETE rag/documento/{id}`: olvida un documento (ya no se recupera). */
-        olvidar(this: ClientPlugin, id: string): Promise<{ id: string; olvidado: boolean }> {
+        fn: function olvidar(this: ClientPlugin, id: string): Promise<{ id: string; olvidado: boolean }> {
           return this.call<{ id: string; olvidado: boolean }>("olvidar", undefined, { id });
         },
       },

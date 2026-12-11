@@ -1,5 +1,5 @@
 /**
- * El PUENTE del plugin de voz con el server: las ops del plugin armado (`configDe`, `configurar`, `sintetizar`,
+ * El PUENTE del plugin de voz con el server: las acciones del plugin armado (`configDe`, `configurar`, `sintetizar`,
  * `voces`), los handlers de sus rutas y la respuesta binaria. Aquí se habla con la base de datos, con el motor que
  * puso el consumidor y con el almacen que lo guarda.
  *

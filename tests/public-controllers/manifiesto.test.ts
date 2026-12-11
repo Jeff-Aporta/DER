@@ -47,7 +47,7 @@ Deno.test("public-controllers: el manifiesto se sirve, su forma valida con Zod y
     "GET pc/salud true",
     "POST pc_cosas/saludar true",
   ]);
-  assertEquals(prueba.ops.map((o) => `${o.nombre}:${o.emitido}:${(o.falta ?? []).join("+")}`).sort(), [
+  assertEquals(prueba.acciones.map((o) => `${o.nombre}:${o.emitido}:${(o.falta ?? []).join("+")}`).sort(), [
     "saludar:true:",
     "saludarGritando:false:auxiliarMayusculas",
   ]);

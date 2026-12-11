@@ -85,9 +85,9 @@ export const erroresPlugin: PluginDef = {
           security: false,
           zod: ZReportarInput,
           returns: "json",
-          ops: {
+          action: {
             /** `POST errores/reportar`: con sesión confiable pasa directo; sin ella exige `codigo` o la llave del día. */
-            reportarError(this: ClientPlugin, input: ReportarInput): Promise<ReporteCreado> {
+            fn: function reportarError(this: ClientPlugin, input: ReportarInput): Promise<ReporteCreado> {
               return this.call<ReporteCreado>("reportarError", input);
             },
           },
@@ -99,9 +99,9 @@ export const erroresPlugin: PluginDef = {
           pks,
           security: false,
           returns: "json",
-          ops: {
+          action: {
             /** `POST error/{id}/adjuntos`: un archivo (captura, nota de voz…); lo que pase con él lo decide el proveedor de LLM del consumidor. */
-            async adjuntarError(this: ClientPlugin, ierror: string, token: string, archivo: Blob, nombre?: string): Promise<AdjuntoResultado> {
+            fn: async function adjuntarError(this: ClientPlugin, ierror: string, token: string, archivo: Blob, nombre?: string): Promise<AdjuntoResultado> {
               const n = nombre ?? (archivo as Blob & { name?: string }).name ?? "adjunto";
               const headers = { "content-type": "application/octet-stream", "x-archivo-mime": archivo.type || "application/octet-stream", "x-archivo-nombre": encodeURIComponent(n) };
               const r = await conToken(this, `error/${ierror}/adjuntos`, token, { method: "POST", headers, body: archivo }) as AdjuntoResultado;
@@ -116,9 +116,9 @@ export const erroresPlugin: PluginDef = {
           pks,
           security: false,
           returns: "json",
-          ops: {
+          action: {
             /** `POST error/{id}/listo`: ya subió todo; el reporte entra a la cola. */
-            async errorListo(this: ClientPlugin, ierror: string, token: string): Promise<ReporteCreado> {
+            fn: async function errorListo(this: ClientPlugin, ierror: string, token: string): Promise<ReporteCreado> {
               const r = await conToken(this, `error/${ierror}/listo`, token, { method: "POST" }) as ReporteCreado;
               return r;
             },
@@ -131,9 +131,9 @@ export const erroresPlugin: PluginDef = {
           pks,
           security: false,
           returns: "json",
-          ops: {
+          action: {
             /** `GET error/{id}/seguimiento`: estado y bitácora para quien reportó. */
-            async seguimientoError(this: ClientPlugin, ierror: string, token: string): Promise<SeguimientoError> {
+            fn: async function seguimientoError(this: ClientPlugin, ierror: string, token: string): Promise<SeguimientoError> {
               const r = await conToken(this, `error/${ierror}/seguimiento`, token) as SeguimientoError;
               return r;
             },
@@ -145,11 +145,13 @@ export const erroresPlugin: PluginDef = {
           prefix: "plural",
           security,
           returns: "json",
-          ops: {
+          action: {
             /** `GET errores/cola`: lo que se puede atender ahora (filtros: `estado`, `tipo`, `categoria`, `severidad`, `asignado_a`). */
-            colaErrores(this: ClientPlugin, filtros?: FiltrosCola): Promise<ErrorReporte[]> {
+            fn: function colaErrores(this: ClientPlugin, filtros?: FiltrosCola): Promise<ErrorReporte[]> {
               return this.call<ErrorReporte[]>("colaErrores", filtros);
             },
+          },
+          variant: {
             /** `GET errores/cola?todos=1`: TODO lo que sigue abierto (no sólo lo tomable): lo usa la pila de medianoche. */
             colaErroresTodos(this: ClientPlugin): Promise<ErrorReporte[]> {
               return this.call<ErrorReporte[]>("colaErrores", undefined, { todos: "1" });
@@ -162,9 +164,9 @@ export const erroresPlugin: PluginDef = {
           prefix: "plural",
           security,
           returns: "json",
-          ops: {
+          action: {
             /** `GET errores/vigilante`: el resumen con los contadores y la lista de lo que hay que atender. */
-            vigilanteErrores(this: ClientPlugin, filtros?: FiltrosCola): Promise<{ resumen: ResumenErrores; errores: ErrorReporte[] }> {
+            fn: function vigilanteErrores(this: ClientPlugin, filtros?: FiltrosCola): Promise<{ resumen: ResumenErrores; errores: ErrorReporte[] }> {
               return this.call<{ resumen: ResumenErrores; errores: ErrorReporte[] }>("vigilanteErrores", filtros);
             },
           },
@@ -176,9 +178,9 @@ export const erroresPlugin: PluginDef = {
           pks,
           security,
           returns: "json",
-          ops: {
+          action: {
             /** `GET error/{id}/detalle`: la fila completa (HTML incluido) y sus archivos con URL. */
-            detalleError(this: ClientPlugin, ierror: string): Promise<DetalleError> {
+            fn: function detalleError(this: ClientPlugin, ierror: string): Promise<DetalleError> {
               return this.call<DetalleError>("detalleError", undefined, { ierror });
             },
           },
@@ -189,9 +191,9 @@ export const erroresPlugin: PluginDef = {
           prefix: "plural",
           security: false,
           returns: "json",
-          ops: {
+          action: {
             /** `GET errores/llave`: la llave pública del día que exigen los reportes anónimos (rota a medianoche UTC). */
-            llaveReportes(this: ClientPlugin): Promise<LlaveDelDia> {
+            fn: function llaveReportes(this: ClientPlugin): Promise<LlaveDelDia> {
               return this.call<LlaveDelDia>("llaveReportes");
             },
           },
@@ -203,9 +205,9 @@ export const erroresPlugin: PluginDef = {
           pks,
           security,
           returns: "json",
-          ops: {
+          action: {
             /** `POST error/{id}/solicitar`: pide que se solucione (solo el rol auditor); lanza el agente del consumidor. Nunca se resuelve solo. */
-            solicitarSolucion(this: ClientPlugin, ierror: string): Promise<ErrorReporte> {
+            fn: function solicitarSolucion(this: ClientPlugin, ierror: string): Promise<ErrorReporte> {
               return this.call<ErrorReporte>("solicitarSolucion", {}, { ierror });
             },
           },
@@ -218,9 +220,9 @@ export const erroresPlugin: PluginDef = {
           security,
           zod: ZAsignarInput,
           returns: "json",
-          ops: {
+          action: {
             /** `POST error/{id}/asignar`: se lo asigna a un humano o a un agente (pasa a `asignado`). */
-            asignarError(this: ClientPlugin, ierror: string, input: AsignarErrorInput): Promise<ErrorReporte> {
+            fn: function asignarError(this: ClientPlugin, ierror: string, input: AsignarErrorInput): Promise<ErrorReporte> {
               return this.call<ErrorReporte>("asignarError", input, { ierror });
             },
           },
@@ -233,9 +235,9 @@ export const erroresPlugin: PluginDef = {
           security,
           zod: ZTomarInput,
           returns: "json",
-          ops: {
+          action: {
             /** `POST error/{id}/tomar`: lo marca `asignado` a ese agente de forma atómica; si otro lo tiene responde 409. */
-            tomarError(this: ClientPlugin, ierror: string, input: TomarInput): Promise<ErrorReporte> {
+            fn: function tomarError(this: ClientPlugin, ierror: string, input: TomarInput): Promise<ErrorReporte> {
               return this.call<ErrorReporte>("tomarError", input, { ierror });
             },
           },
@@ -247,9 +249,9 @@ export const erroresPlugin: PluginDef = {
           security,
           zod: ZTomarLoteInput,
           returns: "json",
-          ops: {
+          action: {
             /** `POST errores/tomar-lote`: toma ATÓMICA un lote de errores abiertos de los tipos indicados (de cada error sólo uno gana). */
-            tomarLoteErrores(this: ClientPlugin, input: TomarLoteInput): Promise<ErrorReporte[]> {
+            fn: function tomarLoteErrores(this: ClientPlugin, input: TomarLoteInput): Promise<ErrorReporte[]> {
               return this.call<ErrorReporte[]>("tomarLoteErrores", input);
             },
           },
@@ -262,9 +264,9 @@ export const erroresPlugin: PluginDef = {
           security,
           zod: ZAvanceInput,
           returns: "json",
-          ops: {
+          action: {
             /** `POST error/{id}/avance`: agrega a la bitácora y renueva la asignación (latido del agente). */
-            avanceError(this: ClientPlugin, ierror: string, input: AvanceInput): Promise<ErrorReporte> {
+            fn: function avanceError(this: ClientPlugin, ierror: string, input: AvanceInput): Promise<ErrorReporte> {
               return this.call<ErrorReporte>("avanceError", input, { ierror });
             },
           },
@@ -277,9 +279,9 @@ export const erroresPlugin: PluginDef = {
           security,
           zod: ZAvanceInput,
           returns: "json",
-          ops: {
+          action: {
             /** `POST error/{id}/soltar`: no se pudo resolver; vuelve a `abierto` con la nota en la bitácora. */
-            soltarError(this: ClientPlugin, ierror: string, input: AvanceInput): Promise<ErrorReporte> {
+            fn: function soltarError(this: ClientPlugin, ierror: string, input: AvanceInput): Promise<ErrorReporte> {
               return this.call<ErrorReporte>("soltarError", input, { ierror });
             },
           },
@@ -292,9 +294,9 @@ export const erroresPlugin: PluginDef = {
           security,
           zod: ZAvanceInput,
           returns: "json",
-          ops: {
+          action: {
             /** `POST error/{id}/resolver`: lo resuelve (pasa a `resuelto`) y deja la nota en la bitácora. */
-            resolverError(this: ClientPlugin, ierror: string, input: AvanceInput): Promise<ErrorReporte> {
+            fn: function resolverError(this: ClientPlugin, ierror: string, input: AvanceInput): Promise<ErrorReporte> {
               return this.call<ErrorReporte>("resolverError", input, { ierror });
             },
           },
@@ -307,9 +309,9 @@ export const erroresPlugin: PluginDef = {
           security,
           zod: ZAvanceInput,
           returns: "json",
-          ops: {
+          action: {
             /** `POST error/{id}/abrir`: lo reabre (vuelve a `abierto`) con la nota en la bitácora. */
-            abrirError(this: ClientPlugin, ierror: string, input: AvanceInput): Promise<ErrorReporte> {
+            fn: function abrirError(this: ClientPlugin, ierror: string, input: AvanceInput): Promise<ErrorReporte> {
               return this.call<ErrorReporte>("abrirError", input, { ierror });
             },
           },

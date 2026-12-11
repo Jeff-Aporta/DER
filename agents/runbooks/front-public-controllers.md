@@ -60,7 +60,7 @@ const crm = crear({ baseUrl: api, token, headers: { "x-empresa": empresa } });
 ```
 
 `crear({ baseUrl, headers, fetch, token, onToken, onFail })` devuelve **lo mismo que `createClient`**: `controllers`,
-`call(path, body, keys)`, `request`, `token`, `setToken`, `headers()`, `state`, `cfg` y las ops como métodos.
+`call(path, body, keys)`, `request`, `token`, `setToken`, `headers()`, `state`, `cfg` y las acciones como métodos.
 
 - Tipado: los pines de `deno.json` son las URLs de los `.d.ts` que publica el API (`@<app>/<módulo>`).
 - Si el API tiene artefacto (Worker sin disco), el artefacto va **dentro del bundle** en base64.
@@ -100,7 +100,7 @@ deno run -A --import-map=scripts/gate/detector-import-map.json \
 0. **El detector casa literales en comentarios**: un `ajuste` en un comentario es un `schemas-duplicados` igual.
 0. **Subir el pin de DER rompe imports**: los plugins se movieron a `src/03-plugins/0N-<categoría>/` (fallo real: se
   arregla el código, no la prueba).
-0. **La huella de lo montado incluye el código de las ops**: el artefacto se construye desde el MISMO bundle que se
+0. **La huella de lo montado incluye el código de las acciones**: el artefacto se construye desde el MISMO bundle que se
   despliega; si no, los módulos cambian de hash en cada despliegue.
 0. **El Worker no tiene disco**: el artefacto viaja dentro del bundle (base64).
 0. **Guard de rutas**: sin la ruta en la lista blanca, 403 (no es un fallo del plugin).

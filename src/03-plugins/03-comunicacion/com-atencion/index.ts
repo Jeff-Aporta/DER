@@ -203,9 +203,9 @@ export const atencionPlugin: PluginDef = {
       path: "@plural/capacidades",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET atencion/s/capacidades`: la matriz canal × tipo de mensaje que permite cada canal. */
-        capacidades(this: ClientPlugin): Promise<typeof CAPACIDADES> {
+        fn: function capacidades(this: ClientPlugin): Promise<typeof CAPACIDADES> {
           return this.call<typeof CAPACIDADES>("capacidades");
         },
       },
@@ -215,9 +215,9 @@ export const atencionPlugin: PluginDef = {
       path: "@chats#plural",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET atencion/s/chats?limite=`: los chats de la empresa activa, el más reciente primero. */
-        chats(this: ClientPlugin, query?: { limite?: number }): Promise<ChatAtencion[]> {
+        fn: function chats(this: ClientPlugin, query?: { limite?: number }): Promise<ChatAtencion[]> {
           return this.call<ChatAtencion[]>("chats", limpioAtencion(query));
         },
       },
@@ -227,9 +227,9 @@ export const atencionPlugin: PluginDef = {
       path: "@mensajes#plural",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET atencion/s/mensajes?ichat=&limite=&antes=`: la conversación en orden cronológico. */
-        mensajes(this: ClientPlugin, query: { ichat: string; limite?: number; antes?: string }): Promise<MensajeAtencion[]> {
+        fn: function mensajes(this: ClientPlugin, query: { ichat: string; limite?: number; antes?: string }): Promise<MensajeAtencion[]> {
           return this.call<MensajeAtencion[]>("mensajes", limpioAtencion(query));
         },
       },
@@ -240,9 +240,9 @@ export const atencionPlugin: PluginDef = {
       security: "protected",
       zod: ZEnviarAtencion,
       returns: "json",
-      ops: {
+      action: {
         /** `POST atencion/s/enviar`: un humano envía cualquier tipo que el canal permita (en WhatsApp, fuera de las 24 h, solo plantilla). */
-        enviar(this: ClientPlugin, input: EnviarAtencionInput): Promise<MensajeAtencion> {
+        fn: function enviar(this: ClientPlugin, input: EnviarAtencionInput): Promise<MensajeAtencion> {
           return this.call<MensajeAtencion>("enviar", input);
         },
       },
@@ -252,9 +252,9 @@ export const atencionPlugin: PluginDef = {
       path: "@borradores#plural",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET atencion/s/borradores?ichat=`: lo que el bot propuso y espera decisión (modo entrenamiento). */
-        borradores(this: ClientPlugin, query?: { ichat?: string }): Promise<Borrador[]> {
+        fn: function borradores(this: ClientPlugin, query?: { ichat?: string }): Promise<Borrador[]> {
           return this.call<Borrador[]>("borradores", limpioAtencion(query));
         },
       },
@@ -265,9 +265,9 @@ export const atencionPlugin: PluginDef = {
       security: "protected",
       zod: ZResolverBorrador,
       returns: "json",
-      ops: {
+      action: {
         /** `POST atencion/s/borradores/resolver`: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`. */
-        resolver(this: ClientPlugin, input: ResolverBorradorInput): Promise<{ borrador: Borrador; mensaje: MensajeAtencion | null; entrenamiento: Entrenamiento | null }> {
+        fn: function resolver(this: ClientPlugin, input: ResolverBorradorInput): Promise<{ borrador: Borrador; mensaje: MensajeAtencion | null; entrenamiento: Entrenamiento | null }> {
           return this.call("resolver", input);
         },
       },
@@ -278,9 +278,9 @@ export const atencionPlugin: PluginDef = {
       security: "protected",
       zod: ZModo,
       returns: "json",
-      ops: {
+      action: {
         /** `POST atencion/s/modo`: `auto` o `entrenamiento` por chat o por canal (`modo: null` en un chat hereda el del canal). */
-        modo(this: ClientPlugin, input: ModoInput): Promise<{ actualizados: number }> {
+        fn: function modo(this: ClientPlugin, input: ModoInput): Promise<{ actualizados: number }> {
           return this.call<{ actualizados: number }>("modo", input);
         },
       },
@@ -290,9 +290,9 @@ export const atencionPlugin: PluginDef = {
       path: "@entrenamientos#plural",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET atencion/s/entrenamientos?limite=`: correcciones y errores reportados (para mejorar el contrato del bot). */
-        entrenamientos(this: ClientPlugin, query?: { limite?: number }): Promise<Entrenamiento[]> {
+        fn: function entrenamientos(this: ClientPlugin, query?: { limite?: number }): Promise<Entrenamiento[]> {
           return this.call<Entrenamiento[]>("entrenamientos", limpioAtencion(query));
         },
       },
@@ -302,9 +302,9 @@ export const atencionPlugin: PluginDef = {
       path: "@calificaciones#singular",
       security: "public",
       returns: "json",
-      ops: {
+      action: {
         /** `GET atencion/calificacion?ichat=&codigo=`: PÚBLICA, para el cliente final: mensajes calificables y su plazo. */
-        calificacion(this: ClientPlugin, query: { ichat: string; codigo: string }): Promise<VistaCalificacion> {
+        fn: function calificacion(this: ClientPlugin, query: { ichat: string; codigo: string }): Promise<VistaCalificacion> {
           return this.call<VistaCalificacion>("calificacion", limpioAtencion(query));
         },
       },
@@ -315,9 +315,9 @@ export const atencionPlugin: PluginDef = {
       security: "public",
       zod: ZCalificarAtencion,
       returns: "json",
-      ops: {
+      action: {
         /** `POST atencion/s/calificar`: PÚBLICA: califica un mensaje (1 a 5, motivos) dentro del plazo; una por mensaje (se reemplaza). */
-        calificar(this: ClientPlugin, input: CalificarAtencionInput): Promise<CalificacionAtencion> {
+        fn: function calificar(this: ClientPlugin, input: CalificarAtencionInput): Promise<CalificacionAtencion> {
           return this.call<CalificacionAtencion>("calificar", input);
         },
       },

@@ -51,9 +51,9 @@ export const reaccionesPlugin: PluginDef = {
           prefix: "plural",
           zod: ZReaccionar,
           returns: "json",
-          ops: {
+          action: {
             /** `POST reacciones/reaccionar`: conmuta la reacción de la sesión (si la tenía, la quita). */
-            reaccionar(this: ClientPlugin, input: ReaccionarInput): Promise<ResultadoReaccion> {
+            fn: function reaccionar(this: ClientPlugin, input: ReaccionarInput): Promise<ResultadoReaccion> {
               return this.call<ResultadoReaccion>("reaccionar", input);
             },
           },
@@ -64,9 +64,9 @@ export const reaccionesPlugin: PluginDef = {
           prefix: "plural",
           zod: ZReaccionar,
           returns: "json",
-          ops: {
+          action: {
             /** `POST reacciones/cambiar`: la reacción de la sesión sobre la entidad es exactamente la que se pide. */
-            cambiar(this: ClientPlugin, input: ReaccionarInput): Promise<ResultadoReaccion> {
+            fn: function cambiar(this: ClientPlugin, input: ReaccionarInput): Promise<ResultadoReaccion> {
               return this.call<ResultadoReaccion>("cambiar", input);
             },
           },
@@ -77,9 +77,9 @@ export const reaccionesPlugin: PluginDef = {
           prefix: "plural",
           zod: ZQuitarReaccion,
           returns: "json",
-          ops: {
+          action: {
             /** `POST reacciones/quitar`: retira la reacción de la sesión (la de un tipo o todas). */
-            quitar(this: ClientPlugin, tdespacio: string, iref: string, reaccion: string | null = null): Promise<ResultadoReaccion> {
+            fn: function quitar(this: ClientPlugin, tdespacio: string, iref: string, reaccion: string | null = null): Promise<ResultadoReaccion> {
               return this.call<ResultadoReaccion>("quitar", { tdespacio, iref, ...(reaccion ? { reaccion } : {}) });
             },
           },
@@ -89,9 +89,9 @@ export const reaccionesPlugin: PluginDef = {
           path: "resumen",
           prefix: "plural",
           returns: "json",
-          ops: {
+          action: {
             /** `GET reacciones/resumen?tdespacio=&irefs=a,b`: resumen de varias entidades (las de la sesión en `mias`). */
-            resumen(this: ClientPlugin, tdespacio: string, irefs: string[]): Promise<Record<string, ResumenReacciones>> {
+            fn: function resumen(this: ClientPlugin, tdespacio: string, irefs: string[]): Promise<Record<string, ResumenReacciones>> {
               return this.call<Record<string, ResumenReacciones>>("resumen", { tdespacio, irefs: irefs.join(",") });
             },
           },
@@ -101,9 +101,9 @@ export const reaccionesPlugin: PluginDef = {
           path: "votantes",
           prefix: "plural",
           returns: "json",
-          ops: {
+          action: {
             /** `GET reacciones/votantes?tdespacio=&iref=&reaccion=&page=&pageSize=`: quién reaccionó (no anónimo). */
-            votantes(this: ClientPlugin, tdespacio: string, iref: string, reaccion: string | null = null, page = 1, pageSize = 20): Promise<PaginaVotantes> {
+            fn: function votantes(this: ClientPlugin, tdespacio: string, iref: string, reaccion: string | null = null, page = 1, pageSize = 20): Promise<PaginaVotantes> {
               return this.call<PaginaVotantes>("votantes", { tdespacio, iref, ...(reaccion ? { reaccion } : {}), page, pageSize });
             },
           },
@@ -113,9 +113,9 @@ export const reaccionesPlugin: PluginDef = {
           path: "catalogo",
           prefix: "plural",
           returns: "json",
-          ops: {
+          action: {
             /** `GET reacciones/catalogo?iapp=`: los tipos de reacción de la app y cuántas admite cada persona. */
-            catalogo(this: ClientPlugin, iapp: string | null = null): Promise<CatalogoVisto> {
+            fn: function catalogo(this: ClientPlugin, iapp: string | null = null): Promise<CatalogoVisto> {
               return this.call<CatalogoVisto>("catalogo", iapp ? { iapp } : undefined);
             },
           },

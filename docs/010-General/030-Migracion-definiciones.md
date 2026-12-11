@@ -208,7 +208,7 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 >   **SHA a pinear**: el del commit de DER que traiga este cambio (40 hex, **nunca** `@main`); este trabajo está
 >   **sin commitear**, así que su SHA aún no existe: se escribe cuando el orquestador lo commitee
 >   (`git rev-parse HEAD` en la raíz de DER) y luego se suben los pines de los consumidores y se rehace el lock.
->   Pendiente (no tocado aquí): A5/A6 (paths sin verbos y sub-lenguaje `@singular`/`@plural`), A7 (ops de cliente
+>   Pendiente (no tocado aquí): A5/A6 (paths sin verbos y sub-lenguaje `@singular`/`@plural`), A7 (acciones de cliente
 >   generadas) y A8 (el seed sincroniza el esquema) — cambian contratos HTTP que aquí no se pueden probar.
 
 

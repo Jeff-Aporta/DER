@@ -153,9 +153,9 @@ export const tksPlugin: PluginDef = {
       path: "@plural/mis",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET tks/s/mis`: los tks que la sesion puede ver (creador, asignados por usuario, rol o grupo). */
-        mis(this: ClientPlugin, filtros?: ListaFiltros): Promise<PaginaTks> {
+        fn: function mis(this: ClientPlugin, filtros?: ListaFiltros): Promise<PaginaTks> {
           return this.call<PaginaTks>("mis", limpiarFiltros(filtros));
         },
       },
@@ -165,9 +165,9 @@ export const tksPlugin: PluginDef = {
       path: "@plural/catalogo",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET tks/s/catalogo`: los tipos de la empresa con sus estados y sus campos (lo declarativo). */
-        catalogo(this: ClientPlugin): Promise<TipoTkFila[]> {
+        fn: function catalogo(this: ClientPlugin): Promise<TipoTkFila[]> {
           return this.call<TipoTkFila[]>("catalogo");
         },
       },
@@ -178,9 +178,9 @@ export const tksPlugin: PluginDef = {
       security: "protected",
       zod: ZTipoCatalogoTk,
       returns: "json",
-      ops: {
+      action: {
         /** `PUT tks/s/catalogo/{tipo}`: define o cambia un tipo de la empresa sin tocar codigo. */
-        tipo(this: ClientPlugin, tipo: string, input: TipoTkInput): Promise<TipoTkFila> {
+        fn: function tipo(this: ClientPlugin, tipo: string, input: TipoTkInput): Promise<TipoTkFila> {
           return this.call<TipoTkFila>("tipo", input, { tipo });
         },
       },
@@ -190,9 +190,9 @@ export const tksPlugin: PluginDef = {
       path: "@flujos#plural",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET tks/s/flujos`: los flujos de la empresa con sus pasos (la maquina de estados que declaro la app). */
-        flujos(this: ClientPlugin): Promise<FlujoFila[]> {
+        fn: function flujos(this: ClientPlugin): Promise<FlujoFila[]> {
           return this.call<FlujoFila[]>("flujos");
         },
       },
@@ -203,9 +203,9 @@ export const tksPlugin: PluginDef = {
       security: "protected",
       zod: ZFlujoCatalogoTk,
       returns: "json",
-      ops: {
+      action: {
         /** `PUT tks/s/flujos/{flujo}`: define o cambia un flujo (los pasos, en orden) sin tocar codigo. */
-        flujo(this: ClientPlugin, flujo: string, input: FlujoInput): Promise<FlujoFila> {
+        fn: function flujo(this: ClientPlugin, flujo: string, input: FlujoInput): Promise<FlujoFila> {
           return this.call<FlujoFila>("flujo", input, { flujo });
         },
       },
@@ -216,9 +216,9 @@ export const tksPlugin: PluginDef = {
       security: "protected",
       zod: ZTransicion,
       returns: "json",
-      ops: {
+      action: {
         /** `POST tks/{id}/transicion`: avanza el tiquete al paso siguiente de su flujo (la transicion la valida el flujo). */
-        transicion(this: ClientPlugin, id: string, input: TransicionInput): Promise<Tk> {
+        fn: function transicion(this: ClientPlugin, id: string, input: TransicionInput): Promise<Tk> {
           return this.call<Tk>("transicion", input, { id });
         },
       },
@@ -228,9 +228,9 @@ export const tksPlugin: PluginDef = {
       path: "@plural/vencidos",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET tks/s/vencidos`: los tiquetes que han pasado el SLA de su paso. */
-        vencidos(this: ClientPlugin): Promise<VencidoTk[]> {
+        fn: function vencidos(this: ClientPlugin): Promise<VencidoTk[]> {
           return this.call<VencidoTk[]>("vencidos");
         },
       },
@@ -240,9 +240,9 @@ export const tksPlugin: PluginDef = {
       path: "%tk/historial",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET tks/{id}/historial`: los eventos del tk (alta asignacion, estado comentario, baja), en orden de llegada. */
-        historial(this: ClientPlugin, id: string): Promise<{ tk: Tk; eventos: EventoTk[] }> {
+        fn: function historial(this: ClientPlugin, id: string): Promise<{ tk: Tk; eventos: EventoTk[] }> {
           return this.call<{ tk: Tk; eventos: EventoTk[] }>("historial", undefined, { id });
         },
       },
@@ -253,9 +253,9 @@ export const tksPlugin: PluginDef = {
       security: "protected",
       zod: ZAsignar,
       returns: "json",
-      ops: {
+      action: {
         /** `POST tks/{id}/asignacion`: le pone responsable y lo pasa a `ASIGNADO` si estaba en `POR_HACER`. */
-        asignacion(this: ClientPlugin, id: string, input: { iusuarioAsignado: string; nota?: string | null}): Promise<Tk> {
+        fn: function asignacion(this: ClientPlugin, id: string, input: { iusuarioAsignado: string; nota?: string | null}): Promise<Tk> {
           return this.call<Tk>("asignacion", input, { id });
         },
       },
@@ -265,9 +265,9 @@ export const tksPlugin: PluginDef = {
       path: "%tk/adopcion",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `POST tks/{id}/adopcion`: el usuario de la sesion toma el tk (sin responsable o ya suyo). */
-        adopcion(this: ClientPlugin, id: string): Promise<Tk> {
+        fn: function adopcion(this: ClientPlugin, id: string): Promise<Tk> {
           return this.call<Tk>("adopcion", undefined, { id });
         },
       },
@@ -278,9 +278,9 @@ export const tksPlugin: PluginDef = {
       security: "protected",
       zod: ZEstado,
       returns: "json",
-      ops: {
+      action: {
         /** `POST tks/{id}/estado`: mueve el tk por la maquina de estados y deja el comentario en el historial. */
-        estado(this: ClientPlugin, id: string, input: EstadoInput): Promise<Tk> {
+        fn: function estado(this: ClientPlugin, id: string, input: EstadoInput): Promise<Tk> {
           return this.call<Tk>("estado", input, { id });
         },
       },
@@ -291,9 +291,9 @@ export const tksPlugin: PluginDef = {
       security: "protected",
       zod: ZComentar,
       returns: "json",
-      ops: {
+      action: {
         /** `POST tks/{id}/comentario`: agrega un comentario al historial. */
-        comentario(this: ClientPlugin, id: string, input: ComentarInput): Promise<{ evento: EventoTk }> {
+        fn: function comentario(this: ClientPlugin, id: string, input: ComentarInput): Promise<{ evento: EventoTk }> {
           return this.call<{ evento: EventoTk }>("comentario", input, { id });
         },
       },
@@ -303,9 +303,9 @@ export const tksPlugin: PluginDef = {
       path: "@plural/chat",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** `GET tks/s/chat?ichat=`: los tks de esa conversacion, el mas reciente primero. */
-        chat(this: ClientPlugin, ichat: string): Promise<ChatTks> {
+        fn: function chat(this: ClientPlugin, ichat: string): Promise<ChatTks> {
           return this.call<ChatTks>("chat", { ichat });
         },
       },
@@ -316,9 +316,9 @@ export const tksPlugin: PluginDef = {
       security: "protected",
       zod: ZClasificar,
       returns: "json",
-      ops: {
+      action: {
         /** `POST tks/s/clasificar`: decide TIQUETE vs ERROR del sistema y crea lo que corresponda (el bot la llama). */
-        clasificar(this: ClientPlugin, input: ClasificarInput): Promise<Clasificacion> {
+        fn: function clasificar(this: ClientPlugin, input: ClasificarInput): Promise<Clasificacion> {
           return this.call<Clasificacion>("clasificar", input);
         },
       },

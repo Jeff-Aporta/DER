@@ -120,9 +120,10 @@ export const permisosPlugin: PluginDef = {
       path: "@plural/mios",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** GET permisos/s/mios: el rol de la sesion y el mapa COMPLETO accion -> permitido (para el front). */
-        misPermisos(this: ClientPlugin): Promise<MisPermisos> { return this.call<MisPermisos>("mios"); }
+        fn: function misPermisos(this: ClientPlugin): Promise<MisPermisos> { return this.call<MisPermisos>("mios"); },
+        nombre: "misPermisos",
       },
     },
     puede: {
@@ -130,9 +131,9 @@ export const permisosPlugin: PluginDef = {
       path: "@plural/puede",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** GET permisos/s/puede?clave=usuarios.rol: decision para la sesion en la empresa activa. */
-        puede(this: ClientPlugin, clave: string): Promise<{ permitido: boolean }> {
+        fn: function puede(this: ClientPlugin, clave: string): Promise<{ permitido: boolean }> {
           // el GET manda el cuerpo como query: `GET permisos/s/puede?clave=usuarios.rol`
           return this.call<{ permitido: boolean }>("puede", { clave });
         },
@@ -143,9 +144,9 @@ export const permisosPlugin: PluginDef = {
       path: "@roles#plural",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** GET permisos/s/roles: catalogo de roles (globales + los de la empresa activa). */
-        roles(this: ClientPlugin): Promise<RolResumen[]> { return this.call<RolResumen[]>("roles"); }
+        fn: function roles(this: ClientPlugin): Promise<RolResumen[]> { return this.call<RolResumen[]>("roles"); }
       },
     },
     crearRol: {
@@ -154,9 +155,9 @@ export const permisosPlugin: PluginDef = {
       security: "protected",
       zod: ZCrearRol,
       returns: "json",
-      ops: {
+      action: {
         /** POST permisos/s/roles: crea un rol nuevo (de la empresa activa o global) y opcionalmente su matriz. */
-        crearRol(this: ClientPlugin, input: CrearRolInput): Promise<RolResumen> { return this.call<RolResumen>("crearRol", input); }
+        fn: function crearRol(this: ClientPlugin, input: CrearRolInput): Promise<RolResumen> { return this.call<RolResumen>("crearRol", input); }
       },
     },
     editarRol: {
@@ -165,9 +166,9 @@ export const permisosPlugin: PluginDef = {
       security: "protected",
       zod: ZEditarRol,
       returns: "json",
-      ops: {
+      action: {
         /** PUT permisos/s/roles/{irol}: nombre, descripcion, etiqueta, nivel o baja del rol. */
-        editarRol(this: ClientPlugin, irol: string, input: EditarRolInput): Promise<RolResumen> {
+        fn: function editarRol(this: ClientPlugin, irol: string, input: EditarRolInput): Promise<RolResumen> {
           return this.call<RolResumen>("editarRol", input, { irol });
         },
       },
@@ -177,9 +178,9 @@ export const permisosPlugin: PluginDef = {
       path: "$editarRol",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** DELETE permisos/s/roles/{irol}: borra un rol de empresa (los de sistema no se borran). */
-        borrarRol(this: ClientPlugin, irol: string): Promise<{ borrado: boolean }> {
+        fn: function borrarRol(this: ClientPlugin, irol: string): Promise<{ borrado: boolean }> {
           return this.call<{ borrado: boolean }>("borrarRol", undefined, { irol });
         },
       },
@@ -189,9 +190,9 @@ export const permisosPlugin: PluginDef = {
       path: "%rol/matriz",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** GET permisos/s/roles/{irol}/matriz: la matriz del rol contra TODO el catalogo. */
-        matriz(this: ClientPlugin, irol: string): Promise<MatrizRol> {
+        fn: function matriz(this: ClientPlugin, irol: string): Promise<MatrizRol> {
           return this.call<MatrizRol>("matriz", undefined, { irol });
         },
       },
@@ -202,9 +203,9 @@ export const permisosPlugin: PluginDef = {
       security: "protected",
       zod: ZPonerMatriz,
       returns: "json",
-      ops: {
+      action: {
         /** PUT permisos/s/roles/{irol}/matriz: cambia celdas de la matriz (y devuelve la matriz final). */
-        ponerMatriz(this: ClientPlugin, irol: string, input: PonerMatrizInput): Promise<MatrizRol> {
+        fn: function ponerMatriz(this: ClientPlugin, irol: string, input: PonerMatrizInput): Promise<MatrizRol> {
           return this.call<MatrizRol>("ponerMatriz", input, { irol });
         },
       },
@@ -214,9 +215,9 @@ export const permisosPlugin: PluginDef = {
       path: "@acciones#plural",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** GET permisos/s/acciones: el catalogo completo de acciones del sistema. */
-        acciones(this: ClientPlugin): Promise<AccionFila[]> { return this.call<AccionFila[]>("acciones"); }
+        fn: function acciones(this: ClientPlugin): Promise<AccionFila[]> { return this.call<AccionFila[]>("acciones"); }
       },
     },
     crearAccion: {
@@ -225,9 +226,9 @@ export const permisosPlugin: PluginDef = {
       security: "protected",
       zod: ZAccionInput,
       returns: "json",
-      ops: {
+      action: {
         /** PUT permisos/s/acciones: alta/edicion de una accion del catalogo (sin desplegar). */
-        crearAccion(this: ClientPlugin, input: AccionInput): Promise<AccionFila> { return this.call<AccionFila>("crearAccion", input); }
+        fn: function crearAccion(this: ClientPlugin, input: AccionInput): Promise<AccionFila> { return this.call<AccionFila>("crearAccion", input); }
       },
     },
     rolesUsuario: {
@@ -235,9 +236,9 @@ export const permisosPlugin: PluginDef = {
       path: "@plural/usuarios/{iusuario}/roles",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** GET permisos/s/usuarios/{iusuario}/roles: roles asignados al usuario en la empresa activa. */
-        rolesUsuario(this: ClientPlugin, iusuario: string): Promise<UsuarioRolFila[]> {
+        fn: function rolesUsuario(this: ClientPlugin, iusuario: string): Promise<UsuarioRolFila[]> {
           return this.call<UsuarioRolFila[]>("rolesUsuario", undefined, { iusuario });
         },
       },
@@ -248,9 +249,9 @@ export const permisosPlugin: PluginDef = {
       security: "protected",
       zod: ZAsignarRoles,
       returns: "json",
-      ops: {
+      action: {
         /** PUT permisos/s/usuarios/{iusuario}/roles: reemplaza los roles del usuario en la empresa activa. */
-        asignarRoles(this: ClientPlugin, iusuario: string, input: AsignarRolesInput): Promise<{ roles: string[] }> {
+        fn: function asignarRoles(this: ClientPlugin, iusuario: string, input: AsignarRolesInput): Promise<{ roles: string[] }> {
           return this.call<{ roles: string[] }>("asignarRoles", input, { iusuario });
         },
       },

@@ -6,7 +6,7 @@
  *   `GET public-controllers/core.<hash>.js` (el núcleo cliente de DER + zod: UNA sola copia, un solo `registry`) y
  *   `GET public-controllers/<modulo>.<hash>.js` (un módulo ESM por plugin y por las entidades del consumidor).
  * - El CLIENTE importa un módulo por su URL y llama `crear({ baseUrl, headers, fetch, token, onToken, onFail })`: lo
- *   que devuelve es exactamente lo que devuelve `createClient` con el JSON del plugin (controllers, `call`, token y ops).
+ *   que devuelve es exactamente lo que devuelve `createClient` con el JSON del plugin (controllers, `call`, token y acciones).
  *
  * ```ts
  * const publico = createServer(publicControllersServer, { db, cfg: {} });
@@ -33,9 +33,9 @@ export const publicControllersPlugin: PluginDef = {
       path: "public-controllers",
       security: "public",
       returns: "json",
-      ops: {
+      action: {
         /** `GET public-controllers`: el manifiesto (el contrato del servidor, el núcleo y los módulos de cliente). */
-        manifiesto(this: ClientPlugin): Promise<PublicControllers> {
+        fn: function manifiesto(this: ClientPlugin): Promise<PublicControllers> {
           return this.call<PublicControllers>("manifiesto");
         },
       },
@@ -45,12 +45,15 @@ export const publicControllersPlugin: PluginDef = {
       path: "public-controllers/{*ruta}",
       security: "public",
       returns: "void",
-      ops: {
+      action: {
         /** La URL de un archivo del endpoint a partir de su nombre en el manifiesto (`core.<hash>.js`, `<modulo>.<hash>.js`). */
-        url(this: ClientPlugin, archivo: string): string {
+        fn: function url(this: ClientPlugin, archivo: string): string {
           const base = String(this.config?.baseUrl ?? "").replace(/\/+$/, "");
           return `${base}/public-controllers/${archivo.split("/").map(encodeURIComponent).join("/")}`;
         },
+        nombre: "url",
+      },
+      variant: {
         /** Importa un módulo del endpoint por su archivo (`await publico.importar("demo.<hash>.js")`). */
         importar(this: ClientPlugin, archivo: string): Promise<unknown> {
           return import(this["url"](archivo));

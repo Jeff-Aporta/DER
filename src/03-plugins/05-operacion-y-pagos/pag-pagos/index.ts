@@ -103,9 +103,9 @@ export const pagosPlugin: PluginDef = {
       security: "protected",
       zod: ZIntentoInput,
       returns: "json",
-      ops: {
+      action: {
         /** `POST pagos/intento`: crea el intento de pago de la app (la app sale de la cabecera `x-app` o de la sesion). */
-        crearIntento(this: ClientPlugin, input: IntentoInput): Promise<IntentoPago> {
+        fn: function crearIntento(this: ClientPlugin, input: IntentoInput): Promise<IntentoPago> {
           return this.call<IntentoPago>("crearIntento", input);
         },
       },
@@ -115,9 +115,9 @@ export const pagosPlugin: PluginDef = {
       path: "%intento",
       security: "public",
       returns: "json",
-      ops: {
+      action: {
         /** `GET pagos/intento/{referencia}`: el pago del cliente con su token (estado, instrucciones e historial). */
-        consultaIntento(this: ClientPlugin, referencia: string): Promise<DetalleIntento> {
+        fn: function consultaIntento(this: ClientPlugin, referencia: string): Promise<DetalleIntento> {
           return this.call<DetalleIntento>("consultaIntento", undefined, { referencia });
         },
       },
@@ -127,9 +127,9 @@ export const pagosPlugin: PluginDef = {
       path: "%intento/historial",
       security: "public",
       returns: "json",
-      ops: {
+      action: {
         /** `GET pagos/intento/{referencia}/historial`: la bitacora de estados del pago (la misma que devuelve el detalle). */
-        historialIntento(this: ClientPlugin, referencia: string): Promise<EventoVista[]> {
+        fn: function historialIntento(this: ClientPlugin, referencia: string): Promise<EventoVista[]> {
           return this.call<EventoVista[]>("historialIntento", undefined, { referencia });
         },
       },
@@ -139,9 +139,9 @@ export const pagosPlugin: PluginDef = {
       path: "%intento/comprobante",
       security: "public",
       returns: "json",
-      ops: {
+      action: {
         /** `GET pagos/intento/{referencia}/comprobante`: el comprobante de pago (numero, fecha, empresa, cliente, conceptos, subtotal, comision, total, estado, referencia y el texto). */
-        comprobanteIntento(this: ClientPlugin, referencia: string): Promise<ComprobantePago> {
+        fn: function comprobanteIntento(this: ClientPlugin, referencia: string): Promise<ComprobantePago> {
           return this.call<ComprobantePago>("comprobanteIntento", undefined, { referencia });
         },
       },
@@ -152,9 +152,9 @@ export const pagosPlugin: PluginDef = {
       security: "public",
       zod: ZComprobanteInput,
       returns: "json",
-      ops: {
+      action: {
         /** `POST pagos/s/comprobante`: el cliente sube el comprobante de su transferencia (pasa a `en_verificacion`). */
-        subirComprobante(this: ClientPlugin, input: ComprobanteInput): Promise<IntentoPago> {
+        fn: function subirComprobante(this: ClientPlugin, input: ComprobanteInput): Promise<IntentoPago> {
           return this.call<IntentoPago>("subirComprobante", input);
         },
       },
@@ -165,9 +165,9 @@ export const pagosPlugin: PluginDef = {
       security: { action: "pagos.verificar" },
       zod: ZVerificarInput,
       returns: "json",
-      ops: {
+      action: {
         /** `POST pagos/s/verificar`: un admin (permiso `pagos.verificar`) aprueba o rechaza el comprobante recibido. */
-        verificarPago(this: ClientPlugin, input: VerificarInput): Promise<IntentoPago> {
+        fn: function verificarPago(this: ClientPlugin, input: VerificarInput): Promise<IntentoPago> {
           return this.call<IntentoPago>("verificarPago", input);
         },
       },
@@ -177,9 +177,9 @@ export const pagosPlugin: PluginDef = {
       path: "@plural/webhook/{proveedor}",
       security: "public",
       returns: "json",
-      ops: {
+      action: {
         /** `POST pagos/s/webhook/{proveedor}`: el aviso del proveedor (solo con la firma valida de su llave). */
-        webhookPago(this: ClientPlugin, proveedor: string, cuerpo: unknown): Promise<RespuestaWebhook> {
+        fn: function webhookPago(this: ClientPlugin, proveedor: string, cuerpo: unknown): Promise<RespuestaWebhook> {
           return this.call<RespuestaWebhook>("webhookPago", cuerpo, { proveedor });
         },
       },
@@ -189,9 +189,9 @@ export const pagosPlugin: PluginDef = {
       path: "@plural",
       security: { action: "pagos.ver" },
       returns: "json",
-      ops: {
+      action: {
         /** `GET pagos?estado=&metodo=&proveedor=&itiquete=&page=&pageSize=`: la pagina de pagos de la app. */
-        listarPagos(this: ClientPlugin, filtros?: Record<string, string | number | undefined>): Promise<PaginaPagos> {
+        fn: function listarPagos(this: ClientPlugin, filtros?: Record<string, string | number | undefined>): Promise<PaginaPagos> {
           return this.call<PaginaPagos>("listarPagos", consultaLimpia(filtros));
         },
       },
@@ -202,9 +202,9 @@ export const pagosPlugin: PluginDef = {
       security: "protected",
       zod: ZSimularInput,
       returns: "json",
-      ops: {
+      action: {
         /** `POST pagos/s/simular/{ipago}`: endpoint de pruebas: fuerza el resultado del proveedor simulado. */
-        simularPago(this: ClientPlugin, ipago: string, input: SimularInput): Promise<IntentoPago> {
+        fn: function simularPago(this: ClientPlugin, ipago: string, input: SimularInput): Promise<IntentoPago> {
           return this.call<IntentoPago>("simularPago", input, { ipago });
         },
       },

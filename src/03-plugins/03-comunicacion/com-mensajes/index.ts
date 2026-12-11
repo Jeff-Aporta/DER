@@ -57,9 +57,9 @@ export const mensajesPlugin: PluginDef = {
           prefix: "plural",
           zod: ZPublicarMensaje,
           returns: "json",
-          ops: {
+          action: {
             /** `POST mensajes/publicar`: publica un mensaje; el servidor calcula el índice siguiente del hilo. `iusuario` (el autor) y `fhcre` (la fecha de la versión) son opcionales: si no, la fecha es la de ahora y el autor, el de la sesión. */
-            publicar(this: ClientPlugin, input: PublicarMensajeInput): Promise<Mensaje> {
+            fn: function publicar(this: ClientPlugin, input: PublicarMensajeInput): Promise<Mensaje> {
               return this.call<Mensaje>("publicar", input);
             },
           },
@@ -71,9 +71,9 @@ export const mensajesPlugin: PluginDef = {
           pks,
           zod: ZEditarMensaje,
           returns: "json",
-          ops: {
+          action: {
             /** `PUT mensaje/{tdespacio}/{iref}/{imensaje}/editar`: agrega una versión; lo anterior se conserva. `fhcre` fija la fecha de esa versión (si no, la de ahora). */
-            editar(this: ClientPlugin, tdespacio: string, iref: string, imensaje: string, input: EditarMensajeInput): Promise<Mensaje> {
+            fn: function editar(this: ClientPlugin, tdespacio: string, iref: string, imensaje: string, input: EditarMensajeInput): Promise<Mensaje> {
               return this.call<Mensaje>("editar", input, { tdespacio, iref, imensaje });
             },
           },
@@ -83,9 +83,9 @@ export const mensajesPlugin: PluginDef = {
           path: "raices",
           prefix: "plural",
           returns: "json",
-          ops: {
+          action: {
             /** `GET mensajes/raices?tdespacio=&iref=&page=&pageSize=`: primer nivel paginado, con su conteo de respuestas. */
-            raices(this: ClientPlugin, tdespacio: string, iref: string, page = 1, pageSize = 10): Promise<PaginaMensajes> {
+            fn: function raices(this: ClientPlugin, tdespacio: string, iref: string, page = 1, pageSize = 10): Promise<PaginaMensajes> {
               return this.call<PaginaMensajes>("raices", { tdespacio, iref, page, pageSize });
             },
           },
@@ -95,9 +95,9 @@ export const mensajesPlugin: PluginDef = {
           path: "respuestas",
           prefix: "plural",
           returns: "json",
-          ops: {
+          action: {
             /** `GET mensajes/respuestas?tdespacio=&iref=&padre=&page=&pageSize=`: respuestas directas de un mensaje. */
-            respuestas(this: ClientPlugin, tdespacio: string, iref: string, padre: string, page = 1, pageSize = 10): Promise<PaginaMensajes> {
+            fn: function respuestas(this: ClientPlugin, tdespacio: string, iref: string, padre: string, page = 1, pageSize = 10): Promise<PaginaMensajes> {
               return this.call<PaginaMensajes>("respuestas", { tdespacio, iref, padre, page, pageSize });
             },
           },
@@ -107,9 +107,9 @@ export const mensajesPlugin: PluginDef = {
           path: "hilo",
           prefix: "plural",
           returns: "json",
-          ops: {
+          action: {
             /** `GET mensajes/hilo?tdespacio=&iref=`: el hilo completo en árbol (primer nivel y respuestas). */
-            hilo(this: ClientPlugin, tdespacio: string, iref: string): Promise<MensajeNodo[]> {
+            fn: function hilo(this: ClientPlugin, tdespacio: string, iref: string): Promise<MensajeNodo[]> {
               return this.call<MensajeNodo[]>("hilo", { tdespacio, iref });
             },
           },
@@ -143,9 +143,9 @@ export const mensajesPlugin: PluginDef = {
           path: "registrar",
           prefix: "plural",
           returns: "json",
-          ops: {
+          action: {
             /** `POST adjuntos/registrar`: ficha de un adjunto ya subido al almacén (R2); devuelve el id. */
-            registrarAdjunto(this: ClientPlugin, adjunto: { nombre: string; mime?: string | null; bytes?: number | null; clave?: string | null; url?: string | null}): Promise<Adjunto> {
+            fn: function registrarAdjunto(this: ClientPlugin, adjunto: { nombre: string; mime?: string | null; bytes?: number | null; clave?: string | null; url?: string | null}): Promise<Adjunto> {
               return this.call<Adjunto>("registrarAdjunto", adjunto);
             },
           },

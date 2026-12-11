@@ -46,7 +46,7 @@ const router = createRouter(ctrls, { basePath: "/api", plugins: [auth, permisos]
 await router.seed();                   // tablas de todos (incl. plugins) + seed de cada plugin
 ```
 
-`createServer(json, { db, cfg, env })` valida `cfg` con el Zod del plugin (`.strict()`), resuelve `"env:NOMBRE"` (de `env` o del proceso; en Workers, el `env` del fetch) y devuelve el plugin armado: `controllers.<clave>` (un `ServerController` por entidad del JSON), `list`, `routes` (irregulares ya resueltas), `security` (puertas enlazadas), `seed()`, `state` y las `ops` como métodos (`auth.login(...)`, `auth.verify(token)`, `permisos.puede(usuario, empresa, accion)`, `permisos.exigir(...)`).
+`createServer(json, { db, cfg, env })` valida `cfg` con el Zod del plugin (`.strict()`), resuelve `"env:NOMBRE"` (de `env` o del proceso; en Workers, el `env` del fetch) y devuelve el plugin armado: `controllers.<clave>` (un `ServerController` por entidad del JSON), `list`, `routes` (irregulares ya resueltas), `security` (puertas enlazadas), `seed()`, `state` y las operaciones como métodos (`auth.login(...)`, `auth.verify(token)`, `permisos.puede(usuario, empresa, accion)`, `permisos.exigir(...)`).
 
 ## Qué protege cada registro (por endpoint)
 
@@ -66,7 +66,7 @@ Orden en cada request: `extract` → (ruta protegida) `protected` → (con `perm
 
 Las acciones de sesión son **paths de la entidad `usuarios`**: las que aún no conocen al usuario cuelgan del plural (`usuarios/…`); las del usuario de la sesión cuelgan del singular **sin pks** (`usuario/…`: el usuario es el del token). Solo el JWKS es un path irregular del plugin (ruta estándar).
 
-| Path (op) | Ruta | Seguridad | Qué hace |
+| Path (acción) | Ruta | Seguridad | Qué hace |
 |---|---|---|---|
 | `login` | `POST usuarios/login` `{ usuario, password }` | pública | `{ token, tipo: "Bearer", expira, usuario }` · 401 «Usuario o contraseña inválidos» · 429 bloqueado |
 | `renovar` | `POST usuario/renovar` | sesión | con un token vigente emite otro de la MISMA sesión con la vigencia completa (48 h por defecto, `expiresIn`); vencido o revocado 401; `renovable: false` 403 |
@@ -144,8 +144,11 @@ createServer(permisosServer, { db, cfg: { accionesExtra: [{ clave: "auditoria.ve
 - **El client y el server hablan el mismo idioma:** el server no es otro JSON, es el transversal con un push encima. Lo que el JSON define de la entidad (`EntityDef`) va a la entidad; lo demás (`hidden`, `actions`, `expose`, `sse`, `handler`/`sse` de endpoints y paths…) a la config del `ServerController`.
 - **`exposed` y `administrable` explícitos por entidad:** `exposed: false` no publica ninguna ruta de la entidad; `administrable: false` publica solo lecturas (list, get, query, doc, getCfg): así el consumidor decide qué entidades del plugin se administran por CRUD (y el DER de permisos puede dar permisos sobre ellas).
 - **Pojos indirectos:** `plugin.controllers.usuarios.pojo({ iusuario: "ana" })` o `registry.pojo("usuarios", ...)`; el plugin nunca exporta clases.
-- **Paths irregulares** (`IrregularPath`: `{ method, path, prefix?, pks?, security?, zod?, returns?, ops? }`): dentro de una entidad (`paths`) cuelgan de su `plural` (default) o `singular`, y con `pks` llevan las pks (`usuario/{iusuario}/sufijo`, el handler las recibe en `input.pks`); a nivel de plugin (`irregularPaths`) no pertenecen a ninguna entidad. El client los llama con `plugin.call("path", body?, pks?)` (valida `zod` antes del fetch); el server les pone `handler(input, ctx)` / `sse(input, send, ctx)` con `this` = el plugin armado.
-- **`ops` de cada path:** funciones con `this` = el plugin armado (`ClientPlugin` o `ServerPlugin`) que quedan como métodos (`auth.login()`); las del `index.ts` son de cliente, las del `server.ts` de server, y el server puede sobreescribir las del cliente.
+- **Paths irregulares** (`IrregularPath`: `{ method, path, prefix?, pks?, security?, zod?, returns?, action?, variant?, cfgVariants? }`): dentro de una entidad (`paths`) cuelgan de su `plural` (default) o `singular`, y con `pks` llevan las pks (`usuario/{iusuario}/sufijo`, el handler las recibe en `input.pks`); a nivel de plugin (`irregularPaths`) no pertenecen a ninguna entidad. El client los llama con `plugin.call("path", body?, pks?)` (valida `zod` antes del fetch); el server les pone `handler(input, ctx)` / `sse(input, send, ctx)` con `this` = el plugin armado.
+- **Las operaciones de cada path:** la acción PRINCIPAL (`action: { fn, nombre? }`) y, si la misma url tiene otras formas, las variantes (`variant: { nombre: fn }`) con sus ajustes (`cfgVariants: { nombre: { zod?, returns? } }`). La `fn` (y las de las variantes) son funciones con `this` = el plugin armado (`ClientPlugin` o `ServerPlugin`) que quedan como métodos (`auth.login()`); las del `index.ts` son de cliente, las del `server.ts` de server, y el server puede sobreescribir las del cliente.
+- **El nombre público de la acción** es, por defecto, la clave de la ruta (`action: { fn }` en `crear` → `plugin.crear`); si la operación conserva otro nombre histórico se declara (`action: { fn, nombre: "misPermisos" }` → `plugin.misPermisos`): el nombre público NUNCA cambia.
+- **`cfgVariants` es PARALELO a `variant`** (las mismas claves): lo que no aparece se hereda de la acción principal (el zod de la ruta y su `returns`); sólo se puede sobrescribir el zod de entrada y el `returns` (path, método y seguridad son de la url: si cambian, es otra ruta). Una clave de `cfgVariants` que no exista en `variant` no compila y el Zod la rechaza en runtime.
+- **Las operaciones del server que NO cuelgan de una url** se declaran en `ServerPluginDef.enProceso` (un objeto `{ nombre: fn }`) y quedan como métodos del plugin (p. ej. `asignarGlobal` de id-roles, `verify` de id-identity).
 - Un guardián vigila la estructura y que ninguna entrada de cliente alcance nada del servidor (ni por `import type`).
 
 ### Clientes
@@ -174,7 +177,7 @@ export const auditoria: PluginDef = {
     registros: {
       singular: "auditoria/registro", plural: "auditoria/registros", schema: {...}, security: true,
       exposed, administrable: false,                                     // solo lectura por CRUD
-      paths: { resumen: { method: "GET", path: "resumen", security: "protected", ops: { resumen(this: ClientPlugin) { return this.call("resumen"); } } } },   // auditoria/registros/resumen
+      paths: { resumen: { method: "GET", path: "resumen", security: "protected", action: { fn: function resumen(this: ClientPlugin) { return this.call("resumen"); } } } },   // auditoria/registros/resumen
     },
   },
   irregularPaths: {

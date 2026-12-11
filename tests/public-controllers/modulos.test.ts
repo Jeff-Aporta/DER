@@ -148,7 +148,7 @@ Deno.test("public-controllers: un módulo de un plugin de DER conserva sus ops (
   );
   const modulo = manifiesto.modulos.find((m) => m.nombre === "identity");
   assert(modulo);
-  assertEquals(modulo.ops.filter((o) => !o.emitido), [], "todas las ops del plugin quedan como métodos");
+  assertEquals(modulo.acciones.filter((o) => !o.emitido), [], "todas las acciones del plugin quedan como métodos");
   assert(modulo.entidades.includes("identity.usuarios"), "la entidad publicada del plugin (por su nombre)");
   registry.secure(null);
   await db.destroy();
@@ -195,7 +195,7 @@ Deno.test("public-controllers: el núcleo versionado (core.js) exporta lo que lo
     const nombre of [
       "createClient",
       "fusionarDefinicion",
-      "instalarOps",
+      "instalarAcciones",
       "plugins",
       "z",
       "registry",

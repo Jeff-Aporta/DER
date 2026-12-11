@@ -1,5 +1,5 @@
 /**
- * Plugin de roles (server): el JSON transversal con sus particularidades (`Obj.insert`): `GET roles/s/mios`, las ops en
+ * Plugin de roles (server): el JSON transversal con sus particularidades (`Obj.insert`): `GET roles/s/mios`, las acciones en
  * proceso (asignar/quitar roles globales y por app, `rolesDe`, `conRoles`, `usuariosConRolEnApp`) y la semilla de la
  * config (p. ej. el `root` inicial de la app: viene de SU config, nunca del código de DER).
  *
@@ -28,36 +28,39 @@ import { asignarEnApp, asignarGlobal, rolesDe } from "@Jeff-Aporta/DER/src/03-pl
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
 
-/** JSON transversal + handler de `GET roles/s/mios`, ops y semilla. */
+/** JSON transversal + handler de `GET roles/s/mios`, acciones y semilla. */
 export const rolesServer: ServerPluginDef = Obj.insert(rolesPlugin, {
   mcp: MCP_ROLES,
   cfg: ZRolesConfig,
   irregularPaths: {
     mios: {
       handler(this: ServerPlugin, _input: ExtraRouteInput, ctx: ServerCtx): Promise<RolesUsuario> { return rolesDe.call(this, sesionDe(ctx.session).id); },
-      ops: {
-        rolesDe,
-        asignarGlobal,
-        asignarEnApp,
-        /** Quita un rol global (no falla si no lo tenía). */
-        async quitarGlobal(this: ServerPlugin, iusuario: string, rol: string): Promise<void> {
-          await this.controllers["globales"]!.delete({ iusuario, rol });
-        },
-        /** Quita un rol en una app (no falla si no lo tenía). */
-        async quitarEnApp(this: ServerPlugin, iusuario: string, iapp: string, rol: string): Promise<void> {
-          await this.controllers["apps"]!.delete({ iusuario, iapp, rol });
-        },
-        /** Los usuarios que tienen `rol` en la app `iapp` (p. ej. los admins de UNA app, nunca los de otras). */
-        async usuariosConRolEnApp(this: ServerPlugin, iapp: string, rol: string): Promise<string[]> {
-          const filas = ZFilaRolApp.array().parse(await this.controllers["apps"]!.select({ fields: ["iusuario", "iapp", "rol"], where: { iapp, rol } }));
-          return filas.map((f) => f.iusuario);
-        },
-        /** La sesión con sus roles (`sesion.roles`): lo que leen `tieneRolGlobal` / `tieneRolEnApp`. Es el `enriquecer` de las vistas. */
-        async conRoles(this: ServerPlugin, sesion: SessionInfo): Promise<SesionConRoles> {
-          const roles = await rolesDe.call(this, sesion.id);
-          return { ...sesion, roles };
-        },
+      action: {
+        fn: rolesDe,
+        nombre: "rolesDe",
       },
+    },
+  },
+  /** Las operaciones EN PROCESO del plugin (las que NO cuelgan de una url): quedan como métodos del plugin. */
+  enProceso: {
+    asignarGlobal,
+    asignarEnApp,
+    /** Quita un rol global (no falla si no lo tenía). */
+    async quitarGlobal(this: ServerPlugin, iusuario: string, rol: string): Promise<void> {
+      await this.controllers["globales"]!.delete({ iusuario, rol });
+    },
+    /** Quita un rol en una app (no falla si no lo tenía). */
+    async quitarEnApp(this: ServerPlugin, iusuario: string, iapp: string, rol: string): Promise<void> {
+      await this.controllers["apps"]!.delete({ iusuario, iapp, rol });
+    },
+    /** Los usuarios que tienen `rol` en la app `iapp` (p. ej. los admins de UNA app, nunca los de otras). */
+    async usuariosConRolEnApp(this: ServerPlugin, iapp: string, rol: string): Promise<string[]> {
+      const filas = ZFilaRolApp.array().parse(await this.controllers["apps"]!.select({ fields: ["iusuario", "iapp", "rol"], where: { iapp, rol } }));
+      return filas.map((f) => f.iusuario);
+    },
+    /** La sesión con sus roles (`sesion.roles`): lo que leen `tieneRolGlobal` / `tieneRolEnApp`. Es el `enriquecer` de las vistas. */
+    async conRoles(this: ServerPlugin, sesion: SessionInfo): Promise<SesionConRoles> {
+      return { ...sesion, roles: await rolesDe.call(this, sesion.id) };
     },
   },
   /** Con `cfg.politicas`, ofrece la capacidad `permisos`: decide sus acciones por roles (global o en la app del ámbito). */

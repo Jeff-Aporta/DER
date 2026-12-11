@@ -73,10 +73,12 @@ export function pluginDemo(sufijo = "", columnas: Record<string, ColumnDef> = CO
             security: "public",
             zod: ZSaludo,
             returns: "json",
-            ops: {
-              saludar(this: ClientPlugin, nombre: string): Promise<unknown> {
+            action: {
+              fn: function saludar(this: ClientPlugin, nombre: string): Promise<unknown> {
                 return this.call("saludar", { nombre });
               },
+            },
+            variant: {
               saludarGritando(this: ClientPlugin, nombre: string): Promise<unknown> {
                 return this.call("saludar", { nombre: auxiliarMayusculas(nombre) });
               },

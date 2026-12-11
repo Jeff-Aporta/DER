@@ -44,7 +44,7 @@ export const miPlugin: PluginDef = {
     // las rutas del espacio de nombres del plugin se citan con "@plural/…" (o "@singular/…")
     campana:  { method: "GET", path: "@plural/campana" },                   // -> mi/s/campana
     contador: { method: "GET", path: "$campana/contador" },                 // -> mi/s/campana/contador (misma URL)
-    salud:    { method: "GET", path: "@plural/salud", ops: { salud(this: ClientPlugin) { return this.call("salud"); } } },
+    salud:    { method: "GET", path: "@plural/salud", action: { fn: function salud(this: ClientPlugin) { return this.call("salud"); } } },
     // las que cuelgan de una entidad se citan con su alias y su selector: "@<clave>#plural/…"
     perfil:   { method: "GET", path: "@cosas#plural/perfil" },              // -> mi/s/cosas/perfil
   },
@@ -58,7 +58,22 @@ export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
 });
 ```
 
-- `ops` de un path son funciones con `this` = el plugin armado; quedan como métodos (`auth.login(...)`). Pueden ser de cliente (en `index.ts`) o de server (en `server.ts`).
+- **Las operaciones de un path**: la acción PRINCIPAL (`action: { fn, nombre? }`) y, si la misma url tiene otras formas, las variantes (`variant: { nombre: fn }`) con sus ajustes (`cfgVariants: { nombre: { zod?, returns? } }`). La `fn` (y las de las variantes) son funciones con `this` = el plugin armado; quedan como métodos (`auth.login(...)`). El nombre público es, por defecto, la CLAVE de la ruta (`action: { fn }` en `crear` → `plugin.crear`); si la operación conserva otro nombre histórico, se declara (`action: { fn, nombre: "misPermisos" }` → `plugin.misPermisos`): el nombre público NUNCA cambia.
+- **`cfgVariants` es PARALELO a `variant`**: mismas claves. Lo que no aparece se HEREDA de la acción principal (el zod de la ruta y su `returns`); sólo se puede sobrescribir el zod de entrada y el `returns` (path, método y seguridad son de la url: si cambian, es otra ruta). Una clave de `cfgVariants` que no exista en `variant` NO compila y el Zod la rechaza en runtime.
+- Las operaciones pueden ser de cliente (en `index.ts`) o de server (en `server.ts`); el server puede sobreescribir las de cliente.
+- **Ejemplo de una variante** (otra forma de la MISMA url):
+
+  ```ts
+  colaErrores: {
+    method: "GET", path: "@plural/errores", returns: "pojo",
+    action: { fn: function colaErrores(this: ClientPlugin) { return this.call("colaErrores"); } },
+    variant: { colaErroresTodos(this: ClientPlugin) { return this.call("colaErrores", { todos: true }); } },
+    cfgVariants: { colaErroresTodos: { zod: ZLote, returns: "list" } },
+  },
+  ```
+
+  `plugin.colaErrores` y `plugin.colaErroresTodos` son los dos métodos; la variante hereda el zod de la ruta y su `returns` salvo que `cfgVariants` los cambie.
+- Las operaciones del SERVER que NO cuelgan de ninguna url (p. ej. `asignarGlobal` de id-roles, `verify` de id-identity) se declaran en `ServerPluginDef.enProceso` (un objeto `{ nombre: fn }`) y quedan como métodos del plugin.
 - **MCP**: todo plugin lo expone (activo por defecto): la definición vive en su `server.ts` (`ServerPluginDef.mcp`, con
   la constante `MCP_<PLUGIN>` en su `schemas.ts`), mínima pero personalizada por plugin; el consumidor lo apaga con
   `mcp: false` en `cfg.plugins`. Ver skill `mcp.md`.

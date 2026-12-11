@@ -64,9 +64,9 @@ export const vozPlugin: PluginDef = {
       path: "@plural/config",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** §GET voz/s/config?iapp=§: la voz de esa app (o la de por defecto). */
-        config(this: ClientPlugin, query: { iapp: string }): Promise<AppConfig<VozApp>> {
+        fn: function config(this: ClientPlugin, query: { iapp: string }): Promise<AppConfig<VozApp>> {
           return this.call<AppConfig<VozApp>>("config", query);
         },
       },
@@ -77,9 +77,9 @@ export const vozPlugin: PluginDef = {
       security: "protected",
       zod: ZGuardarVoz,
       returns: "json",
-      ops: {
+      action: {
         /** §POST voz/s/config§: cambia la voz de una app (motor, voz, perfil, idioma, tono, activa). */
-        guardarConfig(this: ClientPlugin, input: GuardarVoz): Promise<AppConfig<VozApp>> {
+        fn: function guardarConfig(this: ClientPlugin, input: GuardarVoz): Promise<AppConfig<VozApp>> {
           return this.call<AppConfig<VozApp>>("guardarConfig", input);
         },
       },
@@ -89,9 +89,9 @@ export const vozPlugin: PluginDef = {
       path: "@plural/sintetizar",
       security: "protected",
       zod: ZSintetizar,
-      ops: {
+      action: {
         /** §POST voz/s/sintetizar§: sintetiza el texto; devuelve el audio binario (OGG/Opus). */
-        sintetizar(this: ClientPlugin, input: Sintetizar): Promise<Uint8Array> {
+        fn: function sintetizar(this: ClientPlugin, input: Sintetizar): Promise<Uint8Array> {
           return this.call<Uint8Array>("sintetizar", input);
         },
       },
@@ -101,9 +101,9 @@ export const vozPlugin: PluginDef = {
       path: "@plural/voces",
       security: "protected",
       returns: "json",
-      ops: {
+      action: {
         /** §GET voz/s/voces§: las voces que el motor tiene (para el selector del panel). */
-        voces(this: ClientPlugin): Promise<VozCatalogo[]> {
+        fn: function voces(this: ClientPlugin): Promise<VozCatalogo[]> {
           return this.call<VozCatalogo[]>("voces");
         },
       },

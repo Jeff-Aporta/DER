@@ -86,9 +86,9 @@ export const archivosPlugin: PluginDef = {
           prefix: "plural",
           security,
           returns: "json",
-          ops: {
+          action: {
             /** `POST archivos/s/subir?...`: cuerpo binario con el mime en `x-archivo-mime`; devuelve el archivo con su URL firmada. */
-            async subirArchivo(this: ClientPlugin, archivo: Blob, opciones: SubirOpciones = {}): Promise<ArchivoPublico> {
+            fn: async function subirArchivo(this: ClientPlugin, archivo: Blob, opciones: SubirOpciones = {}): Promise<ArchivoPublico> {
               const nombre = opciones.nombre ?? (archivo as Blob & { name?: string }).name ?? "archivo";
               const headers = new Headers(await this.headers());
               headers.set("content-type", "application/octet-stream");
@@ -109,9 +109,9 @@ export const archivosPlugin: PluginDef = {
           pks,
           security,
           returns: "json",
-          ops: {
+          action: {
             /** `GET archivo/{iarchivo}/url`: el archivo con una URL firmada de corta vida (sirve en `<img>`/`<audio>`). */
-            urlArchivo(this: ClientPlugin, iarchivo: string): Promise<ArchivoPublico> {
+            fn: function urlArchivo(this: ClientPlugin, iarchivo: string): Promise<ArchivoPublico> {
               return this.call<ArchivoPublico>("urlArchivo", undefined, { iarchivo });
             },
           },
@@ -130,9 +130,9 @@ export const archivosPlugin: PluginDef = {
           pks,
           security,
           returns: "json",
-          ops: {
+          action: {
             /** `POST archivo/{iarchivo}/mover`: cambia de carpeta (`null` = raíz). */
-            moverArchivo(this: ClientPlugin, iarchivo: string, input: MoverInput): Promise<ArchivoPublico> {
+            fn: function moverArchivo(this: ClientPlugin, iarchivo: string, input: MoverInput): Promise<ArchivoPublico> {
               return this.call<ArchivoPublico>("moverArchivo", input, { iarchivo });
             },
           },
@@ -143,9 +143,9 @@ export const archivosPlugin: PluginDef = {
           prefix: "plural",
           security,
           returns: "json",
-          ops: {
+          action: {
             /** `GET archivos/s/arbol[?icarpeta=]`: contenido de una carpeta (o de la raíz). */
-            arbolArchivos(this: ClientPlugin, icarpeta?: string): Promise<ArbolArchivos> {
+            fn: function arbolArchivos(this: ClientPlugin, icarpeta?: string): Promise<ArbolArchivos> {
               return this.call<ArbolArchivos>("arbolArchivos", icarpeta ? { icarpeta } : undefined);
             },
           },
