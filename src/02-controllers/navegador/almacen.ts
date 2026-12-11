@@ -6,7 +6,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md
  */
 import { crearAlmacenIndexedDb } from "@Jeff-Aporta/DER/src/02-controllers/navegador/almacen-indexeddb.ts";
-import type { Almacen, CtxAlmacen, EstadoAlmacen, FabricaIdb, Fila, TipoAlmacen } from "@Jeff-Aporta/DER/src/02-controllers/navegador/schemas.ts";
+import type { Almacen, CtxAlmacen, EstadoAlmacen, FabricaIdb, TipoAlmacen } from "@Jeff-Aporta/DER/src/02-controllers/navegador/schemas.ts";
 
 /** El `localStorage` del entorno (si lo hay). */
 function almacenLocal(): Storage | null {
