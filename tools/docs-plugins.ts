@@ -87,6 +87,52 @@ const NOTA_NOTIFICACIONES = [
   "",
 ].join("\n");
 
+/**
+ * La nota de un plugin que se genera en su hoja (una sección propia): aquí, el ejemplo de consumo de los disparadores
+ * (errores → tanda de 15 min → lanzar-agente → al resolver borra el error). Vive en el generador para que la hoja no se
+ * pierda al regenerarla.
+ */
+const NOTA_DISPARADORES = [
+  "## Ejemplo de consumo: errores → tanda de 15 min → lanzar-agente → al resolver borra el error",
+  "",
+  "```ts",
+  "const disparadores = createServer(disparadoresServer, {",
+  "  db,",
+  "  cfg: {",
+  "    disparadores: [",
+  "      {",
+  '        nombre: "errores-al-agente",',
+  '        entidad: "errores",',
+  '        filtro: { estado: "abierto" },',
+  "        ventanaMin: 15,",
+  "        accion: {",
+  '          tipo: "lanzar-agente",',
+  '          instrucciones: "Atiende los errores de la tanda y borra los que resuelvas.",',
+  '          modelo: "el-modelo-del-consumidor",',
+  '          comando: "el-comando-del-consumidor",',
+  '          cwd: "D:/trabajo/api",',
+  "          tiempoMaximoMs: 600000,",
+  "        },",
+  "        alResolver: async (lote) => { await borrarErroresResueltos(lote.registros); },",
+  "      },",
+  "    ],",
+  "  },",
+  "  services: { agente: miAdaptador },",
+  "});",
+  "```",
+  "",
+  "| Pieza | Qué decide el consumidor |",
+  "|---|---|",
+  "| La entidad y el filtro | qué se mira (`errores`, sólo los `abiertos`) |",
+  "| La ventana | cada cuánto se agrupa (15 min) |",
+  "| La acción | la tool «lanzar-agente» (o una función sua) con sus instrucciones, su modelo, su comando y su tiempo máximo |",
+  "| El gancho `alResolver` | qué se hace al terminar (aquí: borrar el error atendido) |",
+  "| El adaptador (`services.agente`) | quién lanza el agente: DER no lanza nada |",
+  "",
+  "El plugin `errores` no depende de este: lo mira como cualquier otra entidad.",
+  "",
+].join("\n");
+
 /** Los plugins (por carpeta) de los que se genera la documentación. */
 export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: string; exportePlugin?: string; manual?: boolean; nota?: string }[] = [
   { carpeta: "id-identity", titulo: "Identidad", dominio: "identidad y acceso", exportePlugin: "identity" },
@@ -100,6 +146,7 @@ export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: strin
   { carpeta: "pag-pagos", titulo: "Pagos", dominio: "pagos" },
   { carpeta: "ops-tks", titulo: "Tiquetes", dominio: "operación y soporte" },
   { carpeta: "sis-errores", titulo: "Errores", dominio: "sistema" },
+  { carpeta: "sis-disparadores", titulo: "Disparadores", dominio: "sistema", nota: NOTA_DISPARADORES },
   { carpeta: "ops-penalizaciones", titulo: "Penalizaciones", dominio: "operación y soporte", exportePlugin: "penalizaciones" },
   { carpeta: "dat-archivos", titulo: "Archivos", dominio: "datos" },
   { carpeta: "dat-embeddings", titulo: "Embeddings", dominio: "datos", exportePlugin: "embeddings" },

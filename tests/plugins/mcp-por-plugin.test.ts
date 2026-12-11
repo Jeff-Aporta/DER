@@ -17,6 +17,7 @@ type Caso = { dir: string; export: string; cfg?: Record<string, unknown>; herram
 
 const CASOS: Caso[] = [
   { dir: "01-sistema/sis-apps", export: "appsServer", herramienta: "apps_listarApps" },
+  { dir: "01-sistema/sis-disparadores", export: "disparadoresServer", herramienta: "disparadores_ejecutarDisparadores" },
   { dir: "01-sistema/sis-errores", export: "erroresServer", cfg: { secret: "secreto-de-prueba" }, herramienta: "errores_listar" },
   { dir: "01-sistema/sis-vistas", export: "vistasServer", herramienta: "vistas_vista", args: { nombre: "panel" } },
   { dir: "01-sistema/sis-voz", export: "vozServer", cfg: { porDefecto: { motor: "prueba", voz: "suave" } }, herramienta: "voz_config", args: { iapp: "prueba" } },

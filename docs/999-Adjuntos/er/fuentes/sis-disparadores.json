@@ -1,0 +1,54 @@
+{
+ "slug": "sis-disparadores",
+ "module": "DER",
+ "tag": "iswd-er-diagram",
+ "script": "js/components/iswd/vistas/iswd-er-diagram.min.mjs",
+ "attrs": {
+  "diagram-style": "paradigm"
+ },
+ "payload": {
+  "erDiagram": {
+   "direction": "LR",
+   "ratio": 1.4,
+   "entities": [
+    {
+     "id": "disparadores.disparador",
+     "name": "disparador",
+     "attributes": [
+      {
+       "name": "nombre",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "entidad",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "ultimo_id",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "ultima_fecha",
+       "type": "datetime"
+      },
+      {
+       "name": "ultima_entrega",
+       "type": "datetime"
+      },
+      {
+       "name": "entregas",
+       "type": "int"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    }
+   ],
+   "relations": [],
+   "title": "Disparadores"
+  }
+ }
+}

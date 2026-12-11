@@ -24,6 +24,7 @@ En `src/` solo hay código. La documentación de cada plugin vive en `docs/050-P
 | `05-operacion-y-pagos/pag-pagos/` | Pagos | pagos | [[pag-pagos]] |
 | `05-operacion-y-pagos/ops-tks/` | Tiquetes | operación y soporte | [[ops-tks]] |
 | `01-sistema/sis-errores/` | Errores | sistema | [[sis-errores]] |
+| `01-sistema/sis-disparadores/` | Disparadores | sistema | [[sis-disparadores]] |
 | `05-operacion-y-pagos/ops-penalizaciones/` | Penalizaciones | operación y soporte | [[ops-penalizaciones]] |
 | `04-datos/dat-archivos/` | Archivos | datos | [[dat-archivos]] |
 | `04-datos/dat-embeddings/` | Embeddings | datos | [[dat-embeddings]] |

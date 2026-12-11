@@ -47,6 +47,7 @@ verbos, quién lo consume y qué se consolidó o se fue a una app.
 | `sis-` | `sis-apps` | la instancia de negocio (`iapp`): aislamiento, ficha pública, purga | `apps` (`sis_apps`) | las apps multi-negocio |
 | `sis-` | `sis-voz` | la configuración de voz de cada app | `voz_app` (`sis_voz_app`) | las apps con voz |
 | `sis-` | `sis-websocket` | el contrato en vivo (avisos y consultas de solo lectura) | — | todos |
+| `sis-` | `sis-disparadores` | los disparadores: las tandas de registros nuevos de cualquier entidad y la tool «lanzar-agente» (el agente lo lanza el consumidor) | `disparadores` (`sis_disparadores`) | las apps que agrupan trabajo por tandas |
 
 ## Qué se consolidó (y por qué)
 
@@ -122,7 +123,7 @@ Lo que **no** es transversal sale de `03-plugins` y vive en el repo de la app. C
 
 **Lo que se queda en DER** (lo que esas apps siguen usando): `id-identity`, `id-permisos`, `com-mensajes`,
 `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `pag-pagos`, `ops-tks`, `sis-errores`,
-`ops-penalizaciones`, `dat-archivos`, `dat-cdn`, `dat-cuturl`, `dat-rag`, `sis-apps`.
+`ops-penalizaciones`, `dat-archivos`, `dat-cdn`, `dat-cuturl`, `dat-rag`, `sis-apps`, `sis-disparadores`.
 
 ## La frontera: qué es transversal y qué es de la app
 

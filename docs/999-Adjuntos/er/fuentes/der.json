@@ -2,7 +2,7 @@
  "slug": "der",
  "module": "DER",
  "tag": "iswd-er-diagram",
- "script": "view/vistas/components/iswd-er-diagram.min.mjs",
+ "script": "js/components/iswd/vistas/iswd-er-diagram.min.mjs",
  "attrs": {
   "diagram-style": "paradigm"
  },
@@ -1654,6 +1654,41 @@
      ]
     },
     {
+     "id": "disparadores.disparador",
+     "name": "disparador",
+     "attributes": [
+      {
+       "name": "nombre",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "entidad",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "ultimo_id",
+       "type": "varchar(120)"
+      },
+      {
+       "name": "ultima_fecha",
+       "type": "datetime"
+      },
+      {
+       "name": "ultima_entrega",
+       "type": "datetime"
+      },
+      {
+       "name": "entregas",
+       "type": "int"
+      },
+      {
+       "name": "fhcre",
+       "type": "datetime"
+      }
+     ]
+    },
+    {
      "id": "penalizaciones.penalizacion",
      "name": "penalizacion",
      "attributes": [
@@ -2293,39 +2328,44 @@
      "hue": 110
     },
     {
+     "id": "g_sis_disparadores",
+     "name": "sistema",
+     "hue": 157
+    },
+    {
      "id": "g_ops_penalizaciones",
      "name": "operación y soporte",
-     "hue": 157
+     "hue": 204
     },
     {
      "id": "g_dat_archivos",
      "name": "datos",
-     "hue": 204
+     "hue": 251
     },
     {
      "id": "g_dat_embeddings",
      "name": "datos",
-     "hue": 251
+     "hue": 298
     },
     {
      "id": "g_dat_cuturl",
      "name": "datos",
-     "hue": 298
+     "hue": 345
     },
     {
      "id": "g_dat_rag",
      "name": "datos",
-     "hue": 345
+     "hue": 32
     },
     {
      "id": "g_sis_apps",
      "name": "sistema",
-     "hue": 32
+     "hue": 79
     },
     {
      "id": "g_sis_voz",
      "name": "sistema",
-     "hue": 79
+     "hue": 126
     }
    ]
   }

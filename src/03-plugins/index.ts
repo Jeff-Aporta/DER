@@ -40,6 +40,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/serv
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/server.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/server.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/server.ts";

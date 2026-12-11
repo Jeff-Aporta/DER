@@ -29,14 +29,14 @@ import { CARPETA_ER, PLUGINS, defDe } from "@Jeff-Aporta/DER/tools/docs-plugins.
 const RAIZ = new URL("../", import.meta.url);
 
 /** El SHA del kit: la herramienta de lote se pide a raw con ese SHA (nunca `main`). */
-export const PIN_KIT = "0674814b6b7bc983046a8fb7bea78cde721ca1e9";
+export const PIN_KIT = "71727885caceb0839ba1fd0cdaf91347874e0fff";
 
 /** La herramienta de lote del kit (pinta los SVG de las fuentes). */
 const HERRAMIENTA_CDN = `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/${PIN_KIT}/dist/cdn/vendor-distributions/client/tools/render-lote.mjs`;
 
 /** El custom element del diagrama ER y su módulo dentro de `dist/cdn/` del kit. */
 export const TAG_ER = "iswd-er-diagram";
-export const SCRIPT_ER = "view/vistas/components/iswd-er-diagram.min.mjs";
+export const SCRIPT_ER = "js/components/iswd/vistas/iswd-er-diagram.min.mjs";
 
 /** El estilo del diagrama: `paradigm` (el canónico). Con un kit viejo, el alias `insoft` es el mismo. */
 export const ESTILO_ER = "paradigm";

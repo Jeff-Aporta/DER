@@ -51,6 +51,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [contratos](agents/skills/contratos.md) — "Skill: contratos (el contrato homogéneo que sirve el servidor)"
 - [controllers](agents/skills/controllers.md) — "Skill: controllers (client fetch y server SQL)"
 - [cuturl](agents/skills/cuturl.md) — "Skill: cuturl (el acortador de URLs)"
+- [disparadores](agents/skills/disparadores.md) — "Skill: disparadores (tandas de registros nuevos y la tool «lanzar-agente»)"
 - [embeddings](agents/skills/embeddings.md) — "Skill: caché de embeddings (plugin de embeddings)"
 - [errores](agents/skills/errores.md) — "Skill: errores (el sistema genérico de errores)"
 - [estilo](agents/skills/estilo.md) — "Skill: estilo y reglas para modificar DER"
@@ -140,6 +141,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [pag-pagos](docs/050-Plugins/pag-pagos.md) — Pagos · plugin de DER
 - [pines](docs/050-Plugins/pines.md) — Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir
 - [sis-apps](docs/050-Plugins/sis-apps.md) — Apps · plugin de DER
+- [sis-disparadores](docs/050-Plugins/sis-disparadores.md) — Disparadores (tandas de registros nuevos y la tool «lanzar-agente») · plugin de DER
 - [sis-errores](docs/050-Plugins/sis-errores.md) — Errores · plugin de DER
 - [sis-mcp](docs/050-Plugins/sis-mcp.md) — MCP (Model Context Protocol) · plugin de DER
 - [sis-vistas](docs/050-Plugins/sis-vistas.md) — Vistas por plantilla · plugin de DER

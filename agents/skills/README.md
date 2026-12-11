@@ -35,6 +35,7 @@ aliases: [README, readme]
 | Embeddings | [embeddings.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md) | caché por huella, búsqueda, reducción, reglas de purga en JSON |
 | Gestión de archivos | [archivos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md) | carpetas, archivos, almacén del consumidor, relación libre `origin` + `idorigin` |
 | Errores | [errores.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md) | reportar errores desde una app o **atenderlos como agente** (toma, bitácora, cierre, reglas) |
+| Disparadores (tandas y «lanzar-agente») | [disparadores.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/disparadores.md) | agrupar por tandas los registros NUEVOS de cualquier entidad y entregarlos a una acción (la tool «lanzar-agente» la pone el consumidor) |
 | Penalizaciones | [penalizaciones.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/penalizaciones.md) | frenar fuerza bruta con vectores por IP y global |
 | Tiquetes (tks) — EL tiquete transversal | [tks.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md) | tablero kanban + tiquete de negocio (catálogo de tipos por empresa), historial, asignaciones y regla de cierre |
 | Mensajes | [mensajes.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md) | comentar cualquier entidad con un hilo de mensajes anidados |
@@ -81,6 +82,7 @@ aliases: [README, readme]
 | `03-plugins/05-operacion-y-pagos/pag-pagos/` | pagos.md |
 | `03-plugins/05-operacion-y-pagos/ops-tks/` | tks.md |
 | `03-plugins/01-sistema/sis-errores/` | errores.md |
+| `03-plugins/01-sistema/sis-disparadores/` | disparadores.md |
 | `03-plugins/05-operacion-y-pagos/ops-penalizaciones/` | penalizaciones.md |
 | `03-plugins/03-comunicacion/com-mensajes/` | mensajes.md |
 | `03-plugins/03-comunicacion/com-reacciones/` | reacciones.md |

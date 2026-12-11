@@ -51,7 +51,7 @@ Los plugins van por DOMINIO, y el prefijo está en la carpeta y en las tablas (`
 | `pag-` | pagos | `pag-pagos` |
 | `ops-` | operación y soporte | `ops-tks`, `ops-penalizaciones` |
 | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag` |
-| `sis-` | sistema | `sis-apps`, `sis-errores`, `sis-voz`, `sis-websocket` |
+| `sis-` | sistema | `sis-apps`, `sis-errores`, `sis-disparadores`, `sis-voz`, `sis-websocket` |
 
 `index.ts` en la raíz equivale a `src/02-controllers/index.ts` (el núcleo compartido, solo `zod`). Cada `index.ts` reexporta todo lo de la capa anterior: con importar **una** entrada basta. Lo de is-webcomponents (`Obj`, sus contratos y los tipos de los diagramas) llega por CDN con los alias `@Jeff-Aporta/wc-base/` y `@Jeff-Aporta/wc-diagrams/` fijados a un SHA en `deno.json`.
 
@@ -213,6 +213,7 @@ const caros = await productos.query({ where: { precio: { gt: 10 } }, include: { 
 | [[pag-pagos|Pagos · plugin de DER]] | Plugin `pagos` del dominio **pagos**. Su carpeta es `src/03-plugins/05-operacion-y-pagos/pag-pagos/` y sus tablas llevan el prefijo del dominio. |
 | [[pines|Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir]] | Los consumidores **fijan el SHA** de DER en su import map (no hay alias): subir de SHA es una **decisión**, no un efecto secundario. Este documento es el informe de esa decisión… |
 | [[sis-apps|Apps · plugin de DER]] | Plugin `apps` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sistema/sis-apps/` y sus tablas llevan el prefijo del dominio. |
+| [[sis-disparadores|Disparadores (tandas de registros nuevos y la tool «lanzar-agente») · plugin de DER]] | Plugin `disparadores` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sistema/sis-disparadores/` y sus tablas llevan el prefijo del dominio. |
 | [[sis-voz|Voz · plugin de DER]] | Plugin `voz` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sistema/sis-voz/` y sus tablas llevan el prefijo del dominio. |
 | [[sis-websocket|WebSocket · plugin de DER]] | Plugin `websocket` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sistema/sis-websocket/` y sus tablas llevan el prefijo del dominio. |
 

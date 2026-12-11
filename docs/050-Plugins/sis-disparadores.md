@@ -1,0 +1,123 @@
+---
+title: Disparadores · plugin de DER
+tags: [plugin, sis-disparadores, der]
+aliases: [sis-disparadores, disparadores]
+---
+
+# Disparadores
+
+Plugin `disparadores` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sistema/sis-disparadores/` y sus tablas llevan el prefijo del dominio.
+
+## Qué es
+
+Entidades: disparadores. Las rutas del CRUD las da el core; el plugin sólo añade los procedimientos que son suyos.
+
+## Cuándo usarlo
+
+- Cuando la app necesita esta capacidad en más de un negocio (es transversal).
+- Si es sólo de tu app, NO la metas aquí: usa los puntos de extensión (config, campos extra, ganchos `pre*`/`post*`).
+
+## Diagrama
+
+![[er/sis-disparadores.svg]]
+
+[Diagrama entidad-relación de Disparadores (SVG)](../999-Adjuntos/er/sis-disparadores.svg).
+
+## Montar
+
+```ts
+import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { disparadoresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/server.ts";
+
+const disparadores = createServer(disparadoresServer, { db, cfg: {} });
+const router = createRouter(ctrls, { basePath: "/api", plugins: [disparadores] });
+await router.seed();
+```
+
+## Tablas
+
+| Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
+|---|---|---|---|---|
+| `sis_disparadores` | `disparadores.disparador` | `disparador` | `disparadores` | `nombre`, `entidad`, `ultimo_id`, `ultima_fecha`, `ultima_entrega`, `entregas`, `fhcre` |
+
+## Rutas
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| POST | `/disparadores/ejecutar` | `ejecutarDisparadores` |
+| GET | `/disparadores/estado` | `estadoDisparadores` |
+
+## Configuración
+
+La configuración se valida con Zod al crear el server (lo que no declares, toma su valor por defecto).
+
+## Roles
+
+Los permisos se resuelven con el plugin `id-permisos` (roles `root`, `admin` y `auditor`, y la matriz rol × acción). Este plugin no tiene su propio sistema de roles: si necesita uno, es que lo que necesita es particular de la app.
+
+## Eventos
+
+Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MISMO contrato en el servidor y en el cliente: `aviso` (servidor → cliente) y `peticion` (cliente → servidor).
+
+## Consumo
+
+```ts
+// import map del consumidor (el SHA es fijo: no hay alias)
+// "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
+import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
+import { disparadoresPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/index.ts";
+
+const disparadores = createClient(disparadoresPlugin, { baseUrl: "/api", headers: auth.headers });
+```
+
+## Pruebas
+
+Las pruebas del plugin están en `tests/plugins/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
+
+## Frontera con la app
+
+Lo TRANSVERSAL va aquí (el modelo, las rutas, el contrato). Lo PARTICULAR de tu app no: sus campos, sus estados, sus reglas y sus textos van en el repo de la app, con la configuración (`cfg`) y los ganchos `pre*`/`post*` del CRUD.
+
+## Ejemplo de consumo: errores → tanda de 15 min → lanzar-agente → al resolver borra el error
+
+```ts
+const disparadores = createServer(disparadoresServer, {
+  db,
+  cfg: {
+    disparadores: [
+      {
+        nombre: "errores-al-agente",
+        entidad: "errores",
+        filtro: { estado: "abierto" },
+        ventanaMin: 15,
+        accion: {
+          tipo: "lanzar-agente",
+          instrucciones: "Atiende los errores de la tanda y borra los que resuelvas.",
+          modelo: "el-modelo-del-consumidor",
+          comando: "el-comando-del-consumidor",
+          cwd: "D:/trabajo/api",
+          tiempoMaximoMs: 600000,
+        },
+        alResolver: async (lote) => { await borrarErroresResueltos(lote.registros); },
+      },
+    ],
+  },
+  services: { agente: miAdaptador },
+});
+```
+
+| Pieza | Qué decide el consumidor |
+|---|---|
+| La entidad y el filtro | qué se mira (`errores`, sólo los `abiertos`) |
+| La ventana | cada cuánto se agrupa (15 min) |
+| La acción | la tool «lanzar-agente» (o una función sua) con sus instrucciones, su modelo, su comando y su tiempo máximo |
+| El gancho `alResolver` | qué se hace al terminar (aquí: borrar el error atendido) |
+| El adaptador (`services.agente`) | quién lanza el agente: DER no lanza nada |
+
+El plugin `errores` no depende de este: lo mira como cualquier otra entidad.
+
+
+## Ver también
+
+- Roles y permisos: [[id-permisos]] · identidad: [[id-identity]] · eventos en vivo: [[sis-websocket]].
+- Modelo de datos de todos los plugins: [[060-Modelo-de-datos]] · índice de plugins: [[inventario]].

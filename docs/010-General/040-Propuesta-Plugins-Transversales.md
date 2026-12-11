@@ -44,6 +44,7 @@ Inventario completo de `src/03-plugins/` (una propuesta no puede repetir lo que 
 | `pag-pagos` | pagos: intento por app, 3 metodos, 4 adaptadores, webhook firmado | `agents/skills/pagos.md` |
 | `ops-tks` | tiquetes (el tablero kanban y el tiquete de negocio) | `agents/skills/tks.md` |
 | `sis-errores` | errores: el middleware global, los reportes y su ciclo de vida | `agents/skills/errores.md` |
+| `sis-disparadores` | disparadores: las tandas de registros nuevos y la tool «lanzar-agente» | `agents/skills/disparadores.md` |
 | `ops-penalizaciones` | penalizaciones | `agents/skills/penalizaciones.md` |
 | `dat-archivos` | gestion de archivos (los bytes) | `agents/skills/archivos.md` |
 | `dat-embeddings` | cache de embeddings y perfil de usuario | `agents/skills/embeddings.md` |
