@@ -2,7 +2,7 @@
  * Definiciones COMPARTIDAS (front y back): schemas JSON, POJOs y entidades.
  * Este archivo no importa nada de SQL: el front lo puede importar tal cual.
  */
-import { autoincrement, defineEntity, defineSchema, listar, pk, pojoOf, virtual, z } from "@Jeff-Aporta/DER/index.ts";
+import { b36, defineEntity, defineSchema, listar, pk, pojoOf, virtual, z } from "@Jeff-Aporta/DER/index.ts";
 
 /**
  * Molde Zod del JSON propio de CADA producto (columna `jconfig`). Se ajusta con el PUT singular del producto, que
@@ -29,7 +29,7 @@ const ZProductosCfg = z.object({
 
 export const CategoriaSchema = defineSchema({
   columns: {
-    icategoria: { type: "int", pk, autoincrement },
+    icategoria: { type: "string", pk, b36, length: 40 },
     nombre: { type: "string", length: 60, nullable: false },
     bactivo: { type: "bool", default: true },
   },
@@ -52,12 +52,12 @@ export const CategoriaEntity = defineEntity({
 
 export const ProductoSchema = defineSchema({
   columns: {
-    iproducto: { type: "int", pk, autoincrement, listar },
+    iproducto: { type: "string", pk, b36, length: 40, listar },
     nombre: { type: "string", length: 100, nullable: false, listar },
     precio: { type: "decimal", precision: 12, scale: 2, nullable: false },
     stock: { type: "int", default: 0 },
     tipo: { type: "string", enum: ["fisico", "digital"], default: "fisico" },
-    icategoria: { type: "int" },
+    icategoria: { type: "string" },
     lanzamiento: { type: "date" },
     creado: { type: "datetime" },
     meta: { type: "json" },
@@ -103,7 +103,7 @@ export const ProductoEntity = defineEntity({
 
 const PedidoSchema = defineSchema({
   columns: {
-    ipedido: { type: "int", pk, autoincrement },
+    ipedido: { type: "string", pk, b36, length: 40 },
     cliente: { type: "string", nullable: false },
     fecha: { type: "date" },
   },
@@ -120,9 +120,9 @@ export const PedidoEntity = defineEntity({ pojo: Pedido, singular: "pedido", plu
 
 const LineaSchema = defineSchema({
   columns: {
-    ipedido: { type: "int", pk },
+    ipedido: { type: "string", pk },
     ilinea: { type: "int", pk },
-    iproducto: { type: "int", nullable: false },
+    iproducto: { type: "string", nullable: false },
     cantidad: { type: "int", nullable: false },
   },
   relations: {

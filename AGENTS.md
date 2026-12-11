@@ -18,7 +18,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 
 - [README](agents/runbooks/README.md) — Los runbooks (el CÓMO)
 - [docs-centralizadas](agents/runbooks/docs-centralizadas.md) — Centralizar la documentación de un repo en docs/ con un único visor HTML, wikilinks, frontmatter Obsidian y diagramas ER por módulo, sin dejar visores ni hojas dentro de src/.
-- [front-public-controllers](agents/runbooks/front-public-controllers.md) — Un front consume los controllers que sirve su API (sin vendor de DER: el API monta `publicControllersServer`, el front importa los módulos por URL y el detector de vendor va en su gate)
+- [front-public-controllers](agents/runbooks/front-public-controllers.md) — Un front consume los controllers que sirve su API (sin vendor de DER)
 - [tipos-derivados-del-zod](agents/runbooks/tipos-derivados-del-zod.md) — Derivar los tipos del Zod y que el check cubra todo el repo
 - [vista-protegida](agents/runbooks/vista-protegida.md) — Registrar una vista protegida en una API sobre DER
 
@@ -114,6 +114,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [250-RAG](docs/050-Plugins/250-RAG.md) — RAG (índice compartido de recuperación)
 - [260-Vistas-roles-y-JWT](docs/050-Plugins/260-Vistas-roles-y-JWT.md) — Vistas por plantilla, roles globales y por app, y JWT de 48 h
 - [270-Public-controllers](docs/050-Plugins/270-Public-controllers.md) — "Public-controllers: los controllers de cliente que sirve el servidor"
+- [b36-inventario-pks](docs/050-Plugins/b36-inventario-pks.md) — b36 · inventario de pk de los plugins (y los labs) de DER
 - [bitacora-b](docs/050-Plugins/bitacora-b.md) — Bitácora del refactor: sección B (inventario, consolidación, desaturación) + C, E y F
 - [bitacora-h](docs/050-Plugins/bitacora-h.md) — Bitácora del refactor: sección H (RAG compartido, prefijos de tipo y enlaces de un solo uso)
 - [briefs](docs/050-Plugins/briefs.md) — Briefs: qué absorbe cada app cuando un plugin sale de DER

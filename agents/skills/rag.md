@@ -38,7 +38,7 @@ const { resultados } = await rag.buscar({ q: "como le gusta que le hablen", tipo
 
 | tabla | columnas |
 |---|---|
-| `dat_rag_documentos` | `idrag` (pk, autoincremental), `tipo` (`familia.clase`), `clave` (la llave que da la app), `titulo`, `texto`, `iusuario`, `iempresa`, `iapp`, `fhcre` |
+| `dat_rag_documentos` | `idrag` (pk en base 36: lo pone el motor), `tipo` (`familia.clase`), `clave` (la llave que da la app), `titulo`, `texto`, `iusuario`, `iempresa`, `iapp`, `fhcre` |
 
 ## Reglas
 

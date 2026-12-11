@@ -44,6 +44,8 @@ export const embeddings: PluginDef = {
       plural: "@plural/entradas",
       table: "dat_embeddings_cache",
       ...BASE_SOLO_LECTURA,
+      // la cache es INTERNA (se purga por TTL): sus rutas de pk no se publican, asi que el id numerico no sale
+      expose: ["list", "query", "doc"],
       schema: {
         columns: {
           icache: { type: "int", pk, autoincrement },

@@ -31,7 +31,8 @@ export type JsonPrimitive = string | number | boolean | null;
  */
 export type SequenceDef = { name?: string; start?: number; increment?: number; scope?: string[]; pattern?: string; base?: number; as?: "number" | "string"; mayus?: boolean};
 /**
- * `pk` forma parte de la llave; `autoincrement` = identity del motor (sólo pks enteras); `nullable` default true
+ * `pk` forma parte de la llave; `autoincrement` = identity del motor (sólo pks enteras); `b36` = la pk es un id en
+ * BASE 36 (texto): el motor infiere la secuencia (contador por entidad) y guarda `n.toString(36)`; `nullable` default true
  * salvo pks; `requerido` = la columna es obligatoria y el schema lo TRADUCE a `nullable: false` (`requerido` junto a
  * `nullable: true` es error); `nonNullable` = lo mismo que `requerido` (la forma nueva: las columnas son nulas por
  * defecto y las obligatorias se marcan con `nonNullable: true`); `default` literal o `{ sql }`; `enum` valores permitidos (Zod automático); `virtual` no
@@ -39,10 +40,10 @@ export type SequenceDef = { name?: string; start?: number; increment?: number; s
  * molde); `listar` = la columna sale en `list()`; `orden` = su posición en esa lista (1 = la primera; sin `orden` va en
  * el lugar de su declaración).
  *
- * Las banderas que se activan (`pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `requerido`) se escriben
+ * Las banderas que se activan (`pk`, `unique`, `autoincrement`, `b36`, `virtual`, `sequence`, `listar`, `requerido`) se escriben
  * con la constante `true` de `src/00-common/banderas.ts` y la propiedad abreviada (`{ type: "string", pk, listar }`).
  */
-export type ColumnDef = { type: ColumnType; pk?: true; autoincrement?: true; nullable?: boolean; requerido?: true; nonNullable?: true; length?: number; precision?: number; scale?: number; unique?: true; default?: JsonPrimitive | { sql: string }; enum?: readonly (string | number)[]; virtual?: true; sequence?: true | SequenceDef; zod?: z.ZodType; listar?: true; orden?: number };
+export type ColumnDef = { type: ColumnType; pk?: true; autoincrement?: true; b36?: true; nullable?: boolean; requerido?: true; nonNullable?: true; length?: number; precision?: number; scale?: number; unique?: true; default?: JsonPrimitive | { sql: string }; enum?: readonly (string | number)[]; virtual?: true; sequence?: true | SequenceDef; zod?: z.ZodType; listar?: true; orden?: number };
 /** `one` → objeto (1:1 / N:1), `many` → lista (1:N). `target` = nombre de la entidad (JSON puro, se resuelve en diferido) o thunk a la clase. `on` = `columnaLocal: columnaDelDetalle`. */
 export type RelationDef = { kind: "one" | "many"; target: string | (() => PojoClass<any>); on: Record<string, string> };
 /** Cómo aplica el PUT singular el cuerpo sobre el registro actual (acciones de `Obj`): `insert` (default, parcial), `insertIgnore`, `update` o `replace`. */
@@ -262,8 +263,8 @@ export type PluginOps = Record<string, (this: any, ...args: any[]) => unknown>;
  * → `path: "@avisos/contador"` = `notificaciones/avisos/contador`). Es HERMÉTICO: el alias solo vale dentro de su plugin.
  */
 export type IrregularPath = { method: HttpMethod; path: string; alias?: string; prefix?: RoutePrefix; pks?: boolean; security?: SecurityInput; zod?: z.ZodType; returns?: "pojo" | "list" | "json" | "void"; id?: string; ops?: PluginOps};
-/** Entidad de un plugin: la definición compartida con su schema JSON y, EXPLÍCITOS, `exposed` (se publica por API) y `administrable` (admite escrituras por CRUD). */
-export type PluginEntity = Omit<EntityDef<any>, "pojo" | "schema" | "exposed" | "administrable"> & { schema: Schema; exposed: boolean; administrable: boolean };
+/** Entidad de un plugin: la definición compartida con su schema JSON y, EXPLÍCITOS, `exposed` (se publica por API), `administrable` (admite escrituras por CRUD) y `expose` (qué acciones se publican: si no está, todas; sin `get`/`put`/`delete` la pk NO sale en ninguna URL). */
+export type PluginEntity = Omit<EntityDef<any>, "pojo" | "schema" | "exposed" | "administrable"> & { schema: Schema; exposed: boolean; administrable: boolean; expose?: ExposedName[] };
 /**
  * Plugin = JSON transversal: entidades (schema, rutas regulares REST y sus `paths`), `irregularPaths` (los que no pertenecen a
  * ninguna entidad) y `rootPaths` (los que se montan en la RAÍZ del origen, fuera del `basePath` del API: el MCP). El server lo reusa tal cual y le INYECTA sus particularidades (`Obj.insert`): handlers, hidden, puertas…

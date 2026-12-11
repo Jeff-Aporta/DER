@@ -13,7 +13,7 @@ Deno.test("pojo: los setters castean según el tipo de columna", () => {
     creado: "2024-02-03T10:00:00Z",
     meta: { a: 1 },
   });
-  assertEquals(p.iproducto, 7);
+  assertEquals(p.iproducto, "7");
   assertEquals(p.nombre, "123");
   assertEquals(p.precio, 10.5);
   assertEquals(p.stock, 3);
@@ -38,18 +38,18 @@ Deno.test("pojo: relaciones se castean a POJOs (objeto 1:1, lista 1:N) incluso d
     productos: JSON.stringify([{ iproducto: "1", nombre: "A", precio: "1" }]),
   });
   assertInstanceOf(c.productos[0], Producto);
-  assertEquals(c.productos[0].iproducto, 1);
+  assertEquals(c.productos[0].iproducto, "1");
   const l = new Linea({ ipedido: 1, ilinea: 2, producto: { iproducto: 5, categoria: { icategoria: 9 } } });
   assertInstanceOf(l.producto, Producto);
   assertInstanceOf(l.producto!.categoria, Categoria);
-  assertEquals(l.toJSON(), { ipedido: 1, ilinea: 2, producto: { iproducto: 5, categoria: { icategoria: 9 } } });
+  assertEquals(l.toJSON(), { ipedido: "1", ilinea: 2, producto: { iproducto: "5", categoria: { icategoria: "9" } } });
 });
 
 Deno.test("pojo: toJSON omite undefined, serializa fechas e ignora llaves desconocidas", () => {
   const p = Producto.fromJSON({ iproducto: 1, creado: new Date("2024-01-01T00:00:00Z"), otra: "x" });
-  assertEquals(p.toJSON(), { iproducto: 1, creado: "2024-01-01T00:00:00.000Z" });
-  assertEquals(p.pkValues(), [1]);
-  assertEquals(new Linea({ ipedido: 1, ilinea: 2, cantidad: 3 }).pkOnly().toJSON(), { ipedido: 1, ilinea: 2 });
+  assertEquals(p.toJSON(), { iproducto: "1", creado: "2024-01-01T00:00:00.000Z" });
+  assertEquals(p.pkValues(), ["1"]);
+  assertEquals(new Linea({ ipedido: 1, ilinea: 2, cantidad: 3 }).pkOnly().toJSON(), { ipedido: "1", ilinea: 2 });
 });
 
 Deno.test("pojo: estilo manual con getters/setters propios", () => {

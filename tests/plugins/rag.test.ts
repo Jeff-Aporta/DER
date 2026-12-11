@@ -6,6 +6,7 @@
  * - La búsqueda devuelve el TEXTO (el contexto), no sólo una referencia; y lo que se parece por significado cuando
  *   el consumidor inyecta el motor de embeddings.
  * - El alcance aísla: lo de un usuario no sale para otro; lo que no tiene alcance es compartido.
+ * - El id lo genera el MOTOR y es su número en base 36 (`1`, `2`… `z`, `10`…): es el que viaja por la URL.
  */
 import { assert, assertEquals } from "@std/assert";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
@@ -147,6 +148,21 @@ Deno.test("rag: olvidar saca el documento del índice (y del motor de embeddings
     // un id que no existe: 404
     const nada = await call(router, "DELETE", "rag/documento/9999");
     assertEquals(nada.status, 404);
+  } finally {
+    await cerrar();
+  }
+});
+
+Deno.test("rag: el id lo genera el motor en base 36 (es el que viaja por la URL)", async () => {
+  const { router, cerrar } = await montarRag();
+  try {
+    const creado = (await call(router, "POST", "rag/documento", { body: { tipo: "usr.preferencia", clave: "idioma", texto: "Habla español" } })).data as { id: string };
+    assertEquals(creado.id, "1", "el motor genera el id: su número en base 36");
+    const borrado = await call(router, "DELETE", `rag/documento/${creado.id}`);
+    assertEquals(borrado.status, 200, "el id en base 36 borra el documento");
+    // un id que NO es base 36: 400
+    const malo = await call(router, "DELETE", "rag/documento/no-es-base-36");
+    assertEquals(malo.status, 400, "un id que no es base 36 se rechaza");
   } finally {
     await cerrar();
   }

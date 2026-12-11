@@ -14,7 +14,7 @@ import { ESTADO_RESUELTO } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-
 export async function purgarResueltos(p: ServerPlugin): Promise<number> {
   const tabla = p["tabla"] as ControladorErrores;
   const filas = await tabla.query({ where: { estado: ESTADO_RESUELTO }, select: ["ierror"] });
-  const ids = filas.map((f) => Number(f.ierror));
+  const ids = filas.map((f) => f.ierror);
   if (ids.length) await tabla.deleteList(ids.map((ierror) => ({ ierror })));
   return ids.length;
 }

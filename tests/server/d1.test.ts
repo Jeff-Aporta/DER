@@ -67,7 +67,7 @@ Deno.test("d1: seed, autoincrement, relación anidada y transacciones no-op", as
   const p = await productos.post(
     productos.pojo({ nombre: "Café", precio: 3.5, stock: 10, icategoria: cat.icategoria }),
   );
-  assert(typeof p.iproducto === "number" && p.iproducto > 0, "autoincrement desde RETURNING");
+  assert(typeof p.iproducto === "string" && p.iproducto.length > 0, "id en base 36");
   const rows = await productos.query({
     include: { categoria: true },
     where: { nombre: { contains: "caf" } },
@@ -138,8 +138,11 @@ Deno.test("d1 HTTP: emulate prepare/bind/run/all/first sobre un endpoint mock", 
 
 Deno.test("d1 HTTP: el mismo controller SQLite funciona contra el endpoint mock", async () => {
   const raw = new DatabaseSync(":memory:");
+  // la pk b36 es de texto (con su columna interna de la secuencia) y la secuencia vive en `_sequences`
+  raw.exec("create table _sequences (name text primary key, value bigint not null, increment integer not null)");
+  raw.exec("insert into _sequences (name, value, increment) values ('d1_http_categorias_icategoria_seq', 0, 1)");
   raw.exec(
-    "create table d1_http_categorias (icategoria integer primary key autoincrement, nombre text not null, bactivo integer default 1)",
+    "create table d1_http_categorias (icategoria text primary key, _b36_icategoria bigint, nombre text not null, bactivo integer default 1)",
   );
   const peticiones: { auth: string; body: { sql: string; params: unknown[] } }[] = [];
   const fakeFetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
@@ -173,8 +176,9 @@ Deno.test("d1 HTTP: el mismo controller SQLite funciona contra el endpoint mock"
   const creada = await categorias.post(categorias.pojo({ nombre: "Bebidas" }));
   assertEquals(creada.nombre, "Bebidas");
   assertEquals(peticiones[0]?.auth, "Bearer secreto");
+  // la primera petición es la secuencia de la pk b36; el alta va después
   assert(
-    peticiones[0]?.body.sql.includes("insert into"),
+    peticiones.some((p) => p.body.sql.includes("insert into")),
     "el controller sigue usando el contrato normal de DER",
   );
   await db.destroy();

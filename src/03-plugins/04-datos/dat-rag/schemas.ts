@@ -59,6 +59,12 @@ export type ControladorRag = { get(pk: Record<string, unknown>): Promise<Record<
 /** El nombre de la entidad en el motor de embeddings (la plural de la entidad del plugin). */
 export const ENTIDAD_RAG = "rag/documentos";
 
+/**
+ * El formato del id de un documento: el número de su secuencia en BASE 36 (`1`, `2`… `9`, `a`… `z`, `10`…). Lo
+ * genera el motor (no lo manda el cliente) y es el que viaja por la URL (`DELETE rag/documento/{id}`).
+ */
+export const RE_ID_RAG = /^[0-9a-z]+$/i;
+
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_RAG: McpPluginDef = {
   entidades: [],

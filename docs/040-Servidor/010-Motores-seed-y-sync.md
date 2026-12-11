@@ -128,6 +128,27 @@ columns: {
 
 - **Base (`base`, 2..36, default 10):** el número se quema en esa base. Base > 10 exige una columna `string`/`text` (`as: "string"`, el default en columnas de texto); en una columna numérica solo cabe base 10 (`as: "number"`). Cualquier otra combinación es un error al definir el schema. En las secuencias por ámbito, el máximo se lee en esa base del último tramo alfanumérico del valor guardado (lo que deja el patrón al final).
 - Las secuencias globales se crean en `seed()` / `syncSchema()`. Si `name` se repite, la secuencia se comparte entre columnas o tablas.
+
+## Pk en base 36 (`b36`)
+
+La pk de una entidad cuyo id viaja por una URL es, por defecto, **texto en base 36**: la genera el motor (un contador
+entero por entidad, como las secuencias) y guarda el número convertido (`n.toString(36)`).
+
+```ts
+columns: {
+  iddoc: { type: "string", pk, b36, length: 40 },   // "1", "2"… "9", "a"… "z", "10": el motor lo pone
+}
+```
+
+- El **índice lo infiere el motor**: la pk es la llave primaria.
+- El **orden** (el `orderBy` y el orden por defecto) y los **filtros de rango** (`gt`, `gte`, `lt`, `lte`, `between`)
+  usan la **secuencia numérica**, no el texto (el texto base 36 no ordena: `"10"` va antes que `"9"`). Para eso la tabla
+  lleva una columna interna `_b36_<campo>` (la gestiona el motor; nunca sale en las respuestas).
+- Es incompatible con `autoincrement` y con `sequence`, y sólo puede marcar la pk (de una columna).
+- **Migración** (`migrarPkAB36`, idempotente): `n` → `n.toString(36)` (biyectivo: el mismo número, otra base, sin
+  pérdida), las FKs que la apuntan se migran también y la secuencia continúa desde el máximo. En PostgreSQL/MySQL/MSSQL
+  cambia el tipo de la columna; en SQLite/D1 rehace la tabla (los tipos son dinámicos: una columna `integer` guardaría
+  `"10"` como número).
 - Como en todo motor, una secuencia global no retrocede si la transacción falla (puede dejar huecos).
 - La secuencia por ámbito calcula el máximo dentro de la transacción del POST. Con alta concurrencia sobre el mismo grupo, conviene respaldarla con un índice único (ver abajo): un choque falla en lugar de duplicar.
 

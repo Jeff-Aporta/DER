@@ -126,6 +126,13 @@ export const postgres: Engine = {
     if (v === undefined) throw new Error(`Secuencia inexistente: ${name}`);
     return Number(v);
   },
+  // sólo avanza: una secuencia nunca retrocede (si no, un id nuevo repetiría uno ya usado)
+  async setValue(exec, name, value) {
+    const { rows } = await sql<{ v: number }>`select last_value as ${sql.id("v")} from ${sql.id(name)}`.execute(exec);
+    const actual = Number(rows[0]?.v ?? 0);
+    if (value <= actual) return;
+    await sql`select setval(${name}, ${value})`.execute(exec);
+  },
   createIndex: kyselyIndex,
 };
 
@@ -181,6 +188,10 @@ export const sqlite: Engine = {
     const v = rows[0]?.value;
     if (v === undefined) throw new Error(`Secuencia inexistente: ${name}`);
     return Number(v);
+  },
+  // sólo avanza: la secuencia nunca retrocede
+  async setValue(exec, name, value) {
+    await sql`update _sequences set value = ${value} where name = ${name} and value < ${value}`.execute(exec);
   },
   createIndex: kyselyIndex,
 };
@@ -245,6 +256,10 @@ export const mysql: Engine = {
     const r = await sql`update _sequences set value = last_insert_id(value + increment) where name = ${name}`.execute(exec);
     if (!r.numAffectedRows || r.insertId === undefined) throw new Error(`Secuencia inexistente: ${name}`);
     return Number(r.insertId);
+  },
+  // sólo avanza: la secuencia nunca retrocede
+  async setValue(exec, name, value) {
+    await sql`update _sequences set value = ${value} where name = ${name} and value < ${value}`.execute(exec);
   },
   createIndex: kyselyIndex,
 };
@@ -315,6 +330,13 @@ export const mssql: Engine = {
     const v = rows[0]?.v;
     if (v === undefined) throw new Error(`Secuencia inexistente: ${name}`);
     return Number(v);
+  },
+  // sólo avanza: la secuencia nunca retrocede
+  async setValue(exec, name, value) {
+    const { rows } = await sql<{ v: number }>`select current_value as ${sql.id("v")} from sys.sequences where name = ${name}`.execute(exec);
+    const actual = Number(rows[0]?.v ?? 0);
+    if (value <= actual) return;
+    await sql.raw(`alter sequence ${sql.id(name)} restart with ${value}`).execute(exec);
   },
   async createIndex(exec, ix) {
     const cols = sql.join(ix.columns.map((c) => sql.id(c)));

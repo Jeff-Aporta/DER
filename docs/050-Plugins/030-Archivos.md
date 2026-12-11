@@ -12,14 +12,20 @@ Carpetas y archivos como en un sistema de ficheros, con CRUD, árbol, URLs firma
 
 ## Entidades
 
-| Entidad | Tabla | Columnas propias |
-|---|---|---|
-| `carpetas` | `dat_carpetas` | `icarpeta`, `ipadre`, `nombre`, `ruta` |
-| `archivos` | `dat_archivos` | `iarchivo`, `icarpeta`, `nombre`, `clave`, `mime`, `bytes`, `ancho`, `alto`, `duracion`, `origin`, `idorigin` |
+| Entidad | Tabla | Columnas propias | pk |
+|---|---|---|---|
+| `carpetas` | `dat_carpetas` | `icarpeta`, `ipadre`, `nombre`, `ruta` | `icarpeta`: texto en base 36 (`b36`) |
+| `archivos` | `dat_archivos` | `iarchivo`, `icarpeta`, `nombre`, `clave`, `mime`, `bytes`, `ancho`, `alto`, `duracion`, `origin`, `idorigin` | `iarchivo`: texto en base 36 (`b36`) |
 
 Las dos llevan las columnas de auditoría: `propietario_tipo`, `propietario`, `apporigin`, `iporigin`, `fhcre` y `fhmod`.
 
-**Relación libre:** `origin` nombra la tabla u origen y `idorigin` la fila (`errores` / `17`). Índice por `(origin, idorigin)`. No hay FK rígida: cualquier tabla presente o futura se relaciona sin migrar.
+**Ids en base 36:** las pk `icarpeta` e `iarchivo` son **texto** con la bandera `b36`: las **genera el motor** (un contador
+por entidad) y guarda el número en base 36 (`1`, `2`… `9`, `a`… `z`, `10`…), así que el cliente nunca las manda. Son las
+que van en la URL (`archivo/{iarchivo}`, `archivos/carpeta/{icarpeta}`) y las que se filtran y ordenan por la **secuencia
+numérica** (el texto base 36 no ordena: `"10"` va antes que `"9"`). Las FKs siguen al mismo tipo: `dat_archivos.icarpeta`
+(apunta a `dat_carpetas.icarpeta`) y `dat_carpetas.ipadre` (el árbol) son texto.
+
+**Relación libre:** `origin` nombra la tabla u origen y `idorigin` la fila (`errores` / `h`, el id del error en base 36). Índice por `(origin, idorigin)`. No hay FK rígida: cualquier tabla presente o futura se relaciona sin migrar.
 
 **Propiedad:** el dueño puede ser un usuario, una página (`propietario_tipo: "pagina"`, con su ruta) o nadie.
 
@@ -35,7 +41,7 @@ La clave queda `<prefijo>/<año>/<mes>/<uuid>-<nombre seguro>`.
 
 ## Para un explorador de archivos
 
-`GET archivos/arbol[?icarpeta=]` devuelve `{ carpeta, carpetas, archivos }` ya filtrado por lo que la sesión puede ver. Con eso, `mover` y el CRUD de carpetas, un web component puede pintar carpetas y archivos sin más endpoints.
+`GET archivos/arbol[?icarpeta=]` devuelve `{ carpeta, carpetas, archivos }` ya filtrado por lo que la sesión puede ver (el `icarpeta` de la query es el id en base 36 de la carpeta; sin él, la raíz). Con eso, `mover` y el CRUD de carpetas, un web component puede pintar carpetas y archivos sin más endpoints.
 
 ## Configuración
 

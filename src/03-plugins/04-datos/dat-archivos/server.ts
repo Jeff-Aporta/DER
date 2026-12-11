@@ -7,9 +7,9 @@
  *
  * ```ts
  * const archivos = createServer(archivosServer, { db, cfg: { secret: "env:JWT_SECRET" }, services: { almacen: miAlmacen } });
- * const fila = await archivos.guardar({ bytes, nombre: "captura.png", mime: "image/png", origin: "errores", idorigin: "17" }, ctx);
+ * const fila = await archivos.guardar({ bytes, nombre: "captura.png", mime: "image/png", origin: "errores", idorigin: "h" }, ctx);
  * await archivos.publico(fila, ctx);          // con URL firmada
- * await archivos.olvidarDe("errores", ["17"]); // borra filas y objetos
+ * await archivos.olvidarDe("errores", ["h"]); // borra filas y objetos
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
@@ -68,7 +68,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
         urlArchivo: {
           /** URL firmada, si la política (o ser dueño) lo permite. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx) {
-            const fila = await this.controllers["archivos"]!.get({ iarchivo: Number(i.params["iarchivo"]) }, { ...ctx, include: {} }) as Archivo | null;
+            const fila = await this.controllers["archivos"]!.get({ iarchivo: i.params["iarchivo"] ?? "" }, { ...ctx, include: {} }) as Archivo | null;
             if (!fila) throw new NotFoundError(`El archivo ${i.params["iarchivo"]} no existe`);
             if (!(await this["puedeVer"](fila, ctx))) throw new HttpError(403, "No tienes acceso a este archivo");
             return this["publico"](fila, ctx);
@@ -97,7 +97,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx) {
             const { icarpeta } = validado(ZMoverInput, i.body);
             const ctrl = this.controllers["archivos"]!;
-            const fila = await ctrl.get({ iarchivo: Number(i.params["iarchivo"]) }, { ...ctx, include: {} }) as Archivo | null;
+            const fila = await ctrl.get({ iarchivo: i.params["iarchivo"] ?? "" }, { ...ctx, include: {} }) as Archivo | null;
             if (!fila) throw new NotFoundError(`El archivo ${i.params["iarchivo"]} no existe`);
             if (!(await this["puedeVer"](fila, ctx))) throw new HttpError(403, "No tienes acceso a este archivo");
             const nueva = await ctrl.put(ctrl.pojo({ iarchivo: fila.iarchivo, icarpeta, ...selloCambio() }), ctx) as Archivo;
@@ -108,7 +108,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
           /** Contenido de una carpeta: subcarpetas y archivos visibles, con su URL. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ArbolArchivos> {
             const dato = i.query.get("icarpeta");
-            const icarpeta = dato ? Number(dato) : null;
+            const icarpeta = dato ?? null;
             const carpeta = icarpeta ? await this.controllers["carpetas"]!.get({ icarpeta }, { ...ctx, include: {} }) as Carpeta | null : null;
             if (icarpeta && !carpeta) throw new NotFoundError(`La carpeta ${icarpeta} no existe`);
             const [carpetas, filas] = await Promise.all([
@@ -165,7 +165,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
       const sig = await firmarHmac(cfg.secret, `archivo:${clave}:${exp}`);
       const origen = ctx.request ? new URL(ctx.request.url).origin : "";
       const baseUrl = base ?? baseDeDescarga(origen, ctx.state?.["basePath"] as string | null ?? null);
-      return { iarchivo: Number(a.iarchivo), nombre: String(a.nombre), mime: String(a.mime), bytes: Number(a.bytes), ancho: a.ancho == null ? null : Number(a.ancho), alto: a.alto == null ? null : Number(a.alto), duracion: a.duracion == null ? null : Number(a.duracion), origin: a.origin ?? null, idorigin: a.idorigin ?? null, url: urlFirmada(baseUrl, clave, exp, sig), expira };
+      return { iarchivo: String(a.iarchivo), nombre: String(a.nombre), mime: String(a.mime), bytes: Number(a.bytes), ancho: a.ancho == null ? null : Number(a.ancho), alto: a.alto == null ? null : Number(a.alto), duracion: a.duracion == null ? null : Number(a.duracion), origin: a.origin ?? null, idorigin: a.idorigin ?? null, url: urlFirmada(baseUrl, clave, exp, sig), expira };
     };
     /** ¿La sesión ve este archivo? La política manda; sin ella, lo propio y lo que no tiene dueño usuario. */
     this["puedeVer"] = async (a: Archivo, ctx: ServerCtx): Promise<boolean> => {
@@ -178,11 +178,11 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
       return String(ctx.session?.id ?? "") === String(a.propietario);
     };
     /** Archivos relacionados con filas de otra tabla. */
-    this["archivosDe"] = (origin: string, ids: (string | number)[]): Promise<Archivo[]> => {
-      return this.controllers["archivos"]!.query({ where: { origin, idorigin: { in: ids.map(String) } }, pageSize: this.controllers["archivos"]!.entity.maxPageSize }) as Promise<Archivo[]>;
+    this["archivosDe"] = (origin: string, ids: string[]): Promise<Archivo[]> => {
+      return this.controllers["archivos"]!.query({ where: { origin, idorigin: { in: ids } }, pageSize: this.controllers["archivos"]!.entity.maxPageSize }) as Promise<Archivo[]>;
     };
     /** Borra los archivos de esas filas (objeto + fila); devuelve cuántos. */
-    this["olvidarDe"] = async (origin: string, ids: (string | number)[]): Promise<number> => {
+    this["olvidarDe"] = async (origin: string, ids: string[]): Promise<number> => {
       const filas = await this["archivosDe"](origin, ids) as Archivo[];
       await Promise.all(filas.map((f) => this.controllers["archivos"]!.delete({ iarchivo: f.iarchivo })));
       return filas.length;

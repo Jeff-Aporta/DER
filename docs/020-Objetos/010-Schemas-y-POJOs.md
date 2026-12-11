@@ -54,9 +54,38 @@ export const ProductoSchema = defineSchema({
 
 **Fechas siempre ISO 8601.** Una `datetime` entra como `Date`, epoch o texto ISO (`2024-02-29T05:00:00-05:00`, `2024-02-29 10:00`, `2024-02-29`); cualquier otro formato (`29/02/2024`, `Feb 29`) es `null` y Zod lo rechaza. Un texto **sin zona se lee como UTC**, nunca con la zona del proceso. Se almacena y se transporta en UTC (`…Z`; en MySQL/MSSQL como `datetime` naive en UTC, y al leer se devuelve con la `Z`), así cambiar el país o la zona horaria del servidor o del cliente nunca corre los datos: la zona se aplica solo al mostrar (`toLocaleString`, `Intl`). `date` (`YYYY-MM-DD`) y `time` (`HH:MM:SS`) no llevan zona por diseño.
 
-Opciones: `pk`, `autoincrement` (solo pk entera; en SQLite exige pk única), `sequence`, `nullable` (default `true`, salvo las pk), `requerido` (la columna es obligatoria: el schema lo TRADUCE a `nullable: false`; junto a `nullable: true` es error), `length`, `precision`/`scale`, `unique`, `default` (literal o `{ sql }`), `enum`, `virtual`, `zod` (refina el tipo; en `json` es su molde), `listar` (la columna sale en `list()`) y `orden` (su posición en esa lista, contada desde 1).
+Opciones: `pk`, `autoincrement` (solo pk entera; en SQLite exige pk única), `b36` (pk en base 36: texto que genera el motor), `sequence`, `nullable` (default `true`, salvo las pk), `requerido` (la columna es obligatoria: el schema lo TRADUCE a `nullable: false`; junto a `nullable: true` es error), `length`, `precision`/`scale`, `unique`, `default` (literal o `{ sql }`), `enum`, `virtual`, `zod` (refina el tipo; en `json` es su molde), `listar` (la columna sale en `list()`) y `orden` (su posición en esa lista, contada desde 1).
 
-Las que se activan (`pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `requerido`) se escriben con la constante `true` de `src/00-common/banderas.ts` y la **propiedad abreviada**: `{ type: "int", pk, autoincrement }`. El detector de `tests/objects/listado.test.ts` falla si en `src/` o `labs/` queda un `true` a mano en una bandera.
+Las que se activan (`pk`, `unique`, `autoincrement`, `b36`, `virtual`, `sequence`, `listar`, `requerido`) se escriben con la constante `true` de `src/00-common/banderas.ts` y la **propiedad abreviada**: `{ type: "int", pk, autoincrement }`. El detector de `tests/objects/listado.test.ts` falla si en `src/` o `labs/` queda un `true` a mano en una bandera.
+
+### Pk en base 36 (`b36`)
+
+La bandera `b36` marca la pk de una entidad cuyo id **viaja por una URL** (rutas REST con `:id`, enlaces, QR, cuturl,
+compartir, deep links, query params): es el **defecto** para esos ids.
+
+```ts
+import { b36, listar, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+
+const DocumentoSchema = defineSchema({
+  columns: {
+    iddoc: { type: "string", pk, b36, length: 40, listar },   // el id lo pone el motor
+    nombre: { type: "string", length: 60, nullable: false, listar },
+  },
+});
+```
+
+- La columna es de **texto** y el **motor** genera el id: lleva un contador entero por entidad (una secuencia, como las
+  de `sequence`) y guarda el número convertido (`n.toString(36)`: `"1"`, `"2"`… `"9"`, `"a"`… `"z"`, `"10"`…). El cliente
+  no manda el id: el `insert` Zod no lo exige.
+- El **índice lo infiere el motor** (la pk es la llave primaria).
+- El **orden** (el `orderBy` y el orden por defecto) y los **filtros de rango** (`gt`, `gte`, `lt`, `lte`, `between`)
+  usan la **secuencia numérica**, no el texto: el texto base 36 no ordena (`"10"` va antes que `"9"`). Para eso la tabla
+  lleva una columna interna `_b36_<campo>` (la gestiona el motor; no sale nunca).
+- Sólo puede marcar la **pk**, y la pk debe ser de **una columna**: es incompatible con `autoincrement` y con `sequence`.
+- Las **FKs** que apuntan a una pk `b36` son de texto.
+- **Migración** (`migrarPkAB36`, idempotente): una pk numérica `n` pasa a `n.toString(36)` (el mismo número, otra base:
+  sin pérdida), se migran las FKs que la apuntan y la secuencia continúa desde el máximo. En PostgreSQL/MySQL/MSSQL
+  cambia el tipo de la columna; en SQLite/D1 rehace la tabla (los tipos son dinámicos).
 
 ### Relaciones (`RelationDef`)
 

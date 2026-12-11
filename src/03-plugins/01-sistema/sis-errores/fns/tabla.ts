@@ -41,7 +41,7 @@ export async function filaPorHuella(tabla: ControladorErrores, huella: string, c
 }
 
 /** La fila o 404. */
-export async function exigeFila(tabla: ControladorErrores, ierror: number, ctx?: unknown): Promise<ErrorReporte> {
+export async function exigeFila(tabla: ControladorErrores, ierror: string, ctx?: unknown): Promise<ErrorReporte> {
   const fila = await tabla.get({ ierror }, ctx);
   if (!fila) throw new NotFoundError(`El error ${ierror} no existe`);
   return fila;
