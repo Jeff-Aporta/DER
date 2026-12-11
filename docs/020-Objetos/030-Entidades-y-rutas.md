@@ -143,7 +143,7 @@ forma compacta de escribir el prefijo repetido y **no cambia la URL servida** (`
 - **El motor falla al cargar** (no en la primera llamada): si un comodín no existe, si una entidad se cita sin selector, si una clave se repite en un espacio (la clave de una entidad igual a un alias) o si hay un ciclo (`$a` → `$b` → `$a`).
 - **Los comodines son OPCIONALES**: un `path` literal y extenso sigue siendo válido; sirven para compactar los mappings de los plugins de DER. Lo vigila el detector `alias-comodines` (`tests/arch/alias-comodines.test.ts`), que sólo mira los plugins de este repo.
 
-La tabla `alias` del plugin (`alias: { rol: "@plural/roles/{irol}" }`) es lo mismo pero con sus parámetros: un alias por ruta y uno de la tabla no pueden llamarse igual. La resolución está en `src/02-controllers/alias.ts`.
+La tabla `alias` del plugin (`alias: { rol: "@roles#plural/{irol}" }`) es lo mismo pero con sus parámetros: un alias por ruta y uno de la tabla no pueden llamarse igual. La resolución está en `src/02-controllers/fns/alias.ts` (el ámbito) y en `src/02-controllers/fns/comodines.ts` (la expansión).
 
 ## Endpoints especiales
 
