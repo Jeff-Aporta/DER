@@ -1,13 +1,20 @@
 /**
- * fns/tanda.ts (plugin `disparadores`) — la lógica PURA de la TANDA: qué se entrega, cuándo y qué son «los nuevos».
+ * fns/index.ts (plugin `disparadores`) — la ENTRADA del catálogo de funciones: la LÓGICA PURA de los disparadores.
  *
- * Aquí no hay base de datos ni reloj: son funciones que reciben el estado y la hora, y devuelven la decisión. Por eso
- * se prueban solas (dos llegadas dentro de la ventana NO son dos entregas; sin nuevos no se entrega nada).
+ * Aquí no hay base de datos ni reloj: son funciones que reciben el estado y la hora y devuelven la decisión. Por eso se
+ * prueban solas (dos llegadas dentro de la ventana NO son dos entregas; sin nuevos no se entrega nada).
+ *
+ * - La TANDA: qué se entrega, cuándo y qué son «los nuevos» (la ventana y el cursor).
+ * - La TOOL «lanzar-agente»: el contrato de lo que se le pide a un agente. DER no lanza procesos ni llama a modelos:
+ *   el ADAPTADOR lo inyecta el consumidor (en `services.agente`), con sus tiempos, sus instrucciones y su modelo.
+ *
+ * (Lo que habla con la base y con HTTP vive en `fns/origen.ts`, `fns/estado.ts`, `fns/ejecutar.ts`, `fns/rutas.ts` y
+ * `fns/servidor.ts`.)
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/disparadores.md
  */
-import type { CursorDisparador } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
+import type { AccionLanzarAgente, AdaptadorLanzarAgente, CursorDisparador, LanzarAgentePeticion, LanzarAgenteResultado, LoteDisparador } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
 import { MS_MINUTO_TANDA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
 
 /**
@@ -45,4 +52,23 @@ export function nuevosDesde<T extends Record<string, unknown>>(registros: T[], c
     if (esNumero && Number.isFinite(n)) return n > numero;
     return String(v) > ultimo;
   });
+}
+
+/** La petición de la tool: las instrucciones del consumidor, sus huecos y el contexto (la tanda con sus evidencias). */
+export function peticionAgente(accion: AccionLanzarAgente, lote: LoteDisparador): LanzarAgentePeticion {
+  return {
+    instrucciones: accion.instrucciones,
+    modelo: accion.modelo,
+    comando: accion.comando,
+    cwd: accion.cwd,
+    tiempoMaximoMs: accion.tiempoMaximoMs,
+    contexto: lote,
+    extras: accion.extras,
+  };
+}
+
+/** Lanza el agente con el adaptador del consumidor. Sin adaptador: error claro (no se inventa modelo ni comando). */
+export async function lanzarAgente(adaptador: AdaptadorLanzarAgente | null | undefined, peticion: LanzarAgentePeticion): Promise<LanzarAgenteResultado> {
+  if (!adaptador) throw new Error("la tool «lanzar-agente» no tiene adaptador: inyecta uno (services.agente del plugin o servicios.vincular(\"agente\", …))");
+  return await adaptador(peticion);
 }

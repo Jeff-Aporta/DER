@@ -10,7 +10,7 @@
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { findController } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import type { CursorDisparador, FiltroDisparador } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
-import { nuevosDesde } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/tanda.ts";
+import { nuevosDesde } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/index.ts";
 
 /** El controller de la entidad origen (o `undefined` si no hay ninguna entidad con ese plural). */
 export function controllerDe(entidad: string): ServerController<any> | undefined {

@@ -13,10 +13,9 @@ import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/sc
 import { servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/servicios.ts";
 import type { AdaptadorLanzarAgente, Disparador, DisparadoresConfig, LoteDisparador, ResultadoDisparador } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
 import { ESTADO_EN_ESPERA, ESTADO_ENTREGADO, ESTADO_ERROR, ESTADO_SIN_NUEVOS, MAX_REGISTROS_TANDA, SERVICIO_AGENTE, TIPO_CONSUMIDOR } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
-import { lanzarAgente, peticionAgente } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/agente.ts";
+import { lanzarAgente, peticionAgente, tocaEntregar } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/index.ts";
 import { avanzaCursor, cursorDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/estado.ts";
 import { columnaIdDe, controllerDe, nuevosDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/origen.ts";
-import { tocaEntregar } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/tanda.ts";
 
 /** La configuración ya validada del plugin. */
 function cfgDe(p: ServerPlugin): DisparadoresConfig {

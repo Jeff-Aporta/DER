@@ -26,8 +26,7 @@ import type { CursorDisparador, ResultadoDisparador } from "@Jeff-Aporta/DER/src
 import { NOMBRE_DISPARADORES, PERMISO_EJECUTAR, PLURAL_DISPARADORES, SINGULAR_DISPARADOR, TABLA_SIS_DISPARADORES } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/agente.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/tanda.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/index.ts";
 
 /** JSON transversal de los disparadores: el estado (el cursor) y las rutas que los ejecutan. */
 export const disparadoresPlugin: PluginDef = {
@@ -57,24 +56,24 @@ export const disparadoresPlugin: PluginDef = {
   irregularPaths: {
     ejecutarDisparadores: {
       method: "POST",
-      path: "disparadores/ejecutar",
+      path: "@disparadores#plural/ejecutar",
       security: { action: PERMISO_EJECUTAR },
       returns: "json",
-      ops: {
+      action: {
         /** `POST disparadores/ejecutar`: ejecuta los disparadores (lo nuevo, agrupado por ventana). */
-        ejecutarDisparadores(this: ClientPlugin): Promise<{ resultados: ResultadoDisparador[] }> {
+        fn: function ejecutarDisparadores(this: ClientPlugin): Promise<{ resultados: ResultadoDisparador[] }> {
           return this.call<{ resultados: ResultadoDisparador[] }>("ejecutarDisparadores");
         },
       },
     },
     estadoDisparadores: {
       method: "GET",
-      path: "disparadores/estado",
+      path: "@disparadores#plural/estado",
       security: { action: PERMISO_EJECUTAR },
       returns: "json",
-      ops: {
+      action: {
         /** `GET disparadores/estado`: el cursor de cada disparador (hasta dónde se atendió). */
-        estadoDisparadores(this: ClientPlugin): Promise<CursorDisparador[]> {
+        fn: function estadoDisparadores(this: ClientPlugin): Promise<CursorDisparador[]> {
           return this.call<CursorDisparador[]>("estadoDisparadores");
         },
       },
