@@ -57,6 +57,30 @@ front).
 | `PUT apps/{iapp}` | cambia lo editable (el `iapp` NO cambia) |
 | `PUT apps` | lo mismo, con el `iapp` en el cuerpo |
 
+## Las rutas: los comodines `@ # $ %`
+
+Las rutas de las apps se declaran en el JSON del plugin (`index.ts`) con los **comodines** de la gramática: las que
+cuelgan de la entidad `apps` se citan con su alias (`@apps#plural`) y las que sirven la MISMA URL se reutilizan con
+`$<clave>`.
+
+```ts
+// src/03-plugins/01-sistema/sis-apps/index.ts
+publica:         { method: "GET",  path: "@apps#plural/{iapp}/publica" },  // = apps/{iapp}/publica
+listarApps:      { method: "GET",  path: "@apps#plural" },                 // = apps
+crearApp:        { method: "POST", path: "$listarApps" },                  // = apps (la misma URL)
+cambiarApp:      { method: "PUT",  path: "@apps#plural/{iapp}" },          // = apps/{iapp}
+cambiarAppCuerpo:{ method: "PUT",  path: "$listarApps" },                  // = apps (la misma URL)
+```
+
+- **Los comodines NO cambian la URL servida**: `@apps#plural/{iapp}` se sigue sirviendo en `apps/{iapp}`. Son sólo la
+  forma compacta de escribir el prefijo repetido (y de que la ruta siga a la entidad si su plural cambia).
+- **Son HERMÉTICOS**: `@apps#plural` vale sólo dentro de este plugin; el de otro plugin no existe aquí.
+- **Los comodines son OPCIONALES**: un `path` literal y extenso (`apps/{iapp}/publica`) sigue siendo válido y sirve lo
+  mismo. Los comodines son la forma recomendada cuando el prefijo se repite.
+- El motor **FALLA al cargar** el plugin si un comodín no existe, si una entidad se cita SIN selector (`@apps` a
+  secas), si una clave se repite en un espacio o si hay un **ciclo** (`$a` → `$b` → `$a`).
+- La gramática completa está en la skill `plugins.md` y en la spec `50-plugins.md` (W-PLG-148).
+
 ## El ambito (`ambitoApp`)
 
 ```ts

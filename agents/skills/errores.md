@@ -84,6 +84,35 @@ const errores = createServer(erroresServer, { db, cfg: { secret: "env:JWT_SECRET
 
 El `tipo` del error dice de dónde viene (`sistema` lo capturó el middleware, `cliente` la UI/UX, `manual` una persona, `test` una prueba) y la `huella` deduplica el mismo fallo (las repeticiones se cuentan).
 
+## Las rutas: los comodines `@ # $ %` y el prefijo de la entidad
+
+Las rutas de los errores cuelgan de la entidad `errores`: su JSON (`index.ts`) declara el espacio de nombres de la
+entidad con comodines (`@name.error`, `@singular`, `@plural`) y cada `path` de la entidad lleva el `prefix` que la
+cuelga de su plural o de su singular (`prefix: "plural"` → `errores/…`; `prefix: "singular"` con `pks` →
+`error/{ierror}/…`).
+
+```ts
+// src/03-plugins/01-sistema/sis-errores/index.ts
+entities: {
+  errores: {
+    name: "@name.error", singular: "@singular", plural: "@plural",   // = "errores.error" · "error" · "errores"
+    paths: {
+      reportarError: { method: "POST", path: "reportar", prefix: "plural" },        // = errores/reportar
+      adjuntarError: { method: "POST", path: "adjuntos", prefix: "singular", pks },  // = error/{ierror}/adjuntos
+    },
+  },
+}
+```
+
+- **El prefijo NO se escribe a mano**: lo pone el `prefix` de la entidad (`plural` o `singular`), con el singular y el
+  plural RESUELTOS de la entidad (`@singular`/`@plural`), y con `pks` el motor añade el `{ierror}` (la clave primaria
+  la saca del schema: no se escribe a mano en el JSON).
+- **Los comodines son OPCIONALES**: un `path` literal (relativo: `reportar`) sigue siendo válido y sirve lo mismo.
+- **Son HERMÉTICOS**: `@plural` vale sólo dentro de este plugin, y el motor **FALLA al cargar** si un comodín no
+  existe, si una entidad se cita sin selector (`@errores` a secas), si una clave se repite en un espacio o si hay un
+  **ciclo** (`$a` → `$b` → `$a`).
+- La gramática completa está en la skill `plugins.md` y en la spec `50-plugins.md` (W-PLG-148).
+
 ## Si vas a cambiar el plugin
 
 Código + tests + `docs/050-Plugins/` + `agents/specs/foundation/50-plugins.md` + esta skill en el mismo commit. Si cambian columnas o relaciones: `deno task diagramas` (un guardián compara la hoja). Luego cada consumidor sube su pin de DER. DER nunca nombra un servicio concreto: lo específico va en la API que lo consume.

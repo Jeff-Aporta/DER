@@ -64,6 +64,25 @@ const r = await mcp.llamar("productos_listar", {});   // tools/call
 const recursos = await mcp.recursos();   // resources/list
 ```
 
+## La ruta del endpoint: la constante `MCP_RUTA`
+
+El endpoint es una **ruta de raíz** (`rootPaths`): vive en la RAÍZ del origen, fuera del `basePath` del API. Su `path`
+es la **constante** `MCP_RUTA` ("mcp"), no un literal quemado en el JSON: el servidor la usa también para renombrar el
+endpoint con `cfg.ruta` (las rutas que empiezan por `mcp/` se cuelgan de la nueva). Su valor coincide con el plural del
+plugin (`@plural`), así que el cliente y el servidor resuelven la MISMA URL ("mcp").
+
+```ts
+// src/03-plugins/01-sistema/sis-mcp/index.ts (el JSON transversal) y .../server.ts (el del servidor)
+rootPaths: {
+  mcp: { method: "POST", path: MCP_RUTA },        // = mcp (la constante; @plural daría lo mismo)
+}
+```
+
+- **Nada quemado si existe su constante**: aquí la ruta ES una constante, porque el servidor la reescribe con
+  `cfg.ruta` al arrancar; los comodines (`@ # $ %`) no compiten con ella.
+- **Los comodines son OPCIONALES**: un `path` literal y extenso sigue siendo válido y sirve lo mismo (la gramática
+  completa está en la skill `plugins.md` y en la spec `50-plugins.md`, W-PLG-148).
+
 ## Configuración (`cfg`)
 
 | Clave | Qué es | Por defecto |

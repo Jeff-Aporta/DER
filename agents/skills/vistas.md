@@ -69,3 +69,19 @@ vistas["registrar"]({ nombre: "doc", template: { url, sha }, acceso: "publico" }
   de sesión, ver [[identity|identity.md]]). La ruta es `public` en el router: el plugin aplica el acceso por vista.
 - Ops en proceso: `registrar(vista)`, `vistas()`, `renderizar(vista, ctx)`.
 - Pruebas: `tests/plugins/vistas.test.ts`.
+
+## La ruta: literal y a propósito
+
+La única ruta del plugin (`rootPaths.vista`) se escribe **literal**: `views/{nombre}`. Su primer segmento NO es el
+espacio de nombres del plugin (éste es "vistas": `vistas/{nombre}`), porque la URL `/views/<nombre>` es pública y
+servida desde la raíz del origen: cambiarla rompería a los.front y a los enlaces ya publicados. Con UNA sola ruta no
+hay prefijo compartido que compactar, así que el plugin **no declara alias**.
+
+```ts
+// src/03-plugins/01-sistema/sis-vistas/index.ts
+rootPaths: { vista: { method: "GET", path: "views/{nombre}", security: "public", ... } }
+```
+
+- **Los comodines son OPCIONALES**: un `path` literal y extenso sigue siendo válido y sirve lo mismo (la gramática
+  completa está en la skill `plugins.md` y en la spec `50-plugins.md`, W-PLG-148). El detector del gate, por eso, sólo
+  señala lo que se puede compactar **sin cambiar la URL servida**.

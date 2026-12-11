@@ -11,6 +11,7 @@
  *   C7 una colisión (la clave de una entidad igual a un alias, o a un token reservado) falla al cargar;
  *   C8 un ciclo de comodines falla al cargar (`$a` → `$b` → `$a`);
  *   C9 el piloto (dat-embeddings) resuelve EXACTAMENTE las mismas URLs que antes.
+ *   C10 el barrido de 01-sistema (sis-apps) resuelve EXACTAMENTE las mismas URLs que antes.
  */
 import { assert, assertEquals, assertThrows } from "@std/assert";
 import { pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
@@ -18,6 +19,7 @@ import type { PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/index.ts";
 import { ambitoDe, resuelveEntity, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import { resuelveTokens } from "@Jeff-Aporta/DER/src/02-controllers/fns/comodines.ts";
+import { appsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
 import { embeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
 
 /** Un plugin de prueba con una entidad, un path irregular y un alias. */
@@ -218,4 +220,24 @@ Deno.test("C9 el piloto (dat-embeddings): las rutas que cuelgan de la entidad us
   const entidad = resuelveEntity(embeddings.entities!["usuarios"]!, ambito);
   assertEquals(entidad.plural, "embeddings/usuarios");
   assertEquals(entidad.singular, "embeddings/usuario");
+});
+
+Deno.test("C10 el barrido de 01-sistema (sis-apps): las rutas que cuelgan de la entidad usan su alias y las URLs no cambian", () => {
+  const ambito = ambitoDe(appsPlugin);
+  const rutas = resuelvePaths(appsPlugin.irregularPaths, ambito)!;
+  const esperadas: Record<string, string> = {
+    publica: "apps/{iapp}/publica",
+    listarApps: "apps",
+    crearApp: "apps",
+    cambiarApp: "apps/{iapp}",
+    cambiarAppCuerpo: "apps",
+  };
+  for (const [nombre, ruta] of Object.entries(esperadas)) {
+    assertEquals(rutas[nombre]?.path, ruta, `la ruta "${nombre}" cambió`);
+  }
+  // la entidad "apps" se cita con su alias y su selector
+  const entidad = resuelveEntity(appsPlugin.entities!["apps"]!, ambito);
+  assertEquals(entidad.plural, "apps");
+  assertEquals(entidad.singular, "app");
+  assertEquals(resuelveTokens(ambito, "@apps#plural/{iapp}/publica"), "apps/{iapp}/publica");
 });
