@@ -3,6 +3,9 @@
  * `fns.ts` (el catálogo de funciones; o `fns/` si crece, SIN barrel) · `server.ts` (cableado + el MCP del plugin) ·
  * `client.ts`. Cualquier otro fichero o carpeta dentro de la carpeta del plugin es un desvío.
  *
+ * El catálogo de funciones tiene UNA sola forma: `fns.ts` (un único archivo) O `fns/` (una carpeta de archivos
+ * sueltos). NUNCA las dos a la vez: si hay carpeta, todo queda dentro de ella; si no hay carpeta, un único archivo.
+ *
  * En `fns/` no hay barrel: cada import va DIRECTO al archivo que necesita (un `fns/index.ts` es un desvío) y
  * tampoco hay subcarpetas.
  */
@@ -29,6 +32,8 @@ export function detectar(ctx) {
     } catch {
       continue;
     }
+    let hayFnsArchivo = false;
+    let hayFnsCarpeta = false;
     for (const e of entradas) {
       if (e.isDirectory()) {
         if (!CARPETAS_PERMITIDAS.has(e.name)) {
@@ -41,7 +46,12 @@ export function detectar(ctx) {
           });
           continue;
         }
+        if (e.name === "fns") hayFnsCarpeta = true;
         hallazgos.push(...detectarFns(p, e.name));
+        continue;
+      }
+      if (e.name === "fns.ts") {
+        hayFnsArchivo = true;
         continue;
       }
       if (FICHEROS_PERMITIDOS.has(e.name)) continue;
@@ -51,6 +61,15 @@ export function detectar(ctx) {
         linea: 0,
         mensaje: `fichero '${e.name}' no permitido: solo index.ts, schemas.ts, fns.ts, server.ts y client.ts`,
         detalle: e.name,
+      });
+    }
+    if (hayFnsArchivo && hayFnsCarpeta) {
+      hallazgos.push({
+        regla: nombre,
+        fichero: `${p.rel}/fns.ts`,
+        linea: 0,
+        mensaje: "el catalogo de funciones tiene dos formas: 'fns.ts' y 'fns/' a la vez. Dejar solo una (si hay carpeta, todo dentro de ella)",
+        detalle: "fns.ts+fns/",
       });
     }
   }

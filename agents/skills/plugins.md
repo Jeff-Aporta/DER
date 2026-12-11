@@ -19,6 +19,12 @@ plugin/
   client.ts    el cliente (si el plugin lo tiene)
 ```
 
+**El catálogo de funciones tiene UNA sola forma**: `fns.ts` (un único archivo) **O** `fns/` (una carpeta de
+archivos sueltos, sin `fns/index.ts`: cada import va directo al archivo que necesita). **Nunca las dos a la vez**:
+si hay carpeta, TODO el catálogo queda dentro de ella; si no hay carpeta, un único `fns.ts`. Un plugin con las dos
+formas es un hallazgo del detector `estructura-plugin` y el gate falla (lo vigila
+`tests/arch/estructura-plugin.test.ts`).
+
 `server.ts` e `index.ts` son SÓLO cableado: ninguna función con lógica y ninguna `const` de valor (sólo el
 `PluginDef`/`ServerPluginDef`, los imports, los re-exports y los handlers que llaman al catálogo de funciones).
 

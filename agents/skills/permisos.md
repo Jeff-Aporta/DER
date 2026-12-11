@@ -132,7 +132,9 @@ tablas `rbac_*` se renombran (idempotente) a `id_*`.
 
 ## Estructura y MCP
 
-`index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns.ts` (la lógica
-pura: las reglas del RBAC) · `fns/` (lo que lee y escribe la base: `consultas.ts` y `operaciones.ts`; sin barrel: cada
-import va directo a su archivo) · `server.ts` (sólo cableado). El plugin **expone MCP**: sus entidades y sus procedimientos salen como
+`index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo
+de funciones, **una sola forma**: o `fns.ts` o la carpeta, nunca las dos): la lógica pura del RBAC repartida por tema
+(`reglas.ts` los roles y sus permisos efectivos, `acciones.ts` el catálogo de acciones, `edicion.ts` la edición de un
+rol) y lo que lee y escribe la base (`consultas.ts` y `operaciones.ts`; sin barrel: cada import va directo a su archivo)
+· `server.ts` (sólo cableado). El plugin **expone MCP**: sus entidades y sus procedimientos salen como
 herramientas (la seguridad es la de su ruta). El consumidor lo apaga con `cfg.plugins: { "id-permisos": false }`.

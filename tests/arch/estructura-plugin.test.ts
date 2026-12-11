@@ -4,8 +4,10 @@
  * `fns.ts` (el catálogo de funciones; o `fns/` si crece, SIN barrel `index.ts` e imports directos a cada
  * archivo) · `server.ts` (el cableado y el MCP del plugin) · `client.ts`.
  *
+ * Y el catálogo tiene UNA sola forma: `fns.ts` O `fns/`, nunca los dos (si hay carpeta, todo dentro de ella).
+ *
  * El detector `estructura-plugin` (tools/auditar-der/) es el que informa; esta prueba es la que
- * BLOQUEA: si un plugin trae un fichero o una carpeta de más, el gate se pone en rojo.
+ * BLOQUEA: si un plugin trae un fichero o una carpeta de más, o las dos formas del catálogo, el gate se pone en rojo.
  */
 import { assertEquals } from "@std/assert";
 import { detectar } from "../../tools/auditar-der/detector-estructura-plugin.mjs";

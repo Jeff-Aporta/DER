@@ -41,8 +41,8 @@ aliases: [estilo]
 1. **NADA QUEMADO SI YA EXISTE SU CONSTANTE**: si un valor ya tiene su `const` (p. ej. `CANALES_AVISO` en
    `com-notificaciones/schemas.ts`), se REUSA (`z.enum(CANALES_AVISO)`, `.default([...CANALES_AVISO])`). Nunca se
    reescribe la lista a mano.
-2. **TODA LA LÓGICA EN EL CATÁLOGO DE FUNCIONES**: `fns.ts` (o `fns/` si crece, SIN barrel `index.ts`: cada import va
-   DIRECTO al archivo que necesita). `server.ts` e `index.ts` son SOLO cableado: ninguna función con lógica y ninguna
+2. **TODA LA LÓGICA EN EL CATÁLOGO DE FUNCIONES**: `fns.ts` **O** `fns/` si crece, SIN barrel `index.ts`: cada import va
+   DIRECTO al archivo que necesita. **Nunca las dos formas a la vez** (si hay carpeta, todo dentro de ella). `server.ts` e `index.ts` son SOLO cableado: ninguna función con lógica y ninguna
    `const` de valor (sólo el `PluginDef`/`ServerPluginDef`, imports, re-exports y handlers que llaman al catálogo).
 3. **TODAS LAS CONSTANTES EN `schemas.ts`**: tipos, Zod y constantes (listas, números, cabeceras, rutas).
 4. **EL MCP EN `server.ts`**: no existe ningún `mcp.ts`; la definición MCP vive en el `ServerPluginDef` de `server.ts`,

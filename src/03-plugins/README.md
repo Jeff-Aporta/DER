@@ -8,6 +8,20 @@ aliases: [plugins, mapa-de-plugins]
 
 En `src/` solo hay código. La documentación de cada plugin vive en `docs/050-Plugins/<plugin>.md` y se lee en el visor único (`docs/index.html`).
 
+## Regla de la anatomía: un plugin tiene `fns.ts` O `fns/`, nunca los dos
+
+El catálogo de funciones de un plugin tiene **una sola forma**:
+
+- **`fns.ts`**: un único archivo con toda la lógica del plugin (el caso pequeño).
+- **`fns/`**: una carpeta con los archivos sueltos, repartidos por tema y con nombre claro en kebab
+  (`fns/sesion.ts`, `fns/token.ts`, `fns/consultas.ts`…), **sin barrel** (no hay `fns/index.ts`: cada import va
+  directo al archivo que necesita) y sin subcarpetas.
+
+**Nunca conviven las dos.** Si hay carpeta, todo el catálogo queda dentro de ella (y `fns.ts` se borra); si no hay
+carpeta, todo está en un único `fns.ts`. Un plugin con las dos formas es un **hallazgo** del detector
+`estructura-plugin` (`tools/auditar-der/detector-estructura-plugin.mjs`): `deno task auditar` lo reporta y el gate
+falla (`tests/arch/estructura-plugin.test.ts` es bloqueante).
+
 > **El canal de bots ya no está en DER**: los plugins `canal` (referencia) y `canal-vps` (canónico) se mudaron al repo
 > público `Jeff-Aporta/deno-utils` (`plugins/canal/` y `plugins/canal-vps/`). La entrada es [[transversales/der/docs/050-Plugins/100-Canal|100-Canal]].
 

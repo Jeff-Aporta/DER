@@ -13,7 +13,8 @@ import type { ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controller
 import { filas, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { CABECERA_EMPRESA_PERMISOS, COMODIN, EMPRESA_GLOBAL, MOTIVO_SIN_SESION } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
 import type { AccionFila, DecisionPermiso, MatrizRol, NivelActor, PermisosConfig, PermisosResolved, RolFila, RolResumen, UsuarioRolFila } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
-import { aplicaEnEmpresa, celdasDeMatriz, claveDeAccion, decisionFueraDeCatalogo, normalizarAmbito, permisosEfectivos, resumenDe, rolesVigentes } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns.ts";
+import { celdasDeMatriz, claveDeAccion, decisionFueraDeCatalogo } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns/acciones.ts";
+import { aplicaEnEmpresa, normalizarAmbito, permisosEfectivos, resumenDe, rolesVigentes } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns/reglas.ts";
 
 /** Configuracion con los defaults aplicados. */
 export function cfg(p: ServerPlugin): PermisosResolved {
