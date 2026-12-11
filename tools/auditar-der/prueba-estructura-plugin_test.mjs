@@ -21,26 +21,52 @@ Deno.test("estructura-plugin: la estructura canónica no da hallazgos", async ()
   const raiz = await Deno.makeTempDir();
   const dir = `${raiz}/src/03-plugins/01-sistema/x`;
   await Deno.mkdir(dir, { recursive: true });
-  for (const nombre of ["index.ts", "schemas.ts", "server.ts", "client.ts", "fns.ts"]) {
+  for (const nombre of ["index.ts", "schemas.ts", "server.ts", "client.ts"]) {
     await Deno.writeTextFile(`${dir}/${nombre}`, "export const X = 1;\n");
   }
   await Deno.mkdir(`${dir}/fns`);
-  await Deno.writeTextFile(`${dir}/fns/logica.ts`, "export const Y = 1;\n");
+  await Deno.writeTextFile(`${dir}/fns/index.ts`, "export const Y = 1;\n");
+  await Deno.writeTextFile(`${dir}/fns/logica.ts`, "export const Z = 1;\n");
   const plugin = { nombre: "x", dir, rel: "src/03-plugins/01-sistema/x", ficheros: [] };
   const r = detectar({ raiz, plugins: [plugin] });
   assertEquals(r.hallazgos.length, 0);
   await limpiar(raiz);
 });
 
-Deno.test("estructura-plugin: el barrel de 'fns/' es un hallazgo (los imports van directos)", async () => {
+Deno.test("estructura-plugin: un 'fns.ts' suelto SIN carpeta es la estructura canónica", async () => {
+  const raiz = await Deno.makeTempDir();
+  const dir = `${raiz}/src/03-plugins/01-sistema/x`;
+  await Deno.mkdir(dir, { recursive: true });
+  for (const nombre of ["index.ts", "schemas.ts", "server.ts", "client.ts", "fns.ts"]) {
+    await Deno.writeTextFile(`${dir}/${nombre}`, "export const X = 1;\n");
+  }
+  const plugin = { nombre: "x", dir, rel: "src/03-plugins/01-sistema/x", ficheros: [] };
+  const r = detectar({ raiz, plugins: [plugin] });
+  assertEquals(r.hallazgos.length, 0);
+  await limpiar(raiz);
+});
+
+Deno.test("estructura-plugin: la entrada de 'fns/' es su 'index.ts' (no es un hallazgo)", async () => {
   const raiz = await Deno.makeTempDir();
   const dir = `${raiz}/src/03-plugins/01-sistema/x`;
   await Deno.mkdir(`${dir}/fns`, { recursive: true });
   await Deno.writeTextFile(`${dir}/fns/index.ts`, "export const Y = 1;\n");
   const plugin = { nombre: "x", dir, rel: "src/03-plugins/01-sistema/x", ficheros: [] };
   const r = detectar({ raiz, plugins: [plugin] });
+  assertEquals(r.hallazgos.length, 0);
+  await limpiar(raiz);
+});
+
+Deno.test("estructura-plugin: un fichero suelto junto a la carpeta es un hallazgo (se consolida dentro)", async () => {
+  const raiz = await Deno.makeTempDir();
+  const dir = `${raiz}/src/03-plugins/01-sistema/x`;
+  await Deno.mkdir(`${dir}/fns`, { recursive: true });
+  await Deno.writeTextFile(`${dir}/fns/index.ts`, "export const Y = 1;\n");
+  await Deno.writeTextFile(`${dir}/fns.ts`, "export const Z = 1;\n");
+  const plugin = { nombre: "x", dir, rel: "src/03-plugins/01-sistema/x", ficheros: [] };
+  const r = detectar({ raiz, plugins: [plugin] });
   assertEquals(r.hallazgos.length, 1);
-  assertEquals(r.hallazgos[0].fichero, "src/03-plugins/01-sistema/x/fns/index.ts");
+  assertEquals(r.hallazgos[0].fichero, "src/03-plugins/01-sistema/x/fns.ts");
   await limpiar(raiz);
 });
 

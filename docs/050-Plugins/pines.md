@@ -84,11 +84,11 @@ todo sigue sirviendo (los pines por SHA no se mueven); para subir, esto es lo qu
 | `src/03-plugins/common/almacen-disco.ts` | `src/03-plugins/00-common/almacen-disco.ts` | `muestralo-api` |
 | `src/03-plugins/05-operacion-y-pagos/ops-errores/schemas.ts` | `src/03-plugins/01-sistema/sis-errores/schemas.ts` | `muestralo-api` |
 | `src/03-plugins/05-operacion-y-pagos/ops-errores/server.ts` | `src/03-plugins/01-sistema/sis-errores/fns/on-error.ts` | `muestralo-api` |
-| `src/03-plugins/02-identidad/id-roles/roles.ts` | `src/03-plugins/02-identidad/id-roles/fns.ts` | `muestralo-api-utils` |
+| `src/03-plugins/02-identidad/id-roles/roles.ts` | `src/03-plugins/02-identidad/id-roles/fns/index.ts` | `muestralo-api-utils` |
 | `urlServer` / `urlPlugin` (el plugin `url`) | `cuturlServer` / `cuturlPlugin` (el plugin `cuturl`) | `muestralo-api` |
 
 Los ficheros de **lógica** que estaban sueltos (`lu.ts`, `lu/`, `mcp.ts`) ya no existen: la lógica vive en el catálogo de
-funciones (`fns.ts` o `fns/`, sin barrel) y el MCP de cada plugin en su `server.ts`. Quien importaba de dentro del
+funciones (`fns.ts` o `fns/`, con `fns/index.ts` como entrada) y el MCP de cada plugin en su `server.ts`. Quien importaba de dentro del
 plugin (por ejemplo `…/id-roles/roles.ts`) importa ahora del catálogo o del `index.ts` del plugin.
 
 ### El comportamiento (no son imports)

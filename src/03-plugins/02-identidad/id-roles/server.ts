@@ -10,7 +10,7 @@
  * const sesion = await roles["conRoles"](ctx.session);           // la sesión con `roles` → tieneRolEnApp(sesion, "7", "admn_main")
  * ```
  *
- * Este fichero es SOLO cableado: la lógica vive en el catálogo (`fns.ts` y `fns/`).
+ * Este fichero es SOLO cableado: la lógica vive en el catálogo (`fns/`, cuya entrada es `fns/index.ts`).
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
@@ -22,7 +22,7 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "
 import { rolesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
 import { MCP_ROLES, ZFilaRolApp, ZRolesConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
 import type { RolesUsuario, SesionConRoles } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
-import { politicaPorRoles, rolesDeSesion, sesionDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/fns.ts";
+import { politicaPorRoles, rolesDeSesion, sesionDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/fns/index.ts";
 import { configDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/fns/catalogo.ts";
 import { asignarEnApp, asignarGlobal, rolesDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/fns/asignaciones.ts";
 

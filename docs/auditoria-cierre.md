@@ -82,7 +82,7 @@ comprobó consumidor a consumidor:
 | Consumidor | Estado con su SHA actual | Qué le falta para el SHA nuevo |
 |---|---|---|
 | `muestralo-api` | **arranca** (`GET /api/salud` → 200) y su gate está en verde (48 pruebas) | (a) `src/03-plugins/common/*` → `src/03-plugins/00-common/*` (`tablas.ts`, `tareas.ts`, `almacen-disco.ts`); (b) `ops-errores` → `sis-errores` (`schemas.ts` y `fns/on-error.ts`); (c) el plugin `url` → `cuturl` (`urlServer` → `cuturlServer`, la clave `urls` → `cuturls`); (d) `TemplateRef` sin `| undefined`: con `exactOptionalPropertyTypes`, una plantilla con `sha` opcional se arma omitting el `sha` si no viene |
-| `muestralo-api-utils` | arranca (es transversal de la API) | (a) `src/03-plugins/common/tablas.ts` → `src/03-plugins/00-common/tablas.ts`; (b) `id-roles/roles.ts` → `id-roles/fns.ts`; (c) el mismo `TemplateRef` (plantilla sin `sha` si no viene) |
+| `muestralo-api-utils` | arranca (es transversal de la API) | (a) `src/03-plugins/common/tablas.ts` → `src/03-plugins/00-common/tablas.ts`; (b) `id-roles/roles.ts` → `id-roles/fns/index.ts`; (c) el mismo `TemplateRef` (plantilla sin `sha` si no viene) |
 | `deno-utils`, `mau-utils`, `dsh-full` | arrancan con su SHA | imports por `03-plugins/common/` → `03-plugins/00-common/` (el `canal`/`canal-vps` ya vive fuera de DER) |
 
 ### Los cambios de COMPORTAMIENTO (no de import) del SHA nuevo

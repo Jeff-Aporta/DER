@@ -1,7 +1,7 @@
 /**
- * fns.ts (plugin de permisos RBAC) — el CATÁLOGO de funciones: la LÓGICA pura, sin base ni HTTP: las reglas del
- * RBAC y las decisiones que el server aplica sobre ellas. El server cablea (lee la base y llama); aquí se decide.
- * (Las funciones que leen y escriben la base viven en `fns/consultas.ts` y `fns/operaciones.ts`.)
+ * fns/index.ts (plugin de permisos RBAC) — la ENTRADA del catálogo de funciones: la LÓGICA pura, sin base ni HTTP:
+ * las reglas del RBAC y las decisiones que el server aplica sobre ellas. El server cablea (lee la base y llama); aquí
+ * se decide. (Las funciones que leen y escriben la base viven en `fns/consultas.ts` y `fns/operaciones.ts`.)
  *
  * - El ambito de un rol es su `iempresa` (null = GLOBAL, aplica en cualquier empresa).
  * - El `irol` de un rol global ES su clave (`propietario`); el de un rol de empresa lleva el ambito
@@ -11,6 +11,7 @@
  *   gana sobre el comodin `*` del mismo rol; los roles se SUMAN (union: el permiso de cualquiera vale).
  * - `nivel` solo ordena y desempata (para el rol principal y para el badge); NO concede permisos.
  *
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md
  */

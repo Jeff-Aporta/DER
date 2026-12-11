@@ -6,7 +6,7 @@
  * consumidor puede pasar `services.contexto(req, sesion)` para resolver/validar la empresa activa (en el CRM es
  * `crm.contexto`, que revalida la cabecera X-Empresa contra crm_miembros); sin ese servicio se usa la cabecera.
  *
- * Este fichero es SOLO cableado: la lógica vive en el catálogo (`fns.ts` y `fns/`).
+ * Este fichero es SOLO cableado: la lógica vive en el catálogo (`fns/`, cuya entrada es `fns/index.ts`).
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
@@ -19,12 +19,12 @@ import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { permisosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
 import { MCP_PERMISOS, ZAccionInput, ZAsignarRoles, ZCrearRol, ZEditarRol, ZPermisosConfig, ZPonerMatriz } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
 import type { AccionFila, AccionInput, AsignarRolesInput, CrearRolInput, EditarRolInput, MatrizRol, MisPermisos, PonerMatrizInput, RolResumen, UsuarioRolFila } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
-import { normalizarAmbito, rolPrincipal } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns.ts";
+import { normalizarAmbito, rolPrincipal } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns/index.ts";
 import { buscarRol, catalogo, cfg, decidir, empresaDe, matrizDe, permisosEfectivosDe, puerta, rolesDeUsuario, rolesUsuarioDe, rolesVisibles, usuarioDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns/consultas.ts";
 import { asignarRoles, borrarRol, crearAccion, crearRol, editarRol, ponerMatriz, ponerRoles, quitarRol, sembrar } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns/operaciones.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns/index.ts";
 
 /** JSON del server de permisos: el transversal con handlers, verbos y semilla. */
 export const permisosServer: ServerPluginDef = Obj.insert(permisosPlugin, {

@@ -3,7 +3,7 @@
  * contraseña, columna `hash` oculta, handlers de los paths de `usuarios` (y del JWKS), puerta `extract` (JWT → sesión) y
  * las operaciones en proceso (`auth.login`, `auth.verify`, `auth.logout`...), que son las mismas funciones que usan los handlers.
  *
- * Aquí NO hay lógica: el catálogo de funciones la tiene (`fns.ts`: las reglas puras del login, la cookie, los claims y las
+ * Aquí NO hay lógica: el catálogo de funciones la tiene (`fns/index.ts`: las reglas puras del login, la cookie, los claims y las
  * vistas; `fns/servidor.ts`: el puente con el server —estado, hash, llaves ES256, firma, verificación y auditoría—); este
  * fichero CABLEA (lee la base, llama al catálogo y devuelve).
  *
@@ -26,7 +26,7 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "
 import { hashPassword, randomId, verifyPassword } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
 import { deviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/00-common/device.ts";
 import { identity } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
-import { claimsDe, conCookie, setCookie, dispositivoDe, motivoDeLogin, eventosDe, jtiDe, resultadoDe, sesionRequerida, stateDe, tokenDeCabecera, tokenDeCookie, tocaRefrescar, vistasDeSesion, whereDeEventos } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/fns.ts";
+import { claimsDe, conCookie, setCookie, dispositivoDe, motivoDeLogin, eventosDe, jtiDe, resultadoDe, sesionRequerida, stateDe, tokenDeCabecera, tokenDeCookie, tocaRefrescar, vistasDeSesion, whereDeEventos } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/fns/index.ts";
 import { bloqueoRestante, cfg, dispositivoNuevo, es256Keys, firmar, registrarEvento, registrarIntento, state, verificarToken, verifyExternal, viajeImposible, withHash } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/fns/servidor.ts";
 import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaEvento, FilaSesion, FilaUsuario, LoginResult, SessionInfoView } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
 import { CREDENCIALES_INVALIDAS, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZPasswordChangeInput, MCP_IDENTIDAD } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";

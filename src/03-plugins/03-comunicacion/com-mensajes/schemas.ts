@@ -7,7 +7,7 @@
  * `10.0`, `10.1`… y la respuesta a `10.0` es `10.0.0`. El `jcontenido` guarda el historial de versiones (la última es
  * la vigente) y el `indexcita` el índice del mensaje citado.
  *
- * Aquí viven también los TIPOS de la lógica (`fns.ts`) y las CONSTANTES que usa el server (el SQL de la columna
+ * Aquí viven también los TIPOS de la lógica (`fns/`) y las CONSTANTES que usa el server (el SQL de la columna
  * virtual `qtotalrespuestas`): este fichero no tiene lógica de negocio.
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md

@@ -12,7 +12,7 @@ import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import type { DeviceInfo, FilaIntento, IdentityConfig, IdentityState, JwtClaims } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
 import { ALG_ES256, RESULTADO_OK, TTL_JWKS_MS } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
-import { esDispositivoNuevo, esViajeImposible, fallosDe, marcaDeTiempo, restanteDeBloqueo } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/fns.ts";
+import { esDispositivoNuevo, esViajeImposible, fallosDe, marcaDeTiempo, restanteDeBloqueo } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/fns/index.ts";
 
 /** Estado derivado de la configuración (lo arma `setup`). */
 export function state(p: ServerPlugin): IdentityState { return p.state as IdentityState; }

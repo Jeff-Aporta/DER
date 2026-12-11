@@ -23,6 +23,7 @@ aliases: [estilo]
 - Tipos solo en `schemas.ts`, con `type` (nunca `interface`) y **cada tipo en una línea**. Constantes Zod `Z…` también solo ahí.
 - **Un import por línea** para los VALORES; los TIPOS van en su PROPIA línea (`import type { X } from "…"`), nunca `type` suelto dentro de un import de valores. Lo vigila la regla de lint `estilo/import-type-propio` y el guardián BLOQUEANTE `tests/arch/estilo.test.ts` (se arregla con `deno task codemod:estilo -- --aplicar`). Internos por `@Jeff-Aporta/DER/…` con `.ts` (o el alias hermético del plugin: `@Jeff-Aporta/DER/plugins/<plugin>`); iswc por `@Jeff-Aporta/wc-*` fijado a SHA; nunca URLs directas.
 - Barrels `index.ts`; carpetas kebab-case; ninguna carpeta de `src/`, `tests/` o `agents/specs/` con menos de dos elementos.
+- **Sin ficheros sueltos junto a su carpeta**: un plugin no tiene `fns.ts` junto a `fns/`; la lógica se consolida DENTRO de la carpeta y su entrada es `fns/index.ts` (autor, 11-dic-2026). Lo vigila el detector `estructura-plugin` (`tests/arch/estructura-plugin.test.ts`).
 - Miembros privados con `#`; `protected` solo para el contrato abstracto base→hijos.
 - **JSDoc en todo lo exportado y en todo método público** (una línea basta, con el "para qué" y el caso borde).
 - Cada archivo de `src/` enlaza por CDN la skill general y su skill particular.
@@ -46,8 +47,8 @@ aliases: [estilo]
 1. **NADA QUEMADO SI YA EXISTE SU CONSTANTE**: si un valor ya tiene su `const` (p. ej. `CANALES_AVISO` en
    `com-notificaciones/schemas.ts`), se REUSA (`z.enum(CANALES_AVISO)`, `.default([...CANALES_AVISO])`). Nunca se
    reescribe la lista a mano.
-2. **TODA LA LÓGICA EN EL CATÁLOGO DE FUNCIONES**: `fns.ts` (o `fns/` si crece, SIN barrel `index.ts`: cada import va
-   DIRECTO al archivo que necesita). `server.ts` e `index.ts` son SOLO cableado: ninguna función con lógica y ninguna
+2. **TODA LA LÓGICA EN EL CATÁLOGO DE FUNCIONES**: `fns.ts` (o `fns/` si crece: la entrada de la carpeta es `fns/index.ts`; cada import va
+   DIRECTO al archivo que necesita y nunca hay un fichero suelto junto a la carpeta). `server.ts` e `index.ts` son SOLO cableado: ninguna función con lógica y ninguna
    `const` de valor (sólo el `PluginDef`/`ServerPluginDef`, imports, re-exports y handlers que llaman al catálogo).
 3. **TODAS LAS CONSTANTES EN `schemas.ts`**: tipos, Zod y constantes (listas, números, cabeceras, rutas).
 4. **EL MCP EN `server.ts`**: no existe ningún `mcp.ts`; la definición MCP vive en el `ServerPluginDef` de `server.ts`,
@@ -69,8 +70,8 @@ aliases: [estilo]
    El codemod que las arregla es `tools/codemod-estilo.mjs` (`deno task codemod:estilo -- --aplicar`).
 
 Estructura de un plugin: `schemas.ts` (tipos, Zod, constantes y `MCP_<PLUGIN>`) · `index.ts` (el `PluginDef` y los
-alias) · `server.ts` (sólo cableado + el MCP) · `fns.ts`/`fns/` (el catálogo de funciones) · `client.ts` cuando el
-plugin tiene cliente. La fábrica (`crear<Plugin>`) vive en `fns/servidor.ts` y el `server.ts` la re-exporta.
+alias) · `server.ts` (sólo cableado + el MCP) · `fns.ts`/`fns/` (el catálogo de funciones; si es carpeta, su entrada es
+`fns/index.ts`) · `client.ts` cuando el plugin tiene cliente. La fábrica (`crear<Plugin>`) vive en `fns/servidor.ts` y el `server.ts` la re-exporta.
 
 ## Dónde va cada cosa
 

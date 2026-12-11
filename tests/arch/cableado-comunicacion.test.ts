@@ -3,7 +3,8 @@
  * los plugins DER (8-dic-2026):
  *
  * 1. NADA QUEMADO si ya existe su constante (las constantes están en `schemas.ts` y se reutilizan).
- * 2. TODA LA LÓGICA en el catálogo de funciones (`fns.ts` o `fns/`, sin barrel): en `server.ts` e `index.ts` no
+ * 2. TODA LA LÓGICA en el catálogo de funciones (`fns.ts` o `fns/`, cuya entrada es `fns/index.ts`): en `server.ts` e
+ *    `index.ts` no
  *    queda ninguna función con lógica ni ninguna `const` de valor.
  * 3. TODAS LAS CONSTANTES en `schemas.ts`.
  * 4. EL MCP en `server.ts` (no existe ningún `mcp.ts`).

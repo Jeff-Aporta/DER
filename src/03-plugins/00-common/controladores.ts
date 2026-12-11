@@ -1,7 +1,7 @@
 /**
  * 00-common/controladores.ts: los CONTRATOS de los controllers (las tablas) que usa la lógica de los plugins.
  *
- * La lógica de un plugin (`fns.ts`) no habla con el motor: habla con un controller de filas PLANAS. El server se lo
+ * La lógica de un plugin (el catálogo de funciones: `fns.ts` o `fns/`) no habla con el motor: habla con un controller de filas PLANAS. El server se lo
  * pasa (lo arma aquí, sin POJOs) y así el mismo cálculo sirve para cualquier motor y se puede probar solo.
  *
  * - `ControladorServidor`: el controller que trae el motor (POJOs y contexto de servidor).

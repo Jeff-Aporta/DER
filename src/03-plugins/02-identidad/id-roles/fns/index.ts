@@ -1,7 +1,7 @@
 /**
- * fns.ts (plugin de roles) — el CATÁLOGO de funciones: la LÓGICA pura de los roles (cliente y servidor): leen los
- * roles de la sesión (`sesion.roles`, que pone `conRoles`, o `sesion.claims.roles`, p. ej. de un JWT de bot) y
- * responden `tieneRolGlobal` / `tieneRolEnApp`. Sin base ni red: el server cablea, esta función decide.
+ * fns/index.ts (plugin de roles) — la ENTRADA del catálogo de funciones: la LÓGICA pura de los roles (cliente y
+ * servidor): leen los roles de la sesión (`sesion.roles`, que pone `conRoles`, o `sesion.claims.roles`, p. ej. de un
+ * JWT de bot) y responden `tieneRolGlobal` / `tieneRolEnApp`. Sin base ni red: el server cablea, esta función decide.
  * (Las funciones que leen y escriben la base viven en `fns/catalogo.ts` y `fns/asignaciones.ts`.)
  *
  * ```ts
@@ -9,6 +9,7 @@
  * politica(sesion, "7");                                                              // root, o admn_main en la app 7
  * ```
  *
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md
  */

@@ -67,7 +67,7 @@ const sesion = await roles["conRoles"](ctx.session);     // la sesión con `role
 
 ## Estructura y MCP
 
-`index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns.ts` (la lógica
-pura: quién tiene qué rol) · `fns/` (lo que lee y escribe la base: `catalogo.ts` y `asignaciones.ts`; sin barrel: cada
-import va directo a su archivo) · `server.ts` (sólo cableado). El plugin **expone MCP**: sus entidades y sus procedimientos salen como
+`index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo de
+funciones: `index.ts` es la entrada y trae la lógica pura —quién tiene qué rol—; `catalogo.ts` y `asignaciones.ts` son lo
+que lee y escribe la base; nunca hay un fichero suelto junto a la carpeta) · `server.ts` (sólo cableado). El plugin **expone MCP**: sus entidades y sus procedimientos salen como
 herramientas (la seguridad es la de su ruta). El consumidor lo apaga con `cfg.plugins: { "id-roles": false }`.

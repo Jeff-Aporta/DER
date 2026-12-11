@@ -29,7 +29,7 @@ import { ZAccionInput, ZAsignarRoles, ZCrearRol, ZEditarRol, ZPonerMatriz } from
 import type { AccionFila, AccionInput, AsignarRolesInput, CrearRolInput, EditarRolInput, MatrizRol, MisPermisos, PonerMatrizInput, RolResumen, UsuarioRolFila } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
-// La lógica pura vive en el catálogo (`fns.ts` y `fns/`) y la consume el SERVER (`id-permisos/server.ts`): el cliente no la necesita.
+// La lógica pura vive en el catálogo (`fns/`, cuya entrada es `fns/index.ts`) y la consume el SERVER (`id-permisos/server.ts`): el cliente no la necesita.
 
 /** JSON transversal de permisos: las cuatro tablas (sin CRUD publicado) y los paths `permisos/...`. */
 export const permisosPlugin: PluginDef = {

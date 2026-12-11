@@ -1,12 +1,14 @@
 /**
- * fns.ts (plugin de identidad) — la LÓGICA pura: las reglas del login, los claims, la cookie de sesión y las
- * vistas que ve el front. Sin base de datos y sin HTTP: el server cablea, esta función decide.
+ * fns/index.ts (plugin de identidad) — la ENTRADA del catálogo de funciones: la LÓGICA pura (las reglas del login,
+ * los claims, la cookie de sesión y las vistas que ve el front). Sin base de datos y sin HTTP: el server cablea, esta
+ * función decide. (Lo que habla con la base vive en `fns/servidor.ts`.)
  *
  * - La cookie: `Set-Cookie` HttpOnly (SameSite=Lax, `Secure` fuera de localhost) y la lectura del token.
  * - El token: la vigencia que declara (determinista, sin mirar el reloj), los claims y su `exp`.
  * - El estado: lo que se deriva de la configuración (`setup` lo arma una vez y lo guarda).
  * - Las vistas: las sesiones del usuario y los eventos de auditoría, ya en el formato del front.
  *
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/identity.md
  */

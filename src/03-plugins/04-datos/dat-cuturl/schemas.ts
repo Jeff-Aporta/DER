@@ -52,7 +52,7 @@ export type FilaUrl = Record<string, unknown>;
 
 /**
  * Lo que la lógica del plugin necesita del controller de enlaces (el server se lo pasa). Es un contrato propio: así
- * `fns.ts` no depende del servidor y la misma lógica sirve para cualquier motor.
+ * `fns/` no depende del servidor y la misma lógica sirve para cualquier motor.
  */
 export type ControladorCuturl = { get(pk: Record<string, unknown>): Promise<FilaUrl | null>; post(fila: Record<string, unknown>): Promise<FilaUrl>; put(fila: Record<string, unknown>): Promise<FilaUrl>; delete(pk: Record<string, unknown>): Promise<void>; query(consulta: Record<string, unknown>): Promise<FilaUrl[]> };
 

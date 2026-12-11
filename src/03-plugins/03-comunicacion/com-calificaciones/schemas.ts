@@ -3,7 +3,7 @@
  * productos…). Un entero de -10 (lo peor) a 10 (lo mejor); 0 es neutro. Con -10 y 10 se cubren el dislike y el like.
  * La PK es (tdespacio, iref, iusuario): un usuario califica una entidad una sola vez.
  *
- * Aquí NO hay lógica: sólo los contratos (los tipos, los Zod y las constantes). La lógica vive en `fns.ts` y el cableado
+ * Aquí NO hay lógica: sólo los contratos (los tipos, los Zod y las constantes). La lógica vive en `fns/` y el cableado
  * del servidor en `server.ts`.
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
