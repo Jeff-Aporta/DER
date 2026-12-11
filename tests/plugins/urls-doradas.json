@@ -125,11 +125,12 @@
     },
     "plural": "cuturls",
     "rutas": {
-      "irregularPaths.anular": "url/{codigo}/anular",
+      "irregularPaths.anular": "url/{id}/anular",
       "irregularPaths.anularVarios": "urls/anular",
       "irregularPaths.crear": "url",
       "irregularPaths.listar": "urls",
-      "irregularPaths.resolver": "url/{codigo}"
+      "irregularPaths.resolver": "url/{id}",
+      "rootPaths.gateway": "x/{id}"
     },
     "singular": "cuturl"
   },

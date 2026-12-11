@@ -284,6 +284,12 @@ export type PluginEntity = Omit<EntityDef<any>, "pojo" | "schema" | "exposed" | 
 export type AliasEntidad = { name?: string; singular?: string; plural?: string };
 /** Los tokens RESERVADOS del plugin: no se pueden declarar como alias ni como entidad (`@name`, `@singular`, `@plural`). */
 export const TOKENS_RESERVADOS: readonly string[] = ["name", "singular", "plural"];
+/**
+ * Los prefijos de ruta de RAÍZ RESERVADOS: cada uno es de un plugin y NADIE MÁS puede pisarlo (el motor avisa al
+ * registrar la ruta y nombra a los dos). Hoy: `x` → el acortador de URLs (`dat-cuturl`), que sirve el GATEWAY
+ * `GET /x/<id>` (el prefijo comodín de acortamiento: una letra, corto a propósito).
+ */
+export const PREFIJOS_RAIZ_RESERVADOS: Readonly<Record<string, string>> = { x: "cuturl" };
 /** Los atributos de ruta de una entidad que se pueden CITAR con `#…` (`#name`, `#singular`, `#plural`). */
 export const ATRIBUTOS_CITA: readonly string[] = ["name", "singular", "plural"];
 /**

@@ -1,9 +1,11 @@
 /**
  * Plugin `cuturl`: el acortador de URLs de DER.
  *
- * - Una tabla (`dat_urls`) con un id autoincremental y su CÓDIGO público en base 62 (sensible a mayúsculas).
- * - El enlace público lleva el TIPO de prefijo: `sitio.com#u-<tipo>-<codigo>` (por ejemplo `#u-login-000007`); el
- *   servidor resuelve igual el código pelado y el código con el prefijo.
+ * - Una tabla (`dat_urls`) con un id autoincremental EN BASE 36 (la pk `b36`: la pone el motor, `n.toString(36)`).
+ * - El GATEWAY: `GET /x/<id>` responde **302** al destino (y NADA más: sin JSON), así que un navegador, un `<a>`, un QR
+ *   o un `fetch` llegan directo a lo que apunta la url corta. `/x/` es el prefijo COMODÍN de acortamiento: lo tiene
+ *   RESERVADO este plugin (nadie más lo pisa).
+ * - La MISMA fila se puede CONSULTAR en JSON (`GET url/{id}`): para quien necesita el destino sin ir (una vista previa).
  * - Un enlace puede ser de UN SOLO USO (al abrirlo se consume: la segunda vez contesta 410 `usado`) y puede caducar
  *   (`expira` o `ttlMinutos`).
  * - ANULAR un enlace es parte del contrato (para los pagos: al generar el link nuevo se anulan los anteriores del
@@ -13,18 +15,19 @@
  *
  * ```ts
  * const urls = createClient(cuturlPlugin, { baseUrl: "/api" });
- * const { codigo, url } = await urls.crear({ destino: "https://wompi.co/l/pago/123", tipo: "pago" });
+ * const { id, url } = await urls.crear({ destino: "https://wompi.co/l/pago/123", tipo: "pago" });
+ * // url === "https://miapp.com/x/7"
  * ```
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cuturl.md
  */
-import { autoincrement, listar, nonNullable, pk, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { b36, listar, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { type UrlAnulada, type UrlAnuladas, type UrlCreada, type UrlCorta, ZAnularVarios, ZCrearUrl } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
-import { fragmentoUrl } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/fns/cuturl.ts";
+import { urlPublica } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/fns/cuturl.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/fns/cuturl.ts";
@@ -43,8 +46,7 @@ export const cuturlPlugin: PluginDef = {
       ...BASE_OCULTA,
       schema: {
         columns: {
-          idurl: { type: "int", pk, autoincrement, listar },
-          codigo: { type: "string", length: 24, unique, listar },
+          idurl: { type: "string", pk, b36, length: 40, listar },
           destino: { type: "text", nonNullable },
           tipo: { type: "string", length: 40, nonNullable, default: "pago", listar },
           iempresa: { type: "string", length: 40, listar },
@@ -60,8 +62,8 @@ export const cuturlPlugin: PluginDef = {
       },
     },
   },
-  // %url -> url/{codigo} (el enlace corto, con su codigo)
-  alias: { url: "url/{codigo}" },
+  // %url -> url/{id} (el enlace corto, con su id)
+  alias: { url: "url/{id}" },
   // "urls" es la familia plural (listar y anular varios): la define `listar` y la repite `$listar`.
   irregularPaths: {
     crear: {
@@ -71,8 +73,8 @@ export const cuturlPlugin: PluginDef = {
       zod: ZCrearUrl,
       returns: "json",
       ops: {
-        /** `POST url`: crea un enlace corto y devuelve su código y su URL pública. */
-        crear(this: ClientPlugin, input: { destino: string; tipo?: string; iempresa?: string | null; origin?: string | null; idorigin?: string | null; expira?: string | null; unSoloUso?: boolean; ttlMinutos?: number}): Promise<UrlCreada> {
+        /** `POST url`: crea un enlace corto y devuelve su id y su URL pública. */
+        crear(this: ClientPlugin, input: { destino: string; tipo?: string; iempresa?: string | null; origin?: string | null; idorigin?: string | null; expira?: string | null; unSoloUso?: boolean; ttlMinutos?: number }): Promise<UrlCreada> {
           return this.call<UrlCreada>("crear", input);
         },
       },
@@ -83,14 +85,9 @@ export const cuturlPlugin: PluginDef = {
       security: "public",
       returns: "json",
       ops: {
-        /** `GET url/{codigo}`: el destino del enlace (o su estado si ya no sirve). */
-        resolver(this: ClientPlugin, codigo: string): Promise<UrlCorta> {
-          return this.call<UrlCorta>("resolver", undefined, { codigo });
-        },
-        /** La URL pública del enlace (`basePublica#u-<tipo>-<codigo>`). */
-        publica(this: ClientPlugin, codigo: string, basePublica = "", tipo?: string | null): string {
-          const base = basePublica.replace(/#.*$/, "").replace(/\/+$/, "");
-          return `${base}#${fragmentoUrl(codigo, tipo)}`;
+        /** `GET url/{id}`: el destino del enlace (o su estado si ya no sirve), en JSON y sin redirigir. */
+        resolver(this: ClientPlugin, id: string): Promise<UrlCorta> {
+          return this.call<UrlCorta>("resolver", undefined, { id });
         },
       },
     },
@@ -100,9 +97,9 @@ export const cuturlPlugin: PluginDef = {
       security: "protected",
       returns: "json",
       ops: {
-        /** `POST url/{codigo}/anular`: mata el enlace (ya no resuelve). */
-        anular(this: ClientPlugin, codigo: string): Promise<UrlAnulada> {
-          return this.call<UrlAnulada>("anular", undefined, { codigo });
+        /** `POST url/{id}/anular`: mata el enlace (ya no resuelve). */
+        anular(this: ClientPlugin, id: string): Promise<UrlAnulada> {
+          return this.call<UrlAnulada>("anular", undefined, { id });
         },
       },
     },
@@ -114,7 +111,7 @@ export const cuturlPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `POST urls/anular`: anula todos los enlaces de un origen (menos el que se conserva). */
-        anularVarios(this: ClientPlugin, input: { origin: string; idorigin: string; conservar?: string | null; iempresa?: string | null}): Promise<UrlAnuladas> {
+        anularVarios(this: ClientPlugin, input: { origin: string; idorigin: string; conservar?: string | null; iempresa?: string | null }): Promise<UrlAnuladas> {
           return this.call<UrlAnuladas>("anularVarios", input);
         },
       },
@@ -126,8 +123,22 @@ export const cuturlPlugin: PluginDef = {
       returns: "json",
       ops: {
         /** `GET urls?origin=&idorigin=&iempresa=&tipo=`: los enlaces del consumidor. */
-        listar(this: ClientPlugin, filtros?: { origin?: string; idorigin?: string; iempresa?: string; tipo?: string; limite?: number}): Promise<UrlCorta[]> {
+        listar(this: ClientPlugin, filtros?: { origin?: string; idorigin?: string; iempresa?: string; tipo?: string; limite?: number }): Promise<UrlCorta[]> {
           return this.call<UrlCorta[]>("listar", filtros);
+        },
+      },
+    },
+  },
+  rootPaths: {
+    gateway: {
+      method: "GET",
+      path: "x/{id}",
+      security: "public",
+      returns: "void",
+      ops: {
+        /** La URL pública del enlace (`<basePublica>/x/<id>`): el GATEWAY que redirige al destino. */
+        enlace(this: ClientPlugin, id: string): string {
+          return urlPublica(String(this.cfg["basePublica"] ?? ""), id);
         },
       },
     },

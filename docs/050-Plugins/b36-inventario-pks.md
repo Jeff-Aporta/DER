@@ -26,7 +26,7 @@ La bandera la pone el motor en el núcleo (la implementa este mismo encargo) y l
 ni para pks que la entidad genere con su propio formato, ni para una pk que ya tenga `sequence`. Sólo encaja en
 **pk numérica autoincrement de una sola columna** que haya que pasar a texto base 36.
 
-`grep -rn "b36" src/03-plugins labs/ tests/` → **cero usos**: hoy no hay ninguna entidad con la bandera puesta.
+`grep -rn "b36" src/03-plugins labs/ tests/` → los usos de la bandera: `dat-rag` (`idrag`), `dat-archivos` (`icarpeta`, `iarchivo`) y `dat-cuturl` (`idurl`, el GATEWAY `/x/<id>`).
 
 ---
 
@@ -73,7 +73,7 @@ ni para pks que la entidad genere con su propio formato, ni para una pk que ya t
 | 04-datos/dat-archivos | `carpetas` | `dat_carpetas` | `icarpeta` **int `autoincrement`** (`index.ts:43`) | **sí** | **sí**: `GET archivos/arbol?icarpeta=` (`index.ts:146-148`; server `server.ts:110-116`), `POST archivo/{iarchivo}/mover` con `icarpeta` en el cuerpo, y el CRUD genérico `GET/PUT/DELETE archivos/carpeta/{icarpeta}` (expuesta+administrable) | **b36** | `icarpeta` → `string` + `b36`; `ipadre` (FK a `icarpeta`, `index.ts:44,50`) → texto; `server.ts:111-115` (`Number(dato)`) y `server.ts:129`; `schemas.ts:35` (`ZSubirQuery.icarpeta` numérico), `:41` (`ZMoverInput.icarpeta`), `:47,50,53` (tipos `Carpeta`/`Archivo`/`ArchivoPublico`) |
 | 04-datos/dat-archivos | `archivos` | `dat_archivos` | `iarchivo` **int `autoincrement`** (`index.ts:64`) | **sí** | **sí**: `GET archivo/{iarchivo}/url` (`index.ts:104-116`), `POST archivo/{iarchivo}/mover` (`:125-137`), CRUD `GET/PUT/DELETE archivo/{iarchivo}` (expuesta+administrable), y `origin`+`idorigin` (p.ej. `errores`/`17`, `index.ts:10`) | **b36** | `iarchivo` → `string` + `b36`; `icarpeta` (FK, `index.ts:65,78`) → texto; `server.ts:71,100-103,168,187` (`Number(i.params["iarchivo"])`, `Number(a.iarchivo)`); `schemas.ts:47,50,53` |
 | 04-datos/dat-cdn | — | — | sin entidades (`index.ts:28-51`): sirve archivos por `cdn/{prefijo}/{ruta}` | — | — | — | nada |
-| 04-datos/dat-cuturl | `urls` | `dat_urls` | `idurl` **int `autoincrement`** (`index.ts:46`) | **sí** | **no**: el pk **no** sale; lo que sale es el **código** `codigo` (base 62, `fns/cuturl.ts:33-61`), en `GET url/{codigo}` (`index.ts:79`), `POST url/{codigo}/anular` (`:96`) y el fragmento público `sitio.com#u-<tipo>-<codigo>` (`fns/cuturl.ts:66-69`) | **se queda** (interna) **+ nota**: el código público se **deriva** del id (`fns/cuturl.ts:130`: `codigoDe(Number(id["idurl"]), largoMinimo)`), así que migrar `idurl` a b36 cambiaría el formato de los enlaces ya publicados | si se migra: `codigoDe` debe pasar de base 62 a base 36 (`fns/cuturl.ts:33-61,130`) y hay que aceptar los enlaces old |
+| 04-datos/dat-cuturl | `urls` | `dat_urls` | `idurl` **string `b36`** (la pone el motor) | **sí** | **sí**: el id **es** el código público: sale en el GATEWAY `GET /x/{id}` (raíz), en `GET url/{id}` (consulta) y en `POST url/{id}/anular` | **b36** (hecho el 8-dic-2026, G8) | — | el código en base 62 quedó **eliminado**; los códigos legados se reconocen con la tabla de equivalencias `CODIGOS_LEGADOS` (`schemas.ts`) |
 | 04-datos/dat-embeddings | `cache` | `dat_embeddings_cache` | `icache` **int `autoincrement`** (`index.ts:49`) | **sí** | **parcial**: entidad expuesta **sólo lectura** (`BASE_SOLO_LECTURA`, `schemas.ts:12`), luego el CRUD genérico publica `GET embeddings/entrada/{icache}` (`routes.ts:78`) | **se queda** (interna: caché de vectores) **+ duda**: si se quiere cero ids numéricos en URL, hay que poner `exposed:false` en `cache` | `index.ts:46` (`...BASE_SOLO_LECTURA` → `exposed:false`) |
 | 04-datos/dat-embeddings | `proyecciones` | `dat_embeddings_proyecciones` | `iproyeccion` string(40) (`index.ts:74`) | **no** | sí (`GET embeddings/proyeccion/{iproyeccion}`) | **se queda** (texto) | nada |
 | 04-datos/dat-embeddings | `contadores` | `dat_embeddings_contadores` | `modelo` + `dims` + `tipo` + `entidad` (`index.ts:95-98`) | **no** (compuesta; `dims` es **int**) | **sí**: `GET embeddings/contador/{modelo}/{dims}/{tipo}/{entidad}` (expuesta sólo lectura) → **`dims` numérico sale en la URL** | **se queda** (contador interno, que la regla exime) **+ duda**: el `exposed` de sólo lectura lo publica | `index.ts:87` (`...BASE_SOLO_LECTURA` → `exposed:false`) o dejar `dims` como texto |
@@ -152,14 +152,17 @@ Son **cuatro** (y una quinta con matiz). Todas cumplen los requisitos de `b36`: 
 - **FKs que apuntan a ella**: ninguna en `relations`; `dat_embeddings_cache.entidad` + `cache.id` guardan el id del documento como texto (`dat-embeddings/index.ts:55-56`) — al migrar, ese `id` cambia de "17" a "h".
 - **Seed / datos que siembran esa pk**: ninguno (autoincrement); el índice de embeddings (`dat_embeddings_cache`) sí guarda el id.
 
-### 2.5 (matiz) `dat-cuturl` · `urls` · `dat_urls` · pk `idurl` (int)
+### 2.5 (resuelto) `dat-cuturl` · `urls` · `dat_urls` · pk `idurl` (b36)
 
-**No se migra** (la pk no sale), pero es el caso donde el **id público es una proyección del id interno**, así que hay que
-decidirlo a propósito: el código público es **base 62** del `idurl` (`fns/cuturl.ts:130`: `codigoDe(Number(id["idurl"] ?? 0), largoMinimo)`;
-base62 en `fns/cuturl.ts:33-61`) y sale en `GET url/{codigo}` (`index.ts:79`), `POST url/{codigo}/anular` (`:96`) y en el
-fragmento `sitio.com#u-<tipo>-<codigo>` (`fns/cuturl.ts:66-69`). Si `idurl` pasara a `b36`, el código público cambiaría a
-base 36 y **los enlaces ya publicados dejarían de resolver**. Recomendación: **`idurl` se queda numérico** (es interno) y
-el código público sigue siendo base 62 — ya es opaco y no numérico para quien lo ve.
+**MIGRADO** (8-dic-2026, encargo G8): el id público ya no es una proyección del id interno: la pk `idurl` es **texto en
+base 36** (la bandera `b36`: la pone el motor) y **ese mismo id es el código público** (no hay columna `codigo`).
+
+- El **GATEWAY** `GET /x/{id}` (ruta de raíz) redirige (302, sin cuerpo) al destino: `/x/` es el prefijo COMODÍN de
+  acortamiento y está **RESERVADO** a este plugin (`PREFIJOS_RAIZ_RESERVADOS`, en `src/00-common/schemas.ts`: el motor
+  aborta al montar el router si otro plugin lo pisa).
+- `GET url/{id}` queda como la **consulta** en JSON (consultar el destino sin ir).
+- El código en **base 62** quedó **eliminado** (base62 en `fns/cuturl.ts:33-61`): los códigos que hubieran salido
+  publicados siguen redirigiendo gracias a la tabla de equivalencias `CODIGOS_LEGADOS` (`schemas.ts`).
 
 ---
 
@@ -170,7 +173,7 @@ el código público sigue siendo base 62 — ya es opaco y no numérico para qui
 | 02-identidad/id-identity | `intentos` | `id_intentos` | `iintento` int autoincrement (`index.ts:204`) | Log de intentos de login: `exposed:false`, `administrable:false` y **ninguna ruta** con `pks` (`index.ts:196-217`). No sale de la base. |
 | 04-datos/dat-embeddings | `cache` | `dat_embeddings_cache` | `icache` int autoincrement (`index.ts:49`) | Caché de vectores: se purga por TTL (`schemas.ts:15`) y **nunca se referencia desde fuera**. Matiz: al ser `exposed` (sólo lectura, `BASE_SOLO_LECTURA` en `schemas.ts:12`) el CRUD genérico publica `GET embeddings/entrada/{icache}` → **duda**: si la regla es "cero ids numéricos en URL", hay que poner `exposed:false` (`index.ts:46`). |
 | 04-datos/dat-embeddings | `contadores` | `dat_embeddings_contadores` | `modelo`+`dims`+`tipo`+`entidad` (`index.ts:95-98`) | Contadores: la regla los exime explícitamente. Matiz: `dims` es `int` y **sale en la URL** (`GET embeddings/contador/{modelo}/{dims}/{tipo}/{entidad}`) por el `exposed` de sólo lectura → **duda**: `exposed:false` o `dims` en texto. |
-| 04-datos/dat-cuturl | `urls` | `dat_urls` | `idurl` int autoincrement (`index.ts:46`) | La pk no sale; sale el `codigo` derivado (§2.5). |
+
 | 04-datos/dat-embeddings | `cursores` | `dat_embeddings_cursors` | `entidad` string | Ya es texto; es el cursor opaco del indexado. |
 
 Los **contadores y logs** que la regla menciona como ejemplos son justo `id_intentos` y `dat_embeddings_cache` /
@@ -273,7 +276,7 @@ Las **FKs** que apuntan a esas pks pasaron de `int` a `string`: `dat_archivos.ic
 | `id-identity.intentos` | `iintento` int | interna: `exposed: false`, sin rutas con pks (log de intentos de login) |
 | `dat-embeddings.cache` | `icache` int | caché INTERNA: se declara `expose: ["list", "query", "doc"]` → sus rutas de pk **no** se publican, así que el id numérico no sale en ninguna URL (el listado y el `query` siguen) |
 | `dat-embeddings.contadores` | compuesta (`modelo`,`dims`,`tipo`,`entidad`) | clave de negocio (no es un id de fila); `dims` es el número de dimensiones del modelo |
-| `dat-cuturl.urls` | `idurl` int | interna: lo que sale en la URL es el **código** en base 62 (`GET url/{codigo}`), que se deriva del id |
+| `dat-cuturl.urls` | `idurl` string (b36) | **ya es b36** (8-dic-2026): el id en base 36 ES el código público (`GET /x/{id}`) |
 | `ops-tks.tks` | `id` string (`sequence` base 36, `mayus`, `{n:6}`) | ya es base 36 y lo pone el motor (equivalente funcional); el formato `A000001` es el NÚMERO del tiquete: no se toca |
 | pks de texto que pone la entidad | `iusuario`, `iapp`, `irol`, `clave`, `id` (atencion/notificaciones), `ipago`… | son claves de negocio o identificadores externos (el id del usuario, el slug de la app, un uuid): no los genera el motor y base 36 no les aporta nada |
 

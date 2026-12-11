@@ -17,7 +17,7 @@
      "attributes": [
       {
        "name": "ierror",
-       "type": "int",
+       "type": "varchar(40)",
        "key": "PK"
       },
       {

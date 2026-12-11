@@ -1,14 +1,15 @@
 /**
- * Catálogo de funciones (plugin `cuturl`) — la LÓGICA del plugin: el código en base 62, el fragmento público y las
- * operaciones del acortador. Sin base de datos propia ni HTTP: las operaciones trabajan sobre el controller que les
- * pasa el server (que lo cablea).
+ * Catálogo de funciones (plugin `cuturl`) — la LÓGICA del plugin: el id en base 36, el enlace público, el GATEWAY de
+ * redirección y las operaciones del acortador. Sin base de datos propia ni HTTP: las operaciones trabajan sobre el
+ * controller que les pasa el server (que lo cablea).
  *
- * - El código: base 62 SENSIBLE a mayúsculas (`a` no es `A`), derivado del id que pone el motor.
- * - El fragmento: `u-<tipo>-<codigo>` (el tipo va de prefijo). El servidor resuelve igual el código pelado y el
- *   fragmento con tipo.
- * - Crear: quema el código, guarda la fila y devuelve el enlace público.
- * - Resolver: redirige (302) si el enlace está activo y no ha vencido; si está anulado, usado o vencido, contesta 410;
- *   si no existe, 404. Cada visita suma al contador. Un enlace de UN SOLO USO se consume al abrirlo.
+ * - El id: el autoincremental del motor en BASE 36 (la pk `b36`: `1`, `2`… `z`, `10`…). El código en base 62 se
+ *   eliminó (8-dic-2026): los códigos legados se reconocen con la tabla `CODIGOS_LEGADOS`.
+ * - El enlace público: `<basePublica>/x/<id>` (el GATEWAY `GET /x/<id>` responde 302 al destino).
+ * - Crear: guarda la fila (el motor pone el id) y devuelve el enlace público.
+ * - Redirigir (el GATEWAY): 302 al destino si el enlace está activo y no ha vencido; 410 si está anulado, usado o
+ *   vencido; 404 si el id no existe o no es válido. Cada visita suma al contador. Un enlace de UN SOLO USO se
+ *   consume al abrirlo.
  * - Anular: mata un enlace (o todos los de un origen menos el que se conserva): es lo que evita pagar dos veces.
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
@@ -18,7 +19,7 @@
 import type { z } from "zod";
 import { NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import { type ControladorCuturl, DIGITOS_BASE62, type EstadoUrl, type FilaUrl, PREFIJO_FRAGMENTO, type UrlAnulada, type UrlAnuladas, type UrlCreada, type UrlCorta, ZAnularVarios, ZCrearUrl, ZListarUrl } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
+import { type ControladorCuturl, CODIGOS_LEGADOS, type EstadoUrl, type FilaUrl, PREFIJO_GATEWAY, type Redireccion, type UrlAnulada, type UrlAnuladas, type UrlCreada, type UrlCorta, ZAnularVarios, ZCrearUrl, ZListarUrl } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
 
 /** Valida con un Zod y lanza 400 con el detalle. */
 function validado<T>(zod: z.ZodType<T>, v: unknown): T {
@@ -28,67 +29,33 @@ function validado<T>(zod: z.ZodType<T>, v: unknown): T {
 }
 
 /**
- * Codifica un número en base 62 (sensible a mayúsculas). `0` → `0`, `61` → `z`, `62` → `A`.
+ * El id en base 36 de un token pedido (el del GATEWAY o el de una consulta): `null` si no es un id válido.
+ *
+ * - Un código LEGADO (base 62, con relleno: `00000A`) se traduce a su id (`10`) con la tabla de equivalencias.
+ * - El resto se normaliza: espacios fuera y MAYÚSCULAS dentro (`" 1A "` → `1a`): el id es en minúsculas.
  */
-export function aBase62(n: number): string {
-  let x = Math.max(0, Math.floor(n));
-  if (x === 0) return DIGITOS_BASE62[0]!;
-  let salida = "";
-  while (x > 0) {
-    salida = DIGITOS_BASE62[x % 62]! + salida;
-    x = Math.floor(x / 62);
-  }
-  return salida;
+export function idDe(token: string): string | null {
+  const bruto = (token ?? "").trim();
+  if (!bruto) return null;
+  const legado = CODIGOS_LEGADOS[bruto];
+  if (legado) return legado;
+  const limpio = bruto.toLowerCase();
+  if (!/^[0-9a-z]+$/.test(limpio)) return null;
+  const n = parseInt(limpio, 36);
+  if (!Number.isFinite(n)) return null;
+  return n.toString(36);
 }
 
-/**
- * Decodifica un código en base 62. `null` si el código tiene un dígito que no es de la base.
- */
-export function deBase62(codigo: string): number | null {
-  if (!codigo) return null;
-  let x = 0;
-  for (const ch of codigo) {
-    const i = DIGITOS_BASE62.indexOf(ch);
-    if (i < 0) return null;
-    x = x * 62 + i;
-  }
-  return x;
-}
-
-/** El código público de un id, con el largo mínimo pedido (relleno de ceros a la izquierda). */
-export function codigoDe(id: number, largoMinimo = 6): string {
-  return aBase62(id).padStart(largoMinimo, "0");
-}
-
-/**
- * El fragmento público del enlace: `u-<tipo>-<codigo>` (el tipo es el PREFIJO; sin tipo, `u-<codigo>`).
- */
-export function fragmentoUrl(codigo: string, tipo?: string | null): string {
-  const t = (tipo ?? "").trim();
-  return t ? `${PREFIJO_FRAGMENTO}${t}-${codigo}` : `${PREFIJO_FRAGMENTO}${codigo}`;
-}
-
-/**
- * Separa un fragmento (`u-<tipo>-<codigo>` o `u-<codigo>`): devuelve el tipo (null si no lo hay) y el código.
- * El código nunca lleva guiones (es base 62), así que el último guion separa el tipo del código.
- */
-export function separaFragmento(fragmento: string): { tipo: string | null; codigo: string } {
-  const limpio = (fragmento ?? "").trim().replace(/^#/, "").replace(new RegExp(`^${PREFIJO_FRAGMENTO}`), "");
-  const corte = limpio.lastIndexOf("-");
-  if (corte <= 0) return { tipo: null, codigo: limpio };
-  return { tipo: limpio.slice(0, corte), codigo: limpio.slice(corte + 1) };
-}
-
-/** La URL pública de un código (`basePublica#u-<tipo>-<codigo>`). */
-export function urlPublica(basePublica: string, codigo: string, tipo?: string | null): string {
+/** La URL pública de un id (`<basePublica>/x/<id>`): el GATEWAY que redirige al destino. */
+export function urlPublica(basePublica: string, id: string): string {
   const base = (basePublica ?? "").replace(/#.*$/, "").replace(/\/+$/, "");
-  return `${base}#${fragmentoUrl(codigo, tipo)}`;
+  return `${base}/${PREFIJO_GATEWAY}/${id}`;
 }
 
 /** El enlace corto de una fila. */
 export function comoUrl(f: FilaUrl): UrlCorta {
   return {
-    codigo: String(f["codigo"] ?? ""),
+    id: String(f["idurl"] ?? ""),
     destino: String(f["destino"] ?? ""),
     tipo: String(f["tipo"] ?? "pago"),
     iempresa: f["iempresa"] == null ? null : String(f["iempresa"]),
@@ -110,12 +77,17 @@ export function vencido(f: FilaUrl): boolean {
   return !Number.isNaN(t) && t < Date.now();
 }
 
-/** Crea un enlace corto y devuelve su código y su URL pública. */
-export async function crearUrl(ctrl: ControladorCuturl, basePublica: string, largoMinimo: number, iempresa: string | null, input: unknown, ahora: () => string): Promise<UrlCreada> {
+/** ¿El destino es una URL que se puede redirigir? (sólo `http`/`https`: nunca `javascript:`, `data:` ni `file:`). */
+export function destinoSeguro(destino: string): boolean {
+  return /^https?:\/\//i.test((destino ?? "").trim());
+}
+
+/** Crea un enlace corto y devuelve su id y su URL pública. */
+export async function crearUrl(ctrl: ControladorCuturl, basePublica: string, iempresa: string | null, input: unknown, ahora: () => string): Promise<UrlCreada> {
   const d = validado(ZCrearUrl, input);
-  if (!/^https?:\/\//i.test(d.destino)) throw new ValidationError("El destino debe ser una URL http(s)");
+  if (!destinoSeguro(d.destino)) throw new ValidationError("El destino debe ser una URL http(s)");
   const expira = d.expira ?? (d.ttlMinutos ? new Date(Date.now() + d.ttlMinutos * 60000).toISOString() : null);
-  const id = await ctrl.post({
+  const fila = await ctrl.post({
     destino: d.destino,
     tipo: d.tipo ?? "pago",
     iempresa: d.iempresa ?? iempresa,
@@ -127,26 +99,57 @@ export async function crearUrl(ctrl: ControladorCuturl, basePublica: string, lar
     unSoloUso: d.unSoloUso ?? false,
     fhcre: ahora(),
   });
-  const codigo = codigoDe(Number(id["idurl"] ?? 0), largoMinimo);
-  await ctrl.put({ ...id, codigo });
-  return { codigo, url: urlPublica(basePublica, codigo, d.tipo ?? "pago"), destino: d.destino, tipo: d.tipo ?? "pago", estado: "activo", expira, unSoloUso: d.unSoloUso ?? false };
+  const id = String(fila["idurl"] ?? "");
+  return { id, url: urlPublica(basePublica, id), destino: d.destino, tipo: d.tipo ?? "pago", estado: "activo", expira, unSoloUso: d.unSoloUso ?? false };
 }
 
-/** El enlace por su código (null si no existe). */
-export async function porCodigo(ctrl: ControladorCuturl, codigo: string): Promise<FilaUrl | null> {
-  const filas = await ctrl.query({ where: { codigo }, pageSize: 1 });
-  const f = filas[0];
-  return f ?? null;
+/** El enlace por su id (null si no existe). */
+export async function porId(ctrl: ControladorCuturl, id: string): Promise<FilaUrl | null> {
+  const fila = await ctrl.get({ idurl: id });
+  return fila ?? null;
 }
 
-/** Anula un enlace por su código (admite el código pelado o con el prefijo de tipo). */
+/** El estado de un enlace para el que se pide el destino (sin gastarlo). */
+export function estadoDeUrl(f: FilaUrl): { id: string; estado: EstadoUrl } {
+  const id = String(f["idurl"] ?? "");
+  const estado = String(f["estado"] ?? "activo");
+  if (estado === "anulado" || estado === "usado") return { id, estado };
+  if (vencido(f)) return { id, estado: "vencido" };
+  return { id, estado: "activo" };
+}
+
+/**
+ * El GATEWAY: qué hay que contestar para un token pedido.
+ *
+ * - `ok`: el destino registrado (el que se pone en la cabecera `Location`): sólo `http`/`https` y sólo de una fila
+ *   registrada (nunca de un parámetro del request: no hay redirección abierta).
+ * - `anulado`/`usado`/`vencido`: 410 (el enlace ya no sirve).
+ * - `inexistente`/`invalido`: 404 (no hay ese enlace).
+ */
+export async function redirigirUrl(ctrl: ControladorCuturl, token: string, ahora: () => string): Promise<Redireccion> {
+  const id = idDe(token);
+  if (!id) return { ok: false, id: String(token ?? "").trim(), estado: "invalido" };
+  const f = await porId(ctrl, id);
+  if (!f) return { ok: false, id, estado: "inexistente" };
+  const estado = estadoDeUrl(f).estado;
+  if (estado === "anulado" || estado === "usado" || estado === "vencido") return { ok: false, id, estado };
+  if (estado !== "activo") return { ok: false, id, estado: "inexistente" };
+  const destino = String(f["destino"] ?? "");
+  if (!destinoSeguro(destino)) return { ok: false, id, estado: "inexistente" };
+  const como = comoUrl(f);
+  await ctrl.put({ ...f, visitas: como.visitas + 1, ...(como.unSoloUso ? { estado: "usado" } : {}), fhmod: ahora() });
+  return { ok: true, id, destino };
+}
+
+/** Anula un enlace por su id (admite el id pelado o un código legado). */
 export async function anularUrl(ctrl: ControladorCuturl, pedido: string, ahora: () => string): Promise<UrlAnulada> {
-  const codigo = separaFragmento(pedido).codigo;
-  const f = await porCodigo(ctrl, codigo);
+  const id = idDe(pedido);
+  if (!id) throw new NotFoundError("No existe ese enlace");
+  const f = await porId(ctrl, id);
   if (!f) throw new NotFoundError("No existe ese enlace");
-  if (String(f["estado"]) === "anulado") return { codigo, estado: "anulado" };
+  if (String(f["estado"]) === "anulado") return { id, estado: "anulado" };
   await ctrl.put({ ...f, estado: "anulado", fhmod: ahora() });
-  return { codigo, estado: "anulado" };
+  return { id, estado: "anulado" };
 }
 
 /** Anula todos los enlaces de un origen, menos el que se conserva. */
@@ -155,13 +158,14 @@ export async function anularVarios(ctrl: ControladorCuturl, iempresa: string | n
   const where: Record<string, unknown> = { origin: d.origin, idorigin: d.idorigin, estado: "activo" };
   const empresa = d.iempresa ?? iempresa;
   if (empresa) where["iempresa"] = empresa;
+  const conservar = d.conservar ? idDe(d.conservar) : null;
   const candidatos = await ctrl.query({ where, pageSize: 500 });
   const anulados: string[] = [];
   for (const f of candidatos) {
-    const codigo = String(f["codigo"] ?? "");
-    if (d.conservar && codigo === d.conservar) continue;
+    const id = String(f["idurl"] ?? "");
+    if (conservar && id === conservar) continue;
     await ctrl.put({ ...f, estado: "anulado", fhmod: ahora() });
-    anulados.push(codigo);
+    anulados.push(id);
   }
   return { anulados };
 }
@@ -177,13 +181,4 @@ export async function listarUrls(ctrl: ControladorCuturl, iempresa: string | nul
   if (empresa) where["iempresa"] = empresa;
   const filas = await ctrl.query({ where, orderBy: "-idurl", pageSize: d.limite ?? 100 });
   return filas.map((f) => comoUrl(f));
-}
-
-/** El estado de un enlace para el que se pide el destino (sin gastarlo). */
-export function estadoDeUrl(f: FilaUrl): { codigo: string; estado: string } {
-  const codigo = String(f["codigo"] ?? "");
-  const estado = String(f["estado"] ?? "activo");
-  if (estado === "anulado" || estado === "usado") return { codigo, estado };
-  if (vencido(f)) return { codigo, estado: "vencido" };
-  return { codigo, estado: "activo" };
 }

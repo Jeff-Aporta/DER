@@ -19,6 +19,7 @@
 import { encodeEvent, TextChannel } from "@Jeff-Aporta/DER/src/00-common/sse.ts";
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { Ambito, CanFn, Capacidad, FalloMiddleware, Include, Proveedores, RouteMatch, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { PREFIJOS_RAIZ_RESERVADOS } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { decodeQuery } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
@@ -155,14 +156,29 @@ export class Router {
       routes.push(def);
     };
     for (const extra of this.options.raiz ?? []) {
+      this.#reservaPrefijo(extra.path, "");
       for (const def of this.#extraDefs(extra, this, "router")) push(def, "router");
     }
     for (const plugin of this.plugins) {
       for (const extra of plugin.rootRoutes) {
+        this.#reservaPrefijo(extra.path, plugin.name);
         for (const def of this.#extraDefs(extra, plugin, "router")) push(def, `plugin ${plugin.name}`);
       }
     }
     return routes;
+  }
+
+  /**
+   * Un prefijo de RAÍZ RESERVADO es de un plugin (y sólo suyo): el motor avisa al registrar la ruta y nombra a los dos.
+   * `dueno` vacío = la app del consumidor (que tampoco puede pisarlo).
+   */
+  #reservaPrefijo(path: string, dueno: string): void {
+    const prefijo = joinPath(path).split("/")[0] ?? "";
+    const reservado = PREFIJOS_RAIZ_RESERVADOS[prefijo];
+    if (!reservado) return;
+    if (reservado === dueno) return;
+    const quien = dueno ? `el plugin "${dueno}"` : "la app";
+    throw new Error(`El prefijo de raíz "/${prefijo}" está reservado al plugin "${reservado}": ${quien} no puede servirlo`);
   }
 
   /**
