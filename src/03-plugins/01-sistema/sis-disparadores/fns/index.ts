@@ -11,6 +11,7 @@
  * (Lo que habla con la base y con HTTP vive en `fns/origen.ts`, `fns/estado.ts`, `fns/ejecutar.ts`, `fns/rutas.ts` y
  * `fns/servidor.ts`.)
  *
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/disparadores.md
  */

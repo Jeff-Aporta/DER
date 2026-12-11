@@ -133,6 +133,21 @@
     },
     "singular": "cuturl"
   },
+  "disparadores": {
+    "entidades": {
+      "disparadores": {
+        "name": "disparadores.disparador",
+        "plural": "disparadores",
+        "singular": "disparador"
+      }
+    },
+    "plural": "disparadores",
+    "rutas": {
+      "irregularPaths.ejecutarDisparadores": "disparadores/ejecutar",
+      "irregularPaths.estadoDisparadores": "disparadores/estado"
+    },
+    "singular": "disparador"
+  },
   "embeddings": {
     "entidades": {
       "cache": {
