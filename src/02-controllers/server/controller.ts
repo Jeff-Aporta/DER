@@ -21,7 +21,8 @@ import { sql } from "kysely";
 import { CASTS, HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { BaseController } from "@Jeff-Aporta/DER/src/02-controllers/controller.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
-import { b36Of, sequenceOf } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
+import { b36Of } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
+import { burnSequence, lastNumberOf, sequenceOf } from "@Jeff-Aporta/DER/src/00-common/secuencias.ts";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { expandInclude, isOpsObject, normalizeOrder } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
@@ -44,11 +45,6 @@ class Aliases {
 }
 
 const escapeLike = (s: string) => String(s).replace(/[\\%_]/g, (m) => "\\" + m);
-
-/** `"FAC-{n:5}"` → `FAC-00042`; `"{n}"` → `42`. `n` ya viene quemado en la base de la secuencia. */
-function formatSequence(pattern: string, n: string): string {
-  return pattern.replace(/\{n(?::(\d+))?\}/g, (_m, w: string | undefined) => (w ? n.padStart(Number(w), "0") : n));
-}
 
 /** Controller del lado servidor: arma el SQL con las primitivas del motor y lo ejecuta con Kysely. */
 export class ServerController<P extends Pojo> extends BaseController<P, ServerCtx> {
@@ -973,13 +969,10 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
       const { rows } = await sql<{ v: unknown }>`select max(${this.col(null, field)}) as ${sql.id("v")} from ${sql.table(this.table)} where ${where}`.execute(exec);
       const max = rows[0]?.v;
       // en texto, el número es el último tramo alfanumérico (el que deja el patrón al final)
-      const last = typeof max === "string" ? parseInt(/([0-9a-z]+)$/i.exec(max)?.[1] ?? "", def.base) : Number(max);
+      const last = typeof max === "string" ? lastNumberOf(max, def.base) : Number(max);
       n = max == null || Number.isNaN(last) ? start : last + increment;
     } else n = await this.engine.nextValue(exec, this.sequenceName(field));
-    if (def.as === "number") return n;
-    const text = n.toString(def.base);
-    const quemado = def.mayus ? text.toUpperCase() : text;
-    return def.pattern ? formatSequence(def.pattern, quemado) : quemado;
+    return burnSequence(def, n);
   }
 
   /**

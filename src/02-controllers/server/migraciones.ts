@@ -26,7 +26,7 @@ import type { Kysely } from "kysely";
 import { sql } from "kysely";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { registeredControllers } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
-import { sequenceOf } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
+import { sequenceOf } from "@Jeff-Aporta/DER/src/00-common/secuencias.ts";
 import type { EstadoMigracion, MigracionB36, MigracionDatos, RenombreTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /**

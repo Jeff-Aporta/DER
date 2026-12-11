@@ -22,6 +22,7 @@ aliases: [README, readme]
 | Objetos: schemas, POJOs, registro, query | [objetos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md) | defines entidades, columnas, secuencias, relaciones o consultas |
 | Controllers (client y server) | [controllers.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md) | llamas acciones, escribes `pre*`, overrides, `/cfg`, `/doc`, permisos desde código |
 | Servidor: motores, seed, router, hosts | [servidor.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md) | levantas un API: base de datos, tablas, propagación, rutas, Azure/Workers |
+| Motor de navegador (datos en el frente) | [navegador.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md) | guardas datos en el navegador (IndexedDB): CRUD, consultas, secuencias base 36, caducidad y bundle por CDN |
 | Plugins JSON | [plugins.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md) | armas o escribes un plugin (`createClient`/`createServer`, `paths`, puertas de seguridad) |
 | Entidad `usuarios` (identidad) | [identity.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/identity.md) | login, sesiones, contraseñas, auditoría, JWT |
 | Permisos RBAC (roles y matriz en la base) | [permisos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md) | permisos por ACCION: catálogo de acciones, matriz rol x acción editable, 8 roles de semilla, `puede`/`exigir`/`exigirPermiso` |
@@ -67,6 +68,7 @@ aliases: [README, readme]
 | `02-controllers/` (base, `client/`, `plugin.ts`) | controllers.md |
 | `02-controllers/contratos/` | contratos.md |
 | `02-controllers/server/` (y `hosts/`) | servidor.md |
+| `02-controllers/navegador/` | navegador.md |
 | `03-plugins/00-common/`, `03-plugins/index.ts`, `03-plugins/client.ts` | plugins.md |
 | `03-plugins/02-identidad/id-identity/` | identity.md |
 | `03-plugins/02-identidad/id-permisos/` | permisos.md |

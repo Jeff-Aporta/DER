@@ -81,7 +81,7 @@
     "test": "deno test -A",
     "test:all": "deno task check:all && deno lint && deno task test",
     "check:all": "deno check index.ts src tests tools labs/examples && deno task --config labs/megaretail/front/deno.json check && deno task --config labs/megaretail/api/deno.json check",
-    "check": "deno check index.ts src/02-controllers/client/index.ts src/02-controllers/public-controllers/server.ts src/02-controllers/public-controllers/index.ts tools/controllers-build.ts tools/detectar-vendor-controllers.ts tools/codemod-undefined-opcional.mjs tools/codemod-exports-muertos.mjs src/02-controllers/server/sqlite.ts src/02-controllers/server/pg.ts src/02-controllers/server/pglite.ts src/02-controllers/server/d1.ts src/02-controllers/server/sqlite-http.ts src/02-controllers/server/sqlite-http-host.ts src/02-controllers/server/hosts/azure.ts src/02-controllers/server/hosts/cloudflare.ts src/03-plugins/index.ts src/03-plugins/client.ts labs/examples/ tests/ tools/auditar-der/auditar.mjs",
+    "check": "deno check index.ts src/02-controllers/client/index.ts src/02-controllers/public-controllers/server.ts src/02-controllers/public-controllers/index.ts src/02-controllers/navegador/index.ts tools/controllers-build.ts tools/detectar-vendor-controllers.ts tools/codemod-undefined-opcional.mjs tools/codemod-exports-muertos.mjs tools/navegador-construir.ts src/02-controllers/server/sqlite.ts src/02-controllers/server/pg.ts src/02-controllers/server/pglite.ts src/02-controllers/server/d1.ts src/02-controllers/server/sqlite-http.ts src/02-controllers/server/sqlite-http-host.ts src/02-controllers/server/hosts/azure.ts src/02-controllers/server/hosts/cloudflare.ts src/03-plugins/index.ts src/03-plugins/client.ts labs/examples/ tests/ tools/auditar-der/auditar.mjs",
     "auditar": "deno run -A tools/auditar-der/auditar.mjs",
     "urls:volcar": "deno run -A tools/volcar-urls.ts --escribir",
     "urls:comprobar": "deno run -A tools/volcar-urls.ts",
@@ -93,6 +93,7 @@
     "diagramas": "deno run -A labs/examples/diagramas-plugins.ts",
     "diagramas:svg": "deno run -A --no-check --sloppy-imports https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/0674814b6b7bc983046a8fb7bea78cde721ca1e9/dist/cdn/vendor-distributions/client/tools/render-lote.mjs --carpeta=docs/999-Adjuntos/010-Diagramas/fuentes --svg=docs/999-Adjuntos/010-Diagramas --sin-png --pin=0674814b6b7bc983046a8fb7bea78cde721ca1e9",
     "public-controllers:core": "deno run -A tools/public-controllers-construir.ts",
+    "navegador:bundle": "deno run -A tools/navegador-construir.ts",
     "controllers:build": "deno run -A tools/controllers-build.ts",
     "tablas:renombrar": "deno run -A tools/renombrar-tablas.ts",
     "docs:plugins": "deno run -A tools/docs-plugins.ts",
@@ -120,7 +121,8 @@
   "lint": {
     "exclude": [
       "labs/",
-      "src/02-controllers/public-controllers/core.js"
+      "src/02-controllers/public-controllers/core.js",
+      "src/02-controllers/navegador/navegador.js"
     ],
     "plugins": [
       "./tools/lint/estilo.ts"
