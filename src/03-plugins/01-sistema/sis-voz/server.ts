@@ -28,7 +28,7 @@ import { MCP_VOZ, ZVozConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/index.ts";
 
-/** JSON del server de voz: la entidad `voz_app` mas las ops. */
+/** JSON del server de voz: la entidad `voz_app` mas las acciones. */
 export const vozServer: ServerPluginDef = Obj.insert(vozPlugin, {
   mcp: MCP_VOZ,
   cfg: ZVozConfig,
