@@ -389,7 +389,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     guardarPreferencia: {
       method: "PUT",
-      path: "@plural/preferencias/{canal}",
+      path: "$preferencias/{canal}",
       security: "protected",
       zod: ZPreferenciaAviso,
       returns: "json",
@@ -439,7 +439,7 @@ export const notificacionesPlugin: PluginDef = {
     },
     quitarSilencio: {
       method: "POST",
-      path: "@plural/silenciar/quitar",
+      path: "$silenciar/quitar",
       security: "protected",
       zod: ZSilencio,
       returns: "json",

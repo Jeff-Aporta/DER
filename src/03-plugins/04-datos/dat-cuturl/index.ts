@@ -107,7 +107,7 @@ export const cuturlPlugin: PluginDef = {
     },
     anularVarios: {
       method: "POST",
-      path: "urls/anular",
+      path: "$listar/anular",
       security: "protected",
       zod: ZAnularVarios,
       returns: "json",

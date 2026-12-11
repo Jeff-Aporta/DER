@@ -123,6 +123,11 @@ export const ragPlugin: PluginDef = {
   Cada alias lleva **encima un comentario con la ruta ya resuelta** (`// %rol -> permisos/roles/{irol}`).
 - **`$` es para repetir una URL ENTERA**: dos o más paths del mismo plugin que sirven lo mismo → todos menos uno usan
   `$<clave>` (el mismo path, otro método, SIEMPRE se reutiliza con `$`).
+- **`$` es también para repetir un PREFIJO**: si un path cuelga del path de otro path del plugin (no es la misma URL,
+  es una URL más larga), el que cuelga se cita con `$<clave>/<resto>`:
+  `preferencias: { path: "@plural/preferencias" }` y `guardarPreferencia: { path: "$preferencias/{canal}" }`
+  (la misma URL: `notificaciones/preferencias/{canal}`). Si el prefijo repetido es el de una entidad, se cita con
+  `@<clave>#plural/…`; si es el espacio de nombres del plugin, con `@plural/…`.
 - **`%` es para el fragmento con PARÁMETROS**: `%rol/matriz` = `permisos/roles/{irol}/matriz`.
 - **Las rutas son palabras**: el singular y el plural NO llevan `_` ni `-` (`permisos/rol`, no `permisos_rol`).
 - **La unicidad es del repo**: el singular y el plural son ÚNICOS entre plugins; al registrar uno que repite el de otro,

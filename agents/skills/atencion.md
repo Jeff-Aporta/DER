@@ -94,6 +94,40 @@ Enlace = id del chat + código de 4 dígitos. `GET atencion/calificacion?ichat=&
 - **Adjuntos con transcripcion**: una nota de voz o de video se transcribe al enviarse; el texto sobrevive a que el
   audio caduque.
 
+## Las rutas: los comodines `@ # $ %`
+
+Las rutas del plugin se declaran en su JSON (`index.ts`) con los **comodines** de la gramática (cada uno con UN solo
+significado):
+
+| Comodín | Cita a | Ejemplo (este plugin) | Se expande a |
+|---|---|---|---|
+| `@name` `@singular` `@plural` | el espacio de nombres del PLUGIN | `@plural/enviar` | `atencion/enviar` |
+| `@<clave>#<attr>` | una ENTIDAD del plugin (su clave en `entities`) | `@chats#plural` | `atencion/chats` (su `plural` RESUELTO) |
+| `$<clave>` | el `path` de un PATH IRREGULAR del plugin | `$borradores` | `atencion/borradores` |
+| `%<clave>` | un ALIAS del plugin (la tabla `alias` o el `alias:` de una ruta) | — | — |
+
+```jsonc
+// src/03-plugins/03-comunicacion/com-atencion/index.ts
+entities: {
+  chats: { name: "@name.chat", singular: "@singular/chat", plural: "@plural/chats", ... },
+},
+irregularPaths: {
+  chats:    { method: "GET",  path: "@chats#plural", ... },               // = atencion/chats
+  resolver: { method: "POST", path: "@borradores#plural/resolver", ... }, // = atencion/borradores/resolver
+  enviar:   { method: "POST", path: "@plural/enviar", ... },             // = atencion/enviar
+},
+```
+
+- **Un comodín NO cambia la URL servida**: sólo la compacta. `@borradores#plural/resolver` se sigue sirviendo en
+  `atencion/borradores/resolver`.
+- **Un prefijo que es el de una entidad se cita con `@<clave>#plural`** (aquí, `@borradores#plural/resolver`); el de una
+  ruta irregular, con `$<clave>`; el del espacio de nombres del plugin, con `@plural`/`@singular`.
+- **Son HERMÉTICOS**: un comodín sólo vale dentro de este plugin (nunca se ve el de otro).
+- **Son OPCIONALES**: un `path` literal y extenso (`atencion/borradores/resolver`) sigue siendo válido y sirve lo mismo.
+- El motor **FALLA al cargar** el plugin si un comodín no existe, si una entidad se cita sin selector, si una clave se
+  repite en un espacio o si hay un **ciclo** (`$a` → `$b` → `$a`).
+- La gramática completa está en la skill `plugins.md` y en la spec `50-plugins.md` (W-PLG-148).
+
 ## Estructura y MCP
 
 `index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo de

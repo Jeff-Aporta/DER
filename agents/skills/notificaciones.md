@@ -220,16 +220,30 @@ sale de él (un `id` opaco en base64url). `enlace` es libre y el front lo interp
 Las rutas de la campana se declaran en el JSON del plugin (`index.ts`) con los **comodines** de la gramática: la ruta
 que abre el prefijo se cita con su espacio de nombres y las demás la reutilizan con `$<clave>` (la misma URL).
 
+| Comodín | Cita a | Ejemplo (este plugin) | Se expande a |
+|---|---|---|---|
+| `@name` `@singular` `@plural` | el espacio de nombres del PLUGIN | `@plural/avisos` | `notificaciones/avisos` |
+| `@<clave>#<attr>` | una ENTIDAD del plugin (su clave en `entities`) | `@notificaciones#plural` | `notificaciones` (su `plural` RESUELTO) |
+| `$<clave>` | el `path` de un PATH IRREGULAR del plugin | `$avisos/contador` | `notificaciones/avisos/contador` |
+| `%<clave>` | un ALIAS del plugin (la tabla `alias` o el `alias:` de una ruta) | — | — |
+
 ```jsonc
 // src/03-plugins/03-comunicacion/com-notificaciones/index.ts
 avisos:       { method: "GET",  path: "@plural/avisos", ... },      // = notificaciones/avisos
 contadorAvisos:{ method: "GET",  path: "$avisos/contador", ... },   // = notificaciones/avisos/contador
 leerAvisos:   { method: "POST", path: "$avisos/leer", ... },         // = notificaciones/avisos/leer
 crearAviso:   { method: "POST", path: "$avisos", ... },              // = notificaciones/avisos
+preferencias: { method: "GET",  path: "@plural/preferencias", ... },// = notificaciones/preferencias
+guardarPreferencia: { method: "PUT", path: "$preferencias/{canal}", ... }, // = notificaciones/preferencias/{canal}
+silenciar:    { method: "POST", path: "@plural/silenciar", ... },    // = notificaciones/silenciar
+quitarSilencio:{ method: "POST", path: "$silenciar/quitar", ... },  // = notificaciones/silenciar/quitar
 ```
 
 - **Los comodines NO cambian la URL servida**: `$avisos/contador` se sigue sirviendo en `notificaciones/avisos/contador`.
   Son sólo la forma compacta de escribir el prefijo repetido.
+- **`$` también reutiliza un PREFIXO**: si una ruta cuelga del `path` de otra ruta del plugin (una URL más larga), la que
+  cuelga se cita con `$<clave>/<resto>` (`$preferencias/{canal}`, `$silenciar/quitar`). Si el prefijo repetido es el de
+  una entidad, se cita con `@<clave>#plural/…`; si es el espacio de nombres del plugin, con `@plural/…`.
 - **Son HERMÉTICOS**: `$avisos` vale sólo dentro de este plugin. Otro plugin que declare `avisos` no lo ve, y aquí no
   vale el alias de ningún otro plugin.
 - **Los comodines son OPCIONALES**: un `path` literal y extenso (`notificaciones/avisos/contador`) sigue siendo válido.

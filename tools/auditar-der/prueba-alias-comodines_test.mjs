@@ -75,14 +75,48 @@ Deno.test("alias-comodines: avisa de un prefijo repetido sin entidad (tabla de a
     singular: "x",
     plural: "x",
     irregularPaths: {
-      uno: { method: "GET", path: "campana/avisos" },
+      uno: { method: "GET", path: "campana/avisos/lista" },
       otro: { method: "GET", path: "campana/avisos/contador" },
     },
   };
-  const ctx = await contexto(def, '    uno: { method: "GET", path: "campana/avisos" },\n    otro: { method: "GET", path: "campana/avisos/contador" },\n');
+  const ctx = await contexto(def, '    uno: { method: "GET", path: "campana/avisos/lista" },\n    otro: { method: "GET", path: "campana/avisos/contador" },\n');
   const r = detectar(ctx);
   assertEquals(r.hallazgos.length, 1);
   assertEquals(r.hallazgos[0].mensaje.includes('alias "campana"'), true);
+  await limpiar(ctx.raiz);
+});
+
+Deno.test("alias-comodines: avisa de un path que repite el path de otra ruta (se cita con $)", async () => {
+  const def = {
+    name: "x",
+    singular: "x",
+    plural: "x",
+    irregularPaths: {
+      preferencias: { method: "GET", path: "@plural/preferencias" },
+      guardar: { method: "PUT", path: "@plural/preferencias/{canal}" },
+    },
+  };
+  const ctx = await contexto(def, '    preferencias: { method: "GET", path: "@plural/preferencias" },\n    guardar: { method: "PUT", path: "@plural/preferencias/{canal}" },\n');
+  const r = detectar(ctx);
+  assertEquals(r.hallazgos.length, 1);
+  assertEquals(r.hallazgos[0].mensaje.includes("$preferencias/{canal}"), true);
+  await limpiar(ctx.raiz);
+});
+
+Deno.test("alias-comodines: el prefijo de una entidad se cita con @, no con $", async () => {
+  const def = {
+    name: "x",
+    singular: "x",
+    plural: "x",
+    entities: { cosas: { name: "@name.cosa", singular: "@singular/cosa", plural: "@plural/cosas" } },
+    irregularPaths: {
+      lista: { method: "GET", path: "@cosas#plural" },
+      perfil: { method: "GET", path: "@plural/cosas/perfil" },
+    },
+  };
+  const ctx = await contexto(def, '    lista: { method: "GET", path: "@cosas#plural" },\n    perfil: { method: "GET", path: "@plural/cosas/perfil" },\n');
+  const r = detectar(ctx);
+  assertEquals(r.hallazgos.length, 0);
   await limpiar(ctx.raiz);
 });
 

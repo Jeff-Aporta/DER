@@ -83,6 +83,42 @@ Sin router, con verbos: `const m = crearMensajes({ db, cfg: {} }); await m.seed(
 - Editar por `PUT` con `jcontenido` como texto agrega una versión; con arreglo, reemplaza el historial.
 - La baja es lógica: `DELETE` marca `bactivo` false y la fila se conserva.
 
+## Las rutas: los comodines `@ # $ %`
+
+Las rutas del plugin se declaran en su JSON (`index.ts`) con los **comodines** de la gramática (cada uno con UN solo
+significado):
+
+| Comodín | Cita a | Ejemplo (este plugin) | Se expande a |
+|---|---|---|---|
+| `@name` `@singular` `@plural` | el espacio de nombres del PLUGIN | `@plural` | `mensajes` |
+| `@<clave>#<attr>` | una ENTIDAD del plugin (su clave en `entities`) | `@mensajes#plural` | `mensajes` (su `plural` RESUELTO) |
+| `$<clave>` | el `path` de un PATH IRREGULAR del plugin | — | — |
+| `%<clave>` | un ALIAS del plugin (la tabla `alias` o el `alias:` de una ruta) | — | — |
+
+```jsonc
+// src/03-plugins/03-comunicacion/com-mensajes/index.ts
+entities: {
+  mensajes: {
+    name: "@name.mensaje",   // -> "mensajes.mensaje"
+    singular: "@singular",   // -> "mensaje"
+    plural: "@plural",       // -> "mensajes"
+    paths: {
+      publicar: { method: "POST", path: "publicar", prefix: "plural", ... },  // = mensajes/publicar
+      editar:   { method: "PUT",  path: "editar", prefix: "singular", pks, ... }, // = mensaje/{tdespacio}/{iref}/{imensaje}/editar
+    },
+  },
+},
+```
+
+- **Las rutas de una entidad son RELATIVAS**: cuelgan de su `plural` (o de su `singular`, con `prefix: "singular"`), así que
+  no repiten el prefijo: `publicar` se sirve en `mensajes/publicar`.
+- **Un comodín NO cambia la URL servida**: sólo la compacta.
+- **Son HERMÉTICOS**: un comodín sólo vale dentro de este plugin (nunca se ve el de otro).
+- **Son OPCIONALES**: un `path` literal y extenso sigue siendo válido y sirve lo mismo.
+- El motor **FALLA al cargar** el plugin si un comodín no existe, si una entidad se cita sin selector, si una clave se
+  repite en un espacio o si hay un **ciclo** (`$a` → `$b` → `$a`).
+- La gramática completa está en la skill `plugins.md` y en la spec `50-plugins.md` (W-PLG-148).
+
 ## Estructura y MCP
 
 `index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo de

@@ -11,11 +11,15 @@
  * | `$<clave>` | un PATH IRREGULAR (su clave en `irregularPaths` o `rootPaths`) | su `path` RESUELTO |
  * | `%<clave>` | un ALIAS (la tabla `alias`, o el `alias:` de una ruta) | su valor RESUELTO |
  *
- * El detector avisa de CUATRO cosas:
+ * El detector avisa de estas cosas:
  *   1. un path (irregular, de raíz o de una entidad) que repite el prefijo LITERAL del plugin (`embeddings/embeber` → `@plural/embeber`);
  *   2. un path que repite el prefijo LITERAL de una entidad (`embeddings/usuarios/perfil` → `@usuarios#plural/perfil`);
  *   3. el singular o el plural de una entidad que repite el prefijo LITERAL del plugin (`archivos/carpeta` → `@plural/carpeta`);
  *   4. dos paths del mismo plugin que sirven la MISMA URL (el repetido usa `$<clave>`).
+ * Y de una más: un path que repite el path RESUELTO de OTRO path del plugin (un PREFIXO, no la URL
+ * entera) → lo reutiliza con `$<clave>/<resto>` (`notificaciones/preferencias/{canal}` = `$preferencias/{canal}`).
+ * No se avisa cuando el prefijo repetido es el de una entidad (se cita con `@<clave>#<attr>`) ni el espacio de nombres
+ * del plugin (se cita con `@plural`/`@singular`).
  *
  * Los comodines son OPCIONALES (un path literal y extenso sigue siendo válido): el detector sólo señala lo que se
  * puede compactar SIN cambiar la URL. Lo vigila la prueba bloqueante `tests/arch/alias-comodines.test.ts` y lo
@@ -160,6 +164,24 @@ function prefijoComun(listas) {
 }
 
 /**
+ * Los paths RESUELTOS de las entidades (su `singular` y su `plural`): un prefijo que es el de una entidad se cita
+ * con `@<clave>#<attr>` (no con `$`), así que no sirve de base para la regla de `$`.
+ *
+ * @param {any} def la `PluginDef`
+ * @param {any} ambito el ámbito del plugin
+ * @returns {Set<string>}
+ */
+function pathsDeEntidad(def, ambito) {
+  const salida = new Set();
+  for (const [clave, entidad] of Object.entries(def.entities ?? {})) {
+    const r = resuelveEntity(entidad, ambito, `entities.${clave}`);
+    if (r.singular !== undefined) salida.add(r.singular);
+    if (r.plural !== undefined) salida.add(r.plural);
+  }
+  return salida;
+}
+
+/**
  * @param {{raiz: string, cargados: any[]}} ctx
  */
 export function detectar(ctx) {
@@ -278,8 +300,50 @@ export function detectar(ctx) {
         });
       }
     }
+    // 6: un path que repite el path RESUELTO de OTRA ruta del plugin: lo reutiliza con `$<clave>`.
+    // No se tocan: los paths que ya son un comodín (`$`/`%`), los que son el espacio de nombres del plugin
+    // (éste se cita con `@plural`/`@singular`) y los que son el path de una entidad (se citan con `@<clave>#<attr>`).
+    const deEntidad = pathsDeEntidad(def, ambito);
+    const conPrefijoDeRuta = new Set();
+    const deRuta = rutas.filter((r) => r.espacio === "raiz" && !/^[$%]/.test(r.path) && !repetidas.has(r.origen));
+    const todasRaiz = rutas.filter((r) => r.espacio === "raiz");
+    for (const r of deRuta) {
+      const url = resueltos.get(r.origen);
+      if (typeof url !== "string" || url === "") continue;
+      const bases = todasRaiz.filter((o) => {
+        if (o.clave === r.clave) return false;
+        const base = resueltos.get(o.origen);
+        if (typeof base !== "string" || base === "") return false;
+        if (!url.startsWith(`${base}/`)) return false;
+        if (base === ambito.singular || base === ambito.plural) return false;
+        if (deEntidad.has(base)) return false;
+        // una base que lleva PARÁMETROS es una instancia de ruta: la forma canónica es la de la entidad (`@<clave>#plural/…`)
+        if (base.includes("{")) return false;
+        return true;
+      });
+      if (!bases.length) continue;
+      const largo = Math.max(...bases.map((o) => resueltos.get(o.origen).length));
+      const base = bases.filter((o) => resueltos.get(o.origen).length === largo).sort((a, b) => (a.clave < b.clave ? -1 : 1))[0];
+      const prefijo = resueltos.get(base.origen);
+      const nuevo = `$${base.clave}${url.slice(prefijo.length)}`;
+      if (r.path === nuevo) continue;
+      const donde = lineaDeRuta(ctx.raiz, p, r.clave, r.path);
+      if (!donde.linea) continue;
+      conPrefijoDeRuta.add(r.origen);
+      hallazgos.push({
+        regla: nombre,
+        fichero: donde.fichero,
+        linea: donde.linea,
+        mensaje: `la ruta "${r.origen}" repite el path de "${base.origen}" ("${prefijo}"): escribe "${nuevo}"`,
+        detalle: `plugin=${def.name} origen=${r.origen} base=${base.origen} viejo=${r.path} nuevo=${nuevo}`,
+        campo: "path",
+        clave: r.clave,
+        viejo: r.path,
+        nuevo,
+      });
+    }
     // 5: un prefijo repetido SIN entidad (ni del plugin): entra en la tabla de alias y se cita con `%`.
-    const literales = rutas.filter((r) => r.espacio === "raiz" && !/[@$%]/.test(r.path));
+    const literales = rutas.filter((r) => r.espacio === "raiz" && !/[@$%]/.test(r.path) && !conPrefijoDeRuta.has(r.origen));
     const porPrimero = new Map();
     for (const r of literales) {
       const seg = r.path.split("/").filter(Boolean);

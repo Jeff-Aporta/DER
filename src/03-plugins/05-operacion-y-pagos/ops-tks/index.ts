@@ -174,7 +174,7 @@ export const tksPlugin: PluginDef = {
     },
     tipo: {
       method: "PUT",
-      path: "@plural/catalogo/{tipo}",
+      path: "$catalogo/{tipo}",
       security: "protected",
       zod: ZTipoCatalogoTk,
       returns: "json",

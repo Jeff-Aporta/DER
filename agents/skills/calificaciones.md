@@ -49,6 +49,41 @@ await router.seed();
 | `POST calificaciones/calificar` | califica o recalifica la entidad de la sesión |
 | CRUD `calificaciones` | completo (el `iusuario` lo pone la sesión) |
 
+## Las rutas: los comodines `@ # $ %`
+
+Las rutas del plugin se declaran en su JSON (`index.ts`) con los **comodines** de la gramática (cada uno con UN solo
+significado):
+
+| Comodín | Cita a | Ejemplo (este plugin) | Se expande a |
+|---|---|---|---|
+| `@name` `@singular` `@plural` | el espacio de nombres del PLUGIN | `@singular` | `calificacion` |
+| `@<clave>#<attr>` | una ENTIDAD del plugin (su clave en `entities`) | `@calificaciones#plural` | `calificaciones` (su `plural` RESUELTO) |
+| `$<clave>` | el `path` de un PATH IRREGULAR del plugin | — | — |
+| `%<clave>` | un ALIAS del plugin (la tabla `alias` o el `alias:` de una ruta) | — | — |
+
+```jsonc
+// src/03-plugins/03-comunicacion/com-calificaciones/index.ts
+entities: {
+  calificaciones: {
+    name: "@name.calificacion",   // -> "calificaciones.calificacion"
+    singular: "@singular",         // -> "calificacion"
+    plural: "@plural",             // -> "calificaciones"
+    paths: {
+      calificar: { method: "POST", path: "calificar", prefix: "plural", ... },  // = calificaciones/calificar
+    },
+  },
+},
+```
+
+- **Las rutas de una entidad son RELATIVAS**: cuelgan de su `plural` (o de su `singular`, con `prefix: "singular"`), así que
+  no repiten el prefijo: `calificar` se sirve en `calificaciones/calificar`.
+- **Un comodín NO cambia la URL servida**: sólo la compacta.
+- **Son HERMÉTICOS**: un comodín sólo vale dentro de este plugin (nunca se ve el de otro).
+- **Son OPCIONALES**: un `path` literal y extenso sigue siendo válido y sirve lo mismo.
+- El motor **FALLA al cargar** el plugin si un comodín no existe, si una entidad se cita sin selector, si una clave se
+  repite en un espacio o si hay un **ciclo** (`$a` → `$b` → `$a`).
+- La gramática completa está en la skill `plugins.md` y en la spec `50-plugins.md` (W-PLG-148).
+
 ## Estructura y MCP
 
 `index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo de
