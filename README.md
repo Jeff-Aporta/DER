@@ -61,7 +61,7 @@ Mapa completo: [src/03-plugins/README.md](src/03-plugins/README.md). El canal de
 ```
 plugin/
   schemas.ts   tipos, Zod y todas las constantes
-  fns.ts       el catálogo de funciones (la lógica); o fns/ si crece, con fns/index.ts como entrada
+  fns.ts       el catálogo de funciones (la lógica); o fns/ si crece (su index.ts es la entrada): nunca los dos
   index.ts     el JSON transversal (PluginDef): entities + irregularPaths + alias (la tabla de alias del plugin y el `alias:` de cada ruta) (client y server)
   server.ts    Obj.insert(transversal, { particularidades }) — solo cableado; aquí vive también el MCP del plugin
   client.ts    el cliente, si el plugin lo tiene

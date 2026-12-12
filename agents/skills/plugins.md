@@ -13,7 +13,7 @@ aliases: [plugins]
 ```
 plugin/
   schemas.ts   tipos (uno por línea), Zod y TODAS las constantes
-  fns.ts       el catálogo de funciones (la lógica); o fns/ si crece, con fns/index.ts como entrada
+  fns.ts       el catálogo de funciones (la lógica); o fns/ si crece (su index.ts es la entrada): nunca los dos
   index.ts     el JSON TRANSVERSAL (PluginDef): entities + irregularPaths, y los alias
   server.ts    Obj.insert(transversal, { particularidades del server }) — SOLO cableado
   client.ts    el cliente (si el plugin lo tiene)

@@ -172,6 +172,28 @@ Deno.test("arch: ninguna carpeta de src/, tests/ ni agents/specs/ tiene menos de
   assertEquals(pocos, []);
 });
 
+Deno.test("arch: ningún archivo X.ts convive con una carpeta X/ (el contenido vive dentro de la carpeta)", async () => {
+  const malos: string[] = [];
+  const walk = async (dir: URL, rel: string) => {
+    for await (const e of Deno.readDir(dir)) {
+      const hijo = new URL(`${e.name}${e.isDirectory ? "/" : ""}`, dir);
+      if (e.isDirectory) {
+        await walk(hijo, `${rel}${e.name}/`);
+        continue;
+      }
+      if (!e.name.endsWith(".ts")) continue;
+      try {
+        const st = await Deno.stat(new URL(`${e.name.slice(0, -3)}/`, dir));
+        if (st.isDirectory) malos.push(`${rel}${e.name}`);
+      } catch {
+        // no hay carpeta hermana: nada que avisar
+      }
+    }
+  };
+  for (const top of ["src/", "tests/", "agents/specs/"]) await walk(new URL(top, ROOT), top);
+  assertEquals(malos, [], `un archivo suelto junto a su carpeta: el contenido va dentro (con index.ts como entrada)`);
+});
+
 Deno.test("specs: cada spec del mapa de FOUNDATION existe, tiene IDs [W-*] y ningún ID se repite", async () => {
   const foundation = await read("agents/specs/FOUNDATION.md");
   // El mapa se escribe en formato Obsidian: las specs se enlazan con wikilinks
