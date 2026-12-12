@@ -41,7 +41,7 @@ export async function ultimoIdDe(c: ServerController<any>, col: string): Promise
 }
 
 /** El valor del cursor con el tipo de su columna (numérico si la columna es numérica). */
-export function valorDe(c: ServerController<any>, col: string, valor: string): string | number {
+function valorDe(c: ServerController<any>, col: string, valor: string): string | number {
   const tipo = c.entity.meta.column(col).type;
   if (tipo === "int" || tipo === "bigint" || tipo === "float" || tipo === "decimal") return Number(valor);
   return valor;

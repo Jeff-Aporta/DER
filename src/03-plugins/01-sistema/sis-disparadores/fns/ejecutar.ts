@@ -31,7 +31,7 @@ export async function ejecutaDisparadores(p: ServerPlugin, momento: Date): Promi
 }
 
 /** Ejecuta un disparador: mira la entidad de origen, agrupa lo nuevo por ventana y lo entrega. */
-export async function ejecutaDisparador(p: ServerPlugin, d: Disparador, momento: Date): Promise<ResultadoDisparador> {
+async function ejecutaDisparador(p: ServerPlugin, d: Disparador, momento: Date): Promise<ResultadoDisparador> {
   const cfg = cfgDe(p);
   const c = controllerDe(d.entidad);
   if (!c) return { disparador: d.nombre, estado: ESTADO_ERROR, nuevos: 0, detalle: `no hay ninguna entidad «${d.entidad}»` };
@@ -69,7 +69,7 @@ export async function ejecutaDisparador(p: ServerPlugin, d: Disparador, momento:
 }
 
 /** Entrega la tanda: la tool «lanzar-agente» (con el adaptador del consumidor) o la función del consumidor. */
-export async function entrega(p: ServerPlugin, d: Disparador, lote: LoteDisparador): Promise<void> {
+async function entrega(p: ServerPlugin, d: Disparador, lote: LoteDisparador): Promise<void> {
   const accion = d.accion;
   if (accion.tipo === TIPO_CONSUMIDOR) {
     await accion.ejecutar(lote);
