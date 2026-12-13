@@ -27,7 +27,7 @@ Entidades: globales, apps. Las rutas del CRUD las da el core; el plugin sólo a�
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { rolesServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/server.ts";
+import { rolesServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
 
 const roles = createServer(rolesServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [roles] });
@@ -74,7 +74,15 @@ const roles = createClient(rolesPlugin, { baseUrl: "/api", headers: auth.headers
 
 ## Pruebas
 
-Las pruebas del plugin están en `tests/plugins/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
+Las pruebas del plugin están en `tests/plugins/id-roles/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
+
+## Hermeticidad
+
+La carpeta del plugin es AUTOCONTENIDA: se puede copiar a un repo aparte sin tocar nada de fuera.
+
+- De este plugin, fuera de su carpeta, sólo se importan sus ENTRADAS PÚBLICAS: `index.ts` (la completa) y `client.ts` (la del cliente). `fns/`, `schemas.ts` y `server.ts` son internos.
+- Dentro de la carpeta, sus propios ficheros se importan con ruta RELATIVA; el núcleo, la librería compartida y la entrada de otro plugin, con el alias `@Jeff-Aporta/DER/…`.
+- El NÚCLEO no conoce plugins: lo que necesita de este plugin lo lee de su `def` (sus renombres de tablas y las migraciones de datos de sus entidades).
 
 ## Frontera con la app
 

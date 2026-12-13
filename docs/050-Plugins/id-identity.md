@@ -27,7 +27,7 @@ Entidades: usuarios, sesiones, intentos, eventos. Las rutas del CRUD las da el c
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/server.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 
 const identity = createServer(identityServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [identity] });
@@ -81,7 +81,15 @@ const identity = createClient(identityPlugin, { baseUrl: "/api", headers: auth.h
 
 ## Pruebas
 
-Las pruebas del plugin están en `tests/plugins/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
+Las pruebas del plugin están en `tests/plugins/id-identity/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
+
+## Hermeticidad
+
+La carpeta del plugin es AUTOCONTENIDA: se puede copiar a un repo aparte sin tocar nada de fuera.
+
+- De este plugin, fuera de su carpeta, sólo se importan sus ENTRADAS PÚBLICAS: `index.ts` (la completa) y `client.ts` (la del cliente). `fns/`, `schemas.ts` y `server.ts` son internos.
+- Dentro de la carpeta, sus propios ficheros se importan con ruta RELATIVA; el núcleo, la librería compartida y la entrada de otro plugin, con el alias `@Jeff-Aporta/DER/…`.
+- El NÚCLEO no conoce plugins: lo que necesita de este plugin lo lee de su `def` (sus renombres de tablas y las migraciones de datos de sus entidades).
 
 ## Frontera con la app
 

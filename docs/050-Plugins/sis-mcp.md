@@ -160,6 +160,14 @@ const r = await mcp.llamar("productos_listar", {});
 orígenes, versiones, `HeaderMismatch`, `RouterOptions.raiz`, decisión de sesión, cliente) y `tests/http/hosts.test.ts` (rutas
 de raíz en Azure).
 
+## Hermeticidad
+
+La carpeta del plugin es AUTOCONTENIDA: se puede copiar a un repo aparte sin tocar nada de fuera.
+
+- De este plugin, fuera de su carpeta, sólo se importan sus ENTRADAS PÚBLICAS: `index.ts` (la completa) y `client.ts` (la del cliente). `fns/`, `schemas.ts` y `server.ts` son internos.
+- Dentro de la carpeta, sus propios ficheros se importan con ruta RELATIVA; el núcleo, la librería compartida y la entrada de otro plugin, con el alias `@Jeff-Aporta/DER/…`.
+- El NÚCLEO no conoce plugins: lo que necesita de este plugin lo lee de su `def` (sus renombres de tablas y las migraciones de datos de sus entidades).
+
 ## Frontera con la app
 
 Lo TRANSVERSAL va aquí (protocolo, catálogo generado, auth). Lo PARTICULAR (herramientas de negocio, recursos, prompts) va en

@@ -14,9 +14,9 @@ aliases: [plugins]
 plugin/
   schemas.ts   tipos (uno por línea), Zod y TODAS las constantes
   fns.ts       el catálogo de funciones (la lógica); o fns/ si crece (su index.ts es la entrada): nunca los dos
-  index.ts     el JSON TRANSVERSAL (PluginDef): entities + irregularPaths, y los alias
+  client.ts    el JSON TRANSVERSAL (PluginDef): entities + irregularPaths, y los alias — sólo `zod`
+  index.ts     la ENTRADA PÚBLICA: el transversal + los tipos + el catálogo + el JSON del server
   server.ts    Obj.insert(transversal, { particularidades del server }) — SOLO cableado
-  client.ts    el cliente (si el plugin lo tiene)
 ```
 
 `server.ts` e `index.ts` son SÓLO cableado: ninguna función con lógica y ninguna `const` de valor (sólo el
@@ -98,6 +98,32 @@ export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
   defaults con su `prePost`.
 
 
+
+## La hermeticidad del plugin (la carpeta se copia a un repo aparte)
+
+Un plugin de DER es **autocontenido**: su carpeta se puede copiar tal cual a otro repo (como `iswc-ui-kit` deja
+`is-webcomponents` atrás) sin tocar nada de fuera. Las reglas (las vigila `tests/arch/plugins-hermeticos.test.ts`):
+
+- **Entradas públicas**: de un plugin, fuera de su carpeta, sólo se importan `index.ts` (la entrada completa) y
+  `client.ts` (la del cliente). `fns/`, `schemas.ts` y `server.ts` son **internos**: nadie fuera de la carpeta los
+  importa (ni otro plugin, ni una prueba, ni una herramienta).
+- **Imports relativos**: dentro de la carpeta, un plugin importa SUS PROPIOS ficheros con ruta relativa (`./schemas.ts`,
+  `../fns/index.ts`); con el alias `@Jeff-Aporta/DER/…` sólo se importa el NÚCLEO (`src/00-common`,
+  `src/01-objects`, `src/02-controllers`), la librería compartida (`src/03-plugins/00-common/index.ts`) y la ENTRADA
+  de otro plugin.
+- **El núcleo no conoce plugins**: `src/00-common`, `src/01-objects` y `src/02-controllers` no importan nada de
+  `src/03-plugins` ni nombran (en código) las tablas de un plugin concreto. Lo que el núcleo necesita de un plugin lo
+  **lee de su `def`**: los renombres de sus tablas (`def.renombres`) y las migraciones de datos de sus entidades
+  (`def.entities.<clave>.migraciones`). El motor (`aplicarRenombres`, `migrarDatos`) es genérico: sólo ejecuta lo que
+  el plugin le dice.
+- **Las pruebas del plugin** viven en `tests/plugins/<plugin>/` y no dependen de otro plugin.
+
+```ts
+// el plugin declara lo suyo (en su schemas.ts): los renombres de sus tablas
+export const RENOMBRES_IDENTITY: readonly RenombreTabla[] = [{ de: "identity_usuarios", a: "id_usuarios" }];
+// y su server los declara en el def (el router los aplica al sembrar)
+export const identityServer: ServerPluginDef = Obj.insert(identity, { renombres: RENOMBRES_IDENTITY, ... });
+```
 
 ## La nomenclatura vive en el def (y sólo ahí)
 
