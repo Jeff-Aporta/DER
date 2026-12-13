@@ -53,7 +53,8 @@ function entidadesDe(nombre: string): EntidadContrato[] {
   if (!fuente) return [];
   const marca = "const montado = ";
   const inicio = fuente.indexOf(marca);
-  const fin = fuente.indexOf(";\nconst OPS");
+  // el JSON del `montado` acaba en el primer `;\n` (da igual lo que venga detrás: `OPS` o `ACCIONES`)
+  const fin = inicio < 0 ? -1 : fuente.indexOf(";\n", inicio);
   if (inicio < 0 || fin < 0) return [];
   const def = JSON.parse(fuente.slice(inicio + marca.length, fin)) as { entities?: Record<string, Definicion> };
   const out: EntidadContrato[] = [];

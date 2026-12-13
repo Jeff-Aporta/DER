@@ -81,7 +81,7 @@ const identity = createClient(identityPlugin, { baseUrl: "/api", headers: auth.h
 
 ## Pruebas
 
-Las pruebas del plugin están en `tests/plugins/id-identity/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
+Las pruebas del plugin están en `tests/plugins/02-identidad/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
 
 ## Hermeticidad
 

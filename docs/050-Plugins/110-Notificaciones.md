@@ -70,15 +70,15 @@ las rutas») y en la spec `50-plugins.md` (W-PLG-148).
 
 ## Pruebas
 
-`tests/plugins/notificaciones.test.ts`: bandeja por sesión, lecturas por usuario de las `*`, contador, nadie marca
+`tests/plugins/com-notificaciones/notificaciones.test.ts`: bandeja por sesión, lecturas por usuario de las `*`, contador, nadie marca
 las de otro, verbos sin router, actor que no se notifica a sí mismo, suscripciones sin duplicados y caducadas.
 
-`tests/plugins/notificaciones-usuario.test.ts`: la campana de caja negra — orden y cursor, filtro de no leídas y
+`tests/plugins/com-notificaciones/notificaciones-usuario.test.ts`: la campana de caja negra — orden y cursor, filtro de no leídas y
 contador, marcado de leídos, aislamiento entre usuarios, preferencias por usuario y canal (y que lo silenciado no
 llega en vivo), persistencia sin conexión con el resumen al conectar, el evento en vivo «notificacion» y la ruta de
 creación por HTTP.
 
-`tests/plugins/notificaciones-modelo.test.ts`: el modelo tipo Facebook — los actores agrupados con su resumen, el
+`tests/plugins/com-notificaciones/notificaciones-modelo.test.ts`: el modelo tipo Facebook — los actores agrupados con su resumen, el
 verbo con el objeto y su enlace profundo, los estados (ver/leer/archivar), las preferencias por tipo y canal, el
 silencio de un objeto, el digest y la expiración.
 

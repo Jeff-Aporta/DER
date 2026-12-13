@@ -17,7 +17,7 @@ import { ambitoDe, resuelveEntity } from "@Jeff-Aporta/DER/src/02-controllers/fn
 import { identity } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 import { permisosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
 import { rolesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
-import { DORADO, fotoCon, motorDe, textoDe } from "../../tools/volcar-urls.ts";
+import { DORADO, fotoCon, motorDe, textoDe } from "../../../tools/volcar-urls.ts";
 
 /** Los plugins del dominio 02-identidad. */
 const PLUGINS: PluginDef[] = [identity, permisosPlugin, rolesPlugin];

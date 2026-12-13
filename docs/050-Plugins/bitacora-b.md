@@ -68,7 +68,7 @@ aliases: [bitacora-b]
 >      mayúsculas), destino, tipo, `origin`+`idorigin`, `iempresa`, estado `activo`/`anulado`, expiración y contador de
 >      visitas; formato público `sitio.com#u-<código>`; `GET url/{codigo}` resuelve (302 / 410 anulado o vencido / 404),
 >      `POST url/{codigo}/anular` mata un enlace y `POST urls/anular` mata los de un `origin`+`idorigin` menos el
->      vigente (evita el pago doble). Pruebas: `tests/plugins/cdn-url.test.ts`.
+>      vigente (evita el pago doble). Pruebas: `tests/plugins/04-datos/cdn-url.test.ts`.
 >   10. **Documentación y skills al día**: nombres de tabla con prefijo en `docs/050-Plugins/*.md`, `agents/skills/*.md`,
 >      `docs/README.md`, `README.md` y `agents/specs/foundation/50-plugins.md` (el bloque de permisos reescrito con el modelo
 >      actual y los bloques de WhatsApp y CRM marcados como «salieron de DER»); la frontera transversal/particular, con

@@ -7,7 +7,7 @@
  * prefijo que se puede compactar, el gate se pone en rojo.
  *
  * Los comodines son OPCIONALES (un path literal y extenso sigue siendo válido): el detector señala lo que se puede
- * compactar SIN cambiar la URL servida (lo comprueba `tests/plugins/urls.test.ts`).
+ * compactar SIN cambiar la URL servida (lo comprueba `tests/plugins/nucleo/urls.test.ts`).
  */
 import { assertEquals } from "@std/assert";
 import { detectar } from "../../tools/auditar-der/detector-alias-comodines.mjs";

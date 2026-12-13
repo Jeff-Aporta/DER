@@ -105,7 +105,7 @@ Al abrirlo, redirige y lo **gasta**: la segunda vez contesta **410** con `estado
 
 ## Pruebas
 
-`tests/plugins/cdn-url.test.ts`: la codificación y decodificación en base 62 (y que `a` ≠ `A`), el alta y la
+`tests/plugins/04-datos/cdn-url.test.ts`: la codificación y decodificación en base 62 (y que `a` ≠ `A`), el alta y la
 resolución, el prefijo de tipo en el enlace público, el enlace de un solo uso (se consume al abrirlo, no al preguntarlo),
 la caducidad con TTL, la anulación (individual y en bloque), la expiración y el aislamiento por empresa.
 

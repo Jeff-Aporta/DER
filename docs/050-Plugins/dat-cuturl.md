@@ -77,7 +77,7 @@ const cuturl = createClient(cuturlPlugin, { baseUrl: "/api", headers: auth.heade
 
 ## Pruebas
 
-Las pruebas del plugin están en `tests/plugins/dat-cuturl/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
+Las pruebas del plugin están en `tests/plugins/04-datos/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
 
 ## Hermeticidad
 

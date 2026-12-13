@@ -62,5 +62,5 @@ Desde la lógica de la app (con su propia ruta y su propia política de quién a
 
 ## Verificación
 
-Pruebas de la API para los cuatro casos (401, 403, 200, renovación) y, en DER, `tests/plugins/vistas.test.ts`,
-`tests/plugins/roles.test.ts` y `tests/plugins/jwt-sesion.test.ts` en verde.
+Pruebas de la API para los cuatro casos (401, 403, 200, renovación) y, en DER, `tests/plugins/sis-vistas/vistas.test.ts`,
+`tests/plugins/02-identidad/roles.test.ts` y `tests/plugins/sis-vistas/jwt-sesion.test.ts` en verde.

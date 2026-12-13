@@ -76,7 +76,7 @@ const rag = createClient(ragPlugin, { baseUrl: "/api", headers: auth.headers });
 
 ## Pruebas
 
-Las pruebas del plugin están en `tests/plugins/dat-rag/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
+Las pruebas del plugin están en `tests/plugins/04-datos/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
 
 ## Hermeticidad
 

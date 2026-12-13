@@ -116,7 +116,11 @@ Un plugin de DER es **autocontenido**: su carpeta se puede copiar tal cual a otr
   **lee de su `def`**: los renombres de sus tablas (`def.renombres`) y las migraciones de datos de sus entidades
   (`def.entities.<clave>.migraciones`). El motor (`aplicarRenombres`, `migrarDatos`) es genérico: sólo ejecuta lo que
   el plugin le dice.
-- **Las pruebas del plugin** viven en `tests/plugins/<plugin>/` y no dependen de otro plugin.
+- **Las pruebas del plugin** viven en `tests/plugins/<plugin>/` (la carpeta PROPIA del plugin). Si el plugin trae una
+  sola prueba, su fichero se agrupa en la carpeta de su dominio (`tests/plugins/01-sistema/`, `02-identidad/`,
+  `03-comunicacion/`, `04-datos/`, `05-operacion-y-pagos/`), con la MISMA agrupación que `src/03-plugins/`. El núcleo de
+  la librería tiene las suyas en `tests/plugins/nucleo/`. Ninguna carpeta tiene un solo fichero (lo vigila la prueba
+  `tests/arch/estructura-pruebas.test.ts`). No dependen de otro plugin.
 
 ```ts
 // el plugin declara lo suyo (en su schemas.ts): los renombres de sus tablas
@@ -155,7 +159,7 @@ export const embeddings: PluginDef = {
 
 - **Sin colisión, el plural va SIN `/s`** (el motor no lo añade nunca por su cuenta: mínima verbosidad).
 - Si el autor pone `/s` donde no hace falta, el motor lo acepta y el detector del gate (`plural-s-redundante`) lo avisa.
-- Lo vigilan `tests/plugins/colisiones.test.ts` y el detector `plural-s-redundante` de `tools/auditar-der/`.
+- Lo vigilan `tests/plugins/nucleo/colisiones.test.ts` y el detector `plural-s-redundante` de `tools/auditar-der/`.
 
 El `PluginDef` declara su **espacio de nombres** (`singular` y `plural` de raíz) y sus **alias** de ruta. Las rutas se
 escriben con COMODINES que se resuelven **dentro del plugin** (herméticos: un plugin nunca ve lo de otro). Cada
@@ -202,7 +206,7 @@ export const ragPlugin: PluginDef = {
 - **Las rutas son palabras**: el singular y el plural NO llevan `_` ni `-` (`permisos/rol`, no `permisos_rol`).
 - **La unicidad es del repo**: el singular y el plural son ÚNICOS entre plugins; al registrar uno que repite el de otro,
   el registro **aborta** (el error nombra a los dos plugins y a la ruta). Lo vigilan los detectores `unicidad-nombres` y
-  `snake-kebab` (tools/auditar-der/) y la prueba `tests/plugins/alias.test.ts`.
+  `snake-kebab` (tools/auditar-der/) y la prueba `tests/plugins/nucleo/alias.test.ts`.
 - **TODOS LOS COMODINES SON OPCIONALES**: un path literal y extenso (`permisos/s/roles`) sigue siendo válido y sirve lo
   mismo; los comodines sólo COMPACTAN los mappings de los plugins de DER. El detector del gate, por eso, se limita a
   los plugins de ESTE repo (`src/03-plugins`): nunca rechaza un plugin externo con literales.
@@ -246,7 +250,7 @@ export const permisosPlugin: PluginDef = {
 
 El detector (`tools/auditar-der/detector-alias-comodines.mjs`) BLOQUEA el gate (`tests/arch/alias-comodines.test.ts`)
 y el codemod (`tools/codemod-alias-comodines.mjs`, `--aplicar`) aplica los cambios sin tocar ninguna URL (lo
-comprueba `tests/plugins/urls.test.ts`, con la foto de la línea base en `tests/plugins/urls-doradas.json`).
+comprueba `tests/plugins/nucleo/urls.test.ts`, con la foto de la línea base en `tests/plugins/nucleo/urls-doradas.json`).
 
 ## Armar
 

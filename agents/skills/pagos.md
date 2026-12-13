@@ -258,7 +258,7 @@ tenga numero), que su `alCambiarEstado` acepte el tercer argumento, y que sus ma
 
 ### D-4: Seed y pruebas
 - Seed suma columnas nuevas (`medio_pago`, `txn_id`, `fh_pago`, `motivo`, `numero_comprobante`) sin borrar datos viejos.
-- Pruebas nuevas en `tests/plugins/pagos-wompi.test.ts`:
+- Pruebas nuevas en `tests/plugins/pag-pagos/pagos-wompi.test.ts`:
   - **P1**: Conciliación con link vencido pero APPROVED en Wompi → queda aprobado.
   - **P3**: `crearIntento` con Wompi guarda `txn_id` real y consulta por id de transacción.
   - **P4**: Webhook con `payment_method: "NEQUI"` guarda medio real.

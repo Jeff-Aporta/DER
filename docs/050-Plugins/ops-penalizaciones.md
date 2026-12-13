@@ -77,7 +77,7 @@ const penalizaciones = createClient(penalizacionesPlugin, { baseUrl: "/api", hea
 
 ## Pruebas
 
-Las pruebas del plugin están en `tests/plugins/ops-penalizaciones/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
+Este plugin no tiene pruebas propias (las del núcleo de la librería, en `tests/plugins/nucleo/`).
 
 ## Hermeticidad
 

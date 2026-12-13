@@ -77,7 +77,7 @@ const apps = createClient(appsPlugin, { baseUrl: "/api", headers: auth.headers }
 
 ## Pruebas
 
-Las pruebas del plugin están en `tests/plugins/sis-apps/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
+Las pruebas del plugin están en `tests/plugins/01-sistema/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
 
 ## Hermeticidad
 

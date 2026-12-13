@@ -77,7 +77,7 @@ const reacciones = createClient(reaccionesPlugin, { baseUrl: "/api", headers: au
 
 ## Pruebas
 
-Las pruebas del plugin están en `tests/plugins/com-reacciones/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
+Las pruebas del plugin están en `tests/plugins/03-comunicacion/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
 
 ## Hermeticidad
 

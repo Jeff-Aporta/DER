@@ -17,7 +17,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import { pluginEntity } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
@@ -40,6 +40,19 @@ export function rutaPlugin(carpeta: string): string {
   const categoria = CATEGORIAS_PLUGINS[prefijo];
   if (!categoria) throw new Error(`el plugin ${carpeta} no tiene categoría (prefijo ${prefijo})`);
   return `${categoria}/${carpeta}`;
+}
+
+/**
+ * La carpeta de las pruebas de un plugin: la PROPIA (`tests/plugins/<plugin>/`) si el plugin tiene al menos dos
+ * pruebas (una carpeta con un solo fichero se agrupa con las de su dominio, en `tests/plugins/<dominio>/`).
+ * `null` si el plugin no tiene pruebas propias.
+ */
+export function carpetaPruebas(carpeta: string): string | null {
+  const propia = new URL(`../tests/plugins/${carpeta}/`, import.meta.url);
+  if (existsSync(propia)) return carpeta;
+  const dominio = rutaPlugin(carpeta).split("/")[0] ?? "";
+  if (dominio && existsSync(new URL(`../tests/plugins/${dominio}/`, import.meta.url))) return dominio;
+  return null;
 }
 
 /**
@@ -367,7 +380,10 @@ export function hojaDe(
   l.push("");
   l.push("## Pruebas");
   l.push("");
-  l.push(`Las pruebas del plugin están en \`tests/plugins/${carpeta}/\` y las de la plantilla de esta hoja en \`tests/arch/docs-plugins.test.ts\`.`);
+  const pruebas = carpetaPruebas(carpeta);
+  l.push(pruebas
+    ? `Las pruebas del plugin están en \`tests/plugins/${pruebas}/\` y las de la plantilla de esta hoja en \`tests/arch/docs-plugins.test.ts\`.`
+    : "Este plugin no tiene pruebas propias (las del núcleo de la librería, en `tests/plugins/nucleo/`).");
   l.push("");
   l.push("## Hermeticidad");
   l.push("");

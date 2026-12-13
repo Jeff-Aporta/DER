@@ -10,7 +10,7 @@
 import { RUTA_MANIFIESTO } from "../src/js/consts/schemas.ts";
 
 /** El pin del detector (mismo SHA en toda la app). */
-const PIN_DETECTOR = "66caa75281b8a268adc352b2d497fa8b52afc90b";
+const PIN_DETECTOR = "3323300f5df265ba279123b200cde08153e189d3";
 
 /** La URL del detector pineado. */
 const URL_DETECTOR = `https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@${PIN_DETECTOR}/tools/detectar-vendor-controllers.ts`;

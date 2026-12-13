@@ -36,8 +36,8 @@ aliases: [bitacora-h]
 >      `ttlMinutos` (1..10080) para que el enlace caduca (el alta dice cuándo) y el estado nuevo `usado`.
 >   4. **Specs y pruebas (orientadas al QUÉ)**: `agents/specs/foundation/50-plugins.md` (los requisitos `[W-PLG-124]`…`[W-PLG-129]`
 >      del acortador y los `[W-PLG-130]`…`[W-PLG-136]` del `rag`, y la sección 6 de pruebas);
->      `tests/plugins/rag.test.ts` (idempotencia, prefijo de familia, el texto que vuelve, el aislamiento por alcance, la
->      búsqueda por significado y el olvido) y `tests/plugins/cdn-url.test.ts` (prefijo de tipo, un solo uso, TTL).
+>      `tests/plugins/04-datos/rag.test.ts` (idempotencia, prefijo de familia, el texto que vuelve, el aislamiento por alcance, la
+>      búsqueda por significado y el olvido) y `tests/plugins/04-datos/cdn-url.test.ts` (prefijo de tipo, un solo uso, TTL).
 >   5. **Documentación y skills**: `docs/050-Plugins/250-RAG.md` (nueva), `docs/050-Plugins/240-URL.md`, `agents/skills/rag.md`
 >      (nueva), `agents/skills/url.md`, `agents/skills/README.md`, `docs/README.md`, `docs/050-Plugins/inventario.md`,
 >      `docs/050-Plugins/pines.md` y las hojas generadas de cada plugin (`deno task docs:plugins`).

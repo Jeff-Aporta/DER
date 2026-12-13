@@ -4,11 +4,11 @@
  *
  * Compara plugin a plugin (los de `src/03-plugins/01-sistema/`) contra la foto dorada de la LÍNEA BASE
  * (`tests/plugins/urls-doradas.json`): es la prueba de que el barrido del dominio sólo compacta el MAPPING (la URL
- * servida es la misma, byte a byte). La prueba global (`tests/plugins/urls.test.ts`) cubre todo el repo; ésta es la
+ * servida es la misma, byte a byte). La prueba global (`tests/plugins/nucleo/urls.test.ts`) cubre todo el repo; ésta es la
  * del dominio, y tarda menos.
  */
 import { assert, assertEquals } from "@std/assert";
-import { DORADO, fotoCon, motorDe } from "../../tools/volcar-urls.ts";
+import { DORADO, fotoCon, motorDe } from "../../../tools/volcar-urls.ts";
 
 /** Los plugins del dominio 01-sistema (los que declaran un `PluginDef`: el websocket no tiene rutas HTTP). */
 const DOMINIO = ["apps", "errores", "mcp", "vistas", "voz"];

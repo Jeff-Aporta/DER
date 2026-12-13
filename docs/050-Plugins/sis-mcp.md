@@ -156,7 +156,7 @@ const r = await mcp.llamar("productos_listar", {});
 
 ## Pruebas
 
-`tests/plugins/mcp.test.ts` (21 casos: raíz y ruta, catálogo, llamadas, auth y claves, OAuth, recursos/herramientas propios,
+`tests/plugins/sis-mcp/mcp.test.ts` (21 casos: raíz y ruta, catálogo, llamadas, auth y claves, OAuth, recursos/herramientas propios,
 orígenes, versiones, `HeaderMismatch`, `RouterOptions.raiz`, decisión de sesión, cliente) y `tests/http/hosts.test.ts` (rutas
 de raíz en Azure).
 

@@ -68,7 +68,7 @@ vistas["registrar"]({ nombre: "doc", template: { url, sha }, acceso: "publico" }
 - La sesión la pone la puerta `extract` del registro (identidad: JWT por `Authorization: Bearer` o por la cookie
   de sesión, ver [[identity|identity.md]]). La ruta es `public` en el router: el plugin aplica el acceso por vista.
 - Ops en proceso: `registrar(vista)`, `vistas()`, `renderizar(vista, ctx)`.
-- Pruebas: `tests/plugins/vistas.test.ts`.
+- Pruebas: `tests/plugins/sis-vistas/vistas.test.ts`.
 
 ## La ruta: literal y a propósito
 

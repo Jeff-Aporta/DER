@@ -129,7 +129,7 @@ De lo que hay aqui, lo que **no** esta resuelto (y por eso sale en la seccion 3)
 
 | | |
 |---|---|
-| **Evidencia** | el cliente de R2 y el de Telegram estan en las apps, no en DER (`tests/plugins/r2.test.ts` cubre lo que DER ya tiene de R2) |
+| **Evidencia** | el cliente de R2 y el de Telegram estan en las apps, no en DER (`tests/plugins/dat-archivos/r2.test.ts` cubre lo que DER ya tiene de R2) |
 | **Propuesta** | un solo sitio por adaptador, con el mismo patron que `dat-cdn` y el plugin de canal |
 | **Coste** | bajo por adaptador |
 
@@ -164,7 +164,7 @@ src/03-plugins/<plugin>/
   sentencia por linea; tablas con prefijo de dominio (`pagos_intentos`); entidad `dominio.entidad`;
   mensajes de error en espanol.
 
-El guardián que lo comprueba: `tests/plugins/contrato-plugin.test.ts` (que cada plugin tenga sus tres
+El guardián que lo comprueba: `tests/plugins/nucleo/contrato-plugin.test.ts` (que cada plugin tenga sus tres
 ficheros, este en los dos barrels y tenga su skill).
 
 ## 6. Lo que decide el autor

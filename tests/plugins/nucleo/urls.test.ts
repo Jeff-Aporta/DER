@@ -6,7 +6,7 @@
  * compactan el MAPPING: la URL servida es la misma, byte a byte.
  */
 import { assertEquals } from "@std/assert";
-import { DORADO, fotoCon, motorDe, textoDe } from "../../tools/volcar-urls.ts";
+import { DORADO, fotoCon, motorDe, textoDe } from "../../../tools/volcar-urls.ts";
 
 Deno.test("urls: las rutas resueltas de todos los plugins son las de la línea base", async () => {
   const motor = await motorDe();

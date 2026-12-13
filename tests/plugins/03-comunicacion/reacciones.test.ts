@@ -2,7 +2,7 @@
  * Reacciones (el plugin `com-reacciones`): el catálogo de tipos de la app, la reacción como conmutación, las varias
  * que admite la configuración, los conteos por tipo, los votantes paginados, el aviso hacia las notificaciones y la
  * migración de la tabla vieja (una reacción por persona).
- * Docs: ../../docs/050-Plugins/090-Calificaciones-y-reacciones.md
+ * Docs: ../../../docs/050-Plugins/090-Calificaciones-y-reacciones.md
  */
 import { assertEquals, assertRejects } from "@std/assert";
 import { sql } from "kysely";

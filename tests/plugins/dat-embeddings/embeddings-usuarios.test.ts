@@ -11,7 +11,7 @@ import { createRouter, createServer, ServerController } from "@Jeff-Aporta/DER/s
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import type { EmbeddingsConfig } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
 import { embeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
-import { cerrarDbEmbeddings, dbEmbeddingsDe, embeddingsServer, proveedorFalso } from "@Jeff-Aporta/DER/tests/plugins/_embeddings.ts";
+import { cerrarDbEmbeddings, dbEmbeddingsDe, embeddingsServer, proveedorFalso } from "@Jeff-Aporta/DER/tests/plugins/dat-embeddings/_embeddings.ts";
 
 const DIAS = 86_400_000;
 const MODELO = { id: "@cf/baai/bge-m3", dims: 8, proveedor: "ai" };

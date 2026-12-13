@@ -2,7 +2,7 @@
  * Vuelca las URLs RESUELTAS de todos los plugins del repo (la foto de sus rutas): la prueba de que un refactor de
  * los COMODINES no cambia ninguna URL servida.
  *
- *   deno task urls:volcar                    → escribe `tests/plugins/urls-doradas.json`
+ *   deno task urls:volcar                    → escribe `tests/plugins/nucleo/urls-doradas.json`
  *   deno task urls:comprobar                 → compara con el fichero dorado (falla si cambia una URL)
  *   deno run -A tools/volcar-urls.ts <ruta-del-motor>  → con otro motor (para la línea base)
  *
@@ -30,7 +30,7 @@ type FotoPlugin = { singular: string; plural: string; entidades: Record<string, 
 type Foto = Record<string, FotoPlugin>;
 
 /** El fichero dorado (las URLs de la línea base). */
-export const DORADO = new URL("../tests/plugins/urls-doradas.json", import.meta.url);
+export const DORADO = new URL("../tests/plugins/nucleo/urls-doradas.json", import.meta.url);
 
 /** ¿Es el motor de comodines? */
 function esMotor(valor: unknown): valor is Motor {

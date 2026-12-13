@@ -87,6 +87,6 @@ El paso a paso para que una app registre una vista protegida: `agents/runbooks/v
 
 ## Pruebas
 
-`tests/plugins/vistas.test.ts` (sustitución, escape, variable faltante, caché, 401/403/200/302/404),
-`tests/plugins/roles.test.ts` (helpers, acciones, semilla, integración con identidad y vistas) y
-`tests/plugins/jwt-sesion.test.ts` (48 h, configurable, renovación, firma inválida, cookie).
+`tests/plugins/sis-vistas/vistas.test.ts` (sustitución, escape, variable faltante, caché, 401/403/200/302/404),
+`tests/plugins/02-identidad/roles.test.ts` (helpers, acciones, semilla, integración con identidad y vistas) y
+`tests/plugins/sis-vistas/jwt-sesion.test.ts` (48 h, configurable, renovación, firma inválida, cookie).

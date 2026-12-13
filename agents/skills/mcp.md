@@ -159,5 +159,5 @@ herramientas, recursos y prompts los declara el consumidor en `cfg` (JSON) y los
 - **Endpoints**: `POST /mcp` (agregado), `POST /mcp/{plugin}` (uno), `GET /mcp/catalogo` (modo, plugins y cada herramienta con su seguridad; exige sesión salvo `requiereSesion: false`).
 - **Al arrancar** (`def.mounted`, lo llama el Router al terminar de montar): un plugin pedido con `true` que no declara MCP, o no montado, lanza.
 - `services["mcp.herramientas"]` es **obsoleto** (aviso una vez por proceso): use el `handler` del `mcp` del plugin o `cfg.extra`.
-- El guardián de `tests/plugins/mcp-plugins.test.ts` comprueba que el `mcp` de cada plugin sólo nombra entidades y procedimientos que existen.
+- El guardián de `tests/plugins/sis-mcp/mcp-plugins.test.ts` comprueba que el `mcp` de cada plugin sólo nombra entidades y procedimientos que existen.
 - Identidad por MCP: va por el CONTRATO de usuarios/roles (capacidades `sesion`/`permisos`/`identidad`, FASE CAP), no exponiendo id-* directamente.

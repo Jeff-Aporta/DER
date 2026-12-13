@@ -6,9 +6,9 @@
  * El detector `alias-comodines` (el mismo que BLOQUEA el gate) se pasa en modo aviso para este dominio: 0 hallazgos.
  */
 import { assertEquals } from "@std/assert";
-import { detectar } from "../../tools/auditar-der/detector-alias-comodines.mjs";
-import { cargarPlugins, escanearRepo } from "../../tools/auditar-der/lib.mjs";
-import { DORADO, fotoCon, motorDe, textoDe } from "../../tools/volcar-urls.ts";
+import { detectar } from "../../../tools/auditar-der/detector-alias-comodines.mjs";
+import { cargarPlugins, escanearRepo } from "../../../tools/auditar-der/lib.mjs";
+import { DORADO, fotoCon, motorDe, textoDe } from "../../../tools/volcar-urls.ts";
 
 /** Los plugins del dominio de datos (por nombre de plugin). */
 const DOMINIO = ["archivos", "cdn", "cuturl", "embeddings", "rag"];
@@ -32,7 +32,7 @@ Deno.test("urls 04-datos: las rutas resueltas de los plugins de datos son las de
 });
 
 Deno.test("urls 04-datos: el detector de comodines no encuentra nada en el dominio", async () => {
-  const base = escanearRepo(new URL("../../", import.meta.url).pathname.replace(/\/$/, ""), ["src"]);
+  const base = escanearRepo(new URL("../../../", import.meta.url).pathname.replace(/\/$/, ""), ["src"]);
   const ctx = { raiz: base.raiz, cargados: await cargarPlugins(base) };
   const r = detectar(ctx);
   const lista = r.hallazgos.filter((h) => h.fichero.startsWith(CARPETA)).map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);

@@ -79,7 +79,7 @@ const DOMINIOS: Record<string, string> = {
 
 /** Los plugins del disco: `src/03-plugins/<categoría numerada>/<plugin>/` (sin `common/`). */
 async function pluginsDelDisco(): Promise<{ categoria: string; plugin: string }[]> {
-  const base = new URL("src/03-plugins/", new URL("../../", import.meta.url));
+  const base = new URL("src/03-plugins/", new URL("../../../", import.meta.url));
   const out: { categoria: string; plugin: string }[] = [];
   for await (const c of Deno.readDir(base)) {
     if (!c.isDirectory || c.name === "common") continue;
@@ -105,7 +105,7 @@ Deno.test("prefijos: cada plugin de 03-plugins lleva el prefijo de su dominio y 
 
 Deno.test("prefijos: cada tabla que declara el plugin empieza por el prefijo de su dominio", async () => {
   const malos: string[] = [];
-  const base = new URL("src/03-plugins/", new URL("../../", import.meta.url));
+  const base = new URL("src/03-plugins/", new URL("../../../", import.meta.url));
   for (const { categoria, plugin } of await pluginsDelDisco()) {
     const prefijo = (plugin.split("-")[0] ?? "") + "_";
     const txt = await Deno.readTextFile(new URL(`${categoria}/${plugin}/index.ts`, base));

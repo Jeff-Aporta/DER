@@ -198,13 +198,13 @@ commit de DER que trae el cambio: el detalle de que cambio y que hay que revisar
 
 ## Pruebas
 
-`tests/plugins/pagos.test.ts` (caja negra sobre el router real): los tres metodos (transferencia con instrucciones,
+`tests/plugins/pag-pagos/pagos.test.ts` (caja negra sobre el router real): los tres metodos (transferencia con instrucciones,
 comprobante y verificacion; efectivo con su texto de WhatsApp; tarjeta con el proveedor simulado que aprueba y que
 rechaza), el proveedor sin llave (deshabilitado y lo dice), la firma del webhook de los tres proveedores (valida mueve el
 pago, invalida responde 401), el aislamiento por app (lista, detalle, comprobante y verificacion) y el hook de cambio de
 estado.
 
-`tests/plugins/pagos-wompi.test.ts`: el webhook de Wompi con la **forma real** del evento (`signature.properties` como
+`tests/plugins/pag-pagos/pagos-wompi.test.ts`: el webhook de Wompi con la **forma real** del evento (`signature.properties` como
 objeto y la transaccion en `data.data.transaction`) y con la forma antigua (arreglo de rutas), el checksum malo (401 y el
 pago no se mueve), `crearIntento` con Wompi (el monto en centavos, el host del entorno y la consulta por el id de
 transaccion), los filtros `desde`/`hasta`, la ruta del historial con su aislamiento, `pagos/s/verificar` sin `ipago` ni
