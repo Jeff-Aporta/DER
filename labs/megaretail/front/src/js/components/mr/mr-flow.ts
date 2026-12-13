@@ -4,7 +4,7 @@
  * (el `call` del cliente del dominio). Muestra el resultado y respeta `permiso`; la validación la hace el API.
  */
 import { avisar, crearComponente, define, html, mensajeDe } from "../../base/componente.ts";
-import type { FlowProps } from "../../consts/schemas/componentes.schemas.ts";
+import type { FlowProps } from "../../consts/schemas.ts";
 import { dominio } from "../../core/der.ts";
 import { estado, puede } from "../../core/estado.ts";
 import { aplicarUi, modeloDeSchema } from "../../core/form-model.ts";

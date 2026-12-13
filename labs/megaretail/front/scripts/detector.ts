@@ -7,7 +7,7 @@
  * se prepara su forma de manifiesto desde el artefacto que versiona el API (`../api/public-controllers.gen.json`) y, si
  * no está, se pide al API en vivo. Se sale con el código del detector (1 si encuentra algo).
  */
-import { RUTA_MANIFIESTO } from "../src/js/consts/schemas/controllers.schemas.ts";
+import { RUTA_MANIFIESTO } from "../src/js/consts/schemas.ts";
 
 /** El pin del detector (mismo SHA en toda la app). */
 const PIN_DETECTOR = "66caa75281b8a268adc352b2d497fa8b52afc90b";

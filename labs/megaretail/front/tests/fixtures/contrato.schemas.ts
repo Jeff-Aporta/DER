@@ -3,8 +3,7 @@
  * el manifiesto que publica `GET public-controllers` y los schemas de las entidades que publica. Las pruebas lo usan
  * como verdad: el front ya no importa DER (los controllers llegan por HTTP al API).
  */
-import type { Manifiesto } from "../../src/js/consts/schemas/controllers.schemas.ts";
-import type { Entidad, Nucleo, ObjUtil, Registro, Schema } from "../../src/js/consts/schemas/der.schemas.ts";
+import type { Manifiesto, Entidad, Nucleo, ObjUtil, Registro, Schema } from "../../src/js/consts/schemas.ts";
 
 /** Un path declarado por una entidad (lo que usan los flujos y los reportes). */
 type PathEntidad = { method: string; path: string };

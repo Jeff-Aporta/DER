@@ -4,10 +4,8 @@
  * cacheada), importa por HTTP el módulo del núcleo y los módulos de plugins que la app necesita, y devuelve los
  * clientes ya armados con `crear({ baseUrl, headers })` (la cabecera `x-usuario` del usuario de la sesión).
  */
-import type { Cargadores } from "../consts/schemas/controllers.schemas.ts";
-import type { Manifiesto, OpcionesCarga } from "../consts/schemas/controllers.schemas.ts";
-import { RUTA_MANIFIESTO, ZManifiesto } from "../consts/schemas/controllers.schemas.ts";
-import type { Cliente, ClientePermisos, ConfigCliente, Modulo, ModuloPermisos, Nucleo } from "../consts/schemas/der.schemas.ts";
+import { RUTA_MANIFIESTO, ZManifiesto } from "../consts/schemas.ts";
+import type { Cargadores, Manifiesto, OpcionesCarga, Cliente, ClientePermisos, ConfigCliente, Modulo, ModuloPermisos, Nucleo } from "../consts/schemas.ts";
 
 /** Clave del manifiesto cacheado en el navegador. */
 const CLAVE_CACHE = "mr:public-controllers";

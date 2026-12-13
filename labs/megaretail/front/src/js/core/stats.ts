@@ -3,7 +3,7 @@
  * Sin DOM: lo usa `<mr-stats>` y las pruebas.
  */
 import { obj } from "./der.ts";
-import type { StatUi } from "../consts/schemas/ui.schemas.ts";
+import type { StatUi } from "../consts/schemas.ts";
 
 const moneda = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 const entero = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 });

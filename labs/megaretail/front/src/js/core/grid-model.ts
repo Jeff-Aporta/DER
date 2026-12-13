@@ -3,8 +3,7 @@
  * de UI de la entidad (`grid.columnas`, `grid.ocultar`, `grid.orden`), y utilidades de filas: id sintético para pks
  * compuestas, aplanado de relaciones incluidas (`categoria.nombre`) y etiqueta de una fila (plantilla de UI).
  */
-import type { ColumnaDef, Entidad, Schema } from "../consts/schemas/der.schemas.ts";
-import type { ColumnaUi, EntidadUi } from "../consts/schemas/ui.schemas.ts";
+import type { ColumnaDef, Entidad, Schema, ColumnaUi, EntidadUi } from "../consts/schemas.ts";
 import { etiquetaDe, plantilla } from "./form-model.ts";
 
 /** Campo id que usa el grid (`get-row-id`). */

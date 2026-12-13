@@ -4,7 +4,7 @@
  * Emite `mr-page` `{ page, pageSize }`.
  */
 import { crearComponente, define, emitir, html } from "../../base/componente.ts";
-import type { PagerProps, SelectEl } from "../../consts/schemas/componentes.schemas.ts";
+import type { PagerProps, SelectEl } from "../../consts/schemas.ts";
 
 const MrPager = crearComponente<PagerProps>(import.meta.url, "mr-pager", { page: 1, pageSize: 25, cantidad: 0, opciones: [10, 25, 50, 100] }, (root, props, host) => {
   const ir = (page: number) => emitir(host, "mr-page", { page: Math.max(1, page), pageSize: props.pageSize });

@@ -3,7 +3,7 @@
  * indicadores (`<mr-stats>`) y la tabla (`<iswc-ag-grid>`) con columnas JSON, filtro y agrupación opcionales.
  */
 import { avisar, crearComponente, define, html, mensajeDe } from "../../base/componente.ts";
-import type { GridEl, ReportProps } from "../../consts/schemas/componentes.schemas.ts";
+import type { GridEl, ReportProps } from "../../consts/schemas.ts";
 import { dominio } from "../../core/der.ts";
 import { estado, puede } from "../../core/estado.ts";
 import { aplicarUi, modeloDeSchema } from "../../core/form-model.ts";

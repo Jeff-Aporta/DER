@@ -99,7 +99,7 @@ const caros = await productos.query({ where: { precio: { gt: 10 } }, include: { 
 
 ## Reglas para agentes
 
-1. **Tipos y schemas Zod solo en `schemas.ts`**, siempre con `type` (nunca `interface`) y **cada tipo en una línea**. Todo lo común va en `src/00-common/schemas.ts`; lo del server que depende de Kysely en `src/02-controllers/server/schemas.ts`; lo de cada plugin en su `schemas.ts`. Lo vigila `tests/arch/arch.test.ts`.
+1. **Tipos y schemas Zod solo en `schemas.ts`**, siempre con `type` (nunca `interface`) y **cada tipo en una línea**. Todo lo común va en `src/00-common/schemas.ts`; lo del server que depende de Kysely en `src/02-controllers/server/schemas.ts`; lo de cada plugin en su `schemas.ts`. **No hay carpetas `schemas/`**: los tipos de un módulo viven en un único `schemas.ts` al lado de los módulos que los usan. Lo vigila `tests/arch/arch.test.ts`.
 2. **Capas:** `00-common ← 01-objects ← 02-controllers ← 03-plugins`, y `client ⟂ server`. Solo se importa hacia abajo. La excepción es `import type`, que se borra al compilar.
 3. **Dependencias por dimensión:** el client y el núcleo solo usan `zod`; el server agrega `kysely`; cada motor agrega lo suyo (y los pools/drivers los aporta el consumidor). Una dependencia nueva va en el archivo más específico posible.
 4. **Imports internos por el alias `@Jeff-Aporta/DER/…` (nunca relativos), siempre con `.ts` y UN import por línea**; especificadores desnudos (`"zod"`, `"kysely"`) para las dependencias; lo de iswc por `@Jeff-Aporta/wc-*` (nunca una URL directa). Los barrels se llaman `index.ts`.

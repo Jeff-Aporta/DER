@@ -5,8 +5,7 @@
  * `public-controllers`: núcleo + módulos) antes de pintar.
  */
 import { crearComponente, define, html, mensajeDe } from "../../base/componente.ts";
-import type { AppProps, NavEl, NavRow, Vista } from "../../consts/schemas/componentes.schemas.ts";
-import type { AppUi } from "../../consts/schemas/ui.schemas.ts";
+import type { AppProps, NavEl, NavRow, Vista, AppUi } from "../../consts/schemas.ts";
 import { conectar } from "../../core/der.ts";
 import { alCambiar, estado, setVista } from "../../core/estado.ts";
 import { appUi, flujosUi, reportesUi } from "../../core/ui-config.ts";

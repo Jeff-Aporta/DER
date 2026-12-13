@@ -3,7 +3,7 @@
  * campo (JSON tipo DER), con botones agregar/quitar. Emite `mr-cambio` `{ filas }`.
  */
 import { crearComponente, define, emitir, html } from "../../base/componente.ts";
-import type { FormListaProps } from "../../consts/schemas/componentes.schemas.ts";
+import type { FormListaProps } from "../../consts/schemas.ts";
 import { aplicarUi, modeloDeSchema } from "../../core/form-model.ts";
 
 const MrFormLista = crearComponente<FormListaProps>(import.meta.url, "mr-form-lista", { campo: null, filas: [] }, (root, props, host) => {

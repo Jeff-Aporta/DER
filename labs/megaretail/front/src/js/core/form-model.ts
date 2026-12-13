@@ -6,8 +6,7 @@
  * También convierte valores formulario ↔ API (fechas locales ↔ ISO 8601 UTC, números). La validación la hace el
  * servidor (el front ya no valida con el Zod de la entidad: el API responde 400 con el mensaje).
  */
-import type { ColumnaDef, Schema } from "../consts/schemas/der.schemas.ts";
-import type { CampoOverride, CampoUi, Control, FormModel, Opcion } from "../consts/schemas/ui.schemas.ts";
+import type { ColumnaDef, Schema, CampoOverride, CampoUi, Control, FormModel, Opcion } from "../consts/schemas.ts";
 import { nucleo, obj } from "./der.ts";
 
 /** `id_sede` → `Id sede`, `razon_social` → `Razon social`, `fecha_venta` → `Fecha venta`. */

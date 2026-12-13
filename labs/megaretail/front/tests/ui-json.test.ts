@@ -1,6 +1,6 @@
 /** Los JSON de UI son válidos (Zod) y coherentes con el contrato que publica el API: entidades, paths de flujos/reportes y relaciones existen. */
 import { assert, assertEquals } from "@std/assert";
-import { ZAppUi, ZEntidadUi, ZFlujosUi, ZReportesUi } from "../src/js/consts/schemas/ui.schemas.ts";
+import { ZAppUi, ZEntidadUi, ZFlujosUi, ZReportesUi } from "../src/js/consts/schemas.ts";
 import { archivoEntidad } from "../src/js/core/ui-config.ts";
 import { APP_TAGS, esTagApp, KIT_TAGS } from "../src/js/kit-tags.ts";
 import { contrato, entidadDe, pathsDe, todosLosPaths } from "./fixtures/contrato.schemas.ts";

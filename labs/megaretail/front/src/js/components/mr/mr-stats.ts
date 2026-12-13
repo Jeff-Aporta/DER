@@ -3,7 +3,7 @@
  * consulta `Obj.getValue` (p. ej. `{ "celdas": { "[nivel=total]": { "total": true } } }`) y un formato.
  */
 import { crearComponente, define, html } from "../../base/componente.ts";
-import type { StatsProps } from "../../consts/schemas/componentes.schemas.ts";
+import type { StatsProps } from "../../consts/schemas.ts";
 import { valorStat } from "../../core/stats.ts";
 
 const MrStats = crearComponente<StatsProps>(import.meta.url, "mr-stats", { stats: [], datos: null }, (root, props) => {

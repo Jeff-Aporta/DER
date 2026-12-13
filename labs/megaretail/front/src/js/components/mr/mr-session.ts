@@ -5,7 +5,7 @@
  * sistema de permisos en vivo. Emite `mr-usuario` `{ usuario }`.
  */
 import { avisar, crearComponente, define, emitir, html, mensajeDe } from "../../base/componente.ts";
-import type { DialogEl, SelectEl, SessionProps } from "../../consts/schemas/componentes.schemas.ts";
+import type { DialogEl, SelectEl, SessionProps } from "../../consts/schemas.ts";
 import { perfil, usuariosLab } from "../../core/der.ts";
 import { estado, setPerfil, setUsuario } from "../../core/estado.ts";
 

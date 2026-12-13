@@ -5,7 +5,7 @@
  * datos la hace el API (responde 400 con el mensaje y el front señala el campo).
  */
 import { avisar, crearComponente, define, html, mensajeDe } from "../../base/componente.ts";
-import type { DialogEl, EntityViewProps } from "../../consts/schemas/componentes.schemas.ts";
+import type { DialogEl, EntityViewProps } from "../../consts/schemas.ts";
 import { controller } from "../../core/der.ts";
 import type { EntidadResuelta } from "../../core/entidades.ts";
 import { resolverEntidad } from "../../core/entidades.ts";

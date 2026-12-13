@@ -5,6 +5,7 @@
  *  3. Cada entrada consumible (`index.ts`) referencia el punto de entrada de docs para agentes.
  *  4. Imports internos por alias `@Jeff-Aporta/DER/` con `.ts`, uno por línea; lo de iswc por alias `@Jeff-Aporta/wc-*` fijado a SHA.
  *  5. Capas, cliente ⟂ servidor, estructura de plugins y carpetas con al menos dos elementos.
+ *  6. Ninguna carpeta `schemas/`: los tipos y schemas de un módulo viven en un solo `schemas.ts`.
  */
 import { assert, assertEquals } from "@std/assert";
 import { rutaPlugin } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
@@ -192,6 +193,31 @@ Deno.test("arch: ningún archivo X.ts convive con una carpeta X/ (el contenido v
   };
   for (const top of ["src/", "tests/", "agents/specs/"]) await walk(new URL(top, ROOT), top);
   assertEquals(malos, [], `un archivo suelto junto a su carpeta: el contenido va dentro (con index.ts como entrada)`);
+});
+
+Deno.test("arch: no hay carpetas `schemas/` (los tipos y schemas viven en un solo `schemas.ts`)", async () => {
+  const carpetas: string[] = [];
+  const importsViejos: string[] = [];
+  const skip = new Set([".git", "node_modules", "dist", "vendor", "entregables"]);
+  const walk = async (dir: URL, rel: string) => {
+    for await (const e of Deno.readDir(dir)) {
+      if (skip.has(e.name)) continue;
+      const hijo = new URL(`${e.name}${e.isDirectory ? "/" : ""}`, dir);
+      if (e.isDirectory) {
+        if (e.name === "schemas") carpetas.push(`${rel}${e.name}/`);
+        await walk(hijo, `${rel}${e.name}/`);
+        continue;
+      }
+      if (!e.name.endsWith(".ts")) continue;
+      const texto = await Deno.readTextFile(hijo);
+      for (const m of texto.matchAll(/from\s+["']([^"']*schemas\/[^"']*\.schemas\.ts)["']/g)) {
+        importsViejos.push(`${rel}${e.name} → ${m[1]}`);
+      }
+    }
+  };
+  await walk(ROOT, "");
+  assertEquals(carpetas, [], `carpeta schemas/ prohibida: sus tipos viven en un solo schemas.ts (${carpetas.join(", ")})`);
+  assertEquals(importsViejos, [], `import a un schemas/x.schemas.ts viejo (${importsViejos.join(", ")})`);
 });
 
 Deno.test("specs: cada spec del mapa de FOUNDATION existe, tiene IDs [W-*] y ningún ID se repite", async () => {

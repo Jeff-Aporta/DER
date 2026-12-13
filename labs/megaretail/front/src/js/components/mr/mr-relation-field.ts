@@ -4,7 +4,7 @@
  * Emite `mr-cambio` `{ nombre, valor, filas }`.
  */
 import { crearComponente, define, emitir, html } from "../../base/componente.ts";
-import type { RelationFieldProps } from "../../consts/schemas/componentes.schemas.ts";
+import type { RelationFieldProps } from "../../consts/schemas.ts";
 import { controller } from "../../core/der.ts";
 import { resolverPorNombre } from "../../core/entidades.ts";
 import "./mr-relation-picker.ts";

@@ -4,7 +4,7 @@
  * Emite `mr-pick` `{ filas }` al confirmar y `mr-cancel` al cerrar.
  */
 import { crearComponente, define, emitir, html } from "../../base/componente.ts";
-import type { DialogEl, RelationPickerProps } from "../../consts/schemas/componentes.schemas.ts";
+import type { DialogEl, RelationPickerProps } from "../../consts/schemas.ts";
 import "./mr-entity-grid.ts";
 
 const MrRelationPicker = crearComponente<RelationPickerProps>(

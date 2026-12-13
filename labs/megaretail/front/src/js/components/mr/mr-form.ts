@@ -6,8 +6,7 @@
  * En modo `compacto` no tiene botones: emite `mr-cambio` `{ valores }` con cada cambio (filas de una lista).
  */
 import { crearComponente, define, emitir, html, mensajeDe } from "../../base/componente.ts";
-import type { CheckedEl, FormProps, ValorEl } from "../../consts/schemas/componentes.schemas.ts";
-import type { CampoUi } from "../../consts/schemas/ui.schemas.ts";
+import type { CheckedEl, FormProps, ValorEl, CampoUi } from "../../consts/schemas.ts";
 import { aControl, campoDelError, camposVisibles, cuerpoDe } from "../../core/form-model.ts";
 import "./mr-relation-field.ts";
 import "./mr-form-lista.ts";

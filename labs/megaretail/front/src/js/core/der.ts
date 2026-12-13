@@ -4,9 +4,8 @@
  * paths), el de identidad (usuarios) y el de permisos (perfil, roles y matriz). Todas las peticiones llevan la cabecera
  * `x-usuario` del usuario de la sesión del lab. Las entidades se buscan por su plural en el registro del núcleo.
  */
-import type { Cliente, ClientePermisos, Controlador, Entidad, Nucleo, ObjUtil } from "../consts/schemas/der.schemas.ts";
-import type { Perfil, UsuarioLab } from "../consts/schemas/ui.schemas.ts";
-import { ZPerfilServido, ZUsuarioLab } from "../consts/schemas/ui.schemas.ts";
+import { ZPerfilServido, ZUsuarioLab } from "../consts/schemas.ts";
+import type { Cliente, ClientePermisos, Controlador, Entidad, Nucleo, ObjUtil, Perfil, UsuarioLab } from "../consts/schemas.ts";
 import { estado } from "./estado.ts";
 import { cargarControllers } from "./controllers.ts";
 

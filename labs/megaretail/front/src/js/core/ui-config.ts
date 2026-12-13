@@ -2,8 +2,8 @@
  * ui-config.ts — carga y valida (Zod, `safeParse`) los JSON de UI: `ui/app.json`, `ui/entidades/<plural>.json`,
  * `ui/flujos.json` y `ui/reportes.json`, con caché. Un JSON de entidad que no existe es `{}` (todo derivado del schema).
  */
-import type { AppUi, EntidadUi, FlujoUi, ReporteUi } from "../consts/schemas/ui.schemas.ts";
-import { ZAppUi, ZEntidadUi, ZFlujosUi, ZReportesUi } from "../consts/schemas/ui.schemas.ts";
+import { ZAppUi, ZEntidadUi, ZFlujosUi, ZReportesUi } from "../consts/schemas.ts";
+import type { AppUi, EntidadUi, FlujoUi, ReporteUi } from "../consts/schemas.ts";
 import type { z } from "zod";
 
 const base = "./ui/";

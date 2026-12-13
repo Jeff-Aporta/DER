@@ -144,7 +144,7 @@ disco, se pasa `services.artefacto: () => texto` y `cfg.runtime: "nunca"`.
 El front (`front/src/js/core/controllers.ts`) implementa el equivalente local de `cargarControllers(api)` del kit ISWC
 (el pin del kit de este front no lo trae todavía): pide el manifiesto (con `if-none-match` de la versión cacheada),
 importa el núcleo y los módulos por HTTP y arma los clientes con `crear({ baseUrl, headers })`. Los tipos del front son
-estructurales (`front/src/js/consts/schemas/der.schemas.ts`): lo que la UI lee del schema y de la entidad.
+estructurales (`front/src/js/consts/schemas.ts`): lo que la UI lee del schema y de la entidad.
 
 Al cambiar el dominio (o los plugins): `deno task controllers:build` en `api/`, commit y push del artefacto, y
 reconstruir el front.

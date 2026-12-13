@@ -2,8 +2,7 @@
  * estado.ts — estado global mínimo de la app (sin DOM): usuario seleccionado, perfil de permisos y vista activa,
  * con suscripción por evento. El usuario se recuerda en localStorage (`mr:usuario`).
  */
-import type { Perfil } from "../consts/schemas/ui.schemas.ts";
-import type { Vista } from "../consts/schemas/componentes.schemas.ts";
+import type { Perfil, Vista } from "../consts/schemas.ts";
 
 const CLAVE_USUARIO = "mr:usuario";
 const bus = new EventTarget();
