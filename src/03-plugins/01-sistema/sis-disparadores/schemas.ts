@@ -15,14 +15,6 @@
 import { z } from "zod";
 import type { McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
-/** El nombre del plugin (su espacio de nombres de rutas). */
-export const NOMBRE_DISPARADORES = "disparadores";
-/** El singular (la ruta en singular). */
-export const SINGULAR_DISPARADOR = "disparador";
-/** El plural (la ruta en plural). */
-export const PLURAL_DISPARADORES = "disparadores";
-/** La tabla del estado de los disparadores (el cursor de cada uno). */
-export const TABLA_SIS_DISPARADORES = "sis_disparadores";
 /** La ventana de agrupación por defecto (minutos). */
 export const VENTANA_POR_DEFECTO_MIN = 15;
 /** El tope de registros que se leen de una entidad en una tanda. */
@@ -114,7 +106,7 @@ export function esDisparador(v: unknown): v is Disparador {
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): el estado de los disparadores y su ejecución. */
 export const MCP_DISPARADORES: McpPluginDef = {
-  entidades: ["disparadores"],
+  entidades: true,
   acciones: ["listar", "ver", "crear", "editar", "borrar"],
   procedimientos: ["ejecutarDisparadores", "estadoDisparadores"],
   descripciones: {

@@ -3,6 +3,8 @@
  * mismas consultas que el API), la configuracion del plugin y las operaciones sobre la instancia de negocio (el `iapp`).
  * Sin reglas de negocio: aqui solo se cablea.
  *
+ * La entidad se maneja por el plural que declara el def (`CLAVE_APPS`): la nomenclatura vive en el `index.ts` del plugin.
+ *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md
@@ -13,14 +15,18 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/
 import { ahora, ctrl, fila, filas, guardar, porPk, sinIndefinidos, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { ambitoDe, empresaDe, normalizaIapp, whereDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/logica.ts";
 import type { App, AppCambio, AppCambioCuerpo, AppInput, AppsConfig, ContextoApp, ListaAppsFiltros, PurgaOpciones, PurgaResultado } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
-import { CAMPO_IAPP, FILAS_LISTA_APPS, FILAS_PURGA, IAPP_POR_DEFECTO, TABLA_APPS, ZAppCambio, ZAppInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { CAMPO_IAPP, FILAS_LISTA_APPS, FILAS_PURGA, IAPP_POR_DEFECTO, ZAppCambio, ZAppInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { appsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
+
+/** El plural que declara el def del plugin (la clave de su entidad y la de sus controllers). */
+const CLAVE_APPS = appsPlugin.plural ?? appsPlugin.name;
 
 /** Configuracion del plugin (con los defaults puestos). */
 export const cfgDe = (p: ServerPlugin): AppsConfig => (p.cfg ?? {}) as AppsConfig;
 
 /** La app por su clave (404 si no existe). */
 export async function exigirApp(p: ServerPlugin, iapp: string): Promise<App> {
-  const app = await porPk<App>(p, TABLA_APPS, { [CAMPO_IAPP]: iapp });
+  const app = await porPk<App>(p, CLAVE_APPS, { [CAMPO_IAPP]: iapp });
   if (!app) throw new NotFoundError("Esa app no existe");
   return app;
 }
@@ -38,7 +44,7 @@ async function iappLibre(p: ServerPlugin, nombre: string): Promise<string> {
   const base = normalizaIapp(nombre) || IAPP_POR_DEFECTO;
   let iapp = base;
   let n = 2;
-  while (await porPk<App>(p, TABLA_APPS, { [CAMPO_IAPP]: iapp })) {
+  while (await porPk<App>(p, CLAVE_APPS, { [CAMPO_IAPP]: iapp })) {
     iapp = `${base}-${n}`;
     n++;
   }
@@ -53,7 +59,7 @@ export async function listarApps(p: ServerPlugin, ctx: ServerCtx, request: Reque
   const ambito = ambitoDe({ request, session: ctx.session } satisfies ContextoApp, cfgDe(p).cabecera);
   const iempresa = ambito ? "" : empresaDe(ctx.session ?? null, request);
   const where = whereDe(filtros, ambito, iempresa);
-  const apps = await filas<App>(p, TABLA_APPS, { where, orderBy: CAMPO_IAPP, pageSize: FILAS_LISTA_APPS });
+  const apps = await filas<App>(p, CLAVE_APPS, { where, orderBy: CAMPO_IAPP, pageSize: FILAS_LISTA_APPS });
   return apps;
 }
 
@@ -62,8 +68,8 @@ export async function crearApp(p: ServerPlugin, entrada: unknown): Promise<App> 
   const d = validado<AppInput>(ZAppInput, entrada);
   const iapp = d.iapp ? normalizaIapp(d.iapp) : await iappLibre(p, d.nombre);
   if (!iapp) throw new ValidationError("El iapp no puede quedar vacio");
-  if (await porPk<App>(p, TABLA_APPS, { [CAMPO_IAPP]: iapp })) throw new HttpError(409, "Ya existe una app con ese iapp");
-  const c = ctrl(p, TABLA_APPS);
+  if (await porPk<App>(p, CLAVE_APPS, { [CAMPO_IAPP]: iapp })) throw new HttpError(409, "Ya existe una app con ese iapp");
+  const c = ctrl(p, CLAVE_APPS);
   const creado = await c.post(c.pojo({ iapp, nombre: d.nombre, modo: d.modo, iempresa: d.iempresa ?? null, bdemo: d.bdemo ?? false, servidor: d.servidor ?? null, marca: d.marca ?? null, soporte_wa: d.soporte_wa ?? false, contacto_wa: d.contacto_wa ?? null, fhcre: ahora() }));
   return fila(creado) as App;
 }
@@ -73,7 +79,7 @@ export async function cambiarApp(p: ServerPlugin, iapp: string, cambio: unknown)
   const d = validado<AppCambio>(ZAppCambio, cambio);
   const app = await exigirApp(p, iapp);
   const cambios = sinIndefinidos({ nombre: d.nombre, modo: d.modo, iempresa: d.iempresa, bdemo: d.bdemo, servidor: d.servidor, marca: d.marca, soporte_wa: d.soporte_wa, contacto_wa: d.contacto_wa });
-  return guardar<App>(p, TABLA_APPS, { [CAMPO_IAPP]: app.iapp }, cambios);
+  return guardar<App>(p, CLAVE_APPS, { [CAMPO_IAPP]: app.iapp }, cambios);
 }
 
 /** Cambia lo editable de la app cuando la `iapp` viaja en el cuerpo (`PUT apps`). */

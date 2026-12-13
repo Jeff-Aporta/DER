@@ -158,8 +158,8 @@ Deno.test("sis-errores: la consulta del vigilante da el resumen con los contador
 });
 
 Deno.test("sis-errores: el MCP publica la entidad, las acciones y todos los procedimientos del plugin", () => {
-  const def = erroresServer as { mcp?: { entidades?: string[]; acciones?: string[]; procedimientos?: string[] } };
-  assertEquals(def.mcp?.entidades, ["errores"]);
+  const def = erroresServer as { mcp?: { entidades?: string[] | true; acciones?: string[]; procedimientos?: string[] } };
+  assertEquals(def.mcp?.entidades, true);
   assert(def.mcp?.acciones?.includes("listar") && def.mcp?.acciones?.includes("borrar"));
   for (const p of ["reportarError", "colaErrores", "vigilanteErrores", "asignarError", "tomarError", "resolverError", "soltarError", "abrirError", "avanceError", "detalleError"]) {
     assert(def.mcp?.procedimientos?.includes(p), `el MCP publica ${p}`);

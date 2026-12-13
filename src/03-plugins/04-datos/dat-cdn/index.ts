@@ -20,16 +20,15 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cdn.md
  */
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { ESPACIO_CDN } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/fns/cdn.ts";
 
 /** JSON transversal del CDN: no tiene entidades (sirve archivos), sólo la ruta de lectura. */
 export const cdnPlugin: PluginDef = {
-  name: ESPACIO_CDN,
-  singular: ESPACIO_CDN,
-  plural: ESPACIO_CDN,
+  name: "cdn",
+  singular: "cdn",
+  plural: "cdn",
   irregularPaths: {
     archivo: {
       method: "GET",
@@ -40,7 +39,7 @@ export const cdnPlugin: PluginDef = {
         /** La URL pública de un archivo del CDN (lo que se importa por URL desde otra app). */
         fn: function url(this: ClientPlugin, prefijo: string, ruta: string): string {
           const base = String(this.config?.baseUrl ?? "").replace(/\/+$/, "");
-          return `${base}/${ESPACIO_CDN}/${encodeURIComponent(prefijo)}/${ruta.split("/").map(encodeURIComponent).join("/")}`;
+          return `${base}/${this.name}/${encodeURIComponent(prefijo)}/${ruta.split("/").map(encodeURIComponent).join("/")}`;
         },
         nombre: "url",
       },

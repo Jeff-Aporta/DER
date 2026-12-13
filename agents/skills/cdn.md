@@ -62,16 +62,16 @@ El JSON transversal escribe su ruta con COMODINES (la gramática completa, con l
 
 ```ts
 export const cdnPlugin: PluginDef = {
-  name: ESPACIO_CDN,        // "cdn"
-  singular: ESPACIO_CDN,
-  plural: ESPACIO_CDN,
+  name: "cdn",              // la nomenclatura va como literal en el propio def (nunca como constante en otro archivo)
+  singular: "cdn",
+  plural: "cdn",
   irregularPaths: {
     archivo: { method: "GET", path: "@plural/{prefijo}/{*ruta}" },  // -> cdn/{prefijo}/{*ruta}
   },
 };
 ```
 
-- `@plural` es el espacio de nombres del plugin (`ESPACIO_CDN`): la URL se escribe una vez y el prefijo no se repite a mano.
+- `@plural` es el espacio de nombres del plugin (el `plural` que declara su def): la URL se escribe una vez y el prefijo no se repite a mano.
 - Un comodín NO cambia la URL servida: sólo la compacta. **TODOS SON OPCIONALES**: un `path: "cdn/{prefijo}/{*ruta}"`
   literal sigue siendo válido y sirve lo mismo.
 

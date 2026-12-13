@@ -202,9 +202,6 @@ export const ESTADO_REPORTE_VIEJO: Record<string, string> = { pendiente: "POR_HA
 /** Las tablas viejas del plugin de reportes (eliminado): sus filas son tiquetes (PQRS) y sus datos se copian aqui. */
 export const TABLAS_REPORTES_VIEJAS = ["ops_reportes", "reportes_reportes"] as const;
 
-/** El espacio (tabla de mensajes) donde viven los mensajes de los tiquetes: un PARAMETRO, nunca un literal en el SQL. */
-export const ESPACIO_TKS = "tks";
-
 /** Lo que el plugin publica por MCP: sus entidades (con su CRUD) y sus procedimientos (los del tablero y los de los flujos). */
 export const MCP_TKS: McpPluginDef = {
   entidades: ["tks", "tipos", "flujos", "eventos"],

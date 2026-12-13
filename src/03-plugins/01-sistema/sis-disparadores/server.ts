@@ -22,7 +22,7 @@ import type { ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-cont
 import { disparadoresPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/index.ts";
 import { rutaEjecutarDisparadores, rutaEstadoDisparadores } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/rutas.ts";
 import { instalaDisparadores } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/servidor.ts";
-import { MCP_DISPARADORES, NOMBRE_DISPARADORES, PERMISO_EJECUTAR, ZDisparadoresConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
+import { MCP_DISPARADORES, PERMISO_EJECUTAR, ZDisparadoresConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/index.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/ejecutar.ts";
@@ -32,7 +32,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/o
 /** JSON del server de disparadores: `disparadoresPlugin` + handlers + MCP. */
 export const disparadoresServer: ServerPluginDef = Obj.insert(disparadoresPlugin, {
   mcp: MCP_DISPARADORES,
-  acciones: [{ clave: PERMISO_EJECUTAR, grupo: NOMBRE_DISPARADORES, descripcion: "Ejecutar los disparadores (las tandas de registros nuevos)" }],
+  acciones: [{ clave: PERMISO_EJECUTAR, grupo: disparadoresPlugin.name, descripcion: "Ejecutar los disparadores (las tandas de registros nuevos)" }],
   cfg: ZDisparadoresConfig,
   irregularPaths: {
     ejecutarDisparadores: { handler: rutaEjecutarDisparadores },

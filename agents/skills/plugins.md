@@ -99,6 +99,14 @@ export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
 
 
 
+## La nomenclatura vive en el def (y sólo ahí)
+
+El `name`, el `singular`, el `plural` (del plugin y de cada entidad) y la `table` se declaran **como literales dentro del
+propio `index.ts` del plugin**: nunca como constantes de `schemas.ts` ni de ningún otro archivo. Quien los necesita (las
+`fns/`, el `server.ts`, el middleware) los **lee del def** (`miPlugin.name`, `miPlugin.plural`,
+`miPlugin.entities.cosas.table`) o cita los comodines `@name`/`@singular`/`@plural`. Lo vigila el guardián
+`tests/arch/nomenclatura-def.test.ts`.
+
 ## Las rutas: los COMODINES `@ # $ %` y el espacio de nombres
 
 ## El singular y el plural NO pueden ser lo mismo (el comodín `/s`)

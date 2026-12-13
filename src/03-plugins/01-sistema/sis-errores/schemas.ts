@@ -30,9 +30,6 @@ export const MS_DIA = 86_400_000;
 /** Una semana en milisegundos (la ventana de bloqueos). */
 export const MS_SEMANA = 7 * MS_DIA;
 
-/** El ámbito con el que este plugin pide los adjuntos (los reportes sin código). */
-export const AMBITO_ERRORES = "errores";
-
 /** Cuántas líneas de bitácora guarda cada error (las más viejas se caen). */
 export const MAX_BITACORA = 200;
 
@@ -179,11 +176,6 @@ export const TAREA_MEDIANOCHE = "errores:medianoche";
 
 /** A qué estados se puede pasar un error desde cada estado. */
 export const TRANSICIONES: Record<EstadoError, readonly EstadoError[]> = { [ESTADO_ABIERTO]: [ESTADO_ASIGNADO], [ESTADO_ASIGNADO]: [ESTADO_RESUELTO, ESTADO_ABIERTO], [ESTADO_RESUELTO]: [ESTADO_ABIERTO] };
-/** El nombre de la entidad de este plugin (sus propias rutas no se reportan: el plugin no se reporta a sí mismo). */
-export const ENTIDAD_ERRORES = "errores";
-/** El singular de la entidad (sus rutas tampoco se reportan). */
-export const SINGULAR_ERROR = "error";
-
 /** Los estados de un error: `abierto` (nadie lo atiende), `asignado` (un humano o un agente lo tiene) y `resuelto`. */
 export const ESTADOS_ERROR = [ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO] as const;
 /** Estado de un error. */
@@ -218,6 +210,9 @@ export type EventoTrigger = (typeof EVENTOS_TRIGGER)[number];
 export const ZErroresConfig = z.strictObject({ secret: z.string().min(1), codigo: z.string().min(1).optional(), app: z.string().max(MAX_ACTOR).optional(), tomaMin: z.number().positive().default(SEGUNDOS_POR_MINUTO), maxHtmlKb: z.number().positive().default(512), maxAdjuntoMb: z.number().positive().default(20), maxAdjuntos: z.number().int().positive().default(10), tokenSeg: z.number().int().positive().default(3600), anonimoPorMin: z.number().int().positive().default(MAX_REPORTES_POR_MINUTO), infraccionesParaBloqueo: z.number().int().positive().default(3), bloqueoHoras: z.number().positive().default(24), bloqueoPersistenteHoras: z.number().positive().default(48), purgaResueltosCron: z.string().min(9).default("0 0 * * *"), medianocheCron: z.string().min(9).default("0 5 * * *"), umbral: z.number().int().positive().default(5), ignore: z.array(z.string()).default([]), triggers: z.array(z.custom<Trigger>((v) => esTrigger(v))).optional().default([]) });
 /** Configuración ya validada. */
 export type ErroresConfig = z.infer<typeof ZErroresConfig>;
+
+/** Lo que el middleware necesita del plugin armado: su nombre y la nomenclatura que declara su def. */
+export type NomenclaturaErrores = { name: string; def: { singular?: string; plural?: string } };
 /** Cuerpo de `POST errores/reportar`. */
 export const ZReportarInput = z.strictObject({ titulo: z.string().trim().min(1).max(MAX_TITULO).optional(), descripcion: z.string().max(MAX_DESCRIPCION).default(""), severidad: z.enum(SEVERIDADES_ERROR).optional(), tipo: z.enum(TIPOS_ERROR).optional(), categoria: z.enum(CATEGORIAS_CLIENTE).optional(), ruta: z.string().max(MAX_RUTA).optional(), url: z.string().max(MAX_URL).optional(), html: z.string().optional(), contexto: z.record(z.string(), z.unknown()).optional(), apporigin: z.string().max(MAX_ACTOR).optional(), adjuntos: z.number().int().nonnegative().optional(), codigo: z.string().max(MAX_TITULO).optional(), llave: z.string().max(MAX_TITULO).optional() });
 /** Datos de un reporte. */
@@ -308,7 +303,7 @@ export function esTrigger(v: unknown): v is Trigger {
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_ERRORES: McpPluginDef = {
-  entidades: ["errores"],
+  entidades: true,
   acciones: ["listar", "ver", "crear", "editar", "borrar"],
   procedimientos: ["reportarError", "colaErrores", "vigilanteErrores", "detalleError", "tomarError", "tomarLoteErrores", "asignarError", "avanceError", "soltarError", "resolverError", "abrirError", "seguimientoError", "errorListo", "solicitarSolucion", "llaveReportes"],
   descripciones: {

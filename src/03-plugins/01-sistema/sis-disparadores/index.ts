@@ -23,22 +23,22 @@ import { listar, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/banderas
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { CursorDisparador, ResultadoDisparador } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
-import { NOMBRE_DISPARADORES, PERMISO_EJECUTAR, PLURAL_DISPARADORES, SINGULAR_DISPARADOR, TABLA_SIS_DISPARADORES } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
+import { PERMISO_EJECUTAR } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/index.ts";
 
 /** JSON transversal de los disparadores: el estado (el cursor) y las rutas que los ejecutan. */
 export const disparadoresPlugin: PluginDef = {
-  name: NOMBRE_DISPARADORES,
-  singular: SINGULAR_DISPARADOR,
-  plural: PLURAL_DISPARADORES,
+  name: "disparadores",
+  singular: "disparador",
+  plural: "disparadores",
   entities: {
     disparadores: {
       name: "@name.disparador",
       singular: "@singular",
       plural: "@plural",
-      table: TABLA_SIS_DISPARADORES,
+      table: "sis_disparadores",
       ...BASE_OCULTA,
       schema: {
         columns: {

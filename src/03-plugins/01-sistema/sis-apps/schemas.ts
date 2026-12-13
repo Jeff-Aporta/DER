@@ -18,23 +18,8 @@ export const CABECERA_APP = "x-app";
 /** La cabecera que lleva la empresa (además del claim `iempresa` de la sesion). */
 export const CABECERA_EMPRESA = "x-empresa";
 
-/** El nombre del plugin (la app transversal). */
-export const NOMBRE_PLUGIN = "apps";
-
 /** La accion que exige la puerta de administracion de las apps. */
 export const PERMISO_ADMINISTRAR = "apps.administrar";
-
-/** El nombre singular de la entidad (la app). */
-export const SINGULAR_APP = "app";
-
-/** El nombre plural de la entidad (la app y su coleccion). */
-export const PLURAL_APPS = "apps";
-
-/** La tabla (logica) de las apps: la que usan los controllers del plugin. */
-export const TABLA_APPS = "apps";
-
-/** La tabla fisica de las apps (la que crea el seed). */
-export const TABLA_SIS_APPS = "sis_apps";
 
 /** La columna clave de la app: el `iapp`. */
 export const CAMPO_IAPP = "iapp";
@@ -134,7 +119,7 @@ export const ZAppsConfig = z.strictObject({ cabecera: z.string().trim().min(1).m
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_APPS: McpPluginDef = {
-  entidades: [PLURAL_APPS],
+  entidades: true,
   acciones: ["listar", "ver"],
   procedimientos: ["publica", "listarApps", "crearApp", "cambiarApp"],
   descripciones: {

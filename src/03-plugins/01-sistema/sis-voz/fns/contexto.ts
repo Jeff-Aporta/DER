@@ -13,7 +13,7 @@ import type { ExtraRouteInput, ServerPlugin } from "@Jeff-Aporta/DER/src/02-cont
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { aConfig, fusionaVoz, nombreAudio } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/fns/logica.ts";
 import type { FilaVoz, GuardadorVoz, GuardarVoz, MotorVoz, ResultadoSintesis, Sintetizar, VozApp, VozCatalogo, VozConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
-import { CABECERA_ARCHIVO_URL, CABECERA_CONTENIDO, CABECERA_OPCIONES, CABECERA_PERFIL, CABECERA_VOZ, MIME_AUDIO_VOZ, VALOR_NOSNIFF, VOZ_APP, ZGuardarVoz, ZSintetizar } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
+import { CABECERA_ARCHIVO_URL, CABECERA_CONTENIDO, CABECERA_OPCIONES, CABECERA_PERFIL, CABECERA_VOZ, MIME_AUDIO_VOZ, VALOR_NOSNIFF, ZGuardarVoz, ZSintetizar } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
 
 /** La configuración validada del plugin (la que dio el consumidor). */
 function cfgDe(plugin: ServerPlugin): VozConfig { return plugin.cfg as VozConfig; }
@@ -27,7 +27,7 @@ export function motorDe(plugin: ServerPlugin): MotorVoz {
 
 /** La voz de una app (la suya o la de por defecto). */
 export async function configDe(plugin: ServerPlugin, iapp: string): Promise<VozApp> {
-  const fila = await plugin.controllers[VOZ_APP]!.get({ iapp });
+  const fila = await plugin.controllers["voz_app"]!.get({ iapp });
   return aConfig(fila as FilaVoz | undefined, cfgDe(plugin).porDefecto);
 }
 
@@ -35,7 +35,7 @@ export async function configDe(plugin: ServerPlugin, iapp: string): Promise<VozA
 export async function configurar(plugin: ServerPlugin, iapp: string, cambios: Partial<VozApp>): Promise<VozApp> {
   const previa = await configDe(plugin, iapp);
   const nueva = fusionaVoz(previa, cambios);
-  const ctrl = plugin.controllers[VOZ_APP]!;
+  const ctrl = plugin.controllers["voz_app"]!;
   const pojo = ctrl.pojo({
     iapp,
     motor: nueva.motor,

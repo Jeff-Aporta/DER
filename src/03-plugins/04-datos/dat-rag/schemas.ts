@@ -52,12 +52,11 @@ export const ZListarRag = z.strictObject({ tipo: z.string().trim().min(1).max(60
 
 /**
  * Lo que la lógica del plugin necesita del controller de documentos (el server se lo pasa). Es un contrato propio:
- * así `fns/` no depende del servidor y la misma lógica sirve para cualquier motor. Las filas son planas.
+ * así `fns/` no depende del servidor y la misma lógica sirve para cualquier motor. Las filas son planas. La `entidad` es
+ * el plural de la entidad tal y como lo declara el def del plugin (la etiqueta en el motor de embeddings).
  */
-export type ControladorRag = { get(pk: Record<string, unknown>): Promise<Record<string, unknown> | null>; post(fila: Record<string, unknown>): Promise<Record<string, unknown>>; put(fila: Record<string, unknown>): Promise<Record<string, unknown>>; delete(pk: Record<string, unknown>): Promise<void>; query(consulta: Record<string, unknown>): Promise<Record<string, unknown>[]> };
+export type ControladorRag = { entidad: string; get(pk: Record<string, unknown>): Promise<Record<string, unknown> | null>; post(fila: Record<string, unknown>): Promise<Record<string, unknown>>; put(fila: Record<string, unknown>): Promise<Record<string, unknown>>; delete(pk: Record<string, unknown>): Promise<void>; query(consulta: Record<string, unknown>): Promise<Record<string, unknown>[]> };
 
-/** El nombre de la entidad en el motor de embeddings (la plural de la entidad del plugin). */
-export const ENTIDAD_RAG = "rag/s/documentos";
 
 /**
  * El formato del id de un documento: el número de su secuencia en BASE 36 (`1`, `2`… `9`, `a`… `z`, `10`…). Lo

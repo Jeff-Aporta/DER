@@ -26,7 +26,7 @@ import { registraFallo } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-er
 import { controladorErrores } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/tabla.ts";
 import { disparaUmbral, dispararTriggers } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/triggers.ts";
 import type { ColaOperaciones, CtxTrigger, ErrorReporte, ErroresConfig, EstadoAbuso, EventoTrigger, FalloRegistrable, LineaAvance } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
-import { AMBITO_ERRORES, CABECERA_HUELLA, CABECERA_TOKEN_REPORTE, COL_ASIGNADO_A, COL_ERROR, COL_ESTADO, COL_FASIGNADO, COL_FHMOD, COL_REPETICIONES, ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, HTTP_MUCHAS_SOLICITUDES, HTTP_NO_AUTORIZADO, HTTP_NO_DISPONIBLE, HTTP_SIN_PERMISO, MAX_BITACORA, MAX_FILAS_COLA, MIN_CODIGO, MS_SEGUNDO, SEGUNDOS_POR_MINUTO, TAREA_MEDIANOCHE, TAREA_PURGA, TIPO_SISTEMA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import { CABECERA_HUELLA, CABECERA_TOKEN_REPORTE, COL_ASIGNADO_A, COL_ERROR, COL_ESTADO, COL_FASIGNADO, COL_FHMOD, COL_REPETICIONES, ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, HTTP_MUCHAS_SOLICITUDES, HTTP_NO_AUTORIZADO, HTTP_NO_DISPONIBLE, HTTP_SIN_PERMISO, MAX_BITACORA, MAX_FILAS_COLA, MIN_CODIGO, MS_SEGUNDO, SEGUNDOS_POR_MINUTO, TAREA_MEDIANOCHE, TAREA_PURGA, TIPO_SISTEMA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 import type { Veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
 
 /** Los plugins montados (para los hooks de la entidad): el de cada controller. */
@@ -64,7 +64,7 @@ async function exigeCodigoEn(p: ServerPlugin, cfg: ErroresConfig, codigo: string
   if (!cfg.codigo) throw new HttpError(HTTP_NO_AUTORIZADO, "Reportar requiere iniciar sesión");
   const multas = servicioDe<ServerPlugin>(p, "penalizaciones");
   if (!multas) throw new HttpError(HTTP_NO_DISPONIBLE, "Penalizaciones no disponibles");
-  const intento = { ambito: AMBITO_ERRORES, ip: ipReal(p, req) };
+  const intento = { ambito: p.name, ip: ipReal(p, req) };
   const v = await multas["verificar"](intento) as Veredicto;
   if (v.penalizado) {
     const seg = Math.ceil(v.restanteMs / MS_SEGUNDO);
@@ -213,7 +213,7 @@ export function instalaErrores(this: ServerPlugin): void {
   /** Borra los archivos de los errores eliminados. */
   this["olvidaArchivos"] = async (ids: string[]): Promise<void> => {
     const archivos = servicioDe<ServerPlugin>(this, "archivos");
-    if (archivos && ids.length) await archivos["olvidarDe"](AMBITO_ERRORES, ids);
+    if (archivos && ids.length) await archivos["olvidarDe"](this.name, ids);
   };
   /** Las tareas programadas del plugin (la purga de lo resuelto y la de medianoche). */
   this["tareas"] = () => [
@@ -225,7 +225,7 @@ export function instalaErrores(this: ServerPlugin): void {
 /** El MIDDLEWARE GLOBAL: toda ruta que falle (5xx o excepción) deja su error en la tabla. */
 export async function operaFallo(this: ServerPlugin, fallo: FalloMiddleware): Promise<void> {
   const cfg = cfgDe(this);
-  const registrable = falloDeRuta(cfg, fallo);
+  const registrable = falloDeRuta(cfg, fallo, this);
   if (!registrable) return;
   await this["registrarFallo"](registrable);
 }

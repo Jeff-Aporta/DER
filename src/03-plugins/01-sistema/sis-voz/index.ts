@@ -7,7 +7,7 @@
 import { administrable, exposed, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { AppConfig, ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { GuardarVoz, Sintetizar, VozApp, VozCatalogo } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
-import { TABLA_VOZ_APP, VOZ_APP, ZGuardarVoz, ZSintetizar } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
+import { ZGuardarVoz, ZSintetizar } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/fns/logica.ts";
@@ -37,11 +37,11 @@ export const vozPlugin: PluginDef = {
   singular: "voz",
   plural: "voz/s",
   entities: {
-    [VOZ_APP]: {
+    voz_app: {
       name: "@name.app",
       singular: "@singular/app",
       plural: "@plural/apps",
-      table: TABLA_VOZ_APP,
+      table: "sis_voz_app",
       exposed,
       administrable,
       security,

@@ -18,7 +18,7 @@ import type { z } from "zod";
 import { NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { BusquedaRag, ControladorRag, DocumentoRag, IndexadoRag, ResultadoRag, ServicioEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
-import { ENTIDAD_RAG, RE_ID_RAG, ZBuscarRag, ZIndexarRag, ZListarRag } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
+import { RE_ID_RAG, ZBuscarRag, ZIndexarRag, ZListarRag } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
 
 /**
  * El prefijo de familia de un tipo (`usr.preferencia` → `usr`); null si el tipo no trae familia.
@@ -122,21 +122,21 @@ export async function indexar(ctrl: ControladorRag, motor: ServicioEmbeddings | 
     const guardado = await ctrl.post({ ...datos, fhcre: new Date().toISOString() });
     id = String(guardado["idrag"] ?? "");
   }
-  await vectorizar(motor, id, d.texto, cambio);
+  await vectorizar(motor, ctrl.entidad, id, d.texto, cambio);
   return { id, tipo, clave: d.clave, titulo: d.titulo, creado };
 }
 
 /** Vectoriza el documento (y olvida el vector anterior si el texto cambió). */
-async function vectorizar(motor: ServicioEmbeddings | null, id: string, texto: string, cambio: boolean): Promise<void> {
+async function vectorizar(motor: ServicioEmbeddings | null, entidad: string, id: string, texto: string, cambio: boolean): Promise<void> {
   if (!motor || !id) return;
-  if (cambio && motor.olvidar) await motor.olvidar(ENTIDAD_RAG, [id]);
-  await motor.embeber({ items: [{ texto, entidad: ENTIDAD_RAG, id, tipo: "documento" }] });
+  if (cambio && motor.olvidar) await motor.olvidar(entidad, [id]);
+  await motor.embeber({ items: [{ texto, entidad, id, tipo: "documento" }] });
 }
 
 /** Los documentos que se parecen a la pregunta (por significado), si hay motor de embeddings. */
-async function porSignificado(motor: ServicioEmbeddings | null, q: string, limite: number): Promise<{ id: string; score: number }[]> {
+async function porSignificado(motor: ServicioEmbeddings | null, entidad: string, q: string, limite: number): Promise<{ id: string; score: number }[]> {
   if (!motor) return [];
-  const r = await motor.buscar({ q, entidades: [ENTIDAD_RAG], limite: limite * 4 });
+  const r = await motor.buscar({ q, entidades: [entidad], limite: limite * 4 });
   return (r.resultados ?? []).map((x) => ({ id: String(x.id), score: Number(x.score ?? 0) }));
 }
 
@@ -151,7 +151,7 @@ export async function buscar(ctrl: ControladorRag, motor: ServicioEmbeddings | n
     const doc = documento(f);
     vistos.set(doc.id, { ...doc, score: 1, origen: "texto" });
   }
-  const semanticos = await porSignificado(motor, d.q, limite);
+  const semanticos = await porSignificado(motor, ctrl.entidad, d.q, limite);
   if (semanticos.length) {
     const ids = semanticos.map((s) => s.id);
     const filas = await ctrl.query({ where: junta(donde, { idrag: { in: ids } }), pageSize: limite * 4 });
@@ -182,6 +182,6 @@ export async function olvidar(ctrl: ControladorRag, motor: ServicioEmbeddings | 
   const alcance = await ctrl.query({ where: visible, pageSize: 1 });
   if (!alcance.length) throw new NotFoundError("No existe ese documento");
   await ctrl.delete({ idrag: clave });
-  if (motor?.olvidar) await motor.olvidar(ENTIDAD_RAG, [clave]);
+  if (motor?.olvidar) await motor.olvidar(ctrl.entidad, [clave]);
   return { id: String(guardado["idrag"] ?? clave), olvidado: true };
 }

@@ -20,7 +20,7 @@
 import { listar, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { App, AppCambio, AppInput, AppPublica, ListaAppsFiltros } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
-import { NOMBRE_PLUGIN, PERMISO_ADMINISTRAR, PLURAL_APPS, SINGULAR_APP, TABLA_SIS_APPS, ZAppCambio, ZAppCambioCuerpo, ZAppInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { PERMISO_ADMINISTRAR, ZAppCambio, ZAppCambioCuerpo, ZAppInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
 import { limpio } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/logica.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
@@ -28,15 +28,15 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/logica.ts
 
 /** JSON transversal de apps: la entidad de las instancias de negocio y sus rutas (publica, lista, alta y cambio). */
 export const appsPlugin: PluginDef = {
-  name: NOMBRE_PLUGIN,
-  singular: SINGULAR_APP,
-  plural: PLURAL_APPS,
+  name: "apps",
+  singular: "app",
+  plural: "apps",
   entities: {
     apps: {
       name: "@name.app",
       singular: "@singular",
       plural: "@plural",
-      table: TABLA_SIS_APPS,
+      table: "sis_apps",
       exposed: false,
       administrable: false,
       security,

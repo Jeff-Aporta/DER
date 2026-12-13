@@ -10,8 +10,8 @@
  * Este fichero NO sabe nada de PC ni de VPS: sólo del request y de la ruta que falló.
  */
 import type { FalloMiddleware } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { ErroresConfig, FalloRegistrable } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
-import { ENTIDAD_ERRORES, MAX_CAUSAS, MAX_MENSAJE, MAX_RUTA, SINGULAR_ERROR } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import type { ErroresConfig, FalloRegistrable, NomenclaturaErrores } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import { MAX_CAUSAS, MAX_MENSAJE, MAX_RUTA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 
 /** La cadena de causas de un error: `Error: algo ← caused by: algo más`. */
 export function causaDe(error: unknown): string | null {
@@ -40,11 +40,11 @@ export function stackDe(error: unknown): string | null {
 }
 
 /** ¿Esta ruta se ignora? (las del propio plugin y las que el consumidor excluye en `cfg.ignore`). */
-export function ignoraRuta(cfg: ErroresConfig, ruta: string): boolean {
+export function ignoraRuta(cfg: ErroresConfig, ruta: string, p: NomenclaturaErrores): boolean {
   if (!ruta) return true;
   const limpio = (ruta.split("?")[0] ?? ruta).replace(/^\/+/, "");
   const primero = limpio.split("/")[0] ?? "";
-  if (primero === ENTIDAD_ERRORES || primero === SINGULAR_ERROR) return true;
+  if (primero === (p.def.plural ?? p.name) || primero === (p.def.singular ?? p.name)) return true;
   return cfg.ignore.some((patron) => patron && limpio.includes(patron));
 }
 
@@ -52,9 +52,9 @@ export function ignoraRuta(cfg: ErroresConfig, ruta: string): boolean {
  * El fallo de una ruta, como lo guarda la tabla: la causa, el stack, la ruta, el método y la sesión.
  * `null` si la ruta no hay que mirarla.
  */
-export function falloDeRuta(cfg: ErroresConfig, fallo: FalloMiddleware): FalloRegistrable | null {
+export function falloDeRuta(cfg: ErroresConfig, fallo: FalloMiddleware, p: NomenclaturaErrores): FalloRegistrable | null {
   const ruta = fallo.ruta.path ?? "";
-  if (ignoraRuta(cfg, ruta)) return null;
+  if (ignoraRuta(cfg, ruta, p)) return null;
   const metodo = fallo.ruta.method || fallo.request.method;
   const mensaje = mensajeDe(fallo.error, fallo.status);
   const stack = stackDe(fallo.error);

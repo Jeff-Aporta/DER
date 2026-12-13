@@ -114,12 +114,6 @@ export type ResultadoSintesis = AudioSintetizado & { guardado?: ArchivoGuardado 
 /** La fila de configuracion de voz de una app, como la guarda la tabla. */
 export type FilaVoz = { iapp: string; motor: string; voz: string; perfil: string; idioma: string; tono: string | null; activa: boolean };
 
-/** El nombre de la entidad (y de su tabla) donde vive la voz de cada app. */
-export const VOZ_APP = "voz_app";
-
-/** La tabla (en la base) donde vive la voz de cada app. */
-export const TABLA_VOZ_APP = "sis_voz_app";
-
 /** El MIME del audio sintetizado (OGG/Opus). */
 export const MIME_AUDIO_VOZ = "audio/ogg";
 
@@ -149,7 +143,7 @@ export const CABECERA_ARCHIVO_URL = "x-archivo-url";
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_VOZ: McpPluginDef = {
-  entidades: [VOZ_APP],
+  entidades: true,
   acciones: [],
   procedimientos: ["config", "guardarConfig", "sintetizar", "voces"],
   descripciones: {

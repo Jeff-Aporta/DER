@@ -75,9 +75,9 @@ El JSON transversal escribe sus rutas con COMODINES (la gramática completa, con
 
 ```ts
 export const archivosPlugin: PluginDef = {
-  name: ESPACIO_ARCHIVOS,   // "archivos"
-  singular: ESPACIO_ARCHIVOS,
-  plural: ESPACIO_ARCHIVOS,
+  name: "archivos",          // la nomenclatura va como literal en el propio def (nunca como constante en otro archivo)
+  singular: "archivos",
+  plural: "archivos/s",
   entities: {
     carpetas: { name: "@name.carpeta", singular: "@singular/carpeta", plural: "@plural/carpetas", ... },
     archivos: {
@@ -95,6 +95,8 @@ export const archivosPlugin: PluginDef = {
 ```
 
 - `@name`/`@singular`/`@plural` son el espacio de nombres del plugin; `@<clave>#plural` (o `#singular`) el de una entidad.
+- El `name`, el `singular`, el `plural` y la `table` se declaran **como literales en el `index.ts` del plugin**: quien los
+  necesita los lee del def (`archivosPlugin.name`, `archivosPlugin.entities.archivos.table`).
 - El `prefix` de un path de ENTIDAD (`plural`/`singular`) cuelga del plural/singular de la entidad: el `path` es el sufijo.
 - Un comodín NO cambia la URL servida: sólo la compacta. **TODOS SON OPCIONALES**: un `path: "archivos/s/subir"` literal
   sigue siendo válido y sirve lo mismo.

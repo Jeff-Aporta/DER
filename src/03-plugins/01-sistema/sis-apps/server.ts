@@ -25,14 +25,14 @@ import { appsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/
 import { cambiarApp, cambiarAppCuerpo, crearApp, exigirApp, iappDe, listarApps, purgarApp } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/contexto.ts";
 import { filtrosDeQuery, publicaDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/logica.ts";
 import type { App, AppPublica, VerbosApps } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
-import { MCP_APPS, NOMBRE_PLUGIN, PERMISO_ADMINISTRAR, ZAppsConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { MCP_APPS, PERMISO_ADMINISTRAR, ZAppsConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
 
 /** JSON del server de apps: appsPlugin + handlers + verbos + seed. */
 export const appsServer: ServerPluginDef = Obj.insert(appsPlugin, {
   mcp: MCP_APPS,
-  acciones: [{ clave: PERMISO_ADMINISTRAR, grupo: NOMBRE_PLUGIN, descripcion: "Administrar las apps (crear, cambiar)" }],
+  acciones: [{ clave: PERMISO_ADMINISTRAR, grupo: appsPlugin.name, descripcion: "Administrar las apps (crear, cambiar)" }],
   cfg: ZAppsConfig,
   irregularPaths: {
     publica: {

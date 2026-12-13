@@ -18,6 +18,7 @@ export function cfg(p: ServerPlugin): ConfigRag { return (p.cfg ?? {}) as Config
 export function controladorDe(p: ServerPlugin): ControladorRag {
   const c = ctrl(p, "documentos");
   return {
+    entidad: c.entity.pluralPath.join("/"),
     get: async (clave) => {
       const r = await c.get(c.pojo(clave), { include: {} });
       return r ? fila(r) : null;

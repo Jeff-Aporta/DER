@@ -29,7 +29,7 @@ import { cambioApertura, cambioAsignacion, cambioAvance, cambioResolucion, conLi
 import { registraReporte } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/registro.ts";
 import { exigeFila } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/tabla.ts";
 import type { AdjuntoResultado, DatosReporte, DetalleError, ErrorReporte, ErroresConfig, EnlacesErrores, LineaAvance, ReporteCreado, ResumenErrores, SeguimientoError } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
-import { AMBITO_ERRORES, ASIGNADO_AGENTE, CABECERA_CONTENT_LENGTH, CABECERA_NOMBRE_ARCHIVO, CABECERA_TOKEN_REPORTE, COL_ASIGNADO_A, COL_ASIGNADO_TIPO, COL_ERROR, COL_ESTADO, COL_FASIGNADO, COL_FHMOD, COL_HTML, ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, HTTP_CONFLICTO, HTTP_NO_DISPONIBLE, HTTP_SIN_PERMISO, HTTP_TAMANO, KB, LIMITE_TOMA_LOTE, MARGEN_ADJUNTO_KB, MAX_FILAS_COLA, MS_MINUTO, PARAM_TODOS, PROPIETARIO_USUARIO, TIPO_MANUAL, TIPO_SISTEMA, ZAsignarInput, ZAvanceInput, ZReportarInput, ZTomarInput, ZTomarLoteInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import { ASIGNADO_AGENTE, CABECERA_CONTENT_LENGTH, CABECERA_NOMBRE_ARCHIVO, CABECERA_TOKEN_REPORTE, COL_ASIGNADO_A, COL_ASIGNADO_TIPO, COL_ERROR, COL_ESTADO, COL_FASIGNADO, COL_FHMOD, COL_HTML, ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, HTTP_CONFLICTO, HTTP_NO_DISPONIBLE, HTTP_SIN_PERMISO, HTTP_TAMANO, KB, LIMITE_TOMA_LOTE, MARGEN_ADJUNTO_KB, MAX_FILAS_COLA, MS_MINUTO, PARAM_TODOS, PROPIETARIO_USUARIO, TIPO_MANUAL, TIPO_SISTEMA, ZAsignarInput, ZAvanceInput, ZReportarInput, ZTomarInput, ZTomarLoteInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
 
 /** La configuración ya validada del plugin. */
 function cfgDe(p: ServerPlugin): ErroresConfig { return p.cfg as ErroresConfig; }
@@ -116,9 +116,9 @@ export async function rutaAdjuntarError(this: ServerPlugin, i: ExtraRouteInput, 
     if (regla && !regla.conservar) return { texto, archivo: null };
   }
   if (!archivos) throw new HttpError(HTTP_NO_DISPONIBLE, "Gestión de archivos no disponible");
-  const previos = await archivos["archivosDe"](AMBITO_ERRORES, [ierror]);
+  const previos = await archivos["archivosDe"](this.name, [ierror]);
   if (previos.length >= cfg.maxAdjuntos) throw new HttpError(HTTP_TAMANO, `Máximo ${cfg.maxAdjuntos} adjuntos por reporte`);
-  const guardado = await archivos["guardar"]({ bytes, nombre, mime, origin: AMBITO_ERRORES, idorigin: ierror, apporigin: fila.apporigin, pagina: fila.ruta, ip: fila.iporigin, maxBytes }, { ...ctx, session: fila.propietario_tipo === PROPIETARIO_USUARIO ? ctx.session : null });
+  const guardado = await archivos["guardar"]({ bytes, nombre, mime, origin: this.name, idorigin: ierror, apporigin: fila.apporigin, pagina: fila.ruta, ip: fila.iporigin, maxBytes }, { ...ctx, session: fila.propietario_tipo === PROPIETARIO_USUARIO ? ctx.session : null });
   const publico = await archivos["publico"](guardado, ctx);
   return { texto, archivo: publico };
 }
@@ -166,7 +166,7 @@ export async function rutaDetalleError(this: ServerPlugin, i: ExtraRouteInput, c
   const archivos = servicioDe<ServerPlugin>(this, "archivos");
   let publicados: ArchivoPublico[] = [];
   if (archivos) {
-    const filas = await archivos["archivosDe"](AMBITO_ERRORES, [ierror]);
+    const filas = await archivos["archivosDe"](this.name, [ierror]);
     const lista = Array.isArray(filas) ? filas : [];
     publicados = await Promise.all(lista.map((f: Record<string, unknown>) => archivos["publico"](f, ctx)));
   }
