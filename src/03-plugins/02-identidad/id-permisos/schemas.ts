@@ -12,7 +12,8 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md
  */
 import { z } from "zod";
-import type { FilaAutor, FilaCreada, FilaEmpresa, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+
+import type { FilaAutor, FilaCreada, FilaEmpresa, McpPluginDef, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Sentinela de empresa para roles y asignaciones GLOBALES (aplican en cualquier empresa). */
 export const EMPRESA_GLOBAL = "*";
@@ -149,3 +150,11 @@ export const MCP_PERMISOS: McpPluginDef = {
     asignarRoles: "Reemplaza los roles de un usuario en la empresa activa.",
   },
 };
+
+/** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
+export const RENOMBRES_PERMISOS: readonly RenombreTabla[] = [
+  { de: "rbac_roles", a: "id_roles" },
+  { de: "rbac_acciones", a: "id_acciones" },
+  { de: "rbac_matriz", a: "id_matriz" },
+  { de: "rbac_usuarios_roles", a: "id_asignaciones" },
+];

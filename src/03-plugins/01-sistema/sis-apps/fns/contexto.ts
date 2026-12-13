@@ -12,11 +12,11 @@
 import { HttpError, NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ahora, ctrl, fila, filas, guardar, porPk, sinIndefinidos, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { ambitoDe, empresaDe, normalizaIapp, whereDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/logica.ts";
-import type { App, AppCambio, AppCambioCuerpo, AppInput, AppsConfig, ContextoApp, ListaAppsFiltros, PurgaOpciones, PurgaResultado } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
-import { CAMPO_IAPP, FILAS_LISTA_APPS, FILAS_PURGA, IAPP_POR_DEFECTO, ZAppCambio, ZAppInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
-import { appsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
+import { ahora, ctrl, fila, filas, guardar, porPk, sinIndefinidos, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { ambitoDe, empresaDe, normalizaIapp, whereDe } from "./logica.ts";
+import type { App, AppCambio, AppCambioCuerpo, AppInput, AppsConfig, ContextoApp, ListaAppsFiltros, PurgaOpciones, PurgaResultado } from "../schemas.ts";
+import { CAMPO_IAPP, FILAS_LISTA_APPS, FILAS_PURGA, IAPP_POR_DEFECTO, ZAppCambio, ZAppInput } from "../schemas.ts";
+import { appsPlugin } from "../client.ts";
 
 /** El plural que declara el def del plugin (la clave de su entidad y la de sus controllers). */
 const CLAVE_APPS = appsPlugin.plural ?? appsPlugin.name;

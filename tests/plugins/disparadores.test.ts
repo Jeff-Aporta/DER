@@ -9,8 +9,10 @@ import { createClient } from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import type { AdaptadorLanzarAgente, CursorDisparador, Disparador, LanzarAgentePeticion, ResultadoDisparador } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
-import { disparadoresPlugin, disparadoresServer, erroresPlugin, erroresServer, nuevosDesde, penalizacionesServer, tocaEntregar } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import type { AdaptadorLanzarAgente, CursorDisparador, Disparador, LanzarAgentePeticion, ResultadoDisparador } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/index.ts";
+import { disparadoresPlugin, disparadoresServer, nuevosDesde, tocaEntregar } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/index.ts";
+import { erroresPlugin, erroresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
+import { penalizacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
 import { SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 const CODIGO = "codigo-de-prueba";

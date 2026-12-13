@@ -25,14 +25,14 @@
  */
 import { HttpError, Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ahora, ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { cuturlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
-import { anularUrl, anularVarios, comoUrl, crearUrl, deBase62, listarUrls, porCodigo, separaFragmento, urlPublica, vencido } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/fns/cuturl.ts";
-import { cfg, controladorDe, empresaDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/fns/servidor.ts";
-import type { UrlAnulada, UrlAnuladas, UrlCreada, UrlCorta } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
-import { ZUrlConfig, MCP_CUTURL } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
+import { ahora, ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { cuturlPlugin } from "./client.ts";
+import { anularUrl, anularVarios, comoUrl, crearUrl, deBase62, listarUrls, porCodigo, separaFragmento, urlPublica, vencido } from "./fns/cuturl.ts";
+import { cfg, controladorDe, empresaDe } from "./fns/servidor.ts";
+import type { UrlAnulada, UrlAnuladas, UrlCreada, UrlCorta } from "./schemas.ts";
+import { ZUrlConfig, MCP_CUTURL } from "./schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
+export * from "./client.ts";
 
 /** JSON del server del acortador: el alta, la resolución, la anulación y el listado. */
 export const cuturlServer: ServerPluginDef = Obj.insert(cuturlPlugin, {

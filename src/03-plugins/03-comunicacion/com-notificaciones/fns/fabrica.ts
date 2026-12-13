@@ -9,8 +9,8 @@
  */
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ServerPlugin, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { notificacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/server.ts";
-import type { VerbosAvisos, VerbosNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
+import { notificacionesServer } from "../server.ts";
+import type { VerbosAvisos, VerbosNotificaciones } from "../schemas.ts";
 
 /** `createServer(notificacionesServer, runtime)` con los verbos tipados (`services.alNotificar` y `enviarPush` opcionales). */
 export function crearNotificaciones(runtime: ServerPluginRuntime): ServerPlugin & VerbosNotificaciones & VerbosAvisos { return createServer(notificacionesServer, runtime) as ServerPlugin & VerbosNotificaciones & VerbosAvisos; }

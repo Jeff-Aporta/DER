@@ -7,10 +7,10 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/disparadores.md
  */
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { CursorDisparador, DisparadoresConfig, ResultadoDisparador } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
-import { TAREA_EJECUTAR } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
-import { cursoresDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/estado.ts";
-import { ejecutaDisparadores } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/ejecutar.ts";
+import type { CursorDisparador, DisparadoresConfig, ResultadoDisparador } from "../schemas.ts";
+import { TAREA_EJECUTAR } from "../schemas.ts";
+import { cursoresDe } from "./estado.ts";
+import { ejecutaDisparadores } from "./ejecutar.ts";
 
 /** La configuración ya validada del plugin. */
 function cfgDe(p: ServerPlugin): DisparadoresConfig { return p.cfg as DisparadoresConfig; }

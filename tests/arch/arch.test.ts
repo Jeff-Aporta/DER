@@ -73,11 +73,21 @@ Deno.test("arch: las capas no importan hacia arriba (common ← objects ← cont
   }
 });
 
-Deno.test("arch: imports internos por alias @Jeff-Aporta/DER/ (nunca relativos), con .ts y uno por línea", async () => {
+Deno.test("arch: imports internos por alias @Jeff-Aporta/DER/ (relativos sólo dentro de la carpeta del plugin), con .ts y uno por línea", async () => {
   for (const f of [...SRC, "index.ts"]) {
     const text = await read(f);
+    // dentro de la carpeta de un plugin, sus PROPIOS ficheros se importan con ruta RELATIVA (así la carpeta se
+    // puede copiar tal cual a otro repo); el núcleo y los demás plugins, por el alias.
+    const carpeta = f.match(/^(src\/03-plugins\/(?:\d\d-[a-z-]+\/)?[a-z0-9-]+)\//)?.[1] ?? null;
     for (const spec of imports(text).filter(isInternal)) {
-      assert(spec.startsWith(ALIAS), `${f}: "${spec}" es relativo; use ${ALIAS}<ruta>`);
+      if (!carpeta) {
+        assert(spec.startsWith(ALIAS), `${f}: "${spec}" es relativo; use ${ALIAS}<ruta>`);
+      } else if (spec.startsWith(ALIAS)) {
+        const dentro = spec.slice(ALIAS.length);
+        assert(!dentro.startsWith(`${carpeta.slice("src/03-plugins/".length)}/`), `${f}: "${spec}" es de su propia carpeta: dentro de la carpeta el import es relativo`);
+      } else {
+        assert(spec.startsWith("."), `${f}: "${spec}" debería ser relativo (dentro de la carpeta del plugin)`);
+      }
       assert(spec.endsWith(".ts"), `${f}: "${spec}" sin .ts`);
     }
     for (const [i, line] of text.split("\n").entries()) {
@@ -130,13 +140,21 @@ async function closure(entry: string): Promise<Map<string, string[]>> {
     const text = await read(rel);
     const specs = [...[...text.matchAll(/(?:^|\n)\s*(?:import|export)[^"']*?from\s+["']([^"']+)["']/g)], ...[...text.matchAll(/(?:^|\n)\s*import\s+["']([^"']+)["']/g)]].flatMap((m) => (m[1] ? [m[1]] : []));
     seen.set(rel, specs.filter((s) => !isInternal(s)));
-    for (const s of specs.filter(isInternal)) pending.push(s.slice(ALIAS.length));
+    for (const s of specs.filter(isInternal)) {
+      // los imports relativos se resuelven contra la carpeta del fichero que los declara
+      if (s.startsWith(".")) {
+        const dir = rel.split("/").slice(0, -1).join("/");
+        pending.push(new URL(s, new URL(`${dir === "" ? "" : `${dir}/`}`, ROOT)).pathname.replace(/^.*\/der\//, ""));
+        continue;
+      }
+      pending.push(s.slice(ALIAS.length));
+    }
   }
   return seen;
 }
 
 Deno.test("arch: las entradas de cliente no alcanzan nada del servidor (ni kysely, pglite o node:)", async () => {
-  const entries = ["index.ts", "src/02-controllers/client/index.ts", "src/02-controllers/contratos/index.ts", "src/02-controllers/navegador/index.ts", "src/03-plugins/client.ts", "src/03-plugins/02-identidad/id-identity/index.ts", "src/03-plugins/02-identidad/id-permisos/index.ts", "src/03-plugins/02-identidad/id-roles/index.ts", "src/03-plugins/01-sistema/sis-apps/index.ts", "src/03-plugins/01-sistema/sis-voz/index.ts", "src/03-plugins/01-sistema/sis-vistas/index.ts", "src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts", "src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts", "src/03-plugins/01-sistema/sis-errores/index.ts", "src/03-plugins/01-sistema/sis-disparadores/index.ts", "src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts", "src/03-plugins/03-comunicacion/com-mensajes/index.ts", "src/03-plugins/03-comunicacion/com-reacciones/index.ts", "src/03-plugins/03-comunicacion/com-calificaciones/index.ts", "src/03-plugins/03-comunicacion/com-notificaciones/index.ts", "src/03-plugins/03-comunicacion/com-atencion/index.ts", "src/03-plugins/04-datos/dat-archivos/index.ts", "src/03-plugins/04-datos/dat-embeddings/index.ts", "src/03-plugins/04-datos/dat-cdn/index.ts", "src/03-plugins/04-datos/dat-cuturl/index.ts", "src/03-plugins/04-datos/dat-rag/index.ts"];
+  const entries = ["index.ts", "src/02-controllers/client/index.ts", "src/02-controllers/contratos/index.ts", "src/02-controllers/navegador/index.ts", "src/03-plugins/client.ts", "src/03-plugins/02-identidad/id-identity/client.ts", "src/03-plugins/02-identidad/id-permisos/client.ts", "src/03-plugins/02-identidad/id-roles/client.ts", "src/03-plugins/01-sistema/sis-apps/client.ts", "src/03-plugins/01-sistema/sis-voz/client.ts", "src/03-plugins/01-sistema/sis-vistas/client.ts", "src/03-plugins/05-operacion-y-pagos/pag-pagos/client.ts", "src/03-plugins/05-operacion-y-pagos/ops-tks/client.ts", "src/03-plugins/01-sistema/sis-errores/client.ts", "src/03-plugins/01-sistema/sis-disparadores/client.ts", "src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/client.ts", "src/03-plugins/03-comunicacion/com-mensajes/client.ts", "src/03-plugins/03-comunicacion/com-reacciones/client.ts", "src/03-plugins/03-comunicacion/com-calificaciones/client.ts", "src/03-plugins/03-comunicacion/com-notificaciones/client.ts", "src/03-plugins/03-comunicacion/com-atencion/client.ts", "src/03-plugins/04-datos/dat-archivos/client.ts", "src/03-plugins/04-datos/dat-embeddings/client.ts", "src/03-plugins/04-datos/dat-cdn/client.ts", "src/03-plugins/04-datos/dat-cuturl/client.ts", "src/03-plugins/04-datos/dat-rag/client.ts"];
   for (const entry of entries) {
     for (const [file, externos] of await closure(entry)) {
       assert(!file.includes("02-controllers/server/"), `${entry} alcanza ${file}`);
@@ -146,13 +164,17 @@ Deno.test("arch: las entradas de cliente no alcanzan nada del servidor (ni kysel
   }
 });
 
-Deno.test("arch: cada plugin es JSON: schemas.ts, index.ts (transversal) y server.ts (push de particularidades); common/ con crypto y device", async () => {
+Deno.test("arch: cada plugin es JSON: schemas.ts, client.ts (transversal), index.ts (entrada pública) y server.ts (push de particularidades); common/ con crypto y device", async () => {
   for (const plugin of ["id-identity", "id-permisos", "id-roles", "sis-apps", "sis-mcp", "sis-voz", "sis-vistas", "pag-pagos", "ops-tks", "sis-errores", "sis-disparadores", "ops-penalizaciones", "com-mensajes", "com-reacciones", "com-calificaciones", "com-notificaciones", "com-atencion", "dat-archivos", "dat-embeddings", "dat-cdn", "dat-cuturl", "dat-rag"]) {
-    for (const f of ["schemas.ts", "index.ts", "server.ts"]) await Deno.stat(new URL(`src/03-plugins/${rutaPlugin(plugin)}/${f}`, ROOT));
-    const index = await read(`src/03-plugins/${rutaPlugin(plugin)}/index.ts`);
-    assert(/export const \w+: PluginDef = \{/.test(index), `${plugin}/index.ts debe exportar el JSON transversal (PluginDef)`);
-    assert(!/^\s+(routes|ops): \{/m.test(index.replace(/^\s+ops: \{/gm, "")), `${plugin}/index.ts: las rutas van en irregularPaths o en paths de la entidad (no routes/ops sueltos)`);
-    assert(!/\bclass\b/.test(index.replace(/\/\*[\s\S]*?\*\//g, "")), `${plugin}/index.ts no debe definir clases`);
+    for (const f of ["schemas.ts", "client.ts", "index.ts", "server.ts"]) await Deno.stat(new URL(`src/03-plugins/${rutaPlugin(plugin)}/${f}`, ROOT));
+    const index = await read(`src/03-plugins/${rutaPlugin(plugin)}/client.ts`);
+    assert(/export const \w+: PluginDef = \{/.test(index), `${plugin}/client.ts debe exportar el JSON transversal (PluginDef)`);
+    assert(!/^\s+(routes|ops): \{/m.test(index.replace(/^\s+ops: \{/gm, "")), `${plugin}/client.ts: las rutas van en irregularPaths o en paths de la entidad (no routes/ops sueltos)`);
+    assert(!/\bclass\b/.test(index.replace(/\/\*[\s\S]*?\*\//g, "")), `${plugin}/client.ts no debe definir clases`);
+    // la ENTRADA PÚBLICA: el def, los tipos, el catálogo y el server (nadie importa los internos)
+    const entrada = await read(`src/03-plugins/${rutaPlugin(plugin)}/index.ts`);
+    assert(/export \* from "\.\/client\.ts";/.test(entrada), `${plugin}/index.ts (la entrada pública) debe exportar el cliente`);
+    assert(/export \* from "\.\/server\.ts";/.test(entrada), `${plugin}/index.ts (la entrada pública) debe exportar el server`);
     const server = await read(`src/03-plugins/${rutaPlugin(plugin)}/server.ts`);
     assert(/export const \w+Server: ServerPluginDef = Obj\.insert\(/.test(server), `${plugin}/server.ts debe ser el transversal con push (Obj.insert)`);
   }

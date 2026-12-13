@@ -11,13 +11,13 @@
 import { sql } from "kysely";
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { Raw, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { cacheDe, cfgDe, proyeccionesVigentes, sumarContador, trozos } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/cache.ts";
-import { kyselyDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/conexion.ts";
-import { limpiarCruces, resolverCruce } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/cruce.ts";
-import { erroresContraEntidades, ordenLru, predicadoGeneral, predicadoObsoletas, predicadoRegla } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/rules.ts";
-import type { EmbeddingsConfig, ExplicacionReglas, InformePurga, MuestraPurga, PasoPlan, PasoPurga, PresionCfg, PurgarInput, PurgaCfg, ReglaPurga, TamanoCache } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
-import { erroresDeReglas, TTL_CACHE_SIN_HIT_DIAS, TTL_EMBEDDINGS_DIAS, TTL_USUARIO_DIAS, ZPurgarInput } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
-import { purgarPerfiles } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/usuarios.ts";
+import { cacheDe, cfgDe, proyeccionesVigentes, sumarContador, trozos } from "./cache.ts";
+import { kyselyDe } from "./conexion.ts";
+import { limpiarCruces, resolverCruce } from "./cruce.ts";
+import { erroresContraEntidades, ordenLru, predicadoGeneral, predicadoObsoletas, predicadoRegla } from "./rules.ts";
+import type { EmbeddingsConfig, ExplicacionReglas, InformePurga, MuestraPurga, PasoPlan, PasoPurga, PresionCfg, PurgarInput, PurgaCfg, ReglaPurga, TamanoCache } from "../schemas.ts";
+import { erroresDeReglas, TTL_CACHE_SIN_HIT_DIAS, TTL_EMBEDDINGS_DIAS, TTL_USUARIO_DIAS, ZPurgarInput } from "../schemas.ts";
+import { purgarPerfiles } from "./usuarios.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 
 const MUESTRA = 5;

@@ -10,8 +10,8 @@
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { ServerCtx } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { McpClave, McpConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
-import { MCP_CABECERA_AUTOR, MCP_CABECERA_CLAVE, MCP_ESQUEMA_BEARER, MCP_NOMBRE_CLAVE } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
+import type { McpClave, McpConfig } from "../schemas.ts";
+import { MCP_CABECERA_AUTOR, MCP_CABECERA_CLAVE, MCP_ESQUEMA_BEARER, MCP_NOMBRE_CLAVE } from "../schemas.ts";
 
 /** Compara dos cadenas sin filtrar el tiempo (la clave de la credencial). */
 function igual(a: string, b: string): boolean {

@@ -19,15 +19,15 @@
  */
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { disparadoresPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/index.ts";
-import { rutaEjecutarDisparadores, rutaEstadoDisparadores } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/rutas.ts";
-import { instalaDisparadores } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/servidor.ts";
-import { MCP_DISPARADORES, PERMISO_EJECUTAR, ZDisparadoresConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
+import { disparadoresPlugin } from "./client.ts";
+import { rutaEjecutarDisparadores, rutaEstadoDisparadores } from "./fns/rutas.ts";
+import { instalaDisparadores } from "./fns/servidor.ts";
+import { MCP_DISPARADORES, PERMISO_EJECUTAR, ZDisparadoresConfig } from "./schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/ejecutar.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/estado.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/origen.ts";
+export * from "./client.ts";
+export * from "./fns/ejecutar.ts";
+export * from "./fns/estado.ts";
+export * from "./fns/origen.ts";
 
 /** JSON del server de disparadores: `disparadoresPlugin` + handlers + MCP. */
 export const disparadoresServer: ServerPluginDef = Obj.insert(disparadoresPlugin, {

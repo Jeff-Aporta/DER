@@ -8,10 +8,10 @@
  */
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { herramientaRegistrar } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/fns/entidades.ts";
-import { catalogoHerramientas, catalogoPrompts, catalogoRecursos, esFalloMcp, exigePermiso, falloMcp, recursosDePlugins, servidorMcp, textoResultado } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/fns/protocolo.ts";
-import type { McpConfig, McpCtx, McpHerramientaInterna, McpPeticion } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
-import { MCP_ALCANCE, MCP_CLAVE_ARGUMENTOS, MCP_CLAVE_META, MCP_CLAVE_NOMBRE, MCP_CLAVE_URI, CODIGO_INTERNO, CODIGO_METODO, CODIGO_PARAMS, CODIGO_RECURSO, MCP_METODOS, MCP_METODOS_PUBLICOS, MCP_META_SERVIDOR, MCP_MIME_JSON, MCP_PREFIJO_URI, MCP_ROL_MENSAJE, MCP_SERVICIO_RECURSOS, MCP_TIPO_RESULTADO, MCP_TIPO_TEXTO, MCP_TTL_DESCUBRIMIENTO, MCP_TTL_HERRAMIENTAS, MCP_TTL_LISTAS } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
+import { herramientaRegistrar } from "./entidades.ts";
+import { catalogoHerramientas, catalogoPrompts, catalogoRecursos, esFalloMcp, exigePermiso, falloMcp, recursosDePlugins, servidorMcp, textoResultado } from "./protocolo.ts";
+import type { McpConfig, McpCtx, McpHerramientaInterna, McpPeticion } from "../schemas.ts";
+import { MCP_ALCANCE, MCP_CLAVE_ARGUMENTOS, MCP_CLAVE_META, MCP_CLAVE_NOMBRE, MCP_CLAVE_URI, CODIGO_INTERNO, CODIGO_METODO, CODIGO_PARAMS, CODIGO_RECURSO, MCP_METODOS, MCP_METODOS_PUBLICOS, MCP_META_SERVIDOR, MCP_MIME_JSON, MCP_PREFIJO_URI, MCP_ROL_MENSAJE, MCP_SERVICIO_RECURSOS, MCP_TIPO_RESULTADO, MCP_TIPO_TEXTO, MCP_TTL_DESCUBRIMIENTO, MCP_TTL_HERRAMIENTAS, MCP_TTL_LISTAS } from "../schemas.ts";
 
 /** El texto del resultado de una herramienta (si el handler devolvio una Response, su cuerpo). */
 async function textoDe(valor: unknown): Promise<string> {

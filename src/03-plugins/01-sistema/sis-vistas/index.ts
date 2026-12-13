@@ -1,45 +1,10 @@
 /**
- * Plugin de vistas: el JSON TRANSVERSAL. Sirve como HTML las vistas que REGISTRA LA APP (`GET /views/<nombre>`, en la
- * raíz del origen): cada vista es una plantilla `<vista>.template.html` de otro repo (por CDN, fijada a SHA) con sus
- * variables `{{nombre}}`. DER no trae vistas ni política: la app declara si la vista es pública o protegida y, si es
- * protegida, la función que decide quién entra.
- *
- * ```ts
- * // cliente (contra el ORIGEN): el HTML de una vista con la sesión de identidad
- * const vistas = createClient(vistasPlugin, { baseUrl: "https://api.miapp.com", headers: auth.headers });
- * const html = await vistas.vista("admin-agentes", { app: "7" });
- * ```
+ * Entrada PÚBLICA del plugin `sis-vistas`: el JSON transversal (cliente), los tipos, el catálogo de funciones y el JSON del server. Lo que hay dentro de la carpeta y no es esta entrada (`fns/`, `schemas.ts`) es INTERNO: nadie fuera de la carpeta lo importa.
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
- * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/vistas.md
+ * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/vistas.md
  */
-import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/fns/logica.ts";
-
-/** JSON transversal de vistas: la ruta de raíz `GET /views/{nombre}` (pública en el router: la política la aplica el plugin por vista). */
-export const vistasPlugin: PluginDef = {
-  name: "vistas",
-  singular: "vista",
-  plural: "vistas",
-  rootPaths: {
-    vista: {
-      method: "GET",
-      path: "views/{nombre}",
-      security: "public",
-      action: {
-        /** El HTML de una vista (con `app` opcional en la query). Un 401/403/404 se lanza como `HttpError`. */
-        fn: async function vista(this: ClientPlugin, nombre: string, query: Record<string, string> = {}): Promise<string> {
-          const qs = new URLSearchParams(query).toString();
-          const res = await this.request("GET", `views/${encodeURIComponent(nombre)}${qs ? `?${qs}` : ""}`);
-          const html = await res.text();
-          if (!res.ok) throw new HttpError(res.status, `Vista ${nombre}: HTTP ${res.status}`);
-          return html;
-        },
-      },
-    },
-  },
-};
+export * from "./client.ts";
+export * from "./fns/index.ts";
+export * from "./server.ts";

@@ -41,19 +41,21 @@
  */
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { notificacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/index.ts";
-import { contextoDe, empresaActivaDe } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/fns/contexto.ts";
-import { activasDe, bandeja, borrarPreferenciaAviso, canalDePreferencia, contadorAvisos, crearAviso, desuscribir, digestAvisos, filtroDeAvisos, guardarPreferenciaAviso, leer, leerAvisos, leerTodasAvisos, limiteDe, listarAvisos, marcarEstado, noLeidas, notificar, periodoDe, preferenciasAviso, purgarExpirados, quitarSilencio, resumenAvisos, silenciar, silenciosDe, suscribir, usuarioDeNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/fns/logica.ts";
-import { ZCfgNotificaciones, ZCrearAviso, ZDesuscribir, ZEstadoAviso, ZLeer, ZLeerAvisos, ZNotificar, ZPreferenciaAviso, ZSilencio, ZSuscribir, MCP_NOTIFICACIONES, LIMITE_BANDEJA_POR_DEFECTO } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
-import type { Aviso, Bandeja, Bajas, Borradas, CrearAvisoInput, DigestAvisos, EstadoAvisoInput, FiltroAvisos, LeerInput, Marcadas, NoLeidas, Notificacion, NotificarInput, PaginaAvisos, PeriodoDigest, PreferenciaAviso, PreferenciaInput, PreferenciasAviso, ResumenAvisos, SilencioAviso, SilencioInput, SuscribirInput, SuscripcionPush } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
+import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { notificacionesPlugin } from "./client.ts";
+import { contextoDe, empresaActivaDe } from "./fns/contexto.ts";
+import { activasDe, bandeja, borrarPreferenciaAviso, canalDePreferencia, contadorAvisos, crearAviso, desuscribir, digestAvisos, filtroDeAvisos, guardarPreferenciaAviso, leer, leerAvisos, leerTodasAvisos, limiteDe, listarAvisos, marcarEstado, noLeidas, notificar, periodoDe, preferenciasAviso, purgarExpirados, quitarSilencio, resumenAvisos, silenciar, silenciosDe, suscribir, usuarioDeNotificaciones } from "./fns/logica.ts";
+import { RENOMBRES_NOTIFICACIONES } from "./schemas.ts";
+import { ZCfgNotificaciones, ZCrearAviso, ZDesuscribir, ZEstadoAviso, ZLeer, ZLeerAvisos, ZNotificar, ZPreferenciaAviso, ZSilencio, ZSuscribir, MCP_NOTIFICACIONES, LIMITE_BANDEJA_POR_DEFECTO } from "./schemas.ts";
+import type { Aviso, Bandeja, Bajas, Borradas, CrearAvisoInput, DigestAvisos, EstadoAvisoInput, FiltroAvisos, LeerInput, Marcadas, NoLeidas, Notificacion, NotificarInput, PaginaAvisos, PeriodoDigest, PreferenciaAviso, PreferenciaInput, PreferenciasAviso, ResumenAvisos, SilencioAviso, SilencioInput, SuscribirInput, SuscripcionPush } from "./schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/fns/logica.ts";
-export { crearNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/fns/servidor.ts";
+export * from "./client.ts";
+export * from "./fns/logica.ts";
+export { crearNotificaciones } from "./fns/fabrica.ts";
 
 /** JSON del server de notificaciones: `notificacionesPlugin` + handlers con la sesión + verbos de servidor. */
 export const notificacionesServer: ServerPluginDef = Obj.insert(notificacionesPlugin, {
+  renombres: RENOMBRES_NOTIFICACIONES,
   mcp: MCP_NOTIFICACIONES,
   /** La configuración: los canales de la app y sus preferencias por defecto (lo configurado manda si el usuario no guardó nada). */
   cfg: ZCfgNotificaciones,

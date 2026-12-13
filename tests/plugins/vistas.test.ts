@@ -13,8 +13,8 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { cargarTemplate, escaparHtml, esVariableFaltante, limpiarCachePaginas, limpiarCacheTemplates, renderTemplate, resolverUrlTemplate, variablesTemplate, vistasServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/server.ts";
-import type { VistaDef } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/schemas.ts";
+import { cargarTemplate, escaparHtml, esVariableFaltante, limpiarCachePaginas, limpiarCacheTemplates, renderTemplate, resolverUrlTemplate, variablesTemplate, vistasServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/index.ts";
+import type { VistaDef } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/index.ts";
 
 const SHA = "0123456789abcdef0123456789abcdef01234567";
 const URL_PANEL = "https://cdn.jsdelivr.net/gh/org/vistas@main/views/panel.template.html";

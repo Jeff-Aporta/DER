@@ -12,8 +12,8 @@
  */
 import { sql } from "kysely";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { CAMPOS_REACCION, SONDA_MIGRACION } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
+import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { CAMPOS_REACCION, SONDA_MIGRACION } from "../schemas.ts";
 
 /** Borra las sondas que hubiera dejado una corrida anterior. */
 async function limpiaSondas(exec: ServerPlugin["db"]["kysely"], tabla: string): Promise<void> {

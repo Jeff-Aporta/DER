@@ -9,8 +9,8 @@
 import { assert, assertEquals } from "@std/assert";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/server.ts";
-import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/server.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
+import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
 
 /** Un plugin de DER: su carpeta, el export de su `server.ts`, su configuracion minima y la herramienta que se llama. */
 type Caso = { dir: string; export: string; cfg?: Record<string, unknown>; herramienta: string; args?: Record<string, unknown>; montar?: boolean; cabeceras?: Record<string, string> };

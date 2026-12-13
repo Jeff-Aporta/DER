@@ -9,9 +9,9 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/penalizaciones.md
  */
-import type { ControladorTabla } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
-import type { Intento, PenalizacionesConfig, VectorActivo, Veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
-import { MINUTO_MS } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
+import type { ControladorTabla } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
+import type { Intento, PenalizacionesConfig, VectorActivo, Veredicto } from "./schemas.ts";
+import { MINUTO_MS } from "./schemas.ts";
 
 /** La llave del vector de la IP (`<ambito>:ip:<ip>`). */
 export function idVectorIp(i: Intento): string { return `${i.ambito}:ip:${i.ip}`; }

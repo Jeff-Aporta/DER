@@ -9,10 +9,10 @@
  */
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ctrl, filas, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import type { CursorDisparador, Disparador } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
-import { COL_ENTIDAD, COL_ENTREGAS, COL_FHCRE_DISPARADOR, COL_FHCRE_ORIGEN, COL_NOMBRE, COL_ULTIMA_ENTREGA, COL_ULTIMA_FECHA, COL_ULTIMO_ID } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
-import { columnaIdDe, ultimoIdDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/origen.ts";
+import { ctrl, filas, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { CursorDisparador, Disparador } from "../schemas.ts";
+import { COL_ENTIDAD, COL_ENTREGAS, COL_FHCRE_DISPARADOR, COL_FHCRE_ORIGEN, COL_NOMBRE, COL_ULTIMA_ENTREGA, COL_ULTIMA_FECHA, COL_ULTIMO_ID } from "../schemas.ts";
+import { columnaIdDe, ultimoIdDe } from "./origen.ts";
 
 /** La fecha de una fila, en ISO (o `null` si no la hay). */
 function fecha(v: unknown): string | null {

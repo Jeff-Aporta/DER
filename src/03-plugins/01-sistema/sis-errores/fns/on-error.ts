@@ -9,8 +9,8 @@
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { RouteInfo, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { HTTP_SERVIDOR } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
-import { causaDe, stackDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/middleware.ts";
+import { HTTP_SERVIDOR } from "../schemas.ts";
+import { causaDe, stackDe } from "./middleware.ts";
 
 /** `RouterOptions.onError` que registra solo los fallos del server (≥ 500): `createRouter(ctrls, { onError: onErrorRegistrando(errores) })`. */
 export function onErrorRegistrando(p: ServerPlugin, apporigin = "server"): (error: unknown, req: Request, info?: RouteInfo, ctx?: Partial<ServerCtx>) => void {

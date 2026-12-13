@@ -16,22 +16,24 @@
  */
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { reaccionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/index.ts";
-import { catalogoVisto, cambiar, irefsDe, opcionesDeVotantes, quitar, reaccionar, resumenReacciones, validarReaccion, votantes } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/fns/reacciones.ts";
-import { migraPkReacciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/fns/migracion.ts";
-import { avisarReaccion, contextoDeReacciones, contextoDeVerboReacciones, controladorDeReacciones, usuarioDeReacciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/fns/servidor.ts";
-import { MCP_REACCIONES, ZQuitarReaccion, ZReaccionar, ZReaccionesConfig } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
-import type { CatalogoVisto, OpcionesVotantes, PaginaVotantes, ReaccionarInput, ResumenReacciones, ResultadoReaccion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
+import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { reaccionesPlugin } from "./client.ts";
+import { catalogoVisto, cambiar, irefsDe, opcionesDeVotantes, quitar, reaccionar, resumenReacciones, validarReaccion, votantes } from "./fns/reacciones.ts";
+import { migraPkReacciones } from "./fns/migracion.ts";
+import { avisarReaccion, contextoDeReacciones, contextoDeVerboReacciones, controladorDeReacciones, usuarioDeReacciones } from "./fns/servidor.ts";
+import { RENOMBRES_REACCIONES } from "./schemas.ts";
+import { MCP_REACCIONES, ZQuitarReaccion, ZReaccionar, ZReaccionesConfig } from "./schemas.ts";
+import type { CatalogoVisto, OpcionesVotantes, PaginaVotantes, ReaccionarInput, ResumenReacciones, ResultadoReaccion } from "./schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/fns/migracion.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/fns/reacciones.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/fns/servidor.ts";
-export { crearReacciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/fns/servidor.ts";
+export * from "./client.ts";
+export * from "./fns/migracion.ts";
+export * from "./fns/reacciones.ts";
+export * from "./fns/servidor.ts";
+export { crearReacciones } from "./fns/servidor.ts";
 
 /** JSON del server de reacciones: `reaccionesPlugin` + handlers, MCP, verbos y seed. */
 export const reaccionesServer: ServerPluginDef = Obj.insert(reaccionesPlugin, {
+  renombres: RENOMBRES_REACCIONES,
   mcp: MCP_REACCIONES,
   cfg: ZReaccionesConfig,
   entities: {

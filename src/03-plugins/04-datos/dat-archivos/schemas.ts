@@ -7,8 +7,9 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
  */
 import { z } from "zod";
-import type { BaseCtx, ConMimeArchivo, ConNombre, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
+
+import type { AlmacenArchivos, BaseCtx, ConMimeArchivo, ConNombre, McpPluginDef, MetaDisco, ObjetoAlmacen, OpcionesDisco, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 
 /** Extensiones ejecutables que nunca se aceptan. */
 export const EXTENSIONES_BLOQUEADAS = ["exe", "msi", "msp", "bat", "cmd", "com", "scr", "pif", "cpl", "vbs", "vbe", "js", "jse", "wsf", "wsh", "ps1", "psm1", "jar", "app", "dmg", "pkg", "deb", "rpm", "apk", "sh", "lnk", "reg", "hta", "dll", "sys", "gadget", "msc"] as const;
@@ -50,6 +51,9 @@ export type Carpeta = SelloAuditoria & ConNombre & { icarpeta: string; ipadre: s
 export type Archivo = SelloAuditoria & ConNombre & ConMimeArchivo & { iarchivo: string; icarpeta: string | null; clave: string; bytes: number; ancho: number | null; alto: number | null; duracion: number | null; origin: string | null; idorigin: string | null };
 
 /** Archivo como lo ve un cliente: con su URL firmada. */
+/** El contrato del almacén de ficheros es del NÚCLEO: el plugin lo reexporta (su API pública no cambia). */
+export type { AlmacenArchivos, MetaDisco, ObjetoAlmacen, OpcionesDisco };
+
 export type ArchivoPublico = ConNombre & ConMimeArchivo & { iarchivo: string; bytes: number; ancho: number | null; alto: number | null; duracion: number | null; origin: string | null; idorigin: string | null; url: string; expira: string };
 
 /** Contenido de una carpeta (raíz si `carpeta` es null), lista para pintar un explorador. */
@@ -59,10 +63,8 @@ export type ArbolArchivos = { carpeta: Carpeta | null; carpetas: Carpeta[]; arch
 export type SubirOpciones = { nombre?: string; icarpeta?: string; origin?: string; idorigin?: string; ancho?: number; alto?: number; duracion?: number} & Record<string, string | number | undefined>;
 
 /** Objeto bajado del almacén. */
-export type ObjetoAlmacen = { cuerpo: BodyInit | null; mime?: string; bytes?: number };
 
 /** Contrato del almacén: lo implementa el consumidor con el servicio que use. */
-export type AlmacenArchivos = { subir(clave: string, bytes: Uint8Array, meta: ConNombre & ConMimeArchivo): Promise<void>; bajar(clave: string): Promise<ObjetoAlmacen | null>; borrar(clave: string): Promise<void> };
 
 /** Lo que se guarda desde el servidor con la op `guardar`. */
 export type DatosGuardar = { bytes: Uint8Array; nombre: string; mime: string; icarpeta?: string | null; origin?: string | null; idorigin?: string | null; ancho?: number | null; alto?: number | null; duracion?: number | null; prefijo?: string; extras?: Record<string, unknown>; apporigin?: string | null; pagina?: string | null; ip?: string | null; maxBytes?: number };
@@ -71,10 +73,8 @@ export type DatosGuardar = { bytes: Uint8Array; nombre: string; mime: string; ic
 export type PoliticaArchivos = { limiteBytes?(ctx: BaseCtx): Promise<number> | number; alSubir?(q: SubirQuery, ctx: BaseCtx): Promise<{ prefijo?: string; extras?: Record<string, unknown> } | void> | { prefijo?: string; extras?: Record<string, unknown> } | void; puedeVer?(a: Archivo, ctx: BaseCtx): Promise<boolean> | boolean };
 
 /** Metadatos que se guardan al lado del objeto en el almacen en disco. */
-export type MetaDisco = ConNombre & ConMimeArchivo & { expira: number; bytes: number };
 
 /** Opciones del almacen en disco: vida de los ficheros y reloj inyectable. */
-export type OpcionesDisco = { ttlSeg?: number; ahora?: (() => number) };
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_ARCHIVOS: McpPluginDef = {
@@ -88,3 +88,9 @@ export const MCP_ARCHIVOS: McpPluginDef = {
     arbolArchivos: "El contenido de una carpeta (o de la raiz), en arbol.",
   },
 };
+
+/** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
+export const RENOMBRES_ARCHIVOS: readonly RenombreTabla[] = [
+  { de: "archivos_carpetas", a: "dat_carpetas" },
+  { de: "archivos", a: "dat_archivos" },
+];

@@ -15,24 +15,29 @@
 import { HttpError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { permisosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
-import { MCP_PERMISOS, ZAccionInput, ZAsignarRoles, ZCrearRol, ZEditarRol, ZPermisosConfig, ZPonerMatriz } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
-import type { AccionFila, AccionInput, AsignarRolesInput, CrearRolInput, EditarRolInput, MatrizRol, MisPermisos, PonerMatrizInput, RolResumen, UsuarioRolFila } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
-import { normalizarAmbito, rolPrincipal } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns/index.ts";
-import { buscarRol, catalogo, cfg, decidir, empresaDe, matrizDe, permisosEfectivosDe, puerta, rolesDeUsuario, rolesUsuarioDe, rolesVisibles, usuarioDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns/consultas.ts";
-import { asignarRoles, borrarRol, crearAccion, crearRol, editarRol, ponerMatriz, ponerRoles, quitarRol, sembrar } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns/operaciones.ts";
+import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { permisosPlugin } from "./client.ts";
+import { RENOMBRES_PERMISOS } from "./schemas.ts";
+import { MIGRACION_ASIGNACIONES, MIGRACION_MATRIZ, MIGRACION_ROLES } from "./fns/migracion.ts";
+import { MCP_PERMISOS, ZAccionInput, ZAsignarRoles, ZCrearRol, ZEditarRol, ZPermisosConfig, ZPonerMatriz } from "./schemas.ts";
+import type { AccionFila, AccionInput, AsignarRolesInput, CrearRolInput, EditarRolInput, MatrizRol, MisPermisos, PonerMatrizInput, RolResumen, UsuarioRolFila } from "./schemas.ts";
+import { normalizarAmbito, rolPrincipal } from "./fns/index.ts";
+import { buscarRol, catalogo, cfg, decidir, empresaDe, matrizDe, permisosEfectivosDe, puerta, rolesDeUsuario, rolesUsuarioDe, rolesVisibles, usuarioDe } from "./fns/consultas.ts";
+import { asignarRoles, borrarRol, crearAccion, crearRol, editarRol, ponerMatriz, ponerRoles, quitarRol, sembrar } from "./fns/operaciones.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns/index.ts";
+export * from "./client.ts";
+export * from "./fns/index.ts";
 
 /** JSON del server de permisos: el transversal con handlers, verbos y semilla. */
 export const permisosServer: ServerPluginDef = Obj.insert(permisosPlugin, {
+  renombres: RENOMBRES_PERMISOS,
   mcp: MCP_PERMISOS,
   cfg: ZPermisosConfig,
   security: { permissions: puerta },
   entities: {
-    roles: { indexes: [{ columns: ["iempresa", "clave"], unique }] },
+    roles: { indexes: [{ columns: ["iempresa", "clave"], unique }], migraciones: MIGRACION_ROLES },
+    rolAccion: { migraciones: MIGRACION_MATRIZ },
+    usuariosRoles: { migraciones: MIGRACION_ASIGNACIONES },
   },
   irregularPaths: {
     mios: {

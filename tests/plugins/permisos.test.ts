@@ -17,8 +17,9 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { identityServer, permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
-import type { MisPermisos } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
+import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
+import type { MisPermisos } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
 import { call, identityCfg, login } from "@Jeff-Aporta/DER/tests/_util.ts";
 import { ACCIONES_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/tests/_semilla.ts";
 

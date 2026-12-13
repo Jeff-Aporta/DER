@@ -16,20 +16,20 @@ import { sql } from "kysely";
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { sanea } from "@Jeff-Aporta/DER/src/00-common/saneo.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { ArchivoPublico } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
-import { MEGA } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
-import { leerBinario } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/server.ts";
-import { selloAlta, selloCambio } from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
-import type { ProveedorLlm } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
-import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/servicios.ts";
-import { ctrl, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { avisaA, avisaSolicitud, bitacora, huellaDeError, tituloDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/contexto.ts";
-import { filtrosColaDe, resumenErroresDe, whereColaDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/consulta.ts";
-import { cambioApertura, cambioAsignacion, cambioAvance, cambioResolucion, conLinea } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/estado.ts";
-import { registraReporte } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/registro.ts";
-import { exigeFila } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/tabla.ts";
-import type { AdjuntoResultado, DatosReporte, DetalleError, ErrorReporte, ErroresConfig, EnlacesErrores, LineaAvance, ReporteCreado, ResumenErrores, SeguimientoError } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
-import { ASIGNADO_AGENTE, CABECERA_CONTENT_LENGTH, CABECERA_NOMBRE_ARCHIVO, CABECERA_TOKEN_REPORTE, COL_ASIGNADO_A, COL_ASIGNADO_TIPO, COL_ERROR, COL_ESTADO, COL_FASIGNADO, COL_FHMOD, COL_HTML, ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, HTTP_CONFLICTO, HTTP_NO_DISPONIBLE, HTTP_SIN_PERMISO, HTTP_TAMANO, KB, LIMITE_TOMA_LOTE, MARGEN_ADJUNTO_KB, MAX_FILAS_COLA, MS_MINUTO, PARAM_TODOS, PROPIETARIO_USUARIO, TIPO_MANUAL, TIPO_SISTEMA, ZAsignarInput, ZAvanceInput, ZReportarInput, ZTomarInput, ZTomarLoteInput } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import type { ArchivoPublico } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
+import { MEGA } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
+import { leerBinario } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
+import { selloAlta, selloCambio } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { ProveedorLlm } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { ctrl, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { avisaA, avisaSolicitud, bitacora, huellaDeError, tituloDe } from "./contexto.ts";
+import { filtrosColaDe, resumenErroresDe, whereColaDe } from "./consulta.ts";
+import { cambioApertura, cambioAsignacion, cambioAvance, cambioResolucion, conLinea } from "./estado.ts";
+import { registraReporte } from "./registro.ts";
+import { exigeFila } from "./tabla.ts";
+import type { AdjuntoResultado, DatosReporte, DetalleError, ErrorReporte, ErroresConfig, EnlacesErrores, LineaAvance, ReporteCreado, ResumenErrores, SeguimientoError } from "../schemas.ts";
+import { ASIGNADO_AGENTE, CABECERA_CONTENT_LENGTH, CABECERA_NOMBRE_ARCHIVO, CABECERA_TOKEN_REPORTE, COL_ASIGNADO_A, COL_ASIGNADO_TIPO, COL_ERROR, COL_ESTADO, COL_FASIGNADO, COL_FHMOD, COL_HTML, ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, HTTP_CONFLICTO, HTTP_NO_DISPONIBLE, HTTP_SIN_PERMISO, HTTP_TAMANO, KB, LIMITE_TOMA_LOTE, MARGEN_ADJUNTO_KB, MAX_FILAS_COLA, MS_MINUTO, PARAM_TODOS, PROPIETARIO_USUARIO, TIPO_MANUAL, TIPO_SISTEMA, ZAsignarInput, ZAvanceInput, ZReportarInput, ZTomarInput, ZTomarLoteInput } from "../schemas.ts";
 
 /** La configuración ya validada del plugin. */
 function cfgDe(p: ServerPlugin): ErroresConfig { return p.cfg as ErroresConfig; }

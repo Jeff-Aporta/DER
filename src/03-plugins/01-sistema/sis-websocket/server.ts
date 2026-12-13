@@ -15,4 +15,4 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-export { SalaWebSocket, adaptarWebSocket, crearSalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/fns.ts";
+export { SalaWebSocket, adaptarWebSocket, crearSalaWebSocket } from "./fns/index.ts";

@@ -10,8 +10,8 @@
  * Este fichero NO sabe nada de PC ni de VPS: sólo del request y de la ruta que falló.
  */
 import type { FalloMiddleware } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { ErroresConfig, FalloRegistrable, NomenclaturaErrores } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
-import { MAX_CAUSAS, MAX_MENSAJE, MAX_RUTA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import type { ErroresConfig, FalloRegistrable, NomenclaturaErrores } from "../schemas.ts";
+import { MAX_CAUSAS, MAX_MENSAJE, MAX_RUTA } from "../schemas.ts";
 
 /** La cadena de causas de un error: `Error: algo ← caused by: algo más`. */
 export function causaDe(error: unknown): string | null {

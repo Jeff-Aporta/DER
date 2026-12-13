@@ -9,10 +9,10 @@
  */
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ahora, ctrl, fila, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import type { AccionFila, AccionInput, AsignarRolesInput, CrearRolInput, EditarRolInput, MatrizRol, PonerMatrizInput, RolFila, RolResumen, RolSemilla, UsuarioRolFila } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
-import { aplicarMatrizSemilla, cambiosDeRol, datosDeRol, desconocidasDe, exigirEditable, irolPara, motivoDeAsignacion, normalizarAmbito, resumenDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns/index.ts";
-import { buscarRol, cfg, catalogo, clavesCatalogo, exigirAcciones, mapaDeRol, matrizDe, nivelActor, rolesUsuarioDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns/consultas.ts";
+import { ahora, ctrl, fila, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { AccionFila, AccionInput, AsignarRolesInput, CrearRolInput, EditarRolInput, MatrizRol, PonerMatrizInput, RolFila, RolResumen, RolSemilla, UsuarioRolFila } from "../schemas.ts";
+import { aplicarMatrizSemilla, cambiosDeRol, datosDeRol, desconocidasDe, exigirEditable, irolPara, motivoDeAsignacion, normalizarAmbito, resumenDe } from "./index.ts";
+import { buscarRol, cfg, catalogo, clavesCatalogo, exigirAcciones, mapaDeRol, matrizDe, nivelActor, rolesUsuarioDe } from "./consultas.ts";
 
 /** Inserta o cambia una fila por llave. */
 async function guardarFila(p: ServerPlugin, entidad: string, datos: Record<string, unknown>): Promise<void> {

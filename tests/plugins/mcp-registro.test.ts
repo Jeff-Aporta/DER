@@ -8,7 +8,7 @@ import type { AuthDecision, PermissionContext, SessionInfo } from "@Jeff-Aporta/
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/server.ts";
+import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
 
 /** API de prueba: el plugin MCP con su sesión y, si se dice, sin el permiso del registro. */
 async function montar(sinPermiso?: string) {

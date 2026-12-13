@@ -1,90 +1,77 @@
 /**
- * El CLIENTE del plugin MCP: las operaciones que hablan JSON-RPC con el servidor MCP (el apreton de manos, el catalogo
- * de herramientas, la llamada a una herramienta y la lectura de recursos).
+ * Plugin MCP (Model Context Protocol): el JSON TRANSVERSAL (lo que comparten el cliente y el servidor).
  *
- * - Es `client-safe`: no alcanza nada del servidor (ni `02-controllers/server`, ni `00-common/crypto`), asi que el
- *   `index.ts` del plugin (que es una entrada de cliente) puede re-exportarlo.
- * - La peticion es JSON-RPC 2.0 (`jsonrpc`, `id`, `method`, `params`) y lleva la version del protocolo en la cabecera
- *   `mcp-protocol-version` y en `_meta`.
- * - Si el servidor responde con `error`, se lanza el `HttpError` con su mensaje (el cliente de DER lo relanza tal cual).
+ * - El endpoint se monta en la RAÍZ del origen (fuera del `basePath` del API): por defecto `POST /mcp`, y la ruta se
+ *   personaliza con `cfg.ruta` (el servidor la aplica al arrancar).
+ * - Del lado del servidor, este JSON solo declara la ruta: las HERRAMIENTAS se generan solas de las rutas que el
+ *   API publica (el CRUD de cada entidad y sus procedimientos) y de las herramientas propias que declara el
+ *   consumidor en su configuracion.
+ * - Del lado del cliente, las acciones hablan JSON-RPC con el servidor MCP: listar herramientas, llamarlas, listar
+ *   recursos e inicializar la sesion (la logica, en `cliente.ts`).
+ *
+ * ```ts
+ * // servidor
+ * const mcp = createServer(mcpServer, { db, cfg: { ruta: "/mcp", claves: { "clave-del-bot": { nombre: "bot", rol: "admin" } } } });
+ * const router = createRouter(ctrls, { basePath: "/api", plugins: [auth, mcp] });
+ *
+ * // cliente (contra el ORIGEN, no contra el basePath del API)
+ * const mcp = createClient(mcpPlugin, { baseUrl: "https://api.miapp.com", headers: auth.headers });
+ * const lista = await mcp.herramientas();
+ * const r = await mcp.llamar("productos_listar", {});
+ * ```
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
-import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { ClientPlugin } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { McpHerramienta, McpPeticion, McpRecurso, McpRespuesta, McpResultado, McpServidor } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
-import { MCP_ACEPTE, MCP_CABECERA_METODO, MCP_CABECERA_NOMBRE, MCP_CABECERA_VERSION, MCP_CLAVE_ARGUMENTOS, MCP_CLAVE_CFG_RUTA, MCP_CLAVE_JSONRPC, MCP_CLAVE_META, MCP_CLAVE_NOMBRE, MCP_METODOS, MCP_META_VERSION, MCP_NOMBRE_SERVIDOR, MCP_RUTA, MCP_VERSION_JSONRPC, VERSION_MCP_CLIENTE, MCP_VERSION_SERVIDOR } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
+import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { herramientasMcp, inicializarMcp, llamarMcp, peticionMcp, recursosMcp } from "./fns/cliente.ts";
+import type { McpHerramienta, McpRecurso, McpResultado, McpServidor } from "./schemas.ts";
+import { MCP_RUTA } from "./schemas.ts";
 
-/** El contador de peticiones (el `id` del JSON-RPC). */
-let contador = 0;
+export * from "./schemas.ts";
 
-/** La ruta del endpoint MCP (la que pidio el consumidor o la de fabrica). */
-function rutaDe(cli: ClientPlugin): string { return String(cli.cfg?.[MCP_CLAVE_CFG_RUTA] ?? MCP_RUTA).replace(/^\/+/, ""); }
-
-/** El cuerpo JSON-RPC de la peticion (con su `id`, su metodo y sus parametros). */
-function cuerpoDe(metodo: string, params?: Record<string, unknown>): McpPeticion {
-  const id = ++contador;
-  return {
-    [MCP_CLAVE_JSONRPC]: MCP_VERSION_JSONRPC,
-    id,
-    method: metodo,
-    params: { ...(params ?? {}), [MCP_CLAVE_META]: { [MCP_META_VERSION]: VERSION_MCP_CLIENTE } },
-  };
-}
-
-/** Las cabeceras de la peticion (la version, el metodo y, si la hay, el nombre de la herramienta). */
-function cabecerasDe(metodo: string, params?: Record<string, unknown>): Record<string, string> {
-  const headers: Record<string, string> = {
-    accept: MCP_ACEPTE,
-    [MCP_CABECERA_VERSION]: VERSION_MCP_CLIENTE,
-    [MCP_CABECERA_METODO]: metodo,
-  };
-  const nombre = params?.[MCP_CLAVE_NOMBRE];
-  if (typeof nombre === "string") headers[MCP_CABECERA_NOMBRE] = nombre;
-  return headers;
-}
-
-/**
- * Envia una peticion JSON-RPC al servidor MCP y devuelve su `result` (si hay error, lo lanza). Con `plugin`, habla con
- * `/mcp/<plugin>` (solo el catalogo de ese plugin).
- */
-export async function peticionMcp(cli: ClientPlugin, metodo: string, params?: Record<string, unknown>, plugin?: string): Promise<unknown> {
-  const base = rutaDe(cli);
-  const ruta = plugin ? `${base}/${plugin}` : base;
-  const cuerpo = cuerpoDe(metodo, params);
-  const headers = cabecerasDe(metodo, params);
-  const res = await cli.request("POST", ruta, cuerpo, { headers });
-  const datos = (await res.json()) as McpRespuesta;
-  if (datos?.error) throw new HttpError(400, datos.error.message);
-  return datos?.result;
-}
-
-/** `initialize`: lo que el servidor MCP dice de si mismo (version, capacidades y como usarlo). */
-export async function inicializarMcp(cli: ClientPlugin, plugin?: string): Promise<McpServidor> {
-  const r = await peticionMcp(cli, MCP_METODOS.initialize, {
-    protocolVersion: VERSION_MCP_CLIENTE,
-    capabilities: {},
-    clientInfo: { name: MCP_NOMBRE_SERVIDOR, version: MCP_VERSION_SERVIDOR },
-  }, plugin);
-  return r as McpServidor;
-}
-
-/** `tools/list`: las herramientas que publica el servidor (todas, o solo las de `plugin`). */
-export async function herramientasMcp(cli: ClientPlugin, plugin?: string): Promise<McpHerramienta[]> {
-  const r = await peticionMcp(cli, MCP_METODOS.toolsList, {}, plugin) as { tools?: McpHerramienta[] };
-  return r?.tools ?? [];
-}
-
-/** `tools/call`: llama una herramienta del servidor y devuelve su resultado. */
-export async function llamarMcp(cli: ClientPlugin, nombre: string, argumentos?: Record<string, unknown>, plugin?: string): Promise<McpResultado> {
-  const r = await peticionMcp(cli, MCP_METODOS.toolsCall, { [MCP_CLAVE_NOMBRE]: nombre, [MCP_CLAVE_ARGUMENTOS]: argumentos ?? {} }, plugin);
-  return r as McpResultado;
-}
-
-/** `resources/list`: los recursos que se pueden leer del servidor (todos, o solo los de `plugin`). */
-export async function recursosMcp(cli: ClientPlugin, plugin?: string): Promise<McpRecurso[]> {
-  const r = await peticionMcp(cli, MCP_METODOS.resourcesList, {}, plugin) as { resources?: McpRecurso[] };
-  return r?.resources ?? [];
-}
+/** JSON transversal del MCP: la ruta del endpoint en la raiz del origen y las operaciones del cliente. */
+export const mcpPlugin: PluginDef = {
+  name: "mcp",
+  singular: "mcp",
+  plural: "mcp",
+  rootPaths: {
+    mcp: {
+      method: "POST",
+      path: MCP_RUTA,
+      security: "public",
+      returns: "json",
+      action: {
+        /** Envia una peticion JSON-RPC al servidor MCP y devuelve su `result` (si hay error, lo lanza). Con `plugin`, habla con `/mcp/<plugin>` (solo el catalogo de ese plugin). */
+        fn: async function peticion(this: ClientPlugin, metodo: string, params?: Record<string, unknown>, plugin?: string): Promise<unknown> {
+          const r = await peticionMcp(this, metodo, params, plugin);
+          return r;
+        },
+        nombre: "peticion",
+      },
+      variant: {
+        /** `initialize`: lo que el servidor MCP dice de si mismo (version, capacidades y como usarlo). */
+        async inicializar(this: ClientPlugin, plugin?: string): Promise<McpServidor> {
+          const r = await inicializarMcp(this, plugin);
+          return r;
+        },
+        /** `tools/list`: las herramientas que publica el servidor (todas, o solo las de `plugin`). */
+        async herramientas(this: ClientPlugin, plugin?: string): Promise<McpHerramienta[]> {
+          const r = await herramientasMcp(this, plugin);
+          return r;
+        },
+        /** `tools/call`: llama una herramienta del servidor y devuelve su resultado. */
+        async llamar(this: ClientPlugin, nombre: string, argumentos?: Record<string, unknown>, plugin?: string): Promise<McpResultado> {
+          const r = await llamarMcp(this, nombre, argumentos, plugin);
+          return r;
+        },
+        /** `resources/list`: los recursos que se pueden leer del servidor (todos, o solo los de `plugin`). */
+        async recursos(this: ClientPlugin, plugin?: string): Promise<McpRecurso[]> {
+          const r = await recursosMcp(this, plugin);
+          return r;
+        },
+      },
+    },
+  },
+};

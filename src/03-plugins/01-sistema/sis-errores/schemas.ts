@@ -14,9 +14,10 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import { z } from "zod";
-import type { BaseCtx, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { ArchivoPublico } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
-import type { SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
+
+import type { BaseCtx, McpPluginDef, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { ArchivoPublico } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/client.ts";
+import type { SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 
 /** Un minuto en milisegundos (los límites del plugin van en minutos). */
 export const MS_MINUTO = 60_000;
@@ -324,3 +325,9 @@ export const MCP_ERRORES: McpPluginDef = {
     llaveReportes: "La llave publica del dia que exigen los reportes anonimos (rota a medianoche UTC).",
   },
 };
+
+/** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
+export const RENOMBRES_ERRORES: readonly RenombreTabla[] = [
+  { de: "errores", a: "ops_errores" },
+  { de: "ops_errores", a: "sis_errores" },
+];

@@ -25,8 +25,8 @@ import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns
 import { routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import { controllerRouteSpecs, controllerSecurity, routeId, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import type { ExtraRouteInput, ServerPath } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { McpAnotaciones, McpCatalogo, McpConfig, McpCtx, McpEjecutor, McpEsquema, McpFallo, McpHerramientaInterna, McpModo, McpPeticion, McpPrompt, McpRecurso, McpRespuesta, McpSeguridad, McpServidor } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
-import { MCP_ACCION_BORRAR, MCP_ACCION_CONSULTAR, MCP_ACCION_CREAR, MCP_ACCION_EDITAR, MCP_ACCION_LISTAR, MCP_ACCION_VER, ACCIONES, MCP_CABECERA_METODO, MCP_CABECERA_NOMBRE, MCP_CABECERA_VERSION, MCP_CLAVE_JSONRPC, MCP_CLAVE_META, MCP_CLAVE_NOMBRE, MCP_CLAVE_URI, CODIGO_AUTOR, CODIGO_PARAMS, CODIGO_REQUEST, MCP_META_VERSION, MCP_MIME_JSON, MCP_MODOS_ESQUEMA, MCP_MODO_PLUGINS, MCP_NOMBRE_SERVIDOR, MCP_PREFIJO_ACCION, MCP_PREFIJO_URI, MCP_SERVICIO_HERRAMIENTAS, MCP_VERSION_JSONRPC, VERSION_MCP, MCP_VERSION_SERVIDOR } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
+import type { McpAnotaciones, McpCatalogo, McpConfig, McpCtx, McpEjecutor, McpEsquema, McpFallo, McpHerramientaInterna, McpModo, McpPeticion, McpPrompt, McpRecurso, McpRespuesta, McpSeguridad, McpServidor } from "../schemas.ts";
+import { MCP_ACCION_BORRAR, MCP_ACCION_CONSULTAR, MCP_ACCION_CREAR, MCP_ACCION_EDITAR, MCP_ACCION_LISTAR, MCP_ACCION_VER, ACCIONES, MCP_CABECERA_METODO, MCP_CABECERA_NOMBRE, MCP_CABECERA_VERSION, MCP_CLAVE_JSONRPC, MCP_CLAVE_META, MCP_CLAVE_NOMBRE, MCP_CLAVE_URI, CODIGO_AUTOR, CODIGO_PARAMS, CODIGO_REQUEST, MCP_META_VERSION, MCP_MIME_JSON, MCP_MODOS_ESQUEMA, MCP_MODO_PLUGINS, MCP_NOMBRE_SERVIDOR, MCP_PREFIJO_ACCION, MCP_PREFIJO_URI, MCP_SERVICIO_HERRAMIENTAS, MCP_VERSION_JSONRPC, VERSION_MCP, MCP_VERSION_SERVIDOR } from "../schemas.ts";
 import { z } from "zod";
 
 /** Un fallo del protocolo MCP (con su codigo HTTP y su codigo JSON-RPC). */

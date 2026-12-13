@@ -10,7 +10,8 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md
  */
 import { z } from "zod";
-import type { ConNombre, FilaCreada, McpPluginDef, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+
+import type { ConNombre, FilaCreada, McpPluginDef, SessionInfo, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** La cabecera que lleva el ambito de la app (por defecto `x-app`). */
 export const CABECERA_APP = "x-app";
@@ -129,3 +130,8 @@ export const MCP_APPS: McpPluginDef = {
     cambiarApp: "Cambia lo editable de una app (la `iapp` no cambia).",
   },
 };
+
+/** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
+export const RENOMBRES_APPS: readonly RenombreTabla[] = [
+  { de: "apps_apps", a: "sis_apps" },
+];

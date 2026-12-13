@@ -15,11 +15,57 @@ import { sql } from "kysely";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { aplicarRenombres, MIGRACIONES_DATOS, RENOMBRES_TABLA, existeTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
-import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/server.ts";
-import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/server.ts";
+import { aplicarRenombres, existeTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
+import { RENOMBRES_IDENTITY } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
+import { RENOMBRES_PERMISOS } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
+import { RENOMBRES_APPS } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
+import { RENOMBRES_ERRORES } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
+import { RENOMBRES_VOZ } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/index.ts";
+import { RENOMBRES_TKS } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
+import { RENOMBRES_PENALIZACIONES } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
+import { RENOMBRES_PAGOS } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts";
+import { RENOMBRES_MENSAJES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/index.ts";
+import { RENOMBRES_REACCIONES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/index.ts";
+import { RENOMBRES_CALIFICACIONES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/index.ts";
+import { RENOMBRES_NOTIFICACIONES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/index.ts";
+import { RENOMBRES_ATENCION } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
+import { RENOMBRES_ARCHIVOS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
+import { RENOMBRES_EMBEDDINGS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
+import { MIGRACION_ROLES, MIGRACION_MATRIZ, MIGRACION_ASIGNACIONES } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
+import { MIGRACION_TKS, MIGRACION_TIPOS, MIGRACION_EVENTOS } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
+import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
+import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 import { rutaPlugin } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
+
+/** Los renombres que declara cada plugin (el núcleo no los conoce: los lee de su `def`). */
+const RENOMBRES_TABLA: readonly { de: string; a: string }[] = [
+  ...RENOMBRES_IDENTITY,
+  ...RENOMBRES_PERMISOS,
+  ...RENOMBRES_APPS,
+  ...RENOMBRES_ERRORES,
+  ...RENOMBRES_VOZ,
+  ...RENOMBRES_TKS,
+  ...RENOMBRES_PENALIZACIONES,
+  ...RENOMBRES_PAGOS,
+  ...RENOMBRES_MENSAJES,
+  ...RENOMBRES_REACCIONES,
+  ...RENOMBRES_CALIFICACIONES,
+  ...RENOMBRES_NOTIFICACIONES,
+  ...RENOMBRES_ATENCION,
+  ...RENOMBRES_ARCHIVOS,
+  ...RENOMBRES_EMBEDDINGS,
+];
+
+/** Las migraciones de datos que declara cada plugin (las de sus entidades). */
+const MIGRACIONES_DATOS: readonly { de: string; a: string }[] = [
+  ...MIGRACION_ROLES,
+  ...MIGRACION_MATRIZ,
+  ...MIGRACION_ASIGNACIONES,
+  ...MIGRACION_TKS,
+  ...MIGRACION_TIPOS,
+  ...MIGRACION_EVENTOS,
+];
 
 /** Los prefijos de dominio y el plugin al que pertenece cada uno. */
 const DOMINIOS: Record<string, string> = {
@@ -77,7 +123,7 @@ Deno.test("migración: el renombre de tablas es idempotente y no pisa la tabla n
     await sql`create table identity_usuarios (iusuario text primary key, nombre text)`.execute(db.kysely);
     await sql`insert into identity_usuarios (iusuario, nombre) values ('ana', 'Ana')`.execute(db.kysely);
     // 1) renombra
-    const hechas = await aplicarRenombres(db.kysely);
+    const hechas = await aplicarRenombres(db.kysely, RENOMBRES_TABLA);
     assert(hechas.includes("identity_usuarios -> id_usuarios"), "renombra la tabla vieja");
     assert(await existeTabla(db.kysely, "id_usuarios"));
     assert(!(await existeTabla(db.kysely, "identity_usuarios")));
@@ -85,12 +131,12 @@ Deno.test("migración: el renombre de tablas es idempotente y no pisa la tabla n
     assertEquals(rows.length, 1, "los datos siguen ahí");
     assertEquals(rows[0]?.nombre, "Ana");
     // 2) otra vez: no hace nada (idempotente)
-    const repetido = await aplicarRenombres(db.kysely);
+    const repetido = await aplicarRenombres(db.kysely, RENOMBRES_TABLA);
     assertEquals(repetido, [], "la segunda vez no hay nada que renombrar");
     // 3) si la nueva ya existe, la vieja NO se toca
     await sql`create table identity_sesiones (jti text primary key)`.execute(db.kysely);
     await sql`create table id_sesiones (jti text primary key)`.execute(db.kysely);
-    const ninguna = await aplicarRenombres(db.kysely);
+    const ninguna = await aplicarRenombres(db.kysely, RENOMBRES_TABLA);
     assert(!(ninguna.includes("identity_sesiones -> id_sesiones")), "no pisa una tabla que ya existe");
     assert(await existeTabla(db.kysely, "identity_sesiones"));
   } finally {
@@ -113,9 +159,6 @@ Deno.test("migración: el mapa de renombres cubre las tablas viejas de todos los
     "mensajes_mensajes",
     "notificaciones_avisos",
     "atencion_mensajes",
-    "der_canal_mensajes",
-    "com_canal_mensajes",
-    "com_canal_vps_mensajes",
     "archivos",
     "embeddings_cache",
     "voz_app",

@@ -21,16 +21,18 @@
  */
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { appsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
-import { cambiarApp, cambiarAppCuerpo, crearApp, exigirApp, iappDe, listarApps, purgarApp } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/contexto.ts";
-import { filtrosDeQuery, publicaDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/logica.ts";
-import type { App, AppPublica, VerbosApps } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
-import { MCP_APPS, PERMISO_ADMINISTRAR, ZAppsConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { appsPlugin } from "./client.ts";
+import { cambiarApp, cambiarAppCuerpo, crearApp, exigirApp, iappDe, listarApps, purgarApp } from "./fns/contexto.ts";
+import { filtrosDeQuery, publicaDe } from "./fns/logica.ts";
+import { RENOMBRES_APPS } from "./schemas.ts";
+import type { App, AppPublica, VerbosApps } from "./schemas.ts";
+import { MCP_APPS, PERMISO_ADMINISTRAR, ZAppsConfig } from "./schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
+export * from "./client.ts";
 
 /** JSON del server de apps: appsPlugin + handlers + verbos + seed. */
 export const appsServer: ServerPluginDef = Obj.insert(appsPlugin, {
+  renombres: RENOMBRES_APPS,
   mcp: MCP_APPS,
   acciones: [{ clave: PERMISO_ADMINISTRAR, grupo: appsPlugin.name, descripcion: "Administrar las apps (crear, cambiar)" }],
   cfg: ZAppsConfig,
@@ -82,4 +84,4 @@ export const appsServer: ServerPluginDef = Obj.insert(appsPlugin, {
   },
 }) as ServerPluginDef;
 
-export { crearApps } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/fns/servidor.ts";
+export { crearApps } from "./fns/servidor.ts";

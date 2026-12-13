@@ -10,8 +10,8 @@ import { assert, assertEquals } from "@std/assert";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
-import type { EventoTk, FlujoFila, Tk, VencidoTk } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
+import type { EventoTk, FlujoFila, Tk, VencidoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Sesión sin JWT: la cabecera `x-usuario` dice quién es. */

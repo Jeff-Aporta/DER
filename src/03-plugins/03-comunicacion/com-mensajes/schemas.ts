@@ -13,9 +13,10 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md
  */
 import { z } from "zod";
-import type { ConNombre, McpPluginDef, RefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+
+import type { ConNombre, McpPluginDef, RefDespacio, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ZRefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { ContenidoMensaje } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
+import type { ContenidoMensaje } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 
 /** Fila de un mensaje. */
 export type Mensaje = RefDespacio & { imensaje: string; jcontenido: ContenidoMensaje | null; indexcita: string | null; bactivo: boolean; iusuario: string | null; qtotalrespuestas: number | null };
@@ -86,3 +87,9 @@ export const MCP_MENSAJES: McpPluginDef = {
     registrarAdjunto: "Registra la ficha de un adjunto ya subido al almacen (devuelve su id).",
   },
 };
+
+/** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
+export const RENOMBRES_MENSAJES: readonly RenombreTabla[] = [
+  { de: "mensajes_mensajes", a: "com_mensajes" },
+  { de: "mensajes_adjuntos", a: "com_adjuntos" },
+];

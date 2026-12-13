@@ -8,7 +8,7 @@
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  */
-import type { AccionSemilla, RolSemilla } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
+import type { AccionSemilla, RolSemilla } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
 
 /**
  * CATALOGO DE ACCIONES: la lista completa de lo que el sistema sabe hacer. Cada accion es una capacidad

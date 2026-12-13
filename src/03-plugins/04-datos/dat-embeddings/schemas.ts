@@ -5,8 +5,9 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
 import { z } from "zod";
+
 import { exposed, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
-import type { McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { McpPluginDef, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** La puerta de las entidades de embeddings: se publican, pero sólo de lectura (el CRUD no las escribe). */
 export const BASE_SOLO_LECTURA = { exposed, administrable: false, security } as const;
@@ -256,3 +257,12 @@ export const MCP_EMBEDDINGS: McpPluginDef = {
     similares: "Los N usuarios mas parecidos por coseno, con sus preferencias.",
   },
 };
+
+/** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
+export const RENOMBRES_EMBEDDINGS: readonly RenombreTabla[] = [
+  { de: "embeddings_cache", a: "dat_embeddings_cache" },
+  { de: "embeddings_proyecciones", a: "dat_embeddings_proyecciones" },
+  { de: "embeddings_contadores", a: "dat_embeddings_contadores" },
+  { de: "embeddings_cursores", a: "dat_embeddings_cursores" },
+  { de: "embeddings_usuarios", a: "dat_embeddings_usuarios" },
+];

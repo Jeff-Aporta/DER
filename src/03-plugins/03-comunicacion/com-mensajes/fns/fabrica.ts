@@ -8,8 +8,8 @@
  */
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ServerPlugin, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { mensajesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/server.ts";
-import type { VerbosMensajes } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
+import { mensajesServer } from "../server.ts";
+import type { VerbosMensajes } from "../schemas.ts";
 
 /** `createServer(mensajesServer, runtime)` con los verbos tipados: publicar, raices, respuestas (por niveles), mensaje, retirar. */
 export function crearMensajes(runtime: ServerPluginRuntime): ServerPlugin & VerbosMensajes { return createServer(mensajesServer, runtime) as ServerPlugin & VerbosMensajes; }

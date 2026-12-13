@@ -17,8 +17,8 @@
 import type { z } from "zod";
 import { NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import type { BusquedaRag, ControladorRag, DocumentoRag, IndexadoRag, ResultadoRag, ServicioEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
-import { RE_ID_RAG, ZBuscarRag, ZIndexarRag, ZListarRag } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
+import type { BusquedaRag, ControladorRag, DocumentoRag, IndexadoRag, ResultadoRag, ServicioEmbeddings } from "../schemas.ts";
+import { RE_ID_RAG, ZBuscarRag, ZIndexarRag, ZListarRag } from "../schemas.ts";
 
 /**
  * El prefijo de familia de un tipo (`usr.preferencia` → `usr`); null si el tipo no trae familia.

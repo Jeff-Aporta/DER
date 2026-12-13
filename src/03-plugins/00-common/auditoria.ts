@@ -13,7 +13,7 @@
  */
 import { nonNullable } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { BaseCtx, ColumnDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { DatosSello, Propietario, SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
+import type { DatosSello, Propietario, SelloAuditoria } from "./schemas.ts";
 
 /** Columnas de auditoría: se esparcen en el `schema.columns` de cada entidad con dueño. */
 export const COLUMNAS_AUDITORIA: Record<string, ColumnDef> = {

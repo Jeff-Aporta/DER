@@ -22,8 +22,8 @@
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { ACTORES_MAX, CANALES_AVISO, ORIGENES_AVISO, PRIORIDADES_AVISO, EVENTO_AVISO, LIMITE_BANDEJA_POR_DEFECTO, LIMITE_LISTAS_MAXIMO, TIPO_AVISO_POR_DEFECTO, TODOS } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
-import type { ActorAviso, Aviso, Bandeja, Bajas, Borradas, ContextoNotificaciones, CrearAvisoInput, DigestAvisos, DigestGrupo, EstadoAvisoInput, EstadoUsuario, FiltroAvisos, LeerInput, Marcadas, Notificacion, NotificarInput, OrigenAviso, PaginaAvisos, PeriodoDigest, PreferenciaAviso, PreferenciaInput, PreferenciasAviso, PrioridadAviso, ResumenAvisos, SilencioAviso, SilencioInput, SuscribirInput, SuscripcionPush } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/schemas.ts";
+import { ACTORES_MAX, CANALES_AVISO, ORIGENES_AVISO, PRIORIDADES_AVISO, EVENTO_AVISO, LIMITE_BANDEJA_POR_DEFECTO, LIMITE_LISTAS_MAXIMO, TIPO_AVISO_POR_DEFECTO, TODOS } from "../schemas.ts";
+import type { ActorAviso, Aviso, Bandeja, Bajas, Borradas, ContextoNotificaciones, CrearAvisoInput, DigestAvisos, DigestGrupo, EstadoAvisoInput, EstadoUsuario, FiltroAvisos, LeerInput, Marcadas, Notificacion, NotificarInput, OrigenAviso, PaginaAvisos, PeriodoDigest, PreferenciaAviso, PreferenciaInput, PreferenciasAviso, PrioridadAviso, ResumenAvisos, SilencioAviso, SilencioInput, SuscribirInput, SuscripcionPush } from "../schemas.ts";
 
 /* ── Utilidades puras del plugin ───────────────────────────────────────────────────────── */
 

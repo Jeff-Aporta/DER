@@ -14,7 +14,7 @@ import type { ServerControllerConfig, ServerPlugin } from "@Jeff-Aporta/DER/src/
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { ENTITY_KEYS, pluginEntity } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import type { PluginEntity } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { EmbeddingsConfig } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
+import type { EmbeddingsConfig } from "../schemas.ts";
 
 /** Claves del plugin que viven en la base de embeddings; `usuarios` se queda en la base principal. */
 const CLAVES_EMBEDDINGS: readonly string[] = ["cache", "proyecciones", "contadores", "cursores"];

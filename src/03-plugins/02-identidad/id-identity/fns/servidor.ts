@@ -7,12 +7,12 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/identity.md
  */
-import { b64urlDecode, generateEs256KeyPair, hashPassword, importEs256PrivateKey, importEs256PublicKey, randomId, signJwt, signJwtEs256, verifyJwt, verifyJwtEs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
+import { b64urlDecode, generateEs256KeyPair, hashPassword, importEs256PrivateKey, importEs256PublicKey, randomId, signJwt, signJwtEs256, verifyJwt, verifyJwtEs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { DeviceInfo, FilaIntento, IdentityConfig, IdentityState, JwtClaims } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
-import { ALG_ES256, RESULTADO_OK, TTL_JWKS_MS } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
-import { esDispositivoNuevo, esViajeImposible, fallosDe, marcaDeTiempo, restanteDeBloqueo } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/fns/index.ts";
+import type { DeviceInfo, FilaIntento, IdentityConfig, IdentityState, JwtClaims } from "../schemas.ts";
+import { ALG_ES256, RESULTADO_OK, TTL_JWKS_MS } from "../schemas.ts";
+import { esDispositivoNuevo, esViajeImposible, fallosDe, marcaDeTiempo, restanteDeBloqueo } from "./index.ts";
 
 /** Estado derivado de la configuración (lo arma `setup`). */
 export function state(p: ServerPlugin): IdentityState { return p.state as IdentityState; }

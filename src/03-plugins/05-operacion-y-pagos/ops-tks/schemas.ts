@@ -24,9 +24,10 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
 import { z } from "zod";
-import type { FilaAutor, FilaEmpresa, FilaEvento, FilaFechas, FilaId, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { Asignados, Pendientes } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
-import { ZAsignados, ZPendiente } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
+
+import type { FilaAutor, FilaEmpresa, FilaEvento, FilaFechas, FilaId, McpPluginDef, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { Asignados, Pendientes } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
+import { ZAsignados, ZPendiente } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 
 /** Columnas del tablero por defecto (los estados los configura el consumidor: no son datos, son la vista). */
 export const ESTADOS_TK = ["POR_HACER", "ASIGNADO", "EN_PROCESO", "EN_ESPERA", "LISTO", "ENTREGADO", "FINALIZADO", "CANCELADO", "EN_REVISION"] as const;
@@ -273,3 +274,20 @@ export const ZContextoClasificacion = z.strictObject({ codigoHttp: z.number().in
 
 /** Zod de la clasificacion de un reporte. */
 export const ZClasificar = z.strictObject({ texto: z.string().trim().min(1).max(20000), ichat: z.string().max(40).nullish(), tipo: z.string().max(40).nullish(), titulo: z.string().max(200).nullish(), contexto: ZContextoClasificacion.optional(), crear: z.boolean().optional() });
+
+/** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
+export const RENOMBRES_TKS: readonly RenombreTabla[] = [
+  { de: "reportes_reportes", a: "ops_reportes" },
+];
+
+/** Los estados del tiquete viejo (minusculas) al estado del tablero (MAYUSCULAS). */
+export const ESTADOS_TK_VIEJOS: Record<string, string> = {
+  nuevo: "POR_HACER",
+  asignado: "ASIGNADO",
+  en_proceso: "EN_PROCESO",
+  esperando: "EN_ESPERA",
+  listo: "LISTO",
+  entregado: "ENTREGADO",
+  cerrado: "FINALIZADO",
+  cancelado: "CANCELADO",
+};

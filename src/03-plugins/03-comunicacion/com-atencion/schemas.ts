@@ -9,7 +9,8 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/atencion.md
  */
 import { z } from "zod";
-import type { FilaAutor, FilaCreada, FilaEmpresa, FilaId, McpPluginDef, QuerySpecShape } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+
+import type { FilaAutor, FilaCreada, FilaEmpresa, FilaId, McpPluginDef, QuerySpecShape, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Canales soportados. */
 export const CANALES_ATENCION = ["whatsapp", "telegram"] as const;
@@ -239,3 +240,14 @@ export const MCP_ATENCION: McpPluginDef = {
     calificar: "Califica (o recalifica) una conversacion.",
   },
 };
+
+/** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
+export const RENOMBRES_ATENCION: readonly RenombreTabla[] = [
+  { de: "atencion_canales", a: "com_atencion_canales" },
+  { de: "atencion_clientes", a: "com_atencion_clientes" },
+  { de: "atencion_chats", a: "com_atencion_chats" },
+  { de: "atencion_mensajes", a: "com_atencion_mensajes" },
+  { de: "atencion_borradores", a: "com_atencion_borradores" },
+  { de: "atencion_entrenamientos", a: "com_atencion_entrenamientos" },
+  { de: "atencion_calificaciones", a: "com_atencion_calificaciones" },
+];

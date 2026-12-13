@@ -8,8 +8,8 @@
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ZNombreRol, ZRolesConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
-import type { RolesConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
+import { ZNombreRol, ZRolesConfig } from "../schemas.ts";
+import type { RolesConfig } from "../schemas.ts";
 
 /** La configuración validada del plugin. */
 export function configDe(p: ServerPlugin): RolesConfig { return ZRolesConfig.parse(p.cfg ?? {}); }

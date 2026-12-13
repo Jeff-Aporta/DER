@@ -1,8 +1,8 @@
 /**
  * Guardián de la NOMENCLATURA de los plugins: el `name`, el `singular`, el `plural` y la `table` de un plugin (y de cada
- * una de sus entidades) se DEFINEN dentro de su propio JSON (el `index.ts` del plugin), como LITERALES.
+ * una de sus entidades) se DEFINEN dentro de su propio JSON (el `client.ts` del plugin), como LITERALES.
  *
- * - Ningún `index.ts` de plugin usa un identificador importado para el nombre, el singular, el plural o la tabla.
+ * - Ningún `client.ts` de plugin usa un identificador importado para el nombre, el singular, el plural o la tabla.
  * - Ningún otro archivo de `src/` define una CONSTANTE con el nombre, el singular, el plural o la tabla de un plugin:
  *   quien los necesita los lee DEL DEF (`def.name`, `def.entities.<clave>.table`, `def.plural`, …).
  *
@@ -19,7 +19,7 @@ const PLUGINS = descubrirPlugins(RAIZ);
 /** Los identificadores que delatan una constante de nomenclatura (`NOMBRE_APPS`, `TABLA_VOZ_APP`, …). */
 const PATRON_NOMBRE = /^(NOMBRE|SINGULAR|PLURAL|TABLA|ESPACIO|ENTIDAD|AMBITO)_/;
 
-/** El bloque del `PluginDef` de un `index.ts` (del `export const …: PluginDef = {` al `};` que lo cierra). */
+/** El bloque del `PluginDef` de un `client.ts` (del `export const …: PluginDef = {` al `};` que lo cierra). */
 function bloqueDef(texto: string): string {
   const inicio = /export\s+const\s+[A-Za-z_$][\w$]*\s*:\s*PluginDef\s*=\s*\{/.exec(texto);
   if (!inicio) return "";
@@ -41,7 +41,7 @@ Deno.test("nomenclatura: el def de cada plugin declara su nombre, su singular, s
   assert(PLUGINS.length > 0, "no se encontró ningún plugin en src/03-plugins");
   let conDef = 0;
   for (const p of PLUGINS) {
-    const bloque = bloqueDef(leer(join(p.dir, "index.ts")));
+    const bloque = bloqueDef(leer(join(p.dir, "client.ts")));
     if (bloque === "") continue;
     conDef++;
     for (const m of bloque.matchAll(/^\s*(name|singular|plural|table):\s*([^\n]+)$/gm)) {
@@ -55,7 +55,7 @@ Deno.test("nomenclatura: el def de cada plugin declara su nombre, su singular, s
 Deno.test("nomenclatura: ninguna constante de src/ define el nombre, el singular, el plural o la tabla de un plugin", () => {
   const valores = new Set<string>();
   for (const p of PLUGINS) {
-    for (const v of literalesDe(bloqueDef(leer(join(p.dir, "index.ts"))))) valores.add(v);
+    for (const v of literalesDe(bloqueDef(leer(join(p.dir, "client.ts"))))) valores.add(v);
   }
   assert(valores.size > 0, "no se encontró ninguna nomenclatura declarada en los defs");
   const fichas: string[] = [];

@@ -20,27 +20,29 @@
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
-import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { alimentarEntidad, buscarConPrioridad, cfgDe, embeberConCache, estadisticas as estadisticasDe, indexarDocumentos, olvidarDocumentos, proyeccionesVigentes } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/cache.ts";
-import { montarDbEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/conexion.ts";
-import { exigirReglasValidas, explicarReglas, purgaEfectiva, purgar as purgarDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/purga.ts";
-import { actualizarPerfil, similaresDeUsuario } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/usuarios.ts";
-import { embeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
-import type { ActualizarPerfilInput, AlimentarResultado, BusquedaResultado, EmbeberResultado, Estadisticas, ExplicacionReglas, InformePurga, ItemEmbeber, PerfilResultado, SimilaresResultado, SimilaresUsuariosInput } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
-import { ZActualizarPerfilInput, ZAlimentarInput, ZBuscarInput, ZEmbeberInput, ZEmbeddingsConfig, ZSimilaresUsuariosInput, MCP_EMBEDDINGS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
+import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { alimentarEntidad, buscarConPrioridad, cfgDe, embeberConCache, estadisticas as estadisticasDe, indexarDocumentos, olvidarDocumentos, proyeccionesVigentes } from "./fns/cache.ts";
+import { montarDbEmbeddings } from "./fns/conexion.ts";
+import { exigirReglasValidas, explicarReglas, purgaEfectiva, purgar as purgarDe } from "./fns/purga.ts";
+import { actualizarPerfil, similaresDeUsuario } from "./fns/usuarios.ts";
+import { embeddings } from "./client.ts";
+import { RENOMBRES_EMBEDDINGS } from "./schemas.ts";
+import type { ActualizarPerfilInput, AlimentarResultado, BusquedaResultado, EmbeberResultado, Estadisticas, ExplicacionReglas, InformePurga, ItemEmbeber, PerfilResultado, SimilaresResultado, SimilaresUsuariosInput } from "./schemas.ts";
+import { ZActualizarPerfilInput, ZAlimentarInput, ZBuscarInput, ZEmbeberInput, ZEmbeddingsConfig, ZSimilaresUsuariosInput, MCP_EMBEDDINGS } from "./schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/cache.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/conexion.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/cruce.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/proveedores.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/purga.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/rules.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/usuarios.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/vectores.ts";
+export * from "./client.ts";
+export * from "./fns/cache.ts";
+export * from "./fns/conexion.ts";
+export * from "./fns/cruce.ts";
+export * from "./fns/proveedores.ts";
+export * from "./fns/purga.ts";
+export * from "./fns/rules.ts";
+export * from "./fns/usuarios.ts";
+export * from "./fns/vectores.ts";
 
 /** JSON del server de embeddings: `embeddings` + particularidades (base aparte, perfiles de usuario y rutas nuevas). */
 export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
+  renombres: RENOMBRES_EMBEDDINGS,
   mcp: MCP_EMBEDDINGS,
   cfg: ZEmbeddingsConfig,
   entities: {

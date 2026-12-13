@@ -13,7 +13,7 @@ import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { publicControllersServer } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/server.ts";
 import type { PublicControllers } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
-import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 import { identityCfg } from "@Jeff-Aporta/DER/tests/_util.ts";
 import { montar, pedir } from "@Jeff-Aporta/DER/tests/public-controllers/_api.ts";
 

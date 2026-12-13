@@ -10,10 +10,10 @@
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { AppConfig } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ExtraRouteInput, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { aConfig, fusionaVoz, nombreAudio } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/fns/logica.ts";
-import type { FilaVoz, GuardadorVoz, GuardarVoz, MotorVoz, ResultadoSintesis, Sintetizar, VozApp, VozCatalogo, VozConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
-import { CABECERA_ARCHIVO_URL, CABECERA_CONTENIDO, CABECERA_OPCIONES, CABECERA_PERFIL, CABECERA_VOZ, MIME_AUDIO_VOZ, VALOR_NOSNIFF, ZGuardarVoz, ZSintetizar } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/schemas.ts";
+import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { aConfig, fusionaVoz, nombreAudio } from "./logica.ts";
+import type { FilaVoz, GuardadorVoz, GuardarVoz, MotorVoz, ResultadoSintesis, Sintetizar, VozApp, VozCatalogo, VozConfig } from "../schemas.ts";
+import { CABECERA_ARCHIVO_URL, CABECERA_CONTENIDO, CABECERA_OPCIONES, CABECERA_PERFIL, CABECERA_VOZ, MIME_AUDIO_VOZ, VALOR_NOSNIFF, ZGuardarVoz, ZSintetizar } from "../schemas.ts";
 
 /** La configuración validada del plugin (la que dio el consumidor). */
 function cfgDe(plugin: ServerPlugin): VozConfig { return plugin.cfg as VozConfig; }

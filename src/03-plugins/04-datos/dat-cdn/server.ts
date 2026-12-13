@@ -21,13 +21,13 @@
  */
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { cdnPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
-import { etagDe, mapaDeCarpetas, mimeDe, rutaSegura } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/fns/cdn.ts";
-import { cfg, servicios } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/fns/servidor.ts";
-import type { AlmacenCdn, ConfigCdn } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
-import { ZCdnConfig, MCP_CDN } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
+import { cdnPlugin } from "./client.ts";
+import { etagDe, mapaDeCarpetas, mimeDe, rutaSegura } from "./fns/cdn.ts";
+import { cfg, servicios } from "./fns/servidor.ts";
+import type { AlmacenCdn, ConfigCdn } from "./schemas.ts";
+import { ZCdnConfig, MCP_CDN } from "./schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
+export * from "./client.ts";
 
 /** JSON del server del CDN: la regla de prefijo, la validacion de la ruta y el ETag. */
 export const cdnServer: ServerPluginDef = Obj.insert(cdnPlugin, {

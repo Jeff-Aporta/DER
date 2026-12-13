@@ -499,3 +499,25 @@ export type Proveedores = { sesion: ProveedorSesion; permisos: ProveedorPermisos
 export type AccionDeclarada = { clave: string; grupo: string; descripcion?: string};
 /** Zod de una acción declarada. */
 export const ZAccionDeclarada = z.object({ clave: z.string().trim().min(1).max(120), grupo: z.string().trim().min(1).max(60), descripcion: z.string().max(300).optional() });
+
+// ===================================================================================== contratos compartidos (los usan plugins y el núcleo)
+
+/** Claims de un JWT (identidad, nunca permisos: el rol se lee en cada request). `jti` = id de la sesión (permite revocar). */
+export type JwtClaims = { sub: string; jti: string; iat: number; exp: number; iss?: string; nombre?: string };
+/** Zod de los claims aceptados al verificar un token. */
+export const ZJwtClaims: z.ZodType<JwtClaims> = z.object({ sub: z.string().min(1), jti: z.string().min(1), iat: z.number().int(), exp: z.number().int(), iss: z.string().optional(), nombre: z.string().optional() });
+/** Datos del cliente derivados del request (auditoría y detección): IP real, user-agent, tipo de equipo, SO, navegador y huella estable. */
+export type DeviceInfo = { ip: string; userAgent: string; dispositivo: string; so: string; navegador: string; huella: string };
+/** Un objeto guardado en el almacén de ficheros (el cuerpo y su tipo). */
+export type ObjetoAlmacen = { cuerpo: BodyInit | null; mime?: string; bytes?: number };
+/** El almacén de ficheros que aporta el consumidor (disco, R2, S3…): lo que el plugin de archivos usa. */
+export type AlmacenArchivos = { subir(clave: string, bytes: Uint8Array, meta: ConNombre & ConMimeArchivo): Promise<void>; bajar(clave: string): Promise<ObjetoAlmacen | null>; borrar(clave: string): Promise<void> };
+/** Los metadatos de un fichero en disco (nombre, tipo, caducidad y tamaño). */
+export type MetaDisco = ConNombre & ConMimeArchivo & { expira: number; bytes: number };
+/** Las opciones del almacén en disco (vida por defecto y reloj). */
+export type OpcionesDisco = { ttlSeg?: number; ahora?: (() => number) };
+
+/** El renombre de una tabla (el nombre viejo y el nuevo): lo declara el plugin que es su dueño. */
+export type RenombreTabla = { de: string; a: string };
+/** La migración de DATOS de una tabla (la vieja, la nueva y el mapeo de columnas): la declara el plugin que es su dueño. */
+export type MigracionDatos = { de: string; a: string; copiar(fila: Record<string, unknown>): Record<string, unknown> };

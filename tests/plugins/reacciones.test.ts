@@ -9,8 +9,8 @@ import { sql } from "kysely";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { crearReacciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/server.ts";
-import type { EventoReaccion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
+import { crearReacciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/index.ts";
+import type { EventoReaccion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 const opts = { sanitizeOps: false, sanitizeResources: false };

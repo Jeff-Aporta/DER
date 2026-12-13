@@ -12,9 +12,9 @@
  */
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { VistasConfig, VistasServicios, VistaCtx, VistaDef } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/schemas.ts";
-import { CLAVE_VISTAS, VISTA_CACHE_NO_STORE, VISTA_CABECERA_LOCATION, VISTA_HTTP_FALLO, VISTA_HTTP_OK, VISTA_HTTP_REDIRECCION, VISTA_HTTP_SIN_SESION, VISTA_MSG_SIN_SESION, VISTA_MSG_VARIABLE_FALTA, VISTA_TIPO_DECISION_ERROR, VISTA_TIPO_DECISION_LOGIN, VISTA_TIPO_HTML, VISTA_TIPO_TEXTO, ZVistaDef, ZVistasConfig, ZVistasServicios } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/schemas.ts";
-import { esVariableFaltante, htmlDeError, htmlDeLogin, renderizarVista, resolverAcceso } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/fns/logica.ts";
+import type { VistasConfig, VistasServicios, VistaCtx, VistaDef } from "../schemas.ts";
+import { CLAVE_VISTAS, VISTA_CACHE_NO_STORE, VISTA_CABECERA_LOCATION, VISTA_HTTP_FALLO, VISTA_HTTP_OK, VISTA_HTTP_REDIRECCION, VISTA_HTTP_SIN_SESION, VISTA_MSG_SIN_SESION, VISTA_MSG_VARIABLE_FALTA, VISTA_TIPO_DECISION_ERROR, VISTA_TIPO_DECISION_LOGIN, VISTA_TIPO_HTML, VISTA_TIPO_TEXTO, ZVistaDef, ZVistasConfig, ZVistasServicios } from "../schemas.ts";
+import { esVariableFaltante, htmlDeError, htmlDeLogin, renderizarVista, resolverAcceso } from "./logica.ts";
 
 /** La configuración validada del plugin. */
 export function configDe(p: ServerPlugin): VistasConfig { return ZVistasConfig.parse(p.cfg ?? {}); }

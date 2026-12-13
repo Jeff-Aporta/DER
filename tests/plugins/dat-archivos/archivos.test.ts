@@ -9,8 +9,8 @@ import { assertEquals } from "@std/assert";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import type { AlmacenArchivos } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
-import { archivosServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/server.ts";
+import type { AlmacenArchivos } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
+import { archivosServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
 import { SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Almacén en memoria (en una API real lo implementa el consumidor). */

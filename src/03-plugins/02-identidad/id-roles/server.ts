@@ -19,14 +19,14 @@
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { AuthDecision, ContextoPermiso, Proveedores, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { rolesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
-import { MCP_ROLES, ZFilaRolApp, ZRolesConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
-import type { RolesUsuario, SesionConRoles } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
-import { politicaPorRoles, rolesDeSesion, sesionDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/fns/index.ts";
-import { configDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/fns/catalogo.ts";
-import { asignarEnApp, asignarGlobal, rolesDe } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/fns/asignaciones.ts";
+import { rolesPlugin } from "./client.ts";
+import { MCP_ROLES, ZFilaRolApp, ZRolesConfig } from "./schemas.ts";
+import type { RolesUsuario, SesionConRoles } from "./schemas.ts";
+import { politicaPorRoles, rolesDeSesion, sesionDe } from "./fns/index.ts";
+import { configDe } from "./fns/catalogo.ts";
+import { asignarEnApp, asignarGlobal, rolesDe } from "./fns/asignaciones.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
+export * from "./client.ts";
 
 /** JSON transversal + handler de `GET roles/s/mios`, acciones y semilla. */
 export const rolesServer: ServerPluginDef = Obj.insert(rolesPlugin, {

@@ -6,7 +6,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { IndiceEmbeddings, ProveedorEmbeddings, VectorizeBindingLike, WorkersAiLike } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
+import type { IndiceEmbeddings, ProveedorEmbeddings, VectorizeBindingLike, WorkersAiLike } from "../schemas.ts";
 
 /** Proveedor sobre el binding de Workers AI; `data` o `response` según el modelo. */
 export function workersAi(ai: WorkersAiLike): ProveedorEmbeddings {

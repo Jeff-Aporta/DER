@@ -23,18 +23,20 @@
 import { HttpError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { hashPassword, randomId, verifyPassword } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
-import { deviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/00-common/device.ts";
-import { identity } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
-import { claimsDe, conCookie, setCookie, dispositivoDe, motivoDeLogin, eventosDe, jtiDe, resultadoDe, sesionRequerida, stateDe, tokenDeCabecera, tokenDeCookie, tocaRefrescar, vistasDeSesion, whereDeEventos } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/fns/index.ts";
-import { bloqueoRestante, cfg, dispositivoNuevo, es256Keys, firmar, registrarEvento, registrarIntento, state, verificarToken, verifyExternal, viajeImposible, withHash } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/fns/servidor.ts";
-import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaEvento, FilaSesion, FilaUsuario, LoginResult, SessionInfoView } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
-import { CREDENCIALES_INVALIDAS, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZPasswordChangeInput, MCP_IDENTIDAD } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import { hashPassword, randomId, verifyPassword } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { deviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { identity } from "./client.ts";
+import { claimsDe, conCookie, setCookie, dispositivoDe, motivoDeLogin, eventosDe, jtiDe, resultadoDe, sesionRequerida, stateDe, tokenDeCabecera, tokenDeCookie, tocaRefrescar, vistasDeSesion, whereDeEventos } from "./fns/index.ts";
+import { bloqueoRestante, cfg, dispositivoNuevo, es256Keys, firmar, registrarEvento, registrarIntento, state, verificarToken, verifyExternal, viajeImposible, withHash } from "./fns/servidor.ts";
+import { RENOMBRES_IDENTITY } from "./schemas.ts";
+import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaEvento, FilaSesion, FilaUsuario, LoginResult, SessionInfoView } from "./schemas.ts";
+import { CREDENCIALES_INVALIDAS, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZPasswordChangeInput, MCP_IDENTIDAD } from "./schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
+export * from "./client.ts";
 
 /** JSON del server de identidad: `identity` + particularidades. */
 export const identityServer: ServerPluginDef = Obj.insert(identity, {
+  renombres: RENOMBRES_IDENTITY,
   mcp: MCP_IDENTIDAD,
   cfg: ZIdentityConfig,
   entities: {

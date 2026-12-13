@@ -9,8 +9,9 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
-import type { Borrador, MensajeAtencion, VistaCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
-import { crearAtencion, identityServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import type { Borrador, MensajeAtencion, VistaCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
+import { crearAtencion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 import { call, identityCfg } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 const MOTORES = [["sqlite", () => sqliteDatabase()], ["pglite", () => pgliteDatabase()]] as const;

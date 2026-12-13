@@ -11,7 +11,8 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/penalizaciones.md
  */
 import { z } from "zod";
-import type { FilaId, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+
+import type { FilaId, McpPluginDef, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Un minuto en milisegundos (la escala de penalizaciones va en minutos). */
 export const MINUTO_MS = 60_000;
@@ -43,3 +44,8 @@ export const MCP_PENALIZACIONES: McpPluginDef = {
   acciones: ["listar", "ver"],
   procedimientos: [],
 };
+
+/** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
+export const RENOMBRES_PENALIZACIONES: readonly RenombreTabla[] = [
+  { de: "penalizaciones", a: "ops_penalizaciones" },
+];

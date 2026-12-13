@@ -13,8 +13,10 @@ import { createClient, erroresPlugin, identity } from "@Jeff-Aporta/DER/src/03-p
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { erroresServer, identityServer, servicios } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
-import type { ErrorReporte, LineaAvance } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import { erroresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
+import { servicios } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { ErrorReporte, LineaAvance } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
 import { identityCfg, SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** API con el plugin de errores y dos rutas que fallan (una lanza y otra devuelve 5xx). */

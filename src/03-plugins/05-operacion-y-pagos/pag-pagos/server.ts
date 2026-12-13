@@ -18,19 +18,21 @@
  */
 import { NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { pagosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts";
-import { appDe, filtrosDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/reglas.ts";
-import { comprobante, consultaIntento, crearIntento, historial, historialIntento, intentoPorRef, listarPagos, moverEstado, simular, subirComprobante, verificarPago, webhookPago } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/operaciones.ts";
-import { contextoPagos, requestPara } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/servidor.ts";
-import { MCP_PAGOS, ZComprobanteInput, ZPagosConfig, ZSimularInput, ZVerificarInput } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
-import type { ComprobanteInput, ComprobantePago, DetalleIntento, EventoVista, IntentoInput, IntentoPago, PaginaPagos, RespuestaWebhook, SimularInput, VerificarInput, VerbosPagos } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { pagosPlugin } from "./client.ts";
+import { appDe, filtrosDe } from "./fns/reglas.ts";
+import { comprobante, consultaIntento, crearIntento, historial, historialIntento, intentoPorRef, listarPagos, moverEstado, simular, subirComprobante, verificarPago, webhookPago } from "./fns/operaciones.ts";
+import { contextoPagos, requestPara } from "./fns/servidor.ts";
+import { RENOMBRES_PAGOS } from "./schemas.ts";
+import { MCP_PAGOS, ZComprobanteInput, ZPagosConfig, ZSimularInput, ZVerificarInput } from "./schemas.ts";
+import type { ComprobanteInput, ComprobantePago, DetalleIntento, EventoVista, IntentoInput, IntentoPago, PaginaPagos, RespuestaWebhook, SimularInput, VerificarInput, VerbosPagos } from "./schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts";
-export { crearPagos } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/fabrica.ts";
+export * from "./client.ts";
+export { crearPagos } from "./fns/fabrica.ts";
 
 /** JSON del server de pagos: `pagosPlugin` + handlers + MCP + verbos + seed. */
 export const pagosServer: ServerPluginDef = Obj.insert(pagosPlugin, {
+  renombres: RENOMBRES_PAGOS,
   acciones: [{ clave: "pagos.ver", grupo: "pagos", descripcion: "Ver los pagos" }, { clave: "pagos.verificar", grupo: "pagos", descripcion: "Verificar un pago" }],
   /** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): el pago por su token y su historial. */
   mcp: MCP_PAGOS,

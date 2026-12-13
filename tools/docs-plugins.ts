@@ -188,6 +188,7 @@ export const SECCIONES = [
   "Eventos",
   "Consumo",
   "Pruebas",
+  "Hermeticidad",
   "Frontera con la app",
 ];
 
@@ -307,7 +308,7 @@ export function hojaDe(
   l.push("");
   l.push("```ts");
   l.push(`import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";`);
-  l.push(`import { ${server} } from "@Jeff-Aporta/DER/src/03-plugins/${rutaPlugin(carpeta)}/server.ts";`);
+  l.push(`import { ${server} } from "@Jeff-Aporta/DER/src/03-plugins/${rutaPlugin(carpeta)}/index.ts";`);
   l.push("");
   l.push(`const ${alias} = createServer(${server}, { db, cfg: {} });`);
   l.push(`const router = createRouter(ctrls, { basePath: "/api", plugins: [${alias}] });`);
@@ -366,7 +367,15 @@ export function hojaDe(
   l.push("");
   l.push("## Pruebas");
   l.push("");
-  l.push(`Las pruebas del plugin están en \`tests/plugins/\` y las de la plantilla de esta hoja en \`tests/arch/docs-plugins.test.ts\`.`);
+  l.push(`Las pruebas del plugin están en \`tests/plugins/${carpeta}/\` y las de la plantilla de esta hoja en \`tests/arch/docs-plugins.test.ts\`.`);
+  l.push("");
+  l.push("## Hermeticidad");
+  l.push("");
+  l.push("La carpeta del plugin es AUTOCONTENIDA: se puede copiar a un repo aparte sin tocar nada de fuera.");
+  l.push("");
+  l.push("- De este plugin, fuera de su carpeta, sólo se importan sus ENTRADAS PÚBLICAS: `index.ts` (la completa) y `client.ts` (la del cliente). `fns/`, `schemas.ts` y `server.ts` son internos.");
+  l.push("- Dentro de la carpeta, sus propios ficheros se importan con ruta RELATIVA; el núcleo, la librería compartida y la entrada de otro plugin, con el alias `@Jeff-Aporta/DER/…`.");
+  l.push("- El NÚCLEO no conoce plugins: lo que necesita de este plugin lo lee de su `def` (sus renombres de tablas y las migraciones de datos de sus entidades).");
   l.push("");
   l.push("## Frontera con la app");
   l.push("");

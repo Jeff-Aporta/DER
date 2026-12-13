@@ -15,19 +15,21 @@
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { VerbosAtencion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/schemas.ts";
-import { atencionPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
-import { almacenDeAtencion, contextoDeAtencion, limiteDeAtencion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/fns/contexto.ts";
-import { borradores, calificarAtencion, canalDe, cfgDeAtencion, chats, enviar, mensajes, proponer, registrarCanal, registrarEntrante, registrarSaliente, resolverBorrador, setModo, vistaCalificacion, entrenamientos } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/fns/logica.ts";
-import type { Borrador, CalificacionAtencion, CalificarAtencionInput, ChatAtencion, Entrenamiento, EnviarAtencionInput, MensajeAtencion, ModoInput, ResolverBorradorInput, VistaCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/schemas.ts";
-import { CAPACIDADES, MCP_ATENCION, ZAtencionConfig } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/schemas.ts";
+import { RENOMBRES_ATENCION } from "./schemas.ts";
+import type { VerbosAtencion } from "./schemas.ts";
+import { atencionPlugin } from "./client.ts";
+import { almacenDeAtencion, contextoDeAtencion, limiteDeAtencion } from "./fns/contexto.ts";
+import { borradores, calificarAtencion, canalDe, cfgDeAtencion, chats, enviar, mensajes, proponer, registrarCanal, registrarEntrante, registrarSaliente, resolverBorrador, setModo, vistaCalificacion, entrenamientos } from "./fns/logica.ts";
+import type { Borrador, CalificacionAtencion, CalificarAtencionInput, ChatAtencion, Entrenamiento, EnviarAtencionInput, MensajeAtencion, ModoInput, ResolverBorradorInput, VistaCalificacion } from "./schemas.ts";
+import { CAPACIDADES, MCP_ATENCION, ZAtencionConfig } from "./schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/fns/logica.ts";
-export { crearAtencion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/fns/servidor.ts";
+export * from "./client.ts";
+export * from "./fns/logica.ts";
+export { crearAtencion } from "./fns/fabrica.ts";
 
 /** JSON del server de atención: `atencionPlugin` + handlers + verbos + seed. */
 export const atencionServer: ServerPluginDef = Obj.insert(atencionPlugin, {
+  renombres: RENOMBRES_ATENCION,
   mcp: MCP_ATENCION,
   cfg: ZAtencionConfig,
   entities: {

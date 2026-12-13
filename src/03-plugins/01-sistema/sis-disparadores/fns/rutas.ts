@@ -7,9 +7,9 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/disparadores.md
  */
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { CursorDisparador, ResultadoDisparador } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
-import { cursoresDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/estado.ts";
-import { ejecutaDisparadores } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/fns/ejecutar.ts";
+import type { CursorDisparador, ResultadoDisparador } from "../schemas.ts";
+import { cursoresDe } from "./estado.ts";
+import { ejecutaDisparadores } from "./ejecutar.ts";
 
 /** `POST disparadores/ejecutar`: ejecuta los disparadores (lo nuevo, agrupado por ventana) y dice qué pasó con cada uno. */
 export async function rutaEjecutarDisparadores(this: ServerPlugin): Promise<{ resultados: ResultadoDisparador[] }> {

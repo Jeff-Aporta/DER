@@ -23,12 +23,12 @@
  */
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { vistasPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/index.ts";
-import { nombresDeVistas, registrarVista, registrarVistasIniciales, renderizarEnProceso, servirVista } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/fns/contexto.ts";
-import type { VistaCtx, VistaDef } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/schemas.ts";
-import { MCP_VISTAS, ZVistasConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/schemas.ts";
+import { vistasPlugin } from "./client.ts";
+import { nombresDeVistas, registrarVista, registrarVistasIniciales, renderizarEnProceso, servirVista } from "./fns/contexto.ts";
+import type { VistaCtx, VistaDef } from "./schemas.ts";
+import { MCP_VISTAS, ZVistasConfig } from "./schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/index.ts";
+export * from "./client.ts";
 
 /** JSON transversal + el handler de `GET /views/{nombre}` y las operaciones en proceso (`registrar`, `vistas`, `renderizar`). */
 export const vistasServer: ServerPluginDef = Obj.insert(vistasPlugin, {

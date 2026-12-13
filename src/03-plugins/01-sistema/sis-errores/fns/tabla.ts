@@ -8,9 +8,9 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import { NotFoundError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { ControladorServidor } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
-import type { ControladorErrores, ErrorReporte } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
-import { ESTADO_RESUELTO } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import type { ControladorServidor } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { ControladorErrores, ErrorReporte } from "../schemas.ts";
+import { ESTADO_RESUELTO } from "../schemas.ts";
 
 /** La fila del motor como la ve la lógica (el POJO ya serializado). */
 function deFila(f: Record<string, unknown>): ErrorReporte { return f as ErrorReporte; }

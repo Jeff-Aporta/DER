@@ -13,8 +13,8 @@
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import { MAX_FILAS_RESUMEN, MAX_FILAS_VOTANTES, MAX_IREFS_RESUMEN, MAX_PAGE_VOTANTES, PAGE_SIZE_VOTANTES, ZReaccionar } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
-import type { CatalogoReacciones, CatalogoVisto, ControladorReacciones, ContextoReacciones, OpcionesVotantes, PaginaVotantes, ReaccionarInput, ReaccionFila, ResumenReacciones, ResultadoReaccion, TipoReaccion, VotanteReaccion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/schemas.ts";
+import { MAX_FILAS_RESUMEN, MAX_FILAS_VOTANTES, MAX_IREFS_RESUMEN, MAX_PAGE_VOTANTES, PAGE_SIZE_VOTANTES, ZReaccionar } from "../schemas.ts";
+import type { CatalogoReacciones, CatalogoVisto, ControladorReacciones, ContextoReacciones, OpcionesVotantes, PaginaVotantes, ReaccionarInput, ReaccionFila, ResumenReacciones, ResultadoReaccion, TipoReaccion, VotanteReaccion } from "../schemas.ts";
 
 /** El catálogo de la app activa: sus tipos y el máximo por persona (si el app no tiene catálogo, el general). */
 export function catalogoDe(ctx: ContextoReacciones): CatalogoReacciones {

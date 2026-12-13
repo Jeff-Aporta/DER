@@ -18,8 +18,8 @@ import { autoincrement, listar, pk } from "@Jeff-Aporta/DER/src/00-common/bander
 import type { ExtraRoute } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
-import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/server.ts";
-import { VERSION_MCP } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
+import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
+import { VERSION_MCP } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
 
 /** La entidad de prueba (productos): la que el MCP publica como herramientas. */
 const Producto = defineEntity({

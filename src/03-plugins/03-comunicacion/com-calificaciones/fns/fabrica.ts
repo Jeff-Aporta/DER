@@ -8,8 +8,8 @@
  */
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ServerPlugin, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { calificacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/server.ts";
-import type { VerbosCalificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/schemas.ts";
+import { calificacionesServer } from "../server.ts";
+import type { VerbosCalificaciones } from "../schemas.ts";
 
 /** `createServer(calificacionesServer, runtime)` con los verbos tipados: calificar, resumen (varias), calificadores. */
 export function crearCalificaciones(runtime: ServerPluginRuntime): ServerPlugin & VerbosCalificaciones { return createServer(calificacionesServer, runtime) as ServerPlugin & VerbosCalificaciones; }

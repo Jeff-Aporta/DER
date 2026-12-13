@@ -12,7 +12,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { EXTENSIONES_BLOQUEADAS, MEGA, MIMES_BLOQUEADOS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
+import { EXTENSIONES_BLOQUEADAS, MEGA, MIMES_BLOQUEADOS } from "../schemas.ts";
 
 /** Nombre seguro para la clave (sin rutas ni caracteres raros, máximo 80). */
 export function nombreSeguro(nombre: string): string {

@@ -18,17 +18,19 @@
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { FalloMiddleware } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { erroresPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
-import { hookBorraError, hookBorraErrores, instalaErrores, operaFallo } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/servidor.ts";
-import { rutaAbrirError, rutaAsignarError, rutaAvanceError, rutaAdjuntarError, rutaColaErrores, rutaDetalleError, rutaErrorListo, rutaLlaveReportes, rutaReportarError, rutaResolverError, rutaSeguimientoError, rutaSolicitarSolucion, rutaSoltarError, rutaTomarError, rutaTomarLoteErrores, rutaVigilanteErrores } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/rutas.ts";
-import { COL_ESTADO, COL_FHCRE, MCP_ERRORES, ZErroresConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import { erroresPlugin } from "./client.ts";
+import { hookBorraError, hookBorraErrores, instalaErrores, operaFallo } from "./fns/servidor.ts";
+import { rutaAbrirError, rutaAsignarError, rutaAvanceError, rutaAdjuntarError, rutaColaErrores, rutaDetalleError, rutaErrorListo, rutaLlaveReportes, rutaReportarError, rutaResolverError, rutaSeguimientoError, rutaSolicitarSolucion, rutaSoltarError, rutaTomarError, rutaTomarLoteErrores, rutaVigilanteErrores } from "./fns/rutas.ts";
+import { RENOMBRES_ERRORES } from "./schemas.ts";
+import { COL_ESTADO, COL_FHCRE, MCP_ERRORES, ZErroresConfig } from "./schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/on-error.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/purga.ts";
+export * from "./client.ts";
+export * from "./fns/on-error.ts";
+export * from "./fns/purga.ts";
 
 /** JSON del server de errores: `erroresPlugin` + handlers + MCP. */
 export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
+  renombres: RENOMBRES_ERRORES,
   mcp: MCP_ERRORES,
   cfg: ZErroresConfig,
   /** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): la cola de errores y sus rutas. */

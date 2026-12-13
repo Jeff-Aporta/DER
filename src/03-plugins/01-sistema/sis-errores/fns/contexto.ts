@@ -12,8 +12,8 @@
 import { sanea } from "@Jeff-Aporta/DER/src/00-common/saneo.ts";
 import type { ClientFail, ClientPlugin } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { BaseCtx } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { EnlacesErrores, ErrorReporte, FalloRegistrable, LineaAvance, ReporteCliente } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
-import { CATEGORIA_UI, HTTP_SERVIDOR, MAX_LINEA_STACK, MAX_MENSAJE_NORMALIZADO, MAX_REPORTES_POR_MINUTO, LARGO_HUELLA, MAX_TITULO, MS_MINUTO, ORIGEN_CLIENT, ORIGEN_SERVER, SEVERIDAD_ALTA, SEVERIDAD_MEDIA, TIPO_CLIENTE, TIPO_SISTEMA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import type { EnlacesErrores, ErrorReporte, FalloRegistrable, LineaAvance, ReporteCliente } from "../schemas.ts";
+import { CATEGORIA_UI, HTTP_SERVIDOR, MAX_LINEA_STACK, MAX_MENSAJE_NORMALIZADO, MAX_REPORTES_POR_MINUTO, LARGO_HUELLA, MAX_TITULO, MS_MINUTO, ORIGEN_CLIENT, ORIGEN_SERVER, SEVERIDAD_ALTA, SEVERIDAD_MEDIA, TIPO_CLIENTE, TIPO_SISTEMA } from "../schemas.ts";
 
 /** Una variable del entorno (Deno o Node); sin permiso de entorno, `null`. */
 function entornoGet(nombre: string): string | undefined {

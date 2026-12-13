@@ -15,8 +15,8 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/disparadores.md
  */
-import type { AccionLanzarAgente, AdaptadorLanzarAgente, CursorDisparador, LanzarAgentePeticion, LanzarAgenteResultado, LoteDisparador } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
-import { MS_MINUTO_TANDA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/schemas.ts";
+import type { AccionLanzarAgente, AdaptadorLanzarAgente, CursorDisparador, LanzarAgentePeticion, LanzarAgenteResultado, LoteDisparador } from "../schemas.ts";
+import { MS_MINUTO_TANDA } from "../schemas.ts";
 
 /**
  * ¿Toca entregar la tanda? Sólo si hay registros nuevos y la ventana se ha cumplido:

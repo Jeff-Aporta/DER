@@ -8,15 +8,16 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-export * from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/00-common/almacen-disco.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/00-common/device.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/00-common/llm.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/00-common/jwt.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/00-common/r2.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/00-common/servicios.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/00-common/social.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/00-common/tareas.ts";
+export * from "./auditoria.ts";
+export * from "./almacen-disco.ts";
+export * from "./controladores.ts";
+export * from "./crypto.ts";
+export * from "./device.ts";
+export * from "./llm.ts";
+export * from "./jwt.ts";
+export * from "./r2.ts";
+export * from "./schemas.ts";
+export * from "./servicios.ts";
+export * from "./social.ts";
+export * from "./tablas.ts";
+export * from "./tareas.ts";

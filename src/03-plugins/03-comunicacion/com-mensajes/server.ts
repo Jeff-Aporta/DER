@@ -22,20 +22,22 @@ import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ahora, fila, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { ZAdjuntoInput, ZEditarMensaje, ZPublicarMensaje, MCP_MENSAJES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
-import type { Adjunto, AdjuntoInput, EditarMensajeInput, LlaveMensaje, Mensaje, MensajeNodo, OpcionesPagina, PaginaMensajes, PublicarMensajeInput } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
-import { editarMensaje, hiloDeMensajes, historialDe, mensajeDeHilo, nivelDelHilo, opcionesDe, publicarMensaje, referenciaDe, referenciaDePadre, retirarMensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/fns/mensajes.ts";
-import { filaDeAdjunto, fuenteDe } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/fns/fuente.ts";
-import { respuestasDeMensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/fns/metricas.ts";
-import { mensajesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/index.ts";
+import { ahora, fila, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { RENOMBRES_MENSAJES } from "./schemas.ts";
+import { ZAdjuntoInput, ZEditarMensaje, ZPublicarMensaje, MCP_MENSAJES } from "./schemas.ts";
+import type { Adjunto, AdjuntoInput, EditarMensajeInput, LlaveMensaje, Mensaje, MensajeNodo, OpcionesPagina, PaginaMensajes, PublicarMensajeInput } from "./schemas.ts";
+import { editarMensaje, hiloDeMensajes, historialDe, mensajeDeHilo, nivelDelHilo, opcionesDe, publicarMensaje, referenciaDe, referenciaDePadre, retirarMensaje } from "./fns/mensajes.ts";
+import { filaDeAdjunto, fuenteDe } from "./fns/fuente.ts";
+import { respuestasDeMensaje } from "./fns/metricas.ts";
+import { mensajesPlugin } from "./client.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/index.ts";
-export * from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/fns/mensajes.ts";
-export { crearMensajes } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/fns/servidor.ts";
+export * from "./client.ts";
+export * from "./fns/mensajes.ts";
+export { crearMensajes } from "./fns/fabrica.ts";
 
 /** JSON transversal del server de mensajes: `mensajesPlugin` + el hilo, las versiones y los adjuntos. */
 export const mensajesServer: ServerPluginDef = Obj.insert(mensajesPlugin, {
+  renombres: RENOMBRES_MENSAJES,
   mcp: MCP_MENSAJES,
   entities: {
     mensajes: {

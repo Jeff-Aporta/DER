@@ -11,9 +11,9 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
-import { firmarHmac, timingSafeEqual } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
-import type { ErroresConfig, EstadoAbuso, EstadosAbuso, LlaveDelDia, RechazoAnonimo } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
-import { LARGO_LLAVE, MAX_ACTOR, MS_DIA, MS_HORA, MS_MINUTO, MS_SEGUNDO, MS_SEMANA, SEGUNDOS_POR_MINUTO } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import { firmarHmac, timingSafeEqual } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { ErroresConfig, EstadoAbuso, EstadosAbuso, LlaveDelDia, RechazoAnonimo } from "../schemas.ts";
+import { LARGO_LLAVE, MAX_ACTOR, MS_DIA, MS_HORA, MS_MINUTO, MS_SEGUNDO, MS_SEMANA, SEGUNDOS_POR_MINUTO } from "../schemas.ts";
 
 /** El día (UTC) de un momento: `yyyy-mm-dd`. */
 function diaUtc(ms: number): string { return new Date(ms).toISOString().slice(0, 10); }

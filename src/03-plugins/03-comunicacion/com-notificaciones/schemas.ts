@@ -19,7 +19,8 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/notificaciones.md
  */
 import { z } from "zod";
-import type { FilaAutor, FilaCreada, FilaId, McpPluginDef, QuerySpecShape, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+
+import type { FilaAutor, FilaCreada, FilaId, McpPluginDef, QuerySpecShape, SessionInfo, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Destinatario comodín: la notificación es para todos los usuarios. */
 export const TODOS = "*";
@@ -337,3 +338,12 @@ export const MCP_NOTIFICACIONES: McpPluginDef = {
     quitarSilencio: "Quita el silencio de un objeto.",
   },
 };
+
+/** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
+export const RENOMBRES_NOTIFICACIONES: readonly RenombreTabla[] = [
+  { de: "notificaciones_notificaciones", a: "com_notificaciones" },
+  { de: "notificaciones_lecturas", a: "com_lecturas" },
+  { de: "notificaciones_suscripciones", a: "com_suscripciones" },
+  { de: "notificaciones_avisos", a: "com_avisos" },
+  { de: "notificaciones_preferencias", a: "com_preferencias" },
+];

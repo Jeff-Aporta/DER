@@ -10,7 +10,8 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md
  */
 import { z } from "zod";
-import type { McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+
+import type { McpPluginDef, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Los perfiles de generacion: "rapido" (texto en vivo) y "video" (texto con tono). */
 export const PERFILES_VOZ = ["rapido", "video"] as const;
@@ -153,3 +154,8 @@ export const MCP_VOZ: McpPluginDef = {
     voces: "Las voces disponibles en el motor de voz.",
   },
 };
+
+/** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
+export const RENOMBRES_VOZ: readonly RenombreTabla[] = [
+  { de: "voz_app", a: "sis_voz_app" },
+];

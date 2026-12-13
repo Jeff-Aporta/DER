@@ -23,11 +23,11 @@
  */
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { mcpPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
-import { aplicaRuta, atender, catalogoHandler, metadatosOauth, montaRegistro } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/fns/servidor.ts";
-import { MCP_MCP, MCP_PARAMETRO_PLUGIN, MCP_RUTA_CATALOGO, MCP_RUTA, MCP_RUTA_PLUGIN, MCP_RUTA_OAUTH, ZMcpConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
+import { mcpPlugin } from "./client.ts";
+import { aplicaRuta, atender, catalogoHandler, metadatosOauth, montaRegistro } from "./fns/servidor.ts";
+import { MCP_MCP, MCP_PARAMETRO_PLUGIN, MCP_RUTA_CATALOGO, MCP_RUTA, MCP_RUTA_PLUGIN, MCP_RUTA_OAUTH, ZMcpConfig } from "./schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
+export * from "./client.ts";
 
 /** El plugin MCP del servidor: el endpoint JSON-RPC y los metadatos OAuth. */
 export const mcpServer: ServerPluginDef = Obj.insert(mcpPlugin, {

@@ -16,15 +16,15 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
 import { HttpError, NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { PerfilAsignado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
-import type { AsignarInput, Clasificacion, ClasificarInput, ComentarInput, DetalleTk, EstadoChatInput, EstadoInput, EventoTk, FuenteTks, ListaFiltros, PaginaTks, Tk, TkCambio, TkInput, TransicionInput, TksConfig, TipoTkFila, TipoTkInput, VencidoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
-import { EMPRESA_GLOBAL_TK, ESTADOS_CIERRE_TK, ESTADOS_TK, TRANSICIONES_TK, TIPO_TK_POR_DEFECTO } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
-import { clasificarReporte } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/clasificacion.ts";
-import { esFinalDe, flujoDe, normalizaFlujo, normalizaPaso, pasoDe, pasoInicialDe, pasosDe, siguientesDe, venceEnDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/flujos.ts";
-import { estadosAdmmitidos, estadosQueCierran, exigirAbiertoTk, fechaDeTk, normalizaEstado, normalizaTipo, tituloDeReporte, validarDatosDelTipo, visibleEnTablero } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/normas.ts";
+import type { PerfilAsignado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { AsignarInput, Clasificacion, ClasificarInput, ComentarInput, DetalleTk, EstadoChatInput, EstadoInput, EventoTk, FuenteTks, ListaFiltros, PaginaTks, Tk, TkCambio, TkInput, TransicionInput, TksConfig, TipoTkFila, TipoTkInput, VencidoTk } from "../schemas.ts";
+import { EMPRESA_GLOBAL_TK, ESTADOS_CIERRE_TK, ESTADOS_TK, TRANSICIONES_TK, TIPO_TK_POR_DEFECTO } from "../schemas.ts";
+import { clasificarReporte } from "./clasificacion.ts";
+import { esFinalDe, flujoDe, normalizaFlujo, normalizaPaso, pasoDe, pasoInicialDe, pasosDe, siguientesDe, venceEnDe } from "./flujos.ts";
+import { estadosAdmmitidos, estadosQueCierran, exigirAbiertoTk, fechaDeTk, normalizaEstado, normalizaTipo, tituloDeReporte, validarDatosDelTipo, visibleEnTablero } from "./normas.ts";
 
 /** El tiquete de ESTA empresa (404 si no existe o es de otra: nunca se distingue). */
-export async function leerTique(fuente: FuenteTks, iempresa: string | null, id: string): Promise<Tk> {
+async function leerTique(fuente: FuenteTks, iempresa: string | null, id: string): Promise<Tk> {
   const t = await fuente.leerTque({ id });
   if (!t) throw new NotFoundError("Ese tiquete no existe");
   if (iempresa && t.iempresa && t.iempresa !== iempresa) throw new NotFoundError("Ese tiquete no existe");
@@ -39,7 +39,7 @@ export async function catalogoDeTipos(fuente: FuenteTks, iempresa: string | null
 }
 
 /** El tipo de la empresa o 400 de validacion si no existe (el tipo por defecto no necesita estar en el catalogo). */
-export async function tipoDe(fuente: FuenteTks, iempresa: string | null, tipo: string, cfg: TksConfig): Promise<TipoTkFila | null> {
+async function tipoDe(fuente: FuenteTks, iempresa: string | null, tipo: string, cfg: TksConfig): Promise<TipoTkFila | null> {
   if (normalizaTipo(tipo) === normalizaTipo(cfg.tipoPorDefecto ?? TIPO_TK_POR_DEFECTO)) return null;
   const t = (await catalogoDeTipos(fuente, iempresa)).find((x) => x.tipo === tipo);
   if (!t) throw new ValidationError("La empresa no tiene el tipo de tiquete «" + tipo + "»");

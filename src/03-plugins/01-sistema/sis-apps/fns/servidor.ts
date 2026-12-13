@@ -8,8 +8,8 @@
  */
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ServerPlugin, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { appsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/server.ts";
-import type { VerbosApps } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import { appsServer } from "../server.ts";
+import type { VerbosApps } from "../schemas.ts";
 
 /** createServer(appsServer, runtime) con los verbos tipados. */
 export function crearApps(runtime: ServerPluginRuntime): ServerPlugin & VerbosApps { return createServer(appsServer, runtime) as ServerPlugin & VerbosApps; }

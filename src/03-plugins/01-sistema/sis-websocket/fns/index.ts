@@ -17,9 +17,9 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-import { verifyJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/jwt.ts";
-import { FILTRO_TODOS, INTERVALO_LATIDO_MS, MAX_BYTES, MAX_POR_MINUTO, PARA_TODOS, TIMEOUT_SILENCIO_MS, VENTANA_LIMITE_MS, VERSION_PROTOCOLO, ZAviso, ZPeticion } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/schemas.ts";
-import type { AdjuntoSocket, ConfigServidor, Difusion, Socket, WebSocketLike } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/schemas.ts";
+import { verifyJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { FILTRO_TODOS, INTERVALO_LATIDO_MS, MAX_BYTES, MAX_POR_MINUTO, PARA_TODOS, TIMEOUT_SILENCIO_MS, VENTANA_LIMITE_MS, VERSION_PROTOCOLO, ZAviso, ZPeticion } from "../schemas.ts";
+import type { AdjuntoSocket, ConfigServidor, Difusion, Socket, WebSocketLike } from "../schemas.ts";
 
 /** Monta la sala para el consumidor, con su configuracion (secreto, emisor, sesion y consultas). */
 export function crearSalaWebSocket(cfg: ConfigServidor): SalaWebSocket { return new SalaWebSocket(cfg); }
@@ -259,3 +259,6 @@ export class SalaWebSocket {
     return s.cuenta <= MAX_POR_MINUTO;
   }
 }
+
+/** El cliente del WebSocket (el que usa el navegador): con el mismo contrato que el servidor. */
+export * from "./cliente.ts";

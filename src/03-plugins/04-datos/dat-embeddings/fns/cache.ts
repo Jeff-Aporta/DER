@@ -12,11 +12,11 @@ import { sql } from "kysely";
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Raw, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { kyselyDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/conexion.ts";
-import { controllerEn } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/rules.ts";
-import type { AlimentacionCfg, AvanceAlimentar, BuscarInput, BusquedaCfg, BusquedaResultado, ClaveContador, DeltaContador, DocumentoIndice, EmbeberResultado, EmbeddingsConfig, EstadisticaGrupo, Estadisticas, IndiceEmbeddings, ItemEmbeber, ItemResuelto, ModeloCfg, ProveedorEmbeddings, Proyeccion, ResultadoBusqueda, TipoReferencia } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
-import { VERSION_PROYECCION } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
-import { coseno, codificar, decodificar, huellaDe, normalizarTexto, proyectar } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/vectores.ts";
+import { kyselyDe } from "./conexion.ts";
+import { controllerEn } from "./rules.ts";
+import type { AlimentacionCfg, AvanceAlimentar, BuscarInput, BusquedaCfg, BusquedaResultado, ClaveContador, DeltaContador, DocumentoIndice, EmbeberResultado, EmbeddingsConfig, EstadisticaGrupo, Estadisticas, IndiceEmbeddings, ItemEmbeber, ItemResuelto, ModeloCfg, ProveedorEmbeddings, Proyeccion, ResultadoBusqueda, TipoReferencia } from "../schemas.ts";
+import { VERSION_PROYECCION } from "../schemas.ts";
+import { coseno, codificar, decodificar, huellaDe, normalizarTexto, proyectar } from "./vectores.ts";
 
 /** Elementos por sentencia: deja margen a los filtros fijos dentro del límite de 100 parámetros de D1. */
 const TROZO = 80;

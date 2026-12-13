@@ -4,6 +4,8 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/identity.md
  */
 import { z } from "zod";
+
+import type { DeviceInfo, JwtClaims, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Algoritmo de firma simétrico del JWT de sesión (el de por defecto). */
@@ -46,10 +48,6 @@ export const PATRON_BEARER = /^Bearer\s+(\S+)$/i;
 export const TTL_JWKS_MS = 300_000;
 /** El dispositivo cuando la petición no trae ninguno (un login en proceso, sin `request`). */
 export const DISPOSITIVO_DESCONOCIDO: DeviceInfo = { ip: "desconocido", userAgent: "", dispositivo: "desconocido", so: "desconocido", navegador: "desconocido", huella: "" };
-/** Claims del JWT (identidad, nunca permisos: el rol se lee en cada request). `jti` = id de la sesión (permite revocar). */
-export type JwtClaims = { sub: string; jti: string; iat: number; exp: number; iss?: string; nombre?: string};
-/** Zod de los claims aceptados al verificar un token. */
-export const ZJwtClaims: z.ZodType<JwtClaims> = z.object({ sub: z.string().min(1), jti: z.string().min(1), iat: z.number().int(), exp: z.number().int(), iss: z.string().optional(), nombre: z.string().optional() });
 /** Entrada del caché de JWKS por URL. */
 export type JwksCacheEntry = { jwks: { keys: Record<string, unknown>[] }; exp: number };
 /** Body de `POST /login`. */
@@ -62,8 +60,10 @@ export type LoginResult = { token: string; tipo: "Bearer"; expira: string; usuar
 export type LoginOutcome = "ok" | "fallo" | "bloqueado";
 /** Motivo del intento: qué se decidió y por qué. */
 export type LoginReason = "credenciales" | "usuario_inexistente" | "usuario_inactivo" | "bloqueo" | "dispositivo_nuevo" | "viaje_imposible" | "politica_password";
-/** Datos del cliente derivados del request (auditoría y detección): IP real, user-agent, tipo de equipo, SO, navegador y huella estable. */
-export type DeviceInfo = { ip: string; userAgent: string; dispositivo: string; so: string; navegador: string; huella: string };
+/** Los claims, el dispositivo y el almacén son CONTRATOS DEL NÚCLEO: el plugin los reexporta (su API pública no cambia). */
+export type { DeviceInfo, JwtClaims };
+export { ZJwtClaims } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+
 /** Sesión activa tal como la ve `GET /sessions` (sin token); `actual` marca la que consulta. */
 export type SessionInfoView = { jti: string; emitido: string | null; expira: string | null; ultimoAcceso: string | null; ip: string | null; userAgent: string | null; dispositivo: string | null; so: string | null; navegador: string | null; actual: boolean };
 /** Evento de auditoría tal como lo ve `GET /events`. */
@@ -102,3 +102,11 @@ export const MCP_IDENTIDAD: McpPluginDef = {
     events: "La auditoria de identidad, filtrable por usuario, accion y rango de fechas.",
   },
 };
+
+/** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
+export const RENOMBRES_IDENTITY: readonly RenombreTabla[] = [
+  { de: "identity_usuarios", a: "id_usuarios" },
+  { de: "identity_sesiones", a: "id_sesiones" },
+  { de: "identity_intentos", a: "id_intentos" },
+  { de: "identity_eventos", a: "id_eventos" },
+];

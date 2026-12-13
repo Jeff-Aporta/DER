@@ -15,8 +15,8 @@
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { ZRolesUsuario } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
-import type { PoliticaRoles, RequisitoRoles, RolesUsuario } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
+import { ZRolesUsuario } from "../schemas.ts";
+import type { PoliticaRoles, RequisitoRoles, RolesUsuario } from "../schemas.ts";
 
 /** Roles vacíos (sin sesión o sin roles cargados). */
 export function sinRoles(): RolesUsuario { return { globales: [], apps: {} }; }

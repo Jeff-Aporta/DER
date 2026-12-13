@@ -13,9 +13,9 @@
  */
 import type { z } from "zod";
 import { HttpError, NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { ComprobantePago, ContextoPagos, ControladorPagos, DetalleIntento, EstadoPago, EstadoVerificacion, EventoPago, FiltrosPagos, IntentoInput, IntentoPago, PaginaPagos, RespuestaWebhook, ResultadoMoverEstado } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
-import { LIMITE_CONSULTA, LIMITE_PAGINA, MONEDA_DEFECTO, PREFIJO_COMPROBANTE, ZIntentoInput } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
-import { comprobanteDe, datosDeIntento, diaDe, eventoDe, eventoPagoDe, intentoDe, objetoDe, proveedorDe, transicionValida, vistaDe, whereDePagos } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/reglas.ts";
+import type { ComprobantePago, ContextoPagos, ControladorPagos, DetalleIntento, EstadoPago, EstadoVerificacion, EventoPago, FiltrosPagos, IntentoInput, IntentoPago, PaginaPagos, RespuestaWebhook, ResultadoMoverEstado } from "../schemas.ts";
+import { LIMITE_CONSULTA, LIMITE_PAGINA, MONEDA_DEFECTO, PREFIJO_COMPROBANTE, ZIntentoInput } from "../schemas.ts";
+import { comprobanteDe, datosDeIntento, diaDe, eventoDe, eventoPagoDe, intentoDe, objetoDe, proveedorDe, transicionValida, vistaDe, whereDePagos } from "./reglas.ts";
 
 /** La fecha de ahora en ISO (las columnas `datetime` se guardan asi en todos los motores). */
 function ahora(): string { return new Date().toISOString(); }

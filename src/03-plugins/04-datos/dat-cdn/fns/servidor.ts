@@ -7,7 +7,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cdn.md
  */
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { ConfigCdn, ServiciosCdn } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/schemas.ts";
+import type { ConfigCdn, ServiciosCdn } from "../schemas.ts";
 
 /** Configuración con los defaults aplicados. */
 export function cfg(p: ServerPlugin): ConfigCdn { return (p.cfg ?? {}) as ConfigCdn; }

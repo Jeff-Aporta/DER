@@ -11,7 +11,7 @@
 import { sql } from "kysely";
 import type { Raw } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import type { ComputedHelpers } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
+import { tksPlugin } from "../client.ts";
 
 /** Métrica: cuántos mensajes tiene el tiquete (la tabla de mensajes, con su alias `m`). */
 export function mensajesDeTk(h: ComputedHelpers, tabla: string): Raw {

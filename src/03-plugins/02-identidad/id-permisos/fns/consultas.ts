@@ -10,10 +10,10 @@
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { AuthDecision, PermissionContext, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { filas, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { CABECERA_EMPRESA_PERMISOS, COMODIN, EMPRESA_GLOBAL, MOTIVO_SIN_SESION } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
-import type { AccionFila, DecisionPermiso, MatrizRol, NivelActor, PermisosConfig, PermisosResolved, RolFila, RolResumen, UsuarioRolFila } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
-import { aplicaEnEmpresa, celdasDeMatriz, claveDeAccion, decisionFueraDeCatalogo, normalizarAmbito, permisosEfectivos, resumenDe, rolesVigentes } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/fns/index.ts";
+import { filas, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { CABECERA_EMPRESA_PERMISOS, COMODIN, EMPRESA_GLOBAL, MOTIVO_SIN_SESION } from "../schemas.ts";
+import type { AccionFila, DecisionPermiso, MatrizRol, NivelActor, PermisosConfig, PermisosResolved, RolFila, RolResumen, UsuarioRolFila } from "../schemas.ts";
+import { aplicaEnEmpresa, celdasDeMatriz, claveDeAccion, decisionFueraDeCatalogo, normalizarAmbito, permisosEfectivos, resumenDe, rolesVigentes } from "./index.ts";
 
 /** Configuracion con los defaults aplicados. */
 export function cfg(p: ServerPlugin): PermisosResolved {

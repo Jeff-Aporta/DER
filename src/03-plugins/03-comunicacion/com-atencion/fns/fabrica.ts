@@ -8,8 +8,8 @@
  */
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ServerPlugin, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { atencionServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/server.ts";
-import type { VerbosAtencion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/schemas.ts";
+import { atencionServer } from "../server.ts";
+import type { VerbosAtencion } from "../schemas.ts";
 
 /** `createServer(atencionServer, runtime)` con los verbos tipados (`services`: `contexto`, `entregar`, `alMensaje`). */
 export function crearAtencion(runtime: ServerPluginRuntime): ServerPlugin & VerbosAtencion { return createServer(atencionServer, runtime) as ServerPlugin & VerbosAtencion; }

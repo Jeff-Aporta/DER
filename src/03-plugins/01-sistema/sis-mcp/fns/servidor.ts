@@ -14,11 +14,11 @@
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { despacha, esPublico } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/fns/ejecucion.ts";
-import { catalogoMcp, esFalloMcp, falloMcp, origenPermitido, registroMcp, respuestaError, respuestaOk, validaNombre, validaPeticion } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/fns/protocolo.ts";
-import { sesionDe } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/fns/sesion.ts";
-import type { McpConfig, McpPeticion, McpRespuesta } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
-import { MCP_CABECERA_AUTENTICACION, MCP_CABECERA_CONTENIDO, MCP_CABECERA_ORIGEN, MCP_CABECERA_WWW, MCP_CLAVE_CFG_RUTA, CODIGO_AUTOR, CODIGO_INTERNO, MCP_MIME_JSON, MCP_PREFIJO_RUTA, MCP_RUTA, MCP_RUTA_OAUTH, VERSIONES_MCP } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
+import { despacha, esPublico } from "./ejecucion.ts";
+import { catalogoMcp, esFalloMcp, falloMcp, origenPermitido, registroMcp, respuestaError, respuestaOk, validaNombre, validaPeticion } from "./protocolo.ts";
+import { sesionDe } from "./sesion.ts";
+import type { McpConfig, McpPeticion, McpRespuesta } from "../schemas.ts";
+import { MCP_CABECERA_AUTENTICACION, MCP_CABECERA_CONTENIDO, MCP_CABECERA_ORIGEN, MCP_CABECERA_WWW, MCP_CLAVE_CFG_RUTA, CODIGO_AUTOR, CODIGO_INTERNO, MCP_MIME_JSON, MCP_PREFIJO_RUTA, MCP_RUTA, MCP_RUTA_OAUTH, VERSIONES_MCP } from "../schemas.ts";
 
 /** La configuracion efectiva del plugin (la del consumidor, ya validada con Zod). */
 export function configDe(p: ServerPlugin): McpConfig { return (p.cfg ?? {}) as McpConfig; }

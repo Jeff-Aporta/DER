@@ -10,7 +10,8 @@
 import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { createServer, HttpError } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { identityServer, permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
+import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ENTIDADES } from "./domain/index.ts";
 import type { RolPermisos, SecurityPlugins, UsuarioLab, UsuarioSemilla, VerbosPermisos } from "./schemas.ts";

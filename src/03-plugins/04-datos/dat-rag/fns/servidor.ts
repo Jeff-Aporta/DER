@@ -8,8 +8,8 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/rag.md
  */
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ctrl, fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import type { ConfigRag, ControladorRag, ServicioEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/schemas.ts";
+import { ctrl, fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { ConfigRag, ControladorRag, ServicioEmbeddings } from "../schemas.ts";
 
 /** Configuración con los defaults aplicados. */
 export function cfg(p: ServerPlugin): ConfigRag { return (p.cfg ?? {}) as ConfigRag; }

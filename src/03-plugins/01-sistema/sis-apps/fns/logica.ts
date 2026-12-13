@@ -9,8 +9,8 @@
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { App, AppPublica, ContextoApp, ListaAppsFiltros } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
-import { CABECERA_APP, CABECERA_EMPRESA, CAMPO_IAPP, CAMPO_IEMPRESA, CAMPO_MODO, CAMPO_NOMBRE, CLAVE_ALTERNATIVA, FILTRO_BUSQUEDA, FILTRO_IEMPRESA, FILTRO_MODO, LONGITUD_IAPP, LONGITUD_IEMPRESA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/schemas.ts";
+import type { App, AppPublica, ContextoApp, ListaAppsFiltros } from "../schemas.ts";
+import { CABECERA_APP, CABECERA_EMPRESA, CAMPO_IAPP, CAMPO_IEMPRESA, CAMPO_MODO, CAMPO_NOMBRE, CLAVE_ALTERNATIVA, FILTRO_BUSQUEDA, FILTRO_IEMPRESA, FILTRO_MODO, LONGITUD_IAPP, LONGITUD_IEMPRESA } from "../schemas.ts";
 
 /**
  * El `iapp` normalizado: minusculas, sin espacios y solo `[a-z0-9._-]` ("Rio Go 24" y "rio go 24" son la misma app).

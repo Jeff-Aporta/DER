@@ -8,7 +8,8 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reacciones.md
  */
 import { z } from "zod";
-import type { Include, McpPluginDef, QuerySpecShape, RefDespacio, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+
+import type { Include, McpPluginDef, QuerySpecShape, RefDespacio, SessionInfo, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ZRefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Cuántas reacciones admite una persona por entidad si la app no dice otra cosa (una: el modelo de Facebook). */
@@ -127,3 +128,8 @@ export const MCP_REACCIONES: McpPluginDef = {
     catalogo: "Los tipos de reaccion de la app y cuantas admite cada persona.",
   },
 };
+
+/** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
+export const RENOMBRES_REACCIONES: readonly RenombreTabla[] = [
+  { de: "reacciones_reacciones", a: "com_reacciones" },
+];

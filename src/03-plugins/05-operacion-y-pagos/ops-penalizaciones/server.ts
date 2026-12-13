@@ -18,17 +18,19 @@
  */
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { controladorDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/controladores.ts";
-import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { penalizacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
-import { anotaFallo, idVectorGlobal, idVectorIp, intentosDe, vectorActivo, veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/fns.ts";
-import type { Intento, PenalizacionesConfig, Veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
-import { ZPenalizacionesConfig, MCP_PENALIZACIONES } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/schemas.ts";
+import { controladorDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { penalizacionesPlugin } from "./client.ts";
+import { anotaFallo, idVectorGlobal, idVectorIp, intentosDe, vectorActivo, veredicto } from "./fns.ts";
+import { RENOMBRES_PENALIZACIONES } from "./schemas.ts";
+import type { Intento, PenalizacionesConfig, Veredicto } from "./schemas.ts";
+import { ZPenalizacionesConfig, MCP_PENALIZACIONES } from "./schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
+export * from "./client.ts";
 
 /** JSON del server de penalizaciones: `penalizacionesPlugin` + el MCP + los verbos. */
 export const penalizacionesServer: ServerPluginDef = Obj.insert(penalizacionesPlugin, {
+  renombres: RENOMBRES_PENALIZACIONES,
   mcp: MCP_PENALIZACIONES,
   cfg: ZPenalizacionesConfig,
   /** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): la tabla de vectores, de solo lectura. */

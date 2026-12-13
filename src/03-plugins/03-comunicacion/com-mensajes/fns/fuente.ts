@@ -8,8 +8,8 @@
  */
 import { NotFoundError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import type { Adjunto, AdjuntoInput, ConsultaMensajes, FuenteMensajes, LlaveMensaje, Mensaje } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
+import { fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { Adjunto, AdjuntoInput, ConsultaMensajes, FuenteMensajes, LlaveMensaje, Mensaje } from "../schemas.ts";
 
 /**
  * La fuente de datos de la lógica del hilo: el controller de la entidad `mensajes` (el server habla SQL; la lógica

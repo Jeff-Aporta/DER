@@ -10,11 +10,11 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/server.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { politicaPorRoles, rolesDeSesion, rolesServer, tieneRolEnApp, tieneRolGlobal } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/server.ts";
-import { limpiarCacheTemplates, vistasServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/server.ts";
-import type { VistaCtx } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/schemas.ts";
+import { politicaPorRoles, rolesDeSesion, rolesServer, tieneRolEnApp, tieneRolGlobal } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
+import { limpiarCacheTemplates, vistasServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/index.ts";
+import type { VistaCtx } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/index.ts";
 import { call, identityCfg, login } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 const ANA: SessionInfo = { id: "ana", roles: { globales: [], apps: { "7": ["admn_main"], "8": ["usr_cli"] } } };

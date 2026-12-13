@@ -8,8 +8,8 @@
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/servicios.ts";
-import type { AlmacenArchivos } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
+import { servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { AlmacenArchivos } from "../schemas.ts";
 
 /** Plugin dueño de cada controller, para los hooks. */
 const plugins = new WeakMap<object, ServerPlugin>();

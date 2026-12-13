@@ -14,8 +14,8 @@
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaUsuario, FilaEvento, FilaIntento, FilaSesion, IdentityConfig, IdentityState, JwtClaims, LoginReason, LoginResult, SessionInfoView } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
-import { ALG_HS384, DISPOSITIVO_DESCONOCIDO, PATRON_BEARER, ULTIMO_ACCESO_MS, VIGENCIA_JWT_DEFECTO, ZJwtClaims } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/schemas.ts";
+import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaUsuario, FilaEvento, FilaIntento, FilaSesion, IdentityConfig, IdentityState, JwtClaims, LoginReason, LoginResult, SessionInfoView } from "../schemas.ts";
+import { ALG_HS384, DISPOSITIVO_DESCONOCIDO, PATRON_BEARER, ULTIMO_ACCESO_MS, VIGENCIA_JWT_DEFECTO, ZJwtClaims } from "../schemas.ts";
 
 /** El token de la cookie de sesión (si la hay configurada y el request la trae). */
 export function tokenDeCookie(req: Request, nombre: string | null): string | null {

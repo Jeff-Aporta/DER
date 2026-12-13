@@ -15,10 +15,10 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md
  */
 import { NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { ContenidoMensaje, VersionMensaje } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
-import { compararIndices, indiceHijo, indicePadre, segmentosIndice } from "@Jeff-Aporta/DER/src/03-plugins/00-common/social.ts";
-import { PAGINA_MAXIMA, PAGINA_POR_DEFECTO } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
-import type { EditarMensajeInput, FuenteMensajes, LlaveMensaje, Mensaje, MensajeConRespuestas, MensajeNodo, OpcionesPagina, Pagina, PaginaMensajes, PublicarMensajeInput } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/schemas.ts";
+import type { ContenidoMensaje, VersionMensaje } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
+import { compararIndices, indiceHijo, indicePadre, segmentosIndice } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
+import { PAGINA_MAXIMA, PAGINA_POR_DEFECTO } from "../schemas.ts";
+import type { EditarMensajeInput, FuenteMensajes, LlaveMensaje, Mensaje, MensajeConRespuestas, MensajeNodo, OpcionesPagina, Pagina, PaginaMensajes, PublicarMensajeInput } from "../schemas.ts";
 
 /** Normaliza el contenido: un texto suelto se convierte en la primera versión del historial. */
 export function historialDe(valor: unknown, fhcre: string, adjuntos: string[] = []): ContenidoMensaje {

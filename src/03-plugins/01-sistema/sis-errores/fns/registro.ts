@@ -9,11 +9,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
-import { selloAlta } from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
-import type { DatosReporte, ErrorReporte, OpcionesReporte, OpcionesRegistro, ResultadoReporte } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
-import { ESTADO_ABIERTO, HTTP_SERVIDOR, MAX_MENSAJE, MAX_RUTA, MAX_TITULO, SEVERIDAD_ALTA, SEVERIDAD_MEDIA, TIPO_SISTEMA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
-import { contextoFallo, huellaDeError } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/contexto.ts";
-import { exigeFila, filaPorHuella } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/fns/tabla.ts";
+import { selloAlta } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { DatosReporte, ErrorReporte, OpcionesReporte, OpcionesRegistro, ResultadoReporte } from "../schemas.ts";
+import { ESTADO_ABIERTO, HTTP_SERVIDOR, MAX_MENSAJE, MAX_RUTA, MAX_TITULO, SEVERIDAD_ALTA, SEVERIDAD_MEDIA, TIPO_SISTEMA } from "../schemas.ts";
+import { contextoFallo, huellaDeError } from "./contexto.ts";
+import { exigeFila, filaPorHuella } from "./tabla.ts";
 
 /** Crea la fila (y dispara los ganchos del `creado`). */
 async function creaFila(opts: OpcionesReporte): Promise<ErrorReporte> {

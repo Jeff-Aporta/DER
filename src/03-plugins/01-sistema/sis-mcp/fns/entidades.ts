@@ -18,9 +18,9 @@ import { defineEntity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { controllerRouteSpecs, routeId } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { falloMcp } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/fns/protocolo.ts";
-import type { McpColumna, McpEntidad, McpEntidadRegistrada, McpHerramientaInterna, McpRelacion } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
-import { ACCION_REGISTRO, CODIGO_INTERNO, CODIGO_PARAMS, ESQUEMA_REGISTRO, MCP_NOMBRE_HERRAMIENTA_REGISTRO, ZMcpRegistro } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/schemas.ts";
+import { falloMcp } from "./protocolo.ts";
+import type { McpColumna, McpEntidad, McpEntidadRegistrada, McpHerramientaInterna, McpRelacion } from "../schemas.ts";
+import { ACCION_REGISTRO, CODIGO_INTERNO, CODIGO_PARAMS, ESQUEMA_REGISTRO, MCP_NOMBRE_HERRAMIENTA_REGISTRO, ZMcpRegistro } from "../schemas.ts";
 
 /** La columna del schema de DER que pide el modelo (sin lo que no viaja en JSON: `zod`, `sequence` y `virtual`). */
 function columnaDe(c: McpColumna): ColumnDef {

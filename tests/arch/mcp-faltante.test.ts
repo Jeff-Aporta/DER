@@ -82,9 +82,9 @@ Deno.test("detector mcp-faltante: todo plugin con ServerPluginDef declara su MCP
     const procedimientos = mcp.procedimientos === true || (Array.isArray(mcp.procedimientos) && mcp.procedimientos.length > 0);
     const herramientas = Array.isArray(mcp.herramientas) && mcp.herramientas.length > 0;
     if (!entidades && !procedimientos && !herramientas) vacios.push(`${carpeta}: su MCP no publica nada`);
-    const indice = await import(`${BASE}/${carpeta.replace(/^src\/03-plugins\//, "")}/index.ts`) as Record<string, unknown>;
+    const indice = await import(`${BASE}/${carpeta.replace(/^src\/03-plugins\//, "")}/client.ts`) as Record<string, unknown>;
     for (const def of defsDe(indice)) {
-      if ("mcp" in def) enCliente.push(`${carpeta}: el index.ts (cliente) declara MCP; vive en el server.ts`);
+      if ("mcp" in def) enCliente.push(`${carpeta}: el client.ts (cliente) declara MCP; vive en el server.ts`);
     }
   }
   assertEquals(sinMcp, []);

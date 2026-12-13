@@ -10,11 +10,11 @@
 import { sql } from "kysely";
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { Raw, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { cfgDe, claveModelo, embeberDirecto, proyeccionVigente, proyeccionesVigentes } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/cache.ts";
+import { cfgDe, claveModelo, embeberDirecto, proyeccionVigente, proyeccionesVigentes } from "./cache.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
-import type { ActualizarPerfilInput, FilaPerfil, InformeUsuarios, PerfilResultado, SimilaresResultado, SimilaresUsuariosInput, SimilarUsuario } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
-import { TTL_USUARIO_DIAS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
-import { codificar, coseno, decodificar, normalizarL2, proyectar } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/vectores.ts";
+import type { ActualizarPerfilInput, FilaPerfil, InformeUsuarios, PerfilResultado, SimilaresResultado, SimilaresUsuariosInput, SimilarUsuario } from "../schemas.ts";
+import { TTL_USUARIO_DIAS } from "../schemas.ts";
+import { codificar, coseno, decodificar, normalizarL2, proyectar } from "./vectores.ts";
 
 const DIA_MS = 86_400_000;
 const MUESTRA = 5;

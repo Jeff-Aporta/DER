@@ -7,9 +7,9 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/atencion.md
  */
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ctrl, fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import type { AlmacenAtencion, AtencionServicios, ControladorAtencion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/schemas.ts";
-import { LIMITE_ATENCION_POR_DEFECTO, SIN_INCLUDE_ATENCION } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/schemas.ts";
+import { ctrl, fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { AlmacenAtencion, AtencionServicios, ControladorAtencion } from "../schemas.ts";
+import { LIMITE_ATENCION_POR_DEFECTO, SIN_INCLUDE_ATENCION } from "../schemas.ts";
 
 /** El controlador de una entidad con el CONTRATO que usa la lógica (filas planas, sin relaciones). */
 function controladorDeAtencion(p: ServerPlugin, entidad: string): ControladorAtencion {

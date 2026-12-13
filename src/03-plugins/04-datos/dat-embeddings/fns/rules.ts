@@ -13,7 +13,7 @@ import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/databa
 import { findController } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Raw } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { Alcance, Condicion, Proyeccion, ReglaPurga } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/schemas.ts";
+import type { Alcance, Condicion, Proyeccion, ReglaPurga } from "../schemas.ts";
 
 const DIA_MS = 86_400_000;
 const COMPARA: Record<string, string> = { eq: "=", ne: "<>", lt: "<", lte: "<=", gt: ">", gte: ">=" };

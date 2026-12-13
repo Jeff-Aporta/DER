@@ -9,10 +9,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/calificaciones.md
  */
-import type { McpPluginDef, RefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+
+import type { McpPluginDef, RefDespacio, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ZRefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { ZValorCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
-import type { ValorCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
+import { ZValorCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
+import type { ValorCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 
 /** Fila de una calificación. */
 export type Calificacion = RefDespacio & { iusuario: string; valor: ValorCalificacion };
@@ -65,3 +66,8 @@ export const MCP_CALIFICACIONES: McpPluginDef = {
     calificar: "Califica (o recalifica) la entidad de la sesion.",
   },
 };
+
+/** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
+export const RENOMBRES_CALIFICACIONES: readonly RenombreTabla[] = [
+  { de: "calificaciones_calificaciones", a: "com_calificaciones" },
+];

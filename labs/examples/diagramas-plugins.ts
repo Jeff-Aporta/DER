@@ -9,7 +9,12 @@
 import { diagramPayloads } from "@Jeff-Aporta/DER/src/01-objects/diagram.ts";
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { archivosServer, embeddingsServer, erroresServer, identityServer, penalizacionesServer, permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { archivosServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
+import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
+import { erroresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
+import { penalizacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
+import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
 
 /** Fuentes de los diagramas ER por slug: lo que hay que escribir en `fuentes/`. */
 export async function fuentesModelo(): Promise<Record<string, string>> {

@@ -14,8 +14,8 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/vistas.md
  */
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { CargarPaginaOpciones, CargarTemplateOpciones, DecisionVista, PaginaRemota, RenderOpciones, TemplateRef, ValorTemplate, VariableFaltanteError, VarsTemplate, VistaCtx, VistaDef, VistasConfig } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/schemas.ts";
-import { ESCAPES, JSDELIVR_GH, VARIABLE, VISTA_ACCESO_PROTEGIDO, VISTA_CODIGO_VARIABLE_FALTA, VISTA_HTTP_FIN_2XX, VISTA_HTTP_NO_EXISTE, VISTA_HTTP_OK, VISTA_HTTP_SIN_PERMISO, VISTA_HTTP_SIN_SESION, VISTA_LOGIN_ENDPOINT_POR_DEFECTO, VISTA_MSG_NO_EXISTE, VISTA_MSG_SIN_PERMISO, VISTA_MSG_SIN_SESION, VISTA_TIPO_DECISION_ERROR, VISTA_TIPO_DECISION_LOGIN, VISTA_TIPO_DECISION_VISTA } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/schemas.ts";
+import type { CargarPaginaOpciones, CargarTemplateOpciones, DecisionVista, PaginaRemota, RenderOpciones, TemplateRef, ValorTemplate, VariableFaltanteError, VarsTemplate, VistaCtx, VistaDef, VistasConfig } from "../schemas.ts";
+import { ESCAPES, JSDELIVR_GH, VARIABLE, VISTA_ACCESO_PROTEGIDO, VISTA_CODIGO_VARIABLE_FALTA, VISTA_HTTP_FIN_2XX, VISTA_HTTP_NO_EXISTE, VISTA_HTTP_OK, VISTA_HTTP_SIN_PERMISO, VISTA_HTTP_SIN_SESION, VISTA_LOGIN_ENDPOINT_POR_DEFECTO, VISTA_MSG_NO_EXISTE, VISTA_MSG_SIN_PERMISO, VISTA_MSG_SIN_SESION, VISTA_TIPO_DECISION_ERROR, VISTA_TIPO_DECISION_LOGIN, VISTA_TIPO_DECISION_VISTA } from "../schemas.ts";
 
 /** Caché en memoria de las plantillas (por URL resuelta). */
 const cachePlantillas = new Map<string, string>();

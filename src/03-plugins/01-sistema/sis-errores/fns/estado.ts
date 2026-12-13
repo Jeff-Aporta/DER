@@ -6,8 +6,8 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
-import type { CambioEstado, ErrorReporte, EstadoError, LineaAvance, TipoAsignado } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
-import { ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, MAX_BITACORA, TRANSICIONES } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/schemas.ts";
+import type { CambioEstado, ErrorReporte, EstadoError, LineaAvance, TipoAsignado } from "../schemas.ts";
+import { ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, MAX_BITACORA, TRANSICIONES } from "../schemas.ts";
 
 /** ¿Se puede pasar de un estado a otro? */
 export function puedeTransitar(desde: EstadoError, hacia: EstadoError): boolean { return (TRANSICIONES[desde] ?? []).includes(hacia); }

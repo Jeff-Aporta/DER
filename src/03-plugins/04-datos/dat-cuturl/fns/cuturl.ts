@@ -18,8 +18,8 @@
 import type { z } from "zod";
 import { NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import type { ControladorCuturl, EstadoUrl, FilaUrl, UrlAnulada, UrlAnuladas, UrlCreada, UrlCorta } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
-import { DIGITOS_BASE62, PREFIJO_FRAGMENTO, ZAnularVarios, ZCrearUrl, ZListarUrl } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/schemas.ts";
+import type { ControladorCuturl, EstadoUrl, FilaUrl, UrlAnulada, UrlAnuladas, UrlCreada, UrlCorta } from "../schemas.ts";
+import { DIGITOS_BASE62, PREFIJO_FRAGMENTO, ZAnularVarios, ZCrearUrl, ZListarUrl } from "../schemas.ts";
 
 /** Valida con un Zod y lanza 400 con el detalle. */
 function validado<T>(zod: z.ZodType<T>, v: unknown): T {

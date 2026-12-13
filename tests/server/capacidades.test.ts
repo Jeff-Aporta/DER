@@ -12,7 +12,7 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { contextoDesdePeticion, createRouter, createServer, denegarTodo, permitirTodo } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import type { ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { rolesServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/server.ts";
+import { rolesServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
 
 /** Sesión por cabecera `x-usuario` (proveedor de la capacidad `sesion` de las pruebas). */
 const sesionPorCabecera = { sesion: (req: Request): SessionInfo | null => {

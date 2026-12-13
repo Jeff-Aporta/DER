@@ -13,10 +13,10 @@
  */
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { PerfilAsignado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
-import { coincideAsignado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/social.ts";
-import type { CampoTk, ListaFiltros, Tk, TksConfig, TipoCampoTk, TipoTkFila } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
-import { CFG_DEFECTO_TK, ESTADOS_CIERRE_TK, ESTADOS_TK } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import type { PerfilAsignado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
+import { coincideAsignado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
+import type { CampoTk, ListaFiltros, Tk, TksConfig, TipoCampoTk, TipoTkFila } from "../schemas.ts";
+import { CFG_DEFECTO_TK, ESTADOS_CIERRE_TK, ESTADOS_TK } from "../schemas.ts";
 
 /** Texto normalizado del tipo: MAYUSCULAS, sin espacios y con _ (asi "Mi Tipo" y "mi_tipo" son el mismo). */
 export function normalizaTipo(v: string): string {
@@ -95,7 +95,7 @@ export function estadosQueCierran(t: TipoTkFila | null, cfg: TksConfig): string[
 }
 
 /** Un valor encaja con el tipo declarado del campo. */
-export function valorCumpleTipo(tipo: TipoCampoTk, v: unknown): boolean {
+function valorCumpleTipo(tipo: TipoCampoTk, v: unknown): boolean {
   switch (tipo) {
     case "texto":
       return typeof v === "string";

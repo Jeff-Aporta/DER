@@ -28,25 +28,28 @@ import type { QuerySpec } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { findController } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import type { ComputedHelpers, ComputedSql, ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
-import { calificacionDeTk, mensajesDeTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/computed.ts";
-import type { AsignarInput, ClasificarInput, ComentarInput, DetalleTk, EstadoChatInput, EstadoInput, EventoTk, FlujoFila, FlujoInput, PaginaTks, Tk, TkCambio, TkInput, TransicionInput, TipoTkFila, TipoTkInput, VerbosTks, VencidoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
-import { MCP_TKS, ZAsignar, ZClasificar, ZComentar, ZEstado, ZEstadoChat, ZFlujoCatalogoTk, ZTksConfig, ZTkCambio, ZTkInput, ZTransicion, ZTipoCatalogoTk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
-import { adoptarTique, aplicarPaso, archivarTique, asignarTique, cambiarEstadoTique, cambiarTique, catalogoDeTipos, clasificarTique, comentarTique, crearTique, definirTipo, detalleDeTique, estadoDesdeChat, listarTiques, tiquesDeChat, tiquesVisibles, tksVencidos, validarContraTipo } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/tablero.ts";
-import { completaPasoDeFlujo, definirFlujo, flujosDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/flujos.ts";
-import { migraReportesATks } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/migracion.ts";
-import { clavesDeTks, contextoTks, empresaDeTks, fuenteTks } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/servidor.ts";
-import { configDe, filtrosDesdeQuery, normalizaEstado, normalizaTipo, perfilDeTks, reglaDeCierre } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/fns/normas.ts";
+import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { tksPlugin } from "./client.ts";
+import { calificacionDeTk, mensajesDeTk } from "./fns/computed.ts";
+import { RENOMBRES_TKS } from "./schemas.ts";
+import type { AsignarInput, ClasificarInput, ComentarInput, DetalleTk, EstadoChatInput, EstadoInput, EventoTk, FlujoFila, FlujoInput, PaginaTks, Tk, TkCambio, TkInput, TransicionInput, TipoTkFila, TipoTkInput, VerbosTks, VencidoTk } from "./schemas.ts";
+import { MCP_TKS, ZAsignar, ZClasificar, ZComentar, ZEstado, ZEstadoChat, ZFlujoCatalogoTk, ZTksConfig, ZTkCambio, ZTkInput, ZTransicion, ZTipoCatalogoTk } from "./schemas.ts";
+import { adoptarTique, aplicarPaso, archivarTique, asignarTique, cambiarEstadoTique, cambiarTique, catalogoDeTipos, clasificarTique, comentarTique, crearTique, definirTipo, detalleDeTique, estadoDesdeChat, listarTiques, tiquesDeChat, tiquesVisibles, tksVencidos, validarContraTipo } from "./fns/tablero.ts";
+import { completaPasoDeFlujo, definirFlujo, flujosDe } from "./fns/flujos.ts";
+import { MIGRACION_EVENTOS, MIGRACION_TKS, MIGRACION_TIPOS, migraReportesATks } from "./fns/migracion.ts";
+import { clavesDeTks, contextoTks, empresaDeTks, fuenteTks } from "./fns/servidor.ts";
+import { configDe, filtrosDesdeQuery, normalizaEstado, normalizaTipo, perfilDeTks, reglaDeCierre } from "./fns/normas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
+export * from "./client.ts";
 
 /** JSON del server de tiquetes: `tksPlugin` + handlers + verbos + seed. */
 export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
+  renombres: RENOMBRES_TKS,
   mcp: MCP_TKS,
   cfg: ZTksConfig,
   entities: {
     tks: {
+      migraciones: MIGRACION_TKS,
       indexes: [{ columns: ["estado", "fhcre"], name: "ix_ops_tks_estado" }, { columns: ["iempresa", "estado", "fhcre"], name: "ix_ops_tks_empresa_estado" }, { columns: ["iempresa", "iusuarioAsignado"], name: "ix_ops_tks_asignado" }, { columns: ["iempresa", "tipo"], name: "ix_ops_tks_tipo" }, { columns: ["iexterno"], name: "ix_ops_tks_externo" }],
       hooks: {
         /** Alta: fecha, autor de la sesion, columna inicial tipo, prioridad y regla de cierre. */
@@ -131,7 +134,8 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
         },
       },
     },
-    eventos: { indexes: [{ columns: ["itk", "id"], name: "ix_ops_tks_eventos_tk" }] },
+    tipos: { migraciones: MIGRACION_TIPOS },
+    eventos: { indexes: [{ columns: ["itk", "id"], name: "ix_ops_tks_eventos_tk" }], migraciones: MIGRACION_EVENTOS },
   },
   irregularPaths: {
     mis: {
@@ -232,7 +236,7 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
     },
     clasificar: {
       /** `POST tks/s/clasificar`: decide TIQUETE vs ERROR del sistema y crea lo que corresponda (el bot la llama). */
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<import("@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts").Clasificacion> {
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<import("./schemas.ts").Clasificacion> {
         const c = await contextoTks(this, i, ctx);
         return clasificarTique(fuenteTks(this), configDe(this.cfg), c.iempresa, c.iusuario, validado<ClasificarInput>(ZClasificar, i.body));
       },

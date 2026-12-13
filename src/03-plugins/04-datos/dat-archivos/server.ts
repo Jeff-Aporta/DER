@@ -19,20 +19,22 @@ import { HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { selloAlta, selloCambio } from "@Jeff-Aporta/DER/src/03-plugins/00-common/auditoria.ts";
-import { firmarHmac, verificarHmac } from "@Jeff-Aporta/DER/src/03-plugins/00-common/crypto.ts";
-import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/servicios.ts";
-import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { archivosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
-import { baseDeDescarga, claveDeArchivo, expiracionDe, leerBinario, motivoRechazo, rutaDeCarpeta, urlFirmada } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/fns/archivos.ts";
-import { almacenDe, marcaPlugin, pluginDe } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/fns/servidor.ts";
-import type { Archivo, ArchivoPublico, ArchivosConfig, ArbolArchivos, Carpeta, DatosGuardar, PoliticaArchivos } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
-import { MEGA, ZArchivosConfig, ZMoverInput, ZSubirQuery, MCP_ARCHIVOS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/schemas.ts";
+import { selloAlta, selloCambio } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { firmarHmac, verificarHmac } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { archivosPlugin } from "./client.ts";
+import { baseDeDescarga, claveDeArchivo, expiracionDe, leerBinario, motivoRechazo, rutaDeCarpeta, urlFirmada } from "./fns/archivos.ts";
+import { almacenDe, marcaPlugin, pluginDe } from "./fns/servidor.ts";
+import { RENOMBRES_ARCHIVOS } from "./schemas.ts";
+import type { Archivo, ArchivoPublico, ArchivosConfig, ArbolArchivos, Carpeta, DatosGuardar, PoliticaArchivos } from "./schemas.ts";
+import { MEGA, ZArchivosConfig, ZMoverInput, ZSubirQuery, MCP_ARCHIVOS } from "./schemas.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
+export * from "./client.ts";
 
 /** JSON del server de gestión de archivos: `archivosPlugin` + handlers, hooks y acciones. */
 export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
+  renombres: RENOMBRES_ARCHIVOS,
   mcp: MCP_ARCHIVOS,
   cfg: ZArchivosConfig,
   entities: {

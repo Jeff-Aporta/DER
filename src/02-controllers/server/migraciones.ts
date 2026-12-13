@@ -11,8 +11,10 @@
  * 2. **Migración de datos**: la tabla nueva tiene otro ESQUEMA (el plugin se consolidó). Se crea la tabla nueva con
  *    el esquema actual, se copian las filas con el mapeo de columnas y se borra la vieja.
  *
- * El renombre lo aplica el ROUTER antes de sembrar (`aplicarRenombres`); la migración de datos la aplica el
- * CONTROLLER de la tabla nueva, que es quien sabe su esquema (`migrarDatos`).
+ * El renombre lo aplica el ROUTER antes de sembrar (`aplicarRenombres`): la lista la declara cada PLUGIN (su `def`:
+ * `renombres`), porque el núcleo no conoce los nombres de tabla de ningún plugin concreto. La migración de datos la
+ * aplica el CONTROLLER de la tabla nueva, que es quien sabe su esquema (`migrarDatos`): el mapeo lo declara la
+ * ENTIDAD (su plugin: `migraciones`).
  *
  * ```ts
  * const router = createRouter(ctrls, { basePath: "/api", plugins: [auth, permisos] });
@@ -27,221 +29,13 @@ import { sql } from "kysely";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { registeredControllers } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import { sequenceOf } from "@Jeff-Aporta/DER/src/00-common/secuencias.ts";
-import type { EstadoMigracion, MigracionB36, MigracionDatos, RenombreTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { EstadoMigracion, MigracionB36 } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { MigracionDatos, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
-/**
- * Los renombres de tabla (idempotentes). El prefijo de dominio entra en el nombre de TODAS las tablas, así que al
- * ordenar la base los datos de un dominio quedan juntos.
- */
-export const RENOMBRES_TABLA: readonly RenombreTabla[] = [
-  { de: "identity_usuarios", a: "id_usuarios" },
-  { de: "identity_sesiones", a: "id_sesiones" },
-  { de: "identity_intentos", a: "id_intentos" },
-  { de: "identity_eventos", a: "id_eventos" },
-  { de: "rbac_roles", a: "id_roles" },
-  { de: "rbac_acciones", a: "id_acciones" },
-  { de: "rbac_matriz", a: "id_matriz" },
-  { de: "rbac_usuarios_roles", a: "id_asignaciones" },
-  { de: "apps_apps", a: "sis_apps" },
-  { de: "penalizaciones", a: "ops_penalizaciones" },
-  { de: "errores", a: "ops_errores" },
-  { de: "ops_errores", a: "sis_errores" },
-  { de: "reportes_reportes", a: "ops_reportes" },
-  { de: "pagos_intentos", a: "pag_intentos" },
-  { de: "pagos_eventos", a: "pag_eventos" },
-  { de: "mensajes_mensajes", a: "com_mensajes" },
-  { de: "mensajes_adjuntos", a: "com_adjuntos" },
-  { de: "reacciones_reacciones", a: "com_reacciones" },
-  { de: "calificaciones_calificaciones", a: "com_calificaciones" },
-  { de: "notificaciones_notificaciones", a: "com_notificaciones" },
-  { de: "notificaciones_lecturas", a: "com_lecturas" },
-  { de: "notificaciones_suscripciones", a: "com_suscripciones" },
-  { de: "notificaciones_avisos", a: "com_avisos" },
-  { de: "notificaciones_preferencias", a: "com_preferencias" },
-  { de: "atencion_canales", a: "com_atencion_canales" },
-  { de: "atencion_clientes", a: "com_atencion_clientes" },
-  { de: "atencion_chats", a: "com_atencion_chats" },
-  { de: "atencion_mensajes", a: "com_atencion_mensajes" },
-  { de: "atencion_borradores", a: "com_atencion_borradores" },
-  { de: "atencion_entrenamientos", a: "com_atencion_entrenamientos" },
-  { de: "atencion_calificaciones", a: "com_atencion_calificaciones" },
-  { de: "der_canal_mensajes", a: "canal_ref_mensajes" },
-  { de: "der_canal_reacciones", a: "canal_ref_reacciones" },
-  { de: "der_canal_adjuntos", a: "canal_ref_adjuntos" },
-  { de: "com_canal_mensajes", a: "canal_ref_mensajes" },
-  { de: "com_canal_reacciones", a: "canal_ref_reacciones" },
-  { de: "com_canal_adjuntos", a: "canal_ref_adjuntos" },
-  { de: "com_canal_vps_canales", a: "canal_canales" },
-  { de: "com_canal_vps_mensajes", a: "canal_mensajes" },
-  { de: "com_canal_vps_reacciones", a: "canal_reacciones" },
-  { de: "com_canal_vps_presencia", a: "canal_presencia" },
-  { de: "com_canal_vps_adjuntos", a: "canal_adjuntos" },
-  { de: "com_canal_vps_tunel", a: "canal_tunel" },
-  { de: "archivos_carpetas", a: "dat_carpetas" },
-  { de: "archivos", a: "dat_archivos" },
-  { de: "embeddings_cache", a: "dat_embeddings_cache" },
-  { de: "embeddings_proyecciones", a: "dat_embeddings_proyecciones" },
-  { de: "embeddings_contadores", a: "dat_embeddings_contadores" },
-  { de: "embeddings_cursores", a: "dat_embeddings_cursores" },
-  { de: "embeddings_usuarios", a: "dat_embeddings_usuarios" },
-  { de: "voz_app", a: "sis_voz_app" },
-];
-
-/** Los estados del tiquete viejo (minusculas) al estado del tablero (MAYUSCULAS). */
-const ESTADOS_TK: Record<string, string> = {
-  nuevo: "POR_HACER",
-  asignado: "ASIGNADO",
-  en_proceso: "EN_PROCESO",
-  esperando: "EN_ESPERA",
-  listo: "LISTO",
-  entregado: "ENTREGADO",
-  cerrado: "FINALIZADO",
-  cancelado: "CANCELADO",
-};
-
-/** El estado viejo de un tiquete, al estado del tablero. */
-function estadoNuevo(v: unknown): string {
-  const s = String(v ?? "").trim().toUpperCase();
-  return ESTADOS_TK[s.toLowerCase()] ?? (s || "POR_HACER");
+/** Las migraciones de datos que declara la entidad (las aporta su plugin: el núcleo no las conoce). */
+function migracionesDe(ctrl: ServerController<any>): readonly MigracionDatos[] {
+  return ctrl.config.migraciones ?? [];
 }
-
-/**
- * Las migraciones de DATOS: los plugins que se CONSOLIDARON (tiquetes → tks; permissions → permisos) no se renombran:
- * se copian las filas al esquema nuevo y se borra la tabla vieja.
- */
-export const MIGRACIONES_DATOS: readonly MigracionDatos[] = [
-  {
-    de: "tiquetes_tiquetes",
-    a: "ops_tks",
-    copiar: (f) => ({
-      id: f["id"],
-      iempresa: f["iempresa"] ?? null,
-      tipo: String(f["tipo"] ?? "general").toUpperCase(),
-      estado: estadoNuevo(f["estado"]),
-      titulo: f["titulo"] ?? null,
-      contenido: f["descripcion"] ?? null,
-      jtodo: null,
-      datos: f["datos"] ?? null,
-      prioridad: String(f["prioridad"] ?? "media").toUpperCase(),
-      fcha: f["fcha"] ?? null,
-      fchaFin: f["fchaFin"] ?? null,
-      bfinalizado: f["estado"] === "cerrado" || f["estado"] === "cancelado" || f["estado"] === "entregado",
-      fhcre: f["fhcre"] ?? null,
-      fhact: f["fhact"] ?? null,
-      bactivo: f["bactivo"] !== false,
-      iusuario: f["iusuarioCreador"] ?? null,
-      iusuarioAsignado: f["iusuarioAsignado"] ?? null,
-      jasignados: null,
-      ichat: f["ichat"] ?? null,
-      iexterno: f["iexterno"] ?? null,
-    }),
-  },
-  {
-    de: "tks_tks",
-    a: "ops_tks",
-    copiar: (f) => ({
-      id: f["itk"],
-      iempresa: null,
-      tipo: "GENERAL",
-      estado: estadoNuevo(f["estado"]),
-      titulo: f["proposito"] ?? null,
-      contenido: f["requerimiento"] ?? null,
-      jtodo: f["jtodo"] ?? null,
-      datos: null,
-      prioridad: "MEDIA",
-      fcha: null,
-      fchaFin: null,
-      bfinalizado: f["bfinalizado"] === true,
-      fhcre: f["fhcre"] ?? null,
-      fhact: null,
-      bactivo: f["bactivo"] !== false,
-      iusuario: f["iusuario"] ?? null,
-      iusuarioAsignado: null,
-      jasignados: f["jasignados"] ?? null,
-      ichat: null,
-      iexterno: null,
-    }),
-  },
-  {
-    de: "tiquetes_tipos",
-    a: "ops_tks_tipos",
-    copiar: (f) => ({
-      iempresa: f["iempresa"],
-      tipo: f["tipo"],
-      nombre: f["nombre"],
-      descripcion: f["descripcion"] ?? null,
-      estados: f["estados"] ?? null,
-      cierran: f["cierran"] ?? null,
-      campos: f["campos"] ?? null,
-      bactivo: f["bactivo"] !== false,
-      fhcre: f["fhcre"] ?? null,
-      fhact: f["fhact"] ?? null,
-    }),
-  },
-  {
-    de: "tiquetes_eventos",
-    a: "ops_tks_eventos",
-    copiar: (f) => ({
-      id: f["id"],
-      iempresa: f["iempresa"] ?? null,
-      itk: f["itiquete"],
-      clase: f["clase"],
-      estadoAnterior: f["estadoAnterior"] ?? null,
-      estado: f["estado"] ?? null,
-      iusuario: f["iusuario"] ?? null,
-      texto: f["texto"] ?? null,
-      datos: f["datos"] ?? null,
-      fhcre: f["fhcre"] ?? null,
-    }),
-  },
-  {
-    de: "permisos_roles",
-    a: "id_roles",
-    copiar: (f) => ({
-      irol: f["irol"],
-      iempresa: null,
-      grupo: f["igrupo"] ?? null,
-      clave: f["irol"],
-      nombre: f["nombre"],
-      descripcion: null,
-      etiqueta: null,
-      nivel: 0,
-      sistema: false,
-      bactivo: f["bactivo"] !== false,
-      fhcre: null,
-    }),
-  },
-  {
-    de: "permisos_acciones",
-    a: "id_matriz",
-    copiar: (f) => ({
-      irol: f["irol"],
-      clave: f["iaccion"],
-      permitido: f["valor"] !== false,
-    }),
-  },
-  {
-    de: "permisos_rolesusuario",
-    a: "id_asignaciones",
-    copiar: (f) => ({
-      iusuario: f["iusuario"],
-      iempresa: "*",
-      irol: f["irol"],
-      fhcre: null,
-      fhasigno: null,
-      finicial: f["finicial"] ?? null,
-      ffinal: f["ffinal"] ?? null,
-      bprincipal: f["bprincipal"] === true,
-    }),
-  },
-];
-
-/** La migración de datos que PRODUCE la tabla `tabla` (si la hay). */
-/** Las migraciones de datos que PRODUCEN la tabla `tabla` (puede haber mas de una fuente: `tks` y `tiquetes`). */
-function migracionesDe(tabla: string): MigracionDatos[] {
-  return MIGRACIONES_DATOS.filter((m) => m.a === tabla);
-}
-
 
 /** ¿Existe la tabla en esta base? */
 export async function existeTabla(exec: Kysely<any>, tabla: string): Promise<boolean> {
@@ -257,7 +51,7 @@ export async function existeTabla(exec: Kysely<any>, tabla: string): Promise<boo
  * Cada renombre queda **registrado** en `sis_migracion_estado` (estado previo: qué tabla era, cuál quedó y cuántas
  * filas tenía), para que la migración se pueda **revertir** con `revertirRenombres`.
  */
-export async function aplicarRenombres(exec: Kysely<any>, renombres: readonly RenombreTabla[] = RENOMBRES_TABLA): Promise<string[]> {
+export async function aplicarRenombres(exec: Kysely<any>, renombres: readonly RenombreTabla[]): Promise<string[]> {
   const hechas: string[] = [];
   for (const r of renombres) {
     if (r.de === r.a) continue;
@@ -322,7 +116,7 @@ export async function revertirRenombres(exec: Kysely<any>): Promise<string[]> {
  * La copia va fila a fila con el mapeo de la migración; las columnas que el mapeo no menciona se dejan a null.
  */
 export async function migrarDatos(ctrl: ServerController<any>, vieja: string, exec: Kysely<any> = ctrl.db.kysely): Promise<number> {
-  const migracion = migracionesDe(ctrl.table).find((m) => m.de === vieja);
+  const migracion = migracionesDe(ctrl).find((m) => m.de === vieja);
   if (!migracion) return 0;
   const { rows } = await sql<Record<string, unknown>>`select * from ${sql.table(vieja)}`.execute(exec);
   let copiadas = 0;
@@ -338,7 +132,7 @@ export async function migrarDatos(ctrl: ServerController<any>, vieja: string, ex
 
 /** Las tablas VIEJAS de las que hay que migrar los datos a esta (si existen y la nueva todavia no). */
 export async function tablasViejasDe(ctrl: ServerController<any>, exec: Kysely<any> = ctrl.db.kysely): Promise<string[]> {
-  const migraciones = migracionesDe(ctrl.table);
+  const migraciones = migracionesDe(ctrl);
   if (!migraciones.length) return [];
   if (await existeTabla(exec, ctrl.table)) return [];
   const viejas: string[] = [];

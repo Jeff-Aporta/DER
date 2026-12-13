@@ -11,7 +11,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 
-import type { ControladorServidor, ControladorTabla } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
+import type { ControladorServidor, ControladorTabla } from "./schemas.ts";
 
 /** El controller de una tabla a partir del del servidor: filas planas (la lógica no ve POJOs). */
 export function controladorDe(c: ControladorServidor): ControladorTabla {

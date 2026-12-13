@@ -13,8 +13,8 @@ import { findController } from "@Jeff-Aporta/DER/src/02-controllers/server/datab
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { existeTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ahora, ctrl, fila, idNuevo, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import type { EventoTk, FlujoFila, FuenteTks, Tk, TipoTkFila, TksServicios } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/schemas.ts";
+import { ahora, ctrl, fila, idNuevo, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { EventoTk, FlujoFila, FuenteTks, Tk, TipoTkFila, TksServicios } from "../schemas.ts";
 
 /** La fuente de datos de la lógica: el server la arma con sus controllers (la lógica no sabe de SQL). */
 export function fuenteTks(p: ServerPlugin): FuenteTks {

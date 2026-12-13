@@ -18,7 +18,7 @@ import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns
 import { createRouter } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { notificacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/index.ts";
-import { crearNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { crearNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Un plugin de prueba: una ruta con su alias y otra que lo usa. */

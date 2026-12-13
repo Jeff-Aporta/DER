@@ -5,8 +5,8 @@
  * herramienta aplica esos renombres en una base que ya existe: `ALTER TABLE vieja RENAME TO nueva`, sólo si la vieja
  * está y la nueva no. Es IDEMPOTENTE (se puede correr las veces que haga falta) y nunca pisa una tabla que ya existe.
  *
- * El mapa vive en `tools/renombres.json` (el mismo que usa el seed: `RENOMBRES_TABLA`). Se puede pasar otro con
- * `--mapa=archivo.json` (un objeto `{ "vieja": "nueva", ... }`).
+ * El mapa por defecto es el que DECLARA CADA PLUGIN (su `def`: `renombres`), el mismo que aplica el seed. Se puede
+ * pasar otro con `--mapa=archivo.json` (un objeto `{ "vieja": "nueva", ... }`).
  *
  * ```bash
  * deno task tablas:renombrar -- --sqlite=datos/api.sqlite
@@ -22,7 +22,22 @@
  */
 import { readFileSync } from "node:fs";
 import { aplicarRenombres } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
-import type { RenombreTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { RENOMBRES_IDENTITY } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
+import { RENOMBRES_PERMISOS } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
+import { RENOMBRES_APPS } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
+import { RENOMBRES_ERRORES } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
+import { RENOMBRES_VOZ } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/index.ts";
+import { RENOMBRES_TKS } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
+import { RENOMBRES_PENALIZACIONES } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
+import { RENOMBRES_PAGOS } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts";
+import { RENOMBRES_MENSAJES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/index.ts";
+import { RENOMBRES_REACCIONES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/index.ts";
+import { RENOMBRES_CALIFICACIONES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/index.ts";
+import { RENOMBRES_NOTIFICACIONES } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/index.ts";
+import { RENOMBRES_ATENCION } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
+import { RENOMBRES_ARCHIVOS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
+import { RENOMBRES_EMBEDDINGS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
 import { pgDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pg.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 
@@ -37,15 +52,25 @@ function argumentos(argv: string[]): Argumentos {
   return { sqlite: valor("--sqlite"), pg: valor("--pg"), mapa: valor("--mapa"), simular: argv.includes("--simular") };
 }
 
-/** El mapa por defecto: el del core (el mismo que el seed). */
+/** El mapa por defecto: el que declara cada plugin (el mismo que aplica el seed). */
 function mapaPorDefecto(): RenombreTabla[] {
-  const ruta = new URL("./renombres.json", import.meta.url);
-  try {
-    const crudo = JSON.parse(readFileSync(ruta, "utf-8")) as Record<string, string>;
-    return Object.entries(crudo).map(([de, a]) => ({ de, a }));
-  } catch {
-    return [];
-  }
+  return [
+    ...RENOMBRES_IDENTITY,
+    ...RENOMBRES_PERMISOS,
+    ...RENOMBRES_APPS,
+    ...RENOMBRES_ERRORES,
+    ...RENOMBRES_VOZ,
+    ...RENOMBRES_TKS,
+    ...RENOMBRES_PENALIZACIONES,
+    ...RENOMBRES_PAGOS,
+    ...RENOMBRES_MENSAJES,
+    ...RENOMBRES_REACCIONES,
+    ...RENOMBRES_CALIFICACIONES,
+    ...RENOMBRES_NOTIFICACIONES,
+    ...RENOMBRES_ATENCION,
+    ...RENOMBRES_ARCHIVOS,
+    ...RENOMBRES_EMBEDDINGS,
+  ];
 }
 
 /** El mapa que se pide por línea de comandos (o el de por defecto). */

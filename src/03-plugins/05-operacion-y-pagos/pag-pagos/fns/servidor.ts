@@ -11,10 +11,10 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 import type { ExtraRouteInput, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { controladorDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/controladores.ts";
-import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
-import { adaptadoresDe } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/fns/proveedores.ts";
-import type { ContextoPagos, PagosConfig, PagosServicios } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts";
+import { controladorDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { adaptadoresDe } from "./proveedores.ts";
+import type { ContextoPagos, PagosConfig, PagosServicios } from "../schemas.ts";
 
 /** El contexto del plugin: lo que la lógica necesita para trabajar (las tablas, la config y el aviso). */
 export function contextoPagos(p: ServerPlugin): ContextoPagos {

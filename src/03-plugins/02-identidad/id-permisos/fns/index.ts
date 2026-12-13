@@ -16,8 +16,8 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { AccionFila, CeldaMatriz, CeldasRol, CrearRolInput, EditarRolInput, NivelActor, RolFila, RolResumen } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
-import { COMODIN, EMPRESA_GLOBAL, MOTIVO_ROL_DE_OTRA_EMPRESA } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/schemas.ts";
+import type { AccionFila, CeldaMatriz, CeldasRol, CrearRolInput, EditarRolInput, NivelActor, RolFila, RolResumen } from "../schemas.ts";
+import { COMODIN, EMPRESA_GLOBAL, MOTIVO_ROL_DE_OTRA_EMPRESA } from "../schemas.ts";
 
 /** Etiqueta legible del rol: la configurada en la base, o la clave en mayusculas. */
 export function etiquetaDe(rol: Pick<RolResumen, "clave" | "etiqueta">): string {
@@ -149,3 +149,6 @@ export function desconocidasDe(celdas: readonly { clave: string; permitido: bool
   const encendidas = [...new Set(celdas.filter((celda) => celda.permitido === true).map((celda) => celda.clave))].filter((clave) => clave !== COMODIN);
   return encendidas.filter((clave) => !conocidas.has(clave));
 }
+
+/** Las migraciones de datos del plugin (las tablas viejas de permisos): las declara el plugin, no el núcleo. */
+export * from "./migracion.ts";

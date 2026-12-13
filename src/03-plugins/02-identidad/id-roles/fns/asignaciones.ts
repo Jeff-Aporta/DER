@@ -7,9 +7,9 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md
  */
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ZFilaRolApp, ZFilaRolGlobal } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
-import type { RolesUsuario } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/schemas.ts";
-import { validarRol } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/fns/catalogo.ts";
+import { ZFilaRolApp, ZFilaRolGlobal } from "../schemas.ts";
+import type { RolesUsuario } from "../schemas.ts";
+import { validarRol } from "./catalogo.ts";
 
 /** Los roles de un usuario, leídos de la base (globales y por app). */
 export async function rolesDe(this: ServerPlugin, iusuario: string): Promise<RolesUsuario> {

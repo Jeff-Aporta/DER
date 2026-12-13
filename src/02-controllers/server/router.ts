@@ -318,7 +318,12 @@ export class Router {
   async seed(): Promise<void> {
     // 1) los renombres de tabla (el prefijo de dominio): idempotentes y ANTES de sembrar, para que el seed vea
     //    la base ya con los nombres nuevos y no cree tablas duplicadas.
-    for (const db of new Set(this.controllers.map((c) => c.db))) await aplicarRenombres(db.kysely);
+    //    los declara cada plugin (su `def`): el núcleo no conoce los nombres de tabla de ningún plugin.
+    for (const plugin of this.#orden) {
+      const renombres = plugin.def.renombres ?? [];
+      if (!renombres.length) continue;
+      await aplicarRenombres(plugin.db.kysely, renombres);
+    }
     // 2) el esquema de cada controller (que ademas migra los datos de los plugins consolidados)
     const visited = new Set<ServerController<any>>();
     for (const c of this.controllers) await c.seed({}, visited);

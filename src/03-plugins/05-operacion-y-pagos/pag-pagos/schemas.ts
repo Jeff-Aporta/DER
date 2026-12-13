@@ -18,8 +18,9 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 import { z } from "zod";
-import type { FilaCreada, FilaEvento, FilaFechas, FilaId, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { ControladorTabla } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
+
+import type { FilaCreada, FilaEvento, FilaFechas, FilaId, McpPluginDef, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { ControladorTabla } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 
 // ===================================================================================== constantes
 
@@ -316,3 +317,9 @@ export const ZVerificarInput: z.ZodType<VerificarInput> = z.strictObject({ ipago
 
 /** Zod del forzado del resultado del proveedor simulado. */
 export const ZSimularInput = z.strictObject({ resultado: z.enum(ESTADOS_VERIFICACION) });
+
+/** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
+export const RENOMBRES_PAGOS: readonly RenombreTabla[] = [
+  { de: "pagos_intentos", a: "pag_intentos" },
+  { de: "pagos_eventos", a: "pag_eventos" },
+];
