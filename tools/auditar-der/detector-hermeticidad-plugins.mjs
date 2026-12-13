@@ -49,7 +49,8 @@ export function detectar(ctx) {
   const hallazgos = [];
   const raiz = ctx.raiz;
   const plugins = ctx.plugins ?? [];
-  const carpetas = ["src", "tests", "tools", "labs"];
+  // los LABS no se miran: consumen DER por CDN (con su SHA), y su import lo manda la versión publicada
+  const carpetas = ["src", "tests", "tools"];
   const ficheros = [];
   for (const c of carpetas) for (const f of listarFicheros(join(raiz, c))) ficheros.push(f);
 
