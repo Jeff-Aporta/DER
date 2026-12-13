@@ -94,8 +94,12 @@ Usuarios de muestra y lo que puede cada rol (el rol base sólo lee y ve los repo
 
 Las acciones usan alias legibles (`cfg.aliases` del plugin: la ruta real → la clave del catálogo) y la matriz de cada rol
 guarda un booleano por acción (no un vector por verbo). El botón de la llave en la barra muestra el perfil de
-`GET /api/permisos/mios`: rol efectivo, roles vigentes y el valor de cada acción. Cambiar el usuario repinta la vista: los
+`GET /api/permisos/s/mios`: rol efectivo, roles vigentes y el valor de cada acción. Cambiar el usuario repinta la vista: los
 botones se deshabilitan y, si se fuerza una llamada, el API responde 401/403.
+
+El catálogo y los roles son **dato del lab**: DER no trae ninguna acción ni ningún rol quemados, así que el lab los
+declara en `cfg.acciones` (las del plugin de permisos), `cfg.accionesExtra` (las del lab) y `cfg.roles` (sus cinco
+roles, con su matriz). El plugin los siembra al arrancar y no vuelve a tocarlos.
 
 ## Front: todo nace de JSON
 
@@ -123,7 +127,7 @@ los JSON de `ui/`.
 - **Flujos y reportes** (`<mr-flow>`, `<mr-report>`, `<mr-stats>`): formulario generado + `call(path)` del módulo del
   dominio (el API valida con el Zod del path) y tabla/indicadores desde JSON.
 
-Pines: DER `66caa75281b8a268adc352b2d497fa8b52afc90b` (sólo el API: el front ya no importa DER); `wc-base`/`wc-diagrams`
+Pines: DER `3323300f5df265ba279123b200cde08153e189d3` (sólo el API: el front ya no importa DER); `wc-base`/`wc-diagrams`
 (raw) `de72fa69…` (el que trae el `deno.json` de DER); kit en el navegador (`dist/cdn` + íconos)
 `a1df39adb9e421de874dd624901b72daa9e25e5c`.
 

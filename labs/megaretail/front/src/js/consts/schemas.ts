@@ -364,7 +364,7 @@ const ZRol = z.object({
   sistema: z.boolean().optional(),
 });
 type Rol = z.infer<typeof ZRol>;
-/** El perfil del usuario activo tal como lo entrega `GET permisos/mios`. */
+/** El perfil del usuario activo tal como lo entrega `GET permisos/s/mios`. */
 export const ZPerfilServido = z.object({
   iusuario: z.string().nullable(),
   iempresa: z.string().nullable().optional(),

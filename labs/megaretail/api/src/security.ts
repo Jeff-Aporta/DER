@@ -12,9 +12,10 @@ import { createServer, HttpError } from "@Jeff-Aporta/DER/src/02-controllers/ser
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/server.ts";
 import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/server.ts";
+import type { RolSemilla } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ENTIDADES } from "./domain/index.ts";
-import type { RolPermisos, SecurityPlugins, UsuarioLab, UsuarioSemilla, VerbosPermisos } from "./schemas.ts";
+import type { SecurityPlugins, UsuarioLab, UsuarioSemilla, VerbosPermisos } from "./schemas.ts";
 
 /** Cabecera con la que el front "inicia sesión" (sin contraseña: es un laboratorio). */
 export const CABECERA_USUARIO = "x-usuario";
@@ -23,15 +24,13 @@ const AMBITO_LAB = "*";
 /** Contraseña ficticia de todos los usuarios del lab: la exige el hook de `usuarios` de DER, nunca se usa para entrar. */
 const PASSWORD_LAB = "sin-clave-laboratorio";
 
-/** Un rol del lab: la clave (minúsculas, como las exige DER), la etiqueta que ve el front y su matriz. */
-type RolLab = { clave: string; etiqueta: string; nombre: string; nivel: number; permisos: string[] };
-
-/** Los roles del lab: el base sólo lee (y ve los reportes); cada rol habilita lo suyo; el admin es el de sistema de DER (comodín). */
-const ROLES_LAB: RolLab[] = [
-  { clave: "base", etiqueta: "BASE", nombre: "Consulta: sólo lectura y reportes", nivel: 10, permisos: ["reportes.alertas", "reportes.ranking", "reportes.fieles", "reportes.cubo"] },
-  { clave: "vendedor", etiqueta: "VENDEDOR", nombre: "Vendedor: registra y anula ventas", nivel: 20, permisos: ["ventas.registrar", "ventas.anular"] },
-  { clave: "bodega", etiqueta: "BODEGA", nombre: "Bodega: compras y transferencias de inventario", nivel: 30, permisos: ["inventario.comprar", "inventario.transferir"] },
-  { clave: "catalogo", etiqueta: "GERENTE", nombre: "Gerente: catálogo, precios y limpieza", nivel: 40, permisos: ["catalogo.escribir", "productos.ajustar-precios", "productos.limpiar"] },
+/** Los roles del lab: el admin es el de sistema (comodín) y cada rol habilita lo suyo. Los DECLARA el lab (`cfg.roles`): el plugin de permisos no trae ningún rol. */
+const ROLES_LAB: RolSemilla[] = [
+  { clave: "admin", etiqueta: "ADMIN", nombre: "Administrador", descripcion: "El administrador del lab: el comodín (todo)", nivel: 100, permisos: "*" },
+  { clave: "base", etiqueta: "BASE", nombre: "Consulta: sólo lectura y reportes", descripcion: "Consulta: sólo lectura y reportes", nivel: 10, permisos: ["reportes.alertas", "reportes.ranking", "reportes.fieles", "reportes.cubo"] },
+  { clave: "vendedor", etiqueta: "VENDEDOR", nombre: "Vendedor: registra y anula ventas", descripcion: "Vendedor: registra y anula ventas", nivel: 20, permisos: ["ventas.registrar", "ventas.anular"] },
+  { clave: "bodega", etiqueta: "BODEGA", nombre: "Bodega: compras y transferencias de inventario", descripcion: "Bodega: compras y transferencias de inventario", nivel: 30, permisos: ["inventario.comprar", "inventario.transferir"] },
+  { clave: "catalogo", etiqueta: "GERENTE", nombre: "Gerente: catálogo, precios y limpieza", descripcion: "Gerente: catálogo, precios y limpieza", nivel: 40, permisos: ["catalogo.escribir", "productos.ajustar-precios", "productos.limpiar"] },
 ];
 
 /** La clave DER del rol de cada etiqueta del lab (`ADMIN` es el rol de sistema que siembra el plugin). */
@@ -76,6 +75,13 @@ function aliases(): Record<string, string> {
   return out;
 }
 
+/** Las acciones del plugin de permisos: las declara el lab (el plugin no trae ninguna quemada). */
+const ACCIONES_PERMISOS = [
+  { clave: "permisos.ver", grupo: "permisos", descripcion: "Ver los roles, la matriz y el catálogo de acciones" },
+  { clave: "permisos.editar", grupo: "permisos", descripcion: "Crear y editar roles, matriz y acciones" },
+  { clave: "permisos.asignar", grupo: "permisos", descripcion: "Asignar roles a los usuarios" },
+];
+
 /** Acciones propias del lab: se suman al catálogo del sistema (grupo.accion). */
 const ACCIONES_LAB = [
   { clave: "ventas.registrar", grupo: "ventas", descripcion: "Registrar una venta" },
@@ -95,9 +101,7 @@ const ACCIONES_LAB = [
 /** Los verbos del plugin de permisos que usa el lab (el plugin los deja como métodos dinámicos). */
 function verbos(p: SecurityPlugins["permisos"]): VerbosPermisos {
   return {
-    roles: (empresa) => p["roles"](empresa),
     rolesUsuario: (iusuario, empresa) => p["rolesUsuario"](iusuario, empresa),
-    crearRol: (actor, empresa, input) => p["crearRol"](actor, empresa, input),
     ponerRoles: (iusuario, empresa, claves) => p["ponerRoles"](iusuario, empresa, claves),
   };
 }
@@ -106,7 +110,7 @@ function verbos(p: SecurityPlugins["permisos"]): VerbosPermisos {
 export function buildSecurity(db: Database): SecurityPlugins {
   const secret = Deno.env.get("JWT_SECRET") ?? "megaretail-lab-sin-seguridad-0000000000000000";
   const auth = createServer(identityServer, { db, cfg: { secret, admin: { usuario: "admin", password: PASSWORD_LAB, nombre: "Administrador" } } });
-  const permisos = createServer(permisosServer, { db, cfg: { admins: ["admin"], rolAdmin: "admin", aliases: aliases(), accionesExtra: ACCIONES_LAB } });
+  const permisos = createServer(permisosServer, { db, cfg: { admins: ["admin"], rolAdmin: "admin", roles: ROLES_LAB, acciones: ACCIONES_PERMISOS, aliases: aliases(), accionesExtra: ACCIONES_LAB } });
   // las puertas son un singleton por proceso: se limpian para que no quede la de una app anterior (pruebas)
   registry.secure(null);
   registry.secure({
@@ -122,7 +126,7 @@ export function buildSecurity(db: Database): SecurityPlugins {
   return { auth, permisos };
 }
 
-/** Siembra los roles del lab, los usuarios de muestra y sus asignaciones (idempotente). Correr después de `router.seed()`. */
+/** Siembra los usuarios de muestra y sus asignaciones (idempotente). Los ROLES los siembra el plugin de permisos con `cfg.roles`. Correr después de `router.seed()`. */
 export async function seedSecurity(p: SecurityPlugins): Promise<void> {
   const usuarios = p.auth.controllers["usuarios"]!;
   for (const u of USUARIOS_SEMILLA) {
@@ -130,11 +134,6 @@ export async function seedSecurity(p: SecurityPlugins): Promise<void> {
     await usuarios.post({ iusuario: u.iusuario, nombre: u.nombre, email: u.email, password: PASSWORD_LAB });
   }
   const perms = verbos(p.permisos);
-  const existentes = await perms.roles(AMBITO_LAB);
-  for (const rol of ROLES_LAB) {
-    if (existentes.some((r: RolPermisos) => r.clave === rol.clave)) continue;
-    await perms.crearRol("admin", AMBITO_LAB, { clave: rol.clave, nombre: rol.nombre, etiqueta: rol.etiqueta, nivel: rol.nivel, permisos: rol.permisos });
-  }
   for (const u of USUARIOS_SEMILLA) {
     const claves = u.roles.map((etiqueta) => CLAVE_POR_ETIQUETA[etiqueta]).filter((clave): clave is string => !!clave && clave !== "admin");
     if (claves.length) await perms.ponerRoles(u.iusuario, AMBITO_LAB, claves);

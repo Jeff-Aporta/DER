@@ -53,7 +53,7 @@ Deno.test("permisos: cada rol sólo puede lo suyo; el rol base lee todo; ADMIN t
     // admin: todo, incluido el CRUD de usuarios y permisos
     assertEquals((await call(app, "POST", "ventas/registrar", { usuario: "admin", body: venta })).status, 200);
     assertEquals((await call(app, "POST", "usuario", { usuario: "admin", body: { iusuario: "elena", nombre: "Elena", password: "sin-clave-laboratorio" } })).status, 201);
-    assertEquals((await call(app, "PUT", "permisos/usuarios/elena/roles", { usuario: "admin", body: { roles: ["vendedor"] } })).status, 200);
+    assertEquals((await call(app, "PUT", "permisos/s/usuarios/elena/roles", { usuario: "admin", body: { roles: ["vendedor"] } })).status, 200);
     assertEquals((await call(app, "POST", "ventas/registrar", { usuario: "elena", body: venta })).status, 200);
     assertEquals((await call(app, "POST", "inventarios/compra", { usuario: "elena", body: compra })).status, 403);
     // las entidades de sólo lectura no publican escrituras por CRUD (404), ni siquiera para admin
@@ -67,31 +67,31 @@ Deno.test("permisos: cada rol sólo puede lo suyo; el rol base lee todo; ADMIN t
 Deno.test("perfil: GET permisos/mios informa rol efectivo, roles vigentes y el valor por acción", async () => {
   const app = await appDePrueba();
   try {
-    const ana = (await call(app, "GET", "permisos/mios", { usuario: "ana" })).data;
+    const ana = (await call(app, "GET", "permisos/s/mios", { usuario: "ana" })).data;
     assertEquals(ana.rol.clave, "vendedor");
     assertEquals(ana.roles.map((r: { clave: string }) => r.clave), ["vendedor"]);
     assertEquals(ana.permisos["ventas.registrar"], true);
     assertEquals(ana.permisos["inventario.comprar"], false);
     // una acción compartida por varios verbos se informa por la clave del catálogo
     assertEquals(ana.permisos["catalogo.escribir"], false);
-    const carla = (await call(app, "GET", "permisos/mios", { usuario: "carla" })).data;
+    const carla = (await call(app, "GET", "permisos/s/mios", { usuario: "carla" })).data;
     assertEquals(carla.permisos["catalogo.escribir"], true);
     assertEquals(carla.permisos["ventas.registrar"], false);
-    const dario = (await call(app, "GET", "permisos/mios", { usuario: "dario" })).data;
+    const dario = (await call(app, "GET", "permisos/s/mios", { usuario: "dario" })).data;
     assertEquals(dario.roles.map((r: { clave: string }) => r.clave), ["base"]);
     assertEquals(dario.permisos["ventas.registrar"], false);
     assertEquals(dario.permisos["reportes.cubo"], true);
-    const admin = (await call(app, "GET", "permisos/mios", { usuario: "admin" })).data;
+    const admin = (await call(app, "GET", "permisos/s/mios", { usuario: "admin" })).data;
     assertEquals(admin.rol.clave, "admin");
     assertEquals(admin.permisos["seguridad.administrar"], true);
     // sin sesión, la ruta de permisos está protegida
-    assertEquals((await call(app, "GET", "permisos/mios", { usuario: null })).status, 401);
+    assertEquals((await call(app, "GET", "permisos/s/mios", { usuario: null })).status, 401);
     // el catálogo de acciones lista las del lab (y las del sistema de DER)
-    const catalogo = (await call(app, "GET", "permisos/acciones", { usuario: "admin" })).data as { clave: string }[];
+    const catalogo = (await call(app, "GET", "permisos/s/acciones", { usuario: "admin" })).data as { clave: string }[];
     const ids = catalogo.map((x) => x.clave);
     for (const id of ["ventas.registrar", "ventas.anular", "inventario.comprar", "inventario.transferir", "catalogo.escribir", "seguridad.administrar", "reportes.ranking"]) assert(ids.includes(id), id);
     // el catálogo de roles incluye los del lab
-    const roles = (await call(app, "GET", "permisos/roles", { usuario: "admin" })).data as { clave: string; etiqueta: string | null }[];
+    const roles = (await call(app, "GET", "permisos/s/roles", { usuario: "admin" })).data as { clave: string; etiqueta: string | null }[];
     const rol = roles.find((r) => r.clave === "vendedor");
     assert(rol, "el rol vendedor debe existir");
     assertEquals(rol.etiqueta, "VENDEDOR");

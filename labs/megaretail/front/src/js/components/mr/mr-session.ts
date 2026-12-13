@@ -1,6 +1,6 @@
 /**
  * <mr-session> — "inicio de sesión" del lab: un `<iswc-select>` con los usuarios (sin contraseña), el rol efectivo que
- * representa (perfil de `GET permisos/mios`) y un modal con lo que ese rol puede o no hacer (acción → permitido/denegado).
+ * representa (perfil de `GET permisos/s/mios`) y un modal con lo que ese rol puede o no hacer (acción → permitido/denegado).
  * Cambiar de usuario cambia la cabecera `x-usuario` de todas las peticiones y repinta la vista: así se compara el
  * sistema de permisos en vivo. Emite `mr-usuario` `{ usuario }`.
  */
