@@ -39,6 +39,9 @@ await catalogo.call("importar", { archivo });
 Lo que devuelve `crear()` es lo de `createClient`: `controllers`, `call`, `request`, `token`, `setToken`, `headers()`
 y las acciones como métodos. El token lo pone el front; el módulo no lleva sesión.
 
+El front los carga con `<script type="module" src="{api}/{modulo.url}">` (cuando ya conoce el hash) o con
+`import()` dinámico (el camino general: la URL sale del manifiesto). Nunca con una copia en el repo.
+
 ## Qué NO sale
 
 Columnas `hidden`, hooks, `zod` de columnas y de paths, `cfg` del plugin (con `env:`), puertas, seed, entidades sin
