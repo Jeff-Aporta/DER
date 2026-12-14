@@ -98,7 +98,7 @@ export class Entity<P extends Pojo = Pojo> {
 
   constructor(readonly def: EntityDef<P>) {
     if (!def.pojo && !def.schema) throw new Error(`"${def.singular}": la entidad necesita un pojo o un schema`);
-    this.pojo = def.pojo ?? pojoOf(def.schema as Schema) as unknown as PojoClass<P>;
+    this.pojo = def.pojo ?? pojoOf(def.schema as Schema) as PojoClass<P>;
     this.singular = def.singular;
     this.plural = def.plural;
     for (const s of [def.singular, def.plural, def.singularSuffix, def.pluralSuffix]) {
@@ -256,8 +256,7 @@ export class Entity<P extends Pojo = Pojo> {
   /** Pojo con las pks tomadas de los segmentos de URL (sobre un body opcional). */
   pojoFromPks(pks: string[], body?: unknown): P {
     const p = this.toPojo(body && typeof body === "object" && !Array.isArray(body) ? body : {});
-    const self = p as unknown as Record<string, unknown>;
-    this.meta.pks.forEach((k, i) => (self[k] = pks[i]));
+    this.meta.pks.forEach((k, i) => p.ponCampo(k, pks[i]));
     return p;
   }
 }

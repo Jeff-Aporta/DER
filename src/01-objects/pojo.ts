@@ -72,42 +72,50 @@ export abstract class Pojo {
     return list.map((o) => (o instanceof this ? o : new this((o ?? {}) as PojoInit)));
   }
 
+  /** Lee el campo `k` por reflexión: pasa por el getter de la clase (el accessor generado o el de la subclase). */
+  campo(k: string): unknown {
+    return Reflect.get(this, k);
+  }
+
+  /** Escribe el campo `k` por reflexión: pasa por el setter de la clase (el accessor generado o el de la subclase). */
+  ponCampo(k: string, v: unknown): void {
+    Reflect.set(this, k, v);
+  }
+
   /** Asigna sólo las llaves conocidas del schema (columnas y relaciones), pasando por los setters. */
   assign(obj: PojoInit | Pojo): this {
     const { columns, relations } = this.$meta;
-    const src = obj as Record<string, unknown>;
     for (const k of [...Object.keys(columns), ...Object.keys(relations)]) {
-      const v = src[k];
-      if (v !== undefined) (this as unknown as Record<string, unknown>)[k] = v;
+      const v = obj instanceof Pojo ? obj.campo(k) : obj[k];
+      if (v !== undefined) this.ponCampo(k, v);
     }
     return this;
   }
 
   /** Valores de las pks en orden. */
   pkValues(): unknown[] {
-    return this.$meta.pks.map((k) => (this as unknown as Record<string, unknown>)[k]);
+    return this.$meta.pks.map((k) => this.campo(k));
   }
 
   /** Copia con sólo las pks. */
   pkOnly(): this {
     const C = this.constructor as new (init?: PojoInit) => this;
     const o: PojoInit = {};
-    for (const k of this.$meta.pks) o[k] = (this as unknown as Record<string, unknown>)[k];
+    for (const k of this.$meta.pks) o[k] = this.campo(k);
     return new C(o);
   }
 
   /** Serializa columnas (incluidas virtuales) y relaciones definidas; omite lo `undefined`. */
   toJSON(): Record<string, unknown> {
     const { columns, relations } = this.$meta;
-    const self = this as unknown as Record<string, unknown>;
     const out: Record<string, unknown> = {};
     for (const k of Object.keys(columns)) {
-      const v = self[k];
+      const v = this.campo(k);
       if (v === undefined) continue;
       out[k] = v instanceof Date ? v.toISOString() : v;
     }
     for (const k of Object.keys(relations)) {
-      const v = self[k];
+      const v = this.campo(k);
       if (v === undefined) continue;
       if (Array.isArray(v)) out[k] = v.map((x) => (x instanceof Pojo ? x.toJSON() : x));
       else out[k] = v instanceof Pojo ? v.toJSON() : v;
@@ -116,6 +124,11 @@ export abstract class Pojo {
   }
 
   // ------------------------------------------------------------------ acciones JSON (Obj + Zod)
+
+  /** Vía DINÁMICA de las tres acciones parciales: un record de cambios por nombre de campo (la usan los controllers). */
+  aplicar(op: PojoPartialOp, cambios: Record<string, unknown>): this {
+    return this.#partial(op, cambios);
+  }
 
   /** Upsert profundo: lo no mencionado se conserva; `null` → null si la columna lo admite, si no se quita. Valida con el molde. */
   insert(cambios: Patch<this>): this {
@@ -186,22 +199,22 @@ export function pojoOf<const S extends Schema>(schema: S): GeneratedPojoClass<S>
   class Generated extends Pojo {
     static override schema: Schema = schema;
   }
-  const proto = Generated.prototype as unknown as Record<string, unknown>;
   for (const [k, def] of Object.entries(meta.columns)) {
     const cast = CASTS[def.type];
     if (!cast) throw new Error(`Tipo de columna desconocido "${def.type}" en "${k}"`);
     const set = function (this: { f: Record<string, unknown> }, v: unknown) {
       this.f[k] = v === undefined ? undefined : cast(v);
     };
-    Object.defineProperty(proto, k, { get(this: { f: Record<string, unknown> }) { return this.f[k]; }, set, enumerable: true, configurable: true });
+    Object.defineProperty(Generated.prototype, k, { get(this: { f: Record<string, unknown> }) { return this.f[k]; }, set, enumerable: true, configurable: true });
   }
   for (const [k, rel] of Object.entries(meta.relations)) {
     const set = function (this: { f: Record<string, unknown> }, v: unknown) {
       this.f[k] = castRelation(rel.kind, resolvePojo(rel.target), v);
     };
-    Object.defineProperty(proto, k, { get(this: { f: Record<string, unknown> }) { return this.f[k]; }, set, enumerable: true, configurable: true });
+    Object.defineProperty(Generated.prototype, k, { get(this: { f: Record<string, unknown> }) { return this.f[k]; }, set, enumerable: true, configurable: true });
   }
-  return Generated as unknown as GeneratedPojoClass<S>;
+  // Frontera de generación: la clase se construye en runtime con un accessor por columna; el tipo se declara en schemas.ts.
+  return Generated as GeneratedPojoClass<S>;
 }
 
 /** Clase del POJO de `RelationDef.target`: thunk, o nombre de entidad resuelto en el registro global. */

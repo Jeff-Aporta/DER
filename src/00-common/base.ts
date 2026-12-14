@@ -138,3 +138,12 @@ export function toJson(v: unknown): unknown {
 
 /** Casteo por tipo de columna (lo que aplica cada setter del POJO). */
 export const CASTS: Record<ColumnType, (v: unknown) => unknown> = { string: toStr, text: toStr, uuid: toStr, int: toInt, bigint: toInt, float: toFloat, decimal: toFloat, bool: toBool, date: toDate, datetime: toDateTime, time: toTime, json: toJson };
+
+// ===================================================================================== estrechamiento
+// Lo desconocido (`unknown`) se estrecha con guardas, nunca con casts.
+
+/** `x` como lista de solo lectura (vacía si no es un arreglo). */
+export function listaDe(x: unknown): readonly unknown[] {
+  const lista: readonly unknown[] = Array.isArray(x) ? x : [];
+  return lista;
+}

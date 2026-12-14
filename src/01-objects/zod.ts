@@ -108,8 +108,10 @@ export function zodOf(pojo: PojoClass<any>): SchemaZod {
 /** Valores de columnas definidos (sin `undefined`) tal como los dejaron los setters. */
 export function pojoValues(p: Pojo): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  const self = p as unknown as Record<string, unknown>;
-  for (const k of Object.keys(p.$meta.columns)) if (self[k] !== undefined) out[k] = self[k];
+  for (const k of Object.keys(p.$meta.columns)) {
+    const v = p.campo(k);
+    if (v !== undefined) out[k] = v;
+  }
   return out;
 }
 

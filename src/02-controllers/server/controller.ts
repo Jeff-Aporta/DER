@@ -17,13 +17,13 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import { type Kysely, sql } from "kysely";
-import { CASTS, HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import { CASTS, HttpError, listaDe, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { BaseController } from "@Jeff-Aporta/DER/src/02-controllers/controller.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { sequenceOf } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
 import { type Pojo, resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { expandInclude, isOpsObject, normalizeOrder } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
-import type { Action, CfgAction, ColumnDef, EndpointDef, FieldOps, Include, QuerySpec, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { Action, CfgAction, ColumnDef, EndpointDef, Include, QuerySpec, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { TextChannel } from "@Jeff-Aporta/DER/src/00-common/sse.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { type Database, registeredControllers } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
@@ -262,7 +262,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     if (!isOpsObject(v)) return [sql`${e} = ${p(v)}`];
     const like = (pattern: string) => (this.engine.escape ? sql`${this.engine.ilike(e, pattern)} ${this.engine.escape}` : this.engine.ilike(e, pattern));
     const out: Raw[] = [];
-    for (const [op, x] of Object.entries(v as FieldOps)) {
+    for (const [op, x] of Object.entries(v)) {
       if (x === undefined) continue;
       if (op === "eq") out.push(x === null ? sql`${e} is null` : sql`${e} = ${p(x)}`);
       else if (op === "ne") out.push(x === null ? sql`${e} is not null` : sql`${e} <> ${p(x)}`);
@@ -270,15 +270,15 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
       else if (op === "gte") out.push(sql`${e} >= ${p(x)}`);
       else if (op === "lt") out.push(sql`${e} < ${p(x)}`);
       else if (op === "lte") out.push(sql`${e} <= ${p(x)}`);
-      else if (op === "in") out.push((x as unknown[]).length ? sql`${e} in (${sql.join((x as unknown[]).map(p))})` : sql`1 = 0`);
-      else if (op === "nin" && (x as unknown[]).length) out.push(sql`${e} not in (${sql.join((x as unknown[]).map(p))})`);
+      else if (op === "in") out.push(listaDe(x).length ? sql`${e} in (${sql.join(listaDe(x).map(p))})` : sql`1 = 0`);
+      else if (op === "nin" && listaDe(x).length) out.push(sql`${e} not in (${sql.join(listaDe(x).map(p))})`);
       else if (op === "nin") continue;
-      else if (op === "between") out.push(sql`${e} between ${p((x as [unknown, unknown])[0])} and ${p((x as [unknown, unknown])[1])}`);
+      else if (op === "between") out.push(sql`${e} between ${p(listaDe(x)[0])} and ${p(listaDe(x)[1])}`);
       else if (op === "like") out.push(sql`${e} like ${String(x)}`);
       else if (op === "ilike") out.push(this.engine.ilike(e, String(x)));
-      else if (op === "contains") out.push(like(`%${escapeLike(x as string)}%`));
-      else if (op === "startsWith") out.push(like(`${escapeLike(x as string)}%`));
-      else if (op === "endsWith") out.push(like(`%${escapeLike(x as string)}`));
+      else if (op === "contains") out.push(like(`%${escapeLike(String(x))}%`));
+      else if (op === "startsWith") out.push(like(`${escapeLike(String(x))}%`));
+      else if (op === "endsWith") out.push(like(`%${escapeLike(String(x))}`));
       else if (op === "isNull") out.push(x ? sql`${e} is null` : sql`${e} is not null`);
       else throw new ValidationError(`Operador desconocido "${op}"`);
     }
@@ -287,8 +287,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
 
   /** `pk1 = ? and pk2 = ?` (alias null → sin calificar, para UPDATE/DELETE). */
   pkWhere(alias: string | null, pojo: P): Raw {
-    const self = pojo as unknown as Record<string, unknown>;
-    return sql.join(this.entity.meta.pks.map((k) => sql`${this.col(alias, k)} = ${this.toDb(k, self[k])}`), sql` and `);
+    return sql.join(this.entity.meta.pks.map((k) => sql`${this.col(alias, k)} = ${this.toDb(k, pojo.campo(k))}`), sql` and `);
   }
 
   /** Columnas devueltas por una escritura (`returning` o `output <prefix>.col`). */
@@ -364,24 +363,23 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     const def = this.entity.meta.relation(rel);
     const child = this.relationController(rel);
     const pairs = Object.entries(def.on);
-    const keyOf = (o: Record<string, unknown>, cols: string[]) => JSON.stringify(cols.map((c) => o[c] ?? null));
+    const keyOf = (o: Pojo, cols: string[]) => JSON.stringify(cols.map((c) => o.campo(c) ?? null));
     const locals = pairs.map(([l]) => l);
     const remotes = pairs.map(([, r]) => r);
     const tuples = new Map<string, Record<string, unknown>>();
     for (const h of holders) {
-      const o = h as unknown as Record<string, unknown>;
-      if (locals.some((l) => o[l] == null)) continue;
-      tuples.set(keyOf(o, locals), Object.fromEntries(pairs.map(([l, r]) => [r, o[l]])));
+      if (locals.some((l) => h.campo(l) == null)) continue;
+      tuples.set(keyOf(h, locals), Object.fromEntries(pairs.map(([l, r]) => [r, h.campo(l)])));
     }
     const found = tuples.size ? await child.select({ where: this.#tuplesWhere(remotes, [...tuples.values()]), include }) : [];
     const byKey = new Map<string, Pojo[]>();
     for (const c of found) {
-      const k = keyOf(c as unknown as Record<string, unknown>, remotes);
+      const k = keyOf(c, remotes);
       byKey.set(k, [...(byKey.get(k) ?? []), c]);
     }
     for (const h of holders) {
-      const matches = byKey.get(keyOf(h as unknown as Record<string, unknown>, locals)) ?? [];
-      (h as unknown as Record<string, unknown>)[rel] = def.kind === "many" ? matches : matches[0] ?? null;
+      const matches = byKey.get(keyOf(h, locals)) ?? [];
+      h.ponCampo(rel, def.kind === "many" ? matches : matches[0] ?? null);
     }
   }
 
@@ -419,7 +417,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
       }
       const pairs = Object.entries(meta.relation(k).on);
       const found = await child.select({ fields: pairs.map(([, r]) => r), where: v as Where });
-      const tuples = found.map((c) => Object.fromEntries(pairs.map(([l, r]) => [l, (c as unknown as Record<string, unknown>)[r]])));
+      const tuples = found.map((c) => Object.fromEntries(pairs.map(([l, r]) => [l, c.campo(r)])));
       const [firstLocal] = pairs.map(([l]) => l);
       extra.push(tuples.length || !firstLocal ? this.#tuplesWhere(pairs.map(([l]) => l), tuples) : { [firstLocal]: { in: [] } });
     }
@@ -432,12 +430,11 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
   /** INSERT de un pojo (completa secuencias) y devuelve la fila guardada según el modo del motor. */
   async insertOne(pojo: P, exec: Kysely<any> = this.db.kysely): Promise<P> {
     const meta = this.entity.meta;
-    const self = pojo as unknown as Record<string, unknown>;
     await this.#fillSequences(pojo, exec);
-    const fields = meta.persisted.filter((k) => self[k] !== undefined && !(meta.column(k).autoincrement && self[k] == null));
+    const fields = meta.persisted.filter((k) => pojo.campo(k) !== undefined && !(meta.column(k).autoincrement && pojo.campo(k) == null));
     const tbl = sql.table(this.table);
     const cols = sql.join(fields.map((f) => sql.id(this.dbCol(f))));
-    const vals = sql.join(fields.map((f) => this.toDb(f, self[f])));
+    const vals = sql.join(fields.map((f) => this.toDb(f, pojo.campo(f))));
     const mode = this.engine.returning;
     if (mode === "returning") {
       const q = fields.length ? sql`insert into ${tbl} (${cols}) values (${vals}) returning ${this.#returning()}` : sql`insert into ${tbl} ${this.engine.defaultValues} returning ${this.#returning()}`;
@@ -450,9 +447,9 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     // sin RETURNING (MySQL): insertar y releer por pk; la pk autoincrement sale de insertId
     const q = fields.length ? sql`insert into ${tbl} (${cols}) values (${vals})` : sql`insert into ${tbl} ${this.engine.defaultValues}`;
     const r = await q.execute(exec);
-    const key = pojo.pkOnly() as unknown as Record<string, unknown>;
-    for (const k of meta.pks) if (key[k] == null && meta.column(k).autoincrement && r.insertId !== undefined) key[k] = Number(r.insertId);
-    return this.#firstRow(await this.selectOne(key as unknown as P, {}, exec));
+    const key = pojo.pkOnly();
+    for (const k of meta.pks) if (key.campo(k) == null && meta.column(k).autoincrement && r.insertId !== undefined) key.ponCampo(k, Number(r.insertId));
+    return this.#firstRow(await this.selectOne(key, {}, exec));
   }
 
   #firstRow(rows: P[] | P | null): P {
@@ -466,23 +463,22 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     const meta = this.entity.meta;
     const modo = this.entity.pojo.schema.put ?? "insert";
     const editables = meta.persisted.filter((k) => !meta.pks.includes(k));
-    const sent = pojo as unknown as Record<string, unknown>;
-    let self = sent;
-    let fields = editables.filter((k) => sent[k] !== undefined);
+    let fuente: P = pojo;
+    let fields = editables.filter((k) => pojo.campo(k) !== undefined);
     if (modo === "replace") fields = editables;
     else if (fields.length) {
       const actual = await this.selectOne(pojo, {}, exec);
       if (!actual) return null;
-      const cambios = Object.fromEntries(fields.map((k) => [k, (pojo.toJSON() as Record<string, unknown>)[k]]));
+      const cambios = Object.fromEntries(fields.map((k) => [k, pojo.toJSON()[k]]));
       let next: P;
-      if (modo === "update") next = actual.update(cambios as never);
-      else if (modo === "insertIgnore") next = actual.insertIgnore(cambios as never);
-      else next = actual.insert(cambios as never);
-      self = next as unknown as Record<string, unknown>;
-      fields = editables.filter((k) => self[k] !== undefined);
+      if (modo === "update") next = actual.aplicar("update", cambios);
+      else if (modo === "insertIgnore") next = actual.aplicar("insertIgnore", cambios);
+      else next = actual.aplicar("insert", cambios);
+      fuente = next;
+      fields = editables.filter((k) => fuente.campo(k) !== undefined);
     }
     if (!fields.length) return this.selectOne(pojo, undefined, exec);
-    const sets = sql.join(fields.map((f) => sql`${sql.id(this.dbCol(f))} = ${this.toDb(f, self[f] ?? null)}`));
+    const sets = sql.join(fields.map((f) => sql`${sql.id(this.dbCol(f))} = ${this.toDb(f, fuente.campo(f) ?? null)}`));
     const tbl = sql.table(this.table);
     const mode = this.engine.returning;
     if (mode === "returning") return (await this.rows(sql`update ${tbl} set ${sets} where ${this.pkWhere(null, pojo)} returning ${this.#returning()}`, exec))[0] ?? null;
@@ -549,32 +545,30 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
 
   /** Inserta los detalles de `rels` de `source` colgándolos de `parent` (FK según `on`), con sus pre*. */
   async #insertDetails(parent: P, source: P, prop: WritePropagation, exec: Kysely<any>, ctx: ServerCtx): Promise<void> {
-    const self = parent as unknown as Record<string, unknown>;
     for (const [rel, nested] of Object.entries(prop)) {
-      const value = (source as unknown as Record<string, unknown>)[rel];
+      const value = source.campo(rel);
       if (value === undefined) continue;
       const def = this.entity.meta.relation(rel);
       const child = this.relationController(rel);
       const saved: Pojo[] = [];
       for (const [i, raw] of this.#detailItems(rel, value).entries()) {
-        const item = child.entity.toPojo(raw) as Pojo & Record<string, unknown>;
-        for (const [local, remote] of Object.entries(def.on)) item[remote] = self[local];
+        const item = child.entity.toPojo(raw);
+        for (const [local, remote] of Object.entries(def.on)) item.ponCampo(remote, parent.campo(local));
         const x = this.#childExec(child, exec, ctx);
         const e = await child.verify("post", item, x.ctx);
         if (e) throw new ValidationError(`${rel}[${i}]: ${e}`);
         saved.push(await child.insertDeep(item, nested === true ? {} : nested, x.exec, x.ctx));
       }
-      self[rel] = def.kind === "many" ? saved : saved[0] ?? null;
+      parent.ponCampo(rel, def.kind === "many" ? saved : saved[0] ?? null);
     }
   }
 
   /** Borra (en cascada según `prop`) los detalles actuales de `parent`. */
   async #deleteDetails(parent: P, prop: WritePropagation, exec: Kysely<any>, ctx: ServerCtx): Promise<void> {
-    const self = parent as unknown as Record<string, unknown>;
     for (const [rel, nested] of Object.entries(prop)) {
       const def = this.entity.meta.relation(rel);
       const child = this.relationController(rel);
-      const where = Object.fromEntries(Object.entries(def.on).map(([local, remote]) => [remote, self[local]]));
+      const where = Object.fromEntries(Object.entries(def.on).map(([local, remote]) => [remote, parent.campo(local)]));
       const x = this.#childExec(child, exec, ctx);
       for (const item of await child.select({ where }, x.exec)) await child.deleteDeep(item, nested === true ? {} : nested, x.exec, x.ctx);
     }
@@ -591,8 +585,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
   async updateDeep(pojo: P, prop: WritePropagation, exec: Kysely<any>, ctx: ServerCtx): Promise<P | null> {
     const updated = await this.updateOne(pojo, exec);
     if (!updated) return null;
-    const sent = pojo as unknown as Record<string, unknown>;
-    const touched = Object.fromEntries(Object.entries(prop).filter(([rel]) => sent[rel] !== undefined));
+    const touched = Object.fromEntries(Object.entries(prop).filter(([rel]) => pojo.campo(rel) !== undefined));
     await this.#deleteDetails(updated, touched, exec, ctx);
     await this.#insertDetails(updated, pojo, touched, exec, ctx);
     return updated;
@@ -862,10 +855,9 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     const increment = def.increment ?? 1;
     let n: number;
     if (def.scope?.length) {
-      const self = pojo as unknown as Record<string, unknown>;
-      const missing = def.scope.filter((k) => self[k] == null);
+      const missing = def.scope.filter((k) => pojo.campo(k) == null);
       if (missing.length) throw new ValidationError(`La secuencia de "${field}" requiere: ${missing.join(", ")}`);
-      const where = sql.join(def.scope.map((k) => sql`${this.col(null, k)} = ${this.toDb(k, self[k])}`), sql` and `);
+      const where = sql.join(def.scope.map((k) => sql`${this.col(null, k)} = ${this.toDb(k, pojo.campo(k))}`), sql` and `);
       const { rows } = await sql<{ v: unknown }>`select max(${this.col(null, field)}) as ${sql.id("v")} from ${sql.table(this.table)} where ${where}`.execute(exec);
       const max = rows[0]?.v;
       // en texto, el número es el último tramo alfanumérico (el que deja el patrón al final)
@@ -880,9 +872,8 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
 
   /** Completa las columnas con secuencia que no vienen en el pojo (antes del INSERT). */
   async #fillSequences(pojo: P, exec: Kysely<any>): Promise<void> {
-    const self = pojo as unknown as Record<string, unknown>;
     for (const f of this.entity.meta.persisted) {
-      if (this.entity.meta.column(f).sequence !== undefined && self[f] == null) self[f] = await this.nextSequence(f, pojo, exec);
+      if (this.entity.meta.column(f).sequence !== undefined && pojo.campo(f) == null) pojo.ponCampo(f, await this.nextSequence(f, pojo, exec));
     }
   }
 
