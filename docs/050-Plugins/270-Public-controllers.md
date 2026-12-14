@@ -92,6 +92,21 @@ const items = await catalogo.controllers["items"].query({ where: { nombre: { con
 const uno = await catalogo.call("importar", { archivo });
 ```
 
+El front los carga de **dos maneras** (ninguna implica vendor ni copia de DER):
+
+```html
+<!-- 1) el módulo ES que sirve el API: el hash va en el nombre (la URL ES la versión) -->
+<script type="module" src="https://api.ejemplo.com/api/public-controllers/catalogo.5d25f84eb67bc478.js"></script>
+```
+
+```ts
+// 2) import dinámico, cuando la URL sale del manifiesto (es el camino general: el hash cambia con cada versión)
+const { crear } = await import(`${api}/${modulo.url}`);
+```
+
+El `<script type="module" src>` con la URL con hash es para cuando el front ya conoce el hash (lo tiene del manifiesto,
+cacheado con su ETag); el import dinámico es el camino general. El token de sesión lo pone el front en los dos casos.
+
 `crear({ baseUrl, headers, fetch, token, onToken, onFail })` devuelve **lo mismo que `createClient`** con el JSON del
 plugin: `controllers.<clave>` (un `ClientController` por entidad), `call(path, body?, keys?)`, `request`, `token`,
 `setToken`, `headers()`, `state`, `cfg` y las **acciones como métodos**. No exporta ninguna clase: los pojos salen de

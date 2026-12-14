@@ -93,6 +93,37 @@ deno run -A --import-map=scripts/gate/detector-import-map.json \
 - El repo del front: `AGENTS.md` (una regla: «sin vendor de DER; el token lo pone el front») y el paso del detector.
 - Publicar: commit selectivo (nunca `git add -A`), push a `main` de cada repo, y `gh run list` en verde.
 
+## 6. Encolar la migración de cada API y su front (el ecosistema entero)
+
+El patrón es **uno por API y uno por front**, y el front **depende de su API** (el front no puede cargar lo que el API
+todavía no sirve). Los encargos se siembran en la cola de agentes (`/root/dsh-agentes-trabajo/briefs/<enc>.md`) y se
+encolan con el gestor:
+
+```sh
+# un API (rw = escribe en el repo)
+node gestor.mjs encolar controllers-cdn-<api> <carpeta> <prio> rw <canonica> <depende> ""
+# un front (depende de su API)
+node gestor.mjs encolar controllers-cdn-<front> <carpeta> <prio> rw <canonica> controllers-cdn-<api> ""
+```
+
+- El **brief** es un fichero Markdown en `<trabajo>/briefs/<enc>.md` (el gestor lo lee de ahí; si no existe, el encargo
+  se pierde). Lleva `GOAL:` (una frase verificable), `PLAN:` (el plan maestro), el contexto con el **pin SHA de DER**
+  (hoja, skill, runbook y detector, todos con ese SHA) y los pasos numerados con su verificación.
+- Nombres: `controllers-cdn-<api>` y `controllers-cdn-<front>` (el front **depende** del encargo de su API).
+- El pin de DER que se da en el brief es el SHA40 de `main` **con** `public-controllers`
+  (`git log -- src/02-controllers/public-controllers`).
+- Si el trabajo ya está hecho, el brief lo dice: **verificar y cerrar**, sin rehacer nada.
+
+### El estado del ecosistema (13-dic-2026)
+
+| API | Sirve los módulos ES | Front | Carga los módulos |
+|---|---|---|---|
+| `api-crm` | sí | `front-crm` | en curso (encargo `controllers-cdn-front-crm`) |
+| `api-avatar` | sí | `frontend-avatar` | sí |
+| `api-cocontable` | sí | `front-cocontable` | sí |
+| `api-peon` | sí | `front-peon` | sí |
+| `muestralo-api` | en curso (encargo `controllers-cdn-muestralo-api`) | `muestralo-cli` | en curso (depende de su API) |
+
 ## Trampas
 
 0. **El hash del módulo ES la versión**: un pin viejo da 404 y la app se queda a medias en reposo.
