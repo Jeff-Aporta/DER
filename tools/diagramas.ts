@@ -24,7 +24,6 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync,
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import type { FuenteEr } from "@Jeff-Aporta/DER/tools/schemas.ts";
 
 /** El custom element del diagrama ER del plugin de diagramas y su módulo dentro de `dist/cdn/`. */
 export const TAG_ER = "iswd-er-diagram";
@@ -53,8 +52,13 @@ type Lanzador = { launch(opciones: { headless: boolean; channel?: string }): Pro
 /** La parte de la herramienta de lote del kit que usa este script. */
 type ModuloLote = { renderizarLote(opciones: Record<string, unknown>): Promise<{ renderizados: string[]; sinCambios: string[]; fallidos: { slug: string; motivo: string }[] }>; };
 
-/** El JSON que se pinta: la fuente del diagrama (el contrato `EditableLote` del kit). */
-export type FuenteDiagrama = FuenteEr;
+/**
+ * El JSON que se pinta: la fuente del diagrama (el contrato `EditableLote` del kit).
+ *
+ * El tipo va aqui y no en `tools/schemas.ts` a proposito: esta herramienta la consumen apps que
+ * no usan DER (los fronts), y el tipo de `tools/schemas.ts` arrastra los tipos de DER (y su zod).
+ */
+export type FuenteDiagrama = { slug: string; module: string; tag: string; script: string; attrs: Record<string, string>; importMap?: Record<string, string>; payload: unknown; };
 
 /**
  * La fuente de un diagrama (el JSON que se pinta): el `slug`, el custom element, el módulo, los
@@ -182,8 +186,10 @@ export function escribirFuentes(carpeta: string, fuentes: FuenteDiagrama[]): str
  * (para que el núcleo del kit se sirva del disco y el render no dependa de la red).
  */
 export async function renderizar(opciones: OpcionesRender): Promise<ResultadoRender> {
-  const { carpeta, salida, kit, plugin, forzar } = opciones;
-  if (!plugin) throw new Error("diagramas: hace falta el checkout del plugin de diagramas (--plugin=<ruta>)");
+  const { carpeta, salida, forzar } = opciones;
+  const kit = opciones.kit ?? Deno.env.get("ISWC_KIT");
+  const plugin = opciones.plugin ?? Deno.env.get("ISWC_PLUGIN");
+  if (!plugin) throw new Error("diagramas: hace falta el checkout del plugin de diagramas (--plugin=<ruta> o ISWC_PLUGIN)");
   mkdirSync(salida, { recursive: true });
   const trabajo = join(tmpdir(), `iswc-diagramas-${Deno.pid}-${Date.now()}`);
   try {
