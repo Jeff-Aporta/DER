@@ -31,6 +31,20 @@ Los scripts de DER ya vivían en `tools/` (raíz). **No se mueven**: se enlazan 
 | [tools/er-diagramas.ts](../../tools/er-diagramas.ts) | Escribe las fuentes y renderiza los SVG del diagrama entidad-relación de cada plugin y del modelo general, con el kit de diagramas de `iswc-base`. Se corre con `deno task er:diagramas`. |
 | [tools/renombrar-tablas.ts](../../tools/renombrar-tablas.ts) | Aplica los renombres de tabla de DER (por prefijo de dominio: `id_`, `com_`, `pag_`, `ops_`, `dat_`, `sis_`) sobre una base que ya existe. Es idempotente. Se corre con `deno task tablas:renombrar`. |
 
+## Las reglas de formato del autor
+
+Los tres scripts de aquí son Node puro (sin dependencias): comprueban y arreglan las TRES reglas
+de formato del autor (11-dic-2026), y la regla **falla sola** (la prueba
+`tests/arch/formato.test.ts` llama a `analizarRepo()` y falla si hay una sola violación).
+
+| Script | Para qué sirve |
+|---|---|
+| [check-formato.mjs](check-formato.mjs) | El DETECTOR: informa de cada violación (`archivo:línea` con la regla) y sale con código 1 si hay alguna. Se corre con `node agents/scripts/check-formato.mjs --repo .` (o `--raiz <carpeta>` para todo el ecosistema). Como librería: `import { analizarRepo } from "./agents/scripts/check-formato.mjs"`. |
+| [codemod-formato.mjs](codemod-formato.mjs) | Codemod de la REGLA 1 (una sentencia por línea): parte las líneas con dos sentencias, sin tocar la lógica. `node agents/scripts/codemod-formato.mjs --repo . --aplicar` (sin `--aplicar` es un dry-run). |
+| [codemod-tipos.mjs](codemod-tipos.mjs) | Codemod de las REGLAS 2 y 3 (un type por línea y `type` en vez de `interface`): deja cada type en una línea y convierte los `interface` en `type`. `node agents/scripts/codemod-tipos.mjs --repo . --aplicar` (dry-run sin `--aplicar`). |
+
+Las reglas salen de `ESTANDARES-FORMATO.md` (repo `dsh-agentes`).
+
 ## Las otras carpetas
 
 | Carpeta | Qué va ahí |
