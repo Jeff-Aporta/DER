@@ -21,7 +21,7 @@ Entidades: cache, proyecciones, contadores, cursores, usuarios. Las rutas del CR
 
 ![[er/dat-embeddings.svg]]
 
-[Diagrama entidad-relación de Embeddings (SVG)](../999-Adjuntos/er/dat-embeddings.svg).
+[Diagrama entidad-relación de Embeddings (SVG)](../999-Adjuntos/er/dat-embeddings.svg) · [PNG](../999-Adjuntos/er/dat-embeddings.png).
 
 ## Montar
 

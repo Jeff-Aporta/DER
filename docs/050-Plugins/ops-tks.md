@@ -21,7 +21,7 @@ Entidades: tks, flujos, tipos, eventos. Las rutas del CRUD las da el core; el pl
 
 ![[er/ops-tks.svg]]
 
-[Diagrama entidad-relación de Tiquetes (SVG)](../999-Adjuntos/er/ops-tks.svg).
+[Diagrama entidad-relación de Tiquetes (SVG)](../999-Adjuntos/er/ops-tks.svg) · [PNG](../999-Adjuntos/er/ops-tks.png).
 
 ## Montar
 

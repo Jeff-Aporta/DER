@@ -21,7 +21,7 @@ Entidades: urls. Las rutas del CRUD las da el core; el plugin sólo añade los p
 
 ![[er/dat-cuturl.svg]]
 
-[Diagrama entidad-relación de Acortador de URLs (SVG)](../999-Adjuntos/er/dat-cuturl.svg).
+[Diagrama entidad-relación de Acortador de URLs (SVG)](../999-Adjuntos/er/dat-cuturl.svg) · [PNG](../999-Adjuntos/er/dat-cuturl.png).
 
 ## Montar
 

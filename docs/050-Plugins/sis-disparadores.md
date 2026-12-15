@@ -21,7 +21,7 @@ Entidades: disparadores. Las rutas del CRUD las da el core; el plugin sólo aña
 
 ![[er/sis-disparadores.svg]]
 
-[Diagrama entidad-relación de Disparadores (SVG)](../999-Adjuntos/er/sis-disparadores.svg).
+[Diagrama entidad-relación de Disparadores (SVG)](../999-Adjuntos/er/sis-disparadores.svg) · [PNG](../999-Adjuntos/er/sis-disparadores.png).
 
 ## Montar
 
@@ -126,6 +126,7 @@ const disparadores = createServer(disparadoresServer, {
 
 El plugin `errores` no depende de este: lo mira como cualquier otra entidad.
 
+
 ## La atención de reportes del admin de la API (la receta)
 
 Ésta es **la** forma de atender los reportes de una API: no hay umbrales, ni lotes propios, ni pila de medianoche, ni
@@ -146,7 +147,6 @@ entra por la misma puerta (`POST errores/reportar`).
 
 **Quien atiende toma los errores uno a uno** (`POST error/{id}/tomar`, atómico): el lote lo agrupa la ventana, no el
 consumidor.
-
 
 ## Ver también
 

@@ -21,7 +21,7 @@ Entidades: apps. Las rutas del CRUD las da el core; el plugin sólo añade los p
 
 ![[er/sis-apps.svg]]
 
-[Diagrama entidad-relación de Apps (SVG)](../999-Adjuntos/er/sis-apps.svg).
+[Diagrama entidad-relación de Apps (SVG)](../999-Adjuntos/er/sis-apps.svg) · [PNG](../999-Adjuntos/er/sis-apps.png).
 
 ## Montar
 

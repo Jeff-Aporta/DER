@@ -21,7 +21,7 @@ Entidades: penalizaciones. Las rutas del CRUD las da el core; el plugin sólo a�
 
 ![[er/ops-penalizaciones.svg]]
 
-[Diagrama entidad-relación de Penalizaciones (SVG)](../999-Adjuntos/er/ops-penalizaciones.svg).
+[Diagrama entidad-relación de Penalizaciones (SVG)](../999-Adjuntos/er/ops-penalizaciones.svg) · [PNG](../999-Adjuntos/er/ops-penalizaciones.png).
 
 ## Montar
 

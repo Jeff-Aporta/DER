@@ -21,7 +21,7 @@ Entidades: calificaciones. Las rutas del CRUD las da el core; el plugin sólo a�
 
 ![[er/com-calificaciones.svg]]
 
-[Diagrama entidad-relación de Calificaciones (SVG)](../999-Adjuntos/er/com-calificaciones.svg).
+[Diagrama entidad-relación de Calificaciones (SVG)](../999-Adjuntos/er/com-calificaciones.svg) · [PNG](../999-Adjuntos/er/com-calificaciones.png).
 
 ## Montar
 

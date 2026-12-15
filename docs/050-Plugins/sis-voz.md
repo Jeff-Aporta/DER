@@ -21,7 +21,7 @@ Entidades: voz_app. Las rutas del CRUD las da el core; el plugin sólo añade lo
 
 ![[er/sis-voz.svg]]
 
-[Diagrama entidad-relación de Voz (SVG)](../999-Adjuntos/er/sis-voz.svg).
+[Diagrama entidad-relación de Voz (SVG)](../999-Adjuntos/er/sis-voz.svg) · [PNG](../999-Adjuntos/er/sis-voz.png).
 
 ## Montar
 

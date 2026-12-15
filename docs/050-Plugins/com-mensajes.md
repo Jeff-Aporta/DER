@@ -21,7 +21,7 @@ Entidades: mensajes, adjuntos. Las rutas del CRUD las da el core; el plugin sól
 
 ![[er/com-mensajes.svg]]
 
-[Diagrama entidad-relación de Mensajes (SVG)](../999-Adjuntos/er/com-mensajes.svg).
+[Diagrama entidad-relación de Mensajes (SVG)](../999-Adjuntos/er/com-mensajes.svg) · [PNG](../999-Adjuntos/er/com-mensajes.png).
 
 ## Montar
 

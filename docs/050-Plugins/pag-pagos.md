@@ -21,7 +21,7 @@ Entidades: intentos, eventos. Las rutas del CRUD las da el core; el plugin sólo
 
 ![[er/pag-pagos.svg]]
 
-[Diagrama entidad-relación de Pagos (SVG)](../999-Adjuntos/er/pag-pagos.svg).
+[Diagrama entidad-relación de Pagos (SVG)](../999-Adjuntos/er/pag-pagos.svg) · [PNG](../999-Adjuntos/er/pag-pagos.png).
 
 ## Montar
 

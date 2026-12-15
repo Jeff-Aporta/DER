@@ -21,7 +21,7 @@ Entidades: globales, apps. Las rutas del CRUD las da el core; el plugin sólo a�
 
 ![[er/id-roles.svg]]
 
-[Diagrama entidad-relación de Roles globales y por app (SVG)](../999-Adjuntos/er/id-roles.svg).
+[Diagrama entidad-relación de Roles globales y por app (SVG)](../999-Adjuntos/er/id-roles.svg) · [PNG](../999-Adjuntos/er/id-roles.png).
 
 ## Montar
 

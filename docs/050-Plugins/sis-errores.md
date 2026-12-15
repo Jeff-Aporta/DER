@@ -21,7 +21,7 @@ Entidades: errores. Las rutas del CRUD las da el core; el plugin sólo añade lo
 
 ![[er/sis-errores.svg]]
 
-[Diagrama entidad-relación de Errores (SVG)](../999-Adjuntos/er/sis-errores.svg).
+[Diagrama entidad-relación de Errores (SVG)](../999-Adjuntos/er/sis-errores.svg) · [PNG](../999-Adjuntos/er/sis-errores.png).
 
 ## Montar
 

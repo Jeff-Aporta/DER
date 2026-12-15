@@ -19,11 +19,12 @@
  * El SVG lo pinta el kit (nunca a mano): el `diagram-style` es `paradigm` y el tema del ER es el mismo.
  * Con un kit viejo que no conozca `paradigm`, el alias `insoft` resuelve al mismo tema.
  */
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { erDiagramPayload } from "@Jeff-Aporta/DER/src/01-objects/diagram.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import type { DiagramGroup } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { CARPETA_ER, PLUGINS, defDe } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
+import { renderizar as renderizarDiagramas } from "@Jeff-Aporta/DER/tools/diagramas.ts";
 import type { FuenteEr } from "./schemas.ts";
 
 /** La raíz del repo (el script vive en `tools/`). */
@@ -32,26 +33,12 @@ const RAIZ = new URL("../", import.meta.url);
 /** El SHA del kit: la herramienta de lote se pide a raw con ese SHA (nunca `main`). */
 export const PIN_KIT = "71727885caceb0839ba1fd0cdaf91347874e0fff";
 
-/** La herramienta de lote del kit (pinta los SVG de las fuentes). */
-const HERRAMIENTA_CDN = `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/${PIN_KIT}/dist/cdn/vendor-distributions/client/tools/render-lote.mjs`;
-
 /** El custom element del diagrama ER y su módulo dentro de `dist/cdn/` del kit. */
 export const TAG_ER = "iswd-er-diagram";
 export const SCRIPT_ER = "js/components/iswd/vistas/iswd-er-diagram.min.mjs";
 
 /** El estilo del diagrama: `paradigm` (el canónico). Con un kit viejo, el alias `insoft` es el mismo. */
 export const ESTILO_ER = "paradigm";
-
-/**
- * El SHA del kit (is-webcomponents) del que importan los componentes de diagramas: con un checkout local
- * el import map los apunta a la copia servida en local (sin red); con el kit por CDN no hace falta.
- */
-export const SHA_KIT_COMPONENTES = "2a651e44bbd1316b96942f14f26ff1c6175ac2c8";
-
-/** El import map para el render con checkout local (los componentes piden el kit por CDN). */
-export function importMapLocal(): Record<string, string> {
-  return { [`https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${SHA_KIT_COMPONENTES}/dist/cdn/`]: "/dist/cdn/" };
-}
 
 /** La fuente del diagrama de un plugin (la misma forma que las del kit). El título va dentro del payload. */
 export function fuenteDe(slug: string, payload: unknown): FuenteEr {
@@ -121,60 +108,39 @@ export async function escribirFuentes(destino?: string): Promise<string[]> {
 }
 
 /**
- * Pinta los SVG con la herramienta de lote del kit (`--kit` = checkout local; si no, el kit por CDN).
- * Con checkout local, los componentes piden el kit por CDN: se les pasa un import map a la copia local
- * (las fuentes canónicas no lo llevan: con el kit por CDN funcionan tal cual).
+ * Pinta los diagramas (SVG y PNG) con la herramienta del repo (`tools/diagramas.ts`): el kit pinta,
+ * con Playwright en headless (Edge y, si no hay, Chromium). Con checkout local (`--kit` y `--plugin`),
+ * el núcleo del kit y los componentes se sirven del disco (sin red).
  */
-export async function renderizar(kit?: string): Promise<number> {
-  if (!kit) return await ejecutarRender(`docs/${CARPETA_ER}/fuentes`, HERRAMIENTA_CDN, []);
-  // Las fuentes con import map van a una carpeta temporal FUERA de la de salida (la herramienta de lote
-  // trabaja con la carpeta de fuentes y la de SVG; si coinciden, se pisan).
-  const dir = new URL(".tmp/er-fuentes-local/", RAIZ);
-  mkdirSync(dir, { recursive: true });
-  try {
-    for (const { archivo, fuente } of await fuentes()) {
-      writeFileSync(new URL(archivo, dir), `${JSON.stringify({ ...fuente, importMap: importMapLocal() }, null, 1)}\n`, "utf-8");
-    }
-    const herramienta = new URL("dist/cdn/vendor-distributions/client/tools/render-lote.mjs", `file://${kit}/`).href;
-    return await ejecutarRender(".tmp/er-fuentes-local/", herramienta, [`--kit=${kit}`]);
-  } finally {
-    for (const e of readdirSync(dir)) Deno.removeSync(new URL(e, dir), { recursive: true });
-    Deno.removeSync(dir);
-  }
+export async function renderizar(opciones: { kit?: string; plugin?: string } = {}): Promise<number> {
+  const resultado = await renderizarDiagramas({
+    carpeta: `docs/${CARPETA_ER}/fuentes`,
+    salida: `docs/${CARPETA_ER}`,
+    ...opciones.kit ? { kit: opciones.kit } : {},
+    ...opciones.plugin ? { plugin: opciones.plugin } : {},
+  });
+  return resultado.fallidos.length ? 1 : 0;
 }
 
-/** Lanza la herramienta de lote del kit sobre una carpeta de fuentes. */
-async function ejecutarRender(carpeta: string, herramienta: string, extra: string[]): Promise<number> {
-  const args = [
-    "run",
-    "-A",
-    "--no-check",
-    "--sloppy-imports",
-    herramienta,
-    `--carpeta=${carpeta}`,
-    `--svg=docs/${CARPETA_ER}`,
-    "--sin-png",
-    ...extra,
-  ];
-  const cmd = new Deno.Command(Deno.execPath(), { args, cwd: RAIZ, stdout: "inherit", stderr: "inherit" });
-  const code = await cmd.output();
-  return code.code;
-}
-
-/** Genera las fuentes y (opcionalmente) los SVG. */
-export async function generar(opts: { kit?: string; render?: boolean } = {}): Promise<string[]> {
+/** Genera las fuentes y (opcionalmente) los SVG y los PNG. */
+export async function generar(opts: { kit?: string; plugin?: string; render?: boolean } = {}): Promise<string[]> {
   const escritos = await escribirFuentes();
   if (opts.render !== false) {
-    const code = await renderizar(opts.kit);
-    if (code !== 0) throw new Error(`er-diagramas: la herramienta de lote salió con ${code}`);
+    const code = await renderizar(opts);
+    if (code !== 0) throw new Error(`er-diagramas: el render de los diagramas salió con ${code}`);
   }
   return escritos;
 }
 
 if (import.meta.main) {
   const args = Deno.args;
-  const kit = args.find((a) => a.startsWith("--kit="))?.slice("--kit=".length);
+  const valor = (nombre: string): string | undefined => args.find((a) => a.startsWith(`--${nombre}=`))?.slice(`--${nombre}=`.length);
   const sinRender = args.includes("--sin-render");
-  const escritos = await generar(kit ? { kit, render: !sinRender } : { render: !sinRender });
-  console.log(`Diagramas ER: ${escritos.length} fuentes${sinRender ? " (sin renderizar)" : ` y SVG en docs/${CARPETA_ER}/`}.`);
+  const opciones: { kit?: string; plugin?: string } = {};
+  const kit = valor("kit") ?? Deno.env.get("ISWC_KIT");
+  const plugin = valor("plugin") ?? Deno.env.get("ISWC_PLUGIN");
+  if (kit) opciones.kit = kit;
+  if (plugin) opciones.plugin = plugin;
+  const escritos = await generar({ ...opciones, render: !sinRender });
+  console.log(`Diagramas ER: ${escritos.length} fuentes${sinRender ? " (sin renderizar)" : ` y SVG + PNG en docs/${CARPETA_ER}/`}.`);
 }

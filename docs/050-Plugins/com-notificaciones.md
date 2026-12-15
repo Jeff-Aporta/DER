@@ -21,7 +21,7 @@ Entidades: notificaciones, lecturas, suscripciones, avisos, preferencias, silenc
 
 ![[er/com-notificaciones.svg]]
 
-[Diagrama entidad-relación de Notificaciones (SVG)](../999-Adjuntos/er/com-notificaciones.svg).
+[Diagrama entidad-relación de Notificaciones (SVG)](../999-Adjuntos/er/com-notificaciones.svg) · [PNG](../999-Adjuntos/er/com-notificaciones.png).
 
 ## Montar
 

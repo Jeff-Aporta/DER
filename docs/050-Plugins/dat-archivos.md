@@ -21,7 +21,7 @@ Entidades: carpetas, archivos. Las rutas del CRUD las da el core; el plugin sól
 
 ![[er/dat-archivos.svg]]
 
-[Diagrama entidad-relación de Archivos (SVG)](../999-Adjuntos/er/dat-archivos.svg).
+[Diagrama entidad-relación de Archivos (SVG)](../999-Adjuntos/er/dat-archivos.svg) · [PNG](../999-Adjuntos/er/dat-archivos.png).
 
 ## Montar
 

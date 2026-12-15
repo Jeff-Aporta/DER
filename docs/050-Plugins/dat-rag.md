@@ -21,7 +21,7 @@ Entidades: documentos. Las rutas del CRUD las da el core; el plugin sólo añade
 
 ![[er/dat-rag.svg]]
 
-[Diagrama entidad-relación de RAG (índice compartido) (SVG)](../999-Adjuntos/er/dat-rag.svg).
+[Diagrama entidad-relación de RAG (índice compartido) (SVG)](../999-Adjuntos/er/dat-rag.svg) · [PNG](../999-Adjuntos/er/dat-rag.png).
 
 ## Montar
 

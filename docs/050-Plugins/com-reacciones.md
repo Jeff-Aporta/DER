@@ -21,7 +21,7 @@ Entidades: reacciones. Las rutas del CRUD las da el core; el plugin sólo añade
 
 ![[er/com-reacciones.svg]]
 
-[Diagrama entidad-relación de Reacciones (SVG)](../999-Adjuntos/er/com-reacciones.svg).
+[Diagrama entidad-relación de Reacciones (SVG)](../999-Adjuntos/er/com-reacciones.svg) · [PNG](../999-Adjuntos/er/com-reacciones.png).
 
 ## Montar
 

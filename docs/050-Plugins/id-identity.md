@@ -21,7 +21,7 @@ Entidades: usuarios, sesiones, intentos, eventos. Las rutas del CRUD las da el c
 
 ![[er/id-identity.svg]]
 
-[Diagrama entidad-relación de Identidad (SVG)](../999-Adjuntos/er/id-identity.svg).
+[Diagrama entidad-relación de Identidad (SVG)](../999-Adjuntos/er/id-identity.svg) · [PNG](../999-Adjuntos/er/id-identity.png).
 
 ## Montar
 

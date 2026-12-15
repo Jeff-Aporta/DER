@@ -21,7 +21,7 @@ Entidades: roles, acciones, rolAccion, usuariosRoles. Las rutas del CRUD las da 
 
 ![[er/id-permisos.svg]]
 
-[Diagrama entidad-relación de Permisos (RBAC) (SVG)](../999-Adjuntos/er/id-permisos.svg).
+[Diagrama entidad-relación de Permisos (RBAC) (SVG)](../999-Adjuntos/er/id-permisos.svg) · [PNG](../999-Adjuntos/er/id-permisos.png).
 
 ## Montar
 

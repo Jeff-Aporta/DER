@@ -21,7 +21,7 @@ Entidades: canales, clientes, chats, mensajes, borradores, entrenamientos, calif
 
 ![[er/com-atencion.svg]]
 
-[Diagrama entidad-relación de Atención omnicanal (SVG)](../999-Adjuntos/er/com-atencion.svg).
+[Diagrama entidad-relación de Atención omnicanal (SVG)](../999-Adjuntos/er/com-atencion.svg) · [PNG](../999-Adjuntos/er/com-atencion.png).
 
 ## Montar
 

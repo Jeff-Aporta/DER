@@ -17,7 +17,8 @@
     "npm:@electric-sql/pglite@0.3.16": "0.3.16",
     "npm:kysely@0.28.17": "0.28.17",
     "npm:playwright@1.63.0": "1.63.0",
-    "npm:zod@4.6.7": "4.6.7"
+    "npm:zod@4.6.7": "4.6.7",
+    "npm:zod@^4.4.3": "4.6.7"
   },
   "jsr": {
     "@std/assert@1.0.19": {
