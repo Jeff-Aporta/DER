@@ -51,7 +51,7 @@ export function createClient(defDef: PluginDef, config: ClientPluginConfig): Cli
     },
     headers,
     request(method: string, path: string, body?: unknown, ctx?: Parameters<typeof clientRequest>[4]): Promise<Response> {
-      return clientRequest({ baseUrl: config.baseUrl, fetch: config.fetch, headers, onFail: config.onFail }, method, path, body, ctx);
+      return clientRequest({ baseUrl: config.baseUrl, headers, ...(config.fetch === undefined ? {} : { fetch: config.fetch }), ...(config.onFail === undefined ? {} : { onFail: config.onFail }) }, method, path, body, ctx);
     },
     async call<R = unknown>(name: string, body?: unknown, keys: Record<string, string> | Pojo = {}, cfg?: CfgVariante): Promise<R> {
       const found = findPath(def, name, entities);

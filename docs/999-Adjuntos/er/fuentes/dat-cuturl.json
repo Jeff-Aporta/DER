@@ -17,12 +17,8 @@
      "attributes": [
       {
        "name": "idurl",
-       "type": "int",
+       "type": "varchar(40)",
        "key": "PK"
-      },
-      {
-       "name": "codigo",
-       "type": "varchar(24)"
       },
       {
        "name": "destino",

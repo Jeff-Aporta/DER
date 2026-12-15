@@ -14,13 +14,14 @@ import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import type { VistasConfig, VistasServicios, VistaCtx, VistaDef } from "../schemas.ts";
 import { CLAVE_VISTAS, VISTA_CACHE_NO_STORE, VISTA_CABECERA_LOCATION, VISTA_HTTP_FALLO, VISTA_HTTP_OK, VISTA_HTTP_REDIRECCION, VISTA_HTTP_SIN_SESION, VISTA_MSG_SIN_SESION, VISTA_MSG_VARIABLE_FALTA, VISTA_TIPO_DECISION_ERROR, VISTA_TIPO_DECISION_LOGIN, VISTA_TIPO_HTML, VISTA_TIPO_TEXTO, ZVistaDef, ZVistasConfig, ZVistasServicios } from "../schemas.ts";
+import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { esVariableFaltante, htmlDeError, htmlDeLogin, renderizarVista, resolverAcceso } from "./logica.ts";
 
 /** La configuración validada del plugin. */
-export function configDe(p: ServerPlugin): VistasConfig { return ZVistasConfig.parse(p.cfg ?? {}); }
+export function configDe(p: ServerPlugin): VistasConfig { return validado<VistasConfig>(ZVistasConfig, p.cfg ?? {}); }
 
 /** Los servicios validados del plugin (vistas iniciales, enriquecedor y fetch). */
-function serviciosDe(p: ServerPlugin): VistasServicios { return ZVistasServicios.parse(p.services ?? {}); }
+function serviciosDe(p: ServerPlugin): VistasServicios { return validado<VistasServicios>(ZVistasServicios, p.services ?? {}); }
 
 /** El mapa de vistas registradas (lo crea `setup`). */
 function vistasDe(p: ServerPlugin): Map<string, VistaDef> {
@@ -49,14 +50,14 @@ function respuestaMinima(status: number, mensaje: string): Response { return new
 
 /** La respuesta del login: el HTML que trae `cfg.loginHtml` o, si no lo hay, una respuesta mínima sin HTML. */
 async function respuestaLogin(cfg: VistasConfig, servicios: VistasServicios): Promise<Response> {
-  const html = await htmlDeLogin(cfg, { cache: cfg.cache ?? true, fetch: servicios.fetch });
+  const html = await htmlDeLogin(cfg, { cache: cfg.cache ?? true, ...(servicios.fetch === undefined ? {} : { fetch: servicios.fetch }) });
   if (html === null) return respuestaMinima(VISTA_HTTP_SIN_SESION, VISTA_MSG_SIN_SESION);
   return respuestaHtml(VISTA_HTTP_SIN_SESION, html);
 }
 
 /** La respuesta del error: el HTML que trae `cfg.errorHtml` o, si no lo hay, una respuesta mínima sin HTML. */
 export async function respuestaError(cfg: VistasConfig, servicios: VistasServicios, status: number, mensaje: string): Promise<Response> {
-  const html = await htmlDeError(cfg, { cache: cfg.cache ?? true, fetch: servicios.fetch }, status, mensaje);
+  const html = await htmlDeError(cfg, { cache: cfg.cache ?? true, ...(servicios.fetch === undefined ? {} : { fetch: servicios.fetch }) }, status, mensaje);
   if (html === null) return respuestaMinima(status, mensaje);
   return respuestaHtml(status, html);
 }
@@ -82,7 +83,7 @@ export async function servirVista(p: ServerPlugin, entrada: ExtraRouteInput, ctx
   }
   const vctx: VistaCtx = { sesion, app, request: entrada.request, query: entrada.query, nombre };
   try {
-    const cuerpo = await renderizarVista(decision.vista, vctx, { cache: cfg.cache ?? true, fetch: servicios.fetch });
+    const cuerpo = await renderizarVista(decision.vista, vctx, { cache: cfg.cache ?? true, ...(servicios.fetch === undefined ? {} : { fetch: servicios.fetch }) });
     return respuestaHtml(VISTA_HTTP_OK, cuerpo);
   } catch (e) {
     if (esVariableFaltante(e)) {
@@ -109,6 +110,7 @@ export function registrarVistasIniciales(p: ServerPlugin): void {
 
 /** Renderiza una vista en proceso (sin política): plantilla por CDN + variables de la app. */
 export async function renderizarEnProceso(p: ServerPlugin, vista: VistaDef, vctx: VistaCtx): Promise<string> {
-  const cuerpo = await renderizarVista(vista, vctx, { cache: configDe(p).cache ?? true, fetch: serviciosDe(p).fetch });
+  const servicios = serviciosDe(p);
+  const cuerpo = await renderizarVista(vista, vctx, { cache: configDe(p).cache ?? true, ...(servicios.fetch === undefined ? {} : { fetch: servicios.fetch }) });
   return cuerpo;
 }

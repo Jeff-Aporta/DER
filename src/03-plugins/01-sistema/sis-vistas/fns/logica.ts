@@ -138,7 +138,7 @@ function urlLogin(login: string, request: Request): string {
  */
 export async function htmlDeError(cfg: VistasConfig, opciones: CargarPaginaOpciones, status: number, mensaje: string): Promise<string | null> {
   if (!cfg.errorHtml) return null;
-  const pagina = await cargarPagina(cfg.errorHtml, { cache: opciones.cache ?? cfg.cache ?? true, fetch: opciones.fetch });
+  const pagina = await cargarPagina(cfg.errorHtml, { cache: opciones.cache ?? cfg.cache ?? true, ...(opciones.fetch === undefined ? {} : { fetch: opciones.fetch }) });
   if (pagina.status < VISTA_HTTP_OK || pagina.status > VISTA_HTTP_FIN_2XX) return null;
   return renderPagina(pagina.html, { status, mensaje });
 }
@@ -149,7 +149,7 @@ export async function htmlDeError(cfg: VistasConfig, opciones: CargarPaginaOpcio
  */
 export async function htmlDeLogin(cfg: VistasConfig, opciones: CargarPaginaOpciones): Promise<string | null> {
   if (!cfg.loginHtml) return null;
-  const pagina = await cargarPagina(cfg.loginHtml, { cache: opciones.cache ?? cfg.cache ?? true, fetch: opciones.fetch });
+  const pagina = await cargarPagina(cfg.loginHtml, { cache: opciones.cache ?? cfg.cache ?? true, ...(opciones.fetch === undefined ? {} : { fetch: opciones.fetch }) });
   if (pagina.status < VISTA_HTTP_OK || pagina.status > VISTA_HTTP_FIN_2XX) return null;
   return renderPagina(pagina.html, { status: VISTA_HTTP_SIN_SESION, mensaje: VISTA_MSG_SIN_SESION, endpoint: cfg.loginEndpoint ?? VISTA_LOGIN_ENDPOINT_POR_DEFECTO });
 }
@@ -169,7 +169,7 @@ export async function resolverAcceso(vista: VistaDef | null, nombre: string, ses
 
 /** Renderiza una vista en proceso: plantilla por CDN + variables de la app. */
 export async function renderizarVista(vista: VistaDef, ctx: VistaCtx, opciones: RenderOpciones): Promise<string> {
-  const plantilla = await cargarTemplate({ ...vista.template, cache: opciones.cache ?? true, fetch: opciones.fetch });
+  const plantilla = await cargarTemplate({ ...vista.template, cache: opciones.cache ?? true, ...(opciones.fetch === undefined ? {} : { fetch: opciones.fetch }) });
   const vars = vista.vars ? await vista.vars(ctx) : {};
   return renderTemplate(plantilla, vars);
 }

@@ -377,28 +377,31 @@ export type McpCatalogo = { modo: "heredado" | "plugins"; plugins: string[]; her
 /** La seguridad efectiva de una herramienta MCP (la de su ruta): sesión, permisos y la acción que se comprueba. */
 export type McpSeguridad = { protected: boolean; permissions: boolean; action: string | null };
 
-/** Una columna de la entidad que se registra desde el MCP (el JSON que manda el modelo). */
-export type McpColumna = { type: string; pk?: boolean; autoincrement?: boolean; b36?: boolean; nullable?: boolean; requerido?: boolean; length?: number; unique?: boolean; default?: string | number | boolean | null; enum?: (string | number)[]; listar?: boolean; orden?: number};
-/** Una relacion de la entidad que se registra desde el MCP (`target` es el nombre de la otra entidad). */
-export type McpRelacion = { kind: "one" | "many"; target: string; on: Record<string, string> };
-/** Una entidad que se registra desde el MCP: su schema en JSON y sus rutas. */
-export type McpEntidad = { singular: string; plural: string; nombre?: string; tabla?: string; columnas: Record<string, McpColumna>; relaciones?: Record<string, McpRelacion> | undefined };
-/** La entrada de `entidades_registrar`: las entidades a registrar y si se crea su tabla. */
-export type McpRegistro = { entidades: McpEntidad[]; sembrar?: boolean};
-/** Lo que devuelve `entidades_registrar` por cada entidad registrada. */
-export type McpEntidadRegistrada = { nombre: string; plural: string; tabla: string; rutas: string[]; sembrada: boolean };
-
 /** Zod de una columna de la entidad que se registra desde el MCP. */
 export const ZMcpColumna = z.object({ type: z.enum(["string", "text", "int", "bigint", "float", "decimal", "bool", "date", "datetime", "time", "json", "uuid"]), pk: z.boolean().optional(), autoincrement: z.boolean().optional(), b36: z.boolean().optional(), nullable: z.boolean().optional(), requerido: z.boolean().optional(), length: z.number().int().positive().optional(), unique: z.boolean().optional(), default: z.union([z.string(), z.number(), z.boolean(), z.null()]).optional(), enum: z.array(z.union([z.string(), z.number()])).optional(), listar: z.boolean().optional(), orden: z.number().int().optional() });
+
+/** Una columna de la entidad que se registra desde el MCP (el JSON que manda el modelo). */
+export type McpColumna = z.infer<typeof ZMcpColumna>;
 
 /** Zod de una relacion de la entidad que se registra desde el MCP. */
 export const ZMcpRelacion = z.object({ kind: z.enum(["one", "many"]), target: z.string().min(1), on: z.record(z.string(), z.string()) });
 
+/** Una relacion de la entidad que se registra desde el MCP (`target` es el nombre de la otra entidad). */
+export type McpRelacion = z.infer<typeof ZMcpRelacion>;
+
 /** Zod de una entidad que se registra desde el MCP. */
 export const ZMcpEntidad = z.object({ singular: z.string().min(1), plural: z.string().min(1), nombre: z.string().optional(), tabla: z.string().optional(), columnas: z.record(z.string(), ZMcpColumna), relaciones: z.record(z.string(), ZMcpRelacion).optional() });
 
+/** Una entidad que se registra desde el MCP: su schema en JSON y sus rutas. */
+export type McpEntidad = z.infer<typeof ZMcpEntidad>;
+
 /** Zod de la entrada de `entidades_registrar`. */
 export const ZMcpRegistro = z.object({ entidades: z.array(ZMcpEntidad).min(1), sembrar: z.boolean().optional() });
+
+/** La entrada de `entidades_registrar`: las entidades a registrar y si se crea su tabla. */
+export type McpRegistro = z.infer<typeof ZMcpRegistro>;
+/** Lo que devuelve `entidades_registrar` por cada entidad registrada. */
+export type McpEntidadRegistrada = { nombre: string; plural: string; tabla: string; rutas: string[]; sembrada: boolean };
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_MCP: McpPluginDef = {

@@ -8,6 +8,11 @@
 import type { ErrorReporte, FiltrosCola, ResumenErrores } from "../schemas.ts";
 import { CATEGORIAS_CLIENTE, ESTADO_ASIGNADO, ESTADO_RESUELTO, ESTADOS_ERROR, MAX_FILAS_COLA, SEVERIDADES_ERROR, SEVERIDAD_MEDIA, TIPOS_ERROR, TIPO_MANUAL } from "../schemas.ts";
 
+/** ¿Es este valor uno de la lista cerrada? (narrowing del valor, sin `as`: el filtro acepta el valor ya estrecho). */
+function esDe<T extends string>(valor: string, lista: readonly T[]): valor is T {
+  return (lista as readonly string[]).includes(valor);
+}
+
 /** Los filtros de la cola que salen de la query (`?estado=abierto&tipo=sistema…`). Lo que no vale, se ignora. */
 export function filtrosColaDe(query: URLSearchParams): FiltrosCola {
   const estado = query.get("estado");
@@ -17,10 +22,10 @@ export function filtrosColaDe(query: URLSearchParams): FiltrosCola {
   const asignado = query.get("asignado_a");
   const limite = Number(query.get("limite") ?? "");
   const filtros: FiltrosCola = {};
-  if (estado && (ESTADOS_ERROR as readonly string[]).includes(estado)) filtros.estado = estado as FiltrosCola["estado"];
-  if (tipo && (TIPOS_ERROR as readonly string[]).includes(tipo)) filtros.tipo = tipo as FiltrosCola["tipo"];
-  if (categoria && (CATEGORIAS_CLIENTE as readonly string[]).includes(categoria)) filtros.categoria = categoria as FiltrosCola["categoria"];
-  if (severidad && (SEVERIDADES_ERROR as readonly string[]).includes(severidad)) filtros.severidad = severidad as FiltrosCola["severidad"];
+  if (estado && esDe(estado, ESTADOS_ERROR)) filtros.estado = estado;
+  if (tipo && esDe(tipo, TIPOS_ERROR)) filtros.tipo = tipo;
+  if (categoria && esDe(categoria, CATEGORIAS_CLIENTE)) filtros.categoria = categoria;
+  if (severidad && esDe(severidad, SEVERIDADES_ERROR)) filtros.severidad = severidad;
   if (asignado) filtros.asignado_a = asignado;
   if (Number.isFinite(limite) && limite > 0) filtros.limite = Math.min(Math.floor(limite), MAX_FILAS_COLA);
   return filtros;

@@ -297,7 +297,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     const def = this.entity.meta.relation(rel);
     const child = this.relationController(rel);
     const Z = aliases.next();
-    const { query, fields, deferred } = child.buildSelect({ alias: Z, include, extra: this.#correlation(A, rel, child, Z), limit: def.kind === "one" ? 1 : undefined }, aliases);
+    const { query, fields, deferred } = child.buildSelect({ alias: Z, extra: this.#correlation(A, rel, child, Z), ...(include === undefined ? {} : { include }), ...(def.kind === "one" ? { limit: 1 } : {}) }, aliases);
     const W = aliases.next();
     const expr = def.kind === "one" ? this.engine.jsonOne(query, W, fields) : this.engine.jsonMany(query, W, fields);
     return { expr, deferred };
@@ -416,7 +416,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
   async selectOne(pojo: P, include: Include | undefined, exec?: Kysely<any>): Promise<P | null> {
     const aliases = new Aliases();
     const A = aliases.next();
-    const built = this.buildSelect({ alias: A, include, extra: [this.pkWhere(A, pojo)], limit: 1 }, aliases);
+    const built = this.buildSelect({ alias: A, extra: [this.pkWhere(A, pojo)], limit: 1, ...(include === undefined ? {} : { include }) }, aliases);
     const rows = await this.rows(built.query, exec);
     await this.resolveDeferred(rows, built.deferred);
     return rows[0] ?? null;
@@ -425,7 +425,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
   /** SELECT con filtros cross-db resueltos y relaciones de otras bases anexadas por POJOs. */
   async select(opts: SelectOptions, exec?: Kysely<any>): Promise<P[]> {
     const where = await this.resolveWhere(opts.where);
-    const built = this.buildSelect({ ...opts, where });
+    const built = this.buildSelect({ ...opts, ...(where === undefined ? {} : { where }) });
     const rows = await this.rows(built.query, exec);
     await this.resolveDeferred(rows, built.deferred);
     return rows;
@@ -467,7 +467,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
       if (locals.some((l) => o[l] == null)) continue;
       tuples.set(keyOf(o, locals), Object.fromEntries(pairs.map(([l, r]) => [r, o[l]])));
     }
-    const found = tuples.size ? await child.select({ where: this.#tuplesWhere(remotes, [...tuples.values()]), include }) : [];
+    const found = tuples.size ? await child.select({ where: this.#tuplesWhere(remotes, [...tuples.values()]), ...(include === undefined ? {} : { include }) }) : [];
     const byKey = new Map<string, Pojo[]>();
     for (const c of found) {
       const k = keyOf(c as unknown as Record<string, unknown>, remotes);
@@ -725,7 +725,8 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
       const hidden = [...(q.select ?? [])].find((f) => this.isHidden(f));
       if (hidden) throw new ValidationError(`"${hidden}" no es consultable`);
       const size = q.pageSize ?? this.entity.pageSize;
-      return this.select({ fields: q.select as string[] | undefined, where: q.where, orderBy: q.orderBy, include: q.include, limit: size, offset: ((q.page ?? 1) - 1) * size }, ex);
+      const fields = q.select as string[] | undefined;
+      return this.select({ limit: size, offset: ((q.page ?? 1) - 1) * size, ...(fields === undefined ? {} : { fields }), ...(q.where === undefined ? {} : { where: q.where }), ...(q.orderBy === undefined ? {} : { orderBy: q.orderBy }), ...(q.include === undefined ? {} : { include: q.include }) }, ex);
     }
     if (action === "postList") {
       return this.inTransaction(ctx, async (tx) => {

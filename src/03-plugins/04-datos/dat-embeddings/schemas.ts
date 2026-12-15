@@ -7,7 +7,7 @@
 import { z } from "zod";
 
 import { exposed, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
-import type { McpPluginDef, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { McpPluginDef, RenombreTabla, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** La puerta de las entidades de embeddings: se publican, pero sólo de lectura (el CRUD no las escribe). */
 export const BASE_SOLO_LECTURA = { exposed, administrable: false, security } as const;
@@ -26,38 +26,38 @@ export const VERSION_PROYECCION = 1;
 /** Método de reducción: `ninguna` (solo decimales), `truncar` (primeras N dimensiones) o `aleatoria` (proyección dispersa con semilla, sirve a modelos no entrenados para truncarse como bge-m3). */
 export type MetodoReduccion = "ninguna" | "truncar" | "aleatoria";
 /** Reducción por modelo: `dims` destino, `decimales` 1..4 (1-2 ocupan 1 byte por dimensión, 3-4 dos; sin decimales, float32 de 4 bytes) y `semilla` de la proyección aleatoria. */
-export type ReduccionCfg = { metodo?: MetodoReduccion; dims?: number; decimales?: number; semilla?: number};
+export type ReduccionCfg = z.infer<typeof ZReduccion>;
 /** Modelo: `id` del proveedor (columna `modelo`), `dims` que entrega, `proveedor` clave en `services`, `lote` textos por llamada, `maxTexto` caracteres y `reduccion`. */
-export type ModeloCfg = { id: string; dims: number; proveedor: string; lote?: number; maxTexto?: number; reduccion?: ReduccionCfg};
+export type ModeloCfg = z.infer<typeof ZModelo>;
 /** Tipo de referencia de una fila: `documento` (un registro de una entidad) o `consulta` (texto de búsqueda, `id` vacío). */
 export type TipoReferencia = "documento" | "consulta";
 /** A qué filas aplica una regla: `entidad` (plural, o `*` en consultas sin entidad), `tipo` y `modelo` (id). Vacío = todo. */
-export type Alcance = { entidad?: string; tipo?: TipoReferencia; modelo?: string};
+export type Alcance = z.infer<typeof ZAlcance>;
 /** Operador de una condición sobre la entidad referida; `masDeDias` compara una fecha con `ahora - valor` días. */
 export type OperadorCondicion = "eq" | "ne" | "lt" | "lte" | "gt" | "gte" | "in" | "nulo" | "noNulo" | "masDeDias";
 /** Condición sobre una columna de la entidad referida (se valida contra su definición). */
-export type Condicion = { columna: string; op: OperadorCondicion; valor?: string | number | boolean | (string | number)[]};
+export type Condicion = z.infer<typeof ZCondicion>;
 /**
  * Regla de purga. Criterios en AND: `sinHitsDias` (último hit, o creación si nunca hubo, más viejo que), `edadDias`, `hitsMenorQue`,
  * `donde` (condiciones en AND sobre la entidad de `alcance.entidad`) y `huerfanos` (el registro ya no existe; junto a `donde` cuenta
  * como O: cumple `donde` o ya no existe). `todo: true` confirma borrar todo el alcance. `soloPresion` la reserva para la purga
  * por tamaño. `excluirDeGeneral` saca su alcance del tiempo general. Menor `prioridad` corre antes.
  */
-export type ReglaPurga = { nombre: string; descripcion?: string; prioridad?: number; activa?: boolean; alcance?: Alcance; sinHitsDias?: number; edadDias?: number; hitsMenorQue?: number; donde?: Condicion[]; huerfanos?: boolean; todo?: boolean; soloPresion?: boolean; excluirDeGeneral?: boolean};
+export type ReglaPurga = z.infer<typeof ZReglaPurga>;
 /** Tiempo general: filas sin hits en `sinHitsDias`, salvo las de reglas con `excluirDeGeneral`. */
-export type PurgaGeneral = { sinHitsDias: number };
+export type PurgaGeneral = z.infer<typeof ZPurgaGeneral>;
 /** Purga por tamaño: al superar `maxFilas` o `maxBytes` baja hasta `objetivoPct` %, por `orden` (reglas `soloPresion`; sin él, por prioridad) y al final `ultimoRecurso` (`lru` o `ninguno`). */
-export type PresionCfg = { maxFilas?: number; maxBytes?: number; objetivoPct?: number; orden?: string[]; ultimoRecurso?: "lru" | "ninguno"};
+export type PresionCfg = z.infer<typeof ZPresion>;
 /** Purga: `general`, `obsoletas` (filas de una proyección que ya no es la vigente de su modelo, default true), `reglas`, `presion`, `lote` filas por tanda y `maxLotes` tandas por corrida. */
-export type PurgaCfg = { general?: PurgaGeneral; obsoletas?: boolean; reglas?: ReglaPurga[]; presion?: PresionCfg; lote?: number; maxLotes?: number};
+export type PurgaCfg = z.infer<typeof ZPurga>;
 /** Alimentación periódica de una entidad: `columnas` que forman el texto, `etiquetas` por columna, `donde` (where de DER) y `lote`. */
-export type AlimentacionCfg = { columnas: string[]; etiquetas?: Record<string, string> | undefined; donde?: Record<string, unknown> | undefined; lote?: number};
+export type AlimentacionCfg = z.infer<typeof ZAlimentacion>;
 /** Búsqueda: `indice` clave en `services` (sin él, coseno sobre la caché), `exactas` columnas por entidad, `limite`, `minScore`, `maxCandidatos` de la búsqueda local. */
-export type BusquedaCfg = { indice?: string; exactas?: Record<string, string[]> | undefined; limite?: number; minScore?: number; maxCandidatos?: number};
+export type BusquedaCfg = z.infer<typeof ZBusqueda>;
 /** Normalización del texto antes de la huella y del modelo: `minusculas` (default true); espacios y Unicode siempre. */
-export type NormalizacionCfg = { minusculas?: boolean};
+export type NormalizacionCfg = z.infer<typeof ZNormalizacion>;
 /** Perfiles de usuario embebidos: `diasSinInteraccion` para retirar el vector (720) y `limiteSimilares` por defecto. */
-export type UsuariosCfg = { diasSinInteraccion?: number; limiteSimilares?: number};
+export type UsuariosCfg = z.infer<typeof ZUsuarios>;
 /**
  * Configuración del plugin (`createServer(embeddingsServer, { db, cfg, services })`). `db` o `ruta` es el archivo SQLite
  * PROPIO de la caché (sin él, memoria); `usuarios` ajusta los perfiles de usuario, que viven en la base principal.
@@ -76,9 +76,9 @@ const ZIdent = z.string().regex(IDENT, "identificador inválido");
 const ZPlural = z.string().regex(PLURAL, "entidad inválida");
 const ZDias = z.number().positive().max(36500);
 const ZEscalar = z.union([z.string().max(500), z.number().finite(), z.boolean()]);
-const ZAlcance: z.ZodType<Alcance> = z.object({ entidad: ZPlural.optional(), tipo: z.enum(["documento", "consulta"]).optional(), modelo: z.string().min(1).max(120).optional() }).strict();
+const ZAlcance = z.object({ entidad: ZPlural.optional(), tipo: z.enum(["documento", "consulta"]).optional(), modelo: z.string().min(1).max(120).optional() }).strict();
 const SIN_VALOR: readonly string[] = ["nulo", "noNulo"];
-const ZCondicion: z.ZodType<Condicion> = z.object({ columna: ZIdent, op: z.enum(["eq", "ne", "lt", "lte", "gt", "gte", "in", "nulo", "noNulo", "masDeDias"]), valor: z.union([ZEscalar, z.array(z.union([z.string().max(500), z.number().finite()])).min(1).max(20)]).optional() }).strict().superRefine((c, ctx) => {
+const ZCondicion = z.object({ columna: ZIdent, op: z.enum(["eq", "ne", "lt", "lte", "gt", "gte", "in", "nulo", "noNulo", "masDeDias"]), valor: z.union([ZEscalar, z.array(z.union([z.string().max(500), z.number().finite()])).min(1).max(20)]).optional() }).strict().superRefine((c, ctx) => {
   if (SIN_VALOR.includes(c.op) && c.valor !== undefined) ctx.addIssue({ code: "custom", message: `${c.op} no lleva valor` });
   if (!SIN_VALOR.includes(c.op) && c.valor === undefined) ctx.addIssue({ code: "custom", message: `${c.op} requiere valor` });
   if (c.op === "in" && !Array.isArray(c.valor)) ctx.addIssue({ code: "custom", message: "in requiere una lista" });
@@ -86,7 +86,7 @@ const ZCondicion: z.ZodType<Condicion> = z.object({ columna: ZIdent, op: z.enum(
   if (c.op === "masDeDias" && (typeof c.valor !== "number" || c.valor <= 0)) ctx.addIssue({ code: "custom", message: "masDeDias requiere días positivos" });
 });
 /** Zod estricto de una regla de purga (forma; las columnas se validan contra la entidad al armar y al correr). */
-export const ZReglaPurga: z.ZodType<ReglaPurga> = z.object({ nombre: z.string().regex(NOMBRE, "nombre inválido: minúsculas, números, - y _"), descripcion: z.string().max(300).optional(), prioridad: z.number().int().min(0).max(100000).optional(), activa: z.boolean().optional(), alcance: ZAlcance.optional(), sinHitsDias: ZDias.optional(), edadDias: ZDias.optional(), hitsMenorQue: z.number().int().min(1).optional(), donde: z.array(ZCondicion).min(1).max(10).optional(), huerfanos: z.boolean().optional(), todo: z.boolean().optional(), soloPresion: z.boolean().optional(), excluirDeGeneral: z.boolean().optional() }).strict().superRefine((r, ctx) => {
+export const ZReglaPurga = z.object({ nombre: z.string().regex(NOMBRE, "nombre inválido: minúsculas, números, - y _"), descripcion: z.string().max(300).optional(), prioridad: z.number().int().min(0).max(100000).optional(), activa: z.boolean().optional(), alcance: ZAlcance.optional(), sinHitsDias: ZDias.optional(), edadDias: ZDias.optional(), hitsMenorQue: z.number().int().min(1).optional(), donde: z.array(ZCondicion).min(1).max(10).optional(), huerfanos: z.boolean().optional(), todo: z.boolean().optional(), soloPresion: z.boolean().optional(), excluirDeGeneral: z.boolean().optional() }).strict().superRefine((r, ctx) => {
   if (PASOS_RESERVADOS.includes(r.nombre)) ctx.addIssue({ code: "custom", message: `"${r.nombre}" es un nombre reservado` });
   const criterio = r.sinHitsDias !== undefined || r.edadDias !== undefined || r.hitsMenorQue !== undefined || !!r.donde || !!r.huerfanos;
   if (!criterio && !r.todo && !r.soloPresion && !r.excluirDeGeneral) ctx.addIssue({ code: "custom", message: `Regla "${r.nombre}" sin criterio: use todo: true para borrar todo su alcance` });
@@ -95,18 +95,18 @@ export const ZReglaPurga: z.ZodType<ReglaPurga> = z.object({ nombre: z.string().
   if (cruza && (!r.alcance?.entidad || r.alcance.entidad === "*")) ctx.addIssue({ code: "custom", message: `Regla "${r.nombre}": donde y huerfanos requieren alcance.entidad` });
   if (cruza && r.alcance?.tipo === "consulta") ctx.addIssue({ code: "custom", message: `Regla "${r.nombre}": una consulta no referencia ningún registro` });
 });
-const ZPresion: z.ZodType<PresionCfg> = z.object({ maxFilas: z.number().int().positive().optional(), maxBytes: z.number().int().positive().optional(), objetivoPct: z.number().int().min(1).max(100).optional(), orden: z.array(z.string().min(1)).optional(), ultimoRecurso: z.enum(["lru", "ninguno"]).optional() }).strict();
-const ZReduccion: z.ZodType<ReduccionCfg> = z.object({ metodo: z.enum(["ninguna", "truncar", "aleatoria"]).optional(), dims: z.number().int().positive().optional(), decimales: z.number().int().min(1).max(4).optional(), semilla: z.number().int().min(0).max(4294967295).optional() }).strict();
-const ZModelo: z.ZodType<ModeloCfg> = z.object({ id: z.string().min(1).max(120), dims: z.number().int().positive().max(8192), proveedor: z.string().min(1), lote: z.number().int().min(1).max(500).optional(), maxTexto: z.number().int().positive().optional(), reduccion: ZReduccion.optional() }).strict().superRefine((m, ctx) => {
+const ZPresion = z.object({ maxFilas: z.number().int().positive().optional(), maxBytes: z.number().int().positive().optional(), objetivoPct: z.number().int().min(1).max(100).optional(), orden: z.array(z.string().min(1)).optional(), ultimoRecurso: z.enum(["lru", "ninguno"]).optional() }).strict();
+const ZReduccion = z.object({ metodo: z.enum(["ninguna", "truncar", "aleatoria"]).optional(), dims: z.number().int().positive().optional(), decimales: z.number().int().min(1).max(4).optional(), semilla: z.number().int().min(0).max(4294967295).optional() }).strict();
+const ZModelo = z.object({ id: z.string().min(1).max(120), dims: z.number().int().positive().max(8192), proveedor: z.string().min(1), lote: z.number().int().min(1).max(500).optional(), maxTexto: z.number().int().positive().optional(), reduccion: ZReduccion.optional() }).strict().superRefine((m, ctx) => {
   const r = m.reduccion;
   if (!r) return;
   const metodo = r.metodo ?? "aleatoria";
   if (metodo === "ninguna" && r.dims !== undefined && r.dims !== m.dims) ctx.addIssue({ code: "custom", message: "metodo ninguna no cambia dims" });
   if (metodo !== "ninguna" && (r.dims === undefined || r.dims >= m.dims)) ctx.addIssue({ code: "custom", message: `reduccion.dims debe ser menor que ${m.dims}` });
 });
-const ZAlimentacion: z.ZodType<AlimentacionCfg> = z.object({ columnas: z.array(ZIdent).min(1), etiquetas: z.record(ZIdent, z.string()).optional(), donde: z.record(z.string(), z.unknown()).optional(), lote: z.number().int().min(1).max(500).optional() }).strict();
-const ZBusqueda: z.ZodType<BusquedaCfg> = z.object({ indice: z.string().min(1).optional(), exactas: z.record(ZPlural, z.array(ZIdent).min(1)).optional(), limite: z.number().int().min(1).max(100).optional(), minScore: z.number().min(-1).max(1).optional(), maxCandidatos: z.number().int().min(1).max(50000).optional() }).strict();
-const ZUsuarios: z.ZodType<UsuariosCfg> = z.object({ diasSinInteraccion: ZDias.optional(), limiteSimilares: z.number().int().min(1).max(100).optional() }).strict();
+const ZAlimentacion = z.object({ columnas: z.array(ZIdent).min(1), etiquetas: z.record(ZIdent, z.string()).optional(), donde: z.record(z.string(), z.unknown()).optional(), lote: z.number().int().min(1).max(500).optional() }).strict();
+const ZBusqueda = z.object({ indice: z.string().min(1).optional(), exactas: z.record(ZPlural, z.array(ZIdent).min(1)).optional(), limite: z.number().int().min(1).max(100).optional(), minScore: z.number().min(-1).max(1).optional(), maxCandidatos: z.number().int().min(1).max(50000).optional() }).strict();
+const ZUsuarios = z.object({ diasSinInteraccion: ZDias.optional(), limiteSimilares: z.number().int().min(1).max(100).optional() }).strict();
 
 /** Parámetros SQL que aporta una regla en el peor caso (límite de D1). */
 function parametrosDe(r: ReglaPurga): number {
@@ -124,14 +124,18 @@ export function erroresDeReglas(reglas: ReglaPurga[]): string[] {
   return [...repetidos.map((n) => `Regla repetida: ${n}`), ...(parametros > MAX_PARAMETROS_REGLAS ? [`Las reglas suman ${parametros} parámetros (máximo ${MAX_PARAMETROS_REGLAS})`] : [])];
 }
 
-const ZPurga: z.ZodType<PurgaCfg> = z.object({ general: z.object({ sinHitsDias: ZDias }).strict().optional(), obsoletas: z.boolean().optional(), reglas: z.array(ZReglaPurga).max(20).optional(), presion: ZPresion.optional(), lote: z.number().int().min(1).max(5000).optional(), maxLotes: z.number().int().min(1).max(1000).optional() }).strict().superRefine((p, ctx) => {
+/** Zod del tiempo general de la purga (filas sin hits). */
+const ZPurgaGeneral = z.object({ sinHitsDias: ZDias }).strict();
+const ZPurga = z.object({ general: ZPurgaGeneral.optional(), obsoletas: z.boolean().optional(), reglas: z.array(ZReglaPurga).max(20).optional(), presion: ZPresion.optional(), lote: z.number().int().min(1).max(5000).optional(), maxLotes: z.number().int().min(1).max(1000).optional() }).strict().superRefine((p, ctx) => {
   for (const message of erroresDeReglas(p.reglas ?? [])) ctx.addIssue({ code: "custom", message });
   const presion = new Set((p.reglas ?? []).filter((r) => r.soloPresion).map((r) => r.nombre));
   for (const n of p.presion?.orden ?? []) if (!presion.has(n)) ctx.addIssue({ code: "custom", message: `presion.orden: "${n}" no es una regla soloPresion` });
   if (p.presion && p.presion.maxFilas === undefined && p.presion.maxBytes === undefined) ctx.addIssue({ code: "custom", message: "presion requiere maxFilas o maxBytes" });
 });
+/** Zod de la normalizacion del texto (minusculas por defecto). */
+const ZNormalizacion = z.object({ minusculas: z.boolean().optional() }).strict();
 /** Zod estricto de la configuración completa. */
-export const ZEmbeddingsConfig: z.ZodType<EmbeddingsConfig> = z.object({ modeloDefecto: z.string().min(1).optional(), modelos: z.record(z.string().min(1), ZModelo), normalizacion: z.object({ minusculas: z.boolean().optional() }).strict().optional(), alimentacion: z.record(ZPlural, ZAlimentacion).optional(), busqueda: ZBusqueda.optional(), purga: ZPurga.optional(), db: z.string().min(1).max(500).optional(), ruta: z.string().min(1).max(500).optional(), usuarios: ZUsuarios.optional() }).strict().superRefine((c, ctx) => {
+export const ZEmbeddingsConfig: ZodOf<EmbeddingsConfig> = z.object({ modeloDefecto: z.string().min(1).optional(), modelos: z.record(z.string().min(1), ZModelo), normalizacion: ZNormalizacion.optional(), alimentacion: z.record(ZPlural, ZAlimentacion).optional(), busqueda: ZBusqueda.optional(), purga: ZPurga.optional(), db: z.string().min(1).max(500).optional(), ruta: z.string().min(1).max(500).optional(), usuarios: ZUsuarios.optional() }).strict().superRefine((c, ctx) => {
   const claves = Object.keys(c.modelos);
   if (!claves.length) ctx.addIssue({ code: "custom", message: "Falta al menos un modelo" });
   if (c.modeloDefecto && !c.modelos[c.modeloDefecto]) ctx.addIssue({ code: "custom", message: `modeloDefecto "${c.modeloDefecto}" no existe` });
@@ -142,7 +146,7 @@ export const ZEmbeddingsConfig: z.ZodType<EmbeddingsConfig> = z.object({ modeloD
 // ===================================================================================== operaciones
 
 /** Texto a embeber con su referencia. Sin `entidad`: consulta suelta (`entidad` = `*`). Con `id`: documento. */
-export type ItemEmbeber = { texto: string; entidad?: string; id?: string | number; tipo?: TipoReferencia};
+export type ItemEmbeber = z.infer<typeof ZItemEmbeber>;
 /** Entrada de `embeber`. */
 export type EmbeberInput = { items: (string | ItemEmbeber)[]; modelo?: string};
 /** Resultado de `embeber`: vectores en el orden de entrada, ya reducidos (hit y miss devuelven lo mismo). */
@@ -200,21 +204,23 @@ export type InformeUsuarios = { dias: number; expirados: number; muestra: Muestr
 /** Depuración de `GET embeddings/s/reglas`: orden efectivo, errores contra las entidades y proyecciones vigentes. */
 export type ExplicacionReglas = { orden: string[]; presion: string[]; errores: string[]; reglas: ReglaPurga[]; proyecciones: Proyeccion[] };
 
+/** Zod de un item a embeber (un documento: `entidad` + `id`; una consulta: solo el texto). */
+const ZItemEmbeber = z.object({ texto: z.string(), entidad: ZPlural.optional(), id: z.union([z.string().max(200), z.number()]).optional(), tipo: z.enum(["documento", "consulta"]).optional() }).strict();
 /** Zod de `POST embeddings/s/embeber`. */
-export const ZEmbeberInput: z.ZodType<EmbeberInput> = z.object({ items: z.array(z.union([z.string(), z.object({ texto: z.string(), entidad: ZPlural.optional(), id: z.union([z.string().max(200), z.number()]).optional(), tipo: z.enum(["documento", "consulta"]).optional() }).strict()])).min(1).max(500), modelo: z.string().min(1).optional() }).strict();
+export const ZEmbeberInput: ZodOf<EmbeberInput> = z.object({ items: z.array(z.union([z.string(), ZItemEmbeber])).min(1).max(500), modelo: z.string().min(1).optional() }).strict();
 /** Zod de `POST embeddings/s/buscar`. */
-export const ZBuscarInput: z.ZodType<BuscarInput> = z.object({ q: z.string().trim().min(1).max(2000), entidades: z.array(ZPlural).min(1).max(50).optional(), limite: z.number().int().min(1).max(100).optional(), modelo: z.string().min(1).optional(), filtros: z.record(ZPlural, z.record(z.string(), z.unknown())).optional(), filtroIndice: z.record(z.string(), z.unknown()).optional() }).strict();
+export const ZBuscarInput: ZodOf<BuscarInput> = z.object({ q: z.string().trim().min(1).max(2000), entidades: z.array(ZPlural).min(1).max(50).optional(), limite: z.number().int().min(1).max(100).optional(), modelo: z.string().min(1).optional(), filtros: z.record(ZPlural, z.record(z.string(), z.unknown())).optional(), filtroIndice: z.record(z.string(), z.unknown()).optional() }).strict();
 /** Zod de `POST embeddings/s/purgar`. */
-export const ZPurgarInput: z.ZodType<PurgarInput> = z.object({ simular: z.boolean().optional(), reglas: z.array(ZReglaPurga).max(20).optional(), solo: z.array(z.string().min(1)).min(1).optional(), ahora: z.iso.datetime().optional() }).strict();
+export const ZPurgarInput: ZodOf<PurgarInput> = z.object({ simular: z.boolean().optional(), reglas: z.array(ZReglaPurga).max(20).optional(), solo: z.array(z.string().min(1)).min(1).optional(), ahora: z.iso.datetime().optional() }).strict();
 /** Zod de `POST embeddings/s/alimentar`. */
-export const ZAlimentarInput: z.ZodType<AlimentarInput> = z.object({ entidad: ZPlural.optional(), lote: z.number().int().min(1).max(500).optional(), reiniciar: z.boolean().optional() }).strict();
+export const ZAlimentarInput: ZodOf<AlimentarInput> = z.object({ entidad: ZPlural.optional(), lote: z.number().int().min(1).max(500).optional(), reiniciar: z.boolean().optional() }).strict();
 /** Zod de `POST embeddings/s/usuarios/perfil`: exige textos, vector o preferencias. */
-export const ZActualizarPerfilInput: z.ZodType<ActualizarPerfilInput> = z.object({ iusuario: z.string().min(1).max(120), textos: z.array(z.string().trim().min(1).max(8000)).min(1).max(200).optional(), vector: z.array(z.number().finite()).min(1).max(8192).optional(), preferencias: z.record(z.string(), z.unknown()).optional(), modelo: z.string().min(1).max(120).optional(), interaccion: z.boolean().optional() }).strict().superRefine((v, ctx) => {
+export const ZActualizarPerfilInput: ZodOf<ActualizarPerfilInput> = z.object({ iusuario: z.string().min(1).max(120), textos: z.array(z.string().trim().min(1).max(8000)).min(1).max(200).optional(), vector: z.array(z.number().finite()).min(1).max(8192).optional(), preferencias: z.record(z.string(), z.unknown()).optional(), modelo: z.string().min(1).max(120).optional(), interaccion: z.boolean().optional() }).strict().superRefine((v, ctx) => {
   if (v.textos === undefined && v.vector === undefined && v.preferencias === undefined) ctx.addIssue({ code: "custom", message: "perfil requiere textos, vector o preferencias" });
   if (v.textos !== undefined && v.vector !== undefined) ctx.addIssue({ code: "custom", message: "Use textos o vector, no ambos" });
 });
 /** Zod de `POST embeddings/s/usuarios/similares`. */
-export const ZSimilaresUsuariosInput: z.ZodType<SimilaresUsuariosInput> = z.object({ iusuario: z.string().min(1).max(120), limite: z.number().int().min(1).max(100).optional(), minimo: z.number().min(-1).max(1).optional(), modelo: z.string().min(1).max(120).optional() }).strict();
+export const ZSimilaresUsuariosInput: ZodOf<SimilaresUsuariosInput> = z.object({ iusuario: z.string().min(1).max(120), limite: z.number().int().min(1).max(100).optional(), minimo: z.number().min(-1).max(1).optional(), modelo: z.string().min(1).max(120).optional() }).strict();
 
 // ===================================================================================== proveedores y estado
 

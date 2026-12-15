@@ -106,8 +106,13 @@ export type AppConfig<T = unknown> = { iapp: string; config: T };
 /** El draft de JSON Schema que publica el API (el que entiende un modelo). */
 export const JSON_SCHEMA_DRAFT = "https://json-schema.org/draft/2020-12/schema" as const;
 
-/** Un JSON Schema (draft 2020-12). */
-export type EsquemaJson = { type?: string; properties?: Record<string, EsquemaJson> | undefined; required?: string[]; [k: string]: unknown };
+/** La forma de un JSON Schema (draft 2020-12): sus props opcionales, aún sin la laxitud de `undefined`. */
+type EsquemaJsonForma = { type?: string; properties?: Record<string, EsquemaJson> | undefined; required?: string[]; [k: string]: unknown };
+/**
+ * Un JSON Schema (draft 2020-12). Las props OPCIONALES admiten `undefined` (así las produce el Zod que lo valida): con
+ * `exactOptionalPropertyTypes` la bandera obliga a decirlo, y el tipo sale del Zod (`ZodOf`) para que tipo y Zod no diverjan.
+ */
+export type EsquemaJson = ZodOf<EsquemaJsonForma>["_output"];
 
 /** Un JSON Schema de objeto: sus propiedades y las requeridas (con el `$schema` del draft de DER). */
 export function esquemaObjeto(properties: Record<string, EsquemaJson> = {}, required: string[] = []): EsquemaJson {
@@ -139,7 +144,8 @@ export const FIELD_OPS: ReadonlySet<string> = new Set(["eq", "ne", "gt", "gte", 
 export type Where<P = any> = { [K in FieldsOf<P>]?: unknown } & { $and?: Where<P>[]; $or?: Where<P>[]; $not?: Where<P> };
 /** JData de relaciones (es una TConsulta de Obj): `true` incluye, objeto anida, `"*"` = todas. */
 export type Include = { [relation: string]: boolean | Include | undefined };
-export type OrderItem = string | { field: string; dir?: "asc" | "desc"};
+/** Un ítem de `orderBy`: texto (`"-campo"`) u objeto `{ field, dir }` (el tipo sale del Zod, declarado más abajo). */
+export type OrderItem = z.infer<typeof ZOrderItem>;
 export type OrderBy = OrderItem | OrderItem[];
 /** `query()`: por GET viaja como `?q=<JSON>`. `orderBy`: `"campo"` asc, `"-campo"` desc, o `{ field, dir }`. `page` 1-based; `pageSize` default el de la entidad (50), tope `maxPageSize` (1000). */
 export type QuerySpec<P = any> = { select?: FieldsOf<P>[] | string[]; where?: Where<P>; orderBy?: OrderBy; page?: number; pageSize?: number; include?: Include };
@@ -312,6 +318,19 @@ export type PluginEntity = Omit<EntityDef<any>, "pojo" | "schema" | "exposed" | 
 export type AliasEntidad = { name?: string; singular?: string; plural?: string };
 /** Los tokens RESERVADOS del plugin: no se pueden declarar como alias ni como entidad (`@name`, `@singular`, `@plural`). */
 export const TOKENS_RESERVADOS: readonly string[] = ["name", "singular", "plural"];
+/**
+ * Los prefijos de ruta de RAÍZ RESERVADOS: cada uno es de un plugin y NADIE MÁS puede pisarlo (el motor avisa al
+ * registrar la ruta y nombra a los dos). Hoy: `x` → el acortador de URLs (`dat-cuturl`), que sirve el GATEWAY
+ * `GET /x/<id>` (el prefijo comodín de acortamiento: una letra, corto a propósito).
+ */
+export const PREFIJOS_RAIZ_RESERVADOS: Readonly<Record<string, string>> = { x: "cuturl" };
+/**
+ * El tipo de un schema de Zod cuya SALIDA se declara con `T`: la salida de Zod lleva `undefined` en las props
+ * OPCIONALES (así la produce `.optional()`), y con `exactOptionalPropertyTypes` la bandera obliga a decirlo.
+ * Sin este tipo, cada `z.ZodType<T>` chocaba con el `T` de DER (el mismo error en cada schema con `.optional()`).
+ * Las props obligatorias siguen siendo obligatorias: el schema no puede omitirlas.
+ */
+export type ZodOf<T> = z.ZodType<{ [K in keyof T]: T[K] | undefined }>;
 /** Los atributos de ruta de una entidad que se pueden CITAR con `#…` (`#name`, `#singular`, `#plural`). */
 export const ATRIBUTOS_CITA: readonly string[] = ["name", "singular", "plural"];
 /**
@@ -341,7 +360,7 @@ export const ZPluralPlugin: z.ZodType<string> = z.string().trim().min(1).max(240
 /** Las rutas raíz de un plugin: su singular y su plural (el plural admite el comodín "/s"). */
 type PluginRutas = { name: string; singular?: string; plural?: string };
 /** Zod de las rutas raíz de un plugin: valida su singular y su plural (con el comodín "/s"). */
-export const ZPluginRutas: z.ZodType<PluginRutas> = z.strictObject({ name: z.string().trim().min(1).max(80), singular: ZSingularPlugin.optional(), plural: ZPluralPlugin.optional() });
+export const ZPluginRutas: ZodOf<PluginRutas> = z.strictObject({ name: z.string().trim().min(1).max(80), singular: ZSingularPlugin.optional(), plural: ZPluralPlugin.optional() });
 /** De qué espacio cuelga una ruta: "uno" (acción sobre uno), "lote" (acción en lote) o "neutro" (de ningún espacio). */
 export type EspacioRuta = "uno" | "lote" | "neutro";
 /** Una ruta del plugin con su espacio: método, path y de dónde sale. */
@@ -407,13 +426,13 @@ export type RutaValidada = z.infer<typeof ZRuta>;
 
 /** Schemas Zod generados de un schema JSON (ver `zodOf`): `row` lectura (todo opcional), `insert` POST, `update` PUT (pks requeridas), `pk` GET/DELETE, `molde` de `Obj.insert`. */
 export type SchemaZod = { row: z.ZodObject; insert: z.ZodObject; update: z.ZodObject; pk: z.ZodObject; molde: z.ZodObject };
-/** Zod de un ítem de `orderBy`: texto (`"-campo"`) u objeto `{ field, dir }`. */
-export const ZOrderItem: z.ZodType<OrderItem> = z.union([z.string(), z.object({ field: z.string(), dir: z.enum(["asc", "desc"]).optional() })]);
+/** Zod de un ítem de `orderBy`: texto (`"-campo"`) u objeto `{ field, dir }` (de aquí sale el tipo `OrderItem`). */
+export const ZOrderItem = z.union([z.string(), z.object({ field: z.string(), dir: z.enum(["asc", "desc"]).optional() })]);
 /** Zod recursivo del `include` (JData de relaciones). */
 export const ZInclude: z.ZodType<Include> = z.lazy(() => z.record(z.string(), z.union([z.boolean(), z.undefined(), ZInclude])));
 export type QuerySpecShape = { select?: string[]; where?: Record<string, unknown> | undefined; orderBy?: OrderBy; page?: number; pageSize?: number; include?: Include};
 /** Forma de `query()` (la validación semántica de campos/relaciones la hace `validateQuery`). */
-export const ZQuerySpec: z.ZodType<QuerySpecShape> = z.object({ select: z.array(z.string()).optional(), where: z.record(z.string(), z.unknown()).optional(), orderBy: z.union([ZOrderItem, z.array(ZOrderItem)]).optional(), page: z.number().int().min(1, "page debe ser un entero >= 1").optional(), pageSize: z.number().int().min(1, "pageSize debe ser un entero >= 1").optional(), include: ZInclude.optional() }).strict();
+export const ZQuerySpec: ZodOf<QuerySpecShape> = z.object({ select: z.array(z.string()).optional(), where: z.record(z.string(), z.unknown()).optional(), orderBy: z.union([ZOrderItem, z.array(ZOrderItem)]).optional(), page: z.number().int().min(1, "page debe ser un entero >= 1").optional(), pageSize: z.number().int().min(1, "pageSize debe ser un entero >= 1").optional(), include: ZInclude.optional() }).strict();
 
 // ===================================================================================== diagramas
 
@@ -502,10 +521,14 @@ export const ZAccionDeclarada = z.object({ clave: z.string().trim().min(1).max(1
 
 // ===================================================================================== contratos compartidos (los usan plugins y el núcleo)
 
-/** Claims de un JWT (identidad, nunca permisos: el rol se lee en cada request). `jti` = id de la sesión (permite revocar). */
-export type JwtClaims = { sub: string; jti: string; iat: number; exp: number; iss?: string; nombre?: string };
 /** Zod de los claims aceptados al verificar un token. */
-export const ZJwtClaims: z.ZodType<JwtClaims> = z.object({ sub: z.string().min(1), jti: z.string().min(1), iat: z.number().int(), exp: z.number().int(), iss: z.string().optional(), nombre: z.string().optional() });
+export const ZJwtClaims = z.object({ sub: z.string().min(1), jti: z.string().min(1), iat: z.number().int(), exp: z.number().int(), iss: z.string().optional(), nombre: z.string().optional() });
+/**
+ * Claims de un JWT (identidad, nunca permisos: el rol se lee en cada request). `jti` = id de la sesión (permite revocar).
+ * El tipo SALE del Zod (`z.infer`): la salida de Zod lleva `undefined` en las claves opcionales y con `exactOptionalPropertyTypes`
+ * la bandera obliga a decirlo (las props obligatorias siguen siendo obligatorias: `sub`, `jti`, `iat` y `exp` no admiten `undefined`).
+ */
+export type JwtClaims = z.infer<typeof ZJwtClaims>;
 /** Datos del cliente derivados del request (auditoría y detección): IP real, user-agent, tipo de equipo, SO, navegador y huella estable. */
 export type DeviceInfo = { ip: string; userAgent: string; dispositivo: string; so: string; navegador: string; huella: string };
 /** Un objeto guardado en el almacén de ficheros (el cuerpo y su tipo). */

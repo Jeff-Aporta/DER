@@ -20,7 +20,7 @@
  */
 import { z } from "zod";
 
-import type { FilaAutor, FilaCreada, FilaId, McpPluginDef, QuerySpecShape, SessionInfo, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FilaAutor, FilaCreada, FilaId, McpPluginDef, QuerySpecShape, SessionInfo, RenombreTabla, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Destinatario comodín: la notificación es para todos los usuarios. */
 export const TODOS = "*";
@@ -266,7 +266,7 @@ export const ZSuscribir = z.strictObject({
 export const ZDesuscribir = z.strictObject({ endpoint: z.string().min(8).max(1000) });
 
 /** Zod del alta de un aviso (lo crean los servicios internos). */
-export const ZCrearAviso: z.ZodType<CrearAvisoInput> = z.strictObject({
+export const ZCrearAviso: ZodOf<CrearAvisoInput> = z.strictObject({
   iusuario: z.string().min(1).max(120),
   iempresa: z.string().min(1).max(120).nullish(),
   iapp: z.string().min(1).max(120).nullish(),
@@ -286,7 +286,7 @@ export const ZCrearAviso: z.ZodType<CrearAvisoInput> = z.strictObject({
 });
 
 /** Zod del cambio de una preferencia de canal. */
-export const ZPreferenciaAviso: z.ZodType<PreferenciaInput> = z.strictObject({
+export const ZPreferenciaAviso: ZodOf<PreferenciaInput> = z.strictObject({
   origenes: z.array(z.enum(ORIGENES_AVISO)).max(ORIGENES_AVISO.length).nullish(),
   tipos: z.array(z.enum(TIPOS_AVISO)).max(TIPOS_AVISO.length).nullish(),
   bactivo: z.boolean().optional(),

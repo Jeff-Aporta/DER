@@ -255,7 +255,16 @@ export function filtrosDe(query: URLSearchParams): FiltrosPagos {
     const n = Number(query.get(k));
     return Number.isFinite(n) && n > 0 ? n : undefined;
   };
-  return { estado: texto("estado") as EstadoPago, metodo: texto("metodo") as MetodoPago, proveedor: texto("proveedor") as NombreProveedor, itiquete: texto("itiquete"), desde: texto("desde"), hasta: texto("hasta"), page: numero("page"), pageSize: numero("pageSize") };
+  const estado = texto("estado");
+  const metodo = texto("metodo");
+  const proveedor = texto("proveedor");
+  const itiquete = texto("itiquete");
+  const desde = texto("desde");
+  const hasta = texto("hasta");
+  const page = numero("page");
+  const pageSize = numero("pageSize");
+  // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
+  return { ...(estado === undefined ? {} : { estado: estado as EstadoPago }), ...(metodo === undefined ? {} : { metodo: metodo as MetodoPago }), ...(proveedor === undefined ? {} : { proveedor: proveedor as NombreProveedor }), ...(itiquete === undefined ? {} : { itiquete }), ...(desde === undefined ? {} : { desde }), ...(hasta === undefined ? {} : { hasta }), ...(page === undefined ? {} : { page }), ...(pageSize === undefined ? {} : { pageSize }) };
 }
 
 /** El filtro de la lista de pagos de una app (aislada por `iapp`; `desde`/`hasta` filtran por la fecha de creacion). */

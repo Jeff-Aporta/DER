@@ -19,7 +19,7 @@
  */
 import { z } from "zod";
 
-import type { FilaCreada, FilaEvento, FilaFechas, FilaId, McpPluginDef, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FilaCreada, FilaEvento, FilaFechas, FilaId, McpPluginDef, RenombreTabla, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ControladorTabla } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 
 // ===================================================================================== constantes
@@ -304,13 +304,13 @@ export const ZEmpresaPago = z.strictObject({ nombre: z.string().trim().max(160).
 export const ZClientePago = z.strictObject({ telefono: z.string().trim().max(40).nullable().default(null), nombre: z.string().trim().max(160).nullable().default(null) });
 
 /** Zod del alta de un intento de pago. */
-export const ZIntentoInput = z.strictObject({ itiquete: z.string().trim().min(1).max(40).nullish(), monto: z.number().int().min(0).max(1000000000), moneda: z.string().trim().min(1).max(8).optional(), metodo: z.enum(METODOS_PAGO), banco: z.string().trim().min(1).max(60).nullish(), proveedor: z.enum(PROVEEDORES_PAGO).optional(), descripcion: z.string().trim().max(500).optional(), items: z.array(ZConceptoPago).max(50).optional(), empresa: ZEmpresaPago.optional(), cliente: ZClientePago.optional(), dinero: ZDineroPago.optional() });
+export const ZIntentoInput: ZodOf<IntentoInput> = z.strictObject({ itiquete: z.string().trim().min(1).max(40).nullish(), monto: z.number().int().min(0).max(1000000000), moneda: z.string().trim().min(1).max(8).optional(), metodo: z.enum(METODOS_PAGO), banco: z.string().trim().min(1).max(60).nullish(), proveedor: z.enum(PROVEEDORES_PAGO).optional(), descripcion: z.string().trim().max(500).optional(), items: z.array(ZConceptoPago).max(50).optional(), empresa: ZEmpresaPago.optional(), cliente: ZClientePago.optional(), dinero: ZDineroPago.optional() });
 
 /** Zod de la subida del comprobante. */
 export const ZComprobanteInput = z.strictObject({ referencia: z.string().trim().min(1).max(64), comprobante: z.string().trim().min(1).max(200) });
 
 /** Zod de la verificacion de un admin (hace falta `ipago` o `referencia`: sin ninguno no se sabe que pago es). */
-export const ZVerificarInput: z.ZodType<VerificarInput> = z.strictObject({ ipago: z.string().trim().min(1).max(40).optional(), referencia: z.string().trim().min(1).max(64).optional(), estado: z.enum(ESTADOS_VERIFICACION), nota: z.string().trim().max(1000).nullish() }).superRefine((d, ctx) => {
+export const ZVerificarInput: ZodOf<VerificarInput> = z.strictObject({ ipago: z.string().trim().min(1).max(40).optional(), referencia: z.string().trim().min(1).max(64).optional(), estado: z.enum(ESTADOS_VERIFICACION), nota: z.string().trim().max(1000).nullish() }).superRefine((d, ctx) => {
   if (d.ipago || d.referencia) return;
   ctx.addIssue({ code: "custom", message: "Falta «ipago» o «referencia»: no se sabe que pago verificar", path: ["ipago"] });
 });

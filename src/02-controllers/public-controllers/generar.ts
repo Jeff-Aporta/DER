@@ -25,6 +25,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md
  */
+import type { z } from "zod";
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ColumnDef, ColumnType, EndpointDef, FuncionRuta, IrregularPath, PojoClass, RelationDef, Schema } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
@@ -1081,15 +1082,20 @@ async function resolver(
  */
 export async function construirArtefacto(router: Router): Promise<{ texto: string; version: string }> {
   const plugin = router.plugins.find((p) => p.name === publicControllersPlugin.name);
-  const cfg: ConfigPublicControllers = plugin ? cfgDelPlugin(plugin) : ZPublicControllersConfig.parse({});
+  const cfg: ConfigPublicControllers = plugin ? cfgDelPlugin(plugin) : cfgNormalizada(ZPublicControllersConfig.parse({}));
   const servicios: ServiciosPublicControllers = plugin ? serviciosDelPlugin(plugin) : {};
   const a = await generarControllersCliente(router, cfg, servicios);
   return { texto: serializarArtefacto(a), version: a.version };
 }
 
-/** La configuración del plugin (con sus defaults ya aplicados por su Zod). */
+/** La configuración del plugin (con sus defaults ya aplicados por su Zod): las props sin valor NO se escriben. */
 export function cfgDelPlugin(p: ServerPlugin): ConfigPublicControllers {
-  return ZPublicControllersConfig.parse(p.cfg ?? {});
+  return cfgNormalizada(ZPublicControllersConfig.parse(p.cfg ?? {}));
+}
+
+/** La configuración ya validada por el Zod, sin las props opcionales sin valor (la bandera las prohíbe). */
+function cfgNormalizada(cfg: z.infer<typeof ZPublicControllersConfig>): ConfigPublicControllers {
+  return { dominio: cfg.dominio, ...(cfg.artefacto === undefined ? {} : { artefacto: cfg.artefacto }), ...(cfg.runtime === undefined ? {} : { runtime: cfg.runtime }) };
 }
 
 /** Los servicios del consumidor que lleva el plugin. */

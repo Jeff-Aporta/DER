@@ -729,12 +729,16 @@ export async function avisarEnVivo(ctx: ContextoNotificaciones, aviso: Aviso): P
 
 /** El filtro de los avisos que pide la ruta (`cursor`, `limite`, `noLeidas`, `origen` y `tipo`). */
 export function filtroDeAvisos(query: URLSearchParams): FiltroAvisos {
+  const cursor = query.get("cursor");
+  const limite = Number(query.get("limite") ?? 0) || undefined;
+  const origen = query.get("origen");
+  const tipo = query.get("tipo");
   return {
-    cursor: query.get("cursor") ?? undefined,
-    limite: Number(query.get("limite") ?? 0) || undefined,
+    ...(cursor === null ? {} : { cursor }),
+    ...(limite === undefined ? {} : { limite }),
     noLeidas: query.get("noLeidas") === "1" || query.get("noLeidas") === "true",
-    origen: query.get("origen") ?? undefined,
-    tipo: query.get("tipo") ?? undefined,
+    ...(origen === null ? {} : { origen }),
+    ...(tipo === null ? {} : { tipo }),
   };
 }
 

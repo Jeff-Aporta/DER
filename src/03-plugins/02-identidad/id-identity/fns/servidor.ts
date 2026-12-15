@@ -68,8 +68,10 @@ export async function firmar(p: ServerPlugin, claims: JwtClaims): Promise<string
 
 /** Verifica firma, algoritmo, emisor y vigencia con la llave propia. */
 export async function verificarToken(p: ServerPlugin, token: string): Promise<JwtClaims> {
-  if (state(p).alg === ALG_ES256) return verifyJwtEs256(token, (await es256Keys(p)).publicKey, { issuer: cfg(p).issuer });
-  return verifyJwt(token, state(p).secret, { issuer: cfg(p).issuer });
+  const issuer = cfg(p).issuer;
+  const opciones = issuer === undefined ? {} : { issuer };
+  if (state(p).alg === ALG_ES256) return verifyJwtEs256(token, (await es256Keys(p)).publicKey, opciones);
+  return verifyJwt(token, state(p).secret, opciones);
 }
 
 /** Verifica un token ES256 contra los emisores de confianza. Devuelve la sesión externa o null si ninguno la valida. */

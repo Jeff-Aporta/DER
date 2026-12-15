@@ -13,6 +13,7 @@
  */
 import type { z } from "zod";
 import { HttpError, NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import type { ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ComprobantePago, ContextoPagos, ControladorPagos, DetalleIntento, EstadoPago, EstadoVerificacion, EventoPago, FiltrosPagos, IntentoInput, IntentoPago, PaginaPagos, RespuestaWebhook, ResultadoMoverEstado } from "../schemas.ts";
 import { LIMITE_CONSULTA, LIMITE_PAGINA, MONEDA_DEFECTO, PREFIJO_COMPROBANTE, ZIntentoInput } from "../schemas.ts";
 import { comprobanteDe, datosDeIntento, diaDe, eventoDe, eventoPagoDe, intentoDe, objetoDe, proveedorDe, transicionValida, vistaDe, whereDePagos } from "./reglas.ts";
@@ -39,11 +40,16 @@ function mensajeDe(e: z.ZodError): string {
   return path + i.message;
 }
 
-/** Valida con un Zod y lanza 400 con el detalle. */
-function validado<T>(zod: z.ZodType<T>, v: unknown): T {
+/**
+ * Valida con un Zod y lanza 400 con el detalle.
+ *
+ * El schema se declara como `ZodOf<T>`: la SALIDA de Zod lleva `undefined` en las props opcionales (así las produce
+ * `.optional()`) y, con `exactOptionalPropertyTypes`, hay que decirlo. El tipo que sale es `T` (el del repo).
+ */
+function validado<T>(zod: ZodOf<T>, v: unknown): T {
   const r = zod.safeParse(v);
   if (!r.success) throw new ValidationError(mensajeDe(r.error));
-  return r.data;
+  return r.data as T;
 }
 
 /** Inserta o cambia por llave (mezcla con lo que habia) y devuelve la fila final. */
@@ -112,7 +118,7 @@ async function numeroComprobante(ctx: ContextoPagos, iapp: string, fecha: string
 
 /** Crea el intento de pago de una app: las instrucciones del metodo, el proveedor si toca y el primer estado. */
 export async function crearIntento(ctx: ContextoPagos, iapp: string, input: IntentoInput): Promise<IntentoPago> {
-  const d = validado(ZIntentoInput, input);
+  const d = validado<IntentoInput>(ZIntentoInput, input);
   const cfg = ctx.cfg;
   const metodo = d.metodo;
   const proveedor = proveedorDe(metodo, d.proveedor, cfg);
@@ -213,7 +219,8 @@ export async function webhookPago(ctx: ContextoPagos, nombre: string, request: R
   if (r.motivo) cambios["motivo"] = r.motivo;
   const conDatos = Object.keys(cambios).length ? intentoDe(await guarda(ctx.intentos, { ipago: intento.ipago }, cambios)) : intento;
   const movido = await cambiaEstado(ctx, conDatos, r.estado, "webhook", { proveedor: nombre, ...(cambios) });
-  return { referencia: movido.referencia, estado: movido.estado, ipago: movido.ipago, txn_id: r.txn_id, medio: r.medio, fh_pago: r.fh_pago, motivo: r.motivo };
+  // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
+  return { referencia: movido.referencia, estado: movido.estado, ipago: movido.ipago, ...(r.txn_id === undefined ? {} : { txn_id: r.txn_id }), ...(r.medio === undefined ? {} : { medio: r.medio }), ...(r.fh_pago === undefined ? {} : { fh_pago: r.fh_pago }), ...(r.motivo === undefined ? {} : { motivo: r.motivo }) };
 }
 
 /** El endpoint de pruebas: fuerza el resultado (el del proveedor simulado o el que diga el consumidor). */

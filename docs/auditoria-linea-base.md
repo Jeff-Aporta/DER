@@ -34,6 +34,13 @@ aparece un `?: Tipo | undefined`. El que lo arregla es el codemod
 
 Sin hallazgos.
 
+Desde el 15-dic-2026 la regla la hace cumplir además el COMPILADOR: `deno.json` lleva
+`exactOptionalPropertyTypes` **activo** (el 7-dic se desactivó para poder pasar el type-check; la auditoría lo
+marcó como un control debilitado). Con la bandera, una prop opcional (`campo?: Tipo`) no admite `undefined`
+explícito: el código omite la prop cuando el valor puede faltar. Los schemas cuyo tipo se comparte con otro
+módulo se anotan con `ZodOf<T>` (`src/00-common/schemas.ts`), que declara la salida real de Zod (`undefined` en
+las props opcionales) sin reescribir el `T` del repo.
+
 ## exports-muertos — Exports que nadie importa (0)
 
 Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/exports-muertos.test.ts`, que falla si

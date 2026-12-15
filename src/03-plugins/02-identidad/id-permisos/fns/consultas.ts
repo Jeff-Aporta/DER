@@ -18,7 +18,7 @@ import { aplicaEnEmpresa, celdasDeMatriz, claveDeAccion, decisionFueraDeCatalogo
 /** Configuracion con los defaults aplicados. */
 export function cfg(p: ServerPlugin): PermisosResolved {
   const c = p.cfg as PermisosConfig;
-  return { cabeceraEmpresa: c.cabeceraEmpresa ?? CABECERA_EMPRESA_PERMISOS, empresaGlobal: c.empresaGlobal ?? EMPRESA_GLOBAL, acciones: c.acciones ?? [], roles: c.roles ?? [], accionesExtra: c.accionesExtra ?? [], aliases: c.aliases ?? {}, denyByDefault: c.denyByDefault === true, admins: c.admins ?? [], rolAdmin: c.rolAdmin };
+  return { cabeceraEmpresa: c.cabeceraEmpresa ?? CABECERA_EMPRESA_PERMISOS, empresaGlobal: c.empresaGlobal ?? EMPRESA_GLOBAL, acciones: c.acciones ?? [], roles: c.roles ?? [], accionesExtra: c.accionesExtra ?? [], aliases: c.aliases ?? {}, denyByDefault: c.denyByDefault === true, admins: c.admins ?? [], ...(c.rolAdmin === undefined ? {} : { rolAdmin: c.rolAdmin }) };
 }
 
 /** Id del usuario de la sesion (el router lo deja en `ctx.state.session` y `ctx.session`). */

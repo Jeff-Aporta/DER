@@ -68,6 +68,9 @@ export const ZGuardarVoz = z.strictObject({
 /** Lo que se puede cambiar de la voz de una app. */
 export type GuardarVoz = z.infer<typeof ZGuardarVoz>;
 
+/** Los cambios de la voz de una app (lo que llega en el cuerpo, sin la `iapp`: esa va en la ruta). */
+export type CambiosVoz = Omit<GuardarVoz, "iapp">;
+
 /** Peticion de sintesis. */
 export const ZSintetizar = z.strictObject({
   /** Que dice. */

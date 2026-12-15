@@ -67,14 +67,11 @@ export type Filtro = (typeof FILTROS)[number];
 /** Los tipos de aviso del servidor (LISTA CERRADA, la de `TIPOS_AVISO`). */
 type TipoAviso = (typeof TIPOS_AVISO)[number];
 
-/** Los tipos de peticion del cliente (LISTA CERRADA, la de `TIPOS_PETICION`). */
-type TipoPeticion = (typeof TIPOS_PETICION)[number];
-
 /** Un aviso del servidor al cliente. `para` = a quien va; vacio = a todos los que pueden verlo. */
 export type Aviso = { tipo: TipoAviso; ts: string; version: string; para: string[]; datos: Record<string, unknown> };
 
 /** Una peticion del cliente al servidor. `suscribir` cambia el filtro; `consultar` es de solo lectura. */
-type Peticion = { tipo: TipoPeticion; id: string; ts: string; filtro?: Filtro; ref?: string};
+type Peticion = z.infer<typeof ZPeticion>;
 
 /** Lo que el socket puede hacer (lo que el servidor le entrega). Transport-agnostico: sirve para Deno y para Workers. */
 export type Socket = { enviar(texto: string): void; cerrar(codigo?: number, motivo?: string): void };

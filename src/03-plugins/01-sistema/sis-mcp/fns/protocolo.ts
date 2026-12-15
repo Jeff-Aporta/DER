@@ -356,11 +356,11 @@ function herramientasPropias(cfg: McpConfig, servicios: Record<string, unknown>)
     out.push({
       herramienta: {
         name: nombreMcp(h.nombre),
-        title: h.titulo,
+        ...(h.titulo === undefined ? {} : { title: h.titulo }),
         description: h.descripcion ?? `Herramienta «${h.nombre}» de la aplicacion.`,
         inputSchema: h.entrada ?? esquemaObjeto(),
         ...(h.salida ? { outputSchema: h.salida } : {}),
-        annotations: h.anotaciones ?? { title: h.titulo, readOnlyHint: h.soloLectura ?? false, openWorldHint: false },
+        annotations: h.anotaciones ?? { ...(h.titulo === undefined ? {} : { title: h.titulo }), readOnlyHint: h.soloLectura ?? false, openWorldHint: false },
       },
       accion,
       entidad: null,
@@ -559,10 +559,10 @@ export function catalogoRecursos(router: Router, cfg: McpConfig): McpRecurso[] {
     });
   }
   for (const r of cfg.recursos ?? []) {
-    out.push({ uri: r.uri, name: r.nombre, title: r.titulo, description: r.descripcion, mimeType: r.mimeType ?? MCP_MIME_JSON });
+    out.push({ uri: r.uri, name: r.nombre, ...(r.titulo === undefined ? {} : { title: r.titulo }), ...(r.descripcion === undefined ? {} : { description: r.descripcion }), mimeType: r.mimeType ?? MCP_MIME_JSON });
   }
   for (const { recurso: r } of recursosDePlugins(router, cfg)) {
-    out.push({ uri: r.uri, name: r.nombre, title: r.nombre, description: r.descripcion, mimeType: r.mimeType ?? MCP_MIME_JSON });
+    out.push({ uri: r.uri, name: r.nombre, title: r.nombre, ...(r.descripcion === undefined ? {} : { description: r.descripcion }), mimeType: r.mimeType ?? MCP_MIME_JSON });
   }
   return out;
 }
@@ -573,9 +573,9 @@ export function catalogoPrompts(cfg: McpConfig): McpPrompt[] {
   for (const p of cfg.prompts ?? []) {
     out.push({
       name: p.nombre,
-      title: p.titulo,
-      description: p.descripcion,
-      arguments: (p.argumentos ?? []).map((a) => ({ name: a.nombre, description: a.descripcion, required: a.requerido })),
+      ...(p.titulo === undefined ? {} : { title: p.titulo }),
+      ...(p.descripcion === undefined ? {} : { description: p.descripcion }),
+      arguments: (p.argumentos ?? []).map((a) => ({ name: a.nombre, ...(a.descripcion === undefined ? {} : { description: a.descripcion }), ...(a.requerido === undefined ? {} : { required: a.requerido }) })),
     });
   }
   return out;

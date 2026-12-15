@@ -28,7 +28,11 @@ function controladorDeAtencion(p: ServerPlugin, entidad: string): ControladorAte
       const r = await c.delete(c.pojo(clave));
       return r ? fila(r) : null;
     },
-    query: async (consulta) => (await c.query(consulta, SIN_INCLUDE_ATENCION)).map((f) => fila(f)),
+    query: async (consulta) => {
+      const { where, ...resto } = consulta;
+      const q = { ...resto, ...(where === undefined ? {} : { where }) };
+      return (await c.query(q, SIN_INCLUDE_ATENCION)).map((f) => fila(f));
+    },
   };
 }
 

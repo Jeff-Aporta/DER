@@ -76,7 +76,7 @@ Deno.test("voz: sintetizar usa la voz de la app", async () => {
 Deno.test("voz: sintetizar guarda el audio con su origen", async () => {
   const guardado: { nombre: string; origin?: string; idorigin?: string}[] = [];
   const { db, plugin } = await vozCon(motorFalso().motor, (d) => {
-    guardado.push({ nombre: d.nombre, origin: d.origin, idorigin: d.idorigin });
+    guardado.push({ nombre: d.nombre, ...(d.origin === undefined ? {} : { origin: d.origin }), ...(d.idorigin === undefined ? {} : { idorigin: d.idorigin }) });
     return Promise.resolve({ clave: "voz/chat-assistant.ogg", url: "https://r2/ejemplo.ogg" });
   });
   const a = await plugin["sintetizar"]!({ texto: "Hola", iapp: "chat-assistant", origin: "atencion", idorigin: "17" });

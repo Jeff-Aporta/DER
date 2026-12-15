@@ -105,6 +105,7 @@
   },
   "compilerOptions": {
     "strict": true,
+    "exactOptionalPropertyTypes": true,
     "noImplicitAny": true,
     "noImplicitOverride": true,
     "noUncheckedIndexedAccess": true,

@@ -5,7 +5,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md
  */
 import { z } from "zod";
-import type { McpPluginDef, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { McpPluginDef, SessionInfo, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Nombre de un rol (lo define la app): minúsculas, dígitos, `_`, `-`, `.` y `:`. */
 export const ZNombreRol = z.string().regex(/^[a-z0-9][a-z0-9_.:-]{0,79}$/, "El rol es un nombre en minúsculas (a-z, 0-9, _ . : -)");
@@ -24,21 +24,28 @@ export type FilaRolApp = { iusuario: string; iapp: string; rol: string };
 /** Zod de la fila de un rol en una app. */
 export const ZFilaRolApp: z.ZodType<FilaRolApp> = z.object({ iusuario: z.string(), iapp: z.string(), rol: z.string() });
 /** Catálogo opcional de roles válidos (si se declara, asignar uno que no está falla). */
-export type CatalogoRoles = { globales?: string[]; app?: string[]};
+export type CatalogoRoles = z.infer<typeof ZCatalogoRoles>;
 /** Asignaciones iniciales que siembra `seed()` (idempotente): p. ej. el `root` inicial de la app, desde su config. */
-export type SemillaRoles = { globales?: FilaRolGlobal[]; apps?: FilaRolApp[]};
+export type SemillaRoles = z.infer<typeof ZSemillaRoles>;
 /**
  * Configuración del plugin de roles: catálogo opcional, semilla y `politicas` (acción → requisito de roles). Con
  * `politicas`, id-roles OFRECE la capacidad `permisos`: decide esas acciones (la app sale del ámbito de la capacidad
  * `contexto`) y no opina del resto (decide el siguiente proveedor, p. ej. id-permisos).
  */
 export type RolesConfig = { catalogo?: CatalogoRoles; semilla?: SemillaRoles; politicas?: Record<string, RequisitoRoles>};
-/** Zod de `RolesConfig`. */
-export const ZRolesConfig: z.ZodType<RolesConfig> = z.strictObject({ catalogo: z.strictObject({ globales: z.array(ZNombreRol).optional(), app: z.array(ZNombreRol).optional() }).optional(), semilla: z.strictObject({ globales: z.array(z.strictObject({ iusuario: z.string().min(1), rol: ZNombreRol })).optional(), apps: z.array(z.strictObject({ iusuario: z.string().min(1), iapp: z.string().min(1), rol: ZNombreRol })).optional() }).optional() , politicas: z.record(z.string().min(1), z.strictObject({ globales: z.array(ZNombreRol).optional(), app: z.array(ZNombreRol).optional() })).optional() });
 /** Requisito de roles de una política: entra quien tenga ALGUNO de los globales o ALGUNO de los de la app. */
-export type RequisitoRoles = { globales?: string[]; app?: string[]};
+export type RequisitoRoles = z.infer<typeof ZRequisitoRoles>;
 /** Política de acceso por roles (misma firma que la política de una vista). */
 export type PoliticaRoles = (sesion: SessionInfo, app: string | null) => boolean;
+
+/** Zod del catálogo opcional de roles válidos (de ahí sale el tipo `CatalogoRoles`). */
+const ZCatalogoRoles = z.strictObject({ globales: z.array(ZNombreRol).optional(), app: z.array(ZNombreRol).optional() });
+/** Zod de las asignaciones iniciales que siembra `seed()` (de ahí sale el tipo `SemillaRoles`). */
+const ZSemillaRoles = z.strictObject({ globales: z.array(z.strictObject({ iusuario: z.string().min(1), rol: ZNombreRol })).optional(), apps: z.array(z.strictObject({ iusuario: z.string().min(1), iapp: z.string().min(1), rol: ZNombreRol })).optional() });
+/** Zod del requisito de roles de una política (de ahí sale el tipo `RequisitoRoles`). */
+const ZRequisitoRoles = z.strictObject({ globales: z.array(ZNombreRol).optional(), app: z.array(ZNombreRol).optional() });
+/** Zod de `RolesConfig`. */
+export const ZRolesConfig: ZodOf<RolesConfig> = z.strictObject({ catalogo: ZCatalogoRoles.optional(), semilla: ZSemillaRoles.optional(), politicas: z.record(z.string().min(1), ZRequisitoRoles).optional() });
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_ROLES: McpPluginDef = {

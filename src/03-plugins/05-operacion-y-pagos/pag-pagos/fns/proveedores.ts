@@ -179,7 +179,10 @@ export function adaptadorWompi(cfg: ConfigProveedor): ProveedorPago {
       const datos = objetoDe(await r.json());
       const id = textoDe(objetoDe(datos["data"])["id"]);
       const enlace = textoDe(objetoDe(datos["data"])["permalink"]) || textoDe(objetoDe(datos["data"])["payment_link_id"]);
-      return { referencia: intento.referencia, url_pago: enlace || undefined, txn_id: id || undefined };
+      // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
+      const url = enlace || undefined;
+      const txn = id || undefined;
+      return { referencia: intento.referencia, ...(url === undefined ? {} : { url_pago: url }), ...(txn === undefined ? {} : { txn_id: txn }) };
     },
     async verificar(referencia: string, txn_id?: string | null): Promise<EstadoPago> {
       try {
@@ -195,13 +198,12 @@ export function adaptadorWompi(cfg: ConfigProveedor): ProveedorPago {
         const t = await consulta(referencia, txn_id);
         if (!t) return { estado: "pendiente" };
         const estado = estadoDe(textoDe(t["status"])) ?? "pendiente";
-        return {
-          estado,
-          txn_id: primeroDe(t["id"], txn_id) || undefined,
-          medio: primeroDe(t["payment_method"]) || undefined,
-          fh_pago: primeroDe(t["created_at"], t["processed_at"]) || undefined,
-          motivo: primeroDe(t["status_detail"], t["error_message"], t["failure_reason"]) || undefined,
-        };
+        // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
+        const txn = primeroDe(t["id"], txn_id) || undefined;
+        const medio = primeroDe(t["payment_method"]) || undefined;
+        const fh = primeroDe(t["created_at"], t["processed_at"]) || undefined;
+        const motivo = primeroDe(t["status_detail"], t["error_message"], t["failure_reason"]) || undefined;
+        return { estado, ...(txn === undefined ? {} : { txn_id: txn }), ...(medio === undefined ? {} : { medio }), ...(fh === undefined ? {} : { fh_pago: fh }), ...(motivo === undefined ? {} : { motivo }) };
       } catch {
         return { estado: "pendiente" };
       }
@@ -229,14 +231,12 @@ export function adaptadorWompi(cfg: ConfigProveedor): ProveedorPago {
       const referencia = textoDe(transaccion["reference"]);
       const estado = estadoDe(textoDe(transaccion["status"]) || textoDe(objetoDe(datos["data"])["status"]));
       if (!referencia || !estado) return null;
-      return {
-        referencia,
-        estado,
-        txn_id: primeroDe(transaccion["id"]) || undefined,
-        medio: primeroDe(transaccion["payment_method"]) || undefined,
-        fh_pago: primeroDe(transaccion["created_at"], transaccion["processed_at"]) || undefined,
-        motivo: primeroDe(transaccion["status_detail"], transaccion["error_message"], transaccion["failure_reason"]) || undefined,
-      };
+      // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
+      const txn = primeroDe(transaccion["id"]) || undefined;
+      const medio = primeroDe(transaccion["payment_method"]) || undefined;
+      const fh = primeroDe(transaccion["created_at"], transaccion["processed_at"]) || undefined;
+      const motivo = primeroDe(transaccion["status_detail"], transaccion["error_message"], transaccion["failure_reason"]) || undefined;
+      return { referencia, estado, ...(txn === undefined ? {} : { txn_id: txn }), ...(medio === undefined ? {} : { medio }), ...(fh === undefined ? {} : { fh_pago: fh }), ...(motivo === undefined ? {} : { motivo }) };
     },
   };
 }
@@ -260,7 +260,9 @@ export function adaptadorStripe(cfg: ConfigProveedor): ProveedorPago {
       const r = await fetch(url, { method: "POST", headers: { authorization: `Bearer ${secreto}`, "content-type": "application/x-www-form-urlencoded" }, body: cuerpo });
       if (!r.ok) throw new HttpError(502, `Stripe respondio ${r.status}: no se pudo crear la sesion de pago`);
       const datos = objetoDe(await r.json());
-      return { referencia: intento.referencia, url_pago: textoDe(datos["url"]) || undefined };
+      // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
+      const urlPago = textoDe(datos["url"]) || undefined;
+      return { referencia: intento.referencia, ...(urlPago === undefined ? {} : { url_pago: urlPago }) };
     },
     async verificar(referencia: string): Promise<EstadoPago> {
       try {
@@ -305,7 +307,9 @@ export function adaptadorMercadopago(cfg: ConfigProveedor): ProveedorPago {
       const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${llave}`, "x-idempotency-key": intento.referencia }, body: JSON.stringify(cuerpo) });
       if (!r.ok) throw new HttpError(502, `MercadoPago respondio ${r.status}: no se pudo crear la preferencia de pago`);
       const datos = objetoDe(await r.json());
-      return { referencia: intento.referencia, url_pago: textoDe(datos["init_point"]) || textoDe(datos["sandbox_init_point"]) || undefined };
+      // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
+      const urlPago = textoDe(datos["init_point"]) || textoDe(datos["sandbox_init_point"]) || undefined;
+      return { referencia: intento.referencia, ...(urlPago === undefined ? {} : { url_pago: urlPago }) };
     },
     async verificar(referencia: string): Promise<EstadoPago> {
       try {

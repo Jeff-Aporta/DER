@@ -56,7 +56,7 @@ export function iappDe(i: ExtraRouteInput): string { return String(i.params[CAMP
 
 /** Las apps que ve el llamador: la del ambito si la peticion trae uno; si no, las de su empresa; si no, todas. */
 export async function listarApps(p: ServerPlugin, ctx: ServerCtx, request: Request, filtros: ListaAppsFiltros): Promise<App[]> {
-  const ambito = ambitoDe({ request, session: ctx.session } satisfies ContextoApp, cfgDe(p).cabecera);
+  const ambito = ambitoDe({ request, session: ctx.session ?? null } satisfies ContextoApp, cfgDe(p).cabecera);
   const iempresa = ambito ? "" : empresaDe(ctx.session ?? null, request);
   const where = whereDe(filtros, ambito, iempresa);
   const apps = await filas<App>(p, CLAVE_APPS, { where, orderBy: CAMPO_IAPP, pageSize: FILAS_LISTA_APPS });
@@ -87,7 +87,16 @@ export async function cambiarAppCuerpo(p: ServerPlugin, cuerpo: unknown): Promis
   const datos = (cuerpo ?? {}) as AppCambioCuerpo;
   const iapp = String(datos[CAMPO_IAPP] ?? "").trim();
   if (!iapp) throw new ValidationError("Falta el iapp de la app");
-  const cambio: AppCambio = { nombre: datos.nombre, modo: datos.modo, iempresa: datos.iempresa, bdemo: datos.bdemo, servidor: datos.servidor, marca: datos.marca, soporte_wa: datos.soporte_wa, contacto_wa: datos.contacto_wa };
+  const cambio: AppCambio = {
+    ...(datos.nombre === undefined ? {} : { nombre: datos.nombre }),
+    ...(datos.modo === undefined ? {} : { modo: datos.modo }),
+    ...(datos.iempresa === undefined ? {} : { iempresa: datos.iempresa }),
+    ...(datos.bdemo === undefined ? {} : { bdemo: datos.bdemo }),
+    ...(datos.servidor === undefined ? {} : { servidor: datos.servidor }),
+    ...(datos.marca === undefined ? {} : { marca: datos.marca }),
+    ...(datos.soporte_wa === undefined ? {} : { soporte_wa: datos.soporte_wa }),
+    ...(datos.contacto_wa === undefined ? {} : { contacto_wa: datos.contacto_wa }),
+  };
   const app = await cambiarApp(p, iapp, cambio);
   return app;
 }

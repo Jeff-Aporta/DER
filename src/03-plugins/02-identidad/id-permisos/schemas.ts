@@ -13,7 +13,7 @@
  */
 import { z } from "zod";
 
-import type { FilaAutor, FilaCreada, FilaEmpresa, McpPluginDef, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FilaAutor, FilaCreada, FilaEmpresa, McpPluginDef, RenombreTabla, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Sentinela de empresa para roles y asignaciones GLOBALES (aplican en cualquier empresa). */
 export const EMPRESA_GLOBAL = "*";
@@ -105,30 +105,37 @@ export const ZClaveAccion = z.string().trim().regex(/^[a-z][a-z0-9_-]*(\.[a-z0-9
 export const ZClaveRol = z.string().trim().regex(/^[a-z0-9][a-z0-9_-]{1,59}$/, "La clave del rol va en minusculas (letras, digitos, - y _)");
 
 /** Zod del alta de un rol. */
-export const ZCrearRol: z.ZodType<CrearRolInput> = z.strictObject({ clave: ZClaveRol, nombre: texto(120), iempresa: z.string().trim().max(40).nullish(), descripcion: z.string().max(1000).nullish(), etiqueta: z.string().trim().max(30).nullish(), nivel: z.number().int().min(0).max(1000).optional(), permisos: z.array(ZClaveAccion).max(1000).optional() });
+export const ZCrearRol: ZodOf<CrearRolInput> = z.strictObject({ clave: ZClaveRol, nombre: texto(120), iempresa: z.string().trim().max(40).nullish(), descripcion: z.string().max(1000).nullish(), etiqueta: z.string().trim().max(30).nullish(), nivel: z.number().int().min(0).max(1000).optional(), permisos: z.array(ZClaveAccion).max(1000).optional() });
 
 /** Zod de la edicion de un rol. */
-export const ZEditarRol: z.ZodType<EditarRolInput> = z.strictObject({ nombre: texto(120).optional(), descripcion: z.string().max(1000).nullish(), etiqueta: z.string().trim().max(30).nullish(), nivel: z.number().int().min(0).max(1000).optional(), bactivo: z.boolean().optional() });
+export const ZEditarRol: ZodOf<EditarRolInput> = z.strictObject({ nombre: texto(120).optional(), descripcion: z.string().max(1000).nullish(), etiqueta: z.string().trim().max(30).nullish(), nivel: z.number().int().min(0).max(1000).optional(), bactivo: z.boolean().optional() });
 
 /** Zod de la matriz de un rol. */
-export const ZPonerMatriz: z.ZodType<PonerMatrizInput> = z.strictObject({ acciones: z.array(z.strictObject({ clave: ZClaveAccion, permitido: z.boolean() })).max(2000), reemplazar: z.boolean().optional() });
+export const ZPonerMatriz: ZodOf<PonerMatrizInput> = z.strictObject({ acciones: z.array(z.strictObject({ clave: ZClaveAccion, permitido: z.boolean() })).max(2000), reemplazar: z.boolean().optional() });
 
 /** Zod de la asignacion de roles. */
-export const ZAsignarRoles: z.ZodType<AsignarRolesInput> = z.strictObject({ iempresa: z.string().trim().max(40).nullish(), roles: z.array(z.union([ZClaveRol, z.string().trim().min(1).max(120)])).max(50) });
+export const ZAsignarRoles: ZodOf<AsignarRolesInput> = z.strictObject({ iempresa: z.string().trim().max(40).nullish(), roles: z.array(z.union([ZClaveRol, z.string().trim().min(1).max(120)])).max(50) });
 
 /** Zod del alta/edicion de una accion del catalogo. */
-export const ZAccionInput: z.ZodType<AccionInput> = z.strictObject({ clave: ZClaveAccion, grupo: z.string().trim().regex(/^[a-z][a-z0-9_-]*$/, "El grupo va en minusculas").max(60), descripcion: z.string().max(300).nullish(), orden: z.number().int().min(0).max(10000).optional() });
+export const ZAccionInput: ZodOf<AccionInput> = z.strictObject({ clave: ZClaveAccion, grupo: z.string().trim().regex(/^[a-z][a-z0-9_-]*$/, "El grupo va en minusculas").max(60), descripcion: z.string().max(300).nullish(), orden: z.number().int().min(0).max(10000).optional() });
 
 /** Zod de una accion de la semilla que declara el consumidor. */
-export const ZAccionSemilla: z.ZodType<AccionSemilla> = z.strictObject({ clave: ZClaveAccion, grupo: z.string().trim().regex(/^[a-z][a-z0-9_-]*$/, "El grupo va en minusculas").max(60), descripcion: z.string().trim().min(1).max(300) });
+export const ZAccionSemilla: ZodOf<AccionSemilla> = z.strictObject({ clave: ZClaveAccion, grupo: z.string().trim().regex(/^[a-z][a-z0-9_-]*$/, "El grupo va en minusculas").max(60), descripcion: z.string().trim().min(1).max(300) });
 
 /** Zod de un rol de la semilla que declara el consumidor (`"*"` = todo el catalogo). */
-export const ZRolSemilla: z.ZodType<RolSemilla> = z.strictObject({ clave: ZClaveRol, nombre: texto(120), descripcion: z.string().trim().min(1).max(1000), etiqueta: texto(30), nivel: z.number().int().min(0).max(1000), grupo: z.string().trim().min(1).max(60).optional(), permisos: z.union([z.literal("*"), z.array(ZClaveAccion).max(1000)]) });
+export const ZRolSemilla: ZodOf<RolSemilla> = z.strictObject({ clave: ZClaveRol, nombre: texto(120), descripcion: z.string().trim().min(1).max(1000), etiqueta: texto(30), nivel: z.number().int().min(0).max(1000), grupo: z.string().trim().min(1).max(60).optional(), permisos: z.union([z.literal("*"), z.array(ZClaveAccion).max(1000)]) });
 
 /** Zod de la configuracion del plugin. */
-export const ZAsignacionSemilla: z.ZodType<AsignacionSemilla> = z.strictObject({ iusuario: z.string().trim().min(1).max(120), iempresa: z.string().trim().max(40).nullish(), roles: z.array(z.string().trim().min(1).max(160)).max(50) });
+export const ZAsignacionSemilla: ZodOf<AsignacionSemilla> = z.strictObject({ iusuario: z.string().trim().min(1).max(120), iempresa: z.string().trim().max(40).nullish(), roles: z.array(z.string().trim().min(1).max(160)).max(50) });
 /** Zod de la configuracion del plugin. */
-export const ZPermisosConfig: z.ZodType<PermisosConfig> = z.strictObject({ cabeceraEmpresa: z.string().trim().min(1).max(60).optional(), empresaGlobal: z.string().trim().min(1).max(10).optional(), acciones: z.array(ZAccionSemilla).max(2000).optional(), roles: z.array(ZRolSemilla).max(500).optional(), accionesExtra: z.array(ZAccionInput).max(500).optional(), asignaciones: z.array(ZAsignacionSemilla).max(5000).optional(), aliases: z.record(z.string(), z.string().trim().min(1).max(120)).optional(), denyByDefault: z.boolean().optional(), admins: z.array(z.string().trim().min(1).max(120)).max(500).optional(), rolAdmin: z.string().trim().min(1).max(60).optional() });
+/**
+ * Zod de la configuracion del plugin.
+ *
+ * Sin anotacion `ZodOf<PermisosConfig>`: esa config anida schemas (acciones, roles, accionesExtra, asignaciones) y
+ * `ZodOf` solo ensancha el primer nivel; para que casara habria que reescribir los tipos anidados (y el detector
+ * `undefined-opcional` prohibe el `| undefined` que lleva la salida de Zod). El tipo sale del Zod, que ya lo declara.
+ */
+export const ZPermisosConfig = z.strictObject({ cabeceraEmpresa: z.string().trim().min(1).max(60).optional(), empresaGlobal: z.string().trim().min(1).max(10).optional(), acciones: z.array(ZAccionSemilla).max(2000).optional(), roles: z.array(ZRolSemilla).max(500).optional(), accionesExtra: z.array(ZAccionInput).max(500).optional(), asignaciones: z.array(ZAsignacionSemilla).max(5000).optional(), aliases: z.record(z.string(), z.string().trim().min(1).max(120)).optional(), denyByDefault: z.boolean().optional(), admins: z.array(z.string().trim().min(1).max(120)).max(500).optional(), rolAdmin: z.string().trim().min(1).max(60).optional() });
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_PERMISOS: McpPluginDef = {

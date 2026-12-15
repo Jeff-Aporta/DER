@@ -67,8 +67,11 @@ export const FILAS_PURGA = 1000;
  */
 export type ModoApp = string;
 
+/** Zod de la marca de la app. */
+export const ZMarcaApp = z.strictObject({ colores: z.array(z.string().trim().max(32)).max(12).optional(), logo: z.string().trim().max(500).nullish(), favicon: z.string().trim().max(500).nullish() });
+
 /** Marca de la app: lo que pinta el front (colores, logo y favicon). */
-export type MarcaApp = { colores?: string[]; logo?: string | null; favicon?: string | null};
+export type MarcaApp = z.infer<typeof ZMarcaApp>;
 
 /** Una app: la instancia de negocio con su modo, su marca y su empresa (la del CRM que la administra). */
 export type App = FilaCreada & ConNombre & { iapp: string; modo: ModoApp; iempresa: string | null; bdemo: boolean; servidor: string | null; marca: MarcaApp | null; soporte_wa: boolean; contacto_wa: string | null };
@@ -102,9 +105,6 @@ export type AppsConfig = { cabecera?: string};
 
 /** Verbos del server (sin HTTP): los mismos metodos que usan los handlers. */
 export type VerbosApps = { exigirApp(iapp: string): Promise<App>; purgarApp(iapp: string, tablas: string[], opciones?: PurgaOpciones): Promise<PurgaResultado> };
-
-/** Zod de la marca de la app. */
-export const ZMarcaApp = z.strictObject({ colores: z.array(z.string().trim().max(32)).max(12).optional(), logo: z.string().trim().max(500).nullish(), favicon: z.string().trim().max(500).nullish() });
 
 /** Zod del alta de una app. */
 export const ZAppInput = z.strictObject({ iapp: z.string().trim().min(1).max(LONGITUD_IAPP).optional(), nombre: z.string().trim().min(1).max(160), modo: z.string().trim().min(1).max(40), iempresa: z.string().trim().max(LONGITUD_IEMPRESA).nullish(), bdemo: z.boolean().optional(), servidor: z.string().trim().max(300).nullish(), marca: ZMarcaApp.nullish(), soporte_wa: z.boolean().optional(), contacto_wa: z.string().trim().max(60).nullish() });

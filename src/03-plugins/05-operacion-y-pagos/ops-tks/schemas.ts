@@ -25,7 +25,7 @@
  */
 import { z } from "zod";
 
-import type { FilaAutor, FilaEmpresa, FilaEvento, FilaFechas, FilaId, McpPluginDef, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FilaAutor, FilaEmpresa, FilaEvento, FilaFechas, FilaId, McpPluginDef, RenombreTabla, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Asignados, Pendientes } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 import { ZAsignados, ZPendiente } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 
@@ -92,7 +92,7 @@ export type PrioridadTk = string;
 export type TipoCampoTk = (typeof TIPOS_CAMPO_TK)[number];
 
 /** Un paso de un flujo: su clave (la compara la maquina de estados), su etiqueta, su SLA en minutos, a quien se asigna al entrar y los pasos a los que puede saltar. */
-export type PasoFlujo = { clave: string; etiqueta: string; slaMin?: number; asignacion?: string; siguientes?: string[]; final?: boolean };
+export type PasoFlujo = z.infer<typeof ZPasoFlujo>;
 
 /** Un flujo declarado por la app: los pasos, en orden (el primero es el inicio y el ultimo el fin). */
 export type FlujoFila = FilaFechas & FilaEmpresa & { flujo: string; nombre: string; descripcion: string | null; pasos: PasoFlujo[] | null; bactivo: boolean };
@@ -105,7 +105,7 @@ export type FlujoConfigurado = FlujoInput & FilaEmpresa & { flujo: string };
 
 
 /** Un campo propio del tipo (lo que el tk guarda en `datos`): clave, rotulo, tipo, si es obligatorio y sus opciones. */
-export type CampoTk = { clave: string; etiqueta: string; tipo: TipoCampoTk; requerido: boolean; opciones?: string[]; defecto?: unknown; ayuda?: string};
+export type CampoTk = z.infer<typeof ZCampoTk>;
 
 /** Fila del catalogo de tipos de UNA empresa. */
 export type TipoTkFila = FilaFechas & FilaEmpresa & { tipo: TipoTk; nombre: string; descripcion: string | null; estados: EstadoTk[] | null; cierran: EstadoTk[] | null; campos: CampoTk[] | null; bactivo: boolean };
@@ -156,7 +156,7 @@ export type EstadoChatInput = FilaId & { ichat: string; estado: EstadoTk; coment
 export type ChatTks = { ichat: string; tks: Tk[] };
 
 /** Contexto que el bot puede aportar a la clasificacion (telemetria de la app): HTTP 5xx o una traza son error del sistema. */
-export type ContextoClasificacion = { codigoHttp?: number; traza?: string; ruta?: string; pantalla?: string};
+export type ContextoClasificacion = z.infer<typeof ZContextoClasificacion>;
 
 /** Veredicto determinista: `tiquete` = lo resuelve un humano; `error` = fallo del sistema (cola de errores). */
 export type VeredictoClasificacion = { destino: "tiquete" | "error"; motivo: string; senales: string[]; reglas: string[] };
@@ -230,50 +230,56 @@ export const MCP_TKS: McpPluginDef = {
 export const ZCampoTk = z.strictObject({ clave: z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]*$/, "La clave del campo debe empezar por letra y usar letras, numeros o _").max(60), etiqueta: z.string().trim().min(1).max(120), tipo: z.enum(TIPOS_CAMPO_TK), requerido: z.boolean().default(false), opciones: z.array(z.string().max(120)).max(100).optional(), defecto: z.unknown().optional(), ayuda: z.string().max(500).optional() });
 
 /** Zod del alta o cambio de un tipo del catalogo. */
-export const ZTipoCatalogoTk = z.strictObject({ nombre: z.string().trim().min(1).max(160), descripcion: z.string().max(2000).nullish(), estados: z.array(z.string().min(1).max(40)).min(1).optional(), cierran: z.array(z.string().min(1).max(40)).optional(), campos: z.array(ZCampoTk).max(60).optional(), bactivo: z.boolean().optional() });
+const ZTipoCatalogoBase = z.strictObject({ nombre: z.string().trim().min(1).max(160), descripcion: z.string().max(2000).nullish(), estados: z.array(z.string().min(1).max(40)).min(1).optional(), cierran: z.array(z.string().min(1).max(40)).optional(), campos: z.array(ZCampoTk).max(60).optional(), bactivo: z.boolean().optional() });
+
+/** Zod del alta o cambio de un tipo del catalogo. */
+export const ZTipoCatalogoTk: ZodOf<TipoTkInput> = ZTipoCatalogoBase;
 
 /** Zod de un tipo declarado en la configuracion (incluye la empresa y el tipo). */
-export const ZTipoConfiguradoTk = ZTipoCatalogoTk.extend({ iempresa: z.string().min(1).max(40), tipo: z.string().trim().min(1).max(40) });
+export const ZTipoConfiguradoTk = ZTipoCatalogoBase.extend({ iempresa: z.string().min(1).max(40), tipo: z.string().trim().min(1).max(40) });
 
 /** Zod de un paso de un flujo. */
 export const ZPasoFlujo = z.strictObject({ clave: z.string().trim().min(1).max(40), etiqueta: z.string().trim().min(1).max(120), slaMin: z.number().int().positive().max(100000).optional(), asignacion: z.string().trim().min(1).max(120).optional(), siguientes: z.array(z.string().trim().min(1).max(40)).max(20).optional(), final: z.boolean().optional() });
 
 /** Zod del alta o cambio de un flujo (sus pasos, en orden: el primero es el inicio y el ultimo el fin). */
-export const ZFlujoCatalogoTk = z.strictObject({ nombre: z.string().trim().min(1).max(160), descripcion: z.string().max(2000).nullish(), pasos: z.array(ZPasoFlujo).min(2).max(50), bactivo: z.boolean().optional() });
+const ZFlujoCatalogoBase = z.strictObject({ nombre: z.string().trim().min(1).max(160), descripcion: z.string().max(2000).nullish(), pasos: z.array(ZPasoFlujo).min(2).max(50), bactivo: z.boolean().optional() });
+
+/** Zod del alta o cambio de un flujo (sus pasos, en orden: el primero es el inicio y el ultimo el fin). */
+export const ZFlujoCatalogoTk: ZodOf<FlujoInput> = ZFlujoCatalogoBase;
 
 /** Zod de un flujo declarado en la configuracion (incluye la empresa y el flujo). */
-export const ZFlujoConfiguradoTk = ZFlujoCatalogoTk.extend({ iempresa: z.string().min(1).max(40), flujo: z.string().trim().min(1).max(40) });
+export const ZFlujoConfiguradoTk = ZFlujoCatalogoBase.extend({ iempresa: z.string().min(1).max(40), flujo: z.string().trim().min(1).max(40) });
 
 /** Zod de la configuracion del plugin. */
 export const ZTksConfig = z.strictObject({ estados: z.array(z.string().min(1).max(40)).default([...ESTADOS_TK]), estadosCierran: z.array(z.string().min(1).max(40)).default([...ESTADOS_CIERRE_TK]), transiciones: z.record(z.string(), z.array(z.string().min(1).max(40))).default({}), permitirFinalizadoManual: z.boolean().default(true), tipoPorDefecto: z.string().trim().min(1).max(40).default(TIPO_TK_POR_DEFECTO), prioridadPorDefecto: z.string().trim().min(1).max(40).default("MEDIA"), tipos: z.array(ZTipoConfiguradoTk).default([]), flujos: z.array(ZFlujoConfiguradoTk).default([]), registrarEnErrores: z.boolean().default(true) });
 
 /** Zod del alta de un tk. */
-export const ZTkInput = z.strictObject({ tipo: z.string().trim().min(1).max(40).optional(), titulo: z.string().max(300).nullish(), contenido: z.string().max(200000).nullish(), jtodo: z.array(ZPendiente).nullable().optional(), datos: z.unknown().optional(), estado: z.string().min(1).max(40).optional(), flujo: z.string().trim().min(1).max(40).nullish(), paso: z.string().trim().min(1).max(40).nullish(), prioridad: z.string().min(1).max(40).optional(), fcha: z.string().max(40).nullish(), fchaFin: z.string().max(40).nullish(), iusuarioAsignado: z.string().max(120).nullish(), jasignados: ZAsignados.nullable().optional(), ichat: z.string().max(40).nullish(), iexterno: z.string().max(200).nullish() });
+export const ZTkInput: ZodOf<TkInput> = z.strictObject({ tipo: z.string().trim().min(1).max(40).optional(), titulo: z.string().max(300).nullish(), contenido: z.string().max(200000).nullish(), jtodo: z.array(ZPendiente).nullable().optional(), datos: z.unknown().optional(), estado: z.string().min(1).max(40).optional(), flujo: z.string().trim().min(1).max(40).nullish(), paso: z.string().trim().min(1).max(40).nullish(), prioridad: z.string().min(1).max(40).optional(), fcha: z.string().max(40).nullish(), fchaFin: z.string().max(40).nullish(), iusuarioAsignado: z.string().max(120).nullish(), jasignados: ZAsignados.nullable().optional(), ichat: z.string().max(40).nullish(), iexterno: z.string().max(200).nullish() });
 
 /** Zod de los cambios de un tk. */
-export const ZTkCambio = z.strictObject({ titulo: z.string().max(300).nullish(), contenido: z.string().max(200000).nullish(), jtodo: z.array(ZPendiente).nullable().optional(), datos: z.unknown().optional(), prioridad: z.string().min(1).max(40).optional(), fcha: z.string().max(40).nullish(), fchaFin: z.string().max(40).nullish(), iusuarioAsignado: z.string().max(120).nullish(), jasignados: ZAsignados.nullable().optional() });
+export const ZTkCambio: ZodOf<TkCambio> = z.strictObject({ titulo: z.string().max(300).nullish(), contenido: z.string().max(200000).nullish(), jtodo: z.array(ZPendiente).nullable().optional(), datos: z.unknown().optional(), prioridad: z.string().min(1).max(40).optional(), fcha: z.string().max(40).nullish(), fchaFin: z.string().max(40).nullish(), iusuarioAsignado: z.string().max(120).nullish(), jasignados: ZAsignados.nullable().optional() });
 
 /** Zod de la asignacion. */
-export const ZAsignar = z.strictObject({ iusuarioAsignado: z.string().trim().min(1).max(120), nota: z.string().max(2000).nullish() });
+export const ZAsignar: ZodOf<AsignarInput> = z.strictObject({ iusuarioAsignado: z.string().trim().min(1).max(120), nota: z.string().max(2000).nullish() });
 
 /** Zod del cambio de estado. */
-export const ZEstado = z.strictObject({ estado: z.string().trim().min(1).max(40), comentario: z.string().max(4000).nullish() });
+export const ZEstado: ZodOf<EstadoInput> = z.strictObject({ estado: z.string().trim().min(1).max(40), comentario: z.string().max(4000).nullish() });
 
 /** Zod del comentario. */
 /** Zod de la transicion de un tiquete por su flujo (el paso destino, la nota y los adjuntos). */
-export const ZTransicion = z.strictObject({ paso: z.string().trim().min(1).max(40), comentario: z.string().max(4000).nullish(), adjuntos: z.array(z.string().trim().min(1).max(200)).max(20).optional() });
+export const ZTransicion: ZodOf<TransicionInput> = z.strictObject({ paso: z.string().trim().min(1).max(40), comentario: z.string().max(4000).nullish(), adjuntos: z.array(z.string().trim().min(1).max(200)).max(20).optional() });
 
 /** Zod del comentario (con los adjuntos que lo acompanan). */
-export const ZComentar = z.strictObject({ texto: z.string().trim().min(1).max(8000), adjuntos: z.array(z.string().trim().min(1).max(200)).max(20).optional() });
+export const ZComentar: ZodOf<ComentarInput> = z.strictObject({ texto: z.string().trim().min(1).max(8000), adjuntos: z.array(z.string().trim().min(1).max(200)).max(20).optional() });
 
 /** Zod del cambio de estado desde una conversacion. */
-export const ZEstadoChat = z.strictObject({ id: z.string().min(1).max(40), ichat: z.string().min(1).max(40), estado: z.string().trim().min(1).max(40), comentario: z.string().max(4000).nullish() });
+export const ZEstadoChat: ZodOf<EstadoChatInput> = z.strictObject({ id: z.string().min(1).max(40), ichat: z.string().min(1).max(40), estado: z.string().trim().min(1).max(40), comentario: z.string().max(4000).nullish() });
 
 /** Zod del contexto de clasificacion (telemetria de la app). */
 export const ZContextoClasificacion = z.strictObject({ codigoHttp: z.number().int().min(100).max(599).optional(), traza: z.string().max(20000).optional(), ruta: z.string().max(1000).optional(), pantalla: z.string().max(200).optional() });
 
 /** Zod de la clasificacion de un reporte. */
-export const ZClasificar = z.strictObject({ texto: z.string().trim().min(1).max(20000), ichat: z.string().max(40).nullish(), tipo: z.string().max(40).nullish(), titulo: z.string().max(200).nullish(), contexto: ZContextoClasificacion.optional(), crear: z.boolean().optional() });
+export const ZClasificar: ZodOf<ClasificarInput> = z.strictObject({ texto: z.string().trim().min(1).max(20000), ichat: z.string().max(40).nullish(), tipo: z.string().max(40).nullish(), titulo: z.string().max(200).nullish(), contexto: ZContextoClasificacion.optional(), crear: z.boolean().optional() });
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
 export const RENOMBRES_TKS: readonly RenombreTabla[] = [

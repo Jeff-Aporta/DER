@@ -23,7 +23,7 @@ function pluginDePrueba(nombre: string, singular: string, plural = singular, ali
     name: nombre,
     singular,
     plural,
-    alias,
+    ...(alias === undefined ? {} : { alias }),
     entities: {
       cosas: {
         name: `@name.cos${nombre}`,
