@@ -38,17 +38,18 @@ await router.seed();
 
 | Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
 |---|---|---|---|---|
-| `dat_urls` | `cuturl.urlcorta` | `cuturl` | `cuturls` | `idurl`, `codigo`, `destino`, `tipo`, `iempresa`, `origin`, `idorigin`, `estado`, `expira`, `visitas`, `unSoloUso`, `fhcre`, `fhmod` |
+| `dat_urls` | `cuturl.urlcorta` | `cuturl` | `cuturls` | `idurl`, `destino`, `tipo`, `iempresa`, `origin`, `idorigin`, `estado`, `expira`, `visitas`, `unSoloUso`, `fhcre`, `fhmod` |
 
 ## Rutas
 
 | Método | Ruta | Qué hace |
 |---|---|---|
 | POST | `/url` | `crear` |
-| GET | `/url/{codigo}` | `resolver` |
-| POST | `/url/{codigo}/anular` | `anular` |
+| GET | `/url/{id}` | `resolver` |
+| POST | `/url/{id}/anular` | `anular` |
 | POST | `/urls/anular` | `anularVarios` |
 | GET | `/urls` | `listar` |
+| GET | `/x/{id}` (raiz) | `gateway` |
 
 Las rutas de este plugin se escriben con los **comodines** de la gramática (`@ # $ %`): `@name`/`@singular`/`@plural` (el espacio de nombres del plugin), `@<entidad>#<attr>` (un atributo de una entidad: `#singular`, `#plural`, `#name`), `$<clave>` (el `path` de un irregular) y `%<clave>` (un alias). Un comodín NO cambia la URL servida: sólo la compacta (y todos son opcionales). La gramática completa está en [[030-Entidades-y-rutas|Entidades y rutas REST]] y en la spec `50-plugins.md` (W-PLG-148).
 
@@ -72,7 +73,7 @@ Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MIS
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
 import { cuturlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
 
-const cuturl = createClient(cuturlPlugin, { baseUrl: "/api", headers: auth.headers });
+const cuturl = createClient(cuturlPlugin, { baseUrl: "https://api.miapp.com", headers: auth.headers });
 ```
 
 ## Pruebas
