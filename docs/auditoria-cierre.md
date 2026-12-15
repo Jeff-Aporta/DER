@@ -111,3 +111,17 @@ comprobó consumidor a consumidor:
   la compatibilidad; no se les cambió nada (la migración del consumidor queda documentada arriba, no aplicada).
 - **Los pines**: ningún consumidor subió su SHA de DER (es una decisión, no un efecto secundario: ver [[pines]]).
 - **Los datos y los secretos**: ni una tabla ni un secreto.
+
+## 7 · El rescate de las ramas perdidas (15-dic-2026)
+
+La auditoría profunda del 15-dic-2026 (`/root/auditoria/PROFUNDA.md` §3 y §7) avisó de dos ramas de DER que nunca
+se publicaron. Cada una es una decisión, con su motivo:
+
+| Rama | Commit | Decisión | Motivo |
+|---|---|---|---|
+| `dsh/der-g8-cuturl-goto-12082036` | `6e28fc7` | **INTEGRADA** (merge `--no-ff`) | El GATEWAY (`GET /x/<id>` → 302) y el id en base 36 no estaban en `main`: el enlace público era un FRAGMENTO (`#u-<tipo>-<codigo>`), que el navegador ni siquiera manda al servidor, así que no había redirección posible. Se integra adaptada a la estructura actual (el JSON del cliente en `client.ts`, el catálogo en `fns/`). |
+| `dsh/der-g11-fns-unico-12092230` | `5354b58` | **DESCARTADA** | Su regla («el catálogo tiene una sola forma: `fns.ts` O `fns/`, y en `fns/` NO hay barrel») es ANTERIOR a la de `main` (`97ae93e`, 11-dic 11:41: el catálogo vive SIEMPRE en `fns/` y su entrada es `fns/index.ts`): integrarla revirtaba la regla vigente. Su contenido ya está en `main`, reorganizado (las mismas funciones, con el mismo cuerpo, en el barrel `fns/index.ts`). |
+
+**La regla que sale de aquí**: una rama local que nunca se publica se RESCATA (merge `--no-ff`, con su SHA) o se
+DESCARTA con el motivo escrito aquí. Y cuando dos commits del mismo día fixing la misma regla, manda el MÁS NUEVO
+(comprobado con la fecha, no con el orden de los commits).
