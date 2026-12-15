@@ -72,7 +72,7 @@ export async function rutaReportarError(this: ServerPlugin, i: ExtraRouteInput, 
     huella,
     repeticiones: 1,
   };
-  const sello = selloAlta(confiable ? ctx : { ...ctx, session: null }, { apporigin: input.apporigin, pagina: input.ruta, ip: ipReal(this, i.request) });
+  const sello = selloAlta(confiable ? ctx : { ...ctx, session: null }, { apporigin: input.apporigin ?? null, pagina: input.ruta ?? null, ip: ipReal(this, i.request) });
   const r = await registraReporte({
     tabla: this["tabla"],
     enVuelo: this.state["enVuelo"] as Map<string, Promise<ErrorReporte | null>>,

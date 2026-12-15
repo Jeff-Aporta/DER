@@ -10,6 +10,7 @@
  */
 import { sql } from "kysely";
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import type { Raw, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { cacheDe, cfgDe, proyeccionesVigentes, sumarContador, trozos } from "./cache.ts";
 import { kyselyDe } from "./conexion.ts";
@@ -18,7 +19,6 @@ import { erroresContraEntidades, ordenLru, predicadoGeneral, predicadoObsoletas,
 import type { EmbeddingsConfig, ExplicacionReglas, InformePurga, MuestraPurga, PasoPlan, PasoPurga, PresionCfg, PurgarInput, PurgaCfg, ReglaPurga, TamanoCache } from "../schemas.ts";
 import { erroresDeReglas, TTL_CACHE_SIN_HIT_DIAS, TTL_EMBEDDINGS_DIAS, TTL_USUARIO_DIAS, ZPurgarInput } from "../schemas.ts";
 import { purgarPerfiles } from "./usuarios.ts";
-import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 
 const MUESTRA = 5;
 
@@ -33,7 +33,11 @@ export function purgaEfectiva(c: EmbeddingsConfig): PurgaCfg {
   const propias = c.purga?.reglas ?? [];
   const nombres = new Set(propias.map((r) => r.nombre));
   const reglas = [...REGLAS_TTL.filter((d) => !nombres.has(d.nombre)), ...propias];
-  return { obsoletas: c.purga?.obsoletas ?? true, general: c.purga?.general ?? { sinHitsDias: TTL_EMBEDDINGS_DIAS }, reglas, presion: c.purga?.presion, lote: c.purga?.lote, maxLotes: c.purga?.maxLotes };
+  // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
+  const presion = c.purga?.presion;
+  const lote = c.purga?.lote;
+  const maxLotes = c.purga?.maxLotes;
+  return { obsoletas: c.purga?.obsoletas ?? true, general: c.purga?.general ?? { sinHitsDias: TTL_EMBEDDINGS_DIAS }, reglas, ...(presion === undefined ? {} : { presion }), ...(lote === undefined ? {} : { lote }), ...(maxLotes === undefined ? {} : { maxLotes }) };
 }
 
 /** Reglas activas ordenadas por prioridad (y nombre, para que el orden sea estable). */
@@ -103,9 +107,7 @@ function exceso(t: TamanoCache, objetivoFilas: number | null, objetivoBytes: num
 
 /** Purga: `simular` informa sin borrar. Reglas ajenas a la configuración llegan en `reglas` y pasan la misma validación. */
 export async function purgar(p: ServerPlugin, entrada: unknown = {}): Promise<InformePurga> {
-  const parsed = ZPurgarInput.safeParse(entrada ?? {});
-  if (!parsed.success) throw new ValidationError(zodMessage(parsed.error));
-  const input: PurgarInput = parsed.data;
+  const input = validado<PurgarInput>(ZPurgarInput, entrada ?? {});
   const c = purgaEfectiva(cfgDe(p));
   const reglas = input.reglas ?? c.reglas ?? [];
   exigirReglasValidas(p, reglas);

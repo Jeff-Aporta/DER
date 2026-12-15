@@ -259,7 +259,8 @@ async function retirarTextoAnterior(p: ServerPlugin, items: ItemResuelto[], pr: 
 
 /** Indexa documentos: embebe con caché y, si hay índice externo con `subir`, los sube. */
 export async function indexarDocumentos(p: ServerPlugin, docs: (ItemEmbeber & { metadata?: Record<string, unknown> | undefined })[], modelo?: string): Promise<EmbeberResultado> {
-  const r = await embeberConCache(p, docs.map(({ texto, entidad, id }) => ({ texto, entidad, id, tipo: "documento" as const })), modelo);
+  // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
+  const r = await embeberConCache(p, docs.map(({ texto, entidad, id }) => ({ texto, ...(entidad === undefined ? {} : { entidad }), ...(id === undefined ? {} : { id }), tipo: "documento" as const })), modelo);
   const indice = indiceDe(p);
   if (indice?.subir && docs.length) await indice.subir(docs.map((d, i): DocumentoIndice => ({ entidad: d.entidad!, id: String(d.id), vector: r.vectores[i]!, metadata: d.metadata })));
   return r;

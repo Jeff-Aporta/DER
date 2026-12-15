@@ -25,7 +25,7 @@ import { CAPACIDADES, BLOQUEO_CODIGO_MINUTOS, CONTEXTO_ENTRENAMIENTO_MAXIMO, LIM
 import type { AlmacenAtencion, AtencionConfig, AtencionServicios, Borrador, CalificacionAtencion, CalificarAtencionInput, Canal, CanalAtencion, CanalInput, ChatAtencion, ClienteAtencion, Entrenamiento, EntranteInput, EntranteResultado, EnviarAtencionInput, MapaIntentos, MensajeAtencion, ModoInput, ProponerInput, ResolverBorradorInput, SalienteInput, VistaCalificacion } from "../schemas.ts";
 
 /** Valida con un Zod y lanza 400 con el detalle (el plugin no depende del servidor). */
-function validado<T>(zod: z.ZodType<T>, v: unknown): T {
+function validado<S extends z.ZodType>(zod: S, v: unknown): z.output<S> {
   const r = zod.safeParse(v);
   if (!r.success) throw new ValidationError(zodMessage(r.error));
   return r.data;
@@ -83,14 +83,19 @@ async function guardar<T>(p: AlmacenAtencion, entidad: string, pk: Record<string
   return final as T;
 }
 
-/** La configuración del plugin, validada con Zod (igual que `configDe` en id-roles). */
+/**
+ * La configuración del plugin, validada con Zod (igual que `configDe` en id-roles).
+ *
+ * La salida de Zod lleva `undefined` en las props opcionales (y las anidadas, los canales): el tipo del repo las
+ * declara sin `| undefined`, así que el puente es el mismo que hace `validado` en `00-common`.
+ */
 export function cfgDeAtencion(p: AlmacenAtencion): AtencionConfig {
-  return ZAtencionConfig.parse(p.cfg ?? {});
+  return ZAtencionConfig.parse(p.cfg ?? {}) as AtencionConfig;
 }
 
 /** Los servicios que aporta el consumidor (`contexto`, `entregar`, `alMensaje`); los que falten, no se usan. */
 function servicios(p: AlmacenAtencion): AtencionServicios {
-  return ZAtencionServicios.parse(p.services ?? {});
+  return ZAtencionServicios.parse(p.services ?? {}) as AtencionServicios;
 }
 
 /** 404 genérico: nunca se distingue "no existe" de "es de otra empresa". */
@@ -138,7 +143,7 @@ export async function canalDe(p: AlmacenAtencion, canal: CanalAtencion, icuenta:
 
 /** Alta o cambio de un canal; una cuenta ya vinculada a otra empresa se rechaza. */
 export async function registrarCanal(p: AlmacenAtencion, input: CanalInput): Promise<Canal> {
-  const d = validado<CanalInput>(ZCanalAtencion, input);
+  const d = validado(ZCanalAtencion, input);
   const previo = await canalDe(p, d.canal, d.icuenta);
   if (previo && previo.iempresa !== d.iempresa) throw new ValidationError("Esa cuenta ya está vinculada a otra empresa");
   return guardar<Canal>(p, "canales", { id: previo?.id ?? idNuevo() }, { iempresa: d.iempresa, canal: d.canal, icuenta: d.icuenta, nombre: d.nombre, cuenta: d.cuenta ?? previo?.cuenta ?? null, modo: d.modo ?? previo?.modo ?? MODO_POR_DEFECTO, bactivo: previo?.bactivo ?? true, fhcre: previo?.fhcre ?? ahora() });
@@ -146,7 +151,7 @@ export async function registrarCanal(p: AlmacenAtencion, input: CanalInput): Pro
 
 /** Registra un entrante: cliente, chat y mensaje (idempotente por `iexterno`); una cuenta sin vincular no guarda nada. */
 export async function registrarEntrante(p: AlmacenAtencion, input: EntranteInput): Promise<EntranteResultado> {
-  const d = validado<EntranteInput>(ZEntrante, input);
+  const d = validado(ZEntrante, input);
   const canal = await canalDe(p, d.canal, d.icuenta);
   if (!canal || canal.bactivo === false) return { nuevo: false, canal: null, chat: null, mensaje: null, modo: null };
   const previo = (await filas<MensajeAtencion>(p, "mensajes", { where: { iempresa: canal.iempresa, iexterno: d.mensaje.iexterno } }))[0];
@@ -173,7 +178,7 @@ export async function registrarEntrante(p: AlmacenAtencion, input: EntranteInput
  * Es idempotente por `iexterno`: si el mismo wamid llega dos veces, no lo duplica.
  */
 export async function registrarSaliente(p: AlmacenAtencion, input: SalienteInput): Promise<{ nuevo: boolean; mensaje: MensajeAtencion | null }> {
-  const d = validado<SalienteInput>(ZSaliente, input);
+  const d = validado(ZSaliente, input);
   const canal = await canalDe(p, d.canal, d.icuenta);
   if (!canal || canal.bactivo === false) return { nuevo: false, mensaje: null };
   const previo = (await filas<MensajeAtencion>(p, "mensajes", { where: { iempresa: canal.iempresa, iexterno: d.mensaje.iexterno } }))[0];
@@ -190,7 +195,7 @@ export async function registrarSaliente(p: AlmacenAtencion, input: SalienteInput
 
 /** Envía un mensaje a un chat de la empresa: valida capacidad del canal y ventana de WhatsApp; la entrega real es del consumidor. */
 export async function enviar(p: AlmacenAtencion, iempresa: string, input: EnviarAtencionInput): Promise<MensajeAtencion> {
-  const d = validado<EnviarAtencionInput>(ZEnviarAtencion, input);
+  const d = validado(ZEnviarAtencion, input);
   const chat = await propio<ChatAtencion>(p, "chats", iempresa, d.ichat);
   const canal = (await porPk<Canal>(p, "canales", { id: chat.icanal }))!;
   const cliente = (await porPk<ClienteAtencion>(p, "clientes", { id: chat.icliente }))!;
@@ -218,17 +223,17 @@ export async function enviar(p: AlmacenAtencion, iempresa: string, input: Enviar
 
 /** Propuesta del bot: en `auto` se envía; en `entrenamiento` queda como borrador pendiente. */
 export async function proponer(p: AlmacenAtencion, iempresa: string, input: ProponerInput): Promise<{ enviado: boolean; mensaje: MensajeAtencion | null; borrador: Borrador | null }> {
-  const d = validado<ProponerInput>(ZProponer, input);
+  const d = validado(ZProponer, input);
   const chat = await propio<ChatAtencion>(p, "chats", iempresa, d.ichat);
   const canal = (await porPk<Canal>(p, "canales", { id: chat.icanal }))!;
-  if ((chat.modo ?? canal.modo) === "auto") return { enviado: true, mensaje: await enviar(p, iempresa, { ichat: chat.id, tipo: d.tipo, texto: d.texto, contenido: d.contenido, origen: "bot" }), borrador: null };
+  if ((chat.modo ?? canal.modo) === "auto") return { enviado: true, mensaje: await enviar(p, iempresa, { ichat: chat.id, ...(d.tipo === undefined ? {} : { tipo: d.tipo }), ...(d.texto === undefined ? {} : { texto: d.texto }), contenido: d.contenido, origen: "bot" }), borrador: null };
   const borrador = await guardar<Borrador>(p, "borradores", { id: idNuevo() }, { iempresa, ichat: chat.id, tipo: d.tipo ?? TIPO_MENSAJE_POR_DEFECTO, texto: d.texto ?? null, jcontenido: d.contenido ?? null, estado: "pendiente", iusuario: null, fhcre: ahora(), fhresuelto: null });
   return { enviado: false, mensaje: null, borrador };
 }
 
 /** Resuelve un borrador: enviar, corregir (con ejemplo), reportar error de redacción (con contexto) o descartar. */
 export async function resolverBorrador(p: AlmacenAtencion, iempresa: string, iusuario: string, input: ResolverBorradorInput): Promise<{ borrador: Borrador; mensaje: MensajeAtencion | null; entrenamiento: Entrenamiento | null }> {
-  const d = validado<ResolverBorradorInput>(ZResolverBorrador, input);
+  const d = validado(ZResolverBorrador, input);
   const b = await propio<Borrador>(p, "borradores", iempresa, d.id);
   if (b.estado !== "pendiente") throw new ValidationError("Ese borrador ya se resolvió");
   const contexto = (await filas<MensajeAtencion>(p, "mensajes", { where: { iempresa, ichat: b.ichat }, orderBy: ["-id"], pageSize: CONTEXTO_ENTRENAMIENTO_MAXIMO })).reverse().map((m) => ({ id: m.id, origen: m.origen, tipo: m.tipo, texto: m.texto }));
@@ -240,12 +245,12 @@ export async function resolverBorrador(p: AlmacenAtencion, iempresa: string, ius
     mensaje = await enviar(p, iempresa, { ichat: b.ichat, tipo: b.tipo, texto: b.texto, contenido: b.jcontenido, origen: "bot", iusuario });
   } else if (d.accion === "corregir") {
     if (!d.texto?.trim()) throw new ValidationError("Escribe el texto corregido");
-    mensaje = await enviar(p, iempresa, { ichat: b.ichat, tipo: b.tipo, texto: d.texto, contenido: b.jcontenido, origen: "usuario", iusuario });
-    entrenamiento = await ejemplo("correccion", d.texto, d.motivo ?? null);
+    mensaje = await enviar(p, iempresa, { ichat: b.ichat, tipo: b.tipo, ...(d.texto === undefined ? {} : { texto: d.texto }), contenido: b.jcontenido, origen: "usuario", iusuario });
+    entrenamiento = await ejemplo("correccion", d.texto ?? null, d.motivo ?? null);
     estado = "corregido";
   } else if (d.accion === "reportar") {
     if (!d.motivo?.trim()) throw new ValidationError("Cuéntale al bot qué estuvo mal (motivo)");
-    entrenamiento = await ejemplo("error_redaccion", d.texto ?? null, d.motivo);
+    entrenamiento = await ejemplo("error_redaccion", d.texto ?? null, d.motivo ?? null);
     estado = "reportado";
   } else {
     estado = "descartado";
@@ -256,7 +261,7 @@ export async function resolverBorrador(p: AlmacenAtencion, iempresa: string, ius
 
 /** Cambia el modo de un chat (null = hereda) o de todo un canal. */
 export async function setModo(p: AlmacenAtencion, iempresa: string, input: ModoInput): Promise<{ actualizados: number }> {
-  const d = validado<ModoInput>(ZModo, input);
+  const d = validado(ZModo, input);
   if (d.ichat) {
     await propio<ChatAtencion>(p, "chats", iempresa, d.ichat);
     await guardar(p, "chats", { id: d.ichat }, { modo: d.modo });
@@ -289,7 +294,7 @@ export async function vistaCalificacion(p: AlmacenAtencion, ichat: string, codig
 
 /** Califica un mensaje saliente del chat dentro del plazo; calificar de nuevo reemplaza la nota. */
 export async function calificarAtencion(p: AlmacenAtencion, input: CalificarAtencionInput): Promise<CalificacionAtencion> {
-  const d = validado<CalificarAtencionInput>(ZCalificarAtencion, input);
+  const d = validado(ZCalificarAtencion, input);
   const chat = await verificar(p, d.ichat, d.codigo);
   const m = await porPk<MensajeAtencion>(p, "mensajes", { id: d.imensaje });
   if (!m || m.ichat !== chat.id || m.direccion !== "saliente") throw new HttpError(404, "Ese mensaje no se puede calificar");

@@ -28,7 +28,8 @@ export function controladorDeReacciones(p: ServerPlugin): ControladorReacciones 
     },
     query: async (consulta, _ctx) => {
       const limite = c.entity.maxPageSize;
-      const q = { ...consulta, pageSize: Math.min(consulta.pageSize ?? limite, limite) };
+      const { where, ...resto } = consulta;
+      const q = { ...resto, ...(where === undefined ? {} : { where }), pageSize: Math.min(consulta.pageSize ?? limite, limite) };
       const rs = await c.query(q, { include: {} });
       return rs.map((r) => reaccionDe(fila(r)));
     },

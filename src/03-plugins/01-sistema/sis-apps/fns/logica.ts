@@ -56,7 +56,14 @@ export function empresaDe(session: SessionInfo | null, request: Request): string
 /** Los filtros de la lista que pide la query (`modo`, `iempresa` y `q`). */
 export function filtrosDeQuery(query: URLSearchParams): ListaAppsFiltros {
   const texto = (k: string): string | undefined => query.get(k) ?? undefined;
-  return { modo: texto(FILTRO_MODO), iempresa: texto(FILTRO_IEMPRESA), q: texto(FILTRO_BUSQUEDA) };
+  const modo = texto(FILTRO_MODO);
+  const iempresa = texto(FILTRO_IEMPRESA);
+  const q = texto(FILTRO_BUSQUEDA);
+  return {
+    ...(modo === undefined ? {} : { modo }),
+    ...(iempresa === undefined ? {} : { iempresa }),
+    ...(q === undefined ? {} : { q }),
+  };
 }
 
 /**

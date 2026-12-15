@@ -55,7 +55,17 @@ export function filtrosDesdeQuery(query: URLSearchParams): ListaFiltros {
     return Number.isFinite(n) && n > 0 ? n : undefined;
   };
   const bandera = (k: string): boolean => query.get(k) === "true" || query.get(k) === "1";
-  return { estado: texto("estado"), tipo: texto("tipo"), prioridad: texto("prioridad"), asignado: texto("asignado"), sinAsignar: bandera("sinAsignar"), desde: texto("desde"), hasta: texto("hasta"), q: texto("q"), incluirArchivados: bandera("incluirArchivados"), page: numero("page"), pageSize: numero("pageSize") };
+  const estado = texto("estado");
+  const tipo = texto("tipo");
+  const prioridad = texto("prioridad");
+  const asignado = texto("asignado");
+  const desde = texto("desde");
+  const hasta = texto("hasta");
+  const q = texto("q");
+  const page = numero("page");
+  const pageSize = numero("pageSize");
+  // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
+  return { ...(estado === undefined ? {} : { estado }), ...(tipo === undefined ? {} : { tipo }), ...(prioridad === undefined ? {} : { prioridad }), ...(asignado === undefined ? {} : { asignado }), sinAsignar: bandera("sinAsignar"), ...(desde === undefined ? {} : { desde }), ...(hasta === undefined ? {} : { hasta }), ...(q === undefined ? {} : { q }), incluirArchivados: bandera("incluirArchivados"), ...(page === undefined ? {} : { page }), ...(pageSize === undefined ? {} : { pageSize }) };
 }
 
 /** Perfil de la sesion (usuario, roles y grupos) para evaluar las asignaciones. */

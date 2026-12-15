@@ -12,7 +12,6 @@
 import { z } from "zod";
 import type { AccionRuta, HttpMethod, Include, IrregularPath, RoutePrefix, Schema, SecurityDef, SecurityInput, VariantesRuta } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
-import type { Contratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
 import { ZContratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
 
 /** Un endpoint especial de una entidad tal como viaja a un módulo: su contrato, sin el `pre` (es un hook: no se emite). */
@@ -51,16 +50,20 @@ export type PublicRuta = { metodo: string; path: string; publica: boolean };
 export type PublicAccion = { nombre: string; path: string; emitido: boolean; falta?: string[]};
 /** Un módulo ESM servido: su nombre, su URL con hash, su ETag, sus bytes, sus entidades, sus rutas irregulares y sus acciones. */
 export type PublicModulo = { nombre: string; url: string; tipos: string; etag: string; bytes: number; entidades: string[]; rutas: PublicRuta[]; acciones: PublicAccion[] };
-/** El manifiesto de `GET public-controllers`: el contrato del servidor (como `GET contratos`) más el núcleo y los módulos de cliente. */
-export type PublicControllers = Contratos & { basePath: string; core: PublicNucleo; modulos: PublicModulo[] };
+/**
+ * El manifiesto de `GET public-controllers`: el contrato del servidor (como `GET contratos`) más el núcleo y los módulos de cliente.
+ * El tipo SALE del Zod (`z.infer`): las props opcionales admiten `undefined` (como las produce el Zod que lo valida).
+ */
+export type PublicControllers = z.infer<typeof ZPublicControllers>;
 /** Lo canónico del manifiesto: todo menos `generado` (lo que build y runtime producen byte a byte igual; `generado` lo pone quien sirve). */
 export type ManifiestoCanonico = Omit<PublicControllers, "generado">;
 /**
  * El artefacto de `generarControllersCliente` (lo escribe `deno task controllers:build` y lo regenera el runtime «si falta»):
  * `contrato` = la huella de lo montado (si no coincide con la del router vivo, el artefacto está viejo), `archivos` = el
  * texto de cada archivo servido (núcleo, módulos `.js` y sus `.d.ts`) y `sha256` = la integridad de todo lo anterior.
+ * El tipo SALE del Zod (`z.infer`): es lo que el Zod valida y devuelve.
  */
-export type ArtefactoControllers = { formato: 1; version: string; contrato: string; manifiesto: ManifiestoCanonico; archivos: Record<string, string>; sha256: string };
+export type ArtefactoControllers = z.infer<typeof ZArtefactoControllers>;
 /** De dónde salió lo que se sirve: del artefacto construido o regenerado en el runtime (porque faltaba o no coincidía). */
 type OrigenControllers = "artefacto" | "generado";
 /** Cuándo genera el runtime: «si-falta» (defecto: si el artefacto falta o no coincide), «siempre» o «nunca» (sólo el artefacto). */

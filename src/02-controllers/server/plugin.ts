@@ -96,12 +96,12 @@ export function createServer(def: ServerPluginDef, runtime: ServerPluginRuntime)
   const deRaiz = resuelvePaths(def.rootPaths, ambito, "rootPaths") ?? {};
   for (const [name, p] of Object.entries(irregulares)) {
     if (!p.handler && !p.sse) throw new Error(`El path irregular "${name}" del plugin "${def.name}" no tiene handler ni sse en el server`);
-    plugin.routes.push({ method: p.method, path: routePath(p), security: p.security, id: p.id ?? undefined, prefix: "none", ...bound(p, plugin) });
+    plugin.routes.push({ method: p.method, path: routePath(p), prefix: "none", ...(p.security === undefined ? {} : { security: p.security }), ...(p.id === undefined ? {} : { id: p.id }), ...bound(p, plugin) });
   }
   // Las rutas de RAÍZ: se montan en el origen, fuera del `basePath` del API (el MCP va en `/mcp`).
   for (const [name, p] of Object.entries(deRaiz)) {
     if (!p.handler && !p.sse) throw new Error(`El path de raíz "${name}" del plugin "${def.name}" no tiene handler ni sse en el server`);
-    plugin.rootRoutes.push({ method: p.method, path: routePath({ ...p, prefix: "none" }), security: p.security, id: p.id ?? undefined, prefix: "none", ...bound(p, plugin) });
+    plugin.rootRoutes.push({ method: p.method, path: routePath({ ...p, prefix: "none" }), prefix: "none", ...(p.security === undefined ? {} : { security: p.security }), ...(p.id === undefined ? {} : { id: p.id }), ...bound(p, plugin) });
   }
   const sec = def.security ?? {};
   if (sec.extract) plugin.security.extract = sec.extract.bind(plugin);

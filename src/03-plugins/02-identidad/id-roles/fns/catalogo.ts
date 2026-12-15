@@ -8,11 +8,12 @@
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { ZNombreRol, ZRolesConfig } from "../schemas.ts";
 import type { RolesConfig } from "../schemas.ts";
 
 /** La configuración validada del plugin. */
-export function configDe(p: ServerPlugin): RolesConfig { return ZRolesConfig.parse(p.cfg ?? {}); }
+export function configDe(p: ServerPlugin): RolesConfig { return validado<RolesConfig>(ZRolesConfig, p.cfg ?? {}); }
 
 /** Valida el nombre del rol y, si la app declaró catálogo, que esté en él. */
 export function validarRol(p: ServerPlugin, ambito: "globales" | "app", rol: string): string {

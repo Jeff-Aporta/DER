@@ -108,7 +108,7 @@ export function discoAlmacen(base: string, options: OpcionesDisco = {}): Almacen
       try {
         const bytes = await Deno.readFile(ruta);
         const meta = await leerMeta(base, clave);
-        return { cuerpo: bytes as unknown as BodyInit, mime: meta?.mime, bytes: bytes.length };
+        return { cuerpo: bytes as unknown as BodyInit, bytes: bytes.length, ...(meta?.mime === undefined ? {} : { mime: meta.mime }) };
       } catch {
         return null;
       }

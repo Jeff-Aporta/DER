@@ -4,17 +4,22 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-import type { z } from "zod";
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import type { ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { randomId } from "./crypto.ts";
 
-/** Valida con un Zod y lanza 400 con el detalle. */
-export function validado<T>(zod: z.ZodType<T>, v: unknown): T {
+/**
+ * Valida con un Zod y lanza 400 con el detalle.
+ *
+ * El schema se declara como `ZodOf<T>`: la SALIDA de Zod lleva `undefined` en las props opcionales (así las produce
+ * `.optional()`) y, con `exactOptionalPropertyTypes`, hay que decirlo. El tipo que sale es `T` (el del repo).
+ */
+export function validado<T>(zod: ZodOf<T>, v: unknown): T {
   const r = zod.safeParse(v);
   if (!r.success) throw new ValidationError(zodMessage(r.error));
-  return r.data;
+  return r.data as T;
 }
 
 /** Fila plana de un pojo (o lo que ya sea plano). */

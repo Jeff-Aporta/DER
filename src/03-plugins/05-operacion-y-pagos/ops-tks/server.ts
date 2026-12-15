@@ -279,8 +279,16 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
       await c.seed();
       await c.syncSchema();
     }
-    for (const t of configDe(this.cfg).tipos ?? []) await definirTipo(fuenteTks(this), configDe(this.cfg), t.iempresa, t.tipo, { nombre: t.nombre, descripcion: t.descripcion, estados: t.estados, cierran: t.cierran, campos: t.campos, bactivo: t.bactivo });
-    for (const f of configDe(this.cfg).flujos ?? []) await definirFlujo(fuenteTks(this), f.iempresa, f.flujo, { nombre: f.nombre, descripcion: f.descripcion, pasos: f.pasos, bactivo: f.bactivo });
+    for (const t of configDe(this.cfg).tipos ?? []) {
+      // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
+      const input = { nombre: t.nombre, ...(t.descripcion === undefined ? {} : { descripcion: t.descripcion }), ...(t.estados === undefined ? {} : { estados: t.estados }), ...(t.cierran === undefined ? {} : { cierran: t.cierran }), ...(t.campos === undefined ? {} : { campos: t.campos }), ...(t.bactivo === undefined ? {} : { bactivo: t.bactivo }) };
+      await definirTipo(fuenteTks(this), configDe(this.cfg), t.iempresa, t.tipo, input);
+    }
+    for (const f of configDe(this.cfg).flujos ?? []) {
+      // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
+      const input = { nombre: f.nombre, ...(f.descripcion === undefined ? {} : { descripcion: f.descripcion }), pasos: f.pasos, ...(f.bactivo === undefined ? {} : { bactivo: f.bactivo }) };
+      await definirFlujo(fuenteTks(this), f.iempresa, f.flujo, input);
+    }
     // los reportes del plugin eliminado (si los hay) son tiquetes: se copian y su tabla vieja se borra
     await migraReportesATks(this);
   },

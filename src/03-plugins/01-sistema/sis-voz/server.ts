@@ -24,7 +24,7 @@ import type { ExtraRouteInput, ServerPlugin, ServerPluginDef } from "@Jeff-Aport
 import { vozPlugin } from "./client.ts";
 import { configDe, configurar, rutaConfig, rutaGuardarConfig, rutaSintetizar, rutaVoces, sintetizar, voces } from "./fns/contexto.ts";
 import { RENOMBRES_VOZ } from "./schemas.ts";
-import type { VozApp } from "./schemas.ts";
+import type { CambiosVoz, VozApp } from "./schemas.ts";
 import { MCP_VOZ, ZVozConfig } from "./schemas.ts";
 
 export * from "./client.ts";
@@ -39,7 +39,7 @@ export const vozServer: ServerPluginDef = Obj.insert(vozPlugin, {
     this["configDe"] = (iapp: string): Promise<VozApp> => configDe(this, iapp);
 
     /** Guarda (o cambia) la voz de una app. */
-    this["configurar"] = (iapp: string, cambios: Partial<VozApp>): Promise<VozApp> => configurar(this, iapp, cambios);
+    this["configurar"] = (iapp: string, cambios: CambiosVoz): Promise<VozApp> => configurar(this, iapp, cambios);
 
     /** Sintetiza el texto con la voz de la app. */
     this["sintetizar"] = (entrada: unknown) => sintetizar(this, entrada);

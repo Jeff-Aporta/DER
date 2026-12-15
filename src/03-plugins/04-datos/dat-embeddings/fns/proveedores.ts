@@ -22,8 +22,9 @@ export function workersAi(ai: WorkersAiLike): ProveedorEmbeddings {
 
 /** Índice sobre Vectorize: clave `entidad:id`. `dims` declara las del índice para detectar una reducción incompatible. */
 export function vectorizeIndice(v: VectorizeBindingLike, o: { dims?: number} = {}): IndiceEmbeddings {
+  // `dims` es opcional: sin valor NO se escribe (con `exactOptionalPropertyTypes` no admite `undefined`).
   return {
-    dims: o.dims,
+    ...(o.dims === undefined ? {} : { dims: o.dims }),
     async buscar(vector, { topK, entidades, filtro }) {
       const r = await v.query(vector, { topK: Math.min(100, Math.max(1, topK)), returnMetadata: "indexed", filter: filtro ?? (entidades ? { entidad: { $in: entidades } } : {}) });
       return (r.matches ?? []).map((m) => {

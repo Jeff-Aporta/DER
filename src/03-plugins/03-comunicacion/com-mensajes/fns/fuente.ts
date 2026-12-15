@@ -19,7 +19,8 @@ export function fuenteDe(plugin: ServerPlugin, ctx: Partial<ServerCtx>): FuenteM
   const c = plugin.controllers["mensajes"]!;
   return {
     async consultar(consulta: ConsultaMensajes): Promise<Mensaje[]> {
-      const filas = await c.query({ where: consulta.where, select: consulta.select, pageSize: consulta.pageSize ?? c.entity.maxPageSize }, { ...ctx, include: {} });
+      const q = { where: consulta.where, ...(consulta.select === undefined ? {} : { select: consulta.select }), pageSize: consulta.pageSize ?? c.entity.maxPageSize };
+      const filas = await c.query(q, { ...ctx, include: {} });
       return filas.map((f) => fila(f) as Mensaje);
     },
     async leer(llave: LlaveMensaje): Promise<Mensaje | null> {

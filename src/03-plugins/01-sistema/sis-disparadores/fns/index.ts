@@ -81,12 +81,12 @@ export function nuevosDesde<T extends Record<string, unknown>>(registros: T[], c
 export function peticionAgente(accion: AccionLanzarAgente, lote: LoteDisparador): LanzarAgentePeticion {
   return {
     instrucciones: accion.instrucciones,
-    modelo: accion.modelo,
-    comando: accion.comando,
-    cwd: accion.cwd,
-    tiempoMaximoMs: accion.tiempoMaximoMs,
+    ...(accion.modelo === undefined ? {} : { modelo: accion.modelo }),
+    ...(accion.comando === undefined ? {} : { comando: accion.comando }),
+    ...(accion.cwd === undefined ? {} : { cwd: accion.cwd }),
+    ...(accion.tiempoMaximoMs === undefined ? {} : { tiempoMaximoMs: accion.tiempoMaximoMs }),
     contexto: lote,
-    extras: accion.extras,
+    ...(accion.extras === undefined ? {} : { extras: accion.extras }),
   };
 }
 

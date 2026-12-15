@@ -47,7 +47,10 @@ function argumentos(argv: string[]): Argumentos {
     const hit = argv.find((a) => a.startsWith(prefijo + "="));
     return hit ? hit.slice(prefijo.length + 1) : undefined;
   };
-  return { sqlite: valor("--sqlite"), pg: valor("--pg"), mapa: valor("--mapa"), simular: argv.includes("--simular") };
+  const sqlite = valor("--sqlite");
+  const pg = valor("--pg");
+  const mapa = valor("--mapa");
+  return { simular: argv.includes("--simular"), ...(sqlite === undefined ? {} : { sqlite }), ...(pg === undefined ? {} : { pg }), ...(mapa === undefined ? {} : { mapa }) };
 }
 
 /** El mapa por defecto: el que declara cada plugin (el mismo que aplica el seed). */

@@ -154,7 +154,9 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
       await almacen.subir(clave, d.bytes, { mime: d.mime, nombre: d.nombre.slice(0, 200) });
       const ctrl = this.controllers["archivos"]!;
       try {
-        return (await ctrl.post(ctrl.pojo({ ...selloAlta(ctx, { apporigin: d.apporigin, pagina: d.pagina, ip: d.ip ?? ipReal(this, ctx.request) }), ...d.extras, clave, nombre: d.nombre.slice(0, 200), mime: d.mime.slice(0, 120), bytes: d.bytes.length, icarpeta: d.icarpeta ?? null, origin: d.origin ?? null, idorigin: d.idorigin ?? null, ancho: d.ancho ?? null, alto: d.alto ?? null, duracion: d.duracion ?? null }), ctx)) as Archivo;
+        // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
+        const sello = { ...(d.apporigin === undefined ? {} : { apporigin: d.apporigin }), ...(d.pagina === undefined ? {} : { pagina: d.pagina }), ip: d.ip ?? ipReal(this, ctx.request) };
+        return (await ctrl.post(ctrl.pojo({ ...selloAlta(ctx, sello), ...d.extras, clave, nombre: d.nombre.slice(0, 200), mime: d.mime.slice(0, 120), bytes: d.bytes.length, icarpeta: d.icarpeta ?? null, origin: d.origin ?? null, idorigin: d.idorigin ?? null, ancho: d.ancho ?? null, alto: d.alto ?? null, duracion: d.duracion ?? null }), ctx)) as Archivo;
       } catch (err) {
         await almacen.borrar(clave);
         throw err;

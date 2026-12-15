@@ -6,7 +6,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md
  */
-import type { FilaVoz, VozApp } from "../schemas.ts";
+import type { CambiosVoz, FilaVoz, VozApp } from "../schemas.ts";
 import { PREFIJO_ARCHIVO_VOZ, SUFIJO_ARCHIVO_VOZ } from "../schemas.ts";
 
 /** De la fila a la configuración tipada (con lo de por defecto si no se reconoce). */
@@ -23,7 +23,7 @@ export function aConfig(fila: FilaVoz | undefined, porDefecto: VozApp): VozApp {
 }
 
 /** La voz nueva: lo que cambia sobre la voz que ya tenía (lo que no llega, se queda). */
-export function fusionaVoz(previa: VozApp, cambios: Partial<VozApp>): VozApp {
+export function fusionaVoz(previa: VozApp, cambios: CambiosVoz): VozApp {
   return {
     motor: cambios.motor ?? previa.motor,
     voz: cambios.voz ?? previa.voz,

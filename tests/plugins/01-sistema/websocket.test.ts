@@ -16,7 +16,7 @@ function socketFalso() {
   const cierres: { codigo?: number; motivo?: string}[] = [];
   const s: Socket = {
     enviar: (t) => enviados.push(t),
-    cerrar: (codigo, motivo) => cierres.push({ codigo, motivo }),
+    cerrar: (codigo, motivo) => cierres.push({ ...(codigo === undefined ? {} : { codigo }), ...(motivo === undefined ? {} : { motivo }) }),
   };
   return { s, enviados, cierres };
 }
@@ -172,7 +172,7 @@ Deno.test("websocket: el cableado monta la sala y adapta el socket del transport
   const cierres: { codigo?: number; motivo?: string}[] = [];
   const ws = {
     send: (datos: string) => enviados.push(datos),
-    close: (codigo?: number, motivo?: string) => cierres.push({ codigo, motivo }),
+    close: (codigo?: number, motivo?: string) => cierres.push({ ...(codigo === undefined ? {} : { codigo }), ...(motivo === undefined ? {} : { motivo }) }),
   };
   const sala = crearSalaWebSocket({ secreto: SECRETO, emisor: "peon" });
   try {

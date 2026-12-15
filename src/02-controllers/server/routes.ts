@@ -67,7 +67,7 @@ export function controllerRouteSpecs(ctrl: ServerController<any>): ActionRouteSp
   const specs: ActionRouteSpec[] = [];
   const add = (name: string, method: HttpMethod, path: string, withPks: boolean, endpointName?: string) => {
     const endpoint = endpointName ? e.endpoints[endpointName] : undefined;
-    const base = { name, method, path, pkParams: withPks ? [...pks] : [], endpoint };
+    const base = { name, method, path, pkParams: withPks ? [...pks] : [], ...(endpoint === undefined ? {} : { endpoint }) };
     specs.push({ ...base, sse: false });
     if (ctrl.hasStream(name)) specs.push({ ...base, path: `${path}/sse`, sse });
   };
@@ -104,7 +104,7 @@ export function entityPathRoutes(ctrl: ServerController<any>): ExtraRoute<Server
     if (!impl?.handler && !impl?.sse) throw new Error(`"${ctrl.entity.name}": el path "${name}" no tiene handler ni sse en el server (config.paths)`);
     const pks = ctrl.entity.meta.pks;
     const withPks = (input: ExtraRouteInput): ExtraRouteInput => (p.pks ? { ...input, pks: pks.map((k) => input.params[k] ?? "") } : input);
-    const route: ExtraRoute<ServerController<any>> = { method: p.method, path: routePath(p, ctrl.entity), security: p.security, id: p.id ?? undefined, prefix: "none" };
+    const route: ExtraRoute<ServerController<any>> = { method: p.method, path: routePath(p, ctrl.entity), prefix: "none", ...(p.security === undefined ? {} : { security: p.security }), ...(p.id === undefined ? {} : { id: p.id }) };
     const handler = impl.handler;
     const sseImpl = impl.sse;
     if (handler) route.handler = function (input, ctx) { return handler.call(this, withPks(input), ctx); };

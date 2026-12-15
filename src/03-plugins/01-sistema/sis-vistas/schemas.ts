@@ -6,14 +6,14 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/vistas.md
  */
 import { z } from "zod";
-import type { McpPluginDef, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { McpPluginDef, SessionInfo, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Valor admitido en una variable de plantilla (se escapa para HTML al sustituir). */
 export type ValorTemplate = string | number | boolean;
 /** Variables de una plantilla: `{{nombre}}` → valor. */
 export type VarsTemplate = Record<string, ValorTemplate>;
 /** Dónde vive una plantilla: URL (jsdelivr u otra) y, opcional, el SHA que la fija. */
-export type TemplateRef = { url: string; sha?: string};
+export type TemplateRef = z.infer<typeof ZTemplateRef>;
 /** El `fetch` que usa `cargarTemplate` (inyectable en pruebas). */
 export type FetchTemplate = (url: string) => Promise<Response>;
 /** Opciones de `cargarTemplate`: `cache` (default `true`) guarda el HTML en memoria por URL resuelta. */
@@ -39,7 +39,7 @@ export type VarsVista = (ctx: VistaCtx) => VarsTemplate | Promise<VarsTemplate>;
 /** Enriquece la sesión antes de la política (p. ej. con los roles del plugin `id-roles`). */
 export type EnriquecerSesion = (sesion: SessionInfo) => SessionInfo | Promise<SessionInfo>;
 /** Una vista registrada por la app: nombre (segmento de `/views/<nombre>`), plantilla, acceso, variables, política y app fija opcional. */
-export type VistaDef = { nombre: string; template: TemplateRef; acceso: AccesoVista; vars?: VarsVista; politica?: PoliticaVista; app?: string};
+export type VistaDef = z.infer<typeof ZVistaDef>;
 /** Configuración JSON del plugin: `login` (URL a la que redirige una vista protegida sin sesión), `loginEndpoint` (el POST de la página de login), `errorHtml` (URL del HTML de error), `loginHtml` (URL del HTML de login) y `cache` (plantillas y páginas en memoria, default `true`). */
 export type VistasConfig = { login?: string; loginEndpoint?: string; errorHtml?: string; loginHtml?: string; cache?: boolean};
 /** Servicios del plugin (lo que no es JSON): las vistas iniciales, el enriquecedor de sesión y el `fetch` de plantillas y páginas. */
@@ -61,16 +61,23 @@ export const VISTA_TIPOS_DECISION = [VISTA_TIPO_DECISION_VISTA, VISTA_TIPO_DECIS
 /** Qué se sirve ante una petición a una vista: la vista, el login (con redirección si la hay) o un error. */
 export type DecisionVista = { tipo: typeof VISTA_TIPO_DECISION_VISTA; vista: VistaDef } | { tipo: typeof VISTA_TIPO_DECISION_LOGIN; redireccion: string | null } | { tipo: typeof VISTA_TIPO_DECISION_ERROR; status: number; mensaje: string };
 
-/** Zod de `TemplateRef` (URL http(s) y SHA de 7 a 40 hex). */
-export const ZTemplateRef: z.ZodType<TemplateRef> = z.strictObject({ url: z.string().regex(/^https?:\/\//, "La URL de la plantilla debe ser http(s)"), sha: z.string().regex(/^[0-9a-f]{7,40}$/i, "El SHA debe ser hexadecimal (7 a 40)").optional() });
+/**
+ * Zod de `TemplateRef` (URL http(s) y SHA de 7 a 40 hex).
+ *
+ * Sin anotación `ZodType`: su tipo se DERIVA del Zod. Es lo que necesitan los schemas que se ANIDAN (este dentro de
+ * `ZVistaDef`): la salida de Zod lleva `undefined` en las props opcionales (así las produce `.optional()`) y el tipo
+ * derivado lo dice solo; con `ZodOf<T>` la salida se afloja (las props obligatorias pasan a `T | undefined`) y ya no
+ * encaja dentro del schema que la contiene.
+ */
+export const ZTemplateRef = z.strictObject({ url: z.string().regex(/^https?:\/\//, "La URL de la plantilla debe ser http(s)"), sha: z.string().regex(/^[0-9a-f]{7,40}$/i, "El SHA debe ser hexadecimal (7 a 40)").optional() });
 /** Zod de un nombre de vista: un segmento de URL legible. */
 export const ZNombreVista = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,79}$/, "El nombre de la vista es un segmento kebab/snake en minúsculas");
 /** Zod de `VistaDef` (las funciones se comprueban como funciones). */
-export const ZVistaDef: z.ZodType<VistaDef> = z.strictObject({ nombre: ZNombreVista, template: ZTemplateRef, acceso: z.enum(VISTA_ACCESOS_VISTA), vars: z.custom<VarsVista>((v) => typeof v === "function", "vars debe ser una función").optional(), politica: z.custom<PoliticaVista>((v) => typeof v === "function", "politica debe ser una función").optional(), app: z.string().min(1).optional() });
+export const ZVistaDef = z.strictObject({ nombre: ZNombreVista, template: ZTemplateRef, acceso: z.enum(VISTA_ACCESOS_VISTA), vars: z.custom<VarsVista>((v) => typeof v === "function", "vars debe ser una función").optional(), politica: z.custom<PoliticaVista>((v) => typeof v === "function", "politica debe ser una función").optional(), app: z.string().min(1).optional() });
 /** Zod de `VistasConfig` (las URL de error y de login son http(s)). */
-export const ZVistasConfig: z.ZodType<VistasConfig> = z.strictObject({ login: z.string().min(1).optional(), loginEndpoint: z.string().min(1).optional(), errorHtml: z.string().regex(/^https?:\/\//, "La URL del HTML de error debe ser http(s)").optional(), loginHtml: z.string().regex(/^https?:\/\//, "La URL del HTML de login debe ser http(s)").optional(), cache: z.boolean().optional() });
+export const ZVistasConfig: ZodOf<VistasConfig> = z.strictObject({ login: z.string().min(1).optional(), loginEndpoint: z.string().min(1).optional(), errorHtml: z.string().regex(/^https?:\/\//, "La URL del HTML de error debe ser http(s)").optional(), loginHtml: z.string().regex(/^https?:\/\//, "La URL del HTML de login debe ser http(s)").optional(), cache: z.boolean().optional() });
 /** Zod de `VistasServicios`. */
-export const ZVistasServicios: z.ZodType<VistasServicios> = z.object({ vistas: z.array(ZVistaDef).optional(), enriquecer: z.custom<EnriquecerSesion>((v) => typeof v === "function", "enriquecer debe ser una función").optional(), fetch: z.custom<FetchTemplate>((v) => typeof v === "function", "fetch debe ser una función").optional() });
+export const ZVistasServicios: ZodOf<VistasServicios> = z.object({ vistas: z.array(ZVistaDef).optional(), enriquecer: z.custom<EnriquecerSesion>((v) => typeof v === "function", "enriquecer debe ser una función").optional(), fetch: z.custom<FetchTemplate>((v) => typeof v === "function", "fetch debe ser una función").optional() });
 
 /** `{{ nombre }}` (con espacios opcionales): letras, dígitos, `_`, `.` y `-`. */
 export const VARIABLE = /\{\{\s*([A-Za-z_][\w.-]*)\s*\}\}/g;

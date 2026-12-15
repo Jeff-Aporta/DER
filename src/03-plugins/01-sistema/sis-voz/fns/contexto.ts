@@ -12,7 +12,7 @@ import type { AppConfig } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ExtraRouteInput, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { aConfig, fusionaVoz, nombreAudio } from "./logica.ts";
-import type { FilaVoz, GuardadorVoz, GuardarVoz, MotorVoz, ResultadoSintesis, Sintetizar, VozApp, VozCatalogo, VozConfig } from "../schemas.ts";
+import type { CambiosVoz, FilaVoz, GuardadorVoz, GuardarVoz, MotorVoz, ResultadoSintesis, Sintetizar, VozApp, VozCatalogo, VozConfig } from "../schemas.ts";
 import { CABECERA_ARCHIVO_URL, CABECERA_CONTENIDO, CABECERA_OPCIONES, CABECERA_PERFIL, CABECERA_VOZ, MIME_AUDIO_VOZ, VALOR_NOSNIFF, ZGuardarVoz, ZSintetizar } from "../schemas.ts";
 
 /** La configuración validada del plugin (la que dio el consumidor). */
@@ -32,7 +32,7 @@ export async function configDe(plugin: ServerPlugin, iapp: string): Promise<VozA
 }
 
 /** Guarda (o cambia) la voz de una app. */
-export async function configurar(plugin: ServerPlugin, iapp: string, cambios: Partial<VozApp>): Promise<VozApp> {
+export async function configurar(plugin: ServerPlugin, iapp: string, cambios: CambiosVoz): Promise<VozApp> {
   const previa = await configDe(plugin, iapp);
   const nueva = fusionaVoz(previa, cambios);
   const ctrl = plugin.controllers["voz_app"]!;
@@ -58,12 +58,13 @@ export async function sintetizar(plugin: ServerPlugin, entrada: unknown): Promis
   if (!voz.activa) throw new HttpError(409, "La voz de esta app esta desactivada");
 
   const motor = motorDe(plugin);
+  const tono = d.tono ?? voz.tono ?? undefined;
   const bytes = await motor.sintetizar({
     texto: d.texto,
     voz: voz.voz,
     perfil: voz.perfil,
     idioma: d.idioma ?? voz.idioma,
-    tono: d.tono ?? voz.tono ?? undefined,
+    ...(tono === undefined ? {} : { tono }),
   });
 
   const resultado: ResultadoSintesis = {
@@ -81,10 +82,12 @@ export async function sintetizar(plugin: ServerPlugin, entrada: unknown): Promis
       bytes,
       mime: resultado.mime,
       nombre: nombreAudio(d.iapp),
-      origin: d.origin,
-      idorigin: d.idorigin,
+      ...(d.origin === undefined ? {} : { origin: d.origin }),
+      ...(d.idorigin === undefined ? {} : { idorigin: d.idorigin }),
     });
-    if (g) resultado.guardado = { clave: g.clave, url: g.url };
+    if (g) {
+      resultado.guardado = { clave: g.clave, ...(g.url === undefined ? {} : { url: g.url }) };
+    }
   }
   return resultado;
 }

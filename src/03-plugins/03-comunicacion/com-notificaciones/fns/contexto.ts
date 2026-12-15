@@ -35,7 +35,9 @@ function tablaDe(plugin: ServerPlugin, nombre: string): ControladorNotificacione
       return p ? fila(p) : null;
     },
     async query(consulta: QuerySpecShape): Promise<Record<string, unknown>[]> {
-      return (await c.query(consulta)).map((f) => fila(f));
+      const { where, ...resto } = consulta;
+      const q = { ...resto, ...(where === undefined ? {} : { where }) };
+      return (await c.query(q)).map((f) => fila(f));
     },
   };
 }
