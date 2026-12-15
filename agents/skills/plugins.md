@@ -67,12 +67,12 @@ export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
   colaErrores: {
     method: "GET", path: "@plural/errores", returns: "pojo",
     action: { fn: function colaErrores(this: ClientPlugin) { return this.call("colaErrores"); } },
-    variant: { colaErroresTodos(this: ClientPlugin) { return this.call("colaErrores", { todos: true }); } },
-    cfgVariants: { colaErroresTodos: { zod: ZLote, returns: "list" } },
+    variant: { listarTodos(this: ClientPlugin) { return this.call("listar", { todos: true }); } },
+    cfgVariants: { listarTodos: { zod: ZLote, returns: "list" } },
   },
   ```
 
-  `plugin.colaErrores` y `plugin.colaErroresTodos` son los dos métodos; la variante hereda el zod de la ruta y su `returns` salvo que `cfgVariants` los cambie.
+  `plugin.listar` y `plugin.listarTodos` son los dos métodos; la variante hereda el zod de la ruta y su `returns` salvo que `cfgVariants` los cambie.
 - Las operaciones del SERVER que NO cuelgan de ninguna url (p. ej. `asignarGlobal` de id-roles, `verify` de id-identity) se declaran en `ServerPluginDef.enProceso` (un objeto `{ nombre: fn }`) y quedan como métodos del plugin.
 - **MCP**: todo plugin lo expone (activo por defecto): la definición vive en su `server.ts` (`ServerPluginDef.mcp`, con
   la constante `MCP_<PLUGIN>` en su `schemas.ts`), mínima pero personalizada por plugin; el consumidor lo apaga con

@@ -17,10 +17,9 @@ import { exigeFila, filaPorHuella } from "./tabla.ts";
 
 /** Crea la fila (y dispara los ganchos del `creado`). */
 async function creaFila(opts: OpcionesReporte): Promise<ErrorReporte> {
-  const { tabla, disparaTriggers, disparaUmbral, datos, sello } = opts;
+  const { tabla, disparaTriggers, datos, sello } = opts;
   const fila = await tabla.post({ ...sello, ...datos, estado: ESTADO_ABIERTO, avance: [] });
   await disparaTriggers("creado", { error: fila, app: fila.apporigin ?? undefined });
-  await disparaUmbral();
   return fila;
 }
 

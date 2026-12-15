@@ -2,7 +2,7 @@
  * fns/servidor.ts (plugin `errores`) — la LÓGICA del SERVER del plugin: lo que instala y lo que opera.
  *
  * Aquí vive el `setup` (la tabla, los tokens, la llave del día, el límite de los reportes anónimos, el contador de
- * repeticiones, la cola de los triggers, la purga de lo resuelto y las tareas programadas) y el middleware global
+ * repeticiones, los triggers del consumidor, la purga de lo resuelto y las tareas programadas) y el middleware global
  * (`onFallo`). El `server.ts` sólo lo CABLEA.
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
@@ -24,9 +24,9 @@ import { falloDeRuta } from "./middleware.ts";
 import { purgarResueltos } from "./purga.ts";
 import { registraFallo } from "./registro.ts";
 import { controladorErrores } from "./tabla.ts";
-import { disparaUmbral, dispararTriggers } from "./triggers.ts";
-import type { ColaOperaciones, CtxTrigger, ErrorReporte, ErroresConfig, EstadoAbuso, EventoTrigger, FalloRegistrable, LineaAvance } from "../schemas.ts";
-import { CABECERA_HUELLA, CABECERA_TOKEN_REPORTE, COL_ASIGNADO_A, COL_ERROR, COL_ESTADO, COL_FASIGNADO, COL_FHMOD, COL_REPETICIONES, ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, HTTP_MUCHAS_SOLICITUDES, HTTP_NO_AUTORIZADO, HTTP_NO_DISPONIBLE, HTTP_SIN_PERMISO, MAX_BITACORA, MAX_FILAS_COLA, MIN_CODIGO, MS_SEGUNDO, SEGUNDOS_POR_MINUTO, TAREA_MEDIANOCHE, TAREA_PURGA, TIPO_SISTEMA } from "../schemas.ts";
+import { dispararTriggers } from "./triggers.ts";
+import type { CtxTrigger, ErrorReporte, ErroresConfig, EstadoAbuso, EventoTrigger, FalloRegistrable, LineaAvance } from "../schemas.ts";
+import { CABECERA_HUELLA, CABECERA_TOKEN_REPORTE, COL_ERROR, COL_ESTADO, COL_FHMOD, COL_REPETICIONES, ESTADO_RESUELTO, HTTP_MUCHAS_SOLICITUDES, HTTP_NO_AUTORIZADO, HTTP_NO_DISPONIBLE, HTTP_SIN_PERMISO, MAX_BITACORA, MIN_CODIGO, MS_SEGUNDO, SEGUNDOS_POR_MINUTO, TAREA_PURGA, TIPO_SISTEMA } from "../schemas.ts";
 import type { Veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
 
 /** Los plugins montados (para los hooks de la entidad): el de cada controller. */
@@ -99,45 +99,6 @@ async function cuentaRepeticionEn(p: ServerPlugin, ierror: string): Promise<bool
   return true;
 }
 
-/** Las operaciones sobre la cola que necesitan los triggers (las da el server). */
-function colaDe(p: ServerPlugin): ColaOperaciones {
-  const crud = ctrl(p, "errores");
-  const tabla = controladorErrores(crud);
-  return {
-    /** Los abiertos de los tipos indicados, los más viejos primero. */
-    async pendientes(tipos: string[]): Promise<ErrorReporte[]> {
-      const where = { estado: ESTADO_ABIERTO, ...(tipos.length ? { tipo: { in: tipos } } : {}) };
-      const filas = await tabla.query({ where, orderBy: "fhcre", pageSize: MAX_FILAS_COLA });
-      return filas;
-    },
-    /** Toma ATÓMICA de un lote: de cada error sólo uno gana (UPDATE condicional). */
-    async tomar({ agente, tipos, limite }): Promise<ErrorReporte[]> {
-      const ahora = Date.now();
-      const where = { estado: ESTADO_ABIERTO, ...(tipos.length ? { tipo: { in: tipos } } : {}) };
-      const candidatos = await tabla.query({ where, orderBy: "fhcre", pageSize: limite });
-      const col = (f: string) => crud.col(null, f);
-      const fecha = (campo: string, ms: number) => crud.toDb(campo, new Date(ms));
-      const tomados: ErrorReporte[] = [];
-      for (const c of candidatos) {
-        const ierror = c.ierror;
-        const r = await sql`update ${sql.table(crud.table)} set ${col(COL_ESTADO)} = ${ESTADO_ASIGNADO}, ${col(COL_ASIGNADO_A)} = ${agente}, ${col(COL_FASIGNADO)} = ${fecha(COL_FASIGNADO, ahora)}, ${col(COL_FHMOD)} = ${fecha(COL_FHMOD, ahora)} where ${col(COL_ERROR)} = ${ierror} and ${col(COL_ESTADO)} = ${ESTADO_ABIERTO}`.execute(crud.db.kysely);
-        if (Number(r.numAffectedRows ?? 0) > 0) tomados.push({ ...c, estado: ESTADO_ASIGNADO, asignado_a: agente, fasignado: new Date(ahora) });
-      }
-      return tomados;
-    },
-    /** Suelta el lote: vuelve a `abierto` con la nota en la bitácora. */
-    async soltar({ agente, ids, nota }): Promise<void> {
-      for (const ierror of ids) {
-        const fila = await tabla.get({ ierror });
-        if (!fila) continue;
-        if (fila.estado !== ESTADO_ASIGNADO || fila.asignado_a !== agente) continue;
-        const linea: LineaAvance = { fh: new Date().toISOString(), agente, texto: `Soltado: ${nota}` };
-        await tabla.put({ ierror, estado: ESTADO_ABIERTO, asignado_a: null, asignado_tipo: null, fasignado: null, avance: [...bitacora(fila.avance), linea].slice(-MAX_BITACORA), ...selloCambio() });
-      }
-    },
-  };
-}
-
 /** Los plugins montados: el de cada controller (lo usan los hooks de la entidad). */
 function registraControladores(p: ServerPlugin): void { for (const c of p.list) plugins.set(c, p); }
 
@@ -179,15 +140,11 @@ export function instalaErrores(this: ServerPlugin): void {
   this["exigeCodigo"] = (codigo: string | undefined, req: Request | undefined): Promise<Response | null> => exigeCodigoEn(this, cfg, codigo, req);
   /** Cuenta una repetición del mismo fallo (atómico: `repeticiones + 1`) y lo deja en la bitácora. */
   this["cuentaRepeticion"] = (ierror: string): Promise<boolean> => cuentaRepeticionEn(this, ierror);
-  /** Las operaciones sobre la cola que necesitan los triggers (las da el server). */
-  this["cola"] = (): ColaOperaciones => colaDe(this);
   /** Dispara los triggers del `cfg` para un evento (uno que falla nunca rompe el reporte). */
   this["dispararTriggers"] = async (evento: EventoTrigger, extra: Partial<CtxTrigger> = {}): Promise<number> => {
-    const corridos = await dispararTriggers(cfg, this["cola"](), evento, extra);
+    const corridos = await dispararTriggers(cfg, evento, extra);
     return corridos;
   };
-  /** Dispara el evento `umbral` si los pendientes de `sistema`/`manual` llegan al umbral del `cfg`. */
-  this["disparaUmbral"] = async (): Promise<void> => { await disparaUmbral(cfg, this["cola"]()); };
   /** La llave pública del día (rota a medianoche UTC) que exigen los reportes anónimos. */
   this["llaveDelDia"] = async (): Promise<{ llave: string; dia: string; expira: string }> => {
     const llave = await llaveDelDiaDe(cfg.secret, Date.now());
@@ -200,12 +157,11 @@ export function instalaErrores(this: ServerPlugin): void {
       enVuelo: this.state["enVuelo"] as Map<string, Promise<ErrorReporte | null>>,
       cuentaRepeticion: (ierror) => this["cuentaRepeticion"](ierror),
       disparaTriggers: (evento, extra) => this["dispararTriggers"](evento, extra),
-      disparaUmbral: () => this["disparaUmbral"](),
       fallo,
     });
     return fila;
   };
-  /** Borra los errores `resuelto` (y sus archivos); es lo que corre la tarea programada de medianoche. */
+  /** Borra los errores `resuelto` (y sus archivos); es lo que corre la tarea programada de purga. */
   this["purgaResueltos"] = async (): Promise<number> => {
     const borrados = await purgarResueltos(this);
     return borrados;
@@ -215,10 +171,9 @@ export function instalaErrores(this: ServerPlugin): void {
     const archivos = servicioDe<ServerPlugin>(this, "archivos");
     if (archivos && ids.length) await archivos["olvidarDe"](this.name, ids);
   };
-  /** Las tareas programadas del plugin (la purga de lo resuelto y la de medianoche). */
+  /** Las tareas programadas del plugin (la purga de lo resuelto). */
   this["tareas"] = () => [
     { nombre: TAREA_PURGA, cron: cfg.purgaResueltosCron, handler: () => this["purgaResueltos"]() },
-    { nombre: TAREA_MEDIANOCHE, cron: cfg.medianocheCron, handler: () => this["dispararTriggers"]("medianoche") },
   ];
 }
 

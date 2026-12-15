@@ -95,6 +95,21 @@ const miAdaptador: AdaptadorLanzarAgente = async (p) => {
 | POST | `/disparadores/ejecutar` | ejecuta los disparadores ahora (`{ resultados: [...] }`) |
 | GET | `/disparadores/estado` | el cursor de cada disparador |
 
+## La atención de reportes del admin de la API
+
+Es la forma de atender los reportes de una API: **una sola** implementación del lote y del reloj. La app declara el
+disparador sobre la entidad de errores (`ventanaMin` 15 por defecto), el plugin agrupa lo nuevo, entrega la tanda al
+agente (la tool «lanzar-agente», con el adaptador que inyecta la app) y llama al gancho `alResolver` (borrar lo
+atendido). Los chequeos preventivos (el sistema de salud de ISWC) entran por la misma puerta: reportan la inconsistencia
+confirmada con `POST errores/reportar` y la atiende el mismo disparador.
+
+Dos avisos:
+
+- **Ids en base 36**: la pk de los errores es texto en base 36 (`b36`); el cursor compara por su **número**, no por su
+  texto (el texto no ordena: «10» va después de «9»). Quien consume la tanda usa el id tal cual (texto).
+- **Toma uno a uno**: no hay «tomar un lote» en el plugin de errores; quien atiende toma cada error con
+  `POST error/{id}/tomar` (atómico).
+
 ## Si vas a cambiar el plugin
 
 Código + tests + `docs/050-Plugins/sis-disparadores.md` + `agents/specs/foundation/50-plugins.md` + esta skill en el mismo commit. El plugin `errores` **no** depende de este: el disparador lo mira como cualquier otra entidad.

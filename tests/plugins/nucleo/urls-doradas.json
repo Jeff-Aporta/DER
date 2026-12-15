@@ -213,7 +213,6 @@
       "entities.errores.paths.solicitarSolucion": "solicitar",
       "entities.errores.paths.soltarError": "soltar",
       "entities.errores.paths.tomarError": "tomar",
-      "entities.errores.paths.tomarLoteErrores": "tomar-lote",
       "entities.errores.paths.vigilanteErrores": "vigilante"
     },
     "singular": "error"

@@ -24,8 +24,8 @@ import { administrable, b36, exposed, nonNullable, pk, pks, security } from "@Je
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { COLUMNAS_AUDITORIA } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 import { conToken } from "./fns/contexto.ts";
-import type { AdjuntoResultado, AsignarErrorInput, AvanceInput, DetalleError, ErrorReporte, FiltrosCola, LlaveDelDia, ReporteCreado, ReportarInput, ResumenErrores, SeguimientoError, TomarInput, TomarLoteInput } from "./schemas.ts";
-import { ZAsignarInput, ZAvanceInput, ZReportarInput, ZTomarInput, ZTomarLoteInput, ESTADO_ABIERTO, TIPO_MANUAL } from "./schemas.ts";
+import type { AdjuntoResultado, AsignarErrorInput, AvanceInput, DetalleError, ErrorReporte, FiltrosCola, LlaveDelDia, ReporteCreado, ReportarInput, ResumenErrores, SeguimientoError, TomarInput } from "./schemas.ts";
+import { ZAsignarInput, ZAvanceInput, ZReportarInput, ZTomarInput, ESTADO_ABIERTO, TIPO_MANUAL } from "./schemas.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/contexto.ts";
@@ -149,12 +149,6 @@ export const erroresPlugin: PluginDef = {
               return this.call<ErrorReporte[]>("colaErrores", filtros);
             },
           },
-          variant: {
-            /** `GET errores/cola?todos=1`: TODO lo que sigue abierto (no sólo lo tomable): lo usa la pila de medianoche. */
-            colaErroresTodos(this: ClientPlugin): Promise<ErrorReporte[]> {
-              return this.call<ErrorReporte[]>("colaErrores", undefined, { todos: "1" });
-            },
-          },
         },
         vigilanteErrores: {
           method: "GET",
@@ -237,20 +231,6 @@ export const erroresPlugin: PluginDef = {
             /** `POST error/{id}/tomar`: lo marca `asignado` a ese agente de forma atómica; si otro lo tiene responde 409. */
             fn: function tomarError(this: ClientPlugin, ierror: string, input: TomarInput): Promise<ErrorReporte> {
               return this.call<ErrorReporte>("tomarError", input, { ierror });
-            },
-          },
-        },
-        tomarLoteErrores: {
-          method: "POST",
-          path: "tomar-lote",
-          prefix: "plural",
-          security,
-          zod: ZTomarLoteInput,
-          returns: "json",
-          action: {
-            /** `POST errores/tomar-lote`: toma ATÓMICA un lote de errores abiertos de los tipos indicados (de cada error sólo uno gana). */
-            fn: function tomarLoteErrores(this: ClientPlugin, input: TomarLoteInput): Promise<ErrorReporte[]> {
-              return this.call<ErrorReporte[]>("tomarLoteErrores", input);
             },
           },
         },
