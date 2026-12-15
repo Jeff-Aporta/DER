@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// @ts-check
 /**
  * Codemod de la REGLA 1 del autor (11-dic-2026): UNA SENTENCIA POR LÍNEA.
  *

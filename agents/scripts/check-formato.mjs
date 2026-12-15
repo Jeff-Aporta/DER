@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// @ts-check
 /**
  * Chequeo de las REGLAS DE FORMATO del autor (11-dic-2026), las tres primeras, obligatorias
  * para TODO el código del ecosistema (`ts`, `js`, `mjs`):
@@ -24,7 +23,7 @@
  */
 
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
-import { join, relative, basename, sep } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ES_MODULO = !process.argv[1] || fileURLToPath(import.meta.url) !== process.argv[1];

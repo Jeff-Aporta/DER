@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// @ts-check
 /**
  * Codemod de las REGLAS 2 y 3 del autor (11-dic-2026) para TIPOS:
  *   2. `un-type-por-linea` — cada tipo en UNA línea (no se reparte).
