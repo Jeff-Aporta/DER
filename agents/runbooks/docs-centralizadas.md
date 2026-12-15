@@ -116,18 +116,20 @@ shadow (no se puede con CSS de fuera).
 
 ```bash
 cd <repo>
-deno task er:diagramas          # fuentes JSON + SVG (kit por CDN)
+deno task er:diagramas          # fuentes JSON + SVG + PNG (kit por CDN o checkout local)
 deno task er:diagramas --sin-render   # solo las fuentes (para revisarlas)
 ```
 
-**Verificación**: hay un SVG por módulo con datos y el general; cada hoja lo incrusta con
-`![[er/<modulo>.svg]]` y un enlace markdown normal al SVG.
+**Verificación**: hay un SVG **y** un PNG por módulo con datos y el general; cada hoja lo incrusta con
+`![[er/<modulo>.svg]]` y un enlace markdown normal al SVG y al PNG.
 **Si falla**:
-- *no pinta nada* → falta el navegador del kit (Playwright). Con checkout local: `--kit=<ruta>` y un
-  `node_modules` con Playwright junto al kit.
+- *no pinta nada* → falta el navegador del kit (Playwright). Con checkout local: `--kit=<ruta>` (el kit) y
+  `--plugin=<ruta>` (el plugin de diagramas `iswd-*`), y un `node_modules` con Playwright junto al kit.
 - *sale en negro o vacío* → el estilo no lo reconoce el kit: usa el alias `insoft` (mismo tema).
-- *no encuentra el módulo* → el `script` del componente: `view/vistas/components/iswd-er-diagram.min.mjs`
+- *no encuentra el módulo* → el `script` del componente: `js/components/iswd/vistas/iswd-er-diagram.min.mjs`
   (el plugin de diagramas) o `diagrams/er-diagram.min.js` (el módulo legacy del kit).
+- *la hoja pierde lo que se escribió a mano* → `deno task docs:plugins` reescribe las hojas: lo que no sale
+  del `PluginDef` va en `EXTRAS` (en `tools/docs-plugins.ts`).
 
 ### 7. Normalizar el frontmatter y los wikilinks
 
