@@ -106,8 +106,6 @@ export const COL_HUELLA = "huella";
 export const KB = 1024;
 /** El margen que se acepta de más en el tamaño de un adjunto (bytes de cabecera y borde). */
 export const MARGEN_ADJUNTO_KB = 64;
-/** Cuántos errores toma un lote si el consumidor no dice (tope de `tomar-lote`). */
-export const LIMITE_TOMA_LOTE = 100;
 /** Cuántos segundos tiene un minuto (los mensajes de espera y los recortes). */
 export const SEGUNDOS_POR_MINUTO = 60;
 /** El estado HTTP con el que empieza a ser un fallo del servidor (5xx). */
@@ -148,10 +146,6 @@ export const LARGO_HUELLA = 40;
 export const LARGO_LLAVE = 24;
 /** Cuántos reportes anónimos se permiten por minuto y por clave. */
 export const MAX_REPORTES_POR_MINUTO = 5;
-/** Cuántos tipos de error se pueden pedir en una toma de lote. */
-export const MAX_TIPOS_ERROR = 4;
-/** El tope del lote de errores que se puede pedir de una vez. */
-export const MAX_LIMITE_LOTE = 500;
 /** La cabecera con el token del reporte (`<exp>.<firma>`). */
 export const CABECERA_TOKEN_REPORTE = "x-reporte-token";
 /** La cabecera con el nombre del archivo adjunto. */
@@ -160,8 +154,6 @@ export const CABECERA_NOMBRE_ARCHIVO = "x-archivo-nombre";
 export const CABECERA_HUELLA = "x-huella";
 /** La cabecera con el largo del cuerpo (el tope del adjunto). */
 export const CABECERA_CONTENT_LENGTH = "content-length";
-/** El valor del parámetro `todos` de la cola: todo lo que sigue abierto, no sólo lo tomable. */
-export const PARAM_TODOS = "1";
 /** El propietario `usuario` (la fila es de una persona con sesión). */
 export const PROPIETARIO_USUARIO = "usuario";
 /** El estado HTTP de demasiadas peticiones (el límite de los reportes anónimos). */
@@ -172,8 +164,6 @@ export const MIN_CODIGO = 8;
 export const MS_SEGUNDO = 1000;
 /** El nombre de la tarea programada que purga lo resuelto. */
 export const TAREA_PURGA = "errores:purgar-resueltos";
-/** El nombre de la tarea programada de medianoche (los triggers). */
-export const TAREA_MEDIANOCHE = "errores:medianoche";
 
 /** A qué estados se puede pasar un error desde cada estado. */
 export const TRANSICIONES: Record<EstadoError, readonly EstadoError[]> = { [ESTADO_ABIERTO]: [ESTADO_ASIGNADO], [ESTADO_ASIGNADO]: [ESTADO_RESUELTO, ESTADO_ABIERTO], [ESTADO_RESUELTO]: [ESTADO_ABIERTO] };
@@ -202,13 +192,13 @@ export const SEVERIDADES_ERROR = [SEVERIDAD_BAJA, SEVERIDAD_MEDIA, SEVERIDAD_ALT
 /** Gravedad de un error. */
 export type SeveridadError = (typeof SEVERIDADES_ERROR)[number];
 
-/** Los eventos que disparan los triggers: al crear un reporte, al dejarlo listo, al cruzar el umbral y a medianoche. */
-export const EVENTOS_TRIGGER = ["creado", "listo", "umbral", "medianoche"] as const;
+/** Los eventos que disparan los triggers: al crear un reporte y al dejarlo listo. */
+export const EVENTOS_TRIGGER = ["creado", "listo"] as const;
 /** Evento que dispara un trigger. */
 export type EventoTrigger = (typeof EVENTOS_TRIGGER)[number];
 
 /** Configuración: secreto de los tokens, código de los reportes sin sesión, vida de una toma y límites. */
-export const ZErroresConfig = z.strictObject({ secret: z.string().min(1), codigo: z.string().min(1).optional(), app: z.string().max(MAX_ACTOR).optional(), tomaMin: z.number().positive().default(SEGUNDOS_POR_MINUTO), maxHtmlKb: z.number().positive().default(512), maxAdjuntoMb: z.number().positive().default(20), maxAdjuntos: z.number().int().positive().default(10), tokenSeg: z.number().int().positive().default(3600), anonimoPorMin: z.number().int().positive().default(MAX_REPORTES_POR_MINUTO), infraccionesParaBloqueo: z.number().int().positive().default(3), bloqueoHoras: z.number().positive().default(24), bloqueoPersistenteHoras: z.number().positive().default(48), purgaResueltosCron: z.string().min(9).default("0 0 * * *"), medianocheCron: z.string().min(9).default("0 5 * * *"), umbral: z.number().int().positive().default(5), ignore: z.array(z.string()).default([]), triggers: z.array(z.custom<Trigger>((v) => esTrigger(v))).optional().default([]) });
+export const ZErroresConfig = z.strictObject({ secret: z.string().min(1), codigo: z.string().min(1).optional(), app: z.string().max(MAX_ACTOR).optional(), tomaMin: z.number().positive().default(SEGUNDOS_POR_MINUTO), maxHtmlKb: z.number().positive().default(512), maxAdjuntoMb: z.number().positive().default(20), maxAdjuntos: z.number().int().positive().default(10), tokenSeg: z.number().int().positive().default(3600), anonimoPorMin: z.number().int().positive().default(MAX_REPORTES_POR_MINUTO), infraccionesParaBloqueo: z.number().int().positive().default(3), bloqueoHoras: z.number().positive().default(24), bloqueoPersistenteHoras: z.number().positive().default(48), purgaResueltosCron: z.string().min(9).default("0 0 * * *"), ignore: z.array(z.string()).default([]), triggers: z.array(z.custom<Trigger>((v) => esTrigger(v))).optional().default([]) });
 /** Configuración ya validada. */
 export type ErroresConfig = z.infer<typeof ZErroresConfig>;
 
@@ -230,10 +220,6 @@ export type AsignarErrorInput = z.infer<typeof ZAsignarInput>;
 export const ZAvanceInput = z.strictObject({ agente: z.string().trim().min(1).max(MAX_ACTOR), texto: z.string().trim().min(1).max(MAX_MENSAJE) });
 /** Datos de un avance. */
 export type AvanceInput = z.infer<typeof ZAvanceInput>;
-/** Cuerpo de `POST errores/tomar-lote`: el agente, los tipos que mira y el tope de errores que toma. */
-export const ZTomarLoteInput = z.strictObject({ agente: z.string().trim().min(1).max(MAX_ACTOR), tipos: z.array(z.enum(TIPOS_ERROR)).max(MAX_TIPOS_ERROR).optional(), limite: z.number().int().positive().max(MAX_LIMITE_LOTE).optional() });
-/** Datos de una toma de lote. */
-export type TomarLoteInput = z.infer<typeof ZTomarLoteInput>;
 
 /** Una línea de la bitácora del error. */
 export type LineaAvance = { fh: string; agente: string; texto: string };
@@ -275,22 +261,19 @@ export type RechazoAnonimo = { motivo: string; segundos: number };
 export type ControladorErrores = { get(pk: Record<string, unknown>, ctx?: unknown): Promise<ErrorReporte | null>; post(fila: Record<string, unknown>, ctx?: unknown): Promise<ErrorReporte>; put(fila: Record<string, unknown>, ctx?: unknown): Promise<ErrorReporte>; delete(pk: Record<string, unknown>, ctx?: unknown): Promise<void>; deleteList(lista: Record<string, unknown>[], ctx?: unknown): Promise<void>; query(consulta: Record<string, unknown>, ctx?: unknown): Promise<ErrorReporte[]> };
 
 /** Lo que hace falta para registrar un fallo del server (el server lo pasa ya armado). */
-export type OpcionesRegistro = { tabla: ControladorErrores; enVuelo: Map<string, Promise<ErrorReporte | null>>; cuentaRepeticion: (ierror: string) => Promise<boolean>; disparaTriggers: (evento: EventoTrigger, extra?: Partial<CtxTrigger>) => Promise<void>; disparaUmbral: () => Promise<void>; fallo: FalloRegistrable };
+export type OpcionesRegistro = { tabla: ControladorErrores; enVuelo: Map<string, Promise<ErrorReporte | null>>; cuentaRepeticion: (ierror: string) => Promise<boolean>; disparaTriggers: (evento: EventoTrigger, extra?: Partial<CtxTrigger>) => Promise<void>; fallo: FalloRegistrable };
 
 /** Los datos con los que se crea un error en la tabla. */
 export type DatosReporte = { titulo: string; descripcion: string | null; tipo: TipoError; categoria: CategoriaCliente | null; severidad: SeveridadError | null; ruta: string | null; url: string | null; html: string | null; contexto: Record<string, unknown> | null; huella: string | null; repeticiones: number };
 /** Lo que hace falta para dejar un error en la tabla (el server lo pasa ya armado). */
-export type OpcionesReporte = { tabla: ControladorErrores; enVuelo: Map<string, Promise<ErrorReporte | null>>; cuentaRepeticion: (ierror: string) => Promise<boolean>; disparaTriggers: (evento: EventoTrigger, extra?: Partial<CtxTrigger>) => Promise<unknown>; disparaUmbral: () => Promise<void>; datos: DatosReporte; sello: Record<string, unknown> };
+export type OpcionesReporte = { tabla: ControladorErrores; enVuelo: Map<string, Promise<ErrorReporte | null>>; cuentaRepeticion: (ierror: string) => Promise<boolean>; disparaTriggers: (evento: EventoTrigger, extra?: Partial<CtxTrigger>) => Promise<unknown>; datos: DatosReporte; sello: Record<string, unknown> };
 /** El resultado de dejar un error en la tabla: la fila y si fue una repetición de otra. */
 export type ResultadoReporte = { fila: ErrorReporte; repetido: boolean };
 /** Un cambio de estado: el estado nuevo, los campos que deja y la línea de bitácora. */
 export type CambioEstado = { estado: EstadoError; cambios: Record<string, unknown>; linea: LineaAvance };
 
-/** Operaciones sobre la cola que un trigger necesita (las da el server; en el cliente, la API). */
-export type ColaOperaciones = { pendientes(tipos: string[]): Promise<ErrorReporte[]>; tomar(opts: { agente: string; tipos: string[]; limite: number }): Promise<ErrorReporte[]>; soltar(opts: { agente: string; ids: string[]; nota: string }): Promise<void> };
-
-/** Contexto que recibe un trigger: el evento, la app, el error o el lote, y las operaciones sobre la cola. */
-export type CtxTrigger = { evento: EventoTrigger; app: string | undefined; cfg: ErroresConfig; error?: ErrorReporte | null; errores?: ErrorReporte[]; pendientes?: number; ahora: Date; cola: ColaOperaciones };
+/** Contexto que recibe un trigger: el evento, la app, el error y la hora. */
+export type CtxTrigger = { evento: EventoTrigger; app: string | undefined; cfg: ErroresConfig; error?: ErrorReporte | null; ahora: Date };
 
 /** Un trigger: qué eventos mira, si aplica y qué hace. Un trigger que falla NUNCA rompe el reporte. */
 export type Trigger = { nombre: string; en: EventoTrigger[]; cuando?(evt: EventoTrigger, ctx: CtxTrigger): boolean; ejecutar(evt: EventoTrigger, ctx: CtxTrigger): Promise<void> };
@@ -306,14 +289,13 @@ export function esTrigger(v: unknown): v is Trigger {
 export const MCP_ERRORES: McpPluginDef = {
   entidades: true,
   acciones: ["listar", "ver", "crear", "editar", "borrar"],
-  procedimientos: ["reportarError", "colaErrores", "vigilanteErrores", "detalleError", "tomarError", "tomarLoteErrores", "asignarError", "avanceError", "soltarError", "resolverError", "abrirError", "seguimientoError", "errorListo", "solicitarSolucion", "llaveReportes"],
+  procedimientos: ["reportarError", "colaErrores", "vigilanteErrores", "detalleError", "tomarError", "asignarError", "avanceError", "soltarError", "resolverError", "abrirError", "seguimientoError", "errorListo", "solicitarSolucion", "llaveReportes"],
   descripciones: {
     reportarError: "Reporta un error; con sesion confiable pasa directo y sin ella exige la llave del dia.",
     colaErrores: "Lo que se puede atender ahora (filtros por estado, tipo, categoria, severidad y asignado).",
     vigilanteErrores: "El resumen con los contadores y la lista de lo que hay que atender.",
     detalleError: "La fila completa del error (HTML incluido) y sus archivos con URL.",
     tomarError: "Toma el error de forma atomica (si otro lo tiene, responde 409).",
-    tomarLoteErrores: "Toma atomica un lote de errores abiertos de los tipos indicados.",
     asignarError: "Asigna el error a un humano o a un agente (pasa a `asignado`).",
     avanceError: "Agrega una nota a la bitacora y renueva la asignacion (latido del agente).",
     soltarError: "No se pudo resolver: vuelve a `abierto` con la nota en la bitacora.",

@@ -72,7 +72,7 @@ En el cliente, `onFail: reportarFallosCon(clienteErrores, { apporigin })` report
 | `POST error/{ierror}/adjuntos` | token | aplica la regla del proveedor de LLM y/o guarda el archivo |
 | `POST error/{ierror}/listo` | token | el reporte terminó de subir; dispara el evento `listo` |
 | `GET error/{ierror}/seguimiento` | token | estado y bitácora para quien reportó |
-| `GET errores/cola` | permiso | lo que está `abierto` (filtros: `estado`, `tipo`, `categoria`, `severidad`, `asignado_a`); `?todos=1` incluye lo asignado |
+| `GET errores/cola` | permiso | lo que está `abierto` (filtros: `estado`, `tipo`, `categoria`, `severidad`, `asignado_a`) |
 | `GET errores/vigilante` | permiso | el resumen con los contadores y lo que hay que atender |
 | `GET error/{ierror}/detalle` | permiso | fila completa y archivos con URL |
 | `POST error/{ierror}/asignar` | permiso | asigna a un humano o a un agente (`asignado_a`, `asignado_tipo`) |
@@ -88,6 +88,16 @@ En el cliente, `onFail: reportarFallosCon(clienteErrores, { apporigin })` report
 
 El `{ierror}` de la URL es el **id en base 36** que generó el motor (`1`, `2`… `9`, `a`… `z`, `10`…): no lo manda el
 cliente y no se puede cambiar.
+
+## La atención de los reportes (el admin de la API)
+
+Este plugin **no agrupa ni programa**: la cola de lo que hay que atender la lleva el plugin
+[disparadores](sis-disparadores.md), que mira la entidad de errores, agrupa lo nuevo en **tandas** (ventana de 15 min)
+y lo entrega al agente (la tool «lanzar-agente»). El cursor del disparador es lo que evita repetir: sólo cuenta lo que
+llega después. Quien atiende **toma los errores uno a uno** (`POST error/{id}/tomar`, atómico).
+
+Los chequeos preventivos de la API (el sistema de salud de ISWC) entran por la misma puerta: reportan la inconsistencia
+confirmada con `POST errores/reportar` y la atiende el mismo disparador. Una sola implementación del lote y del reloj.
 
 ## El vigilante
 
@@ -129,10 +139,8 @@ const llm = proveedorLlm({
 | `maxHtmlKb` | 512 | recorte del HTML |
 | `maxAdjuntoMb` / `maxAdjuntos` | 20 / 10 | límites de adjuntos |
 | `tokenSeg` | 3600 | vida del token del reporte |
-| `umbral` | 5 | errores acumulados que disparan el evento `umbral` |
 | `ignore` | `[]` | rutas que el middleware no captura |
-| `triggers` | `[]` | los triggers del plugin (`Trigger[]`) |
-| `medianocheCron` | `0 5 * * *` | tarea que dispara el evento `medianoche` (UTC) |
+| `triggers` | `[]` | los triggers del plugin (`Trigger[]`: `creado` y `listo`) |
 | `purgaResueltosCron` | `0 0 * * *` | tarea que borra lo resuelto (UTC) |
 
 ## Seguridad
@@ -152,7 +160,7 @@ Un trigger es un gancho del **consumidor**: decide qué hacer cuando pasa algo (
 ```ts
 type Trigger = {
   nombre: string;
-  en: ("creado" | "listo" | "umbral" | "medianoche")[];
+  en: ("creado" | "listo")[];
   cuando?(evt: EventoTrigger, ctx: CtxTrigger): boolean;
   ejecutar(evt: EventoTrigger, ctx: CtxTrigger): Promise<void>;
 };
@@ -162,13 +170,8 @@ type Trigger = {
 |---|---|
 | `creado` | se acaba de guardar un reporte |
 | `listo` | el reporte terminó de subir sus adjuntos |
-| `umbral` | los pendientes de `sistema`/`manual` llegan a `cfg.umbral` (5 por defecto) |
-| `medianoche` | la tarea `errores:medianoche` (`cfg.medianocheCron`) se dispara |
 
 - **Un trigger que falla nunca rompe el reporte**: se registra en el log y el reporte sigue su curso.
 - **Nada se lanza solo sin el consumidor**: si no hay `cfg.triggers`, el plugin sólo guarda y cuenta.
 - **El plugin no sabe de máquinas**: no hay rutas locales, ni repos, ni comandos; el trigger lo pone el consumidor.
-
-### Medianoche
-
-`GET errores/cola?todos=1` devuelve **todo** lo que sigue abierto (no sólo lo tomable): es lo que lee la pila nocturna del consumidor.
+- **No agrupan ni programan**: un trigger es un gancho de un evento concreto; el lote y el reloj son de los [disparadores](sis-disparadores.md).

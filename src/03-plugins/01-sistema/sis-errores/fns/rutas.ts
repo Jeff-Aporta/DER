@@ -3,7 +3,7 @@
  *
  * Aquí vive el cuerpo de `reportarError`, `adjuntarError`, `errorListo`, `seguimientoError`, `colaErrores`,
  * `vigilanteErrores`, `detalleError`, `llaveReportes`, `solicitarSolucion`, `asignarError`, `tomarError`,
- * `tomarLoteErrores`, `avanceError`, `soltarError`, `resolverError` y `abrirError`.
+ * `avanceError`, `soltarError`, `resolverError` y `abrirError`.
  *
  * El `server.ts` sólo los CABLEA: cada `path` apunta a una función de aquí (`this` = el plugin armado).
  * Los estados, los tipos y los números salen de `schemas.ts` (nada quemado).
@@ -29,7 +29,7 @@ import { cambioApertura, cambioAsignacion, cambioAvance, cambioResolucion, conLi
 import { registraReporte } from "./registro.ts";
 import { exigeFila } from "./tabla.ts";
 import type { AdjuntoResultado, DatosReporte, DetalleError, ErrorReporte, ErroresConfig, EnlacesErrores, LineaAvance, ReporteCreado, ResumenErrores, SeguimientoError } from "../schemas.ts";
-import { ASIGNADO_AGENTE, CABECERA_CONTENT_LENGTH, CABECERA_NOMBRE_ARCHIVO, CABECERA_TOKEN_REPORTE, COL_ASIGNADO_A, COL_ASIGNADO_TIPO, COL_ERROR, COL_ESTADO, COL_FASIGNADO, COL_FHMOD, COL_HTML, ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, HTTP_CONFLICTO, HTTP_NO_DISPONIBLE, HTTP_SIN_PERMISO, HTTP_TAMANO, KB, LIMITE_TOMA_LOTE, MARGEN_ADJUNTO_KB, MAX_FILAS_COLA, MS_MINUTO, PARAM_TODOS, PROPIETARIO_USUARIO, TIPO_MANUAL, TIPO_SISTEMA, ZAsignarInput, ZAvanceInput, ZReportarInput, ZTomarInput, ZTomarLoteInput } from "../schemas.ts";
+import { ASIGNADO_AGENTE, CABECERA_CONTENT_LENGTH, CABECERA_NOMBRE_ARCHIVO, CABECERA_TOKEN_REPORTE, COL_ASIGNADO_A, COL_ASIGNADO_TIPO, COL_ERROR, COL_ESTADO, COL_FASIGNADO, COL_FHMOD, COL_HTML, ESTADO_ABIERTO, ESTADO_ASIGNADO, ESTADO_RESUELTO, HTTP_CONFLICTO, HTTP_NO_DISPONIBLE, HTTP_SIN_PERMISO, HTTP_TAMANO, KB, MARGEN_ADJUNTO_KB, MAX_FILAS_COLA, MS_MINUTO, PROPIETARIO_USUARIO, TIPO_MANUAL, TIPO_SISTEMA, ZAsignarInput, ZAvanceInput, ZReportarInput, ZTomarInput } from "../schemas.ts";
 
 /** La configuración ya validada del plugin. */
 function cfgDe(p: ServerPlugin): ErroresConfig { return p.cfg as ErroresConfig; }
@@ -78,7 +78,6 @@ export async function rutaReportarError(this: ServerPlugin, i: ExtraRouteInput, 
     enVuelo: this.state["enVuelo"] as Map<string, Promise<ErrorReporte | null>>,
     cuentaRepeticion: (ierror) => this["cuentaRepeticion"](ierror),
     disparaTriggers: (evento, extra) => this["dispararTriggers"](evento, extra),
-    disparaUmbral: () => this["disparaUmbral"](),
     datos,
     sello,
   });
@@ -129,7 +128,6 @@ export async function rutaErrorListo(this: ServerPlugin, i: ExtraRouteInput, ctx
   const ierror = ierrorDe(i);
   const fila = await filaDe(this, i, ctx);
   await this["dispararTriggers"]("listo", { error: fila, app: fila.apporigin ?? undefined });
-  await this["disparaUmbral"]();
   return { ierror, estado: fila.estado, token: i.request.headers.get(CABECERA_TOKEN_REPORTE) ?? "" };
 }
 
@@ -140,13 +138,12 @@ export async function rutaSeguimientoError(this: ServerPlugin, i: ExtraRouteInpu
   return fila ? { estado: fila.estado, avance: bitacora(fila.avance) } : { estado: ESTADO_RESUELTO, avance: [] };
 }
 
-/** Lo tomable: lo que está `abierto` (con filtros: `estado`, `tipo`, `categoria`, `severidad`, `asignado_a`). Con `?todos=1`: todo lo que sigue abierto. */
+/** Lo tomable: lo que está `abierto` (con filtros: `estado`, `tipo`, `categoria`, `severidad`, `asignado_a`). */
 export async function rutaColaErrores(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte[]> {
-  const todos = i.query.get("todos") === PARAM_TODOS;
   const filtros = filtrosColaDe(i.query);
   const crud = ctrl(this, "errores");
   const columnas = Object.keys(crud.entity.meta.columns).filter((c) => c !== COL_HTML);
-  const where = todos ? { ...whereColaDe(filtros), estado: { ne: ESTADO_RESUELTO } } : whereColaDe({ ...filtros, estado: filtros.estado ?? ESTADO_ABIERTO });
+  const where = whereColaDe({ ...filtros, estado: filtros.estado ?? ESTADO_ABIERTO });
   const filas = await this["tabla"].query({ select: columnas, where, orderBy: "fhcre", pageSize: MAX_FILAS_COLA }, { ...ctx, include: {} });
   return filas;
 }
@@ -220,24 +217,6 @@ export async function rutaTomarError(this: ServerPlugin, i: ExtraRouteInput, ctx
   const linea: LineaAvance = { fh: new Date().toISOString(), agente, texto: `Tomado por ${agente}` };
   const actualizada = await this["tabla"].put({ ierror, avance: conLinea(fila, linea), ...selloCambio() }, ctx);
   return actualizada;
-}
-
-/** Toma ATÓMICA de un lote: de cada error sólo uno gana (UPDATE condicional por fila). */
-export async function rutaTomarLoteErrores(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte[]> {
-  const { agente, tipos, limite } = validado(ZTomarLoteInput, i.body);
-  const crud = ctrl(this, "errores");
-  const ahora = Date.now();
-  const where = { estado: ESTADO_ABIERTO, ...(tipos && tipos.length ? { tipo: { in: tipos } } : {}) };
-  const candidatos = await this["tabla"].query({ where, orderBy: "fhcre", pageSize: limite ?? LIMITE_TOMA_LOTE }, { ...ctx, include: {} });
-  const col = (f: string) => crud.col(null, f);
-  const fecha = (campo: string, ms: number) => crud.toDb(campo, new Date(ms));
-  const tomados: ErrorReporte[] = [];
-  for (const c of candidatos) {
-    const ierror = c.ierror;
-    const r = await sql`update ${sql.table(crud.table)} set ${col(COL_ESTADO)} = ${ESTADO_ASIGNADO}, ${col(COL_ASIGNADO_A)} = ${agente}, ${col(COL_ASIGNADO_TIPO)} = ${ASIGNADO_AGENTE}, ${col(COL_FASIGNADO)} = ${fecha(COL_FASIGNADO, ahora)}, ${col(COL_FHMOD)} = ${fecha(COL_FHMOD, ahora)} where ${col(COL_ERROR)} = ${ierror} and ${col(COL_ESTADO)} = ${ESTADO_ABIERTO}`.execute(crud.db.kysely);
-    if (Number(r.numAffectedRows ?? 0) > 0) tomados.push({ ...c, estado: ESTADO_ASIGNADO, asignado_a: agente, asignado_tipo: ASIGNADO_AGENTE, fasignado: new Date(ahora) });
-  }
-  return tomados;
 }
 
 /** Bitácora + latido: renueva la asignación. Sólo quien la tiene. */

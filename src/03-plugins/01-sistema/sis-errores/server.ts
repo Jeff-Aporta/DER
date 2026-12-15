@@ -20,7 +20,7 @@ import type { FalloMiddleware } from "@Jeff-Aporta/DER/src/00-common/schemas.ts"
 import type { ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { erroresPlugin } from "./client.ts";
 import { hookBorraError, hookBorraErrores, instalaErrores, operaFallo } from "./fns/servidor.ts";
-import { rutaAbrirError, rutaAsignarError, rutaAvanceError, rutaAdjuntarError, rutaColaErrores, rutaDetalleError, rutaErrorListo, rutaLlaveReportes, rutaReportarError, rutaResolverError, rutaSeguimientoError, rutaSolicitarSolucion, rutaSoltarError, rutaTomarError, rutaTomarLoteErrores, rutaVigilanteErrores } from "./fns/rutas.ts";
+import { rutaAbrirError, rutaAsignarError, rutaAvanceError, rutaAdjuntarError, rutaColaErrores, rutaDetalleError, rutaErrorListo, rutaLlaveReportes, rutaReportarError, rutaResolverError, rutaSeguimientoError, rutaSolicitarSolucion, rutaSoltarError, rutaTomarError, rutaVigilanteErrores } from "./fns/rutas.ts";
 import { RENOMBRES_ERRORES } from "./schemas.ts";
 import { COL_ESTADO, COL_FHCRE, MCP_ERRORES, ZErroresConfig } from "./schemas.ts";
 
@@ -55,7 +55,6 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
         solicitarSolucion: { handler: rutaSolicitarSolucion },
         asignarError: { handler: rutaAsignarError },
         tomarError: { handler: rutaTomarError },
-        tomarLoteErrores: { handler: rutaTomarLoteErrores },
         avanceError: { handler: rutaAvanceError },
         soltarError: { handler: rutaSoltarError },
         resolverError: { handler: rutaResolverError },

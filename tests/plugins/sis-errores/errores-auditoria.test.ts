@@ -164,8 +164,8 @@ Deno.test("tareas: cron de 5 campos en UTC y una declaración sirve para Cloudfl
   try {
     const t = (errores as unknown as { tareas(): { nombre: string; cron: string }[] }).tareas();
     assertEquals([t[0]?.nombre, t[0]?.cron], ["errores:purgar-resueltos", "0 0 * * *"], "por defecto a medianoche");
-    assertEquals([t[1]?.nombre, t[1]?.cron], ["errores:medianoche", "0 5 * * *"], "además, el evento de medianoche (UTC)");
-    assertEquals(declararTareas("manual", t as never).crons, ["0 0 * * *", "0 5 * * *"]);
+    assertEquals(t.length, 1, "la atención de los reportes la llevan los disparadores (una sola ventana): aquí no hay más tareas");
+    assertEquals(declararTareas("manual", t as never).crons, ["0 0 * * *"]);
   } finally {
     await cerrar();
   }

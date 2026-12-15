@@ -59,7 +59,7 @@ async function montar(opciones: { sinAdaptador?: boolean; ventanaMin?: number } 
   const tablaErrores = errores.controllers["errores"]!;
   /** Borra los errores atendidos: el gancho «alResolver» del consumidor. */
   async function borrarErrores(registros: unknown[]): Promise<void> {
-    const ids = (registros as { ierror: number }[]).map((r) => ({ ierror: Number(r.ierror) }));
+    const ids = (registros as { ierror: string }[]).map((r) => ({ ierror: r.ierror }));
     if (ids.length) await tablaErrores.deleteList(ids);
   }
   /** Ejecuta los disparadores (el verbo del plugin: lo que programa el host). */
@@ -76,12 +76,19 @@ async function montar(opciones: { sinAdaptador?: boolean; ventanaMin?: number } 
     registry.secure(null);
     await db.destroy();
   };
-  return { router, cliente, disparadores, db, llamadas, ejecutar, cursores, cerrar };
+  return { router, cliente, disparadores, db, llamadas, ejecutar, cursores, tablaErrores, cerrar };
 }
 
 /** Reporta un error (el flujo real del plugin de errores). */
-async function reportar(cliente: ClientPlugin, titulo: string): Promise<number> {
-  const r = (await cliente["reportarError"]({ titulo, descripcion: "no guarda", codigo: CODIGO })) as { ierror: number };
+async function reportar(cliente: ClientPlugin, titulo: string): Promise<string> {
+  const r = (await cliente["reportarError"]({ titulo, descripcion: "no guarda", codigo: CODIGO })) as { ierror: string };
+  return r.ierror;
+}
+
+/** Reporta un error con la llave pública del día (así reporta el sistema de salud de ISWC). */
+async function reportarConLlave(cliente: ClientPlugin, titulo: string): Promise<string> {
+  const llave = await cliente["llaveReportes"]();
+  const r = (await cliente["reportarError"]({ titulo, descripcion: "no guarda", llave: llave.llave })) as { ierror: string };
   return r.ierror;
 }
 
@@ -106,6 +113,13 @@ Deno.test("disparadores: sólo cuentan los registros que van después del cursor
   const cursor = { nombre: "x", entidad: "errores", ultimo_id: "1", ultima_fecha: null, ultima_entrega: null, entregas: 1, fhcre: "" };
   assertEquals(nuevosDesde(registros, cursor, "ierror"), [{ ierror: 2 }, { ierror: 3 }]);
   assertEquals(nuevosDesde(registros, null, "ierror"), registros);
+});
+
+Deno.test("disparadores: con una pk en base 36 los ids se comparan por su número (el texto no ordena)", () => {
+  const registros = [{ ierror: "9" }, { ierror: "a" }, { ierror: "10" }];
+  const cursor = { nombre: "x", entidad: "errores", ultimo_id: "9", ultima_fecha: null, ultima_entrega: null, entregas: 1, fhcre: "" };
+  assertEquals(nuevosDesde(registros, cursor, "ierror", { b36: true }), [{ ierror: "a" }, { ierror: "10" }]);
+  assertEquals(nuevosDesde(registros, null, "ierror", { b36: true }), registros);
 });
 
 Deno.test("disparadores: sin registros nuevos no se entrega nada", async () => {
@@ -135,7 +149,7 @@ Deno.test("disparadores: la tanda entrega lo nuevo; dentro de la ventana no hay 
     assertEquals(llamadas[0]?.instrucciones, "Atiende los errores de la tanda");
     assertEquals(llamadas[0]?.modelo, "modelo-del-consumidor");
     assertEquals(llamadas[0]?.comando, "comando-del-consumidor");
-    const contexto = llamadas[0]?.contexto as { registros: { ierror: number }[] };
+    const contexto = llamadas[0]?.contexto as { registros: { ierror: string }[] };
     assertEquals(contexto.registros.map((r) => r.ierror), [idError]);
     // al resolver, el consumidor borra el error atendido
     const errores = (await cursores())[0];
@@ -177,6 +191,28 @@ Deno.test("disparadores: la tool «lanzar-agente» sin adaptador falla con un me
     const r = await ejecutar();
     assertEquals(r[0]?.estado, "error");
     assert((r[0]?.detalle ?? "").includes("adaptador"), `mensaje poco claro: ${r[0]?.detalle}`);
+  } finally {
+    await cerrar();
+  }
+});
+
+Deno.test("disparadores: la atención de reportes de punta a punta (el reporte entra, la tanda lo lleva al agente y al resolver se borra)", async () => {
+  const { cliente, ejecutar, llamadas, cursores, tablaErrores, cerrar } = await montar();
+  try {
+    await ejecutar();
+    const ids: string[] = [];
+    ids.push(await reportarConLlave(cliente, "Inconsistencia confirmada"));
+    for (let i = 0; i < 11; i++) ids.push(await reportar(cliente, `Fallo ${i}`));
+    const r = await ejecutar();
+    assertEquals(r[0]?.estado, "entregado");
+    assertEquals(r[0]?.nuevos, 12);
+    assertEquals(ids.length, 12, "el primer reporte entra por la llave del día, como el sistema de salud de ISWC");
+    const contexto = llamadas[0]?.contexto as { registros: { ierror: string }[] };
+    assertEquals(contexto.registros.map((x) => x.ierror), ids, "la tanda lleva todos los reportes nuevos, en orden (los ids en base 36 se ordenan por su número)");
+    assertEquals((await cursores())[0]?.ultimo_id, ids[ids.length - 1], "el cursor queda en el último id entregado");
+    assertEquals(llamadas.length, 1, "una sola entrega: el lote lo agrupa la ventana, no el consumidor");
+    const quedan = await tablaErrores.query({});
+    assertEquals(quedan.length, 0, "al resolver, el consumidor borra los errores atendidos");
   } finally {
     await cerrar();
   }

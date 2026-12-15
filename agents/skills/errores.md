@@ -76,11 +76,30 @@ Sin adjuntos no hace falta `errorListo`. Un `429` trae `Retry-After`. Antes de m
 
 ## Triggers (ganchos del consumidor)
 
-El plugin trae un sistema de triggers: `cfg.triggers` recibe `Trigger[]` (`nombre`, `en: ("creado"|"listo"|"umbral"|"medianoche")`, `cuando?`, `ejecutar`). Un trigger que falla nunca rompe el reporte. **El plugin no sabe de máquinas**: no hay rutas locales, ni repos, ni comandos; el trigger lo pone el consumidor y decide qué hace (avisar a un chat, abrir un tiquete, lanzar su agente).
+El plugin trae un sistema de triggers: `cfg.triggers` recibe `Trigger[]` (`nombre`, `en: ("creado"|"listo")`, `cuando?`, `ejecutar`). Un trigger que falla nunca rompe el reporte. **El plugin no sabe de máquinas**: no hay rutas locales, ni repos, ni comandos; el trigger lo pone el consumidor y decide qué hace (avisar a un chat, abrir un tiquete, lanzar su agente).
 
 ```ts
-const errores = createServer(erroresServer, { db, cfg: { secret: "env:JWT_SECRET", app: "crm", triggers: [{ nombre: "avisar", en: ["umbral"], ejecutar: async () => { await miWebhook(); } }] }, services: { archivos, penalizaciones: multas } });
+const errores = createServer(erroresServer, { db, cfg: { secret: "env:JWT_SECRET", app: "crm", triggers: [{ nombre: "avisar", en: ["listo"], ejecutar: async () => { await miWebhook(); } }] }, services: { archivos, penalizaciones: multas } });
 ```
+
+Son ganchos de un evento concreto: **no agrupan ni programan nada**.
+
+## La atención de los reportes (el admin de la API)
+
+El plugin de errores **no** agrupa ni programa: la atención la lleva el plugin [`disparadores`](disparadores.md), que
+mira la entidad de errores, agrupa lo nuevo en **tandas** (ventana de 15 min) y lo entrega al agente. Así hay una sola
+implementación del lote y del reloj en todo el ecosistema; los chequeos preventivos (el sistema de salud de ISWC) entran
+por la misma puerta: reportan la inconsistencia confirmada con `POST errores/reportar` y la atiende el mismo disparador.
+
+```ts
+const disparadores = createServer(disparadoresServer, {
+  db,
+  cfg: { disparadores: [{ nombre: "errores-al-agente", entidad: "errores", filtro: { estado: "abierto" }, ventanaMin: 15, accion: { tipo: "lanzar-agente", instrucciones: "Atiende los errores de la tanda" }, alResolver: async (lote) => { await borrarAtendidos(lote.registros); } }] },
+  services: { agente: miAdaptador },
+});
+```
+
+Quien atiende **toma los errores uno a uno** (`tomarError`, atómico): no hay un «tomar un lote» ni una pila de medianoche.
 
 El `tipo` del error dice de dónde viene (`sistema` lo capturó el middleware, `cliente` la UI/UX, `manual` una persona, `test` una prueba) y la `huella` deduplica el mismo fallo (las repeticiones se cuentan).
 

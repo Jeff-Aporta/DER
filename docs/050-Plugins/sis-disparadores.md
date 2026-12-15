@@ -126,6 +126,27 @@ const disparadores = createServer(disparadoresServer, {
 
 El plugin `errores` no depende de este: lo mira como cualquier otra entidad.
 
+## La atención de reportes del admin de la API (la receta)
+
+Ésta es **la** forma de atender los reportes de una API: no hay umbrales, ni lotes propios, ni pila de medianoche, ni
+temporizadores del consumidor. La ventana y el cursor son de aquí, y el chequeo preventivo (el sistema de salud de ISWC)
+entra por la misma puerta (`POST errores/reportar`).
+
+| Pieza | Quién la pone | Para qué |
+|---|---|---|
+| La entidad y el filtro | la app | qué se mira (los `errores` `abiertos`) |
+| La ventana (`ventanaMin`) | la app | cada cuánto se agrupa (15 min por defecto) |
+| El cursor | el plugin | qué es «lo nuevo» (sólo lo que llega después) |
+| La acción `lanzar-agente` | la app | las instrucciones, el modelo, el comando y el tiempo máximo |
+| El adaptador (`services.agente`) | la app | quién lanza el agente (DER no lanza nada) |
+| El gancho `alResolver` | la app | qué se hace al terminar (borrar lo atendido) |
+
+**Los ids en base 36** (la pk de los errores) se comparan por su **número**, no por su texto: el texto base 36 no ordena
+(«10» va después de «9»). Quien consume la tanda usa el id tal cual (texto).
+
+**Quien atiende toma los errores uno a uno** (`POST error/{id}/tomar`, atómico): el lote lo agrupa la ventana, no el
+consumidor.
+
 
 ## Ver también
 

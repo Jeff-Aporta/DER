@@ -40,10 +40,32 @@ export function ventanaCumplida(desde: string | null, ventanaMin: number, ahora:
   return ahora.getTime() - ms >= ventanaMin * MS_MINUTO_TANDA;
 }
 
-/** Los registros nuevos: los que van después del cursor (por id; los numéricos, por número). */
-export function nuevosDesde<T extends Record<string, unknown>>(registros: T[], cursor: CursorDisparador | null, columnaId: string): T[] {
+/** El número de un id: decimal si el id es un número, en base 36 si la pk es `b36` (el texto no ordena: «10» va después de «9»). */
+function numeroDeId(v: unknown, b36: boolean): number | null {
+  const s = String(v ?? "").trim();
+  if (!s) return null;
+  if (b36) return /^[0-9a-z]+$/i.test(s) ? parseInt(s, 36) : null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Los registros nuevos: los que van después del cursor (por id; los numéricos, por número).
+ * Con una pk `b36` la comparación es por el NÚMERO del id (el texto base 36 no ordena: «10» va después de «9»).
+ */
+export function nuevosDesde<T extends Record<string, unknown>>(registros: T[], cursor: CursorDisparador | null, columnaId: string, opciones: { b36?: boolean } = {}): T[] {
   const ultimo = cursor?.ultimo_id;
   if (!ultimo) return registros;
+  const b36 = opciones.b36 === true;
+  if (b36) {
+    const n = numeroDeId(ultimo, true);
+    if (n === null) return registros.filter((r) => String(r[columnaId]) > ultimo);
+    return registros.filter((r) => {
+      const m = numeroDeId(r[columnaId], true);
+      if (m === null) return false;
+      return m > n;
+    });
+  }
   const numero = Number(ultimo);
   const esNumero = Number.isFinite(numero);
   return registros.filter((r) => {

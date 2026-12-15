@@ -28,7 +28,7 @@ export async function nuevosDe(c: ServerController<any>, filtro: FiltroDisparado
   if (ultimo) where[col] = { gt: valorDe(c, col, ultimo) };
   const filas = await c.query({ where, orderBy: { field: col, dir: "asc" }, pageSize: limite });
   const planas = filas.map((f) => f.toJSON() as Record<string, unknown>);
-  return nuevosDesde(planas, cursor, col);
+  return nuevosDesde(planas, cursor, col, { b36: c.b36Field() === col });
 }
 
 /** El último id que hay en la entidad (el punto de partida cuando se arma un disparador). */
