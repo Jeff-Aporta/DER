@@ -15,6 +15,8 @@
  * (`tests/arch/estilo.test.ts`, vía `Deno.lint.runPlugin`).
  */
 
+import type { FuncionConCuerpo } from "./schemas.ts";
+
 /** Ancho máximo de línea del repo (el mismo que `fmt.lineWidth` de `deno.json`). */
 export const ANCHO_MAXIMO = 110;
 
@@ -26,12 +28,6 @@ export const REGLA_IMPORTS = "import-type-propio";
 
 /** Regla 2: una función de una sola sentencia va en una línea. */
 export const REGLA_FUNCIONES = "funcion-una-sentencia";
-
-/** Nodo con cuerpo de bloque: declaración, expresión y flecha. */
-type FuncionConCuerpo =
-  | Deno.lint.FunctionDeclaration
-  | Deno.lint.FunctionExpression
-  | Deno.lint.ArrowFunctionExpression;
 
 /** ¿Es un especificador de tipo (`import { type X }`)? */
 function esTipo(spec: Deno.lint.ImportDeclaration["specifiers"][number]): boolean {

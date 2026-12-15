@@ -23,6 +23,7 @@
 import { readFileSync } from "node:fs";
 import { aplicarRenombres } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
 import type { RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { Argumentos } from "./schemas.ts";
 import { RENOMBRES_IDENTITY } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 import { RENOMBRES_PERMISOS } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
 import { RENOMBRES_APPS } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
@@ -40,9 +41,6 @@ import { RENOMBRES_ARCHIVOS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat
 import { RENOMBRES_EMBEDDINGS } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
 import { pgDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pg.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-
-/** Los argumentos de la línea de comandos: `--sqlite=`, `--pg=`, `--mapa=` y `--simular`. */
-type Argumentos = { sqlite?: string; pg?: string; mapa?: string; simular: boolean };
 
 function argumentos(argv: string[]): Argumentos {
   const valor = (prefijo: string): string | undefined => {

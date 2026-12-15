@@ -24,6 +24,7 @@ import { erDiagramPayload } from "@Jeff-Aporta/DER/src/01-objects/diagram.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import type { DiagramGroup } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { CARPETA_ER, PLUGINS, defDe } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
+import type { FuenteEr } from "./schemas.ts";
 
 /** La raíz del repo (el script vive en `tools/`). */
 const RAIZ = new URL("../", import.meta.url);
@@ -40,17 +41,6 @@ export const SCRIPT_ER = "js/components/iswd/vistas/iswd-er-diagram.min.mjs";
 
 /** El estilo del diagrama: `paradigm` (el canónico). Con un kit viejo, el alias `insoft` es el mismo. */
 export const ESTILO_ER = "paradigm";
-
-/** Una fuente de diagrama (el contrato `EditableLote` del kit). */
-export interface FuenteEr {
-  slug: string;
-  module: string;
-  tag: string;
-  script: string;
-  attrs: Record<string, string>;
-  importMap?: Record<string, string>;
-  payload: unknown;
-}
 
 /**
  * El SHA del kit (is-webcomponents) del que importan los componentes de diagramas: con un checkout local

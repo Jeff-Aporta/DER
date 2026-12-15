@@ -52,10 +52,16 @@ export function permisosEfectivos(roles: readonly CeldasRol[], catalogo: readonl
     let permitido = false;
     for (const { celdas } of roles) {
       if (celdas.has(clave)) {
-        if (celdas.get(clave) === true) { permitido = true; break; }
+        if (celdas.get(clave) === true) {
+          permitido = true;
+          break;
+        }
         continue;
       }
-      if (celdas.get(COMODIN) === true) { permitido = true; break; }
+      if (celdas.get(COMODIN) === true) {
+        permitido = true;
+        break;
+      }
     }
     salida[clave] = permitido;
   }

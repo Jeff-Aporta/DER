@@ -23,6 +23,7 @@ import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns
 import { pluginEntity } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import type { IrregularPath, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { EntidadPlugin } from "./schemas.ts";
 
 /** La subcarpeta numerada de cada dominio en `src/03-plugins/` (por el prefijo de la carpeta del plugin). */
 export const CATEGORIAS_PLUGINS: Readonly<Record<string, string>> = {
@@ -232,16 +233,6 @@ function defDelModulo(mod: Record<string, unknown>, nombre: string): PluginDef {
 
 /** La ruta de una ruta irregular (con sus `{param}`). */
 function rutaDe(p: IrregularPath): string { return "/" + p.path.split("/").filter(Boolean).join("/"); }
-
-/** Una entidad de plugin con lo que la hoja y el diagrama necesitan. */
-export interface EntidadPlugin {
-  nombre: string;
-  tabla: string;
-  singular: string;
-  plural: string;
-  columnas: { nombre: string; tipo: string }[];
-  crud: boolean;
-}
 
 /**
  * El `PluginDef` y las entidades de un plugin (leídos de su módulo; `null` si no es un plugin JSON).

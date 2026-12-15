@@ -34,31 +34,13 @@ const TIPOS_COLUMNA = [
 type TipoColumna = (typeof TIPOS_COLUMNA)[number];
 
 /** Definición de una columna (lo que la UI lee del schema). */
-export type ColumnaDef = {
-  type?: TipoColumna;
-  pk?: boolean;
-  nullable?: boolean;
-  default?: unknown;
-  autoincrement?: boolean;
-  sequence?: { name: string; pattern?: string };
-  virtual?: boolean;
-  enum?: string[];
-  length?: number;
-  unique?: boolean;
-  listar?: boolean;
-  precision?: number;
-  scale?: number;
-};
+export type ColumnaDef = { type?: TipoColumna; pk?: boolean; nullable?: boolean; default?: unknown; autoincrement?: boolean; sequence?: { name: string; pattern?: string }; virtual?: boolean; enum?: string[]; length?: number; unique?: boolean; listar?: boolean; precision?: number; scale?: number; };
 
 /** Definición de una relación (`one` = pertenece a; `many` = tiene). */
 type RelacionDef = { kind: "one" | "many"; target: string; on: Record<string, string> };
 
 /** Schema de una entidad: sus columnas y sus relaciones. */
-export type Schema = {
-  columns: Record<string, ColumnaDef>;
-  relations?: Record<string, RelacionDef>;
-  primaryKey?: string[];
-};
+export type Schema = { columns: Record<string, ColumnaDef>; relations?: Record<string, RelacionDef>; primaryKey?: string[]; };
 
 /** Metadatos de la entidad: las columnas y sus llaves primarias. */
 type MetaEntidad = { columns: Record<string, ColumnaDef>; pks: string[] };
@@ -70,27 +52,13 @@ type PojoEntidad = { schema: Schema; meta: MetaEntidad };
 export type DefEntidad = { exposed?: boolean; administrable?: boolean };
 
 /** Entidad registrada: lo que la UI necesita de ella. */
-export type Entidad = {
-  name: string;
-  pluralPath: string[];
-  def: DefEntidad;
-  meta: MetaEntidad;
-  pojo: PojoEntidad;
-};
+export type Entidad = { name: string; pluralPath: string[]; def: DefEntidad; meta: MetaEntidad; pojo: PojoEntidad; };
 
 /** Registro de entidades del núcleo (el que trae el módulo servido). */
-export type Registro = {
-  has(plural: string): boolean;
-  entity(plural: string): Entidad | undefined;
-  byName(name: string): Entidad | undefined;
-  entities(): { key: string; entity: Entidad }[];
-};
+export type Registro = { has(plural: string): boolean; entity(plural: string): Entidad | undefined; byName(name: string): Entidad | undefined; entities(): { key: string; entity: Entidad }[]; };
 
 /** Utilidades `Obj` del núcleo (upsert profundo y consultas por valor). */
-export type ObjUtil = {
-  insert<T>(destino: T, cambios: Record<string, unknown>): T;
-  getValue(datos: unknown, consulta: Record<string, unknown>): unknown;
-};
+export type ObjUtil = { insert<T>(destino: T, cambios: Record<string, unknown>): T; getValue(datos: unknown, consulta: Record<string, unknown>): unknown; };
 
 /** Núcleo de DER servido por el API: el registro, `Obj` y el patrón de fecha ISO. */
 export type Nucleo = { registry: Registro; Obj: ObjUtil; ISO_DATETIME: RegExp };
@@ -99,33 +67,13 @@ export type Nucleo = { registry: Registro; Obj: ObjUtil; ISO_DATETIME: RegExp };
 type Fila = { toJSON(): Record<string, unknown> };
 
 /** Controller de una entidad: sus operaciones REST. */
-export type Controlador = {
-  entity: Entidad;
-  get(fila: Record<string, unknown>, opciones?: Record<string, unknown>): Promise<Fila | null>;
-  post(fila: Record<string, unknown>): Promise<Fila>;
-  put(fila: Record<string, unknown>): Promise<Fila | null>;
-  delete(fila: Record<string, unknown>): Promise<Fila | null>;
-  list(): Promise<Fila[]>;
-  query(consulta?: Record<string, unknown>): Promise<Fila[]>;
-};
+export type Controlador = { entity: Entidad; get(fila: Record<string, unknown>, opciones?: Record<string, unknown>): Promise<Fila | null>; post(fila: Record<string, unknown>): Promise<Fila>; put(fila: Record<string, unknown>): Promise<Fila | null>; delete(fila: Record<string, unknown>): Promise<Fila | null>; list(): Promise<Fila[]>; query(consulta?: Record<string, unknown>): Promise<Fila[]>; };
 
 /** Configuración de un cliente (la que acepta `crear`). */
-export type ConfigCliente = {
-  baseUrl: string;
-  headers?: HeadersInit | (() => HeadersInit | Promise<HeadersInit>);
-  token?: string | null;
-  onToken?: (token: string | null) => void;
-  onFail?: (fallo: { status: number; mensaje: string }) => void;
-};
+export type ConfigCliente = { baseUrl: string; headers?: HeadersInit | (() => HeadersInit | Promise<HeadersInit>); token?: string | null; onToken?: (token: string | null) => void; onFail?: (fallo: { status: number; mensaje: string }) => void; };
 
 /** Cliente de un módulo de controllers. */
-export type Cliente = {
-  readonly name: string;
-  readonly controllers: Record<string, Controlador>;
-  readonly token: string | null;
-  setToken(token: string | null): void;
-  call<R = unknown>(path: string, body?: unknown, keys?: Record<string, string>): Promise<R>;
-};
+export type Cliente = { readonly name: string; readonly controllers: Record<string, Controlador>; readonly token: string | null; setToken(token: string | null): void; call<R = unknown>(path: string, body?: unknown, keys?: Record<string, string>): Promise<R>; };
 
 /** Cliente del módulo de permisos: además trae el perfil del usuario activo. */
 export type ClientePermisos = Cliente & { misPermisos(): Promise<unknown> };
@@ -137,14 +85,7 @@ export type Modulo = { crear(config: ConfigCliente): Cliente };
 export type ModuloPermisos = { crear(config: ConfigCliente): ClientePermisos };
 
 /** Consulta de una grilla: sólo lo que la UI arma. */
-export type QuerySpec = {
-  select?: string[];
-  where?: Record<string, unknown>;
-  orderBy?: string | { field: string; dir?: "asc" | "desc" };
-  page?: number;
-  pageSize?: number;
-  include?: Record<string, boolean>;
-};
+export type QuerySpec = { select?: string[]; where?: Record<string, unknown>; orderBy?: string | { field: string; dir?: "asc" | "desc" }; page?: number; pageSize?: number; include?: Record<string, boolean>; };
 
 /**
  * UI — Zod y tipos (uno por línea) de TODO el JSON de UI del lab: `ui/app.json`, `ui/entidades/*.json`,
@@ -201,26 +142,7 @@ export type Opcion = { value: string; label: string };
 /** Cómo se pinta y de dónde elige una relación (modal con el grid de la otra entidad). */
 type RelacionUi = { entidad: string; kind: "one" | "many"; local: string; remoto: string };
 /** Un campo del formulario ya resuelto (schema DER + JSON de UI). `extra` = no es columna del schema: viaja igual en el cuerpo. */
-export type CampoUi = {
-  nombre: string;
-  label: string;
-  control: Control;
-  requerido: boolean;
-  soloLectura: boolean;
-  oculto: boolean;
-  opciones?: Opcion[];
-  relacion?: RelacionUi;
-  valor?: unknown;
-  hint?: string;
-  paso?: number;
-  min?: number;
-  max?: number;
-  placeholder?: string;
-  ancho?: "medio" | "completo";
-  schema?: Schema;
-  extra?: boolean;
-  orden?: number;
-};
+export type CampoUi = { nombre: string; label: string; control: Control; requerido: boolean; soloLectura: boolean; oculto: boolean; opciones?: Opcion[]; relacion?: RelacionUi; valor?: unknown; hint?: string; paso?: number; min?: number; max?: number; placeholder?: string; ancho?: "medio" | "completo"; schema?: Schema; extra?: boolean; orden?: number; };
 /** Formulario derivado: campos por nombre y el orden de pintado. */
 export type FormModel = { campos: Record<string, CampoUi>; orden: string[] };
 /** Lo que el JSON de UI puede cambiar de un campo (se aplica con `Obj.insert` sobre el derivado). */
@@ -374,14 +296,7 @@ export const ZPerfilServido = z.object({
   permitidas: z.array(z.string()).default([]),
 });
 /** Perfil del usuario activo, ya normalizado para la UI. */
-export type Perfil = {
-  usuario: string | null;
-  irol: string | null;
-  etiqueta: string | null;
-  roles: Rol[];
-  permisos: Record<string, boolean>;
-  permitidas: string[];
-};
+export type Perfil = { usuario: string | null; irol: string | null; etiqueta: string | null; roles: Rol[]; permisos: Record<string, boolean>; permitidas: string[]; };
 /** Usuario del selector (`GET lab/usuarios`). */
 export const ZUsuarioLab = z.object({
   iusuario: z.string(),
@@ -401,93 +316,23 @@ export type CheckedEl = HTMLElement & { checked: boolean };
 export type DialogEl = HTMLElement & { open: boolean; show(): void; hide(): void };
 export type SelectEl = HTMLElement & { value: string; values: string[] };
 export type NavEl = HTMLElement & { rows: NavRow[]; getValue(rowId?: string): string };
-type GridApi = {
-  getSelectedRows(): Record<string, unknown>[];
-  clearSelection(): void;
-  selectAll(): void;
-  setRows(rows: Record<string, unknown>[]): void;
-  setColumns(defs: ColumnaUi[]): void;
-};
-export type GridEl = HTMLElement & {
-  readonly rows: Record<string, unknown>[];
-  readonly columns: ColumnaUi[];
-  api: GridApi;
-};
+type GridApi = { getSelectedRows(): Record<string, unknown>[]; clearSelection(): void; selectAll(): void; setRows(rows: Record<string, unknown>[]): void; setColumns(defs: ColumnaUi[]): void; };
+export type GridEl = HTMLElement & { readonly rows: Record<string, unknown>[]; readonly columns: ColumnaUi[]; api: GridApi; };
 type NavTab = { id: string; label: string; icon?: string };
 export type NavRow = { id: string; value?: string; parent?: string; tabs: NavTab[] };
 /** Vista activa: sección + pestaña (entidad, flujo o reporte). */
 export type Vista = { seccion: string; tab: string };
 export type AppProps = { vista: Vista | null; listo: boolean; error: string | null };
-export type SessionProps = {
-  usuarios: { iusuario: string; nombre: string | null; bactivo: boolean; roles: string[] }[];
-  usuario: string | null;
-  irol: string | null;
-  etiqueta: string | null;
-  roles: Rol[];
-  permisos: Record<string, boolean>;
-  cargando: boolean;
-};
-export type EntityViewProps = {
-  entidad: string;
-  seleccion: Record<string, unknown> | null;
-  modo: "lista" | "crear" | "editar";
-  version: number;
-};
-export type EntityGridProps = {
-  entidad: string;
-  seleccion: "none" | "single" | "multiple";
-  pageSize: number;
-  page: number;
-  where: QuerySpec["where"] | undefined;
-  version: number;
-  alto: string;
-  seleccionados: unknown[];
-};
+export type SessionProps = { usuarios: { iusuario: string; nombre: string | null; bactivo: boolean; roles: string[] }[]; usuario: string | null; irol: string | null; etiqueta: string | null; roles: Rol[]; permisos: Record<string, boolean>; cargando: boolean; };
+export type EntityViewProps = { entidad: string; seleccion: Record<string, unknown> | null; modo: "lista" | "crear" | "editar"; version: number; };
+export type EntityGridProps = { entidad: string; seleccion: "none" | "single" | "multiple"; pageSize: number; page: number; where: QuerySpec["where"] | undefined; version: number; alto: string; seleccionados: unknown[]; };
 export type PagerProps = { page: number; pageSize: number; cantidad: number; opciones: number[] };
-export type FormProps = {
-  modelo: FormModel | null;
-  valor: Record<string, unknown>;
-  modo: "crear" | "editar";
-  validar: ((valor: Record<string, unknown>) => string | null) | null;
-  enviando: boolean;
-  error: string | null;
-  errores: Record<string, string>;
-  textoEnviar: string;
-  textoCancelar: string | null;
-  compacto: boolean;
-};
+export type FormProps = { modelo: FormModel | null; valor: Record<string, unknown>; modo: "crear" | "editar"; validar: ((valor: Record<string, unknown>) => string | null) | null; enviando: boolean; error: string | null; errores: Record<string, string>; textoEnviar: string; textoCancelar: string | null; compacto: boolean; };
 export type FormListaProps = { campo: CampoUi | null; filas: Record<string, unknown>[] };
-export type RelationFieldProps = {
-  campo: CampoUi | null;
-  valor: unknown;
-  etiquetas: string[];
-  disabled: boolean;
-  error: string | null;
-};
-export type RelationPickerProps = {
-  entidad: string;
-  kind: "one" | "many";
-  abierto: boolean;
-  valor: unknown[];
-  titulo: string;
-};
-export type FlowProps = {
-  id: string;
-  flujo: FlujoUi | null;
-  resultado: unknown;
-  error: string | null;
-  permitido: boolean;
-  version: number;
-};
-export type ReportProps = {
-  id: string;
-  reporte: ReporteUi | null;
-  datos: unknown;
-  filas: Record<string, unknown>[];
-  error: string | null;
-  cargando: boolean;
-  permitido: boolean;
-};
+export type RelationFieldProps = { campo: CampoUi | null; valor: unknown; etiquetas: string[]; disabled: boolean; error: string | null; };
+export type RelationPickerProps = { entidad: string; kind: "one" | "many"; abierto: boolean; valor: unknown[]; titulo: string; };
+export type FlowProps = { id: string; flujo: FlujoUi | null; resultado: unknown; error: string | null; permitido: boolean; version: number; };
+export type ReportProps = { id: string; reporte: ReporteUi | null; datos: unknown; filas: Record<string, unknown>[]; error: string | null; cargando: boolean; permitido: boolean; };
 export type StatsProps = { stats: StatUi[]; datos: unknown };
 
 /**
@@ -541,7 +386,4 @@ export type Manifiesto = z.infer<typeof ZManifiesto>;
 export type Cargadores = { nucleo: Nucleo; dominio: Cliente; identity: Cliente; permisos: ClientePermisos };
 
 /** Opciones del cargador de controllers. */
-export type OpcionesCarga = {
-  headers?: HeadersInit | (() => HeadersInit | Promise<HeadersInit>);
-  modulos?: string[];
-};
+export type OpcionesCarga = { headers?: HeadersInit | (() => HeadersInit | Promise<HeadersInit>); modulos?: string[]; };

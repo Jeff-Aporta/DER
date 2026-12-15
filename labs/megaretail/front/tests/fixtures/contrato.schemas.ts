@@ -9,15 +9,7 @@ import type { Manifiesto, Entidad, Nucleo, ObjUtil, Registro, Schema } from "../
 type PathEntidad = { method: string; path: string };
 
 /** La definición de una entidad tal como la publica el módulo. */
-type Definicion = {
-  name?: string;
-  singular?: string;
-  plural?: string;
-  exposed?: boolean;
-  administrable?: boolean;
-  schema?: Schema;
-  paths?: Record<string, PathEntidad>;
-};
+type Definicion = { name?: string; singular?: string; plural?: string; exposed?: boolean; administrable?: boolean; schema?: Schema; paths?: Record<string, PathEntidad>; };
 
 /** Una entidad del contrato, con sus paths. */
 type EntidadContrato = Entidad & { paths: Record<string, PathEntidad> };
@@ -26,10 +18,7 @@ type EntidadContrato = Entidad & { paths: Record<string, PathEntidad> };
 type RutaExtra = { metodo: string; path: string; publica: boolean };
 
 /** El manifiesto del contrato con sus entidades y rutas extra. */
-type Contrato = Manifiesto & {
-  entidades: { nombre: string; singular: string; plural: string }[];
-  rutasExtra: RutaExtra[];
-};
+type Contrato = Manifiesto & { entidades: { nombre: string; singular: string; plural: string }[]; rutasExtra: RutaExtra[]; };
 
 /** El artefacto que versiona el API. */
 type Artefacto = { manifiesto: Contrato; archivos: Record<string, string> };

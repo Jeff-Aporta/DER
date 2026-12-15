@@ -68,7 +68,12 @@ function revisarHermeticidad(raiz, ignorar = []) {
   const interna = (rel) => {
     const cola = rel.replace(/^(?:\.\.\/)+/, '').split(/[?#$<*{]/)[0].replace(/\/+$/, '').replace(/\/[^/]*\.\.\.$|\.\.\.$/, '');
     if (cola === '' || cola === '.' || sufijos.has(cola)) return true;
-    try { statSync(join(raiz, cola)); return true; } catch { /* no está en disco */ }
+    try {
+      statSync(join(raiz, cola));
+      return true;
+    } catch {
+      // no está en disco
+    }
     // el fuente puede versionarse con otra extensión que la servida (.ts → .js, .scss → .css)
     const base = cola.replace(/\.(?:min\.)?(js|mjs|css)$/, '');
     return base !== cola && ['.ts', '.mts', '.js', '.mjs', '.min.js', '.scss', '.css', '.min.css'].some((x) => sufijos.has(base + x));
@@ -76,13 +81,18 @@ function revisarHermeticidad(raiz, ignorar = []) {
   const ignorado = (ruta) => ignorar.some((p) => (p instanceof RegExp ? p.test(ruta) : ruta === p || ruta.startsWith(p.endsWith('/') ? p : p + '/')));
   for (const { modo, ruta } of archivos) {
     if (ignorado(ruta)) continue;
-    if (modo === '120000') { violaciones.push(ruta + ': symlink'); continue; }
+    if (modo === '120000') {
+      violaciones.push(ruta + ': symlink');
+      continue;
+    }
     if (modo === '160000') continue; // submódulo: otro proyecto, se valida en su propio repo
     let buf;
     try {
       if (statSync(join(raiz, ruta)).size > 8 * 1024 * 1024) continue;
       buf = readFileSync(join(raiz, ruta));
-    } catch { continue; }
+    } catch {
+      continue;
+    }
     if (buf.subarray(0, 8000).includes(0)) continue; // binario
     const texto = buf.toString('utf8');
     const dir = posix.dirname(ruta);

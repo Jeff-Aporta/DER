@@ -12,22 +12,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  */
 import type { AmbitoAlias, IrregularPath, PluginDef, PluginEntity } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-
-/** Lo que el motor de comodines tiene que saber para volcar las URLs. */
-type Motor = {
-  ambitoDe(def: PluginDef): AmbitoAlias;
-  resuelveEntity(e: PluginEntity, ambito: AmbitoAlias, origen?: string): PluginEntity;
-  resuelvePaths<T extends IrregularPath>(paths: Record<string, T> | undefined, ambito: AmbitoAlias, origen?: string): Record<string, T> | undefined;
-};
-
-/** Las rutas de un plugin (por origen): las irregulares, las de raíz, las de las entidades y sus endpoints. */
-type RutasPlugin = Record<string, string>;
-
-/** La foto de un plugin: su espacio de nombres, sus entidades y sus rutas resueltas. */
-type FotoPlugin = { singular: string; plural: string; entidades: Record<string, { name?: string; singular?: string; plural?: string }>; rutas: RutasPlugin };
-
-/** La foto de todos los plugins del repo (por nombre de plugin). */
-type Foto = Record<string, FotoPlugin>;
+import type { Foto, FotoPlugin, Motor, RutasPlugin } from "./schemas.ts";
 
 /** El fichero dorado (las URLs de la línea base). */
 export const DORADO = new URL("../tests/plugins/nucleo/urls-doradas.json", import.meta.url);
