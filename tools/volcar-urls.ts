@@ -11,7 +11,7 @@
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  */
-import type { AmbitoAlias, IrregularPath, PluginDef, PluginEntity } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Foto, FotoPlugin, Motor, RutasPlugin } from "./schemas.ts";
 
 /** El fichero dorado (las URLs de la línea base). */
