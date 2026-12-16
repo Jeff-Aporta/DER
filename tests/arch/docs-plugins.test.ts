@@ -72,7 +72,8 @@ Deno.test("docs: docs/index.html es el ÚNICO visor y lista TODAS las hojas de d
   const html = await Deno.readTextFileSync(new URL("docs/index.html", ROOT));
   const pin = /is-webcomponents@([0-9a-f]{40})\//.exec(html)?.[1] ?? "";
   assert(pin, "docs/index.html debe fijar el SHA del kit");
-  for (const marca of ["iswc-md-docs-vault", "loader.min.mjs", "is-base.min.css", "palettes.min.css", "initApp"]) {
+  // Arranque mínimo del kit (loader + plugins declarados + autoloader) y el visor armado solo con piezas del kit.
+  for (const marca of ["loader.min.mjs", "data-iswc-plugin", "observar", "docs-layout", "iswc-tree", "iswc-md-render"]) {
     assert(html.includes(marca), `docs/index.html no trae ${marca}`);
   }
   const listadas = JSON.parse(/<script type="application\/json"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "[]") as string[];
