@@ -11,32 +11,25 @@
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ctext y=%2226%22 font-size=%2226%22%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E">
   <style>
-    /* La misma fuente que el kit pone en sus componentes (is-base no la fija en body: deuda del kit). */
-    html, body { margin: 0; block-size: 100%; overflow: hidden; font-family: ui-sans-serif, system-ui, sans-serif; }
-    docs-layout { block-size: 100dvh; }
-    .marca { display: flex; align-items: center; gap: 0.75em; inline-size: 100%; padding: 0.5em 1em; box-sizing: border-box; }
-    .marca__titulo { flex: 1; min-inline-size: 0; }
-    #hoja { display: block; padding: 1em 2em 4em; box-sizing: border-box; --iswc-code-min-height: 0; }
-    #indice { padding: 0.5em; }
+    /* El visor ocupa la ventana entera: el scroll es del panel central, no de la página. */
+    html, body { margin: 0; block-size: 100%; overflow: hidden; }
   </style>
 </head>
 
 <body>
-  <docs-layout id="libro">
-    <div slot="cabecera" class="marca">
-      <iswc-heading class="marca__titulo" level="1" size="md">DER · <span id="hojaActual">Documentación</span></iswc-heading>
-      <iswc-prefs-clear scope="cache" color="brand" title="Borrar la caché de esta app y recargar" aria-label="Borrar caché"></iswc-prefs-clear>
-      <iswc-palette-selector scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
-      <iswc-theme-toggle scope="root" dark="true"></iswc-theme-toggle>
-    </div>
-    <iswc-tree slot="inicio" id="indice" selection="single" aria-label="Índice de la documentación"></iswc-tree>
-    <iswc-md-render slot="centro" id="hoja" readonly placeholder="Cargando…"></iswc-md-render>
-  </docs-layout>
+  <!-- El visor: <docs-book> es del plugin iswc-docs-kit. Trae el armazón (docs-layout), el índice de
+       hojas con buscador, la hoja (iswc-md-render del kit), el índice de la hoja con scroll-spy, el
+       pager y el estado de navegación (?s=). Aquí no hay lógica de visor: solo la lista de hojas. -->
+  <docs-book brand="DER" main="README.md" adjuntos="er:999-Adjuntos">
+    <iswc-theme-toggle slot="cabecera" scope="root" dark="true" aria-label="Cambiar entre claro y oscuro"></iswc-theme-toggle>
+    <iswc-palette-selector slot="cabecera" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
+    <iswc-prefs-clear slot="cabecera" scope="cache" color="brand" title="Borrar la caché de esta app y recargar"
+      aria-label="Borrar caché"></iswc-prefs-clear>
 
-  <!-- Las hojas del libro: rutas relativas a esta carpeta, en orden de lectura. README.md es la vista principal
-       (y el punto de entrada para agentes LLM que referencian todos los index.ts).
-       La lista la escribe `deno task docs:plugins` (tools/docs-plugins.ts): tiene que ser el PRIMER bloque JSON. -->
-  <script type="application/json" id="lista">
+    <!-- Las hojas del libro: rutas relativas a esta carpeta, en orden de lectura. README.md es la vista principal
+         (y el punto de entrada para agentes LLM que referencian todos los index.ts).
+         La lista la escribe `deno task docs:plugins` (tools/docs-plugins.ts): tiene que ser el PRIMER bloque JSON. -->
+    <script type="application/json" id="lista">
 [
   "README.md",
   "010-General/010-Arquitectura.md",
@@ -110,189 +103,23 @@
   "auditoria-linea-base.md"
 ]
 </script>
+  </docs-book>
 
   <!-- Los plugins del kit que usa el visor (forma declarativa del loader: src/cdn/loader.md § «Forma declarativa»). -->
   <script type="application/json" data-iswc-plugin>
 [
-  { "usuario": "Jeff-Aporta", "repo": "iswc-ui-kit", "sha": "088124bd66a4582dd88725355780d4e599f83d7d", "tipo": "todo" },
-  { "usuario": "Jeff-Aporta", "repo": "iswc-docs-kit", "sha": "21f18a4558e5c49a021b47ebd0bde05f3a1cd9ae", "tipo": "todo" }
+  { "usuario": "Jeff-Aporta", "repo": "iswc-ui-kit", "sha": "03a9c4a277006f38b4512c8dc1ec70a1fed5e243", "tipo": "todo" },
+  { "usuario": "Jeff-Aporta", "repo": "iswc-docs-kit", "sha": "d538cf564cc0210e75c9a195a349237f01a25310", "tipo": "todo" }
 ]
   </script>
 
   <script type="module">
-    // El visor de DER: el libro de hojas de docs/ en formato Obsidian (wikilinks [[hoja]] y embeds ![[adjunto]]).
-    // La traducción de ese formato es lo único propio de DER: el armazón, el índice y el lector son del kit.
-
-    /** La lista de hojas (el primer bloque JSON de la página). */
-    function derLista() {
-      const el = document.getElementById('lista');
-      try { return JSON.parse((el && el.textContent) || '[]'); } catch (e) { return []; }
-    }
-
-    /** El frontmatter simple (clave: valor, listas [a, b]) de una hoja. */
-    function derFrontmatter(texto) {
-      const m = texto.replace(/\uFEFF/, '').match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
-      if (!m) return { meta: {}, cuerpo: texto };
-      const meta = {};
-      for (const linea of m[1].split(/\r?\n/)) {
-        const kv = linea.match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
-        if (!kv) continue;
-        const valor = kv[2].trim();
-        meta[kv[1]] = valor.startsWith('[')
-          ? valor.replace(/^\[|\]$/g, '').split(',').map((x) => x.trim()).filter(Boolean)
-          : valor;
-      }
-      return { meta, cuerpo: texto.slice(m[0].length) };
-    }
-
-    /** La ruta de una hoja a partir de su nombre: `id-permisos` → `050-Plugins/id-permisos.md`. */
-    function derRutaDeNombre(nombre) {
-      const limpio = nombre.replace(/\.md$/i, '').trim().toLowerCase();
-      for (const r of derLista()) {
-        const base_ = (r.includes('/') ? r.slice(r.lastIndexOf('/') + 1) : r).replace(/\.md$/i, '').toLowerCase();
-        if (base_ === limpio) return r;
-      }
-      return null;
-    }
-
-    /** El camino de `hacia` relativo a la carpeta de `desde` (para que el visor navegue en el libro). */
-    function derRelativa(desde, hacia) {
-      const dir = desde.includes('/') ? desde.slice(0, desde.lastIndexOf('/')) : '';
-      const desdePartes = dir ? dir.split('/') : [];
-      const haciaPartes = hacia.split('/');
-      let i = 0;
-      while (i < desdePartes.length && i < haciaPartes.length - 1 && desdePartes[i] === haciaPartes[i]) i++;
-      return '../'.repeat(desdePartes.length - i) + haciaPartes.slice(i).join('/');
-    }
-
-    /** El adjunto que apunta un embed: `er/<x>.svg` vive en 999-Adjuntos; lo demás, junto a la hoja. */
-    function derAdjuntoDe(destino, desde) {
-      const d = destino.trim().replace(/^\.\//, '');
-      if (!d) return null;
-      if (d.startsWith('er/')) return '999-Adjuntos/' + d;
-      if (d.startsWith('999-Adjuntos/')) return d;
-      const dir = desde.includes('/') ? desde.slice(0, desde.lastIndexOf('/')) : '';
-      return dir ? dir + '/' + d : d;
-    }
-
-    /** Traduce una hoja al formato que el kit entiende: `title` → `Titulo`, wikilinks y embeds resueltos. */
-    function derTraducir(texto, ruta) {
-      const { meta, cuerpo } = derFrontmatter(texto);
-      let salida = cuerpo;
-      // 1) Los embeds (![[adjunto]]) salen antes: si no, el wikilink se comería los corchetes.
-      salida = salida.replace(/!\[\[([^\]]+)\]\]/g, function (_m, dentro) {
-        const partes = dentro.split('|').map((x) => x.trim());
-        const destino = partes[0];
-        const alt = partes[1];
-        const adjunto = derAdjuntoDe(destino, ruta);
-        if (!adjunto) return '![[' + dentro + ']]';
-        const etiqueta = alt || destino.split('/').pop() || destino;
-        return '![' + etiqueta + '](' + derRelativa(ruta, adjunto) + ')';
-      });
-      // 2) Los wikilinks ([[hoja]] o [[hoja|texto]]) salen como enlaces del libro.
-      salida = salida.replace(/\[\[([^\]]+)\]\]/g, function (_m, dentro) {
-        const partes = dentro.split('|').map((x) => x.trim());
-        const destino = partes[0];
-        const etiqueta = partes[1];
-        const trozos = destino.split('#');
-        const hoja = trozos[0];
-        const ancla = trozos[1];
-        const hallada = (hoja.includes('/') ? (hoja.endsWith('.md') ? hoja : hoja + '.md') : derRutaDeNombre(hoja));
-        if (!hallada) return '[[' + dentro + ']]';
-        const url = derRelativa(ruta, hallada) + (ancla ? '#' + ancla : '');
-        return '[' + (etiqueta || hoja.split('/').pop()) + '](' + url + ')';
-      });
-      // 3) El kit del visor lee la clave `Titulo`; en disco la hoja usa `title` (formato Obsidian).
-      const fm = texto.startsWith('---') ? texto.slice(0, texto.length - cuerpo.length) : '';
-      const titulo = meta.title || meta.Titulo || '';
-      const fmKit = titulo && !meta.Titulo ? fm.replace(/^title:/m, 'Titulo:') : fm;
-      return fmKit + salida;
-    }
-
-
-    // Arranque mínimo del kit: el loader (trae is-base.min.css solo), los plugins declarados arriba y el autoloader,
-    // que define cada tag del kit o de sus plugins en cuanto aparece en la página. Sin listas de tags.
+    // Arranque mínimo del kit: el loader (trae is-base.min.css y las paletas), los plugins declarados
+    // arriba y el autoloader, que define cada tag del kit o de sus plugins en cuanto aparece en la
+    // página. Sin listas de tags y sin lógica de visor: la lógica vive en <docs-book>.
     const { iswcLoader: L } = await import('https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@3c3f0501e1764be498f43425eea7241fef80f009/dist/cdn/core/loader.min.mjs');
     await Promise.all([L.loadPageStyles(['iswc-palettes-default']), L.cargarDeclarativos()]);
     await L.observar();
-    // docs-layout usa iswc-split-panel en su shadow sin declararlo como dependencia (deuda del iswc-docs-kit).
-    await customElements.whenDefined('docs-layout');
-    await L.observar(document.getElementById('libro').shadowRoot);
-
-    const BASE = new URL('./', location.href);
-    const lista = derLista();
-    const indice = document.getElementById('indice');
-    const hoja = document.getElementById('hoja');
-    const hojaActual = document.getElementById('hojaActual');
-
-    /** El nombre legible de una carpeta u hoja: sin el número de orden ni la extensión. */
-    const legible = (nombre) => nombre.replace(/\.md$/i, '').replace(/^\d+-/, '').replace(/-/g, ' ');
-
-    // 1) El índice: una rama por carpeta y una hoja por fichero, en el orden de la lista.
-    const ramas = new Map();
-    const itemDe = new Map();
-    function rama(ruta) {
-      if (!ruta) return indice;
-      if (ramas.has(ruta)) return ramas.get(ruta);
-      const padre = rama(ruta.includes('/') ? ruta.slice(0, ruta.lastIndexOf('/')) : '');
-      const item = document.createElement('iswc-tree-item');
-      item.textContent = legible(ruta.split('/').pop());
-      padre.append(item);
-      ramas.set(ruta, item);
-      return item;
-    }
-    for (const ruta of lista) {
-      const carpeta = ruta.includes('/') ? ruta.slice(0, ruta.lastIndexOf('/')) : '';
-      const item = document.createElement('iswc-tree-item');
-      item.dataset.ruta = ruta;
-      item.textContent = ruta === 'README.md' ? 'Inicio' : legible(ruta.split('/').pop());
-      rama(carpeta).append(item);
-      itemDe.set(ruta, item);
-    }
-
-    // 2) Abrir una hoja: se pide, se traduce y se pinta; la ruta va en ?h= (rutas reales, sin #).
-    async function abrir(ruta, { historial = true, ancla = '' } = {}) {
-      if (!lista.includes(ruta)) ruta = 'README.md';
-      const respuesta = await fetch(new URL(ruta, BASE));
-      const texto = await respuesta.text();
-      const traducido = derTraducir(texto, ruta);
-      const { meta, cuerpo } = derFrontmatter(traducido);
-      // Los destinos relativos de la hoja (a su carpeta) pasan a ser relativos a esta página, que es donde se pintan.
-      const enHoja = new URL(ruta, BASE);
-      hoja.value = cuerpo.replace(/\]\(([^)\s]+)\)/g, (m, d) => /^[a-z]+:|^\/|^#/i.test(d) ? m : `](${new URL(d, enHoja).href.slice(BASE.href.length)})`);
-      hoja.dataset.ruta = ruta;
-      const titulo = meta.Titulo || meta.title || legible(ruta.split('/').pop());
-      hojaActual.textContent = titulo;
-      document.title = titulo.startsWith('DER') ? titulo : `${titulo} · DER`;
-      for (const [r, item] of itemDe) item.toggleAttribute('selected', r === ruta);
-      if (historial) {
-        const url = new URL(location.href);
-        url.searchParams.set('h', ruta);
-        history.pushState({ ruta }, '', url);
-      }
-      if (ancla) (hoja.shadowRoot || hoja).getElementById?.(ancla)?.scrollIntoView();
-      else hoja.scrollIntoView({ block: 'start' });
-    }
-
-    // 3) Navegar: el índice, los enlaces entre hojas (sin recargar) y los diagramas SVG en otra pestaña.
-    indice.addEventListener('iswc-tree-select', (e) => {
-      const ruta = e.detail?.item?.dataset?.ruta;
-      if (ruta && e.detail.selected && ruta !== hoja.dataset.ruta) abrir(ruta);
-    });
-    document.addEventListener('click', (e) => {
-      const enlace = e.composedPath().find((n) => n instanceof HTMLAnchorElement);
-      if (!enlace || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey) return;
-      const url = new URL(enlace.href, location.href);
-      if (/\.svg$/i.test(url.pathname)) { e.preventDefault(); open(url.href, '_blank', 'noopener'); return; }
-      if (url.origin !== BASE.origin || !url.pathname.startsWith(BASE.pathname) || !url.pathname.endsWith('.md')) return;
-      const ruta = decodeURIComponent(url.pathname.slice(BASE.pathname.length));
-      if (!lista.includes(ruta)) return;
-      e.preventDefault();
-      abrir(ruta, { ancla: url.hash.slice(1) });
-    }, true);
-    addEventListener('popstate', () => abrir(new URL(location.href).searchParams.get('h') || 'README.md', { historial: false }));
-
-    await abrir(new URL(location.href).searchParams.get('h') || 'README.md', { historial: false });
   </script>
 </body>
 
