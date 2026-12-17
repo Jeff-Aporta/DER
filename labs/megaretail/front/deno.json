@@ -4,6 +4,7 @@
   "exports": "./src/js/main.ts",
   "imports": {
     "@Jeff-Aporta/wc-base/": "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/de72fa6916b42d91ee3e8bfecfbcbeb67c97114d/src/vendor-distributions/shared/",
+    "@jeff-aporta/iswc-base/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b/dist/cdn/",
     "@Jeff-Aporta/wc-diagrams/": "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/de72fa6916b42d91ee3e8bfecfbcbeb67c97114d/src/components/diagrams/schemas/",
     "zod": "npm:zod@4.6.7",
     "kysely": "npm:kysely@0.28.17",

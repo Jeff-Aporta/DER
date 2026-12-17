@@ -5,6 +5,10 @@
  * fábrica `crearComponente`. En este lab todos los componentes viven en `dist/app.js`, así que la hoja de cada tag
  * se resuelve como `dist/<tag>.css` (misma carpeta del bundle). Hojas adoptadas: sin parpadeo al repintar.
  */
+import { DEFAULT_INTENT, normalizeIntent } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
+// El tipo cerrado del catálogo sale del `.ts` del mismo pin (el `.min.mjs` llega sin tipos):
+// este import es solo de TIPO, así que el build lo borra y el navegador nunca lo pide.
+import type { INTENT_VALUES as CATALOGO_INTENT } from '@jeff-aporta/iswc-base/core/attrs.ts';
 
 const HOJAS = new Map<string, CSSStyleSheet>();
 const CARGAS = new Map<string, Promise<CSSStyleSheet | null>>();
@@ -195,11 +199,20 @@ export function crearComponente<P extends object>(
   };
 }
 
-/** Notificación con el toast del shell (`<iswc-app-shell toast>`); si no está montado, consola. */
-export function avisar(mensaje: string, color: "brand" | "success" | "warning" | "danger" | "neutral" = "brand"): void {
+/** Los tonos del catálogo de color del core ISWC (`brand`, `neutral`, `text`, `success`, `warning`, `danger`, `info`, `error`). */
+export type ColorCatalogo = (typeof CATALOGO_INTENT)[number];
+
+/**
+ * Notificación con el toast del shell (`<iswc-app-shell toast>`); si no está montado, consola.
+ *
+ * El color se normaliza con el catálogo del core (`normalizeIntent`): si llega un tono que no está en
+ * el catálogo, se pinta con el de por defecto del core (`DEFAULT_INTENT`).
+ */
+export function avisar(mensaje: string, color?: ColorCatalogo): void {
+  const tono = normalizeIntent(color ?? DEFAULT_INTENT);
   const shell = document.querySelector("iswc-app-shell") as (HTMLElement & { toast?(m: string, o?: object): unknown }) | null;
-  if (shell?.toast) void shell.toast(mensaje, { color, duration: color === "danger" ? 8000 : 4000 });
-  else console.info(`[mr] ${color}: ${mensaje}`);
+  if (shell?.toast) void shell.toast(mensaje, { color: tono, duration: tono === "danger" ? 8000 : 4000 });
+  else console.info(`[mr] ${tono}: ${mensaje}`);
 }
 
 /** Mensaje de un error cualquiera (DER lanza `HttpError`/`ValidationError` con `message`). */

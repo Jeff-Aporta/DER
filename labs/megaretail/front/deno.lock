@@ -190,6 +190,11 @@
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@dd6d4b733c95c42c7e652a3cf78b0e957f2e530d/src/03-plugins/identity/schemas.ts": "1c455765231ad01008b3a763a3c9bf91bfb1ca167f1dce5614aee2c16eee0c7e",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@dd6d4b733c95c42c7e652a3cf78b0e957f2e530d/src/03-plugins/permissions/index.ts": "4fa3736386150e88f2c4a2eca923431326c9bbd4800e90690c6b88493fe1b6ad",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@dd6d4b733c95c42c7e652a3cf78b0e957f2e530d/src/03-plugins/permissions/schemas.ts": "d12b40bc0427aab0f0663900d700c65a705b5b2e97b3eee4b28cc30682ca6eb6",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b/dist/cdn/_chunks/chunk-7FKORVLD.mjs": "9c1b4c940415f8adbdb8f568190142a5a68782b5afe56ca780df62996ff0fc7f",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b/dist/cdn/_chunks/chunk-IRBKFLCL.mjs": "7e8407174104e9901e6a188373cd64c21d2110c8286d774e01c4b695dd48464c",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b/dist/cdn/core/attrs.min.mjs": "6ca2a9c5796b9b25821e98d1f94901afe505db7fbfe19055e0e37524e51b9864",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b/dist/cdn/core/attrs.ts": "bc1dea15f24cacf3742e7656ed12187b525ff899478d6b600046ac24a3303de7",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b/dist/cdn/core/schemas.ts": "b794cd797f235e45ed6df68640d23fd2a0eef298a97a427449d91154197e2dcb",
     "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/de72fa6916b42d91ee3e8bfecfbcbeb67c97114d/src/components/diagrams/schemas/diagram-types.schemas.ts": "38e21f341f0e856b27c1ed9696fef072753ffd2b110963ce3cbb37be7ba25229",
     "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/de72fa6916b42d91ee3e8bfecfbcbeb67c97114d/src/vendor-distributions/shared/lib/obj.ts": "78066151a12c053c7419d085c1cda22333b5534d8c6e3a423361c040b6d549e9",
     "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/de72fa6916b42d91ee3e8bfecfbcbeb67c97114d/src/vendor-distributions/shared/schemas.ts": "d2537fe6089c7eec5af83af6f31efa0d4559287b5ed93e43fe21fde6f40f6f2c"
