@@ -4,7 +4,12 @@
  */
 import { KIT_TAGS } from "./kit-tags.ts";
 
-type Loader = { loadPageStyles(hrefs: string[]): Promise<unknown>; load(...ids: string[]): Promise<unknown> };
+type Loader = {
+  loadPageStyles(hrefs: string[]): Promise<unknown>;
+  cargarDeclarativos(): Promise<unknown>;
+  load(...ids: string[]): Promise<unknown>;
+  observar(raiz?: ParentNode): Promise<unknown>;
+};
 
 /** Espera a que el loader del kit exista en `globalThis` (lo pone `loader.min.js`). */
 async function esperarLoader(ms = 8000): Promise<Loader> {
@@ -22,7 +27,9 @@ async function arrancar(): Promise<void> {
   const L = await esperarLoader();
   // el loader ya inyecta is-base.min.css al inicializar; la paleta por defecto se pide por alias
   await L.loadPageStyles(["iswc-palettes-default"]);
+  await L.cargarDeclarativos();
   await L.load(...KIT_TAGS);
+  await L.observar();
   await import("./components/mr/mr-app.ts");
 }
 
