@@ -11,7 +11,7 @@
  *   Obj.getValue(base, query)          el valor exacto de la única hoja marcada (`null` si no existe).
  *   Obj.aplicar(base, acciones)        las anteriores en orden (`TAccionObj[]`).
  *
- * Doc de Obj: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@cdada0caa90addd486967538e29685e0fb2ac17f/src/vendor-distributions/shared/lib/obj.md
+ * Doc de Obj: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b/src/vendor-distributions/shared/lib/obj.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */

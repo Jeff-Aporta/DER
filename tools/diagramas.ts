@@ -36,7 +36,7 @@ export const SCRIPT_CLASE = "js/components/iswd/vistas/iswd-class-diagram.min.mj
 /** El estilo del diagrama (`paradigm`; `insoft` es el alias viejo del mismo tema). */
 export const ESTILO = "paradigm";
 /** El SHA del kit que se pide a raw cuando no hay checkout local. */
-export const PIN_KIT = "cdada0caa90addd486967538e29685e0fb2ac17f";
+export const PIN_KIT = "bf4028d1d8f538a32ad7b5b30e16e8fb465c581b";
 /** La herramienta de lote del kit (pinta los SVG y los PNG de las fuentes). */
 export const HERRAMIENTA_CDN = `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/${PIN_KIT}/dist/cdn/vendor-distributions/client/tools/render-lote.mjs`;
 
