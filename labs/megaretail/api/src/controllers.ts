@@ -12,18 +12,18 @@ import { alertasStock, clientesFieles, cuboVentas, rankingVendedores } from "./r
 /** Arma los once controllers sobre la base dada; los handlers de los paths reciben el mapa completo por clausura. */
 export function buildControllers(db: Database): Controllers {
   const c = {} as Controllers;
-  c.sedes = new ServerController(SedeEntity, { db, exposeDoc: true });
-  c.proveedores = new ServerController(ProveedorEntity, { db, exposeDoc: true });
-  c.categorias = new ServerController(CategoriaEntity, { db, exposeDoc: true });
+  c.sedes = new ServerController(SedeEntity, { db });
+  c.proveedores = new ServerController(ProveedorEntity, { db });
+  c.categorias = new ServerController(CategoriaEntity, { db });
   c.productos = new ServerController(ProductoEntity, {
-    db, exposeDoc: true,
+    db,
     paths: {
       ajustePrecios: { handler: (input: ExtraRouteInput, ctx: ServerCtx) => ajustarPrecios(c, input.body, ctx) },
       limpieza: { handler: (input: ExtraRouteInput, ctx: ServerCtx) => limpiarProductos(c, input.body, ctx) },
     },
   });
   c.productosProveedores = new ServerController(ProductoProveedorEntity, {
-    db, exposeDoc: true,
+    db,
     actions: {
       /** Al cambiar `costo_compra` se conserva el costo anterior: así "subió su costo" es un hecho consultable. */
       async put(pp: ProductoProveedor, ctx, next) {
@@ -35,7 +35,7 @@ export function buildControllers(db: Database): Controllers {
     },
   });
   c.inventarios = new ServerController(InventarioSedeEntity, {
-    db, exposeDoc: true,
+    db,
     computed: { critico: "{stock_actual} < {stock_minimo}" },
     paths: {
       compra: { handler: (input: ExtraRouteInput, ctx: ServerCtx) => comprar(c, input.body, ctx) },
@@ -44,19 +44,19 @@ export function buildControllers(db: Database): Controllers {
     },
   });
   c.vendedores = new ServerController(VendedorEntity, {
-    db, exposeDoc: true,
+    db,
     paths: {
       ranking: { handler: (input: ExtraRouteInput, ctx: ServerCtx) => rankingVendedores(c, input.query, ctx) },
     },
   });
   c.clientes = new ServerController(ClienteEntity, {
-    db, exposeDoc: true,
+    db,
     paths: {
       fieles: { handler: (input: ExtraRouteInput, ctx: ServerCtx) => clientesFieles(c, input.query, ctx) },
     },
   });
   c.ventas = new ServerController(VentaEntity, {
-    db, exposeDoc: true,
+    db,
     defaultOrder: "-fecha_venta",
     paths: {
       registrar: { handler: (input: ExtraRouteInput, ctx: ServerCtx) => registrarVenta(c, input.body, ctx) },
@@ -64,7 +64,7 @@ export function buildControllers(db: Database): Controllers {
       cubo: { handler: (input: ExtraRouteInput, ctx: ServerCtx) => cuboVentas(c, input.query, ctx) },
     },
   });
-  c.detalles = new ServerController(DetalleVentaEntity, { db, exposeDoc: true });
-  c.movimientos = new ServerController(MovimientoInventarioEntity, { db, exposeDoc: true, defaultOrder: "-fecha" });
+  c.detalles = new ServerController(DetalleVentaEntity, { db });
+  c.movimientos = new ServerController(MovimientoInventarioEntity, { db, defaultOrder: "-fecha" });
   return c;
 }
