@@ -58,7 +58,7 @@
     // Arranque mínimo del kit: el loader (trae is-base.min.css y las paletas), los plugins declarados
     // arriba y el autoloader, que define cada tag del kit o de sus plugins en cuanto aparece en la
     // página. Sin listas de tags y sin lógica de visor: la lógica vive en <docs-book>.
-    const { iswcLoader: L } = await import('https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@67caa2039e04bdcb5b516b84e0d3bc608d84112d/dist/cdn/core/loader.min.mjs');
+    const { iswcLoader: L } = await import('https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@c76119ba7c0b1f2dcdde8f72a2690a4b13122245/dist/cdn/core/loader.min.mjs');
     await Promise.all([L.loadPageStyles(['iswc-palettes-default']), L.cargarDeclarativos()]);
     await L.observar();
   </script>
