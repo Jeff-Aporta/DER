@@ -268,7 +268,7 @@ const escapeHtml = (s: string): string =>
 export const DOC_PLUGINS = [
   { usuario: "Jeff-Aporta", repo: "iswc-ui-kit", sha: "dc361a07da9ad03fa31256f58548339ce7be7b56", tipo: "componentes", tags: ["iswc-button", "iswc-drawer", "iswc-split-panel", "iswc-copy-button", "iswc-code", "iswc-theme-toggle", "iswc-palette-selector", "iswc-input", "iswc-tab-group", "iswc-tab", "iswc-tab-panel"] },
   { usuario: "Jeff-Aporta", repo: "iswc-docs-kit", sha: "d5090de10293ffc58ffb9cdfaabd158197fc3f32", tipo: "componentes", tags: ["docs-book", "docs-layout"] },
-  { usuario: "Jeff-Aporta", repo: "iswc-data-kit", sha: "86ef16ea5fffe5b3bd864c4ebf41fb084eca95f5", tipo: "componentes", tags: ["iswd-er-diagram", "iswd-class-diagram", "iswd-component-diagram", "iswd-flowchart", "iswd-sequence-diagram"] },
+  { usuario: "Jeff-Aporta", repo: "iswc-data-kit", sha: "b5953251b4d4fe74c4d84d4674605de7fced4c6c", tipo: "componentes", tags: ["iswd-er-diagram", "iswd-class-diagram", "iswd-component-diagram", "iswd-flowchart", "iswd-sequence-diagram"] },
 ] as const;
 
 /**
