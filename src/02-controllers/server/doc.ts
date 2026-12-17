@@ -17,7 +17,7 @@ import { diagramPayloads, erDiagramPayload } from "@Jeff-Aporta/DER/src/01-objec
 import type { DocSheet, DocViewOptions } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /** Pin del kit iswc (el mismo que usa ISS en su `docs/index.html`). */
-export const ISWC_PIN = "c76119ba7c0b1f2dcdde8f72a2690a4b13122245";
+export const ISWC_PIN = "7ff6601e3368d25865d4d5e8173731fba60ecf0c";
 /** Punto de entrada de la documentación de esta librería. */
 const LIB_DOCS = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md";
 
