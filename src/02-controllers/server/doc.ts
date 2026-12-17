@@ -5,19 +5,22 @@
  * - El controller (o el router) puede definir fuentes `.md` (ruta local, `file:` o URL; indistinto) que se
  *   CONCATENAN como secciones al final (sus encabezados bajan un nivel).
  * - `plural/doc` → ese markdown compuesto, en texto plano.
- * - `plural/doc?v=1` → HTML con `<iswc-md-docs-vault>` (kit is-webcomponents por CDN, pineado por SHA).
+ * - `plural/doc?v=1` → HTML con `<docs-book>` (kit is-webcomponents y sus plugins por CDN, pineados por SHA).
  * Mismo patrón de página que `ISS-AyudasCPIA/docs/index.html`.
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
+import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
+import { componentsPayload, entityRoutes, erDomainPayload, routeSequencePayload, routeVectorPayload } from "@Jeff-Aporta/DER/src/01-objects/diagram-rich.ts";
+import type { RichSource } from "@Jeff-Aporta/DER/src/01-objects/diagram-rich.ts";
 import type { ColumnDef, PropagationSpec } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { diagramPayloads, erDiagramPayload } from "@Jeff-Aporta/DER/src/01-objects/diagram.ts";
+import { diagramPayloads } from "@Jeff-Aporta/DER/src/01-objects/diagram.ts";
 import type { DocSheet, DocViewOptions } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /** Pin del kit iswc (el mismo que usa ISS en su `docs/index.html`). */
-export const ISWC_PIN = "37cc1b34c123ddbbeaad220cbddefd57f832ebe4";
+export const ISWC_PIN = "67caa2039e04bdcb5b516b84e0d3bc608d84112d";
 /** Punto de entrada de la documentación de esta librería. */
 const LIB_DOCS = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md";
 
@@ -84,6 +87,65 @@ function columnNotes(c: ColumnDef): string {
   if (c.zod) notes.push("molde Zod");
   if (c.sequence) notes.push(c.sequence === true || !c.sequence.scope ? "secuencia" : `secuencia por ${c.sequence.scope.join(", ")}`);
   return notes.join("; ");
+}
+
+/** Dominio de una entidad: el plugin que sirve su ruta, o la app que la define. */
+export function dominioDe(e: Entity<any>): string {
+  return registry.rutasPlugin()[e.pluralPath.join("/")] ?? "app";
+}
+
+const nombreDominio = (d: string): string => (d === "app" ? "la app" : `plugin ${d}`);
+
+/** La fuente rica de la hoja de una entidad: ella y sus vecinas de su dominio; las de otros dominios, como ajenas. */
+function fuenteDe(entity: Entity<any>, vecinas: Entity<any>[], _table: string): RichSource {
+  const propio = dominioDe(entity);
+  return {
+    name: propio === "app" ? "API" : `plugin ${propio}`,
+    domain: propio === "app" ? "la app" : propio,
+    entities: [entity, ...vecinas.filter((v) => dominioDe(v) === propio)],
+    foreign: vecinas.filter((v) => dominioDe(v) !== propio),
+    domainOf: (e) => nombreDominio(dominioDe(e)),
+    focus: entity.name,
+    routes: entityRoutes(entity).map((r) => ({ ...r, entity: entity.name })),
+    engine: "SQL",
+  };
+}
+
+/** ER por dominios: la base, el dominio con la entidad resaltada y los dominios ajenos aparte. */
+function erSection(entity: Entity<any>, vecinas: Entity<any>[], table: string): string[] {
+  const payload = erDomainPayload(fuenteDe(entity, vecinas, table));
+  return ["## Diagrama entidad-relación", "", "La entidad (en su propio cajón), las demás tablas de su dominio y, aparte, las de otros dominios con las que se relaciona. Una relación y su inversa son una sola línea.", "", "```iswc-er diagram-style=paradigm", prettyJson(payload), "```", ""];
+}
+
+/** Componentes: quién consume la entidad, quién la sirve, dónde se guarda y con qué dominios se relaciona. */
+function componentsSection(entity: Entity<any>, vecinas: Entity<any>[], table: string): string[] {
+  const src = fuenteDe(entity, vecinas, table);
+  const payload = componentsPayload({ ...src, entities: [entity] });
+  return ["## Diagrama de componentes", "", "Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.", "", "```iswc-component-diagram diagram-style=paradigm", prettyJson(payload), "```", ""];
+}
+
+/** Una ruta enriquecida por acción (carriles por contexto) y su secuencia derivada, el enriquecido primero. */
+function routesFlowSection(entity: Entity<any>, vecinas: Entity<any>[], table: string, rows: readonly (readonly string[])[]): string[] {
+  // las mismas filas de la tabla «Rutas» (con su prefijo real), menos las de la propia doc
+  const routes = rows.filter(([n]) => n !== "doc" && n !== "docView").map(([name, method, path]) => ({ name: name!, method: method!, path: path!, entity: entity.name, hooks: name === "post" || name === "put" ? Object.keys(entity.hooks).filter((h) => h === (name === "post" ? "prePost" : "prePut")) : [] }));
+  const src = { ...fuenteDe(entity, vecinas, table), routes };
+  const out = ["## Rutas ilustradas", "", "Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente, API, flujo, controllers y base), y debajo la misma ruta como secuencia.", ""];
+  for (const r of src.routes) {
+    out.push(`### ${r.name} · \`${r.method} ${r.path}\``, "", "```iswc-flowchart diagram-style=paradigm", prettyJson(routeVectorPayload(src, r)), "```", "", "```iswc-sequence diagram-style=paradigm", prettyJson(routeSequencePayload(src, r)), "```", "");
+  }
+  return out;
+}
+
+/** ¿Alguna relación de `e` apunta a la entidad `nombre`? */
+function apuntaA(e: Entity<any>, nombre: string): boolean {
+  return Object.values(e.meta.relations).some((r) => {
+    if (typeof r.target === "string") return r.target === nombre;
+    try {
+      return resolvePojo(r.target).name === nombre;
+    } catch {
+      return false;
+    }
+  });
 }
 
 /** Markdown del contrato de una entidad, generado desde la definición compartida. */
@@ -170,22 +232,12 @@ export function entityContractMd(
   }
 
   if (opts.diagram !== false) {
-    const pool = opts.entities ?? [entity];
-    const sub = pool.filter((e) => relationTargets.has(e.name));
-    const payload = erDiagramPayload(sub.length ? sub : [entity], {
-      title: entity.singular,
-      ...(opts.propagations !== undefined ? { propagations: opts.propagations } : {}),
-    });
-    out.push(
-      "## Diagrama",
-      "",
-      "Payload declarativo para `<iswc-er-diagram>` (JSON dentro de `<script type=\"application/json\">`):",
-      "",
-      "```json",
-      prettyJson(payload),
-      "```",
-      "",
-    );
+    // La entidad y sus vecinas en los dos sentidos: a las que apunta y las que la apuntan a ella.
+    const pool = opts.entities ?? registry.entities().map((r) => r.entity);
+    const vecinas = pool.filter((e) => e !== entity && (relationTargets.has(e.name) || apuntaA(e, entity.name)));
+    out.push(...erSection(entity, vecinas, opts.table ?? entity.plural));
+    out.push(...componentsSection(entity, vecinas, opts.table ?? entity.plural));
+    out.push(...routesFlowSection(entity, vecinas, opts.table ?? entity.plural, rows));
   }
 
   out.push("## Consulta", "");
@@ -211,9 +263,17 @@ const prettyJson = (v: unknown): string => JSON.stringify(v, null, 2).replace(/<
 const escapeHtml = (s: string): string =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
 
+/** Plugins del kit que usa la vista, fijados por SHA de 40 (`tipo: componentes`: solo se bajan estos tags). */
+export const DOC_PLUGINS = [
+  { usuario: "Jeff-Aporta", repo: "iswc-ui-kit", sha: "868ea03e7434861e91062517421afb90a746d4fc", tipo: "componentes", tags: ["iswc-button", "iswc-drawer", "iswc-split-panel", "iswc-copy-button", "iswc-code", "iswc-theme-toggle", "iswc-palette-selector", "iswc-input"] },
+  { usuario: "Jeff-Aporta", repo: "iswc-docs-kit", sha: "54ef53ac84fe8371da47301822b973e557b2e491", tipo: "componentes", tags: ["docs-book", "docs-layout"] },
+  { usuario: "Jeff-Aporta", repo: "iswc-data-kit", sha: "a18ebe692683fd4b67aa3c94faf1a21a556a1cd5", tipo: "componentes", tags: ["iswd-er-diagram", "iswd-class-diagram", "iswd-component-diagram", "iswd-flowchart", "iswd-sequence-diagram"] },
+] as const;
+
 /**
- * Página HTML con `<iswc-md-docs-vault>` y las hojas embebidas.
- * El visor se crea por script con sus hojas ya adentro, antes de que el loader defina el tag.
+ * Página HTML con `<docs-book>` (el mismo visor del libro de DER y de los demos) y las hojas embebidas.
+ * El libro se crea por script con sus hojas ya adentro (`script type="text/markdown"` con `data-ruta`),
+ * antes de que el loader defina el tag; los diagramas ` ```iswc-er ` los dibuja el plugin de diagramas.
  */
 export function vaultHtml(sheets: DocSheet[], title: string, view: DocViewOptions = {}): string {
   const pin = view.pin ?? ISWC_PIN;
@@ -231,67 +291,44 @@ export function vaultHtml(sheets: DocSheet[], title: string, view: DocViewOption
     `  <title>${escapeHtml(title)}</title>`,
     "  <meta name=\"robots\" content=\"noindex\">",
     "  <style>",
-    "    html[data-theme=\"dark\"] { background: #0b0d10; color: #e6e8eb; }",
-    "    html[data-theme=\"light\"] { background: #fff; color: #1f2328; }",
+    "    /* El visor ocupa la ventana: el scroll es del panel central, no de la página. */",
+    "    html, body { margin: 0; block-size: 100%; overflow: hidden; }",
     "  </style>",
-    `  <link rel="stylesheet" href="${cdn}/core/is-base.min.css">`,
-    `  <link rel="stylesheet" href="${cdn}/core/palettes.min.css">`,
-    "  <style>",
-    "    html, body { margin: 0; height: 100%; }",
-    "    body { background: var(--iswc-bg); color: var(--iswc-text); }",
-    "    iswc-md-docs-vault { display: block; height: 100vh; height: 100dvh; }",
-    "    .marca { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }",
-    "    .marca strong { font: 600 0.94em system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }",
-    "    .marca span { font: 0.75em system-ui, sans-serif; color: var(--iswc-text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }",
-    "    iswc-theme-toggle:not(:defined), iswc-palette-selector:not(:defined) { visibility: hidden; }",
-    "  </style>",
-    "  <script type=\"module\">",
-    `    import { initApp } from '${cdn}/core/app-init.min.mjs';`,
-    `    initApp({ theme: ${json(theme)}, palette: ${json(palette)} });`,
-    "  </script>",
-    `  <script type="module" src="${cdn}/core/loader.min.mjs"></script>`,
     "</head>",
     "<body>",
     `  <script type="application/json" id="doc-data">${json({ title, main, sheets })}</script>`,
+    `  <script type="application/json" data-iswc-plugin>${json(DOC_PLUGINS)}</script>`,
     "  <script type=\"module\">",
     "    const data = JSON.parse(document.getElementById('doc-data').textContent);",
-    "    const vault = document.createElement('iswc-md-docs-vault');",
-    "    vault.id = 'vault';",
-    "    vault.setAttribute('main', data.main);",
-    "    const marca = document.createElement('div');",
-    "    marca.slot = 'brand';",
-    "    marca.className = 'marca';",
-    "    const strong = document.createElement('strong');",
-    "    strong.textContent = data.title;",
-    "    const hoja = document.createElement('span');",
-    "    hoja.textContent = 'Documentación';",
-    "    marca.append(strong, hoja);",
-    "    const palette = document.createElement('iswc-palette-selector');",
-    "    palette.slot = 'actions';",
-    "    palette.setAttribute('scope', 'root');",
-    "    const theme = document.createElement('iswc-theme-toggle');",
-    "    theme.slot = 'actions';",
-    "    theme.setAttribute('scope', 'root');",
-    "    theme.setAttribute('dark', 'true');",
-    "    const list = document.createElement('script');",
-    "    list.type = 'application/json';",
-    "    list.textContent = JSON.stringify(data.sheets.map((s) => s.path));",
-    "    vault.append(marca, palette, theme, list);",
+    "    const book = document.createElement('docs-book');",
+    "    book.setAttribute('brand', data.title);",
+    "    book.setAttribute('icon', 'mdi:database-cog');",
+    "    book.setAttribute('main', data.main);",
+    "    // la lista de hojas es el PRIMER bloque JSON del libro",
+    "    const lista = document.createElement('script');",
+    "    lista.type = 'application/json';",
+    "    lista.textContent = JSON.stringify(data.sheets.map((s) => s.path));",
+    "    const tema = document.createElement('iswc-theme-toggle');",
+    "    tema.slot = 'cabecera';",
+    "    tema.setAttribute('scope', 'root');",
+    "    tema.setAttribute('dark', 'true');",
+    "    tema.setAttribute('aria-label', 'Cambiar entre claro y oscuro');",
+    "    const paleta = document.createElement('iswc-palette-selector');",
+    "    paleta.slot = 'cabecera';",
+    "    paleta.setAttribute('scope', 'root');",
+    "    paleta.setAttribute('aria-label', 'Elegir paleta');",
+    "    book.append(tema, paleta, lista);",
     "    for (const s of data.sheets) {",
     "      const md = document.createElement('script');",
     "      md.type = 'text/markdown';",
-    "      md.dataset.path = s.path;",
+    "      md.dataset.ruta = s.path;",
     "      md.textContent = s.content;",
-    "      vault.append(md);",
+    "      book.append(md);",
     "    }",
-    "    vault.addEventListener('iswc-md-docs-vault-page', (e) => {",
-    "      hoja.textContent = e.detail.titulo;",
-    "      document.title = e.detail.titulo + ' · ' + data.title;",
-    "    });",
-    "    document.body.append(vault);",
-    "    for (let i = 0; i < 100 && !globalThis.iswcLoader; i++) await new Promise((r) => setTimeout(r, 30));",
-    "    const L = globalThis.iswcLoader;",
-    "    if (L) await Promise.all(['iswc-md-docs-vault', 'iswc-theme-toggle', 'iswc-palette-selector'].map((t) => L.ensure(t).catch(() => false)));",
+    "    document.body.append(book);",
+    `    const { iswcLoader: L } = await import('${cdn}/core/loader.min.mjs');`,
+    "    await Promise.all([L.loadPageStyles(['iswc-palettes-default']), L.cargarDeclarativos()]);",
+    "    await L.observar();",
     "  </script>",
     "</body>",
     "</html>",
@@ -327,19 +364,17 @@ export function apiIndexMd(
       ...(opts.propagations !== undefined ? { propagations: opts.propagations } : {}),
     });
     out.push(
-      "## Diagrama ER",
+      "## Diagrama entidad-relación",
       "",
-      "Payload declarativo para `<iswc-er-diagram>`:",
+      "Todas las entidades documentadas del API y cómo se relacionan.",
       "",
-      "```json",
+      "```iswc-er diagram-style=paradigm",
       prettyJson(er),
       "```",
       "",
       "## Diagrama de clases",
       "",
-      "Payload declarativo para `<iswc-class-diagram>`:",
-      "",
-      "```json",
+      "```iswc-class diagram-style=paradigm",
       prettyJson(cls),
       "```",
       "",

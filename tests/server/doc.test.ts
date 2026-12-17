@@ -74,7 +74,7 @@ Deno.test("doc: sin fuentes, /doc es solo el autogenerado", async () => {
   }
 });
 
-Deno.test("doc: plural/doc?v=1 presenta la doc compuesta con iswc-md-docs-vault", async () => {
+Deno.test("doc: plural/doc?v=1 presenta la doc compuesta con docs-book", async () => {
   const { db, router } = await setup();
   try {
     const res = await get(router, "/api/productos/doc?v=1");
@@ -134,6 +134,27 @@ Deno.test("doc: fuentes indistintas (ruta relativa, file:, http) y función que 
     assertStringIncludes(md, "\n## Productos\n");
   } finally {
     await server.shutdown();
+    await db.destroy();
+  }
+});
+
+Deno.test("doc: sin exposeDoc la doc de la entidad no se publica (ni su ruta ni su hoja en el libro)", async () => {
+  const db = sqliteDatabase();
+  try {
+    const categorias = new ServerController(CategoriaEntity, { db, table: "categorias", exposeDoc: false });
+    const productos = new ServerController(ProductoEntity, { db, table: "productos" });
+    const router = createRouter([categorias, productos], { basePath: "/api", onError: () => {} });
+    await db.seed();
+    assertEquals((await get(router, "/api/categorias/doc")).status, 404); // la config del controller manda sobre la entidad
+    assertEquals((await get(router, "/api/productos/doc")).status, 200); // la entidad la pide con exposeDoc: true
+    const index = await (await get(router, "/api/doc")).text();
+    assert(!index.includes("/api/categorias/doc"), "el índice no lista lo que no se publica");
+    const data = await viewData(await get(router, "/api/doc?v=1"));
+    assertEquals(data.sheets.map((s) => s.path), ["README.md", "productos.md"]);
+    // la hoja de productos dibuja a categoria (su vecina) aunque categoria no publique su doc
+    assertStringIncludes(data.sheets[1]?.content ?? "", "```iswc-er diagram-style=paradigm\n");
+    assertStringIncludes(data.sheets[1]?.content ?? "", `"id": "${CategoriaEntity.name}"`);
+  } finally {
     await db.destroy();
   }
 });
