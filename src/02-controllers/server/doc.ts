@@ -266,7 +266,7 @@ const escapeHtml = (s: string): string =>
 
 /** Plugins del kit que usa la vista, fijados por SHA de 40 (`tipo: componentes`: solo se bajan estos tags). */
 export const DOC_PLUGINS = [
-  { usuario: "Jeff-Aporta", repo: "iswc-ui-kit", sha: "868ea03e7434861e91062517421afb90a746d4fc", tipo: "componentes", tags: ["iswc-button", "iswc-drawer", "iswc-split-panel", "iswc-copy-button", "iswc-code", "iswc-theme-toggle", "iswc-palette-selector", "iswc-input"] },
+  { usuario: "Jeff-Aporta", repo: "iswc-ui-kit", sha: "868ea03e7434861e91062517421afb90a746d4fc", tipo: "componentes", tags: ["iswc-button", "iswc-drawer", "iswc-split-panel", "iswc-copy-button", "iswc-code", "iswc-theme-toggle", "iswc-palette-selector", "iswc-input", "iswc-tab-group", "iswc-tab", "iswc-tab-panel"] },
   { usuario: "Jeff-Aporta", repo: "iswc-docs-kit", sha: "54ef53ac84fe8371da47301822b973e557b2e491", tipo: "componentes", tags: ["docs-book", "docs-layout"] },
   { usuario: "Jeff-Aporta", repo: "iswc-data-kit", sha: "a18ebe692683fd4b67aa3c94faf1a21a556a1cd5", tipo: "componentes", tags: ["iswd-er-diagram", "iswd-class-diagram", "iswd-component-diagram", "iswd-flowchart", "iswd-sequence-diagram"] },
 ] as const;
