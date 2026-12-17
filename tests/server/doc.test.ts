@@ -152,7 +152,7 @@ Deno.test("doc: sin exposeDoc la doc de la entidad no se publica (ni su ruta ni 
     const data = await viewData(await get(router, "/api/doc?v=1"));
     assertEquals(data.sheets.map((s) => s.path), ["README.md", "productos.md"]);
     // la hoja de productos dibuja a categoria (su vecina) aunque categoria no publique su doc
-    assertStringIncludes(data.sheets[1]?.content ?? "", "```iswc-er diagram-style=paradigm\n");
+    assertStringIncludes(data.sheets[1]?.content ?? "", "```iswc-er diagram-style=paradigm color=viewer\n");
     assertStringIncludes(data.sheets[1]?.content ?? "", `"id": "${CategoriaEntity.name}"`);
   } finally {
     await db.destroy();

@@ -92,7 +92,7 @@ Deno.test("diagram: /doc de la entidad incrusta el payload ER", () => {
 Deno.test("diagram: índice del API incrusta ER y clases", () => {
   const md = apiIndexMd(entities, "/api");
   assertStringIncludes(md, "## Diagrama entidad-relación\n");
-  assertStringIncludes(md, "```iswc-er diagram-style=paradigm\n"); // el kit lo dibuja (no un JSON para copiar)
+  assertStringIncludes(md, "```iswc-er diagram-style=paradigm color=viewer\n"); // el kit lo dibuja (no un JSON para copiar)
   assertStringIncludes(md, "## Diagrama de clases");
   assertStringIncludes(md, "\"classDiagram\"");
 });
@@ -100,8 +100,8 @@ Deno.test("diagram: índice del API incrusta ER y clases", () => {
 Deno.test("diagram: la doc de una entidad dibuja también las tablas con las que se relaciona (en los dos sentidos)", () => {
   // producto apunta a categoria; pedido/linea apunta a producto: las dos son vecinas de producto
   const md = entityContractMd(ProductoEntity, { entities });
-  assertStringIncludes(md, "```iswc-er diagram-style=paradigm\n");
-  const json = md.slice(md.indexOf("```iswc-er diagram-style=paradigm\n") + 34, md.indexOf("\n```", md.indexOf("```iswc-er diagram-style=paradigm\n")));
+  assertStringIncludes(md, "```iswc-er diagram-style=paradigm color=viewer\n");
+  const json = md.slice(md.indexOf("```iswc-er diagram-style=paradigm color=viewer\n") + 47, md.indexOf("\n```", md.indexOf("```iswc-er diagram-style=paradigm color=viewer\n")));
   const ids = (JSON.parse(json) as { erDiagram: { entities: { id: string }[] } }).erDiagram.entities.map((e) => e.id);
   assertEquals(ids[0], ProductoEntity.name);
   assert(ids.includes(CategoriaEntity.name), `falta la tabla a la que apunta: ${ids}`);
@@ -121,7 +121,7 @@ Deno.test("diagram: la doc de una entidad trae ER por dominios, componentes sin 
     return out;
   };
   // ER: base → dominio → la entidad en su propio cajón (jerarquía por parent)
-  const er = bloques("```iswc-er diagram-style=paradigm")[0].erDiagram;
+  const er = bloques("```iswc-er diagram-style=paradigm color=viewer")[0].erDiagram;
   const raiz = er.groups.find((g: { parent?: string }) => !g.parent);
   const dominio = er.groups.find((g: { parent?: string }) => g.parent === raiz.id);
   const foco = er.groups.find((g: { parent?: string }) => g.parent === dominio.id);
@@ -134,7 +134,7 @@ Deno.test("diagram: la doc de una entidad trae ER por dominios, componentes sin 
   assert(comp.packages.find((p: { id: string }) => p.id === "pkg-db").prohibido);
   for (const l of comp.links) assert(!comp.links.some((m: { from: string; to: string }) => m.from === l.to && m.to === l.from), "enlace O-a-O");
   // rutas: columnas por contexto, paso → puente → tabla, respuesta de vuelta; y su secuencia
-  const rutas = bloques('```iswc-flowchart diagram-style=paradigm tab="Enriquecido"');
+  const rutas = bloques('```iswc-flowchart diagram-style=paradigm animation=flow color=viewer tab="Enriquecido"');
   const post = rutas.map((r) => r.vectorFlow).find((v) => v.title.startsWith("post "));
   assertEquals(post.columns.map((c: { tipo: string }) => c.tipo), ["clientes", "componentes", "flujo", "controllers", "tablas"]);
   const puente = post.columns[3].nodes.find((n: { shape?: string }) => n.shape === "bridge");
@@ -143,7 +143,7 @@ Deno.test("diagram: la doc de una entidad trae ER por dominios, componentes sin 
   assert(post.edges.some((e: any) => e.from === puente.id && e.to === "tabla"));
   assert(post.edges.some((e: any) => e.from === "fin" && e.to === "api" && e.label === "respuesta"));
   assertEquals(post.columns[4].nodes[0].table.name, "productos");
-  assertEquals(bloques('```iswc-sequence diagram-style=paradigm tab="Secuencia"').length, rutas.length);
+  assertEquals(bloques('```iswc-sequence diagram-style=paradigm color=viewer tab="Secuencia"').length, rutas.length);
 });
 
 Deno.test("diagram: se puede desactivar el diagrama en la doc", () => {

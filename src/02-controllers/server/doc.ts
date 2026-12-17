@@ -114,7 +114,7 @@ function fuenteDe(entity: Entity<any>, vecinas: Entity<any>[], _table: string): 
 /** ER por dominios: la base, el dominio con la entidad resaltada y los dominios ajenos aparte. */
 function erSection(entity: Entity<any>, vecinas: Entity<any>[], table: string): string[] {
   const payload = erDomainPayload(fuenteDe(entity, vecinas, table));
-  return ["## Diagrama entidad-relación", "", "La entidad (en su propio cajón), las demás tablas de su dominio y, aparte, las de otros dominios con las que se relaciona. Una relación y su inversa son una sola línea.", "", "```iswc-er diagram-style=paradigm", prettyJson(payload), "```", ""];
+  return ["## Diagrama entidad-relación", "", "La entidad (en su propio cajón), las demás tablas de su dominio y, aparte, las de otros dominios con las que se relaciona. Una relación y su inversa son una sola línea.", "", "```iswc-er diagram-style=paradigm color=viewer", prettyJson(payload), "```", ""];
 }
 
 /** Componentes: quién consume la entidad, quién la sirve, dónde se guarda y con qué dominios se relaciona. */
@@ -131,7 +131,7 @@ function routesFlowSection(entity: Entity<any>, vecinas: Entity<any>[], table: s
   const src = { ...fuenteDe(entity, vecinas, table), routes };
   const out = ["## Rutas ilustradas", "", "Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente, API, flujo, controllers y base), y en la pestaña de al lado la misma ruta como secuencia.", ""];
   for (const r of src.routes) {
-    out.push(`### ${r.name} · \`${r.method} ${r.path}\``, "", "---", "", '```iswc-flowchart diagram-style=paradigm tab="Enriquecido"', prettyJson(routeVectorPayload(src, r)), "```", "", '```iswc-sequence diagram-style=paradigm tab="Secuencia"', prettyJson(routeSequencePayload(src, r)), "```", "", "---", "");
+    out.push(`### ${r.name} · \`${r.method} ${r.path}\``, "", "---", "", '```iswc-flowchart diagram-style=paradigm animation=flow color=viewer tab="Enriquecido"', prettyJson(routeVectorPayload(src, r)), "```", "", '```iswc-sequence diagram-style=paradigm color=viewer tab="Secuencia"', prettyJson(routeSequencePayload(src, r)), "```", "", "---", "");
   }
   return out;
 }
@@ -368,7 +368,7 @@ export function apiIndexMd(
       "",
       "Todas las entidades documentadas del API y cómo se relacionan.",
       "",
-      "```iswc-er diagram-style=paradigm",
+      "```iswc-er diagram-style=paradigm color=viewer",
       prettyJson(er),
       "```",
       "",
