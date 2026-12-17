@@ -7,7 +7,6 @@
  * se prepara su forma de manifiesto desde el artefacto que versiona el API (`../api/public-controllers.gen.json`) y, si
  * no está, se pide al API en vivo. Se sale con el código del detector (1 si encuentra algo).
  */
-import { fileURLToPath } from "node:url";
 import { RUTA_MANIFIESTO } from "../src/js/consts/schemas.ts";
 
 /** El pin del detector (mismo SHA en toda la app). */
@@ -24,6 +23,12 @@ const API_LAB = "http://localhost:8787/api";
 
 /** La raíz del front (para el `--config` y el `--front` aunque el proceso corra en otro directorio). */
 const RAIZ = new URL("../", import.meta.url);
+
+/** URL file: → ruta del sistema (en Windows sin la barra inicial y con `\`); sin node:url para no traer sus tipos al front. */
+function rutaDe(u: URL): string {
+  const p = decodeURIComponent(u.pathname);
+  return Deno.build.os === "windows" ? p.replace(/^\//, "").replaceAll("/", "\\") : p;
+}
 
 /** El config que resuelve los imports del detector (el DER pineado y su zod). */
 const CONFIG = new URL("deno.detector.json", RAIZ);
@@ -51,8 +56,8 @@ export async function detectar(front = "."): Promise<number> {
   const temporal = await Deno.makeTempFile({ suffix: ".json" });
   await Deno.writeTextFile(temporal, JSON.stringify(contrato));
   const cmd = new Deno.Command(Deno.execPath(), {
-    args: ["run", "-A", "--config", fileURLToPath(CONFIG), URL_DETECTOR, "--front", front, "--contrato", temporal],
-    cwd: fileURLToPath(RAIZ),
+    args: ["run", "-A", "--config", rutaDe(CONFIG), URL_DETECTOR, "--front", front, "--contrato", temporal],
+    cwd: rutaDe(RAIZ),
     stdout: "inherit",
     stderr: "inherit",
   });
