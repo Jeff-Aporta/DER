@@ -6,7 +6,7 @@ aliases: [notificaciones]
 
 # Skill: notificaciones
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/110-Notificaciones.md`
+[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/com-notificaciones.md`
 
 ## Cuando usarla
 

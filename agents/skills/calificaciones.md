@@ -6,7 +6,7 @@ aliases: [calificaciones]
 
 # Skill: calificaciones
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/090-Calificaciones-y-reacciones.md`
+[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/com-reacciones.md`
 
 ## Qué es
 

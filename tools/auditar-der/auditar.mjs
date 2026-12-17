@@ -6,7 +6,7 @@
  *
  *   deno task auditar            → informe por pantalla
  *   deno task auditar -- --json  → informe en JSON
- *   deno task auditar -- --md docs/auditoria-linea-base.md → escribe el informe en Markdown
+ *   deno task auditar -- --md agents/notas/auditoria-linea-base.md → escribe el informe en Markdown
  *
  * Los detectores viven en `tools/auditar-der/detector-*.mjs`; cada uno tiene su prueba (`*_test.mjs`).
  */
@@ -88,7 +88,7 @@ async function main() {
   imprimir(informe);
   const iMd = args.indexOf("--md");
   if (iMd >= 0) {
-    const destino = args[iMd + 1] ?? "docs/auditoria-linea-base.md";
+    const destino = args[iMd + 1] ?? "agents/notas/auditoria-linea-base.md";
     const ruta = destino.startsWith("/") ? destino : `${raiz}/${destino}`;
     Deno.writeTextFileSync(ruta, escribirMd(informe));
     console.log(`\nInforme escrito en ${destino}`);

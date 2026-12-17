@@ -6,7 +6,7 @@ aliases: [apps]
 
 # Skill: apps (la instancia de negocio)
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/190-Apps.md`
+[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/sis-apps.md`
 
 ## Que es
 

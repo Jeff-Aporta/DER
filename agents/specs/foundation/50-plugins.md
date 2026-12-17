@@ -145,7 +145,7 @@ aliases: [plugins]
 
 > Desaturado (sección B del plan): el gateway de la Cloud API de Meta **no es transversal**: es la infraestructura de
 > una app concreta. Vive en el repo de `whatsapp-bot` (o del perfil `dsh-chat-assistant`) y se absorbe con el brief de
-> `docs/050-Plugins/briefs.md`. Este bloque queda como referencia de lo que se va; **no está en `src/03-plugins/`**.
+> `agents/notas/briefs.md`. Este bloque queda como referencia de lo que se va; **no está en `src/03-plugins/`**.
 
 - **[W-PLG-90]** Entidades `apps`, `numeros`, `contactos`, `conversaciones`, `mensajes` y `eventos` (tablas `whatsapp_*`), ninguna publicada por CRUD. Un número (`phone_number_id`) se vincula a una sola app y solo a una app que existe; moverlo de app es cambiar esa fila.
 - **[W-PLG-91]** Un entrante se guarda una sola vez por `wamid`: el reintento devuelve `nuevo: false` y no crea contacto, conversación ni mensaje. Un número sin vincular no pierde el mensaje (queda con app nula).
@@ -157,7 +157,7 @@ aliases: [plugins]
 ### CRM (multi-tenant) — **salió de DER**
 
 > Desaturado (sección B del plan): el CRM es el negocio del CRM, no de DER. Vive en el repo de `api-crm` y se absorbe
-> con el brief de `docs/050-Plugins/briefs.md`. Este bloque queda como referencia de lo que se va; **no está en
+> con el brief de `agents/notas/briefs.md`. Este bloque queda como referencia de lo que se va; **no está en
 > `src/03-plugins/`**.
 
 - **[W-PLG-96]** Entidades `empresas`, `miembros`, `contactos`, `conversaciones`, `participantes`, `mensajes` y `adjuntos` (tablas `crm_*`), ninguna publicada por CRUD: todo va por rutas `protected` que filtran por la empresa activa. `miembros` es la relación N:M usuario↔empresa con un rol por empresa (lector, auditor, agente, admin, propietario).

@@ -6,7 +6,7 @@ aliases: [embeddings]
 
 # Skill: caché de embeddings (plugin de embeddings)
 
-[[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/020-Embeddings.md` · `cfg` completo: `README.md`
+[[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/dat-embeddings.md` · `cfg` completo: `README.md`
 
 ## Armar
 

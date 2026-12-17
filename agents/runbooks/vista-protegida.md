@@ -9,7 +9,7 @@ aliases: [vista-protegida]
 # Registrar una vista protegida en una API sobre DER
 
 Para servir un panel ISWC (`GET /views/<nombre>`) que sólo ven ciertos usuarios. Referencia:
-`docs/050-Plugins/260-Vistas-roles-y-JWT.md`; skills `agents/skills/vistas.md` y `agents/skills/roles.md`.
+`docs/050-Plugins/sis-vistas.md`; skills `agents/skills/vistas.md` y `agents/skills/roles.md`.
 
 ## 1. La plantilla (en el repo de vistas, no en DER)
 

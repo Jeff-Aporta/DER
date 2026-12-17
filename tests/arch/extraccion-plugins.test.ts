@@ -13,11 +13,12 @@
  *
  * Plugins de prueba: uno de SISTEMA (`sis-errores`) y uno de DATOS (`dat-archivos`).
  */
+import { fileURLToPath } from "node:url";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "node:path";
 import { rutaPlugin } from "../../tools/docs-plugins.ts";
 
-const RAIZ = new URL("../../", import.meta.url).pathname.replace(/\/$/, "");
+const RAIZ = fileURLToPath(new URL("../../", import.meta.url)).replace(/\\/g, "/").replace(/\/$/, "");
 const PLUGINS = ["sis-errores", "dat-archivos"];
 
 /** El núcleo de donde se resuelve el alias `@Jeff-Aporta/DER/` (el CDN con SHA, o el propio repo). */

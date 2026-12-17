@@ -1,7 +1,7 @@
 /**
  * Lo social sin router (verbos de servidor): comentarios por NIVELES (raíces paginadas, respuestas de un padre aparte,
  * con su conteo) y calificaciones con promedio. Las reacciones tienen su propia hoja (`reacciones.test.ts`).
- * Docs: ../../../docs/050-Plugins/080-Mensajes.md · ../../../docs/050-Plugins/090-Calificaciones-y-reacciones.md
+ * Docs: ../../../docs/050-Plugins/com-mensajes.md · ../../../docs/050-Plugins/com-reacciones.md
  */
 import { assert } from "@std/assert";
 import { assertEquals } from "@std/assert";

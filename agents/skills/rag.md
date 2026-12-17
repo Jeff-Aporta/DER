@@ -6,7 +6,7 @@ aliases: [rag]
 
 # Skill: rag (el índice compartido de recuperación)
 
-[[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/250-RAG.md`
+[[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/dat-rag.md`
 
 ## Qué es
 

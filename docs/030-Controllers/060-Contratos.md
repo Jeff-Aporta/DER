@@ -3,7 +3,7 @@ title: "Contratos: el contrato homogéneo que sirve el servidor y consume el fro
 Estado: vigente
 Autor: 
 tags: [plugins, contratos, esquema, json-schema, version, iapp, cliente]
-aliases: [Contratos, contratos]
+aliases: [Contratos, contratos, 220-Contratos]
 ---
 
 # Contratos (el contrato que el servidor sirve)

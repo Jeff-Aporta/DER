@@ -226,12 +226,19 @@ Deno.test("docs: cada fuente tiene su SVG y cada imagen enlazada existe", async 
   for await (const f of Deno.readDir(new URL("fuentes/", carpeta))) {
     if (f.name.endsWith(".json") && !f.name.includes(".cache.")) await Deno.stat(new URL(f.name.replace(/\.json$/, ".svg"), carpeta));
   }
-  const hojas = ["010-General/010-Arquitectura.md", "030-Controllers/010-Controllers.md", "040-Servidor/020-Hosts.md", "050-Plugins/010-Seguridad.md", "050-Plugins/020-Embeddings.md", "050-Plugins/030-Archivos.md", "050-Plugins/040-Errores.md", "050-Plugins/050-Penalizaciones.md", "050-Plugins/060-Modelo-de-datos.md"];
-  for (const h of hojas) {
-    const url = new URL(`../../../docs/${h}`, import.meta.url);
+  // Todas las hojas del libro: cada SVG que enlaza una hoja tiene que existir.
+  const hojas: URL[] = [];
+  const recorrer = async (dir: URL): Promise<void> => {
+    for await (const e of Deno.readDir(dir)) {
+      if (e.isDirectory && e.name !== "999-Adjuntos") await recorrer(new URL(`${e.name}/`, dir));
+      else if (e.name.endsWith(".md")) hojas.push(new URL(e.name, dir));
+    }
+  };
+  await recorrer(new URL("../../../docs/", import.meta.url));
+  assert(hojas.length > 0);
+  for (const url of hojas) {
     const texto = await Deno.readTextFile(url);
     const enlaces = [...texto.matchAll(/\]\(([^)]+\.svg)\)/g)];
-    assert(enlaces.length > 0, h);
     for (const m of enlaces) await Deno.stat(new URL(m[1]!, url));
   }
 });

@@ -105,5 +105,5 @@ Ver [[transversales/der/agents/skills/cdn|cdn.md]].
 ## Subir de SHA
 
 El SHA es fijo: subir es una **decisión**, no un efecto secundario. Antes de cambiar el import map, lee
-`docs/050-Plugins/pines.md` (que consumidor usa qué y qué refactor necesita) y `docs/010-General/030-Migracion-definiciones.md`
+`agents/notas/pines.md` (que consumidor usa qué y qué refactor necesita) y `agents/notas/030-Migracion-definiciones.md`
 (qué cambió y cómo se migra la base: los nombres de tabla se renombran solos al sembrar).
