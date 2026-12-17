@@ -18,57 +18,71 @@
       {
        "name": "icache",
        "type": "int",
-       "key": "PK"
+       "key": "PK",
+       "description": "Identificador autoincremental de la fila de caché."
       },
       {
        "name": "huella",
-       "type": "varchar(64)"
+       "type": "varchar(64)",
+       "description": "SHA-256 del texto canónico; si ya existe, se devuelve el vector sin llamar al modelo."
       },
       {
        "name": "modelo",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "Modelo de embeddings con que se calculó el vector."
       },
       {
        "name": "dims",
-       "type": "int"
+       "type": "int",
+       "description": "Dimensiones del vector guardado (tras la reducción)."
       },
       {
        "name": "iproyeccion",
-       "type": "varchar(40)"
+       "type": "varchar(40)",
+       "description": "Proyección aplicada al vector, que apunta a la tabla de proyecciones."
       },
       {
        "name": "tipo",
-       "type": "varchar(20)"
+       "type": "varchar(20)",
+       "description": "Si la fila es un `documento` o una `consulta`."
       },
       {
        "name": "entidad",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "Entidad (en plural) a la que pertenece la referencia; `*` si es una consulta sin entidad."
       },
       {
        "name": "id",
-       "type": "varchar(200)"
+       "type": "varchar(200)",
+       "description": "Identificador del registro de la entidad, en texto tal como lo da la entidad de origen; vacío en las consultas."
       },
       {
        "name": "vector",
-       "type": "text"
+       "type": "text",
+       "description": "Vector codificado en texto; columna oculta."
       },
       {
        "name": "bytes",
-       "type": "int"
+       "type": "int",
+       "description": "Tamaño en bytes de la fila de caché."
       },
       {
        "name": "hits",
-       "type": "int"
+       "type": "int",
+       "description": "Veces que la fila se reutilizó sin llamar al modelo."
       },
       {
        "name": "fultimohit",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora del último uso de la fila; se usa para purgar lo que no tiene hits."
       },
       {
        "name": "fcreado",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora en que se creó la fila."
       }
-     ]
+     ],
+     "description": "Tabla `dat_embeddings_cache`: una fila por referencia y huella, con el vector reducido."
     },
     {
      "id": "embeddings.proyeccion",
@@ -77,41 +91,51 @@
       {
        "name": "iproyeccion",
        "type": "varchar(40)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Identificador derivado de los parámetros de la proyección; es la llave primaria."
       },
       {
        "name": "modelo",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "Modelo de embeddings al que se aplica la proyección."
       },
       {
        "name": "dimsorigen",
-       "type": "int"
+       "type": "int",
+       "description": "Dimensiones originales del modelo."
       },
       {
        "name": "dims",
-       "type": "int"
+       "type": "int",
+       "description": "Dimensiones resultantes tras la reducción."
       },
       {
        "name": "decimales",
-       "type": "int"
+       "type": "int",
+       "description": "Decimales a los que se redondea cada componente; nulo si se guarda en float32."
       },
       {
        "name": "metodo",
-       "type": "varchar(20)"
+       "type": "varchar(20)",
+       "description": "Método de reducción: `aleatoria`, `truncar` o `ninguna`."
       },
       {
        "name": "semilla",
-       "type": "bigint"
+       "type": "bigint",
+       "description": "Semilla que define la matriz de la proyección aleatoria (0 en los demás métodos)."
       },
       {
        "name": "version",
-       "type": "int"
+       "type": "int",
+       "description": "Versión del algoritmo de proyección; cambia si el algoritmo cambia."
       },
       {
        "name": "fcreado",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora en que se registró la proyección."
       }
-     ]
+     ],
+     "description": "Tabla `dat_embeddings_proyecciones`: una fila por reducción aplicada."
     },
     {
      "id": "embeddings.contador",
@@ -120,40 +144,49 @@
       {
        "name": "modelo",
        "type": "varchar(120)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Modelo de embeddings al que se refiere el contador."
       },
       {
        "name": "dims",
        "type": "int",
-       "key": "PK"
+       "key": "PK",
+       "description": "Dimensiones del vector del contador."
       },
       {
        "name": "tipo",
        "type": "varchar(20)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Si el contador es de `documento` o de `consulta`."
       },
       {
        "name": "entidad",
        "type": "varchar(120)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Entidad (en plural) a la que se refiere el contador."
       },
       {
        "name": "hits",
-       "type": "int"
+       "type": "int",
+       "description": "Veces acumuladas que se reutilizó un vector de la caché."
       },
       {
        "name": "misses",
-       "type": "int"
+       "type": "int",
+       "description": "Veces acumuladas que hubo que llamar al modelo por no estar en la caché."
       },
       {
        "name": "purgadas",
-       "type": "int"
+       "type": "int",
+       "description": "Filas acumuladas que la purga eliminó."
       },
       {
        "name": "factualizado",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora de la última actualización del contador."
       }
-     ]
+     ],
+     "description": "Tabla `dat_embeddings_contadores`: contadores acumulados por modelo, dimensiones, tipo y entidad."
     },
     {
      "id": "embeddings.cursor",
@@ -162,17 +195,21 @@
       {
        "name": "entidad",
        "type": "varchar(120)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Entidad (plural) que se está alimentando; es la llave primaria."
       },
       {
        "name": "cursor",
-       "type": "varchar(200)"
+       "type": "varchar(200)",
+       "description": "Posición hasta donde la alimentación periódica ya procesó la entidad; la siguiente tanda sigue desde aquí."
       },
       {
        "name": "factualizado",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora en que se movió el cursor por última vez."
       }
-     ]
+     ],
+     "description": "Tabla `dat_embeddings_cursores`: una fila por entidad con el avance de la alimentación."
     },
     {
      "id": "embeddings.usuario",
@@ -181,33 +218,41 @@
       {
        "name": "iusuario",
        "type": "varchar(120)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Usuario dueño del perfil (el mismo id de la entidad de usuarios); es la llave primaria."
       },
       {
        "name": "vector",
-       "type": "text"
+       "type": "text",
+       "description": "Vector del perfil codificado en base64url, ya proyectado; es nulo si el perfil perdió el vector por inactividad."
       },
       {
        "name": "dims",
-       "type": "int"
+       "type": "int",
+       "description": "Dimensiones del vector del perfil; 0 cuando el perfil no tiene vector."
       },
       {
        "name": "modelo",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "Modelo de embeddings con que se calculó el vector del perfil."
       },
       {
        "name": "preferencias",
-       "type": "json"
+       "type": "json",
+       "description": "JSON libre con las preferencias del usuario (categorías, productos, etc.) que acompañan al perfil."
       },
       {
        "name": "fhactualizado",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora de la última escritura del perfil."
       },
       {
        "name": "fhinteraccion",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora de la última interacción del usuario; con ella se decide cuándo pierde el vector por inactividad."
       }
-     ]
+     ],
+     "description": "Tabla `dat_embeddings_usuarios`: una fila por usuario con su perfil embebido; vive en la base principal y no caduca por antigüedad."
     }
    ],
    "relations": []

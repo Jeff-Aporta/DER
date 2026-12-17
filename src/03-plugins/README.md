@@ -9,7 +9,7 @@ aliases: [plugins, mapa-de-plugins]
 En `src/` solo hay código. La documentación de cada plugin vive en `docs/050-Plugins/<plugin>.md` y se lee en el visor único (`docs/index.html`).
 
 > **El canal de bots ya no está en DER**: los plugins `canal` (referencia) y `canal-vps` (canónico) se mudaron al repo
-> público `Jeff-Aporta/deno-utils` (`plugins/canal/` y `plugins/canal-vps/`). La entrada es [[transversales/der/docs/050-Plugins/100-Canal|100-Canal]].
+> público `Jeff-Aporta/deno-utils` (`plugins/canal/` y `plugins/canal-vps/`). La entrada es `agents/notas/100-Canal.md`.
 
 | Carpeta | Título | Dominio | Hoja |
 |---|---|---|---|

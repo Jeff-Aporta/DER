@@ -7,7 +7,7 @@
  *   C2 todo plugin se exporta en el barrel del servidor (`src/03-plugins/index.ts`);
  *   C3 lo que se exporta en el barrel de cliente tambien esta en el de servidor (el cliente es un
  *      subconjunto: el server es el que puede dejarlo fuera);
- *   C4 la propuesta de sistemas recurrentes (`docs/010-General/040-Propuesta-Plugins-Transversales.md`)
+ *   C4 la propuesta de sistemas recurrentes (`agents/notas/040-Propuesta-Plugins-Transversales.md`)
  *      nombra TODOS los plugins que DER ya tiene: una propuesta que se olvida de lo que existe
  *      propone lo que ya esta.
  */
@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 
 const RAIZ = fileURLToPath(new URL("../../../", import.meta.url)).replace(/[\\/]$/, "");
 const PLUGINS = join(RAIZ, "src", "03-plugins");
-const PROPUESTA = join(RAIZ, "docs", "010-General", "040-Propuesta-Plugins-Transversales.md");
+const PROPUESTA = join(RAIZ, "agents", "notas", "040-Propuesta-Plugins-Transversales.md");
 
 /** Las carpetas que son plugins: `<categoría numerada>/<plugin>` (no el barrel ni los ayudantes compartidos). */
 const carpetas = (): string[] =>

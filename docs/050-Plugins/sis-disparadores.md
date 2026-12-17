@@ -1,29 +1,665 @@
 ---
-title: Disparadores · plugin de DER
+title: Disparadores
 tags: [plugin, sis-disparadores, der]
 aliases: [sis-disparadores, disparadores]
 ---
 
 # Disparadores
 
-Plugin `disparadores` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sistema/sis-disparadores/` y sus tablas llevan el prefijo del dominio.
+## Qué resuelve
 
-## Qué es
-
-Entidades: disparadores. Las rutas del CRUD las da el core; el plugin sólo añade los procedimientos que son suyos.
+Vigila una tabla y, cada cierto tiempo, agrupa lo nuevo y lanza una acción con ello (por ejemplo, pasarle a un agente los errores de la última tanda).
 
 ## Cuándo usarlo
 
-- Cuando la app necesita esta capacidad en más de un negocio (es transversal).
-- Si es sólo de tu app, NO la metas aquí: usa los puntos de extensión (config, campos extra, ganchos `pre*`/`post*`).
+- Quieres vigilar una tabla y, cada cierto tiempo, agrupar lo nuevo y lanzar una acción con ello.
+- Un agente debe recibir por tandas lo que pasó (por ejemplo, los errores nuevos).
 
-## Diagrama
+## Consumo por CDN
 
-![[er/sis-disparadores.svg]]
+El consumidor fija el SHA de DER en su import map (nunca `@main`):
 
-[Diagrama entidad-relación de Disparadores (SVG)](../999-Adjuntos/er/sis-disparadores.svg) · [PNG](../999-Adjuntos/er/sis-disparadores.png).
+```json
+{
+  "imports": {
+    "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
+  }
+}
+```
 
-## Montar
+El plugin vive en `src/03-plugins/01-sistema/sis-disparadores/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
+
+```ts
+import { disparadoresPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/index.ts";
+```
+
+## Entidades
+
+| Entidad | Tabla | Singular · plural | CRUD | Qué es |
+| --- | --- | --- | --- | --- |
+| `disparadores.disparador` | `sis_disparadores` | `disparador` · `disparadores` | no se publica por CRUD | El cursor de un disparador: la entidad que vigila y hasta dónde atendió. |
+
+## Columnas por entidad
+
+### `sis_disparadores` (disparadores.disparador)
+
+Tabla de cursores: una fila por disparador, con lo último atendido, la última entrega y el conteo de entregas.
+
+| Columna | Tipo | Clave | Nulo | Por defecto | Valores | Qué guarda |
+| --- | --- | --- | --- | --- | --- | --- |
+| `nombre` | varchar(120) | PK | no | — | — | Nombre único del disparador. |
+| `entidad` | varchar(120) |  | no | — | — | Entidad (su plural) que vigila el disparador. |
+| `ultimo_id` | varchar(120) |  | sí | — | — | Id del último registro atendido: lo que llegue después es lo nuevo. |
+| `ultima_fecha` | datetime |  | sí | — | — | Fecha de creación del último registro atendido. |
+| `ultima_entrega` | datetime |  | sí | — | — | Cuándo se hizo la última entrega; de aquí se mide la ventana de la siguiente. |
+| `entregas` | int |  | no | `0` | — | Cuántas entregas ha hecho el disparador (empieza en 0). |
+| `fhcre` | datetime |  | no | — | — | Fecha y hora en que se armó el disparador; la ventana se mide desde aquí si aún no hay entregas. |
+
+## Rutas
+
+### CRUD de las entidades
+
+Este plugin no publica CRUD de entidades: sus tablas se tocan sólo por las rutas del plugin.
+
+### Rutas del plugin
+
+| Método | Ruta | Acción | Seguridad | Qué hace |
+| --- | --- | --- | --- | --- |
+| POST | `/disparadores/ejecutar` | `ejecutarDisparadores` | pública | Ejecuta los disparadores: toma lo nuevo de cada entidad, lo agrupa por ventana y lo entrega a la acción. Devuelve el resultado de cada uno. |
+| GET | `/disparadores/estado` | `estadoDisparadores` | pública | Devuelve el cursor de cada disparador: hasta dónde se atendió y cuántas entregas hizo. |
+
+### Rutas SSE
+
+Este plugin no expone SSE.
+
+## Configuración y banderas
+
+### Configuración (`cfg`)
+
+| Clave | Tipo | Por defecto |
+| --- | --- | --- |
+| `disparadores` | lista | `[]` |
+| `ventanaMin` | número | `15` |
+| `primeraInmediata` | sí/no | `true` |
+| `cron` | texto | `"* * * * *"` |
+
+### Banderas de las entidades
+
+| Entidad | Se publica por API | Admite escritura por CRUD | Acciones publicadas | Hooks |
+| --- | --- | --- | --- | --- |
+| `disparadores.disparador` | no | no | ninguna | — |
+
+## Permisos y seguridad
+
+| Nivel | Rutas | Qué exige |
+| --- | --- | --- |
+| pública | 2: `POST /disparadores/ejecutar`, `GET /disparadores/estado` | ninguna sesión |
+| sesión | ninguna | una sesión válida |
+| sesión y permiso | ninguna | una sesión y el permiso de la acción (lo resuelve [[id-permisos]]) |
+| según la acción | ninguna | lo que decida la definición de seguridad de la entidad, acción por acción |
+
+## Diagrama entidad-relación
+
+Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
+
+```iswc-er diagram-style=paradigm color=viewer
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "disparadores.disparador",
+        "name": "disparador",
+        "attributes": [
+          {
+            "name": "nombre",
+            "type": "varchar(120)",
+            "key": "PK",
+            "description": "Nombre único del disparador."
+          },
+          {
+            "name": "entidad",
+            "type": "varchar(120)",
+            "description": "Entidad (su plural) que vigila el disparador."
+          },
+          {
+            "name": "ultimo_id",
+            "type": "varchar(120)",
+            "description": "Id del último registro atendido: lo que llegue después es lo nuevo."
+          },
+          {
+            "name": "ultima_fecha",
+            "type": "datetime",
+            "description": "Fecha de creación del último registro atendido."
+          },
+          {
+            "name": "ultima_entrega",
+            "type": "datetime",
+            "description": "Cuándo se hizo la última entrega; de aquí se mide la ventana de la siguiente."
+          },
+          {
+            "name": "entregas",
+            "type": "int",
+            "description": "Cuántas entregas ha hecho el disparador (empieza en 0)."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora en que se armó el disparador; la ventana se mide desde aquí si aún no hay entregas."
+          }
+        ],
+        "description": "Tabla de cursores: una fila por disparador, con lo último atendido, la última entrega y el conteo de entregas.",
+        "group": "g_disparadores_sistema"
+      }
+    ],
+    "relations": [],
+    "title": "Disparadores · DER",
+    "groups": [
+      {
+        "id": "g_disparadores",
+        "name": "Disparadores · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_disparadores_sistema",
+        "name": "sistema",
+        "hue": 190,
+        "parent": "g_disparadores",
+        "palette": "#7ACFF4"
+      },
+      {
+        "id": "g_disparadores_sistema_estado",
+        "name": "Estado",
+        "hue": 190,
+        "parent": "g_disparadores_sistema",
+        "description": "El cursor de cada disparador: hasta dónde se atendió y cuántas entregas hizo."
+      },
+      {
+        "id": "g_disparadores_sistema_ejecucion",
+        "name": "Ejecución",
+        "hue": 190,
+        "parent": "g_disparadores_sistema",
+        "description": "Rutas que ejecutan los disparadores y consultan su estado."
+      }
+    ]
+  }
+}
+```
+
+Versión estática: [SVG](../999-Adjuntos/er/sis-disparadores.svg) · [PNG](../999-Adjuntos/er/sis-disparadores.png).
+
+## Diagrama de componentes
+
+Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
+
+```iswc-component-diagram diagram-style=paradigm
+{
+  "componentDiagram": {
+    "title": "Disparadores · Componentes",
+    "layout": {
+      "mode": "pack",
+      "minGap": 72,
+      "rowGap": 160,
+      "colGutter": 120,
+      "pkgCorridor": 360,
+      "lanePitch": 32,
+      "allowDiagonal": false
+    },
+    "packages": [
+      {
+        "id": "pkg-apps",
+        "name": "Aplicaciones",
+        "stereotype": "consumidores",
+        "x": 40,
+        "y": 80,
+        "w": 240,
+        "h": 200,
+        "icon": "mdi:monitor-cellphone"
+      },
+      {
+        "id": "pkg-api",
+        "name": "Disparadores",
+        "stereotype": "DER · sistema",
+        "x": 360,
+        "y": 80,
+        "w": 460,
+        "h": 230,
+        "icon": "mdi:api"
+      },
+      {
+        "id": "pkg-db",
+        "name": "Base de datos",
+        "stereotype": "SQL",
+        "x": 900,
+        "y": 80,
+        "w": 240,
+        "h": 160,
+        "prohibido": true,
+        "icon": "mdi:database"
+      }
+    ],
+    "components": [
+      {
+        "id": "app",
+        "name": "App consumidora",
+        "stereotype": "createClient",
+        "package": "pkg-apps",
+        "x": 60,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "db",
+        "name": "SQL",
+        "stereotype": "tablas",
+        "package": "pkg-db",
+        "x": 920,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "grp-sin",
+        "name": "rutas del plugin",
+        "stereotype": "paths",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 120,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "POST /disparadores/ejecutar",
+          "GET /disparadores/estado"
+        ],
+        "itemDescriptions": {
+          "POST /disparadores/ejecutar": "Ejecuta los disparadores: toma lo nuevo de cada entidad, lo agrupa por ventana y lo entrega a la acción. Devuelve el resultado de cada uno.",
+          "GET /disparadores/estado": "Devuelve el cursor de cada disparador: hasta dónde se atendió y cuántas entregas hizo."
+        }
+      }
+    ],
+    "links": [
+      {
+        "from": "app",
+        "to": "grp-sin",
+        "label": "HTTP"
+      }
+    ]
+  }
+}
+```
+
+## Rutas ilustradas
+
+Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente, API, flujo, controllers y base) y, en la pestaña de al lado, la misma ruta como secuencia. De cada entidad se ilustran `list` y `post`; leer, actualizar, borrar y consultar tienen la misma forma.
+
+### ejecutarDisparadores · `POST /disparadores/ejecutar`
+
+---
+
+```iswc-flowchart diagram-style=paradigm animation=flow color=viewer tab="Enriquecido"
+{
+  "vectorFlow": {
+    "title": "ejecutarDisparadores (POST /disparadores/ejecutar)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "ejecutarDisparadores()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Disparadores)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Disparadores",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Disparadores",
+              "stereotype": "DER · sistema",
+              "items": [
+                "POST /disparadores/ejecutar"
+              ]
+            },
+            "description": "Ejecuta los disparadores: toma lo nuevo de cada entidad, lo agrupa por ventana y lo entrega a la acción. Devuelve el resultado de cada uno."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Disparadores",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta ejecutarDisparadores()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Disparadores",
+            "kind": "class",
+            "class": {
+              "name": "DisparadoresController",
+              "stereotype": "ServerController",
+              "methods": [
+                "ejecutarDisparadores()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /disparadores/ejecutar"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /disparadores/ejecutar"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}
+```
+
+```iswc-sequence diagram-style=paradigm color=viewer tab="Secuencia"
+{
+  "sequence": {
+    "title": "ejecutarDisparadores (POST /disparadores/ejecutar)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · Disparadores",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "POST /disparadores/ejecutar",
+        "kind": "sync",
+        "description": "Ejecuta los disparadores: toma lo nuevo de cada entidad, lo agrupa por ventana y lo entrega a la acción. Devuelve el resultado de cada uno."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta ejecutarDisparadores()",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}
+```
+
+---
+
+### estadoDisparadores · `GET /disparadores/estado`
+
+---
+
+```iswc-flowchart diagram-style=paradigm animation=flow color=viewer tab="Enriquecido"
+{
+  "vectorFlow": {
+    "title": "estadoDisparadores (GET /disparadores/estado)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "estadoDisparadores()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Disparadores)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Disparadores",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Disparadores",
+              "stereotype": "DER · sistema",
+              "items": [
+                "GET /disparadores/estado"
+              ]
+            },
+            "description": "Devuelve el cursor de cada disparador: hasta dónde se atendió y cuántas entregas hizo."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Disparadores",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta estadoDisparadores()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Disparadores",
+            "kind": "class",
+            "class": {
+              "name": "DisparadoresController",
+              "stereotype": "ServerController",
+              "methods": [
+                "estadoDisparadores()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /disparadores/estado"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /disparadores/estado"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}
+```
+
+```iswc-sequence diagram-style=paradigm color=viewer tab="Secuencia"
+{
+  "sequence": {
+    "title": "estadoDisparadores (GET /disparadores/estado)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · Disparadores",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "GET /disparadores/estado",
+        "kind": "sync",
+        "description": "Devuelve el cursor de cada disparador: hasta dónde se atendió y cuántas entregas hizo."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta estadoDisparadores()",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}
+```
+
+---
+
+## Ejemplos
+
+### Montarlo en el servidor
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
@@ -34,61 +670,16 @@ const router = createRouter(ctrls, { basePath: "/api", plugins: [disparadores] }
 await router.seed();
 ```
 
-## Tablas
-
-| Tabla | Entidad | Ruta singular | Ruta plural | Columnas |
-|---|---|---|---|---|
-| `sis_disparadores` | `disparadores.disparador` | `disparador` | `disparadores` | `nombre`, `entidad`, `ultimo_id`, `ultima_fecha`, `ultima_entrega`, `entregas`, `fhcre` |
-
-## Rutas
-
-| Método | Ruta | Qué hace |
-|---|---|---|
-| POST | `/disparadores/ejecutar` | `ejecutarDisparadores` |
-| GET | `/disparadores/estado` | `estadoDisparadores` |
-
-Las rutas de este plugin se escriben con los **comodines** de la gramática (`@ # $ %`): `@name`/`@singular`/`@plural` (el espacio de nombres del plugin), `@<entidad>#<attr>` (un atributo de una entidad: `#singular`, `#plural`, `#name`), `$<clave>` (el `path` de un irregular) y `%<clave>` (un alias). Un comodín NO cambia la URL servida: sólo la compacta (y todos son opcionales). La gramática completa está en [[030-Entidades-y-rutas|Entidades y rutas REST]] y en la spec `50-plugins.md` (W-PLG-148).
-
-## Configuración
-
-La configuración se valida con Zod al crear el server (lo que no declares, toma su valor por defecto).
-
-## Roles
-
-Los permisos se resuelven con el plugin `id-permisos` (roles `root`, `admin` y `auditor`, y la matriz rol × acción). Este plugin no tiene su propio sistema de roles: si necesita uno, es que lo que necesita es particular de la app.
-
-## Eventos
-
-Los eventos en vivo (WebSocket) los publica el plugin `sis-websocket` con el MISMO contrato en el servidor y en el cliente: `aviso` (servidor → cliente) y `peticion` (cliente → servidor).
-
-## Consumo
+### Consumirlo desde el cliente
 
 ```ts
-// import map del consumidor (el SHA es fijo: no hay alias)
-// "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1/"
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
 import { disparadoresPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/index.ts";
 
 const disparadores = createClient(disparadoresPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
 
-## Pruebas
-
-Las pruebas del plugin están en `tests/plugins/01-sistema/` y las de la plantilla de esta hoja en `tests/arch/docs-plugins.test.ts`.
-
-## Hermeticidad
-
-La carpeta del plugin es AUTOCONTENIDA: se puede copiar a un repo aparte sin tocar nada de fuera.
-
-- De este plugin, fuera de su carpeta, sólo se importan sus ENTRADAS PÚBLICAS: `index.ts` (la completa) y `client.ts` (la del cliente). `fns/`, `schemas.ts` y `server.ts` son internos.
-- Dentro de la carpeta, sus propios ficheros se importan con ruta RELATIVA; el núcleo, la librería compartida y la entrada de otro plugin, con el alias `@Jeff-Aporta/DER/…`.
-- El NÚCLEO no conoce plugins: lo que necesita de este plugin lo lee de su `def` (sus renombres de tablas y las migraciones de datos de sus entidades).
-
-## Frontera con la app
-
-Lo TRANSVERSAL va aquí (el modelo, las rutas, el contrato). Lo PARTICULAR de tu app no: sus campos, sus estados, sus reglas y sus textos van en el repo de la app, con la configuración (`cfg`) y los ganchos `pre*`/`post*` del CRUD.
-
-## Ejemplo de consumo: errores → tanda de 15 min → lanzar-agente → al resolver borra el error
+### Ejemplo de consumo: errores → tanda de 15 min → lanzar-agente → al resolver borra el error
 
 ```ts
 const disparadores = createServer(disparadoresServer, {
@@ -126,8 +717,9 @@ const disparadores = createServer(disparadoresServer, {
 
 El plugin `errores` no depende de este: lo mira como cualquier otra entidad.
 
+## Detalle y reglas
 
-## La atención de reportes del admin de la API (la receta)
+### La atención de reportes del admin de la API (la receta)
 
 Ésta es **la** forma de atender los reportes de una API: no hay umbrales, ni lotes propios, ni pila de medianoche, ni
 temporizadores del consumidor. La ventana y el cursor son de aquí, y el chequeo preventivo (el sistema de salud de ISWC)
@@ -148,7 +740,19 @@ entra por la misma puerta (`POST errores/reportar`).
 **Quien atiende toma los errores uno a uno** (`POST error/{id}/tomar`, atómico): el lote lo agrupa la ventana, no el
 consumidor.
 
-## Ver también
+## Guías y skill relacionada
 
-- Roles y permisos: [[id-permisos]] · identidad: [[id-identity]] · eventos en vivo: [[sis-websocket]].
-- Modelo de datos de todos los plugins: [[060-Modelo-de-datos]] · índice de plugins: [[inventario]].
+- Skill del plugin (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/disparadores.md
+- Skill general de plugins (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
+- [[000-Como-es-un-plugin|Cómo es un plugin]]: lo que comparten todos (montaje, roles, eventos, hermeticidad y frontera con la app).
+- [[id-permisos]] para los permisos · [[sis-websocket]] para los eventos en vivo.
+
+## Código
+
+La carpeta del plugin es `src/03-plugins/01-sistema/sis-disparadores/`:
+
+- `client.ts`
+- `fns/`
+- `index.ts`
+- `schemas.ts`
+- `server.ts`

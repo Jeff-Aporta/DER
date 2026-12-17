@@ -18,11 +18,13 @@ export * from "./fns.ts";
 /** JSON transversal de penalizaciones: una entidad de solo lectura. */
 export const penalizacionesPlugin: PluginDef = {
   name: "penalizaciones",
+  description: "Frena la fuerza bruta: cuenta los intentos fallidos por IP y en total, y hace esperar cada vez más a quien sigue fallando. Solo lectura por API; la lógica se usa desde el server con `verificar`, `fallo` y `acierto`.",
   singular: "penalizacion",
   plural: "penalizaciones",
   entities: {
     penalizaciones: {
       name: "@name.penalizacion",
+      description: "Un vector de intentos fallidos: el de una IP (`<ambito>:ip:<ip>`) o el global de un ámbito (`<ambito>:global`).",
       singular: "@singular",
       plural: "@plural",
       table: "ops_penalizaciones",
@@ -30,10 +32,11 @@ export const penalizacionesPlugin: PluginDef = {
       administrable: false,
       security,
       schema: {
+        description: "Una fila por vector, con los últimos intentos fallidos guardados como lista JSON de marcas de tiempo.",
         columns: {
-          id: { type: "string", pk, length: 200 },
-          intentos: { type: "json", nonNullable },
-          fhmod: { type: "datetime" },
+          id: { type: "string", pk, length: 200, description: "Id del vector: `<ambito>:ip:<ip>` para una dirección o `<ambito>:global` para todas las IP del ámbito." },
+          intentos: { type: "json", nonNullable, description: "Lista JSON de los instantes (en milisegundos) de los últimos intentos fallidos; la escala de minutos decide cuánto penaliza cada uno." },
+          fhmod: { type: "datetime", description: "Fecha y hora de la última modificación del vector, o sea del último intento registrado." },
         },
       },
     },

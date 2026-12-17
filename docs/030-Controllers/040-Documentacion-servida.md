@@ -42,6 +42,30 @@ Cada hoja de entidad trae tres diagramas, que la vista dibuja con el plugin de d
 
 El dominio de una entidad lo da `dominioDe(entity)`: el plugin que registró su ruta, o `app`. En el markdown crudo cada diagrama queda como JSON legible.
 
+## La hoja de cada plugin (una sola plantilla)
+
+Las hojas de `docs/050-Plugins/<plugin>.md` no se escriben a mano: las genera `deno task docs:plugins` (`tools/docs-plugins.ts`) desde la definición del plugin, con **las mismas secciones, en el mismo orden y con la misma profundidad**. Una sección que no aplica no se omite: dice en una línea que no aplica («Este plugin no expone SSE.»).
+
+| # | Sección | De dónde sale |
+| --- | --- | --- |
+| 1 | Qué resuelve | texto humano (`tools/docs-plugins/humano/<plugin>.md`) |
+| 2 | Cuándo usarlo | texto humano |
+| 3 | Consumo por CDN | import map con el SHA fijo de DER |
+| 4 | Entidades | las entidades del plugin: tabla, rutas, CRUD y su `description` |
+| 5 | Columnas por entidad | tipo, clave, nulo, valor por defecto, valores y la `description` de cada columna; relaciones |
+| 6 | Rutas | CRUD de las entidades · rutas del plugin (con su seguridad y `description`) · rutas SSE |
+| 7 | Configuración y banderas | las claves de `cfg` (de su Zod) y las banderas de cada entidad |
+| 8 | Permisos y seguridad | las rutas por nivel (pública, sesión, sesión y permiso) |
+| 9 | Diagrama entidad-relación | `iswc-er`: ER por dominios (base → plugin → grupos `groups` declarados) |
+| 10 | Diagrama de componentes | `iswc-component-diagram` |
+| 11 | Rutas ilustradas | por ruta, el enriquecido (`iswc-flowchart`) y su secuencia (`iswc-sequence`) entre dos `---` (pestañas); de cada entidad, `list` y `post` |
+| 12 | Ejemplos | montarlo, consumirlo y los ejemplos humanos |
+| 13 | Detalle y reglas | texto humano |
+| 14 | Guías y skill relacionada | la skill de los agentes y las hojas hermanas |
+| 15 | Código | los ficheros del plugin |
+
+Todos los diagramas salen de `src/01-objects/diagram-rich.ts` (`erDomainPayload`, `componentsPayload`, `routeVectorPayload`, `routeSequencePayload`) a partir de un `RichSource` por plugin. Las pruebas `tests/arch/docs-plugins.test.ts` (plantilla, diagramas, texto humano) y `tests/arch/descripciones-plugins.test.ts` (toda columna, entidad, tabla, endpoint y path lleva `description`) lo vigilan.
+
 ## Secciones: rutas `.md` para concatenar
 
 ```ts

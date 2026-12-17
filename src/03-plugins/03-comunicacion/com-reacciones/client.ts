@@ -28,10 +28,12 @@ export * from "./fns/reacciones.ts";
 /** JSON transversal de reacciones: la entidad `reacciones` (CRUD) y los paths `reaccionar`, `cambiar`, `quitar`, `resumen`, `votantes` y `catalogo`. */
 export const reaccionesPlugin: PluginDef = {
   name: "reacciones",
+  description: "Reacciones con emoji sobre cualquier entidad, con el catálogo de tipos de cada app y la política de cuántas admite cada persona.",
   singular: "reaccion",
   plural: "reacciones",
   entities: {
     reacciones: {
+      description: "Reacción de un usuario sobre una entidad referenciada, de un tipo del catálogo de la app; una persona puede dejar una o varias según la configuración.",
       name: "@name.reaccion",
       singular: "@singular",
       plural: "@plural",
@@ -40,12 +42,14 @@ export const reaccionesPlugin: PluginDef = {
       administrable,
       security,
       schema: {
+        description: "Una fila por usuario, entidad y tipo de reacción (PK espacio, referencia, usuario y reacción); de ahí salen los conteos y los votantes.",
         columns: {
           ...COLUMNAS_REACCION,
         },
       },
       paths: {
         reaccionar: {
+          description: "Conmuta la reacción de la sesión sobre la entidad: si ya la tenía la quita, si no la pone (y con una sola permitida reemplaza la anterior).",
           method: "POST",
           path: "reaccionar",
           prefix: "plural",
@@ -59,6 +63,7 @@ export const reaccionesPlugin: PluginDef = {
           },
         },
         cambiar: {
+          description: "Deja la reacción de la sesión sobre la entidad exactamente en el tipo que se pide, sin conmutar.",
           method: "POST",
           path: "cambiar",
           prefix: "plural",
@@ -72,6 +77,7 @@ export const reaccionesPlugin: PluginDef = {
           },
         },
         quitar: {
+          description: "Retira la reacción de la sesión sobre la entidad: la de un tipo concreto o todas si no se indica.",
           method: "POST",
           path: "quitar",
           prefix: "plural",
@@ -85,6 +91,7 @@ export const reaccionesPlugin: PluginDef = {
           },
         },
         resumen: {
+          description: "Devuelve el resumen de reacciones de varias entidades de un mismo espacio, con las de la sesión en `mias`.",
           method: "GET",
           path: "resumen",
           prefix: "plural",
@@ -97,6 +104,7 @@ export const reaccionesPlugin: PluginDef = {
           },
         },
         votantes: {
+          description: "Lista paginada de quién reaccionó a una entidad, opcionalmente filtrada por tipo de reacción.",
           method: "GET",
           path: "votantes",
           prefix: "plural",
@@ -109,6 +117,7 @@ export const reaccionesPlugin: PluginDef = {
           },
         },
         catalogo: {
+          description: "Devuelve los tipos de reacción de la app y cuántas reacciones admite cada persona.",
           method: "GET",
           path: "catalogo",
           prefix: "plural",

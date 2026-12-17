@@ -28,6 +28,7 @@ export * from "./fns/index.ts";
 /** JSON transversal de roles: las dos tablas (sin CRUD publicado) y `GET roles/s/mios`. */
 export const rolesPlugin: PluginDef = {
   name: "roles",
+  description: "Los roles de cada usuario en dos niveles: los globales de todo el sistema (por ejemplo `root`) y los que tiene dentro de una app concreta (por ejemplo administrador de la app 7).",
   singular: "roles",
   plural: "roles/s",
   entities: {
@@ -36,14 +37,16 @@ export const rolesPlugin: PluginDef = {
       singular: "@singular/global",
       plural: "@plural/globales",
       table: "id_roles_globales",
+      description: "Un rol que un usuario tiene en todo el sistema, sin importar la app.",
       exposed: false,
       administrable: false,
       security,
       schema: {
+        description: "Tabla `id_roles_globales`: un renglón por usuario y rol global.",
         columns: {
-          iusuario: { type: "string", pk, length: 120, listar },
-          rol: { type: "string", pk, length: 80, listar },
-          fhcre: { type: "datetime", listar },
+          iusuario: { type: "string", pk, length: 120, listar, description: "Usuario que tiene el rol." },
+          rol: { type: "string", pk, length: 80, listar, description: "Nombre del rol global (por ejemplo `root`); cada app decide sus nombres." },
+          fhcre: { type: "datetime", listar, description: "Fecha y hora en que se asignó el rol." },
         },
       },
     },
@@ -52,21 +55,24 @@ export const rolesPlugin: PluginDef = {
       singular: "@singular/app",
       plural: "@plural/apps",
       table: "id_roles_app",
+      description: "Un rol que un usuario tiene dentro de una app concreta.",
       exposed: false,
       administrable: false,
       security,
       schema: {
+        description: "Tabla `id_roles_app`: un renglón por usuario, app y rol.",
         columns: {
-          iusuario: { type: "string", pk, length: 120, listar },
-          iapp: { type: "string", pk, length: 120, listar },
-          rol: { type: "string", pk, length: 80, listar },
-          fhcre: { type: "datetime", listar },
+          iusuario: { type: "string", pk, length: 120, listar, description: "Usuario que tiene el rol." },
+          iapp: { type: "string", pk, length: 120, listar, description: "Identificador de la app en la que vale el rol." },
+          rol: { type: "string", pk, length: 80, listar, description: "Nombre del rol dentro de esa app (por ejemplo `admn_main`)." },
+          fhcre: { type: "datetime", listar, description: "Fecha y hora en que se asignó el rol." },
         },
       },
     },
   },
   irregularPaths: {
     mios: {
+      description: "Devuelve los roles globales y por app del usuario de la sesión.",
       method: "GET",
       path: "@plural/mios",
       security: "protected",

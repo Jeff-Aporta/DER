@@ -17,30 +17,30 @@ import type { Asignados, PerfilAsignado } from "./schemas.ts";
 
 /** Columnas que apuntan a la entidad referenciada: el espacio y su id (definiciones abiertas, sin restricciones). */
 export const COLUMNAS_ESPACIO: Record<string, ColumnDef> = {
-  tdespacio: { type: "string", pk, length: 60, listar },
-  iref: { type: "string", pk, length: 120, listar },
+  tdespacio: { type: "string", pk, length: 60, listar, description: "Tipo de contexto de la entidad referenciada (por ejemplo `tks`); relación abierta, sin FK." },
+  iref: { type: "string", pk, length: 120, listar, description: "Identificador de la entidad referenciada dentro de su tipo de contexto." },
 };
 
 /** Columnas de un voto por usuario (calificaciones y reacciones): la PK es espacio + referencia + usuario. */
 export const COLUMNAS_VOTO: Record<string, ColumnDef> = {
   ...COLUMNAS_ESPACIO,
-  iusuario: { type: "string", pk, length: 120, listar },
+  iusuario: { type: "string", pk, length: 120, listar, description: "Usuario que emite el voto; es el de la sesión." },
 };
 
 /** Columnas de una reacción: la PK es espacio + referencia + usuario + TIPO (una persona puede dejar varias). */
 export const COLUMNAS_REACCION: Record<string, ColumnDef> = {
   ...COLUMNAS_ESPACIO,
-  iusuario: { type: "string", pk, length: 120, listar },
-  reaccion: { type: "string", pk, length: 64, listar },
+  iusuario: { type: "string", pk, length: 120, listar, description: "Usuario que reaccionó; es el de la sesión." },
+  reaccion: { type: "string", pk, length: 64, listar, description: "Tipo de reacción: el código del catálogo de la app o el propio emoji." },
 };
 
 /** Columnas de un mensaje: su índice en el hilo, el historial de contenido, la cita y el autor. */
 export const COLUMNAS_MENSAJE: Record<string, ColumnDef> = {
-  imensaje: { type: "string", pk, length: 300, listar },
-  jcontenido: { type: "json" },
-  indexcita: { type: "string", length: 300, listar },
-  bactivo: { type: "bool", default: true, listar },
-  iusuario: { type: "string", length: 120, listar },
+  imensaje: { type: "string", pk, length: 300, listar, description: "Índice del mensaje en el hilo (`0`, `1`, `10.0`, `10.0.1`…); el padre de `10.0` es `10`." },
+  jcontenido: { type: "json", description: "Historial de versiones del contenido del mensaje; la última es la vigente." },
+  indexcita: { type: "string", length: 300, listar, description: "Índice del mensaje que este cita, si responde citando otro del mismo hilo." },
+  bactivo: { type: "bool", default: true, listar, description: "Si el mensaje está activo (visible); verdadero por defecto." },
+  iusuario: { type: "string", length: 120, listar, description: "Autor del mensaje; por defecto el de la sesión, aunque quien publica puede fijarlo." },
 };
 
 /** Segmentos numéricos de un índice (`10.0.1` → `[10, 0, 1]`). Un índice inválido da `[]`. */

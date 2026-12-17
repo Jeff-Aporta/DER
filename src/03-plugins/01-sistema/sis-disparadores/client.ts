@@ -31,6 +31,11 @@ export * from "./fns/index.ts";
 /** JSON transversal de los disparadores: el estado (el cursor) y las rutas que los ejecutan. */
 export const disparadoresPlugin: PluginDef = {
   name: "disparadores",
+  description: "Disparadores que vigilan una entidad, toman lo que llegó nuevo desde la última tanda y lo agrupan en una ventana de tiempo para entregarlo a una acción. El estado sobrevive a los reinicios.",
+  groups: {
+    estado: { name: "Estado", description: "El cursor de cada disparador: hasta dónde se atendió y cuántas entregas hizo." },
+    ejecucion: { name: "Ejecución", description: "Rutas que ejecutan los disparadores y consultan su estado." },
+  },
   singular: "disparador",
   plural: "disparadores",
   entities: {
@@ -39,16 +44,19 @@ export const disparadoresPlugin: PluginDef = {
       singular: "@singular",
       plural: "@plural",
       table: "sis_disparadores",
+      description: "El cursor de un disparador: la entidad que vigila y hasta dónde atendió.",
+      groups: ["estado"],
       ...BASE_OCULTA,
       schema: {
+        description: "Tabla de cursores: una fila por disparador, con lo último atendido, la última entrega y el conteo de entregas.",
         columns: {
-          nombre: { type: "string", pk, length: 120, listar },
-          entidad: { type: "string", length: 120, nonNullable, listar },
-          ultimo_id: { type: "string", length: 120 },
-          ultima_fecha: { type: "datetime" },
-          ultima_entrega: { type: "datetime" },
-          entregas: { type: "int", nonNullable, default: 0, listar },
-          fhcre: { type: "datetime", nonNullable },
+          nombre: { type: "string", pk, length: 120, listar, description: "Nombre único del disparador." },
+          entidad: { type: "string", length: 120, nonNullable, listar, description: "Entidad (su plural) que vigila el disparador." },
+          ultimo_id: { type: "string", length: 120, description: "Id del último registro atendido: lo que llegue después es lo nuevo." },
+          ultima_fecha: { type: "datetime", description: "Fecha de creación del último registro atendido." },
+          ultima_entrega: { type: "datetime", description: "Cuándo se hizo la última entrega; de aquí se mide la ventana de la siguiente." },
+          entregas: { type: "int", nonNullable, default: 0, listar, description: "Cuántas entregas ha hecho el disparador (empieza en 0)." },
+          fhcre: { type: "datetime", nonNullable, description: "Fecha y hora en que se armó el disparador; la ventana se mide desde aquí si aún no hay entregas." },
         },
       },
     },
@@ -57,6 +65,7 @@ export const disparadoresPlugin: PluginDef = {
     ejecutarDisparadores: {
       method: "POST",
       path: "@disparadores#plural/ejecutar",
+      description: "Ejecuta los disparadores: toma lo nuevo de cada entidad, lo agrupa por ventana y lo entrega a la acción. Devuelve el resultado de cada uno.",
       security: { action: PERMISO_EJECUTAR },
       returns: "json",
       action: {
@@ -69,6 +78,7 @@ export const disparadoresPlugin: PluginDef = {
     estadoDisparadores: {
       method: "GET",
       path: "@disparadores#plural/estado",
+      description: "Devuelve el cursor de cada disparador: hasta dónde se atendió y cuántas entregas hizo.",
       security: { action: PERMISO_EJECUTAR },
       returns: "json",
       action: {

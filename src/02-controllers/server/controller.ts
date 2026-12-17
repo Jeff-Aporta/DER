@@ -763,9 +763,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
   }
 
   /** ¿Se publica `plural/doc`? Solo si se pide con `exposeDoc: true` (config del controller o definición de la entidad). */
-  docExposed(): boolean {
-    return this.config.exposeDoc ?? this.entity.def.exposeDoc === true;
-  }
+  docExposed(): boolean { return this.config.exposeDoc ?? this.entity.def.exposeDoc === true; }
 
   /** Contrato generado de la entidad (rutas, columnas, relaciones, endpoints, cfg). `entities`: las vecinas para el diagrama. */
   contractMd(basePath = "", entities?: Entity<any>[]): string {

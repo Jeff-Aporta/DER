@@ -39,7 +39,7 @@ const imports = (s: string): string[] => [
 /** Paquetes externos permitidos por carpeta/archivo (el resto de imports deben ser internos). */
 const ALLOWED: [string, string[]][] = [
   ["src/02-controllers/server/pglite.ts", ["zod", "kysely", "@electric-sql/pglite"]],
-  ["src/02-controllers/server/doc.ts", ["node:fs/promises", "node:path", "node:process", "node:url"]],
+  ["src/02-controllers/server/doc.ts", ["node:fs/promises", "node:path", "node:process", "node:url", "${cdn}/core/loader.min.mjs"]],
   ["src/02-controllers/server/sqlite.ts", ["zod", "kysely", "node:sqlite"]],
   ["src/02-controllers/server/d1.ts", ["zod", "kysely"]],
   ["src/02-controllers/server/sqlite-http-host.ts", ["node:sqlite", "node:fs", "node:path"]],

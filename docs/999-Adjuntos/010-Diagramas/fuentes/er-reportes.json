@@ -18,46 +18,57 @@
       {
        "name": "icarpeta",
        "type": "varchar(40)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Identificador de la carpeta: texto en base 36 que genera el motor y es la llave primaria."
       },
       {
        "name": "ipadre",
        "type": "varchar",
-       "key": "FK"
+       "key": "FK",
+       "description": "Carpeta que contiene a esta; nulo significa que cuelga de la raíz."
       },
       {
        "name": "nombre",
-       "type": "varchar(200)"
+       "type": "varchar(200)",
+       "description": "Nombre de la carpeta."
       },
       {
        "name": "ruta",
-       "type": "varchar(1000)"
+       "type": "varchar(1000)",
+       "description": "Ruta completa de la carpeta desde la raíz."
       },
       {
        "name": "propietario_tipo",
-       "type": "varchar(20)"
+       "type": "varchar(20)",
+       "description": "Qué es el dueño del registro: `usuario`, `pagina` (con su ruta) o `ninguno`."
       },
       {
        "name": "propietario",
-       "type": "varchar(400)"
+       "type": "varchar(400)",
+       "description": "Quién es el dueño: el id del usuario o la ruta de la página, según `propietario_tipo`."
       },
       {
        "name": "apporigin",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "De qué app vino el alta del registro."
       },
       {
        "name": "iporigin",
-       "type": "varchar(64)"
+       "type": "varchar(64)",
+       "description": "Desde qué IP se hizo el alta del registro."
       },
       {
        "name": "fhcre",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Cuándo se creó el registro."
       },
       {
        "name": "fhmod",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Cuándo se modificó por última vez el registro."
       }
-     ]
+     ],
+     "description": "Tabla `dat_carpetas`: una fila por carpeta del árbol."
     },
     {
      "id": "archivos.archivo",
@@ -66,74 +77,92 @@
       {
        "name": "iarchivo",
        "type": "varchar(40)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Identificador del archivo: texto en base 36 que genera el motor y es la llave primaria."
       },
       {
        "name": "icarpeta",
        "type": "varchar",
-       "key": "FK"
+       "key": "FK",
+       "description": "Carpeta que contiene el archivo; nulo significa la raíz."
       },
       {
        "name": "nombre",
-       "type": "varchar(200)"
+       "type": "varchar(200)",
+       "description": "Nombre original del archivo (máximo 200 caracteres)."
       },
       {
        "name": "clave",
-       "type": "varchar(400)"
+       "type": "varchar(400)",
+       "description": "Clave única del objeto en el almacén, con forma `prefijo/año/mes/uuid-nombre`."
       },
       {
        "name": "mime",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "Tipo MIME del contenido."
       },
       {
        "name": "bytes",
-       "type": "int"
+       "type": "int",
+       "description": "Tamaño del archivo en bytes."
       },
       {
        "name": "ancho",
-       "type": "int"
+       "type": "int",
+       "description": "Ancho en píxeles, si el archivo es una imagen o un video."
       },
       {
        "name": "alto",
-       "type": "int"
+       "type": "int",
+       "description": "Alto en píxeles, si el archivo es una imagen o un video."
       },
       {
        "name": "duracion",
-       "type": "decimal"
+       "type": "decimal",
+       "description": "Duración en segundos, si el archivo es de audio o video."
       },
       {
        "name": "origin",
-       "type": "varchar(60)"
+       "type": "varchar(60)",
+       "description": "Tabla u origen del registro del que cuelga el archivo (por ejemplo `errores`); junto a `idorigin` forma una relación libre sin llave foránea."
       },
       {
        "name": "idorigin",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "Identificador del registro de `origin` del que cuelga el archivo."
       },
       {
        "name": "propietario_tipo",
-       "type": "varchar(20)"
+       "type": "varchar(20)",
+       "description": "Qué es el dueño del registro: `usuario`, `pagina` (con su ruta) o `ninguno`."
       },
       {
        "name": "propietario",
-       "type": "varchar(400)"
+       "type": "varchar(400)",
+       "description": "Quién es el dueño: el id del usuario o la ruta de la página, según `propietario_tipo`."
       },
       {
        "name": "apporigin",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "De qué app vino el alta del registro."
       },
       {
        "name": "iporigin",
-       "type": "varchar(64)"
+       "type": "varchar(64)",
+       "description": "Desde qué IP se hizo el alta del registro."
       },
       {
        "name": "fhcre",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Cuándo se creó el registro."
       },
       {
        "name": "fhmod",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Cuándo se modificó por última vez el registro."
       }
-     ]
+     ],
+     "description": "Tabla `dat_archivos`: una fila por archivo guardado, con sus metadatos."
     },
     {
      "id": "errores.error",
@@ -142,117 +171,146 @@
       {
        "name": "ierror",
        "type": "varchar(40)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Identificador del error: texto en base 36 que genera el motor y es la llave primaria."
       },
       {
        "name": "titulo",
-       "type": "varchar(200)"
+       "type": "varchar(200)",
+       "description": "Título corto del error."
       },
       {
        "name": "descripcion",
-       "type": "text"
+       "type": "text",
+       "description": "Texto que describe lo ocurrido, tal como lo escribió quien reportó o lo capturó el middleware."
       },
       {
        "name": "transcripcion",
-       "type": "text"
+       "type": "text",
+       "description": "Texto obtenido de un adjunto de audio o imagen por el proveedor de LLM del consumidor."
       },
       {
        "name": "tipo",
-       "type": "varchar(12)"
+       "type": "varchar(12)",
+       "description": "Origen del error: `sistema` (middleware), `cliente` (UI o comportamiento en el navegador), `manual` (una persona) o `test`."
       },
       {
        "name": "categoria",
-       "type": "varchar(20)"
+       "type": "varchar(20)",
+       "description": "Clasificación de un error de cliente: `ui`, `ux` o `comportamiento`."
       },
       {
        "name": "severidad",
-       "type": "varchar(10)"
+       "type": "varchar(10)",
+       "description": "Gravedad del error."
       },
       {
        "name": "estado",
-       "type": "varchar(12)"
+       "type": "varchar(12)",
+       "description": "Etapa del ciclo de vida: `abierto`, `asignado` o `resuelto`."
       },
       {
        "name": "ruta",
-       "type": "varchar(1000)"
+       "type": "varchar(1000)",
+       "description": "Ruta de la app (o de la API) donde ocurrió el error."
       },
       {
        "name": "url",
-       "type": "varchar(2000)"
+       "type": "varchar(2000)",
+       "description": "URL completa donde ocurrió el error."
       },
       {
        "name": "html",
-       "type": "text"
+       "type": "text",
+       "description": "HTML de la pantalla en el momento del error, recortado a un máximo configurable."
       },
       {
        "name": "contexto",
-       "type": "json"
+       "type": "json",
+       "description": "JSON con el contexto técnico: causa, stack, método, sesión, controller, entrada saneada, versión y nodo."
       },
       {
        "name": "huella",
-       "type": "varchar(64)"
+       "type": "varchar(64)",
+       "description": "Hash de controller, método, ruta, mensaje y primera línea propia del stack; sirve para agrupar el mismo fallo."
       },
       {
        "name": "repeticiones",
-       "type": "int"
+       "type": "int",
+       "description": "Veces que el mismo fallo se repitió sin crear una fila nueva."
       },
       {
        "name": "asignado_a",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "Persona o agente a quien está asignado el error."
       },
       {
        "name": "asignado_tipo",
-       "type": "varchar(10)"
+       "type": "varchar(10)",
+       "description": "Si quien atiende es un `humano` o un `agente`."
       },
       {
        "name": "fasignado",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora de la asignación; si no hay avance en el tiempo configurado, la asignación vence."
       },
       {
        "name": "resuelto_por",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "Quien resolvió el error."
       },
       {
        "name": "fhresuelto",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora en que se resolvió el error."
       },
       {
        "name": "avance",
-       "type": "json"
+       "type": "json",
+       "description": "Bitácora JSON con una línea por cada cambio y por cada avance informado."
       },
       {
        "name": "solicitud",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora en que un auditor solicitó que se solucione el error."
       },
       {
        "name": "solicitado_por",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "Auditor que solicitó la solución."
       },
       {
        "name": "propietario_tipo",
-       "type": "varchar(20)"
+       "type": "varchar(20)",
+       "description": "Qué es el dueño del registro: `usuario`, `pagina` (con su ruta) o `ninguno`."
       },
       {
        "name": "propietario",
-       "type": "varchar(400)"
+       "type": "varchar(400)",
+       "description": "Quién es el dueño: el id del usuario o la ruta de la página, según `propietario_tipo`."
       },
       {
        "name": "apporigin",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "De qué app vino el alta del registro."
       },
       {
        "name": "iporigin",
-       "type": "varchar(64)"
+       "type": "varchar(64)",
+       "description": "Desde qué IP se hizo el alta del registro."
       },
       {
        "name": "fhcre",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Cuándo se creó el registro."
       },
       {
        "name": "fhmod",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Cuándo se modificó por última vez el registro."
       }
-     ]
+     ],
+     "description": "Tabla `sis_errores`: una fila por error o reporte, con su estado, su asignación y su bitácora."
     },
     {
      "id": "penalizaciones.penalizacion",
@@ -261,17 +319,21 @@
       {
        "name": "id",
        "type": "varchar(200)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Id del vector: `<ambito>:ip:<ip>` para una dirección o `<ambito>:global` para todas las IP del ámbito."
       },
       {
        "name": "intentos",
-       "type": "json"
+       "type": "json",
+       "description": "Lista JSON de los instantes (en milisegundos) de los últimos intentos fallidos; la escala de minutos decide cuánto penaliza cada uno."
       },
       {
        "name": "fhmod",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora de la última modificación del vector, o sea del último intento registrado."
       }
-     ]
+     ],
+     "description": "Una fila por vector, con los últimos intentos fallidos guardados como lista JSON de marcas de tiempo."
     }
    ],
    "relations": [

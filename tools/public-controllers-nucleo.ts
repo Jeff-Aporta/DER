@@ -19,7 +19,7 @@ function esPluginDef(v: unknown): v is PluginDef {
   if (typeof v !== "object" || v === null) return false;
   const llaves = Object.keys(v);
   return "name" in v && typeof v.name === "string" &&
-    llaves.every((k) => k === "name" || k === "singular" || k === "plural" || k === "alias" || k === "entities" || k === "irregularPaths" || k === "rootPaths" || k === "mcp");
+    llaves.every((k) => k === "name" || k === "singular" || k === "plural" || k === "alias" || k === "entities" || k === "irregularPaths" || k === "rootPaths" || k === "mcp" || k === "description" || k === "groups");
 }
 
 /** Los JSON de cliente de los plugins de DER, por su nombre: lo que un módulo usa para conservar sus hooks, sus `zod` y sus ops. */

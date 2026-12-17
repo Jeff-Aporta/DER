@@ -15,6 +15,8 @@ import {
   diagramPayloads,
   erDiagramPayload,
 } from "@Jeff-Aporta/DER/src/01-objects/diagram.ts";
+import { routeSequencePayload, routeSteps, routeVectorPayload } from "@Jeff-Aporta/DER/src/01-objects/diagram-rich.ts";
+import type { RichSource } from "@Jeff-Aporta/DER/src/01-objects/diagram-rich.ts";
 import { apiIndexMd, entityContractMd } from "@Jeff-Aporta/DER/src/02-controllers/server/doc.ts";
 
 const entities = [CategoriaEntity, ProductoEntity, PedidoEntity, LineaEntity, CrisisEntity];
@@ -149,4 +151,18 @@ Deno.test("diagram: la doc de una entidad trae ER por dominios, componentes sin 
 Deno.test("diagram: se puede desactivar el diagrama en la doc", () => {
   const md = entityContractMd(ProductoEntity, { entities, diagram: false });
   assert(!md.includes("## Diagrama"), "no debe incluir diagrama");
+});
+
+Deno.test("diagram: una ruta de plugin sin entidad no inventa el 201 ni la validación, y una ruta SSE se repite por cada evento", () => {
+  const src: RichSource = { name: "Plugin", domain: "sistema", entities: [], routes: [] };
+  const tomar = { name: "tomar", method: "POST", path: "/p/tomar" };
+  const pasos = routeSteps(src, tomar);
+  assert(!pasos.some((p) => p.id === "val"), "sin molde declarado no hay paso de validación");
+  assertEquals(pasos.at(-1)!.label, "200 con el JSON");
+  assert(routeSteps(src, { ...tomar, validates: true }).some((p) => p.id === "val"), "con molde declarado sí valida");
+  const sse = { name: "eventos", method: "GET", path: "/p/eventos", sse: true };
+  const flujo = routeVectorPayload(src, sse) as { vectorFlow: { columns: { nodes: { id: string; label?: string }[] }[] } };
+  assert(flujo.vectorFlow.columns[2]!.nodes.some((n) => n.id === "n-sse" && /por cada evento/.test(n.label ?? "")), "el comentario del evento");
+  const sec = routeSequencePayload(src, sse) as { sequence: { fragments: { name: string }[] } };
+  assertEquals(sec.sequence.fragments[0]!.name, "por cada evento (SSE)");
 });

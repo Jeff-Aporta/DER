@@ -13,57 +13,21 @@
  *
  * DER no dibuja: produce los payloads que pintan `iswd-er-diagram`, `iswd-component-diagram`,
  * `iswd-flowchart` e `iswd-sequence-diagram` del plugin de diagramas.
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
+import { sse } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { erDiagramPayload } from "@Jeff-Aporta/DER/src/01-objects/diagram.ts";
-import type { DocGroup } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { CrudOp, RichPaso as Paso, RichRoute, RichSource } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+
+export type { CrudOp, RichRoute, RichSource };
 
 /** Operación CRUD de una ruta sobre su tabla (la del puente `-(O=`). */
-export type CrudOp = "C" | "R" | "U" | "D";
 
 /** Una ruta tal como la declara la definición: acción, método, ruta y, si toca, su entidad. */
-export type RichRoute = {
-  /** Acción (`get`, `list`, `postList`, un endpoint o un path del plugin). */
-  name: string;
-  method: string;
-  path: string;
-  /** Entidad (por `name`) cuya tabla toca; sin ella la ruta no toca base. */
-  entity?: string;
-  /** ¿Responde por Server-Sent Events? */
-  sse?: boolean;
-  /** ¿Pasa por la puerta de seguridad (sesión y permiso)? */
-  secured?: boolean;
-  /** Una ruta sin entidad (un path del plugin) valida su cuerpo sólo si declara su molde Zod. */
-  validates?: boolean;
-  /** Verificaciones `pre*` que corren antes de escribir. */
-  hooks?: readonly string[];
-  /** Relaciones que se escriben o leen con el maestro (detalle propagado). */
-  details?: readonly string[];
-  /** Descripción (md o html) de la ruta: la muestran el tooltip y el modal del diagrama. */
-  description?: string;
-};
 
 /** La fuente de los diagramas: un plugin (o un API) con sus entidades, sus rutas y de quién es cada tabla. */
-export type RichSource = {
-  /** Nombre del plugin o del API (`errores`, `MegaRetail`). */
-  name: string;
-  /** Dominio propio (`sistema`, `identidad`, `app`…). */
-  domain: string;
-  /** Motor que guarda las tablas (rótulo de la base). */
-  engine?: string;
-  entities: readonly Entity<any>[];
-  routes: readonly RichRoute[];
-  /** Entidades de otros dominios con las que se relaciona (se dibujan aparte, como ajenas). */
-  foreign?: readonly Entity<any>[];
-  /** Dominio de una entidad ajena (por defecto `externo`). */
-  domainOf?: (entity: Entity<any>) => string;
-  /** Grupos documentales del plugin (las entidades los declaran en `groups`): regiones con descripción. */
-  groups?: Record<string, DocGroup>;
-  /** Descripción del plugin o API. */
-  description?: string;
-  /** Entidad protagonista (la hoja de una entidad): va en su propio cajón dentro del dominio. */
-  focus?: string;
-};
 
 /** Verbo SQL de cada operación CRUD (etiqueta de la arista paso → puente). */
 export const SQL_DE_OP: Readonly<Record<CrudOp, string>> = { C: "INSERT", R: "SELECT", U: "UPDATE", D: "DELETE" };
@@ -205,7 +169,6 @@ export function componentsPayload(src: RichSource): Record<string, unknown> {
 // ===================================================================================== ruta
 
 /** Un paso del flujo de una ruta (el modelo neutral del que salen el vector y la secuencia). */
-type Paso = { id: string; label: string; icon: string; op?: CrudOp; error?: string; sse?: boolean };
 
 /** Los pasos de una ruta, inferidos de su definición: puerta, validación, `pre*`, acceso y respuesta. */
 export function routeSteps(src: RichSource, r: RichRoute): Paso[] {
@@ -222,7 +185,7 @@ export function routeSteps(src: RichSource, r: RichRoute): Paso[] {
   } else {
     pasos.push({ id: "acc", label: `Ejecuta ${r.name}()`, icon: "mdi:cog-outline" });
   }
-  if (r.sse) pasos.push({ id: "sse", label: "Emite cada evento por SSE (text/event-stream)", icon: "mdi:broadcast", sse: true });
+  if (r.sse) pasos.push({ id: "sse", label: "Emite cada evento por SSE (text/event-stream)", icon: "mdi:broadcast", sse });
   pasos.push({ id: "ok", label: r.sse ? "Cierra el stream" : op === "C" && e ? "201 con el registro creado" : op === "D" && e ? "204 sin cuerpo" : "200 con el JSON", icon: "mdi:reply-outline" });
   return pasos;
 }

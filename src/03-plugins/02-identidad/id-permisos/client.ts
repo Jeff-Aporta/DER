@@ -34,6 +34,11 @@ export * from "./schemas.ts";
 /** JSON transversal de permisos: las cuatro tablas (sin CRUD publicado) y los paths `permisos/...`. */
 export const permisosPlugin: PluginDef = {
   name: "permisos",
+  description: "Qué puede hacer cada quien: roles, catálogo de acciones y matriz rol por acción guardados en la base, con asignación de roles a usuarios por empresa y la puerta de permisos del router. El código solo comprueba acciones, nunca nombres de rol.",
+  groups: {
+    catalogo: { name: "Catálogo", description: "Los roles y las acciones que existen en la app (los declara el consumidor y se editan sin desplegar)." },
+    asignacion: { name: "Matriz y asignaciones", description: "Lo que concede cada rol (matriz rol por acción) y a quién se le asignó cada rol en cada empresa." },
+  },
   singular: "permisos",
   plural: "permisos/s",
   // %rol -> permisos/s/roles/{irol} (la ruta de un rol, con su llave)
@@ -44,20 +49,23 @@ export const permisosPlugin: PluginDef = {
       singular: "@singular/rol",
       plural: "@plural/roles",
       table: "id_roles",
+      description: "Un rol, global (sin empresa) o propio de una empresa, con su nombre, etiqueta y nivel; el nivel ordena y limita quién puede editarlo, pero no concede permisos.",
+      groups: ["catalogo"],
       ...BASE_OCULTA,
       schema: {
+        description: "Tabla `id_roles`: un rol por fila, global o de una empresa.",
         columns: {
-          irol: { type: "string", pk, length: 160, listar },
-          iempresa: { type: "string", length: 40, listar },
-          grupo: { type: "string", length: 60, listar },
-          clave: { type: "string", length: 60, nonNullable, listar },
-          nombre: { type: "string", length: 120, nonNullable, listar },
-          descripcion: { type: "text" },
-          etiqueta: { type: "string", length: 30 },
-          nivel: { type: "int", default: 0, listar },
-          sistema: { type: "bool", default: false, listar },
-          bactivo: { type: "bool", default: true, listar },
-          fhcre: { type: "datetime" },
+          irol: { type: "string", pk, length: 160, listar, description: "Identificador del rol: la clave si es global (`root`) o `empresa:clave` si es de una empresa (`acme:supervisor`)." },
+          iempresa: { type: "string", length: 40, listar, description: "Empresa dueña del rol; nulo significa rol global, que aplica en cualquier empresa." },
+          grupo: { type: "string", length: 60, listar, description: "Grupo con que se agrupa el rol para mostrarlo." },
+          clave: { type: "string", length: 60, nonNullable, listar, description: "Clave corta del rol dentro de su ámbito (por ejemplo `admin`)." },
+          nombre: { type: "string", length: 120, nonNullable, listar, description: "Nombre legible del rol." },
+          descripcion: { type: "text", description: "Texto que explica para qué sirve el rol." },
+          etiqueta: { type: "string", length: 30, description: "Rótulo corto del rol para el badge de la interfaz." },
+          nivel: { type: "int", default: 0, listar, description: "Número que ordena los roles y desempata el rol principal; nadie edita ni asigna un rol de nivel igual o superior al suyo. No concede permisos." },
+          sistema: { type: "bool", default: false, listar, description: "Si el rol es de fábrica: no se borra, pero su matriz sí se edita." },
+          bactivo: { type: "bool", default: true, listar, description: "Si el rol está activo; un rol dado de baja deja de contar." },
+          fhcre: { type: "datetime", description: "Fecha y hora en que se creó el rol." },
         },
         relations: { permisos: { kind: "many", target: "permisos.rolaccion", on: { irol: "irol" } } },
       },
@@ -67,14 +75,17 @@ export const permisosPlugin: PluginDef = {
       singular: "@singular/accion",
       plural: "@plural/acciones",
       table: "id_acciones",
+      description: "Una acción del catálogo (por ejemplo `usuarios.rol`): lo único que el código comprueba para permitir o negar.",
+      groups: ["catalogo"],
       ...BASE_OCULTA,
       schema: {
+        description: "Tabla `id_acciones`: el catálogo de acciones comprobables.",
         columns: {
-          clave: { type: "string", pk, length: 120, listar },
-          grupo: { type: "string", length: 60, nonNullable, listar },
-          descripcion: { type: "string", length: 300 },
-          orden: { type: "int", default: 0, listar },
-          sistema: { type: "bool", default: false, listar },
+          clave: { type: "string", pk, length: 120, listar, description: "Clave de la acción, con forma `modulo.accion` (por ejemplo `tiquetes.ver`); es la llave primaria." },
+          grupo: { type: "string", length: 60, nonNullable, listar, description: "Grupo (módulo) al que pertenece la acción." },
+          descripcion: { type: "string", length: 300, description: "Texto que explica qué permite la acción." },
+          orden: { type: "int", default: 0, listar, description: "Posición con que se ordena la acción dentro de su grupo." },
+          sistema: { type: "bool", default: false, listar, description: "Si la acción es de fábrica: no se borra." },
         },
       },
     },
@@ -83,12 +94,15 @@ export const permisosPlugin: PluginDef = {
       singular: "@singular/celda",
       plural: "@plural/celdas",
       table: "id_matriz",
+      description: "Una celda de la matriz: si un rol tiene permitida o no una acción del catálogo.",
+      groups: ["asignacion"],
       ...BASE_OCULTA,
       schema: {
+        description: "Tabla `id_matriz`: una fila por par rol y acción, con si está permitido.",
         columns: {
-          irol: { type: "string", pk, length: 160, listar },
-          clave: { type: "string", pk, length: 120, listar },
-          permitido: { type: "bool", default: false, listar },
+          irol: { type: "string", pk, length: 160, listar, description: "Rol al que pertenece la celda." },
+          clave: { type: "string", pk, length: 120, listar, description: "Acción del catálogo a la que se refiere la celda." },
+          permitido: { type: "bool", default: false, listar, description: "Si el rol tiene concedida la acción; la celda explícita gana sobre el comodín `*` del mismo rol." },
         },
         relations: { rol: { kind: "one", target: "permisos.rol", on: { irol: "irol" } }, accion: { kind: "one", target: "permisos.accion", on: { clave: "clave" } } },
       },
@@ -98,17 +112,20 @@ export const permisosPlugin: PluginDef = {
       singular: "@singular/asignacion",
       plural: "@plural/asignaciones",
       table: "id_asignaciones",
+      description: "La asignación de un rol a un usuario en una empresa, con su vigencia y si es el rol principal.",
+      groups: ["asignacion"],
       ...BASE_OCULTA,
       schema: {
+        description: "Tabla `id_asignaciones`: una fila por usuario, empresa y rol asignado.",
         columns: {
-          iusuario: { type: "string", pk, length: 120, listar },
-          iempresa: { type: "string", pk, length: 40, listar },
-          irol: { type: "string", pk, length: 160, listar },
-          fhcre: { type: "datetime", listar },
-          fhasigno: { type: "datetime" },
-          finicial: { type: "datetime" },
-          ffinal: { type: "datetime" },
-          bprincipal: { type: "bool", default: false, listar },
+          iusuario: { type: "string", pk, length: 120, listar, description: "Usuario al que se le asigna el rol." },
+          iempresa: { type: "string", pk, length: 40, listar, description: "Empresa en la que vale la asignación (la global se escribe `*`)." },
+          irol: { type: "string", pk, length: 160, listar, description: "Rol asignado." },
+          fhcre: { type: "datetime", listar, description: "Fecha y hora en que se creó la asignación." },
+          fhasigno: { type: "datetime", description: "Fecha y hora en que se asignó el rol al usuario." },
+          finicial: { type: "datetime", description: "Inicio de la vigencia de la asignación." },
+          ffinal: { type: "datetime", description: "Fin de la vigencia de la asignación." },
+          bprincipal: { type: "bool", default: false, listar, description: "Si es el rol principal del usuario en esa empresa." },
         },
         relations: { rol: { kind: "one", target: "permisos.rol", on: { irol: "irol" } } },
       },
@@ -116,6 +133,7 @@ export const permisosPlugin: PluginDef = {
   },
   irregularPaths: {
     mios: {
+      description: "Devuelve el rol de la sesión y el mapa completo acción a permitido, que es lo que pinta el front.",
       method: "GET",
       path: "@plural/mios",
       security: "protected",
@@ -127,6 +145,7 @@ export const permisosPlugin: PluginDef = {
       },
     },
     puede: {
+      description: "Responde si la sesión tiene permitida la acción indicada en `clave` en la empresa activa.",
       method: "GET",
       path: "@plural/puede",
       security: "protected",
@@ -140,6 +159,7 @@ export const permisosPlugin: PluginDef = {
       },
     },
     roles: {
+      description: "Lista el catálogo de roles visibles: los globales y los de la empresa activa.",
       method: "GET",
       path: "@roles#plural",
       security: "protected",
@@ -150,6 +170,7 @@ export const permisosPlugin: PluginDef = {
       },
     },
     crearRol: {
+      description: "Crea un rol nuevo, de la empresa activa o global, y opcionalmente su matriz de acciones.",
       method: "POST",
       path: "$roles",
       security: "protected",
@@ -161,6 +182,7 @@ export const permisosPlugin: PluginDef = {
       },
     },
     editarRol: {
+      description: "Cambia el nombre, la descripción, la etiqueta, el nivel o la baja de un rol.",
       method: "PUT",
       path: "%rol",
       security: "protected",
@@ -174,6 +196,7 @@ export const permisosPlugin: PluginDef = {
       },
     },
     borrarRol: {
+      description: "Borra un rol de empresa; los roles de sistema no se pueden borrar.",
       method: "DELETE",
       path: "$editarRol",
       security: "protected",
@@ -186,6 +209,7 @@ export const permisosPlugin: PluginDef = {
       },
     },
     matriz: {
+      description: "Devuelve la matriz de un rol contra todo el catálogo de acciones.",
       method: "GET",
       path: "%rol/matriz",
       security: "protected",
@@ -198,6 +222,7 @@ export const permisosPlugin: PluginDef = {
       },
     },
     ponerMatriz: {
+      description: "Cambia celdas de la matriz de un rol y devuelve la matriz resultante.",
       method: "PUT",
       path: "$matriz",
       security: "protected",
@@ -211,6 +236,7 @@ export const permisosPlugin: PluginDef = {
       },
     },
     acciones: {
+      description: "Lista el catálogo completo de acciones del sistema.",
       method: "GET",
       path: "@acciones#plural",
       security: "protected",
@@ -221,6 +247,7 @@ export const permisosPlugin: PluginDef = {
       },
     },
     crearAccion: {
+      description: "Da de alta o edita una acción del catálogo sin necesidad de desplegar.",
       method: "PUT",
       path: "$acciones",
       security: "protected",
@@ -232,6 +259,7 @@ export const permisosPlugin: PluginDef = {
       },
     },
     rolesUsuario: {
+      description: "Lista los roles asignados a un usuario en la empresa activa.",
       method: "GET",
       path: "@plural/usuarios/{iusuario}/roles",
       security: "protected",
@@ -244,6 +272,7 @@ export const permisosPlugin: PluginDef = {
       },
     },
     asignarRoles: {
+      description: "Reemplaza los roles de un usuario en la empresa activa por los indicados.",
       method: "PUT",
       path: "$rolesUsuario",
       security: "protected",

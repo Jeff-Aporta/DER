@@ -29,6 +29,7 @@ export * from "./fns/logica.ts";
 /** JSON transversal de apps: la entidad de las instancias de negocio y sus rutas (publica, lista, alta y cambio). */
 export const appsPlugin: PluginDef = {
   name: "apps",
+  description: "Instancias de negocio (apps) aisladas y removibles: cada una guarda su marca, su modo y si es demo. Su `iapp` viaja en `X-App` y filtra las entidades de su ámbito.",
   singular: "app",
   plural: "apps",
   entities: {
@@ -37,21 +38,23 @@ export const appsPlugin: PluginDef = {
       singular: "@singular",
       plural: "@plural",
       table: "sis_apps",
+      description: "Una app (instancia de negocio): su nombre, modo, empresa, marca y datos de contacto por WhatsApp.",
       exposed: false,
       administrable: false,
       security,
       schema: {
+        description: "Tabla de las apps: una fila por instancia de negocio, con la marca que pinta el front y la marca de demo para poder purgar sus datos.",
         columns: {
-          iapp: { type: "string", pk, length: 40, listar },
-          nombre: { type: "string", length: 160, nonNullable, listar },
-          modo: { type: "string", nonNullable, listar },
-          iempresa: { type: "string", length: 40, listar },
-          bdemo: { type: "bool", default: false, listar },
-          servidor: { type: "string", length: 300 },
-          marca: { type: "json" },
-          soporte_wa: { type: "bool", default: false },
-          contacto_wa: { type: "string", length: 60 },
-          fhcre: { type: "datetime", nonNullable, listar },
+          iapp: { type: "string", pk, length: 40, listar, description: "Identificador de la app: el que viaja en la cabecera `X-App`; se deduce del nombre si no se da." },
+          nombre: { type: "string", length: 160, nonNullable, listar, description: "Nombre visible de la app." },
+          modo: { type: "string", nonNullable, listar, description: "Modo de la app: decide la plantilla, los textos y el flujo; el catálogo de modos lo declara cada app." },
+          iempresa: { type: "string", length: 40, listar, description: "Empresa del CRM que administra la app (la del claim `iempresa` de la sesión); vacío si no tiene." },
+          bdemo: { type: "bool", default: false, listar, description: "Si la app es de demostración (por defecto no): permite purgar sus datos." },
+          servidor: { type: "string", length: 300, description: "Dirección del servidor de la app, que el front recibe en su vista pública." },
+          marca: { type: "json", description: "Marca de la app (JSON): lo que pinta el front, como logo y colores." },
+          soporte_wa: { type: "bool", default: false, description: "Si la app ofrece soporte por WhatsApp (por defecto no)." },
+          contacto_wa: { type: "string", length: 60, description: "Número de contacto de WhatsApp de la app; se muestra en su vista pública." },
+          fhcre: { type: "datetime", nonNullable, listar, description: "Fecha y hora en que se creó la app." },
         },
       },
     },
@@ -60,6 +63,7 @@ export const appsPlugin: PluginDef = {
     publica: {
       method: "GET",
       path: "@apps#plural/{iapp}/publica",
+      description: "Devuelve la app tal como la ve el front (nombre, modo, marca, servidor y contacto de WhatsApp), sin sesión y sin datos internos.",
       security: "public",
       returns: "json",
       action: {
@@ -72,6 +76,7 @@ export const appsPlugin: PluginDef = {
     listarApps: {
       method: "GET",
       path: "@apps#plural",
+      description: "Lista las apps del ámbito (la del `X-App` si viene; si no, las de la empresa), filtrables por modo, empresa y texto `q`. Requiere el permiso `apps.administrar`.",
       security: { action: PERMISO_ADMINISTRAR },
       returns: "json",
       action: {
@@ -84,6 +89,7 @@ export const appsPlugin: PluginDef = {
     crearApp: {
       method: "POST",
       path: "$listarApps",
+      description: "Crea una app; si no se da el `iapp`, el servidor lo deduce del nombre. Requiere el permiso `apps.administrar`.",
       security: { action: PERMISO_ADMINISTRAR },
       zod: ZAppInput,
       returns: "json",
@@ -97,6 +103,7 @@ export const appsPlugin: PluginDef = {
     cambiarApp: {
       method: "PUT",
       path: "@apps#plural/{iapp}",
+      description: "Cambia lo editable de la app `iapp` (el `iapp` no cambia). Requiere el permiso `apps.administrar`.",
       security: { action: PERMISO_ADMINISTRAR },
       zod: ZAppCambio,
       returns: "json",
@@ -110,6 +117,7 @@ export const appsPlugin: PluginDef = {
     cambiarAppCuerpo: {
       method: "PUT",
       path: "$listarApps",
+      description: "Cambia lo editable de una app llevando el `iapp` en el cuerpo en vez de en la ruta. Requiere el permiso `apps.administrar`.",
       security: { action: PERMISO_ADMINISTRAR },
       zod: ZAppCambioCuerpo,
       returns: "json",

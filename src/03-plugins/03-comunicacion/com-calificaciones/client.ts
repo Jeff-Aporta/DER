@@ -30,10 +30,12 @@ export * from "./fns/logica.ts";
 /** JSON transversal de calificaciones: la entidad `calificaciones` (CRUD) y el path `calificar`. */
 export const calificacionesPlugin: PluginDef = {
   name: "calificaciones",
+  description: "Calificaciones de -10 a 10 que cualquier entidad puede recibir, una por usuario; se puede cambiar de opinión pero nunca borrar.",
   singular: "calificacion",
   plural: "calificaciones",
   entities: {
     calificaciones: {
+      description: "Calificación de un usuario sobre una entidad referenciada, un entero de -10 (lo peor) a 10 (lo mejor); 0 es neutro.",
       name: "@name.calificacion",
       singular: "@singular",
       plural: "@plural",
@@ -42,13 +44,15 @@ export const calificacionesPlugin: PluginDef = {
       administrable,
       security,
       schema: {
+        description: "Una fila por usuario y entidad calificada (PK espacio, referencia y usuario); no admite borrado.",
         columns: {
           ...COLUMNAS_VOTO,
-          valor: { type: "int", nonNullable, zod: ZValorCalificacion, listar },
+          valor: { type: "int", nonNullable, zod: ZValorCalificacion, listar, description: "Calificación entera de -10 (lo peor) a 10 (lo mejor); 0 es neutro y equivale a no calificado." },
         },
       },
       paths: {
         calificar: {
+          description: "Califica o recalifica la entidad indicada con la sesión como autora; fuera de rango responde 400.",
           method: "POST",
           path: "calificar",
           prefix: "plural",

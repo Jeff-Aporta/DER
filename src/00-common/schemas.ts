@@ -548,3 +548,14 @@ export type OpcionesDisco = { ttlSeg?: number; ahora?: (() => number) };
 export type RenombreTabla = { de: string; a: string };
 /** La migración de DATOS de una tabla (la vieja, la nueva y el mapeo de columnas): la declara el plugin que es su dueño. */
 export type MigracionDatos = { de: string; a: string; copiar(fila: Record<string, unknown>): Record<string, unknown> };
+
+// ===================================================================================== diagramas ricos
+
+/** Operación CRUD de una ruta sobre su tabla (la del puente `-(O=`). */
+export type CrudOp = "C" | "R" | "U" | "D";
+/** Una ruta tal como la declara la definición: acción, método, ruta y, si toca, su entidad (`sse`: responde por Server-Sent Events; `validates`: una ruta sin entidad valida su cuerpo sólo si declara su molde Zod). */
+export type RichRoute = { name: string; method: string; path: string; entity?: string; sse?: boolean; secured?: boolean; validates?: boolean; hooks?: readonly string[]; details?: readonly string[]; description?: string; };
+/** La fuente de los diagramas: un plugin (o un API) con sus entidades, sus rutas, sus grupos documentales y de quién es cada tabla. */
+export type RichSource = { name: string; domain: string; engine?: string; entities: readonly Entity<any>[]; routes: readonly RichRoute[]; foreign?: readonly Entity<any>[]; domainOf?: (entity: Entity<any>) => string; groups?: Record<string, DocGroup>; description?: string; focus?: string; };
+/** Un paso del flujo de una ruta (el modelo neutral del que salen el vector y la secuencia). */
+export type RichPaso = { id: string; label: string; icon: string; op?: CrudOp; error?: string; sse?: boolean };

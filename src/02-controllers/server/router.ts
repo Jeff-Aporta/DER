@@ -412,14 +412,10 @@ export class Router {
   }
 
   /** Los controllers que publican su doc (`exposeDoc: true`). */
-  #documented(): ServerController<any>[] {
-    return this.controllers.filter((c) => c.docExposed());
-  }
+  #documented(): ServerController<any>[] { return this.controllers.filter((c) => c.docExposed()); }
 
   /** Todas las entidades del API: el diagrama de una entidad dibuja también sus vecinas. */
-  #entities(): Entity<any>[] {
-    return this.controllers.map((c) => c.entity);
-  }
+  #entities(): Entity<any>[] { return this.controllers.map((c) => c.entity); }
 
   async #docSources(): Promise<string[]> {
     const d = this.options.doc ?? [];

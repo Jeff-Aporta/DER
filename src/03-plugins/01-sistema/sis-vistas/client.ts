@@ -23,12 +23,14 @@ export * from "./fns/logica.ts";
 /** JSON transversal de vistas: la ruta de raíz `GET /views/{nombre}` (pública en el router: la política la aplica el plugin por vista). */
 export const vistasPlugin: PluginDef = {
   name: "vistas",
+  description: "Sirve como HTML las vistas que registra la app (`GET /views/<nombre>`), a partir de plantillas con variables `{{nombre}}`. La app decide si cada vista es pública o protegida.",
   singular: "vista",
   plural: "vistas",
   rootPaths: {
     vista: {
       method: "GET",
       path: "views/{nombre}",
+      description: "Devuelve el HTML de la vista `nombre`, con sus variables resueltas (`app` opcional en la query). Responde 401, 403 o 404 según la política de la vista.",
       security: "public",
       action: {
         /** El HTML de una vista (con `app` opcional en la query). Un 401/403/404 se lanza como `HttpError`. */
