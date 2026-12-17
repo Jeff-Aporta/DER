@@ -6,7 +6,7 @@ aliases: [vistas]
 
 # Skill: vistas — plantillas HTML por CDN servidas en `GET /views/<nombre>`
 
-[[transversales/der/agents/skills/README|← temario]] · código: `src/03-plugins/01-sistema/sis-vistas/` · spec: `agents/specs/VISTAS-TEMPLATE-ROLES-JWT.md` · relacionadas: [[roles|roles.md]], [[identity|identity.md]]
+[[transversales/der/agents/skills/README|← temario]] · código: `src/03-plugins/01-system/sis-views/` · spec: `agents/specs/VISTAS-TEMPLATE-ROLES-JWT.md` · relacionadas: [[roles|roles.md]], [[identity|identity.md]]
 
 ## La frontera
 
@@ -18,7 +18,7 @@ las variables (qué datos) son de la app. Nunca lógica de negocio ni vistas den
 ## Plantillas (sin plugin)
 
 ```ts
-import { cargarTemplate, renderTemplate, esVariableFaltante } from "@Jeff-Aporta/DER/plugins/sis-vistas/client";
+import { cargarTemplate, renderTemplate, esVariableFaltante } from "@Jeff-Aporta/DER/plugins/sis-views/client";
 
 const html = await cargarTemplate({ url: "https://cdn.jsdelivr.net/gh/org/vistas@main/views/panel.template.html", sha: "<sha40>" });
 const pagina = renderTemplate(html, { titulo: "Panel", app_id: 7 });   // {{titulo}} en texto, app-id="{{app_id}}" en atributos
@@ -34,7 +34,7 @@ const pagina = renderTemplate(html, { titulo: "Panel", app_id: 7 });   // {{titu
 ## El plugin (`GET /views/<nombre>`, ruta de raíz)
 
 ```ts
-import { vistasServer } from "@Jeff-Aporta/DER/plugins/sis-vistas";
+import { vistasServer } from "@Jeff-Aporta/DER/plugins/sis-views";
 
 const vistas = createServer(vistasServer, {
   db,
@@ -68,7 +68,7 @@ vistas["registrar"]({ nombre: "doc", template: { url, sha }, acceso: "publico" }
 - La sesión la pone la puerta `extract` del registro (identidad: JWT por `Authorization: Bearer` o por la cookie
   de sesión, ver [[identity|identity.md]]). La ruta es `public` en el router: el plugin aplica el acceso por vista.
 - Ops en proceso: `registrar(vista)`, `vistas()`, `renderizar(vista, ctx)`.
-- Pruebas: `tests/plugins/sis-vistas/vistas.test.ts`.
+- Pruebas: `tests/plugins/sis-views/views.test.ts`.
 
 ## La ruta: literal y a propósito
 
@@ -78,7 +78,7 @@ servida desde la raíz del origen: cambiarla rompería a los.front y a los enlac
 hay prefijo compartido que compactar, así que el plugin **no declara alias**.
 
 ```ts
-// src/03-plugins/01-sistema/sis-vistas/index.ts
+// src/03-plugins/01-system/sis-views/index.ts
 rootPaths: { vista: { method: "GET", path: "views/{nombre}", security: "public", ... } }
 ```
 

@@ -2,7 +2,7 @@
  * <mr-stats> — fila de indicadores (`<iswc-stat>`) definidos en JSON: cada uno toma su valor del resultado con una
  * consulta `Obj.getValue` (p. ej. `{ "celdas": { "[nivel=total]": { "total": true } } }`) y un formato.
  */
-import { crearComponente, define, html } from "../../base/componente.ts";
+import { crearComponente, define, html } from "../../base/component.ts";
 import type { StatsProps } from "../../consts/schemas.ts";
 import { valorStat } from "../../core/stats.ts";
 

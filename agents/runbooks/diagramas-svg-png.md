@@ -69,7 +69,7 @@ no existe, el `defineEntity` de la app cambió de nombre (el diagrama sale del c
 cd <repo>
 ISWC_KIT=<BAUL>/transversales/iswc-full/base/is-webcomponents \
 ISWC_PLUGIN=<BAUL>/transversales/iswc-full/base/iswc-data-kit \
-deno task diagramas
+deno task diagrams
 ```
 
 **Verificación**: en `docs/999-Adjuntos/<carpeta>/` hay un `<slug>.svg` **y** un `<slug>.png` por fuente; el

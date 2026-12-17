@@ -1,6 +1,6 @@
 /** Mensajes de validación de query/include, `Entity.patch`/`aplicar`, el registro global (plurales únicos, tabla por defecto, pojos por plural) y las secuencias con base. */
 import { assertEquals, assertThrows } from "@std/assert";
-import { pk, sequence } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { pk, sequence } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { defineEntity, defineSchema, pojoOf, registry, sequenceOf, validateQuery } from "@Jeff-Aporta/DER/index.ts";
 import { Producto, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 

@@ -10,7 +10,7 @@ aliases: [dat-cuturl, cuturl, 240-Cuturl]
 
 Enlaces cortos con un código público, por ejemplo para los links de pago.
 
-Plugin transversal (`src/03-plugins/04-datos/dat-cuturl/`): una tabla de enlaces cortos con un **id en base 36** y su
+Plugin transversal (`src/03-plugins/04-data/dat-cuturl/`): una tabla de enlaces cortos con un **id en base 36** y su
 destino. Sirve para los links de pago (y de lo que la app quiera): el enlace público es `sitio.com/x/<id>` y el servidor
 lo **redirige** (302).
 
@@ -34,10 +34,10 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 }
 ```
 
-El plugin vive en `src/03-plugins/04-datos/dat-cuturl/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
+El plugin vive en `src/03-plugins/04-data/dat-cuturl/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { cuturlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
+import { cuturlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-cuturl/index.ts";
 ```
 
 ## Entidades
@@ -112,7 +112,7 @@ Este plugin no expone SSE.
 | --- | --- | --- |
 | pública | 2: `GET /url/{id}`, `GET /x/{id}` | ninguna sesión |
 | sesión | 4: `POST /url`, `POST /url/{id}/anular`, `POST /urls/anular`, `GET /urls` | una sesión válida |
-| sesión y permiso | ninguna | una sesión y el permiso de la acción (lo resuelve [[id-permisos]]) |
+| sesión y permiso | ninguna | una sesión y el permiso de la acción (lo resuelve [[id-permissions]]) |
 | según la acción | ninguna | lo que decida la definición de seguridad de la entidad, acción por acción |
 
 ## Diagrama entidad-relación
@@ -1519,7 +1519,7 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { cuturlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
+import { cuturlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-cuturl/index.ts";
 
 const cuturl = createServer(cuturlServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [cuturl] });
@@ -1530,7 +1530,7 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { cuturlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
+import { cuturlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-cuturl/index.ts";
 
 const cuturl = createClient(cuturlPlugin, { baseUrl: "https://api.miapp.com", headers: auth.headers });
 ```
@@ -1541,7 +1541,7 @@ const cuturl = createClient(cuturlPlugin, { baseUrl: "https://api.miapp.com", he
 
 ```ts
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { cuturlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
+import { cuturlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-cuturl/index.ts";
 
 const urls = createServer(cuturlServer, {
   db,
@@ -1635,7 +1635,7 @@ gasta, así el front puede preguntar el destino antes de redirigir.
 
 ### Pruebas
 
-`tests/plugins/04-datos/cuturl-gateway.test.ts`: el alta (id en base 36 y URL del GATEWAY), el 302 sin cuerpo, el `fetch` que
+`tests/plugins/04-data/cuturl-gateway.test.ts`: el alta (id en base 36 y URL del GATEWAY), el 302 sin cuerpo, el `fetch` que
 sigue la redirección hasta el destino, el 404 (id inexistente o inválido), la normalización (mayúsculas), los códigos
 legados, el enlace de un solo uso, el 410 (vencido y anulado), el contador de visitas, la consulta en JSON, la ausencia
 de redirección abierta, el rechazo de los destinos que no son `http(s)`, el prefijo `/x/` reservado y la anulación
@@ -1666,12 +1666,12 @@ que sí es de DER: el id, el GATEWAY, la consulta, la anulación, el consumo de 
 - Skill del plugin (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cuturl.md
 - Skill general de plugins (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
 - [[000-Como-es-un-plugin|Cómo es un plugin]]: lo que comparten todos (montaje, roles, eventos, hermeticidad y frontera con la app).
-- [[id-permisos]] para los permisos · [[sis-websocket]] para los eventos en vivo.
+- [[id-permissions]] para los permisos · [[sis-websocket]] para los eventos en vivo.
 - Nombres anteriores de esta hoja (siguen valiendo como enlaces): `240-Cuturl`.
 
 ## Código
 
-La carpeta del plugin es `src/03-plugins/04-datos/dat-cuturl/`:
+La carpeta del plugin es `src/03-plugins/04-data/dat-cuturl/`:
 
 - `client.ts`
 - `fns/`

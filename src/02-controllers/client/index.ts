@@ -8,5 +8,5 @@
 export * from "@Jeff-Aporta/DER/src/02-controllers/index.ts";
 export * from "@Jeff-Aporta/DER/src/02-controllers/client/controller.ts";
 export * from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-export * from "@Jeff-Aporta/DER/src/02-controllers/contratos/index.ts";
-export * from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/cliente.ts";
+export * from "@Jeff-Aporta/DER/src/02-controllers/contracts/index.ts";
+export * from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/client.ts";

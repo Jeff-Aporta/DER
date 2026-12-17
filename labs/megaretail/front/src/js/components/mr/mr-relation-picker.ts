@@ -3,7 +3,7 @@
  * `kind: "one"` → exactamente una fila (1:1 / N:1); `kind: "many"` → selección múltiple (1:N / N:M).
  * Emite `mr-pick` `{ filas }` al confirmar y `mr-cancel` al cerrar.
  */
-import { crearComponente, define, emitir, html } from "../../base/componente.ts";
+import { crearComponente, define, emitir, html } from "../../base/component.ts";
 import type { DialogEl, RelationPickerProps } from "../../consts/schemas.ts";
 import "./mr-entity-grid.ts";
 

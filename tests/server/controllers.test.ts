@@ -5,7 +5,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { sql } from "kysely";
-import { autoincrement, pk, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { autoincrement, pk, virtual } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { controllerRouteSpecs } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import { NotFoundError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { PutMode } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

@@ -17,7 +17,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
-import { sse } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { sse } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { erDiagramPayload } from "@Jeff-Aporta/DER/src/01-objects/diagram.ts";
 import type { CrudOp, RichPaso as Paso, RichRoute, RichSource } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 

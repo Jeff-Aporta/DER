@@ -113,49 +113,49 @@
       "ancho": 1132,
       "alto": 148
     },
-    "er-com-atencion": {
+    "er-com-attention": {
       "huella": "5c64115ad5cacc2e71f322f8b9a1b4b0f2e7258f9317a86a74aabd264535cbb7",
-      "svg": "../er-com-atencion.svg",
+      "svg": "../er-com-attention.svg",
       "png": null,
       "fecha": "2026-11-30T05:33:05.994Z",
       "ancho": 936,
       "alto": 672
     },
-    "er-com-calificaciones": {
+    "er-com-ratings": {
       "huella": "8611e67874d2584cc501dfdb3d79ddfde846975eb97dd7e8609736f47bdba6d6",
-      "svg": "../er-com-calificaciones.svg",
+      "svg": "../er-com-ratings.svg",
       "png": null,
       "fecha": "2026-11-30T05:33:12.683Z",
       "ancho": 248,
       "alto": 176
     },
-    "er-com-mensajes": {
+    "er-com-messages": {
       "huella": "80728c4bcfd031c2e13b38b457a244fda39fa42020dfdc4c9ff03bd5737fab85",
-      "svg": "../er-com-mensajes.svg",
+      "svg": "../er-com-messages.svg",
       "png": null,
       "fecha": "2026-11-30T05:33:41.892Z",
       "ancho": 504,
       "alto": 264
     },
-    "er-com-notificaciones": {
+    "er-com-notifications": {
       "huella": "b1c632d0c2087a5aa13061890d8079265bd4d94ad6c1ab47c27b313f9c28bffd",
-      "svg": "../er-com-notificaciones.svg",
+      "svg": "../er-com-notifications.svg",
       "png": null,
       "fecha": "2026-11-30T05:33:49.559Z",
       "ancho": 768,
       "alto": 688
     },
-    "er-com-reacciones": {
+    "er-com-reactions": {
       "huella": "0b7231fb51f0030865b778ada353cc6eda7042e0c48da1ee812069db310cb6b4",
-      "svg": "../er-com-reacciones.svg",
+      "svg": "../er-com-reactions.svg",
       "png": null,
       "fecha": "2026-11-30T05:33:56.535Z",
       "ancho": 248,
       "alto": 176
     },
-    "er-dat-archivos": {
+    "er-dat-files": {
       "huella": "2ef66d4007445ef22f20e298874f8ed364cc555350d76fcd0e906bc8925c7325",
-      "svg": "../er-dat-archivos.svg",
+      "svg": "../er-dat-files.svg",
       "png": null,
       "fecha": "2026-11-30T05:34:05.519Z",
       "ancho": 673,
@@ -185,9 +185,9 @@
       "ancho": 768,
       "alto": 616
     },
-    "er-id-permisos": {
+    "er-id-permissions": {
       "huella": "e3785acf56d6b7bcb375f14bc4ba9fb776d5f90cfe4160990bdb1adc4d812d48",
-      "svg": "../er-id-permisos.svg",
+      "svg": "../er-id-permissions.svg",
       "png": null,
       "fecha": "2026-11-30T05:34:39.810Z",
       "ancho": 1192,
@@ -225,9 +225,9 @@
       "ancho": 816,
       "alto": 464
     },
-    "er-pag-pagos": {
+    "er-pag-payments": {
       "huella": "3eed685dd7d0d4edbe667c3ab277cbdd19195248014859c36d551384a187f2e0",
-      "svg": "../er-pag-pagos.svg",
+      "svg": "../er-pag-payments.svg",
       "png": null,
       "fecha": "2026-11-30T05:35:20.690Z",
       "ancho": 552,
@@ -241,9 +241,9 @@
       "ancho": 240,
       "alto": 280
     },
-    "er-sis-voz": {
+    "er-sis-voice": {
       "huella": "3b5cd7e1d8fbd5b9642a287a9e3385e97e31fb2cc80328503672b58b6fe7aa51",
-      "svg": "../er-sis-voz.svg",
+      "svg": "../er-sis-voice.svg",
       "png": null,
       "fecha": "2026-11-30T05:35:43.521Z",
       "ancho": 216,

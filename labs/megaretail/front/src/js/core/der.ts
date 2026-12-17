@@ -6,7 +6,7 @@
  */
 import { ZPerfilServido, ZUsuarioLab } from "../consts/schemas.ts";
 import type { Cliente, ClientePermisos, Controlador, Entidad, Nucleo, ObjUtil, Perfil, UsuarioLab } from "../consts/schemas.ts";
-import { estado } from "./estado.ts";
+import { estado } from "./state.ts";
 import { cargarControllers } from "./controllers.ts";
 
 /** Cabecera de sesión del lab. */

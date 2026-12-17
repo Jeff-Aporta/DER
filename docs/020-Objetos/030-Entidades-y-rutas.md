@@ -26,7 +26,7 @@ export const ProductoEntity = defineEntity({
   },
   cfg: { zod: ZProductosCfg },      // configuración de la entidad: habilita plural/cfg (si el server define la tabla de cfg)
   security: { public: ["list", "get", "doc"] },   // compartida con el client; el server puede sobreescribirla
-  itemHooksOnLists,                 // constante false de banderas.ts: APAGA el pre singular por ítem en las listas (defecto: corre)
+  itemHooksOnLists,                 // constante false de flags.ts: APAGA el pre singular por ítem en las listas (defecto: corre)
 });
 ```
 
@@ -57,7 +57,7 @@ const ProductoSchema = defineSchema({
 | | Antes | Después |
 |---|---|---|
 | Listado | `listColumns: ["iproducto", "nombre"]` en la entidad | `listar` en cada columna: `iproducto: { type: "int", pk, autoincrement, listar }` |
-| Banderas | `pk: true, autoincrement: true` | `pk, autoincrement` (constantes `true` de `src/00-common/banderas.ts`) |
+| Banderas | `pk: true, autoincrement: true` | `pk, autoincrement` (constantes `true` de `src/00-common/flags.ts`) |
 | Nulos | `nullable: true` (el defecto, escrito) | se omite (lo normal es que la columna acepte nulos); `nullable: false` sólo cuando hace falta |
 | Orden de la lista | el del array `listColumns` | el de declaración de las columnas marcadas; `orden` mueve una columna de sitio |
 | Tipos de fila | `type IntentoPago = { …; fhcre: string; fhact: string | null; … }` | `type IntentoPago = FilaFechas & { … }` (tipos base de `src/00-common/schemas.ts`) |
@@ -149,9 +149,9 @@ forma compacta de escribir el prefijo repetido y **no cambia la URL servida** (`
 - **Una entidad se cita SIEMPRE con selector** (`@usuarios#plural`): `@usuarios` a secas es un error de carga, y un selector desconocido también.
 - **Hermético**: un comodín sólo vale dentro de su plugin. Al interpretar un plugin sólo se ven los suyos, nunca los de otro.
 - **El motor falla al cargar** (no en la primera llamada): si un comodín no existe, si una entidad se cita sin selector, si una clave se repite en un espacio (la clave de una entidad igual a un alias) o si hay un ciclo (`$a` → `$b` → `$a`).
-- **Los comodines son OPCIONALES**: un `path` literal y extenso sigue siendo válido; sirven para compactar los mappings de los plugins de DER. Lo vigila el detector `alias-comodines` (`tests/arch/alias-comodines.test.ts`), que sólo mira los plugins de este repo.
+- **Los comodines son OPCIONALES**: un `path` literal y extenso sigue siendo válido; sirven para compactar los mappings de los plugins de DER. Lo vigila el detector `alias-comodines` (`tests/arch/alias-wildcards.test.ts`), que sólo mira los plugins de este repo.
 
-La tabla `alias` del plugin (`alias: { rol: "@roles#plural/{irol}" }`) es lo mismo pero con sus parámetros: un alias por ruta y uno de la tabla no pueden llamarse igual. La resolución está en `src/02-controllers/fns/alias.ts` (el ámbito) y en `src/02-controllers/fns/comodines.ts` (la expansión).
+La tabla `alias` del plugin (`alias: { rol: "@roles#plural/{irol}" }`) es lo mismo pero con sus parámetros: un alias por ruta y uno de la tabla no pueden llamarse igual. La resolución está en `src/02-controllers/fns/alias.ts` (el ámbito) y en `src/02-controllers/fns/wildcards.ts` (la expansión).
 
 ## Endpoints especiales
 

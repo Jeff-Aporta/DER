@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { aplanar, columnasDe, etiquetaFila, filaGrid, includeDe, ROW_ID } from "../src/js/core/grid-model.ts";
 import { valorStat } from "../src/js/core/stats.ts";
 import { fijarNucleo } from "../src/js/core/der.ts";
-import { entidadDe, nucleoDelContrato, schemaDe } from "./fixtures/contrato.schemas.ts";
+import { entidadDe, nucleoDelContrato, schemaDe } from "./fixtures/contract.schemas.ts";
 
 const PRODUCTO = schemaDe("productos");
 const INVENTARIO = schemaDe("inventarios");

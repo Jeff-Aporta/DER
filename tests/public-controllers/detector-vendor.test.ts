@@ -1,6 +1,6 @@
 /** Pruebas del detector de controllers vendorizados en un front (cada regla falla con su caso y un front limpio pasa). */
 import { assertEquals } from "@std/assert";
-import { detectarVendor } from "@Jeff-Aporta/DER/tools/detectar-vendor-controllers.ts";
+import { detectarVendor } from "@Jeff-Aporta/DER/tools/detect-vendor-controllers.ts";
 
 Deno.test("detectar-vendor-controllers: cada regla salta y un front limpio pasa", async () => {
   const dir = await Deno.makeTempDir();

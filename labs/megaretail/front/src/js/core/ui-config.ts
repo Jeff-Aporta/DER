@@ -1,5 +1,5 @@
 /**
- * ui-config.ts — carga y valida (Zod, `safeParse`) los JSON de UI: `ui/app.json`, `ui/entidades/<plural>.json`,
+ * ui-config.ts — carga y valida (Zod, `safeParse`) los JSON de UI: `ui/app.json`, `ui/entities/<plural>.json`,
  * `ui/flujos.json` y `ui/reportes.json`, con caché. Un JSON de entidad que no existe es `{}` (todo derivado del schema).
  */
 import { ZAppUi, ZEntidadUi, ZFlujosUi, ZReportesUi } from "../consts/schemas.ts";
@@ -31,7 +31,7 @@ export function appUi(): Promise<AppUi> { return leer("app.json", ZAppUi, false)
 
 /** Nombre de archivo del JSON de una entidad: el plural con `/` → `_` (`permisos/roles` → `permisos_roles.json`). */
 export function archivoEntidad(plural: string): string {
-  return `entidades/${plural.replace(/\//g, "_")}.json`;
+  return `entities/${plural.replace(/\//g, "_")}.json`;
 }
 
 /** JSON de UI de una entidad (vacío si no existe). */

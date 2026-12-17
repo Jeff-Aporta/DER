@@ -31,7 +31,7 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 }
 ```
 
-El plugin vive en `src/03-plugins/01-sistema/sis-websocket/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
+El plugin vive en `src/03-plugins/01-system/sis-websocket/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 Este plugin no es un plugin JSON (no se monta con `createServer` ni `createClient`): sus imports están en los ejemplos.
 
@@ -101,7 +101,7 @@ Este plugin no tiene rutas HTTP: no hay rutas que ilustrar.
 Este plugin no se monta con `createServer` ni `createClient`: su ejemplo es el de abajo.
 
 ```ts
-import { crearClienteWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/client.ts";
+import { crearClienteWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/client.ts";
 
 const ws = crearClienteWebSocket({ url: "wss://api.miapp.com/api/ws", token });
 ws.alRecibir("cambio", (datos) => { ... });
@@ -113,7 +113,7 @@ ws.alRecibir("cambio", (datos) => { ... });
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { SalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/server.ts";
+import { SalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/server.ts";
 
 const sala = new SalaWebSocket({ secreto: env.JWT_SECRET, emisor: "mi-api" });
 // en el manejador: Deno.upgradeWebSocket(req) -> sala.entrar(socket, token)
@@ -124,11 +124,11 @@ const sala = new SalaWebSocket({ secreto: env.JWT_SECRET, emisor: "mi-api" });
 - Este plugin no tiene skill propia: lo cubre la skill general de plugins.
 - Skill general de plugins (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
 - [[000-Como-es-un-plugin|Cómo es un plugin]]: lo que comparten todos (montaje, roles, eventos, hermeticidad y frontera con la app).
-- [[id-permisos]] para los permisos · [[sis-websocket]] para los eventos en vivo.
+- [[id-permissions]] para los permisos · [[sis-websocket]] para los eventos en vivo.
 
 ## Código
 
-La carpeta del plugin es `src/03-plugins/01-sistema/sis-websocket/`:
+La carpeta del plugin es `src/03-plugins/01-system/sis-websocket/`:
 
 - `client.ts`
 - `fns/`

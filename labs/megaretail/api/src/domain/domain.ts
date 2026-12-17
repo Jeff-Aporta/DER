@@ -11,7 +11,7 @@
  */
 import type { PluginDef, PluginEntity } from "@Jeff-Aporta/DER/index.ts";
 import { defineEntity, defineSchema } from "@Jeff-Aporta/DER/index.ts";
-import { administrable, autoincrement, exposed, listar, pk, pks, security, unique, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable, autoincrement, exposed, listar, pk, pks, security, unique, virtual } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { ZAjustePreciosInput, ZAnulacionInput, ZCompraInput, ZLimpiezaInput, ZTransferenciaInput, ZVentaInput } from "./schemas.ts";
 
 /** Columna de dinero: decimal con dos decimales. */

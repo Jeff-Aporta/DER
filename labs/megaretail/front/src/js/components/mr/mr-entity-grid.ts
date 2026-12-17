@@ -3,10 +3,10 @@
  * JSON de UI, datos por `query` (`GET plural?q=<base64url>`) con paginación en el server y las relaciones `one`
  * incluidas para mostrar su etiqueta. Selección `none | single | multiple`; emite `mr-select` `{ filas }` y `mr-page`.
  */
-import { avisar, crearComponente, define, emitir, html, mensajeDe } from "../../base/componente.ts";
+import { avisar, crearComponente, define, emitir, html, mensajeDe } from "../../base/component.ts";
 import type { EntityGridProps, GridEl } from "../../consts/schemas.ts";
 import { controller } from "../../core/der.ts";
-import { destinos, resolverEntidad } from "../../core/entidades.ts";
+import { destinos, resolverEntidad } from "../../core/entities.ts";
 import { columnasDe, filaGrid, includeDe, ROW_ID } from "../../core/grid-model.ts";
 import "./mr-pager.ts";
 

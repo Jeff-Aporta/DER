@@ -4,10 +4,10 @@
  * `<mr-report>`). Toda la app sale de JSON: no hay código por entidad. Al arrancar conecta con el API (manifiesto de
  * `public-controllers`: núcleo + módulos) antes de pintar.
  */
-import { crearComponente, define, html, mensajeDe } from "../../base/componente.ts";
+import { crearComponente, define, html, mensajeDe } from "../../base/component.ts";
 import type { AppProps, NavEl, NavRow, Vista, AppUi } from "../../consts/schemas.ts";
 import { conectar } from "../../core/der.ts";
-import { alCambiar, estado, setVista } from "../../core/estado.ts";
+import { alCambiar, estado, setVista } from "../../core/state.ts";
 import { appUi, flujosUi, reportesUi } from "../../core/ui-config.ts";
 import { refrescarSesion } from "./mr-session.ts";
 import "./mr-session.ts";
@@ -80,7 +80,7 @@ const MrApp = crearComponente<AppProps>(import.meta.url, "mr-app", { vista: null
         flujos = await flujosUi();
         reportes = await reportesUi();
         if (!estado.usuario) {
-          const { setUsuario } = await import("../../core/estado.ts");
+          const { setUsuario } = await import("../../core/state.ts");
           setUsuario(ui.usuarioInicial);
         }
         const vista = vistaInicial(ui);

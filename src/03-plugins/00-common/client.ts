@@ -8,7 +8,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-export * from "./auditoria.ts";
+export * from "./audit.ts";
 export type { ControladorServidor, ControladorTabla } from "./schemas.ts";
 export * from "./schemas.ts";
 export * from "./social.ts";

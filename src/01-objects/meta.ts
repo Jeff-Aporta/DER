@@ -4,7 +4,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 import type { ColumnDef, Schema, SchemaMeta } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { sequenceOf } from "@Jeff-Aporta/DER/src/00-common/secuencias.ts";
+import { sequenceOf } from "@Jeff-Aporta/DER/src/00-common/sequences.ts";
 
 /** Identidad tipada: conserva los literales del JSON para inferir los tipos de los campos. */
 export function defineSchema<const S extends Schema>(schema: S): S { return schema; }

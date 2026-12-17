@@ -11,17 +11,17 @@ aliases: [Motor-navegador, motor-navegador]
 El motor de datos del **navegador**: las mismas entidades y schemas que el servidor, pero guardados en el frente
 (IndexedDB, con `localStorage` como respaldo). Un frente puede trabajar con datos sin API.
 
- Vive en `src/02-controllers/navegador/` y su bundle ESM se sirve por CDN (como el `core.js` de `public-controllers`).
+ Vive en `src/02-controllers/browser/` y su bundle ESM se sirve por CDN (como el `core.js` de `public-controllers`).
 
 ## El bundle y su URL
 
-- **URL**: `https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/navegador/navegador.js`
-- **Construcción**: `deno task navegador:bundle` (el sha256 del bundle lo dice la cabecera del fichero).
+- **URL**: `https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/browser/browser.js`
+- **Construcción**: `deno task browser:bundle` (el sha256 del bundle lo dice la cabecera del fichero).
 - Sin dependencias: el IndexedDB es el nativo (~15 kB).
 
 ```html
 <script type="module">
-  import { crearMotorNavegador } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/navegador/navegador.js";
+  import { crearMotorNavegador } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/browser/browser.js";
 </script>
 ```
 
@@ -76,5 +76,5 @@ await motor.purgar();                             // quita lo caducado
 
 - Spec: [[transversales/der/agents/specs/foundation/25-navegador|25-navegador.md]].
 - Skill: [[transversales/der/agents/skills/navegador|navegador.md]].
-- El formato de la secuencia tiene UNA sola implementación: `src/00-common/secuencias.ts` (la usan el servidor y el
+- El formato de la secuencia tiene UNA sola implementación: `src/00-common/sequences.ts` (la usan el servidor y el
   navegador).

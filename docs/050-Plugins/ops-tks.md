@@ -38,10 +38,10 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 }
 ```
 
-El plugin vive en `src/03-plugins/05-operacion-y-pagos/ops-tks/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
+El plugin vive en `src/03-plugins/05-operations-and-payments/ops-tks/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
+import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
 ```
 
 ## Entidades
@@ -197,7 +197,7 @@ Este plugin no expone SSE.
 | --- | --- | --- |
 | pública | ninguna | ninguna sesión |
 | sesión | 14: `GET /tks/s/mis`, `GET /tks/s/catalogo`, `PUT /tks/s/catalogo/{tipo}`, `GET /tks/s/flujos`, `PUT /tks/s/flujos/{flujo}`, `POST /tk/{id}/transicion`, … | una sesión válida |
-| sesión y permiso | 6: `GET /tk/{id}`, `POST /tk`, `PUT /tk/{id}`, `DELETE /tk/{id}`, `GET /tks/s`, `GET /tks/s?q=<QuerySpec>` | una sesión y el permiso de la acción (lo resuelve [[id-permisos]]) |
+| sesión y permiso | 6: `GET /tk/{id}`, `POST /tk`, `PUT /tk/{id}`, `DELETE /tk/{id}`, `GET /tks/s`, `GET /tks/s?q=<QuerySpec>` | una sesión y el permiso de la acción (lo resuelve [[id-permissions]]) |
 | según la acción | ninguna | lo que decida la definición de seguridad de la entidad, acción por acción |
 
 ## Diagrama entidad-relación
@@ -4332,7 +4332,7 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
+import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
 
 const tks = createServer(tksServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [tks] });
@@ -4343,7 +4343,7 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
+import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
 
 const tks = createClient(tksPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
@@ -4448,7 +4448,7 @@ propios lleva `datos`.
 
 ```ts
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
+import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
 
 const tks = createServer(tksServer, { db, cfg: { estadosCierran: ["FINALIZADO"] } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [tks] });
@@ -4459,7 +4459,7 @@ Cliente:
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
+import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
 
 const tks = createClient(tksPlugin, { baseUrl: "/api", headers: auth.headers });
 const tk = await tks.controllers.tks.post({ titulo: "Arreglar el login", contenido: "#42" });
@@ -4482,11 +4482,11 @@ await tks.mis();
 `tests/plugins/ops-tks/tks.test.ts`: el alta con sus defaults, la numeración, la regla de cierre, la baja lógica, la visibilidad
 por asignación, el catálogo de tipos y la validación de `datos`, y el historial.
 
-`tests/plugins/ops-tks/tks-flujos.test.ts`: los flujos declarados por la app (dos: uno de entrega y otro distinto), el paso
+`tests/plugins/ops-tks/tks-flows.test.ts`: los flujos declarados por la app (dos: uno de entrega y otro distinto), el paso
 inicial, la transición validada contra el flujo, el SLA que vence, la asignación al entrar en un paso y el historial con
 actor, nota y adjuntos.
 
-`tests/plugins/ops-tks/tks-migracion.test.ts`: los reportes del plugin eliminado se copian a tiquetes y su tabla se borra.
+`tests/plugins/ops-tks/tks-migration.test.ts`: los reportes del plugin eliminado se copian a tiquetes y su tabla se borra.
 
 ### Frontera con la app
 
@@ -4499,12 +4499,12 @@ campos (se declaran en JSON, en `cfg.tipos` o por API), y las reglas de tu negoc
 - Skill del plugin (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
 - Skill general de plugins (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
 - [[000-Como-es-un-plugin|Cómo es un plugin]]: lo que comparten todos (montaje, roles, eventos, hermeticidad y frontera con la app).
-- [[id-permisos]] para los permisos · [[sis-websocket]] para los eventos en vivo.
+- [[id-permissions]] para los permisos · [[sis-websocket]] para los eventos en vivo.
 - Nombres anteriores de esta hoja (siguen valiendo como enlaces): `070-Tks`, `150-Reportes`.
 
 ## Código
 
-La carpeta del plugin es `src/03-plugins/05-operacion-y-pagos/ops-tks/`:
+La carpeta del plugin es `src/03-plugins/05-operations-and-payments/ops-tks/`:
 
 - `client.ts`
 - `fns/`

@@ -25,7 +25,7 @@ aliases: [arquitectura-cdn]
 ## 3. HOW fuerte
 
 - **[HS-ARQ-01]** `deno.json`: `exports` por entrada, `imports` con los alias, tareas `test`, `test:all`, `check`, `check:all`, `example`, `codemod:estilo`; `compilerOptions` estrictas (`strict`, `noImplicitAny`, `noImplicitOverride`, `noUncheckedIndexedAccess`, `noImplicitReturns`, `noUnusedLocals`, `noUnusedParameters`, `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`, `useUnknownInCatchVariables`, `exactOptionalPropertyTypes`). Solo Deno: no hay `package.json`, `node_modules` ni `tsconfig`; las dependencias npm las resuelve Deno desde `deno.json`. El editor usa el LSP de Deno (`.vscode/settings.json` con `deno.enable`). `lint.plugins` registra `tools/lint/estilo.ts` (las dos reglas de estilo de `W-ARQ-05`) y `fmt.exclude` deja el código fuera de `deno fmt`: su configuración no puede expresar esas reglas y sus valores por defecto romperían el «un import por línea».
-- **[HS-ARQ-02]** Guardianes: `tests/arch/arch.test.ts` (todo lo de `W-ARQ-01`, `03`, `05`, `06`), `tests/arch/hermeticidad.test.mjs` (`W-ARQ-04`) y `tests/arch/estilo.test.ts` (las dos reglas de estilo de `W-ARQ-05`, sobre TODO el repo incluidos los `labs/`).
+- **[HS-ARQ-02]** Guardianes: `tests/arch/arch.test.ts` (todo lo de `W-ARQ-01`, `03`, `05`, `06`), `tests/arch/hermeticity.test.mjs` (`W-ARQ-04`) y `tests/arch/style.test.ts` (las dos reglas de estilo de `W-ARQ-05`, sobre TODO el repo incluidos los `labs/`).
 
 ## 6. Pruebas
 

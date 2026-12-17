@@ -31,8 +31,8 @@ import type { ColumnDef, ColumnType, EndpointDef, FuncionRuta, IrregularPath, Po
 import { resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import * as nucleo from "@Jeff-Aporta/DER/src/02-controllers/client/index.ts";
-import { contratoDelRouter, hashDe } from "@Jeff-Aporta/DER/src/02-controllers/contratos/server.ts";
-import type { Contratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
+import { contratoDelRouter, hashDe } from "@Jeff-Aporta/DER/src/02-controllers/contracts/server.ts";
+import type { Contratos } from "@Jeff-Aporta/DER/src/02-controllers/contracts/schemas.ts";
 import { routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";

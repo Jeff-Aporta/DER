@@ -27,10 +27,10 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 }
 ```
 
-El plugin vive en `src/03-plugins/02-identidad/id-identity/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
+El plugin vive en `src/03-plugins/02-identity/id-identity/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { identity as identityPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
+import { identity as identityPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
 ```
 
 ## Entidades
@@ -170,7 +170,7 @@ Este plugin no expone SSE.
 | --- | --- | --- |
 | pública | 2: `POST /usuarios/login`, `GET /.well-known/jwks.json` | ninguna sesión |
 | sesión | 6: `POST /usuario/renovar`, `DELETE /usuario/logout`, `DELETE /usuario/logout/all`, `GET /usuario/sessions`, `PUT /usuario/password`, `GET /usuarios/events` | una sesión válida |
-| sesión y permiso | 6: `GET /usuario/{iusuario}`, `POST /usuario`, `PUT /usuario/{iusuario}`, `DELETE /usuario/{iusuario}`, `GET /usuarios`, `GET /usuarios?q=<QuerySpec>` | una sesión y el permiso de la acción (lo resuelve [[id-permisos]]) |
+| sesión y permiso | 6: `GET /usuario/{iusuario}`, `POST /usuario`, `PUT /usuario/{iusuario}`, `DELETE /usuario/{iusuario}`, `GET /usuarios`, `GET /usuarios?q=<QuerySpec>` | una sesión y el permiso de la acción (lo resuelve [[id-permissions]]) |
 | según la acción | ninguna | lo que decida la definición de seguridad de la entidad, acción por acción |
 
 ## Diagrama entidad-relación
@@ -2772,7 +2772,7 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
 
 const identity = createServer(identityServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [identity] });
@@ -2783,7 +2783,7 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { identity as identityPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
+import { identity as identityPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
 
 const identity = createClient(identityPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
@@ -2880,10 +2880,10 @@ Cada app puede declarar roles propios además de esos tres (por ejemplo, un CRM 
 
 ### El plugin de permisos (uno solo)
 
-El sistema de permisos de DER es el plugin `permisos` (`id-permisos`): el **catálogo de acciones**, los **roles**, la
+El sistema de permisos de DER es el plugin `permisos` (`id-permissions`): el **catálogo de acciones**, los **roles**, la
 **matriz** (rol x acción) y las **asignaciones** viven en la base (`id_acciones`, `id_roles`, `id_matriz`,
 `id_asignaciones`), y el código sólo comprueba **ACCIONES** (`usuarios.rol`, `tiquetes.ver`…). Ver
-[[id-permisos|Permisos]].
+[[id-permissions|Permisos]].
 
 Además, ese plugin es la **puerta del registro** (`security.permissions`): la acción de la ruta es su id estable
 (`DELETE:/producto/{iproducto}`) y `cfg.aliases` la traduce a una clave del catálogo. Con `cfg.denyByDefault`, una
@@ -3021,7 +3021,7 @@ createServer(identityServer, { db, cfg: {
 
 Una ruta declara sólo `security: { action }`. Quién decide lo resuelven las **capacidades** del Router:
 
-- `permisos` se compone: los proveedores del consumidor y de los plugins (p. ej. **id-roles** con `cfg.politicas`) deciden primero; si ninguno opina, decide la puerta clásica del registro (id-permisos).
+- `permisos` se compone: los proveedores del consumidor y de los plugins (p. ej. **id-roles** con `cfg.politicas`) deciden primero; si ninguno opina, decide la puerta clásica del registro (id-permissions).
 - `contexto` da el ámbito (`{ app, empresa }`) de la petición: `contextoDesdePeticion({ app: { query: "app" } })`, `{ param: "iapp" }`, `{ cabecera: "x-empresa" }` o `{ sesion: "iempresa" }`. Queda en `ctx.state.ambito`.
 
 Ejemplo (vista admin-agentes: «rol global `root` O `admn_main` en la app de `?app=`»):
@@ -3037,12 +3037,12 @@ createRouter(ctrls, { plugins: [agentes, roles], capacidades: { sesion, contexto
 - Skill del plugin (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/identity.md
 - Skill general de plugins (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
 - [[000-Como-es-un-plugin|Cómo es un plugin]]: lo que comparten todos (montaje, roles, eventos, hermeticidad y frontera con la app).
-- [[id-permisos]] para los permisos · [[sis-websocket]] para los eventos en vivo.
+- [[id-permissions]] para los permisos · [[sis-websocket]] para los eventos en vivo.
 - Nombres anteriores de esta hoja (siguen valiendo como enlaces): `010-Seguridad`.
 
 ## Código
 
-La carpeta del plugin es `src/03-plugins/02-identidad/id-identity/`:
+La carpeta del plugin es `src/03-plugins/02-identity/id-identity/`:
 
 - `client.ts`
 - `fns/`

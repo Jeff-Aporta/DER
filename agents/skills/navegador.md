@@ -13,24 +13,24 @@ El motor de datos del **navegador**: las mismas entidades y schemas que el servi
 
 ## El bundle (ESM) y su URL por CDN
 
-El bundle se versiona en git (como el `core.js` de `public-controllers`) y lo construye `deno task navegador:bundle`:
+El bundle se versiona en git (como el `core.js` de `public-controllers`) y lo construye `deno task browser:bundle`:
 
-- **URL base**: `https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/navegador/navegador.js`
+- **URL base**: `https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/browser/browser.js`
   (con `<sha>` = el commit de DER; nunca `@main` en producción).
 - **SHA del bundle**: el sha256 del fichero (lo dice la cabecera `/* der=<sha> motor=navegador */` y la salida del build).
 - El bundle NO tiene dependencias (el IndexedDB es el nativo): son ~15 kB.
-- Los **tipos** para Deno salen del fuente: `@Jeff-Aporta/DER/src/02-controllers/navegador/index.ts`.
+- Los **tipos** para Deno salen del fuente: `@Jeff-Aporta/DER/src/02-controllers/browser/index.ts`.
 
 ```html
 <script type="module">
-  import { crearMotorNavegador } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/navegador/navegador.js";
+  import { crearMotorNavegador } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/browser/browser.js";
 </script>
 ```
 
 ## Uso mínimo
 
 ```ts
-import { crearMotorNavegador } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/navegador/navegador.js";
+import { crearMotorNavegador } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/browser/browser.js";
 
 // la entidad: el MISMO schema que usa el servidor (aquí, en JSON plano)
 const pedidos = {

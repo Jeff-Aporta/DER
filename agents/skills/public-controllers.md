@@ -56,9 +56,9 @@ emite: queda el `call()` y el manifiesto lo dice en `modulos[].acciones[].emitid
 ## Si vas a tocarlo
 
 - Tipos y Zod en `src/02-controllers/public-controllers/schemas.ts`; el JSON transversal en `index.ts`; el server en
-  `server.ts`; el lado cliente (lo que va en el núcleo) en `cliente.ts`; la entrada del bundle y el constructor en `tools/`.
+  `server.ts`; el lado cliente (lo que va en el núcleo) en `client.ts`; la entrada del bundle y el constructor en `tools/`.
 - El núcleo es un artefacto versionado: si cambia el barrel de cliente o los plugins, `deno task public-controllers:core`
-  (lo detecta `tests/public-controllers/modulos.test.ts`).
+  (lo detecta `tests/public-controllers/modules.test.ts`).
 - Lee [[estilo|estilo.md]] antes de tocar nada.
 
 ## Build por defecto, runtime «si-falta» y tipos (`generar.ts`)
@@ -67,4 +67,4 @@ emite: queda el `call()` y el manifiesto lo dice en `modulos[].acciones[].emitid
 - **Build (defecto)**: `deno task controllers:build --app ./src/app.ts --salida ./public-controllers.gen.json` (`tools/controllers-build.ts`); el módulo de la app exporta `routerParaControllers()` o `router`. El artefacto va con la API (Workers/Azure: `services.artefacto: () => texto`; Deno: `cfg.artefacto: "ruta"`).
 - **Runtime** (`cfg.runtime`): `"si-falta"` (defecto) sirve el artefacto si está íntegro y su huella coincide con lo montado; si falta o no coincide, regenera, cachea por versión (memoria + `services.guardar(texto, version)` o reescribe `cfg.artefacto`). `"siempre"` genera sin mirar el artefacto; `"nunca"` exige el artefacto (500 si falta o está viejo). La cabecera `x-der-origen` dice `artefacto` o `generado`.
 - **Tipos**: cada módulo se sirve con `x-typescript-types: ./<modulo>.d.ts` (filas por entidad, `controllers`, acciones emitidas, `crear(config)`): `deno check` del front tipa contra la API sin vendor.
-- **Detector**: `tools/detectar-vendor-controllers.ts --front <dir> [--contrato <manifiesto>]` falla (código 1) con `vendor/der/**`, cliente de DER vendorizado, import directo de `@Jeff-Aporta/DER` en el front o `*.schemas.ts` que redeclaran entidades del contrato.
+- **Detector**: `tools/detect-vendor-controllers.ts --front <dir> [--contrato <manifiesto>]` falla (código 1) con `vendor/der/**`, cliente de DER vendorizado, import directo de `@Jeff-Aporta/DER` en el front o `*.schemas.ts` que redeclaran entidades del contrato.

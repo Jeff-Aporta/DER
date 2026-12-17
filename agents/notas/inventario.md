@@ -20,34 +20,34 @@ verbos, quién lo consume y qué se consolidó o se fue a una app.
 - El **CRUD lo da el core**: `GET <plural>`, `GET <singular>/{pk}`, `POST <singular>`, `PUT <singular>/{pk}`,
   `DELETE <singular>/{pk}`, `GET <plural>?q=`. Un plugin **no** vuelve a escribir esas acciones: lo que sobra del CRUD
   son procedimientos (rutas con sustantivo) y ganchos `pre*`/`post*`.
-- El **contrato** (el `GET contratos`) y el **WebSocket** viven en el CORE (`src/02-controllers/contratos/` y
-  `src/03-plugins/01-sistema/sis-websocket/`): son transversales de todo lo demás, no de un plugin.
+- El **contrato** (el `GET contratos`) y el **WebSocket** viven en el CORE (`src/02-controllers/contracts/` y
+  `src/03-plugins/01-system/sis-websocket/`): son transversales de todo lo demás, no de un plugin.
 
 ## El mapa
 
 | Prefijo | Plugin | Propósito | Entidades (tabla) | Consumidores |
 |---|---|---|---|---|
 | `id-` | `id-identity` | identidad: usuarios, hash, JWT, sesiones, intentos y auditoría | `usuarios` (`id_usuarios`), `sesiones` (`id_sesiones`), `intentos` (`id_intentos`), `eventos` (`id_eventos`) | todos |
-| `id-` | `id-permisos` | **EL** sistema de permisos: catálogo de acciones, roles, matriz y asignaciones; y la puerta del registro | `roles` (`id_roles`), `acciones` (`id_acciones`), `rolAccion` (`id_matriz`), `usuariosRoles` (`id_asignaciones`) | todos |
-| `com-` | `com-mensajes` | el hilo que cualquier entidad puede tener (jerárquico, con versiones) | `mensajes` (`com_mensajes`), `adjuntos` (`com_adjuntos`) | todos |
-| `com-` | `com-reacciones` | el voto con emoji sobre cualquier entidad | `reacciones` (`com_reacciones`) | todos |
-| `com-` | `com-calificaciones` | la calificación (−10..10) de cualquier entidad | `calificaciones` (`com_calificaciones`) | todos |
-| `com-` | `com-notificaciones` | la campana: avisos, bandeja, no leídas, preferencias | `notificaciones` (`com_notificaciones`), `lecturas` (`com_lecturas`), `suscripciones` (`com_suscripciones`), `avisos` (`com_avisos`), `preferencias` (`com_preferencias`) | todos |
-| `com-` | `com-atencion` | atención omnicanal (WhatsApp/Telegram): canales, clientes, chats, borradores, calificación | 7 (`com_atencion_*`) | las apps con atención |
-| `pag-` | `pag-pagos` | los intentos de pago (transferencia, tarjeta, efectivo) y sus eventos | `intentos` (`pag_intentos`), `eventos` (`pag_eventos`) | las apps que cobran |
+| `id-` | `id-permissions` | **EL** sistema de permisos: catálogo de acciones, roles, matriz y asignaciones; y la puerta del registro | `roles` (`id_roles`), `acciones` (`id_acciones`), `rolAccion` (`id_matriz`), `usuariosRoles` (`id_asignaciones`) | todos |
+| `com-` | `com-messages` | el hilo que cualquier entidad puede tener (jerárquico, con versiones) | `mensajes` (`com_mensajes`), `adjuntos` (`com_adjuntos`) | todos |
+| `com-` | `com-reactions` | el voto con emoji sobre cualquier entidad | `reacciones` (`com_reacciones`) | todos |
+| `com-` | `com-ratings` | la calificación (−10..10) de cualquier entidad | `calificaciones` (`com_calificaciones`) | todos |
+| `com-` | `com-notifications` | la campana: avisos, bandeja, no leídas, preferencias | `notificaciones` (`com_notificaciones`), `lecturas` (`com_lecturas`), `suscripciones` (`com_suscripciones`), `avisos` (`com_avisos`), `preferencias` (`com_preferencias`) | todos |
+| `com-` | `com-attention` | atención omnicanal (WhatsApp/Telegram): canales, clientes, chats, borradores, calificación | 7 (`com_atencion_*`) | las apps con atención |
+| `pag-` | `pag-payments` | los intentos de pago (transferencia, tarjeta, efectivo) y sus eventos | `intentos` (`pag_intentos`), `eventos` (`pag_eventos`) | las apps que cobran |
 | `ops-` | `ops-tks` | **EL** tiquete: tablero + tiquete de negocio, catálogo por empresa e historial | `tks` (`ops_tks`), `tipos` (`ops_tks_tipos`), `eventos` (`ops_tks_eventos`) | todos |
-| `sis-` | `sis-errores` | el sistema de errores: el middleware global, los reportes y su ciclo de vida | `errores` (`sis_errores`) | todos |
+| `sis-` | `sis-errors` | el sistema de errores: el middleware global, los reportes y su ciclo de vida | `errores` (`sis_errores`) | todos |
 | `ops-` | `ops-tks` | el tiquete transversal: el tablero, los tipos y la máquina de estados (los flujos, con SLA y asignación) | `tks` (`ops_tks`) | todos |
 | `ops-` | `ops-penalizaciones` | los vectores de intentos fallidos (por IP y global) | `penalizaciones` (`ops_penalizaciones`) | todos |
-| `dat-` | `dat-archivos` | carpetas y archivos con URL firmada (el almacén lo pone el consumidor) | `carpetas` (`dat_carpetas`), `archivos` (`dat_archivos`) | todos |
+| `dat-` | `dat-files` | carpetas y archivos con URL firmada (el almacén lo pone el consumidor) | `carpetas` (`dat_carpetas`), `archivos` (`dat_archivos`) | todos |
 | `dat-` | `dat-embeddings` | la caché de embeddings, la búsqueda y el perfil del usuario | 5 (`dat_embeddings_*`) | las apps con IA |
 | `dat-` | `dat-cdn` | compartir carpetas por HTTP (prefijo, MIME, ETag, caché) | — | los servidores que comparten |
 | `dat-` | `dat-cuturl` | el acortador de URLs (base 62) con tipo de prefijo, un solo uso, anulación y expiración | `urls` (`dat_urls`) | las apps con links |
 | `dat-` | `dat-rag` | el índice compartido de recuperación (documentos tipados, búsqueda con contexto) | `documentos` (`dat_rag_documentos`) | las apps con IA (la trilogía, sobre la misma base) |
 | `sis-` | `sis-apps` | la instancia de negocio (`iapp`): aislamiento, ficha pública, purga | `apps` (`sis_apps`) | las apps multi-negocio |
-| `sis-` | `sis-voz` | la configuración de voz de cada app | `voz_app` (`sis_voz_app`) | las apps con voz |
+| `sis-` | `sis-voice` | la configuración de voz de cada app | `voz_app` (`sis_voz_app`) | las apps con voz |
 | `sis-` | `sis-websocket` | el contrato en vivo (avisos y consultas de solo lectura) | — | todos |
-| `sis-` | `sis-disparadores` | los disparadores: las tandas de registros nuevos de cualquier entidad y la tool «lanzar-agente» (el agente lo lanza el consumidor) | `disparadores` (`sis_disparadores`) | las apps que agrupan trabajo por tandas |
+| `sis-` | `sis-triggers` | los disparadores: las tandas de registros nuevos de cualquier entidad y la tool «lanzar-agente» (el agente lo lanza el consumidor) | `disparadores` (`sis_disparadores`) | las apps que agrupan trabajo por tandas |
 
 ## Qué se consolidó (y por qué)
 
@@ -67,7 +67,7 @@ Ahora hay **un** plugin `tks` con las dos caras:
 | `tiquetes.eventos` (historial) | `ops_tks_eventos` |
 | la máquina de estados `TRANSICIONES_TIQUETE` | `cfg.transiciones` (configurable; la de fábrica por defecto) |
 | los estados de cierre por tipo | `cfg.estadosCierran` + `cfg.tipos[].cierran` |
-| `clasificarReporte` (TIQUETE vs ERROR) | igual, en `ops-tks/fns/clasificacion.ts` |
+| `clasificarReporte` (TIQUETE vs ERROR) | igual, en `ops-tks/fns/classification.ts` |
 | `POST tiquetes/desde-chat` | el CRUD (`POST tk` con `iexterno` es idempotente) |
 
 **Migración de datos** (en el seed, idempotente): `tiquetes_tiquetes` → `ops_tks` (traduciendo `estado` a MAYÚSCULAS y
@@ -105,10 +105,10 @@ el servidor decide con la misma matriz que ve el front:
 
 | Antes | Ahora | Por qué |
 |---|---|---|
-| `contratos` (plugin) | `src/02-controllers/contratos/` (core) | el contrato homogéneo es transversal de TODO, no de un plugin |
+| `contratos` (plugin) | `src/02-controllers/contracts/` (core) | el contrato homogéneo es transversal de TODO, no de un plugin |
 | `websocket` (plugin de datos, sin entidades) | `sis-websocket` (transporte en vivo, sin entidades) | no es un plugin de datos: es el contrato en vivo |
 | `com-canal` + `com-canal-vps` (los dos canales) | el repo público `Jeff-Aporta/deno-utils` (`plugins/canal/` y `plugins/canal-vps/`) | el canal ya NO es transversal de DER: sale a su propio repo y se consume por CDN con SHA pineado. Sus tablas quedan `canal_ref_*` (el de referencia) y `canal_*` (el canónico) |
-| `atencion` vs `whatsapp` | `com-atencion` (omnicanal) | `whatsapp` es un gateway de UN canal: es particular de la app que lo use, no transversal |
+| `atencion` vs `whatsapp` | `com-attention` (omnicanal) | `whatsapp` es un gateway de UN canal: es particular de la app que lo use, no transversal |
 
 ## Qué se fue a cada app (desaturación)
 
@@ -121,9 +121,9 @@ Lo que **no** es transversal sale de `03-plugins` y vive en el repo de la app. C
 | `catalogo` | **muestralo-v2** (su API) | categorías, items (producto/servicio), disponibilidad (día, desde, hasta, cupos), el importador idempotente y el filtro por `iapp` |
 | `whatsapp` | **whatsapp-bot** / perfil `dsh-chat-assistant` | el gateway de la Cloud API: apps, números, contactos, conversaciones, mensajes (por `wamid`), eventos y la ventana de 24 h |
 
-**Lo que se queda en DER** (lo que esas apps siguen usando): `id-identity`, `id-permisos`, `com-mensajes`,
-`com-reacciones`, `com-calificaciones`, `com-notificaciones`, `pag-pagos`, `ops-tks`, `sis-errores`,
-`ops-penalizaciones`, `dat-archivos`, `dat-cdn`, `dat-cuturl`, `dat-rag`, `sis-apps`, `sis-disparadores`.
+**Lo que se queda en DER** (lo que esas apps siguen usando): `id-identity`, `id-permissions`, `com-messages`,
+`com-reactions`, `com-ratings`, `com-notifications`, `pag-payments`, `ops-tks`, `sis-errors`,
+`ops-penalizaciones`, `dat-files`, `dat-cdn`, `dat-cuturl`, `dat-rag`, `sis-apps`, `sis-triggers`.
 
 ## La frontera: qué es transversal y qué es de la app
 

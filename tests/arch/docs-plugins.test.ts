@@ -6,19 +6,19 @@
  * - Cada plugin tiene su hoja en `docs/050-Plugins/<plugin>.md`, con la plantilla homogénea completa: las MISMAS
  *   secciones, en el MISMO orden (ninguna se omite: si no aplica, lo dice en una línea), con su ER por dominios, su
  *   diagrama de componentes y sus rutas enriquecidas con su secuencia (los diagramas los produce `diagram-rich.ts`).
- * - El texto humano de cada plugin (qué resuelve, cuándo usarlo…) vive en `tools/docs-plugins/humano/<plugin>.md`.
+ * - El texto humano de cada plugin (qué resuelve, cuándo usarlo…) vive en `tools/docs-plugins/human/<plugin>.md`.
  * - En `src/` NO queda documentación: ni visores HTML ni hojas de plugin (solo código y un README que mapea).
  * - `docs/index.html` es el único visor: lista TODAS las hojas de `docs/` y las deja leer (wikilinks y embeds).
  * - Los diagramas entidad-relación están en `docs/999-Adjuntos/er/` (uno por plugin y el general) y las
  *   hojas los incrustan.
  *
  * La hoja se GENERA con `deno task docs:plugins` (el generador es `tools/docs-plugins.ts`) y los SVG con
- * `deno task er:diagramas` (el script es `tools/er-diagramas.ts`).
+ * `deno task er:diagrams` (el script es `tools/er-diagrams.ts`).
  */
 import { assert, assertEquals } from "@std/assert";
 import { PLUGINS, rutaPlugin, SECCIONES } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
-import { faltasHumano, humanoDe } from "@Jeff-Aporta/DER/tools/docs-plugins/humano.ts";
-import { SUBSECCIONES_RUTAS } from "@Jeff-Aporta/DER/tools/docs-plugins/secciones.ts";
+import { faltasHumano, humanoDe } from "@Jeff-Aporta/DER/tools/docs-plugins/human.ts";
+import { SUBSECCIONES_RUTAS } from "@Jeff-Aporta/DER/tools/docs-plugins/sections.ts";
 
 const ROOT = new URL("../../", import.meta.url);
 
@@ -104,7 +104,7 @@ Deno.test("docs: ninguna sección de la plantilla queda vacía (si no aplica, lo
   assertEquals(vacias, []);
 });
 
-Deno.test("docs: cada plugin trae su texto humano (qué resuelve y cuándo usarlo) en tools/docs-plugins/humano/", () => {
+Deno.test("docs: cada plugin trae su texto humano (qué resuelve y cuándo usarlo) en tools/docs-plugins/human/", () => {
   const faltan: string[] = [];
   for (const { carpeta } of PLUGINS) for (const f of faltasHumano(humanoDe(carpeta))) faltan.push(`${carpeta}: ${f}`);
   assertEquals(faltan, []);
@@ -216,7 +216,7 @@ Deno.test("docs: el visor entiende los wikilinks y los embeds (los traduce al le
   // adjuntos de los embeds `![[er:...]]`.
   assert(/<docs-book[^>]*adjuntos="er:/.test(html), "el visor debe saber dónde viven los adjuntos de los embeds");
   // La traducción ocurre al servir la hoja: no se reescriben los ficheros del repo.
-  const hoja = await Deno.readTextFileSync(new URL("docs/050-Plugins/id-permisos.md", ROOT));
+  const hoja = await Deno.readTextFileSync(new URL("docs/050-Plugins/id-permissions.md", ROOT));
   assert(hoja.includes("[["), "las hojas de docs/ usan wikilinks");
 });
 

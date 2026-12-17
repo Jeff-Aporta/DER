@@ -10,11 +10,11 @@
  *   A5 todos los plugins del repo: el singular y el plural no llevan `_` ni `-`, y son únicos entre plugins.
  */
 import { assert, assertEquals, assertThrows } from "@std/assert";
-import { pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/index.ts";
 import { ambitoDe, resuelveEntity } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
-import { resuelveTokens } from "@Jeff-Aporta/DER/src/02-controllers/fns/comodines.ts";
+import { resuelveTokens } from "@Jeff-Aporta/DER/src/02-controllers/fns/wildcards.ts";
 import * as plugins from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
 
 /** Un plugin de prueba: una entidad mínima con su singular y su plural. */

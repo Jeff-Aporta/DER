@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "exports": "./main.ts",
   "imports": {
-    "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@ccefc107221667dfe3c3588281cfb81ca9b490cd/",
+    "@Jeff-Aporta/DER/": "../../../",
+    "@Jeff-Aporta/DER": "../../../index.ts",
     "@Jeff-Aporta/wc-base/": "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/de72fa6916b42d91ee3e8bfecfbcbeb67c97114d/src/vendor-distributions/shared/",
     "@Jeff-Aporta/wc-diagrams/": "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/de72fa6916b42d91ee3e8bfecfbcbeb67c97114d/src/components/diagrams/schemas/",
     "zod": "npm:zod@4.6.7",
@@ -14,7 +15,7 @@
     "dev": "deno run -A --watch main.ts",
     "start": "deno run -A main.ts",
     "check": "deno check main.ts src/ tests/",
-    "controllers:build": "deno run -A --config deno.json https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@ccefc107221667dfe3c3588281cfb81ca9b490cd/tools/controllers-build.ts --app ./src/app.ts --salida ./public-controllers.gen.json",
+    "controllers:build": "deno run -A --config deno.json ../../../tools/controllers-build.ts --app ./src/app.ts --salida ./public-controllers.gen.json",
     "test": "deno test -A tests/",
     "front": "deno task --cwd ../front build"
   },

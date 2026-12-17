@@ -98,7 +98,7 @@ await router.seed();
 ## El cliente
 
 ```ts
-import { clienteContratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/index.ts";
+import { clienteContratos } from "@Jeff-Aporta/DER/src/02-controllers/contracts/index.ts";
 
 const api = clienteContratos({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24" });
 
@@ -136,7 +136,7 @@ const catalogo = await api.llamar("catalogo/items", undefined, { params: { categ
 
 ## Pruebas
 
-`tests/plugins/nucleo/contratos.test.ts`: el contrato lista las entidades montadas con su esquema y sus rutas, no expone los
+`tests/plugins/nucleo/contracts.test.ts`: el contrato lista las entidades montadas con su esquema y sus rutas, no expone los
 campos ocultos ni las entidades no publicadas, la versión cambia si cambia un esquema, el filtro `?plugins=` acota el
 contrato, el cliente rechaza una respuesta que no cumple, manda siempre `x-app` y hace el CRUD por las rutas del
 contrato.

@@ -6,7 +6,7 @@ aliases: [calificaciones]
 
 # Skill: calificaciones
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/com-reacciones.md`
+[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/com-reactions.md`
 
 ## Qué es
 
@@ -52,5 +52,5 @@ await router.seed();
 ## Estructura y MCP
 
 `index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo de
-funciones, SIN barrel: `fns/logica.ts` con las reglas y `fns/servidor.ts` con la fábrica) · `server.ts` (sólo cableado). El plugin **expone MCP**: la entidad `calificaciones` (leer y escribir) y el procedimiento `calificar`. La seguridad de cada herramienta es la de su ruta.
-El consumidor lo apaga con `cfg.plugins: { "com-calificaciones": false }`.
+funciones, SIN barrel: `fns/logic.ts` con las reglas y `fns/server.ts` con la fábrica) · `server.ts` (sólo cableado). El plugin **expone MCP**: la entidad `calificaciones` (leer y escribir) y el procedimiento `calificar`. La seguridad de cada herramienta es la de su ruta.
+El consumidor lo apaga con `cfg.plugins: { "com-ratings": false }`.

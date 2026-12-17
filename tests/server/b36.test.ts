@@ -3,12 +3,12 @@
  * y migración sin pérdida de una pk numérica (con sus FKs).
  */
 import { assert, assertEquals } from "@std/assert";
-import { b36, listar, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { b36, listar, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { ServerController, sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
-import { migrarPkAB36 } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
+import { migrarPkAB36 } from "@Jeff-Aporta/DER/src/02-controllers/server/migrations.ts";
 import { defineEntity, defineSchema, pojoOf, zodOf } from "@Jeff-Aporta/DER/index.ts";
 
 const DocumentoSchema = defineSchema({

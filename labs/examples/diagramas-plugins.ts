@@ -1,20 +1,20 @@
 /**
  * Genera `docs/050-Plugins/060-Modelo-de-datos.md` y las fuentes de sus diagramas ER (`docs/999-Adjuntos/010-Diagramas/fuentes/`), con los
- * tipos del kit, derivados de las entidades reales. Los SVG salen de esas fuentes con `deno task diagramas:svg`. `deno task diagramas`, nunca a mano; un guardián comprueba que estén al día.
+ * tipos del kit, derivados de las entidades reales. Los SVG salen de esas fuentes con `deno task diagrams:svg`. `deno task diagrams`, nunca a mano; un guardián comprueba que estén al día.
  *
  * Estos tres diagramas son los LEGADOS (el módulo `diagrams/` del kit) y usan el alias `insoft`, que es el
- * mismo tema que `paradigm`. Los ER por plugin (y el general) los pinta `tools/er-diagramas.ts` en
+ * mismo tema que `paradigm`. Los ER por plugin (y el general) los pinta `tools/er-diagrams.ts` en
  * `docs/999-Adjuntos/er/` con el estilo `paradigm`.
  */
 import { diagramPayloads } from "@Jeff-Aporta/DER/src/01-objects/diagram.ts";
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { archivosServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
-import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
-import { erroresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
-import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
-import { penalizacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
-import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
+import { archivosServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/index.ts";
+import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-embeddings/index.ts";
+import { erroresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
+import { penalizacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-penalizaciones/index.ts";
+import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 
 /** Fuentes de los diagramas ER por slug: lo que hay que escribir en `fuentes/`. */
 export async function fuentesModelo(): Promise<Record<string, string>> {

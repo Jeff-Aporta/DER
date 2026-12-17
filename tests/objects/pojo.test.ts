@@ -1,5 +1,5 @@
 import { assertEquals, assertInstanceOf, assertThrows } from "@std/assert";
-import { pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { defineSchema, Pojo, pojoOf, toDateTime, toIso, toStr, zodOf } from "@Jeff-Aporta/DER/index.ts";
 import { Categoria, Linea, Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 

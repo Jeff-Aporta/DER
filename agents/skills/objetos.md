@@ -10,11 +10,11 @@ aliases: [objetos]
 
 ## Banderas: constantes `true`, no `true` a mano
 
-Las propiedades booleanas que se activan se importan como constantes `true` de `src/00-common/banderas.ts` y se usan
+Las propiedades booleanas que se activan se importan como constantes `true` de `src/00-common/flags.ts` y se usan
 con la **propiedad abreviada** del objeto (sin función helper, sin repetir el `true`):
 
 ```ts
-import { autoincrement, listar, pk, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { autoincrement, listar, pk, unique } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 
 const ProductoSchema = defineSchema({
   columns: {
@@ -26,8 +26,8 @@ const ProductoSchema = defineSchema({
 ```
 
 - **Las columnas son NULAS por defecto**: la que tiene que estar siempre se marca con `nonNullable` (la bandera `true`
-  de `src/00-common/banderas.ts`); `nullable: false` queda sólo para el motor (nunca se escribe a mano). El detector
-  `nullable` (tools/auditar-der/) avisa si aparece.
+  de `src/00-common/flags.ts`); `nullable: false` queda sólo para el motor (nunca se escribe a mano). El detector
+  `nullable` (tools/audit-der/) avisa si aparece.
 - Banderas: `pk`, `unique`, `autoincrement`, `b36`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`, `nonNullable` (la columna es OBLIGATORIA: las columnas son nulas por defecto), `cors`, `exposeErrors`, `mayus`, `sse`. Las que apagan (constantes `false`, su defecto es `true`): `autoIndexes`, `itemHooksOnLists` (`{ autoIndexes }` = sin índices automáticos).
 - **Lo que vale `false` no se escribe** si el defecto del sistema es `false` (lo que no está, no está). Sólo se escribe
   `false` cuando el defecto es `true`: `autoIndexes` e `itemHooksOnLists` (los apagados). Las columnas son NULAS por
@@ -37,7 +37,7 @@ const ProductoSchema = defineSchema({
 ## Definir una entidad (lo único que comparten client y server)
 
 ```ts
-import { administrable, autoincrement, exposed, listar, pk, unique, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable, autoincrement, exposed, listar, pk, unique, virtual } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 
 const ProductoSchema = defineSchema({
   columns: {
@@ -76,7 +76,7 @@ export const ProductoEntity = defineEntity({
   SECUENCIA numérica (el texto base 36 no ordena). Sólo puede marcar la pk, de una columna, y es incompatible con
   `autoincrement` y con `sequence`:
   ```ts
-  import { b36, listar, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+  import { b36, listar, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 
   const DocumentoSchema = defineSchema({
     columns: {

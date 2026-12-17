@@ -48,7 +48,7 @@ Las hojas de `docs/050-Plugins/<plugin>.md` no se escriben a mano: las genera `d
 
 | # | Sección | De dónde sale |
 | --- | --- | --- |
-| 1 | Qué resuelve | texto humano (`tools/docs-plugins/humano/<plugin>.md`) |
+| 1 | Qué resuelve | texto humano (`tools/docs-plugins/human/<plugin>.md`) |
 | 2 | Cuándo usarlo | texto humano |
 | 3 | Consumo por CDN | import map con el SHA fijo de DER |
 | 4 | Entidades | las entidades del plugin: tabla, rutas, CRUD y su `description` |

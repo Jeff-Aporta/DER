@@ -71,29 +71,29 @@ aliases: [README, readme]
 | `02-controllers/server/` (y `hosts/`) | servidor.md |
 | `02-controllers/navegador/` | navegador.md |
 | `03-plugins/00-common/`, `03-plugins/index.ts`, `03-plugins/client.ts` | plugins.md |
-| `03-plugins/02-identidad/id-identity/` | identity.md |
-| `03-plugins/02-identidad/id-permisos/` | permisos.md |
-| `03-plugins/02-identidad/id-roles/` | roles.md |
-| `03-plugins/01-sistema/sis-apps/` | apps.md |
-| `03-plugins/01-sistema/sis-mcp/` | mcp.md |
-| `03-plugins/01-sistema/sis-voz/` | voz.md |
-| `03-plugins/01-sistema/sis-vistas/` | vistas.md |
-| `03-plugins/01-sistema/sis-websocket/` | plugins.md |
-| `03-plugins/05-operacion-y-pagos/pag-pagos/` | pagos.md |
-| `03-plugins/05-operacion-y-pagos/ops-tks/` | tks.md |
-| `03-plugins/01-sistema/sis-errores/` | errores.md |
-| `03-plugins/01-sistema/sis-disparadores/` | disparadores.md |
-| `03-plugins/05-operacion-y-pagos/ops-penalizaciones/` | penalizaciones.md |
-| `03-plugins/03-comunicacion/com-mensajes/` | mensajes.md |
-| `03-plugins/03-comunicacion/com-reacciones/` | reacciones.md |
-| `03-plugins/03-comunicacion/com-calificaciones/` | calificaciones.md |
-| `03-plugins/03-comunicacion/com-notificaciones/` | notificaciones.md |
-| `03-plugins/03-comunicacion/com-atencion/` | atencion.md |
-| `03-plugins/04-datos/dat-archivos/` | archivos.md |
-| `03-plugins/04-datos/dat-embeddings/` | embeddings.md |
-| `03-plugins/04-datos/dat-cdn/` | cdn.md |
-| `03-plugins/04-datos/dat-cuturl/` | cuturl.md |
-| `03-plugins/04-datos/dat-rag/` | rag.md |
+| `03-plugins/02-identity/id-identity/` | identity.md |
+| `03-plugins/02-identity/id-permissions/` | permisos.md |
+| `03-plugins/02-identity/id-roles/` | roles.md |
+| `03-plugins/01-system/sis-apps/` | apps.md |
+| `03-plugins/01-system/sis-mcp/` | mcp.md |
+| `03-plugins/01-system/sis-voice/` | voz.md |
+| `03-plugins/01-system/sis-views/` | vistas.md |
+| `03-plugins/01-system/sis-websocket/` | plugins.md |
+| `03-plugins/05-operations-and-payments/pag-payments/` | pagos.md |
+| `03-plugins/05-operations-and-payments/ops-tks/` | tks.md |
+| `03-plugins/01-system/sis-errors/` | errores.md |
+| `03-plugins/01-system/sis-triggers/` | disparadores.md |
+| `03-plugins/05-operations-and-payments/ops-penalizaciones/` | penalizaciones.md |
+| `03-plugins/03-communication/com-messages/` | mensajes.md |
+| `03-plugins/03-communication/com-reactions/` | reacciones.md |
+| `03-plugins/03-communication/com-ratings/` | calificaciones.md |
+| `03-plugins/03-communication/com-notifications/` | notificaciones.md |
+| `03-plugins/03-communication/com-attention/` | atencion.md |
+| `03-plugins/04-data/dat-files/` | archivos.md |
+| `03-plugins/04-data/dat-embeddings/` | embeddings.md |
+| `03-plugins/04-data/dat-cdn/` | cdn.md |
+| `03-plugins/04-data/dat-cuturl/` | cuturl.md |
+| `03-plugins/04-data/dat-rag/` | rag.md |
 
 ## Tres reglas que siempre aplican
 

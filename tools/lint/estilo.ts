@@ -11,8 +11,8 @@
  *    máximo del repo (`fmt.lineWidth`), se deja como está: es la excepción documentada.
  *
  * El plugin es la fuente única de la verdad: lo usan el gate (`deno lint`), el codemod
- * (`tools/codemod-estilo.mjs`, vía `deno lint --fix`) y el guardian
- * (`tests/arch/estilo.test.ts`, vía `Deno.lint.runPlugin`).
+ * (`tools/codemod-style.mjs`, vía `deno lint --fix`) y el guardian
+ * (`tests/arch/style.test.ts`, vía `Deno.lint.runPlugin`).
  */
 
 import type { FuncionConCuerpo } from "./schemas.ts";

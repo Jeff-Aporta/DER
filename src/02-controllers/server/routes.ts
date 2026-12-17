@@ -7,7 +7,7 @@
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ActionRouteSpec, ExtraRoute, ExtraRouteInput } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import type { ExposedName, HttpMethod, RouteSecurity, SecurityDef, SecurityInput, SecurityObject } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { sse } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { sse } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 
 /** Acciones que escriben: una entidad `administrable: false` no las publica (solo lectura por API). */

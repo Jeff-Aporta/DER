@@ -22,10 +22,10 @@ deno task check     # tipos de las entradas públicas, examples, tests y herrami
 deno task check:all # check de todo el repo (incluye los labs, p. ej. MegaRetail)
 deno task test      # unit + SQLite + PostgreSQL (PGlite) + SQL de MySQL/MSSQL + HTTP + plugins + guardianes de arquitectura
 deno task test:all  # el gate: check:all + lint + test
-deno task auditar   # los detectores de arquitectura (estado actual: 0 hallazgos; ver agents/notas/auditoria-cierre.md)
+deno task audit   # los detectores de arquitectura (estado actual: 0 hallazgos; ver agents/notas/auditoria-cierre.md)
 deno task example   # servidor de ejemplo (labs/examples/server.ts)
 deno task docs:plugins        # regenera las hojas de los plugins (docs/050-Plugins/)
-deno task er:diagramas        # regenera los ER (docs/999-Adjuntos/er/)
+deno task er:diagrams        # regenera los ER (docs/999-Adjuntos/er/)
 deno task docs:frontmatter    # normaliza el frontmatter Obsidian de todas las hojas
 deno task controllers:build   # genera el artefacto de public-controllers
 ```
@@ -48,11 +48,11 @@ Cada plugin se consume por subpath (`@jeff-aporta/der/plugins/<nombre>` para el 
 
 | Dominio (`src/03-plugins/`) | Plugins |
 |---|---|
-| `01-sistema` | `sis-apps`, `sis-errores`, `sis-mcp`, `sis-vistas`, `sis-voz`, `sis-websocket` |
-| `02-identidad` | `id-identity`, `id-permisos`, `id-roles` |
-| `03-comunicacion` | `com-atencion`, `com-calificaciones`, `com-mensajes`, `com-notificaciones`, `com-reacciones` |
-| `04-datos` | `dat-archivos`, `dat-cdn`, `dat-cuturl`, `dat-embeddings`, `dat-rag` |
-| `05-operacion-y-pagos` | `ops-penalizaciones`, `ops-tks`, `pag-pagos` |
+| `01-system` | `sis-apps`, `sis-errors`, `sis-mcp`, `sis-views`, `sis-voice`, `sis-websocket` |
+| `02-identity` | `id-identity`, `id-permissions`, `id-roles` |
+| `03-communication` | `com-attention`, `com-ratings`, `com-messages`, `com-notifications`, `com-reactions` |
+| `04-data` | `dat-files`, `dat-cdn`, `dat-cuturl`, `dat-embeddings`, `dat-rag` |
+| `05-operations-and-payments` | `ops-penalizaciones`, `ops-tks`, `pag-payments` |
 
 Mapa completo: [src/03-plugins/README.md](src/03-plugins/README.md). El canal de bots ya no vive aquí: está en el repo `Jeff-Aporta/deno-utils`. DER no trae filas, roles ni catálogos quemados: el consumidor siembra lo suyo.
 
@@ -67,7 +67,7 @@ plugin/
   client.ts    el cliente, si el plugin lo tiene
 ```
 
-Los detectores de `deno task auditar` vigilan esta estructura. Detalle en la skill [[transversales/der/agents/skills/plugins|plugins]] y en [[mcp|mcp]]; las capacidades declarativas (`requiere` / `usa` / `ofrece`) entre plugins, en [[capacidades|capacidades]].
+Los detectores de `deno task audit` vigilan esta estructura. Detalle en la skill [[transversales/der/agents/skills/plugins|plugins]] y en [[mcp|mcp]]; las capacidades declarativas (`requiere` / `usa` / `ofrece`) entre plugins, en [[capacidades|capacidades]].
 
 ### Alias de ruta
 
@@ -80,7 +80,7 @@ Las rutas de un plugin se escriben con **COMODINES** que se resuelven dentro del
 | `$<clave>` | un PATH IRREGULAR del plugin (su clave en `irregularPaths` o `rootPaths`) | `$roles` | `permisos/s/roles` (su `path` RESUELTO) |
 | `%<clave>` | un ALIAS del plugin (la tabla `alias`, o el `alias:` de una ruta) | `%rol` | `permisos/s/roles/{irol}` |
 
-Ejemplo real (`id-permisos`): `alias: { rol: "@roles#plural/{irol}" }` (`%rol` = `permisos/s/roles/{irol}`), `roles.path: "@roles#plural"`, `crearRol.path: "$roles"` (la misma URL, otro método) y `matriz.path: "%rol/matriz"`. Además, una RUTA puede declarar su propio alias detrás de su `path` (`{ path: "notificaciones/avisos", alias: "avisos" }`): las demás rutas del MISMO plugin escriben su path como `%avisos/…`. Todos los comodines son **OPCIONALES**: un path literal y extenso (`permisos/s/roles`) sigue siendo válido y sirve lo mismo (sólo se compactan los mappings de los plugins de DER). El motor **aborta al cargar** si un comodín no existe, si una entidad se cita sin selector (`@roles` a secas), si una clave se repite en un espacio o si hay un ciclo (`$a` → `$b` → `$a`). La resolución está en `src/02-controllers/fns/alias.ts` y `src/02-controllers/fns/comodines.ts`; lo vigilan los detectores `alias-rutas` y `alias-comodines` (`tools/auditar-der/`) y las pruebas `tests/arch/alias-comodines.test.ts` (bloqueante) y `tests/plugins/nucleo/urls.test.ts` (las URLs no cambian).
+Ejemplo real (`id-permissions`): `alias: { rol: "@roles#plural/{irol}" }` (`%rol` = `permisos/s/roles/{irol}`), `roles.path: "@roles#plural"`, `crearRol.path: "$roles"` (la misma URL, otro método) y `matriz.path: "%rol/matriz"`. Además, una RUTA puede declarar su propio alias detrás de su `path` (`{ path: "notificaciones/avisos", alias: "avisos" }`): las demás rutas del MISMO plugin escriben su path como `%avisos/…`. Todos los comodines son **OPCIONALES**: un path literal y extenso (`permisos/s/roles`) sigue siendo válido y sirve lo mismo (sólo se compactan los mappings de los plugins de DER). El motor **aborta al cargar** si un comodín no existe, si una entidad se cita sin selector (`@roles` a secas), si una clave se repite en un espacio o si hay un ciclo (`$a` → `$b` → `$a`). La resolución está en `src/02-controllers/fns/alias.ts` y `src/02-controllers/fns/wildcards.ts`; lo vigilan los detectores `alias-rutas` y `alias-comodines` (`tools/audit-der/`) y las pruebas `tests/arch/alias-wildcards.test.ts` (bloqueante) y `tests/plugins/nucleo/urls.test.ts` (las URLs no cambian).
 
 ### El singular y el plural no pueden ser lo mismo
 
@@ -94,7 +94,7 @@ export const embeddings: PluginDef = {
 };
 ```
 
-Sin colisión el plural va **sin** `/s` (el motor no lo añade nunca por su cuenta); un `/s` de más lo acepta el motor y lo avisa el detector `plural-s-redundante` (`tools/auditar-der/`). Detalle en [[transversales/der/agents/skills/plugins|plugins]] y en la spec `50-plugins.md` (W-PLG-150).
+Sin colisión el plural va **sin** `/s` (el motor no lo añade nunca por su cuenta); un `/s` de más lo acepta el motor y lo avisa el detector `plural-s-redundante` (`tools/audit-der/`). Detalle en [[transversales/der/agents/skills/plugins|plugins]] y en la spec `50-plugins.md` (W-PLG-150).
 
 ### Front sin vendor de DER
 
@@ -120,7 +120,7 @@ Caché declarativa de embeddings (`dat-embeddings`): el estándar de DER para bu
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { embeddingsServer, workersAi } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/server.ts";
+import { embeddingsServer, workersAi } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-embeddings/server.ts";
 
 const emb = createServer(embeddingsServer, { db, cfg, services: { ai: workersAi(env.AI) } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [auth, permisos, emb] });

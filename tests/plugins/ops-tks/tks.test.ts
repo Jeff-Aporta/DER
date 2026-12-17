@@ -8,13 +8,13 @@ import { assert, assertEquals } from "@std/assert";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { calificacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/index.ts";
-import { mensajesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/index.ts";
-import { reaccionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/index.ts";
-import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
-import type { Calificacion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/index.ts";
-import type { Mensaje, MensajeNodo } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/index.ts";
-import type { Tk } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
+import { calificacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
+import { mensajesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
+import { reaccionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-reactions/index.ts";
+import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
+import type { Calificacion } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
+import type { Mensaje, MensajeNodo } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
+import type { Tk } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Sesión sin JWT: la cabecera `x-usuario` dice quién es y `x-roles`/`x-grupos` qué roles y grupos tiene. */

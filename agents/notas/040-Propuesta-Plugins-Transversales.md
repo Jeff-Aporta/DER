@@ -35,26 +35,26 @@ Inventario completo de `src/03-plugins/` (una propuesta no puede repetir lo que 
 | Plugin | Que trae | Skill |
 |---|---|---|
 | `id-identity` | usuarios, sesiones, JWT | `agents/skills/identity.md` |
-| `id-permisos` | RBAC: roles, acciones, matriz | `agents/skills/permisos.md` |
-| `com-mensajes` | los mensajes | `agents/skills/mensajes.md` |
-| `com-reacciones` | reacciones a un mensaje | `agents/skills/reacciones.md` |
-| `com-calificaciones` | calificaciones | `agents/skills/calificaciones.md` |
-| `com-notificaciones` | bandeja, avisos, preferencias, suscripciones push | `agents/skills/notificaciones.md` |
-| `com-atencion` | atencion omnicanal (WhatsApp y Telegram, modo entrenamiento) | `agents/skills/atencion.md` |
-| `pag-pagos` | pagos: intento por app, 3 metodos, 4 adaptadores, webhook firmado | `agents/skills/pagos.md` |
+| `id-permissions` | RBAC: roles, acciones, matriz | `agents/skills/permisos.md` |
+| `com-messages` | los mensajes | `agents/skills/mensajes.md` |
+| `com-reactions` | reacciones a un mensaje | `agents/skills/reacciones.md` |
+| `com-ratings` | calificaciones | `agents/skills/calificaciones.md` |
+| `com-notifications` | bandeja, avisos, preferencias, suscripciones push | `agents/skills/notificaciones.md` |
+| `com-attention` | atencion omnicanal (WhatsApp y Telegram, modo entrenamiento) | `agents/skills/atencion.md` |
+| `pag-payments` | pagos: intento por app, 3 metodos, 4 adaptadores, webhook firmado | `agents/skills/pagos.md` |
 | `ops-tks` | tiquetes (el tablero kanban y el tiquete de negocio) | `agents/skills/tks.md` |
-| `sis-errores` | errores: el middleware global, los reportes y su ciclo de vida | `agents/skills/errores.md` |
-| `sis-disparadores` | disparadores: las tandas de registros nuevos y la tool «lanzar-agente» | `agents/skills/disparadores.md` |
+| `sis-errors` | errores: el middleware global, los reportes y su ciclo de vida | `agents/skills/errores.md` |
+| `sis-triggers` | disparadores: las tandas de registros nuevos y la tool «lanzar-agente» | `agents/skills/disparadores.md` |
 | `ops-penalizaciones` | penalizaciones | `agents/skills/penalizaciones.md` |
-| `dat-archivos` | gestion de archivos (los bytes) | `agents/skills/archivos.md` |
+| `dat-files` | gestion de archivos (los bytes) | `agents/skills/archivos.md` |
 | `dat-embeddings` | cache de embeddings y perfil de usuario | `agents/skills/embeddings.md` |
 | `dat-cdn` | compartir carpetas por HTTP | `agents/skills/cdn.md` |
 | `dat-cuturl` | acortador de URLs | `agents/skills/cuturl.md` |
 | `dat-rag` | RAG (indices y busqueda) | `agents/skills/rag.md` |
 | `sis-apps` | las apps y sus datos | `agents/skills/apps.md` |
 | `sis-mcp` | el API publicado como herramientas de un modelo (MCP) | `agents/skills/mcp.md` |
-| `sis-voz` | voz | `agents/skills/voz.md` |
-| `sis-vistas` | vistas por plantilla (`GET /views/<nombre>`) | `agents/skills/vistas.md` |
+| `sis-voice` | voz | `agents/skills/voz.md` |
+| `sis-views` | vistas por plantilla (`GET /views/<nombre>`) | `agents/skills/vistas.md` |
 | `id-roles` | roles globales y por app | `agents/skills/roles.md` |
 | `sis-websocket` | el WebSocket del servidor | `agents/skills/plugins.md` |
 
@@ -65,8 +65,8 @@ De lo que hay aqui, lo que **no** esta resuelto (y por eso sale en la seccion 3)
 
 | Sistema | En DER | Que falta |
 |---|---|---|
-| **pagos** | `pag-pagos` | el link de pago como entidad, la conciliacion, las llaves BYOK cifradas, la anulacion, la comision y las suscripciones (fila 3.1) |
-| **notificaciones** | `com-notificaciones` | el **envio** de web-push (fila 3.5) |
+| **pagos** | `pag-payments` | el link de pago como entidad, la conciliacion, las llaves BYOK cifradas, la anulacion, la comision y las suscripciones (fila 3.1) |
+| **notificaciones** | `com-notifications` | el **envio** de web-push (fila 3.5) |
 | **embeddings** | `dat-embeddings` | migrar las copias de `api-crm` y `api-avatar` |
 | **whatsapp** | el canal (que ya vive en el repo `deno-utils`) | que las apps lo **usen** y borren su copia (fila 3.3) |
 
@@ -77,10 +77,10 @@ De lo que hay aqui, lo que **no** esta resuelto (y por eso sale en la seccion 3)
 | | |
 |---|---|
 | **Apps** | `api-crm` (el CRM) y `muestralo-cli` (el cliente) |
-| **Evidencia** | `api-crm/src/`: `pagos-wompi.ts`, `wompi-cliente.ts`, `pagos-llaves.ts`, `pagos-anulacion.ts`, `pagos-secretos.ts`, `pagos-asistente.ts`, `pagos-vista.ts`, `rutas-pagos.ts`, `suscripciones.ts`, `rutas-suscripciones.ts` · el cliente lleva su propia parte en `src/js/dominio/pago.ts`, `src/js/components/m2/m2-pago.ts` y `m2-checkout.ts` |
-| **Lo que hay en DER** | `pag-pagos`: el **intento** de pago (por app), 3 metodos, 4 adaptadores y el webhook firmado |
+| **Evidencia** | `api-crm/src/`: `pagos-wompi.ts`, `wompi-client.ts`, `pagos-llaves.ts`, `pagos-anulacion.ts`, `pagos-secretos.ts`, `pagos-asistente.ts`, `pagos-vista.ts`, `rutas-pagos.ts`, `suscripciones.ts`, `rutas-suscripciones.ts` · el cliente lleva su propia parte en `src/js/dominio/pago.ts`, `src/js/components/m2/m2-pago.ts` y `m2-checkout.ts` |
+| **Lo que hay en DER** | `pag-payments`: el **intento** de pago (por app), 3 metodos, 4 adaptadores y el webhook firmado |
 | **Lo que NO esta y se repite** | (a) el **link de pago** como entidad (hoy es solo la columna `url_pago` del intento); (b) la **conciliacion** (cruzar lo que dice el proveedor con lo que dice la app); (c) las **llaves BYOK cifradas** (hoy van en `cfg` en claro, con `"env:NOMBRE"`); (d) la **anulacion**; (e) la **comision** (`comision(estrategia, monto, cfg)`, hoy en `00-common` y repetida en las dos apps); (f) las **suscripciones** (planes + cron + cobro por link) |
-| **Propuesta** | un plugin `pag-cobro` (o ampliar `pag-pagos`) con: `link de pago` como entidad, `conciliacion` como verbo, `comision` como funcion transversal, `suscripciones` como plugin propio, y las **llaves cifradas** como una utilidad de `00-common` |
+| **Propuesta** | un plugin `pag-cobro` (o ampliar `pag-payments`) con: `link de pago` como entidad, `conciliacion` como verbo, `comision` como funcion transversal, `suscripciones` como plugin propio, y las **llaves cifradas** como una utilidad de `00-common` |
 | **Coste** | alto: toca `api-crm` (que hoy tiene la logica de Wompi, ~4.000 lineas) y el cliente; exige mover la logica a un sitio y **borrar la copia** de la app |
 | **Fuera de alcance** | la UI del checkout (es de `iswc-base`/la app), el negocio de cada app (queAPP, que precio), las llaves de la app |
 
@@ -120,8 +120,8 @@ De lo que hay aqui, lo que **no** esta resuelto (y por eso sale en la seccion 3)
 | | |
 |---|---|
 | **Apps** | `api-peon` tiene su propio envio (esta en el PC, no en este nodo) |
-| **Lo que hay en DER** | `com-notificaciones` guarda la **suscripcion** (`canal: webpush\|fcm`, `endpoint`, `claves`), pero **no envia** |
-| **Propuesta** | un `enviarWebpush` en `com-notificaciones` (o en `dat-`), con el **envio** como parte del plugin de notificaciones |
+| **Lo que hay en DER** | `com-notifications` guarda la **suscripcion** (`canal: webpush\|fcm`, `endpoint`, `claves`), pero **no envia** |
+| **Propuesta** | un `enviarWebpush` en `com-notifications` (o en `dat-`), con el **envio** como parte del plugin de notificaciones |
 | **Coste** | bajo-medio |
 | **Fuera de alcance** | los mensajes de la app |
 
@@ -129,7 +129,7 @@ De lo que hay aqui, lo que **no** esta resuelto (y por eso sale en la seccion 3)
 
 | | |
 |---|---|
-| **Evidencia** | el cliente de R2 y el de Telegram estan en las apps, no en DER (`tests/plugins/dat-archivos/r2.test.ts` cubre lo que DER ya tiene de R2) |
+| **Evidencia** | el cliente de R2 y el de Telegram estan en las apps, no en DER (`tests/plugins/dat-files/r2.test.ts` cubre lo que DER ya tiene de R2) |
 | **Propuesta** | un solo sitio por adaptador, con el mismo patron que `dat-cdn` y el plugin de canal |
 | **Coste** | bajo por adaptador |
 
@@ -164,7 +164,7 @@ src/03-plugins/<plugin>/
   sentencia por linea; tablas con prefijo de dominio (`pagos_intentos`); entidad `dominio.entidad`;
   mensajes de error en espanol.
 
-El guardián que lo comprueba: `tests/plugins/nucleo/contrato-plugin.test.ts` (que cada plugin tenga sus tres
+El guardián que lo comprueba: `tests/plugins/nucleo/plugin-contract.test.ts` (que cada plugin tenga sus tres
 ficheros, este en los dos barrels y tenga su skill).
 
 ## 6. Lo que decide el autor

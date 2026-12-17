@@ -7,14 +7,14 @@
  * - Guardián: el MCP de DER sólo nombra entidades y procedimientos que su plugin tiene.
  */
 import { assert, assertEquals, assertThrows } from "@std/assert";
-import { administrable, autoincrement, exposed, listar, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable, autoincrement, exposed, listar, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { McpPluginDef, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import type { ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
-import type { McpCatalogo } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
+import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-mcp/index.ts";
+import type { McpCatalogo } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-mcp/index.ts";
 
 /** Un plugin de prueba con una entidad, dos procedimientos y (si se pide) su `mcp.ts`. */
 function pluginPrueba(nombre: string, mcp?: McpPluginDef): ServerPluginDef {
@@ -155,24 +155,24 @@ Deno.test("mcp por plugin: apagar con false un plugin que no declara MCP no es u
 
 /** Los plugins de DER con MCP (su JSON transversal y su def MCP). */
 const CON_MCP: [string, string][] = [
-  ["01-sistema/sis-apps", "appsPlugin"],
-  ["01-sistema/sis-mcp", "mcpPlugin"],
-  ["01-sistema/sis-vistas", "vistasPlugin"],
-  ["01-sistema/sis-voz", "vozPlugin"],
-  ["02-identidad/id-identity", "identity"],
-  ["02-identidad/id-permisos", "permisosPlugin"],
-  ["02-identidad/id-roles", "rolesPlugin"],
-  ["05-operacion-y-pagos/pag-pagos", "pagosPlugin"],
-  ["05-operacion-y-pagos/ops-tks", "tksPlugin"],
-  ["01-sistema/sis-errores", "erroresPlugin"],
-  ["05-operacion-y-pagos/ops-penalizaciones", "penalizacionesPlugin"],
-  ["03-comunicacion/com-mensajes", "mensajesPlugin"],
-  ["03-comunicacion/com-reacciones", "reaccionesPlugin"],
-  ["03-comunicacion/com-calificaciones", "calificacionesPlugin"],
-  ["03-comunicacion/com-notificaciones", "notificacionesPlugin"],
-  ["03-comunicacion/com-atencion", "atencionPlugin"],
-  ["04-datos/dat-rag", "ragPlugin"],
-  ["04-datos/dat-archivos", "archivosPlugin"],
+  ["01-system/sis-apps", "appsPlugin"],
+  ["01-system/sis-mcp", "mcpPlugin"],
+  ["01-system/sis-views", "vistasPlugin"],
+  ["01-system/sis-voice", "vozPlugin"],
+  ["02-identity/id-identity", "identity"],
+  ["02-identity/id-permissions", "permisosPlugin"],
+  ["02-identity/id-roles", "rolesPlugin"],
+  ["05-operations-and-payments/pag-payments", "pagosPlugin"],
+  ["05-operations-and-payments/ops-tks", "tksPlugin"],
+  ["01-system/sis-errors", "erroresPlugin"],
+  ["05-operations-and-payments/ops-penalizaciones", "penalizacionesPlugin"],
+  ["03-communication/com-messages", "mensajesPlugin"],
+  ["03-communication/com-reactions", "reaccionesPlugin"],
+  ["03-communication/com-ratings", "calificacionesPlugin"],
+  ["03-communication/com-notifications", "notificacionesPlugin"],
+  ["03-communication/com-attention", "atencionPlugin"],
+  ["04-data/dat-rag", "ragPlugin"],
+  ["04-data/dat-files", "archivosPlugin"],
 ];
 
 /** Los `rootPaths` que declara el `server.ts` del plugin (las rutas de raíz, donde vive el MCP). */

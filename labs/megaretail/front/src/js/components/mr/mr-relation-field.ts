@@ -3,10 +3,10 @@
  * `<mr-relation-picker>` (modal con el grid de la otra entidad). `one` guarda la pk remota; `many` guarda la lista de pks.
  * Emite `mr-cambio` `{ nombre, valor, filas }`.
  */
-import { crearComponente, define, emitir, html } from "../../base/componente.ts";
+import { crearComponente, define, emitir, html } from "../../base/component.ts";
 import type { RelationFieldProps } from "../../consts/schemas.ts";
 import { controller } from "../../core/der.ts";
-import { resolverPorNombre } from "../../core/entidades.ts";
+import { resolverPorNombre } from "../../core/entities.ts";
 import "./mr-relation-picker.ts";
 
 /** Etiqueta de la fila relacionada a partir de su pk (consulta `get`). */

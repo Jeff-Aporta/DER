@@ -6,7 +6,7 @@ aliases: [reacciones]
 
 # Skill: reacciones
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/com-reacciones.md`
+[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/com-reactions.md`
 
 ## Qué es
 
@@ -76,8 +76,8 @@ La app activa sale de `services.contexto`, de la cabecera `X-App` o de la sesió
 ## Estructura y MCP
 
 `index.ts` (el JSON transversal) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo de funciones,
-SIN barrel: `fns/reacciones.ts` con las reglas, `fns/migracion.ts` con la migración y `fns/servidor.ts` con el puente y
+SIN barrel: `fns/reactions.ts` con las reglas, `fns/migration.ts` con la migración y `fns/server.ts` con el puente y
 la fábrica) · `server.ts` (sólo cableado y el MCP). El plugin **expone MCP**:
 la entidad `reacciones` (leer y escribir) y los procedimientos `reaccionar`, `cambiar`, `quitar`, `resumen`, `votantes` y
 `catalogo`. La seguridad de cada herramienta es la de su ruta.
-El consumidor lo apaga con `cfg.plugins: { "com-reacciones": false }`.
+El consumidor lo apaga con `cfg.plugins: { "com-reactions": false }`.

@@ -3,7 +3,7 @@
  * tabla (`schema.description`), cada columna, cada endpoint y cada path (de entidad, irregular o de raíz) llevan su
  * `description` (md o html), y las hojas de la documentación la muestran. Si falta una, el rojo la nombra.
  *
- * Filtrar un plugin: `PLUGIN=com-notificaciones deno test -A tests/arch/descripciones-plugins.test.ts`.
+ * Filtrar un plugin: `PLUGIN=com-notifications deno test -A tests/arch/descripciones-plugins.test.ts`.
  */
 import { assertEquals } from "@std/assert";
 import { defDe, PLUGINS } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";

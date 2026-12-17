@@ -26,10 +26,10 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 }
 ```
 
-El plugin vive en `src/03-plugins/02-identidad/id-roles/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
+El plugin vive en `src/03-plugins/02-identity/id-roles/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { rolesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
+import { rolesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-roles/index.ts";
 ```
 
 ## Entidades
@@ -101,7 +101,7 @@ Este plugin no expone SSE.
 | --- | --- | --- |
 | pública | ninguna | ninguna sesión |
 | sesión | 1: `GET /roles/s/mios` | una sesión válida |
-| sesión y permiso | ninguna | una sesión y el permiso de la acción (lo resuelve [[id-permisos]]) |
+| sesión y permiso | ninguna | una sesión y el permiso de la acción (lo resuelve [[id-permissions]]) |
 | según la acción | ninguna | lo que decida la definición de seguridad de la entidad, acción por acción |
 
 ## Diagrama entidad-relación
@@ -500,7 +500,7 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { rolesServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
+import { rolesServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-roles/index.ts";
 
 const roles = createServer(rolesServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [roles] });
@@ -511,7 +511,7 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { rolesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
+import { rolesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-roles/index.ts";
 
 const roles = createClient(rolesPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
@@ -524,18 +524,18 @@ const roles = createClient(rolesPlugin, { baseUrl: "/api", headers: auth.headers
 - Al iniciar sesión, `conRoles` carga los roles en la sesión; `tieneRolGlobal` y `tieneRolEnApp` responden si alguien los tiene.
 - `misRoles()` devuelve los roles de quien pregunta: `{ globales: ["root"], apps: { "7": ["admn_main"] } }`.
 
-No depende de [[id-identity|identidad]] ni de [[id-permisos|permisos]]: los roles dicen **quién es** alguien; los permisos dicen **qué puede hacer** cada rol.
+No depende de [[id-identity|identidad]] ni de [[id-permissions|permisos]]: los roles dicen **quién es** alguien; los permisos dicen **qué puede hacer** cada rol.
 
 ## Guías y skill relacionada
 
 - Skill del plugin (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md
 - Skill general de plugins (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
 - [[000-Como-es-un-plugin|Cómo es un plugin]]: lo que comparten todos (montaje, roles, eventos, hermeticidad y frontera con la app).
-- [[id-permisos]] para los permisos · [[sis-websocket]] para los eventos en vivo.
+- [[id-permissions]] para los permisos · [[sis-websocket]] para los eventos en vivo.
 
 ## Código
 
-La carpeta del plugin es `src/03-plugins/02-identidad/id-roles/`:
+La carpeta del plugin es `src/03-plugins/02-identity/id-roles/`:
 
 - `client.ts`
 - `fns/`

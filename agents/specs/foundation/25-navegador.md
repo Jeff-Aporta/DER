@@ -61,15 +61,15 @@ navegador (IndexedDB, con `localStorage` como respaldo). Un frente puede trabaja
 
 ## 3. HOW fuerte
 
-- **[HS-NAV-01]** Archivos: `src/02-controllers/navegador/{schemas,almacen,almacen-indexeddb,consulta,secuencias,motor,index}.ts`.
+- **[HS-NAV-01]** Archivos: `src/02-controllers/browser/{schemas,almacen,almacen-indexeddb,consulta,secuencias,motor,index}.ts`.
   Exportes (los que tienen consumidor; el repo no admite exports muertos): `crearMotorNavegador`, `MotorNavegador`,
   `huellaDe`, `crearAlmacen`, `crearAlmacenIndexedDb`, `siguienteSecuencia`, `normalizarOrden`, `validaWhere`,
   `cumpleWhere`, `ordenaFilas`, `paginaFilas`, `seleccionaCampos`, los tipos de `schemas.ts` y las tablas internas
   (`TABLA_SECUENCIAS`, `TABLA_CADUCIDAD`, `TABLA_META`).
 - **[HS-NAV-02]** El FORMATO de la secuencia (base, `pattern`, `mayus`) tiene UNA sola implementación: la del módulo
-  común `src/00-common/secuencias.ts`, que usan el servidor y el navegador.
+  común `src/00-common/sequences.ts`, que usan el servidor y el navegador.
 - **[HS-NAV-03]** El bundle ESM del navegador se publica versionado, como el de `public-controllers`:
-  `src/02-controllers/navegador/navegador.js` (lo construye `deno task navegador:bundle`) y se consume por CDN con el
+  `src/02-controllers/browser/browser.js` (lo construye `deno task browser:bundle`) y se consume por CDN con el
   SHA de DER.
 - **[HS-NAV-04]** Las tablas internas del motor son `__secuencias` (los contadores), `__caducidad` (las caducidades) y
   `__meta` (la versión y la huella del schema).

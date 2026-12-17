@@ -12,7 +12,7 @@
 import { z } from "zod";
 import type { AccionRuta, HttpMethod, Include, IrregularPath, RoutePrefix, Schema, SecurityDef, SecurityInput, VariantesRuta } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
-import { ZContratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
+import { ZContratos } from "@Jeff-Aporta/DER/src/02-controllers/contracts/schemas.ts";
 
 /** Un endpoint especial de una entidad tal como viaja a un módulo: su contrato, sin el `pre` (es un hook: no se emite). */
 export type DefEndpoint = { method: HttpMethod; scope: "one" | "many"; returns?: "pojo" | "list" | "json"; path?: string};
@@ -99,7 +99,7 @@ export const ZCrudoArtefacto = z.looseObject({ formato: z.unknown(), version: z.
 /** Zod de la configuración del plugin. */
 export const ZPublicControllersConfig = z.strictObject({ dominio: z.string().trim().min(1).max(60).regex(/^[A-Za-z0-9_-]+$/).default("dominio"), artefacto: z.string().min(1).optional(), runtime: z.enum(["siempre", "si-falta", "nunca"]).default("si-falta") });
 
-/** Un hallazgo de `tools/detectar-vendor-controllers.ts`: qué regla, en qué archivo (relativo al front) y por qué. */
+/** Un hallazgo de `tools/detect-vendor-controllers.ts`: qué regla, en qué archivo (relativo al front) y por qué. */
 export type HallazgoVendor = { tipo: "vendor-der" | "vendor-cliente" | "import-der" | "schemas-duplicados"; archivo: string; detalle: string };
 /** Zod de lo mínimo que el detector lee del manifiesto (o de `GET contratos`): los nombres de las entidades. */
 export const ZContratoMinimo = z.object({ entidades: z.array(z.looseObject({ singular: z.string().optional(), plural: z.string().optional() })) });

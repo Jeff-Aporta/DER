@@ -10,9 +10,9 @@
 import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { createServer, HttpError } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/server.ts";
-import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/server.ts";
-import type { RolSemilla } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/server.ts";
+import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/server.ts";
+import type { RolSemilla } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ENTIDADES } from "./domain/index.ts";
 import type { SecurityPlugins, UsuarioLab, UsuarioSemilla, VerbosPermisos } from "./schemas.ts";

@@ -8,9 +8,9 @@ aliases: [auditoria-der, linea-base]
 
 # Auditoría DER · línea base
 
-Generado por `deno task auditar` (detectores en `tools/auditar-der/`). Los detectores **informan**;
+Generado por `deno task audit` (detectores en `tools/audit-der/`). Los detectores **informan**;
 `undefined-opcional` y `exports-muertos` son además **BLOQUEANTES** (los vigilan
-`tests/arch/undefined-opcional.test.ts` y `tests/arch/exports-muertos.test.ts`: si el detector encuentra algo, el gate se pone en rojo).
+`tests/arch/optional-undefined.test.ts` y `tests/arch/dead-exports.test.ts`: si el detector encuentra algo, el gate se pone en rojo).
 
 | detector | qué mira | hallazgos |
 |---|---|---:|
@@ -28,9 +28,9 @@ Generado por `deno task auditar` (detectores en `tools/auditar-der/`). Los detec
 
 ## undefined-opcional — Props opcionales con `| undefined` (0)
 
-Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/undefined-opcional.test.ts`, que falla si
+Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/optional-undefined.test.ts`, que falla si
 aparece un `?: Tipo | undefined`. El que lo arregla es el codemod
-`deno task codemod:undefined -- --aplicar` (`tools/codemod-undefined-opcional.mjs`).
+`deno task codemod:undefined -- --aplicar` (`tools/codemod-optional-undefined.mjs`).
 
 Sin hallazgos.
 
@@ -43,13 +43,13 @@ las props opcionales) sin reescribir el `T` del repo.
 
 ## exports-muertos — Exports que nadie importa (0)
 
-Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/exports-muertos.test.ts`, que falla si
+Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/dead-exports.test.ts`, que falla si
 queda un export que nadie importa. El que lo arregla es el codemod
-`deno task codemod:exports -- --aplicar` (`tools/codemod-exports-muertos.mjs`).
+`deno task codemod:exports -- --aplicar` (`tools/codemod-dead-exports.mjs`).
 
 La regla: un export está justificado si **alguien lo importa** (dentro de DER o en un repo consumidor del
 árbol de repos). Si nadie lo importa pero se usa en su propio fichero → **pierde el `export`**; si no lo usa
-nadie → **se borra**. Las excepciones son explícitas y auditables: `tools/auditar-der/api-publica.json` (API
+nadie → **se borra**. Las excepciones son explícitas y auditables: `tools/audit-der/api-public.json` (API
 documentada) y la regla de arquitectura (el `PluginDef` de cada plugin y su `ServerPluginDef` con `Obj.insert`).
 
 Sin hallazgos.
@@ -62,9 +62,9 @@ Sin hallazgos.
 
 | fichero | hallazgos |
 |---|---:|
-| `src/03-plugins/05-operacion-y-pagos/ops-reportes/index.ts` | 6 |
+| `src/03-plugins/05-operations-and-payments/ops-reportes/index.ts` | 6 |
 
-Detalle línea a línea: `deno task auditar -- --json`.
+Detalle línea a línea: `deno task audit -- --json`.
 
 ## prefijo-der — Nombres con el prefijo `der_` (0)
 
@@ -74,9 +74,9 @@ Sin hallazgos.
 
 | fichero | hallazgos |
 |---|---:|
-| `src/03-plugins/05-operacion-y-pagos/ops-reportes/index.ts` | 2 |
+| `src/03-plugins/05-operations-and-payments/ops-reportes/index.ts` | 2 |
 
-Detalle línea a línea: `deno task auditar -- --json`.
+Detalle línea a línea: `deno task audit -- --json`.
 
 ## unicidad-nombres — Singular/plural repetidos entre plugins (0)
 
@@ -86,61 +86,61 @@ Sin hallazgos.
 
 | fichero | hallazgos |
 |---|---:|
-| `src/03-plugins/01-sistema/sis-websocket` | 1 |
+| `src/03-plugins/01-system/sis-websocket` | 1 |
 
-Detalle línea a línea: `deno task auditar -- --json`.
+Detalle línea a línea: `deno task audit -- --json`.
 
 ## constantes-fuera-de-schemas — Constantes exportadas fuera de `schemas.ts` (45)
 
 | fichero | hallazgos |
 |---|---:|
-| `src/03-plugins/01-sistema/sis-apps/index.ts` | 1 |
-| `src/03-plugins/01-sistema/sis-apps/server.ts` | 1 |
-| `src/03-plugins/01-sistema/sis-mcp/index.ts` | 1 |
-| `src/03-plugins/01-sistema/sis-mcp/server.ts` | 1 |
-| `src/03-plugins/01-sistema/sis-vistas/index.ts` | 1 |
-| `src/03-plugins/01-sistema/sis-vistas/server.ts` | 1 |
-| `src/03-plugins/01-sistema/sis-voz/index.ts` | 1 |
-| `src/03-plugins/01-sistema/sis-voz/server.ts` | 1 |
-| `src/03-plugins/02-identidad/id-identity/index.ts` | 1 |
-| `src/03-plugins/02-identidad/id-identity/server.ts` | 1 |
-| `src/03-plugins/02-identidad/id-permisos/index.ts` | 1 |
-| `src/03-plugins/02-identidad/id-permisos/server.ts` | 1 |
-| `src/03-plugins/02-identidad/id-roles/index.ts` | 1 |
-| `src/03-plugins/02-identidad/id-roles/server.ts` | 1 |
-| `src/03-plugins/03-comunicacion/com-atencion/index.ts` | 1 |
-| `src/03-plugins/03-comunicacion/com-atencion/server.ts` | 1 |
-| `src/03-plugins/03-comunicacion/com-calificaciones/index.ts` | 1 |
-| `src/03-plugins/03-comunicacion/com-calificaciones/server.ts` | 1 |
-| `src/03-plugins/03-comunicacion/com-mensajes/index.ts` | 1 |
-| `src/03-plugins/03-comunicacion/com-mensajes/server.ts` | 1 |
-| `src/03-plugins/03-comunicacion/com-notificaciones/index.ts` | 1 |
-| `src/03-plugins/03-comunicacion/com-notificaciones/fns/logica.ts` | 1 |
-| `src/03-plugins/03-comunicacion/com-notificaciones/server.ts` | 1 |
-| `src/03-plugins/03-comunicacion/com-reacciones/index.ts` | 1 |
-| `src/03-plugins/03-comunicacion/com-reacciones/server.ts` | 1 |
-| `src/03-plugins/04-datos/dat-archivos/index.ts` | 1 |
-| `src/03-plugins/04-datos/dat-archivos/server.ts` | 1 |
-| `src/03-plugins/04-datos/dat-cdn/index.ts` | 1 |
-| `src/03-plugins/04-datos/dat-cdn/server.ts` | 1 |
-| `src/03-plugins/04-datos/dat-cuturl/index.ts` | 1 |
-| `src/03-plugins/04-datos/dat-cuturl/server.ts` | 1 |
-| `src/03-plugins/04-datos/dat-embeddings/index.ts` | 1 |
-| `src/03-plugins/04-datos/dat-embeddings/server.ts` | 1 |
-| `src/03-plugins/04-datos/dat-rag/index.ts` | 1 |
-| `src/03-plugins/04-datos/dat-rag/server.ts` | 1 |
-| `src/03-plugins/01-sistema/sis-errores/index.ts` | 1 |
-| `src/03-plugins/01-sistema/sis-errores/server.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/server.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-reportes/index.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-reportes/server.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/ops-tks/server.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts` | 1 |
-| `src/03-plugins/05-operacion-y-pagos/pag-pagos/server.ts` | 1 |
+| `src/03-plugins/01-system/sis-apps/index.ts` | 1 |
+| `src/03-plugins/01-system/sis-apps/server.ts` | 1 |
+| `src/03-plugins/01-system/sis-mcp/index.ts` | 1 |
+| `src/03-plugins/01-system/sis-mcp/server.ts` | 1 |
+| `src/03-plugins/01-system/sis-views/index.ts` | 1 |
+| `src/03-plugins/01-system/sis-views/server.ts` | 1 |
+| `src/03-plugins/01-system/sis-voice/index.ts` | 1 |
+| `src/03-plugins/01-system/sis-voice/server.ts` | 1 |
+| `src/03-plugins/02-identity/id-identity/index.ts` | 1 |
+| `src/03-plugins/02-identity/id-identity/server.ts` | 1 |
+| `src/03-plugins/02-identity/id-permissions/index.ts` | 1 |
+| `src/03-plugins/02-identity/id-permissions/server.ts` | 1 |
+| `src/03-plugins/02-identity/id-roles/index.ts` | 1 |
+| `src/03-plugins/02-identity/id-roles/server.ts` | 1 |
+| `src/03-plugins/03-communication/com-attention/index.ts` | 1 |
+| `src/03-plugins/03-communication/com-attention/server.ts` | 1 |
+| `src/03-plugins/03-communication/com-ratings/index.ts` | 1 |
+| `src/03-plugins/03-communication/com-ratings/server.ts` | 1 |
+| `src/03-plugins/03-communication/com-messages/index.ts` | 1 |
+| `src/03-plugins/03-communication/com-messages/server.ts` | 1 |
+| `src/03-plugins/03-communication/com-notifications/index.ts` | 1 |
+| `src/03-plugins/03-communication/com-notifications/fns/logic.ts` | 1 |
+| `src/03-plugins/03-communication/com-notifications/server.ts` | 1 |
+| `src/03-plugins/03-communication/com-reactions/index.ts` | 1 |
+| `src/03-plugins/03-communication/com-reactions/server.ts` | 1 |
+| `src/03-plugins/04-data/dat-files/index.ts` | 1 |
+| `src/03-plugins/04-data/dat-files/server.ts` | 1 |
+| `src/03-plugins/04-data/dat-cdn/index.ts` | 1 |
+| `src/03-plugins/04-data/dat-cdn/server.ts` | 1 |
+| `src/03-plugins/04-data/dat-cuturl/index.ts` | 1 |
+| `src/03-plugins/04-data/dat-cuturl/server.ts` | 1 |
+| `src/03-plugins/04-data/dat-embeddings/index.ts` | 1 |
+| `src/03-plugins/04-data/dat-embeddings/server.ts` | 1 |
+| `src/03-plugins/04-data/dat-rag/index.ts` | 1 |
+| `src/03-plugins/04-data/dat-rag/server.ts` | 1 |
+| `src/03-plugins/01-system/sis-errors/index.ts` | 1 |
+| `src/03-plugins/01-system/sis-errors/server.ts` | 1 |
+| `src/03-plugins/05-operations-and-payments/ops-penalizaciones/index.ts` | 1 |
+| `src/03-plugins/05-operations-and-payments/ops-penalizaciones/server.ts` | 1 |
+| `src/03-plugins/05-operations-and-payments/ops-reportes/index.ts` | 1 |
+| `src/03-plugins/05-operations-and-payments/ops-reportes/server.ts` | 1 |
+| `src/03-plugins/05-operations-and-payments/ops-tks/index.ts` | 1 |
+| `src/03-plugins/05-operations-and-payments/ops-tks/server.ts` | 1 |
+| `src/03-plugins/05-operations-and-payments/pag-payments/index.ts` | 1 |
+| `src/03-plugins/05-operations-and-payments/pag-payments/server.ts` | 1 |
 
-Detalle línea a línea: `deno task auditar -- --json`.
+Detalle línea a línea: `deno task audit -- --json`.
 
 ## estructura-plugin — Estructura de la carpeta del plugin (0)
 

@@ -6,7 +6,7 @@ aliases: [disparadores]
 
 # Skill: disparadores (tandas de registros nuevos y tool «lanzar-agente»)
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/sis-disparadores.md` · relacionadas: [[errores|errores.md]], [[plugins|plugins.md]]
+[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/sis-triggers.md` · relacionadas: [[errores|errores.md]], [[plugins|plugins.md]]
 
 Herramienta **transversal y opcional**: sobre **cualquier entidad** (la de errores, la de tiquetes, la que sea), el consumidor arma un disparador «cuando lleguen registros nuevos → ejecuta una acción». Lo nuevo se agrupa en **tandas** (ventana configurable, 15 min por defecto) y el estado (hasta dónde se atendió) se guarda, así que **sólo cuentan los nuevos**.
 
@@ -112,4 +112,4 @@ Dos avisos:
 
 ## Si vas a cambiar el plugin
 
-Código + tests + `docs/050-Plugins/sis-disparadores.md` + `agents/specs/foundation/50-plugins.md` + esta skill en el mismo commit. El plugin `errores` **no** depende de este: el disparador lo mira como cualquier otra entidad.
+Código + tests + `docs/050-Plugins/sis-triggers.md` + `agents/specs/foundation/50-plugins.md` + esta skill en el mismo commit. El plugin `errores` **no** depende de este: el disparador lo mira como cualquier otra entidad.

@@ -14,12 +14,12 @@ Cada plugin pertenece a un dominio, y el prefijo del dominio está en su carpeta
 
 | Prefijo | Dominio | Plugins |
 |---|---|---|
-| `id-` | identidad y acceso | [[id-identity]], [[id-permisos]], [[id-roles]] |
-| `com-` | comunicación | [[com-mensajes]], [[com-reacciones]], [[com-calificaciones]], [[com-notificaciones]], [[com-atencion]] |
-| `pag-` | pagos | [[pag-pagos]] |
+| `id-` | identidad y acceso | [[id-identity]], [[id-permissions]], [[id-roles]] |
+| `com-` | comunicación | [[com-messages]], [[com-reactions]], [[com-ratings]], [[com-notifications]], [[com-attention]] |
+| `pag-` | pagos | [[pag-payments]] |
 | `ops-` | operación y soporte | [[ops-tks]], [[ops-penalizaciones]] |
-| `dat-` | datos | [[dat-archivos]], [[dat-embeddings]], [[dat-cdn]], [[dat-cuturl]], [[dat-rag]] |
-| `sis-` | sistema | [[sis-apps]], [[sis-errores]], [[sis-disparadores]], [[sis-voz]], [[sis-vistas]], [[sis-mcp]], [[sis-websocket]] |
+| `dat-` | datos | [[dat-files]], [[dat-embeddings]], [[dat-cdn]], [[dat-cuturl]], [[dat-rag]] |
+| `sis-` | sistema | [[sis-apps]], [[sis-errors]], [[sis-triggers]], [[sis-voice]], [[sis-views]], [[sis-mcp]], [[sis-websocket]] |
 
 ## Montarlo
 
@@ -40,7 +40,7 @@ La configuración se valida al crear el servidor: lo que no declares toma su val
 ## Lo que comparten todos
 
 - **Rutas.** El CRUD de cada entidad lo da el núcleo; el plugin solo añade sus procedimientos propios. Las rutas se escriben con comodines que no cambian la URL servida, solo la compactan: ver [[030-Entidades-y-rutas#los-comodines-de-las-rutas|Los comodines de las rutas]].
-- **Permisos.** Ningún plugin trae su propio sistema de roles: todos piden acciones y las resuelve [[id-permisos]] (con los roles base `root`, `admin` y `auditor` más los que declare la app).
+- **Permisos.** Ningún plugin trae su propio sistema de roles: todos piden acciones y las resuelve [[id-permissions]] (con los roles base `root`, `admin` y `auditor` más los que declare la app).
 - **Eventos en vivo.** Los avisos al navegador viajan por [[sis-websocket]], con el mismo contrato en el servidor y en el cliente.
 
 ## Herméticos

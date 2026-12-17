@@ -33,10 +33,10 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 }
 ```
 
-El plugin vive en `src/03-plugins/01-sistema/sis-mcp/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
+El plugin vive en `src/03-plugins/01-system/sis-mcp/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { mcpPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
+import { mcpPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-mcp/index.ts";
 ```
 
 ## Entidades
@@ -143,7 +143,7 @@ Este plugin no guarda datos: no tiene banderas de entidad.
 | --- | --- | --- |
 | pública | 4: `POST /mcp`, `POST /mcp/{plugin}`, `GET /mcp/catalogo`, `GET /.well-known/oauth-protected-resource` | ninguna sesión |
 | sesión | ninguna | una sesión válida |
-| sesión y permiso | ninguna | una sesión y el permiso de la acción (lo resuelve [[id-permisos]]) |
+| sesión y permiso | ninguna | una sesión y el permiso de la acción (lo resuelve [[id-permissions]]) |
 | según la acción | ninguna | lo que decida la definición de seguridad de la entidad, acción por acción |
 
 ## Diagrama entidad-relación
@@ -989,7 +989,7 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
+import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-mcp/index.ts";
 
 const mcp = createServer(mcpServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [mcp] });
@@ -1000,7 +1000,7 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { mcpPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
+import { mcpPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-mcp/index.ts";
 
 const mcp = createClient(mcpPlugin, { baseUrl: "https://api.miapp.com", headers: auth.headers });
 ```
@@ -1018,7 +1018,7 @@ const r = await mcp.llamar("productos_listar", {});
 
 ```ts
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/server.ts";
+import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-mcp/server.ts";
 
 const mcp = createServer(mcpServer, {
   db,
@@ -1068,11 +1068,11 @@ de autenticar (el Inspector) debe usar una clave de máquina. Con `requiereSesio
 - Skill del plugin (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
 - Skill general de plugins (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
 - [[000-Como-es-un-plugin|Cómo es un plugin]]: lo que comparten todos (montaje, roles, eventos, hermeticidad y frontera con la app).
-- [[id-permisos]] para los permisos · [[sis-websocket]] para los eventos en vivo.
+- [[id-permissions]] para los permisos · [[sis-websocket]] para los eventos en vivo.
 
 ## Código
 
-La carpeta del plugin es `src/03-plugins/01-sistema/sis-mcp/`:
+La carpeta del plugin es `src/03-plugins/01-system/sis-mcp/`:
 
 - `client.ts`
 - `fns/`

@@ -9,34 +9,34 @@
 import { assert, assertEquals } from "@std/assert";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
-import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
+import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-mcp/index.ts";
 
 /** Un plugin de DER: su carpeta, el export de su `server.ts`, su configuracion minima y la herramienta que se llama. */
 type Caso = { dir: string; export: string; cfg?: Record<string, unknown>; herramienta: string; args?: Record<string, unknown>; montar?: boolean; cabeceras?: Record<string, string> };
 
 const CASOS: Caso[] = [
-  { dir: "01-sistema/sis-apps", export: "appsServer", herramienta: "apps_listarApps" },
-  { dir: "01-sistema/sis-disparadores", export: "disparadoresServer", herramienta: "disparadores_ejecutarDisparadores" },
-  { dir: "01-sistema/sis-errores", export: "erroresServer", cfg: { secret: "secreto-de-prueba" }, herramienta: "errores_listar" },
-  { dir: "01-sistema/sis-vistas", export: "vistasServer", herramienta: "vistas_vista", args: { nombre: "panel" } },
-  { dir: "01-sistema/sis-voz", export: "vozServer", cfg: { porDefecto: { motor: "prueba", voz: "suave" } }, herramienta: "voz_config", args: { iapp: "prueba" } },
-  { dir: "02-identidad/id-identity", export: "identityServer", herramienta: "usuarios_listar", montar: false },
-  { dir: "02-identidad/id-permisos", export: "permisosServer", cfg: { roles: [{ clave: "admin", nombre: "Administrador", descripcion: "Rol de prueba", etiqueta: "admin", nivel: 100, permisos: "*" }], admins: ["admin"], rolAdmin: "admin" }, herramienta: "permisos_mios" },
-  { dir: "02-identidad/id-roles", export: "rolesServer", herramienta: "roles_mios" },
-  { dir: "03-comunicacion/com-atencion", export: "atencionServer", herramienta: "atencion_capacidades" },
-  { dir: "03-comunicacion/com-calificaciones", export: "calificacionesServer", herramienta: "calificaciones_listar" },
-  { dir: "03-comunicacion/com-mensajes", export: "mensajesServer", herramienta: "mensajes_listar" },
-  { dir: "03-comunicacion/com-notificaciones", export: "notificacionesServer", herramienta: "notificaciones_avisos" },
-  { dir: "03-comunicacion/com-reacciones", export: "reaccionesServer", herramienta: "reacciones_listar" },
-  { dir: "04-datos/dat-archivos", export: "archivosServer", cfg: { secret: "secreto-de-prueba" }, herramienta: "archivos_s_listar" },
-  { dir: "04-datos/dat-cdn", export: "cdnServer", herramienta: "cdn_archivo", args: { prefijo: "docs", ruta: "a.txt" } },
-  { dir: "04-datos/dat-cuturl", export: "cuturlServer", herramienta: "cuturl_listar" },
-  { dir: "04-datos/dat-embeddings", export: "embeddingsServer", cfg: { modelos: { bge: { id: "prueba", dims: 8, proveedor: "prueba" } } }, herramienta: "embeddings_reglas" },
-  { dir: "04-datos/dat-rag", export: "ragServer", herramienta: "rag_listar" },
-  { dir: "05-operacion-y-pagos/ops-penalizaciones", export: "penalizacionesServer", herramienta: "penalizaciones_listar" },
-  { dir: "05-operacion-y-pagos/ops-tks", export: "tksServer", herramienta: "tks_s_listar" },
-  { dir: "05-operacion-y-pagos/pag-pagos", export: "pagosServer", herramienta: "pagos_listarPagos", cabeceras: { "x-app": "prueba" } },
+  { dir: "01-system/sis-apps", export: "appsServer", herramienta: "apps_listarApps" },
+  { dir: "01-system/sis-triggers", export: "disparadoresServer", herramienta: "disparadores_ejecutarDisparadores" },
+  { dir: "01-system/sis-errors", export: "erroresServer", cfg: { secret: "secreto-de-prueba" }, herramienta: "errores_listar" },
+  { dir: "01-system/sis-views", export: "vistasServer", herramienta: "vistas_vista", args: { nombre: "panel" } },
+  { dir: "01-system/sis-voice", export: "vozServer", cfg: { porDefecto: { motor: "prueba", voz: "suave" } }, herramienta: "voz_config", args: { iapp: "prueba" } },
+  { dir: "02-identity/id-identity", export: "identityServer", herramienta: "usuarios_listar", montar: false },
+  { dir: "02-identity/id-permissions", export: "permisosServer", cfg: { roles: [{ clave: "admin", nombre: "Administrador", descripcion: "Rol de prueba", etiqueta: "admin", nivel: 100, permisos: "*" }], admins: ["admin"], rolAdmin: "admin" }, herramienta: "permisos_mios" },
+  { dir: "02-identity/id-roles", export: "rolesServer", herramienta: "roles_mios" },
+  { dir: "03-communication/com-attention", export: "atencionServer", herramienta: "atencion_capacidades" },
+  { dir: "03-communication/com-ratings", export: "calificacionesServer", herramienta: "calificaciones_listar" },
+  { dir: "03-communication/com-messages", export: "mensajesServer", herramienta: "mensajes_listar" },
+  { dir: "03-communication/com-notifications", export: "notificacionesServer", herramienta: "notificaciones_avisos" },
+  { dir: "03-communication/com-reactions", export: "reaccionesServer", herramienta: "reacciones_listar" },
+  { dir: "04-data/dat-files", export: "archivosServer", cfg: { secret: "secreto-de-prueba" }, herramienta: "archivos_s_listar" },
+  { dir: "04-data/dat-cdn", export: "cdnServer", herramienta: "cdn_archivo", args: { prefijo: "docs", ruta: "a.txt" } },
+  { dir: "04-data/dat-cuturl", export: "cuturlServer", herramienta: "cuturl_listar" },
+  { dir: "04-data/dat-embeddings", export: "embeddingsServer", cfg: { modelos: { bge: { id: "prueba", dims: 8, proveedor: "prueba" } } }, herramienta: "embeddings_reglas" },
+  { dir: "04-data/dat-rag", export: "ragServer", herramienta: "rag_listar" },
+  { dir: "05-operations-and-payments/ops-penalizaciones", export: "penalizacionesServer", herramienta: "penalizaciones_listar" },
+  { dir: "05-operations-and-payments/ops-tks", export: "tksServer", herramienta: "tks_s_listar" },
+  { dir: "05-operations-and-payments/pag-payments", export: "pagosServer", herramienta: "pagos_listarPagos", cabeceras: { "x-app": "prueba" } },
 ];
 
 /** El secreto del admin de la prueba (el identity exige 32 caracteres). */

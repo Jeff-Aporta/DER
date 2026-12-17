@@ -9,7 +9,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 import { z } from "zod";
-import { security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import type { ClientController } from "@Jeff-Aporta/DER/src/02-controllers/client/controller.ts";
@@ -41,7 +41,7 @@ export type SequenceDef = { name?: string; start?: number; increment?: number; s
  * el lugar de su declaración).
  *
  * Las banderas que se activan (`pk`, `unique`, `autoincrement`, `b36`, `virtual`, `sequence`, `listar`, `requerido`) se escriben
- * con la constante `true` de `src/00-common/banderas.ts` y la propiedad abreviada (`{ type: "string", pk, listar }`).
+ * con la constante `true` de `src/00-common/flags.ts` y la propiedad abreviada (`{ type: "string", pk, listar }`).
  */
 export type ColumnDef = { type: ColumnType; pk?: true; autoincrement?: true; b36?: true; nullable?: boolean; requerido?: true; nonNullable?: true; length?: number; precision?: number; scale?: number; unique?: true; default?: JsonPrimitive | { sql: string }; enum?: readonly (string | number)[]; virtual?: true; sequence?: true | SequenceDef; zod?: z.ZodType; listar?: true; orden?: number; description?: string };
 /** `one` → objeto (1:1 / N:1), `many` → lista (1:N). `target` = nombre de la entidad (JSON puro, se resuelve en diferido) o thunk a la clase. `on` = `columnaLocal: columnaDelDetalle`. */
@@ -518,7 +518,7 @@ export type ProveedorNotificar = { notificar(destino: string, mensaje: string): 
 export type ProveedorAuditoria = { registrar(evento: { accion: string; actor: string | null; detalle?: Record<string, unknown> | undefined }): Promise<void> };
 /** El proveedor de cada capacidad (tipado por capacidad: sin casts al pedirlo). */
 export type Proveedores = { sesion: ProveedorSesion; permisos: ProveedorPermisos; contexto: ProveedorContexto; identidad: ProveedorIdentidad; almacen: ProveedorAlmacen; notificar: ProveedorNotificar; auditoria: ProveedorAuditoria };
-/** Una acción que un plugin declara (alimenta la semilla del catálogo de id-permisos). */
+/** Una acción que un plugin declara (alimenta la semilla del catálogo de id-permissions). */
 export type AccionDeclarada = { clave: string; grupo: string; descripcion?: string};
 /** Zod de una acción declarada. */
 export const ZAccionDeclarada = z.object({ clave: z.string().trim().min(1).max(120), grupo: z.string().trim().min(1).max(60), descripcion: z.string().max(300).optional() });

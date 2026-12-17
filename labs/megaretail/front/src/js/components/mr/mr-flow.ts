@@ -3,10 +3,10 @@
  * flujo (JSON tipo DER: relaciones → selectores modales, listas → carrito) y al enviar llama el `path` del plugin DER
  * (el `call` del cliente del dominio). Muestra el resultado y respeta `permiso`; la validación la hace el API.
  */
-import { avisar, crearComponente, define, html, mensajeDe } from "../../base/componente.ts";
+import { avisar, crearComponente, define, html, mensajeDe } from "../../base/component.ts";
 import type { FlowProps } from "../../consts/schemas.ts";
 import { dominio } from "../../core/der.ts";
-import { estado, puede } from "../../core/estado.ts";
+import { estado, puede } from "../../core/state.ts";
 import { aplicarUi, modeloDeSchema } from "../../core/form-model.ts";
 import { flujosUi } from "../../core/ui-config.ts";
 import "./mr-form.ts";

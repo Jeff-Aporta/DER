@@ -2,7 +2,7 @@
  * <mr-form-lista> — campo de lista (carrito, ítems): cada fila es un `<mr-form compacto>` generado del `schema` del
  * campo (JSON tipo DER), con botones agregar/quitar. Emite `mr-cambio` `{ filas }`.
  */
-import { crearComponente, define, emitir, html } from "../../base/componente.ts";
+import { crearComponente, define, emitir, html } from "../../base/component.ts";
 import type { FormListaProps } from "../../consts/schemas.ts";
 import { aplicarUi, modeloDeSchema } from "../../core/form-model.ts";
 

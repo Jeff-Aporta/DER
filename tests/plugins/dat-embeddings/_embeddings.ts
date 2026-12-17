@@ -1,8 +1,8 @@
 /** Utilidades de las pruebas de embeddings: exportes del plugin y proveedor determinista. */
-import type { ProveedorEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
+import type { ProveedorEmbeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-embeddings/index.ts";
 
-export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
-export { erroresContraEntidades } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-embeddings/index.ts";
+export { erroresContraEntidades } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-embeddings/index.ts";
 
 /** Proveedor determinista: bolsa de palabras a `dims` (textos con palabras comunes quedan cerca), sin normalizar; registra las llamadas. */
 export function proveedorFalso(dims: number): ProveedorEmbeddings & { llamadas: string[][] } {

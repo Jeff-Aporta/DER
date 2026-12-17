@@ -3,7 +3,7 @@
  * las rutas del front (`GET /api/app…`) y la ruta pública `GET /api/lab/usuarios` del selector de usuario.
  */
 import { createRouter, createServer, HttpError } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { cors, exposeErrors } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { cors, exposeErrors } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { publicControllersServer } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/server.ts";
 import type { Database, Router } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";

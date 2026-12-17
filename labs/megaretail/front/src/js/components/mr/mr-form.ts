@@ -5,7 +5,7 @@
  * Al enviar arma el cuerpo (`cuerpoDe`), lo valida con `validar` (el Zod de DER) y emite `mr-submit` `{ cuerpo }`.
  * En modo `compacto` no tiene botones: emite `mr-cambio` `{ valores }` con cada cambio (filas de una lista).
  */
-import { crearComponente, define, emitir, html, mensajeDe } from "../../base/componente.ts";
+import { crearComponente, define, emitir, html, mensajeDe } from "../../base/component.ts";
 import type { CheckedEl, FormProps, ValorEl, CampoUi } from "../../consts/schemas.ts";
 import { aControl, campoDelError, camposVisibles, cuerpoDe } from "../../core/form-model.ts";
 import "./mr-relation-field.ts";

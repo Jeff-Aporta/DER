@@ -29,10 +29,10 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 }
 ```
 
-El plugin vive en `src/03-plugins/04-datos/dat-embeddings/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
+El plugin vive en `src/03-plugins/04-data/dat-embeddings/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { embeddings as embeddingsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
+import { embeddings as embeddingsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-embeddings/index.ts";
 ```
 
 ## Entidades
@@ -183,7 +183,7 @@ Este plugin no expone SSE.
 | --- | --- | --- |
 | pública | ninguna | ninguna sesión |
 | sesión | ninguna | una sesión válida |
-| sesión y permiso | 22: `GET /embeddings/s/entradas`, `GET /embeddings/s/entradas?q=<QuerySpec>`, `GET /embeddings/proyeccion/{iproyeccion}`, `GET /embeddings/s/proyecciones`, `GET /embeddings/s/proyecciones?q=<QuerySpec>`, `GET /embeddings/contador/{modelo}/{dims}/{tipo}/{entidad}`, … | una sesión y el permiso de la acción (lo resuelve [[id-permisos]]) |
+| sesión y permiso | 22: `GET /embeddings/s/entradas`, `GET /embeddings/s/entradas?q=<QuerySpec>`, `GET /embeddings/proyeccion/{iproyeccion}`, `GET /embeddings/s/proyecciones`, `GET /embeddings/s/proyecciones?q=<QuerySpec>`, `GET /embeddings/contador/{modelo}/{dims}/{tipo}/{entidad}`, … | una sesión y el permiso de la acción (lo resuelve [[id-permissions]]) |
 | según la acción | ninguna | lo que decida la definición de seguridad de la entidad, acción por acción |
 
 ## Diagrama entidad-relación
@@ -3818,7 +3818,7 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
+import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-embeddings/index.ts";
 
 const embeddings = createServer(embeddingsServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [embeddings] });
@@ -3829,7 +3829,7 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { embeddings as embeddingsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
+import { embeddings as embeddingsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-embeddings/index.ts";
 
 const embeddings = createClient(embeddingsPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
@@ -3839,8 +3839,8 @@ const embeddings = createClient(embeddingsPlugin, { baseUrl: "/api", headers: au
 La base principal de la app guarda sus datos; la caché de embeddings va a su propio archivo:
 
 ```ts
-import { workersAi } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
-import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
+import { workersAi } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-embeddings/index.ts";
+import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-embeddings/index.ts";
 
 const emb = createServer(embeddingsServer, {
   db: op.db,                                   // base principal: empresas, usuarios, contactos...
@@ -4045,12 +4045,12 @@ Sin proveedor (o sin credencial) el plugin conserva lo que ya tiene en caché, p
 - Skill del plugin (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
 - Skill general de plugins (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
 - [[000-Como-es-un-plugin|Cómo es un plugin]]: lo que comparten todos (montaje, roles, eventos, hermeticidad y frontera con la app).
-- [[id-permisos]] para los permisos · [[sis-websocket]] para los eventos en vivo.
+- [[id-permissions]] para los permisos · [[sis-websocket]] para los eventos en vivo.
 - Nombres anteriores de esta hoja (siguen valiendo como enlaces): `020-Embeddings`.
 
 ## Código
 
-La carpeta del plugin es `src/03-plugins/04-datos/dat-embeddings/`:
+La carpeta del plugin es `src/03-plugins/04-data/dat-embeddings/`:
 
 - `client.ts`
 - `fns/`

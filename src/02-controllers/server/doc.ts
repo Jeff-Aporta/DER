@@ -90,9 +90,7 @@ function columnNotes(c: ColumnDef): string {
 }
 
 /** Dominio de una entidad: el plugin que sirve su ruta, o la app que la define. */
-function dominioDe(e: Entity<any>): string {
-  return registry.rutasPlugin()[e.pluralPath.join("/")] ?? "app";
-}
+function dominioDe(e: Entity<any>): string { return registry.rutasPlugin()[e.pluralPath.join("/")] ?? "app"; }
 
 const nombreDominio = (d: string): string => (d === "app" ? "la app" : `plugin ${d}`);
 

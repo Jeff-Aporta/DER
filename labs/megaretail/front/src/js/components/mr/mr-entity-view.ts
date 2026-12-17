@@ -4,12 +4,12 @@
  * entidad y el permiso del JSON de UI (`permiso`), evaluado con el perfil del usuario activo. La validación de los
  * datos la hace el API (responde 400 con el mensaje y el front señala el campo).
  */
-import { avisar, crearComponente, define, html, mensajeDe } from "../../base/componente.ts";
+import { avisar, crearComponente, define, html, mensajeDe } from "../../base/component.ts";
 import type { DialogEl, EntityViewProps } from "../../consts/schemas.ts";
 import { controller } from "../../core/der.ts";
-import type { EntidadResuelta } from "../../core/entidades.ts";
-import { resolverEntidad } from "../../core/entidades.ts";
-import { estado, puede } from "../../core/estado.ts";
+import type { EntidadResuelta } from "../../core/entities.ts";
+import { resolverEntidad } from "../../core/entities.ts";
+import { estado, puede } from "../../core/state.ts";
 import { aplicarUi, campoDelError, modeloDeSchema } from "../../core/form-model.ts";
 import "./mr-entity-grid.ts";
 import "./mr-form.ts";

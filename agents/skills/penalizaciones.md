@@ -50,7 +50,7 @@ espacio de nombres con los **comodines** de la gramática (cada uno con UN solo 
 | `%<clave>` | un ALIAS del plugin (la tabla `alias` o el `alias:` de una ruta) | — | — |
 
 ```jsonc
-// src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts
+// src/03-plugins/05-operations-and-payments/ops-penalizaciones/index.ts
 entities: {
   penalizaciones: {
     name: "@name.penalizacion",   // -> "penalizaciones.penalizacion"

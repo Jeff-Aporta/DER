@@ -15,7 +15,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-import { servicios } from "./servicios.ts";
+import { servicios } from "./services.ts";
 import type { EntradaLlm, ImagenEntrada, MensajeEntrada, ProveedorLlm, ProveedorLlmDef, ReglaEntrada } from "./schemas.ts";
 
 /** ¿Un mime casa con un patrón (`audio/*` o exacto)? */

@@ -1,0 +1,45 @@
+{
+ "slug": "com-reactions",
+ "module": "DER",
+ "tag": "iswd-er-diagram",
+ "script": "js/components/iswd/vistas/iswd-er-diagram.min.mjs",
+ "attrs": {
+  "diagram-style": "paradigm"
+ },
+ "payload": {
+  "erDiagram": {
+   "direction": "LR",
+   "ratio": 1.4,
+   "entities": [
+    {
+     "id": "reacciones.reaccion",
+     "name": "reaccion",
+     "attributes": [
+      {
+       "name": "tdespacio",
+       "type": "varchar(60)",
+       "key": "PK"
+      },
+      {
+       "name": "iref",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "key": "PK"
+      },
+      {
+       "name": "reaccion",
+       "type": "varchar(64)",
+       "key": "PK"
+      }
+     ]
+    }
+   ],
+   "relations": [],
+   "title": "Reacciones"
+  }
+ }
+}

@@ -8,16 +8,16 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-export * from "./auditoria.ts";
-export * from "./almacen-disco.ts";
-export * from "./controladores.ts";
+export * from "./audit.ts";
+export * from "./disk-store.ts";
+export * from "./controllers.ts";
 export * from "./crypto.ts";
 export * from "./device.ts";
 export * from "./llm.ts";
 export * from "./jwt.ts";
 export * from "./r2.ts";
 export * from "./schemas.ts";
-export * from "./servicios.ts";
+export * from "./services.ts";
 export * from "./social.ts";
-export * from "./tablas.ts";
-export * from "./tareas.ts";
+export * from "./tables.ts";
+export * from "./tasks.ts";

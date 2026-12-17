@@ -33,7 +33,7 @@ Librería TypeScript (Deno primero, sin build) para definir **una sola vez**, en
 | Motor Microsoft SQL Server (`tedious` + `tarn` del consumidor) | `.../server/mssql.ts` | `.../server/mssql.ts` | `zod`, `kysely` |
 | Host Azure Functions (una función por ruta) | `.../server/hosts/azure.ts` | `.../server/hosts/azure.ts` | — (el `app` lo pasa el consumidor) |
 | Host Cloudflare Workers | `.../server/hosts/cloudflare.ts` | `.../server/hosts/cloudflare.ts` | — |
-| Contratos (el `GET contratos` que sirve el server y consume el front) | `src/02-controllers/contratos/` | `.../contratos/index.ts` | `zod` |
+| Contratos (el `GET contratos` que sirve el server y consume el front) | `src/02-controllers/contracts/` | `.../contratos/index.ts` | `zod` |
 | Plugins (server): todo lo transversal, por dominio (`id-`, `com-`, `pag-`, `ops-`, `dat-`, `sis-`) | `src/03-plugins/` | `src/03-plugins/index.ts` | `zod`, `kysely` |
 | Plugins (client): los JSON transversales | `src/03-plugins/` | `src/03-plugins/client.ts` | `zod` |
 
@@ -42,12 +42,12 @@ Los plugins van por DOMINIO, y el prefijo está en la carpeta y en las tablas (`
 
 | Prefijo | Dominio | Plugins |
 |---|---|---|
-| `id-` | identidad y acceso | `id-identity`, `id-permisos` |
-| `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
-| `pag-` | pagos | `pag-pagos` |
+| `id-` | identidad y acceso | `id-identity`, `id-permissions` |
+| `com-` | comunicación | `com-messages`, `com-reactions`, `com-ratings`, `com-notifications`, `com-attention` |
+| `pag-` | pagos | `pag-payments` |
 | `ops-` | operación y soporte | `ops-tks`, `ops-penalizaciones` |
-| `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag` |
-| `sis-` | sistema | `sis-apps`, `sis-errores`, `sis-disparadores`, `sis-voz`, `sis-websocket` |
+| `dat-` | datos | `dat-files`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag` |
+| `sis-` | sistema | `sis-apps`, `sis-errors`, `sis-triggers`, `sis-voice`, `sis-websocket` |
 
 `index.ts` en la raíz equivale a `src/02-controllers/index.ts` (el núcleo compartido, solo `zod`). Cada `index.ts` reexporta todo lo de la capa anterior: con importar **una** entrada basta. Lo de is-webcomponents (`Obj`, sus contratos y los tipos de los diagramas) llega por CDN con los alias `@Jeff-Aporta/wc-base/` y `@Jeff-Aporta/wc-diagrams/` fijados a un SHA en `deno.json`.
 
@@ -56,7 +56,7 @@ Los plugins van por DOMINIO, y el prefijo está en la carpeta y en las tablas (`
 ```ts
 // shared/domain.ts: lo importan front y back
 import { defineEntity, defineSchema, pojoOf } from "<base>/index.ts";
-import { autoincrement, pk } from "<base>/src/00-common/banderas.ts";
+import { autoincrement, pk } from "<base>/src/00-common/flags.ts";
 
 export const ProductoSchema = defineSchema({
   columns: {

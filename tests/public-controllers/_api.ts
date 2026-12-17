@@ -3,7 +3,7 @@
  * otra entidad que el servidor no publica, una ruta irregular, las entidades del consumidor y el plugin del endpoint.
  */
 import { z } from "zod";
-import { administrable, autoincrement, exposed, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable, autoincrement, exposed, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ClientPlugin, ColumnDef, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { defineEntity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";

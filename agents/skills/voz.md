@@ -68,7 +68,7 @@ Las rutas de la voz cuelgan del espacio de nombres del plugin (`voz`), no de su 
 `voz/apps`): se citan con `@plural/…` y las que sirven la misma URL se reutilizan con `$<clave>`.
 
 ```ts
-// src/03-plugins/01-sistema/sis-voz/index.ts
+// src/03-plugins/01-system/sis-voice/index.ts
 config:       { method: "GET",  path: "@plural/config" },      // = voz/config
 guardarConfig:{ method: "POST", path: "$config" },             // = voz/config (la misma URL)
 voces:        { method: "GET",  path: "@plural/voces" },       // = voz/voces

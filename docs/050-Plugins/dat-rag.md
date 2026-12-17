@@ -10,7 +10,7 @@ aliases: [dat-rag, rag, 250-RAG]
 
 El índice donde una app guarda los textos que su asistente debe recordar para contestar mejor.
 
-Plugin transversal (`src/03-plugins/04-datos/dat-rag/`): el índice donde una app **deja** los textos que un asistente va a
+Plugin transversal (`src/03-plugins/04-data/dat-rag/`): el índice donde una app **deja** los textos que un asistente va a
 **recuperar** para contestar (las preferencias de un cliente, sus interacciones, la ficha de un producto, las
 preguntas frecuentes…).
 
@@ -44,10 +44,10 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 }
 ```
 
-El plugin vive en `src/03-plugins/04-datos/dat-rag/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
+El plugin vive en `src/03-plugins/04-data/dat-rag/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { ragPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
+import { ragPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-rag/index.ts";
 ```
 
 ## Entidades
@@ -120,7 +120,7 @@ El motor de embeddings (el que vectoriza y busca por significado) **no se config
 | --- | --- | --- |
 | pública | ninguna | ninguna sesión |
 | sesión | 4: `POST /rag/documento`, `POST /rag/s/buscar`, `GET /rag/s/documentos`, `DELETE /rag/documento/{id}` | una sesión válida |
-| sesión y permiso | ninguna | una sesión y el permiso de la acción (lo resuelve [[id-permisos]]) |
+| sesión y permiso | ninguna | una sesión y el permiso de la acción (lo resuelve [[id-permissions]]) |
 | según la acción | ninguna | lo que decida la definición de seguridad de la entidad, acción por acción |
 
 ## Diagrama entidad-relación
@@ -1130,7 +1130,7 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { ragServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
+import { ragServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-rag/index.ts";
 
 const rag = createServer(ragServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [rag] });
@@ -1141,7 +1141,7 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { ragPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
+import { ragPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-rag/index.ts";
 
 const rag = createClient(ragPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
@@ -1152,8 +1152,8 @@ const rag = createClient(ragPlugin, { baseUrl: "/api", headers: auth.headers });
 
 ```ts
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { ragServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
-import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
+import { ragServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-rag/index.ts";
+import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-embeddings/index.ts";
 
 const emb = createServer(embeddingsServer, { db: dbEmbeddings, cfg: { ruta: "datos/embeddings.sqlite", modelos: { bge: { id: "@cf/baai/bge-m3", dims: 1024, proveedor: "ai" } } }, services: { ai: workersAi(env.AI) } });
 const rag = createServer(ragServer, {
@@ -1169,7 +1169,7 @@ Cliente:
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { ragPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
+import { ragPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-rag/index.ts";
 
 const rag = createClient(ragPlugin, { baseUrl: "/api", headers: auth.headers });
 await rag.indexar({ tipo: "usr.preferencia", clave: "idioma", texto: "Prefiere que le hablen en español", iusuario: "ana" });
@@ -1223,7 +1223,7 @@ entero por entidad) guardando `n.toString(36)`:
 
 ### Pruebas
 
-`tests/plugins/04-datos/rag.test.ts`: la idempotencia por (tipo, clave), el prefijo de familia (y el rechazo de un tipo sin
+`tests/plugins/04-data/rag.test.ts`: la idempotencia por (tipo, clave), el prefijo de familia (y el rechazo de un tipo sin
 familia), que la búsqueda devuelve el texto, el aislamiento por alcance, la búsqueda por significado con motor, el id
 en base 36 (y el rechazo de un id que no lo es) y la eliminación de un documento.
 
@@ -1238,12 +1238,12 @@ alcance.
 - Skill del plugin (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/rag.md
 - Skill general de plugins (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
 - [[000-Como-es-un-plugin|Cómo es un plugin]]: lo que comparten todos (montaje, roles, eventos, hermeticidad y frontera con la app).
-- [[id-permisos]] para los permisos · [[sis-websocket]] para los eventos en vivo.
+- [[id-permissions]] para los permisos · [[sis-websocket]] para los eventos en vivo.
 - Nombres anteriores de esta hoja (siguen valiendo como enlaces): `250-RAG`.
 
 ## Código
 
-La carpeta del plugin es `src/03-plugins/04-datos/dat-rag/`:
+La carpeta del plugin es `src/03-plugins/04-data/dat-rag/`:
 
 - `client.ts`
 - `fns/`

@@ -12,7 +12,7 @@ aliases: [front-public-controllers, public-controllers]
 > el API monta el plugin `public-controllers` y el front carga **por URL** lo que el API sirve.
 > Hoja de DER: [`docs/030-Controllers/070-Public-controllers.md`](../../docs/030-Controllers/070-Public-controllers.md) ·
 > Skill: [`agents/skills/public-controllers.md`](../skills/public-controllers.md) ·
-> Detector: [`tools/detectar-vendor-controllers.ts`](../../tools/detectar-vendor-controllers.ts).
+> Detector: [`tools/detect-vendor-controllers.ts`](../../tools/detect-vendor-controllers.ts).
 
 ## Las reglas que no se rompen
 
@@ -68,7 +68,7 @@ const crm = crear({ baseUrl: api, token, headers: { "x-empresa": empresa } });
 ## 3. Quitar lo que se duplicaba
 
 Borrar el bundle de navegador (`vendor/*.js`), el `src/vendor.ts` del API, el cliente escrito a mano
-(`/cdn/plugins/cliente.ts`), el `task vendor` y sus pasos en CI, y los `*.schemas.ts` del front que redeclaraban
+(`/cdn/plugins/client.ts`), el `task vendor` y sus pasos en CI, y los `*.schemas.ts` del front que redeclaraban
 entidades. **Dejar el núcleo y `zod` fuera del bundle del front**: los sirve el API.
 
 Verificación: `grep -rn "Jeff-Aporta/DER\|vendor/der" <front>/src <front>/deno.json` no devuelve nada.
@@ -77,7 +77,7 @@ Verificación: `grep -rn "Jeff-Aporta/DER\|vendor/der" <front>/src <front>/deno.
 
 ```sh
 deno run -A --import-map=scripts/gate/detector-import-map.json \
-  https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<pin40>/tools/detectar-vendor-controllers.ts --front src
+  https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<pin40>/tools/detect-vendor-controllers.ts --front src
 ```
 
 - El `import-map` del detector: `{ "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<pin40>/",

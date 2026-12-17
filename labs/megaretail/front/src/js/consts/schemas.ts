@@ -88,7 +88,7 @@ export type ModuloPermisos = { crear(config: ConfigCliente): ClientePermisos };
 export type QuerySpec = { select?: string[]; where?: Record<string, unknown>; orderBy?: string | { field: string; dir?: "asc" | "desc" }; page?: number; pageSize?: number; include?: Record<string, boolean>; };
 
 /**
- * UI — Zod y tipos (uno por línea) de TODO el JSON de UI del lab: `ui/app.json`, `ui/entidades/*.json`,
+ * UI — Zod y tipos (uno por línea) de TODO el JSON de UI del lab: `ui/app.json`, `ui/entities/*.json`,
  * `ui/flujos.json` y `ui/reportes.json`. Todo lo que personaliza la app nace de estos JSON; el código es genérico.
  */
 
@@ -188,7 +188,7 @@ const ZColumnaUi = z.object({
   aggFunc: z.enum(["sum", "avg", "min", "max", "count"]).optional(),
 }).strict();
 export type ColumnaUi = z.infer<typeof ZColumnaUi>;
-/** JSON de UI de una entidad (`ui/entidades/<plural>.json`); todo opcional: lo que falta se deriva del schema DER. */
+/** JSON de UI de una entidad (`ui/entities/<plural>.json`); todo opcional: lo que falta se deriva del schema DER. */
 export const ZEntidadUi = z.object({
   titulo: z.string().optional(),
   icon: z.string().optional(),

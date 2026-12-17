@@ -10,7 +10,7 @@ aliases: [dat-cdn, cdn, 230-CDN]
 
 Comparte carpetas por HTTP sin publicar el repositorio: tú decides qué se sirve y desde dónde.
 
-Plugin transversal (`src/03-plugins/04-datos/dat-cdn/`) para que un server **comparta carpetas por HTTP** sin hacer público su
+Plugin transversal (`src/03-plugins/04-data/dat-cdn/`) para que un server **comparta carpetas por HTTP** sin hacer público su
 repo: los bytes los pone el consumidor (`services.almacen`), el plugin decide el **prefijo** con el que se sirven,
 valida la ruta y responde con su tipo MIME, su ETag y su caché.
 
@@ -34,10 +34,10 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 }
 ```
 
-El plugin vive en `src/03-plugins/04-datos/dat-cdn/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
+El plugin vive en `src/03-plugins/04-data/dat-cdn/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { cdnPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
+import { cdnPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-cdn/index.ts";
 ```
 
 ## Entidades
@@ -92,7 +92,7 @@ Este plugin no guarda datos: no tiene banderas de entidad.
 | --- | --- | --- |
 | pública | 1: `GET /cdn/{prefijo}/{*ruta}` | ninguna sesión |
 | sesión | ninguna | una sesión válida |
-| sesión y permiso | ninguna | una sesión y el permiso de la acción (lo resuelve [[id-permisos]]) |
+| sesión y permiso | ninguna | una sesión y el permiso de la acción (lo resuelve [[id-permissions]]) |
 | según la acción | ninguna | lo que decida la definición de seguridad de la entidad, acción por acción |
 
 ## Diagrama entidad-relación
@@ -389,7 +389,7 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { cdnServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
+import { cdnServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-cdn/index.ts";
 
 const cdn = createServer(cdnServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [cdn] });
@@ -400,7 +400,7 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { cdnPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
+import { cdnPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-cdn/index.ts";
 
 const cdn = createClient(cdnPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
@@ -409,7 +409,7 @@ const cdn = createClient(cdnPlugin, { baseUrl: "/api", headers: auth.headers });
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { cdnPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
+import { cdnPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-cdn/index.ts";
 
 const cdn = createClient(cdnPlugin, { baseUrl: "https://api.miapp.com/api" });
 const mod = await cdn.importar("iswc-diagrams", "index.ts");   // import() por URL
@@ -422,7 +422,7 @@ const url = cdn.url("iswc-diagrams", "index.ts");               // la URL públi
 
 ```ts
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { cdnServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
+import { cdnServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-cdn/index.ts";
 
 const cdn = createServer(cdnServer, {
   db,
@@ -466,7 +466,7 @@ con el **gateway único del VPS** (`/<appid>/<resto>`) se sirve en `/<appid>/api
 
 ### Pruebas
 
-`tests/plugins/04-datos/cdn-url.test.ts`: el prefijo por defecto y por callback, la colisión de prefijos, el path traversal, el
+`tests/plugins/04-data/cdn-url.test.ts`: el prefijo por defecto y por callback, la colisión de prefijos, el path traversal, el
 ETag (304) y la validación de la ruta.
 
 ### Frontera con la app
@@ -479,12 +479,12 @@ sirve, sus nombres y su política de caché son de la app.
 - Skill del plugin (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cdn.md
 - Skill general de plugins (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
 - [[000-Como-es-un-plugin|Cómo es un plugin]]: lo que comparten todos (montaje, roles, eventos, hermeticidad y frontera con la app).
-- [[id-permisos]] para los permisos · [[sis-websocket]] para los eventos en vivo.
+- [[id-permissions]] para los permisos · [[sis-websocket]] para los eventos en vivo.
 - Nombres anteriores de esta hoja (siguen valiendo como enlaces): `230-CDN`.
 
 ## Código
 
-La carpeta del plugin es `src/03-plugins/04-datos/dat-cdn/`:
+La carpeta del plugin es `src/03-plugins/04-data/dat-cdn/`:
 
 - `client.ts`
 - `fns/`

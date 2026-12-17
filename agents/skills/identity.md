@@ -64,6 +64,6 @@ await auth.logout();
 
 `index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo de
 funciones: `index.ts` es la entrada y trae la lógica pura —las reglas del login, los claims, la cookie y las vistas—;
-`servidor.ts` es el puente con el server (el estado, el hash, las llaves ES256, la firma y la auditoría) y `cliente.ts`
+`server.ts` es el puente con el server (el estado, el hash, las llaves ES256, la firma y la auditoría) y `client.ts`
 el cierre de sesión; nunca hay un fichero suelto junto a la carpeta) · `server.ts` (sólo cableado). El plugin **expone MCP**: sus entidades y sus procedimientos salen como
 herramientas (la seguridad es la de su ruta). El consumidor lo apaga con `cfg.plugins: { "id-identity": false }`.

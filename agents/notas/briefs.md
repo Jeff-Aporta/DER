@@ -71,15 +71,15 @@ POST   crm/chat/respuesta
 **La configuración** (`cfg`): `canalToken` (el Bearer del bot, ≥16), `superadmins[]`, `bot` (el nombre del bot, por
 defecto `vps`), `empresas[]` (la semilla con sus miembros y contactos).
 
-**Lo que sigue en DER** (el CRM lo sigue usando): `id-identity`, `id-permisos`, `com-mensajes`, `ops-tks`, `sis-errores`,
-`pag-pagos`, `dat-archivos`, `dat-embeddings`, `sis-apps`.
+**Lo que sigue en DER** (el CRM lo sigue usando): `id-identity`, `id-permissions`, `com-messages`, `ops-tks`, `sis-errors`,
+`pag-payments`, `dat-files`, `dat-embeddings`, `sis-apps`.
 
 **El orden**:
 
 1. Copiar los 5 ficheros al repo de `api-crm` (por ejemplo `src/crm/`).
 2. Cambiar los imports: `@Jeff-Aporta/DER/src/03-plugins/index.ts` → el barrel propio; las rutas de `03-plugins/` que
-   se renombraron (`pagos` → `pag-pagos`, `archivos` → `dat-archivos`, `embeddings` → `dat-embeddings`,
-   `apps` → `sis-apps`, `contratos` → `src/02-controllers/contratos`, `websocket` → `sis-websocket`).
+   se renombraron (`pagos` → `pag-payments`, `archivos` → `dat-files`, `embeddings` → `dat-embeddings`,
+   `apps` → `sis-apps`, `contratos` → `src/02-controllers/contracts`, `websocket` → `sis-websocket`).
 3. Registrar el plugin en su router: `createRouter(ctrls, { basePath: "/api", plugins: [auth, rbac, crm, …] })`.
 4. `src/tiquetes.ts` (el que envuelve `tiquetesServer`): pasa a `ops-tks`. Las rutas `/api/tiquetes…` → `/api/tks…`
    y los verbos (`crearTiquete`, `detalleTiquete`, `comentarTiquete`…) → los del `tks` (`crearTk`, `detalleTk`,
@@ -115,18 +115,18 @@ verbos `categorias`, `items`, `item`, `disponibilidad`, `crearCategoria`, `edita
 
 **El filtro por `iapp`**: toda entidad del catálogo se filtra por la cabecera `X-App` (o por la sesión).
 
-**Lo que se queda en DER**: `sis-apps` (la ficha de la app y su `iapp`), `dat-archivos` (las imágenes), `id-identity`,
-`id-permisos` (el permiso `catalogo.editar`).
+**Lo que se queda en DER**: `sis-apps` (la ficha de la app y su `iapp`), `dat-files` (las imágenes), `id-identity`,
+`id-permissions` (el permiso `catalogo.editar`).
 
 **El orden**: copiar los 3 ficheros al repo de la API de la app; renombrar las tablas a las suyas (o dejarlas con el
 prefijo `cat_` de la app); mantener las rutas (`/api/catalogo/…`) para no romper los fronts; y apuntar el permiso
-`catalogo.editar` en el catálogo de acciones de `id-permisos`.
+`catalogo.editar` en el catálogo de acciones de `id-permissions`.
 
 ## Brief 3 — `whatsapp` → **whatsapp-bot** / perfil `dsh-chat-assistant`
 
 **Por qué sale**: el gateway de la Cloud API de Meta (números, cuentas de empresa, webhooks con firma) es la
 **infraestructura de una app concreta**, no de DER. (Lo que sí es transversal — la conversación, la calificación, el
-hilo — ya está en `com-mensajes`, `com-calificaciones` y `com-atencion`.)
+hilo — ya está en `com-messages`, `com-ratings` y `com-attention`.)
 
 **Qué hay que absorber** (estaba en `src/03-plugins/whatsapp/`): `index.ts` (el `PluginDef` `whatsappPlugin` con 6
 entidades y 3 rutas), `schemas.ts` (los tipos y Zod), `server.ts` (`whatsappServer` y los verbos `vincularApp`,
@@ -153,9 +153,9 @@ parseado).
 **La configuración**: `ventanaHoras` (la ventana de 24 h de la Cloud API), `historial` (cuántos mensajes se guardan),
 `apps[]` y `numeros[]` (la semilla).
 
-**Lo que se queda en DER**: `com-atencion` (la atención omnicanal, que ya tiene su propio modelo de cliente, chat y
-modo), `com-mensajes`, `com-calificaciones`, `id-identity`, `id-permisos`, `ops-tks` (el bot abre tiquetes).
+**Lo que se queda en DER**: `com-attention` (la atención omnicanal, que ya tiene su propio modelo de cliente, chat y
+modo), `com-messages`, `com-ratings`, `id-identity`, `id-permissions`, `ops-tks` (el bot abre tiquetes).
 
 **El orden**: copiar los 3 ficheros al repo del bot; renombrar las tablas (`whatsapp_*` → las suyas); y si la app usa
-`com-atencion` para el WhatsApp, dejar de duplicar: la atención omnicanal ya cubre el contacto, el chat, la ventana y
+`com-attention` para el WhatsApp, dejar de duplicar: la atención omnicanal ya cubre el contacto, el chat, la ventana y
 la calificación.

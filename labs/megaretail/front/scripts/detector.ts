@@ -1,7 +1,7 @@
 /**
  * detector.ts — ejecuta el detector de DER pineado sobre el front (el mismo que usa el gate):
  *
- *   deno run -A --config deno.detector.json https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<pin>/tools/detectar-vendor-controllers.ts --front . --contrato <manifiesto>
+ *   deno run -A --config deno.detector.json ../../../tools/detect-vendor-controllers.ts --front . --contrato <manifiesto>
  *
  * El detector necesita el contrato (el manifiesto de `public-controllers`) para la regla de los `*.schemas.ts`: aquí
  * se prepara su forma de manifiesto desde el artefacto que versiona el API (`../api/public-controllers.gen.json`) y, si
@@ -9,11 +9,11 @@
  */
 import { RUTA_MANIFIESTO } from "../src/js/consts/schemas.ts";
 
-/** El pin del detector (mismo SHA en toda la app). */
-const PIN_DETECTOR = "ccefc107221667dfe3c3588281cfb81ca9b490cd";
-
-/** La URL del detector pineado. */
-const URL_DETECTOR = `https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@${PIN_DETECTOR}/tools/detectar-vendor-controllers.ts`;
+/**
+ * El detector: el de ESTE repo (el lab vive dentro de DER, así que corre el código local, no el publicado).
+ * Los consumidores de fuera sí lo pinnean por CDN.
+ */
+const URL_DETECTOR = new URL("../../../../tools/detect-vendor-controllers.ts", import.meta.url).href;
 
 /** El artefacto que versiona el API con el manifiesto de `public-controllers`. */
 const ARTEFACTO = new URL("../../api/public-controllers.gen.json", import.meta.url);

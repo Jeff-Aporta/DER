@@ -14,7 +14,7 @@ resolvió y qué se discover. Todo lo que hay aquí está **verificado** con los
 - **Repo**: `Jeff-Aporta/DER` · **SHA del cierre**: `5f96bf1` (`der-reglas-sistema`) + el commit de este informe.
 - **Cuándo**: 8-dic-2026 (tras las decisiones del autor del 7-dic y las del 8-dic: `fns.ts`, MCP en el `server.ts`,
   `nonNullable`, `import type` en su propia línea y función de una sentencia en una línea).
-- **Cómo se reproduce**: `deno task auditar` (el informe por pantalla), `deno task auditar -- --json` (el dato) y
+- **Cómo se reproduce**: `deno task audit` (el informe por pantalla), `deno task audit -- --json` (el dato) y
   `deno task test:all` (el gate).
 
 ## 1 · Línea base → cierre
@@ -36,7 +36,7 @@ resolvió y qué se discover. Todo lo que hay aquí está **verificado** con los
 | **TOTAL** | | **54** | **0** | |
 
 Los dos detectores **BLOQUEANTES** (`undefined-opcional` y `exports-muertos`) están en **0** y los vigilan
-`tests/arch/undefined-opcional.test.ts` y `tests/arch/exports-muertos.test.ts`: el gate no puede ponerse en rojo por
+`tests/arch/optional-undefined.test.ts` y `tests/arch/dead-exports.test.ts`: el gate no puede ponerse en rojo por
 ellos.
 
 ## 2 · El gate
@@ -56,11 +56,11 @@ Los dos detectores contaban cosas que **no son regla**. No se quitó ninguna reg
 
 El detector marcaba las 45 constantes de los plugins: 42 eran el `PluginDef` (`index.ts`) y el `ServerPluginDef`
 (`server.ts`) —el JSON del plugin y su cableado, que por decisión del autor viven ahí— y 1 era una **función** flecha
-(`const cfgDe = (p) => …` en `sis-apps/fns/contexto.ts`), que es lógica y va en el catálogo de funciones.
+(`const cfgDe = (p) => …` en `sis-apps/fns/context.ts`), que es lógica y va en el catálogo de funciones.
 
 Ahora el detector se salta: (a) la constante anotada `: PluginDef` o `: ServerPluginDef` (la anotación lo delata) y
 (b) la constante cuyo inicializador es una función (`(…) => …` o `function (…)`). Pruebas nuevas:
-`prueba-constantes-fuera-de-schemas_test.mjs` (3 casos).
+`test-constants-outside-schemas_test.mjs` (3 casos).
 
 ### `mcp-faltante`: sólo se mira lo que ES un plugin
 
@@ -68,7 +68,7 @@ El único hallazgo era `sis-websocket`, que **no es un plugin**: es el contrato 
 entidades, no tiene `PluginDef`, no se monta en el servidor y por tanto no puede exponer MCP). El detector ahora
 comprueba el `PluginDef` que cargó el auditor: si la carpeta no exporta uno, no es un plugin y no se mira; si el
 cargador falló de verdad (un error de importación), eso **sí** es un hallazgo. Pruebas nuevas:
-`prueba-mcp-faltante_test.mjs` (3 casos).
+`test-missing-mcp_test.mjs` (3 casos).
 
 > **Decisión pendiente del autor**: si `sis-websocket` debe ser un plugin de pleno derecho (con `PluginDef` y MCP), es
 > un encargo aparte (habría que decidir qué expone su MCP). Hoy no expone MCP porque no se monta.
@@ -81,16 +81,16 @@ comprobó consumidor a consumidor:
 
 | Consumidor | Estado con su SHA actual | Qué le falta para el SHA nuevo |
 |---|---|---|
-| `muestralo-api` | **arranca** (`GET /api/salud` → 200) y su gate está en verde (48 pruebas) | (a) `src/03-plugins/common/*` → `src/03-plugins/00-common/*` (`tablas.ts`, `tareas.ts`, `almacen-disco.ts`); (b) `ops-errores` → `sis-errores` (`schemas.ts` y `fns/on-error.ts`); (c) el plugin `url` → `cuturl` (`urlServer` → `cuturlServer`, la clave `urls` → `cuturls`); (d) `TemplateRef` sin `| undefined`: con `exactOptionalPropertyTypes`, una plantilla con `sha` opcional se arma omitting el `sha` si no viene |
-| `muestralo-api-utils` | arranca (es transversal de la API) | (a) `src/03-plugins/common/tablas.ts` → `src/03-plugins/00-common/tablas.ts`; (b) `id-roles/roles.ts` → `id-roles/fns/index.ts`; (c) el mismo `TemplateRef` (plantilla sin `sha` si no viene) |
+| `muestralo-api` | **arranca** (`GET /api/salud` → 200) y su gate está en verde (48 pruebas) | (a) `src/03-plugins/common/*` → `src/03-plugins/00-common/*` (`tables.ts`, `tasks.ts`, `disk-store.ts`); (b) `ops-errores` → `sis-errors` (`schemas.ts` y `fns/on-error.ts`); (c) el plugin `url` → `cuturl` (`urlServer` → `cuturlServer`, la clave `urls` → `cuturls`); (d) `TemplateRef` sin `| undefined`: con `exactOptionalPropertyTypes`, una plantilla con `sha` opcional se arma omitting el `sha` si no viene |
+| `muestralo-api-utils` | arranca (es transversal de la API) | (a) `src/03-plugins/common/tables.ts` → `src/03-plugins/00-common/tables.ts`; (b) `id-roles/roles.ts` → `id-roles/fns/index.ts`; (c) el mismo `TemplateRef` (plantilla sin `sha` si no viene) |
 | `deno-utils`, `mau-utils`, `dsh-full` | arrancan con su SHA | imports por `03-plugins/common/` → `03-plugins/00-common/` (el `canal`/`canal-vps` ya vive fuera de DER) |
 
 ### Los cambios de COMPORTAMIENTO (no de import) del SHA nuevo
 
 | Cambio | Qué se ve | Qué tiene que hacer el consumidor |
 |---|---|---|
-| `sis-vistas`: el servidor **no escribe HTML** | vista protegida sin sesión y sin `cfg.login`: 401 **de texto** (`401 Necesitas iniciar sesión`), no la página de login genérica | declarar `cfg.loginHtml` (la URL de su página de login) o `cfg.login` (la redirección). Las pruebas del consumidor que esperaban `/api/usuarios/login` en el 401 quedan **obsoletas** (rota por refactor) |
-| `sis-errores`: el estado del fallo es `abierto` | la fila de la bandeja de errores sale con `estado: "abierto"` (antes `pendiente`) | actualizar la expectativa de la prueba del consumidor |
+| `sis-views`: el servidor **no escribe HTML** | vista protegida sin sesión y sin `cfg.login`: 401 **de texto** (`401 Necesitas iniciar sesión`), no la página de login genérica | declarar `cfg.loginHtml` (la URL de su página de login) o `cfg.login` (la redirección). Las pruebas del consumidor que esperaban `/api/usuarios/login` en el 401 quedan **obsoletas** (rota por refactor) |
+| `sis-errors`: el estado del fallo es `abierto` | la fila de la bandeja de errores sale con `estado: "abierto"` (antes `pendiente`) | actualizar la expectativa de la prueba del consumidor |
 | `TemplateRef.sha` sin `| undefined` | con `exactOptionalPropertyTypes`, `{ sha: undefined }` ya no es un `TemplateRef` | armar el objeto omitiendo `sha` cuando no viene |
 
 > **Ninguno de estos tres es un fallo de DER**: el gate de DER está en verde y sus propias pruebas codifican el

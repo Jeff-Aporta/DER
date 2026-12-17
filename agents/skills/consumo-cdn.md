@@ -36,14 +36,14 @@ aliases: [consumo-cdn]
 | host Azure / Cloudflare | `@Jeff-Aporta/DER/src/02-controllers/server/hosts/{azure,cloudflare}.ts` |
 | plugins (server) | `@Jeff-Aporta/DER/src/03-plugins/index.ts` |
 | plugins (client) | `@Jeff-Aporta/DER/src/03-plugins/client.ts` |
-| el contrato (`GET contratos`) | `@Jeff-Aporta/DER/src/02-controllers/contratos/index.ts` |
+| el contrato (`GET contratos`) | `@Jeff-Aporta/DER/src/02-controllers/contracts/index.ts` |
 | un plugin suelto | `@Jeff-Aporta/DER/src/03-plugins/<dominio>-<plugin>/index.ts` (p. ej. `ops-tks/index.ts`, `dat-cuturl/index.ts`) |
 
 ## Ejemplo mínimo completo (Deno)
 
 ```ts
 import { defineEntity, defineSchema } from "@Jeff-Aporta/DER/index.ts";
-import { autoincrement, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { autoincrement, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { createRouter, createServer, ServerController, sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { identityServer, permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 
@@ -74,8 +74,8 @@ Cada plugin de `src/03-plugins/` lleva el prefijo de su dominio en la carpeta (y
 (sistema). Ver [[transversales/der/agents/skills/plugins|plugins.md]].
 
 ```ts
-import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
-import { cuturlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
+import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
+import { cuturlPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-cuturl/index.ts";
 ```
 
 ## Compartir por endpoint: el patrón `/cdn/`

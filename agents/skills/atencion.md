@@ -6,7 +6,7 @@ aliases: [atencion]
 
 # Skill: atencion
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/com-atencion.md` · relacionadas: [[transversales/der/docs/050-Plugins/inventario|inventario]], [[mensajes|mensajes.md]], [[calificaciones|calificaciones.md]]
+[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/com-attention.md` · relacionadas: [[transversales/der/docs/050-Plugins/inventario|inventario]], [[mensajes|mensajes.md]], [[calificaciones|calificaciones.md]]
 
 ## Cuando usarla
 
@@ -97,6 +97,6 @@ Enlace = id del chat + código de 4 dígitos. `GET atencion/calificacion?ichat=&
 ## Estructura y MCP
 
 `index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo de
-funciones, SIN barrel: `fns/logica.ts` con las reglas, `fns/contexto.ts` con el puente con el server y `fns/servidor.ts`
+funciones, SIN barrel: `fns/logic.ts` con las reglas, `fns/context.ts` con el puente con el server y `fns/server.ts`
 con la fábrica) · `server.ts` (sólo cableado). El plugin **expone MCP**: los procedimientos `capacidades`, `chats`, `mensajes`, `enviar`, `borradores`, `resolver`, `modo`, `entrenamientos`, `calificacion` y `calificar` (sus entidades no se publican por CRUD). La seguridad de cada herramienta es la de su ruta.
-El consumidor lo apaga con `cfg.plugins: { "com-atencion": false }`.
+El consumidor lo apaga con `cfg.plugins: { "com-attention": false }`.

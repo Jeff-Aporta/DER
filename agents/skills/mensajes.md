@@ -6,7 +6,7 @@ aliases: [mensajes]
 
 # Skill: mensajes
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/com-mensajes.md`
+[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/com-messages.md`
 
 ## Qué es
 
@@ -86,6 +86,6 @@ Sin router, con verbos: `const m = crearMensajes({ db, cfg: {} }); await m.seed(
 ## Estructura y MCP
 
 `index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo de
-funciones, SIN barrel: `fns/mensajes.ts` con las reglas, `fns/fuente.ts` con el puente con el server, `fns/metricas.ts`
-con la columna virtual y `fns/servidor.ts` con la fábrica) · `server.ts` (sólo cableado). El plugin **expone MCP**: las entidades `mensajes` y `adjuntos` (leer y crear) y los procedimientos `publicar`, `raices`, `respuestas`, `hilo` y `registrarAdjunto`. La seguridad de cada herramienta es la de su ruta.
-El consumidor lo apaga con `cfg.plugins: { "com-mensajes": false }`.
+funciones, SIN barrel: `fns/messages.ts` con las reglas, `fns/source.ts` con el puente con el server, `fns/metrics.ts`
+con la columna virtual y `fns/server.ts` con la fábrica) · `server.ts` (sólo cableado). El plugin **expone MCP**: las entidades `mensajes` y `adjuntos` (leer y crear) y los procedimientos `publicar`, `raices`, `respuestas`, `hilo` y `registrarAdjunto`. La seguridad de cada herramienta es la de su ruta.
+El consumidor lo apaga con `cfg.plugins: { "com-messages": false }`.

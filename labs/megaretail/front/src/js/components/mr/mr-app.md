@@ -13,7 +13,7 @@ Shadow DOM con los tags del kit (`iswc-*`) y, cuando aplica, componentes `mr-*` 
 
 ## Cuándo usarlo
 
-Una sola vez, en index.html. Toda la app sale de JSON (app.json, entidades/*.json, flujos.json, reportes.json).
+Una sola vez, en index.html. Toda la app sale de JSON (app.json, entities/*.json, flujos.json, reportes.json).
 
 ## Props
 

@@ -2,10 +2,10 @@
  * <mr-report> — reporte definido en `ui/reportes.json`: parámetros (formulario generado, GET con query string),
  * indicadores (`<mr-stats>`) y la tabla (`<iswc-ag-grid>`) con columnas JSON, filtro y agrupación opcionales.
  */
-import { avisar, crearComponente, define, html, mensajeDe } from "../../base/componente.ts";
+import { avisar, crearComponente, define, html, mensajeDe } from "../../base/component.ts";
 import type { GridEl, ReportProps } from "../../consts/schemas.ts";
 import { dominio } from "../../core/der.ts";
-import { estado, puede } from "../../core/estado.ts";
+import { estado, puede } from "../../core/state.ts";
 import { aplicarUi, modeloDeSchema } from "../../core/form-model.ts";
 import { aplanar, valorRuta } from "../../core/grid-model.ts";
 import { reportesUi } from "../../core/ui-config.ts";

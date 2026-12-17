@@ -35,7 +35,7 @@ administrador de UNA app. Futuros: swagger, documentación.
     nombres concretos de roles los define cada app.
 - **JWT**: login emite JWT con vigencia 48 h (configurable), renovable; durante 48 h no se vuelve a pedir
   login. Debe servir a cualquier API sobre DER.
-- **Folderización de `src/03-plugins`**: subcarpetas NUMERADAS por categoría (p.ej. `01-sistema/`,
+- **Folderización de `src/03-plugins`**: subcarpetas NUMERADAS por categoría (p.ej. `01-system/`,
   `02-comunicacion/`, `03-datos/`, `04-integraciones/`…, definidas según los prefijos actuales `sis-`,
   `com-`…), con imports, exports de `deno.json`, docs y tests actualizados. Legible para humanos.
 

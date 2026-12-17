@@ -131,12 +131,12 @@ protocolo), así que la equivalencia es total. El **de referencia** es una imple
 | `canal_mensajes.jmeta` | `canal_ref_mensajes.msgorigen` | el `jmeta` del protocolo |
 | `canal_mensajes.para` | (no hay) | a quién va dirigido; aquí se puede usar `hilo` |
 | `canal_mensajes.adjuntos` (json) | `canal_ref_mensajes.adjuntos` (json) | ids de los adjuntos |
-| `canal_mensajes.fhcre` | `canal_ref_mensajes.ts` | fecha de creación |
+| `canal_mensajes.fhcre` | `canal_ref_messages.ts` | fecha de creación |
 | `canal_mensajes.fhmod` | `canal_ref_mensajes.jcontenido[].ts` | aquí el historial de versiones |
 | `canal_mensajes.borrado` | `canal_ref_mensajes.bactivo` | baja lógica |
 | `canal_mensajes.caduca` | (no hay) | en el Worker caduca a las 72 h; aquí los adjuntos caducan con `ttlAdjuntosSeg` |
 | `canal_reacciones.idreaccion` + `bot` + `emoji` | `canal_ref_reacciones.idmensaje` + `de` + `reaccion` | aquí un bot tiene una reacción por mensaje |
-| `canal_reacciones.fhcre` | `canal_ref_reacciones.ts` | |
+| `canal_reacciones.fhcre` | `canal_ref_reactions.ts` | |
 | `canal_adjuntos.idadjunto` | `canal_ref_adjuntos.idadjunto` | |
 | `canal_adjuntos.clave` | `canal_ref_adjuntos.clave` | clave R2 |
 | `canal_adjuntos.canal` / `propietario` | (no hay) | en el Worker, la ficha y el objeto |

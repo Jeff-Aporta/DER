@@ -12,7 +12,7 @@
  */
 import type { AliasEntidad, AmbitoAlias, IrregularPath, PluginDef, PluginEntity } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { TOKENS_RESERVADOS } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { resuelveTokens } from "@Jeff-Aporta/DER/src/02-controllers/fns/comodines.ts";
+import { resuelveTokens } from "@Jeff-Aporta/DER/src/02-controllers/fns/wildcards.ts";
 
 /**
  * Los alias declarados por las RUTAS del plugin (cada `alias:` detrás de un `path`): su valor (el `path` de la ruta

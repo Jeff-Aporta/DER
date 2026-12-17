@@ -6,7 +6,7 @@ aliases: [mcp]
 
 # Skill: MCP (Model Context Protocol) — el API de DER publicado como herramientas de un modelo
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/sis-mcp.md` · seguridad: [[id-identity]] · permisos: [[id-permisos]]
+[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/sis-mcp.md` · seguridad: [[id-identity]] · permisos: [[id-permissions]]
 
 ## Qué es
 
@@ -29,7 +29,7 @@ rutas del API como HERRAMIENTAS.
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/server.ts";
+import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-mcp/server.ts";
 
 const mcp = createServer(mcpServer, {
   db,
@@ -55,7 +55,7 @@ propios**, en `services["mcp.recursos"][uri]`.
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { mcpPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
+import { mcpPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-mcp/index.ts";
 
 const mcp = createClient(mcpPlugin, { baseUrl: "https://api.miapp.com", headers: auth.headers });
 await mcp.inicializar();                 // initialize: versión, capacidades y serverInfo
@@ -72,7 +72,7 @@ endpoint con `cfg.ruta` (las rutas que empiezan por `mcp/` se cuelgan de la nuev
 plugin (`@plural`), así que el cliente y el servidor resuelven la MISMA URL ("mcp").
 
 ```ts
-// src/03-plugins/01-sistema/sis-mcp/index.ts (el JSON transversal) y .../server.ts (el del servidor)
+// src/03-plugins/01-system/sis-mcp/index.ts (el JSON transversal) y .../server.ts (el del servidor)
 rootPaths: {
   mcp: { method: "POST", path: MCP_RUTA },        // = mcp (la constante; @plural daría lo mismo)
 }
@@ -146,7 +146,7 @@ herramientas, recursos y prompts los declara el consumidor en `cfg` (JSON) y los
 
 ## Ver también
 
-- Identidad: [[id-identity]] · permisos: [[id-permisos]] · el contrato: [[contratos]].
+- Identidad: [[id-identity]] · permisos: [[id-permissions]] · el contrato: [[contratos]].
 
 ## MCP por plugin (en su `server.ts`) y sis-mcp como registro
 

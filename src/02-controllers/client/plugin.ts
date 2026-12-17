@@ -15,7 +15,7 @@ import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { ClientController, clientRequest, errorMessage } from "@Jeff-Aporta/DER/src/02-controllers/client/controller.ts";
 import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import { findPath, pluginEntity, registraPlugin, routePath, rutasConClave } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
-import { compruebaColisiones } from "@Jeff-Aporta/DER/src/02-controllers/fns/colisiones.ts";
+import { compruebaColisiones } from "@Jeff-Aporta/DER/src/02-controllers/fns/collisions.ts";
 
 /** El contexto de una VARIANTE: su `call` usa el zod y el `returns` de la variante (lo que no declare, lo de la ruta). */
 function contextoDeVariante(plugin: ClientPlugin, cfg: CfgVariante | undefined): ClientPlugin {

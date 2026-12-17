@@ -7,8 +7,8 @@
  * (tablas puente, logs, contadores que nunca salen) pueden quedarse en autoincrement base 10.
  */
 import { assertEquals } from "@std/assert";
-import { detectar } from "../../tools/auditar-der/detector-pk-b36.mjs";
-import { cargarPlugins, escanearRepo, RAIZ } from "../../tools/auditar-der/lib.mjs";
+import { detectar } from "../../tools/audit-der/detector-pk-b36.mjs";
+import { cargarPlugins, escanearRepo, RAIZ } from "../../tools/audit-der/lib.mjs";
 
 Deno.test({
   name: "pk-b36: ninguna pk numérica sale en una URL (bloqueante)",

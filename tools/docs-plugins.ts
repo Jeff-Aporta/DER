@@ -4,17 +4,17 @@
  *
  * ```bash
  * deno task docs:plugins        # genera las hojas en docs/050-Plugins/, las fuentes de los ER y el índice del visor
- * deno task er:diagramas         # renderiza los SVG de docs/999-Adjuntos/er/ (usa el kit; necesita el navegador)
+ * deno task er:diagrams         # renderiza los SVG de docs/999-Adjuntos/er/ (usa el kit; necesita el navegador)
  * ```
  *
  * En `src/` NO queda documentación: solo código. La hoja de cada plugin se lee en `docs/050-Plugins/<plugin>.md`
  * (el visor único es `docs/index.html`).
  *
- * La hoja de cada plugin sale de UNA plantilla (`tools/docs-plugins/secciones.ts`: una función por sección, en un
+ * La hoja de cada plugin sale de UNA plantilla (`tools/docs-plugins/sections.ts`: una función por sección, en un
  * orden fijo, con la misma profundidad). Los datos se INFIEREN de la definición del plugin (entidades, rutas, seguridad,
  * SSE, `cfg`, banderas) y los diagramas (ER por dominios, componentes y rutas enriquecidas con su secuencia) los produce
  * `src/01-objects/diagram-rich.ts`. El texto de una persona (qué resuelve, cuándo usarlo, ejemplos, reglas) vive en
- * `tools/docs-plugins/humano/<plugin>.md`. Si una hoja no cumple la plantilla, lo dice la prueba
+ * `tools/docs-plugins/human/<plugin>.md`. Si una hoja no cumple la plantilla, lo dice la prueba
  * `tests/arch/docs-plugins.test.ts`.
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
@@ -25,26 +25,26 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { pluginEntity } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import type { PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { cargar, defDelModulo, fuenteRica } from "./docs-plugins/fuente.ts";
-import type { Cargado } from "./docs-plugins/fuente.ts";
-import { faltasHumano, humanoDe } from "./docs-plugins/humano.ts";
-import { FUNCIONES_SECCION, SECCIONES } from "./docs-plugins/secciones.ts";
-import type { ContextoHoja } from "./docs-plugins/secciones.ts";
+import { cargar, defDelModulo, fuenteRica } from "./docs-plugins/source.ts";
+import type { Cargado } from "./docs-plugins/source.ts";
+import { faltasHumano, humanoDe } from "./docs-plugins/human.ts";
+import { FUNCIONES_SECCION, SECCIONES } from "./docs-plugins/sections.ts";
+import type { ContextoHoja } from "./docs-plugins/sections.ts";
 import type { EntidadPlugin } from "./schemas.ts";
 
 export { SECCIONES };
 
 /** La subcarpeta numerada de cada dominio en `src/03-plugins/` (por el prefijo de la carpeta del plugin). */
 export const CATEGORIAS_PLUGINS: Readonly<Record<string, string>> = {
-  "sis-": "01-sistema",
-  "id-": "02-identidad",
-  "com-": "03-comunicacion",
-  "dat-": "04-datos",
-  "ops-": "05-operacion-y-pagos",
-  "pag-": "05-operacion-y-pagos",
+  "sis-": "01-system",
+  "id-": "02-identity",
+  "com-": "03-communication",
+  "dat-": "04-data",
+  "ops-": "05-operations-and-payments",
+  "pag-": "05-operations-and-payments",
 };
 
-/** La ruta de un plugin bajo `src/03-plugins/` (`id-identity` → `02-identidad/id-identity`); falla si el prefijo no tiene categoría. */
+/** La ruta de un plugin bajo `src/03-plugins/` (`id-identity` → `02-identity/id-identity`); falla si el prefijo no tiene categoría. */
 export function rutaPlugin(carpeta: string): string {
   const prefijo = `${carpeta.split("-")[0]}-`;
   const categoria = CATEGORIAS_PLUGINS[prefijo];
@@ -68,33 +68,33 @@ export function carpetaPruebas(carpeta: string): string | null {
 /** Los plugins (por carpeta) de los que se genera la documentación. */
 export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: string; exportePlugin?: string }[] = [
   { carpeta: "id-identity", titulo: "Identidad", dominio: "identidad y acceso", exportePlugin: "identity" },
-  { carpeta: "id-permisos", titulo: "Permisos (RBAC)", dominio: "identidad y acceso" },
+  { carpeta: "id-permissions", titulo: "Permisos (RBAC)", dominio: "identidad y acceso" },
   { carpeta: "id-roles", titulo: "Roles globales y por app", dominio: "identidad y acceso" },
-  { carpeta: "com-mensajes", titulo: "Mensajes", dominio: "comunicación" },
-  { carpeta: "com-reacciones", titulo: "Reacciones", dominio: "comunicación" },
-  { carpeta: "com-calificaciones", titulo: "Calificaciones", dominio: "comunicación" },
-  { carpeta: "com-notificaciones", titulo: "Notificaciones", dominio: "comunicación" },
-  { carpeta: "com-atencion", titulo: "Atención omnicanal", dominio: "comunicación" },
-  { carpeta: "pag-pagos", titulo: "Pagos", dominio: "pagos" },
+  { carpeta: "com-messages", titulo: "Mensajes", dominio: "comunicación" },
+  { carpeta: "com-reactions", titulo: "Reacciones", dominio: "comunicación" },
+  { carpeta: "com-ratings", titulo: "Calificaciones", dominio: "comunicación" },
+  { carpeta: "com-notifications", titulo: "Notificaciones", dominio: "comunicación" },
+  { carpeta: "com-attention", titulo: "Atención omnicanal", dominio: "comunicación" },
+  { carpeta: "pag-payments", titulo: "Pagos", dominio: "pagos" },
   { carpeta: "ops-tks", titulo: "Tiquetes", dominio: "operación y soporte" },
-  { carpeta: "sis-errores", titulo: "Errores", dominio: "sistema" },
-  { carpeta: "sis-disparadores", titulo: "Disparadores", dominio: "sistema" },
+  { carpeta: "sis-errors", titulo: "Errores", dominio: "sistema" },
+  { carpeta: "sis-triggers", titulo: "Disparadores", dominio: "sistema" },
   { carpeta: "ops-penalizaciones", titulo: "Penalizaciones", dominio: "operación y soporte", exportePlugin: "penalizaciones" },
-  { carpeta: "dat-archivos", titulo: "Archivos", dominio: "datos" },
+  { carpeta: "dat-files", titulo: "Archivos", dominio: "datos" },
   { carpeta: "dat-embeddings", titulo: "Embeddings", dominio: "datos", exportePlugin: "embeddings" },
   { carpeta: "dat-cdn", titulo: "CDN", dominio: "datos" },
   { carpeta: "dat-cuturl", titulo: "Acortador de URLs", dominio: "datos" },
   { carpeta: "dat-rag", titulo: "RAG (índice compartido)", dominio: "datos" },
-  { carpeta: "sis-vistas", titulo: "Vistas por plantilla", dominio: "sistema" },
+  { carpeta: "sis-views", titulo: "Vistas por plantilla", dominio: "sistema" },
   { carpeta: "sis-apps", titulo: "Apps", dominio: "sistema" },
   { carpeta: "sis-mcp", titulo: "MCP (Model Context Protocol)", dominio: "sistema" },
-  { carpeta: "sis-voz", titulo: "Voz", dominio: "sistema" },
+  { carpeta: "sis-voice", titulo: "Voz", dominio: "sistema" },
   // El WebSocket NO es un plugin JSON (es el contrato en vivo): su hoja sale de la misma plantilla, con su definición vacía.
   { carpeta: "sis-websocket", titulo: "WebSocket", dominio: "sistema" },
 ];
 
 /**
- * El alias de un plugin: el nombre de la carpeta sin el prefijo de dominio, en camelCase (`com-atencion` → `atencion`).
+ * El alias de un plugin: el nombre de la carpeta sin el prefijo de dominio, en camelCase (`com-attention` → `atencion`).
  * Es el nombre de la variable en los ejemplos y la base de los nombres de los exportes (`<alias>Plugin`, `<alias>Server`).
  */
 export function aliasDe(carpeta: string): string {
@@ -111,26 +111,26 @@ export const SHA_EJEMPLO = "2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1";
 /** Los nombres viejos de la hoja (las hojas temáticas que se fundieron en ella): siguen siendo enlaces válidos. */
 export const ALIAS_VIEJOS: Readonly<Record<string, readonly string[]>> = {
   "id-identity": ["010-Seguridad"],
-  "id-permisos": ["180-Permisos"],
+  "id-permissions": ["180-Permisos"],
   "id-roles": [],
-  "com-mensajes": ["080-Mensajes"],
-  "com-reacciones": ["090-Calificaciones-y-reacciones"],
-  "com-calificaciones": [],
-  "com-notificaciones": ["110-Notificaciones"],
-  "com-atencion": ["140-Atencion"],
-  "pag-pagos": ["210-Pagos"],
+  "com-messages": ["080-Mensajes"],
+  "com-reactions": ["090-Calificaciones-y-reacciones"],
+  "com-ratings": [],
+  "com-notifications": ["110-Notificaciones"],
+  "com-attention": ["140-Atencion"],
+  "pag-payments": ["210-Pagos"],
   "ops-tks": ["070-Tks", "150-Reportes"],
-  "sis-errores": ["040-Errores"],
-  "sis-disparadores": [],
+  "sis-errors": ["040-Errores"],
+  "sis-triggers": [],
   "ops-penalizaciones": ["050-Penalizaciones"],
-  "dat-archivos": ["030-Archivos"],
+  "dat-files": ["030-Archivos"],
   "dat-embeddings": ["020-Embeddings"],
   "dat-cdn": ["230-CDN"],
   "dat-cuturl": ["240-Cuturl"],
   "dat-rag": ["250-RAG"],
-  "sis-vistas": ["260-Vistas-roles-y-JWT"],
+  "sis-views": ["260-Vistas-roles-y-JWT"],
   "sis-apps": ["190-Apps"],
-  "sis-voz": ["160-Voz"],
+  "sis-voice": ["160-Voz"],
 };
 
 /** La carpeta (dentro de `docs/`) donde vive la hoja de cada plugin. */

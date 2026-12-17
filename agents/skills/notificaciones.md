@@ -6,7 +6,7 @@ aliases: [notificaciones]
 
 # Skill: notificaciones
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/com-notificaciones.md`
+[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/com-notifications.md`
 
 ## Cuando usarla
 
@@ -45,7 +45,7 @@ Las cuatro entidades van con `exposed: false`: **nunca** se publican por CRUD (c
 ## Montar (con las puertas del registro)
 
 ```ts
-import { crearNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/server.ts";
+import { crearNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/server.ts";
 
 const notif = crearNotificaciones({ db, services: { alNotificar: (filas) => emitirEnVivo(filas) } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [notif] });
@@ -221,7 +221,7 @@ Las rutas de la campana se declaran en el JSON del plugin (`index.ts`) con los *
 que abre el prefijo se cita con su espacio de nombres y las demás la reutilizan con `$<clave>` (la misma URL).
 
 ```jsonc
-// src/03-plugins/03-comunicacion/com-notificaciones/index.ts
+// src/03-plugins/03-communication/com-notifications/index.ts
 avisos:       { method: "GET",  path: "@plural/avisos", ... },      // = notificaciones/avisos
 contadorAvisos:{ method: "GET",  path: "$avisos/contador", ... },   // = notificaciones/avisos/contador
 leerAvisos:   { method: "POST", path: "$avisos/leer", ... },         // = notificaciones/avisos/leer
@@ -283,7 +283,7 @@ sala.publicar({ tipo: "notificacion", para: [usuario], datos: { evento: "resumen
 sobre lo configurado por la app; si no hay fila, sale la del `cfg` (`id: null` lo delata). El helper decide:
 
 ```ts
-import { permiteAviso } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/fns/logica.ts";
+import { permiteAviso } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/fns/logic.ts";
 permiteAviso(prefs.items, "inapp", "pago", "comentario");   // ¿le pasa este origen y este tipo por ese canal?
 ```
 
@@ -302,11 +302,11 @@ consumidor: pregúntale por `preferencias` antes de mandar.
 ## Estructura y MCP
 
 `index.ts` (el JSON transversal y sus rutas) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo de
-funciones, SIN barrel: `fns/logica.ts` con las reglas, `fns/contexto.ts` con el puente con el server y `fns/servidor.ts`
+funciones, SIN barrel: `fns/logic.ts` con las reglas, `fns/context.ts` con el puente con el server y `fns/server.ts`
 con la fábrica) · `server.ts` (sólo cableado **y su `mcp`**). El plugin **expone MCP** (declarado en su `server.ts`): sus entidades
 (`notificaciones`, `lecturas`, `suscripciones`, `avisos`, `preferencias`, `silencios`) y sus procedimientos `bandeja`,
 `leer`, `notificar`, `suscribir`, `desuscribir`, `avisos`, `contadorAvisos`, `resumenAvisos`, `digestAvisos`,
 `leerAvisos`, `leerTodasAvisos`, `marcarEstado`, `crearAviso`, `purgar`, `preferencias`, `guardarPreferencia`,
 `borrarPreferencia`, `silencios`, `silenciar` y `quitarSilencio` (sus entidades no se publican por CRUD). La
 seguridad de cada herramienta es la de su ruta.
-El consumidor lo apaga con `cfg.plugins: { "com-notificaciones": false }`.
+El consumidor lo apaga con `cfg.plugins: { "com-notifications": false }`.

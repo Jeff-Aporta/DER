@@ -6,7 +6,7 @@ aliases: [pagos]
 
 # Skill: pagos (intentos por app)
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/pag-pagos.md`
+[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/pag-payments.md`
 
 ## Que es
 
@@ -87,7 +87,7 @@ significado):
 | `%<clave>` | un ALIAS del plugin (la tabla `alias` o el `alias:` de una ruta) | `%intento/historial` | `pagos/intento/{referencia}/historial` |
 
 ```jsonc
-// src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts
+// src/03-plugins/05-operations-and-payments/pag-payments/index.ts
 alias: { intento: "@intentos#singular/{referencia}" },  // %intento -> pagos/intento/{referencia}
 entities: {
   intentos: { name: "@name.intento", singular: "@singular/intento", plural: "@plural/intentos", ... },
@@ -121,7 +121,7 @@ expirado`; `aprobado → anulado`; `rechazado → pendiente | anulado`; `anulado
 rechazado | anulado`; `expirado → pendiente | aprobado | anulado`.
 
 **EL MAPA CANONICO** (la palabra del proveedor → el estado interno) esta en el plugin: `estadoDe(texto)` y
-`MAPA_ESTADO_PAGO` (`src/03-plugins/05-operacion-y-pagos/pag-pagos/schemas.ts`). No hay un segundo mapa: quien tenga su propio, que lo borre.
+`MAPA_ESTADO_PAGO` (`src/03-plugins/05-operations-and-payments/pag-payments/schemas.ts`). No hay un segundo mapa: quien tenga su propio, que lo borre.
 `MAPA_ESTADO_WOMPI` es el de Wompi (PENDING/APPROVED/DECLINED/VOIDED/ERROR/EXPIRED) y `ESTADO_PASADELA` el inverso (el
 estado interno → la palabra del proveedor, la que ve el cliente).
 
@@ -258,7 +258,7 @@ tenga numero), que su `alCambiarEstado` acepte el tercer argumento, y que sus ma
 
 ### D-4: Seed y pruebas
 - Seed suma columnas nuevas (`medio_pago`, `txn_id`, `fh_pago`, `motivo`, `numero_comprobante`) sin borrar datos viejos.
-- Pruebas nuevas en `tests/plugins/pag-pagos/pagos-wompi.test.ts`:
+- Pruebas nuevas en `tests/plugins/pag-payments/payments-wompi.test.ts`:
   - **P1**: Conciliación con link vencido pero APPROVED en Wompi → queda aprobado.
   - **P3**: `crearIntento` con Wompi guarda `txn_id` real y consulta por id de transacción.
   - **P4**: Webhook con `payment_method: "NEQUI"` guarda medio real.

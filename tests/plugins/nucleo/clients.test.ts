@@ -3,7 +3,7 @@
  * entrada de cliente (sólo zod). Un `ClientController` por entidad, `call()` de las irregulares y las `ops`.
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { ClientController, HttpError, ValidationError } from "@Jeff-Aporta/DER/src/02-controllers/client/index.ts";
 import { createClient, identity, permisos } from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";

@@ -6,7 +6,7 @@ aliases: [roles]
 
 # Skill: roles — roles GLOBALES y POR APP
 
-[[transversales/der/agents/skills/README|← temario]] · código: `src/03-plugins/02-identidad/id-roles/` · relacionadas: [[vistas|vistas.md]], [[identity|identity.md]], [[transversales/der/agents/skills/permisos|permisos.md]]
+[[transversales/der/agents/skills/README|← temario]] · código: `src/03-plugins/02-identity/id-roles/` · relacionadas: [[vistas|vistas.md]], [[identity|identity.md]], [[transversales/der/agents/skills/permisos|permisos.md]]
 
 ## Dos sistemas separados
 
@@ -15,9 +15,9 @@ aliases: [roles]
 | Global (del usuario en todo el sistema) | `id_roles_globales (iusuario, rol, fhcre)` | `root` | la app (catálogo opcional en `cfg`) |
 | Por app (usuario ↔ app ↔ rol) | `id_roles_app (iusuario, iapp, rol, fhcre)` | `admn_main` en la app 7, `usr_cli` en la 8 | la app |
 
-DER **no quema** ningún nombre de rol. Es hermético: no depende de identidad ni de `id-permisos` (el RBAC por
+DER **no quema** ningún nombre de rol. Es hermético: no depende de identidad ni de `id-permissions` (el RBAC por
 empresa con matriz de acciones), que sigue igual. Usa `id-roles` para "¿quién entra a este panel/app?"; usa
-`id-permisos` para "¿qué acciones puede hacer?".
+`id-permissions` para "¿qué acciones puede hacer?".
 
 ## Helpers puros (cliente y servidor)
 
@@ -59,7 +59,7 @@ const sesion = await roles["conRoles"](ctx.session);     // la sesión con `role
 - `GET roles/s/mios` (protegida): los roles del usuario de la sesión. Cliente: `createClient(rolesPlugin, …).misRoles()`.
 - Con vistas: `services.enriquecer: (s) => roles["conRoles"](s)` y `politica: politicaPorRoles({...})`.
 - No hay CRUD publicado de las tablas: la app decide quién asigna (con sus propias rutas y su política) y llama a las operaciones del plugin (las `action` y las variantes).
-- Pruebas: `tests/plugins/02-identidad/roles.test.ts`.
+- Pruebas: `tests/plugins/02-identity/roles.test.ts`.
 
 ## Como proveedor de la capacidad `permisos`
 
@@ -68,6 +68,6 @@ const sesion = await roles["conRoles"](ctx.session);     // la sesión con `role
 ## Estructura y MCP
 
 `index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo de
-funciones: `index.ts` es la entrada y trae la lógica pura —quién tiene qué rol—; `catalogo.ts` y `asignaciones.ts` son lo
+funciones: `index.ts` es la entrada y trae la lógica pura —quién tiene qué rol—; `catalog.ts` y `assignments.ts` son lo
 que lee y escribe la base; nunca hay un fichero suelto junto a la carpeta) · `server.ts` (sólo cableado). El plugin **expone MCP**: sus entidades y sus procedimientos salen como
 herramientas (la seguridad es la de su ruta). El consumidor lo apaga con `cfg.plugins: { "id-roles": false }`.

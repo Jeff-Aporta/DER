@@ -1,9 +1,9 @@
 /**
- * La bandera `requerido` (constante `true` de `src/00-common/banderas.ts`): el schema la TRADUCE a `nullable: false`
+ * La bandera `requerido` (constante `true` de `src/00-common/flags.ts`): el schema la TRADUCE a `nullable: false`
  * (metadata, Zod de insert y DDL) y `requerido` junto a `nullable: true` es error de definición.
  */
 import { assertEquals, assertRejects, assertThrows } from "@std/assert";
-import { pk, requerido } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { pk, requerido } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { defineEntity, defineSchema, pojoOf, schemaMeta, zodOf } from "@Jeff-Aporta/DER/src/01-objects/index.ts";
 import { ServerController, sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";

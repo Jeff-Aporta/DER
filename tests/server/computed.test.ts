@@ -10,7 +10,7 @@
  */
 import { assertEquals } from "@std/assert";
 import { sql } from "kysely";
-import { pk, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { pk, virtual } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { defineEntity, defineSchema, pojoOf } from "@Jeff-Aporta/DER/index.ts";

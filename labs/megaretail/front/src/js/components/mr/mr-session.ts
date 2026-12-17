@@ -4,10 +4,10 @@
  * Cambiar de usuario cambia la cabecera `x-usuario` de todas las peticiones y repinta la vista: así se compara el
  * sistema de permisos en vivo. Emite `mr-usuario` `{ usuario }`.
  */
-import { avisar, crearComponente, define, emitir, html, mensajeDe } from "../../base/componente.ts";
+import { avisar, crearComponente, define, emitir, html, mensajeDe } from "../../base/component.ts";
 import type { DialogEl, SelectEl, SessionProps } from "../../consts/schemas.ts";
 import { perfil, usuariosLab } from "../../core/der.ts";
-import { estado, setPerfil, setUsuario } from "../../core/estado.ts";
+import { estado, setPerfil, setUsuario } from "../../core/state.ts";
 
 /** Lee usuarios y perfil y actualiza las props. */
 export async function refrescarSesion(host: HTMLElement & { props: Partial<SessionProps> }): Promise<void> {

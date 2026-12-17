@@ -13,8 +13,8 @@
  * no está, el **Chromium** de Playwright. El render es siempre del kit (nunca se dibuja a mano).
  *
  * ```bash
- * deno task diagramas -- --carpeta=docs/999-Adjuntos/er/fuentes --salida=docs/999-Adjuntos/er
- * deno task diagramas -- --carpeta=... --salida=... --kit=<checkout del kit> --plugin=<checkout del plugin>
+ * deno task diagrams -- --carpeta=docs/999-Adjuntos/er/fuentes --salida=docs/999-Adjuntos/er
+ * deno task diagrams -- --carpeta=... --salida=... --kit=<checkout del kit> --plugin=<checkout del plugin>
  * ```
  *
  * Las rutas de los checkouts (`--kit` y `--plugin`) son opcionales: sin ellos, el núcleo del kit se

@@ -6,7 +6,7 @@ aliases: [errores]
 
 # Skill: errores (el sistema genérico de errores)
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/sis-errores.md` · relacionadas: [[archivos|archivos.md]], [[penalizaciones|penalizaciones.md]], [[transversales/der/agents/skills/plugins|plugins.md]]
+[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/sis-errors.md` · relacionadas: [[archivos|archivos.md]], [[penalizaciones|penalizaciones.md]], [[transversales/der/agents/skills/plugins|plugins.md]]
 
 El fallo de **cualquier** ruta (una excepción o un 5xx) entra solo en una tabla; a esa tabla se le suman los reportes del cliente (UI/UX/comportamiento) y los manuales. Cada error tiene su ciclo de vida: `abierto` → `asignado` (a un humano o a un agente) → `resuelto`. DER define los datos, las rutas y los enlaces; **no ejecuta nada externo**: la transcripción, el almacén, el aviso y el lanzamiento del agente los pone la API consumidora.
 
@@ -53,7 +53,7 @@ await errores.seguimientoError(ierror, token);    // { estado, avance }; "resuel
 Un fallo de UI/UX o de comportamiento:
 
 ```ts
-import { reportarCliente } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
+import { reportarCliente } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
 await reportarCliente(errores, { apporigin: "crm" })({ titulo: "El botón no guarda", categoria: "ux", descripcion: "…" });
 ```
 
@@ -111,7 +111,7 @@ cuelga de su plural o de su singular (`prefix: "plural"` → `errores/…`; `pre
 `error/{ierror}/…`).
 
 ```ts
-// src/03-plugins/01-sistema/sis-errores/index.ts
+// src/03-plugins/01-system/sis-errors/index.ts
 entities: {
   errores: {
     name: "@name.error", singular: "@singular", plural: "@plural",   // = "errores.error" · "error" · "errores"
@@ -134,7 +134,7 @@ entities: {
 
 ## Si vas a cambiar el plugin
 
-Código + tests + `docs/050-Plugins/` + `agents/specs/foundation/50-plugins.md` + esta skill en el mismo commit. Si cambian columnas o relaciones: `deno task diagramas` (un guardián compara la hoja). Luego cada consumidor sube su pin de DER. DER nunca nombra un servicio concreto: lo específico va en la API que lo consume.
+Código + tests + `docs/050-Plugins/` + `agents/specs/foundation/50-plugins.md` + esta skill en el mismo commit. Si cambian columnas o relaciones: `deno task diagrams` (un guardián compara la hoja). Luego cada consumidor sube su pin de DER. DER nunca nombra un servicio concreto: lo específico va en la API que lo consume.
 
 ## Reglas para agentes (no negociables)
 

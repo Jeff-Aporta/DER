@@ -79,7 +79,7 @@ export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
   `mcp: false` en `cfg.plugins`. Ver skill `mcp.md`.
 - Lo transversal de la entidad va a la `Entity`; lo demás (`hidden`, `actions`, `expose`, `sse`, handlers) a la config del `ServerController`.
 - **Las banderas** (`exposed`, `administrable`, `security`, `pks`, `pk`, `unique`, `autoincrement`, `b36`, `virtual`, `listar`, `nonNullable`, `cors`, `exposeErrors`, `mayus`, `sse`) son constantes `true` (y `autoIndexes`, `itemHooksOnLists`, constantes `false` que apagan su defecto) de
-  `src/00-common/banderas.ts`, importadas por su nombre y usadas con la propiedad abreviada (`{ type: "string", pk, listar }`).
+  `src/00-common/flags.ts`, importadas por su nombre y usadas con la propiedad abreviada (`{ type: "string", pk, listar }`).
 - **La pk de una entidad expuesta es `b36`** (texto base 36 que genera el motor) cuando la genera el motor: es el
   defecto para los ids que viajan por una URL (rutas con `:id`, enlaces, QR, cuturl, compartir, deep links). Las pks de
   texto que pone la entidad (el slug de la app, el id del usuario, la clave del rol) NO se tocan; las numéricas que
@@ -88,7 +88,7 @@ export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
   marcadas; con `orden` (posición en la lista, desde 1) una columna se mueve de sitio. Sin ninguna columna marcada se
   listan todas las persistidas.
 - **La tabla lleva el prefijo de su dominio**: `id_roles`, `com_mensajes`, `pag_intentos`, `ops_tks`, `dat_archivos`,
-  `sis_apps`. La carpeta del plugin también (`id-permisos`, `com-mensajes`…): al ordenar la base, cada dominio cae junto.
+  `sis_apps`. La carpeta del plugin también (`id-permissions`, `com-messages`…): al ordenar la base, cada dominio cae junto.
 - **La tabla se infiere del plural** (`cosas` → `cosas`; `canal/mensajes` → `canal_mensajes`): se escribe `table:`
   cuando el nombre de la tabla NO es el del plural (que es el caso normal: el prefijo de dominio).
 - **El CRUD lo da el core**: crear, leer, listar, actualizar y borrar salen de la entidad (rutas singular/plural
@@ -117,10 +117,10 @@ Un plugin de DER es **autocontenido**: su carpeta se puede copiar tal cual a otr
   (`def.entities.<clave>.migraciones`). El motor (`aplicarRenombres`, `migrarDatos`) es genérico: sólo ejecuta lo que
   el plugin le dice.
 - **Las pruebas del plugin** viven en `tests/plugins/<plugin>/` (la carpeta PROPIA del plugin). Si el plugin trae una
-  sola prueba, su fichero se agrupa en la carpeta de su dominio (`tests/plugins/01-sistema/`, `02-identidad/`,
-  `03-comunicacion/`, `04-datos/`, `05-operacion-y-pagos/`), con la MISMA agrupación que `src/03-plugins/`. El núcleo de
+  sola prueba, su fichero se agrupa en la carpeta de su dominio (`tests/plugins/01-system/`, `02-identity/`,
+  `03-communication/`, `04-data/`, `05-operations-and-payments/`), con la MISMA agrupación que `src/03-plugins/`. El núcleo de
   la librería tiene las suyas en `tests/plugins/nucleo/`. Ninguna carpeta tiene un solo fichero (lo vigila la prueba
-  `tests/arch/estructura-pruebas.test.ts`). No dependen de otro plugin.
+  `tests/arch/test-structure.test.ts`). No dependen de otro plugin.
 
 ```ts
 // el plugin declara lo suyo (en su schemas.ts): los renombres de sus tablas
@@ -135,7 +135,7 @@ El `name`, el `singular`, el `plural` (del plugin y de cada entidad) y la `table
 propio `index.ts` del plugin**: nunca como constantes de `schemas.ts` ni de ningún otro archivo. Quien los necesita (las
 `fns/`, el `server.ts`, el middleware) los **lee del def** (`miPlugin.name`, `miPlugin.plural`,
 `miPlugin.entities.cosas.table`) o cita los comodines `@name`/`@singular`/`@plural`. Lo vigila el guardián
-`tests/arch/nomenclatura-def.test.ts`.
+`tests/arch/naming-def.test.ts`.
 
 ## Las rutas: los COMODINES `@ # $ %` y el espacio de nombres
 
@@ -159,7 +159,7 @@ export const embeddings: PluginDef = {
 
 - **Sin colisión, el plural va SIN `/s`** (el motor no lo añade nunca por su cuenta: mínima verbosidad).
 - Si el autor pone `/s` donde no hace falta, el motor lo acepta y el detector del gate (`plural-s-redundante`) lo avisa.
-- Lo vigilan `tests/plugins/nucleo/colisiones.test.ts` y el detector `plural-s-redundante` de `tools/auditar-der/`.
+- Lo vigilan `tests/plugins/nucleo/collisions.test.ts` y el detector `plural-s-redundante` de `tools/audit-der/`.
 
 El `PluginDef` declara su **espacio de nombres** (`singular` y `plural` de raíz) y sus **alias** de ruta. Las rutas se
 escriben con COMODINES que se resuelven **dentro del plugin** (herméticos: un plugin nunca ve lo de otro). Cada
@@ -206,7 +206,7 @@ export const ragPlugin: PluginDef = {
 - **Las rutas son palabras**: el singular y el plural NO llevan `_` ni `-` (`permisos/rol`, no `permisos_rol`).
 - **La unicidad es del repo**: el singular y el plural son ÚNICOS entre plugins; al registrar uno que repite el de otro,
   el registro **aborta** (el error nombra a los dos plugins y a la ruta). Lo vigilan los detectores `unicidad-nombres` y
-  `snake-kebab` (tools/auditar-der/) y la prueba `tests/plugins/nucleo/alias.test.ts`.
+  `snake-kebab` (tools/audit-der/) y la prueba `tests/plugins/nucleo/alias.test.ts`.
 - **TODOS LOS COMODINES SON OPCIONALES**: un path literal y extenso (`permisos/s/roles`) sigue siendo válido y sirve lo
   mismo; los comodines sólo COMPACTAN los mappings de los plugins de DER. El detector del gate, por eso, se limita a
   los plugins de ESTE repo (`src/03-plugins`): nunca rechaza un plugin externo con literales.
@@ -214,7 +214,7 @@ export const ragPlugin: PluginDef = {
   una clave repetida en un espacio (la clave de una entidad igual a un alias, o a `name`/`singular`/`plural`) o con un
   ciclo (`$a` → `$b` → `$a`).
 
-### El caso real: `id-permisos` (los cuatro comodines)
+### El caso real: `id-permissions` (los cuatro comodines)
 
 ```ts
 export const permisosPlugin: PluginDef = {
@@ -248,8 +248,8 @@ export const permisosPlugin: PluginDef = {
 3. Dos o más paths del mismo plugin con la **MISMA URL resuelta** → todos menos uno usan `$<clave>`.
 4. Un prefijo repetido **sin entidad** → entrada en la tabla de alias y `%…`.
 
-El detector (`tools/auditar-der/detector-alias-comodines.mjs`) BLOQUEA el gate (`tests/arch/alias-comodines.test.ts`)
-y el codemod (`tools/codemod-alias-comodines.mjs`, `--aplicar`) aplica los cambios sin tocar ninguna URL (lo
+El detector (`tools/audit-der/detector-alias-wildcards.mjs`) BLOQUEA el gate (`tests/arch/alias-wildcards.test.ts`)
+y el codemod (`tools/codemod-alias-wildcards.mjs`, `--aplicar`) aplica los cambios sin tocar ninguna URL (lo
 comprueba `tests/plugins/nucleo/urls.test.ts`, con la foto de la línea base en `tests/plugins/nucleo/urls-doradas.json`).
 
 ## Armar
@@ -365,15 +365,15 @@ prefijo → categoría es `CATEGORIAS_PLUGINS` de `tools/docs-plugins.ts` (lo us
 
 | Prefijo | Dominio | Carpeta | Plugins |
 |---|---|---|---|
-| `sis-` | sistema | `01-sistema/` | `sis-apps`, `sis-mcp`, `sis-voz`, `sis-vistas`, `sis-websocket` |
-| `id-` | identidad y acceso | `02-identidad/` | `id-identity`, `id-permisos`, `id-roles` |
-| `com-` | comunicación | `03-comunicacion/` | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
-| `dat-` | datos | `04-datos/` | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag` |
-| `ops-` | operación y soporte | `05-operacion-y-pagos/` | `ops-tks`, `ops-penalizaciones` |
-| `pag-` | pagos | `05-operacion-y-pagos/` | `pag-pagos` (comparte carpeta: una categoría con un solo plugin rompería la regla de «al menos dos elementos») |
+| `sis-` | sistema | `01-system/` | `sis-apps`, `sis-mcp`, `sis-voice`, `sis-views`, `sis-websocket` |
+| `id-` | identidad y acceso | `02-identity/` | `id-identity`, `id-permissions`, `id-roles` |
+| `com-` | comunicación | `03-communication/` | `com-messages`, `com-reactions`, `com-ratings`, `com-notifications`, `com-attention` |
+| `dat-` | datos | `04-data/` | `dat-files`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag` |
+| `ops-` | operación y soporte | `05-operations-and-payments/` | `ops-tks`, `ops-penalizaciones` |
+| `pag-` | pagos | `05-operations-and-payments/` | `pag-payments` (comparte carpeta: una categoría con un solo plugin rompería la regla de «al menos dos elementos») |
 
 Las tablas llevan el mismo prefijo con `_`. Los nombres viejos se renombran solos al sembrar (idempotente); para una base
-que no se siembra: `deno task tablas:renombrar -- --sqlite=...`.
+que no se siembra: `deno task tables:rename -- --sqlite=...`.
 
 > **El canal de bots ya no es un plugin de DER**: `canal` (referencia) y `canal-vps` (canónico) viven en el repo público
 > `Jeff-Aporta/deno-utils` (`plugins/canal/` y `plugins/canal-vps/`) y se consumen por CDN con SHA pineado. Skill:

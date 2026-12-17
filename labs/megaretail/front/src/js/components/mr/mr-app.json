@@ -36,7 +36,7 @@
         },
         {
           "kind": "html",
-          "html": "<iswc-callout color=\"brand\"><strong slot=\"title\">Cuándo usarlo</strong>Una sola vez, en index.html. Toda la app sale de JSON (app.json, entidades/*.json, flujos.json, reportes.json).</iswc-callout>"
+          "html": "<iswc-callout color=\"brand\"><strong slot=\"title\">Cuándo usarlo</strong>Una sola vez, en index.html. Toda la app sale de JSON (app.json, entities/*.json, flujos.json, reportes.json).</iswc-callout>"
         }
       ]
     }

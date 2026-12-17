@@ -46,11 +46,11 @@ Se reemplazan declarando una regla con el mismo nombre; se apagan con `"activa":
 
 ## Reglas que no debes romper
 
-- `entidad` en la caché es el **plural** de la entidad DER. Como la caché y las entidades están en bases distintas, `donde`/`huerfanos` se resuelven por ids contra la principal y se materializan en una tabla temporal (`cruce.ts`) antes de armar el predicado: nunca un join entre bases.
+- `entidad` en la caché es el **plural** de la entidad DER. Como la caché y las entidades están en bases distintas, `donde`/`huerfanos` se resuelven por ids contra la principal y se materializan en una tabla temporal (`crossing.ts`) antes de armar el predicado: nunca un join entre bases.
 - Una regla nueva es JSON: nunca agregues un campo que lleve SQL. Operador nuevo = enum en `schemas.ts` + rama en `rules.ts` + prueba.
-- `vectores.ts` define el espacio: cambiar `proyectar` o el PRNG exige subir `VERSION_PROYECCION` (hay un valor congelado en las pruebas).
+- `vectors.ts` define el espacio: cambiar `proyectar` o el PRNG exige subir `VERSION_PROYECCION` (hay un valor congelado en las pruebas).
 - Toda sentencia cabe en 100 parámetros: troza con `trozos()`.
-- El vector nunca sale por CRUD (`hidden`) y el texto no se guarda. Los perfiles de usuario se leen con SQL parametrizado (`usuarios.ts`), no con `query`, porque su `vector` está oculto.
+- El vector nunca sale por CRUD (`hidden`) y el texto no se guarda. Los perfiles de usuario se leen con SQL parametrizado (`users.ts`), no con `query`, porque su `vector` está oculto.
 - Con reducción activa, el índice externo debe tener las dimensiones de la proyección; el perfil de usuario se guarda en la proyección vigente del modelo.
 - La base de embeddings se inyecta por `services.embeddingsDb` o se abre con `cfg.ruta`/`cfg.db`; nunca metas sus tablas en la base principal.
 

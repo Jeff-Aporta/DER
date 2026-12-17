@@ -8,18 +8,18 @@
  *
  * | prefijo | dominio | plugins |
  * |---|---|---|
- * | `id-` | identidad y acceso | `id-identity` (usuarios, sesiones, JWT), `id-permisos` (RBAC: roles, acciones, matriz), `id-roles` (roles globales y por app) |
- * | `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
- * | `pag-` | pagos | `pag-pagos` |
+ * | `id-` | identidad y acceso | `id-identity` (usuarios, sesiones, JWT), `id-permissions` (RBAC: roles, acciones, matriz), `id-roles` (roles globales y por app) |
+ * | `com-` | comunicación | `com-messages`, `com-reactions`, `com-ratings`, `com-notifications`, `com-attention` |
+ * | `pag-` | pagos | `pag-payments` |
  * | `ops-` | operación y soporte | `ops-tks` (tiquetes y máquina de estados), `ops-penalizaciones` |
- * | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag` |
- * | `sis-` | sistema | `sis-apps`, `sis-errores`, `sis-disparadores`, `sis-voz`, `sis-vistas`, `sis-mcp`, `sis-websocket` |
+ * | `dat-` | datos | `dat-files`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag` |
+ * | `sis-` | sistema | `sis-apps`, `sis-errors`, `sis-triggers`, `sis-voice`, `sis-views`, `sis-mcp`, `sis-websocket` |
  *
  * Este catálogo importa SÓLO las ENTRADAS PÚBLICAS de cada plugin (su `index.ts`): lo que hay dentro de una carpeta de
  * plugin y no es su entrada es interno, y nadie fuera de la carpeta lo importa. Para lo demás (los tipos, el catálogo de
  * funciones), se entra por la entrada del plugin: `@Jeff-Aporta/DER/src/03-plugins/<dominio>-<plugin>/index.ts`.
  *
- * El contrato (el que sirve `GET contratos`) y el WebSocket viven en el CORE (`src/02-controllers/contratos`).
+ * El contrato (el que sirve `GET contratos`) y el WebSocket viven en el CORE (`src/02-controllers/contracts`).
  *
  * ```ts
  * const auth = createServer(identityServer, { db, cfg: { secret: "env:JWT_SECRET", admin: { usuario: "admin", password: "env:ADMIN_PASSWORD" } } });
@@ -34,31 +34,31 @@
  */
 export * from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 
-export { appsPlugin, appsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
-export { disparadoresPlugin, disparadoresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/index.ts";
-export { erroresPlugin, erroresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
-export { mcpPlugin, mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
-export { vistasPlugin, vistasServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/index.ts";
-export { vozPlugin, vozServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/index.ts";
-export { identity, identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
-export { permisosPlugin, permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
-export { rolesPlugin, rolesServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-roles/index.ts";
-export { atencionPlugin, atencionServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
-export { calificacionesPlugin, calificacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-calificaciones/index.ts";
-export { mensajesPlugin, mensajesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-mensajes/index.ts";
-export { notificacionesPlugin, notificacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-notificaciones/index.ts";
-export { reaccionesPlugin, reaccionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-reacciones/index.ts";
-export { archivosPlugin, archivosServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/index.ts";
-export { cdnPlugin, cdnServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
-export { cuturlPlugin, cuturlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
-export { embeddings, embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
-export { ragPlugin, ragServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
-export { pagosPlugin, pagosServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts";
-export { penalizacionesPlugin, penalizacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
-export { tksPlugin, tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
+export { appsPlugin, appsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-apps/index.ts";
+export { disparadoresPlugin, disparadoresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-triggers/index.ts";
+export { erroresPlugin, erroresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
+export { mcpPlugin, mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-mcp/index.ts";
+export { vistasPlugin, vistasServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/index.ts";
+export { vozPlugin, vozServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-voice/index.ts";
+export { identity, identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
+export { permisosPlugin, permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
+export { rolesPlugin, rolesServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-roles/index.ts";
+export { atencionPlugin, atencionServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-attention/index.ts";
+export { calificacionesPlugin, calificacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
+export { mensajesPlugin, mensajesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
+export { notificacionesPlugin, notificacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
+export { reaccionesPlugin, reaccionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-reactions/index.ts";
+export { archivosPlugin, archivosServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/index.ts";
+export { cdnPlugin, cdnServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-cdn/index.ts";
+export { cuturlPlugin, cuturlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-cuturl/index.ts";
+export { embeddings, embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-embeddings/index.ts";
+export { ragPlugin, ragServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-rag/index.ts";
+export { pagosPlugin, pagosServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
+export { penalizacionesPlugin, penalizacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-penalizaciones/index.ts";
+export { tksPlugin, tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
 
 // El WebSocket: el contrato en vivo (avisos y consultas de solo lectura) que comparten servidor y cliente.
 // No es un plugin de datos (no tiene entidades): es el transporte en vivo con el mismo contrato en los dos lados.
-export { SalaWebSocket, adaptarWebSocket, crearSalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/index.ts";
-export { crearClienteWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/index.ts";
-export { FILTROS, INTERVALO_LATIDO_MS, MAX_BYTES, MAX_POR_MINUTO, TIMEOUT_SILENCIO_MS, TIPOS_AVISO, TIPOS_PETICION, VERSION_PROTOCOLO } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/index.ts";
+export { SalaWebSocket, adaptarWebSocket, crearSalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
+export { crearClienteWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
+export { FILTROS, INTERVALO_LATIDO_MS, MAX_BYTES, MAX_POR_MINUTO, TIMEOUT_SILENCIO_MS, TIPOS_AVISO, TIPOS_PETICION, VERSION_PROTOCOLO } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";

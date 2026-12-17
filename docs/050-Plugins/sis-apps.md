@@ -35,10 +35,10 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 }
 ```
 
-El plugin vive en `src/03-plugins/01-sistema/sis-apps/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
+El plugin vive en `src/03-plugins/01-system/sis-apps/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { appsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
+import { appsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-apps/index.ts";
 ```
 
 ## Entidades
@@ -106,7 +106,7 @@ Este plugin no expone SSE.
 | --- | --- | --- |
 | pública | 5: `GET /apps/{iapp}/publica`, `GET /apps`, `POST /apps`, `PUT /apps/{iapp}`, `PUT /apps` | ninguna sesión |
 | sesión | ninguna | una sesión válida |
-| sesión y permiso | ninguna | una sesión y el permiso de la acción (lo resuelve [[id-permisos]]) |
+| sesión y permiso | ninguna | una sesión y el permiso de la acción (lo resuelve [[id-permissions]]) |
 | según la acción | ninguna | lo que decida la definición de seguridad de la entidad, acción por acción |
 
 | Acción | Qué protege |
@@ -1279,7 +1279,7 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { appsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
+import { appsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-apps/index.ts";
 
 const apps = createServer(appsServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [apps] });
@@ -1290,7 +1290,7 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { appsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
+import { appsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-apps/index.ts";
 
 const apps = createClient(appsPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
@@ -1329,7 +1329,7 @@ Solo lo que el front puede pintar.
 ### El ámbito (`ambitoApp`)
 
 ```ts
-import { ambitoApp } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
+import { ambitoApp } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-apps/index.ts";
 
 const iapp = ambitoApp(ctx);        // la cabecera X-App o el claim iapp de la sesión; 400 si no hay ninguna
 ```
@@ -1367,12 +1367,12 @@ const r = await apps.purgarApp("riogo24", ["sis_apps", "catalogo_productos", "pa
 - Skill del plugin (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md
 - Skill general de plugins (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
 - [[000-Como-es-un-plugin|Cómo es un plugin]]: lo que comparten todos (montaje, roles, eventos, hermeticidad y frontera con la app).
-- [[id-permisos]] para los permisos · [[sis-websocket]] para los eventos en vivo.
+- [[id-permissions]] para los permisos · [[sis-websocket]] para los eventos en vivo.
 - Nombres anteriores de esta hoja (siguen valiendo como enlaces): `190-Apps`.
 
 ## Código
 
-La carpeta del plugin es `src/03-plugins/01-sistema/sis-apps/`:
+La carpeta del plugin es `src/03-plugins/01-system/sis-apps/`:
 
 - `client.ts`
 - `fns/`

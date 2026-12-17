@@ -95,28 +95,28 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [010-Motores-seed-y-sync](docs/040-Servidor/010-Motores-seed-y-sync.md) — Motores, seed, syncSchema, secuencias e índices
 - [020-Hosts](docs/040-Servidor/020-Hosts.md) — Hosts: Azure, Workers, Deno
 - [060-Modelo-de-datos](docs/050-Plugins/060-Modelo-de-datos.md) — Modelo de datos de los plugins
-- [com-atencion](docs/050-Plugins/com-atencion.md) — Atención omnicanal · plugin de DER
-- [com-calificaciones](docs/050-Plugins/com-calificaciones.md) — Calificaciones · plugin de DER
-- [com-mensajes](docs/050-Plugins/com-mensajes.md) — Mensajes · plugin de DER
-- [com-notificaciones](docs/050-Plugins/com-notificaciones.md) — Notificaciones · plugin de DER
-- [com-reacciones](docs/050-Plugins/com-reacciones.md) — Reacciones · plugin de DER
-- [dat-archivos](docs/050-Plugins/dat-archivos.md) — Archivos · plugin de DER
+- [com-attention](docs/050-Plugins/com-attention.md) — Atención omnicanal · plugin de DER
+- [com-ratings](docs/050-Plugins/com-ratings.md) — Calificaciones · plugin de DER
+- [com-messages](docs/050-Plugins/com-messages.md) — Mensajes · plugin de DER
+- [com-notifications](docs/050-Plugins/com-notifications.md) — Notificaciones · plugin de DER
+- [com-reactions](docs/050-Plugins/com-reactions.md) — Reacciones · plugin de DER
+- [dat-files](docs/050-Plugins/dat-files.md) — Archivos · plugin de DER
 - [dat-cdn](docs/050-Plugins/dat-cdn.md) — CDN · plugin de DER
 - [dat-cuturl](docs/050-Plugins/dat-cuturl.md) — Acortador de URLs · plugin de DER
 - [dat-embeddings](docs/050-Plugins/dat-embeddings.md) — Embeddings · plugin de DER
 - [dat-rag](docs/050-Plugins/dat-rag.md) — RAG (índice compartido) · plugin de DER
 - [id-identity](docs/050-Plugins/id-identity.md) — Identidad · plugin de DER
-- [id-permisos](docs/050-Plugins/id-permisos.md) — Permisos (RBAC) · plugin de DER
+- [id-permissions](docs/050-Plugins/id-permissions.md) — Permisos (RBAC) · plugin de DER
 - [id-roles](docs/050-Plugins/id-roles.md) — Roles globales y por app · plugin de DER
 - [ops-penalizaciones](docs/050-Plugins/ops-penalizaciones.md) — Penalizaciones · plugin de DER
 - [ops-tks](docs/050-Plugins/ops-tks.md) — Tiquetes · plugin de DER
-- [pag-pagos](docs/050-Plugins/pag-pagos.md) — Pagos · plugin de DER
+- [pag-payments](docs/050-Plugins/pag-payments.md) — Pagos · plugin de DER
 - [sis-apps](docs/050-Plugins/sis-apps.md) — Apps · plugin de DER
-- [sis-disparadores](docs/050-Plugins/sis-disparadores.md) — Disparadores (tandas de registros nuevos y la tool «lanzar-agente») · plugin de DER
-- [sis-errores](docs/050-Plugins/sis-errores.md) — Errores · plugin de DER
+- [sis-triggers](docs/050-Plugins/sis-triggers.md) — Disparadores (tandas de registros nuevos y la tool «lanzar-agente») · plugin de DER
+- [sis-errors](docs/050-Plugins/sis-errors.md) — Errores · plugin de DER
 - [sis-mcp](docs/050-Plugins/sis-mcp.md) — MCP (Model Context Protocol) · plugin de DER
-- [sis-vistas](docs/050-Plugins/sis-vistas.md) — Vistas por plantilla · plugin de DER
-- [sis-voz](docs/050-Plugins/sis-voz.md) — Voz · plugin de DER
+- [sis-views](docs/050-Plugins/sis-views.md) — Vistas por plantilla · plugin de DER
+- [sis-voice](docs/050-Plugins/sis-voice.md) — Voz · plugin de DER
 - [sis-websocket](docs/050-Plugins/sis-websocket.md) — WebSocket · plugin de DER
 - [README](docs/README.md) — DER · Punto de entrada
 - [productos-faq](labs/examples/docs/productos-faq.md) — - **¿Por qué `list()` no trae la categoría?** `list()` es aplanado; usa `query({ include: { categoria: true } })`.
@@ -174,7 +174,7 @@ DER/
 1. **El gate manda**: `deno task test:all` (= `deno task check:all` + `deno lint` + `deno task test`). Nada en rojo; no se salta, desactiva ni pone en cuarentena ninguna prueba.
 2. **Las reglas del repo** están abajo, en «Reglas del repo (las que mandan)», y **mandan**.
 3. **Los `.md` de contexto al día**: todo cambio relevante se refleja en la documentación, las specs y los runbooks, en el mismo commit.
-4. **Generar la documentación**: `deno task docs:plugins` (hojas de plugin y índice del visor), `deno task docs:frontmatter` (frontmatter y wikilinks), `deno task er:diagramas` (los SVG del diagrama entidad-relación).
+4. **Generar la documentación**: `deno task docs:plugins` (hojas de plugin y índice del visor), `deno task docs:frontmatter` (frontmatter y wikilinks), `deno task er:diagrams` (los SVG del diagrama entidad-relación).
 5. **Commit selectivo**: `git add <rutas>` (nunca `git add -A`), mensaje en español, **sin** trailers `Co-Authored-By`.
 6. **Nada se borra**: lo publicado se archiva; los datos reales y los secretos no se tocan.
 7. **La estructura manda**: `docs/` con índice y visor, `agents/` con `specs/`, `runbooks/`, `skills/` y `scripts/`, y este `AGENTS.md` sin huérfanos. Lo que es de los agentes vive bajo `agents/`; el código y las herramientas del producto se quedan en la raíz.
@@ -182,11 +182,11 @@ DER/
 
 ## Reglas del repo (las que mandan)
 
-1. **Tipos y schemas Zod solo en `schemas.ts`**, siempre con `type` (nunca `interface`) y **cada tipo en una línea**. Todo lo común va en `src/00-common/schemas.ts`; lo del server que depende de Kysely en `src/02-controllers/server/schemas.ts`; lo de cada plugin en su `schemas.ts`. **No hay carpetas `schemas/`**: los tipos de un módulo viven en un único `schemas.ts` al lado de los módulos que los usan. Lo vigila `tests/arch/arch.test.ts` y el detector de formato `agents/scripts/check-formato.mjs` (la prueba `tests/arch/formato.test.ts`).
+1. **Tipos y schemas Zod solo en `schemas.ts`**, siempre con `type` (nunca `interface`) y **cada tipo en una línea**. Todo lo común va en `src/00-common/schemas.ts`; lo del server que depende de Kysely en `src/02-controllers/server/schemas.ts`; lo de cada plugin en su `schemas.ts`. **No hay carpetas `schemas/`**: los tipos de un módulo viven en un único `schemas.ts` al lado de los módulos que los usan. Lo vigila `tests/arch/arch.test.ts` y el detector de formato `agents/scripts/check-format.mjs` (la prueba `tests/arch/format.test.ts`).
 2. **Capas:** `00-common ← 01-objects ← 02-controllers ← 03-plugins`, y `client ⟂ server`. Solo se importa hacia abajo. La excepción es `import type`, que se borra al compilar.
 3. **Dependencias por dimensión:** el client y el núcleo solo usan `zod`; el server agrega `kysely`; cada motor agrega lo suyo (y los pools/drivers los aporta el consumidor). Una dependencia nueva va en el archivo más específico posible.
 4. **Imports internos por el alias `@Jeff-Aporta/DER/…` (nunca relativos), siempre con `.ts` y UN import por línea**; especificadores desnudos (`"zod"`, `"kysely"`) para las dependencias; lo de iswc por `@Jeff-Aporta/wc-*` (nunca una URL directa). Los barrels se llaman `index.ts`.
-5. **Estilo plano:** una sentencia por línea (lo vigila el detector `agents/scripts/check-formato.mjs`); sin funciones de una línea que solo deleguen; sin carpetas de menos de dos elementos; carpetas en kebab-case (sin espacios: así la URL del CDN es legible). Los miembros privados usan `#` (no `private`/`protected` con nombre; `protected abstract` solo para el contrato base→hijos).
+5. **Estilo plano:** una sentencia por línea (lo vigila el detector `agents/scripts/check-format.mjs`); sin funciones de una línea que solo deleguen; sin carpetas de menos de dos elementos; carpetas en kebab-case (sin espacios: así la URL del CDN es legible). Los miembros privados usan `#` (no `private`/`protected` con nombre; `protected abstract` solo para el contrato base→hijos).
 6. **Las acciones reciben siempre el POJO** (o `QuerySpec` en `query()`), nunca datos sueltos. Los pojos se instancian de forma indirecta: `controller.pojo(content?)` o `registry.pojo(plural, content?)`.
 7. **`pre*` retorna truthy = mensaje de error** y falsy = OK. Las reglas generales van en `preConfirm`.
 8. **El SQL lo arma el controller** con las primitivas del `Engine`. El SQL escrito a mano se admite solo en columnas calculadas (`computed`), nunca en relaciones.
@@ -197,6 +197,6 @@ DER/
 13. **La seguridad es por plugins JSON** (`createServer(identityServer, …)`, `createServer(permisosServer, …)`) o por puertas propias del consumidor en el registro. Sin `extract` se omite; se declara por endpoint (`security` en la entidad o el controller; `"protected"` / `true` en paths irregulares). Un plugin declara `irregularPaths` (sin entidad) y `paths` dentro de cada entidad (con prefijo singular/plural y pks opcionales), y cada entidad dice si es `exposed` y `administrable`. `/cfg` es una sola acción `CFG:/plural`. Los secretos van siempre por `env:`. Las rutas de un plugin se escriben con **comodines** que el motor expande dentro del plugin (hermético): `@name`/`@singular`/`@plural` (su espacio de nombres), `@<entidad>#<attr>` (un atributo de una entidad: `#singular`, `#plural`, `#name`), `$<clave>` (el `path` de un irregular) y `%<clave>` (un alias; un `path` puede declarar su propio `alias` detrás de sí). Una entidad se cita siempre con selector. Ver [[030-Entidades-y-rutas#los-comodines-de-las-rutas|Los comodines de las rutas]].
 14. **Documentación modular:** cada hoja `.md` vive en su carpeta numerada, lleva frontmatter con `Titulo` y se lista en `docs/index.html` (la lista la escribe `deno task docs:plugins`). Un párrafo es una sola línea.
 15. **Tests:** `tests/<tema>/<nombre>.test.ts`, en carpetas de dos o más archivos; helpers sin sufijo (`tests/_util.ts`). Un test rojo se arregla, nunca se salta.
-16. **Nomenclatura:** schema JSON `UsuarioSchema`, POJO `Usuario`, entidad REST `UsuarioEntity`, instancia de controller en plural `usuarios`; tablas con el prefijo de su dominio (`id_roles`, `com_mensajes`, `pag_intentos`, `ops_tks`, `dat_archivos`, `sis_apps`) y la carpeta del plugin con el mismo (`id-permisos`, `com-mensajes`…), nombres de entidad `dominio.entidad` (`permisos.rol`). Un plugin no reusa clases de otro: referencia su entidad por nombre y sigue funcionando sin ella.
+16. **Nomenclatura:** schema JSON `UsuarioSchema`, POJO `Usuario`, entidad REST `UsuarioEntity`, instancia de controller en plural `usuarios`; tablas con el prefijo de su dominio (`id_roles`, `com_mensajes`, `pag_intentos`, `ops_tks`, `dat_archivos`, `sis_apps`) y la carpeta del plugin con el mismo (`id-permissions`, `com-messages`…), nombres de entidad `dominio.entidad` (`permisos.rol`). Un plugin no reusa clases de otro: referencia su entidad por nombre y sigue funcionando sin ella.
 17. **Antes de cerrar:** `deno task check:all` (el `deno check` de TODOS los puntos de entrada: `index.ts src tests tools labs/examples` y los subproyectos de `labs/` con su propia config), `deno lint` y `deno task test` en verde (solo Deno: no hay package.json ni node_modules). `deno task test:all` es el gate y ya encadena el `check:all`.
-18. **Auditoría por script:** `deno task auditar` lanza los detectores de `tools/auditar-der/`: exports muertos, HTML quemado, `nullable:` (debe ser `nonNullable: true`), prefijos `der_`, singular/plural con `_` o `-`, singular/plural repetidos entre plugins, plugins sin MCP, constantes fuera de `schemas.ts` y estructura de la carpeta del plugin (informan). El detector `undefined-opcional` (props opcionales con `| undefined`) es **BLOQUEANTE**: lo vigila `tests/arch/undefined-opcional.test.ts` y se arregla con `deno task codemod:undefined -- --aplicar`. La línea base está en [[auditoria-linea-base|Auditoría DER · línea base]] y el cierre del refactor (línea base → cierre, qué se afinó y qué tienen que cambiar los consumidores) en [[auditoria-cierre|Auditoría DER · cierre del refactor]].
+18. **Auditoría por script:** `deno task audit` lanza los detectores de `tools/audit-der/`: exports muertos, HTML quemado, `nullable:` (debe ser `nonNullable: true`), prefijos `der_`, singular/plural con `_` o `-`, singular/plural repetidos entre plugins, plugins sin MCP, constantes fuera de `schemas.ts` y estructura de la carpeta del plugin (informan). El detector `undefined-opcional` (props opcionales con `| undefined`) es **BLOQUEANTE**: lo vigila `tests/arch/optional-undefined.test.ts` y se arregla con `deno task codemod:undefined -- --aplicar`. La línea base está en [[auditoria-linea-base|Auditoría DER · línea base]] y el cierre del refactor (línea base → cierre, qué se afinó y qué tienen que cambiar los consumidores) en [[auditoria-cierre|Auditoría DER · cierre del refactor]].

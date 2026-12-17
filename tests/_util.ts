@@ -5,11 +5,11 @@ import type { D1Like, D1StatementLike } from "@Jeff-Aporta/DER/src/02-controller
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { Database, Router, ServerController, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import type { IdentityConfig, LoginResult } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
-import type { PermisosConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
-import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
-import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
-import { ACCIONES_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/tests/_semilla.ts";
+import type { IdentityConfig, LoginResult } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
+import type { PermisosConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
+import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
+import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
+import { ACCIONES_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/tests/_seed.ts";
 
 /** Elemento `i` de un arreglo, o falla el test si no existe (tipado sin `undefined`). */
 export function at<T>(list: readonly T[], i: number): T {
@@ -34,7 +34,7 @@ export async function apiConPlugins(db: Database, controllers: ServerController<
   registry.secure(null);
   const plugins: ServerPlugin[] = [];
   const auth = cfg.identity ? createServer(identityServer, { db, cfg: cfg.identity, env: cfg.env }) : null;
-  // el catalogo y los roles los declara el consumidor: las pruebas siembran su fixture (tests/_semilla.ts)
+  // el catalogo y los roles los declara el consumidor: las pruebas siembran su fixture (tests/_seed.ts)
   const permisos = cfg.permisos ? createServer(permisosServer, { db, cfg: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA, ...cfg.permisos }, env: cfg.env }) : null;
   if (auth) plugins.push(auth);
   if (permisos) plugins.push(permisos);

@@ -6,7 +6,7 @@ aliases: [permisos]
 
 # Skill: permisos (RBAC: roles, acciones y matriz en la base)
 
-[[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/id-permisos.md`
+[[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/id-permissions.md`
 
 ## Que es
 
@@ -133,6 +133,6 @@ tablas `rbac_*` se renombran (idempotente) a `id_*`.
 ## Estructura y MCP
 
 `index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo de
-funciones: `index.ts` es la entrada y trae la lógica pura —las reglas del RBAC—; `consultas.ts` y `operaciones.ts` son lo
+funciones: `index.ts` es la entrada y trae la lógica pura —las reglas del RBAC—; `queries.ts` y `operations.ts` son lo
 que lee y escribe la base; nunca hay un fichero suelto junto a la carpeta) · `server.ts` (sólo cableado). El plugin **expone MCP**: sus entidades y sus procedimientos salen como
-herramientas (la seguridad es la de su ruta). El consumidor lo apaga con `cfg.plugins: { "id-permisos": false }`.
+herramientas (la seguridad es la de su ruta). El consumidor lo apaga con `cfg.plugins: { "id-permissions": false }`.

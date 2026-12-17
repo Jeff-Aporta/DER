@@ -20,7 +20,7 @@ disparadores:
 ## Rutas por equipo
 
 > `<BAUL>` es la carpeta del baul de trabajo: en el PC, la carpeta `VPS` del disco `D:`; en el VPS, `/root/work`.
-> Un proyecto nunca escribe la ruta absoluta de la maquina: se escribe `<BAUL>` (lo vigila `tests/arch/hermeticidad.test.mjs`).
+> Un proyecto nunca escribe la ruta absoluta de la maquina: se escribe `<BAUL>` (lo vigila `tests/arch/hermeticity.test.mjs`).
 
 | Cosa | PC | VPS |
 |---|---|---|
@@ -47,7 +47,7 @@ disparadores:
    `--iswc-code-min-height: 0` y `block-size: auto` en los contenedores estirados (se inyecta en el shadow
    del lector del kit).
 7. **Ningún dato del repo sale de su carpeta**: ni rutas absolutas, ni `file:`/`link:`, ni symlinks
-   (lo vigila `tests/arch/hermeticidad.test.mjs`).
+   (lo vigila `tests/arch/hermeticity.test.mjs`).
 8. **Las pruebas son al QUÉ**: si cambia la estructura, se BORRA la prueba obsoleta y se siembra la mínima
    nueva (no se adapta una por una).
 
@@ -116,8 +116,8 @@ shadow (no se puede con CSS de fuera).
 
 ```bash
 cd <repo>
-deno task er:diagramas          # fuentes JSON + SVG + PNG (kit por CDN o checkout local)
-deno task er:diagramas --sin-render   # solo las fuentes (para revisarlas)
+deno task er:diagrams          # fuentes JSON + SVG + PNG (kit por CDN o checkout local)
+deno task er:diagrams --sin-render   # solo las fuentes (para revisarlas)
 ```
 
 **Verificación**: hay un SVG **y** un PNG por módulo con datos y el general; cada hoja lo incrusta con

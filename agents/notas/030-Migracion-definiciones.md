@@ -18,7 +18,7 @@ importan **por su nombre**. Esto **no cambia el comportamiento** (mismas columna
 |---|---|---|
 | Listado | `listColumns: ["iproducto", "nombre"]` (en la entidad) | `listar` en cada columna: `iproducto: { type: "int", pk, autoincrement, listar }` |
 | Orden de la lista | el del array `listColumns` | el **orden de declaración** de las columnas marcadas; `orden` (posición en la lista, desde 1) mueve una columna de sitio |
-| Bandera de pk | `pk: true` | `pk` (constante `true` de `src/00-common/banderas.ts`) |
+| Bandera de pk | `pk: true` | `pk` (constante `true` de `src/00-common/flags.ts`) |
 | Bandera de única | `unique: true` | `unique` |
 | Identidad | `autoincrement: true` | `autoincrement` |
 | Calculada | `virtual: true` | `virtual` |
@@ -36,7 +36,7 @@ importan **por su nombre**. Esto **no cambia el comportamiento** (mismas columna
 2. **Si el orden viejo no era el de declaración**, fija la posición con `orden` (la posición en la lista, contada
    desde 1): las columnas con `orden` ocupan ese lugar y las demás llenan los huecos que quedan, en su orden de
    declaración.
-3. **Sustituye los `true` a mano** por las constantes: `import { listar, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";`
+3. **Sustituye los `true` a mano** por las constantes: `import { listar, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";`
 4. **Quita los `nullable: true`** (son el defecto) y deja los `nullable: false` como están.
 5. **Ojo con las entidades que listaban todo**: si ninguna columna marca `listar`, se listan todas las persistidas
    (igual que antes). En cuanto marcas una, sólo se listan las marcadas.
@@ -138,11 +138,11 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 `id`/`fhcre`) se quedan como estaban: `canal`, `canal-vps`, `embeddings`, `errores`, `archivos`, `identity`, `mensajes`,
 `reacciones`, `calificaciones`, `tks`, `voz`, `permissions`, `contratos`, `websocket`, `common`.
 
-> **Ojo**: esos nombres son los de **antes** del refactor de prefijos. Hoy las carpetas se llaman `com-atencion`,
-> `sis-apps`, `pag-pagos`, `ops-penalizaciones`, `id-permisos`, `com-notificaciones`,
-> `dat-embeddings`, `dat-archivos`, `id-identity`, `com-mensajes`, `com-reacciones`, `com-calificaciones`, `ops-tks`,
-> `sis-voz`, `sis-errores`, y el contrato y el websocket viven en el CORE
-> (`src/02-controllers/contratos/` y `src/03-plugins/01-sistema/sis-websocket/`).
+> **Ojo**: esos nombres son los de **antes** del refactor de prefijos. Hoy las carpetas se llaman `com-attention`,
+> `sis-apps`, `pag-payments`, `ops-penalizaciones`, `id-permissions`, `com-notifications`,
+> `dat-embeddings`, `dat-files`, `id-identity`, `com-messages`, `com-reactions`, `com-ratings`, `ops-tks`,
+> `sis-voice`, `sis-errors`, y el contrato y el websocket viven en el CORE
+> (`src/02-controllers/contracts/` y `src/03-plugins/01-system/sis-websocket/`).
 > **El canal ya no está en DER**: `com-canal` y `com-canal-vps` se mudaron al repo público `Jeff-Aporta/deno-utils`
 > (`plugins/canal/` y `plugins/canal-vps/`); sus tablas quedaron `canal_ref_*` (la de referencia) y `canal_*` (la canónica).
 
@@ -152,7 +152,7 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
   viejo); al subir el pin hay que migrar a `listar`.
 - El core expone la lista calculada como `entity.listFields` (antes `entity.listColumns`): el nombre viejo no queda
   en el código (tampoco en `src/`), sólo en la documentación de esta migración.
-- Pruebas: `tests/objects/listado.test.ts` (orden del listado, bandera, `orden` y un guardián que recorre `src/` y
+- Pruebas: `tests/objects/listing.test.ts` (orden del listado, bandera, `orden` y un guardián que recorre `src/` y
   `labs/examples/` y comprueba que no queda ni `listColumns` ni un `true` a mano en las banderas).
 - **El listado no cambia** en ninguna entidad: se comprobó una por una que la lista calculada (banderas `listar` en
   orden de declaración, con `orden` donde el orden viejo no era el de declaración) es EXACTAMENTE el `listColumns`
@@ -164,8 +164,8 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
   consumidor lo usaba. El resto de los `paths` de los plugins (`publicar`, `calificar`, `reaccionar`, `reportar`,
   `asignar`, `catalogo`…) NO son CRUD: son procedimientos de dominio, y se quedan.
 - Consumidores con `listColumns` en sus propias entidades (migran al subir el pin): `api-crm` (varios `src/*.ts` y el
-  helper `tabla()` de `apps-datos.ts`), `api-avatar` (`src/domain/entidades.ts`), `estudio-videos/canal`
-  (`src/dominio/entidades.ts`) y el lab `labs/megaretail` (`api/src/domain/domain.ts`).
+  helper `tabla()` de `apps-datos.ts`), `api-avatar` (`src/domain/entities.ts`), `estudio-videos/canal`
+  (`src/dominio/entities.ts`) y el lab `labs/megaretail` (`api/src/domain/domain.ts`).
 - Consumidores SIN `listColumns` en su código (no hay nada que migrar): `whatsapp-bot`, `api-cocontable` y `api-peon`
   (sólo lo menciona en un ejemplo de su `PROMPT-CLAUDE.md`).
 - El import map de `deno.json` resuelve el alias dentro del repo: `"@Jeff-Aporta/DER/"` → `"./"` (subrutas),
@@ -186,7 +186,7 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 >   notificaciones, catálogo); el core expone la lista calculada como `entity.listFields`; el listado se comprobó
 >   entidad por entidad y es **exactamente** el `listColumns` anterior (lo único que crece es `pagos.intentos`, con
 >   las columnas del cambio de pagos, y no se ve por API: la entidad es `exposed: false`); (2) banderas importadas
->   por nombre desde `src/00-common/banderas.ts`
+>   por nombre desde `src/00-common/flags.ts`
 >   (`pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`)
 >   usadas con la propiedad abreviada — no queda un `true` a mano ni un `nullable: true` en `src/`, `labs/examples/` ni en
 >   las pruebas; (3) tipos con herencia: `FilaId`, `FilaCreada`, `FilaFechas`, `FilaEmpresa`, `FilaAutor`, `FilaOrigen` y
@@ -195,7 +195,7 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 >   `identity_*`, `whatsapp_*`, `canal_ref_*`, `notificaciones_*`, `tks_tks`, `mensajes_*`, …) y
 >   `nullable: false` fuera de las pks (la pk es obligatoria de serie);
 >   (5) skills (`objetos.md`, `plugins.md`, `estilo.md`), docs y ejemplos al día, con el antes/después en
->   `docs/010-General/030-Migracion-definiciones.md`; (6) pruebas nuevas en `tests/objects/listado.test.ts`
+>   `docs/010-General/030-Migracion-definiciones.md`; (6) pruebas nuevas en `tests/objects/listing.test.ts`
 >   (orden del listado, bandera, `orden` y guardián de que no quede `listColumns` ni un `true` a mano);
 >   (7) **A4**: el CRUD no se reescribe en los plugins — fuera `POST tks/crear` (repetía el `post` del core): ahora
 >   se crea con `POST tk`. Los `paths` que quedan son procedimientos de dominio, no CRUD.
@@ -219,13 +219,13 @@ que al ordenar la base cada dominio caiga junto.
 
 | Prefijo | Dominio | Plugins |
 |---|---|---|
-| `id-` | identidad y acceso | `id-identity`, `id-permisos` |
-| `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
-| `pag-` | pagos | `pag-pagos` |
+| `id-` | identidad y acceso | `id-identity`, `id-permissions` |
+| `com-` | comunicación | `com-messages`, `com-reactions`, `com-ratings`, `com-notifications`, `com-attention` |
+| `pag-` | pagos | `pag-payments` |
 | `ops-` | operación y soporte | `ops-tks`, `ops-penalizaciones` |
-| `sis-` | sistema | `sis-apps`, `sis-mcp`, `sis-errores`, `sis-vistas`, `sis-voz` |
-| `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl` |
-| `sis-` | sistema | `sis-apps`, `sis-voz`, `sis-websocket` |
+| `sis-` | sistema | `sis-apps`, `sis-mcp`, `sis-errors`, `sis-views`, `sis-voice` |
+| `dat-` | datos | `dat-files`, `dat-embeddings`, `dat-cdn`, `dat-cuturl` |
+| `sis-` | sistema | `sis-apps`, `sis-voice`, `sis-websocket` |
 
 Y las tablas llevan el MISMO prefijo con `_`: `id_usuarios`, `id_roles`, `id_matriz`, `id_asignaciones`,
 `com_mensajes`, `com_adjuntos`, `pag_intentos`, `ops_tks`, `ops_errores`, `dat_archivos`, `dat_urls`, `sis_apps`.
@@ -237,12 +237,12 @@ Y las tablas llevan el MISMO prefijo con `_`: `id_usuarios`, `id_roles`, `id_mat
 2. Después, cada controller **migra los datos** de los plugins que se consolidaron (el esquema nuevo es distinto) y
    borra la tabla vieja.
 
-El mapa de renombres vive en `src/02-controllers/server/migraciones.ts` (y en `tools/renombres.json`). Para una base que
+El mapa de renombres vive en `src/02-controllers/server/migrations.ts` (y en `tools/renombres.json`). Para una base que
 no se siembra (un script suelto, una copia de seguridad), la herramienta global lo aplica:
 
 ```bash
-deno task tablas:renombrar -- --sqlite=datos/api.sqlite
-deno task tablas:renombrar -- --pg=postgres://user:pass@host:5432/mi_base --simular
+deno task tables:rename -- --sqlite=datos/api.sqlite
+deno task tables:rename -- --pg=postgres://user:pass@host:5432/mi_base --simular
 ```
 
 **Los plugins que se consolidaron** (el esquema cambió, así que los datos se COPIAN, no se renombran):

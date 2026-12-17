@@ -3,7 +3,7 @@ import { assert, assertEquals, assertMatch } from "@std/assert";
 import * as formModel from "../src/js/core/form-model.ts";
 import { aplicarUi, camposVisibles, cuerpoDe, isoALocal, localAIso, modeloDeSchema, plantilla } from "../src/js/core/form-model.ts";
 import { fijarNucleo } from "../src/js/core/der.ts";
-import { nucleoDelContrato, schemaDe } from "./fixtures/contrato.schemas.ts";
+import { nucleoDelContrato, schemaDe } from "./fixtures/contract.schemas.ts";
 
 // el `Obj.insert` del núcleo lo aporta el módulo que sirve el API (aquí, el del contrato)
 fijarNucleo(await nucleoDelContrato());

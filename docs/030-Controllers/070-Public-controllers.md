@@ -146,12 +146,12 @@ Para que una acción del consumidor viaje, tiene que ser autocontenida (o usar s
 
 ## El núcleo (`core.js`)
 
-- Se **construye** con `deno task public-controllers:core` (`tools/public-controllers-construir.ts`): un bundle ESM de
-  navegador, minificado, de `tools/public-controllers-nucleo.ts` (el barrel de cliente + `z` + los JSON de cliente de los
+- Se **construye** con `deno task public-controllers:core` (`tools/public-controllers-build.ts`): un bundle ESM de
+  navegador, minificado, de `tools/public-controllers-core.ts` (el barrel de cliente + `z` + los JSON de cliente de los
   plugins de DER). **Se versiona en git** junto al plugin: es el artefacto que el servidor sirve.
 - Su primera línea declara de qué DER y de qué zod salió y qué plugins trae; el servidor la lee para el manifiesto.
   `der` es el SHA de HEAD en el momento de construirlo (con `-sucio` si el árbol tenía cambios).
-- `tests/public-controllers/modulos.test.ts` detecta un núcleo viejo (si el barrel o los plugins cambian, hay que
+- `tests/public-controllers/modules.test.ts` detecta un núcleo viejo (si el barrel o los plugins cambian, hay que
   reconstruirlo).
 
 ## Caché y versión
@@ -191,4 +191,4 @@ Lo que cambia en un front que hoy vendoriza `DER + plugins + dominio`:
 - **Build (defecto)**: `deno task controllers:build --app ./src/app.ts --salida ./public-controllers.gen.json` (`tools/controllers-build.ts`); el módulo de la app exporta `routerParaControllers()` o `router`. El artefacto va con la API (Workers/Azure: `services.artefacto: () => texto`; Deno: `cfg.artefacto: "ruta"`).
 - **Runtime** (`cfg.runtime`): `"si-falta"` (defecto) sirve el artefacto si está íntegro y su huella coincide con lo montado; si falta o no coincide, regenera, cachea por versión (memoria + `services.guardar(texto, version)` o reescribe `cfg.artefacto`). `"siempre"` genera sin mirar el artefacto; `"nunca"` exige el artefacto (500 si falta o está viejo). La cabecera `x-der-origen` dice `artefacto` o `generado`.
 - **Tipos**: cada módulo se sirve con `x-typescript-types: ./<modulo>.d.ts` (filas por entidad, `controllers`, acciones emitidas, `crear(config)`): `deno check` del front tipa contra la API sin vendor.
-- **Detector**: `tools/detectar-vendor-controllers.ts --front <dir> [--contrato <manifiesto>]` falla (código 1) con `vendor/der/**`, cliente de DER vendorizado, import directo de `@Jeff-Aporta/DER` en el front o `*.schemas.ts` que redeclaran entidades del contrato.
+- **Detector**: `tools/detect-vendor-controllers.ts --front <dir> [--contrato <manifiesto>]` falla (código 1) con `vendor/der/**`, cliente de DER vendorizado, import directo de `@Jeff-Aporta/DER` en el front o `*.schemas.ts` que redeclaran entidades del contrato.

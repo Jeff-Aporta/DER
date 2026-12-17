@@ -64,7 +64,7 @@ cuelgan de la entidad `apps` se citan con su alias (`@apps#plural`) y las que si
 `$<clave>`.
 
 ```ts
-// src/03-plugins/01-sistema/sis-apps/index.ts
+// src/03-plugins/01-system/sis-apps/index.ts
 publica:         { method: "GET",  path: "@apps#plural/{iapp}/publica" },  // = apps/{iapp}/publica
 listarApps:      { method: "GET",  path: "@apps#plural" },                 // = apps
 crearApp:        { method: "POST", path: "$listarApps" },                  // = apps (la misma URL)
@@ -84,7 +84,7 @@ cambiarAppCuerpo:{ method: "PUT",  path: "$listarApps" },                  // = 
 ## El ambito (`ambitoApp`)
 
 ```ts
-import { ambitoApp } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
+import { ambitoApp } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-apps/index.ts";
 
 const iapp = ambitoApp(ctx);        // cabecera X-App o claim iapp de la sesion; 400 si no hay ninguno
 const iappOpcional = ambitoDe(ctx); // null si la peticion no trae ninguno

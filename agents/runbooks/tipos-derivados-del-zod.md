@@ -40,6 +40,6 @@ Referencia: `agents/skills/estilo.md` (las reglas de forma) y `agents/skills/mcp
 
 ## 4. Cerrar
 
-1. `deno task auditar` (los detectores BLOQUEANTES `undefined-opcional` y `exports-muertos` a 0).
+1. `deno task audit` (los detectores BLOQUEANTES `undefined-opcional` y `exports-muertos` a 0).
 2. `turno-pesado deno task test:all` en verde.
 3. Documenta el cambio en la skill del tema, la spec y este runbook.

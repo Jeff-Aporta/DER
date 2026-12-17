@@ -15,7 +15,7 @@ aliases: [bitacora-h]
 
 > - 30-nov (agente `der-rag`, sección **H**): el plugin **`rag`** (índice compartido de recuperación), los **prefijos de
 >   tipo** y los **enlaces de un solo uso** del plugin `url`. **Sin commit.**
->   1. **Plugin `rag`** (`src/03-plugins/04-datos/dat-rag/`): el índice donde una app deja los textos que un asistente recupera
+>   1. **Plugin `rag`** (`src/03-plugins/04-data/dat-rag/`): el índice donde una app deja los textos que un asistente recupera
 >      para contestar (preferencias, interacciones, fichas). Un documento es un **texto con un tipo con prefijo**
 >      (`familia.clase`: `usr.preferencia`, `usr.interaccion`, `cat.producto`…) y un **alcance** (`iusuario`, `iempresa`,
 >      `iapp`; lo que no tiene alcance es compartido). Tabla `dat_rag_documentos`.
@@ -36,8 +36,8 @@ aliases: [bitacora-h]
 >      `ttlMinutos` (1..10080) para que el enlace caduca (el alta dice cuándo) y el estado nuevo `usado`.
 >   4. **Specs y pruebas (orientadas al QUÉ)**: `agents/specs/foundation/50-plugins.md` (los requisitos `[W-PLG-124]`…`[W-PLG-129]`
 >      del acortador y los `[W-PLG-130]`…`[W-PLG-136]` del `rag`, y la sección 6 de pruebas);
->      `tests/plugins/04-datos/rag.test.ts` (idempotencia, prefijo de familia, el texto que vuelve, el aislamiento por alcance, la
->      búsqueda por significado y el olvido) y `tests/plugins/04-datos/cdn-url.test.ts` (prefijo de tipo, un solo uso, TTL).
+>      `tests/plugins/04-data/rag.test.ts` (idempotencia, prefijo de familia, el texto que vuelve, el aislamiento por alcance, la
+>      búsqueda por significado y el olvido) y `tests/plugins/04-data/cdn-url.test.ts` (prefijo de tipo, un solo uso, TTL).
 >   5. **Documentación y skills**: `docs/050-Plugins/250-RAG.md` (nueva), `docs/050-Plugins/240-URL.md`, `agents/skills/rag.md`
 >      (nueva), `agents/skills/url.md`, `agents/skills/README.md`, `docs/README.md`, `docs/050-Plugins/inventario.md`,
 >      `docs/050-Plugins/pines.md` y las hojas generadas de cada plugin (`deno task docs:plugins`).

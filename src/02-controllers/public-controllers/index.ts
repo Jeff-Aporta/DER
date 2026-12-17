@@ -22,7 +22,7 @@ import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/sch
 import type { PublicControllers } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
-export * from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/cliente.ts";
+export * from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/client.ts";
 
 /** JSON transversal de public-controllers: el manifiesto y los archivos que sirve (todo público: el front los carga antes de tener sesión). */
 export const publicControllersPlugin: PluginDef = {

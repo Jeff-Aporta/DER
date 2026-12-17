@@ -115,7 +115,7 @@ significado):
 | `%<clave>` | un ALIAS del plugin (la tabla `alias` o el `alias:` de una ruta) | `%tk/transicion` | `tk/{id}/transicion` |
 
 ```jsonc
-// src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts
+// src/03-plugins/05-operations-and-payments/ops-tks/index.ts
 alias: { tk: "@tks#singular/{id}" },                        // %tk -> tk/{id}
 entities: {
   tks:    { name: "@name.tk", singular: "tk", plural: "@plural", ... },
@@ -149,7 +149,7 @@ irregularPaths: {
 - La tabla vieja del `tks` (`tks_tks`) se **renombra** a `ops_tks` (`ALTER TABLE … RENAME`, idempotente) si la nueva no
   existe todavía.
 - El resto de tablas viejas (`identity_*`, `rbac_*`, `errores`, `mensajes_mensajes`…) se renombran solas al sembrar
-  (ver la skill `servidor` y `deno task tablas:renombrar`).
+  (ver la skill `servidor` y `deno task tables:rename`).
 - El plugin `ops-reportes` (las observaciones sobre cualquier entidad) **ya no existe**: el seed copia sus filas
   (`ops_reportes`, o `reportes_reportes` en las bases más antiguas) a tiquetes y borra la tabla vieja; lo del sistema
   vive en el plugin `errores` y lo humano, aquí. Ver `docs/050-Plugins/ops-tks.md`.

@@ -4,7 +4,7 @@
  * cliente JSON (`createClient(identity)`): sesión singleton del registro, token y operaciones.
  */
 import { assert, assertEquals } from "@std/assert";
-import { security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
