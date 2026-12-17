@@ -1,5 +1,5 @@
 /**
- * Formato del informe de auditoría: pantalla, JSON y Markdown (`docs/auditoria-linea-base.md`).
+ * Formato del informe de auditoría: pantalla, JSON y Markdown (`agents/notas/auditoria-linea-base.md`).
  *
  * @module
  */

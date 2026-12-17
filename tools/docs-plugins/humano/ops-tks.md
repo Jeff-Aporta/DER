@@ -1,12 +1,6 @@
----
-title: Tiquetes: EL tiquete transversal (tablero + negocio)
-Estado: vigente
-Autor: 
-tags: [plugins, tks, tickets, kanban, catalogo]
-aliases: [Tks, tks]
----
+## Qué resuelve
 
-# Tiquetes (tks)
+El tiquete: un trabajo que alguien resuelve, sea una tarea del tablero o una solicitud de un cliente, con sus estados, sus responsables y su historial.
 
 **EL** tiquete de DER: un solo concepto para el trabajo que resuelve una persona y para el trabajo que pide un
 negocio. Fusionó los antiguos plugins `tks` (el tablero kanban) y `tiquetes` (pedidos, entregas, reservas y
@@ -19,9 +13,24 @@ solicitudes con catálogo por empresa).
 - La **máquina de estados**: los **flujos** que declara la app (los pasos, en orden: inicio → n intermedios → fin), el
   paso en el que está cada tiquete, el **SLA** de cada paso y a quién se asigna al entrar en él.
 
-## Entidades
+## Cuándo usarlo
 
-### `tks` (tabla `ops_tks`)
+- Necesitas tiquetes: tareas de un tablero o solicitudes de un cliente, con estados, responsables e historial.
+- Quieres declarar flujos y tiempos de respuesta (SLA) por empresa sin tocar código.
+
+## Configuración
+
+## Permisos y seguridad
+
+## Rutas
+
+## Ejemplos
+
+## Detalle y reglas
+
+### Entidades
+
+#### `tks` (tabla `ops_tks`)
 
 | Columna | Tipo | Qué es |
 |---|---|---|
@@ -47,24 +56,24 @@ solicitudes con catálogo por empresa).
 | `ichat` / `iexterno` | string | la conversación del bot y el id externo (idempotencia) |
 | `qtotalmensajes` / `qcalificacion` | virtual | las métricas (se encienden si están los plugins de mensajes y de calificaciones) |
 
-### `flujos` (tabla `ops_tks_flujos`)
+#### `flujos` (tabla `ops_tks_flujos`)
 
 `iempresa` + `flujo` (pk), `nombre`, `descripcion`, `pasos` (json), `bactivo`, `fhcre`, `fhact`. Cada paso es
 `{ clave, etiqueta, slaMin?, asignacion?, siguientes?, final? }`: el primero es el inicio y el último el fin.
 
-### `tipos` (tabla `ops_tks_tipos`)
+#### `tipos` (tabla `ops_tks_tipos`)
 
 `iempresa` + `tipo` (pk), `nombre`, `descripcion`, `estados` (json), `cierran` (json), `campos` (json), `bactivo`,
 `fhcre`, `fhact`. El **catálogo declarativo**: qué tipos existen, qué estados usan, cuáles cierran y qué campos
 propios lleva `datos`.
 
-### `eventos` (tabla `ops_tks_eventos`)
+#### `eventos` (tabla `ops_tks_eventos`)
 
 `id` (pk), `iempresa`, `itk`, `clase` (`creado`, `asignado`, `adoptado`, `estado`, `comentario`, `actualizado`,
 `archivado`), `estadoAnterior`, `estado`, `iusuario`, `texto`, `datos`, `adjuntos`, `fhcre`. El historial completo
 (cada transición queda con su actor, su fecha, su nota y sus adjuntos).
 
-## Reglas
+### Reglas
 
 - **El CRUD lo da el core**: `POST tk`, `GET tk/{id}`, `PUT tk/{id}`, `DELETE tk/{id}` (baja LÓGICA: archiva),
   `GET tks` y `GET tks?q=`. El plugin sólo añade los procedimientos.
@@ -92,7 +101,7 @@ propios lleva `datos`.
 - **La baja es lógica**: `DELETE` archiva (`bactivo` false) y la fila nunca se borra.
 - **`iexterno` hace el alta idempotente** (el bot puede repetirla).
 
-## Rutas
+### Rutas
 
 | Ruta | Seguridad | Qué hace |
 |---|---|---|
@@ -113,11 +122,11 @@ propios lleva `datos`.
 | `GET tks/s/chat?ichat=` | sesión | los tiquetes de una conversación (el bot) |
 | `POST tks/s/clasificar` | sesión | decide TIQUETE vs ERROR del sistema y crea lo que corresponda (determinista) |
 
-## Montar
+### Montar
 
 ```ts
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/server.ts";
+import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
 
 const tks = createServer(tksServer, { db, cfg: { estadosCierran: ["FINALIZADO"] } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [tks] });
@@ -135,7 +144,7 @@ const tk = await tks.controllers.tks.post({ titulo: "Arreglar el login", conteni
 await tks.mis();
 ```
 
-## Migración (del `tks` viejo y del plugin `tiquetes`)
+### Migración (del `tks` viejo y del plugin `tiquetes`)
 
 - `tiquetes_tiquetes` → `ops_tks` (traduciendo `estado` a MAYÚSCULAS, `tipo` a MAYÚSCULAS e `iusuarioCreador` →
   `iusuario`), `tiquetes_tipos` → `ops_tks_tipos` y `tiquetes_eventos` → `ops_tks_eventos`. Las tablas viejas se borran.
@@ -146,7 +155,7 @@ await tks.mis();
   vive en el plugin `errores` y lo humano (PQRS, solicitudes) aquí: ver [[150-Reportes]].
 - Todo eso lo hace el **seed** (`await router.seed()`), sin tocar una línea de la app.
 
-## Pruebas
+### Pruebas
 
 `tests/plugins/ops-tks/tks.test.ts`: el alta con sus defaults, la numeración, la regla de cierre, la baja lógica, la visibilidad
 por asignación, el catálogo de tipos y la validación de `datos`, y el historial.
@@ -157,7 +166,7 @@ actor, nota y adjuntos.
 
 `tests/plugins/ops-tks/tks-migracion.test.ts`: los reportes del plugin eliminado se copian a tiquetes y su tabla se borra.
 
-## Frontera con la app
+### Frontera con la app
 
 El **catálogo por empresa** (los tipos, sus estados y sus campos) y los **flujos** (los pasos, su SLA y su asignación)
 son lo que hace que el plugin sirva para un hotel y para una pizzería sin cambiar una línea. Lo que es de tu app: el tipo de tiquete que necesitas, sus estados y sus

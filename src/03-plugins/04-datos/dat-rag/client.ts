@@ -32,6 +32,7 @@ export * from "./fns/rag.ts";
 /** JSON transversal del índice de recuperación: los documentos y sus rutas. */
 export const ragPlugin: PluginDef = {
   name: "rag",
+  description: "El índice compartido de recuperación: guarda documentos con su texto y los busca por texto y, si hay motor de embeddings, por significado, para que un asistente conteste con contexto. Es transversal: lo particular de cada app son sus tipos y su alcance.",
   singular: "rag",
   plural: "rag/s",
   // %documento -> rag/documento (el documento, en singular)
@@ -39,27 +40,30 @@ export const ragPlugin: PluginDef = {
   entities: {
     documentos: {
       name: "@name.documento",
+      description: "Un documento del índice: su texto (el contexto que se recupera), su tipo con prefijo de familia (`usr.preferencia`, `cat.producto`) y su alcance. Indexar es idempotente por tipo y clave.",
       singular: "@singular/documento",
       plural: "@plural/documentos",
       table: "dat_rag_documentos",
       ...BASE_OCULTA,
       schema: {
+        description: "Documentos indexados, uno por fila, con su texto, su tipo y su alcance por usuario, empresa y app.",
         columns: {
-          idrag: { type: "string", pk, b36, length: 40, listar },
-          tipo: { type: "string", length: 60, nonNullable, listar },
-          clave: { type: "string", length: 200, nonNullable, listar },
-          titulo: { type: "string", length: 200, listar },
-          texto: { type: "text", nonNullable },
-          iusuario: { type: "string", length: 120, listar },
-          iempresa: { type: "string", length: 40, listar },
-          iapp: { type: "string", length: 40, listar },
-          fhcre: { type: "datetime", listar },
+          idrag: { type: "string", pk, b36, length: 40, listar, description: "Id del documento: lo genera el motor como número en base 36; viaja por la URL y lo usa el motor de embeddings." },
+          tipo: { type: "string", length: 60, nonNullable, listar, description: "Tipo del documento con prefijo de familia (`familia.clase`); sirve para filtrar por tipo exacto o por familia." },
+          clave: { type: "string", length: 200, nonNullable, listar, description: "Clave del documento dentro de su tipo; junto con el tipo identifica el documento al reindexarlo." },
+          titulo: { type: "string", length: 200, listar, description: "Título opcional del documento; también se busca por texto." },
+          texto: { type: "text", nonNullable, description: "Texto del documento: el contexto que se devuelve al buscar." },
+          iusuario: { type: "string", length: 120, listar, description: "Usuario al que pertenece el documento, si el alcance es de usuario." },
+          iempresa: { type: "string", length: 40, listar, description: "Empresa a la que pertenece el documento, si el alcance es de empresa." },
+          iapp: { type: "string", length: 40, listar, description: "App a la que pertenece el documento, si el alcance es de app." },
+          fhcre: { type: "datetime", listar, description: "Fecha y hora en que se indexó el documento." },
         },
       },
     },
   },
   irregularPaths: {
     indexar: {
+      description: "`POST rag/documento`: indexa un documento o lo actualiza si ya hay uno con el mismo tipo y clave.",
       method: "POST",
       path: "%documento",
       security: "protected",
@@ -73,6 +77,7 @@ export const ragPlugin: PluginDef = {
       },
     },
     buscar: {
+      description: "`POST rag/s/buscar`: los documentos que responden a la pregunta, con su texto, por texto y por significado si hay motor de embeddings.",
       method: "POST",
       path: "@plural/buscar",
       security: "protected",
@@ -86,6 +91,7 @@ export const ragPlugin: PluginDef = {
       },
     },
     listar: {
+      description: "`GET rag/s/documentos`: los documentos del consumidor, filtrables por tipo y alcance.",
       method: "GET",
       path: "@documentos#plural",
       security: "protected",
@@ -98,6 +104,7 @@ export const ragPlugin: PluginDef = {
       },
     },
     olvidar: {
+      description: "`DELETE rag/documento/{id}`: olvida un documento para que ya no se recupere.",
       method: "DELETE",
       path: "%documento/{id}",
       security: "protected",

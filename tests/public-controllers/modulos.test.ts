@@ -183,7 +183,7 @@ Deno.test("public-controllers: el núcleo versionado (core.js) exporta lo que lo
   const esPlugin = (v: unknown): v is { name: string } =>
     typeof v === "object" && v !== null && "name" in v && typeof v.name === "string" &&
     Object.keys(v).every((k) =>
-      k === "name" || k === "singular" || k === "plural" || k === "alias" || k === "entities" || k === "irregularPaths" || k === "rootPaths" || k === "mcp"
+      k === "name" || k === "singular" || k === "plural" || k === "alias" || k === "entities" || k === "irregularPaths" || k === "rootPaths" || k === "mcp" || k === "description" || k === "groups"
     );
   const nombres = [...new Set(Object.values(cliente).filter(esPlugin).map((p) => p.name))].sort();
   assertEquals(

@@ -18,33 +18,41 @@
       {
        "name": "iusuario",
        "type": "varchar(120)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Identificador del usuario (el nombre de usuario con que inicia sesión); es la llave primaria y viaja como `sub` del JWT."
       },
       {
        "name": "nombre",
-       "type": "varchar(200)"
+       "type": "varchar(200)",
+       "description": "Nombre para mostrar de la persona."
       },
       {
        "name": "email",
-       "type": "varchar(200)"
+       "type": "varchar(200)",
+       "description": "Correo electrónico del usuario."
       },
       {
        "name": "bactivo",
-       "type": "bool"
+       "type": "bool",
+       "description": "Si la cuenta está activa; una cuenta inactiva no puede iniciar sesión ni usar tokens ya emitidos."
       },
       {
        "name": "jdata",
-       "type": "json"
+       "type": "json",
+       "description": "JSON libre con datos adicionales del usuario definidos por la app."
       },
       {
        "name": "creado",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora en que se creó la cuenta."
       },
       {
        "name": "hash",
-       "type": "varchar(300)"
+       "type": "varchar(300)",
+       "description": "Hash PBKDF2-SHA256 de la contraseña (formato `pbkdf2-sha256$iteraciones$sal$hash`); columna oculta que nunca se devuelve ni se consulta."
       }
-     ]
+     ],
+     "description": "Tabla `id_usuarios`: una fila por cuenta, con su hash de contraseña y su estado."
     },
     {
      "id": "identity.sesiones",
@@ -53,53 +61,66 @@
       {
        "name": "jti",
        "type": "varchar(64)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Identificador único de la sesión; es el `jti` del token y la llave primaria."
       },
       {
        "name": "iusuario",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "Usuario dueño de la sesión."
       },
       {
        "name": "emitido",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora en que se emitió el token de la sesión."
       },
       {
        "name": "expira",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora en que vence la sesión."
       },
       {
        "name": "brevocado",
-       "type": "bool"
+       "type": "bool",
+       "description": "Si la sesión fue revocada (logout, logout de todas, cambio de contraseña); una sesión revocada no valida su token."
       },
       {
        "name": "ip",
-       "type": "varchar(64)"
+       "type": "varchar(64)",
+       "description": "Dirección IP desde la que se abrió la sesión."
       },
       {
        "name": "user_agent",
-       "type": "varchar(400)"
+       "type": "varchar(400)",
+       "description": "Cabecera user-agent completa del navegador o cliente que inició sesión."
       },
       {
        "name": "dispositivo",
-       "type": "varchar(40)"
+       "type": "varchar(40)",
+       "description": "Tipo de dispositivo derivado del user-agent."
       },
       {
        "name": "so",
-       "type": "varchar(60)"
+       "type": "varchar(60)",
+       "description": "Sistema operativo derivado del user-agent."
       },
       {
        "name": "navegador",
-       "type": "varchar(60)"
+       "type": "varchar(60)",
+       "description": "Navegador derivado del user-agent."
       },
       {
        "name": "huella",
-       "type": "varchar(40)"
+       "type": "varchar(40)",
+       "description": "Huella del dispositivo: SHA-256 del user-agent, usada para detectar un equipo no visto antes."
       },
       {
        "name": "ultimo_acceso",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora del último uso del token de la sesión (se actualiza como máximo una vez por minuto)."
       }
-     ]
+     ],
+     "description": "Tabla `id_sesiones`: una fila por token emitido, con el dispositivo y la vigencia."
     },
     {
      "id": "identity.intentos",
@@ -108,45 +129,56 @@
       {
        "name": "iintento",
        "type": "int",
-       "key": "PK"
+       "key": "PK",
+       "description": "Identificador autoincremental del intento."
       },
       {
        "name": "iusuario",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "Usuario con el que se intentó iniciar sesión (puede no existir)."
       },
       {
        "name": "ip",
-       "type": "varchar(64)"
+       "type": "varchar(64)",
+       "description": "Dirección IP desde la que se hizo el intento."
       },
       {
        "name": "user_agent",
-       "type": "varchar(400)"
+       "type": "varchar(400)",
+       "description": "Cabecera user-agent completa del intento."
       },
       {
        "name": "dispositivo",
-       "type": "varchar(40)"
+       "type": "varchar(40)",
+       "description": "Tipo de dispositivo derivado del user-agent."
       },
       {
        "name": "so",
-       "type": "varchar(60)"
+       "type": "varchar(60)",
+       "description": "Sistema operativo derivado del user-agent."
       },
       {
        "name": "navegador",
-       "type": "varchar(60)"
+       "type": "varchar(60)",
+       "description": "Navegador derivado del user-agent."
       },
       {
        "name": "resultado",
-       "type": "varchar(20)"
+       "type": "varchar(20)",
+       "description": "Resultado del intento: `ok`, `fallo` o `bloqueado`."
       },
       {
        "name": "motivo",
-       "type": "varchar(60)"
+       "type": "varchar(60)",
+       "description": "Causa del resultado cuando no fue correcto: `credenciales`, `usuario_inexistente`, `usuario_inactivo`, `bloqueo`, `dispositivo_nuevo` o `viaje_imposible`."
       },
       {
        "name": "creado",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora del intento."
       }
-     ]
+     ],
+     "description": "Tabla `id_intentos`: una fila por intento de inicio de sesión."
     },
     {
      "id": "identity.eventos",
@@ -155,45 +187,56 @@
       {
        "name": "ievento",
        "type": "varchar(64)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Identificador único del evento."
       },
       {
        "name": "iusuario",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "Usuario al que se refiere el evento."
       },
       {
        "name": "accion",
-       "type": "varchar(80)"
+       "type": "varchar(80)",
+       "description": "Acción registrada: `login`, `logout_all`, `password`, `bloqueo`, `dispositivo_nuevo` o `viaje_imposible`."
       },
       {
        "name": "entidad",
-       "type": "varchar(80)"
+       "type": "varchar(80)",
+       "description": "Entidad sobre la que recayó la acción, cuando aplica."
       },
       {
        "name": "entidad_id",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "Identificador del registro de esa entidad, cuando aplica."
       },
       {
        "name": "ip",
-       "type": "varchar(64)"
+       "type": "varchar(64)",
+       "description": "Dirección IP desde la que se originó el evento."
       },
       {
        "name": "user_agent",
-       "type": "varchar(400)"
+       "type": "varchar(400)",
+       "description": "Cabecera user-agent completa del cliente que originó el evento."
       },
       {
        "name": "dispositivo",
-       "type": "varchar(40)"
+       "type": "varchar(40)",
+       "description": "Tipo de dispositivo derivado del user-agent."
       },
       {
        "name": "jdata",
-       "type": "json"
+       "type": "json",
+       "description": "JSON libre con el detalle adicional del evento."
       },
       {
        "name": "creado",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora del evento."
       }
-     ]
+     ],
+     "description": "Tabla `id_eventos`: una fila por evento de seguridad."
     },
     {
      "id": "permisos.rol",
@@ -202,49 +245,61 @@
       {
        "name": "irol",
        "type": "varchar(160)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Identificador del rol: la clave si es global (`root`) o `empresa:clave` si es de una empresa (`acme:supervisor`)."
       },
       {
        "name": "iempresa",
-       "type": "varchar(40)"
+       "type": "varchar(40)",
+       "description": "Empresa dueña del rol; nulo significa rol global, que aplica en cualquier empresa."
       },
       {
        "name": "grupo",
-       "type": "varchar(60)"
+       "type": "varchar(60)",
+       "description": "Grupo con que se agrupa el rol para mostrarlo."
       },
       {
        "name": "clave",
-       "type": "varchar(60)"
+       "type": "varchar(60)",
+       "description": "Clave corta del rol dentro de su ámbito (por ejemplo `admin`)."
       },
       {
        "name": "nombre",
-       "type": "varchar(120)"
+       "type": "varchar(120)",
+       "description": "Nombre legible del rol."
       },
       {
        "name": "descripcion",
-       "type": "text"
+       "type": "text",
+       "description": "Texto que explica para qué sirve el rol."
       },
       {
        "name": "etiqueta",
-       "type": "varchar(30)"
+       "type": "varchar(30)",
+       "description": "Rótulo corto del rol para el badge de la interfaz."
       },
       {
        "name": "nivel",
-       "type": "int"
+       "type": "int",
+       "description": "Número que ordena los roles y desempata el rol principal; nadie edita ni asigna un rol de nivel igual o superior al suyo. No concede permisos."
       },
       {
        "name": "sistema",
-       "type": "bool"
+       "type": "bool",
+       "description": "Si el rol es de fábrica: no se borra, pero su matriz sí se edita."
       },
       {
        "name": "bactivo",
-       "type": "bool"
+       "type": "bool",
+       "description": "Si el rol está activo; un rol dado de baja deja de contar."
       },
       {
        "name": "fhcre",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora en que se creó el rol."
       }
-     ]
+     ],
+     "description": "Tabla `id_roles`: un rol por fila, global o de una empresa."
     },
     {
      "id": "permisos.accion",
@@ -253,25 +308,31 @@
       {
        "name": "clave",
        "type": "varchar(120)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Clave de la acción, con forma `modulo.accion` (por ejemplo `tiquetes.ver`); es la llave primaria."
       },
       {
        "name": "grupo",
-       "type": "varchar(60)"
+       "type": "varchar(60)",
+       "description": "Grupo (módulo) al que pertenece la acción."
       },
       {
        "name": "descripcion",
-       "type": "varchar(300)"
+       "type": "varchar(300)",
+       "description": "Texto que explica qué permite la acción."
       },
       {
        "name": "orden",
-       "type": "int"
+       "type": "int",
+       "description": "Posición con que se ordena la acción dentro de su grupo."
       },
       {
        "name": "sistema",
-       "type": "bool"
+       "type": "bool",
+       "description": "Si la acción es de fábrica: no se borra."
       }
-     ]
+     ],
+     "description": "Tabla `id_acciones`: el catálogo de acciones comprobables."
     },
     {
      "id": "permisos.rolaccion",
@@ -280,18 +341,22 @@
       {
        "name": "irol",
        "type": "varchar(160)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Rol al que pertenece la celda."
       },
       {
        "name": "clave",
        "type": "varchar(120)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Acción del catálogo a la que se refiere la celda."
       },
       {
        "name": "permitido",
-       "type": "bool"
+       "type": "bool",
+       "description": "Si el rol tiene concedida la acción; la celda explícita gana sobre el comodín `*` del mismo rol."
       }
-     ]
+     ],
+     "description": "Tabla `id_matriz`: una fila por par rol y acción, con si está permitido."
     },
     {
      "id": "permisos.usuariorol",
@@ -300,39 +365,48 @@
       {
        "name": "iusuario",
        "type": "varchar(120)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Usuario al que se le asigna el rol."
       },
       {
        "name": "iempresa",
        "type": "varchar(40)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Empresa en la que vale la asignación (la global se escribe `*`)."
       },
       {
        "name": "irol",
        "type": "varchar(160)",
-       "key": "PK"
+       "key": "PK",
+       "description": "Rol asignado."
       },
       {
        "name": "fhcre",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora en que se creó la asignación."
       },
       {
        "name": "fhasigno",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fecha y hora en que se asignó el rol al usuario."
       },
       {
        "name": "finicial",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Inicio de la vigencia de la asignación."
       },
       {
        "name": "ffinal",
-       "type": "datetime"
+       "type": "datetime",
+       "description": "Fin de la vigencia de la asignación."
       },
       {
        "name": "bprincipal",
-       "type": "bool"
+       "type": "bool",
+       "description": "Si es el rol principal del usuario en esa empresa."
       }
-     ]
+     ],
+     "description": "Tabla `id_asignaciones`: una fila por usuario, empresa y rol asignado."
     }
    ],
    "relations": [

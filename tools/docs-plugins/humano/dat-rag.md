@@ -1,12 +1,6 @@
----
-title: RAG (índice compartido de recuperación)
-Estado: vigente
-Autor: 
-tags: [plugins, rag, embeddings, Recuperacion]
-aliases: [RAG, rag]
----
+## Qué resuelve
 
-# RAG (índice compartido de recuperación)
+El índice donde una app guarda los textos que su asistente debe recordar para contestar mejor.
 
 Plugin transversal (`src/03-plugins/04-datos/dat-rag/`): el índice donde una app **deja** los textos que un asistente va a
 **recuperar** para contestar (las preferencias de un cliente, sus interacciones, la ficha de un producto, las
@@ -25,12 +19,34 @@ Es TRANSVERSAL: no sabe de usuarios ni de catálogos. Lo particular de cada app 
 trilogía comparte es la **misma base**: si el CRM, el front y el agente montan el plugin sobre la misma base, lo que uno
 aprende lo saben los otros.
 
-## Montar
+## Cuándo usarlo
+
+- Un asistente necesita recordar textos de la app (preferencias, interacciones, fichas, preguntas frecuentes) para contestar mejor.
+- Quieres que cada documento tenga un tipo y una clave únicos para actualizarlo sin duplicarlo.
+
+## Configuración
+
+| Campo | Qué es |
+|---|---|
+| `limite` | cuántos documentos trae la búsqueda por defecto (por defecto 10) |
+
+El motor de embeddings (el que vectoriza y busca por significado) **no se configura aquí**: se inyecta en
+`services.embeddings` (el plugin `dat-embeddings`). Sin él, el índice funciona igual, pero la búsqueda es literal.
+
+## Permisos y seguridad
+
+## Rutas
+
+## Ejemplos
+
+## Detalle y reglas
+
+### Montar
 
 ```ts
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { ragServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/server.ts";
-import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/server.ts";
+import { ragServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
+import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
 
 const emb = createServer(embeddingsServer, { db: dbEmbeddings, cfg: { ruta: "datos/embeddings.sqlite", modelos: { bge: { id: "@cf/baai/bge-m3", dims: 1024, proveedor: "ai" } } }, services: { ai: workersAi(env.AI) } });
 const rag = createServer(ragServer, {
@@ -53,22 +69,13 @@ await rag.indexar({ tipo: "usr.preferencia", clave: "idioma", texto: "Prefiere q
 const { resultados } = await rag.buscar({ q: "como le gusta que le hablen", tipos: ["usr"] });
 ```
 
-## Configuración
-
-| Campo | Qué es |
-|---|---|
-| `limite` | cuántos documentos trae la búsqueda por defecto (por defecto 10) |
-
-El motor de embeddings (el que vectoriza y busca por significado) **no se configura aquí**: se inyecta en
-`services.embeddings` (el plugin `dat-embeddings`). Sin él, el índice funciona igual, pero la búsqueda es literal.
-
-## La tabla
+### La tabla
 
 | Tabla | Columnas |
 |---|---|
 | `dat_rag_documentos` | `idrag` (pk, **texto en base 36**), `tipo` (`familia.clase`), `clave`, `titulo`, `texto`, `iusuario`, `iempresa`, `iapp`, `fhcre` |
 
-## Rutas
+### Rutas
 
 | Método | Ruta | Qué hace |
 |---|---|---|
@@ -77,7 +84,7 @@ El motor de embeddings (el que vectoriza y busca por significado) **no se config
 | GET | `/rag/s/documentos?tipo=&iusuario=&iempresa=&iapp=` | los documentos del consumidor |
 | DELETE | `/rag/documento/{id}` | olvida un documento (lo saca del índice y del motor de embeddings) |
 
-## El id del documento
+### El id del documento
 
 `idrag` es una pk **en base 36** (la bandera `b36`): la columna es de TEXTO y el **motor** genera el id (un contador
 entero por entidad) guardando `n.toString(36)`:
@@ -93,7 +100,7 @@ entero por entidad) guardando `n.toString(36)`:
 - El **orden** (y los filtros de rango) usan la **secuencia numérica** del motor, no el texto: `"10"` va después de `"9"`.
 - Migrar una base con la pk numérica antigua (`idrag` entero) la deja en texto: los ids pasan de `17` a `h`.
 
-## Reglas
+### Reglas
 
 - **Indexar es idempotente** por (tipo, clave): volver a indexar el mismo documento lo **actualiza**, no lo duplica.
 - El **tipo** se escribe `familia.clase`: un tipo sin familia se rechaza (400). El filtro `tipos: ["usr"]` trae **toda
@@ -107,13 +114,13 @@ entero por entidad) guardando `n.toString(36)`:
 - **No es lo mismo que el perfil de usuario del plugin `dat-embeddings`**: aquel guarda el VECTOR del usuario (para
   comparar usuarios entre sí); el `rag` guarda el TEXTO (la preferencia, la interacción) para devolverlo como contexto.
 
-## Pruebas
+### Pruebas
 
 `tests/plugins/04-datos/rag.test.ts`: la idempotencia por (tipo, clave), el prefijo de familia (y el rechazo de un tipo sin
 familia), que la búsqueda devuelve el texto, el aislamiento por alcance, la búsqueda por significado con motor, el id
 en base 36 (y el rechazo de un id que no lo es) y la eliminación de un documento.
 
-## Frontera con la app
+### Frontera con la app
 
 El plugin no sabe **qué** es un documento: sus tipos (`usr.preferencia`, `cat.producto`…), sus textos y su alcance son
 de la app. Lo que sí es de DER: el tipo con prefijo, la idempotencia, la búsqueda con contexto y el aislamiento por

@@ -27,12 +27,14 @@ export * from "./fns/cdn.ts";
 /** JSON transversal del CDN: no tiene entidades (sirve archivos), sólo la ruta de lectura. */
 export const cdnPlugin: PluginDef = {
   name: "cdn",
+  description: "Sirve por HTTP las carpetas declaradas en la configuración del servidor, para que otra app las importe por URL sin que el repo sea público.",
   singular: "cdn",
   plural: "cdn",
   irregularPaths: {
     archivo: {
       method: "GET",
       path: "@plural/{prefijo}/{*ruta}",
+      description: "Lee un archivo de la carpeta con ese prefijo, con su tipo MIME, ETag y caché; con `If-None-Match` responde 304. Nunca lista directorios ni sale de la carpeta.",
       security: "public",
       returns: "void",
       action: {

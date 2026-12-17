@@ -203,7 +203,7 @@ Deno.test("hermeticidad: identidad con un sistema de permisos propio del consumi
 
 Deno.test("seguridad: /doc es pública por defecto (contexto para agentes), salvo que se proteja explícitamente", async () => {
   const db = sqliteDatabase();
-  const ctrls = [new ServerController(CategoriaEntity, { db, table: "categorias", security }), new ServerController(ProductoEntity, { db, table: "productos", security: { protected: ["post", "doc"] } })];
+  const ctrls = [new ServerController(CategoriaEntity, { db, table: "categorias", security, exposeDoc: true }), new ServerController(ProductoEntity, { db, table: "productos", exposeDoc: true, security: { protected: ["post", "doc"] } })];
   const { router, cerrar } = await apiConPlugins(db, ctrls, { identity: identityCfg(), permisos: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA, admins: ["admin"], rolAdmin: "admin" } });
   try {
     const doc = (p: string) => router.fetch(new Request(`http://t/api/${p}`)); // markdown, no JSON

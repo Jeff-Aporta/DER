@@ -34,12 +34,14 @@ export * from "./schemas.ts";
 /** JSON transversal del MCP: la ruta del endpoint en la raiz del origen y las operaciones del cliente. */
 export const mcpPlugin: PluginDef = {
   name: "mcp",
+  description: "Expone el API como servidor MCP (Model Context Protocol, JSON-RPC) en la raíz del origen: las herramientas se generan solas de las rutas del API y de las propias que declara el consumidor.",
   singular: "mcp",
   plural: "mcp",
   rootPaths: {
     mcp: {
       method: "POST",
       path: MCP_RUTA,
+      description: "Endpoint JSON-RPC del servidor MCP: inicializar, listar y llamar herramientas, y listar recursos. Con `/mcp/<plugin>` limita el catálogo a un plugin.",
       security: "public",
       returns: "json",
       action: {

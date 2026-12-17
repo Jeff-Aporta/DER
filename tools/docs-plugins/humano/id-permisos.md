@@ -1,12 +1,6 @@
----
-title: "Permisos: roles, acciones y matriz (RBAC en la base)"
-Estado: vigente
-Autor: 
-tags: [plugins, permisos, rbac, roles, acciones, matriz, multiempresa]
-aliases: [Permisos, permisos]
----
+## Qué resuelve
 
-# Permisos (RBAC)
+Qué puede hacer cada quien: roles, el catálogo de acciones y la matriz rol × acción guardada en la base.
 
 El transversal de **roles y permisos**: el codigo no conoce nombres de rol, solo comprueba **ACCIONES**
 (`usuarios.rol`, `tiquetes.ver`). Los roles, el catalogo de acciones y la matriz (rol x accion) viven **en la base**:
@@ -20,7 +14,31 @@ misma matriz que ven los front.
 Los tres roles base son **root**, **admin** y **auditor** (mas los de trabajo: `gerente`, `agente`, `wrkr`, `lector`,
 `cliente`).
 
-## Entidades
+## Cuándo usarlo
+
+- El código debe comprobar acciones y no nombres de rol.
+- Quieres cambiar un permiso con un `PUT` y no con un despliegue.
+- Necesitas que el servidor y los front decidan con la misma matriz rol × acción.
+
+## Configuración
+
+```ts
+createServer(permisosServer, {
+  db,
+  cfg: { cabeceraEmpresa: "x-empresa", empresaGlobal: "*", accionesExtra: [{ clave: "miapp.facturar", grupo: "miapp" }], asignaciones: [{ iusuario: "u1", iempresa: "acme", roles: ["propietario"] }] },
+  services: { contexto },
+});
+```
+
+## Permisos y seguridad
+
+## Rutas
+
+## Ejemplos
+
+## Detalle y reglas
+
+### Entidades
 
 | Tabla | Columnas |
 |---|---|
@@ -34,7 +52,7 @@ Los tres roles base son **root**, **admin** y **auditor** (mas los de trabajo: `
 - `nivel` ordena y desempata (badge, rol principal); **no concede permisos**.
 - `sistema: true` = rol o accion de fabrica: no se borra, pero **su matriz se edita**.
 
-## La semilla
+### La semilla
 
 **DER no trae ni un rol ni una accion quemados**: el catalogo de permisos es DATO de la app. Lo siembra el
 CONSUMIDOR, y `seed()` inserta **solo lo que falta** (si el rol o la accion ya existe, no se toca: el dueno manda).
@@ -49,7 +67,7 @@ Para anadir sin desplegar: `PUT permisos/s/acciones` (accion nueva) o `PUT permi
 El catalogo de la base (`muestralo-api`) son **8 roles** (`root`, `gerente`, `admin`, `auditor`, `agente`, `wrkr`,
 `lector`, `cliente`) y **55 acciones**; cada app declara los suyos encima. En DER no vive ninguno: vive en la app.
 
-## Rutas
+### Rutas
 
 | Ruta | Que hace |
 |---|---|
@@ -66,7 +84,7 @@ El catalogo de la base (`muestralo-api`) son **8 roles** (`root`, `gerente`, `ad
 | `GET permisos/s/usuarios/{iusuario}/roles` | roles del usuario en la empresa activa |
 | `PUT permisos/s/usuarios/{iusuario}/roles` | reemplaza los roles del usuario en la empresa activa |
 
-## Verbos (server)
+### Verbos (server)
 
 | Verbo | Que hace |
 |---|---|
@@ -82,7 +100,7 @@ El catalogo de la base (`muestralo-api`) son **8 roles** (`root`, `gerente`, `ad
 | `rolesUsuario` / `asignarRoles` / `quitarRol` / `ponerRoles` | asignacion de roles a usuarios |
 | `exigirPermiso(ctx, clave)` / `tienePermiso(ctx, clave)` | en un handler: leen la sesion y la empresa activa |
 
-## La puerta del registro
+### La puerta del registro
 
 Este plugin tambien es la puerta de permisos del router (`security.permissions`):
 
@@ -93,7 +111,7 @@ Este plugin tambien es la puerta de permisos del router (`security.permissions`)
 - `cfg.admins` + `cfg.rolAdmin` (la app lo declara; DER no presume ningun nombre de rol): los usuarios que reciben ese
   rol al sembrar (la semilla NO pisa lo que el dueno ya haya cambiado).
 
-## Migracion (del plugin `permissions` viejo)
+### Migracion (del plugin `permissions` viejo)
 
 Al sembrar, los datos del plugin antiguo se copian al esquema nuevo (`permisos_roles` → `id_roles`,
 `permisos_acciones` → `id_matriz`, `permisos_rolesusuario` → `id_asignaciones`) y las tablas viejas se borran. Las
@@ -101,7 +119,7 @@ tablas `rbac_*` se renombran (idempotente) a `id_*`. Los ids de ruta viejos (`GE
 `PUT /permisos` para la carga) ya no existen: ahora son `GET /permisos/s/mios` y `GET/PUT /permisos/s/acciones` +
 `PUT /permisos/s/roles/{irol}/matriz`.
 
-## Reglas
+### Reglas
 
 - El permiso se resuelve por **ACCION**: para cada rol vigente del usuario, la celda explicita gana sobre el comodin
   `*` del mismo rol; los roles se **suman** (union: el permiso de cualquiera vale).
@@ -109,19 +127,9 @@ tablas `rbac_*` se renombran (idempotente) a `id_*`. Los ids de ruta viejos (`GE
 - Un rol global solo lo edita quien tenga comodin; nadie asigna ni edita un rol de nivel igual o superior al suyo.
 - Los roles de una empresa **no aplican** en otra (salvo los globales).
 - Alias de compatibilidad: si el usuario no tiene filas en `id_asignaciones`, el servidor puede derivar su rol
-  del servicio `rolesDerivados` (en el CRM, `crm_miembros.rol`).
+  del servicio `rolesDerivados` (por ejemplo, el rol que la app guarda por empresa).
 
-## Configuracion
-
-```ts
-createServer(permisosServer, {
-  db,
-  cfg: { cabeceraEmpresa: "x-empresa", empresaGlobal: "*", accionesExtra: [{ clave: "miapp.facturar", grupo: "miapp" }], asignaciones: [{ iusuario: "u1", iempresa: "acme", roles: ["propietario"] }] },
-  services: { contexto },
-});
-```
-
-## Errores comunes
+### Errores comunes
 
 - Cambiar la semilla no cambia nada: la semilla es de arranque. Edita la **matriz** (`PUT .../matriz`) o la fila.
 - `403` en una ruta: al usuario le falta la accion en la **empresa activa**; revisa `x-empresa` y la asignacion.

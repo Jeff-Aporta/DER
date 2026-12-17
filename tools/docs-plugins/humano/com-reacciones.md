@@ -1,17 +1,26 @@
----
-title: Calificaciones y reacciones: el voto sobre cualquier entidad
-Estado: vigente
-Autor: 
-tags: [plugins, calificaciones, reacciones, votos, metricas]
-aliases: [Calificaciones-y-reacciones, calificaciones-y-reacciones]
----
+## Qué resuelve
 
-# Calificaciones y reacciones
+Reacciones con emoji sobre cualquier registro (un mensaje, un producto, una publicación).
 
 Dos plugins hermanos, con el mismo DER: toda entidad puede ser calificada o reaccionar. Son la base de las métricas
 de calidad (promedios, reacciones más y menos usadas) y de los "likes" sin inventar un modelo nuevo.
 
-## Entidad `calificaciones` (tabla `com_calificaciones`)
+## Cuándo usarlo
+
+- Quieres reacciones con emoji (los «likes») sobre cualquier registro.
+- Necesitas medir qué reacciones se usan más y menos.
+
+## Configuración
+
+## Permisos y seguridad
+
+## Rutas
+
+## Ejemplos
+
+## Detalle y reglas
+
+### Entidad `calificaciones` (tabla `com_calificaciones`)
 
 | Columna | Tipo | Qué es |
 |---|---|---|
@@ -25,7 +34,7 @@ de calidad (promedios, reacciones más y menos usadas) y de los "likes" sin inve
 - **No hay borrado**: una calificación se cambia (hasta 0, que es neutro) pero nunca se elimina (`DELETE` responde 400).
 - Fuera de rango: 400 con el detalle.
 
-## Entidad `reacciones` (tabla `com_reacciones`)
+### Entidad `reacciones` (tabla `com_reacciones`)
 
 | Columna | Tipo | Qué es |
 |---|---|---|
@@ -42,7 +51,7 @@ de calidad (promedios, reacciones más y menos usadas) y de los "likes" sin inve
 - A diferencia de la calificación, la reacción se puede retirar (`POST reacciones/quitar`: la de un tipo o todas).
 - Sin catálogo (o con `permitirCodigoLibre`), el código es el propio emoji: lo que había antes sigue valiendo.
 
-### Configuración (por app)
+#### Configuración (por app)
 
 ```ts
 const reacciones = createServer(reaccionesServer, {
@@ -66,13 +75,13 @@ const reacciones = createServer(reaccionesServer, {
 - `GET reacciones/catalogo?iapp=` → los tipos de la app y cuántas reacciones admite cada persona (el picker del front).
 - La app activa sale de `services.contexto`, de la cabecera `X-App` o de la sesión.
 
-### Conteos y votantes
+#### Conteos y votantes
 
 - `GET reacciones/resumen?tdespacio=&irefs=a,b` → `{ [iref]: { total, porTipo: { like: 3 }, mias: [...] } }`: el total, los
   conteos por tipo y las reacciones de la sesión. Las entidades sin reacciones también vienen.
 - `GET reacciones/votantes?tdespacio=&iref=&reaccion=&page=&pageSize=` → quién reaccionó y con qué (no es anónimo).
 
-### Evento hacia las notificaciones
+#### Evento hacia las notificaciones
 
 La reacción avisa al consumidor con `services.alReaccionar(evento)`: `{ tipo, tdespacio, iref, iusuario, reaccion, emoji,
 anterior, iapp }`. El consumidor lo cablea a su campana (`com-notificaciones`):
@@ -85,7 +94,7 @@ const reacciones = createServer(reaccionesServer, {
 });
 ```
 
-## Rutas
+### Rutas
 
 | Ruta | Seguridad | Qué hace |
 |---|---|---|
@@ -99,7 +108,7 @@ const reacciones = createServer(reaccionesServer, {
 | `GET reacciones/catalogo` | — | los tipos de la app y cuántas reacciones admite cada persona |
 | CRUD `reacciones` | sesión | completo |
 
-## Montar
+### Montar
 
 ```ts
 const calificaciones = createServer(calificacionesServer, { db, cfg: {} });

@@ -36,29 +36,32 @@ export * from "./fns/cuturl.ts";
 /** JSON transversal del acortador: la tabla de las URLs cortas y sus rutas. */
 export const cuturlPlugin: PluginDef = {
   name: "cuturl",
+  description: "El acortador de URLs de DER: crea enlaces cortos en base 36 que redirigen (302) al destino desde `/x/<id>`, con caducidad, uso único y anulación. Aislado por empresa y por origen.",
   singular: "cuturl",
   plural: "cuturls",
   entities: {
     urls: {
       name: "@name.urlcorta",
+      description: "Un enlace corto: su id en base 36, el destino al que redirige y su estado; puede caducar, ser de un solo uso o anularse.",
       singular: "@singular",
       plural: "@plural",
       table: "dat_urls",
       ...BASE_OCULTA,
       schema: {
+        description: "Enlaces cortos con su destino, su estado, sus visitas y su origen.",
         columns: {
-          idurl: { type: "string", pk, b36, length: 40, listar },
-          destino: { type: "text", nonNullable },
-          tipo: { type: "string", length: 40, nonNullable, default: "pago", listar },
-          iempresa: { type: "string", length: 40, listar },
-          origin: { type: "string", length: 80, listar },
-          idorigin: { type: "string", length: 120, listar },
-          estado: { type: "string", length: 20, nonNullable, default: "activo", listar },
-          expira: { type: "datetime" },
-          visitas: { type: "int", default: 0, listar },
-          unSoloUso: { type: "bool", default: false, listar },
-          fhcre: { type: "datetime", listar },
-          fhmod: { type: "datetime" },
+          idurl: { type: "string", pk, b36, length: 40, listar, description: "Id del enlace en base 36, que pone el motor; es el que va en `/x/<id>`." },
+          destino: { type: "text", nonNullable, description: "URL a la que redirige el enlace corto." },
+          tipo: { type: "string", length: 40, nonNullable, default: "pago", listar, description: "Clase de enlace (por ejemplo `pago`); `pago` por defecto." },
+          iempresa: { type: "string", length: 40, listar, description: "Empresa dueña del enlace, para aislar por empresa." },
+          origin: { type: "string", length: 80, listar, description: "Origen que generó el enlace (por ejemplo `pago`); junto con `idorigin` permite anular los enlaces anteriores." },
+          idorigin: { type: "string", length: 120, listar, description: "Id del objeto del origen al que pertenece el enlace." },
+          estado: { type: "string", length: 20, nonNullable, default: "activo", listar, description: "Estado del enlace: `activo` por defecto; pasa a `usado` o `anulado` y 410 cuando ya no sirve." },
+          expira: { type: "datetime", description: "Fecha y hora en que caduca el enlace; vacío si no caduca." },
+          visitas: { type: "int", default: 0, listar, description: "Cuántas veces se ha abierto el enlace." },
+          unSoloUso: { type: "bool", default: false, listar, description: "Si es true, el enlace se consume al abrirlo y la segunda vez responde 410." },
+          fhcre: { type: "datetime", listar, description: "Fecha y hora de creación del enlace." },
+          fhmod: { type: "datetime", description: "Fecha y hora del último cambio del enlace (visita, uso o anulación)." },
         },
       },
     },
@@ -68,6 +71,7 @@ export const cuturlPlugin: PluginDef = {
   // "urls" es la familia plural (listar y anular varios): la define `listar` y la repite `$listar`.
   irregularPaths: {
     crear: {
+      description: "`POST url`: crea un enlace corto y devuelve su id y su URL pública.",
       method: "POST",
       path: "url",
       security: "protected",
@@ -81,6 +85,7 @@ export const cuturlPlugin: PluginDef = {
       },
     },
     resolver: {
+      description: "`GET url/{id}`: el destino del enlace o su estado si ya no sirve, en JSON y sin redirigir.",
       method: "GET",
       path: "%url",
       security: "public",
@@ -93,6 +98,7 @@ export const cuturlPlugin: PluginDef = {
       },
     },
     anular: {
+      description: "`POST url/{id}/anular`: anula el enlace para que ya no resuelva.",
       method: "POST",
       path: "%url/anular",
       security: "protected",
@@ -105,6 +111,7 @@ export const cuturlPlugin: PluginDef = {
       },
     },
     anularVarios: {
+      description: "`POST urls/anular`: anula todos los enlaces activos de un origen, menos el que se conserva.",
       method: "POST",
       path: "$listar/anular",
       security: "protected",
@@ -118,6 +125,7 @@ export const cuturlPlugin: PluginDef = {
       },
     },
     listar: {
+      description: "`GET urls`: los enlaces del consumidor, filtrables por origen, empresa y tipo.",
       method: "GET",
       path: "urls",
       security: "protected",
@@ -132,6 +140,7 @@ export const cuturlPlugin: PluginDef = {
   },
   rootPaths: {
     gateway: {
+      description: "`GET x/{id}`: el gateway público; responde 302 al destino si el enlace está activo y 410 si ya no sirve.",
       method: "GET",
       path: "x/{id}",
       security: "public",

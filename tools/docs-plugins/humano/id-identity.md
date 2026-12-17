@@ -1,14 +1,23 @@
----
-title: Seguridad: identidad y permisos
-Estado: vigente
-Autor: 
-tags: [plugins, seguridad, jwt, json]
-aliases: [Seguridad, seguridad]
----
+## Qué resuelve
 
-# Seguridad: puertas del registro y plugins JSON
+Quién es quién: usuarios, contraseñas, inicio de sesión y sesiones con JWT.
 
-## Las tres puertas (registro global)
+## Cuándo usarlo
+
+- Tu app necesita usuarios, contraseñas, inicio de sesión y sesiones con JWT.
+- Quieres endurecer el login (intentos, bloqueos) con una sola configuración.
+
+## Configuración
+
+## Permisos y seguridad
+
+## Rutas
+
+## Ejemplos
+
+## Detalle y reglas
+
+### Las tres puertas (registro global)
 
 [![Las tres puertas](../999-Adjuntos/010-Diagramas/tres-puertas.svg)](../999-Adjuntos/010-Diagramas/tres-puertas.svg)
 
@@ -34,7 +43,7 @@ Los plugins JSON de identidad y permisos **aportan implementaciones** de esas pu
 
 Los dos plugins son **herméticos**: ninguno importa al otro. La relación `usuario` del DER de permisos apunta a la entidad `identity.usuarios` por nombre y solo resuelve si esa entidad está registrada.
 
-## Integración
+### Integración
 
 ```ts
 import { createRouter, createServer, sqliteDatabase } from ".../src/02-controllers/server/sqlite.ts";
@@ -48,7 +57,7 @@ await router.seed();                   // tablas de todos (incl. plugins) + seed
 
 `createServer(json, { db, cfg, env })` valida `cfg` con el Zod del plugin (`.strict()`), resuelve `"env:NOMBRE"` (de `env` o del proceso; en Workers, el `env` del fetch) y devuelve el plugin armado: `controllers.<clave>` (un `ServerController` por entidad del JSON), `list`, `routes` (irregulares ya resueltas), `security` (puertas enlazadas), `seed()`, `state` y las operaciones como métodos (`auth.login(...)`, `auth.verify(token)`, `permisos.puede(usuario, empresa, accion)`, `permisos.exigir(...)`).
 
-## Qué protege cada registro (por endpoint)
+### Qué protege cada registro (por endpoint)
 
 ```ts
 new ServerController(ProductoEntity, { db, security: { public: ["list", "get", "doc"] } });   // el resto: sesión + permisos
@@ -62,7 +71,7 @@ routes: [{ method: "GET", path: "reportes/x", security: "protected", handler }] 
 
 Orden en cada request: `extract` → (ruta protegida) `protected` → (con `permissions`) puerta de permisos → `guard` → `pre*`/`preConfirm` → acción. En una ruta pública la sesión se intenta igual (`ctx.session`), pero un token inválido no la bloquea.
 
-## Plugin de identidad
+### Plugin de identidad
 
 Las acciones de sesión son **paths de la entidad `usuarios`**: las que aún no conocen al usuario cuelgan del plural (`usuarios/…`); las del usuario de la sesión cuelgan del singular **sin pks** (`usuario/…`: el usuario es el del token). Solo el JWKS es un path irregular del plugin (ruta estándar).
 
@@ -84,33 +93,32 @@ Las acciones de sesión son **paths de la entidad `usuarios`**: las que aún no 
 - **`extract`:** `Authorization: Bearer <token>` → `{ id: sub, claims }`; sin cabecera → `null` (anónimo).
 - **`seed`:** crea `admin` si está configurado y no existe. La secret key debe tener al menos 32 caracteres y nunca se versiona: va por `env:`.
 
-## Catálogo de roles homogéneo
+### Catálogo de roles homogéneo
 
-Todos los plugins y APIs piden roles POR NOMBRE de este catálogo (nadie inventa sinónimos). Un rol es el nombre que se guarda en `id_roles` (o, en el CRM, en `crm_miembros.rol` por empresa).
+Todos los plugins y APIs piden roles POR NOMBRE de este catálogo (nadie inventa sinónimos). Un rol es el nombre que se guarda en `id_roles`.
 
 | Rol | Quién es | Alcance |
 |---|---|---|
-| `root` | desarrollo (la plataforma) | acceso total a todo y a todas las empresas; en el CRM son los `cfg.superadmins` |
+| `root` | desarrollo (la plataforma) | acceso total a todo y a todas las empresas |
 | `admin` | administra la empresa o la app | usuarios, roles, configuración, baja de datos de SU ámbito |
-| `auditor` | revisa y manda a solucionar | lee todo su ámbito, reporta, crea reportes/observaciones y SOLICITA solución (errores, reportes); no escribe datos de negocio |
+| `auditor` | revisa y manda a solucionar | lee todo su ámbito, reporta, crea reportes/observaciones y SOLICITA solución (errores); no escribe datos de negocio |
 
-Roles específicos que declaran los plugins (siempre además de los tres anteriores): CRM `propietario` (dueño de la empresa; nunca queda una sin uno), `agente` (atiende contactos y chats) y `lector` (solo lee); el resto de plugins declara los suyos en su skill. Reglas: un rol nunca asigna ni toca uno mayor al suyo; `root` > `admin` > resto; `auditor` es transversal (no sube ni baja en la escala). **DER no define ninguno de esos nombres** (no hay constantes de roles en la libreria): cada app declara los suyos y los siembra (`cfg.acciones` y `cfg.roles` de `permisos`); `cfg.rolesAuditor` de `reportes` sin valor por defecto (los declara la app).
+Cada app puede declarar roles propios además de esos tres (por ejemplo, un CRM con `propietario`, `agente` y `lector`). Reglas: un rol nunca asigna ni toca uno mayor al suyo; `root` > `admin` > resto; `auditor` es transversal (no sube ni baja en la escala). **DER no define ninguno de esos nombres** (no hay constantes de roles en la libreria): cada app declara los suyos y los siembra (`cfg.acciones` y `cfg.roles` de `permisos`).
 
-## El plugin de permisos (uno solo)
+### El plugin de permisos (uno solo)
 
 El sistema de permisos de DER es el plugin `permisos` (`id-permisos`): el **catálogo de acciones**, los **roles**, la
 **matriz** (rol x acción) y las **asignaciones** viven en la base (`id_acciones`, `id_roles`, `id_matriz`,
 `id_asignaciones`), y el código sólo comprueba **ACCIONES** (`usuarios.rol`, `tiquetes.ver`…). Ver
-[[180-Permisos|Permisos]].
+[[id-permisos|Permisos]].
 
 Además, ese plugin es la **puerta del registro** (`security.permissions`): la acción de la ruta es su id estable
 (`DELETE:/producto/{iproducto}`) y `cfg.aliases` la traduce a una clave del catálogo. Con `cfg.denyByDefault`, una
 acción que no esté en el catálogo se NIEGA.
 
-**Los roles base** son `root`, `admin` y `auditor` (más los de trabajo). `cfg.rolesAuditor` de `reportes` usa
-`["root", "auditor", "admin", "propietario"]` por defecto.
+**Los roles base** son `root`, `admin` y `auditor` (más los que declare la app).
 
-## Acciones de seguridad personalizadas
+### Acciones de seguridad personalizadas
 
 Por defecto cada ruta se evalúa con su id autogenerado (`DELETE:/producto/{iproducto}`). En el registro se puede vincular a una acción propia, que además puede compartirse entre rutas:
 
@@ -137,7 +145,7 @@ createServer(permisosServer, { db, cfg: { accionesExtra: [{ clave: "auditoria.ve
 - **Perfil** (`GET /permisos/s/mios`): el mapa completo accion -> permitido (lo que pinta el front).
 - **Matriz** (`PUT /permisos/s/roles/{irol}/matriz`): cambia celdas de un rol; una acción que no esté en el catálogo no concede nada.
 
-## Anatomía de un plugin JSON
+### Anatomía de un plugin JSON
 
 [![Anatomía de un plugin](../999-Adjuntos/010-Diagramas/anatomia-plugin.svg)](../999-Adjuntos/010-Diagramas/anatomia-plugin.svg)
 
@@ -151,7 +159,7 @@ createServer(permisosServer, { db, cfg: { accionesExtra: [{ clave: "auditoria.ve
 - **Las operaciones del server que NO cuelgan de una url** se declaran en `ServerPluginDef.enProceso` (un objeto `{ nombre: fn }`) y quedan como métodos del plugin (p. ej. `asignarGlobal` de id-roles, `verify` de id-identity).
 - Un guardián vigila la estructura y que ninguna entrada de cliente alcance nada del servidor (ni por `import type`).
 
-### Clientes
+#### Clientes
 
 ```ts
 import { createClient, identity, permissions } from ".../src/03-plugins/client.ts";
@@ -168,7 +176,7 @@ await auth.controllers.usuarios.post({ iusuario: "beto", password: "..." });
 await auth.logout();                                            // DELETE usuario/logout, olvida el token y la sesión singleton
 ```
 
-## Escribir un plugin propio
+### Escribir un plugin propio
 
 ```ts
 export const auditoria: PluginDef = {
@@ -199,9 +207,9 @@ plugin**: `@name`/`@singular`/`@plural` (su espacio de nombres), `@<entidad>#<at
 `$<clave>` (el `path` de un irregular) y `%<clave>` (un alias). Una entidad se cita **siempre** con selector. Es
 **hermético** (lo de un plugin no se ve en otro), **no cambia la URL servida** (sólo compacta el prefijo repetido) y el
 motor **aborta al cargar** si un comodín no existe, si una entidad se cita sin selector, si una clave se repite en un
-espacio o si hay un ciclo. Skill: [[transversales/der/agents/skills/plugins|plugins.md]].
+espacio o si hay un ciclo. Ver [[030-Entidades-y-rutas#los-comodines-de-las-rutas|Los comodines de las rutas]].
 
-## Endurecimiento del login (`cfg.security` de identidad)
+### Endurecimiento del login (`cfg.security` de identidad)
 
 Configuración opcional, validada con `ZIdentitySecurityConfig` (`.strict()`). Sin ella el plugin se comporta como antes (sólo sesión y revocación), salvo que la auditoría de intentos y eventos **siempre** se escribe.
 
@@ -219,7 +227,7 @@ createServer(identityServer, { db, cfg: {
 }});
 ```
 
-### Tablas de auditoría
+#### Tablas de auditoría
 
 | Tabla | Contenido |
 |---|---|
@@ -227,7 +235,7 @@ createServer(identityServer, { db, cfg: {
 | `identity_eventos` | `login`, `logout_all`, `password`, `bloqueo`, `dispositivo_nuevo`, `viaje_imposible` con `ip`, `user_agent`, `dispositivo` y `jdata` libre |
 | `identity_sesiones` | `jti`, `iusuario`, `emitido`, `expira`, `brevocado` + `ip`, `user_agent`, `dispositivo`, `so`, `navegador`, `huella` y `ultimo_acceso` (throttle de 60 s) |
 
-### Decisiones
+#### Decisiones
 
 1. **IP real:** con `trustProxy: N`, el salto N desde el final de `X-Forwarded-For`; con 0 (default), el primero; luego `X-Real-IP`.
 2. **Dispositivo:** se deriva del `user-agent` (sin dependencias) y se identifica con `huella` = SHA-256 del UA.
@@ -236,9 +244,9 @@ createServer(identityServer, { db, cfg: {
 5. **Viaje imposible (básico):** sin geolocalización; cambia la IP y pasan menos de `travel.minMinutes` desde el último login correcto. Con `block: true` responde 403; si no, sólo se audita.
 6. **Cambio de contraseña:** exige la actual, aplica `password.minLength`, prohíbe reutilizar la misma y revoca todas las demás sesiones (la actual sigue viva). Registra el evento `password`.
 
-## Capacidades: permisos compuestos y ámbito desde la petición
+### Capacidades: permisos compuestos y ámbito desde la petición
 
-Una ruta declara sólo `security: { action }`. Quién decide lo resuelven las **capacidades** del Router (skill `agents/skills/capacidades.md`):
+Una ruta declara sólo `security: { action }`. Quién decide lo resuelven las **capacidades** del Router:
 
 - `permisos` se compone: los proveedores del consumidor y de los plugins (p. ej. **id-roles** con `cfg.politicas`) deciden primero; si ninguno opina, decide la puerta clásica del registro (id-permisos).
 - `contexto` da el ámbito (`{ app, empresa }`) de la petición: `contextoDesdePeticion({ app: { query: "app" } })`, `{ param: "iapp" }`, `{ cabecera: "x-empresa" }` o `{ sesion: "iempresa" }`. Queda en `ctx.state.ambito`.

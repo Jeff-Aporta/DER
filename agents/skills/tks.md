@@ -6,7 +6,7 @@ aliases: [tks]
 
 # Skill: tiquetes (tks) — EL tiquete transversal
 
-[[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/070-Tks.md`
+[[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/ops-tks.md`
 
 ## Qué es
 
@@ -152,7 +152,7 @@ irregularPaths: {
   (ver la skill `servidor` y `deno task tablas:renombrar`).
 - El plugin `ops-reportes` (las observaciones sobre cualquier entidad) **ya no existe**: el seed copia sus filas
   (`ops_reportes`, o `reportes_reportes` en las bases más antiguas) a tiquetes y borra la tabla vieja; lo del sistema
-  vive en el plugin `errores` y lo humano, aquí. Ver `docs/050-Plugins/150-Reportes.md`.
+  vive en el plugin `errores` y lo humano, aquí. Ver `docs/050-Plugins/ops-tks.md`.
 
 ## Errores comunes
 

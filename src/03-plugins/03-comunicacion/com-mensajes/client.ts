@@ -32,10 +32,17 @@ export * from "./fns/mensajes.ts";
 /** JSON transversal de mensajes: la entidad `mensajes` (con su hilo) y la de `adjuntos` (fichas de R2). */
 export const mensajesPlugin: PluginDef = {
   name: "mensajes",
+  description: "Sistema de conversación para cualquier entidad: mensajes en hilo con historial de versiones, citas y adjuntos, reutilizable para tiquetes, comentarios o mensajes privados.",
   singular: "mensaje",
   plural: "mensajes",
+  groups: {
+    hilo: { name: "Hilo de mensajes", description: "Los mensajes de una entidad organizados en árbol, con su historial de versiones." },
+    adjuntos: { name: "Adjuntos", description: "Fichas de los archivos que acompañan a los mensajes." },
+  },
   entities: {
     mensajes: {
+      description: "Mensaje de un hilo sobre una entidad referenciada; el índice ordena el árbol y el contenido guarda el historial de versiones.",
+      groups: ["hilo"],
       name: "@name.mensaje",
       singular: "@singular",
       plural: "@plural",
@@ -44,14 +51,16 @@ export const mensajesPlugin: PluginDef = {
       administrable,
       security,
       schema: {
+        description: "Una fila por mensaje (PK espacio, referencia e índice del hilo), sin FK: el sistema mantiene la coherencia.",
         columns: {
           ...COLUMNAS_ESPACIO,
           ...COLUMNAS_MENSAJE,
-          qtotalrespuestas: { type: "int", virtual },
+          qtotalrespuestas: { type: "int", virtual, description: "Total de respuestas del mensaje en su hilo; columna virtual calculada, no se guarda." },
         },
       },
       paths: {
         publicar: {
+          description: "Publica un mensaje y calcula el índice siguiente del hilo; `iusuario` y `fhcre` son opcionales y, si faltan, el autor es la sesión y la fecha es la de ahora.",
           method: "POST",
           path: "publicar",
           prefix: "plural",
@@ -65,6 +74,7 @@ export const mensajesPlugin: PluginDef = {
           },
         },
         editar: {
+          description: "Agrega una versión nueva al mensaje conservando las anteriores; `fhcre` fija la fecha de esa versión.",
           method: "PUT",
           path: "editar",
           prefix: "singular",
@@ -79,6 +89,7 @@ export const mensajesPlugin: PluginDef = {
           },
         },
         raices: {
+          description: "Lista paginada del primer nivel del hilo de una entidad, con el conteo de respuestas de cada mensaje.",
           method: "GET",
           path: "raices",
           prefix: "plural",
@@ -91,6 +102,7 @@ export const mensajesPlugin: PluginDef = {
           },
         },
         respuestas: {
+          description: "Lista paginada de las respuestas directas de un mensaje padre.",
           method: "GET",
           path: "respuestas",
           prefix: "plural",
@@ -103,6 +115,7 @@ export const mensajesPlugin: PluginDef = {
           },
         },
         hilo: {
+          description: "Devuelve el hilo completo de una entidad en árbol, con el primer nivel y sus respuestas.",
           method: "GET",
           path: "hilo",
           prefix: "plural",
@@ -117,6 +130,8 @@ export const mensajesPlugin: PluginDef = {
       },
     },
     adjuntos: {
+      description: "Ficha de un archivo adjunto ya subido al almacén (R2), con su nombre, tipo, tamaño y ubicación.",
+      groups: ["adjuntos"],
       name: "@name.adjunto",
       singular: "adjunto",
       plural: "adjuntos",
@@ -125,20 +140,22 @@ export const mensajesPlugin: PluginDef = {
       administrable,
       security,
       schema: {
+        description: "Fichas de adjuntos: los datos del archivo guardado, no el archivo en sí.",
         columns: {
-          iadjunto: { type: "string", pk, length: 64, listar },
-          nombre: { type: "string", length: 300, nonNullable, listar },
-          mime: { type: "string", length: 120, listar },
-          bytes: { type: "int", listar },
-          clave: { type: "string", length: 400 },
-          url: { type: "string", length: 1000 },
-          fhcre: { type: "datetime", listar },
-          iusuario: { type: "string", length: 120, listar },
-          jmeta: { type: "json" },
+          iadjunto: { type: "string", pk, length: 64, listar, description: "Identificador único del adjunto." },
+          nombre: { type: "string", length: 300, nonNullable, listar, description: "Nombre del archivo adjunto." },
+          mime: { type: "string", length: 120, listar, description: "Tipo MIME del archivo adjunto." },
+          bytes: { type: "int", listar, description: "Tamaño del archivo adjunto en bytes." },
+          clave: { type: "string", length: 400, description: "Clave del objeto en el almacén (R2) donde está el archivo." },
+          url: { type: "string", length: 1000, description: "Dirección desde la que se puede descargar el archivo." },
+          fhcre: { type: "datetime", listar, description: "Fecha y hora en que se registró la ficha del adjunto." },
+          iusuario: { type: "string", length: 120, listar, description: "Usuario que registró el adjunto." },
+          jmeta: { type: "json", description: "Metadatos libres del adjunto en JSON." },
         },
       },
       paths: {
         registrarAdjunto: {
+          description: "Registra la ficha de un adjunto ya subido al almacén (R2) y devuelve su identificador.",
           method: "POST",
           path: "registrar",
           prefix: "plural",

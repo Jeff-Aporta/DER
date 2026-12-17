@@ -87,7 +87,7 @@ export function controllerRouteSpecs(ctrl: ServerController<any>): ActionRouteSp
   // configuración y documentación: sólo en el plural; /cfg sólo si el server define la tabla de cfg
   if (ctrl.hasCfg()) add("getCfg", "GET", `${L}/cfg`, false);
   if (ctrl.hasCfg()) add("putCfg", "PUT", `${L}/cfg`, false);
-  specs.push({ name: "doc", method: "GET", path: `${L}/doc`, pkParams: [], sse: false });
+  if (ctrl.docExposed()) specs.push({ name: "doc", method: "GET", path: `${L}/doc`, pkParams: [], sse: false });
   const readOnly = e.def.administrable === false ? specs.filter((s) => !WRITES.has(s.name)) : specs;
   const expose = ctrl.config.expose;
   if (!expose) return readOnly;

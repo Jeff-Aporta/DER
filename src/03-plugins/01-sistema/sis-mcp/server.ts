@@ -47,6 +47,7 @@ export const mcpServer: ServerPluginDef = Obj.insert(mcpPlugin, {
     mcpDePlugin: {
       method: "POST",
       path: MCP_RUTA_PLUGIN,
+      description: "Endpoint JSON-RPC del MCP de un solo plugin registrado: expone únicamente las herramientas y recursos de ese plugin.",
       security: "public",
       returns: "json",
       /** `POST /mcp/{plugin}`: el MCP de un solo plugin registrado (sólo sus herramientas). */
@@ -57,6 +58,7 @@ export const mcpServer: ServerPluginDef = Obj.insert(mcpPlugin, {
     catalogo: {
       method: "GET",
       path: MCP_RUTA_CATALOGO,
+      description: "Devuelve el modo del MCP, los plugins registrados y cada herramienta con su seguridad. Exige sesión salvo que `requiereSesion` sea false.",
       security: "public",
       returns: "json",
       /** `GET /mcp/catalogo`: el modo, los plugins registrados y cada herramienta con su seguridad (exige sesión salvo `requiereSesion: false`). */
@@ -67,6 +69,7 @@ export const mcpServer: ServerPluginDef = Obj.insert(mcpPlugin, {
     oauth: {
       method: "GET",
       path: MCP_RUTA_OAUTH,
+      description: "Metadatos del recurso protegido OAuth (RFC 9728): indica dónde está el servidor de autorización. Responde 404 si no se declaró uno.",
       security: "public",
       /** Los metadatos del recurso protegido OAuth (RFC 9728): donde esta el servidor de autorizacion. */
       handler(this: ServerPlugin): Response | Record<string, unknown> { return metadatosOauth(this); },

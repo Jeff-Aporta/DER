@@ -6,7 +6,7 @@ aliases: [plugins]
 
 # Skill: plugins JSON (createClient / createServer, paths, puertas)
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/010-Seguridad.md` · entidades concretas: [[identity|identity.md]], [[transversales/der/agents/skills/permisos|permisos.md]]
+[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/id-identity.md` · entidades concretas: [[identity|identity.md]], [[transversales/der/agents/skills/permisos|permisos.md]]
 
 ## Anatomía
 

@@ -6,7 +6,7 @@ aliases: [mensajes]
 
 # Skill: mensajes
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/080-Mensajes.md`
+[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/com-mensajes.md`
 
 ## Qué es
 

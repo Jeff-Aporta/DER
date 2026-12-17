@@ -17,12 +17,12 @@ import type { DatosSello, Propietario, SelloAuditoria } from "./schemas.ts";
 
 /** Columnas de auditoría: se esparcen en el `schema.columns` de cada entidad con dueño. */
 export const COLUMNAS_AUDITORIA: Record<string, ColumnDef> = {
-  propietario_tipo: { type: "string", length: 20, nonNullable, default: "ninguno" },
-  propietario: { type: "string", length: 400 },
-  apporigin: { type: "string", length: 120 },
-  iporigin: { type: "string", length: 64 },
-  fhcre: { type: "datetime" },
-  fhmod: { type: "datetime" },
+  propietario_tipo: { type: "string", length: 20, nonNullable, default: "ninguno", description: "Qué es el dueño del registro: `usuario`, `pagina` (con su ruta) o `ninguno`." },
+  propietario: { type: "string", length: 400, description: "Quién es el dueño: el id del usuario o la ruta de la página, según `propietario_tipo`." },
+  apporigin: { type: "string", length: 120, description: "De qué app vino el alta del registro." },
+  iporigin: { type: "string", length: 64, description: "Desde qué IP se hizo el alta del registro." },
+  fhcre: { type: "datetime", description: "Cuándo se creó el registro." },
+  fhmod: { type: "datetime", description: "Cuándo se modificó por última vez el registro." },
 };
 
 /** Dueño de una escritura: la sesión si la hay; si no, la página indicada; si no, nadie. */

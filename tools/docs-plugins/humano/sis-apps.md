@@ -1,12 +1,6 @@
----
-title: "Apps: la instancia de negocio (iapp) con su marca, su modo y su purga"
-Estado: vigente
-Autor: 
-tags: [plugins, apps, iapp, aislamiento, purga, marcas]
-aliases: [Apps, apps]
----
+## Qué resuelve
 
-# Apps (la instancia de negocio)
+Cada negocio como una app aislada: su identificador, su marca, su modo y la limpieza de sus datos.
 
 Una **app** es el clon que se **aísla** del resto: su `iapp` (el identificador de la instancia) viaja en la cabecera
 `X-App` —o en la sesión— y **toda** entidad de su ámbito lo filtra. Una empresa del CRM puede tener varias apps
@@ -16,7 +10,29 @@ La app guarda lo que el front necesita para **pintarse** (marca, modo, servidor)
 **administrarla** (empresa, si es demo, soporte de WhatsApp). No guarda el negocio: el catalogo, los pedidos y los pagos
 viven en sus propios plugins, siempre con `iapp`.
 
-## Tabla
+## Cuándo usarlo
+
+- Un negocio debe vivir como una app aislada, con su marca, su modo y su servidor.
+- Quieres poder borrar todo lo de una app con un comando de purga.
+
+## Configuración
+
+## Permisos y seguridad
+
+| Acción | Qué protege |
+|---|---|
+| `apps.administrar` | la lista, el alta y el cambio de apps |
+
+La puerta la trae el plugin `permissions` (matriz rol × acción en la base). Sin ese plugin, las rutas exigirán sesión y
+listo.
+
+## Rutas
+
+## Ejemplos
+
+## Detalle y reglas
+
+### Tabla
 
 | Tabla | Columnas |
 |---|---|
@@ -32,7 +48,7 @@ viven en sus propios plugins, siempre con `iapp`.
 - `soporte_wa` / `contacto_wa`: si la empresa contrató soporte por WhatsApp y el número de contacto.
 - `fhcre`: cuándo se creó.
 
-## Rutas
+### Rutas
 
 | Ruta | Seguridad | Que hace |
 |---|---|---|
@@ -45,7 +61,7 @@ viven en sus propios plugins, siempre con `iapp`.
 La **publica** no exige sesión y filtra: no devuelve ni la empresa, ni si es demo, ni la fecha de creación, ni la clave.
 Solo lo que el front puede pintar.
 
-## El ámbito (`ambitoApp`)
+### El ámbito (`ambitoApp`)
 
 ```ts
 import { ambitoApp } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
@@ -60,7 +76,7 @@ listado entero.
 La lista de apps también respeta el aislamiento: con `X-App` devuelve **solo** esa app; sin él, las de la empresa de la
 sesión (`iempresa` de la sesión o cabecera `X-Empresa`); sin empresa tampoco (el instalador), todas.
 
-## La purga (el clon removible)
+### La purga (el clon removible)
 
 ```ts
 const r = await apps.purgarApp("riogo24", ["sis_apps", "catalogo_productos", "pag_intentos"]);
@@ -73,16 +89,7 @@ const r = await apps.purgarApp("riogo24", ["sis_apps", "catalogo_productos", "pa
 - Solo se purga una app **demo** (`bdemo`); para las demás hace falta `forzar` (403 sin él).
 - Una app que no existe da 404 y una tabla que no administra ningún controller de esa base da 400.
 
-## Permisos
-
-| Acción | Qué protege |
-|---|---|
-| `apps.administrar` | la lista, el alta y el cambio de apps |
-
-La puerta la trae el plugin `permissions` (matriz rol × acción en la base). Sin ese plugin, las rutas exigirán sesión y
-listo.
-
-## Errores comunes
+### Errores comunes
 
 - **400** "Falta el ambito de la app": la petición no trae `X-App` ni claim `iapp`.
 - **403** "La app «x» no es demo: la purga exige forzar": la purga de una app real necesita `forzar`.

@@ -60,7 +60,7 @@ export type WritePropagation = { [relation: string]: true | WritePropagation };
  * tabla de `/cfg` (o `false`); `expose` qué rutas se registran; `routes` irregulares; `security` (default: la de la
  * entidad); `hidden` columnas que nunca salen; `getPropagation`/`setPropagation` detalles que se leen/escriben con el padre.
  */
-export type ServerControllerConfig<P extends Pojo> = ControllerOptions<P, ServerController<P>, ServerCtx> & { db: Database; migraciones?: readonly MigracionDatos[]; plugin?: ServerPlugin; table?: string; doc?: DocSources<ServerController<P>>; docBase?: string | URL; identifierCase?: IdentifierCase; columnNames?: Record<string, string>; computed?: Record<string, ComputedSql>; relations?: Record<string, { controller?: () => ServerController<any> }>; sse?: Partial<Record<Action, SseHandler<ServerController<P>>>>; endpoints?: Record<string, ServerEndpoint<P>>; paths?: Record<string, PathImpl<any>>; cfg?: CfgTableDef | false; expose?: ExposedName[]; routes?: ExtraRoute<ServerController<P>>[]; security?: boolean | SecurityDef; hidden?: string[]; indexes?: IndexDef[]; autoIndexes?: boolean; getPropagation?(this: ServerController<P>): Include; setPropagation?(this: ServerController<P>): WritePropagation; defaultOrder?: OrderBy; register?: boolean };
+export type ServerControllerConfig<P extends Pojo> = ControllerOptions<P, ServerController<P>, ServerCtx> & { db: Database; migraciones?: readonly MigracionDatos[]; plugin?: ServerPlugin; table?: string; doc?: DocSources<ServerController<P>>; exposeDoc?: boolean; docBase?: string | URL; identifierCase?: IdentifierCase; columnNames?: Record<string, string>; computed?: Record<string, ComputedSql>; relations?: Record<string, { controller?: () => ServerController<any> }>; sse?: Partial<Record<Action, SseHandler<ServerController<P>>>>; endpoints?: Record<string, ServerEndpoint<P>>; paths?: Record<string, PathImpl<any>>; cfg?: CfgTableDef | false; expose?: ExposedName[]; routes?: ExtraRoute<ServerController<P>>[]; security?: boolean | SecurityDef; hidden?: string[]; indexes?: IndexDef[]; autoIndexes?: boolean; getPropagation?(this: ServerController<P>): Include; setPropagation?(this: ServerController<P>): WritePropagation; defaultOrder?: OrderBy; register?: boolean };
 /** Implementación en el server de un `path` declarado en la entidad (`this` = el controller, o el plugin si viene de uno). */
 export type PathImpl<Ctl> = { handler?(this: Ctl, input: ExtraRouteInput, ctx: ServerCtx): unknown; sse?(this: Ctl, input: ExtraRouteInput, send: (text: string) => void, ctx: ServerCtx): Promise<void> | void };
 export type SelectOptions = { alias?: string; fields?: string[]; where?: Where; orderBy?: OrderBy; limit?: number; offset?: number; include?: Include; extra?: Raw[]};
@@ -128,7 +128,7 @@ export type WorkerExport<Env> = { fetch(req: Request, env: Env, ctx: WorkerExecu
 /** Fuentes `.md` (ruta local, `file:` o URL http(s): es indistinto) o función que las retorna. */
 type DocSources<Ctl> = string[] | ((this: Ctl) => string[] | Promise<string[]>);
 export type DocSheet = { path: string; content: string };
-/** Página `/doc?v=1`: `iswc-md-docs-vault` del kit por CDN, pineado por SHA. */
+/** Página `/doc?v=1`: `docs-book` del kit de docs por CDN, pineado por SHA. */
 export type DocViewOptions = { pin?: string; title?: string; theme?: "light" | "dark"; palette?: string };
 
 // ===================================================================================== drivers

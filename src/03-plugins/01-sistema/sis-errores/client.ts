@@ -37,6 +37,7 @@ export * from "./fns/triggers.ts";
 /** JSON transversal de errores: la entidad (CRUD para administrar) y sus paths. */
 export const erroresPlugin: PluginDef = {
   name: "errores",
+  description: "Sistema genérico de errores de cualquier app: recoge los fallos de las rutas, los reportes del cliente y los manuales, y deja que un humano o un agente los tome, informe su avance y los resuelva (abierto, asignado, resuelto).",
   singular: "error",
   plural: "errores",
   entities: {
@@ -45,38 +46,41 @@ export const erroresPlugin: PluginDef = {
       singular: "@singular",
       plural: "@plural",
       table: "sis_errores",
+      description: "Un error o reporte con su ciclo de vida: de dónde vino, qué pasó, quién lo atiende y su bitácora de avance; el mismo fallo repetido suma a un contador en vez de crear otra fila.",
       exposed,
       administrable,
       security,
       schema: {
+        description: "Tabla `sis_errores`: una fila por error o reporte, con su estado, su asignación y su bitácora.",
         columns: {
-          ierror: { type: "string", pk, b36, length: 40 },
-          titulo: { type: "string", length: 200, nonNullable },
-          descripcion: { type: "text" },
-          transcripcion: { type: "text" },
-          tipo: { type: "string", length: 12, nonNullable, default: TIPO_MANUAL },
-          categoria: { type: "string", length: 20 },
-          severidad: { type: "string", length: 10 },
-          estado: { type: "string", length: 12, nonNullable, default: ESTADO_ABIERTO },
-          ruta: { type: "string", length: 1000 },
-          url: { type: "string", length: 2000 },
-          html: { type: "text" },
-          contexto: { type: "json" },
-          huella: { type: "string", length: 64 },
-          repeticiones: { type: "int", nonNullable, default: 0 },
-          asignado_a: { type: "string", length: 120 },
-          asignado_tipo: { type: "string", length: 10 },
-          fasignado: { type: "datetime" },
-          resuelto_por: { type: "string", length: 120 },
-          fhresuelto: { type: "datetime" },
-          avance: { type: "json" },
-          solicitud: { type: "datetime" },
-          solicitado_por: { type: "string", length: 120 },
+          ierror: { type: "string", pk, b36, length: 40, description: "Identificador del error: texto en base 36 que genera el motor y es la llave primaria." },
+          titulo: { type: "string", length: 200, nonNullable, description: "Título corto del error." },
+          descripcion: { type: "text", description: "Texto que describe lo ocurrido, tal como lo escribió quien reportó o lo capturó el middleware." },
+          transcripcion: { type: "text", description: "Texto obtenido de un adjunto de audio o imagen por el proveedor de LLM del consumidor." },
+          tipo: { type: "string", length: 12, nonNullable, default: TIPO_MANUAL, description: "Origen del error: `sistema` (middleware), `cliente` (UI o comportamiento en el navegador), `manual` (una persona) o `test`." },
+          categoria: { type: "string", length: 20, description: "Clasificación de un error de cliente: `ui`, `ux` o `comportamiento`." },
+          severidad: { type: "string", length: 10, description: "Gravedad del error." },
+          estado: { type: "string", length: 12, nonNullable, default: ESTADO_ABIERTO, description: "Etapa del ciclo de vida: `abierto`, `asignado` o `resuelto`." },
+          ruta: { type: "string", length: 1000, description: "Ruta de la app (o de la API) donde ocurrió el error." },
+          url: { type: "string", length: 2000, description: "URL completa donde ocurrió el error." },
+          html: { type: "text", description: "HTML de la pantalla en el momento del error, recortado a un máximo configurable." },
+          contexto: { type: "json", description: "JSON con el contexto técnico: causa, stack, método, sesión, controller, entrada saneada, versión y nodo." },
+          huella: { type: "string", length: 64, description: "Hash de controller, método, ruta, mensaje y primera línea propia del stack; sirve para agrupar el mismo fallo." },
+          repeticiones: { type: "int", nonNullable, default: 0, description: "Veces que el mismo fallo se repitió sin crear una fila nueva." },
+          asignado_a: { type: "string", length: 120, description: "Persona o agente a quien está asignado el error." },
+          asignado_tipo: { type: "string", length: 10, description: "Si quien atiende es un `humano` o un `agente`." },
+          fasignado: { type: "datetime", description: "Fecha y hora de la asignación; si no hay avance en el tiempo configurado, la asignación vence." },
+          resuelto_por: { type: "string", length: 120, description: "Quien resolvió el error." },
+          fhresuelto: { type: "datetime", description: "Fecha y hora en que se resolvió el error." },
+          avance: { type: "json", description: "Bitácora JSON con una línea por cada cambio y por cada avance informado." },
+          solicitud: { type: "datetime", description: "Fecha y hora en que un auditor solicitó que se solucione el error." },
+          solicitado_por: { type: "string", length: 120, description: "Auditor que solicitó la solución." },
           ...COLUMNAS_AUDITORIA,
         },
       },
       paths: {
         reportarError: {
+          description: "Crea un reporte de error y devuelve su id y un token de corta vida; con sesión confiable pasa directo y sin ella exige el código o la llave del día.",
           method: "POST",
           path: "reportar",
           prefix: "plural",
@@ -91,6 +95,7 @@ export const erroresPlugin: PluginDef = {
           },
         },
         adjuntarError: {
+          description: "Sube un archivo al reporte (captura, nota de voz); lo que se haga con él lo decide el proveedor de LLM del consumidor. Exige el token del reporte.",
           method: "POST",
           path: "adjuntos",
           prefix: "singular",
@@ -108,6 +113,7 @@ export const erroresPlugin: PluginDef = {
           },
         },
         errorListo: {
+          description: "Marca que el reporte ya subió todos sus adjuntos y lo deja en la cola; dispara el evento `listo`.",
           method: "POST",
           path: "listo",
           prefix: "singular",
@@ -123,6 +129,7 @@ export const erroresPlugin: PluginDef = {
           },
         },
         seguimientoError: {
+          description: "Devuelve el estado y la bitácora del reporte para quien lo creó; exige el token del reporte.",
           method: "GET",
           path: "seguimiento",
           prefix: "singular",
@@ -138,6 +145,7 @@ export const erroresPlugin: PluginDef = {
           },
         },
         colaErrores: {
+          description: "Lista lo que se puede atender ahora, filtrable por estado, tipo, categoría, severidad y asignado.",
           method: "GET",
           path: "cola",
           prefix: "plural",
@@ -151,6 +159,7 @@ export const erroresPlugin: PluginDef = {
           },
         },
         vigilanteErrores: {
+          description: "Devuelve el resumen con los contadores y la lista de lo que hay que atender.",
           method: "GET",
           path: "vigilante",
           prefix: "plural",
@@ -164,6 +173,7 @@ export const erroresPlugin: PluginDef = {
           },
         },
         detalleError: {
+          description: "Devuelve la fila completa del error (con su HTML) y sus archivos con URL.",
           method: "GET",
           path: "detalle",
           prefix: "singular",
@@ -178,6 +188,7 @@ export const erroresPlugin: PluginDef = {
           },
         },
         llaveReportes: {
+          description: "Devuelve la llave pública del día que exigen los reportes anónimos; rota a medianoche UTC.",
           method: "GET",
           path: "llave",
           prefix: "plural",
@@ -191,6 +202,7 @@ export const erroresPlugin: PluginDef = {
           },
         },
         solicitarSolucion: {
+          description: "Pide que se solucione el error (solo el rol auditor) y avisa al consumidor para que lance su agente; nunca lo resuelve solo.",
           method: "POST",
           path: "solicitar",
           prefix: "singular",
@@ -205,6 +217,7 @@ export const erroresPlugin: PluginDef = {
           },
         },
         asignarError: {
+          description: "Asigna el error a un humano o a un agente y lo pasa a `asignado`.",
           method: "POST",
           path: "asignar",
           prefix: "singular",
@@ -220,6 +233,7 @@ export const erroresPlugin: PluginDef = {
           },
         },
         tomarError: {
+          description: "Un agente toma el error de forma atómica y lo deja `asignado`; si otro ya lo tiene responde 409.",
           method: "POST",
           path: "tomar",
           prefix: "singular",
@@ -235,6 +249,7 @@ export const erroresPlugin: PluginDef = {
           },
         },
         avanceError: {
+          description: "Agrega una línea a la bitácora y renueva la asignación (el latido del agente).",
           method: "POST",
           path: "avance",
           prefix: "singular",
@@ -250,6 +265,7 @@ export const erroresPlugin: PluginDef = {
           },
         },
         soltarError: {
+          description: "El agente deja el error porque no pudo resolverlo; vuelve a `abierto` con la nota en la bitácora.",
           method: "POST",
           path: "soltar",
           prefix: "singular",
@@ -265,6 +281,7 @@ export const erroresPlugin: PluginDef = {
           },
         },
         resolverError: {
+          description: "Resuelve el error (pasa a `resuelto`) y deja la nota en la bitácora.",
           method: "POST",
           path: "resolver",
           prefix: "singular",
@@ -280,6 +297,7 @@ export const erroresPlugin: PluginDef = {
           },
         },
         abrirError: {
+          description: "Reabre el error (vuelve a `abierto`) con la nota en la bitácora.",
           method: "POST",
           path: "abrir",
           prefix: "singular",

@@ -37,7 +37,8 @@ async function ficheros(): Promise<{ ruta: string; texto: string }[]> {
 }
 
 Deno.test("detector de DER pineado: el front está limpio (0 hallazgos)", async () => {
-  const codigo = await detectar(raiz.pathname);
+  // "." = la raíz del front: el detector corre con ese cwd (una ruta absoluta de Windows no le sirve al detector remoto)
+  const codigo = await detectar(".");
   assertEquals(codigo, 0, "el detector de controllers vendorizados encontró algo en el front");
 });
 

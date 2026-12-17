@@ -328,7 +328,7 @@ Deno.test("paths de entidad: prefijo singular/plural, con pks, y entidad adminis
     await db.seed();
     const router = createRouter(db.controllers, { basePath: "/api" });
     const ids = router.routes.map((r) => r.id);
-    assert(ids.includes("GET:/lecturas") && ids.includes("GET:/lectura/{id}") && ids.includes("GET:/lecturas/doc"));
+    assert(ids.includes("GET:/lecturas") && ids.includes("GET:/lectura/{id}") && !ids.includes("GET:/lecturas/doc")); // sin exposeDoc no se publica su doc
     assert(!ids.includes("POST:/lectura") && !ids.includes("DELETE:/lectura/{id}") && !ids.includes("PUT:/lecturas"), "administrable: false no publica escrituras");
     assert(!ids.some((id) => id.includes("oculta")), "exposed: false no publica nada");
     assertEquals(await (await router.fetch(new Request("http://t/api/lecturas/resumen"))).json(), { total: "lecturas" });

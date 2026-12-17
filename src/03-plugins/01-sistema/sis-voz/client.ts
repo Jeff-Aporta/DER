@@ -34,6 +34,7 @@ export * from "./fns/logica.ts";
  */
 export const vozPlugin: PluginDef = {
   name: "voz",
+  description: "Configuración de cómo habla cada app (motor, voz, perfil, idioma y tono) y síntesis de notas de voz. El motor de síntesis lo pone el consumidor.",
   singular: "voz",
   plural: "voz/s",
   entities: {
@@ -42,18 +43,20 @@ export const vozPlugin: PluginDef = {
       singular: "@singular/app",
       plural: "@plural/apps",
       table: "sis_voz_app",
+      description: "La voz de una app: con qué motor, voz y perfil habla, y si está activa.",
       exposed,
       administrable,
       security,
       schema: {
+        description: "Tabla de voces por app: una fila por app con su configuración de síntesis.",
         columns: {
-          iapp: { type: "string", pk, length: 60 },
-          motor: { type: "string", nonNullable, length: 20 },
-          voz: { type: "string", nonNullable, length: 60 },
-          perfil: { type: "string", nonNullable, length: 20 },
-          idioma: { type: "string", nonNullable, length: 10 },
-          tono: { type: "string", length: 40 },
-          activa: { type: "bool", nonNullable },
+          iapp: { type: "string", pk, length: 60, description: "App a la que pertenece esta voz." },
+          motor: { type: "string", nonNullable, length: 20, description: "Motor que sintetiza la voz; lo implementa el consumidor." },
+          voz: { type: "string", nonNullable, length: 60, description: "Clave de la voz dentro del catálogo del motor." },
+          perfil: { type: "string", nonNullable, length: 20, description: "Perfil de generación: `rapido` (respuestas en vivo, sin tono) o `video` (texto con tono)." },
+          idioma: { type: "string", nonNullable, length: 10, description: "Idioma de referencia (por ejemplo `es`) que el motor puede usar para elegir voz." },
+          tono: { type: "string", length: 40, description: "Dirección actoral opcional, como suave, alegre o serio." },
+          activa: { type: "bool", nonNullable, description: "Si la voz está activa; en false la app responde solo por texto." },
         },
       },
     },
@@ -62,6 +65,7 @@ export const vozPlugin: PluginDef = {
     config: {
       method: "GET",
       path: "@plural/config",
+      description: "Devuelve la voz de la app indicada en `iapp`, o la de por defecto si no tiene la suya.",
       security: "protected",
       returns: "json",
       action: {
@@ -74,6 +78,7 @@ export const vozPlugin: PluginDef = {
     guardarConfig: {
       method: "POST",
       path: "$config",
+      description: "Cambia la voz de una app (motor, voz, perfil, idioma, tono y si está activa).",
       security: "protected",
       zod: ZGuardarVoz,
       returns: "json",
@@ -87,6 +92,7 @@ export const vozPlugin: PluginDef = {
     sintetizar: {
       method: "POST",
       path: "@plural/sintetizar",
+      description: "Sintetiza el texto con la voz de la app y devuelve el audio binario (OGG/Opus).",
       security: "protected",
       zod: ZSintetizar,
       action: {
@@ -99,6 +105,7 @@ export const vozPlugin: PluginDef = {
     voces: {
       method: "GET",
       path: "@plural/voces",
+      description: "Lista las voces que tiene el motor, para el selector del panel de administración.",
       security: "protected",
       returns: "json",
       action: {

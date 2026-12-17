@@ -10,7 +10,7 @@ aliases: [front-public-controllers, public-controllers]
 
 > Patrón **general** para cualquier front (o app derivada) que hoy trae su copia (vendor) del lado cliente de DER:
 > el API monta el plugin `public-controllers` y el front carga **por URL** lo que el API sirve.
-> Hoja de DER: [`docs/050-Plugins/270-Public-controllers.md`](../../docs/050-Plugins/270-Public-controllers.md) ·
+> Hoja de DER: [`docs/030-Controllers/070-Public-controllers.md`](../../docs/030-Controllers/070-Public-controllers.md) ·
 > Skill: [`agents/skills/public-controllers.md`](../skills/public-controllers.md) ·
 > Detector: [`tools/detectar-vendor-controllers.ts`](../../tools/detectar-vendor-controllers.ts).
 

@@ -79,9 +79,13 @@ export function erDiagramPayload(entities: readonly Entity<any>[], options: Diag
       const attr: ErSpecAttribute = { name, type: columnType(meta.column(name)) };
       if (meta.pks.includes(name)) attr.key = "PK";
       else if (fks.has(name)) attr.key = "FK";
+      // la descripción (md/html) viaja al diagrama: el kit la muestra en el tooltip y en el modal táctil
+      const doc = meta.column(name).description;
+      if (doc) (attr as ErSpecAttribute & { description?: string }).description = doc;
       return attr;
     });
     const box: ErSpecEntity = { id: entity.name, name: entity.singular, attributes };
+    if (meta.schema.description) (box as ErSpecEntity & { description?: string }).description = meta.schema.description;
     if (group !== undefined) box.group = group;
     out.push(box);
     for (const [relName, rel] of Object.entries(meta.relations)) {

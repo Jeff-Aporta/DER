@@ -1,16 +1,51 @@
----
-title: Embeddings: caché, búsqueda, perfiles de usuario y purga declarativa
-Estado: vigente
-Autor: 
-tags: [plugins, embeddings, cache, busqueda, json, rag, usuarios]
-aliases: [Embeddings, embeddings]
----
+## Qué resuelve
 
-# Embeddings: caché, búsqueda, perfiles de usuario y purga declarativa
+Busca por significado y no solo por palabras: guarda los embeddings de los textos (sin repetir llamadas al modelo) y los compara.
 
 La búsqueda por embeddings es estándar en DER. En el server los embeddings son una **caché simple**: si la huella del texto ya está, se incrementa y se devuelve sin llamar al modelo. Es un plugin JSON como identidad y permisos: `createClient(embeddings, ...)` y `createServer(embeddingsServer, { db, cfg, services })`.
 
-## Dos bases separadas (leer esto primero)
+## Cuándo usarlo
+
+- Quieres buscar por significado y no solo por palabras.
+- Quieres no repetir llamadas al modelo de embeddings para un mismo texto.
+
+## Configuración
+
+## Permisos y seguridad
+
+## Rutas
+
+## Ejemplos
+
+### Ejemplo: un API con la caché en su propia base
+
+La base principal de la app guarda sus datos; la caché de embeddings va a su propio archivo:
+
+```ts
+import { workersAi } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
+import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
+
+const emb = createServer(embeddingsServer, {
+  db: op.db,                                   // base principal: empresas, usuarios, contactos...
+  cfg: {
+    ruta: `${dir}/embeddings.sqlite`,          // base PROPIA de la caché
+    modelos: { "bge-m3": { id: "@cf/baai/bge-m3", dims: 1024, proveedor: "ai", reduccion: { metodo: "aleatoria", dims: 256, decimales: 3 } } },
+    modeloDefecto: "bge-m3",
+    busqueda: { exactas: { productos: ["nombre", "sku"] } },
+    alimentacion: { productos: { columnas: ["nombre", "descripcion"], lote: 50 } },
+    purga: { general: { sinHitsDias: 180 }, presion: { maxFilas: 200000, objetivoPct: 80 } },
+    usuarios: { diasSinInteraccion: 720, limiteSimilares: 10 },
+  },
+  services: { ai: workersAi(env.AI) },         // el proveedor lo pone la app
+});
+// añadirlo a la lista de plugins del router: plugins: [auth, permisos, ..., emb]
+```
+
+Después de `await router.seed()` la caché queda en `datos/embeddings.sqlite` y `dat_embeddings_usuarios` en la base principal. Si la app no tiene binding de Workers AI, inyecta tu proveedor HTTP en `services.ai`; sin proveedor, un hit de caché sigue sirviendo y `embeber` de un texto nuevo responde 503.
+
+## Detalle y reglas
+
+### Dos bases separadas (leer esto primero)
 
 El plugin trabaja con **dos conexiones**:
 
@@ -23,7 +58,7 @@ El plugin abre su propia conexión `node:sqlite` (`sqliteDatabase` de `src/02-co
 
 Las reglas de purga con `donde`/`huerfanos` cruzan con las **entidades de la base principal**. Como están en bases distintas, no hay join: el plugin resuelve los ids contra la principal y los carga en una tabla temporal de la base de embeddings; la simulación y la corrida real usan el mismo predicado.
 
-## Tablas
+### Tablas
 
 | Tabla | Base | Clave en el plugin | Ruta (solo lectura) | Para qué |
 |---|---|---|---|---|
@@ -41,7 +76,7 @@ Columnas de la caché: `icache`, `huella` (SHA-256 del texto canónico), `modelo
 
 Columnas de `dat_embeddings_usuarios`: `iusuario` (pk, el mismo id de `usuarios`), `vector` (base64url — oculto por CRUD), `dims`, `modelo`, `preferencias` (JSON libre: categorías, productos, etc.), `fhactualizado` (última escritura del perfil) y `fhinteraccion` (última interacción del usuario; manda para la caducidad).
 
-## Tablas de tiempos de vida (TTL)
+### Tablas de tiempos de vida (TTL)
 
 | Qué | Ventana | Efecto | Regla | Configurable |
 |---|---|---|---|---|
@@ -56,7 +91,7 @@ Las reglas de caducidad vienen puestas. Para **reemplazar** una, declara una reg
 { "purga": { "reglas": [{ "nombre": "cache-sin-hit", "activa": false, "sinHitsDias": 15 }] } }
 ```
 
-## Operaciones
+### Operaciones
 
 [![Embeber con caché](../999-Adjuntos/010-Diagramas/embeber-cache.svg)](../999-Adjuntos/010-Diagramas/embeber-cache.svg)
 
@@ -75,7 +110,7 @@ Las reglas de caducidad vienen puestas. Para **reemplazar** una, declara una reg
 
 Todas las rutas llevan `security: true`. `buscar` devuelve solo `entidad` + `id`: quien muestra el resultado resuelve la visibilidad. Con varios inquilinos usa `filtros` por entidad (where de DER), que se aplica a todas las fuentes, y llama la operación en proceso (`enProceso`) desde tu propia ruta.
 
-### Perfiles de usuario
+#### Perfiles de usuario
 
 El propósito es saber qué compra, consulta o repite un usuario y a quién se parece, para recomendaciones. `perfil` acepta `textos` (se embeben y promedian) **o** un `vector` crudo del modelo (se proyecta igual que los documentos), y `preferencias` libres. `similares` compara por coseno contra los perfiles del **mismo modelo y dimensiones**, excluye al propio usuario, filtra por `minimo` (coseno, default 0) y devuelve `limite` (default `cfg.usuarios.limiteSimilares` o 10).
 
@@ -87,7 +122,7 @@ const { resultados } = await emb.similares({ iusuario: "beto", limite: 5 });
 
 Los perfiles **no caducan** por antigüedad: solo pierden el vector a los 720 días sin interacción (`fhinteraccion`, o `fhactualizado` si nunca hubo). La fila queda con `dims: 0`, `modelo: null` y sus `preferencias`; el siguiente `perfil` lo recalcula.
 
-## Proveedor e índice inyectables
+### Proveedor e índice inyectables
 
 Lo que no es JSON va en `services` y `cfg` lo nombra por clave. Un proveedor es `{ embeber(textos, modelo) }`; un índice es `{ dims?, buscar(vector, { topK, entidades, filtro }), subir?(docs), borrar?(refs) }`.
 
@@ -97,7 +132,7 @@ const emb = createServer(embeddingsServer, { db, cfg, services: { ai: workersAi(
 
 Sin índice, `buscar` calcula coseno sobre las filas `documento` de la caché (hasta `maxCandidatos`, las más recientes). Sin proveedor, un hit sigue sirviendo, `embeber` de un texto nuevo responde 503 y `buscar` degrada a texto (`semantica: false`).
 
-## Prioridad de resultados
+### Prioridad de resultados
 
 1. `exacta`: una columna de `busqueda.exactas` es igual a la consulta (sin mayúsculas), o el documento completo tiene su misma huella.
 2. `contiene`: una de esas columnas contiene la consulta.
@@ -105,7 +140,7 @@ Sin índice, `buscar` calcula coseno sobre las filas `documento` de la caché (h
 
 Un mismo registro queda con su mejor origen.
 
-## Reducción
+### Reducción
 
 Por modelo, en `reduccion`:
 
@@ -122,7 +157,7 @@ El vector se normaliza (L2), se proyecta, se normaliza otra vez y se redondea. L
 
 Un índice externo debe tener las dimensiones de la proyección. `vectorizeIndice(binding, { dims })` hace que `buscar` falle con un mensaje claro si no coinciden. Un front que hornea vectores puede leer la proyección de `embeddings/s/proyecciones`, pero hoy solo `proyectar` en TypeScript la implementa.
 
-## Reglas de purga
+### Reglas de purga
 
 Las reglas son datos. Zod valida su forma, y sus columnas se validan contra la definición de la entidad en `seed()`, en `purgar` y en `GET embeddings/s/reglas`. No hay SQL libre ni `eval`: los identificadores salen del metadata de los controllers y los valores van como parámetros. El cruce con la base principal se resuelve por ids (tabla temporal), no por join.
 
@@ -145,7 +180,7 @@ Las reglas son datos. Zod valida su forma, y sus columnas se validan contra la d
 
 Los criterios van en AND. `donde` y `huerfanos` exigen `alcance.entidad` con pk simple en la base principal y aplican a documentos. Una columna oculta, virtual o json se rechaza. Máximo 20 reglas y 90 parámetros en total, por el límite de 100 de D1.
 
-## Corrida
+### Corrida
 
 1. `obsoletas`: filas de una proyección que ya no es la vigente de su modelo (`"obsoletas": false` la apaga).
 2. Reglas normales por prioridad (con las caducidades puestas: `cache-sin-hit` y `caducidad`).
@@ -168,34 +203,7 @@ export default {
 };
 ```
 
-## Montarlo desde el CRM
-
-En `api-crm` la base principal es `datos/crm.sqlite`; la caché va a su propio archivo dentro de `DATA_DIR`:
-
-```ts
-// api-crm/src/app.ts (dentro de construirApp, junto a los demás createServer)
-import { workersAi } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/fns/proveedores.ts";
-import { embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/server.ts";
-
-const emb = createServer(embeddingsServer, {
-  db: op.db,                                   // base principal: empresas, usuarios, contactos...
-  cfg: {
-    ruta: `${dir}/embeddings.sqlite`,          // base PROPIA de la caché
-    modelos: { "bge-m3": { id: "@cf/baai/bge-m3", dims: 1024, proveedor: "ai", reduccion: { metodo: "aleatoria", dims: 256, decimales: 3 } } },
-    modeloDefecto: "bge-m3",
-    busqueda: { exactas: { productos: ["nombre", "sku"] } },
-    alimentacion: { productos: { columnas: ["nombre", "descripcion"], lote: 50 } },
-    purga: { general: { sinHitsDias: 180 }, presion: { maxFilas: 200000, objetivoPct: 80 } },
-    usuarios: { diasSinInteraccion: 720, limiteSimilares: 10 },
-  },
-  services: { ai: workersAi(env.AI) },         // el proveedor lo pone el CRM
-});
-// añadirlo a la lista de plugins del router: plugins: [auth, permisos, ..., emb]
-```
-
-Después de `await router.seed()` la caché queda en `datos/embeddings.sqlite` y `dat_embeddings_usuarios` en `datos/crm.sqlite`. Si el CRM no tiene binding de Workers AI, inyecta tu proveedor HTTP en `services.ai`; sin proveedor, un hit de caché sigue sirviendo y `embeber` de un texto nuevo responde 503.
-
-## Depuración
+### Depuración
 
 ```ts
 const emb = createClient(embeddings, { baseUrl: "/api", headers: auth.headers });
@@ -207,15 +215,10 @@ await emb.reglas();
 await emb.purgar({ simular: true });
 ```
 
-## D1
+### D1
 
 Sin transacciones: una caída entre escrituras deja como mucho un contador sin sumar o una fila por repetir, y la caché se recupera sola. Toda sentencia va troceada bajo 100 parámetros. Un `embeber` con un lote de misses hace varias consultas; tenlo en cuenta en el límite de consultas por invocación. No hay tipo binario en DER: el vector es texto base64url, un tercio más que los bytes. La caché ya no vive en D1: si la base de embeddings se inyecta por `services.embeddingsDb` puede ser otra SQLite o un adaptador; por defecto es `node:sqlite`.
 
-## Como lo usa el CRM (api-crm)
+### Sin proveedor
 
-- **Busqueda de la bandeja** (`GET /api/inbox/buscar?q=`): busca por nombre del cliente, texto de los mensajes y
-  resumenes diarios y, si el plugin tiene proveedor, suma los vectores (`embeber`/`buscar`). Sin proveedor no falla:
-  responde `semantica: false` (busqueda por texto) y un `aviso`.
-- **Retencion**: la purga configurable (`POST /api/retencion/purgar`) tambien llama a la purga de embeddings.
-- Modelo: `EMBEDDINGS_URL`, `EMBEDDINGS_KEY`, `EMBEDDINGS_MODEL` y `EMBEDDINGS_DIMS` en el entorno del API. Sin
-  clave el plugin conserva lo que ya tiene pero no puede embeber texto nuevo (error claro, nunca vectores inventados).
+Sin proveedor (o sin credencial) el plugin conserva lo que ya tiene en caché, pero no puede embeber texto nuevo: responde un error claro y nunca inventa vectores. Una búsqueda de la app puede caer entonces a la búsqueda por texto y avisarlo.

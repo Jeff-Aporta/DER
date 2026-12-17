@@ -22,7 +22,7 @@ deno task check     # tipos de las entradas públicas, examples, tests y herrami
 deno task check:all # check de todo el repo (incluye los labs, p. ej. MegaRetail)
 deno task test      # unit + SQLite + PostgreSQL (PGlite) + SQL de MySQL/MSSQL + HTTP + plugins + guardianes de arquitectura
 deno task test:all  # el gate: check:all + lint + test
-deno task auditar   # los detectores de arquitectura (estado actual: 0 hallazgos; ver docs/auditoria-cierre.md)
+deno task auditar   # los detectores de arquitectura (estado actual: 0 hallazgos; ver agents/notas/auditoria-cierre.md)
 deno task example   # servidor de ejemplo (labs/examples/server.ts)
 deno task docs:plugins        # regenera las hojas de los plugins (docs/050-Plugins/)
 deno task er:diagramas        # regenera los ER (docs/999-Adjuntos/er/)
@@ -54,7 +54,7 @@ Cada plugin se consume por subpath (`@jeff-aporta/der/plugins/<nombre>` para el 
 | `04-datos` | `dat-archivos`, `dat-cdn`, `dat-cuturl`, `dat-embeddings`, `dat-rag` |
 | `05-operacion-y-pagos` | `ops-penalizaciones`, `ops-tks`, `pag-pagos` |
 
-Mapa completo: [src/03-plugins/README.md](src/03-plugins/README.md). El canal de bots ya no vive aquí (está en `Jeff-Aporta/deno-utils`; ver [[100-Canal|docs/050-Plugins/100-Canal.md]]). DER no trae filas, roles ni catálogos quemados: el consumidor siembra lo suyo.
+Mapa completo: [src/03-plugins/README.md](src/03-plugins/README.md). El canal de bots ya no vive aquí: está en el repo `Jeff-Aporta/deno-utils`. DER no trae filas, roles ni catálogos quemados: el consumidor siembra lo suyo.
 
 ### Anatomía de un plugin
 
@@ -100,7 +100,7 @@ Sin colisión el plural va **sin** `/s` (el motor no lo añade nunca por su cuen
 
 `public-controllers` (`GET {base}/public-controllers`) sirve los client controllers que genera el propio servidor, así que un front los consume por URL sin traer DER. Hoja: [[270-Public-controllers]] · skill: [[public-controllers|public-controllers]] · runbook: `agents/runbooks/front-public-controllers.md`.
 
-Subir el SHA de DER en un consumidor es una decisión: la lista de qué cambiar está en `docs/050-Plugins/pines.md` y el cierre del refactor F0–F11 (`lu.ts` → `fns.ts`, MCP en `server.ts`, columnas con `nonNullable`, detectores en 0) en [docs/auditoria-cierre.md](docs/auditoria-cierre.md).
+Subir el SHA de DER en un consumidor es una decisión: la lista de qué cambiar está en `agents/notas/pines.md` y el cierre del refactor F0–F11 (`lu.ts` → `fns.ts`, MCP en `server.ts`, columnas con `nonNullable`, detectores en 0) en [agents/notas/auditoria-cierre.md](agents/notas/auditoria-cierre.md).
 
 ## Plugins de archivos, errores y penalizaciones
 
@@ -116,7 +116,7 @@ Detalle en `docs/050-Plugins/` y en las skills [[transversales/der/agents/skills
 
 ## Plugin de embeddings
 
-Caché declarativa de embeddings (`dat-embeddings`): el estándar de DER para buscar por significado. Optimiza todo el sistema (un texto conocido no vuelve a llamar al modelo) y se depura con los mismos JSON de DER, sin SQL. Referencia completa: [[020-Embeddings|docs/050-Plugins/020-Embeddings.md]] · skill: [[embeddings|agents/skills/embeddings.md]].
+Caché declarativa de embeddings (`dat-embeddings`): el estándar de DER para buscar por significado. Optimiza todo el sistema (un texto conocido no vuelve a llamar al modelo) y se depura con los mismos JSON de DER, sin SQL. Referencia completa: [[020-Embeddings|docs/050-Plugins/dat-embeddings.md]] · skill: [[embeddings|agents/skills/embeddings.md]].
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";

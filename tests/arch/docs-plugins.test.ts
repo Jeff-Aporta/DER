@@ -3,7 +3,10 @@
  *
  * Esto es lo que se comprueba (el QUÉ, no el CÓMO):
  *
- * - Cada plugin tiene su hoja en `docs/050-Plugins/<plugin>.md`, con la plantilla homogénea completa.
+ * - Cada plugin tiene su hoja en `docs/050-Plugins/<plugin>.md`, con la plantilla homogénea completa: las MISMAS
+ *   secciones, en el MISMO orden (ninguna se omite: si no aplica, lo dice en una línea), con su ER por dominios, su
+ *   diagrama de componentes y sus rutas enriquecidas con su secuencia (los diagramas los produce `diagram-rich.ts`).
+ * - El texto humano de cada plugin (qué resuelve, cuándo usarlo…) vive en `tools/docs-plugins/humano/<plugin>.md`.
  * - En `src/` NO queda documentación: ni visores HTML ni hojas de plugin (solo código y un README que mapea).
  * - `docs/index.html` es el único visor: lista TODAS las hojas de `docs/` y las deja leer (wikilinks y embeds).
  * - Los diagramas entidad-relación están en `docs/999-Adjuntos/er/` (uno por plugin y el general) y las
@@ -14,6 +17,8 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { PLUGINS, rutaPlugin, SECCIONES } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
+import { faltasHumano, humanoDe } from "@Jeff-Aporta/DER/tools/docs-plugins/humano.ts";
+import { SUBSECCIONES_RUTAS } from "@Jeff-Aporta/DER/tools/docs-plugins/secciones.ts";
 
 const ROOT = new URL("../../", import.meta.url);
 
@@ -39,6 +44,127 @@ async function hojasDelLibro(): Promise<string[]> {
   return out.sort();
 }
 
+/** Los encabezados de un nivel (`## ` = 2) de la hoja, sin contar los que están dentro de un bloque de código, en orden. */
+function encabezados(hoja: string, nivel: number, dentroDe?: string): string[] {
+  const out: string[] = [];
+  let cerca = false;
+  let seccion = "";
+  for (const linea of hoja.replace(/^---\n[\s\S]*?\n---\n/, "").split("\n")) {
+    if (/^```/.test(linea)) cerca = !cerca;
+    if (cerca) continue;
+    const h2 = /^## (.+)$/.exec(linea);
+    if (h2) seccion = h2[1]!.trim();
+    const m = new RegExp(`^${"#".repeat(nivel)} (.+)$`).exec(linea);
+    if (m && (dentroDe === undefined || seccion === dentroDe)) out.push(m[1]!.trim());
+  }
+  return out;
+}
+
+/** El cuerpo (sin los bloques de código) de una sección `## ` de la hoja. */
+function cuerpoDe(hoja: string, seccion: string): string {
+  const ini = hoja.indexOf(`\n## ${seccion}\n`);
+  if (ini < 0) return "";
+  const fin = hoja.indexOf("\n## ", ini + 5);
+  return hoja.slice(ini, fin < 0 ? undefined : fin);
+}
+
+/** Los bloques de código con su encabezado (````iswc-er …`) y su JSON, en orden. */
+function bloques(hoja: string, lenguaje: string): { cabecera: string; json: any; antes: string; despues: string }[] {
+  const lineas = hoja.split("\n");
+  const out: { cabecera: string; json: any; antes: string; despues: string }[] = [];
+  for (let i = 0; i < lineas.length; i++) {
+    if (!lineas[i]!.startsWith("```" + lenguaje)) continue;
+    let j = i + 1;
+    while (j < lineas.length && lineas[j] !== "```") j++;
+    out.push({ cabecera: lineas[i]!, json: JSON.parse(lineas.slice(i + 1, j).join("\n")), antes: lineas.slice(0, i).filter((l) => l !== "").at(-1) ?? "", despues: lineas.slice(j + 1).filter((l) => l !== "")[0] ?? "" });
+  }
+  return out;
+}
+
+Deno.test("docs: todas las hojas de plugin tienen EXACTAMENTE las secciones de la plantilla, en el mismo orden", () => {
+  const mal: string[] = [];
+  for (const { carpeta } of PLUGINS) {
+    const secciones = encabezados(hojaDe(carpeta), 2);
+    if (secciones.join("|") !== SECCIONES.join("|")) mal.push(`${carpeta}: ${secciones.join(" · ")}`);
+    const rutas = encabezados(hojaDe(carpeta), 3, "Rutas");
+    if (rutas.join("|") !== SUBSECCIONES_RUTAS.join("|")) mal.push(`${carpeta}: la sección Rutas trae ${rutas.join(" · ")}`);
+  }
+  assertEquals(mal, [], `las hojas deben salir de la plantilla (deno task docs:plugins):\n${mal.join("\n")}`);
+});
+
+Deno.test("docs: ninguna sección de la plantilla queda vacía (si no aplica, lo dice en una línea)", () => {
+  const vacias: string[] = [];
+  for (const { carpeta } of PLUGINS) {
+    const hoja = hojaDe(carpeta);
+    for (const seccion of SECCIONES) {
+      const cuerpo = cuerpoDe(hoja, seccion).split("\n").slice(2).join("\n").trim();
+      if (cuerpo.length < 20) vacias.push(`${carpeta}: «${seccion}» sin contenido`);
+    }
+  }
+  assertEquals(vacias, []);
+});
+
+Deno.test("docs: cada plugin trae su texto humano (qué resuelve y cuándo usarlo) en tools/docs-plugins/humano/", () => {
+  const faltan: string[] = [];
+  for (const { carpeta } of PLUGINS) for (const f of faltasHumano(humanoDe(carpeta))) faltan.push(`${carpeta}: ${f}`);
+  assertEquals(faltan, []);
+});
+
+Deno.test("docs: cada hoja trae su ER por dominios (grupo raíz y dominio con parent), su diagrama de componentes y sus rutas enriquecidas con su secuencia", () => {
+  const mal: string[] = [];
+  for (const { carpeta } of PLUGINS) {
+    const hoja = hojaDe(carpeta);
+    const conEntidades = !cuerpoDe(hoja, "Entidades").includes("no tiene entidades");
+    const ers = bloques(hoja, "iswc-er diagram-style=paradigm");
+    if (conEntidades) {
+      if (ers.length !== 1) mal.push(`${carpeta}: debe traer un ER y trae ${ers.length}`);
+      else {
+        const er = ers[0]!.json.erDiagram;
+        const raiz = er.groups.filter((g: { parent?: string; external?: boolean }) => !g.parent && !g.external);
+        const dominio = er.groups.filter((g: { parent?: string }) => raiz.some((r: { id: string }) => r.id === g.parent));
+        if (raiz.length !== 1 || !dominio.length) mal.push(`${carpeta}: el ER sin grupo raíz y dominio (parent)`);
+        if (!er.entities.length || er.entities.some((e: { group?: string }) => !e.group)) mal.push(`${carpeta}: entidades del ER sin grupo`);
+      }
+    } else if (ers.length) mal.push(`${carpeta}: no guarda datos y trae un ER`);
+    const tieneRutas = !cuerpoDe(hoja, "Rutas ilustradas").includes("no tiene rutas HTTP");
+    const comps = bloques(hoja, "iswc-component-diagram diagram-style=paradigm");
+    const flujos = bloques(hoja, "iswc-flowchart diagram-style=paradigm");
+    const secuencias = bloques(hoja, "iswc-sequence diagram-style=paradigm");
+    if (tieneRutas) {
+      if (comps.length !== 1) mal.push(`${carpeta}: debe traer un diagrama de componentes y trae ${comps.length}`);
+      if (!flujos.length) mal.push(`${carpeta}: sin ninguna ruta enriquecida`);
+      if (flujos.length !== secuencias.length) mal.push(`${carpeta}: ${flujos.length} rutas enriquecidas y ${secuencias.length} secuencias`);
+      for (const f of flujos) {
+        if (f.antes !== "---") mal.push(`${carpeta}: la ruta enriquecida no abre con ---`);
+        if (!f.cabecera.includes('tab="Enriquecido"')) mal.push(`${carpeta}: la ruta enriquecida sin su pestaña`);
+      }
+      for (const s of secuencias) {
+        if (s.despues !== "---") mal.push(`${carpeta}: la secuencia no cierra con ---`);
+        if (!s.cabecera.includes('tab="Secuencia"')) mal.push(`${carpeta}: la secuencia sin su pestaña`);
+      }
+    } else if (comps.length || flujos.length) mal.push(`${carpeta}: no tiene rutas y trae diagramas de rutas`);
+  }
+  assertEquals(mal, []);
+});
+
+Deno.test("docs: las rutas SSE se ilustran con su comentario por cada evento y las que no hay lo dicen", () => {
+  for (const { carpeta } of PLUGINS) {
+    const hoja = hojaDe(carpeta);
+    const sse = cuerpoDe(hoja, "Rutas").split("### Rutas SSE")[1] ?? "";
+    assert(sse.includes("Este plugin no expone SSE.") || sse.includes("| Método |"), `${carpeta}: Rutas SSE sin tabla ni la línea de que no expone`);
+  }
+});
+
+Deno.test("docs: cada plugin con CRUD ilustra sus rutas de listar y crear", () => {
+  const faltan: string[] = [];
+  for (const { carpeta } of PLUGINS) {
+    const hoja = hojaDe(carpeta);
+    const publica = !cuerpoDe(hoja, "Rutas").includes("no publica CRUD de entidades");
+    if (publica && !/^### list · /m.test(hoja)) faltan.push(`${carpeta}: sin la ruta list ilustrada`);
+  }
+  assertEquals(faltan, []);
+});
+
 Deno.test("docs: cada plugin tiene su hoja en docs/050-Plugins/ con TODAS las secciones", () => {
   const faltan: string[] = [];
   for (const { carpeta } of PLUGINS) {
@@ -51,6 +177,8 @@ Deno.test("docs: cada plugin tiene su hoja en docs/050-Plugins/ con TODAS las se
     for (const seccion of SECCIONES) {
       if (!hoja.includes(`## ${seccion}`)) faltan.push(`${carpeta}: falta la sección "${seccion}"`);
     }
+    const huerfana = encabezados(hoja, 2).filter((h) => !SECCIONES.includes(h));
+    if (huerfana.length) faltan.push(`${carpeta}: secciones fuera de la plantilla: ${huerfana.join(", ")}`);
     if (!hoja.includes(`src/03-plugins/${rutaPlugin(carpeta)}/`)) faltan.push(`${carpeta}: la hoja no nombra su carpeta`);
   }
   assertEquals(faltan, []);

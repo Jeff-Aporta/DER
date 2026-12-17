@@ -6,6 +6,7 @@
  *
  * @module
  */
+import { fileURLToPath } from "node:url";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { ambitoDe, resuelveEntity } from "../../src/02-controllers/fns/alias.ts";
 import { join, relative } from "node:path";
@@ -29,7 +30,7 @@ export const CARPETAS_IGNORADAS = new Set([
 ]);
 
 /** Raíz del repo DER (dos niveles arriba de `tools/auditar-der/`). */
-export const RAIZ = new URL("../../", import.meta.url).pathname.replace(/\\/g, "/").replace(/\/$/, "");
+export const RAIZ = fileURLToPath(new URL("../../", import.meta.url)).replace(/\\/g, "/").replace(/\/$/, "");
 
 /** Lista recursivamente los ficheros con extensión admitida bajo `dir`. */
 export function listarFicheros(dir, exts = EXTENSIONES) {

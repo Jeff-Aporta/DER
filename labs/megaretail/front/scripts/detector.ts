@@ -24,6 +24,12 @@ const API_LAB = "http://localhost:8787/api";
 /** La raíz del front (para el `--config` y el `--front` aunque el proceso corra en otro directorio). */
 const RAIZ = new URL("../", import.meta.url);
 
+/** URL file: → ruta del sistema (en Windows sin la barra inicial y con `\`); sin node:url para no traer sus tipos al front. */
+function rutaDe(u: URL): string {
+  const p = decodeURIComponent(u.pathname);
+  return Deno.build.os === "windows" ? p.replace(/^\//, "").replaceAll("/", "\\") : p;
+}
+
 /** El config que resuelve los imports del detector (el DER pineado y su zod). */
 const CONFIG = new URL("deno.detector.json", RAIZ);
 
@@ -50,8 +56,8 @@ export async function detectar(front = "."): Promise<number> {
   const temporal = await Deno.makeTempFile({ suffix: ".json" });
   await Deno.writeTextFile(temporal, JSON.stringify(contrato));
   const cmd = new Deno.Command(Deno.execPath(), {
-    args: ["run", "-A", "--config", CONFIG.pathname, URL_DETECTOR, "--front", front, "--contrato", temporal],
-    cwd: RAIZ.pathname,
+    args: ["run", "-A", "--config", rutaDe(CONFIG), URL_DETECTOR, "--front", front, "--contrato", temporal],
+    cwd: rutaDe(RAIZ),
     stdout: "inherit",
     stderr: "inherit",
   });
@@ -61,6 +67,6 @@ export async function detectar(front = "."): Promise<number> {
 }
 
 if (import.meta.main) {
-  const codigo = await detectar(Deno.args[0] ?? RAIZ.pathname);
+  const codigo = await detectar(Deno.args[0] ?? ".");
   if (codigo !== 0) Deno.exit(codigo);
 }

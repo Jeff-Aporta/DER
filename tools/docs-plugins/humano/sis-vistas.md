@@ -1,12 +1,6 @@
----
-title: Vistas por plantilla, roles globales y por app, y JWT de 48 h
-Estado: vigente
-Autor: Jeff Aporta
-tags: [plugins, vistas, roles, jwt, seguridad]
-aliases: [vistas-roles-jwt, Vistas]
----
+## Qué resuelve
 
-# Vistas por plantilla, roles globales y por app, y JWT de 48 h
+Páginas protegidas servidas desde plantillas en el CDN, según el rol de quien las pide.
 
 Tres piezas transversales que juntas permiten que **cualquier API sobre DER** sirva paneles front (vistas ISWC)
 desde un endpoint, públicos o protegidos, con roles del sistema y de cada app, y con una sesión que dura 48 h.
@@ -16,7 +10,22 @@ El encargo está en `agents/specs/VISTAS-TEMPLATE-ROLES-JWT.md`; las skills son 
 **DER sólo da el soporte.** Las vistas (`<vista>.template.html`, hechas con componentes ISWC) viven en el repo de
 vistas y se sirven por CDN fijadas a SHA; quién entra (la política) y qué datos ve (las variables) los decide la app.
 
-## 1. Plantillas (`src/03-plugins/01-sistema/sis-vistas/fns/logica.ts`)
+## Cuándo usarlo
+
+- Quieres servir paneles front desde un endpoint, públicos o protegidos por rol.
+- La sesión debe durar 48 h y los roles ser los del sistema y los de cada app.
+
+## Configuración
+
+## Permisos y seguridad
+
+## Rutas
+
+## Ejemplos
+
+## Detalle y reglas
+
+### 1. Plantillas (`src/03-plugins/01-sistema/sis-vistas/fns/logica.ts`)
 
 | Función | Qué hace |
 |---|---|
@@ -26,7 +35,7 @@ vistas y se sirven por CDN fijadas a SHA; quién entra (la política) y qué dat
 | `variablesTemplate(html)` | las variables que pide una plantilla |
 | `limpiarCacheTemplates(url?)` | vacía la caché |
 
-## 2. El endpoint `GET /views/<nombre>` (plugin `sis-vistas`)
+### 2. El endpoint `GET /views/<nombre>` (plugin `sis-vistas`)
 
 Ruta de **raíz** (fuera del `basePath` del API). La app registra cada vista:
 
@@ -50,7 +59,7 @@ declarada, la respuesta es mínima y **sin HTML** (nunca HTML quemado en el serv
 La sesión es la que extrae la puerta del registro (identidad). `services.enriquecer` la completa (p. ej. con los
 roles) antes de la política. `app` es la fija de la vista o `?app=` de la query.
 
-## 3. Roles (plugin `id-roles`)
+### 3. Roles (plugin `id-roles`)
 
 | Sistema | Tabla | Ejemplo |
 |---|---|---|
@@ -66,7 +75,7 @@ Operaciones en proceso del server (`ServerPluginDef.enProceso`): `asignarGlobal`
 Convive con `id-permisos` (RBAC por empresa con matriz de acciones): `id-roles` responde "¿quién entra?",
 `id-permisos` "¿qué acción puede hacer?".
 
-## 4. JWT de sesión (plugin `id-identity`, extendido)
+### 4. JWT de sesión (plugin `id-identity`, extendido)
 
 - **Vigencia**: `expiresIn` (segundos), por defecto `VIGENCIA_JWT_DEFECTO` = 172800 (48 h). Durante ese tiempo no
   se vuelve a pedir login.
@@ -81,11 +90,7 @@ Convive con `id-permisos` (RBAC por empresa con matriz de acciones): `id-roles` 
 - El helper HS256 para bots (`common/jwt.ts`) sigue igual (1 h por defecto); su `jwtSession` deja los `roles`
   del token en `claims.roles`, que los helpers de roles también leen.
 
-## Runbook
-
-El paso a paso para que una app registre una vista protegida: `agents/runbooks/vista-protegida.md`.
-
-## Pruebas
+### Pruebas
 
 `tests/plugins/sis-vistas/vistas.test.ts` (sustitución, escape, variable faltante, caché, 401/403/200/302/404),
 `tests/plugins/02-identidad/roles.test.ts` (helpers, acciones, semilla, integración con identidad y vistas) y

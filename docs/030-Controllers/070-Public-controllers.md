@@ -3,7 +3,7 @@ title: "Public-controllers: los controllers de cliente que sirve el servidor"
 Estado: vigente
 Autor: 
 tags: [plugins, public-controllers, cliente, vendor, modulos, nucleo, version, cors]
-aliases: [Public-controllers, public-controllers]
+aliases: [Public-controllers, public-controllers, 270-Public-controllers]
 ---
 
 # Public-controllers (los controllers de cliente los sirve el servidor)

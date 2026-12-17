@@ -27,6 +27,7 @@ export * from "./fns/archivos.ts";
 /** JSON transversal de gestión de archivos: carpetas y archivos, con sus paths de operación. */
 export const archivosPlugin: PluginDef = {
   name: "archivos",
+  description: "Guarda archivos y carpetas como un disco: CRUD, árbol, URLs firmadas de descarga y vínculo libre de un archivo con cualquier registro de la app. El almacenamiento físico lo vincula el consumidor.",
   singular: "archivos",
   plural: "archivos/s",
   entities: {
@@ -35,15 +36,17 @@ export const archivosPlugin: PluginDef = {
       singular: "@singular/carpeta",
       plural: "@plural/carpetas",
       table: "dat_carpetas",
+      description: "Una carpeta del árbol de archivos; puede colgar de otra carpeta y guarda su ruta completa.",
       exposed,
       administrable,
       security,
       schema: {
+        description: "Tabla `dat_carpetas`: una fila por carpeta del árbol.",
         columns: {
-          icarpeta: { type: "string", pk, b36, length: 40 },
-          ipadre: { type: "string" },
-          nombre: { type: "string", length: 200, nonNullable },
-          ruta: { type: "string", length: 1000, nonNullable },
+          icarpeta: { type: "string", pk, b36, length: 40, description: "Identificador de la carpeta: texto en base 36 que genera el motor y es la llave primaria." },
+          ipadre: { type: "string", description: "Carpeta que contiene a esta; nulo significa que cuelga de la raíz." },
+          nombre: { type: "string", length: 200, nonNullable, description: "Nombre de la carpeta." },
+          ruta: { type: "string", length: 1000, nonNullable, description: "Ruta completa de la carpeta desde la raíz." },
           ...COLUMNAS_AUDITORIA,
         },
         relations: {
@@ -56,22 +59,24 @@ export const archivosPlugin: PluginDef = {
       singular: "archivo",
       plural: "@plural",
       table: "dat_archivos",
+      description: "Un archivo guardado en el almacén: sus metadatos, su clave de objeto y, opcionalmente, el registro de la app del que cuelga.",
       exposed,
       administrable,
       security,
       schema: {
+        description: "Tabla `dat_archivos`: una fila por archivo guardado, con sus metadatos.",
         columns: {
-          iarchivo: { type: "string", pk, b36, length: 40 },
-          icarpeta: { type: "string" },
-          nombre: { type: "string", length: 200, nonNullable },
-          clave: { type: "string", length: 400, nonNullable, unique },
-          mime: { type: "string", length: 120, nonNullable },
-          bytes: { type: "int", nonNullable },
-          ancho: { type: "int" },
-          alto: { type: "int" },
-          duracion: { type: "decimal", precision: 10, scale: 2 },
-          origin: { type: "string", length: 60 },
-          idorigin: { type: "string", length: 120 },
+          iarchivo: { type: "string", pk, b36, length: 40, description: "Identificador del archivo: texto en base 36 que genera el motor y es la llave primaria." },
+          icarpeta: { type: "string", description: "Carpeta que contiene el archivo; nulo significa la raíz." },
+          nombre: { type: "string", length: 200, nonNullable, description: "Nombre original del archivo (máximo 200 caracteres)." },
+          clave: { type: "string", length: 400, nonNullable, unique, description: "Clave única del objeto en el almacén, con forma `prefijo/año/mes/uuid-nombre`." },
+          mime: { type: "string", length: 120, nonNullable, description: "Tipo MIME del contenido." },
+          bytes: { type: "int", nonNullable, description: "Tamaño del archivo en bytes." },
+          ancho: { type: "int", description: "Ancho en píxeles, si el archivo es una imagen o un video." },
+          alto: { type: "int", description: "Alto en píxeles, si el archivo es una imagen o un video." },
+          duracion: { type: "decimal", precision: 10, scale: 2, description: "Duración en segundos, si el archivo es de audio o video." },
+          origin: { type: "string", length: 60, description: "Tabla u origen del registro del que cuelga el archivo (por ejemplo `errores`); junto a `idorigin` forma una relación libre sin llave foránea." },
+          idorigin: { type: "string", length: 120, description: "Identificador del registro de `origin` del que cuelga el archivo." },
           ...COLUMNAS_AUDITORIA,
         },
         relations: {
@@ -80,6 +85,7 @@ export const archivosPlugin: PluginDef = {
       },
       paths: {
         subirArchivo: {
+          description: "Sube un archivo con cuerpo binario (el mime va en `x-archivo-mime`) y devuelve el archivo con su URL firmada.",
           method: "POST",
           path: "subir",
           prefix: "plural",
@@ -102,6 +108,7 @@ export const archivosPlugin: PluginDef = {
           },
         },
         urlArchivo: {
+          description: "Devuelve el archivo con una URL firmada de corta vida, que sirve en etiquetas `img` o `audio`.",
           method: "GET",
           path: "url",
           prefix: "singular",
@@ -116,6 +123,7 @@ export const archivosPlugin: PluginDef = {
           },
         },
         descargarArchivo: {
+          description: "Descarga el contenido con una URL firmada (`clave`, `exp` y `sig`); es pública para que funcione en `img` y `audio`, que no mandan Authorization.",
           method: "GET",
           path: "descarga",
           prefix: "plural",
@@ -123,6 +131,7 @@ export const archivosPlugin: PluginDef = {
           returns: "void",
         },
         moverArchivo: {
+          description: "Cambia el archivo de carpeta; `null` lo lleva a la raíz.",
           method: "POST",
           path: "mover",
           prefix: "singular",
@@ -137,6 +146,7 @@ export const archivosPlugin: PluginDef = {
           },
         },
         arbolArchivos: {
+          description: "Devuelve el contenido de una carpeta (o de la raíz): la carpeta, sus subcarpetas y sus archivos, filtrado por lo que la sesión puede ver.",
           method: "GET",
           path: "arbol",
           prefix: "plural",

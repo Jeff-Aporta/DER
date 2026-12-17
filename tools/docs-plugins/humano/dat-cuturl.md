@@ -1,12 +1,6 @@
----
-title: Acortador de URLs
-Estado: vigente
-Autor: 
-tags: [plugins, cuturl, url, acortador, pagos]
-aliases: [Cuturl, cuturl, URL, url]
----
+## Qué resuelve
 
-# Acortador de URLs
+Enlaces cortos con un código público, por ejemplo para los links de pago.
 
 Plugin transversal (`src/03-plugins/04-datos/dat-cuturl/`): una tabla de enlaces cortos con un **id en base 36** y su
 destino. Sirve para los links de pago (y de lo que la app quiera): el enlace público es `sitio.com/x/<id>` y el servidor
@@ -15,11 +9,30 @@ lo **redirige** (302).
 Es TRANSVERSAL: no sabe de pagos ni de catálogos. El `tipo` (`pago`, `login`…) y el `origin` + `idorigin` los pone
 la app; el plugin sólo acorta, redirige, **anula** y (si lo pides) **gasta** el enlace al abrirlo.
 
-## Montar
+## Cuándo usarlo
+
+- Necesitas enlaces cortos con un código público (por ejemplo, los links de pago).
+- Quieres anular un enlace o que se gaste al abrirlo (un solo uso).
+
+## Configuración
+
+| Campo | Qué es |
+|---|---|
+| `basePublica` | la URL con la que se arman los enlaces (`basePublica/x/<id>`) |
+
+## Permisos y seguridad
+
+## Rutas
+
+## Ejemplos
+
+## Detalle y reglas
+
+### Montar
 
 ```ts
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { cuturlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/server.ts";
+import { cuturlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
 
 const urls = createServer(cuturlServer, {
   db,
@@ -30,19 +43,13 @@ const router = createRouter(ctrls, { basePath: "/api", plugins: [urls] });
 await router.seed();
 ```
 
-## Configuración
-
-| Campo | Qué es |
-|---|---|
-| `basePublica` | la URL con la que se arman los enlaces (`basePublica/x/<id>`) |
-
-## La tabla
+### La tabla
 
 | Tabla | Columnas |
 |---|---|
 | `dat_urls` | `idurl` (pk, **base 36**: la pone el motor), `destino`, `tipo`, `iempresa`, `origin`, `idorigin`, `estado` (`activo`/`anulado`/`usado`), `expira`, `visitas`, `unSoloUso`, `fhcre`, `fhmod` |
 
-## Rutas
+### Rutas
 
 | Método | Ruta | Qué hace |
 |---|---|---|
@@ -57,9 +64,9 @@ En el JSON transversal estas rutas se escriben con los **comodines** de la gram�
 (`%url`), `path: "$listar/anular"` (`$listar` → `urls`), `rootPaths: { gateway: { path: "x/{id}" } }` y el espacio de
 nombres del plugin (`@name`, `@singular`, `@plural`).
 Un comodín NO cambia la URL servida: sólo la compacta, y **todos son opcionales** (un `path` literal y extenso sigue
-valiendo). La gramática completa está en [[transversales/der/agents/skills/plugins|plugins.md]].
+valiendo). La gramática completa está en [[030-Entidades-y-rutas#los-comodines-de-las-rutas|Los comodines de las rutas]].
 
-## El GATEWAY (`GET /x/<id>`)
+### El GATEWAY (`GET /x/<id>`)
 
 Es el camino PRINCIPAL: el enlace corto lleva al destino **de inmediato**.
 
@@ -73,7 +80,7 @@ Es el camino PRINCIPAL: el enlace corto lleva al destino **de inmediato**.
 - **Sin redirecciones abiertas**: sólo redirige al destino **REGISTRADO** (el de la fila) y sólo si es `http(s)`
   (nunca `javascript:`, `data:` ni `file:`). Un parámetro del request no cambia el destino.
 
-## Reglas
+### Reglas
 
 - El **id** es el autoincremental del motor en **base 36** (`1`, `2`… `z`, `10`…): es también el código público
   (no hay columna `codigo`). El código en base 62 quedó **eliminado** (8-dic-2026).
@@ -88,7 +95,7 @@ Es el camino PRINCIPAL: el enlace corto lleva al destino **de inmediato**.
 - El aislamiento es por empresa (del `services.contexto` del consumidor o de la cabecera `x-empresa`): sin ella, no se
   filtra.
 
-## Anular (el caso de los pagos)
+### Anular (el caso de los pagos)
 
 Al generar el link de un pago se **anulan los anteriores del mismo pago** (menos el vigente): así nadie paga dos veces
 con un link viejo.
@@ -100,7 +107,7 @@ await urls.anularVarios({ origin: "pago", idorigin: "p1", conservar: idVigente }
 Un link anulado responde **410** con su estado: la app que lo abre puede avisar («este link ya no sirve») en vez de
 redirigir a un pago que ya se hizo.
 
-## Un enlace de un solo uso (el caso del acceso por WhatsApp)
+### Un enlace de un solo uso (el caso del acceso por WhatsApp)
 
 Un enlace que se usa una vez (un acceso, un login) se crea con `unSoloUso: true` y, si hace falta, con `ttlMinutos`:
 
@@ -117,7 +124,7 @@ const { id, url, expira } = await urls.crear({
 Al abrirlo, redirige y lo **gasta**: la segunda vez contesta **410**. Preguntar el destino (`GET url/{id}`) no lo
 gasta, así el front puede preguntar el destino antes de redirigir.
 
-## Pruebas
+### Pruebas
 
 `tests/plugins/04-datos/cuturl-gateway.test.ts`: el alta (id en base 36 y URL del GATEWAY), el 302 sin cuerpo, el `fetch` que
 sigue la redirección hasta el destino, el 404 (id inexistente o inválido), la normalización (mayúsculas), los códigos
@@ -125,13 +132,13 @@ legados, el enlace de un solo uso, el 410 (vencido y anulado), el contador de vi
 de redirección abierta, el rechazo de los destinos que no son `http(s)`, el prefijo `/x/` reservado y la anulación
 (individual y en bloque), la caducidad con TTL y el aislamiento por empresa.
 
-## El renombrado (7-dic-2026)
+### El renombrado (7-dic-2026)
 
 El plugin se llamaba `dat-url` (alias `urlPlugin`/`urlServer`, carpeta `dat-url/`). Ahora es **`dat-cuturl`**
-(alias `cuturlPlugin`/`cuturlServer`, carpeta `dat-cuturl/`, skill `agents/skills/cuturl.md`). Las **rutas no cambian**
+(alias `cuturlPlugin`/`cuturlServer`, carpeta `dat-cuturl/`). Las **rutas no cambian**
 (`/url`, `/urls`): lo que cambia es el nombre del import y de la carpeta. La tabla sigue siendo `dat_urls`.
 
-## El cambio del 8-dic-2026 (el GATEWAY)
+### El cambio del 8-dic-2026 (el GATEWAY)
 
 Antes el enlace público era `sitio.com#u-<tipo>-<codigo>` (con `#` y el **código** en base 62) y `GET url/{codigo}`
 redirigía. Ahora:
@@ -140,7 +147,7 @@ redirigía. Ahora:
 - `GET url/{id}` queda como la **consulta** en JSON (para quien necesita el destino sin ir).
 - Los códigos en base 62 que hubieran salido publicados siguen redirigiendo (tabla de equivalencias).
 
-## Frontera con la app
+### Frontera con la app
 
 El plugin no sabe **qué** es un enlace: sus tipos (`pago`, `login`…), su expiración y sus textos son de la app. Lo
 que sí es de DER: el id, el GATEWAY, la consulta, la anulación, el consumo de un solo uso y el aislamiento.

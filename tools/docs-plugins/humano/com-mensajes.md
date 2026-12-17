@@ -1,17 +1,26 @@
----
-title: Mensajes: el hilo que cualquier entidad puede tener
-Estado: vigente
-Autor: 
-tags: [plugins, mensajes, comentarios, chat, hilo]
-aliases: [Mensajes, mensajes]
----
+## Qué resuelve
 
-# Mensajes
+El hilo de conversación que cualquier registro puede tener: comentarios, mensajes privados o reseñas, con respuestas anidadas.
 
 El sistema de conversación transversal: comentarios, mensajes privados, reseñas o el detalle de un tiquete usan el mismo
 DER. Solo cambian el componente y las reglas del controlador; el modelo es uno.
 
-## Entidad `mensajes` (tabla `com_mensajes`)
+## Cuándo usarlo
+
+- Un registro necesita su hilo de conversación: comentarios, mensajes privados, reseñas o el detalle de un tiquete.
+- Necesitas respuestas anidadas con un solo modelo para todos esos casos.
+
+## Configuración
+
+## Permisos y seguridad
+
+## Rutas
+
+## Ejemplos
+
+## Detalle y reglas
+
+### Entidad `mensajes` (tabla `com_mensajes`)
 
 | Columna | Tipo | Qué es |
 |---|---|---|
@@ -24,12 +33,12 @@ DER. Solo cambian el componente y las reglas del controlador; el modelo es uno.
 | `iusuario` | string 120 | quién lo escribió |
 | `qtotalrespuestas` | virtual | cuántas respuestas anidadas tiene |
 
-## Entidad `adjuntos` (tabla `com_adjuntos`)
+### Entidad `adjuntos` (tabla `com_adjuntos`)
 
 `iadjunto` (uuid, pk), `nombre`, `mime`, `bytes`, `clave` (la clave en el almacén del consumidor, R2), `url`, `fhcre`,
 `iusuario` y `jmeta`. Los bytes los mueve el almacén que vincula la API: el plugin solo guarda la ficha.
 
-## El índice del hilo
+### El índice del hilo
 
 - El primer nivel se numera `0`, `1`, `2`… en el orden de publicación.
 - La respuesta a `10` es `10.0`, `10.1`…; la respuesta a `10.0` es `10.0.0`.
@@ -37,7 +46,7 @@ DER. Solo cambian el componente y las reglas del controlador; el modelo es uno.
 - `indexcita` guarda el índice del mensaje citado, así se sabe a qué responde sin recorrer el árbol.
 - Editar agrega una versión al historial: lo anterior nunca se pierde y siempre se puede recuperar.
 
-## Rutas
+### Rutas
 
 | Ruta | Seguridad | Qué hace |
 |---|---|---|
@@ -48,7 +57,7 @@ DER. Solo cambian el componente y las reglas del controlador; el modelo es uno.
 | CRUD `adjuntos` | sesión | fichas de los adjuntos |
 | `POST adjuntos/registrar` | sesión | registra un adjunto ya subido al almacén |
 
-## El autor y la fecha (opcionales)
+### El autor y la fecha (opcionales)
 
 Quien publica puede fijar dos cosas más, para que un mensaje que viene de otro sistema conserve su autoría y su hora:
 
@@ -60,7 +69,7 @@ Quien publica puede fijar dos cosas más, para que un mensaje que viene de otro 
 El `fhcre` de la **primera** versión es la hora del mensaje; el de las siguientes, la de cada edición. Sirve para
 ordenar el hilo por su tiempo real (el índice es el orden de publicación, no necesariamente el cronológico).
 
-## Montar
+### Montar
 
 ```ts
 const mensajes = createServer(mensajesServer, { db, cfg: {} });

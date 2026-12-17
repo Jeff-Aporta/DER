@@ -6,7 +6,7 @@ aliases: [cdn]
 
 # Skill: cdn (compartir carpetas por HTTP)
 
-[[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/230-CDN.md`
+[[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/dat-cdn.md`
 
 ## Qué es
 

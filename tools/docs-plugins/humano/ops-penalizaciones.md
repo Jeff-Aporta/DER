@@ -1,16 +1,25 @@
----
-title: Penalizaciones: vectores de intentos fallidos
-Estado: vigente
-Autor: 
-tags: [plugins, seguridad, penalizaciones, fuerza-bruta]
-aliases: [Penalizaciones, penalizaciones]
----
+## Qué resuelve
 
-# Penalizaciones
+Frena los ataques de fuerza bruta: cuenta los intentos fallidos (por IP y en total) y hace esperar cada vez más a quien sigue fallando.
 
 Tabla `ops_penalizaciones (id, intentos, fhmod)`: un id de vector y los últimos intentos fallidos en JSON. Solo lectura por API; se usa desde el server con `verificar`, `fallo` y `acierto`.
 
-## Reglas
+## Cuándo usarlo
+
+- Quieres frenar la fuerza bruta en un login o una ruta pública.
+- Quieres que quien sigue fallando espere cada vez más.
+
+## Configuración
+
+## Permisos y seguridad
+
+## Rutas
+
+## Ejemplos
+
+## Detalle y reglas
+
+### Reglas
 
 [![Un intento](../999-Adjuntos/010-Diagramas/intento-penalizacion.svg)](../999-Adjuntos/010-Diagramas/intento-penalizacion.svg)
 
