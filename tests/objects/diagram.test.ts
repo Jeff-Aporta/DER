@@ -134,7 +134,7 @@ Deno.test("diagram: la doc de una entidad trae ER por dominios, componentes sin 
   assert(comp.packages.find((p: { id: string }) => p.id === "pkg-db").prohibido);
   for (const l of comp.links) assert(!comp.links.some((m: { from: string; to: string }) => m.from === l.to && m.to === l.from), "enlace O-a-O");
   // rutas: columnas por contexto, paso → puente → tabla, respuesta de vuelta; y su secuencia
-  const rutas = bloques("```iswc-flowchart diagram-style=paradigm");
+  const rutas = bloques('```iswc-flowchart diagram-style=paradigm tab="Enriquecido"');
   const post = rutas.map((r) => r.vectorFlow).find((v) => v.title.startsWith("post "));
   assertEquals(post.columns.map((c: { tipo: string }) => c.tipo), ["clientes", "componentes", "flujo", "controllers", "tablas"]);
   const puente = post.columns[3].nodes.find((n: { shape?: string }) => n.shape === "bridge");
@@ -143,7 +143,7 @@ Deno.test("diagram: la doc de una entidad trae ER por dominios, componentes sin 
   assert(post.edges.some((e: any) => e.from === puente.id && e.to === "tabla"));
   assert(post.edges.some((e: any) => e.from === "fin" && e.to === "api" && e.label === "respuesta"));
   assertEquals(post.columns[4].nodes[0].table.name, "productos");
-  assertEquals(bloques("```iswc-sequence diagram-style=paradigm").length, rutas.length);
+  assertEquals(bloques('```iswc-sequence diagram-style=paradigm tab="Secuencia"').length, rutas.length);
 });
 
 Deno.test("diagram: se puede desactivar el diagrama en la doc", () => {

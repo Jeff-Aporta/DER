@@ -129,9 +129,9 @@ function routesFlowSection(entity: Entity<any>, vecinas: Entity<any>[], table: s
   // las mismas filas de la tabla «Rutas» (con su prefijo real), menos las de la propia doc
   const routes = rows.filter(([n]) => n !== "doc" && n !== "docView").map(([name, method, path]) => ({ name: name!, method: method!, path: path!, entity: entity.name, hooks: name === "post" || name === "put" ? Object.keys(entity.hooks).filter((h) => h === (name === "post" ? "prePost" : "prePut")) : [] }));
   const src = { ...fuenteDe(entity, vecinas, table), routes };
-  const out = ["## Rutas ilustradas", "", "Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente, API, flujo, controllers y base), y debajo la misma ruta como secuencia.", ""];
+  const out = ["## Rutas ilustradas", "", "Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente, API, flujo, controllers y base), y en la pestaña de al lado la misma ruta como secuencia.", ""];
   for (const r of src.routes) {
-    out.push(`### ${r.name} · \`${r.method} ${r.path}\``, "", "```iswc-flowchart diagram-style=paradigm", prettyJson(routeVectorPayload(src, r)), "```", "", "```iswc-sequence diagram-style=paradigm", prettyJson(routeSequencePayload(src, r)), "```", "");
+    out.push(`### ${r.name} · \`${r.method} ${r.path}\``, "", "---", "", '```iswc-flowchart diagram-style=paradigm tab="Enriquecido"', prettyJson(routeVectorPayload(src, r)), "```", "", '```iswc-sequence diagram-style=paradigm tab="Secuencia"', prettyJson(routeSequencePayload(src, r)), "```", "", "---", "");
   }
   return out;
 }
