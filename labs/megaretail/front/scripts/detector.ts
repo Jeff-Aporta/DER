@@ -7,6 +7,7 @@
  * se prepara su forma de manifiesto desde el artefacto que versiona el API (`../api/public-controllers.gen.json`) y, si
  * no está, se pide al API en vivo. Se sale con el código del detector (1 si encuentra algo).
  */
+import { fileURLToPath } from "node:url";
 import { RUTA_MANIFIESTO } from "../src/js/consts/schemas.ts";
 
 /** El pin del detector (mismo SHA en toda la app). */
@@ -50,8 +51,8 @@ export async function detectar(front = "."): Promise<number> {
   const temporal = await Deno.makeTempFile({ suffix: ".json" });
   await Deno.writeTextFile(temporal, JSON.stringify(contrato));
   const cmd = new Deno.Command(Deno.execPath(), {
-    args: ["run", "-A", "--config", CONFIG.pathname, URL_DETECTOR, "--front", front, "--contrato", temporal],
-    cwd: RAIZ.pathname,
+    args: ["run", "-A", "--config", fileURLToPath(CONFIG), URL_DETECTOR, "--front", front, "--contrato", temporal],
+    cwd: fileURLToPath(RAIZ),
     stdout: "inherit",
     stderr: "inherit",
   });
@@ -61,6 +62,6 @@ export async function detectar(front = "."): Promise<number> {
 }
 
 if (import.meta.main) {
-  const codigo = await detectar(Deno.args[0] ?? RAIZ.pathname);
+  const codigo = await detectar(Deno.args[0] ?? ".");
   if (codigo !== 0) Deno.exit(codigo);
 }
