@@ -72,8 +72,9 @@ Deno.test("docs: docs/index.html es el ÚNICO visor y lista TODAS las hojas de d
   const html = await Deno.readTextFileSync(new URL("docs/index.html", ROOT));
   const pin = /is-webcomponents@([0-9a-f]{40})\//.exec(html)?.[1] ?? "";
   assert(pin, "docs/index.html debe fijar el SHA del kit");
-  // Arranque mínimo del kit (loader + plugins declarados + autoloader) y el visor armado solo con piezas del kit.
-  for (const marca of ["loader.min.mjs", "data-iswc-plugin", "observar", "docs-layout", "iswc-tree", "iswc-md-render"]) {
+  // Arranque mínimo del kit (loader + plugins declarados + autoloader) y el visor es <docs-book> del plugin
+  // iswc-docs-kit: la página no trae lógica de visor (índice, render, navegación viven en el componente).
+  for (const marca of ["loader.min.mjs", "data-iswc-plugin", "cargarDeclarativos", "observar", "<docs-book", "iswc-docs-kit"]) {
     assert(html.includes(marca), `docs/index.html no trae ${marca}`);
   }
   const listadas = JSON.parse(/<script type="application\/json"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "[]") as string[];
@@ -83,8 +84,9 @@ Deno.test("docs: docs/index.html es el ÚNICO visor y lista TODAS las hojas de d
 
 Deno.test("docs: el visor entiende los wikilinks y los embeds (los traduce al leer)", async () => {
   const html = await Deno.readTextFileSync(new URL("docs/index.html", ROOT));
-  assert(html.includes("[["), "el visor debe traducir los wikilinks");
-  assert(html.includes("![["), "el visor debe traducir los embeds de adjuntos");
+  // Los traduce <docs-book> (iswc-docs-kit, con sus pruebas); aquí: la página le dice dónde están los
+  // adjuntos de los embeds `![[er:...]]`.
+  assert(/<docs-book[^>]*adjuntos="er:/.test(html), "el visor debe saber dónde viven los adjuntos de los embeds");
   // La traducción ocurre al servir la hoja: no se reescriben los ficheros del repo.
   const hoja = await Deno.readTextFileSync(new URL("docs/050-Plugins/id-permisos.md", ROOT));
   assert(hoja.includes("[["), "las hojas de docs/ usan wikilinks");

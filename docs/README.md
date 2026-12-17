@@ -8,10 +8,6 @@ aliases: [README, readme]
 
 # DER: punto de entrada
 
-> **Para agentes LLM:** lee primero esta página y después solo la hoja del tema que necesites. Las reglas de la sección «Reglas para agentes» son obligatorias.
->
-> El listado completo de las 63 hojas está al final, en [Índice de las hojas](#índice-de-las-hojas). El visor (`docs/index.html`) las abre todas.
-
 Librería TypeScript (Deno primero, sin build) para definir **una sola vez**, en JSON, los schemas de las entidades y sus POJOs, y reusarlos para:
 
 - **Client:** controllers `fetch` que validan (Zod + `pre*`) antes de llamar a la API.
@@ -217,4 +213,3 @@ const caros = await productos.query({ where: { precio: { gt: 10 } }, include: { 
 | [[sis-voz|Voz · plugin de DER]] | Plugin `voz` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sistema/sis-voz/` y sus tablas llevan el prefijo del dominio. |
 | [[sis-websocket|WebSocket · plugin de DER]] | Plugin `websocket` del dominio **sistema**. Su carpeta es `src/03-plugins/01-sistema/sis-websocket/` y sus tablas llevan el prefijo del dominio. |
 
-Total: 63 hojas (esta README incluida).
