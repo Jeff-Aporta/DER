@@ -127,7 +127,7 @@ los JSON de `ui/`.
 - **Flujos y reportes** (`<mr-flow>`, `<mr-report>`, `<mr-stats>`): formulario generado + `call(path)` del módulo del
   dominio (el API valida con el Zod del path) y tabla/indicadores desde JSON.
 
-Pines: DER `3323300f5df265ba279123b200cde08153e189d3` (sólo el API: el front ya no importa DER); `wc-base`/`wc-diagrams`
+Pines: DER `ccefc107221667dfe3c3588281cfb81ca9b490cd` (sólo el API: el front ya no importa DER); `wc-base`/`wc-diagrams`
 (raw) `de72fa69…` (el que trae el `deno.json` de DER); kit en el navegador (`dist/cdn` + íconos)
 `a1df39adb9e421de874dd624901b72daa9e25e5c`.
 

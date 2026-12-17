@@ -18,7 +18,7 @@ export const BASE_PATH = "/api";
 /** El artefacto de los controllers de cliente (manifiesto + módulos): lo escribe `deno task controllers:build`. */
 const ARTEFACTO_CONTROLLERS = "./public-controllers.gen.json";
 /** El núcleo de los controllers de cliente (el lado cliente de DER + zod): el mismo DER que usa el API, pineado por SHA. */
-const NUCLEO_URL = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@3323300f5df265ba279123b200cde08153e189d3/src/02-controllers/public-controllers/core.js";
+const NUCLEO_URL = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@ccefc107221667dfe3c3588281cfb81ca9b490cd/src/02-controllers/public-controllers/core.js";
 
 let nucleoCache: Promise<string> | null = null;
 
