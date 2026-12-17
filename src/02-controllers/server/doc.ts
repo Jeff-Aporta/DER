@@ -90,7 +90,7 @@ function columnNotes(c: ColumnDef): string {
 }
 
 /** Dominio de una entidad: el plugin que sirve su ruta, o la app que la define. */
-export function dominioDe(e: Entity<any>): string {
+function dominioDe(e: Entity<any>): string {
   return registry.rutasPlugin()[e.pluralPath.join("/")] ?? "app";
 }
 
@@ -265,7 +265,7 @@ const escapeHtml = (s: string): string =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
 
 /** Plugins del kit que usa la vista, fijados por SHA de 40 (`tipo: componentes`: solo se bajan estos tags). */
-export const DOC_PLUGINS = [
+const DOC_PLUGINS = [
   { usuario: "Jeff-Aporta", repo: "iswc-ui-kit", sha: "dc361a07da9ad03fa31256f58548339ce7be7b56", tipo: "componentes", tags: ["iswc-button", "iswc-drawer", "iswc-split-panel", "iswc-copy-button", "iswc-code", "iswc-theme-toggle", "iswc-palette-selector", "iswc-input", "iswc-tab-group", "iswc-tab", "iswc-tab-panel"] },
   { usuario: "Jeff-Aporta", repo: "iswc-docs-kit", sha: "d5090de10293ffc58ffb9cdfaabd158197fc3f32", tipo: "componentes", tags: ["docs-book", "docs-layout"] },
   { usuario: "Jeff-Aporta", repo: "iswc-data-kit", sha: "b5953251b4d4fe74c4d84d4674605de7fced4c6c", tipo: "componentes", tags: ["iswd-er-diagram", "iswd-class-diagram", "iswd-component-diagram", "iswd-flowchart", "iswd-sequence-diagram"] },
