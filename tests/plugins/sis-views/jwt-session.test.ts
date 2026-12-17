@@ -14,7 +14,7 @@ import { createRouter, createServer, ServerController } from "@Jeff-Aporta/DER/s
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import type { LoginResult } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
 import { identityServer, VIGENCIA_JWT_DEFECTO } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
-import { limpiarCacheTemplates, vistasServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/index.ts";
+import { limpiarCacheTemplates, viewsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/index.ts";
 import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 import { ADMIN, call, identityCfg } from "@Jeff-Aporta/DER/tests/_util.ts";
 import type { IdentityConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
@@ -29,7 +29,7 @@ async function montar(extra: Partial<IdentityConfig> = {}) {
   const ctrls = [new ServerController(CategoriaEntity, { db, table: "categorias" }), new ServerController(ProductoEntity, { db, table: "productos", security })];
   const auth = createServer(identityServer, { db, cfg: identityCfg(extra) });
   const traer = (): Promise<Response> => Promise.resolve(new Response("<p>{{quien}}</p>"));
-  const vistas = createServer(vistasServer, { db, cfg: {}, services: { fetch: traer, vistas: [{ nombre: "panel", template: { url: "https://x.test/p.html" }, acceso: "protegido", vars: ({ sesion }: { sesion: { id: string } | null }) => ({ quien: sesion?.id ?? "" }) }] } });
+  const vistas = createServer(viewsServer, { db, cfg: {}, services: { fetch: traer, vistas: [{ nombre: "panel", template: { url: "https://x.test/p.html" }, acceso: "protegido", vars: ({ sesion }: { sesion: { id: string } | null }) => ({ quien: sesion?.id ?? "" }) }] } });
   const router = createRouter(ctrls, { basePath: "/api", plugins: [auth, vistas] });
   await router.seed();
   const cerrar = async (): Promise<void> => {

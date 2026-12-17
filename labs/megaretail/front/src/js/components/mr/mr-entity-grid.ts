@@ -3,7 +3,7 @@
  * JSON de UI, datos por `query` (`GET plural?q=<base64url>`) con paginación en el server y las relaciones `one`
  * incluidas para mostrar su etiqueta. Selección `none | single | multiple`; emite `mr-select` `{ filas }` y `mr-page`.
  */
-import { avisar, crearComponente, define, emitir, html, mensajeDe } from "../../base/component.ts";
+import { avisar, crearComponente, define, emitir, html, messageOf } from "../../base/component.ts";
 import type { EntityGridProps, GridEl } from "../../consts/schemas.ts";
 import { controller } from "../../core/der.ts";
 import { destinos, resolverEntidad } from "../../core/entities.ts";
@@ -31,7 +31,7 @@ async function cargar(root: ShadowRoot, props: EntityGridProps, host: HTMLElemen
     if (pager) pager.props = { page: props.page, pageSize: props.pageSize, cantidad: rows.length };
     root.querySelector(".vacio")?.toggleAttribute("hidden", rows.length > 0);
   } catch (err) {
-    avisar(mensajeDe(err), "danger");
+    avisar(messageOf(err), "danger");
     grid.api.setRows([]);
     root.querySelector(".vacio")?.toggleAttribute("hidden", false);
   } finally {

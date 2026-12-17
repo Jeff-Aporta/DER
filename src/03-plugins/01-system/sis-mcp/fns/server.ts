@@ -15,9 +15,9 @@ import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { despacha, esPublico } from "./execution.ts";
-import { catalogoMcp, esFalloMcp, falloMcp, origenPermitido, registroMcp, respuestaError, respuestaOk, validaNombre, validaPeticion } from "./protocol.ts";
-import { sesionDe } from "./session.ts";
-import type { McpConfig, McpPeticion, McpRespuesta } from "../schemas.ts";
+import { catalogoMcp, esFalloMcp, falloMcp, origenPermitido, mcpRegistry, errorResponse, okResponse, validaNombre, validateRequest } from "./protocol.ts";
+import { sessionOf } from "./session.ts";
+import type { McpConfig, McpRequest, McpRespuesta } from "../schemas.ts";
 import { MCP_CABECERA_AUTENTICACION, MCP_CABECERA_CONTENIDO, MCP_CABECERA_ORIGEN, MCP_CABECERA_WWW, MCP_CLAVE_CFG_RUTA, CODIGO_AUTOR, CODIGO_INTERNO, MCP_MIME_JSON, MCP_PREFIJO_RUTA, MCP_RUTA, MCP_RUTA_OAUTH, VERSIONES_MCP } from "../schemas.ts";
 
 /** La configuracion efectiva del plugin (la del consumidor, ya validada con Zod). */
@@ -34,7 +34,7 @@ function jsonRpc(cuerpo: McpRespuesta, status = 200, cabeceras?: Record<string, 
 }
 
 /** Los metadatos del recurso protegido OAuth (RFC 9728). */
-export function metadatosOauth(plugin: ServerPlugin): Response | Record<string, unknown> {
+export function oauthMetadata(plugin: ServerPlugin): Response | Record<string, unknown> {
   const cfg = configDe(plugin);
   if (!cfg.oauth) return new Response("No hay servidor de autorizacion declarado", { status: 404 });
   const recursos = cfg.oauth.recursos?.length ? cfg.oauth.recursos : ["/"];
@@ -51,30 +51,30 @@ export async function atender(plugin: ServerPlugin, input: ExtraRouteInput, ctx:
   const cfg = configDe(plugin);
   const req = input.request;
   const cuerpo = input.body;
-  const id = (cuerpo as McpPeticion | undefined)?.id ?? null;
+  const id = (cuerpo as McpRequest | undefined)?.id ?? null;
   try {
     if (!origenPermitido(req.headers.get(MCP_CABECERA_ORIGEN), cfg)) {
       throw falloMcp(403, CODIGO_AUTOR, "Origen no permitido.");
     }
-    const peticion = validaPeticion(req, cuerpo, versionesDe(cfg));
+    const peticion = validateRequest(req, cuerpo, versionesDe(cfg));
     validaNombre(req, peticion);
-    const sesion: SessionInfo | null = await sesionDe(req, ctx, cfg);
+    const sesion: SessionInfo | null = await sessionOf(req, ctx, cfg);
     if (!sesion && cfg.requiereSesion !== false && !esPublico(peticion.method)) {
       throw falloMcp(401, CODIGO_AUTOR, "El endpoint MCP exige una sesion valida (Authorization: Bearer).");
     }
     const esNotificacion = peticion.id === undefined || peticion.id === null;
     const resultado = await despacha(plugin, peticion, ctx, sesion, cfg, soloPlugin, versionesDe(cfg));
     if (esNotificacion) return new Response(null, { status: 202 });
-    return jsonRpc(respuestaOk(peticion.id ?? null, resultado));
+    return jsonRpc(okResponse(peticion.id ?? null, resultado));
   } catch (err) {
     if (esFalloMcp(err)) {
       const cabeceras = err.status === 401 ? { [MCP_CABECERA_WWW]: MCP_CABECERA_AUTENTICACION } : undefined;
-      return jsonRpc(respuestaError(id, err.codigo, err.mensaje, err.datos), err.status, cabeceras);
+      return jsonRpc(errorResponse(id, err.codigo, err.mensaje, err.datos), err.status, cabeceras);
     }
     if (err instanceof HttpError) {
-      return jsonRpc(respuestaError(id, CODIGO_AUTOR, err.message), err.status, { [MCP_CABECERA_WWW]: MCP_CABECERA_AUTENTICACION });
+      return jsonRpc(errorResponse(id, CODIGO_AUTOR, err.message), err.status, { [MCP_CABECERA_WWW]: MCP_CABECERA_AUTENTICACION });
     }
-    return jsonRpc(respuestaError(id, CODIGO_INTERNO, "Error interno"), 500);
+    return jsonRpc(errorResponse(id, CODIGO_INTERNO, "Error interno"), 500);
   }
 }
 
@@ -83,7 +83,7 @@ export async function catalogoHandler(plugin: ServerPlugin, input: ExtraRouteInp
   const cfg = configDe(plugin);
   const router = plugin.router;
   if (!router) return Response.json({ error: "El plugin MCP no esta montado en un router." }, { status: 500 });
-  const sesion = await sesionDe(input.request, ctx, cfg);
+  const sesion = await sessionOf(input.request, ctx, cfg);
   if (!sesion && cfg.requiereSesion !== false) {
     return Response.json({ error: "El catálogo MCP exige una sesión válida." }, { status: 401, headers: { [MCP_CABECERA_WWW]: MCP_CABECERA_AUTENTICACION } });
   }
@@ -93,7 +93,7 @@ export async function catalogoHandler(plugin: ServerPlugin, input: ExtraRouteInp
 /** Al montar el plugin: valida el registro de los plugins que publican MCP (`cfg.plugins`). */
 export function montaRegistro(plugin: ServerPlugin): void {
   const router = plugin.router;
-  if (router) registroMcp(router, configDe(plugin));
+  if (router) mcpRegistry(router, configDe(plugin));
 }
 
 /** Al arrancar: aplica la ruta que pidio el consumidor y publica los metadatos OAuth con ese camino. */
@@ -109,6 +109,11 @@ export function aplicaRuta(plugin: ServerPlugin): void {
     path: `${MCP_RUTA_OAUTH}/${ruta}`,
     prefix: "none",
     security: "public",
-    handler(this: ServerPlugin): Response | Record<string, unknown> { return metadatosOauth(this); },
+    handler(this: ServerPlugin): Response | Record<string, unknown> { return oauthMetadata(this); },
   });
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `oauthMetadata` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const metadatosOauth = oauthMetadata;

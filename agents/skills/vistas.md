@@ -34,9 +34,9 @@ const pagina = renderTemplate(html, { titulo: "Panel", app_id: 7 });   // {{titu
 ## El plugin (`GET /views/<nombre>`, ruta de raíz)
 
 ```ts
-import { vistasServer } from "@Jeff-Aporta/DER/plugins/sis-views";
+import { viewsServer } from "@Jeff-Aporta/DER/plugins/sis-views";
 
-const vistas = createServer(vistasServer, {
+const vistas = createServer(viewsServer, {
   db,
   cfg: { login: "/login", loginHtml: "https://…/login.html" },  // opcional: sin sesión → 302 a /login?volver=…
   services: {

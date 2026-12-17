@@ -9,13 +9,13 @@
  */
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ctrl, fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import type { ConfigUrl, ControladorCuturl } from "../schemas.ts";
+import type { ConfigUrl, CuturlController } from "../schemas.ts";
 
 /** Configuración con los defaults aplicados. */
 export function cfg(p: ServerPlugin): ConfigUrl { return (p.cfg ?? {}) as ConfigUrl; }
 
 /** El controller de enlaces como lo ve la lógica: filas planas y sin relaciones. */
-export function controladorDe(p: ServerPlugin): ControladorCuturl {
+export function controllerOf(p: ServerPlugin): CuturlController {
   const c = ctrl(p, "urls");
   return {
     get: async (pk) => {
@@ -44,3 +44,8 @@ export async function empresaDe(p: ServerPlugin, i: ExtraRouteInput, ctx: Server
   const cabecera = i.request.headers.get("x-empresa");
   return cabecera ? String(cabecera).trim().slice(0, 40) : null;
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `controllerOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const controladorDe = controllerOf;

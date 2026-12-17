@@ -22,7 +22,7 @@ import type { PoliticaRoles, RequisitoRoles, RolesUsuario } from "../schemas.ts"
 export function sinRoles(): RolesUsuario { return { globales: [], apps: {} }; }
 
 /** Los roles que trae la sesión (validados con Zod); sin sesión o sin roles, vacíos. */
-export function rolesDeSesion(sesion: SessionInfo | null | undefined): RolesUsuario {
+export function rolesOfSession(sesion: SessionInfo | null | undefined): RolesUsuario {
   if (!sesion) return sinRoles();
   const directos = ZRolesUsuario.safeParse(sesion["roles"]);
   if (directos.success) return directos.data;
@@ -32,10 +32,10 @@ export function rolesDeSesion(sesion: SessionInfo | null | undefined): RolesUsua
 }
 
 /** ¿La sesión tiene el rol GLOBAL `rol`? */
-export function tieneRolGlobal(sesion: SessionInfo | null | undefined, rol: string): boolean { return rolesDeSesion(sesion).globales.includes(rol); }
+export function tieneRolGlobal(sesion: SessionInfo | null | undefined, rol: string): boolean { return rolesOfSession(sesion).globales.includes(rol); }
 
 /** ¿La sesión tiene el rol `rol` EN la app `app`? (un rol en otra app no cuenta) */
-export function tieneRolEnApp(sesion: SessionInfo | null | undefined, app: string, rol: string): boolean { return rolesDeSesion(sesion).apps[app]?.includes(rol) ?? false; }
+export function tieneRolEnApp(sesion: SessionInfo | null | undefined, app: string, rol: string): boolean { return rolesOfSession(sesion).apps[app]?.includes(rol) ?? false; }
 
 /** Política por roles: entra quien tenga ALGUNO de los globales pedidos o ALGUNO de los de la app (si hay app). */
 export function politicaPorRoles(requisito: RequisitoRoles): PoliticaRoles {
@@ -49,7 +49,14 @@ export function politicaPorRoles(requisito: RequisitoRoles): PoliticaRoles {
 }
 
 /** La sesión del request o 401. */
-export function sesionDe(sesion: SessionInfo | null | undefined): SessionInfo {
+export function sessionOf(sesion: SessionInfo | null | undefined): SessionInfo {
   if (!sesion) throw new HttpError(401, "Requiere autenticación");
   return sesion;
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `rolesOfSession` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const rolesDeSesion = rolesOfSession;
+/** @deprecated Renombrado a `sessionOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const sesionDe = sessionOf;

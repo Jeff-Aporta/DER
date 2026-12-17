@@ -40,7 +40,7 @@ con origen cliente/usuario/bot, cita y estado), `com_atencion_borradores`, `com_
 
 ### Servidor y seed
 
-`crearAtencion({ db, cfg, services })` con los verbos de la skill. `seed()` crea las tablas en cualquier motor
+`createAttention({ db, cfg, services })` con los verbos de la skill. `seed()` crea las tablas en cualquier motor
 (SQLite, PostgreSQL, PGlite, D1…) y vincula los canales de `cfg.canales`; repetirlo no duplica nada.
 
 ### Lo que pone la app

@@ -14,7 +14,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/vistas.md
  */
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { CargarPaginaOpciones, CargarTemplateOpciones, DecisionVista, PaginaRemota, RenderOpciones, TemplateRef, ValorTemplate, VariableFaltanteError, VarsTemplate, VistaCtx, VistaDef, VistasConfig } from "../schemas.ts";
+import type { LoadPageOptions, LoadTemplateOptions, ViewDecision, PaginaRemota, RenderOptions, TemplateRef, ValorTemplate, VariableFaltanteError, VarsTemplate, VistaCtx, VistaDef, VistasConfig } from "../schemas.ts";
 import { ESCAPES, JSDELIVR_GH, VARIABLE, VISTA_ACCESO_PROTEGIDO, VISTA_CODIGO_VARIABLE_FALTA, VISTA_HTTP_FIN_2XX, VISTA_HTTP_NO_EXISTE, VISTA_HTTP_OK, VISTA_HTTP_SIN_PERMISO, VISTA_HTTP_SIN_SESION, VISTA_LOGIN_ENDPOINT_POR_DEFECTO, VISTA_MSG_NO_EXISTE, VISTA_MSG_SIN_PERMISO, VISTA_MSG_SIN_SESION, VISTA_TIPO_DECISION_ERROR, VISTA_TIPO_DECISION_LOGIN, VISTA_TIPO_DECISION_VISTA } from "../schemas.ts";
 
 /** Caché en memoria de las plantillas (por URL resuelta). */
@@ -39,7 +39,7 @@ export function resolverUrlTemplate(ref: TemplateRef): string {
 }
 
 /** Trae el HTML de una plantilla por CDN; con caché (por defecto) la segunda vez no hay red. Un status no 2xx falla. */
-export async function cargarTemplate(opciones: CargarTemplateOpciones): Promise<string> {
+export async function cargarTemplate(opciones: LoadTemplateOptions): Promise<string> {
   const url = resolverUrlTemplate(opciones);
   const usarCache = opciones.cache ?? true;
   const previa = usarCache ? cachePlantillas.get(url) : undefined;
@@ -103,7 +103,7 @@ export function renderPagina(html: string, vars: VarsTemplate): string { return 
  * Trae el HTML de una página remota (el HTML de error o el de login que declara el consumidor en `cfg`). Con caché
  * (por defecto) la segunda vez no hay red; un status no 2xx se devuelve tal cual (el `server.ts` decide el qué hacer).
  */
-export async function cargarPagina(url: string, opciones: CargarPaginaOpciones): Promise<PaginaRemota> {
+export async function cargarPagina(url: string, opciones: LoadPageOptions): Promise<PaginaRemota> {
   const usarCache = opciones.cache ?? true;
   const previa = usarCache ? cachePaginas.get(url) : undefined;
   if (previa !== undefined) return previa;
@@ -136,7 +136,7 @@ function urlLogin(login: string, request: Request): string {
  * El HTML de error que trae `cfg.errorHtml` (con `{{status}}` y `{{mensaje}}`), o `null` si el consumidor no lo declara
  * (o si su URL no responde): en ese caso el servidor responde mínimo y sin HTML.
  */
-export async function htmlDeError(cfg: VistasConfig, opciones: CargarPaginaOpciones, status: number, mensaje: string): Promise<string | null> {
+export async function htmlDeError(cfg: VistasConfig, opciones: LoadPageOptions, status: number, mensaje: string): Promise<string | null> {
   if (!cfg.errorHtml) return null;
   const pagina = await cargarPagina(cfg.errorHtml, { cache: opciones.cache ?? cfg.cache ?? true, ...(opciones.fetch === undefined ? {} : { fetch: opciones.fetch }) });
   if (pagina.status < VISTA_HTTP_OK || pagina.status > VISTA_HTTP_FIN_2XX) return null;
@@ -147,7 +147,7 @@ export async function htmlDeError(cfg: VistasConfig, opciones: CargarPaginaOpcio
  * El HTML de login que trae `cfg.loginHtml` (con `{{status}}`, `{{mensaje}}` y `{{endpoint}}`), o `null` si el
  * consumidor no lo declara: en ese caso el servidor responde mínimo y sin HTML.
  */
-export async function htmlDeLogin(cfg: VistasConfig, opciones: CargarPaginaOpciones): Promise<string | null> {
+export async function htmlDeLogin(cfg: VistasConfig, opciones: LoadPageOptions): Promise<string | null> {
   if (!cfg.loginHtml) return null;
   const pagina = await cargarPagina(cfg.loginHtml, { cache: opciones.cache ?? cfg.cache ?? true, ...(opciones.fetch === undefined ? {} : { fetch: opciones.fetch }) });
   if (pagina.status < VISTA_HTTP_OK || pagina.status > VISTA_HTTP_FIN_2XX) return null;
@@ -158,7 +158,7 @@ export async function htmlDeLogin(cfg: VistasConfig, opciones: CargarPaginaOpcio
  * Qué se sirve ante una petición a una vista: la vista, el login (con su redirección si la hay) o un error. La política
  * de la app se aplica aquí (la define la app, nunca DER); el `server.ts` sólo sirve lo que se decide.
  */
-export async function resolverAcceso(vista: VistaDef | null, nombre: string, sesion: SessionInfo | null, app: string | null, cfg: VistasConfig, request: Request): Promise<DecisionVista> {
+export async function resolverAcceso(vista: VistaDef | null, nombre: string, sesion: SessionInfo | null, app: string | null, cfg: VistasConfig, request: Request): Promise<ViewDecision> {
   if (!vista) return { tipo: VISTA_TIPO_DECISION_ERROR, status: VISTA_HTTP_NO_EXISTE, mensaje: `${VISTA_MSG_NO_EXISTE} ${nombre}` };
   if (vista.acceso !== VISTA_ACCESO_PROTEGIDO) return { tipo: VISTA_TIPO_DECISION_VISTA, vista };
   if (!sesion) return { tipo: VISTA_TIPO_DECISION_LOGIN, redireccion: cfg.login ? urlLogin(cfg.login, request) : null };
@@ -168,7 +168,7 @@ export async function resolverAcceso(vista: VistaDef | null, nombre: string, ses
 }
 
 /** Renderiza una vista en proceso: plantilla por CDN + variables de la app. */
-export async function renderizarVista(vista: VistaDef, ctx: VistaCtx, opciones: RenderOpciones): Promise<string> {
+export async function renderizarVista(vista: VistaDef, ctx: VistaCtx, opciones: RenderOptions): Promise<string> {
   const plantilla = await cargarTemplate({ ...vista.template, cache: opciones.cache ?? true, ...(opciones.fetch === undefined ? {} : { fetch: opciones.fetch }) });
   const vars = vista.vars ? await vista.vars(ctx) : {};
   return renderTemplate(plantilla, vars);

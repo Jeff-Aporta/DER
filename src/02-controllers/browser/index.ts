@@ -10,9 +10,9 @@
  * - Aislamiento por nombre de base (el namespace de cada app) y migración cuando cambia el schema (por versión).
  *
  * ```ts
- * import { crearMotorNavegador } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/browser/browser.js";
+ * import { createBrowserEngine } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/browser/browser.js";
  *
- * const motor = crearMotorNavegador({ base: "admin-eats", entidades: [PedidosEntity] });
+ * const motor = createBrowserEngine({ base: "admin-eats", entidades: [PedidosEntity] });
  * await motor.abrir();
  * const pedido = await motor.insertar("pedidos", { cliente: "Ana" });   // numero: "P-0001"
  * ```

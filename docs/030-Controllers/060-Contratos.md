@@ -98,9 +98,9 @@ await router.seed();
 ## El cliente
 
 ```ts
-import { clienteContratos } from "@Jeff-Aporta/DER/src/02-controllers/contracts/index.ts";
+import { contractsClient } from "@Jeff-Aporta/DER/src/02-controllers/contracts/index.ts";
 
-const api = clienteContratos({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24" });
+const api = contractsClient({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24" });
 
 const items = await api.listar("catalogo.item", { q: "limonada", pagina: 1, tamano: 20, orden: "-precio" });
 const uno = await api.ver("catalogo.item", ["riogo24", "lim-001"]);

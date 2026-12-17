@@ -15,7 +15,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/disparadores.md
  */
-import type { AccionLanzarAgente, AdaptadorLanzarAgente, CursorDisparador, LanzarAgentePeticion, LanzarAgenteResultado, LoteDisparador } from "../schemas.ts";
+import type { LaunchAgentAction, AdaptadorLanzarAgente, CursorDisparador, LaunchAgentRequest, LanzarAgenteResultado, LoteDisparador } from "../schemas.ts";
 import { MS_MINUTO_TANDA } from "../schemas.ts";
 
 /**
@@ -78,7 +78,7 @@ export function nuevosDesde<T extends Record<string, unknown>>(registros: T[], c
 }
 
 /** La petición de la tool: las instrucciones del consumidor, sus huecos y el contexto (la tanda con sus evidencias). */
-export function peticionAgente(accion: AccionLanzarAgente, lote: LoteDisparador): LanzarAgentePeticion {
+export function agentRequest(accion: LaunchAgentAction, lote: LoteDisparador): LaunchAgentRequest {
   return {
     instrucciones: accion.instrucciones,
     ...(accion.modelo === undefined ? {} : { modelo: accion.modelo }),
@@ -91,7 +91,12 @@ export function peticionAgente(accion: AccionLanzarAgente, lote: LoteDisparador)
 }
 
 /** Lanza el agente con el adaptador del consumidor. Sin adaptador: error claro (no se inventa modelo ni comando). */
-export async function lanzarAgente(adaptador: AdaptadorLanzarAgente | null | undefined, peticion: LanzarAgentePeticion): Promise<LanzarAgenteResultado> {
+export async function lanzarAgente(adaptador: AdaptadorLanzarAgente | null | undefined, peticion: LaunchAgentRequest): Promise<LanzarAgenteResultado> {
   if (!adaptador) throw new Error("la tool «lanzar-agente» no tiene adaptador: inyecta uno (services.agente del plugin o servicios.vincular(\"agente\", …))");
   return await adaptador(peticion);
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `agentRequest` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const peticionAgente = agentRequest;

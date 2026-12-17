@@ -21,13 +21,13 @@ import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { alimentarEntidad, buscarConPrioridad, cfgDe, embeberConCache, estadisticas as estadisticasDe, indexarDocumentos, olvidarDocumentos, proyeccionesVigentes } from "./fns/cache.ts";
+import { alimentarEntidad, buscarConPrioridad, cfgDe, embeberConCache, estadisticas as estadisticasDe, indexarDocumentos, olvidarDocumentos, currentProjections } from "./fns/cache.ts";
 import { montarDbEmbeddings } from "./fns/connection.ts";
 import { exigirReglasValidas, explicarReglas, purgaEfectiva, purgar as purgarDe } from "./fns/purge.ts";
-import { actualizarPerfil, similaresDeUsuario } from "./fns/users.ts";
+import { updateProfile, similaresDeUsuario } from "./fns/users.ts";
 import { embeddings } from "./client.ts";
 import { RENOMBRES_EMBEDDINGS } from "./schemas.ts";
-import type { ActualizarPerfilInput, AlimentarResultado, BusquedaResultado, EmbeberResultado, Estadisticas, ExplicacionReglas, InformePurga, ItemEmbeber, PerfilResultado, SimilaresResultado, SimilaresUsuariosInput } from "./schemas.ts";
+import type { ActualizarPerfilInput, AlimentarResultado, BusquedaResultado, EmbeberResultado, Estadisticas, RulesExplanation, InformePurga, ItemEmbeber, PerfilResultado, SimilaresResultado, SimilaresUsuariosInput } from "./schemas.ts";
 import { ZActualizarPerfilInput, ZAlimentarInput, ZBuscarInput, ZEmbeberInput, ZEmbeddingsConfig, ZSimilaresUsuariosInput, MCP_EMBEDDINGS } from "./schemas.ts";
 
 export * from "./client.ts";
@@ -95,7 +95,7 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
       handler(this: ServerPlugin) { return this["reglas"](); },
       action: {
         /** Orden efectivo de los pasos, errores contra las entidades y proyecciones vigentes. */
-        fn: function reglas(this: ServerPlugin): Promise<ExplicacionReglas> { return explicarReglas(this); },
+        fn: function reglas(this: ServerPlugin): Promise<RulesExplanation> { return explicarReglas(this); },
       },
     },
     alimentar: {
@@ -116,7 +116,7 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
       action: {
         /** Guarda el perfil embebido del usuario (textos o vector) en `embeddings_usuarios`, con sus preferencias. */
         fn: function perfil(this: ServerPlugin, input: unknown): Promise<PerfilResultado> {
-          return actualizarPerfil(this, validado(ZActualizarPerfilInput, input) as ActualizarPerfilInput);
+          return updateProfile(this, validado(ZActualizarPerfilInput, input) as ActualizarPerfilInput);
         },
       },
     },
@@ -135,7 +135,7 @@ export const embeddingsServer: ServerPluginDef = Obj.insert(embeddings, {
   /** Valida las reglas efectivas contra las entidades y guarda las proyecciones vigentes. */
   async seed(this: ServerPlugin) {
     exigirReglasValidas(this, purgaEfectiva(cfgDe(this)).reglas ?? []);
-    await proyeccionesVigentes(this);
+    await currentProjections(this);
   },
   /** Las operaciones EN PROCESO del plugin (las que NO cuelgan de una url): quedan como métodos del plugin. */
   enProceso: {

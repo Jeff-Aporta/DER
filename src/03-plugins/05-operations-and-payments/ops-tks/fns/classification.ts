@@ -14,7 +14,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
-import type { ContextoClasificacion, VeredictoClasificacion } from "../schemas.ts";
+import type { ClassificationContext, ClassificationVerdict } from "../schemas.ts";
 import { REGLAS_CLASIFICACION } from "../schemas.ts";
 
 /** Fallos tecnicos (lo que dice el cliente cuando algo no anda). */
@@ -40,7 +40,7 @@ function senalesDe(texto: string, re: RegExp): string[] {
 }
 
 /** El veredicto con su motivo, sus senales y el criterio completo. */
-function veredictoDeClasificacion(destino: "tiquete" | "error", motivo: string, senales: string[]): VeredictoClasificacion {
+function veredictoDeClasificacion(destino: "tiquete" | "error", motivo: string, senales: string[]): ClassificationVerdict {
   return { destino, motivo, senales, reglas: [...REGLAS_CLASIFICACION] };
 }
 
@@ -48,7 +48,7 @@ function veredictoDeClasificacion(destino: "tiquete" | "error", motivo: string, 
  * Decide si un reporte del cliente es un TIQUETE (lo resuelve un humano) o un ERROR del sistema (cola de errores).
  * Funcion pura y determinista: no consulta la base, no llama a un modelo y no depende del reloj.
  */
-export function clasificarReporte(texto: string, contexto: ContextoClasificacion = {}): VeredictoClasificacion {
+export function clasificarReporte(texto: string, contexto: ClassificationContext = {}): ClassificationVerdict {
   const normalizado = normalizarReporte(texto);
   const fallas = senalesDe(normalizado, FALLA);
   const sistemas = senalesDe(normalizado, SUJETO_SISTEMA);

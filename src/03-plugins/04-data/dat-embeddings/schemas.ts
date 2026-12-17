@@ -7,7 +7,7 @@
 import { z } from "zod";
 
 import { exposed, security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
-import type { McpPluginDef, RenombreTabla, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { McpPluginDef, TableRename, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** La puerta de las entidades de embeddings: se publican, pero sólo de lectura (el CRUD no las escribe). */
 export const BASE_SOLO_LECTURA = { exposed, administrable: false, security } as const;
@@ -24,9 +24,9 @@ export const VERSION_PROYECCION = 1;
 // ===================================================================================== configuración
 
 /** Método de reducción: `ninguna` (solo decimales), `truncar` (primeras N dimensiones) o `aleatoria` (proyección dispersa con semilla, sirve a modelos no entrenados para truncarse como bge-m3). */
-export type MetodoReduccion = "ninguna" | "truncar" | "aleatoria";
+export type ReductionMethod = "ninguna" | "truncar" | "aleatoria";
 /** Reducción por modelo: `dims` destino, `decimales` 1..4 (1-2 ocupan 1 byte por dimensión, 3-4 dos; sin decimales, float32 de 4 bytes) y `semilla` de la proyección aleatoria. */
-export type ReduccionCfg = z.infer<typeof ZReduccion>;
+export type ReductionConfig = z.infer<typeof ZReduccion>;
 /** Modelo: `id` del proveedor (columna `modelo`), `dims` que entrega, `proveedor` clave en `services`, `lote` textos por llamada, `maxTexto` caracteres y `reduccion`. */
 export type ModeloCfg = z.infer<typeof ZModelo>;
 /** Tipo de referencia de una fila: `documento` (un registro de una entidad) o `consulta` (texto de búsqueda, `id` vacío). */
@@ -34,9 +34,9 @@ export type TipoReferencia = "documento" | "consulta";
 /** A qué filas aplica una regla: `entidad` (plural, o `*` en consultas sin entidad), `tipo` y `modelo` (id). Vacío = todo. */
 export type Alcance = z.infer<typeof ZAlcance>;
 /** Operador de una condición sobre la entidad referida; `masDeDias` compara una fecha con `ahora - valor` días. */
-export type OperadorCondicion = "eq" | "ne" | "lt" | "lte" | "gt" | "gte" | "in" | "nulo" | "noNulo" | "masDeDias";
+export type ConditionOperator = "eq" | "ne" | "lt" | "lte" | "gt" | "gte" | "in" | "nulo" | "noNulo" | "masDeDias";
 /** Condición sobre una columna de la entidad referida (se valida contra su definición). */
-export type Condicion = z.infer<typeof ZCondicion>;
+export type Condition = z.infer<typeof ZCondicion>;
 /**
  * Regla de purga. Criterios en AND: `sinHitsDias` (último hit, o creación si nunca hubo, más viejo que), `edadDias`, `hitsMenorQue`,
  * `donde` (condiciones en AND sobre la entidad de `alcance.entidad`) y `huerfanos` (el registro ya no existe; junto a `donde` cuenta
@@ -47,22 +47,22 @@ export type ReglaPurga = z.infer<typeof ZReglaPurga>;
 /** Tiempo general: filas sin hits en `sinHitsDias`, salvo las de reglas con `excluirDeGeneral`. */
 export type PurgaGeneral = z.infer<typeof ZPurgaGeneral>;
 /** Purga por tamaño: al superar `maxFilas` o `maxBytes` baja hasta `objetivoPct` %, por `orden` (reglas `soloPresion`; sin él, por prioridad) y al final `ultimoRecurso` (`lru` o `ninguno`). */
-export type PresionCfg = z.infer<typeof ZPresion>;
+export type PressureConfig = z.infer<typeof ZPresion>;
 /** Purga: `general`, `obsoletas` (filas de una proyección que ya no es la vigente de su modelo, default true), `reglas`, `presion`, `lote` filas por tanda y `maxLotes` tandas por corrida. */
 export type PurgaCfg = z.infer<typeof ZPurga>;
 /** Alimentación periódica de una entidad: `columnas` que forman el texto, `etiquetas` por columna, `donde` (where de DER) y `lote`. */
-export type AlimentacionCfg = z.infer<typeof ZAlimentacion>;
+export type FeedingConfig = z.infer<typeof ZAlimentacion>;
 /** Búsqueda: `indice` clave en `services` (sin él, coseno sobre la caché), `exactas` columnas por entidad, `limite`, `minScore`, `maxCandidatos` de la búsqueda local. */
 export type BusquedaCfg = z.infer<typeof ZBusqueda>;
 /** Normalización del texto antes de la huella y del modelo: `minusculas` (default true); espacios y Unicode siempre. */
-export type NormalizacionCfg = z.infer<typeof ZNormalizacion>;
+export type NormalizationConfig = z.infer<typeof ZNormalizacion>;
 /** Perfiles de usuario embebidos: `diasSinInteraccion` para retirar el vector (720) y `limiteSimilares` por defecto. */
 export type UsuariosCfg = z.infer<typeof ZUsuarios>;
 /**
  * Configuración del plugin (`createServer(embeddingsServer, { db, cfg, services })`). `db` o `ruta` es el archivo SQLite
  * PROPIO de la caché (sin él, memoria); `usuarios` ajusta los perfiles de usuario, que viven en la base principal.
  */
-export type EmbeddingsConfig = { modeloDefecto?: string; modelos: Record<string, ModeloCfg>; normalizacion?: NormalizacionCfg; alimentacion?: Record<string, AlimentacionCfg> | undefined; busqueda?: BusquedaCfg; purga?: PurgaCfg; db?: string; ruta?: string; usuarios?: UsuariosCfg};
+export type EmbeddingsConfig = { modeloDefecto?: string; modelos: Record<string, ModeloCfg>; normalizacion?: NormalizationConfig; alimentacion?: Record<string, FeedingConfig> | undefined; busqueda?: BusquedaCfg; purga?: PurgaCfg; db?: string; ruta?: string; usuarios?: UsuariosCfg};
 
 const IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const PLURAL = /^(\*|[A-Za-z_][A-Za-z0-9_-]*(\/[A-Za-z_][A-Za-z0-9_-]*)*)$/;
@@ -117,7 +117,7 @@ function parametrosDe(r: ReglaPurga): number {
 }
 
 /** Revisa un conjunto de reglas: nombres únicos y presupuesto de parámetros; retorna los errores. */
-export function erroresDeReglas(reglas: ReglaPurga[]): string[] {
+export function ruleErrors(reglas: ReglaPurga[]): string[] {
   const nombres = reglas.map((r) => r.nombre);
   const repetidos = [...new Set(nombres.filter((n, i) => nombres.indexOf(n) !== i))];
   const parametros = reglas.reduce((n, r) => n + parametrosDe(r), 0);
@@ -127,7 +127,7 @@ export function erroresDeReglas(reglas: ReglaPurga[]): string[] {
 /** Zod del tiempo general de la purga (filas sin hits). */
 const ZPurgaGeneral = z.object({ sinHitsDias: ZDias }).strict();
 const ZPurga = z.object({ general: ZPurgaGeneral.optional(), obsoletas: z.boolean().optional(), reglas: z.array(ZReglaPurga).max(20).optional(), presion: ZPresion.optional(), lote: z.number().int().min(1).max(5000).optional(), maxLotes: z.number().int().min(1).max(1000).optional() }).strict().superRefine((p, ctx) => {
-  for (const message of erroresDeReglas(p.reglas ?? [])) ctx.addIssue({ code: "custom", message });
+  for (const message of ruleErrors(p.reglas ?? [])) ctx.addIssue({ code: "custom", message });
   const presion = new Set((p.reglas ?? []).filter((r) => r.soloPresion).map((r) => r.nombre));
   for (const n of p.presion?.orden ?? []) if (!presion.has(n)) ctx.addIssue({ code: "custom", message: `presion.orden: "${n}" no es una regla soloPresion` });
   if (p.presion && p.presion.maxFilas === undefined && p.presion.maxBytes === undefined) ctx.addIssue({ code: "custom", message: "presion requiere maxFilas o maxBytes" });
@@ -166,9 +166,9 @@ export type PasoPurga = { paso: string; fase: "regla" | "presion"; filas: number
 /** Tamaño de la caché. */
 export type TamanoCache = { filas: number; bytes: number };
 /** Estado de la presión en una corrida. */
-export type InformePresion = { activada: boolean; maxFilas: number | null; maxBytes: number | null; objetivoFilas: number | null; objetivoBytes: number | null };
+export type PressureReport = { activada: boolean; maxFilas: number | null; maxBytes: number | null; objetivoFilas: number | null; objetivoBytes: number | null };
 /** Informe de `purgar`. `pendiente`: se agotó el presupuesto de la corrida (`lote` × `maxLotes`); falta otra corrida. `usuarios`: paso de perfiles en la base principal. */
-export type InformePurga = { simulacion: boolean; ahora: string; inicial: TamanoCache; final: TamanoCache; pasos: PasoPurga[]; presion: InformePresion; pendiente: boolean; usuarios: InformeUsuarios };
+export type InformePurga = { simulacion: boolean; ahora: string; inicial: TamanoCache; final: TamanoCache; pasos: PasoPurga[]; presion: PressureReport; pendiente: boolean; usuarios: InformeUsuarios };
 /** Fila de estadísticas: `filas`/`bytes` actuales; `hits`/`misses`/`purgadas` acumulados (sobreviven a la purga). */
 export type EstadisticaGrupo = { filas: number; bytes: number; hits: number; misses: number; purgadas: number; tasa: number };
 /** Estadística por modelo. */
@@ -202,7 +202,7 @@ export type MuestraUsuario = { iusuario: string; fhinteraccion: string | null };
 /** Paso `usuarios` del informe de purga: `expirados` perdieron el vector; la fila y sus preferencias se conservan. */
 export type InformeUsuarios = { dias: number; expirados: number; muestra: MuestraUsuario[] };
 /** Depuración de `GET embeddings/s/reglas`: orden efectivo, errores contra las entidades y proyecciones vigentes. */
-export type ExplicacionReglas = { orden: string[]; presion: string[]; errores: string[]; reglas: ReglaPurga[]; proyecciones: Proyeccion[] };
+export type RulesExplanation = { orden: string[]; presion: string[]; errores: string[]; reglas: ReglaPurga[]; proyecciones: Projection[] };
 
 /** Zod de un item a embeber (un documento: `entidad` + `id`; una consulta: solo el texto). */
 const ZItemEmbeber = z.object({ texto: z.string(), entidad: ZPlural.optional(), id: z.union([z.string().max(200), z.number()]).optional(), tipo: z.enum(["documento", "consulta"]).optional() }).strict();
@@ -237,7 +237,7 @@ export type WorkersAiLike = { run(modelo: string, input: { text: string[] }): Pr
 /** Lo mínimo del binding de Vectorize. */
 export type VectorizeBindingLike = { query(vector: number[], o: Record<string, unknown>): Promise<{ matches?: { id: string; score: number; metadata?: Record<string, unknown> | null }[] }>; upsert(v: { id: string; values: number[]; metadata?: Record<string, unknown> }[]): Promise<unknown>; deleteByIds(ids: string[]): Promise<unknown> };
 /** Proyección guardada (`embeddings_proyecciones`): lo que se aplica a documentos y consultas por igual. */
-export type Proyeccion = { iproyeccion: string; modelo: string; dimsorigen: number; dims: number; decimales: number | null; metodo: MetodoReduccion; semilla: number; version: number };
+export type Projection = { iproyeccion: string; modelo: string; dimsorigen: number; dims: number; decimales: number | null; metodo: ReductionMethod; semilla: number; version: number };
 /** Fila aplanada de una referencia pedida a `embeber`. */
 export type ItemResuelto = { texto: string; huella: string; tipo: TipoReferencia; entidad: string; id: string };
 /** Conteos acumulables de `embeddings_contadores`. */
@@ -265,10 +265,35 @@ export const MCP_EMBEDDINGS: McpPluginDef = {
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
-export const RENOMBRES_EMBEDDINGS: readonly RenombreTabla[] = [
+export const RENOMBRES_EMBEDDINGS: readonly TableRename[] = [
   { de: "embeddings_cache", a: "dat_embeddings_cache" },
   { de: "embeddings_proyecciones", a: "dat_embeddings_proyecciones" },
   { de: "embeddings_contadores", a: "dat_embeddings_contadores" },
   { de: "embeddings_cursores", a: "dat_embeddings_cursores" },
   { de: "embeddings_usuarios", a: "dat_embeddings_usuarios" },
 ];
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `ReductionMethod` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type MetodoReduccion = ReductionMethod;
+/** @deprecated Renombrado a `ReductionConfig` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ReduccionCfg = ReductionConfig;
+/** @deprecated Renombrado a `ConditionOperator` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type OperadorCondicion = ConditionOperator;
+/** @deprecated Renombrado a `Condition` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type Condicion = Condition;
+/** @deprecated Renombrado a `PressureConfig` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type PresionCfg = PressureConfig;
+/** @deprecated Renombrado a `FeedingConfig` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type AlimentacionCfg = FeedingConfig;
+/** @deprecated Renombrado a `NormalizationConfig` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type NormalizacionCfg = NormalizationConfig;
+/** @deprecated Renombrado a `ruleErrors` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const erroresDeReglas = ruleErrors;
+/** @deprecated Renombrado a `PressureReport` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type InformePresion = PressureReport;
+/** @deprecated Renombrado a `RulesExplanation` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ExplicacionReglas = RulesExplanation;
+/** @deprecated Renombrado a `Projection` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type Proyeccion = Projection;

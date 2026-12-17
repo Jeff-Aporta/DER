@@ -14,7 +14,7 @@ export type EntidadResuelta = { plural: string; entity: Entidad; ui: EntidadUi; 
 const cache = new Map<string, Promise<EntidadResuelta>>();
 
 /** Título de una entidad: JSON de UI, luego `app.json`, luego el plural con mayúscula. */
-async function tituloDe(plural: string, ui: EntidadUi): Promise<string> {
+async function titleOf(plural: string, ui: EntidadUi): Promise<string> {
   if (ui.titulo) return ui.titulo;
   const app = await appUi();
   return app.entidades[plural]?.titulo ?? etiquetaDe(plural.split("/").at(-1) ?? plural);
@@ -27,7 +27,7 @@ export function resolverEntidad(plural: string): Promise<EntidadResuelta> {
       const entity = entidad(plural);
       if (!entity) throw new Error(`La entidad "${plural}" no existe en el DER`);
       const ui = await entidadUi(plural);
-      const titulo = await tituloDe(plural, ui);
+      const titulo = await titleOf(plural, ui);
       return { plural, entity, ui, titulo, etiqueta: (fila) => etiquetaFila(entity, ui, fila) };
     })());
   }

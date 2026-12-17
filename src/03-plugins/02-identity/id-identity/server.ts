@@ -26,10 +26,10 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "
 import { hashPassword, randomId, verifyPassword } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { deviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { identity } from "./client.ts";
-import { claimsDe, conCookie, setCookie, dispositivoDe, motivoDeLogin, eventosDe, jtiDe, resultadoDe, sesionRequerida, stateDe, tokenDeCabecera, tokenDeCookie, tocaRefrescar, vistasDeSesion, whereDeEventos } from "./fns/index.ts";
+import { claimsDe, conCookie, setCookie, dispositivoDe, motivoDeLogin, eventsOf, jtiDe, resultadoDe, requireSession, stateDe, tokenFromHeader, tokenFromCookie, tocaRefrescar, viewsOfSession, whereDeEventos } from "./fns/index.ts";
 import { bloqueoRestante, cfg, dispositivoNuevo, es256Keys, firmar, registrarEvento, registrarIntento, state, verificarToken, verifyExternal, viajeImposible, withHash } from "./fns/server.ts";
 import { RENOMBRES_IDENTITY } from "./schemas.ts";
-import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaEvento, FilaSesion, FilaUsuario, LoginResult, SessionInfoView } from "./schemas.ts";
+import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaEvento, SessionRow, FilaUsuario, LoginResult, SessionInfoView } from "./schemas.ts";
 import { CREDENCIALES_INVALIDAS, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZPasswordChangeInput, MCP_IDENTIDAD } from "./schemas.ts";
 
 export * from "./client.ts";
@@ -117,7 +117,7 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
         },
         renovar: {
           async handler(this: ServerPlugin, { request }: ExtraRouteInput, ctx: ServerCtx): Promise<LoginResult | Response> {
-            const result: LoginResult = await this["renovar"](sesionRequerida(ctx.state));
+            const result: LoginResult = await this["renovar"](requireSession(ctx.state));
             return conCookie(state(this).cookie, result, request);
           },
           action: {
@@ -146,7 +146,7 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
         },
         logout: {
           async handler(this: ServerPlugin, { request }: ExtraRouteInput, ctx: ServerCtx): Promise<Response | undefined> {
-            await this["logout"](sesionRequerida(ctx.state));
+            await this["logout"](requireSession(ctx.state));
             const nombre = state(this).cookie;
             if (!nombre) return undefined;
             return new Response(null, { status: 204, headers: { "set-cookie": setCookie(nombre, "", 0, request) } });
@@ -160,7 +160,7 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
         },
         logoutAll: {
           async handler(this: ServerPlugin, input: ExtraRouteInput, ctx: ServerCtx) {
-            return { revocadas: await this["logoutAll"](sesionRequerida(ctx.state), await deviceInfo(input.request, state(this).trustProxy)) };
+            return { revocadas: await this["logoutAll"](requireSession(ctx.state), await deviceInfo(input.request, state(this).trustProxy)) };
           },
           action: {
             /** Revoca todas las sesiones vigentes del usuario y devuelve cuántas cerró (lo mismo que `DELETE usuario/logout/all`). */
@@ -174,20 +174,20 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
           },
         },
         sessions: {
-          handler(this: ServerPlugin, _input: ExtraRouteInput, ctx: ServerCtx) { return this["sessions"](sesionRequerida(ctx.state)); },
+          handler(this: ServerPlugin, _input: ExtraRouteInput, ctx: ServerCtx) { return this["sessions"](requireSession(ctx.state)); },
           action: {
             /** Sesiones vigentes del usuario, marcando la actual (lo mismo que `GET usuario/sessions`). */
             fn: async function sessions(this: ServerPlugin, info: SessionInfo): Promise<SessionInfoView[]> {
               const jtiActual = jtiDe(info);
               const ahora = Date.now();
               const vigentes = await this.controllers["sesiones"]!.select({ where: { iusuario: info.id, brevocado: false }, orderBy: ["-emitido"] });
-              return vistasDeSesion(vigentes as FilaSesion[], jtiActual, ahora);
+              return viewsOfSession(vigentes as SessionRow[], jtiActual, ahora);
             },
           },
         },
         password: {
           async handler(this: ServerPlugin, { body, request }: ExtraRouteInput, ctx: ServerCtx) {
-            return { revocadas: await this["changePassword"](sesionRequerida(ctx.state), body, await deviceInfo(request, state(this).trustProxy)) };
+            return { revocadas: await this["changePassword"](requireSession(ctx.state), body, await deviceInfo(request, state(this).trustProxy)) };
           },
           action: {
             /** Cambia la contraseña (exige la actual, aplica la política) y revoca las demás sesiones (lo mismo que `PUT usuario/password`). */
@@ -214,7 +214,7 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
         },
         events: {
           handler(this: ServerPlugin, { query }: ExtraRouteInput, ctx: ServerCtx) {
-            sesionRequerida(ctx.state);
+            requireSession(ctx.state);
             const raw: Record<string, string> = {};
             for (const key of ["iusuario", "accion", "desde", "hasta", "limit", "offset"]) {
               const v = query.get(key);
@@ -229,7 +229,7 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
             fn: async function events(this: ServerPlugin, query: AuditQuery): Promise<AuditEventInfo[]> {
               const where = whereDeEventos(query);
               const filas = await this.controllers["eventos"]!.select({ where: where as Where, orderBy: ["-creado"], limit: query.limit ?? 100, offset: query.offset ?? 0 });
-              return eventosDe(filas as FilaEvento[]);
+              return eventsOf(filas as FilaEvento[]);
             },
           },
         },
@@ -250,9 +250,9 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
     /** `Authorization: Bearer <token>` (o, sin cabecera, la cookie `cfg.cookie`) → sesión `{ id, claims }`; sin ninguno → `null`; token inválido → 401. */
     async extract(this: ServerPlugin, req: Request): Promise<SessionInfo | null> {
       const header = req.headers.get("authorization");
-      const deCookie = header ? null : tokenDeCookie(req, state(this).cookie);
+      const deCookie = header ? null : tokenFromCookie(req, state(this).cookie);
       if (!header && !deCookie) return null;
-      const token = header ? tokenDeCabecera(req) : deCookie;
+      const token = header ? tokenFromHeader(req) : deCookie;
       if (!token) throw new HttpError(401, "Token inválido: se espera `Authorization: Bearer <token>`");
       try {
         return await this["verify"](token);

@@ -24,7 +24,7 @@ Los tres roles base son **root**, **admin** y **auditor** (más los de trabajo: 
 ## Montar
 
 ```ts
-const permisos = createServer(permisosServer, { db, cfg: { cabeceraEmpresa: "x-empresa" }, services: { contexto } });
+const permisos = createServer(permissionsServer, { db, cfg: { cabeceraEmpresa: "x-empresa" }, services: { contexto } });
 const router = createRouter([], { basePath: "/api", plugins: [auth, permisos] });
 await router.seed();
 ```
@@ -32,7 +32,7 @@ await router.seed();
 Cliente:
 
 ```ts
-const permisos = createClient(permisosPlugin, { baseUrl: "/api", headers: auth.headers });
+const permisos = createClient(permissionsPlugin, { baseUrl: "/api", headers: auth.headers });
 const { permisos: mapa } = await permisos.misPermisos();     // accion -> permitido
 if (mapa["usuarios.rol"]) { ... }                             // el boton solo si puede
 ```

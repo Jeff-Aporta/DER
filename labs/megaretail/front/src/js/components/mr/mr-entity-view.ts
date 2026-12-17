@@ -4,7 +4,7 @@
  * entidad y el permiso del JSON de UI (`permiso`), evaluado con el perfil del usuario activo. La validación de los
  * datos la hace el API (responde 400 con el mensaje y el front señala el campo).
  */
-import { avisar, crearComponente, define, html, mensajeDe } from "../../base/component.ts";
+import { avisar, crearComponente, define, html, messageOf } from "../../base/component.ts";
 import type { DialogEl, EntityViewProps } from "../../consts/schemas.ts";
 import { controller } from "../../core/der.ts";
 import type { EntidadResuelta } from "../../core/entities.ts";
@@ -32,7 +32,7 @@ function pintar(root: ShadowRoot, props: EntityViewProps, host: HTMLElement & { 
       avisar("Registro eliminado", "success");
       recargar();
     } catch (err) {
-      avisar(mensajeDe(err), "danger");
+      avisar(messageOf(err), "danger");
     }
   };
   const guardar = async (ev: Event) => {
@@ -49,7 +49,7 @@ function pintar(root: ShadowRoot, props: EntityViewProps, host: HTMLElement & { 
       recargar();
     } catch (err) {
       // el API valida (400 con el mensaje): se marca el campo que nombra el error
-      const mensaje = mensajeDe(err);
+      const mensaje = messageOf(err);
       const campo = campoDelError(modelo, mensaje);
       form.props = { enviando: false, error: campo ? null : mensaje, errores: campo ? { [campo]: mensaje } : {} };
     }
@@ -105,7 +105,7 @@ const MrEntityView = crearComponente<EntityViewProps>(
       root.replaceChildren();
       pintar(root, props, host, e);
     }).catch((err: unknown) => {
-      root.replaceChildren(html`<iswc-callout color="danger" icon="mdi:alert">${mensajeDe(err)}</iswc-callout>`);
+      root.replaceChildren(html`<iswc-callout color="danger" icon="mdi:alert">${messageOf(err)}</iswc-callout>`);
     });
   },
   (root, props, previos, host) => {

@@ -37,19 +37,19 @@ export type ContratoRutaExtra = { metodo: string; path: string; publica: boolean
 export type Contratos = { version: string; generado: string; entidades: ContratoEntidad[]; rutasExtra: ContratoRutaExtra[] };
 
 /** Opciones de la lista: `q` (texto), `pagina`, `tamano`, `orden` y `filtros` por campo (viajan en el `q` de DER). */
-export type OpcionesLista = { q?: string; pagina?: number; tamano?: number; orden?: string | string[]; filtros?: Record<string, unknown> | undefined; incluir?: Record<string, unknown> | undefined; campos?: string[]};
+export type ListOptions = { q?: string; pagina?: number; tamano?: number; orden?: string | string[]; filtros?: Record<string, unknown> | undefined; incluir?: Record<string, unknown> | undefined; campos?: string[]};
 
 /** Opciones de `llamar`: el método (si el contrato no lo dice), los parámetros de la ruta y el cuerpo. */
-export type OpcionesLlamar = { metodo?: string; params?: Record<string, string> | undefined };
+export type CallOptions = { metodo?: string; params?: Record<string, string> | undefined };
 
 /** Almacén tipo `localStorage` donde el cliente cachea el contrato (con su versión). */
 export type AlmacenContratos = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
 
 /** Opciones del cliente de contratos: dónde está el API, de qué app se trata, qué plugins se piden y cómo se pide. */
-export type OpcionesClienteContratos = { servidor: string; iapp?: string; fetch?: typeof fetch; plugins?: string[]; almacen?: AlmacenContratos};
+export type ContractsClientOptions = { servidor: string; iapp?: string; fetch?: typeof fetch; plugins?: string[]; almacen?: AlmacenContratos};
 
 /** El cliente: descarga el contrato, valida lo que llega y hace el CRUD genérico de cualquier entidad. */
-export type ClienteContratos = { contratos(): Promise<Contratos>; recargar(): Promise<Contratos>; entidad(nombre: string): Promise<ContratoEntidad>; listar(nombre: string, opciones?: OpcionesLista): Promise<unknown[]>; ver(nombre: string, id: string | string[]): Promise<unknown>; crear(nombre: string, cuerpo: unknown): Promise<unknown>; editar(nombre: string, id: string | string[], cuerpo: unknown): Promise<unknown>; borrar(nombre: string, id: string | string[]): Promise<unknown>; llamar(ruta: string, cuerpo?: unknown, opciones?: OpcionesLlamar): Promise<unknown> };
+export type ClienteContratos = { contratos(): Promise<Contratos>; recargar(): Promise<Contratos>; entidad(nombre: string): Promise<ContratoEntidad>; listar(nombre: string, opciones?: ListOptions): Promise<unknown[]>; ver(nombre: string, id: string | string[]): Promise<unknown>; crear(nombre: string, cuerpo: unknown): Promise<unknown>; editar(nombre: string, id: string | string[], cuerpo: unknown): Promise<unknown>; borrar(nombre: string, id: string | string[]): Promise<unknown>; llamar(ruta: string, cuerpo?: unknown, opciones?: CallOptions): Promise<unknown> };
 
 /** Zod de un JSON Schema (lo que sirve el servidor: libre, con `type`, `properties` y `required`). */
 export const ZJsonSchema = z.looseObject({ type: z.string().optional(), properties: z.record(z.string(), z.any()).optional(), required: z.array(z.string()).optional() });

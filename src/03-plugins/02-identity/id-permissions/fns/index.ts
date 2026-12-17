@@ -16,7 +16,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { AccionFila, CeldaMatriz, CeldasRol, CrearRolInput, EditarRolInput, NivelActor, RolFila, RolResumen } from "../schemas.ts";
+import type { ActionRow, CeldaMatriz, CeldasRol, CrearRolInput, EditarRolInput, NivelActor, RolFila, RolResumen } from "../schemas.ts";
 import { COMODIN, EMPRESA_GLOBAL, MOTIVO_ROL_DE_OTRA_EMPRESA } from "../schemas.ts";
 
 /** Etiqueta legible del rol: la configurada en la base, o la clave en mayusculas. */
@@ -46,7 +46,7 @@ function ordenarRoles(roles: RolResumen[]): RolResumen[] { return [...roles].sor
  * respuesta (comodin si el rol lo trae, si no la celda explicita; el rol puede negar en concreto lo que
  * el comodin le daria). La union entre roles es "cualquiera que lo permita".
  */
-export function permisosEfectivos(roles: readonly CeldasRol[], catalogo: readonly string[]): Record<string, boolean> {
+export function effectivePermissions(roles: readonly CeldasRol[], catalogo: readonly string[]): Record<string, boolean> {
   const salida: Record<string, boolean> = {};
   for (const clave of catalogo) {
     let permitido = false;
@@ -109,26 +109,26 @@ export function aplicarMatrizSemilla(rol: { clave: string; permisos: "*" | reado
 }
 
 /** La clave de la accion que se comprueba: la de la ruta, traducida por los alias del consumidor. */
-export function claveDeAccion(aliases: Record<string, string>, accion: string): string { return aliases[accion] ?? accion; }
+export function actionKey(aliases: Record<string, string>, accion: string): string { return aliases[accion] ?? accion; }
 
 /**
  * La decision cuando la accion NO esta en el catalogo: el comodin de un rol lo permite todo (tambien lo que no
  * esta en el catalogo); si no, se permite o se niega segun `denyByDefault` (la puerta solo empieza a negar cuando
  * el consumidor la configura).
  */
-export function decisionFueraDeCatalogo(comodin: boolean, denyByDefault: boolean, clave: string): { allowed: boolean; reason?: string; value?: boolean } {
+export function decisionOutsideCatalog(comodin: boolean, denyByDefault: boolean, clave: string): { allowed: boolean; reason?: string; value?: boolean } {
   if (comodin) return { allowed: true, value: true };
   if (denyByDefault) return { allowed: false, reason: "La accion no esta en el catalogo: " + clave };
   return { allowed: true, value: true };
 }
 
 /** La matriz de un rol contra el catalogo: una celda por accion (el comodin concede lo que no tiene celda). */
-export function celdasDeMatriz(acciones: readonly AccionFila[], celdas: ReadonlyMap<string, boolean>): CeldaMatriz[] {
+export function celdasDeMatriz(acciones: readonly ActionRow[], celdas: ReadonlyMap<string, boolean>): CeldaMatriz[] {
   return acciones.map((a) => ({ clave: a.clave, grupo: a.grupo, descripcion: a.descripcion, orden: a.orden, permitido: celdas.get(a.clave) ?? (celdas.get(COMODIN) === true) }));
 }
 
 /** La fila de un rol nuevo (la que se inserta): el `irol` ya trae el ambito. */
-export function datosDeRol(irol: string, ambito: string, ambitoGlobal: string, input: CrearRolInput, fhcre: string): Record<string, unknown> {
+export function roleData(irol: string, ambito: string, ambitoGlobal: string, input: CrearRolInput, fhcre: string): Record<string, unknown> {
   return { irol, iempresa: ambito === ambitoGlobal ? null : ambito, clave: input.clave, nombre: input.nombre, descripcion: input.descripcion ?? null, etiqueta: input.etiqueta ?? null, nivel: input.nivel ?? 10, sistema: false, bactivo: true, fhcre };
 }
 
@@ -141,7 +141,7 @@ export function cambiosDeRol(input: EditarRolInput): Record<string, unknown> {
  * Si el actor puede asignar ese rol al usuario: los globales se asignan en ambito global, un rol de otra empresa
  * no, y un rol de nivel igual o superior al del actor tampoco (salvo que el actor tenga el comodin).
  */
-export function motivoDeAsignacion(rol: RolFila, ambito: string, ambitoGlobal: string, actor: NivelActor): string | null {
+export function assignmentReason(rol: RolFila, ambito: string, ambitoGlobal: string, actor: NivelActor): string | null {
   const ambitoRol = rol.iempresa == null ? ambitoGlobal : String(rol.iempresa);
   if (ambitoRol === ambitoGlobal && ambito !== ambitoGlobal) return "Los roles globales se asignan en ambito global";
   if (ambitoRol !== ambitoGlobal && ambitoRol !== ambito) return MOTIVO_ROL_DE_OTRA_EMPRESA;
@@ -158,3 +158,16 @@ export function desconocidasDe(celdas: readonly { clave: string; permitido: bool
 
 /** Las migraciones de datos del plugin (las tablas viejas de permisos): las declara el plugin, no el núcleo. */
 export * from "./migration.ts";
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `effectivePermissions` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const permisosEfectivos = effectivePermissions;
+/** @deprecated Renombrado a `actionKey` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const claveDeAccion = actionKey;
+/** @deprecated Renombrado a `decisionOutsideCatalog` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const decisionFueraDeCatalogo = decisionOutsideCatalog;
+/** @deprecated Renombrado a `roleData` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const datosDeRol = roleData;
+/** @deprecated Renombrado a `assignmentReason` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const motivoDeAsignacion = assignmentReason;

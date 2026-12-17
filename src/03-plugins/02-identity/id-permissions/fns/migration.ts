@@ -11,10 +11,10 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md
  */
-import type { MigracionDatos } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { DataMigration } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Las migraciones de datos de la entidad `roles` (los roles de antes). */
-export const MIGRACION_ROLES: readonly MigracionDatos[] = [
+export const MIGRACION_ROLES: readonly DataMigration[] = [
   {
     de: "permisos_roles",
     a: "id_roles",
@@ -35,7 +35,7 @@ export const MIGRACION_ROLES: readonly MigracionDatos[] = [
 ];
 
 /** Las migraciones de datos de la entidad `matriz` (las acciones por rol de antes). */
-export const MIGRACION_MATRIZ: readonly MigracionDatos[] = [
+export const MIGRACION_MATRIZ: readonly DataMigration[] = [
   {
     de: "permisos_acciones",
     a: "id_matriz",
@@ -48,7 +48,7 @@ export const MIGRACION_MATRIZ: readonly MigracionDatos[] = [
 ];
 
 /** Las migraciones de datos de la entidad `asignaciones` (los roles por usuario de antes). */
-export const MIGRACION_ASIGNACIONES: readonly MigracionDatos[] = [
+export const MIGRACION_ASIGNACIONES: readonly DataMigration[] = [
   {
     de: "permisos_rolesusuario",
     a: "id_asignaciones",

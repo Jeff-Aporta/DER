@@ -18,12 +18,12 @@ import { selloCambio } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts"
 import { firmarHmac, verificarHmac } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { clavesDe, llavesDe, llaveDelDiaDe, llaveValida, puertaAnonima } from "./anonymous.ts";
+import { keysOf, llavesDe, llaveDelDiaDe, llaveValida, puertaAnonima } from "./anonymous.ts";
 import { bitacora } from "./context.ts";
 import { falloDeRuta } from "./middleware.ts";
 import { purgarResueltos } from "./purge.ts";
 import { registraFallo } from "./log.ts";
-import { controladorErrores } from "./table.ts";
+import { errorsController } from "./table.ts";
 import { dispararTriggers } from "./triggers.ts";
 import type { CtxTrigger, ErrorReporte, ErroresConfig, EstadoAbuso, EventoTrigger, FalloRegistrable, LineaAvance } from "../schemas.ts";
 import { CABECERA_HUELLA, CABECERA_TOKEN_REPORTE, COL_ERROR, COL_ESTADO, COL_FHMOD, COL_REPETICIONES, ESTADO_RESUELTO, HTTP_MUCHAS_SOLICITUDES, HTTP_NO_AUTORIZADO, HTTP_NO_DISPONIBLE, HTTP_SIN_PERMISO, MAX_BITACORA, MIN_CODIGO, MS_SEGUNDO, SEGUNDOS_POR_MINUTO, TAREA_PURGA, TIPO_SISTEMA } from "../schemas.ts";
@@ -54,7 +54,7 @@ async function exigeAnonimoEn(p: ServerPlugin, cfg: ErroresConfig, llave: string
   if (!llaveValida(llave, await llavesDe(cfg.secret, ahora))) throw new HttpError(HTTP_SIN_PERMISO, "Llave pública del día inválida o vencida: pídela en errores/llave");
   const estados = p.state["abusoAnonimo"] as Map<string, EstadoAbuso>;
   const huella = req?.headers.get(CABECERA_HUELLA) ?? null;
-  const rechazo = puertaAnonima(estados, clavesDe(ipReal(p, req), huella), cfg, ahora);
+  const rechazo = puertaAnonima(estados, keysOf(ipReal(p, req), huella), cfg, ahora);
   if (!rechazo) return null;
   return Response.json({ error: rechazo.motivo }, { status: HTTP_MUCHAS_SOLICITUDES, headers: { "retry-after": String(Math.ceil(rechazo.segundos)) } });
 }
@@ -85,7 +85,7 @@ async function exigeCodigoEn(p: ServerPlugin, cfg: ErroresConfig, codigo: string
 async function cuentaRepeticionEn(p: ServerPlugin, ierror: string): Promise<boolean> {
   const ahora = Date.now();
   const crud = ctrl(p, "errores");
-  const tabla = controladorErrores(crud);
+  const tabla = errorsController(crud);
   const col = (f: string) => crud.col(null, f);
   const fecha = (campo: string, ms: number) => crud.toDb(campo, new Date(ms));
   const r = await sql`update ${sql.table(crud.table)} set ${col(COL_REPETICIONES)} = ${col(COL_REPETICIONES)} + 1, ${col(COL_FHMOD)} = ${fecha(COL_FHMOD, ahora)} where ${col(COL_ERROR)} = ${ierror} and ${col(COL_ESTADO)} <> ${ESTADO_RESUELTO}`.execute(crud.db.kysely);
@@ -124,7 +124,7 @@ export function instalaErrores(this: ServerPlugin): void {
   const cfg = cfgDe(this);
   if (cfg.codigo !== undefined && cfg.codigo.length < MIN_CODIGO) throw new Error("El código de reportes debe tener mínimo 8 caracteres");
   const crud = ctrl(this, "errores");
-  const tabla = controladorErrores(crud);
+  const tabla = errorsController(crud);
   registraControladores(this);
   this.state["abusoAnonimo"] = new Map<string, EstadoAbuso>();
   this.state["enVuelo"] = new Map<string, Promise<ErrorReporte | null>>();

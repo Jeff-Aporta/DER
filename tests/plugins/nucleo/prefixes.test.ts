@@ -34,7 +34,7 @@ import { RENOMBRES_EMBEDDINGS } from "@Jeff-Aporta/DER/src/03-plugins/04-data/da
 import { MIGRACION_ROLES, MIGRACION_MATRIZ, MIGRACION_ASIGNACIONES } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 import { MIGRACION_TKS, MIGRACION_TIPOS, MIGRACION_EVENTOS } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
 import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
-import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
+import { permissionsServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 import { rutaPlugin } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
 
@@ -213,7 +213,7 @@ Deno.test("migración: los datos de los permisos viejos van a la matriz nueva", 
     await sql`insert into permisos_acciones (irol, iaccion, valor) values ('ADMIN', 'productos.borrar', 'true')`.execute(db.kysely);
     await sql`create table permisos_rolesusuario (iusuario text, irol text, finicial datetime, ffinal datetime, bprincipal int, primary key (iusuario, irol))`.execute(db.kysely);
     await sql`insert into permisos_rolesusuario (iusuario, irol, bprincipal) values ('ana', 'ADMIN', 1)`.execute(db.kysely);
-    const permisos = createServer(permisosServer, { db, cfg: {} });
+    const permisos = createServer(permissionsServer, { db, cfg: {} });
     const router = createRouter([], { basePath: "/api", plugins: [permisos] });
     await router.seed();
     const { rows: roles } = await sql<Record<string, unknown>>`select * from id_roles`.execute(db.kysely);

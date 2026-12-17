@@ -2,7 +2,7 @@
  * <mr-report> — reporte definido en `ui/reportes.json`: parámetros (formulario generado, GET con query string),
  * indicadores (`<mr-stats>`) y la tabla (`<iswc-ag-grid>`) con columnas JSON, filtro y agrupación opcionales.
  */
-import { avisar, crearComponente, define, html, mensajeDe } from "../../base/component.ts";
+import { avisar, crearComponente, define, html, messageOf } from "../../base/component.ts";
 import type { GridEl, ReportProps } from "../../consts/schemas.ts";
 import { dominio } from "../../core/der.ts";
 import { estado, puede } from "../../core/state.ts";
@@ -29,8 +29,8 @@ async function consultar(props: ReportProps, host: HTMLElement & { props: Partia
     const datos = await dominio().call(props.reporte.path, Object.keys(limpio).length ? limpio : undefined);
     host.props = { datos, filas: filasDe(props.reporte, datos), cargando: false };
   } catch (err) {
-    host.props = { cargando: false, error: mensajeDe(err), filas: [], datos: null };
-    avisar(mensajeDe(err), "danger");
+    host.props = { cargando: false, error: messageOf(err), filas: [], datos: null };
+    avisar(messageOf(err), "danger");
   }
 }
 
@@ -47,7 +47,7 @@ const MrReport = crearComponente<ReportProps>(
         if (!host.isConnected) return;
         host.props = { reporte, permitido: puede(reporte.permiso, "GET") };
         void consultar({ ...props, reporte }, host, {});
-      }).catch((err: unknown) => root.replaceChildren(html`<iswc-callout color="danger">${mensajeDe(err)}</iswc-callout>`));
+      }).catch((err: unknown) => root.replaceChildren(html`<iswc-callout color="danger">${messageOf(err)}</iswc-callout>`));
       return;
     }
     const r = props.reporte;

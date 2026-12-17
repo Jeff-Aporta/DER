@@ -7,7 +7,7 @@
  * se pueda escuchar despues (por ejemplo, en la conversacion del CRM).
  *
  * ```ts
- * const voz = createServer(vozServer, { db, cfg: { vidaDias: 30 }, services: { motor, guardar } });
+ * const voz = createServer(voiceServer, { db, cfg: { vidaDias: 30 }, services: { motor, guardar } });
  * await voz.configDe("chat-assistant");        // la voz de esa app
  * const a = await voz.sintetizar({ texto: "Hola", iapp: "chat-assistant" });
  * ```
@@ -21,7 +21,7 @@
  */
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { vozPlugin } from "./client.ts";
+import { voicePlugin } from "./client.ts";
 import { configDe, configurar, rutaConfig, rutaGuardarConfig, rutaSintetizar, rutaVoces, sintetizar, voces } from "./fns/context.ts";
 import { RENOMBRES_VOZ } from "./schemas.ts";
 import type { CambiosVoz, VozApp } from "./schemas.ts";
@@ -30,7 +30,7 @@ import { MCP_VOZ, ZVozConfig } from "./schemas.ts";
 export * from "./client.ts";
 
 /** JSON del server de voz: la entidad `voz_app` mas las acciones. */
-export const vozServer: ServerPluginDef = Obj.insert(vozPlugin, {
+export const voiceServer: ServerPluginDef = Obj.insert(voicePlugin, {
   renombres: RENOMBRES_VOZ,
   mcp: MCP_VOZ,
   cfg: ZVozConfig,
@@ -69,3 +69,8 @@ export const vozServer: ServerPluginDef = Obj.insert(vozPlugin, {
     }
   },
 }) as ServerPluginDef;
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `voiceServer` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const vozServer = voiceServer;

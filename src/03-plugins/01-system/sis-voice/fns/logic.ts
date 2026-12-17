@@ -35,4 +35,9 @@ export function fusionaVoz(previa: VozApp, cambios: CambiosVoz): VozApp {
 }
 
 /** El nombre del archivo del audio de una app (lo que se guarda en el almacen del consumidor). */
-export function nombreAudio(iapp: string): string { return PREFIJO_ARCHIVO_VOZ + iapp + SUFIJO_ARCHIVO_VOZ; }
+export function audioName(iapp: string): string { return PREFIJO_ARCHIVO_VOZ + iapp + SUFIJO_ARCHIVO_VOZ; }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `audioName` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const nombreAudio = audioName;

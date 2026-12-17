@@ -25,9 +25,9 @@ abierto ─(asignar/tomar)─► asignado ─(resolver)─► resuelto ─(abrir
 ## Si vas a montarlo en una API
 
 ```ts
-const multas = createServer(penalizacionesServer, { db, cfg: {} });
-const archivos = createServer(archivosServer, { db, cfg: { secret: "env:JWT_SECRET" }, services: { almacen: miAlmacen } });
-const errores = createServer(erroresServer, { db, cfg: { secret: "env:JWT_SECRET", codigo: "env:ERRORES_CODIGO" }, services: { archivos, penalizaciones: multas, llm, ipDe, enlaces: { reportanteConfiable, alReportar } } });
+const multas = createServer(penaltiesServer, { db, cfg: {} });
+const archivos = createServer(filesServer, { db, cfg: { secret: "env:JWT_SECRET" }, services: { almacen: miAlmacen } });
+const errores = createServer(errorsServer, { db, cfg: { secret: "env:JWT_SECRET", codigo: "env:ERRORES_CODIGO" }, services: { archivos, penalizaciones: multas, llm, ipDe, enlaces: { reportanteConfiable, alReportar } } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [auth, permisos, multas, archivos, errores] });
 ```
 
@@ -44,8 +44,8 @@ El código (`cfg.codigo`, mínimo 8) es un secreto: siempre `env:`, nunca en el 
 
 ```ts
 const { ierror, token } = await errores.reportarError({ descripcion, ruta, url, html, contexto, apporigin, codigo, adjuntos: 2 });
-await errores.adjuntarError(ierror, token, captura, "captura.png");
-await errores.adjuntarError(ierror, token, notaDeVoz, "nota.webm");
+await errores.attachError(ierror, token, captura, "captura.png");
+await errores.attachError(ierror, token, notaDeVoz, "nota.webm");
 await errores.errorListo(ierror, token);          // el reporte terminó de subir
 await errores.seguimientoError(ierror, token);    // { estado, avance }; "resuelto" cuando la fila ya no existe
 ```
@@ -79,7 +79,7 @@ Sin adjuntos no hace falta `errorListo`. Un `429` trae `Retry-After`. Antes de m
 El plugin trae un sistema de triggers: `cfg.triggers` recibe `Trigger[]` (`nombre`, `en: ("creado"|"listo")`, `cuando?`, `ejecutar`). Un trigger que falla nunca rompe el reporte. **El plugin no sabe de máquinas**: no hay rutas locales, ni repos, ni comandos; el trigger lo pone el consumidor y decide qué hace (avisar a un chat, abrir un tiquete, lanzar su agente).
 
 ```ts
-const errores = createServer(erroresServer, { db, cfg: { secret: "env:JWT_SECRET", app: "crm", triggers: [{ nombre: "avisar", en: ["listo"], ejecutar: async () => { await miWebhook(); } }] }, services: { archivos, penalizaciones: multas } });
+const errores = createServer(errorsServer, { db, cfg: { secret: "env:JWT_SECRET", app: "crm", triggers: [{ nombre: "avisar", en: ["listo"], ejecutar: async () => { await miWebhook(); } }] }, services: { archivos, penalizaciones: multas } });
 ```
 
 Son ganchos de un evento concreto: **no agrupan ni programan nada**.
@@ -92,7 +92,7 @@ implementación del lote y del reloj en todo el ecosistema; los chequeos prevent
 por la misma puerta: reportan la inconsistencia confirmada con `POST errores/reportar` y la atiende el mismo disparador.
 
 ```ts
-const disparadores = createServer(disparadoresServer, {
+const disparadores = createServer(triggersServer, {
   db,
   cfg: { disparadores: [{ nombre: "errores-al-agente", entidad: "errores", filtro: { estado: "abierto" }, ventanaMin: 15, accion: { tipo: "lanzar-agente", instrucciones: "Atiende los errores de la tanda" }, alResolver: async (lote) => { await borrarAtendidos(lote.registros); } }] },
   services: { agente: miAdaptador },
@@ -117,7 +117,7 @@ entities: {
     name: "@name.error", singular: "@singular", plural: "@plural",   // = "errores.error" · "error" · "errores"
     paths: {
       reportarError: { method: "POST", path: "reportar", prefix: "plural" },        // = errores/reportar
-      adjuntarError: { method: "POST", path: "adjuntos", prefix: "singular", pks },  // = error/{ierror}/adjuntos
+      attachError: { method: "POST", path: "adjuntos", prefix: "singular", pks },  // = error/{ierror}/adjuntos
     },
   },
 }

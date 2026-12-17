@@ -53,21 +53,21 @@ export const TIPO_CONSUMIDOR = "consumidor";
 /** El filtro de la consulta de los registros nuevos (los operadores del query de DER: `gt`, `in`, `like`…). */
 export type FiltroDisparador = Record<string, unknown>;
 /** Lo que se le pide a un agente: las instrucciones y los huecos que define el consumidor (modelo, comando, cwd y tiempo máximo). */
-export type LanzarAgentePeticion = { instrucciones: string; modelo?: string; comando?: string; cwd?: string; tiempoMaximoMs?: number; contexto?: unknown; extras?: Record<string, unknown> };
+export type LaunchAgentRequest = { instrucciones: string; modelo?: string; comando?: string; cwd?: string; tiempoMaximoMs?: number; contexto?: unknown; extras?: Record<string, unknown> };
 /** Lo que devuelve el adaptador del agente. */
 export type LanzarAgenteResultado = { ok: boolean; salida?: string; codigo?: number; detalle?: string };
 /** El adaptador que inyecta el consumidor (DER no lanza procesos ni llama a ningún modelo). */
-export type AdaptadorLanzarAgente = (peticion: LanzarAgentePeticion) => Promise<LanzarAgenteResultado> | LanzarAgenteResultado;
+export type AdaptadorLanzarAgente = (peticion: LaunchAgentRequest) => Promise<LanzarAgenteResultado> | LanzarAgenteResultado;
 /** La acción «lanzar-agente»: sus huecos (instrucciones, modelo, comando, cwd y tiempo máximo) los define el consumidor. */
-export type AccionLanzarAgente = { tipo: "lanzar-agente"; instrucciones: string; modelo?: string; comando?: string; cwd?: string; tiempoMaximoMs?: number; extras?: Record<string, unknown> };
+export type LaunchAgentAction = { tipo: "lanzar-agente"; instrucciones: string; modelo?: string; comando?: string; cwd?: string; tiempoMaximoMs?: number; extras?: Record<string, unknown> };
 /** La acción propia del consumidor (una función que recibe la tanda). */
-export type AccionConsumidor = { tipo: "consumidor"; ejecutar(lote: LoteDisparador): Promise<void> };
+export type ConsumerAction = { tipo: "consumidor"; ejecutar(lote: LoteDisparador): Promise<void> };
 /** La acción de un disparador: la tool «lanzar-agente» o la función del consumidor. */
-export type AccionDisparador = AccionLanzarAgente | AccionConsumidor;
+export type TriggerAction = LaunchAgentAction | ConsumerAction;
 /** Lo que hace el consumidor cuando la acción termina (p. ej. borrar el registro atendido). */
 export type AlResolverDisparador = (lote: LoteDisparador) => Promise<void> | void;
 /** Un disparador: de qué entidad mira, con qué filtro, en qué ventana y qué hace. */
-export type Disparador = { nombre: string; entidad: string; filtro?: FiltroDisparador; ventanaMin?: number; primeraInmediata?: boolean; limite?: number; incluirActuales?: boolean; accion: AccionDisparador; alResolver?: AlResolverDisparador };
+export type Disparador = { nombre: string; entidad: string; filtro?: FiltroDisparador; ventanaMin?: number; primeraInmediata?: boolean; limite?: number; incluirActuales?: boolean; accion: TriggerAction; alResolver?: AlResolverDisparador };
 /** La tanda: los registros nuevos que se entregan juntos. */
 export type LoteDisparador = { disparador: string; entidad: string; registros: unknown[]; ventanaMin: number; ventanaDesde: string | null; entregada: string };
 /** El estado de un disparador (su cursor): hasta dónde se atendió. */
@@ -114,3 +114,14 @@ export const MCP_DISPARADORES: McpPluginDef = {
     estadoDisparadores: "El estado de cada disparador (hasta donde se atendio y cuantas entregas hizo).",
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `LaunchAgentRequest` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type LanzarAgentePeticion = LaunchAgentRequest;
+/** @deprecated Renombrado a `LaunchAgentAction` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type AccionLanzarAgente = LaunchAgentAction;
+/** @deprecated Renombrado a `ConsumerAction` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type AccionConsumidor = ConsumerAction;
+/** @deprecated Renombrado a `TriggerAction` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type AccionDisparador = TriggerAction;

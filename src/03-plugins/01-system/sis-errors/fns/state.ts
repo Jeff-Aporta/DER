@@ -19,7 +19,7 @@ export function conLinea(fila: ErrorReporte, linea: LineaAvance): LineaAvance[] 
 }
 
 /** Asigna el error a un humano o a un agente: pasa a `asignado`. */
-export function cambioAsignacion(fila: ErrorReporte, asignado_a: string, tipo: TipoAsignado, texto?: string, quien?: string): CambioEstado {
+export function assignmentChange(fila: ErrorReporte, asignado_a: string, tipo: TipoAsignado, texto?: string, quien?: string): CambioEstado {
   const linea: LineaAvance = { fh: new Date().toISOString(), agente: quien ?? asignado_a, texto: `Asignado a ${asignado_a} (${tipo})${texto ? `: ${texto}` : ""}` };
   return {
     estado: ESTADO_ASIGNADO,
@@ -29,7 +29,7 @@ export function cambioAsignacion(fila: ErrorReporte, asignado_a: string, tipo: T
 }
 
 /** Resuelve el error: pasa a `resuelto`. */
-export function cambioResolucion(fila: ErrorReporte, texto: string, quien: string): CambioEstado {
+export function resolutionChange(fila: ErrorReporte, texto: string, quien: string): CambioEstado {
   const linea: LineaAvance = { fh: new Date().toISOString(), agente: quien, texto: `Resuelto: ${texto}` };
   return {
     estado: ESTADO_RESUELTO,
@@ -53,3 +53,10 @@ export function cambioAvance(fila: ErrorReporte, texto: string, quien: string): 
   const linea: LineaAvance = { fh: new Date().toISOString(), agente: quien, texto };
   return { estado: fila.estado, cambios: { avance: conLinea(fila, linea) }, linea };
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `assignmentChange` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const cambioAsignacion = assignmentChange;
+/** @deprecated Renombrado a `resolutionChange` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const cambioResolucion = resolutionChange;

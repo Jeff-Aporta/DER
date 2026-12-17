@@ -8,14 +8,14 @@
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  */
-import type { AccionSemilla, RolSemilla } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
+import type { SeedAction, RolSemilla } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 
 /**
  * CATALOGO DE ACCIONES: la lista completa de lo que el sistema sabe hacer. Cada accion es una capacidad
  * verificable (`exigirPermiso(ctx, "usuarios.rol")`) y el front pinta los botones con `puede("usuarios.rol")`.
  * El grupo ordena la pantalla de permisos.
  */
-export const ACCIONES_SEMILLA: readonly AccionSemilla[] = [
+export const ACCIONES_SEMILLA: readonly SeedAction[] = [
   // permisos: administrar el propio sistema de permisos
   { clave: "permisos.ver", grupo: "permisos", descripcion: "Ver el catalogo de acciones, los roles y sus matrices" },
   { clave: "permisos.editar", grupo: "permisos", descripcion: "Crear y editar roles, matrices y acciones del catalogo" },

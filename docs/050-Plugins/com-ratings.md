@@ -30,7 +30,7 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 El plugin vive en `src/03-plugins/03-communication/com-ratings/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { calificacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
+import { ratingsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
 ```
 
 ## Entidades
@@ -1057,9 +1057,9 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { calificacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
+import { ratingsServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
 
-const calificaciones = createServer(calificacionesServer, { db, cfg: {} });
+const calificaciones = createServer(ratingsServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [calificaciones] });
 await router.seed();
 ```
@@ -1068,9 +1068,9 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { calificacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
+import { ratingsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
 
-const calificaciones = createClient(calificacionesPlugin, { baseUrl: "/api", headers: auth.headers });
+const calificaciones = createClient(ratingsPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
 
 ## Detalle y reglas

@@ -15,7 +15,7 @@ import type { ConfigRag, ControladorRag, ServicioEmbeddings } from "../schemas.t
 export function cfg(p: ServerPlugin): ConfigRag { return (p.cfg ?? {}) as ConfigRag; }
 
 /** El controller de documentos como lo ve la lógica: filas planas y sin relaciones. */
-export function controladorDe(p: ServerPlugin): ControladorRag {
+export function controllerOf(p: ServerPlugin): ControladorRag {
   const c = ctrl(p, "documentos");
   return {
     entidad: c.entity.pluralPath.join("/"),
@@ -52,3 +52,8 @@ export async function empresaDe(p: ServerPlugin, i: ExtraRouteInput, ctx: Server
   const cabecera = i.request.headers.get("x-empresa");
   return cabecera ? String(cabecera).trim().slice(0, 40) : null;
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `controllerOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const controladorDe = controllerOf;

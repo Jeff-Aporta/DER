@@ -15,12 +15,12 @@ import { assertEquals } from "@std/assert";
 import type { PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ambitoDe, resuelveEntity } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import { identity } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
-import { permisosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
+import { permissionsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 import { rolesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-roles/index.ts";
 import { DORADO, fotoCon, motorDe, textoDe } from "../../../tools/dump-urls.ts";
 
 /** Los plugins del dominio 02-identity. */
-const PLUGINS: PluginDef[] = [identity, permisosPlugin, rolesPlugin];
+const PLUGINS: PluginDef[] = [identity, permissionsPlugin, rolesPlugin];
 
 /** Los `path` CRUDOS de un plugin (los irregulares, los de raíz y los de sus entidades). */
 function pathsCrudos(def: PluginDef): { origen: string; path: string }[] {

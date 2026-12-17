@@ -203,7 +203,7 @@ export function avisar(mensaje: string, color: "brand" | "success" | "warning" |
 }
 
 /** Mensaje de un error cualquiera (DER lanza `HttpError`/`ValidationError` con `message`). */
-export function mensajeDe(e: unknown): string {
+export function messageOf(e: unknown): string {
   if (e instanceof Error) return e.message;
   return String(e);
 }

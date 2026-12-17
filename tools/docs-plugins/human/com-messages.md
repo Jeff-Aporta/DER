@@ -72,7 +72,7 @@ ordenar el hilo por su tiempo real (el índice es el orden de publicación, no n
 ### Montar
 
 ```ts
-const mensajes = createServer(mensajesServer, { db, cfg: {} });
+const mensajes = createServer(messagesServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [mensajes] });
 await router.seed();
 ```

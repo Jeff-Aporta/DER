@@ -80,7 +80,7 @@ Las rutas de un plugin se escriben con **COMODINES** que se resuelven dentro del
 | `$<clave>` | un PATH IRREGULAR del plugin (su clave en `irregularPaths` o `rootPaths`) | `$roles` | `permisos/s/roles` (su `path` RESUELTO) |
 | `%<clave>` | un ALIAS del plugin (la tabla `alias`, o el `alias:` de una ruta) | `%rol` | `permisos/s/roles/{irol}` |
 
-Ejemplo real (`id-permissions`): `alias: { rol: "@roles#plural/{irol}" }` (`%rol` = `permisos/s/roles/{irol}`), `roles.path: "@roles#plural"`, `crearRol.path: "$roles"` (la misma URL, otro método) y `matriz.path: "%rol/matriz"`. Además, una RUTA puede declarar su propio alias detrás de su `path` (`{ path: "notificaciones/avisos", alias: "avisos" }`): las demás rutas del MISMO plugin escriben su path como `%avisos/…`. Todos los comodines son **OPCIONALES**: un path literal y extenso (`permisos/s/roles`) sigue siendo válido y sirve lo mismo (sólo se compactan los mappings de los plugins de DER). El motor **aborta al cargar** si un comodín no existe, si una entidad se cita sin selector (`@roles` a secas), si una clave se repite en un espacio o si hay un ciclo (`$a` → `$b` → `$a`). La resolución está en `src/02-controllers/fns/alias.ts` y `src/02-controllers/fns/wildcards.ts`; lo vigilan los detectores `alias-rutas` y `alias-comodines` (`tools/audit-der/`) y las pruebas `tests/arch/alias-wildcards.test.ts` (bloqueante) y `tests/plugins/nucleo/urls.test.ts` (las URLs no cambian).
+Ejemplo real (`id-permissions`): `alias: { rol: "@roles#plural/{irol}" }` (`%rol` = `permisos/s/roles/{irol}`), `roles.path: "@roles#plural"`, `createRole.path: "$roles"` (la misma URL, otro método) y `matriz.path: "%rol/matriz"`. Además, una RUTA puede declarar su propio alias detrás de su `path` (`{ path: "notificaciones/avisos", alias: "avisos" }`): las demás rutas del MISMO plugin escriben su path como `%avisos/…`. Todos los comodines son **OPCIONALES**: un path literal y extenso (`permisos/s/roles`) sigue siendo válido y sirve lo mismo (sólo se compactan los mappings de los plugins de DER). El motor **aborta al cargar** si un comodín no existe, si una entidad se cita sin selector (`@roles` a secas), si una clave se repite en un espacio o si hay un ciclo (`$a` → `$b` → `$a`). La resolución está en `src/02-controllers/fns/alias.ts` y `src/02-controllers/fns/wildcards.ts`; lo vigilan los detectores `alias-rutas` y `alias-comodines` (`tools/audit-der/`) y las pruebas `tests/arch/alias-wildcards.test.ts` (bloqueante) y `tests/plugins/nucleo/urls.test.ts` (las URLs no cambian).
 
 ### El singular y el plural no pueden ser lo mismo
 
@@ -107,9 +107,9 @@ Subir el SHA de DER en un consumidor es una decisión: la lista de qué cambiar 
 Reportes de error de cualquier app atendidos por agentes, gestión de carpetas y archivos, y freno a la fuerza bruta. DER define datos, rutas y helpers: el almacén, la transcripción y el aviso al agente los vincula cada API.
 
 ```ts
-const multas = createServer(penalizacionesServer, { db, cfg: {} });
-const archivos = createServer(archivosServer, { db, cfg: { secret: "env:JWT_SECRET" }, services: { almacen: miAlmacen } });
-const errores = createServer(erroresServer, { db, cfg: { secret: "env:JWT_SECRET", codigo: "env:ERRORES_CODIGO" }, services: { archivos, penalizaciones: multas, llm, enlaces } });
+const multas = createServer(penaltiesServer, { db, cfg: {} });
+const archivos = createServer(filesServer, { db, cfg: { secret: "env:JWT_SECRET" }, services: { almacen: miAlmacen } });
+const errores = createServer(errorsServer, { db, cfg: { secret: "env:JWT_SECRET", codigo: "env:ERRORES_CODIGO" }, services: { archivos, penalizaciones: multas, llm, enlaces } });
 ```
 
 Detalle en `docs/050-Plugins/` y en las skills [[transversales/der/agents/skills/errores|errores]], [[archivos|archivos]] y [[penalizaciones|penalizaciones]].

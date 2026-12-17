@@ -18,11 +18,11 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { verifyJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { FILTRO_TODOS, INTERVALO_LATIDO_MS, MAX_BYTES, MAX_POR_MINUTO, PARA_TODOS, TIMEOUT_SILENCIO_MS, VENTANA_LIMITE_MS, VERSION_PROTOCOLO, ZAviso, ZPeticion } from "../schemas.ts";
-import type { AdjuntoSocket, ConfigServidor, Difusion, Socket, WebSocketLike } from "../schemas.ts";
+import { FILTRO_TODOS, INTERVALO_LATIDO_MS, MAX_BYTES, MAX_POR_MINUTO, PARA_TODOS, TIMEOUT_SILENCIO_MS, VENTANA_LIMITE_MS, VERSION_PROTOCOLO, ZAviso, ZRequest } from "../schemas.ts";
+import type { AdjuntoSocket, ConfigServidor, Diffusion, Socket, WebSocketLike } from "../schemas.ts";
 
 /** Monta la sala para el consumidor, con su configuracion (secreto, emisor, sesion y consultas). */
-export function crearSalaWebSocket(cfg: ConfigServidor): SalaWebSocket { return new SalaWebSocket(cfg); }
+export function createWebSocketRoom(cfg: ConfigServidor): SalaWebSocket { return new SalaWebSocket(cfg); }
 
 /** Convierte el WebSocket del transporte (Deno o Workers) en el socket que la sala entiende. */
 export function adaptarWebSocket(ws: WebSocketLike): Socket {
@@ -139,7 +139,7 @@ export class SalaWebSocket {
     } catch {
       return;
     }
-    const peticion = ZPeticion.safeParse(crudo);
+    const peticion = ZRequest.safeParse(crudo);
     if (!peticion.success) {
       this.#enviar(adjunto, {
         tipo: "error",
@@ -197,7 +197,7 @@ export class SalaWebSocket {
    * Publica un aviso. `para` = lista de destinatarios (cedulas) o «todos». Cada socket recibe lo que le toca segun
    * su filtro y su identidad.
    */
-  publicar(d: Difusion): void {
+  publicar(d: Diffusion): void {
     const aviso = {
       tipo: d.tipo,
       ts: new Date().toISOString(),
@@ -262,3 +262,8 @@ export class SalaWebSocket {
 
 /** El cliente del WebSocket (el que usa el navegador): con el mismo contrato que el servidor. */
 export * from "./client.ts";
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `createWebSocketRoom` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const crearSalaWebSocket = createWebSocketRoom;

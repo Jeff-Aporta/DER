@@ -5,7 +5,7 @@
  */
 import { z } from "zod";
 
-import type { DeviceInfo, JwtClaims, RenombreTabla, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { DeviceInfo, JwtClaims, TableRename, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Algoritmo de firma simétrico del JWT de sesión (el de por defecto). */
@@ -89,7 +89,7 @@ export const ZPasswordChangeInput: z.ZodType<PasswordChangeInput> = z.object({ a
 /** Fila de la tabla de usuarios (la que lee el server en el login). */
 export type FilaUsuario = { iusuario: string; nombre: string | null; hash: string | null; bactivo: boolean | null };
 /** Fila de la tabla de sesiones (la que lee el server). */
-export type FilaSesion = { jti: string; iusuario: string | null; emitido: Date | string | number | null; expira: Date | string | number | null; brevocado: boolean | null; ip: string | null; user_agent: string | null; dispositivo: string | null; so: string | null; navegador: string | null; huella: string | null; ultimo_acceso: Date | string | number | null };
+export type SessionRow = { jti: string; iusuario: string | null; emitido: Date | string | number | null; expira: Date | string | number | null; brevocado: boolean | null; ip: string | null; user_agent: string | null; dispositivo: string | null; so: string | null; navegador: string | null; huella: string | null; ultimo_acceso: Date | string | number | null };
 /** Fila de la tabla de eventos (la auditoría que lee el server). */
 export type FilaEvento = { ievento: string; iusuario: string | null; accion: string; entidad: string | null; entidad_id: string | null; ip: string | null; user_agent: string | null; dispositivo: string | null; jdata: unknown; creado: Date | string | number | null };
 /** Fila de la tabla de intentos (los fallos de login). */
@@ -114,9 +114,14 @@ export const MCP_IDENTIDAD: McpPluginDef = {
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
-export const RENOMBRES_IDENTITY: readonly RenombreTabla[] = [
+export const RENOMBRES_IDENTITY: readonly TableRename[] = [
   { de: "identity_usuarios", a: "id_usuarios" },
   { de: "identity_sesiones", a: "id_sesiones" },
   { de: "identity_intentos", a: "id_intentos" },
   { de: "identity_eventos", a: "id_eventos" },
 ];
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `SessionRow` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type FilaSesion = SessionRow;

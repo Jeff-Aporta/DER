@@ -4,7 +4,7 @@
  * `<mr-report>`). Toda la app sale de JSON: no hay código por entidad. Al arrancar conecta con el API (manifiesto de
  * `public-controllers`: núcleo + módulos) antes de pintar.
  */
-import { crearComponente, define, html, mensajeDe } from "../../base/component.ts";
+import { crearComponente, define, html, messageOf } from "../../base/component.ts";
 import type { AppProps, NavEl, NavRow, Vista, AppUi } from "../../consts/schemas.ts";
 import { conectar } from "../../core/der.ts";
 import { alCambiar, estado, setVista } from "../../core/state.ts";
@@ -88,7 +88,7 @@ const MrApp = crearComponente<AppProps>(import.meta.url, "mr-app", { vista: null
         host.props = { listo: true, vista };
         document.documentElement.setAttribute("data-app-ready", "");
       } catch (err) {
-        host.props = { error: mensajeDe(err) };
+        host.props = { error: messageOf(err) };
       }
     })();
     return;

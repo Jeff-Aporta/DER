@@ -21,7 +21,7 @@ El motor de datos del **navegador**: las mismas entidades y schemas que el servi
 
 ```html
 <script type="module">
-  import { crearMotorNavegador } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/browser/browser.js";
+  import { createBrowserEngine } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/browser/browser.js";
 </script>
 ```
 
@@ -40,7 +40,7 @@ const pedidos = {
   },
 };
 
-const motor = crearMotorNavegador({
+const motor = createBrowserEngine({
   base: "admin-eats",
   entidades: [pedidos],
   caducidad: { tablas: { pedidos: 15 * 60 * 1000 } },

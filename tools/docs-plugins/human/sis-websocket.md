@@ -33,9 +33,9 @@ Lo que muta datos SIEMPRE va por HTTP (POST con token), nunca por el socket.
 ## Ejemplos
 
 ```ts
-import { crearClienteWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/client.ts";
+import { createWebSocketClient } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/client.ts";
 
-const ws = crearClienteWebSocket({ url: "wss://api.miapp.com/api/ws", token });
+const ws = createWebSocketClient({ url: "wss://api.miapp.com/api/ws", token });
 ws.alRecibir("cambio", (datos) => { ... });
 ```
 

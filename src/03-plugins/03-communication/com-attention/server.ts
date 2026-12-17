@@ -3,7 +3,7 @@
  * entidades, `setup` con los verbos y la semilla. La lógica vive en `fns/logic.ts`; el JSON transversal, en `index.ts`.
  *
  * ```ts
- * const at = crearAtencion({ db, cfg: { canales: [{ iempresa: "acme", canal: "whatsapp", icuenta: "1522115", nombre: "Soporte" }] }, services: { contexto, entregar } });
+ * const at = createAttention({ db, cfg: { canales: [{ iempresa: "acme", canal: "whatsapp", icuenta: "1522115", nombre: "Soporte" }] }, services: { contexto, entregar } });
  * await at.seed();
  * const { chat, mensaje, modo } = await at.registrarEntrante({ canal: "whatsapp", icuenta: "1522115", cliente: { iexterno: "57300…" }, mensaje: { iexterno: "wamid.1", texto: "Hola" } });
  * await at.proponer("acme", { ichat: chat!.id, texto: "¡Hola! ¿En qué te ayudo?" });
@@ -16,22 +16,22 @@ import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { RENOMBRES_ATENCION } from "./schemas.ts";
-import type { VerbosAtencion } from "./schemas.ts";
-import { atencionPlugin } from "./client.ts";
-import { almacenDeAtencion, contextoDeAtencion, limiteDeAtencion } from "./fns/context.ts";
-import { borradores, calificarAtencion, canalDe, cfgDeAtencion, chats, enviar, mensajes, proponer, registrarCanal, registrarEntrante, registrarSaliente, resolverBorrador, setModo, vistaCalificacion, entrenamientos } from "./fns/logic.ts";
-import type { Borrador, CalificacionAtencion, CalificarAtencionInput, ChatAtencion, Entrenamiento, EnviarAtencionInput, MensajeAtencion, ModoInput, ResolverBorradorInput, VistaCalificacion } from "./schemas.ts";
-import { CAPACIDADES, MCP_ATENCION, ZAtencionConfig } from "./schemas.ts";
+import type { AttentionVerbs } from "./schemas.ts";
+import { attentionPlugin } from "./client.ts";
+import { attentionStore, attentionContext, attentionLimit } from "./fns/context.ts";
+import { borradores, rateAttention, canalDe, attentionConfig, chats, enviar, mensajes, proponer, registrarCanal, registrarEntrante, registrarSaliente, resolverBorrador, setModo, ratingView, entrenamientos } from "./fns/logic.ts";
+import type { Borrador, AttentionRating, RateAttentionInput, AttentionChat, Entrenamiento, SendAttentionInput, AttentionMessage, ModoInput, ResolverBorradorInput, RatingView } from "./schemas.ts";
+import { CAPACIDADES, MCP_ATENCION, ZAttentionConfig } from "./schemas.ts";
 
 export * from "./client.ts";
 export * from "./fns/logic.ts";
-export { crearAtencion } from "./fns/factory.ts";
+export { createAttention } from "./fns/factory.ts";
 
-/** JSON del server de atención: `atencionPlugin` + handlers + verbos + seed. */
-export const atencionServer: ServerPluginDef = Obj.insert(atencionPlugin, {
+/** JSON del server de atención: `attentionPlugin` + handlers + verbos + seed. */
+export const attentionServer: ServerPluginDef = Obj.insert(attentionPlugin, {
   renombres: RENOMBRES_ATENCION,
   mcp: MCP_ATENCION,
-  cfg: ZAtencionConfig,
+  cfg: ZAttentionConfig,
   entities: {
     canales: { indexes: [{ columns: ["canal", "icuenta"], unique, name: "ux_com_atencion_canales_cuenta" }] },
     clientes: { indexes: [{ columns: ["icanal", "iexterno"], name: "ix_com_atencion_clientes_externo" }] },
@@ -45,72 +45,72 @@ export const atencionServer: ServerPluginDef = Obj.insert(atencionPlugin, {
       handler() { return CAPACIDADES; },
     },
     chats: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ChatAtencion[]> {
-        return chats(almacenDeAtencion(this), (await contextoDeAtencion(this, i, ctx)).iempresa, limiteDeAtencion(i));
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<AttentionChat[]> {
+        return chats(attentionStore(this), (await attentionContext(this, i, ctx)).iempresa, attentionLimit(i));
       },
     },
     mensajes: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<MensajeAtencion[]> {
-        const c = await contextoDeAtencion(this, i, ctx);
-        return mensajes(almacenDeAtencion(this), c.iempresa, i.query.get("ichat") ?? "", limiteDeAtencion(i), i.query.get("antes") ?? undefined);
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<AttentionMessage[]> {
+        const c = await attentionContext(this, i, ctx);
+        return mensajes(attentionStore(this), c.iempresa, i.query.get("ichat") ?? "", attentionLimit(i), i.query.get("antes") ?? undefined);
       },
     },
     enviar: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<MensajeAtencion> {
-        const c = await contextoDeAtencion(this, i, ctx);
-        const d = i.body as EnviarAtencionInput;
-        return enviar(almacenDeAtencion(this), c.iempresa, { ...d, origen: "usuario", iusuario: c.iusuario });
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<AttentionMessage> {
+        const c = await attentionContext(this, i, ctx);
+        const d = i.body as SendAttentionInput;
+        return enviar(attentionStore(this), c.iempresa, { ...d, origen: "usuario", iusuario: c.iusuario });
       },
     },
     borradores: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Borrador[]> {
-        return borradores(almacenDeAtencion(this), (await contextoDeAtencion(this, i, ctx)).iempresa, i.query.get("ichat") ?? undefined);
+        return borradores(attentionStore(this), (await attentionContext(this, i, ctx)).iempresa, i.query.get("ichat") ?? undefined);
       },
     },
     resolver: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx) {
-        const c = await contextoDeAtencion(this, i, ctx);
-        return resolverBorrador(almacenDeAtencion(this), c.iempresa, c.iusuario, i.body as ResolverBorradorInput);
+        const c = await attentionContext(this, i, ctx);
+        return resolverBorrador(attentionStore(this), c.iempresa, c.iusuario, i.body as ResolverBorradorInput);
       },
     },
     modo: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<{ actualizados: number }> {
-        return setModo(almacenDeAtencion(this), (await contextoDeAtencion(this, i, ctx)).iempresa, i.body as ModoInput);
+        return setModo(attentionStore(this), (await attentionContext(this, i, ctx)).iempresa, i.body as ModoInput);
       },
     },
     entrenamientos: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Entrenamiento[]> {
-        return entrenamientos(almacenDeAtencion(this), (await contextoDeAtencion(this, i, ctx)).iempresa, limiteDeAtencion(i));
+        return entrenamientos(attentionStore(this), (await attentionContext(this, i, ctx)).iempresa, attentionLimit(i));
       },
     },
     calificacion: {
-      handler(this: ServerPlugin, i: ExtraRouteInput): Promise<VistaCalificacion> {
-        return vistaCalificacion(almacenDeAtencion(this), i.query.get("ichat") ?? "", i.query.get("codigo") ?? "");
+      handler(this: ServerPlugin, i: ExtraRouteInput): Promise<RatingView> {
+        return ratingView(attentionStore(this), i.query.get("ichat") ?? "", i.query.get("codigo") ?? "");
       },
     },
     calificar: {
-      handler(this: ServerPlugin, i: ExtraRouteInput): Promise<CalificacionAtencion> {
-        return calificarAtencion(almacenDeAtencion(this), i.body as CalificarAtencionInput);
+      handler(this: ServerPlugin, i: ExtraRouteInput): Promise<AttentionRating> {
+        return rateAttention(attentionStore(this), i.body as RateAttentionInput);
       },
     },
   },
   /** En el server, los verbos son métodos directos (sin HTTP). */
   setup(this: ServerPlugin) {
-    const v: VerbosAtencion = {
-      registrarCanal: (input) => registrarCanal(almacenDeAtencion(this), input),
-      canalDe: (canal, icuenta) => canalDe(almacenDeAtencion(this), canal, icuenta),
-      registrarEntrante: (input) => registrarEntrante(almacenDeAtencion(this), input),
-      registrarSaliente: (input) => registrarSaliente(almacenDeAtencion(this), input),
-      enviar: (iempresa, input) => enviar(almacenDeAtencion(this), iempresa, input),
-      proponer: (iempresa, input) => proponer(almacenDeAtencion(this), iempresa, input),
-      resolverBorrador: (iempresa, iusuario, input) => resolverBorrador(almacenDeAtencion(this), iempresa, iusuario, input),
-      setModo: (iempresa, input) => setModo(almacenDeAtencion(this), iempresa, input),
-      chats: (iempresa, limite) => chats(almacenDeAtencion(this), iempresa, limite),
-      mensajes: (iempresa, ichat, limite, antes) => mensajes(almacenDeAtencion(this), iempresa, ichat, limite, antes),
-      borradores: (iempresa, ichat) => borradores(almacenDeAtencion(this), iempresa, ichat),
-      entrenamientos: (iempresa, limite) => entrenamientos(almacenDeAtencion(this), iempresa, limite),
-      vistaCalificacion: (ichat, codigo) => vistaCalificacion(almacenDeAtencion(this), ichat, codigo),
-      calificar: (input) => calificarAtencion(almacenDeAtencion(this), input),
+    const v: AttentionVerbs = {
+      registrarCanal: (input) => registrarCanal(attentionStore(this), input),
+      canalDe: (canal, icuenta) => canalDe(attentionStore(this), canal, icuenta),
+      registrarEntrante: (input) => registrarEntrante(attentionStore(this), input),
+      registrarSaliente: (input) => registrarSaliente(attentionStore(this), input),
+      enviar: (iempresa, input) => enviar(attentionStore(this), iempresa, input),
+      proponer: (iempresa, input) => proponer(attentionStore(this), iempresa, input),
+      resolverBorrador: (iempresa, iusuario, input) => resolverBorrador(attentionStore(this), iempresa, iusuario, input),
+      setModo: (iempresa, input) => setModo(attentionStore(this), iempresa, input),
+      chats: (iempresa, limite) => chats(attentionStore(this), iempresa, limite),
+      mensajes: (iempresa, ichat, limite, antes) => mensajes(attentionStore(this), iempresa, ichat, limite, antes),
+      borradores: (iempresa, ichat) => borradores(attentionStore(this), iempresa, ichat),
+      entrenamientos: (iempresa, limite) => entrenamientos(attentionStore(this), iempresa, limite),
+      ratingView: (ichat, codigo) => ratingView(attentionStore(this), ichat, codigo),
+      calificar: (input) => rateAttention(attentionStore(this), input),
     };
     Object.assign(this, v);
   },
@@ -120,6 +120,11 @@ export const atencionServer: ServerPluginDef = Obj.insert(atencionPlugin, {
       await c.seed();
       await c.syncSchema();
     }
-    for (const c of cfgDeAtencion(almacenDeAtencion(this)).canales ?? []) await registrarCanal(almacenDeAtencion(this), c);
+    for (const c of attentionConfig(attentionStore(this)).canales ?? []) await registrarCanal(attentionStore(this), c);
   },
 }) as ServerPluginDef;
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `attentionServer` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const atencionServer = attentionServer;

@@ -4,7 +4,7 @@
  * - el webhook de Wompi con la FORMA REAL del evento (`signature.properties` como objeto y la transaccion en
  *   `data.data.transaction`): mueve el pago y guarda los datos de la transaccion (medio, id, hora y motivo);
  * - la forma antigua (`properties` como arreglo de rutas) sigue valiendo, y un checksum malo da 401;
- * - `crearIntento` con Wompi manda el monto en CENTAVOS al host del entorno y consulta por el id de transaccion;
+ * - `createIntent` con Wompi manda el monto en CENTAVOS al host del entorno y consulta por el id de transaccion;
  * - el adaptador pregunta a Wompi por el id de transaccion y, si no hay, por la referencia;
  * - los filtros `desde`/`hasta` de la lista se aplican (no son un filtro muerto);
  * - la ruta del historial da la bitacora y aisla por app; `pagos/s/verificar` sin `ipago` ni `referencia` da 400;
@@ -24,7 +24,7 @@ import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { crearPagos } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
+import { createPayments } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
 import { adaptadorWompi } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
 import type { ComprobantePago, DetalleIntento, EstadoPago, EventoVista, IntentoPago, PaginaPagos, RespuestaWebhook } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
@@ -114,7 +114,7 @@ async function montar(cfg: Record<string, unknown> = CFG) {
   registry.secure(null);
   const db = sqliteDatabase();
   const cambios: { ipago: string; anterior: EstadoPago | null; estado: EstadoPago }[] = [];
-  const pagos = crearPagos({
+  const pagos = createPayments({
     db,
     cfg,
     services: {

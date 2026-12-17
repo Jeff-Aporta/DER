@@ -6,7 +6,7 @@
  * servicio de almacenamiento.
  *
  * ```ts
- * const archivos = createServer(archivosServer, { db, cfg: { secret: "env:JWT_SECRET" }, services: { almacen: miAlmacen } });
+ * const archivos = createServer(filesServer, { db, cfg: { secret: "env:JWT_SECRET" }, services: { almacen: miAlmacen } });
  * const fila = await archivos.guardar({ bytes, nombre: "captura.png", mime: "image/png", origin: "errores", idorigin: "h" }, ctx);
  * await archivos.publico(fila, ctx);          // con URL firmada
  * await archivos.olvidarDe("errores", ["h"]); // borra filas y objetos
@@ -23,8 +23,8 @@ import { selloAlta, selloCambio } from "@Jeff-Aporta/DER/src/03-plugins/00-commo
 import { firmarHmac, verificarHmac } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { archivosPlugin } from "./client.ts";
-import { baseDeDescarga, claveDeArchivo, expiracionDe, leerBinario, motivoRechazo, rutaDeCarpeta, urlFirmada } from "./fns/files.ts";
+import { filesPlugin } from "./client.ts";
+import { baseDeDescarga, fileKey, expirationOf, leerBinario, motivoRechazo, rutaDeCarpeta, signedUrl } from "./fns/files.ts";
 import { almacenDe, marcaPlugin, pluginDe } from "./fns/server.ts";
 import { RENOMBRES_ARCHIVOS } from "./schemas.ts";
 import type { Archivo, ArchivoPublico, ArchivosConfig, ArbolArchivos, Carpeta, DatosGuardar, PoliticaArchivos } from "./schemas.ts";
@@ -32,8 +32,8 @@ import { MEGA, ZArchivosConfig, ZMoverInput, ZSubirQuery, MCP_ARCHIVOS } from ".
 
 export * from "./client.ts";
 
-/** JSON del server de gestión de archivos: `archivosPlugin` + handlers, hooks y acciones. */
-export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
+/** JSON del server de gestión de archivos: `filesPlugin` + handlers, hooks y acciones. */
+export const filesServer: ServerPluginDef = Obj.insert(filesPlugin, {
   renombres: RENOMBRES_ARCHIVOS,
   mcp: MCP_ARCHIVOS,
   cfg: ZArchivosConfig,
@@ -53,7 +53,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
       },
       indexes: [{ columns: ["origin", "idorigin"], name: "ix_archivos_origen" }],
       paths: {
-        subirArchivo: {
+        uploadFile: {
           /** Valida tamaño y tipo, deja que la política autorice y guarda objeto + fila. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx) {
             const q = validado(ZSubirQuery, Object.fromEntries(i.query));
@@ -68,7 +68,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
             return this["publico"](fila, ctx);
           },
         },
-        urlArchivo: {
+        fileUrl: {
           /** URL firmada, si la política (o ser dueño) lo permite. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx) {
             const fila = await this.controllers["archivos"]!.get({ iarchivo: i.params["iarchivo"] ?? "" }, { ...ctx, include: {} }) as Archivo | null;
@@ -77,7 +77,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
             return this["publico"](fila, ctx);
           },
         },
-        descargarArchivo: {
+        downloadFile: {
           /** `GET archivos/s/descarga?clave=&exp=&sig=`: pública pero firmada, así sirve en `<img>`/`<audio>`. */
           async handler(this: ServerPlugin, i: ExtraRouteInput) {
             const clave = i.query.get("clave") ?? "";
@@ -95,7 +95,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
             return new Response(i.request.method === "HEAD" ? null : obj.cuerpo, { status: 200, headers });
           },
         },
-        moverArchivo: {
+        moveFile: {
           /** Cambia de carpeta. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx) {
             const { icarpeta } = validado(ZMoverInput, i.body);
@@ -107,7 +107,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
             return this["publico"](nueva, ctx);
           },
         },
-        arbolArchivos: {
+        fileTree: {
           /** Contenido de una carpeta: subcarpetas y archivos visibles, con su URL. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ArbolArchivos> {
             const dato = i.query.get("icarpeta");
@@ -149,7 +149,7 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
       const motivo = motivoRechazo(d.nombre, d.mime, d.bytes.length, maxBytes);
       if (motivo) throw new HttpError(d.bytes.length > maxBytes ? 413 : 415, motivo);
       const prefijo = d.prefijo ?? d.origin ?? "general";
-      const clave = claveDeArchivo(prefijo, new Date(), d.nombre);
+      const clave = fileKey(prefijo, new Date(), d.nombre);
       const almacen = almacenDe(this);
       await almacen.subir(clave, d.bytes, { mime: d.mime, nombre: d.nombre.slice(0, 200) });
       const ctrl = this.controllers["archivos"]!;
@@ -166,11 +166,11 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
     this["publico"] = async (a: Archivo, ctx: Partial<ServerCtx> = {}, base?: string): Promise<ArchivoPublico> => {
       const cfg = this.cfg as ArchivosConfig;
       const clave = String(a.clave);
-      const { exp, expira } = expiracionDe(cfg.ttlSeg, Date.now());
+      const { exp, expira } = expirationOf(cfg.ttlSeg, Date.now());
       const sig = await firmarHmac(cfg.secret, `archivo:${clave}:${exp}`);
       const origen = ctx.request ? new URL(ctx.request.url).origin : "";
       const baseUrl = base ?? baseDeDescarga(origen, ctx.state?.["basePath"] as string | null ?? null);
-      return { iarchivo: String(a.iarchivo), nombre: String(a.nombre), mime: String(a.mime), bytes: Number(a.bytes), ancho: a.ancho == null ? null : Number(a.ancho), alto: a.alto == null ? null : Number(a.alto), duracion: a.duracion == null ? null : Number(a.duracion), origin: a.origin ?? null, idorigin: a.idorigin ?? null, url: urlFirmada(baseUrl, clave, exp, sig), expira };
+      return { iarchivo: String(a.iarchivo), nombre: String(a.nombre), mime: String(a.mime), bytes: Number(a.bytes), ancho: a.ancho == null ? null : Number(a.ancho), alto: a.alto == null ? null : Number(a.alto), duracion: a.duracion == null ? null : Number(a.duracion), origin: a.origin ?? null, idorigin: a.idorigin ?? null, url: signedUrl(baseUrl, clave, exp, sig), expira };
     };
     /** ¿La sesión ve este archivo? La política manda; sin ella, lo propio y lo que no tiene dueño usuario. */
     this["puedeVer"] = async (a: Archivo, ctx: ServerCtx): Promise<boolean> => {
@@ -194,3 +194,8 @@ export const archivosServer: ServerPluginDef = Obj.insert(archivosPlugin, {
     };
   },
 }) as ServerPluginDef;
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `filesServer` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const archivosServer = filesServer;

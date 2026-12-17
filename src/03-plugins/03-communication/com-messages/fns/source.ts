@@ -40,7 +40,7 @@ export function fuenteDe(plugin: ServerPlugin, ctx: Partial<ServerCtx>): FuenteM
 }
 
 /** La fila de un adjunto ya subido al almacén del consumidor (R2): el plugin no mueve bytes. */
-export function filaDeAdjunto(input: AdjuntoInput, iusuario: string | null): Adjunto {
+export function attachmentRow(input: AdjuntoInput, iusuario: string | null): Adjunto {
   return {
     iadjunto: crypto.randomUUID(),
     nombre: input.nombre,
@@ -53,3 +53,8 @@ export function filaDeAdjunto(input: AdjuntoInput, iusuario: string | null): Adj
     jmeta: input.jmeta ?? null,
   };
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `attachmentRow` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const filaDeAdjunto = attachmentRow;

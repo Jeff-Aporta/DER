@@ -6,14 +6,14 @@
  * ficheros en una carpeta y los sirve con las URLs firmadas que ya da el plugin de archivos.
  *
  * ```ts
- * const archivos = createServer(archivosServer, { db, cfg: { secret: "env:JWT_SECRET" }, services: { almacen: discoAlmacen("datos/archivos", { ttlSeg: 30 * 86400 }) } });
+ * const archivos = createServer(filesServer, { db, cfg: { secret: "env:JWT_SECRET" }, services: { almacen: discoAlmacen("datos/archivos", { ttlSeg: 30 * 86400 }) } });
  * export const purgar = () => purgarDisco("datos/archivos", { ttlSeg: 30 * 86400 });
  * ```
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
  */
-import type { AlmacenArchivos, MetaDisco, ObjetoAlmacen, OpcionesDisco } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { AlmacenArchivos, MetaDisco, ObjetoAlmacen, DiskOptions } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Vida por defecto de un fichero en disco: 30 dias. */
 const TTL_DISCO_30D = 30 * 24 * 60 * 60;
@@ -69,7 +69,7 @@ async function leerMeta(base: string, clave: string): Promise<MetaDisco | null> 
  * El almacen en disco: cumple el contrato `AlmacenArchivos` y ademas deja el fichero con su caducidad.
  * Con `ttlSeg` de 30 dias, el objeto se purga a los 30 dias con `purgarDisco`.
  */
-export function discoAlmacen(base: string, options: OpcionesDisco = {}): AlmacenArchivos & {
+export function discoAlmacen(base: string, options: DiskOptions = {}): AlmacenArchivos & {
   /** Sube el objeto y devuelve su caducidad (epoch en segundos). */
   subirConCaducidad(clave: string, bytes: Uint8Array, meta: { mime: string; nombre: string; ttlSeg?: number}): Promise<{ clave: string; expira: number }>;
   /** La caducidad que tendria un objeto (la guardada o la de ahora + TTL). */
@@ -132,7 +132,7 @@ export function discoAlmacen(base: string, options: OpcionesDisco = {}): Almacen
  */
 export async function purgarDisco(
   base: string,
-  options: OpcionesDisco & { prefijo?: string} = {},
+  options: DiskOptions & { prefijo?: string} = {},
 ): Promise<{ borrados: number; escaneados: number }> {
   const ttlSeg = options.ttlSeg ?? TTL_DISCO_30D;
   const ahora = (options.ahora ?? Date.now)();

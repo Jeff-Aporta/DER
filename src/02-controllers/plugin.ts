@@ -16,6 +16,35 @@ import type { EntityDef, IrregularPath, PluginDef, PluginEntity } from "@Jeff-Ap
 /** Llaves de `EntityDef` (lo transversal); todo lo demás que traiga la entidad de un plugin es configuración de servidor. */
 export const ENTITY_KEYS: ReadonlySet<string> = new Set(["schema", "name", "singular", "plural", "table", "singularSuffix", "pluralSuffix", "getInclude", "pageSize", "maxPageSize", "hooks", "endpoints", "paths", "cfg", "doc", "itemHooksOnLists", "security", "exposed", "administrable"]);
 
+/**
+ * Los nombres VIEJOS de las acciones de los plugins (migración de idioma, 11-dic-2026): el loader los
+ * acepta igual durante el periodo de gracia (doble lectura). Se retiran en la Ola 6 del plan de idioma.
+ */
+export const ACCIONES_LEGACY: Readonly<Record<string, string>> = Object.freeze({
+  adjuntarError: "attachError",
+  arbolArchivos: "fileTree",
+  abrirError: "openError",
+  consultaIntento: "queryIntent",
+  crearAccion: "createAction",
+  crearIntento: "createIntent",
+  crearRol: "createRole",
+  descargarArchivo: "downloadFile",
+  listarPagos: "listPayments",
+  moverArchivo: "moveFile",
+  subirArchivo: "uploadFile",
+  urlArchivo: "fileUrl",
+});
+
+/** El nombre NUEVO de una acción a partir del viejo (o el mismo si no es una clave migrada). */
+export function nombreAccion(nombre: string): string { return ACCIONES_LEGACY[nombre] ?? nombre; }
+
+/** El nombre VIEJO de una acción a partir del nuevo (o el mismo si no es una clave migrada). */
+export function nombreAccionLegacy(nombre: string): string | undefined {
+  for (const [viejo, nuevo] of Object.entries(ACCIONES_LEGACY)) if (nuevo === nombre) return viejo;
+  return undefined;
+}
+
+
 /** La parte transversal de un path (sin handler/sse del server). */
 function pathDef(p: IrregularPath): IrregularPath {
   const out: IrregularPath = { method: p.method, path: p.path };
@@ -105,5 +134,8 @@ export function findPath(def: PluginDef, name: string, entities: Map<string, Ent
     if (p && entity) return { path: { ...p, path: resuelveTokens(ambito, p.path) }, entity };
     if (p) return { path: { ...p, path: resuelveTokens(ambito, p.path) } };
   }
-  return null;
+  // Doble lectura (migración de idioma): el nombre viejo de la acción sigue valiendo.
+  const nuevo = ACCIONES_LEGACY[name];
+  if (nuevo === undefined || nuevo === name) return null;
+  return findPath(def, nuevo, entities);
 }

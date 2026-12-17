@@ -10,7 +10,7 @@
 import { sql } from "kysely";
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { Raw, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { cfgDe, claveModelo, embeberDirecto, proyeccionVigente, proyeccionesVigentes } from "./cache.ts";
+import { cfgDe, modelKey, embeberDirecto, currentProjection, currentProjections } from "./cache.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ActualizarPerfilInput, FilaPerfil, InformeUsuarios, PerfilResultado, SimilaresResultado, SimilaresUsuariosInput, SimilarUsuario } from "../schemas.ts";
 import { TTL_USUARIO_DIAS } from "../schemas.ts";
@@ -52,9 +52,9 @@ async function leerPerfil(p: ServerPlugin, iusuario: string): Promise<FilaPerfil
 
 /** Vector del perfil: promedio de los textos (proyectado y normalizado) o el vector crudo del modelo, ya proyectado. */
 async function vectorDePerfil(p: ServerPlugin, input: ActualizarPerfilInput): Promise<{ codificado: string; dims: number; modelo: string; iproyeccion: string }> {
-  const clave = claveModelo(p, input.modelo);
+  const clave = modelKey(p, input.modelo);
   const m = cfgDe(p).modelos[clave]!;
-  const pr = await proyeccionVigente(p, clave);
+  const pr = await currentProjection(p, clave);
   let proyectado: number[];
   if (input.vector) {
     if (input.vector.length !== m.dims) throw new ValidationError(`vector: se esperaban ${m.dims} dimensiones del modelo ${m.id} (llegaron ${input.vector.length})`);
@@ -69,7 +69,7 @@ async function vectorDePerfil(p: ServerPlugin, input: ActualizarPerfilInput): Pr
 }
 
 /** Crea o actualiza el perfil embebido de un usuario: vector (por textos o crudo), preferencias y marcas de tiempo. */
-export async function actualizarPerfil(p: ServerPlugin, input: ActualizarPerfilInput): Promise<PerfilResultado> {
+export async function updateProfile(p: ServerPlugin, input: ActualizarPerfilInput): Promise<PerfilResultado> {
   const ctrl = usuariosDe(p);
   const col = (f: string) => ctrl.col(null, f);
   const tabla = sql.table(ctrl.table);
@@ -90,7 +90,7 @@ export async function actualizarPerfil(p: ServerPlugin, input: ActualizarPerfilI
 
 /** Decimales con que se guardó el vector del perfil (los de su proyección; sin proyección conocida, float32). */
 async function decimalesDe(p: ServerPlugin, modelo: string, dims: number): Promise<number | null> {
-  const pr = (await proyeccionesVigentes(p)).find((x) => x.modelo === modelo && x.dims === dims);
+  const pr = (await currentProjections(p)).find((x) => x.modelo === modelo && x.dims === dims);
   return pr?.decimales ?? null;
 }
 
@@ -102,7 +102,7 @@ export async function similaresDeUsuario(p: ServerPlugin, input: SimilaresUsuari
   if (!yo) throw new HttpError(404, `Usuario sin perfil embebido: ${input.iusuario}`);
   if (!yo.vector || !yo.modelo || !yo.dims) return { iusuario: input.iusuario, modelo: yo.modelo, dims: yo.dims, resultados: [] };
   if (input.modelo) {
-    const Esperado = cfgDe(p).modelos[claveModelo(p, input.modelo)]!.id;
+    const Esperado = cfgDe(p).modelos[modelKey(p, input.modelo)]!.id;
     if (Esperado !== yo.modelo) return { iusuario: input.iusuario, modelo: yo.modelo, dims: yo.dims, resultados: [] };
   }
   const decimales = await decimalesDe(p, yo.modelo, yo.dims);
@@ -138,3 +138,8 @@ export async function purgarPerfiles(p: ServerPlugin, simular: boolean): Promise
   if (filas.rows.length && !simular) await sql`update ${sql.table(ctrl.table)} set ${col("vector")} = null, ${col("dims")} = ${0}, ${col("modelo")} = null where ${donde}`.execute(p.db.kysely);
   return { dias, expirados: filas.rows.length, muestra };
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `updateProfile` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const actualizarPerfil = updateProfile;

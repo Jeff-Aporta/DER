@@ -20,7 +20,7 @@
  * y `atencion/s/calificar`, protegidas por id de chat + código de 4 dígitos y por el plazo configurable).
  *
  * ```ts
- * const at = createClient(atencionPlugin, { baseUrl: "/api", headers: auth.headers });
+ * const at = createClient(attentionPlugin, { baseUrl: "/api", headers: auth.headers });
  * const { mensajes } = await at.mensajes({ ichat });
  * await at.enviar({ ichat, texto: "Hola" });
  * ```
@@ -31,15 +31,15 @@
 import { nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { limpioAtencion } from "./fns/logic.ts";
-import type { Borrador, CAPACIDADES, CalificacionAtencion, CalificarAtencionInput, ChatAtencion, Entrenamiento, EnviarAtencionInput, MensajeAtencion, ModoInput, ResolverBorradorInput, VistaCalificacion } from "./schemas.ts";
-import { CANALES_ATENCION, CLASES_ENTRENAMIENTO, DIRECCIONES, ESTADO_BORRADOR_PENDIENTE, ESTADO_CHAT_ABIERTO, ESTADO_MENSAJE_RECIBIDO, ESTADOS_BORRADOR, ESTADOS_CHAT, MODOS, MODO_POR_DEFECTO, ORIGENES, TIPO_MENSAJE_POR_DEFECTO, TIPOS_MENSAJE, ZCalificarAtencion, ZEnviarAtencion, ZModo, ZResolverBorrador } from "./schemas.ts";
+import { cleanAttention } from "./fns/logic.ts";
+import type { Borrador, CAPACIDADES, AttentionRating, RateAttentionInput, AttentionChat, Entrenamiento, SendAttentionInput, AttentionMessage, ModoInput, ResolverBorradorInput, RatingView } from "./schemas.ts";
+import { CANALES_ATENCION, CLASES_ENTRENAMIENTO, DIRECCIONES, ESTADO_BORRADOR_PENDIENTE, ESTADO_CHAT_ABIERTO, ESTADO_MENSAJE_RECIBIDO, ESTADOS_BORRADOR, ESTADOS_CHAT, MODOS, MODO_POR_DEFECTO, ORIGENES, TIPO_MENSAJE_POR_DEFECTO, TIPOS_MENSAJE, ZRateAttention, ZSendAttention, ZModo, ZResolverBorrador } from "./schemas.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/logic.ts";
 
 /** JSON transversal de atención: siete entidades (no publicadas por CRUD) y sus rutas. */
-export const atencionPlugin: PluginDef = {
+export const attentionPlugin: PluginDef = {
   name: "atencion",
   description: "Atención conversacional omnicanal (WhatsApp y Telegram): canales del negocio, clientes finales, chats con código de 4 dígitos, mensajes de todos los tipos, modo auto o entrenamiento con borradores, y calificación del cliente por mensaje. Aísla por empresa (`iempresa`).",
   groups: {
@@ -246,8 +246,8 @@ export const atencionPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET atencion/s/chats?limite=`: los chats de la empresa activa, el más reciente primero. */
-        fn: function chats(this: ClientPlugin, query?: { limite?: number }): Promise<ChatAtencion[]> {
-          return this.call<ChatAtencion[]>("chats", limpioAtencion(query));
+        fn: function chats(this: ClientPlugin, query?: { limite?: number }): Promise<AttentionChat[]> {
+          return this.call<AttentionChat[]>("chats", cleanAttention(query));
         },
       },
     },
@@ -259,8 +259,8 @@ export const atencionPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET atencion/s/mensajes?ichat=&limite=&antes=`: la conversación en orden cronológico. */
-        fn: function mensajes(this: ClientPlugin, query: { ichat: string; limite?: number; antes?: string }): Promise<MensajeAtencion[]> {
-          return this.call<MensajeAtencion[]>("mensajes", limpioAtencion(query));
+        fn: function mensajes(this: ClientPlugin, query: { ichat: string; limite?: number; antes?: string }): Promise<AttentionMessage[]> {
+          return this.call<AttentionMessage[]>("mensajes", cleanAttention(query));
         },
       },
     },
@@ -269,12 +269,12 @@ export const atencionPlugin: PluginDef = {
       path: "@plural/enviar",
       description: "Un humano envía un mensaje de cualquier tipo que el canal permita; en WhatsApp, con la ventana de 24 h cerrada solo se admite una plantilla.",
       security: "protected",
-      zod: ZEnviarAtencion,
+      zod: ZSendAttention,
       returns: "json",
       action: {
         /** `POST atencion/s/enviar`: un humano envía cualquier tipo que el canal permita (en WhatsApp, fuera de las 24 h, solo plantilla). */
-        fn: function enviar(this: ClientPlugin, input: EnviarAtencionInput): Promise<MensajeAtencion> {
-          return this.call<MensajeAtencion>("enviar", input);
+        fn: function enviar(this: ClientPlugin, input: SendAttentionInput): Promise<AttentionMessage> {
+          return this.call<AttentionMessage>("enviar", input);
         },
       },
     },
@@ -287,7 +287,7 @@ export const atencionPlugin: PluginDef = {
       action: {
         /** `GET atencion/s/borradores?ichat=`: lo que el bot propuso y espera decisión (modo entrenamiento). */
         fn: function borradores(this: ClientPlugin, query?: { ichat?: string }): Promise<Borrador[]> {
-          return this.call<Borrador[]>("borradores", limpioAtencion(query));
+          return this.call<Borrador[]>("borradores", cleanAttention(query));
         },
       },
     },
@@ -300,7 +300,7 @@ export const atencionPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `POST atencion/s/borradores/resolver`: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`. */
-        fn: function resolver(this: ClientPlugin, input: ResolverBorradorInput): Promise<{ borrador: Borrador; mensaje: MensajeAtencion | null; entrenamiento: Entrenamiento | null }> {
+        fn: function resolver(this: ClientPlugin, input: ResolverBorradorInput): Promise<{ borrador: Borrador; mensaje: AttentionMessage | null; entrenamiento: Entrenamiento | null }> {
           return this.call("resolver", input);
         },
       },
@@ -328,7 +328,7 @@ export const atencionPlugin: PluginDef = {
       action: {
         /** `GET atencion/s/entrenamientos?limite=`: correcciones y errores reportados (para mejorar el contrato del bot). */
         fn: function entrenamientos(this: ClientPlugin, query?: { limite?: number }): Promise<Entrenamiento[]> {
-          return this.call<Entrenamiento[]>("entrenamientos", limpioAtencion(query));
+          return this.call<Entrenamiento[]>("entrenamientos", cleanAttention(query));
         },
       },
     },
@@ -340,8 +340,8 @@ export const atencionPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET atencion/calificacion?ichat=&codigo=`: PÚBLICA, para el cliente final: mensajes calificables y su plazo. */
-        fn: function calificacion(this: ClientPlugin, query: { ichat: string; codigo: string }): Promise<VistaCalificacion> {
-          return this.call<VistaCalificacion>("calificacion", limpioAtencion(query));
+        fn: function calificacion(this: ClientPlugin, query: { ichat: string; codigo: string }): Promise<RatingView> {
+          return this.call<RatingView>("calificacion", cleanAttention(query));
         },
       },
     },
@@ -350,14 +350,19 @@ export const atencionPlugin: PluginDef = {
       path: "@plural/calificar",
       description: "Ruta pública: el cliente califica un mensaje (1 a 5, con motivos) dentro del plazo; una calificación por mensaje, la nueva reemplaza a la previa.",
       security: "public",
-      zod: ZCalificarAtencion,
+      zod: ZRateAttention,
       returns: "json",
       action: {
         /** `POST atencion/s/calificar`: PÚBLICA: califica un mensaje (1 a 5, motivos) dentro del plazo; una por mensaje (se reemplaza). */
-        fn: function calificar(this: ClientPlugin, input: CalificarAtencionInput): Promise<CalificacionAtencion> {
-          return this.call<CalificacionAtencion>("calificar", input);
+        fn: function calificar(this: ClientPlugin, input: RateAttentionInput): Promise<AttentionRating> {
+          return this.call<AttentionRating>("calificar", input);
         },
       },
     },
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `attentionPlugin` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const atencionPlugin = attentionPlugin;

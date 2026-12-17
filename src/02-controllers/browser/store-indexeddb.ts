@@ -7,10 +7,10 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md
  */
-import type { Almacen, BaseIdb, CtxAlmacen, FabricaIdb, PeticionIdb, TransaccionIdb } from "@Jeff-Aporta/DER/src/02-controllers/browser/schemas.ts";
+import type { Almacen, BaseIdb, CtxAlmacen, FabricaIdb, IdbRequest, IdbTransaction } from "@Jeff-Aporta/DER/src/02-controllers/browser/schemas.ts";
 
 /** El resultado de una petición de IndexedDB (o su error). */
-function pedir<T>(req: PeticionIdb<T>): Promise<T> {
+function pedir<T>(req: IdbRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error ?? new Error("Error de IndexedDB"));
@@ -18,7 +18,7 @@ function pedir<T>(req: PeticionIdb<T>): Promise<T> {
 }
 
 /** El fin de una transacción (o su error). */
-function esperarTransaccion(tx: TransaccionIdb): Promise<void> {
+function esperarTransaccion(tx: IdbTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error ?? new Error("Error de IndexedDB"));
@@ -33,7 +33,7 @@ function fabrica(): FabricaIdb | null {
 }
 
 /** El almacén con IndexedDB: una base por app, un store por tabla y transacciones atómicas por operación. */
-export function crearAlmacenIndexedDb(base: string): Almacen {
+export function createIndexedDbStore(base: string): Almacen {
   const nombre = `der-${base}`;
   let db: BaseIdb | null = null;
 

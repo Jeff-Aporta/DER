@@ -70,13 +70,13 @@ export type FilaUrl = Record<string, unknown>;
  * Lo que contesta el GATEWAY (`GET /x/<id>`): o el destino al que redirigir (302) o el motivo por el que no se puede
  * (410 si el enlace ya no sirve; 404 si no existe o el id no es válido).
  */
-export type Redireccion = { ok: true; id: string; destino: string } | { ok: false; id: string; estado: "invalido" | "inexistente" | "anulado" | "usado" | "vencido" };
+export type Redirect = { ok: true; id: string; destino: string } | { ok: false; id: string; estado: "invalido" | "inexistente" | "anulado" | "usado" | "vencido" };
 
 /**
  * Lo que la lógica del plugin necesita del controller de enlaces (el server se lo pasa). Es un contrato propio: así
  * `fns/` no depende del servidor y la misma lógica sirve para cualquier motor.
  */
-export type ControladorCuturl = { get(pk: Record<string, unknown>): Promise<FilaUrl | null>; post(fila: Record<string, unknown>): Promise<FilaUrl>; put(fila: Record<string, unknown>): Promise<FilaUrl>; delete(pk: Record<string, unknown>): Promise<void>; query(consulta: Record<string, unknown>): Promise<FilaUrl[]> };
+export type CuturlController = { get(pk: Record<string, unknown>): Promise<FilaUrl | null>; post(fila: Record<string, unknown>): Promise<FilaUrl>; put(fila: Record<string, unknown>): Promise<FilaUrl>; delete(pk: Record<string, unknown>): Promise<void>; query(consulta: Record<string, unknown>): Promise<FilaUrl[]> };
 
 /** Zod de la configuración del plugin. */
 export const ZUrlConfig = z.strictObject({ basePublica: z.string().trim().max(300).optional() });
@@ -103,3 +103,10 @@ export const MCP_CUTURL: McpPluginDef = {
     listar: "Los enlaces del consumidor (por origen, empresa o tipo).",
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `Redirect` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type Redireccion = Redirect;
+/** @deprecated Renombrado a `CuturlController` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ControladorCuturl = CuturlController;

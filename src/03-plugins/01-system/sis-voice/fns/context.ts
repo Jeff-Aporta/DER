@@ -11,7 +11,7 @@ import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.
 import type { AppConfig } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ExtraRouteInput, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { aConfig, fusionaVoz, nombreAudio } from "./logic.ts";
+import { aConfig, fusionaVoz, audioName } from "./logic.ts";
 import type { CambiosVoz, FilaVoz, GuardadorVoz, GuardarVoz, MotorVoz, ResultadoSintesis, Sintetizar, VozApp, VozCatalogo, VozConfig } from "../schemas.ts";
 import { CABECERA_ARCHIVO_URL, CABECERA_CONTENIDO, CABECERA_OPCIONES, CABECERA_PERFIL, CABECERA_VOZ, MIME_AUDIO_VOZ, VALOR_NOSNIFF, ZGuardarVoz, ZSintetizar } from "../schemas.ts";
 
@@ -81,7 +81,7 @@ export async function sintetizar(plugin: ServerPlugin, entrada: unknown): Promis
     const g = await guardar({
       bytes,
       mime: resultado.mime,
-      nombre: nombreAudio(d.iapp),
+      nombre: audioName(d.iapp),
       ...(d.origin === undefined ? {} : { origin: d.origin }),
       ...(d.idorigin === undefined ? {} : { idorigin: d.idorigin }),
     });

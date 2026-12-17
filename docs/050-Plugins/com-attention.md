@@ -33,7 +33,7 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 El plugin vive en `src/03-plugins/03-communication/com-attention/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { atencionPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-attention/index.ts";
+import { attentionPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-attention/index.ts";
 ```
 
 ## Entidades
@@ -2853,9 +2853,9 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { atencionServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-attention/index.ts";
+import { attentionServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-attention/index.ts";
 
-const atencion = createServer(atencionServer, { db, cfg: {} });
+const atencion = createServer(attentionServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [atencion] });
 await router.seed();
 ```
@@ -2864,9 +2864,9 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { atencionPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-attention/index.ts";
+import { attentionPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-attention/index.ts";
 
-const atencion = createClient(atencionPlugin, { baseUrl: "/api", headers: auth.headers });
+const atencion = createClient(attentionPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
 
 ## Detalle y reglas
@@ -2891,7 +2891,7 @@ con origen cliente/usuario/bot, cita y estado), `com_atencion_borradores`, `com_
 
 ### Servidor y seed
 
-`crearAtencion({ db, cfg, services })` con los verbos de la skill. `seed()` crea las tablas en cualquier motor
+`createAttention({ db, cfg, services })` con los verbos de la skill. `seed()` crea las tablas en cualquier motor
 (SQLite, PostgreSQL, PGlite, D1…) y vincula los canales de `cfg.canales`; repetirlo no duplica nada.
 
 ### Lo que pone la app

@@ -14,9 +14,9 @@ import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/serve
 import type { Raw, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { kyselyDe } from "./connection.ts";
 import { controllerEn } from "./rules.ts";
-import type { AlimentacionCfg, AvanceAlimentar, BuscarInput, BusquedaCfg, BusquedaResultado, ClaveContador, DeltaContador, DocumentoIndice, EmbeberResultado, EmbeddingsConfig, EstadisticaGrupo, Estadisticas, IndiceEmbeddings, ItemEmbeber, ItemResuelto, ModeloCfg, ProveedorEmbeddings, Proyeccion, ResultadoBusqueda, TipoReferencia } from "../schemas.ts";
+import type { FeedingConfig, AvanceAlimentar, BuscarInput, BusquedaCfg, BusquedaResultado, ClaveContador, DeltaContador, DocumentoIndice, EmbeberResultado, EmbeddingsConfig, EstadisticaGrupo, Estadisticas, IndiceEmbeddings, ItemEmbeber, ItemResuelto, ModeloCfg, ProveedorEmbeddings, Projection, ResultadoBusqueda, TipoReferencia } from "../schemas.ts";
 import { VERSION_PROYECCION } from "../schemas.ts";
-import { coseno, codificar, decodificar, huellaDe, normalizarTexto, proyectar } from "./vectors.ts";
+import { coseno, codificar, decodificar, fingerprintOf, normalizarTexto, proyectar } from "./vectors.ts";
 
 /** Elementos por sentencia: deja margen a los filtros fijos dentro del límite de 100 parámetros de D1. */
 const TROZO = 80;
@@ -41,7 +41,7 @@ export function trozos<T>(lista: T[], n: number = TROZO): T[][] {
 }
 
 /** Clave del modelo pedido (por clave de cfg o por id del proveedor), o el defecto. */
-export function claveModelo(p: ServerPlugin, pedido?: string): string {
+export function modelKey(p: ServerPlugin, pedido?: string): string {
   const c = cfgDe(p);
   const defecto = c.modeloDefecto ?? Object.keys(c.modelos)[0]!;
   if (!pedido) return defecto;
@@ -52,19 +52,19 @@ export function claveModelo(p: ServerPlugin, pedido?: string): string {
 }
 
 /** Proyección que describe la configuración de un modelo (determinista: mismo id en todo isolate). */
-async function proyeccionDeCfg(m: ModeloCfg): Promise<Proyeccion> {
+async function proyeccionDeCfg(m: ModeloCfg): Promise<Projection> {
   const r = m.reduccion;
   const metodo = r ? r.metodo ?? "aleatoria" : "ninguna";
   const dims = metodo === "ninguna" ? m.dims : r!.dims!;
   const decimales = r?.decimales ?? null;
   const semilla = metodo === "aleatoria" ? r?.semilla ?? 20261031 : 0;
-  const iproyeccion = (await huellaDe(JSON.stringify([VERSION_PROYECCION, m.id, m.dims, dims, decimales, metodo, semilla]))).slice(0, 40);
+  const iproyeccion = (await fingerprintOf(JSON.stringify([VERSION_PROYECCION, m.id, m.dims, dims, decimales, metodo, semilla]))).slice(0, 40);
   return { iproyeccion, modelo: m.id, dimsorigen: m.dims, dims, decimales, metodo, semilla, version: VERSION_PROYECCION };
 }
 
 /** Proyección vigente del modelo: la de la tabla (la crea la primera vez). Se memoiza por isolate. */
-export async function proyeccionVigente(p: ServerPlugin, clave: string): Promise<Proyeccion> {
-  const memo = (p.state["proyecciones"] ??= {}) as Record<string, Proyeccion>;
+export async function currentProjection(p: ServerPlugin, clave: string): Promise<Projection> {
+  const memo = (p.state["proyecciones"] ??= {}) as Record<string, Projection>;
   if (memo[clave]) return memo[clave];
   const ctrl = p.controllers["proyecciones"]!;
   const deseada = await proyeccionDeCfg(cfgDe(p).modelos[clave]!);
@@ -73,15 +73,15 @@ export async function proyeccionVigente(p: ServerPlugin, clave: string): Promise
   if (!fila) fila = await ctrl.post(pojo).catch(() => ctrl.get(pojo.pkOnly(), { include: {} }));
   if (!fila) throw new Error(`No se pudo guardar la proyección de ${deseada.modelo}`);
   const j = fila.toJSON() as Record<string, unknown>;
-  const guardada: Proyeccion = { iproyeccion: String(j["iproyeccion"]), modelo: String(j["modelo"]), dimsorigen: Number(j["dimsorigen"]), dims: Number(j["dims"]), decimales: j["decimales"] === null || j["decimales"] === undefined ? null : Number(j["decimales"]), metodo: j["metodo"] as Proyeccion["metodo"], semilla: Number(j["semilla"]), version: Number(j["version"]) };
+  const guardada: Projection = { iproyeccion: String(j["iproyeccion"]), modelo: String(j["modelo"]), dimsorigen: Number(j["dimsorigen"]), dims: Number(j["dims"]), decimales: j["decimales"] === null || j["decimales"] === undefined ? null : Number(j["decimales"]), metodo: j["metodo"] as Projection["metodo"], semilla: Number(j["semilla"]), version: Number(j["version"]) };
   memo[clave] = guardada;
   return guardada;
 }
 
 /** Proyecciones vigentes de todos los modelos configurados. */
-export async function proyeccionesVigentes(p: ServerPlugin): Promise<Proyeccion[]> {
-  const out: Proyeccion[] = [];
-  for (const clave of Object.keys(cfgDe(p).modelos)) out.push(await proyeccionVigente(p, clave));
+export async function currentProjections(p: ServerPlugin): Promise<Projection[]> {
+  const out: Projection[] = [];
+  for (const clave of Object.keys(cfgDe(p).modelos)) out.push(await currentProjection(p, clave));
   return out;
 }
 
@@ -116,7 +116,7 @@ async function resolverItems(p: ServerPlugin, entradas: (string | ItemEmbeber)[]
     const tipo: TipoReferencia = item.tipo ?? (id ? "documento" : "consulta");
     if (tipo === "documento" && (!id || !item.entidad)) throw new ValidationError("Un documento requiere entidad e id");
     if (tipo === "consulta" && id) throw new ValidationError("Una consulta no lleva id");
-    out.push({ texto, huella: await huellaDe(texto), tipo, entidad: item.entidad ?? "*", id });
+    out.push({ texto, huella: await fingerprintOf(texto), tipo, entidad: item.entidad ?? "*", id });
   }
   return out;
 }
@@ -124,12 +124,12 @@ async function resolverItems(p: ServerPlugin, entradas: (string | ItemEmbeber)[]
 const llaveRef = (i: { huella: string; tipo: string; entidad: string; id: string }): string => `${i.huella}|${i.tipo}|${i.entidad}|${i.id}`;
 
 /** Filtro por modelo y proyección (también fija las dimensiones). */
-function deProyeccion(cache: ServerController<any>, pr: Proyeccion): Raw {
+function deProyeccion(cache: ServerController<any>, pr: Projection): Raw {
   return sql`${cache.col("c", "modelo")} = ${pr.modelo} and ${cache.col("c", "dims")} = ${pr.dims} and ${cache.col("c", "iproyeccion")} = ${pr.iproyeccion}`;
 }
 
 /** Vector guardado por huella: la primera fila de cada huella pedida. */
-async function leerPorHuella(p: ServerPlugin, pr: Proyeccion, huellas: string[]): Promise<Map<string, string>> {
+async function leerPorHuella(p: ServerPlugin, pr: Projection, huellas: string[]): Promise<Map<string, string>> {
   const cache = cacheDe(p);
   const tabla = sql.table(cache.table);
   const col = (f: string) => cache.col("c", f);
@@ -147,7 +147,7 @@ async function leerPorHuella(p: ServerPlugin, pr: Proyeccion, huellas: string[])
 }
 
 /** Filas que ya existen para estas referencias: llave → icache. */
-async function leerReferencias(p: ServerPlugin, pr: Proyeccion, items: ItemResuelto[]): Promise<Map<string, number>> {
+async function leerReferencias(p: ServerPlugin, pr: Projection, items: ItemResuelto[]): Promise<Map<string, number>> {
   const cache = cacheDe(p);
   const col = (f: string) => cache.col("c", f);
   const out = new Map<string, number>();
@@ -172,7 +172,7 @@ function insertarFilas(cache: ServerController<any>, filas: unknown[][]): Raw {
 }
 
 /** Vectores de los textos que nadie tiene, por lotes del modelo. */
-async function llamarModelo(p: ServerPlugin, m: ModeloCfg, pr: Proyeccion, textos: Map<string, string>): Promise<Map<string, string>> {
+async function llamarModelo(p: ServerPlugin, m: ModeloCfg, pr: Projection, textos: Map<string, string>): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   if (!textos.size) return out;
   const proveedor = proveedorDe(p, m);
@@ -190,9 +190,9 @@ async function llamarModelo(p: ServerPlugin, m: ModeloCfg, pr: Proyeccion, texto
 
 /** Vectores proyectados de unos textos SIN pasar por la caché (perfil de usuario): llama al proveedor y los proyecta igual. */
 export async function embeberDirecto(p: ServerPlugin, textos: string[], modelo?: string): Promise<{ modelo: string; dims: number; iproyeccion: string; vectores: number[][] }> {
-  const clave = claveModelo(p, modelo);
+  const clave = modelKey(p, modelo);
   const m = cfgDe(p).modelos[clave]!;
-  const pr = await proyeccionVigente(p, clave);
+  const pr = await currentProjection(p, clave);
   const proveedor = proveedorDe(p, m);
   const vectores: number[][] = [];
   for (const lote of trozos(textos, m.lote ?? 32)) {
@@ -211,9 +211,9 @@ export async function embeberDirecto(p: ServerPlugin, textos: string[], modelo?:
  * (cuenta hit). Una referencia documento con otro texto pierde su fila anterior.
  */
 export async function embeberConCache(p: ServerPlugin, entradas: (string | ItemEmbeber)[], modelo?: string): Promise<EmbeberResultado> {
-  const clave = claveModelo(p, modelo);
+  const clave = modelKey(p, modelo);
   const m = cfgDe(p).modelos[clave]!;
-  const pr = await proyeccionVigente(p, clave);
+  const pr = await currentProjection(p, clave);
   const cache = cacheDe(p);
   const items = await resolverItems(p, entradas, m);
   const unicos = [...new Map(items.map((i) => [llaveRef(i), i])).values()];
@@ -249,7 +249,7 @@ export async function embeberConCache(p: ServerPlugin, entradas: (string | ItemE
 }
 
 /** Un documento cuyo texto cambió deja de servir con la huella anterior. */
-async function retirarTextoAnterior(p: ServerPlugin, items: ItemResuelto[], pr: Proyeccion): Promise<void> {
+async function retirarTextoAnterior(p: ServerPlugin, items: ItemResuelto[], pr: Projection): Promise<void> {
   const cache = cacheDe(p);
   const col = (f: string) => cache.col(null, f);
   for (const grupo of Map.groupBy(items, (i) => i.entidad).values()) {
@@ -287,7 +287,7 @@ function indiceDe(p: ServerPlugin): IndiceEmbeddings | null {
 }
 
 /** Coseno sobre los documentos de la caché: sirve sin Vectorize y compatible con D1, acotado por `maxCandidatos`. */
-async function buscarLocal(p: ServerPlugin, pr: Proyeccion, vector: number[], entidades: string[] | null, b: BusquedaCfg): Promise<ResultadoBusqueda[]> {
+async function buscarLocal(p: ServerPlugin, pr: Projection, vector: number[], entidades: string[] | null, b: BusquedaCfg): Promise<ResultadoBusqueda[]> {
   const cache = cacheDe(p);
   const col = (f: string) => cache.col("c", f);
   const filtro = entidades ? sql`and ${col("entidad")} in (${sql.join(entidades)})` : sql``;
@@ -331,7 +331,7 @@ async function coincidenciasExactas(p: ServerPlugin, q: string, entidades: strin
 }
 
 /** Documentos cuyo texto completo es exactamente la consulta (misma huella). */
-async function coincidenciasHuella(p: ServerPlugin, huella: string, pr: Proyeccion, entidades: string[] | null): Promise<ResultadoBusqueda[]> {
+async function coincidenciasHuella(p: ServerPlugin, huella: string, pr: Projection, entidades: string[] | null): Promise<ResultadoBusqueda[]> {
   const cache = cacheDe(p);
   const col = (f: string) => cache.col("c", f);
   const filtro = entidades ? sql`and ${col("entidad")} in (${sql.join(entidades)})` : sql``;
@@ -367,9 +367,9 @@ export async function buscarConPrioridad(p: ServerPlugin, i: BuscarInput): Promi
   const b = cfgDe(p).busqueda ?? {};
   const limite = i.limite ?? b.limite ?? 10;
   const entidades = i.entidades ?? null;
-  const clave = claveModelo(p, i.modelo);
+  const clave = modelKey(p, i.modelo);
   const m = cfgDe(p).modelos[clave]!;
-  const pr = await proyeccionVigente(p, clave);
+  const pr = await currentProjection(p, clave);
   const [item] = await resolverItems(p, [i.q], m);
   const candidatos = await coincidenciasExactas(p, i.q, entidades, i, limite);
   candidatos.push(...(await coincidenciasHuella(p, item!.huella, pr, entidades)));
@@ -430,7 +430,7 @@ export async function estadisticas(p: ServerPlugin): Promise<Estadisticas> {
 }
 
 /** Texto de un registro según su alimentación: `Etiqueta: valor` de las columnas con contenido. */
-function textoDe(fila: Record<string, unknown>, a: AlimentacionCfg): string {
+function textoDe(fila: Record<string, unknown>, a: FeedingConfig): string {
   const partes: string[] = [];
   for (const c of a.columnas) {
     const v = fila[c];
@@ -463,3 +463,12 @@ export async function alimentarEntidad(p: ServerPlugin, entidad: string, lote: n
   else await cursores.post(fila);
   return { entidad, procesados: docs.length, hits: r.hits, misses: r.misses, cursor: siguiente, terminado: filas.length < tam };
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `modelKey` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const claveModelo = modelKey;
+/** @deprecated Renombrado a `currentProjection` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const proyeccionVigente = currentProjection;
+/** @deprecated Renombrado a `currentProjections` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const proyeccionesVigentes = currentProjections;

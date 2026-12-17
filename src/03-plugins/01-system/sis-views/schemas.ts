@@ -17,7 +17,7 @@ export type TemplateRef = z.infer<typeof ZTemplateRef>;
 /** El `fetch` que usa `cargarTemplate` (inyectable en pruebas). */
 export type FetchTemplate = (url: string) => Promise<Response>;
 /** Opciones de `cargarTemplate`: `cache` (default `true`) guarda el HTML en memoria por URL resuelta. */
-export type CargarTemplateOpciones = TemplateRef & { cache?: boolean; fetch?: FetchTemplate};
+export type LoadTemplateOptions = TemplateRef & { cache?: boolean; fetch?: FetchTemplate};
 /** El código del error tipado de variable faltante. */
 export const VISTA_CODIGO_VARIABLE_FALTA = "variable_faltante";
 /** Error tipado de `renderTemplate`: falta al menos una variable (`variable` es la primera, `variables` todas). */
@@ -37,17 +37,17 @@ export type PoliticaVista = (sesion: SessionInfo, app: string | null) => boolean
 /** Variables de una vista calculadas por la app para cada request. */
 export type VarsVista = (ctx: VistaCtx) => VarsTemplate | Promise<VarsTemplate>;
 /** Enriquece la sesión antes de la política (p. ej. con los roles del plugin `id-roles`). */
-export type EnriquecerSesion = (sesion: SessionInfo) => SessionInfo | Promise<SessionInfo>;
+export type EnrichSession = (sesion: SessionInfo) => SessionInfo | Promise<SessionInfo>;
 /** Una vista registrada por la app: nombre (segmento de `/views/<nombre>`), plantilla, acceso, variables, política y app fija opcional. */
 export type VistaDef = z.infer<typeof ZVistaDef>;
 /** Configuración JSON del plugin: `login` (URL a la que redirige una vista protegida sin sesión), `loginEndpoint` (el POST de la página de login), `errorHtml` (URL del HTML de error), `loginHtml` (URL del HTML de login) y `cache` (plantillas y páginas en memoria, default `true`). */
 export type VistasConfig = { login?: string; loginEndpoint?: string; errorHtml?: string; loginHtml?: string; cache?: boolean};
 /** Servicios del plugin (lo que no es JSON): las vistas iniciales, el enriquecedor de sesión y el `fetch` de plantillas y páginas. */
-export type VistasServicios = { vistas?: VistaDef[]; enriquecer?: EnriquecerSesion; fetch?: FetchTemplate};
+export type VistasServicios = { vistas?: VistaDef[]; enriquecer?: EnrichSession; fetch?: FetchTemplate};
 /** Opciones de `cargarPagina`: `cache` (default `true`) guarda el HTML en memoria por URL. */
-export type CargarPaginaOpciones = { cache?: boolean; fetch?: FetchTemplate };
+export type LoadPageOptions = { cache?: boolean; fetch?: FetchTemplate };
 /** Opciones de `renderizarVista`: la caché de la plantilla y el `fetch` con el que se trae. */
-export type RenderOpciones = { cache?: boolean; fetch?: FetchTemplate };
+export type RenderOptions = { cache?: boolean; fetch?: FetchTemplate };
 /** La respuesta de un `fetch` de una página remota (error o login): su URL, su status y su HTML. */
 export type PaginaRemota = { url: string; status: number; html: string };
 /** La decisión que se sirve: la propia vista. */
@@ -59,7 +59,7 @@ export const VISTA_TIPO_DECISION_ERROR = "error";
 /** Los tipos de decisión de una petición a una vista. */
 export const VISTA_TIPOS_DECISION = [VISTA_TIPO_DECISION_VISTA, VISTA_TIPO_DECISION_LOGIN, VISTA_TIPO_DECISION_ERROR] as const;
 /** Qué se sirve ante una petición a una vista: la vista, el login (con redirección si la hay) o un error. */
-export type DecisionVista = { tipo: typeof VISTA_TIPO_DECISION_VISTA; vista: VistaDef } | { tipo: typeof VISTA_TIPO_DECISION_LOGIN; redireccion: string | null } | { tipo: typeof VISTA_TIPO_DECISION_ERROR; status: number; mensaje: string };
+export type ViewDecision = { tipo: typeof VISTA_TIPO_DECISION_VISTA; vista: VistaDef } | { tipo: typeof VISTA_TIPO_DECISION_LOGIN; redireccion: string | null } | { tipo: typeof VISTA_TIPO_DECISION_ERROR; status: number; mensaje: string };
 
 /**
  * Zod de `TemplateRef` (URL http(s) y SHA de 7 a 40 hex).
@@ -77,7 +77,7 @@ export const ZVistaDef = z.strictObject({ nombre: ZNombreVista, template: ZTempl
 /** Zod de `VistasConfig` (las URL de error y de login son http(s)). */
 export const ZVistasConfig: ZodOf<VistasConfig> = z.strictObject({ login: z.string().min(1).optional(), loginEndpoint: z.string().min(1).optional(), errorHtml: z.string().regex(/^https?:\/\//, "La URL del HTML de error debe ser http(s)").optional(), loginHtml: z.string().regex(/^https?:\/\//, "La URL del HTML de login debe ser http(s)").optional(), cache: z.boolean().optional() });
 /** Zod de `VistasServicios`. */
-export const ZVistasServicios: ZodOf<VistasServicios> = z.object({ vistas: z.array(ZVistaDef).optional(), enriquecer: z.custom<EnriquecerSesion>((v) => typeof v === "function", "enriquecer debe ser una función").optional(), fetch: z.custom<FetchTemplate>((v) => typeof v === "function", "fetch debe ser una función").optional() });
+export const ZVistasServicios: ZodOf<VistasServicios> = z.object({ vistas: z.array(ZVistaDef).optional(), enriquecer: z.custom<EnrichSession>((v) => typeof v === "function", "enriquecer debe ser una función").optional(), fetch: z.custom<FetchTemplate>((v) => typeof v === "function", "fetch debe ser una función").optional() });
 
 /** `{{ nombre }}` (con espacios opcionales): letras, dígitos, `_`, `.` y `-`. */
 export const VARIABLE = /\{\{\s*([A-Za-z_][\w.-]*)\s*\}\}/g;
@@ -133,3 +133,16 @@ export const MCP_VISTAS: McpPluginDef = {
     renderizar: "Renderiza una vista en proceso (plantilla por CDN y las variables de la app), sin aplicar la política.",
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `LoadTemplateOptions` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type CargarTemplateOpciones = LoadTemplateOptions;
+/** @deprecated Renombrado a `EnrichSession` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type EnriquecerSesion = EnrichSession;
+/** @deprecated Renombrado a `LoadPageOptions` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type CargarPaginaOpciones = LoadPageOptions;
+/** @deprecated Renombrado a `RenderOptions` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type RenderOpciones = RenderOptions;
+/** @deprecated Renombrado a `ViewDecision` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type DecisionVista = ViewDecision;

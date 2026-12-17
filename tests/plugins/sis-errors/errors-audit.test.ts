@@ -4,13 +4,13 @@
  * automático de fallos del server y del cliente, y las tareas programadas declaradas una vez para cualquier host.
  */
 import { assert, assertEquals, assertThrows } from "@std/assert";
-import { createClient, erroresPlugin, identity } from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
+import { createClient, errorsPlugin, identity } from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { ErrorReporte } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
-import { cronCoincide, declararTareas, nombreCron, servicios, validarCron } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { erroresServer, onErrorRegistrando, purgarResueltos, reportarFallosCon } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
+import { cronCoincide, declararTareas, cronName, servicios, validateCron } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { errorsServer, onErrorRegistrando, purgarResueltos, reportarFallosCon } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { llaveDe as llaveDeDia } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
@@ -22,7 +22,7 @@ async function montar() {
   const db = sqliteDatabase();
   const solicitudes: string[] = [];
   const auth = createServer(identityServer, { db, cfg: identityCfg() });
-  const errores = createServer(erroresServer, { db, cfg: { secret: SECRET }, services: { enlaces: { esAuditor: (ctx: { session?: { id?: string } | null }) => ctx.session?.id === "aud", alSolicitarSolucion: (e: { ierror: string }) => void solicitudes.push(e.ierror) }, ipDe: (r: Request) => r.headers.get("x-ip-prueba") } });
+  const errores = createServer(errorsServer, { db, cfg: { secret: SECRET }, services: { enlaces: { esAuditor: (ctx: { session?: { id?: string } | null }) => ctx.session?.id === "aud", alSolicitarSolucion: (e: { ierror: string }) => void solicitudes.push(e.ierror) }, ipDe: (r: Request) => r.headers.get("x-ip-prueba") } });
   const router = createRouter([], { basePath: "/api", plugins: [auth, errores] });
   await router.seed();
   const usuarios = auth.controllers["usuarios"]!;
@@ -129,11 +129,11 @@ Deno.test("errores: los fallos del server y del cliente se registran solos (sin 
     assertEquals(cola.map((e) => e.titulo), ["POST /api/productos → 500"], "uno solo: el duplicado y el 4xx no entran");
     assertEquals([cola[0]?.severidad, cola[0]?.apporigin], ["alta", "api-x"]);
     // Cliente: un controller con onFail reporta sus 500 (sin sesión usa la llave del día) y no los 404 ni los 4xx.
-    const reportero = createClient(erroresPlugin, { baseUrl: "http://t/api", headers: { "x-ip-prueba": "5.5.5.5" }, fetch: (i, n) => router.fetch(new Request(i, n)) });
-    const app = createClient(erroresPlugin, { baseUrl: "http://t/api", fetch: () => Promise.resolve(new Response(JSON.stringify({ error: "se cayó" }), { status: 500 })), onFail: reportarFallosCon(reportero, { apporigin: "front" }) });
+    const reportero = createClient(errorsPlugin, { baseUrl: "http://t/api", headers: { "x-ip-prueba": "5.5.5.5" }, fetch: (i, n) => router.fetch(new Request(i, n)) });
+    const app = createClient(errorsPlugin, { baseUrl: "http://t/api", fetch: () => Promise.resolve(new Response(JSON.stringify({ error: "se cayó" }), { status: 500 })), onFail: reportarFallosCon(reportero, { apporigin: "front" }) });
     await app.request("GET", "cosas/1").catch(() => null);
     await app.request("GET", "cosas/1").catch(() => null);
-    const app4 = createClient(erroresPlugin, { baseUrl: "http://t/api", fetch: () => Promise.resolve(new Response("{}", { status: 403 })), onFail: reportarFallosCon(reportero) });
+    const app4 = createClient(errorsPlugin, { baseUrl: "http://t/api", fetch: () => Promise.resolve(new Response("{}", { status: 403 })), onFail: reportarFallosCon(reportero) });
     await app4.request("GET", "prohibido").catch(() => null);
     await new Promise((r) => setTimeout(r, 400));
     const despues = (await call(router, "GET", "errores/cola", { token: admin })).data as ErrorReporte[];
@@ -149,7 +149,7 @@ Deno.test("tareas: cron de 5 campos en UTC y una declaración sirve para Cloudfl
   assert(!cronCoincide("0 0 * * *", new Date("2026-11-26T00:01:00Z")));
   assert(cronCoincide("*/15 8-10 * * 1-5", new Date("2026-11-25T09:45:00Z")));
   assert(cronCoincide("5,10 * * * *", new Date("2026-11-25T09:10:00Z")));
-  for (const malo of ["* * * *", "61 * * * *", "* 24 * * *", "*/0 * * * *", "a b c d e"]) assertThrows(() => validarCron(malo));
+  for (const malo of ["* * * *", "61 * * * *", "* 24 * * *", "*/0 * * * *", "a b c d e"]) assertThrows(() => validateCron(malo));
   const corridas: string[] = [];
   const lista = [{ nombre: "uno", cron: "0 0 * * *", handler: () => void corridas.push("uno") }, { nombre: "dos", cron: "*/5 * * * *", handler: () => void corridas.push("dos") }];
   const cf = declararTareas("cloudflare", lista);
@@ -172,6 +172,6 @@ Deno.test("tareas: cron de 5 campos en UTC y una declaración sirve para Cloudfl
 });
 
 Deno.test("tareas: el nombre que recibe Deno.cron no lleva «:» (Deno solo admite letras, números, espacios, guiones y guion bajo)", () => {
-  assertEquals(nombreCron("errores:purgar-resueltos"), "errores-purgar-resueltos");
-  assertEquals(/^[A-Za-z0-9 _-]+$/.test(nombreCron("a:b/c.d")), true);
+  assertEquals(cronName("errores:purgar-resueltos"), "errores-purgar-resueltos");
+  assertEquals(/^[A-Za-z0-9 _-]+$/.test(cronName("a:b/c.d")), true);
 });

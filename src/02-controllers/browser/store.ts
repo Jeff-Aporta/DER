@@ -5,7 +5,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md
  */
-import { crearAlmacenIndexedDb } from "@Jeff-Aporta/DER/src/02-controllers/browser/store-indexeddb.ts";
+import { createIndexedDbStore } from "@Jeff-Aporta/DER/src/02-controllers/browser/store-indexeddb.ts";
 import type { Almacen, CtxAlmacen, EstadoAlmacen, FabricaIdb, TipoAlmacen } from "@Jeff-Aporta/DER/src/02-controllers/browser/schemas.ts";
 
 /** El `localStorage` del entorno (si lo hay). */
@@ -96,8 +96,8 @@ function crearAlmacenLocalStorage(base: string): Almacen {
 function hayIndexedDb(): boolean { return Boolean((globalThis as { indexedDB?: FabricaIdb }).indexedDB); }
 
 /** El almacén que pide el consumidor: IndexedDB si lo hay (o si lo pide), `localStorage` si no. */
-export function crearAlmacen(base: string, tipo: TipoAlmacen = "auto"): Almacen {
-  if (tipo === "indexeddb") return crearAlmacenIndexedDb(base);
+export function createStore(base: string, tipo: TipoAlmacen = "auto"): Almacen {
+  if (tipo === "indexeddb") return createIndexedDbStore(base);
   if (tipo === "localstorage") return crearAlmacenLocalStorage(base);
-  return hayIndexedDb() ? crearAlmacenIndexedDb(base) : crearAlmacenLocalStorage(base);
+  return hayIndexedDb() ? createIndexedDbStore(base) : crearAlmacenLocalStorage(base);
 }

@@ -17,7 +17,7 @@ dejar **una o varias** según la configuración, y de la tabla salen los conteos
 ## Montar
 
 ```ts
-const reacciones = createServer(reaccionesServer, { db, cfg: { catalogo: { app1: { tipos: [{ codigo: "like", emoji: "👍" }] } } } });
+const reacciones = createServer(reactionsServer, { db, cfg: { catalogo: { app1: { tipos: [{ codigo: "like", emoji: "👍" }] } } } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [reacciones] });
 await router.seed();
 ```
@@ -58,7 +58,7 @@ La app activa sale de `services.contexto`, de la cabecera `X-App` o de la sesió
 - `votantes(tdespacio, iref, { reaccion, page, pageSize })` · `GET reacciones/votantes?…`: quién reaccionó y con qué
   (para el modal de votantes; se puede filtrar por un tipo).
 - `catalogo(iapp?)` · `GET reacciones/catalogo?iapp=`: los tipos de la app y cuántas reacciones admite cada persona.
-- Sin router: `crearReacciones({ db, cfg: {} })` → `reaccionar(usuario, input, iapp?)`, `cambiar`, `quitar`, `resumen`,
+- Sin router: `createReactions({ db, cfg: {} })` → `reaccionar(usuario, input, iapp?)`, `cambiar`, `quitar`, `resumen`,
   `votantes`, `catalogo`.
 
 ## Rutas

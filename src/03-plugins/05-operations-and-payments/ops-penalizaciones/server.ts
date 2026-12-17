@@ -7,7 +7,7 @@
  * este fichero CABLEA (el controller de la tabla y los verbos).
  *
  * ```ts
- * const multas = createServer(penalizacionesServer, { db, cfg: {} });
+ * const multas = createServer(penaltiesServer, { db, cfg: {} });
  * const v = await multas.verificar({ ambito: "errores", ip });
  * if (v.penalizado) throw new HttpError(429, "Espera");
  * if (malo) await multas.fallo({ ambito: "errores", ip }); else await multas.acierto({ ambito: "errores", ip });
@@ -18,28 +18,28 @@
  */
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { controladorDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { controllerOf } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { penalizacionesPlugin } from "./client.ts";
+import { penaltiesPlugin } from "./client.ts";
 import { anotaFallo, idVectorGlobal, idVectorIp, intentosDe, vectorActivo, veredicto } from "./fns.ts";
 import { RENOMBRES_PENALIZACIONES } from "./schemas.ts";
-import type { Intento, PenalizacionesConfig, Veredicto } from "./schemas.ts";
-import { ZPenalizacionesConfig, MCP_PENALIZACIONES } from "./schemas.ts";
+import type { Intento, PenaltiesConfig, Veredicto } from "./schemas.ts";
+import { ZPenaltiesConfig, MCP_PENALIZACIONES } from "./schemas.ts";
 
 export * from "./client.ts";
 
-/** JSON del server de penalizaciones: `penalizacionesPlugin` + el MCP + los verbos. */
-export const penalizacionesServer: ServerPluginDef = Obj.insert(penalizacionesPlugin, {
+/** JSON del server de penalizaciones: `penaltiesPlugin` + el MCP + los verbos. */
+export const penaltiesServer: ServerPluginDef = Obj.insert(penaltiesPlugin, {
   renombres: RENOMBRES_PENALIZACIONES,
   mcp: MCP_PENALIZACIONES,
-  cfg: ZPenalizacionesConfig,
+  cfg: ZPenaltiesConfig,
   /** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): la tabla de vectores, de solo lectura. */
   setup(this: ServerPlugin) {
     /** ¿Este intento está penalizado ahora? */
     this["verificar"] = async (i: Intento): Promise<Veredicto> => {
       const ahora = Date.now();
-      const cfg = this.cfg as PenalizacionesConfig;
-      const tabla = controladorDe(ctrl(this, "penalizaciones"));
+      const cfg = this.cfg as PenaltiesConfig;
+      const tabla = controllerOf(ctrl(this, "penalizaciones"));
       const global = await intentosDe(tabla, idVectorGlobal(i));
       const vector = vectorActivo(i.ip, global, cfg, ahora);
       return veredicto(vector, vector === "global" ? global : await intentosDe(tabla, idVectorIp(i)), cfg, ahora);
@@ -47,16 +47,21 @@ export const penalizacionesServer: ServerPluginDef = Obj.insert(penalizacionesPl
     /** Registra un intento fallido en el vector de la IP (si la hay) y en el global. */
     this["fallo"] = async (i: Intento): Promise<void> => {
       const ahora = Date.now();
-      const cfg = this.cfg as PenalizacionesConfig;
-      const tabla = controladorDe(ctrl(this, "penalizaciones"));
+      const cfg = this.cfg as PenaltiesConfig;
+      const tabla = controllerOf(ctrl(this, "penalizaciones"));
       await anotaFallo(tabla, idVectorGlobal(i), ahora, cfg.maxIntentos);
       if (i.ip) await anotaFallo(tabla, idVectorIp(i), ahora, cfg.maxIntentos);
     };
     /** Un acierto limpia el vector de esa IP; el global se vacía solo con su ventana. */
     this["acierto"] = async (i: Intento): Promise<void> => {
       if (!i.ip) return;
-      const tabla = controladorDe(ctrl(this, "penalizaciones"));
+      const tabla = controllerOf(ctrl(this, "penalizaciones"));
       await tabla.delete({ id: idVectorIp(i) }).catch(() => null);
     };
   },
 }) as ServerPluginDef;
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `penaltiesServer` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const penalizacionesServer = penaltiesServer;

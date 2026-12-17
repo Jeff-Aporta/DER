@@ -10,7 +10,7 @@
  * este fichero CABLEA (los handlers de las rutas, el MCP, los verbos y la semilla).
  *
  * ```ts
- * const pagos = createServer(pagosServer, { db, cfg: { proveedores: { wompi: { llave: "env:WOMPI_LLAVE" } } } });
+ * const pagos = createServer(paymentsServer, { db, cfg: { proveedores: { wompi: { llave: "env:WOMPI_LLAVE" } } } });
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
@@ -19,19 +19,19 @@
 import { NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { pagosPlugin } from "./client.ts";
+import { paymentsPlugin } from "./client.ts";
 import { appDe, filtrosDe } from "./fns/policy.ts";
-import { comprobante, consultaIntento, crearIntento, historial, historialIntento, intentoPorRef, listarPagos, moverEstado, simular, subirComprobante, verificarPago, webhookPago } from "./fns/operations.ts";
+import { comprobante, queryIntent, createIntent, historial, historialIntento, intentoPorRef, listPayments, moverEstado, simular, subirComprobante, verificarPago, webhookPago } from "./fns/operations.ts";
 import { contextoPagos, requestPara } from "./fns/server.ts";
 import { RENOMBRES_PAGOS } from "./schemas.ts";
 import { MCP_PAGOS, ZComprobanteInput, ZPagosConfig, ZSimularInput, ZVerificarInput } from "./schemas.ts";
 import type { ComprobanteInput, ComprobantePago, DetalleIntento, EventoVista, IntentoInput, IntentoPago, PaginaPagos, RespuestaWebhook, SimularInput, VerificarInput, VerbosPagos } from "./schemas.ts";
 
 export * from "./client.ts";
-export { crearPagos } from "./fns/factory.ts";
+export { createPayments } from "./fns/factory.ts";
 
-/** JSON del server de pagos: `pagosPlugin` + handlers + MCP + verbos + seed. */
-export const pagosServer: ServerPluginDef = Obj.insert(pagosPlugin, {
+/** JSON del server de pagos: `paymentsPlugin` + handlers + MCP + verbos + seed. */
+export const paymentsServer: ServerPluginDef = Obj.insert(paymentsPlugin, {
   renombres: RENOMBRES_PAGOS,
   acciones: [{ clave: "pagos.ver", grupo: "pagos", descripcion: "Ver los pagos" }, { clave: "pagos.verificar", grupo: "pagos", descripcion: "Verificar un pago" }],
   /** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): el pago por su token y su historial. */
@@ -42,17 +42,17 @@ export const pagosServer: ServerPluginDef = Obj.insert(pagosPlugin, {
     eventos: { indexes: [{ columns: ["ipago", "id"], name: "ix_pag_eventos_pago" }] },
   },
   irregularPaths: {
-    crearIntento: {
+    createIntent: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<IntentoPago> {
         const iapp = appDe(ctx.request?.headers.get("x-app") ?? "", (ctx.session?.claims ?? {})["iapp"]);
         if (!iapp) throw new ValidationError("Falta la app: envia la cabecera x-app");
-        return await crearIntento(this["contexto"], iapp, i.body as IntentoInput);
+        return await createIntent(this["contexto"], iapp, i.body as IntentoInput);
       },
     },
-    consultaIntento: {
+    queryIntent: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<DetalleIntento> {
         const iapp = appDe(ctx.request?.headers.get("x-app") ?? "", (ctx.session?.claims ?? {})["iapp"]);
-        return await consultaIntento(this["contexto"], i.params["referencia"] ?? "", iapp);
+        return await queryIntent(this["contexto"], i.params["referencia"] ?? "", iapp);
       },
     },
     historialIntento: {
@@ -89,11 +89,11 @@ export const pagosServer: ServerPluginDef = Obj.insert(pagosPlugin, {
         return await webhookPago(this["contexto"], (i.params["proveedor"] ?? "").trim().toLowerCase(), requestPara(i));
       },
     },
-    listarPagos: {
+    listPayments: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PaginaPagos> {
         const iapp = appDe(ctx.request?.headers.get("x-app") ?? "", (ctx.session?.claims ?? {})["iapp"]);
         if (!iapp) throw new ValidationError("Falta la app: envia la cabecera x-app");
-        return await listarPagos(this["contexto"], iapp, filtrosDe(i.query));
+        return await listPayments(this["contexto"], iapp, filtrosDe(i.query));
       },
     },
     simularPago: {
@@ -110,11 +110,11 @@ export const pagosServer: ServerPluginDef = Obj.insert(pagosPlugin, {
     /** El contexto del plugin (las tablas, la configuración, los adaptadores y el aviso). */
     this["contexto"] = ctx;
     const v: VerbosPagos = {
-      crearIntento: (iapp, input) => crearIntento(ctx, iapp, input),
-      consultaIntento: (referencia) => consultaIntento(ctx, referencia, null),
+      createIntent: (iapp, input) => createIntent(ctx, iapp, input),
+      queryIntent: (referencia) => queryIntent(ctx, referencia, null),
       subirComprobante: (referencia, comprobante, iapp) => subirComprobante(ctx, referencia, comprobante, iapp ?? null),
       verificarPago: (ipago, estado, nota, iapp) => verificarPago(ctx, ipago, estado, nota ?? null, iapp ?? null),
-      listarPagos: (iapp, filtros) => listarPagos(ctx, iapp, filtros),
+      listPayments: (iapp, filtros) => listPayments(ctx, iapp, filtros),
       webhookPago: (proveedor, request) => webhookPago(ctx, proveedor, request),
       simular: (ipago, resultado, iapp) => simular(ctx, ipago, resultado, iapp ?? null),
       historial: (ipago) => historial(ctx, ipago),
@@ -135,3 +135,8 @@ export const pagosServer: ServerPluginDef = Obj.insert(pagosPlugin, {
     }
   },
 }) as ServerPluginDef;
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `paymentsServer` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const pagosServer = paymentsServer;

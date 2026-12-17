@@ -18,11 +18,11 @@ export function controllerDe(entidad: string): ServerController<any> | undefined
 }
 
 /** La columna de la llave primaria de la entidad (la que ordena lo nuevo). */
-export function columnaIdDe(c: ServerController<any>): string { return c.entity.meta.pks[0] ?? "id"; }
+export function idColumnOf(c: ServerController<any>): string { return c.entity.meta.pks[0] ?? "id"; }
 
 /** Los registros nuevos de la entidad: los que van después del cursor, en orden de llegada. */
 export async function nuevosDe(c: ServerController<any>, filtro: FiltroDisparador, cursor: CursorDisparador | null, limite: number): Promise<Record<string, unknown>[]> {
-  const col = columnaIdDe(c);
+  const col = idColumnOf(c);
   const where: Record<string, unknown> = { ...filtro };
   const ultimo = cursor?.ultimo_id;
   if (ultimo) where[col] = { gt: valorDe(c, col, ultimo) };
@@ -46,3 +46,8 @@ function valorDe(c: ServerController<any>, col: string, valor: string): string |
   if (tipo === "int" || tipo === "bigint" || tipo === "float" || tipo === "decimal") return Number(valor);
   return valor;
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `idColumnOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const columnaIdDe = idColumnOf;

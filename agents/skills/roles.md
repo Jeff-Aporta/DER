@@ -22,7 +22,7 @@ empresa con matriz de acciones), que sigue igual. Usa `id-roles` para "¿quién 
 ## Helpers puros (cliente y servidor)
 
 ```ts
-import { tieneRolGlobal, tieneRolEnApp, politicaPorRoles, rolesDeSesion } from "@Jeff-Aporta/DER/plugins/id-roles/client";
+import { tieneRolGlobal, tieneRolEnApp, politicaPorRoles, rolesOfSession } from "@Jeff-Aporta/DER/plugins/id-roles/client";
 
 tieneRolGlobal(sesion, "root");
 tieneRolEnApp(sesion, "7", "admn_main");     // admn_main en la 8 NO cuenta para la 7
@@ -63,7 +63,7 @@ const sesion = await roles["conRoles"](ctx.session);     // la sesión con `role
 
 ## Como proveedor de la capacidad `permisos`
 
-`cfg.politicas` (acción → `{ globales?, app? }`) hace que id-roles ofrezca `permisos`: una ruta con `security: { action }` se decide por roles (global O en la app del ámbito que da la capacidad `contexto`, p. ej. `contextoDesdePeticion({ app: { query: "app" } })`). Ver `capacidades.md`.
+`cfg.politicas` (acción → `{ globales?, app? }`) hace que id-roles ofrezca `permisos`: una ruta con `security: { action }` se decide por roles (global O en la app del ámbito que da la capacidad `contexto`, p. ej. `contextFromRequest({ app: { query: "app" } })`). Ver `capacidades.md`.
 
 ## Estructura y MCP
 

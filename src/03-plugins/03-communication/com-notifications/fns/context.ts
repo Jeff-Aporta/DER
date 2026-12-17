@@ -9,14 +9,14 @@
 import type { QuerySpecShape, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ctrl, fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { ZCfgNotificaciones } from "../schemas.ts";
-import type { ControladorNotificaciones, ContextoNotificaciones, ServiciosNotificaciones } from "../schemas.ts";
+import { ZNotificationsConfig } from "../schemas.ts";
+import type { NotificationsController, NotificationsContext, NotificationServices } from "../schemas.ts";
 
 /**
  * El controller de una tabla del plugin como lo necesita la lógica: filas planas (el `fila` común) y las mismas
  * consultas que el API. Es el cableado entre el server y la lógica.
  */
-function tablaDe(plugin: ServerPlugin, nombre: string): ControladorNotificaciones {
+function tablaDe(plugin: ServerPlugin, nombre: string): NotificationsController {
   const c = ctrl(plugin, nombre);
   return {
     async get(clave: Record<string, unknown>): Promise<Record<string, unknown> | null> {
@@ -43,10 +43,10 @@ function tablaDe(plugin: ServerPlugin, nombre: string): ControladorNotificacione
 }
 
 /** El contexto de la lógica: los controllers del plugin, su configuración y sus servicios (se guarda en el `state`). */
-export function contextoDe(plugin: ServerPlugin): ContextoNotificaciones {
-  const guardado = plugin.state["notificaciones"] as ContextoNotificaciones | undefined;
+export function contextoDe(plugin: ServerPlugin): NotificationsContext {
+  const guardado = plugin.state["notificaciones"] as NotificationsContext | undefined;
   if (guardado) return guardado;
-  const ctx: ContextoNotificaciones = {
+  const ctx: NotificationsContext = {
     controllers: {
       notificaciones: tablaDe(plugin, "notificaciones"),
       lecturas: tablaDe(plugin, "lecturas"),
@@ -55,8 +55,8 @@ export function contextoDe(plugin: ServerPlugin): ContextoNotificaciones {
       preferencias: tablaDe(plugin, "preferencias"),
       silencios: tablaDe(plugin, "silencios"),
     },
-    cfg: ZCfgNotificaciones.parse(plugin.cfg ?? {}),
-    servicios: (plugin.services ?? {}) as ServiciosNotificaciones,
+    cfg: ZNotificationsConfig.parse(plugin.cfg ?? {}),
+    servicios: (plugin.services ?? {}) as NotificationServices,
   };
   plugin.state["notificaciones"] = ctx;
   return ctx;

@@ -11,7 +11,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 import type { ExtraRouteInput, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { controladorDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { controllerOf } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { adaptadoresDe } from "./providers.ts";
 import type { ContextoPagos, PagosConfig, PagosServicios } from "../schemas.ts";
@@ -21,8 +21,8 @@ export function contextoPagos(p: ServerPlugin): ContextoPagos {
   const cfg = (p.cfg ?? {}) as PagosConfig;
   const servicios = (p.services ?? {}) as PagosServicios;
   return {
-    intentos: controladorDe(ctrl(p, "intentos")),
-    eventos: controladorDe(ctrl(p, "eventos")),
+    intentos: controllerOf(ctrl(p, "intentos")),
+    eventos: controllerOf(ctrl(p, "eventos")),
     cfg,
     adaptadores: adaptadoresDe(cfg),
     avisar: servicios.alCambiarEstado ?? null,

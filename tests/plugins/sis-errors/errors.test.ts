@@ -3,22 +3,22 @@
  * adjuntos según el proveedor de LLM del consumidor, toma atómica entre agentes, bitácora y borrado en plural.
  */
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
-import { createClient, erroresPlugin, identity } from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
+import { createClient, errorsPlugin, identity } from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { AlmacenArchivos } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/index.ts";
 import type { Veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-penalizaciones/index.ts";
-import { archivosServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/index.ts";
+import { filesServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/index.ts";
 import { COLUMNAS_AUDITORIA, dataUrl, entradaConImagenes, propietarioDe, proveedorLlm, servicios } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { erroresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
+import { errorsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
-import { minutosDe, penalizacionesServer, vectorActivo, veredicto, ZPenalizacionesConfig } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-penalizaciones/index.ts";
+import { minutosDe, penaltiesServer, vectorActivo, veredicto, ZPenaltiesConfig } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-penalizaciones/index.ts";
 import { identityCfg, SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
 import { fuentesModelo, hojaModelo } from "@Jeff-Aporta/DER/labs/examples/diagramas-plugins.ts";
 
 const CODIGO = "codigo-de-prueba";
-const CFG_MULTAS = ZPenalizacionesConfig.parse({});
+const CFG_MULTAS = ZPenaltiesConfig.parse({});
 
 /** Almacén en memoria (en una API real lo implementa el consumidor). */
 function almacenMemoria() {
@@ -48,14 +48,14 @@ async function montar(opciones: { confiable?: boolean } = {}) {
   const { almacen, objetos } = almacenMemoria();
   const avisos: string[] = [];
   const auth = createServer(identityServer, { db, cfg: identityCfg() });
-  const multas = createServer(penalizacionesServer, { db, cfg: {} });
-  const archivos = createServer(archivosServer, { db, cfg: { secret: SECRET }, services: { almacen } });
+  const multas = createServer(penaltiesServer, { db, cfg: {} });
+  const archivos = createServer(filesServer, { db, cfg: { secret: SECRET }, services: { almacen } });
   const llm = proveedorLlm({ acciones: { transcribir: () => Promise.resolve("dice que no guarda") }, reglas: [{ mime: "audio/*", accion: "transcribir", conservar: false }, { mime: "image/*", conservar: true }] });
   const enlaces = {
     alReportar: (e: { ierror: string }) => void avisos.push(e.ierror),
     ...(opciones.confiable === false ? { reportanteConfiable: () => false } : {}),
   };
-  const errores = createServer(erroresServer, { db, cfg: { secret: SECRET, codigo: CODIGO }, services: { archivos, penalizaciones: multas, llm, enlaces, ipDe: (r: Request) => r.headers.get("x-ip-prueba") } });
+  const errores = createServer(errorsServer, { db, cfg: { secret: SECRET, codigo: CODIGO }, services: { archivos, penalizaciones: multas, llm, enlaces, ipDe: (r: Request) => r.headers.get("x-ip-prueba") } });
   const router = createRouter([], { basePath: "/api", plugins: [auth, multas, archivos, errores] });
   await router.seed();
   const cerrar = async () => {
@@ -63,7 +63,7 @@ async function montar(opciones: { confiable?: boolean } = {}) {
     servicios.limpiar();
     await db.destroy();
   };
-  const cliente = (ip: string | null, base?: () => HeadersInit | Promise<HeadersInit>) => createClient(erroresPlugin, { baseUrl: "http://t/api", headers: async () => {
+  const cliente = (ip: string | null, base?: () => HeadersInit | Promise<HeadersInit>) => createClient(errorsPlugin, { baseUrl: "http://t/api", headers: async () => {
     const h = new Headers(base ? await base() : {});
     if (ip) h.set("x-ip-prueba", ip);
     return h;
@@ -140,15 +140,15 @@ Deno.test("errores: el audio se transcribe y no se guarda; la imagen se guarda; 
     const c = cliente("4.4.4.4");
     const { ierror, token, estado } = await c["reportarError"]({ descripcion: "", ruta: "/crm", html: "<p>hola</p>", contexto: { ancho: 390 }, apporigin: "demo", codigo: CODIGO, adjuntos: 2 });
     assertEquals(estado, "abierto");
-    const audio = await c["adjuntarError"](ierror, token, new Blob([new Uint8Array([1, 2])], { type: "audio/webm" }), "nota.webm");
+    const audio = await c["attachError"](ierror, token, new Blob([new Uint8Array([1, 2])], { type: "audio/webm" }), "nota.webm");
     assertEquals([audio.texto, audio.archivo], ["dice que no guarda", null]);
     assertEquals(objetos.size, 0);
-    const imagen = await c["adjuntarError"](ierror, token, new Blob([new Uint8Array([3, 4, 5])], { type: "image/png" }), "captura.png");
+    const imagen = await c["attachError"](ierror, token, new Blob([new Uint8Array([3, 4, 5])], { type: "image/png" }), "captura.png");
     assertEquals(imagen.archivo?.mime, "image/png");
     assertEquals(objetos.size, 1);
     const baja = await router.fetch(new Request(imagen.archivo!.url));
     assertEquals(new Uint8Array(await baja.arrayBuffer()), new Uint8Array([3, 4, 5]));
-    await assertRejects(() => c["adjuntarError"](ierror, "1.falso", new Blob(["x"], { type: "image/png" })), Error, "Token");
+    await assertRejects(() => c["attachError"](ierror, "1.falso", new Blob(["x"], { type: "image/png" })), Error, "Token");
     assertEquals((await c["errorListo"](ierror, token)).estado, "abierto");
     assertEquals(avisos, [ierror]);
 
@@ -246,8 +246,8 @@ Deno.test("docs: cada fuente tiene su SVG y cada imagen enlazada existe", async 
 Deno.test("errores: acepta el secreto y el código por env: y exige 8 caracteres ya resueltos", async () => {
   const db = sqliteDatabase();
   try {
-    createServer(erroresServer, { db, cfg: { secret: "env:S", codigo: "env:C" }, env: { S: SECRET, C: CODIGO } });
-    assertThrows(() => createServer(erroresServer, { db, cfg: { secret: "env:S", codigo: "env:C" }, env: { S: SECRET, C: "corto" } }), Error, "mínimo 8");
+    createServer(errorsServer, { db, cfg: { secret: "env:S", codigo: "env:C" }, env: { S: SECRET, C: CODIGO } });
+    assertThrows(() => createServer(errorsServer, { db, cfg: { secret: "env:S", codigo: "env:C" }, env: { S: SECRET, C: "corto" } }), Error, "mínimo 8");
   } finally {
     await db.destroy();
   }

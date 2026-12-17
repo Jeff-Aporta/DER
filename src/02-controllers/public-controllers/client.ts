@@ -1,9 +1,9 @@
 /**
  * Lado cliente de PUBLIC-CONTROLLERS: lo que usa un módulo servido para armar su plugin sin que el front tenga una copia.
  *
- * - `fusionarDefinicion(base, montado)`: la definición serializable que envió el servidor, completada con lo que el
+ * - `mergeDefinition(base, montado)`: la definición serializable que envió el servidor, completada con lo que el
  *   núcleo ya trae del plugin de cliente de DER (sus hooks, su `cfg`, sus `zod` y sus acciones), si el núcleo lo trae.
- * - `instalarAcciones(def, lista)`: monta en la definición las acciones (y sus variantes) que el servidor emitió como
+ * - `installActions(def, lista)`: monta en la definición las acciones (y sus variantes) que el servidor emitió como
  *   código (ganan sobre las del núcleo: son las del estado montado).
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
@@ -12,7 +12,7 @@
  */
 import { z } from "zod";
 import type { EndpointDef, IrregularPath, PluginDef, PluginEntity } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { AccionInstalada, DefEndpoint, DefEntidad, DefModulo, DefPath } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
+import type { InstalledAction, DefEndpoint, DefEntidad, DefModulo, DefPath } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
 
 /** Un path del módulo con lo que el núcleo aporta (su `zod` y sus operaciones), si el núcleo trae ese path. */
 function pathDe(p: DefPath, base: IrregularPath | undefined): IrregularPath {
@@ -80,7 +80,7 @@ function entidadDe(e: DefEntidad, base: PluginEntity | undefined): PluginEntity 
  * La definición de un módulo: la serializable que envió el servidor (`montado`) con lo que el núcleo ya trae del plugin
  * de cliente (`base`), si lo trae. El estado montado manda: las entidades y los paths que el servidor no monta no salen.
  */
-export function fusionarDefinicion(base: PluginDef | null | undefined, montado: DefModulo): PluginDef {
+export function mergeDefinition(base: PluginDef | null | undefined, montado: DefModulo): PluginDef {
   const def: PluginDef = { name: montado.name };
   if (montado.entities) {
     def.entities = Object.fromEntries(
@@ -95,7 +95,7 @@ export function fusionarDefinicion(base: PluginDef | null | undefined, montado: 
 }
 
 /** Monta en la definición las acciones (y sus variantes) que el servidor emitió como código; lanza si alguna no encuentra su path. */
-export function instalarAcciones(def: PluginDef, lista: AccionInstalada[]): PluginDef {
+export function installActions(def: PluginDef, lista: InstalledAction[]): PluginDef {
   for (const { ruta, accion, variant } of lista) {
     let destino: Record<string, unknown> | undefined = def;
     for (const clave of ruta) destino = destino?.[clave] as Record<string, unknown> | undefined;
@@ -112,3 +112,10 @@ export function instalarAcciones(def: PluginDef, lista: AccionInstalada[]): Plug
   }
   return def;
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `mergeDefinition` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const fusionarDefinicion = mergeDefinition;
+/** @deprecated Renombrado a `installActions` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const instalarAcciones = installActions;

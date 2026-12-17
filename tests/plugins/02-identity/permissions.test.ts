@@ -18,7 +18,7 @@ import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/in
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
-import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
+import { permissionsServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 import type { MisPermisos } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 import { call, identityCfg, login } from "@Jeff-Aporta/DER/tests/_util.ts";
 import { ACCIONES_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/tests/_seed.ts";
@@ -28,7 +28,7 @@ async function setup() {
   registry.secure(null);
   const db = sqliteDatabase();
   const auth = createServer(identityServer, { db, cfg: identityCfg() });
-  const permisos = createServer(permisosServer, { db, cfg: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA } }) as ServerPlugin & Record<string, any>;
+  const permisos = createServer(permissionsServer, { db, cfg: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA } }) as ServerPlugin & Record<string, any>;
   const router = createRouter([], { basePath: "/api", plugins: [auth, permisos] });
   await router.seed();
   // la duena de la empresa (actor de las pruebas de administracion)
@@ -94,7 +94,7 @@ Deno.test("P-RBAC-02 (a) cambiar una celda de la matriz cambia el comportamiento
 Deno.test("P-RBAC-03 (b) un rol nuevo creado en la base funciona", async () => {
   const { permisos, cerrar } = await setup();
   try {
-    const rol = await permisos["crearRol"]("jefa", "acme", { clave: "supervisor", nombre: "Supervisor", etiqueta: "SUPER", nivel: 60, permisos: ["inbox.ver", "chat.enviar"] });
+    const rol = await permisos["createRole"]("jefa", "acme", { clave: "supervisor", nombre: "Supervisor", etiqueta: "SUPER", nivel: 60, permisos: ["inbox.ver", "chat.enviar"] });
     assertEquals(rol.clave, "supervisor");
     assertEquals(rol.iempresa, "acme");
     await permisos["asignarRoles"]("jefa", "acme", "sofia", { roles: ["supervisor"] });
@@ -147,7 +147,7 @@ Deno.test("P-RBAC-05 (d) aislamiento por empresa", async () => {
   try {
     // cada empresa tiene a su duena: el rol de una no sirve en la otra
     await permisos["ponerRoles"]("jefaOtra", "otra", ["root"]);
-    await permisos["crearRol"]("jefaOtra", "otra", { clave: "jefe", nombre: "Jefe", permisos: ["usuarios.rol", "inbox.ver"] });
+    await permisos["createRole"]("jefaOtra", "otra", { clave: "jefe", nombre: "Jefe", permisos: ["usuarios.rol", "inbox.ver"] });
     await permisos["asignarRoles"]("jefaOtra", "otra", "otto", { roles: ["jefe"] });
     assertEquals(await permisos["puede"]("otto", "otra", "usuarios.rol"), true);
     assertEquals(await permisos["puede"]("otto", "acme", "usuarios.rol"), false, "el rol de otra empresa no aplica en acme");
@@ -280,7 +280,7 @@ Deno.test("P-RBAC-10 convive con las tablas del plugin viejo permissions (base r
     await sql`create table permisos_acciones (irol text, iaccion text, valor text, primary key (irol, iaccion))`.execute(db.kysely);
     await sql`create table permisos_roles (irol text primary key, igrupo text not null, nombre text, bactivo integer)`.execute(db.kysely);
     const auth = createServer(identityServer, { db, cfg: identityCfg() });
-    const permisos = createServer(permisosServer, { db, cfg: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA } }) as ServerPlugin & Record<string, any>;
+    const permisos = createServer(permissionsServer, { db, cfg: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA } }) as ServerPlugin & Record<string, any>;
     const router = createRouter([], { basePath: "/api", plugins: [auth, permisos] });
     await router.seed(); // antes: "la pk clave no existe en la tabla" y el API no arrancaba
     assertEquals((await permisos["catalogo"]()).length > 0, true);

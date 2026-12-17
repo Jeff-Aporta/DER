@@ -9,7 +9,7 @@
  * causa, el stack, la ruta, el método y la sesión; la `huella` deduplica y `repeticiones` cuenta.
  *
  * ```ts
- * const errores = createServer(erroresServer, { db, cfg: { secret: "env:JWT_SECRET", codigo: "env:ERRORES_CODIGO", app: "crm" }, services: { archivos, penalizaciones: multas, enlaces } });
+ * const errores = createServer(errorsServer, { db, cfg: { secret: "env:JWT_SECRET", codigo: "env:ERRORES_CODIGO", app: "crm" }, services: { archivos, penalizaciones: multas, enlaces } });
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
@@ -18,9 +18,9 @@
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { FalloMiddleware } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { erroresPlugin } from "./client.ts";
+import { errorsPlugin } from "./client.ts";
 import { hookBorraError, hookBorraErrores, instalaErrores, operaFallo } from "./fns/server.ts";
-import { rutaAbrirError, rutaAsignarError, rutaAvanceError, rutaAdjuntarError, rutaColaErrores, rutaDetalleError, rutaErrorListo, rutaLlaveReportes, rutaReportarError, rutaResolverError, rutaSeguimientoError, rutaSolicitarSolucion, rutaSoltarError, rutaTomarError, rutaVigilanteErrores } from "./fns/routes.ts";
+import { rutaAbrirError, rutaAsignarError, rutaAvanceError, rutaAdjuntarError, rutaColaErrores, rutaDetalleError, rutaErrorListo, rutaLlaveReportes, rutaReportarError, rutaResolverError, rutaSeguimientoError, routeRequestSolution, rutaSoltarError, rutaTomarError, rutaVigilanteErrores } from "./fns/routes.ts";
 import { RENOMBRES_ERRORES } from "./schemas.ts";
 import { COL_ESTADO, COL_FHCRE, MCP_ERRORES, ZErroresConfig } from "./schemas.ts";
 
@@ -28,8 +28,8 @@ export * from "./client.ts";
 export * from "./fns/on-error.ts";
 export * from "./fns/purge.ts";
 
-/** JSON del server de errores: `erroresPlugin` + handlers + MCP. */
-export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
+/** JSON del server de errores: `errorsPlugin` + handlers + MCP. */
+export const errorsServer: ServerPluginDef = Obj.insert(errorsPlugin, {
   renombres: RENOMBRES_ERRORES,
   mcp: MCP_ERRORES,
   cfg: ZErroresConfig,
@@ -45,20 +45,20 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
       indexes: [{ columns: [COL_ESTADO, COL_FHCRE], name: "ix_sis_errores_estado" }],
       paths: {
         reportarError: { handler: rutaReportarError },
-        adjuntarError: { handler: rutaAdjuntarError },
+        attachError: { handler: rutaAdjuntarError },
         errorListo: { handler: rutaErrorListo },
         seguimientoError: { handler: rutaSeguimientoError },
         colaErrores: { handler: rutaColaErrores },
         vigilanteErrores: { handler: rutaVigilanteErrores },
         detalleError: { handler: rutaDetalleError },
         llaveReportes: { handler: rutaLlaveReportes },
-        solicitarSolucion: { handler: rutaSolicitarSolucion },
+        solicitarSolucion: { handler: routeRequestSolution },
         asignarError: { handler: rutaAsignarError },
         tomarError: { handler: rutaTomarError },
         avanceError: { handler: rutaAvanceError },
         soltarError: { handler: rutaSoltarError },
         resolverError: { handler: rutaResolverError },
-        abrirError: { handler: rutaAbrirError },
+        openError: { handler: rutaAbrirError },
       },
     },
   },
@@ -68,3 +68,8 @@ export const erroresServer: ServerPluginDef = Obj.insert(erroresPlugin, {
     await operaFallo.call(this, fallo);
   },
 }) as ServerPluginDef;
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `errorsServer` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const erroresServer = errorsServer;

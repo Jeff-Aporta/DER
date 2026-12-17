@@ -13,7 +13,7 @@ import { createRouter, createServer, resolveEnv, ServerController, sql } from "@
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import type { LoginResult } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
-import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
+import { permissionsServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 import { signJwt } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 import { ADMIN, apiConPlugins, call, identityCfg, login, SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
@@ -167,7 +167,7 @@ Deno.test("hermeticidad: permisos con un sistema de identidad propio del consumi
   try {
     // el consumidor define su propia extracción de sesión: `x-user` → sesión
     registry.secure({ extract: (req) => (req.headers.get("x-user") ? { id: req.headers.get("x-user")! } : null) });
-    const permisos = createServer(permisosServer, { db, cfg: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA, admins: ["root"], rolAdmin: "root" } });
+    const permisos = createServer(permissionsServer, { db, cfg: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA, admins: ["root"], rolAdmin: "root" } });
     const router = createRouter(controllers(db), { basePath: "/api", plugins: [permisos] });
     await router.seed();
     const as = (u: string) => ({ headers: { "x-user": u } });

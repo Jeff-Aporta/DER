@@ -12,12 +12,12 @@ import { sql } from "kysely";
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import type { Raw, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { cacheDe, cfgDe, proyeccionesVigentes, sumarContador, trozos } from "./cache.ts";
+import { cacheDe, cfgDe, currentProjections, sumarContador, trozos } from "./cache.ts";
 import { kyselyDe } from "./connection.ts";
 import { limpiarCruces, resolverCruce } from "./crossing.ts";
-import { erroresContraEntidades, ordenLru, predicadoGeneral, predicadoObsoletas, predicadoRegla } from "./rules.ts";
-import type { EmbeddingsConfig, ExplicacionReglas, InformePurga, MuestraPurga, PasoPlan, PasoPurga, PresionCfg, PurgarInput, PurgaCfg, ReglaPurga, TamanoCache } from "../schemas.ts";
-import { erroresDeReglas, TTL_CACHE_SIN_HIT_DIAS, TTL_EMBEDDINGS_DIAS, TTL_USUARIO_DIAS, ZPurgarInput } from "../schemas.ts";
+import { errorsAgainstEntities, ordenLru, predicadoGeneral, predicadoObsoletas, predicadoRegla } from "./rules.ts";
+import type { EmbeddingsConfig, RulesExplanation, InformePurga, MuestraPurga, PasoPlan, PasoPurga, PressureConfig, PurgarInput, PurgaCfg, ReglaPurga, TamanoCache } from "../schemas.ts";
+import { ruleErrors, TTL_CACHE_SIN_HIT_DIAS, TTL_EMBEDDINGS_DIAS, TTL_USUARIO_DIAS, ZPurgarInput } from "../schemas.ts";
 import { purgarPerfiles } from "./users.ts";
 
 const MUESTRA = 5;
@@ -46,7 +46,7 @@ function ordenadas(reglas: ReglaPurga[]): ReglaPurga[] {
 }
 
 /** Reglas de presión en su orden efectivo. */
-function ordenPresion(reglas: ReglaPurga[], presion: PresionCfg | undefined): ReglaPurga[] {
+function ordenPresion(reglas: ReglaPurga[], presion: PressureConfig | undefined): ReglaPurga[] {
   const propias = ordenadas(reglas).filter((r) => r.soloPresion);
   if (!presion?.orden) return propias;
   return presion.orden.flatMap((n) => propias.filter((r) => r.nombre === n));
@@ -54,17 +54,17 @@ function ordenPresion(reglas: ReglaPurga[], presion: PresionCfg | undefined): Re
 
 /** Todos los errores de un conjunto de reglas contra las entidades de la base principal. */
 function erroresDe(p: ServerPlugin, reglas: ReglaPurga[]): string[] {
-  return [...erroresDeReglas(reglas), ...reglas.flatMap((r) => erroresContraEntidades(r, p.db))];
+  return [...ruleErrors(reglas), ...reglas.flatMap((r) => errorsAgainstEntities(r, p.db))];
 }
 
 /** Explica la configuración sin tocar datos: orden real de los pasos (con las caducidades puestas), errores y proyecciones vigentes. */
-export async function explicarReglas(p: ServerPlugin): Promise<ExplicacionReglas> {
+export async function explicarReglas(p: ServerPlugin): Promise<RulesExplanation> {
   const c = purgaEfectiva(cfgDe(p));
   const reglas = c.reglas ?? [];
   const normales = ordenadas(reglas).filter((r) => !r.soloPresion).map((r) => r.nombre);
   const orden = [...(c.obsoletas === false ? [] : ["obsoletas"]), ...normales, ...(c.general ? ["general"] : []), "usuarios"];
   const presion = [...ordenPresion(reglas, c.presion).map((r) => r.nombre), ...((c.presion?.ultimoRecurso ?? "lru") === "lru" && c.presion ? ["lru"] : [])];
-  return { orden, presion, errores: erroresDe(p, reglas), reglas, proyecciones: await proyeccionesVigentes(p) };
+  return { orden, presion, errores: erroresDe(p, reglas), reglas, proyecciones: await currentProjections(p) };
 }
 
 /** Falla si alguna regla no coincide con las entidades. */
@@ -123,7 +123,7 @@ export async function purgar(p: ServerPlugin, entrada: unknown = {}): Promise<In
       pred: predicadoRegla(r, cache, ahora, r.donde || r.huerfanos ? await resolverCruce(p, r, cache, ahora, tablas) : undefined),
     });
     const normales: PasoPlan<Raw>[] = [];
-    if (c.obsoletas !== false && incluido("obsoletas")) normales.push({ paso: "obsoletas", fase: "regla", pred: predicadoObsoletas(await proyeccionesVigentes(p), cache) });
+    if (c.obsoletas !== false && incluido("obsoletas")) normales.push({ paso: "obsoletas", fase: "regla", pred: predicadoObsoletas(await currentProjections(p), cache) });
     for (const r of ordenadas(reglas).filter((r) => !r.soloPresion)) if (incluido(r.nombre)) normales.push(await pasoDe(r, "regla"));
     if (c.general && incluido("general")) normales.push({ paso: "general", fase: "regla", pred: predicadoGeneral(c.general.sinHitsDias, reglas, cache, ahora) });
     const presion = c.presion;

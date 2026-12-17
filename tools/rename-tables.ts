@@ -22,7 +22,7 @@
  */
 import { readFileSync } from "node:fs";
 import { aplicarRenombres } from "@Jeff-Aporta/DER/src/02-controllers/server/migrations.ts";
-import type { RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { TableRename } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Argumentos } from "./schemas.ts";
 import { RENOMBRES_IDENTITY } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
 import { RENOMBRES_PERMISOS } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
@@ -54,7 +54,7 @@ function argumentos(argv: string[]): Argumentos {
 }
 
 /** El mapa por defecto: el que declara cada plugin (el mismo que aplica el seed). */
-function mapaPorDefecto(): RenombreTabla[] {
+function mapaPorDefecto(): TableRename[] {
   return [
     ...RENOMBRES_IDENTITY,
     ...RENOMBRES_PERMISOS,
@@ -75,7 +75,7 @@ function mapaPorDefecto(): RenombreTabla[] {
 }
 
 /** El mapa que se pide por línea de comandos (o el de por defecto). */
-function mapaDe(ruta: string | undefined): RenombreTabla[] {
+function mapaDe(ruta: string | undefined): TableRename[] {
   if (!ruta) return mapaPorDefecto();
   const crudo = JSON.parse(readFileSync(ruta, "utf-8")) as Record<string, string>;
   return Object.entries(crudo).map(([de, a]) => ({ de, a }));

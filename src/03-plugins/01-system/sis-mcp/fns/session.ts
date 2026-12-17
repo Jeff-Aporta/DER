@@ -53,7 +53,7 @@ function sesionDeClave(clave: McpClave): SessionInfo {
  * La sesion de la peticion: la clave de maquina si la hay; si no, la sesion que extrajo el router; si hay cabecera
  * de autorizacion pero no sesion, el token no vale (el router dejo pasar el error por ser una ruta publica).
  */
-export async function sesionDe(req: Request, ctx: ServerCtx, cfg: McpConfig): Promise<SessionInfo | null> {
+export async function sessionOf(req: Request, ctx: ServerCtx, cfg: McpConfig): Promise<SessionInfo | null> {
   const clave = claveDe(req, cfg);
   if (clave) return sesionDeClave(clave);
   const sesion = ctx.session ?? (ctx.state?.["session"] as SessionInfo | null | undefined) ?? null;
@@ -64,3 +64,8 @@ export async function sesionDe(req: Request, ctx: ServerCtx, cfg: McpConfig): Pr
   }
   return null;
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `sessionOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const sesionDe = sessionOf;

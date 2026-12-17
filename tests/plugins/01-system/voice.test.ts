@@ -4,7 +4,7 @@
 import { assertEquals } from "@std/assert";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
-import { vozServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-voice/index.ts";
+import { voiceServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-voice/index.ts";
 import type { MotorVoz } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-voice/index.ts";
 
 /** Motor de mentira: devuelve los bytes del texto y anota lo que le pidieron. */
@@ -27,7 +27,7 @@ function motorFalso(): { motor: MotorVoz; llamadas: { texto: string; voz: string
 /** El plugin de voz armado, con su motor y su almacen opcionales. */
 async function vozCon(motor?: MotorVoz, guardar?: (d: { bytes: Uint8Array; mime: string; nombre: string; origin?: string; idorigin?: string}) => Promise<{ clave: string; url?: string}>) {
   const db = sqliteDatabase(":memory:");
-  const plugin = createServer(vozServer, {
+  const plugin = createServer(voiceServer, {
     db,
     cfg: { vidaDias: 30, porDefecto: { motor: "falso", voz: "aiden", perfil: "rapido", idioma: "es", tono: null, activa: true } },
     services: { ...(motor ? { motor } : {}), ...(guardar ? { guardar } : {}) },

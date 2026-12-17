@@ -41,7 +41,7 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 El plugin vive en `src/03-plugins/05-operations-and-payments/pag-payments/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { pagosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
+import { paymentsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
 ```
 
 ## Entidades
@@ -105,14 +105,14 @@ Este plugin no publica CRUD de entidades: sus tablas se tocan sólo por las ruta
 
 | Método | Ruta | Acción | Seguridad | Qué hace |
 | --- | --- | --- | --- | --- |
-| POST | `/pagos/intento` | `crearIntento` | sesión | `POST pagos/intento`: crea el intento de pago de la app (la app sale de la cabecera `x-app` o de la sesión) y devuelve su `referencia`. |
-| GET | `/pagos/intento/{referencia}` | `consultaIntento` | pública | `GET pagos/intento/{referencia}`: el pago del cliente con su token, con su estado, instrucciones e historial. |
+| POST | `/pagos/intento` | `createIntent` | sesión | `POST pagos/intento`: crea el intento de pago de la app (la app sale de la cabecera `x-app` o de la sesión) y devuelve su `referencia`. |
+| GET | `/pagos/intento/{referencia}` | `queryIntent` | pública | `GET pagos/intento/{referencia}`: el pago del cliente con su token, con su estado, instrucciones e historial. |
 | GET | `/pagos/intento/{referencia}/historial` | `historialIntento` | pública | `GET pagos/intento/{referencia}/historial`: la bitácora de estados del pago. |
 | GET | `/pagos/intento/{referencia}/comprobante` | `comprobanteIntento` | pública | `GET pagos/intento/{referencia}/comprobante`: el comprobante de pago (número, fecha, empresa, cliente, conceptos, subtotal, comisión, total, estado y texto para WhatsApp). |
 | POST | `/pagos/s/comprobante` | `subirComprobante` | pública | `POST pagos/s/comprobante`: el cliente sube el comprobante de su transferencia y el pago pasa a `en_verificacion`. |
 | POST | `/pagos/s/verificar` | `verificarPago` | pública | `POST pagos/s/verificar`: un admin con el permiso `pagos.verificar` aprueba o rechaza el comprobante recibido. |
 | POST | `/pagos/s/webhook/{proveedor}` | `webhookPago` | pública | `POST pagos/s/webhook/{proveedor}`: el aviso del proveedor, aceptado solo con la firma válida de su llave; mueve el estado del pago. |
-| GET | `/pagos/s` | `listarPagos` | pública | `GET pagos`: la página de pagos de la app, filtrable por estado, método, proveedor y tiquete; exige el permiso `pagos.ver`. |
+| GET | `/pagos/s` | `listPayments` | pública | `GET pagos`: la página de pagos de la app, filtrable por estado, método, proveedor y tiquete; exige el permiso `pagos.ver`. |
 | POST | `/pagos/s/simular/{ipago}` | `simularPago` | sesión | `POST pagos/s/simular/{ipago}`: endpoint de pruebas que fuerza el resultado del proveedor simulado. |
 
 ### Rutas SSE
@@ -133,7 +133,7 @@ Este plugin no expone SSE.
 | `proveedorTarjeta` | uno de `simulado` · `wompi` · `stripe` · `mercadopago` · `manual` | `"wompi"` |
 
 ```ts
-const pg = crearPagos({
+const pg = createPayments({
   db,
   cfg: {
     moneda: "COP",
@@ -487,7 +487,7 @@ Cada enlace va del consumidor a quien provee: la app consume las rutas, las ruta
 
 Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente, API, flujo, controllers y base) y, en la pestaña de al lado, la misma ruta como secuencia. De cada entidad se ilustran `list` y `post`; leer, actualizar, borrar y consultar tienen la misma forma.
 
-### crearIntento · `POST /pagos/intento`
+### createIntent · `POST /pagos/intento`
 
 ---
 
@@ -700,7 +700,7 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ---
 
-### consultaIntento · `GET /pagos/intento/{referencia}`
+### queryIntent · `GET /pagos/intento/{referencia}`
 
 ---
 
@@ -1818,7 +1818,7 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ---
 
-### listarPagos · `GET /pagos/s`
+### listPayments · `GET /pagos/s`
 
 ---
 
@@ -2218,9 +2218,9 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { pagosServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
+import { paymentsServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
 
-const pagos = createServer(pagosServer, { db, cfg: {} });
+const pagos = createServer(paymentsServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [pagos] });
 await router.seed();
 ```
@@ -2229,9 +2229,9 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { pagosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
+import { paymentsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
 
-const pagos = createClient(pagosPlugin, { baseUrl: "/api", headers: auth.headers });
+const pagos = createClient(paymentsPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
 
 ## Detalle y reglas
@@ -2286,7 +2286,7 @@ aprobado | rechazado | anulado | error | expirado`; `en_verificacion → aprobad
 expirado`; `aprobado → anulado`; `rechazado → pendiente | anulado`; `anulado` es terminal; `error → pendiente | aprobado |
 rechazado | anulado`; `expirado → pendiente | aprobado | anulado`.
 
-**El mapa canonico** de la palabra del proveedor al estado interno vive en el plugin: `estadoDe(texto)`, `MAPA_ESTADO_PAGO`
+**El mapa canonico** de la palabra del proveedor al estado interno vive en el plugin: `stateOf(texto)`, `MAPA_ESTADO_PAGO`
 y `MAPA_ESTADO_WOMPI` (`src/03-plugins/05-operations-and-payments/pag-payments/schemas.ts`), con `ESTADO_PASADELA` al reves (el estado interno → la palabra
 del proveedor). No hay un segundo mapa en el sistema: `cancelled`/`canceled` es `anulado` y `declined`/`failed` es
 `rechazado`.
@@ -2305,7 +2305,7 @@ El contrato es `ProveedorPago`:
 type ProveedorPago = {
   nombre: "simulado" | "wompi" | "stripe" | "mercadopago" | "manual";
   habilitado: boolean;
-  crearIntento(intento: IntentoPago): Promise<{ referencia: string; url_pago?: string; txn_id?: string; medio?: string }>;
+  createIntent(intento: IntentoPago): Promise<{ referencia: string; url_pago?: string; txn_id?: string; medio?: string }>;
   verificar(referencia: string, txn_id?: string | null): Promise<EstadoPago>;
   detalle?(referencia: string, txn_id?: string | null): Promise<{ estado: EstadoPago; txn_id?: string; medio?: string; fh_pago?: string; motivo?: string }>;
   webhook(request: Request): Promise<{ referencia: string; estado: EstadoPago; txn_id?: string; medio?: string; fh_pago?: string; motivo?: string } | null>;
@@ -2370,10 +2370,10 @@ await router.seed();
 Cliente:
 
 ```ts
-const pg = createClient(pagosPlugin, { baseUrl: "/api", headers: auth.headers });
-const intento = await pg.crearIntento({ metodo: "transferencia", monto: 25000, banco: "nequi" });
+const pg = createClient(paymentsPlugin, { baseUrl: "/api", headers: auth.headers });
+const intento = await pg.createIntent({ metodo: "transferencia", monto: 25000, banco: "nequi" });
 await pg.subirComprobante({ referencia: intento.referencia, comprobante: "arch_1" });
-const mio = await pg.consultaIntento(intento.referencia);
+const mio = await pg.queryIntent(intento.referencia);
 ```
 
 ### Fijar la versión
@@ -2390,7 +2390,7 @@ estado.
 
 `tests/plugins/pag-payments/payments-wompi.test.ts`: el webhook de Wompi con la **forma real** del evento (`signature.properties` como
 objeto y la transaccion en `data.data.transaction`) y con la forma antigua (arreglo de rutas), el checksum malo (401 y el
-pago no se mueve), `crearIntento` con Wompi (el monto en centavos, el host del entorno y la consulta por el id de
+pago no se mueve), `createIntent` con Wompi (el monto en centavos, el host del entorno y la consulta por el id de
 transaccion), los filtros `desde`/`hasta`, la ruta del historial con su aislamiento, `pagos/s/verificar` sin `ipago` ni
 `referencia` (400), `moverEstado` con una transicion invalida (no lanza: la registra) y el comprobante de pago. El
 `fetch` de Wompi es simulado en todas: nunca sale a la red.

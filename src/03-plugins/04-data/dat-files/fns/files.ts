@@ -15,7 +15,7 @@ import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { EXTENSIONES_BLOQUEADAS, MEGA, MIMES_BLOQUEADOS } from "../schemas.ts";
 
 /** Nombre seguro para la clave (sin rutas ni caracteres raros, máximo 80). */
-export function nombreSeguro(nombre: string): string {
+export function safeName(nombre: string): string {
   const base = nombre.split(/[\\/]/).pop() ?? "archivo";
   const limpio = base.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/-+/g, "-").replace(/^[-.]+|[-.]+$/g, "");
   return (limpio || "archivo").slice(-80);
@@ -37,18 +37,18 @@ export function rutaDeCarpeta(rutaPadre: string | null, nombre: string): string 
 }
 
 /** La clave del objeto en el almacén: prefijo/año/mes/uuid-nombre. */
-export function claveDeArchivo(prefijo: string, fecha: Date, nombre: string): string {
-  return `${prefijo}/${fecha.getUTCFullYear()}/${String(fecha.getUTCMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}-${nombreSeguro(nombre)}`;
+export function fileKey(prefijo: string, fecha: Date, nombre: string): string {
+  return `${prefijo}/${fecha.getUTCFullYear()}/${String(fecha.getUTCMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}-${safeName(nombre)}`;
 }
 
 /** El instante de expiración de una URL firmada (epoch en segundos) y su fecha ISO. */
-export function expiracionDe(ttlSeg: number, ahoraMs: number): { exp: number; expira: string } {
+export function expirationOf(ttlSeg: number, ahoraMs: number): { exp: number; expira: string } {
   const exp = Math.floor(ahoraMs / 1000) + ttlSeg;
   return { exp, expira: new Date(exp * 1000).toISOString() };
 }
 
 /** La URL de descarga firmada de un archivo: `{base}/archivos/s/descarga?clave=&exp=&sig=`. */
-export function urlFirmada(base: string, clave: string, exp: number, sig: string): string {
+export function signedUrl(base: string, clave: string, exp: number, sig: string): string {
   const q = new URLSearchParams({ clave, exp: String(exp), sig });
   return `${base}/archivos/s/descarga?${q}`;
 }
@@ -77,3 +77,14 @@ export async function leerBinario(req: Request, nombreDado?: string): Promise<{ 
   const mime = req.headers.get("x-archivo-mime")?.trim() || ct.split(";")[0]!.trim() || "application/octet-stream";
   return { bytes: new Uint8Array(await req.arrayBuffer()), nombre: nombreDado ?? "archivo", mime };
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `safeName` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const nombreSeguro = safeName;
+/** @deprecated Renombrado a `fileKey` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const claveDeArchivo = fileKey;
+/** @deprecated Renombrado a `expirationOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const expiracionDe = expirationOf;
+/** @deprecated Renombrado a `signedUrl` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const urlFirmada = signedUrl;

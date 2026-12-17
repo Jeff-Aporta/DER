@@ -35,7 +35,7 @@ function campo(texto: string, min: number, max: number): Set<number> {
 }
 
 /** Valida un cron de 5 campos (lanza si no lo es). */
-export function validarCron(cron: string): void {
+export function validateCron(cron: string): void {
   const p = cron.trim().split(/\s+/);
   if (p.length !== 5) throw new Error(`Cron inválido «${cron}»: se esperan 5 campos`);
   [[0, 59], [0, 23], [1, 31], [1, 12], [0, 6]].forEach(([min, max], i) => campo(p[i]!, min!, max!));
@@ -43,7 +43,7 @@ export function validarCron(cron: string): void {
 
 /** ¿El cron (UTC) dispara en el minuto de `fecha`? */
 export function cronCoincide(cron: string, fecha: Date): boolean {
-  validarCron(cron);
+  validateCron(cron);
   const [mi, h, d, mes, dow] = cron.trim().split(/\s+/);
   return campo(mi!, 0, 59).has(fecha.getUTCMinutes()) && campo(h!, 0, 23).has(fecha.getUTCHours()) && campo(d!, 1, 31).has(fecha.getUTCDate()) && campo(mes!, 1, 12).has(fecha.getUTCMonth() + 1) && campo(dow!, 0, 6).has(fecha.getUTCDay());
 }
@@ -53,7 +53,7 @@ export function cronCoincide(cron: string, fecha: Date): boolean {
  * `azure` (un reloj por minuto; `detener()` lo apaga) o `manual` (pruebas: solo `ejecutar`). Siempre devuelve `ejecutar(nombre)`.
  */
 export function declararTareas(host: HostTareas, tareas: TareaProgramada[]): TareasDeclaradas {
-  for (const t of tareas) validarCron(t.cron);
+  for (const t of tareas) validateCron(t.cron);
   const porNombre = new Map(tareas.map((t) => [t.nombre, t]));
   const ejecutar = async (nombre: string): Promise<unknown> => {
     const t = porNombre.get(nombre);
@@ -65,7 +65,7 @@ export function declararTareas(host: HostTareas, tareas: TareaProgramada[]): Tar
   if (host === "deno") {
     const cron = (globalThis as unknown as { Deno?: { cron?: (nombre: string, cron: string, h: () => unknown) => void } }).Deno?.cron;
     if (!cron) throw new Error("Este runtime no tiene Deno.cron");
-    for (const t of tareas) cron(nombreCron(t.nombre), t.cron, () => t.handler());
+    for (const t of tareas) cron(cronName(t.nombre), t.cron, () => t.handler());
     return base;
   }
   if (host === "cloudflare") {
@@ -85,4 +85,4 @@ export function declararTareas(host: HostTareas, tareas: TareaProgramada[]): Tar
 }
 
 /** Nombre apto para `Deno.cron` (solo letras, números, espacios, guiones y guiones bajos): «errores:purgar-atendidos» → «errores-purgar-atendidos». */
-export function nombreCron(nombre: string): string { return nombre.replace(/[^A-Za-z0-9 _-]+/g, "-"); }
+export function cronName(nombre: string): string { return nombre.replace(/[^A-Za-z0-9 _-]+/g, "-"); }

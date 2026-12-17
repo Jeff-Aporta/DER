@@ -9,7 +9,7 @@
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ZFilaRolApp, ZFilaRolGlobal } from "../schemas.ts";
 import type { RolesUsuario } from "../schemas.ts";
-import { validarRol } from "./catalog.ts";
+import { validateRole } from "./catalog.ts";
 
 /** Los roles de un usuario, leídos de la base (globales y por app). */
 export async function rolesDe(this: ServerPlugin, iusuario: string): Promise<RolesUsuario> {
@@ -26,7 +26,7 @@ export async function rolesDe(this: ServerPlugin, iusuario: string): Promise<Rol
 
 /** Asigna un rol global (idempotente). */
 export async function asignarGlobal(this: ServerPlugin, iusuario: string, rol: string): Promise<void> {
-  const valido = validarRol(this, "globales", rol);
+  const valido = validateRole(this, "globales", rol);
   const ctrl = this.controllers["globales"]!;
   if (await ctrl.get({ iusuario, rol: valido })) return;
   await ctrl.post({ iusuario, rol: valido, fhcre: new Date() });
@@ -34,7 +34,7 @@ export async function asignarGlobal(this: ServerPlugin, iusuario: string, rol: s
 
 /** Asigna un rol en una app (idempotente). */
 export async function asignarEnApp(this: ServerPlugin, iusuario: string, iapp: string, rol: string): Promise<void> {
-  const valido = validarRol(this, "app", rol);
+  const valido = validateRole(this, "app", rol);
   const ctrl = this.controllers["apps"]!;
   if (await ctrl.get({ iusuario, iapp, rol: valido })) return;
   await ctrl.post({ iusuario, iapp, rol: valido, fhcre: new Date() });

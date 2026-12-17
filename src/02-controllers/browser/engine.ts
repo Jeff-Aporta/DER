@@ -4,7 +4,7 @@
  * nombre de base y migración cuando cambia el schema.
  *
  * ```ts
- * const motor = crearMotorNavegador({ base: "admin-eats", entidades: [PedidosEntity] });
+ * const motor = createBrowserEngine({ base: "admin-eats", entidades: [PedidosEntity] });
  * await motor.abrir();
  * const pedido = await motor.insertar("pedidos", { cliente: "Ana" });   // numero: "P-0001"
  * ```
@@ -13,15 +13,15 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md
  */
 import { sequenceOf } from "@Jeff-Aporta/DER/src/00-common/sequences.ts";
-import { columnasDeListado, schemaMeta } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
-import { crearAlmacen } from "@Jeff-Aporta/DER/src/02-controllers/browser/store.ts";
-import { cumpleWhere, normalizarOrden, ordenaFilas, paginaFilas, seleccionaCampos, validaWhere } from "@Jeff-Aporta/DER/src/02-controllers/browser/query.ts";
-import { siguienteSecuencia } from "@Jeff-Aporta/DER/src/02-controllers/browser/sequences.ts";
-import { TABLA_CADUCIDAD, TABLA_META, TABLA_SECUENCIAS } from "@Jeff-Aporta/DER/src/02-controllers/browser/schemas.ts";
-import type { Almacen, ConsultaNavegador, CtxAlmacen, EntidadNavegador, EntidadResuelta, Fila, OpcionesCaducidad, OpcionesMotor, ValorPk } from "@Jeff-Aporta/DER/src/02-controllers/browser/schemas.ts";
+import { columnsOfListing, schemaMeta } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
+import { createStore } from "@Jeff-Aporta/DER/src/02-controllers/browser/store.ts";
+import { matchesWhere, normalizeOrder, sortRows, paginateRows, selectFields, validateWhere } from "@Jeff-Aporta/DER/src/02-controllers/browser/query.ts";
+import { nextSequence } from "@Jeff-Aporta/DER/src/02-controllers/browser/sequences.ts";
+import { TABLE_EXPIRY, TABLE_META, TABLE_SEQUENCES } from "@Jeff-Aporta/DER/src/02-controllers/browser/schemas.ts";
+import type { Almacen, ConsultaNavegador, CtxAlmacen, EntidadNavegador, EntidadResuelta, Fila, ExpiryOptions, EngineOptions, ValorPk } from "@Jeff-Aporta/DER/src/02-controllers/browser/schemas.ts";
 
 /** La huella de un texto (FNV-1a de 32 bits): cambia si cambia el schema (no es criptográfica: sólo detecta cambios). */
-export function huellaDe(texto: string): string {
+export function fingerprintOf(texto: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < texto.length; i++) {
     h ^= texto.charCodeAt(i);
@@ -31,7 +31,7 @@ export function huellaDe(texto: string): string {
 }
 
 /** El motor de datos del navegador: CRUD por entidad, consultas, secuencias, caducidad y migración. */
-export class MotorNavegador {
+export class BrowserEngine {
   /** El nombre de la base: el namespace (cada app tiene el suyo; dos apps no se pisan). */
   readonly base: string;
   /** Las entidades del motor, por plural. */
@@ -41,17 +41,17 @@ export class MotorNavegador {
   /** La versión del esquema (si cambia, el motor migra las filas). */
   readonly version: number;
   /** La caducidad (por tabla y por fila). */
-  readonly caducidad: OpcionesCaducidad;
+  readonly caducidad: ExpiryOptions;
   /** El reloj del motor (los tests lo cambian). */
   readonly ahora: () => number;
 
-  constructor(opts: OpcionesMotor) {
+  constructor(opts: EngineOptions) {
     if (!opts.base) throw new Error("El motor necesita un nombre de base (el namespace de la app)");
     this.base = opts.base;
     this.version = opts.version ?? 1;
     this.caducidad = opts.caducidad ?? {};
     this.ahora = opts.ahora ?? (() => Date.now());
-    this.almacen = crearAlmacen(opts.base, opts.almacen ?? "auto");
+    this.almacen = createStore(opts.base, opts.almacen ?? "auto");
     this.entidades = new Map();
     for (const e of opts.entidades) {
       const r = resolverEntidad(e);
@@ -62,7 +62,7 @@ export class MotorNavegador {
 
   /** Abre el almacén, migra el esquema si cambió y purga lo caducado. */
   async abrir(): Promise<void> {
-    const tablas = [...this.entidades.keys(), TABLA_SECUENCIAS, TABLA_CADUCIDAD, TABLA_META];
+    const tablas = [...this.entidades.keys(), TABLE_SEQUENCES, TABLE_EXPIRY, TABLE_META];
     await this.almacen.abrir(tablas);
     await this.#migrar();
     await this.purgar();
@@ -74,7 +74,7 @@ export class MotorNavegador {
   /** Inserta una fila (completa las secuencias que no vengan y los valores por defecto). */
   async insertar(plural: string, fila: Fila): Promise<Fila> {
     const ent = this.#entidad(plural);
-    return await this.almacen.transaccion([plural, TABLA_SECUENCIAS, TABLA_CADUCIDAD], async (ctx) => {
+    return await this.almacen.transaccion([plural, TABLE_SEQUENCES, TABLE_EXPIRY], async (ctx) => {
       const completa = await this.#completar(ctx, ent, fila);
       const clave = claveDe(ent, completa);
       await ctx.put(plural, clave, completa);
@@ -94,10 +94,10 @@ export class MotorNavegador {
   async obtener(plural: string, pk: ValorPk | ValorPk[]): Promise<Fila | null> {
     const ent = this.#entidad(plural);
     const clave = claveDeValores(valoresDePk(ent, pk));
-    const fila = await this.almacen.transaccion([plural, TABLA_CADUCIDAD], async (ctx) => {
+    const fila = await this.almacen.transaccion([plural, TABLE_EXPIRY], async (ctx) => {
       const guardada = await ctx.get(plural, clave);
       if (!guardada) return null;
-      const anotacion = await ctx.get(TABLA_CADUCIDAD, `${plural}|${clave}`);
+      const anotacion = await ctx.get(TABLE_EXPIRY, `${plural}|${clave}`);
       if (!anotacion) return guardada;
       const vence = typeof anotacion["vence"] === "number" ? anotacion["vence"] : 0;
       return vence <= this.ahora() ? null : guardada;
@@ -109,7 +109,7 @@ export class MotorNavegador {
   async actualizar(plural: string, pk: ValorPk | ValorPk[], cambios: Fila): Promise<Fila | null> {
     const ent = this.#entidad(plural);
     const clave = claveDeValores(valoresDePk(ent, pk));
-    return await this.almacen.transaccion([plural, TABLA_CADUCIDAD], async (ctx) => {
+    return await this.almacen.transaccion([plural, TABLE_EXPIRY], async (ctx) => {
       const actual = await ctx.get(plural, clave);
       if (!actual) return null;
       const nueva: Fila = { ...actual };
@@ -128,11 +128,11 @@ export class MotorNavegador {
   async eliminar(plural: string, pk: ValorPk | ValorPk[]): Promise<boolean> {
     const ent = this.#entidad(plural);
     const clave = claveDeValores(valoresDePk(ent, pk));
-    return await this.almacen.transaccion([plural, TABLA_CADUCIDAD], async (ctx) => {
+    return await this.almacen.transaccion([plural, TABLE_EXPIRY], async (ctx) => {
       const actual = await ctx.get(plural, clave);
       if (!actual) return false;
       await ctx.delete(plural, clave);
-      await ctx.delete(TABLA_CADUCIDAD, `${plural}|${clave}`);
+      await ctx.delete(TABLE_EXPIRY, `${plural}|${clave}`);
       return true;
     });
   }
@@ -140,15 +140,15 @@ export class MotorNavegador {
   /** Vacía una tabla (sus filas y su caducidad) y dice cuántas quitó. */
   async limpiar(plural: string): Promise<number> {
     const ent = this.#entidad(plural);
-    return await this.almacen.transaccion([plural, TABLA_CADUCIDAD], async (ctx) => {
+    return await this.almacen.transaccion([plural, TABLE_EXPIRY], async (ctx) => {
       const filas = await ctx.getAll(plural);
       for (const f of filas) await ctx.delete(plural, claveDe(ent, f));
-      const caducidades = await ctx.getAll(TABLA_CADUCIDAD);
+      const caducidades = await ctx.getAll(TABLE_EXPIRY);
       for (const c of caducidades) {
         if (c["tabla"] !== plural) continue;
         const clave = typeof c["clave"] === "string" ? c["clave"] : "";
         if (!clave) continue;
-        await ctx.delete(TABLA_CADUCIDAD, `${plural}|${clave}`);
+        await ctx.delete(TABLE_EXPIRY, `${plural}|${clave}`);
       }
       return filas.length;
     });
@@ -168,13 +168,13 @@ export class MotorNavegador {
     if (consulta.pageSize !== undefined && (!Number.isInteger(consulta.pageSize) || consulta.pageSize < 1)) throw new Error("pageSize debe ser un entero >= 1");
     const tam = consulta.pageSize ?? ent.pageSize;
     if (tam > ent.maxPageSize) throw new Error(`pageSize no puede superar ${ent.maxPageSize}`);
-    validaWhere(ent, consulta.where);
+    validateWhere(ent, consulta.where);
     for (const c of consulta.select ?? []) {
       if (!ent.meta.isColumn(c)) throw new Error(`"${c}" no es una columna de "${plural}"`);
     }
-    const filas = (await this.#filasVivas(plural)).filter((f) => cumpleWhere(f, consulta.where));
-    const ordenadas = ordenaFilas(filas, normalizarOrden(consulta.orderBy));
-    return seleccionaCampos(paginaFilas(ordenadas, consulta.page ?? 1, tam), consulta.select);
+    const filas = (await this.#filasVivas(plural)).filter((f) => matchesWhere(f, consulta.where));
+    const ordenadas = sortRows(filas, normalizeOrder(consulta.orderBy));
+    return selectFields(paginateRows(ordenadas, consulta.page ?? 1, tam), consulta.select);
   }
 
   /** Purga las filas caducadas y dice cuántas quitó. */
@@ -182,8 +182,8 @@ export class MotorNavegador {
     const ahora = this.ahora();
     const tablas = [...this.entidades.keys()];
     if (!tablas.length) return 0;
-    return await this.almacen.transaccion([...tablas, TABLA_CADUCIDAD], async (ctx) => {
-      const caducidades = await ctx.getAll(TABLA_CADUCIDAD);
+    return await this.almacen.transaccion([...tablas, TABLE_EXPIRY], async (ctx) => {
+      const caducidades = await ctx.getAll(TABLE_EXPIRY);
       let quitadas = 0;
       for (const c of caducidades) {
         const vence = typeof c["vence"] === "number" ? c["vence"] : 0;
@@ -192,7 +192,7 @@ export class MotorNavegador {
         const clave = typeof c["clave"] === "string" ? c["clave"] : "";
         if (!tabla || !clave || !this.entidades.has(tabla)) continue;
         await ctx.delete(tabla, clave);
-        await ctx.delete(TABLA_CADUCIDAD, `${tabla}|${clave}`);
+        await ctx.delete(TABLE_EXPIRY, `${tabla}|${clave}`);
         quitadas++;
       }
       return quitadas;
@@ -201,8 +201,8 @@ export class MotorNavegador {
 
   /** Los contadores de las secuencias (para inspección y pruebas). */
   async contadores(): Promise<Record<string, number>> {
-    return await this.almacen.transaccion([TABLA_SECUENCIAS], async (ctx) => {
-      const filas = await ctx.getAll(TABLA_SECUENCIAS);
+    return await this.almacen.transaccion([TABLE_SEQUENCES], async (ctx) => {
+      const filas = await ctx.getAll(TABLE_SEQUENCES);
       const salida: Record<string, number> = {};
       for (const f of filas) {
         if (typeof f["clave"] !== "string") continue;
@@ -230,7 +230,7 @@ export class MotorNavegador {
       const def = sequenceOf(campo, ent.meta.column(campo));
       if (!def) continue;
       if (completa[campo] !== null && completa[campo] !== undefined) continue;
-      completa[campo] = await siguienteSecuencia(ctx, ent.plural, campo, def, completa);
+      completa[campo] = await nextSequence(ctx, ent.plural, campo, def, completa);
     }
     return completa;
   }
@@ -241,15 +241,15 @@ export class MotorNavegador {
     const ms = this.caducidad.tablas?.[ent.plural];
     const vence = porFila ?? (ms === undefined ? null : this.ahora() + ms);
     if (vence === null) return;
-    await ctx.put(TABLA_CADUCIDAD, `${ent.plural}|${clave}`, { tabla: ent.plural, clave, vence });
+    await ctx.put(TABLE_EXPIRY, `${ent.plural}|${clave}`, { tabla: ent.plural, clave, vence });
   }
 
   /** Las filas de una entidad que no han caducado. */
   async #filasVivas(plural: string): Promise<Fila[]> {
     const ent = this.#entidad(plural);
-    const filas = await this.almacen.transaccion([plural, TABLA_CADUCIDAD], async (ctx) => {
+    const filas = await this.almacen.transaccion([plural, TABLE_EXPIRY], async (ctx) => {
       const todas = await ctx.getAll(plural);
-      const caducidades = await ctx.getAll(TABLA_CADUCIDAD);
+      const caducidades = await ctx.getAll(TABLE_EXPIRY);
       const vencidas = new Set<string>();
       const ahora = this.ahora();
       for (const c of caducidades) {
@@ -266,9 +266,9 @@ export class MotorNavegador {
   /** Migra el esquema: si la huella cambió, cada fila gana las columnas nuevas (y conserva las suyas). */
   async #migrar(): Promise<void> {
     const huella = this.#huella();
-    const tablas = [...this.entidades.keys(), TABLA_META];
+    const tablas = [...this.entidades.keys(), TABLE_META];
     await this.almacen.transaccion(tablas, async (ctx) => {
-      const guardado = await ctx.get(TABLA_META, "esquema");
+      const guardado = await ctx.get(TABLE_META, "esquema");
       if (guardado && guardado["huella"] === huella) return;
       for (const ent of this.entidades.values()) {
         const filas = await ctx.getAll(ent.plural);
@@ -284,7 +284,7 @@ export class MotorNavegador {
           await ctx.put(ent.plural, claveDe(ent, nueva), nueva);
         }
       }
-      await ctx.put(TABLA_META, "esquema", { huella, version: this.version });
+      await ctx.put(TABLE_META, "esquema", { huella, version: this.version });
     });
   }
 
@@ -298,7 +298,7 @@ export class MotorNavegador {
       });
       partes.push(`${ent.plural}[${ent.meta.pks.join(",")}](${columnas.join(";")})`);
     }
-    return `${this.version}-${huellaDe(partes.join("|"))}`;
+    return `${this.version}-${fingerprintOf(partes.join("|"))}`;
   }
 }
 
@@ -312,7 +312,7 @@ function resolverEntidad(e: EntidadNavegador): EntidadResuelta {
     singular: e.singular ?? e.plural,
     name: e.name ?? e.singular ?? e.plural,
     meta,
-    listFields: e.listFields ?? columnasDeListado(meta),
+    listFields: e.listFields ?? columnsOfListing(meta),
     pageSize: e.pageSize ?? 50,
     maxPageSize: e.maxPageSize ?? 1000,
   };
@@ -341,4 +341,9 @@ function projectar(fila: Fila, campos: string[]): Fila {
 }
 
 /** El motor de datos del navegador: el CRUD por entidad con las mismas entidades y schemas que el servidor. */
-export function crearMotorNavegador(opts: OpcionesMotor): MotorNavegador { return new MotorNavegador(opts); }
+export function createBrowserEngine(opts: EngineOptions): BrowserEngine { return new BrowserEngine(opts); }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `fingerprintOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const huellaDe = fingerprintOf;

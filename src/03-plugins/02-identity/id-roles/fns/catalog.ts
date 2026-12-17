@@ -16,7 +16,7 @@ import type { RolesConfig } from "../schemas.ts";
 export function configDe(p: ServerPlugin): RolesConfig { return validado<RolesConfig>(ZRolesConfig, p.cfg ?? {}); }
 
 /** Valida el nombre del rol y, si la app declaró catálogo, que esté en él. */
-export function validarRol(p: ServerPlugin, ambito: "globales" | "app", rol: string): string {
+export function validateRole(p: ServerPlugin, ambito: "globales" | "app", rol: string): string {
   const nombre = ZNombreRol.safeParse(rol);
   if (!nombre.success) throw new ValidationError(`Rol inválido: ${rol}`);
   const catalogo = configDe(p).catalogo?.[ambito];

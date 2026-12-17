@@ -13,7 +13,7 @@ import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Raw, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { kyselyDe } from "./connection.ts";
-import { condicionDe, controllerEn } from "./rules.ts";
+import { conditionOf, controllerEn } from "./rules.ts";
 import type { ReglaPurga } from "../schemas.ts";
 
 /** Ids por `insert`/`in` en la base de embeddings: muy por debajo del límite de parámetros de cualquier motor. */
@@ -26,7 +26,7 @@ function trozos<T>(lista: T[], n: number = TROZO_IDS): T[][] {
   return out;
 }
 
-/** Pk única de la entidad referida (ya validada por `erroresContraEntidades`). */
+/** Pk única de la entidad referida (ya validada por `errorsAgainstEntities`). */
 function pkDe(ctrl: ServerController<any>): string {
   const pk = ctrl.entity.meta.pks[0];
   if (!pk || ctrl.entity.meta.pks.length !== 1) throw new ValidationError(`"${ctrl.entity.pluralPath.join("/")}" no tiene pk simple`);
@@ -37,7 +37,7 @@ function pkDe(ctrl: ServerController<any>): string {
 async function idsQueCumplen(p: ServerPlugin, ctrl: ServerController<any>, r: ReglaPurga, ahora: Date): Promise<string[]> {
   if (!r.donde?.length) return [];
   const pk = pkDe(ctrl);
-  const condiciones = r.donde.map((c) => condicionDe(ctrl, c, ahora));
+  const condiciones = r.donde.map((c) => conditionOf(ctrl, c, ahora));
   const filas = await sql<{ id: unknown }>`select ${ctrl.col("e", pk)} as ${sql.id("id")} from ${sql.table(ctrl.table)} as e where ${sql.join(condiciones, sql` and `)}`.execute(p.db.kysely);
   return filas.rows.map((f) => String(f.id));
 }

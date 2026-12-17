@@ -2810,8 +2810,8 @@ Los plugins JSON de identidad y permisos **aportan implementaciones** de esas pu
 |---|---|
 | nada (ni plugins ni puertas) | sin seguridad: las rutas `protected` se sirven (skip) |
 | `identityServer` | `extract` del JWT: rutas protegidas exigen sesión (401); sin puerta de permisos todo pasa |
-| `identityServer` + `permisosServer` | además, matriz rol → acción (403 si se niega) |
-| `permisosServer` + un `extract` propio | permisos con el sistema de identidad del consumidor |
+| `identityServer` + `permissionsServer` | además, matriz rol → acción (403 si se niega) |
+| `permissionsServer` + un `extract` propio | permisos con el sistema de identidad del consumidor |
 | `identityServer` + un `permissions` propio | identidad DER con el sistema de permisos del consumidor |
 
 Los dos plugins son **herméticos**: ninguno importa al otro. La relación `usuario` del DER de permisos apunta a la entidad `identity.usuarios` por nombre y solo resuelve si esa entidad está registrada.
@@ -2820,10 +2820,10 @@ Los dos plugins son **herméticos**: ninguno importa al otro. La relación `usua
 
 ```ts
 import { createRouter, createServer, sqliteDatabase } from ".../src/02-controllers/server/sqlite.ts";
-import { identityServer, permisosServer } from ".../src/03-plugins/index.ts";
+import { identityServer, permissionsServer } from ".../src/03-plugins/index.ts";
 
 const auth = createServer(identityServer, { db, cfg: { secret: "env:JWT_SECRET", expiresIn: 172800 /* 48 h, el default */, admin: { usuario: "admin", password: "env:ADMIN_PASSWORD" } }, env });
-const permisos = createServer(permisosServer, { db, cfg: { admins: ["admin"], denyByDefault: false } });
+const permisos = createServer(permissionsServer, { db, cfg: { admins: ["admin"], denyByDefault: false } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [auth, permisos] });
 await router.seed();                   // tablas de todos (incl. plugins) + seed de cada plugin
 ```
@@ -2909,7 +2909,7 @@ new ServerController(ProductoEntity, {
   routes: [{ method: "GET", path: "reportes/ventas", security: { action: "reportes.ver" },
     async handler(_i, ctx) { const ok = await (ctx.state.can as CanFn)("auditoria"); /* ... */ } }],
 });
-createServer(permisosServer, { db, cfg: { accionesExtra: [{ clave: "auditoria.ver", grupo: "auditoria" }] } });   // capacidades sólo de código
+createServer(permissionsServer, { db, cfg: { accionesExtra: [{ clave: "auditoria.ver", grupo: "auditoria" }] } });   // capacidades sólo de código
 ```
 
 - Una acción compartida por varios verbos admite un valor partido: `{ "GET": true, "PUT": false }`.
@@ -3022,13 +3022,13 @@ createServer(identityServer, { db, cfg: {
 Una ruta declara sólo `security: { action }`. Quién decide lo resuelven las **capacidades** del Router:
 
 - `permisos` se compone: los proveedores del consumidor y de los plugins (p. ej. **id-roles** con `cfg.politicas`) deciden primero; si ninguno opina, decide la puerta clásica del registro (id-permissions).
-- `contexto` da el ámbito (`{ app, empresa }`) de la petición: `contextoDesdePeticion({ app: { query: "app" } })`, `{ param: "iapp" }`, `{ cabecera: "x-empresa" }` o `{ sesion: "iempresa" }`. Queda en `ctx.state.ambito`.
+- `contexto` da el ámbito (`{ app, empresa }`) de la petición: `contextFromRequest({ app: { query: "app" } })`, `{ param: "iapp" }`, `{ cabecera: "x-empresa" }` o `{ sesion: "iempresa" }`. Queda en `ctx.state.ambito`.
 
 Ejemplo (vista admin-agentes: «rol global `root` O `admn_main` en la app de `?app=`»):
 
 ```ts
 const roles = createServer(rolesServer, { db, cfg: { politicas: { "agentes.admin": { globales: ["root"], app: ["admn_main"] } } } });
-createRouter(ctrls, { plugins: [agentes, roles], capacidades: { sesion, contexto: contextoDesdePeticion({ app: { query: "app" } }) } });
+createRouter(ctrls, { plugins: [agentes, roles], capacidades: { sesion, contexto: contextFromRequest({ app: { query: "app" } }) } });
 // en el plugin: admin: { method: "GET", path: "agentes/admin", security: { action: "agentes.admin" }, handler }
 ```
 

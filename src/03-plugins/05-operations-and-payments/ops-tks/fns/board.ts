@@ -17,11 +17,11 @@
  */
 import { HttpError, NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { PerfilAsignado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import type { AsignarInput, Clasificacion, ClasificarInput, ComentarInput, DetalleTk, EstadoChatInput, EstadoInput, EventoTk, FuenteTks, ListaFiltros, PaginaTks, Tk, TkCambio, TkInput, TransicionInput, TksConfig, TipoTkFila, TipoTkInput, VencidoTk } from "../schemas.ts";
+import type { AsignarInput, Classification, ClasificarInput, ComentarInput, DetalleTk, EstadoChatInput, EstadoInput, EventoTk, FuenteTks, ListaFiltros, PaginaTks, Tk, TkCambio, TkInput, TransitionInput, TksConfig, TipoTkFila, TipoTkInput, VencidoTk } from "../schemas.ts";
 import { EMPRESA_GLOBAL_TK, ESTADOS_CIERRE_TK, ESTADOS_TK, TRANSICIONES_TK, TIPO_TK_POR_DEFECTO } from "../schemas.ts";
 import { clasificarReporte } from "./classification.ts";
 import { esFinalDe, flujoDe, normalizaFlujo, normalizaPaso, pasoDe, pasoInicialDe, pasosDe, siguientesDe, venceEnDe } from "./flows.ts";
-import { estadosAdmmitidos, estadosQueCierran, exigirAbiertoTk, fechaDeTk, normalizaEstado, normalizaTipo, tituloDeReporte, validarDatosDelTipo, visibleEnTablero } from "./policy.ts";
+import { allowedStates, closingStates, exigirAbiertoTk, fechaDeTk, normalizaEstado, normalizaTipo, reportTitle, validateTypeData, visibleEnTablero } from "./policy.ts";
 
 /** El tiquete de ESTA empresa (404 si no existe o es de otra: nunca se distingue). */
 async function leerTique(fuente: FuenteTks, iempresa: string | null, id: string): Promise<Tk> {
@@ -47,7 +47,7 @@ async function tipoDe(fuente: FuenteTks, iempresa: string | null, tipo: string, 
 }
 
 /** Valida el tiquete contra el tipo del catalogo: el estado que admite y los campos que exige. */
-export async function validarContraTipo(fuente: FuenteTks, cfg: TksConfig, iempresa: string | null, tk: Tk): Promise<void> {
+export async function validateAgainstType(fuente: FuenteTks, cfg: TksConfig, iempresa: string | null, tk: Tk): Promise<void> {
   // si el tiquete tiene flujo, su maquina de estados la manda el flujo (no el catalogo de tipos)
   if (tk.flujo) return;
   const tipo = normalizaTipo(tk.tipo ?? cfg.tipoPorDefecto ?? TIPO_TK_POR_DEFECTO);
@@ -55,12 +55,12 @@ export async function validarContraTipo(fuente: FuenteTks, cfg: TksConfig, iempr
   if (!(await fuente.catalogoExiste())) return;
   const def = await tipoDe(fuente, iempresa, tipo, cfg);
   const estado = normalizaEstado(tk.estado ?? cfg.estados?.[0] ?? "POR_HACER");
-  if (!estadosAdmmitidos(def, cfg).includes(estado)) throw new ValidationError("El tipo \"" + tipo + "\" no admite el estado \"" + estado + "\"");
-  validarDatosDelTipo(def?.campos ?? null, tk.datos ?? {});
+  if (!allowedStates(def, cfg).includes(estado)) throw new ValidationError("El tipo \"" + tipo + "\" no admite el estado \"" + estado + "\"");
+  validateTypeData(def?.campos ?? null, tk.datos ?? {});
 }
 
 /** Crea un tiquete: valida el tipo y los datos, pone defaults y deja el alta (y la asignacion) en el historial. */
-export async function crearTique(fuente: FuenteTks, cfg: TksConfig, iempresa: string | null, iusuario: string, input: TkInput): Promise<Tk> {
+export async function createTicket(fuente: FuenteTks, cfg: TksConfig, iempresa: string | null, iusuario: string, input: TkInput): Promise<Tk> {
   const tipo = input.tipo ? normalizaTipo(input.tipo) : normalizaTipo(cfg.tipoPorDefecto ?? TIPO_TK_POR_DEFECTO);
   const def = await tipoDe(fuente, iempresa, tipo, cfg);
   const flujo = input.flujo ? normalizaFlujo(input.flujo) : null;
@@ -80,8 +80,8 @@ export async function crearTique(fuente: FuenteTks, cfg: TksConfig, iempresa: st
     if (!asignado && elegido.asignacion) asignado = elegido.asignacion;
   }
   const estado = paso ? paso : normalizaEstado(input.estado ?? cfg.estados?.[0] ?? "POR_HACER");
-  if (!paso && !estadosAdmmitidos(def, cfg).includes(estado)) throw new ValidationError("El tipo «" + tipo + "» no admite el estado «" + estado + "»");
-  const datos = validarDatosDelTipo(def?.campos ?? null, input.datos ?? {});
+  if (!paso && !allowedStates(def, cfg).includes(estado)) throw new ValidationError("El tipo «" + tipo + "» no admite el estado «" + estado + "»");
+  const datos = validateTypeData(def?.campos ?? null, input.datos ?? {});
   const fcha = fechaDeTk(input.fcha, "fcha") ?? fuente.ahora();
   const fchaFin = fechaDeTk(input.fchaFin, "fchaFin");
   if (fchaFin && Date.parse(fchaFin) < Date.parse(fcha)) throw new ValidationError("fchaFin no puede ser anterior a fcha");
@@ -93,7 +93,7 @@ export async function crearTique(fuente: FuenteTks, cfg: TksConfig, iempresa: st
 }
 
 /** Pagina filtrada de tiquetes de la empresa (el total es de lo que cumple los filtros). */
-export async function listarTiques(fuente: FuenteTks, iempresa: string | null, iusuario: string, filtros: ListaFiltros = {}): Promise<PaginaTks> {
+export async function listTickets(fuente: FuenteTks, iempresa: string | null, iusuario: string, filtros: ListaFiltros = {}): Promise<PaginaTks> {
   const page = Math.max(1, Math.floor(filtros.page ?? 1));
   const pageSize = Math.min(200, Math.max(1, Math.floor(filtros.pageSize ?? 50)));
   const where: Record<string, unknown> = {};
@@ -131,7 +131,7 @@ export async function tiquesVisibles(fuente: FuenteTks, iempresa: string | null,
 }
 
 /** El tiquete con su historial completo, en orden de llegada. */
-export async function detalleDeTique(fuente: FuenteTks, iempresa: string | null, id: string): Promise<DetalleTk> {
+export async function ticketDetail(fuente: FuenteTks, iempresa: string | null, id: string): Promise<DetalleTk> {
   const t = await leerTique(fuente, iempresa, id);
   const eventos = await fuente.consultarEventos({ where: { itk: id }, orderBy: "id", pageSize: 1000 });
   return { tk: t, eventos };
@@ -141,7 +141,7 @@ export async function detalleDeTique(fuente: FuenteTks, iempresa: string | null,
 export async function cambiarTique(fuente: FuenteTks, cfg: TksConfig, iempresa: string | null, iusuario: string, id: string, cambio: TkCambio): Promise<Tk> {
   const t = await leerTique(fuente, iempresa, id);
   const def = await tipoDe(fuente, iempresa, t.tipo, cfg);
-  const datos = cambio.datos === undefined ? undefined : validarDatosDelTipo(def?.campos ?? null, cambio.datos);
+  const datos = cambio.datos === undefined ? undefined : validateTypeData(def?.campos ?? null, cambio.datos);
   const fcha = cambio.fcha === undefined ? undefined : fechaDeTk(cambio.fcha, "fcha");
   const fchaFin = cambio.fchaFin === undefined ? undefined : fechaDeTk(cambio.fchaFin, "fchaFin");
   const nuevaFcha = fcha ?? t.fcha;
@@ -201,18 +201,18 @@ export async function cambiarEstadoTique(fuente: FuenteTks, cfg: TksConfig, iemp
   if (normalizaEstado(String(t.estado ?? "")) === estado) return t;
   if (t.flujo) return await aplicarPaso(fuente, iempresa, iusuario, id, { paso: estado, comentario: input.comentario ?? null });
   const def = await tipoDe(fuente, iempresa, t.tipo, cfg);
-  if (!estadosAdmmitidos(def, cfg).includes(estado)) throw new ValidationError("El estado «" + estado + "» no pertenece al tipo «" + t.tipo + "»");
+  if (!allowedStates(def, cfg).includes(estado)) throw new ValidationError("El estado «" + estado + "» no pertenece al tipo «" + t.tipo + "»");
   const maquina = Object.keys(cfg.transiciones ?? {}).length ? (cfg.transiciones ?? {}) : TRANSICIONES_TK;
   const permitidos = (maquina[normalizaEstado(String(t.estado ?? ""))] ?? []).map(normalizaEstado);
   if (permitidos.length && !permitidos.includes(estado)) throw new ValidationError("No se puede pasar de «" + t.estado + "» a «" + estado + "»");
   const guardado = await fuente.actualizarTque({ id: t.id }, { estado, fhact: fuente.ahora() });
-  const cierra = estadosQueCierran(def, cfg).includes(estado);
+  const cierra = closingStates(def, cfg).includes(estado);
   await fuente.crearEvento({ iempresa, itk: t.id, clase: "estado", estadoAnterior: t.estado, estado, iusuario, texto: input.comentario ?? (cierra ? "Cierre del tiquete" : "Cambio de estado"), datos: { cierra } });
   return guardado;
 }
 
 /** Transicion por el FLUJO: valida el paso destino contra los pasos del flujo, renueva el SLA y deja el evento (con la nota y los adjuntos). */
-export async function aplicarPaso(fuente: FuenteTks, iempresa: string | null, iusuario: string, id: string, input: TransicionInput): Promise<Tk> {
+export async function aplicarPaso(fuente: FuenteTks, iempresa: string | null, iusuario: string, id: string, input: TransitionInput): Promise<Tk> {
   const t = await leerTique(fuente, iempresa, id);
   if (!t.flujo) throw new ValidationError("Ese tiquete no tiene flujo: su estado lo manda el tablero, no un flujo");
   const definicion = await flujoDe(fuente, iempresa, t.flujo);
@@ -270,27 +270,40 @@ export function tiquesDeChat(fuente: FuenteTks, iempresa: string | null, ichat: 
 }
 
 /** Un reporte del sistema entra a la cola del plugin errores si esta instalado en la misma base (lo cablea el server). */
-function registrarEnErrores(fuente: FuenteTks, cfg: TksConfig, iempresa: string | null, d: ClasificarInput, clasificacion: Clasificacion): Promise<number | null> {
+function registrarEnErrores(fuente: FuenteTks, cfg: TksConfig, iempresa: string | null, d: ClasificarInput, clasificacion: Classification): Promise<number | null> {
   if (cfg.registrarEnErrores === false) return Promise.resolve(null);
-  return fuente.registrarError({ titulo: tituloDeReporte(d.titulo ?? d.texto).slice(0, 200), descripcion: d.texto.slice(0, 20000), ruta: d.contexto?.ruta ?? null, contexto: { origen: "tks", iempresa, ichat: d.ichat ?? null, clasificacion: { motivo: clasificacion.motivo, senales: clasificacion.senales } } });
+  return fuente.registrarError({ titulo: reportTitle(d.titulo ?? d.texto).slice(0, 200), descripcion: d.texto.slice(0, 20000), ruta: d.contexto?.ruta ?? null, contexto: { origen: "tks", iempresa, ichat: d.ichat ?? null, clasificacion: { motivo: clasificacion.motivo, senales: clasificacion.senales } } });
 }
 
 /** Clasifica un reporte y crea lo que corresponda: un tiquete o un reporte en la cola de errores. */
-export async function clasificarTique(fuente: FuenteTks, cfg: TksConfig, iempresa: string | null, iusuario: string, input: ClasificarInput): Promise<Clasificacion> {
+export async function clasificarTique(fuente: FuenteTks, cfg: TksConfig, iempresa: string | null, iusuario: string, input: ClasificarInput): Promise<Classification> {
   const veredicto = clasificarReporte(input.texto, input.contexto ?? {});
-  const salida: Clasificacion = { ...veredicto, tk: null, ierror: null };
+  const salida: Classification = { ...veredicto, tk: null, ierror: null };
   if (input.crear === false) return salida;
   if (veredicto.destino === "error") {
     salida.ierror = await registrarEnErrores(fuente, cfg, iempresa, input, salida);
     return salida;
   }
-  salida.tk = await crearTique(fuente, cfg, iempresa, iusuario, { tipo: input.tipo ?? "solicitud", titulo: input.titulo ?? tituloDeReporte(input.texto), contenido: input.texto, datos: { reporte: input.texto, clasificacion: { motivo: veredicto.motivo, senales: veredicto.senales } }, ichat: input.ichat ?? null });
+  salida.tk = await createTicket(fuente, cfg, iempresa, iusuario, { tipo: input.tipo ?? "solicitud", titulo: input.titulo ?? reportTitle(input.texto), contenido: input.texto, datos: { reporte: input.texto, clasificacion: { motivo: veredicto.motivo, senales: veredicto.senales } }, ichat: input.ichat ?? null });
   return salida;
 }
 
 /** Cambio de estado pedido desde la conversacion: el tiquete tiene que ser de ese ichat. */
-export async function estadoDesdeChat(fuente: FuenteTks, cfg: TksConfig, iempresa: string | null, iusuario: string, input: EstadoChatInput): Promise<Tk> {
+export async function stateFromChat(fuente: FuenteTks, cfg: TksConfig, iempresa: string | null, iusuario: string, input: EstadoChatInput): Promise<Tk> {
   const t = await leerTique(fuente, iempresa, input.id);
   if (t.ichat !== input.ichat) throw new NotFoundError("Ese tiquete no pertenece a la conversacion");
   return cambiarEstadoTique(fuente, cfg, iempresa, iusuario, t.id, { estado: input.estado, comentario: input.comentario ?? null });
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `validateAgainstType` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const validarContraTipo = validateAgainstType;
+/** @deprecated Renombrado a `createTicket` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const crearTique = createTicket;
+/** @deprecated Renombrado a `listTickets` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const listarTiques = listTickets;
+/** @deprecated Renombrado a `ticketDetail` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const detalleDeTique = ticketDetail;
+/** @deprecated Renombrado a `stateFromChat` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const estadoDesdeChat = stateFromChat;

@@ -9,11 +9,11 @@
  * 5. El MCP publica el plugin entero (entidad, acciones y procedimientos).
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { createClient, erroresPlugin, identity } from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
+import { createClient, errorsPlugin, identity } from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { erroresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
+import { errorsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
 import { servicios } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import type { ErrorReporte, LineaAvance } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
@@ -25,7 +25,7 @@ async function montar() {
   servicios.limpiar();
   const db = sqliteDatabase();
   const auth = createServer(identityServer, { db, cfg: identityCfg() });
-  const errores = createServer(erroresServer, { db, cfg: { secret: SECRET } });
+  const errores = createServer(errorsServer, { db, cfg: { secret: SECRET } });
   const router = createRouter([], {
     basePath: "/api",
     plugins: [auth, errores],
@@ -38,7 +38,7 @@ async function montar() {
   await router.seed();
   const sesion = createClient(identity, { baseUrl: "http://t/api", fetch: (input, init) => router.fetch(new Request(input, init)) });
   await sesion["login"]({ usuario: "admin", password: "admin-12345" });
-  const cliente = createClient(erroresPlugin, { baseUrl: "http://t/api", headers: sesion.headers, fetch: (input, init) => router.fetch(new Request(input, init)) });
+  const cliente = createClient(errorsPlugin, { baseUrl: "http://t/api", headers: sesion.headers, fetch: (input, init) => router.fetch(new Request(input, init)) });
   const cerrar = async () => {
     registry.secure(null);
     servicios.limpiar();
@@ -115,7 +115,7 @@ Deno.test("sis-errors: el ciclo abierto → asignado (humano o agente) → resue
     await cliente["resolverError"](ierror, { agente: "ana", texto: "arreglado" });
     const resuelto = await cliente["detalleError"](ierror);
     assertEquals([resuelto.estado, resuelto.resuelto_por], ["resuelto", "ana"]);
-    await cliente["abrirError"](ierror, { agente: "ana", texto: "vuelve a fallar" });
+    await cliente["openError"](ierror, { agente: "ana", texto: "vuelve a fallar" });
     assertEquals((await cliente["detalleError"](ierror)).estado, "abierto");
   } finally {
     await cerrar();
@@ -160,10 +160,10 @@ Deno.test("sis-errors: la consulta del vigilante da el resumen con los contadore
 });
 
 Deno.test("sis-errors: el MCP publica la entidad, las acciones y todos los procedimientos del plugin", () => {
-  const def = erroresServer as { mcp?: { entidades?: string[] | true; acciones?: string[]; procedimientos?: string[] } };
+  const def = errorsServer as { mcp?: { entidades?: string[] | true; acciones?: string[]; procedimientos?: string[] } };
   assertEquals(def.mcp?.entidades, true);
   assert(def.mcp?.acciones?.includes("listar") && def.mcp?.acciones?.includes("borrar"));
-  for (const p of ["reportarError", "colaErrores", "vigilanteErrores", "asignarError", "tomarError", "resolverError", "soltarError", "abrirError", "avanceError", "detalleError"]) {
+  for (const p of ["reportarError", "colaErrores", "vigilanteErrores", "asignarError", "tomarError", "resolverError", "soltarError", "openError", "avanceError", "detalleError"]) {
     assert(def.mcp?.procedimientos?.includes(p), `el MCP publica ${p}`);
   }
 });

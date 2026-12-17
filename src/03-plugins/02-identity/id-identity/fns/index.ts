@@ -14,11 +14,11 @@
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaUsuario, FilaEvento, FilaIntento, FilaSesion, IdentityConfig, IdentityState, JwtClaims, LoginReason, LoginResult, SessionInfoView } from "../schemas.ts";
+import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaUsuario, FilaEvento, FilaIntento, SessionRow, IdentityConfig, IdentityState, JwtClaims, LoginReason, LoginResult, SessionInfoView } from "../schemas.ts";
 import { ALG_HS384, DISPOSITIVO_DESCONOCIDO, PATRON_BEARER, ULTIMO_ACCESO_MS, VIGENCIA_JWT_DEFECTO, ZJwtClaims } from "../schemas.ts";
 
 /** El token de la cookie de sesión (si la hay configurada y el request la trae). */
-export function tokenDeCookie(req: Request, nombre: string | null): string | null {
+export function tokenFromCookie(req: Request, nombre: string | null): string | null {
   if (!nombre) return null;
   for (const parte of (req.headers.get("cookie") ?? "").split(";")) {
     const [clave, ...valor] = parte.trim().split("=");
@@ -72,7 +72,7 @@ export function isoDe(value: unknown): string | null {
 }
 
 /** La sesión del request o 401. */
-export function sesionRequerida(estado: Record<string, unknown>): SessionInfo {
+export function requireSession(estado: Record<string, unknown>): SessionInfo {
   const s = estado["session"] as SessionInfo | null | undefined;
   if (!s) throw new HttpError(401, "Requiere autenticación");
   return s;
@@ -86,7 +86,7 @@ export function jtiDe(info: SessionInfo): string {
 }
 
 /** El token del encabezado `Authorization` (o `null` si no lo hay). */
-export function tokenDeCabecera(req: Request): string | null {
+export function tokenFromHeader(req: Request): string | null {
   const header = req.headers.get("authorization");
   if (!header) return null;
   const token = PATRON_BEARER.exec(header)?.[1];
@@ -139,7 +139,7 @@ export function esViajeImposible(ultimoIp: string | null, ip: string, haceMinuto
 }
 
 /** Las sesiones del usuario, ya en el formato del front (marcando la actual y sin las vencidas). */
-export function vistasDeSesion(filas: readonly FilaSesion[], jtiActual: string, ahora: number): SessionInfoView[] {
+export function viewsOfSession(filas: readonly SessionRow[], jtiActual: string, ahora: number): SessionInfoView[] {
   return filas.filter((s) => marcaDeTiempo(s.expira) > ahora).map((s): SessionInfoView => ({ jti: s.jti ?? "", emitido: isoDe(s.emitido), expira: isoDe(s.expira), ultimoAcceso: isoDe(s.ultimo_acceso), ip: s.ip ?? null, userAgent: s.user_agent ?? null, dispositivo: s.dispositivo ?? null, so: s.so ?? null, navegador: s.navegador ?? null, actual: s.jti === jtiActual }));
 }
 
@@ -156,7 +156,7 @@ export function whereDeEventos(query: AuditQuery): Record<string, unknown> {
 }
 
 /** Los eventos de auditoría, ya en el formato del front. */
-export function eventosDe(filas: readonly FilaEvento[]): AuditEventInfo[] {
+export function eventsOf(filas: readonly FilaEvento[]): AuditEventInfo[] {
   return filas.map((e): AuditEventInfo => ({ ievento: e.ievento ?? "", iusuario: e.iusuario ?? null, accion: e.accion ?? "", entidad: e.entidad ?? null, entidadId: e.entidad_id ?? null, ip: e.ip ?? null, userAgent: e.user_agent ?? null, dispositivo: e.dispositivo ?? null, jdata: e.jdata ?? null, creado: isoDe(e.creado) }));
 }
 
@@ -173,3 +173,16 @@ export function motivoDeLogin(u: FilaUsuario | null | undefined, valido: boolean
 
 /** El throttle del refresco del último acceso (una escritura por minuto y sesión). */
 export function tocaRefrescar(ultimoAcceso: unknown, ahora: number): boolean { return ahora - marcaDeTiempo(ultimoAcceso) > ULTIMO_ACCESO_MS; }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `tokenFromCookie` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const tokenDeCookie = tokenFromCookie;
+/** @deprecated Renombrado a `requireSession` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const sesionRequerida = requireSession;
+/** @deprecated Renombrado a `tokenFromHeader` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const tokenDeCabecera = tokenFromHeader;
+/** @deprecated Renombrado a `viewsOfSession` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const vistasDeSesion = viewsOfSession;
+/** @deprecated Renombrado a `eventsOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const eventosDe = eventsOf;

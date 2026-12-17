@@ -1,9 +1,9 @@
 /**
  * fns/routes.ts (plugin `errores`) — la LÓGICA de las rutas del plugin: lo que hace cada `handler` del server.
  *
- * Aquí vive el cuerpo de `reportarError`, `adjuntarError`, `errorListo`, `seguimientoError`, `colaErrores`,
+ * Aquí vive el cuerpo de `reportarError`, `attachError`, `errorListo`, `seguimientoError`, `colaErrores`,
  * `vigilanteErrores`, `detalleError`, `llaveReportes`, `solicitarSolucion`, `asignarError`, `tomarError`,
- * `avanceError`, `soltarError`, `resolverError` y `abrirError`.
+ * `avanceError`, `soltarError`, `resolverError` y `openError`.
  *
  * El `server.ts` sólo los CABLEA: cada `path` apunta a una función de aquí (`this` = el plugin armado).
  * Los estados, los tipos y los números salen de `schemas.ts` (nada quemado).
@@ -23,9 +23,9 @@ import { selloAlta, selloCambio } from "@Jeff-Aporta/DER/src/03-plugins/00-commo
 import type { ProveedorLlm } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { ctrl, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { avisaA, avisaSolicitud, bitacora, huellaDeError, tituloDe } from "./context.ts";
+import { avisaA, avisaSolicitud, bitacora, huellaDeError, titleOf } from "./context.ts";
 import { filtrosColaDe, resumenErroresDe, whereColaDe } from "./query.ts";
-import { cambioApertura, cambioAsignacion, cambioAvance, cambioResolucion, conLinea } from "./state.ts";
+import { cambioApertura, assignmentChange, cambioAvance, resolutionChange, conLinea } from "./state.ts";
 import { registraReporte } from "./log.ts";
 import { exigeFila } from "./table.ts";
 import type { AdjuntoResultado, DatosReporte, DetalleError, ErrorReporte, ErroresConfig, EnlacesErrores, LineaAvance, ReporteCreado, ResumenErrores, SeguimientoError } from "../schemas.ts";
@@ -60,7 +60,7 @@ export async function rutaReportarError(this: ServerPlugin, i: ExtraRouteInput, 
   // Un fallo del sistema se deduplica por huella: si es el mismo, cuenta la repetición en vez de multiplicar filas.
   const huella = tipo === TIPO_SISTEMA ? await huellaDeError(String(contexto["controller"] ?? ""), `${input.ruta ?? ""}|${input.descripcion}`, stack) : null;
   const datos: DatosReporte = {
-    titulo: tituloDe(input.titulo, input.descripcion, input.ruta),
+    titulo: titleOf(input.titulo, input.descripcion, input.ruta),
     descripcion: input.descripcion || null,
     tipo,
     categoria: input.categoria ?? null,
@@ -177,7 +177,7 @@ export async function rutaLlaveReportes(this: ServerPlugin): Promise<{ llave: st
 }
 
 /** Solo el rol auditor (`enlaces.esAuditor`): deja constancia y avisa al consumidor, que lanza el agente. Nada se resuelve solo. */
-export async function rutaSolicitarSolucion(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte> {
+export async function routeRequestSolution(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ErrorReporte> {
   const enlaces = (servicioDe<EnlacesErrores>(this, "enlaces") ?? {}) as EnlacesErrores;
   if (!enlaces.esAuditor || !(await enlaces.esAuditor(ctx))) throw new HttpError(HTTP_SIN_PERMISO, "Solo el rol auditor puede solicitar la solución");
   const ierror = ierrorDe(i);
@@ -194,7 +194,7 @@ export async function rutaAsignarError(this: ServerPlugin, i: ExtraRouteInput, c
   const ierror = ierrorDe(i);
   const fila = await filaDe(this, i, ctx);
   if (fila.estado === ESTADO_RESUELTO) throw new HttpError(HTTP_CONFLICTO, `El error ${ierror} ya está resuelto`);
-  const cambio = cambioAsignacion(fila, input.asignado_a, input.tipo, input.texto, ctx.session?.id);
+  const cambio = assignmentChange(fila, input.asignado_a, input.tipo, input.texto, ctx.session?.id);
   const actualizada = await this["tabla"].put({ ierror, ...cambio.cambios, ...selloCambio() }, ctx);
   return actualizada;
 }
@@ -248,7 +248,7 @@ export async function rutaResolverError(this: ServerPlugin, i: ExtraRouteInput, 
   const fila = await filaDe(this, i, ctx);
   if (fila.estado === ESTADO_RESUELTO) throw new HttpError(HTTP_CONFLICTO, `El error ${ierror} ya está resuelto`);
   if (fila.estado === ESTADO_ASIGNADO && fila.asignado_a !== agente) throw new HttpError(HTTP_CONFLICTO, `El error ${ierror} no está asignado a ${agente}`);
-  const cambio = cambioResolucion(fila, texto, agente);
+  const cambio = resolutionChange(fila, texto, agente);
   const actualizada = await this["tabla"].put({ ierror, ...cambio.cambios, ...selloCambio() }, ctx);
   return actualizada;
 }
@@ -262,3 +262,8 @@ export async function rutaAbrirError(this: ServerPlugin, i: ExtraRouteInput, ctx
   const actualizada = await this["tabla"].put({ ierror, ...cambio.cambios, ...selloCambio() }, ctx);
   return actualizada;
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `routeRequestSolution` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const rutaSolicitarSolucion = routeRequestSolution;

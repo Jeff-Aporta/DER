@@ -17,7 +17,7 @@ Solo cambian el componente y las reglas del controlador. El hilo se apoya en un 
 ## Montar
 
 ```ts
-const mensajes = createServer(mensajesServer, { db, cfg: {} });
+const mensajes = createServer(messagesServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [mensajes] });
 await router.seed();
 ```

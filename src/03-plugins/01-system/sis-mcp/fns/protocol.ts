@@ -22,10 +22,10 @@ import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
 import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
-import { routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
+import { nombreAccionLegacy, routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import { controllerRouteSpecs, controllerSecurity, routeId, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import type { ExtraRouteInput, ServerPath } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { McpAnotaciones, McpCatalogo, McpConfig, McpCtx, McpEjecutor, McpEsquema, McpFallo, McpHerramientaInterna, McpModo, McpPeticion, McpPrompt, McpRecurso, McpRespuesta, McpSeguridad, McpServidor } from "../schemas.ts";
+import type { McpAnnotations, McpCatalogo, McpConfig, McpCtx, McpEjecutor, McpEsquema, McpFallo, McpHerramientaInterna, McpModo, McpRequest, McpPrompt, McpRecurso, McpRespuesta, McpSeguridad, McpServidor } from "../schemas.ts";
 import { MCP_ACCION_BORRAR, MCP_ACCION_CONSULTAR, MCP_ACCION_CREAR, MCP_ACCION_EDITAR, MCP_ACCION_LISTAR, MCP_ACCION_VER, ACCIONES, MCP_CABECERA_METODO, MCP_CABECERA_NOMBRE, MCP_CABECERA_VERSION, MCP_CLAVE_JSONRPC, MCP_CLAVE_META, MCP_CLAVE_NOMBRE, MCP_CLAVE_URI, CODIGO_AUTOR, CODIGO_PARAMS, CODIGO_REQUEST, MCP_META_VERSION, MCP_MIME_JSON, MCP_MODOS_ESQUEMA, MCP_MODO_PLUGINS, MCP_NOMBRE_SERVIDOR, MCP_PREFIJO_ACCION, MCP_PREFIJO_URI, MCP_SERVICIO_HERRAMIENTAS, MCP_VERSION_JSONRPC, VERSION_MCP, MCP_VERSION_SERVIDOR } from "../schemas.ts";
 import { z } from "zod";
 
@@ -36,10 +36,10 @@ export function falloMcp(status: number, codigo: number, mensaje: string, datos?
 export function esFalloMcp(x: unknown): x is McpFallo { return typeof x === "object" && x !== null && typeof (x as McpFallo).codigo === "number"; }
 
 /** La respuesta JSON-RPC de resultado. */
-export function respuestaOk(id: string | number | null, result: unknown): McpRespuesta { return { [MCP_CLAVE_JSONRPC]: MCP_VERSION_JSONRPC, id, result }; }
+export function okResponse(id: string | number | null, result: unknown): McpRespuesta { return { [MCP_CLAVE_JSONRPC]: MCP_VERSION_JSONRPC, id, result }; }
 
 /** La respuesta JSON-RPC de error. */
-export function respuestaError(id: string | number | null, codigo: number, mensaje: string, datos?: unknown): McpRespuesta { return { [MCP_CLAVE_JSONRPC]: MCP_VERSION_JSONRPC, id, error: { code: codigo, message: mensaje, ...(datos !== undefined ? { data: datos } : {}) } }; }
+export function errorResponse(id: string | number | null, codigo: number, mensaje: string, datos?: unknown): McpRespuesta { return { [MCP_CLAVE_JSONRPC]: MCP_VERSION_JSONRPC, id, error: { code: codigo, message: mensaje, ...(datos !== undefined ? { data: datos } : {}) } }; }
 
 /** Un nombre de herramienta MCP solo con letras, digitos, guiones y guiones bajos. */
 function nombreMcp(texto: string): string { return texto.replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, ""); }
@@ -132,7 +132,7 @@ function herramientasEntidad(ctrl: ServerController<Pojo>): McpHerramientaIntern
   const plural = nombreMcp(entidad.pluralPath.join("/"));
   const specs = controllerRouteSpecs(ctrl);
   const out: McpHerramientaInterna[] = [];
-  const anota = (lectura: boolean, titulo: string): McpAnotaciones => ({
+  const anota = (lectura: boolean, titulo: string): McpAnnotations => ({
     title: titulo,
     readOnlyHint: lectura,
     destructiveHint: !lectura,
@@ -144,7 +144,7 @@ function herramientasEntidad(ctrl: ServerController<Pojo>): McpHerramientaIntern
     if (!accion) continue;
     const sec = controllerSecurity(ctrl, spec.name);
     const ruta = routeId(spec.method, spec.path);
-    const descripcion = descripcionDe(entidad.pluralPath.join("/"), accion);
+    const descripcion = descriptionOf(entidad.pluralPath.join("/"), accion);
     const modo = MCP_MODOS_ESQUEMA[accion] ?? "clave";
     const ejecutar: McpEjecutor = async (args: Record<string, unknown>, ctx: McpCtx): Promise<unknown> => {
       if (accion === MCP_ACCION_LISTAR) return await ctrl.list(ctx as never);
@@ -196,7 +196,7 @@ function herramientasEntidad(ctrl: ServerController<Pojo>): McpHerramientaIntern
 }
 
 /** La descripcion en espanol de una herramienta del CRUD. */
-function descripcionDe(plural: string, accion: string): string {
+function descriptionOf(plural: string, accion: string): string {
   if (accion === MCP_ACCION_LISTAR) return `Lista los registros de «${plural}» (los campos de listado).`;
   if (accion === MCP_ACCION_CONSULTAR) return `Consulta «${plural}» con filtros, orden y paginacion.`;
   if (accion === MCP_ACCION_VER) return `Lee un registro de «${plural}» por su clave primaria.`;
@@ -231,7 +231,7 @@ function herramientasPathEntidad(ctrl: ServerController<Pojo>): McpHerramientaIn
       };
       return await impl.handler!.call(ctrl, input, ctx as never);
     };
-    out.push({
+    const item: McpHerramientaInterna = {
       herramienta: {
         name: nombreMcp(`${plural}_${nombre}`),
         title: nombre,
@@ -246,7 +246,20 @@ function herramientasPathEntidad(ctrl: ServerController<Pojo>): McpHerramientaIn
       requiereSesion: sec.protected,
       pidePermisos: sec.permissions,
       ejecutar,
-    });
+    };
+    out.push(item);
+    // Doble lectura (migración de idioma): la herramienta VIEJA se sigue publicando durante el periodo de gracia.
+    const viejo = nombreAccionLegacy(nombre);
+    if (viejo !== undefined) {
+      out.push({
+        ...item,
+        herramienta: {
+          ...item.herramienta,
+          name: nombreMcp(`${plural}_${viejo}`),
+          description: `Alias obsoleto de «${item.herramienta.name}» (se retira en la Ola 6 del plan de idioma).`,
+        },
+      });
+    }
   }
   return out;
 }
@@ -288,7 +301,7 @@ function herramientasPathPlugin(plugin: Router["plugins"][number]): McpHerramien
       const input: ExtraRouteInput = { request: ctx.request as Request, params, query, body };
       return await ruta.handler!.call(plugin, input, ctx as never);
     };
-    out.push({
+    const item: McpHerramientaInterna = {
       herramienta: {
         name: nombreMcp(`${plugin.name}_${nombre}`),
         title: nombre,
@@ -303,7 +316,20 @@ function herramientasPathPlugin(plugin: Router["plugins"][number]): McpHerramien
       requiereSesion: sec.protected,
       pidePermisos: sec.permissions,
       ejecutar,
-    });
+    };
+    out.push(item);
+    // Doble lectura (migración de idioma): la herramienta VIEJA se sigue publicando durante el periodo de gracia.
+    const viejo = nombreAccionLegacy(nombre);
+    if (viejo !== undefined) {
+      out.push({
+        ...item,
+        herramienta: {
+          ...item.herramienta,
+          name: nombreMcp(`${plugin.name}_${viejo}`),
+          description: `Alias obsoleto de «${item.herramienta.name}» (se retira en la Ola 6 del plan de idioma).`,
+        },
+      });
+    }
   }
   return out;
 }
@@ -383,7 +409,7 @@ function herramientasPropias(cfg: McpConfig, servicios: Record<string, unknown>)
  * `cfg.plugins` con `true` = el de su `PluginDef`; con un `McpPluginDef` = ese (personaliza lo que publica); con
  * `false` = apagado. Lanza si el plugin no está montado o si se pide con `true` y no declara MCP (se llama al arrancar).
  */
-export function registroMcp(router: Router, cfg: McpConfig): Map<string, McpPluginDef> {
+export function mcpRegistry(router: Router, cfg: McpConfig): Map<string, McpPluginDef> {
   const out = new Map<string, McpPluginDef>();
   const pedidos = cfg.plugins ?? {};
   for (const nombre of Object.keys(pedidos)) {
@@ -479,7 +505,7 @@ function descripcionPropia(def: McpPluginDef, h: McpHerramientaInterna): string 
 /** Los recursos propios de los plugins registrados (los que declara su `server.ts`), con su plugin. */
 export function recursosDePlugins(router: Router, cfg: McpConfig): { plugin: string; recurso: McpRecursoPlugin }[] {
   const out: { plugin: string; recurso: McpRecursoPlugin }[] = [];
-  for (const [nombre, def] of registroMcp(router, cfg)) {
+  for (const [nombre, def] of mcpRegistry(router, cfg)) {
     for (const recurso of def.recursos ?? []) out.push({ plugin: nombre, recurso });
   }
   return out;
@@ -504,7 +530,7 @@ export function catalogoMcp(router: Router, cfg: McpConfig, servicios: Record<st
     requiereSesion: h.requiereSesion,
     pidePermisos: h.pidePermisos,
   }));
-  const plugins = [...registroMcp(router, cfg).keys()];
+  const plugins = [...mcpRegistry(router, cfg).keys()];
   return { modo: MCP_MODO_PLUGINS, plugins, herramientas };
 }
 
@@ -516,7 +542,7 @@ export function catalogoHerramientas(router: Router, cfg: McpConfig, servicios: 
   const todas: McpHerramientaInterna[] = [];
   if (soloPlugin !== null) {
     const plugin = router.plugins.find((p) => p.name === soloPlugin);
-    const def = registroMcp(router, cfg).get(soloPlugin);
+    const def = mcpRegistry(router, cfg).get(soloPlugin);
     if (!plugin || !def) throw falloMcp(404, CODIGO_PARAMS, `El plugin «${soloPlugin}» no publica MCP.`);
     todas.push(...herramientasDePlugin(plugin, def));
   } else {
@@ -527,7 +553,7 @@ export function catalogoHerramientas(router: Router, cfg: McpConfig, servicios: 
       todas.push(...herramientasEntidad(ctrl));
       todas.push(...herramientasPathEntidad(ctrl));
     }
-    for (const [nombre, def] of registroMcp(router, cfg)) {
+    for (const [nombre, def] of mcpRegistry(router, cfg)) {
       const plugin = router.plugins.find((p) => p.name === nombre);
       if (plugin) todas.push(...herramientasDePlugin(plugin, def));
     }
@@ -582,7 +608,7 @@ export function catalogoPrompts(cfg: McpConfig): McpPrompt[] {
 }
 
 /** Lo que el servidor MCP dice de si mismo (lo que devuelve `initialize`). */
-export function servidorMcp(cfg: McpConfig, versiones: string[]): McpServidor {
+export function mcpProtocolServer(cfg: McpConfig, versiones: string[]): McpServidor {
   const capacidades = { tools: { listChanged: false }, resources: { listChanged: false, subscribe: false }, prompts: { listChanged: false } };
   return {
     protocolVersion: versiones[0] ?? VERSION_MCP,
@@ -597,11 +623,11 @@ export function servidorMcp(cfg: McpConfig, versiones: string[]): McpServidor {
 }
 
 /** Comprueba que la peticion JSON-RPC sea valida (version, cabeceras y metodo). */
-export function validaPeticion(req: Request, body: unknown, versiones: string[]): McpPeticion {
+export function validateRequest(req: Request, body: unknown, versiones: string[]): McpRequest {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     throw falloMcp(400, CODIGO_REQUEST, "El cuerpo debe ser un mensaje JSON-RPC 2.0.");
   }
-  const peticion = body as McpPeticion;
+  const peticion = body as McpRequest;
   if (peticion.jsonrpc !== MCP_VERSION_JSONRPC) throw falloMcp(400, CODIGO_REQUEST, "El campo `jsonrpc` debe ser \"2.0\".");
   if (typeof peticion.method !== "string" || !peticion.method) throw falloMcp(400, CODIGO_REQUEST, "Falta el metodo JSON-RPC.");
   const meta = (peticion.params?.[MCP_CLAVE_META] ?? {}) as Record<string, unknown>;
@@ -628,7 +654,7 @@ export function origenPermitido(origen: string | null, cfg: McpConfig): boolean 
 }
 
 /** Comprueba que la cabecera Mcp-Name (la de `tools/call`) sea la del cuerpo. */
-export function validaNombre(req: Request, peticion: McpPeticion): void {
+export function validaNombre(req: Request, peticion: McpRequest): void {
   const cabecera = req.headers.get(MCP_CABECERA_NOMBRE);
   if (!cabecera) return;
   const params = (peticion.params ?? {}) as Record<string, unknown>;
@@ -663,3 +689,16 @@ export function textoResultado(valor: unknown): string {
     return String(valor);
   }
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `okResponse` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const respuestaOk = okResponse;
+/** @deprecated Renombrado a `errorResponse` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const respuestaError = errorResponse;
+/** @deprecated Renombrado a `mcpRegistry` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const registroMcp = mcpRegistry;
+/** @deprecated Renombrado a `mcpProtocolServer` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const servidorMcp = mcpProtocolServer;
+/** @deprecated Renombrado a `validateRequest` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const validaPeticion = validateRequest;

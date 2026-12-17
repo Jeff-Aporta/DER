@@ -34,7 +34,7 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 El plugin vive en `src/03-plugins/01-system/sis-errors/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { erroresPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
+import { errorsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
 ```
 
 ## Entidades
@@ -4286,9 +4286,9 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { erroresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
+import { errorsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
 
-const errores = createServer(erroresServer, { db, cfg: {} });
+const errores = createServer(errorsServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [errores] });
 await router.seed();
 ```
@@ -4297,9 +4297,9 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { erroresPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
+import { errorsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
 
-const errores = createClient(erroresPlugin, { baseUrl: "/api", headers: auth.headers });
+const errores = createClient(errorsPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
 
 ## Detalle y reglas

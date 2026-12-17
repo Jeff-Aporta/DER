@@ -50,14 +50,14 @@ export function segmentosIndice(indice: string): number[] {
 }
 
 /** Índice padre de un índice (`10.0.1` → `10.0`; `10` → `null`). */
-export function indicePadre(indice: string): string | null {
+export function parentIndex(indice: string): string | null {
   const segs = segmentosIndice(indice);
   if (segs.length < 2) return null;
   return segs.slice(0, -1).join(".");
 }
 
 /** Índice hijo `n` de un padre (`10` + 0 → `10.0`; sin padre → `0`). */
-export function indiceHijo(padre: string | null, n: number): string {
+export function childIndex(padre: string | null, n: number): string {
   return padre ? `${padre}.${n}` : String(n);
 }
 

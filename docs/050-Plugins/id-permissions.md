@@ -43,7 +43,7 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 El plugin vive en `src/03-plugins/02-identity/id-permissions/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { permisosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
+import { permissionsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 ```
 
 ## Entidades
@@ -138,13 +138,13 @@ Este plugin no publica CRUD de entidades: sus tablas se tocan sólo por las ruta
 | GET | `/permisos/s/mios` | `mios` | sesión | Devuelve el rol de la sesión y el mapa completo acción a permitido, que es lo que pinta el front. |
 | GET | `/permisos/s/puede` | `puede` | sesión | Responde si la sesión tiene permitida la acción indicada en `clave` en la empresa activa. |
 | GET | `/permisos/s/roles` | `roles` | sesión | Lista el catálogo de roles visibles: los globales y los de la empresa activa. |
-| POST | `/permisos/s/roles` | `crearRol` | sesión | Crea un rol nuevo, de la empresa activa o global, y opcionalmente su matriz de acciones. |
+| POST | `/permisos/s/roles` | `createRole` | sesión | Crea un rol nuevo, de la empresa activa o global, y opcionalmente su matriz de acciones. |
 | PUT | `/permisos/s/roles/{irol}` | `editarRol` | sesión | Cambia el nombre, la descripción, la etiqueta, el nivel o la baja de un rol. |
 | DELETE | `/permisos/s/roles/{irol}` | `borrarRol` | sesión | Borra un rol de empresa; los roles de sistema no se pueden borrar. |
 | GET | `/permisos/s/roles/{irol}/matriz` | `matriz` | sesión | Devuelve la matriz de un rol contra todo el catálogo de acciones. |
 | PUT | `/permisos/s/roles/{irol}/matriz` | `ponerMatriz` | sesión | Cambia celdas de la matriz de un rol y devuelve la matriz resultante. |
 | GET | `/permisos/s/acciones` | `acciones` | sesión | Lista el catálogo completo de acciones del sistema. |
-| PUT | `/permisos/s/acciones` | `crearAccion` | sesión | Da de alta o edita una acción del catálogo sin necesidad de desplegar. |
+| PUT | `/permisos/s/acciones` | `createAction` | sesión | Da de alta o edita una acción del catálogo sin necesidad de desplegar. |
 | GET | `/permisos/s/usuarios/{iusuario}/roles` | `rolesUsuario` | sesión | Lista los roles asignados a un usuario en la empresa activa. |
 | PUT | `/permisos/s/usuarios/{iusuario}/roles` | `asignarRoles` | sesión | Reemplaza los roles de un usuario en la empresa activa por los indicados. |
 
@@ -170,7 +170,7 @@ Este plugin no expone SSE.
 | `rolAdmin` | texto | — |
 
 ```ts
-createServer(permisosServer, {
+createServer(permissionsServer, {
   db,
   cfg: { cabeceraEmpresa: "x-empresa", empresaGlobal: "*", accionesExtra: [{ clave: "miapp.facturar", grupo: "miapp" }], asignaciones: [{ iusuario: "u1", iempresa: "acme", roles: ["propietario"] }] },
   services: { contexto },
@@ -1161,7 +1161,7 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ---
 
-### crearRol · `POST /permisos/s/roles`
+### createRole · `POST /permisos/s/roles`
 
 ---
 
@@ -2391,7 +2391,7 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ---
 
-### crearAccion · `PUT /permisos/s/acciones`
+### createAction · `PUT /permisos/s/acciones`
 
 ---
 
@@ -3020,9 +3020,9 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
+import { permissionsServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 
-const permisos = createServer(permisosServer, { db, cfg: {} });
+const permisos = createServer(permissionsServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [permisos] });
 await router.seed();
 ```
@@ -3031,9 +3031,9 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { permisosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
+import { permissionsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 
-const permisos = createClient(permisosPlugin, { baseUrl: "/api", headers: auth.headers });
+const permisos = createClient(permissionsPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
 
 ## Detalle y reglas
@@ -3096,7 +3096,7 @@ El catalogo de la base (`muestralo-api`) son **8 roles** (`root`, `gerente`, `ad
 | `catalogo()` | el catalogo de acciones |
 | `roles(empresa)` | los roles visibles en esa empresa |
 | `matriz(irol)` | la matriz del rol contra el catalogo |
-| `crearRol` / `editarRol` / `borrarRol` / `ponerMatriz` / `crearAccion` | administracion (exigen actor y nivel) |
+| `createRole` / `editarRol` / `borrarRol` / `ponerMatriz` / `createAction` | administracion (exigen actor y nivel) |
 | `rolesUsuario` / `asignarRoles` / `quitarRol` / `ponerRoles` | asignacion de roles a usuarios |
 | `exigirPermiso(ctx, clave)` / `tienePermiso(ctx, clave)` | en un handler: leen la sesion y la empresa activa |
 

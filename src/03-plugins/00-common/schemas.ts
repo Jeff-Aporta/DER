@@ -24,11 +24,11 @@ export type ConfigServicios = { credenciales?: Record<string, Credencial> | unde
 /** Lo que recibe una acción del proveedor de LLM. */
 export type EntradaLlm = { bytes?: Uint8Array; mime?: string; nombre?: string; texto?: string};
 /** Una acción del consumidor: recibe la entrada y su credencial, devuelve texto. */
-export type AccionLlm = (entrada: EntradaLlm, credencial: Credencial) => Promise<string>;
+export type LlmAction = (entrada: EntradaLlm, credencial: Credencial) => Promise<string>;
 /** Qué hacer con una entrada de cierto mime: qué acción correrle y si el original se conserva. */
 export type ReglaEntrada = { mime: string; accion?: string; conservar: boolean };
 /** Definición del proveedor de LLM: credencial del singleton, acciones y reglas. */
-export type ProveedorLlmDef = { credencial?: string; acciones: Record<string, AccionLlm>; reglas: ReglaEntrada[] };
+export type ProveedorLlmDef = { credencial?: string; acciones: Record<string, LlmAction>; reglas: ReglaEntrada[] };
 /** El controller de proveedor de LLM ya armado. */
 export type ProveedorLlm = { planPara(mime: string): ReglaEntrada | null; disponible(accion: string): boolean; ejecutar(accion: string, entrada: EntradaLlm): Promise<string> };
 /** Una imagen de la entrada de un modelo. */
@@ -40,9 +40,9 @@ export type MensajeEntrada = { role: "user"; content: ParteEntrada[] };
 // ===================================================================================== social (mensajes, calificaciones, reacciones)
 
 /** Una versión del contenido de un mensaje: el texto, cuándo se escribió y sus adjuntos. */
-export type VersionMensaje = { contenido: string; fhcre: string; adjuntos: string[] };
+export type MessageVersion = { contenido: string; fhcre: string; adjuntos: string[] };
 /** Historial de versiones de un mensaje (la última es la vigente; las anteriores se conservan). */
-export type ContenidoMensaje = VersionMensaje[];
+export type ContenidoMensaje = MessageVersion[];
 /** Perfil de una sesión para evaluar las asignaciones: usuario, roles y grupos. */
 export type PerfilAsignado = { usuario: string; roles: string[]; grupos: string[] };
 /** A quién se asigna un tk: usuarios, roles y grupos; §*§ en grupos significa "todos". */
@@ -52,7 +52,7 @@ type Pendiente = { hecho: boolean; contenido: string; jedit: { fh: string; iusua
 /** Los pendientes de un tk. */
 export type Pendientes = Pendiente[];
 /** Calificación de una entidad: entero de -10 (lo peor) a 10 (lo mejor); 0 es neutro. */
-export type ValorCalificacion = number;
+export type RatingValue = number;
 /** Reacción de un usuario sobre una entidad: el emoji (o clave corta) que puso. */
 
 /** Zod de las asignaciones (usuarios, roles y grupos). */
@@ -60,7 +60,7 @@ export const ZAsignados = z.strictObject({ usuarios: z.array(z.string()), roles:
 /** Zod de un pendiente de un tk. */
 export const ZPendiente = z.strictObject({ hecho: z.boolean(), contenido: z.string(), jedit: z.object({ fh: z.string(), iusuario: z.string() }).nullable() });
 /** Zod de la calificación: entero de -10 a 10 (0 es neutro). */
-export const ZValorCalificacion = z.number().int().min(-10).max(10);
+export const ZRatingValue = z.number().int().min(-10).max(10);
 
 // ===================================================================================== JWT HS256 para bots
 
@@ -90,7 +90,7 @@ type R2ObjectsLike = { objects: R2ObjectLike[]; truncated: boolean; cursor?: str
 /** Binding `R2Bucket` de Cloudflare (la superficie que usa el helper). */
 export type R2BucketLike = { put(key: string, value: Uint8Array, options?: R2PutOptionsLike): Promise<unknown>; get(key: string): Promise<R2ObjectLike | null>; delete(key: string | string[]): Promise<void>; list(options?: R2ListOptionsLike): Promise<R2ObjectsLike> };
 /** Opciones del almacén R2: vida, prefijo y reloj (ms). */
-export type R2Opciones = { ttlSeg?: number; prefix?: string; now?: () => number };
+export type R2Options = { ttlSeg?: number; prefix?: string; now?: () => number };
 /** Ficha de un objeto subido a R2. */
 export type R2Descriptor = ConMimeArchivo & { clave: string; bytes: number; expira: string };
 /** Resultado de purgar objetos vencidos. */

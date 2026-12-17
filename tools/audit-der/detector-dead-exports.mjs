@@ -25,7 +25,7 @@
  * Los imports de espacio de nombres (`import * as ns from "..."`) consumen TODA la superficie
  * exportada del módulo (por eso hay que resolver la superficie con los `export *`).
  */
-import { esComentario, exportsDeclarados, leer, listarFicheros, relativa } from "./lib.mjs";
+import { esComentario, esDeprecated, exportsDeclarados, leer, listarFicheros, relativa } from "./lib.mjs";
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
@@ -502,6 +502,8 @@ export function detectar(ctx) {
     for (const e of declarados) {
       const nombre = e.nombre;
       if (usados.has(nombre)) continue;
+      // un alias `@deprecated` es compatibilidad para los consumidores de fuera: no es código muerto
+      if (esDeprecated(texto, e.pos)) continue;
       // ¿Se usa dentro de su propio fichero (además de la declaración)? → solo pierde el `export`.
       const usos = (conteo.get(nombre) ?? 0) - 1;
       const uso = usos > 0 ? "propio" : "ninguno";

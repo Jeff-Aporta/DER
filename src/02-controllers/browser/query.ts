@@ -12,7 +12,7 @@ import type { ConsultaNavegador, EntidadResuelta, Fila } from "@Jeff-Aporta/DER/
 const OPERADORES = new Set(["eq", "ne", "gt", "gte", "lt", "lte", "in", "nin", "between", "like", "ilike", "contains", "startsWith", "endsWith", "isNull"]);
 
 /** `orderBy` normalizado: `"-campo"` → desc, `"campo"`/`"+campo"` → asc, `{ field, dir }` tal cual. */
-export function normalizarOrden(o: ConsultaNavegador["orderBy"]): NormalizedOrder[] {
+export function normalizeOrder(o: ConsultaNavegador["orderBy"]): NormalizedOrder[] {
   if (o == null) return [];
   const list = Array.isArray(o) ? o : [o];
   return list.map((it) => {
@@ -92,16 +92,16 @@ function cumpleOperadores(valor: unknown, ops: Record<string, unknown>): boolean
 }
 
 /** Valida el `where` (que sus campos sean columnas de la entidad y sus operadores, los conocidos). */
-export function validaWhere(ent: EntidadResuelta, where: Record<string, unknown> | undefined, ruta = "where"): void {
+export function validateWhere(ent: EntidadResuelta, where: Record<string, unknown> | undefined, ruta = "where"): void {
   if (!where) return;
   for (const [k, v] of Object.entries(where)) {
     if (k === "$and" || k === "$or") {
       if (!Array.isArray(v)) throw new Error(`${ruta}.${k} debe ser un arreglo`);
-      v.forEach((w, i) => validaWhere(ent, w as Record<string, unknown>, `${ruta}.${k}[${i}]`));
+      v.forEach((w, i) => validateWhere(ent, w as Record<string, unknown>, `${ruta}.${k}[${i}]`));
       continue;
     }
     if (k === "$not") {
-      validaWhere(ent, v as Record<string, unknown>, `${ruta}.$not`);
+      validateWhere(ent, v as Record<string, unknown>, `${ruta}.$not`);
       continue;
     }
     if (!ent.meta.isColumn(k)) throw new Error(`"${k}" no es una columna de "${ent.plural}"`);
@@ -114,21 +114,21 @@ export function validaWhere(ent: EntidadResuelta, where: Record<string, unknown>
 }
 
 /** ¿La fila cumple el `where`? (los lógicos `$and`, `$or` y `$not` incluidos). */
-export function cumpleWhere(fila: Fila, where: Record<string, unknown> | undefined): boolean {
+export function matchesWhere(fila: Fila, where: Record<string, unknown> | undefined): boolean {
   if (!where) return true;
   for (const [k, v] of Object.entries(where)) {
     if (k === "$and") {
       if (!Array.isArray(v)) throw new Error("where.$and debe ser un arreglo");
-      if (!v.every((w) => cumpleWhere(fila, w as Record<string, unknown>))) return false;
+      if (!v.every((w) => matchesWhere(fila, w as Record<string, unknown>))) return false;
       continue;
     }
     if (k === "$or") {
       if (!Array.isArray(v)) throw new Error("where.$or debe ser un arreglo");
-      if (!v.some((w) => cumpleWhere(fila, w as Record<string, unknown>))) return false;
+      if (!v.some((w) => matchesWhere(fila, w as Record<string, unknown>))) return false;
       continue;
     }
     if (k === "$not") {
-      if (cumpleWhere(fila, v as Record<string, unknown>)) return false;
+      if (matchesWhere(fila, v as Record<string, unknown>)) return false;
       continue;
     }
     const valor = fila[k];
@@ -152,7 +152,7 @@ export function cumpleWhere(fila: Fila, where: Record<string, unknown> | undefin
 }
 
 /** Ordena las filas por el `orderBy` (estable: el orden de las filas que empatan se conserva). */
-export function ordenaFilas(filas: Fila[], orden: NormalizedOrder[]): Fila[] {
+export function sortRows(filas: Fila[], orden: NormalizedOrder[]): Fila[] {
   if (!orden.length) return filas;
   return [...filas].sort((a, b) => {
     for (const o of orden) {
@@ -164,7 +164,7 @@ export function ordenaFilas(filas: Fila[], orden: NormalizedOrder[]): Fila[] {
 }
 
 /** La página pedida de las filas (1-based; sin `pageSize` salen todas). */
-export function paginaFilas(filas: Fila[], page: number | undefined, pageSize: number | undefined): Fila[] {
+export function paginateRows(filas: Fila[], page: number | undefined, pageSize: number | undefined): Fila[] {
   if (pageSize === undefined && page === undefined) return filas;
   const tam = pageSize ?? 50;
   if (page === undefined) return filas.slice(0, tam);
@@ -173,7 +173,7 @@ export function paginaFilas(filas: Fila[], page: number | undefined, pageSize: n
 }
 
 /** Deja sólo las columnas pedidas (si las hay). */
-export function seleccionaCampos(filas: Fila[], select: string[] | undefined): Fila[] {
+export function selectFields(filas: Fila[], select: string[] | undefined): Fila[] {
   if (!select?.length) return filas;
   return filas.map((f) => {
     const out: Fila = {};

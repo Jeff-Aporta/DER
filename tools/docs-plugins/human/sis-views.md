@@ -66,7 +66,7 @@ roles) antes de la política. `app` es la fija de la vista o `?app=` de la query
 | global | `id_roles_globales (iusuario, rol, fhcre)` | `root` |
 | por app | `id_roles_app (iusuario, iapp, rol, fhcre)` | `admn_main` en la app 7, `usr_cli` en la 8 |
 
-Helpers puros: `tieneRolGlobal(sesion, rol)`, `tieneRolEnApp(sesion, app, rol)`, `rolesDeSesion(sesion)`,
+Helpers puros: `tieneRolGlobal(sesion, rol)`, `tieneRolEnApp(sesion, app, rol)`, `rolesOfSession(sesion)`,
 `politicaPorRoles({ globales, app })`. Leen `sesion.roles` (lo pone la acción `conRoles`) o `sesion.claims.roles`.
 Operaciones en proceso del server (`ServerPluginDef.enProceso`): `asignarGlobal`, `quitarGlobal`, `asignarEnApp`, `quitarEnApp`, `rolesDe`, `usuariosConRolEnApp`,
 `conRoles`. `GET roles/s/mios` (protegida). `cfg.catalogo` (opcional) limita los nombres; `cfg.semilla` siembra

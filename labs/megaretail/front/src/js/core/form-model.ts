@@ -43,7 +43,7 @@ function controlDe(c: ColumnaDef): Control {
 }
 
 /** Opciones de un enum. */
-function opcionesDe(c: ColumnaDef): Opcion[] | undefined {
+function optionsOf(c: ColumnaDef): Opcion[] | undefined {
   return c.enum?.map((v) => ({ value: String(v), label: String(v) }));
 }
 
@@ -68,7 +68,7 @@ export function modeloDeSchema(schema: Schema, modo: "crear" | "editar" = "crear
       oculto: virtual || (generada && modo === "crear"),
       orden: orden.length,
     };
-    const opciones = opcionesDe(c);
+    const opciones = optionsOf(c);
     if (opciones) campo.opciones = opciones;
     if (c.default !== undefined && c.default !== null && typeof c.default !== "object") campo.valor = c.default;
     if (c.type === "decimal" || c.type === "float") campo.paso = 0.01;

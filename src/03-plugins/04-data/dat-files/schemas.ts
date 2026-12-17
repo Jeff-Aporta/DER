@@ -8,7 +8,7 @@
  */
 import { z } from "zod";
 
-import type { AlmacenArchivos, BaseCtx, ConMimeArchivo, ConNombre, McpPluginDef, MetaDisco, ObjetoAlmacen, OpcionesDisco, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { AlmacenArchivos, BaseCtx, ConMimeArchivo, ConNombre, McpPluginDef, MetaDisco, ObjetoAlmacen, DiskOptions, TableRename } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 
 /** Extensiones ejecutables que nunca se aceptan. */
@@ -52,7 +52,7 @@ export type Archivo = SelloAuditoria & ConNombre & ConMimeArchivo & { iarchivo: 
 
 /** Archivo como lo ve un cliente: con su URL firmada. */
 /** El contrato del almacén de ficheros es del NÚCLEO: el plugin lo reexporta (su API pública no cambia). */
-export type { AlmacenArchivos, MetaDisco, ObjetoAlmacen, OpcionesDisco };
+export type { AlmacenArchivos, MetaDisco, ObjetoAlmacen, DiskOptions };
 
 export type ArchivoPublico = ConNombre & ConMimeArchivo & { iarchivo: string; bytes: number; ancho: number | null; alto: number | null; duracion: number | null; origin: string | null; idorigin: string | null; url: string; expira: string };
 
@@ -60,7 +60,7 @@ export type ArchivoPublico = ConNombre & ConMimeArchivo & { iarchivo: string; by
 export type ArbolArchivos = { carpeta: Carpeta | null; carpetas: Carpeta[]; archivos: ArchivoPublico[] };
 
 /** Opciones de la subida desde el cliente; cualquier otra clave viaja en la query. */
-export type SubirOpciones = { nombre?: string; icarpeta?: string; origin?: string; idorigin?: string; ancho?: number; alto?: number; duracion?: number} & Record<string, string | number | undefined>;
+export type UploadOptions = { nombre?: string; icarpeta?: string; origin?: string; idorigin?: string; ancho?: number; alto?: number; duracion?: number} & Record<string, string | number | undefined>;
 
 /** Objeto bajado del almacén. */
 
@@ -80,17 +80,22 @@ export type PoliticaArchivos = { limiteBytes?(ctx: BaseCtx): Promise<number> | n
 export const MCP_ARCHIVOS: McpPluginDef = {
   entidades: ["carpetas", "archivos"],
   acciones: ["listar", "ver"],
-  procedimientos: ["urlArchivo", "descargarArchivo", "moverArchivo", "arbolArchivos"],
+  procedimientos: ["fileUrl", "downloadFile", "moveFile", "fileTree"],
   descripciones: {
-    urlArchivo: "La URL firmada de corta vida de un archivo (sirve en `<img>` o `<audio>`).",
-    descargarArchivo: "Descarga el binario de un archivo.",
-    moverArchivo: "Mueve un archivo de carpeta (`null` = la raiz).",
-    arbolArchivos: "El contenido de una carpeta (o de la raiz), en arbol.",
+    fileUrl: "La URL firmada de corta vida de un archivo (sirve en `<img>` o `<audio>`).",
+    downloadFile: "Descarga el binario de un archivo.",
+    moveFile: "Mueve un archivo de carpeta (`null` = la raiz).",
+    fileTree: "El contenido de una carpeta (o de la raiz), en arbol.",
   },
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
-export const RENOMBRES_ARCHIVOS: readonly RenombreTabla[] = [
+export const RENOMBRES_ARCHIVOS: readonly TableRename[] = [
   { de: "archivos_carpetas", a: "dat_carpetas" },
   { de: "archivos", a: "dat_archivos" },
 ];
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `UploadOptions` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type SubirOpciones = UploadOptions;

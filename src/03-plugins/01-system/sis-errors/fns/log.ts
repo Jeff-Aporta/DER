@@ -10,13 +10,13 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import { selloAlta } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import type { DatosReporte, ErrorReporte, OpcionesReporte, OpcionesRegistro, ResultadoReporte } from "../schemas.ts";
+import type { DatosReporte, ErrorReporte, ReportOptions, LogOptions, ResultadoReporte } from "../schemas.ts";
 import { ESTADO_ABIERTO, HTTP_SERVIDOR, MAX_MENSAJE, MAX_RUTA, MAX_TITULO, SEVERIDAD_ALTA, SEVERIDAD_MEDIA, TIPO_SISTEMA } from "../schemas.ts";
 import { contextoFallo, huellaDeError } from "./context.ts";
-import { exigeFila, filaPorHuella } from "./table.ts";
+import { exigeFila, rowByFingerprint } from "./table.ts";
 
 /** Crea la fila (y dispara los ganchos del `creado`). */
-async function creaFila(opts: OpcionesReporte): Promise<ErrorReporte> {
+async function creaFila(opts: ReportOptions): Promise<ErrorReporte> {
   const { tabla, disparaTriggers, datos, sello } = opts;
   const fila = await tabla.post({ ...sello, ...datos, estado: ESTADO_ABIERTO, avance: [] });
   await disparaTriggers("creado", { error: fila, app: fila.apporigin ?? undefined });
@@ -27,7 +27,7 @@ async function creaFila(opts: OpcionesReporte): Promise<ErrorReporte> {
  * Deja un error en la tabla. Si lleva `huella` y ya hay una fila abierta con esa huella, NO se crea otra: se cuenta la
  * repetición (`repeticiones`) y se devuelve la fila que ya había.
  */
-export async function registraReporte(opts: OpcionesReporte): Promise<ResultadoReporte> {
+export async function registraReporte(opts: ReportOptions): Promise<ResultadoReporte> {
   const { tabla, enVuelo, cuentaRepeticion, datos } = opts;
   if (!datos.huella) return { fila: await creaFila(opts), repetido: false };
   const esperando = enVuelo.get(datos.huella);
@@ -40,7 +40,7 @@ export async function registraReporte(opts: OpcionesReporte): Promise<ResultadoR
     }
   }
   const tarea = (async (): Promise<{ fila: ErrorReporte; repetido: boolean }> => {
-    const previa = await filaPorHuella(tabla, datos.huella ?? "");
+    const previa = await rowByFingerprint(tabla, datos.huella ?? "");
     if (previa) {
       await cuentaRepeticion(previa.ierror);
       return { fila: previa, repetido: true };
@@ -61,7 +61,7 @@ export async function registraReporte(opts: OpcionesReporte): Promise<ResultadoR
  * (app, ruta, método, causa, controller, entrada saneada, stack, versión/SHA, nodo y usuario) y deduplicado por huella
  * (las repeticiones se cuentan en `repeticiones`, no crean filas nuevas). Nunca lanza: registrar el fallo no puede causar otro.
  */
-export async function registraFallo(opts: OpcionesRegistro): Promise<ErrorReporte | null> {
+export async function registraFallo(opts: LogOptions): Promise<ErrorReporte | null> {
   const { fallo } = opts;
   try {
     const contexto = contextoFallo(fallo);

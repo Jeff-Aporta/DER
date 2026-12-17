@@ -35,7 +35,7 @@ export function fechaDeTk(v: string | null | undefined, campo: string): string |
 }
 
 /** Titulo corto a partir de un texto libre (para el clasificador). */
-export function tituloDeReporte(texto: string): string {
+export function reportTitle(texto: string): string {
   const primera = texto.trim().split(/\r?\n/)[0]?.trim() ?? "";
   return (primera || "Reporte del cliente").slice(0, 200);
 }
@@ -93,13 +93,13 @@ export function reglaDeCierre(cfg: TksConfig, tk: Tk): void {
 }
 
 /** Los estados que admite un tipo (los suyos o, si no declaro, los de fabrica). */
-export function estadosAdmmitidos(t: TipoTkFila | null, cfg: TksConfig): string[] {
+export function allowedStates(t: TipoTkFila | null, cfg: TksConfig): string[] {
   if (t && Array.isArray(t.estados) && t.estados.length) return t.estados.map(normalizaEstado);
   return (cfg.estados ?? [...ESTADOS_TK]).map(normalizaEstado);
 }
 
 /** Los estados que cierran un tipo (los suyos o los de fabrica). */
-export function estadosQueCierran(t: TipoTkFila | null, cfg: TksConfig): string[] {
+export function closingStates(t: TipoTkFila | null, cfg: TksConfig): string[] {
   if (t && Array.isArray(t.cierran) && t.cierran.length) return t.cierran.map(normalizaEstado);
   return (cfg.estadosCierran ?? [...ESTADOS_CIERRE_TK]).map(normalizaEstado);
 }
@@ -126,7 +126,7 @@ function valorCumpleTipo(tipo: TipoCampoTk, v: unknown): boolean {
 }
 
 /** Valida datos contra los campos del tipo: los requeridos existen y cada valor respeta el tipo (y sus opciones). */
-export function validarDatosDelTipo(campos: CampoTk[] | null, datos: unknown): Record<string, unknown> {
+export function validateTypeData(campos: CampoTk[] | null, datos: unknown): Record<string, unknown> {
   const d = datos ?? {};
   if (typeof d !== "object" || d === null || Array.isArray(d)) throw new ValidationError("datos debe ser un objeto JSON");
   const props = d as Record<string, unknown>;
@@ -144,10 +144,21 @@ export function validarDatosDelTipo(campos: CampoTk[] | null, datos: unknown): R
 
 /** Los estados terminales no admiten asignacion ni adopcion. */
 export function exigirAbiertoTk(t: Tk, cfg: TksConfig): void {
-  if (estadosQueCierran(null, cfg).includes(normalizaEstado(String(t.estado ?? "")))) throw new HttpError(409, "El tiquete esta cerrado o cancelado");
+  if (closingStates(null, cfg).includes(normalizaEstado(String(t.estado ?? "")))) throw new HttpError(409, "El tiquete esta cerrado o cancelado");
 }
 
 /** Configuración efectiva del plugin (la del consumidor sobre la de fábrica). */
 export function configDe(cfg: Partial<TksConfig> | undefined): TksConfig {
   return { ...CFG_DEFECTO_TK, ...(cfg ?? {}) };
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `reportTitle` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const tituloDeReporte = reportTitle;
+/** @deprecated Renombrado a `allowedStates` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const estadosAdmmitidos = allowedStates;
+/** @deprecated Renombrado a `closingStates` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const estadosQueCierran = closingStates;
+/** @deprecated Renombrado a `validateTypeData` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const validarDatosDelTipo = validateTypeData;

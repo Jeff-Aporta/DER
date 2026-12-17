@@ -10,7 +10,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/penalizaciones.md
  */
 import type { ControladorTabla } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
-import type { Intento, PenalizacionesConfig, VectorActivo, Veredicto } from "./schemas.ts";
+import type { Intento, PenaltiesConfig, VectorActivo, Veredicto } from "./schemas.ts";
 import { MINUTO_MS } from "./schemas.ts";
 
 /** La llave del vector de la IP (`<ambito>:ip:<ip>`). */
@@ -31,13 +31,13 @@ function enVentana(intentos: number[], ventanaMin: number, ahora: number): numbe
 }
 
 /** Vector que decide: el global si no hay IP o si en la ventana global se llegó al umbral (señal de fuerza bruta); si no, el de la IP. */
-export function vectorActivo(ip: string | null | undefined, global: number[], cfg: PenalizacionesConfig, ahora: number): VectorActivo {
+export function vectorActivo(ip: string | null | undefined, global: number[], cfg: PenaltiesConfig, ahora: number): VectorActivo {
   if (!ip) return "global";
   return enVentana(global, cfg.ventanaGlobalMin, ahora).length >= cfg.umbralGlobal ? "global" : "ip";
 }
 
 /** Veredicto de un vector: penalizado mientras no pasen los minutos que tocan desde su último fallo. */
-export function veredicto(vector: VectorActivo, intentos: number[], cfg: PenalizacionesConfig, ahora: number): Veredicto {
+export function veredicto(vector: VectorActivo, intentos: number[], cfg: PenaltiesConfig, ahora: number): Veredicto {
   const vivos = enVentana(intentos, cfg.ventanaMin, ahora);
   const ultimo = vivos.at(-1) ?? 0;
   const restanteMs = Math.max(0, ultimo + minutosDe(vivos.length, cfg.escalaMin) * MINUTO_MS - ahora);

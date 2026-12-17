@@ -24,7 +24,7 @@ import { unique } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ragPlugin } from "./client.ts";
 import { buscar, indexar, listar, olvidar } from "./fns/rag.ts";
-import { cfg, controladorDe, empresaDe, motorDe } from "./fns/server.ts";
+import { cfg, controllerOf, empresaDe, motorDe } from "./fns/server.ts";
 import type { BusquedaRag, DocumentoRag, IndexadoRag } from "./schemas.ts";
 import { ZRagConfig, MCP_RAG } from "./schemas.ts";
 
@@ -42,12 +42,12 @@ export const ragServer: ServerPluginDef = Obj.insert(ragPlugin, {
   irregularPaths: {
     indexar: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<IndexadoRag> {
-        return indexar(controladorDe(this), motorDe(this), await empresaDe(this, i, ctx), i.body);
+        return indexar(controllerOf(this), motorDe(this), await empresaDe(this, i, ctx), i.body);
       },
     },
     buscar: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<BusquedaRag> {
-        return buscar(controladorDe(this), motorDe(this), await empresaDe(this, i, ctx), cfg(this).limite ?? 10, i.body);
+        return buscar(controllerOf(this), motorDe(this), await empresaDe(this, i, ctx), cfg(this).limite ?? 10, i.body);
       },
     },
     listar: {
@@ -59,20 +59,20 @@ export const ragServer: ServerPluginDef = Obj.insert(ragPlugin, {
           iapp: i.query.get("iapp") ?? undefined,
           limite: Number(i.query.get("limite")) || undefined,
         };
-        return listar(controladorDe(this), await empresaDe(this, i, ctx), filtros);
+        return listar(controllerOf(this), await empresaDe(this, i, ctx), filtros);
       },
     },
     olvidar: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<{ id: string; olvidado: boolean }> {
-        return olvidar(controladorDe(this), motorDe(this), await empresaDe(this, i, ctx), (i.params["id"] ?? "").trim());
+        return olvidar(controllerOf(this), motorDe(this), await empresaDe(this, i, ctx), (i.params["id"] ?? "").trim());
       },
     },
   },
   /** Verbos de codigo (lo que usa el servidor sin HTTP). */
   setup(this: ServerPlugin) {
-    this["indexarRag"] = (iempresa: string | null, input: unknown) => indexar(controladorDe(this), motorDe(this), iempresa, input);
-    this["buscarRag"] = (iempresa: string | null, input: unknown) => buscar(controladorDe(this), motorDe(this), iempresa, cfg(this).limite ?? 10, input);
-    this["listarRag"] = (iempresa: string | null, filtros: unknown) => listar(controladorDe(this), iempresa, filtros);
-    this["olvidarRag"] = (iempresa: string | null, id: string) => olvidar(controladorDe(this), motorDe(this), iempresa, id);
+    this["indexarRag"] = (iempresa: string | null, input: unknown) => indexar(controllerOf(this), motorDe(this), iempresa, input);
+    this["buscarRag"] = (iempresa: string | null, input: unknown) => buscar(controllerOf(this), motorDe(this), iempresa, cfg(this).limite ?? 10, input);
+    this["listarRag"] = (iempresa: string | null, filtros: unknown) => listar(controllerOf(this), iempresa, filtros);
+    this["olvidarRag"] = (iempresa: string | null, id: string) => olvidar(controllerOf(this), motorDe(this), iempresa, id);
   },
 }) as ServerPluginDef;

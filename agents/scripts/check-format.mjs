@@ -117,7 +117,7 @@ export function enmascararLinea(linea, estado) {
   /** El marco de arriba de la pila. */
   const marco = () => estado.pila[estado.pila.length - 1];
 
-  /** remembers the last significant char/word of the CODE (not of a string). */
+  /** Recuerda el último carácter o palabra significativo del CÓDIGO (no el de una cadena). */
   const apoda = (/** @type {string} */ c) => {
     if (/[A-Za-z0-9_$]/.test(c)) {
       ultimaPalabra += c;

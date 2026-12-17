@@ -250,7 +250,7 @@ Deno.test("docs: la hoja de cada plugin enseña el consumo por Deno con el SHA f
   const faltan: string[] = [];
   for (const { carpeta } of PLUGINS) {
     const hoja = hojaDe(carpeta);
-    // El consumo es el del plugin JSON (`createClient`) o, en el WebSocket, el de su cliente (`crearClienteWebSocket`).
+    // El consumo es el del plugin JSON (`createClient`) o, en el WebSocket, el de su cliente (`createWebSocketClient`).
     if (!hoja.includes("createClient") && !hoja.includes("crearClienteWebSocket")) {
       faltan.push(`${carpeta}: sin el ejemplo de consumo`);
     }

@@ -4,12 +4,12 @@
  *
  * - El SERVIDOR sirve `GET contratos`: las entidades montadas (con su JSON Schema y sus rutas), las rutas irregulares y
  *   una `version` (hash sha256 del contenido: cambia si cambia un esquema). Nada de lo que el servidor no publica.
- * - El CLIENTE (`clienteContratos`) descarga ese contrato, arma los validadores (`z.fromJSONSchema`) y expone un CRUD
+ * - El CLIENTE (`contractsClient`) descarga ese contrato, arma los validadores (`z.fromJSONSchema`) y expone un CRUD
  *   genérico: `listar`, `ver`, `crear`, `editar`, `borrar` y `llamar` (una ruta irregular). Todas las peticiones llevan
  *   la cabecera `x-app` y todas las respuestas se validan contra el esquema del contrato.
  *
  * ```ts
- * const api = clienteContratos({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24" });
+ * const api = contractsClient({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24" });
  * const items = await api.listar("catalogo.item", { q: "limonada", pagina: 1, tamano: 20 });
  * const uno = await api.ver("catalogo.item", "lim-001");
  * ```
@@ -22,7 +22,7 @@ import { z } from "zod";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { encodeQuery } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import type { AlmacenContratos, ClienteContratos, ContratoEntidad, Contratos, JsonSchema, JsonSchemaZod, OpcionesClienteContratos, OpcionesLlamar, OpcionesLista } from "@Jeff-Aporta/DER/src/02-controllers/contracts/schemas.ts";
+import type { AlmacenContratos, ClienteContratos, ContratoEntidad, Contratos, JsonSchema, JsonSchemaZod, ContractsClientOptions, CallOptions, ListOptions } from "@Jeff-Aporta/DER/src/02-controllers/contracts/schemas.ts";
 import { ZContratos } from "@Jeff-Aporta/DER/src/02-controllers/contracts/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/02-controllers/contracts/schemas.ts";
@@ -75,7 +75,7 @@ function columnasDeTexto(esquema: JsonSchema): string[] {
  * Cliente de contratos: descarga `GET contratos` (con la cabecera `x-app`), arma los validadores desde el JSON Schema y
  * expone el CRUD genérico de cualquier entidad. Cachea por versión en memoria y en el `localStorage` (si existe).
  */
-export function clienteContratos(opts: OpcionesClienteContratos): ClienteContratos {
+export function contractsClient(opts: ContractsClientOptions): ClienteContratos {
   const servidor = opts.servidor.replace(/\/+$/, "");
   const pedir = opts.fetch ?? ((url: string, init?: RequestInit) => globalThis.fetch(url, init));
   const almacen = opts.almacen ?? almacenLocal();
@@ -195,7 +195,7 @@ export function clienteContratos(opts: OpcionesClienteContratos): ClienteContrat
   }
 
   /** La consulta (la de DER) que sale de las opciones de la lista. */
-  function consultaDe(entity: ContratoEntidad, opciones?: OpcionesLista): Record<string, unknown> | undefined {
+  function consultaDe(entity: ContratoEntidad, opciones?: ListOptions): Record<string, unknown> | undefined {
     if (!opciones) return undefined;
     const spec: Record<string, unknown> = {};
     const where: Record<string, unknown> = {};
@@ -228,7 +228,7 @@ export function clienteContratos(opts: OpcionesClienteContratos): ClienteContrat
   }
 
   /** La lista de una entidad (con filtros, página y orden si los hay). */
-  async function listar(nombre: string, opciones?: OpcionesLista): Promise<unknown[]> {
+  async function listar(nombre: string, opciones?: ListOptions): Promise<unknown[]> {
     const contrato = await contratos();
     const entity = entidadDe(contrato, nombre);
     if (!entity.rutas.list) throw new Error(`El servidor no publica la lista de "${entity.nombre}"`);
@@ -282,7 +282,7 @@ export function clienteContratos(opts: OpcionesClienteContratos): ClienteContrat
   }
 
   /** Llama a una ruta irregular del contrato (con su método y sus parámetros). */
-  async function llamar(ruta: string, cuerpo?: unknown, opciones?: OpcionesLlamar): Promise<unknown> {
+  async function llamar(ruta: string, cuerpo?: unknown, opciones?: CallOptions): Promise<unknown> {
     const contrato = await contratos();
     const extra = contrato.rutasExtra.find((r) => r.path === ruta);
     const metodo = opciones?.metodo ?? extra?.metodo ?? "POST";
@@ -304,3 +304,8 @@ export function clienteContratos(opts: OpcionesClienteContratos): ClienteContrat
     llamar,
   };
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `contractsClient` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const clienteContratos = contractsClient;

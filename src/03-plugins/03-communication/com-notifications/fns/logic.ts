@@ -15,7 +15,7 @@
  * - En vivo: `services.alAviso(aviso)` (o `services.sala.publicar(...)` si no das `alAviso`): el evento WS
  *   «notificacion». Si el usuario silenció ese objeto, o apagó ese canal o ese tipo, no se avisa en vivo (el aviso
  *   queda guardado).
- * - Los controllers se los pasa el server (`ContextoNotificaciones`): aquí no se sabe de base de datos ni de HTTP.
+ * - Los controllers se los pasa el server (`NotificationsContext`): aquí no se sabe de base de datos ni de HTTP.
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/notificaciones.md
@@ -23,7 +23,7 @@
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ACTORES_MAX, CANALES_AVISO, ORIGENES_AVISO, PRIORIDADES_AVISO, EVENTO_AVISO, LIMITE_BANDEJA_POR_DEFECTO, LIMITE_LISTAS_MAXIMO, TIPO_AVISO_POR_DEFECTO, TODOS } from "../schemas.ts";
-import type { ActorAviso, Aviso, Bandeja, Bajas, Borradas, ContextoNotificaciones, CrearAvisoInput, DigestAvisos, DigestGrupo, EstadoAvisoInput, EstadoUsuario, FiltroAvisos, LeerInput, Marcadas, Notificacion, NotificarInput, OrigenAviso, PaginaAvisos, PeriodoDigest, PreferenciaAviso, PreferenciaInput, PreferenciasAviso, PrioridadAviso, ResumenAvisos, SilencioAviso, SilencioInput, SuscribirInput, SuscripcionPush } from "../schemas.ts";
+import type { ActorAviso, Aviso, Bandeja, Bajas, Borradas, NotificationsContext, CrearAvisoInput, DigestAvisos, DigestGrupo, EstadoAvisoInput, EstadoUsuario, FiltroAvisos, LeerInput, Marcadas, Notification, NotificarInput, OrigenAviso, PaginaAvisos, PeriodoDigest, PreferenciaAviso, PreferenciaInput, PreferenciasAviso, PrioridadAviso, ResumenAvisos, SilencioAviso, SilencioInput, SuscribirInput, PushSubscription } from "../schemas.ts";
 
 /* ── Utilidades puras del plugin ───────────────────────────────────────────────────────── */
 
@@ -190,7 +190,7 @@ function avisoDe(f: Record<string, unknown>): Aviso {
 }
 
 /** La fila plana de una notificación (el aviso para todos o el propio). */
-function notificacionDe(f: Record<string, unknown>, estado?: EstadoUsuario): Notificacion {
+function notificacionDe(f: Record<string, unknown>, estado?: EstadoUsuario): Notification {
   const actores = actoresDe(f["actores"]);
   return {
     id: String(f["id"] ?? ""),
@@ -215,7 +215,7 @@ function notificacionDe(f: Record<string, unknown>, estado?: EstadoUsuario): Not
 }
 
 /** La fila plana de una suscripción de push. */
-function suscripcionDe(f: Record<string, unknown>): SuscripcionPush {
+function suscripcionDe(f: Record<string, unknown>): PushSubscription {
   const claves = f["claves"];
   return {
     id: String(f["id"] ?? ""),
@@ -256,7 +256,7 @@ function silencioDe(f: Record<string, unknown>): SilencioAviso {
 }
 
 /** El usuario de la sesión (el destinatario de la bandeja, de `leer` y de las suscripciones). */
-export function usuarioDeNotificaciones(sesion: SessionInfo | null | undefined): string {
+export function notificationsUserOf(sesion: SessionInfo | null | undefined): string {
   const u = sesion?.id ? String(sesion.id) : "";
   if (!u) throw new ValidationError("Las notificaciones requieren iniciar sesión");
   return u;
@@ -276,7 +276,7 @@ export function permiteAviso(preferencias: readonly PreferenciaAviso[], canal: s
 }
 
 /** La preferencia del `cfg` (la configuración actual de la app) para ese canal. */
-function porDefecto(ctx: ContextoNotificaciones, usuario: string, iempresa: string | null, canal: string): PreferenciaAviso {
+function porDefecto(ctx: NotificationsContext, usuario: string, iempresa: string | null, canal: string): PreferenciaAviso {
   const d = ctx.cfg.preferencias[canal];
   return {
     id: null,
@@ -298,7 +298,7 @@ export function enlaceDe(tdespacio: string | null, iref: string | null): string 
 }
 
 /** Cuándo caduca un aviso (la expiración de la configuración); `null` si no caduca. */
-function expiraEnDe(ctx: ContextoNotificaciones, ahora: string): string | null {
+function expiraEnDe(ctx: NotificationsContext, ahora: string): string | null {
   if (!ctx.cfg.expiracion.activo) return null;
   const ms = Date.parse(ahora) + ctx.cfg.expiracion.dias * 24 * 60 * 60 * 1000;
   return new Date(ms).toISOString();
@@ -321,7 +321,7 @@ async function hashHex(texto: string): Promise<string> {
 }
 
 /** Suscripciones activas de unos usuarios (`*` = todas). */
-export async function activasDe(ctx: ContextoNotificaciones, usuarios: string[]): Promise<SuscripcionPush[]> {
+export async function activasDe(ctx: NotificationsContext, usuarios: string[]): Promise<PushSubscription[]> {
   const where: Record<string, unknown> = { activa: true };
   if (!usuarios.includes(TODOS)) where["iusuario"] = usuarios;
   const filas = await ctx.controllers.suscripciones.query({ where });
@@ -329,7 +329,7 @@ export async function activasDe(ctx: ContextoNotificaciones, usuarios: string[])
 }
 
 /** Push fuera de la app (si el consumidor dio `services.enviarPush`). Nunca rompe la creación de la notificación. */
-async function empujar(ctx: ContextoNotificaciones, creadas: Notificacion[]): Promise<void> {
+async function empujar(ctx: NotificationsContext, creadas: Notification[]): Promise<void> {
   const enviar = ctx.servicios.enviarPush;
   if (typeof enviar !== "function" || !creadas.length) return;
   for (const n of creadas) {
@@ -344,17 +344,17 @@ async function empujar(ctx: ContextoNotificaciones, creadas: Notificacion[]): Pr
 }
 
 /** Crea una notificación por destinatario, avisa al consumidor (`alNotificar`) y empuja el push (`enviarPush`). */
-export async function notificar(ctx: ContextoNotificaciones, input: NotificarInput): Promise<Notificacion[]> {
+export async function notificar(ctx: NotificationsContext, input: NotificarInput): Promise<Notification[]> {
   const c = ctx.controllers.notificaciones;
   const fhcre = momento();
   const ahora = fhcre;
   const expira_en = input.expiraEn ?? expiraEnDe(ctx, ahora);
-  const creada: Notificacion[] = [];
+  const creada: Notification[] = [];
   for (const iusuario of [...new Set(input.destinatarios)]) {
     // Nadie se notifica a sí mismo de lo que hizo (como en las redes sociales).
     if (input.iactor && iusuario === input.iactor) continue;
     const actores = (input.actores ?? []).slice(0, ACTORES_MAX);
-    const n: Notificacion = { id: azar(9), iusuario, iactor: input.iactor ?? null, actor: input.actor ?? null, actores: actores.length ? actores : null, resumen: resumenDeActores(actores.length ? actores : null), titulo: input.titulo, texto: input.texto ?? null, tipo: input.tipo ?? TIPO_AVISO_POR_DEFECTO, verbo: input.verbo ?? null, enlace: input.enlace ?? enlaceDe(input.tdespacio ?? null, input.iref ?? null), tdespacio: input.tdespacio ?? null, iref: input.iref ?? null, leida: null, vista_en: null, archivada_en: null, expira_en, fhcre };
+    const n: Notification = { id: azar(9), iusuario, iactor: input.iactor ?? null, actor: input.actor ?? null, actores: actores.length ? actores : null, resumen: resumenDeActores(actores.length ? actores : null), titulo: input.titulo, texto: input.texto ?? null, tipo: input.tipo ?? TIPO_AVISO_POR_DEFECTO, verbo: input.verbo ?? null, enlace: input.enlace ?? enlaceDe(input.tdespacio ?? null, input.iref ?? null), tdespacio: input.tdespacio ?? null, iref: input.iref ?? null, leida: null, vista_en: null, archivada_en: null, expira_en, fhcre };
     await c.post({ id: n.id, iusuario: n.iusuario, iactor: n.iactor, actor: n.actor, actores: n.actores, titulo: n.titulo, texto: n.texto, tipo: n.tipo, verbo: n.verbo, enlace: n.enlace, tdespacio: n.tdespacio, iref: n.iref, leida: null, vista_en: null, archivada_en: null, expira_en: n.expira_en, fhcre });
     creada.push(n);
   }
@@ -365,7 +365,7 @@ export async function notificar(ctx: ContextoNotificaciones, input: NotificarInp
 }
 
 /** El estado del usuario ante las notificaciones para todos (`*`), con sus fechas. */
-async function lecturasDe(ctx: ContextoNotificaciones, usuario: string): Promise<Map<string, EstadoUsuario>> {
+async function lecturasDe(ctx: NotificationsContext, usuario: string): Promise<Map<string, EstadoUsuario>> {
   const leidas = await ctx.controllers.lecturas.query({ where: { iusuario: usuario } });
   const mapa = new Map<string, EstadoUsuario>();
   for (const l of leidas) {
@@ -379,7 +379,7 @@ async function lecturasDe(ctx: ContextoNotificaciones, usuario: string): Promise
 }
 
 /** Las últimas `limite` del usuario (propias y para todos), con su estado resuelto para él, y el contador. */
-export async function bandeja(ctx: ContextoNotificaciones, usuario: string, limite = LIMITE_BANDEJA_POR_DEFECTO): Promise<Bandeja> {
+export async function bandeja(ctx: NotificationsContext, usuario: string, limite = LIMITE_BANDEJA_POR_DEFECTO): Promise<Bandeja> {
   const todas = await ctx.controllers.notificaciones.query({ where: { iusuario: [usuario, TODOS] }, orderBy: ["-fhcre"], pageSize: Math.min(Math.max(limite, 1), LIMITE_LISTAS_MAXIMO) });
   const leidas = await lecturasDe(ctx, usuario);
   const ahora = momento();
@@ -392,7 +392,7 @@ export async function bandeja(ctx: ContextoNotificaciones, usuario: string, limi
 }
 
 /** Cuántas no ha leído el usuario (propias sin `leida` + para todos sin lectura suya, salvo las que él originó). */
-export async function noLeidas(ctx: ContextoNotificaciones, usuario: string, leidas?: Map<string, EstadoUsuario>, ahora?: string): Promise<number> {
+export async function noLeidas(ctx: NotificationsContext, usuario: string, leidas?: Map<string, EstadoUsuario>, ahora?: string): Promise<number> {
   const momento_ = ahora ?? momento();
   const propias = await ctx.controllers.notificaciones.query({ where: { iusuario: usuario, leida: null }, select: ["id", "expira_en"] });
   const general = await ctx.controllers.notificaciones.query({ where: { iusuario: TODOS }, select: ["id", "iactor", "expira_en"] });
@@ -403,7 +403,7 @@ export async function noLeidas(ctx: ContextoNotificaciones, usuario: string, lei
 }
 
 /** Marca leídas unas (`ids`) o todas del usuario. Solo toca las suyas y las de todos. */
-export async function leer(ctx: ContextoNotificaciones, usuario: string, input: LeerInput): Promise<Marcadas> {
+export async function leer(ctx: NotificationsContext, usuario: string, input: LeerInput): Promise<Marcadas> {
   if (!input.todas && !input.ids?.length) throw new ValidationError("Indica `ids` o `todas: true`");
   const c = ctx.controllers.notificaciones;
   const lecturas = ctx.controllers.lecturas;
@@ -428,10 +428,10 @@ export async function leer(ctx: ContextoNotificaciones, usuario: string, input: 
 }
 
 /** Alta (o reactivación) de la suscripción de push de un dispositivo. El id es el hash del endpoint: sin duplicados. */
-export async function suscribir(ctx: ContextoNotificaciones, usuario: string, input: SuscribirInput): Promise<SuscripcionPush> {
+export async function suscribir(ctx: NotificationsContext, usuario: string, input: SuscribirInput): Promise<PushSubscription> {
   const c = ctx.controllers.suscripciones;
   const id = (await hashHex(input.endpoint)).slice(0, 64);
-  const s: SuscripcionPush = { id, iusuario: usuario, canal: input.canal, endpoint: input.endpoint, claves: input.claves ?? null, agente: input.agente ?? null, activa: true, fhcre: momento() };
+  const s: PushSubscription = { id, iusuario: usuario, canal: input.canal, endpoint: input.endpoint, claves: input.claves ?? null, agente: input.agente ?? null, activa: true, fhcre: momento() };
   const previa = await c.get({ id });
   if (previa) await c.put({ ...s });
   else await c.post({ ...s });
@@ -439,7 +439,7 @@ export async function suscribir(ctx: ContextoNotificaciones, usuario: string, in
 }
 
 /** Baja de la suscripción de ese endpoint (solo si es del usuario). */
-export async function desuscribir(ctx: ContextoNotificaciones, usuario: string, endpoint: string): Promise<Bajas> {
+export async function desuscribir(ctx: NotificationsContext, usuario: string, endpoint: string): Promise<Bajas> {
   const c = ctx.controllers.suscripciones;
   const bajas = await c.query({ where: { iusuario: usuario, endpoint, activa: true } });
   for (const f of bajas) await c.put({ id: String(f["id"]), activa: false });
@@ -449,7 +449,7 @@ export async function desuscribir(ctx: ContextoNotificaciones, usuario: string, 
 /* ── LA CAMPANA: avisos por usuario ────────────────────────────────────────────────────── */
 
 /** La campana del usuario: sus avisos, los más recientes primero, paginados por cursor. */
-export async function listarAvisos(ctx: ContextoNotificaciones, usuario: string, filtro: FiltroAvisos = {}): Promise<PaginaAvisos> {
+export async function listarAvisos(ctx: NotificationsContext, usuario: string, filtro: FiltroAvisos = {}): Promise<PaginaAvisos> {
   const limite = Math.min(Math.max(Math.trunc(filtro.limite ?? ctx.cfg.limite) || ctx.cfg.limite, 1), LIMITE_LISTAS_MAXIMO);
   const where: Record<string, unknown> = { iusuario: usuario };
   if (filtro.noLeidas) where["leida_en"] = null;
@@ -467,7 +467,7 @@ export async function listarAvisos(ctx: ContextoNotificaciones, usuario: string,
 }
 
 /** Cuántas no ha leído el usuario (las suyas; de la empresa si se filtra). */
-export async function contadorAvisos(ctx: ContextoNotificaciones, usuario: string, filtro: FiltroAvisos = {}): Promise<number> {
+export async function contadorAvisos(ctx: NotificationsContext, usuario: string, filtro: FiltroAvisos = {}): Promise<number> {
   const where: Record<string, unknown> = { iusuario: usuario, leida_en: null };
   if (filtro.iempresa) where["iempresa"] = filtro.iempresa;
   const avisos = await ctx.controllers.avisos.query({ where, select: ["id", "silenciada", "archivada_en", "expira_en"], page: 1, pageSize: 2000 });
@@ -476,7 +476,7 @@ export async function contadorAvisos(ctx: ContextoNotificaciones, usuario: strin
 }
 
 /** Marca leídos unos avisos del usuario (sólo los suyos). */
-export async function leerAvisos(ctx: ContextoNotificaciones, usuario: string, ids: string[]): Promise<Marcadas> {
+export async function leerAvisos(ctx: NotificationsContext, usuario: string, ids: string[]): Promise<Marcadas> {
   if (!ids.length) return { marcadas: 0 };
   const c = ctx.controllers.avisos;
   const ahora = momento();
@@ -491,7 +491,7 @@ export async function leerAvisos(ctx: ContextoNotificaciones, usuario: string, i
 }
 
 /** Marca leídos todos los avisos no leídos del usuario. */
-export async function leerTodasAvisos(ctx: ContextoNotificaciones, usuario: string): Promise<Marcadas> {
+export async function leerTodasAvisos(ctx: NotificationsContext, usuario: string): Promise<Marcadas> {
   const c = ctx.controllers.avisos;
   const ahora = momento();
   const avisos = await c.query({ where: { iusuario: usuario, leida_en: null }, select: ["id"] });
@@ -503,7 +503,7 @@ export async function leerTodasAvisos(ctx: ContextoNotificaciones, usuario: stri
  * El estado del usuario ante unos avisos: verlos (vista), leerlos (leída) o archivarlos (archivada).
  * Sólo los suyos: el estado es del usuario, no del aviso.
  */
-export async function marcarEstado(ctx: ContextoNotificaciones, usuario: string, input: EstadoAvisoInput): Promise<Marcadas> {
+export async function marcarEstado(ctx: NotificationsContext, usuario: string, input: EstadoAvisoInput): Promise<Marcadas> {
   if (!input.ids.length) return { marcadas: 0 };
   const c = ctx.controllers.avisos;
   const ahora = momento();
@@ -531,7 +531,7 @@ export async function marcarEstado(ctx: ContextoNotificaciones, usuario: string,
 }
 
 /** Lo que recibe quien se conecta: cuántas no leídas tiene y las que se perdió mientras no estaba. */
-export async function resumenAvisos(ctx: ContextoNotificaciones, usuario: string, limite?: number): Promise<ResumenAvisos> {
+export async function resumenAvisos(ctx: NotificationsContext, usuario: string, limite?: number): Promise<ResumenAvisos> {
   const max = Math.min(Math.max(Math.trunc(limite ?? ctx.cfg.perdidas) || ctx.cfg.perdidas, 1), LIMITE_LISTAS_MAXIMO);
   const ahora = momento();
   const perdidas = await ctx.controllers.avisos.query({ where: { iusuario: usuario, leida_en: null }, orderBy: ["-id"], page: 1, pageSize: max });
@@ -543,7 +543,7 @@ export async function resumenAvisos(ctx: ContextoNotificaciones, usuario: string
  * El digest: lo que se acumuló en el periodo, agrupado por tipo y origen (en vez de N avisos sueltos).
  * El que lo envía es el consumidor (una tarea diaria); aquí sólo se agrupa.
  */
-export async function digestAvisos(ctx: ContextoNotificaciones, usuario: string, periodo?: PeriodoDigest): Promise<DigestAvisos> {
+export async function digestAvisos(ctx: NotificationsContext, usuario: string, periodo?: PeriodoDigest): Promise<DigestAvisos> {
   const el = periodo ?? ctx.cfg.digest.periodo;
   const ahora = momento();
   const dias = el === "semanal" ? 7 : 1;
@@ -567,7 +567,7 @@ export async function digestAvisos(ctx: ContextoNotificaciones, usuario: string,
 }
 
 /** Purgar lo caducado (lo que expiró no se muestra ni se cuenta: se puede borrar). */
-export async function purgarExpirados(ctx: ContextoNotificaciones): Promise<{ notificaciones: number; avisos: number }> {
+export async function purgarExpirados(ctx: NotificationsContext): Promise<{ notificaciones: number; avisos: number }> {
   const ahora = momento();
   const notificaciones = await ctx.controllers.notificaciones.query({ where: { expira_en: { lt: ahora } }, select: ["id"] });
   for (const f of notificaciones) await ctx.controllers.notificaciones.delete({ id: String(f["id"]) });
@@ -577,7 +577,7 @@ export async function purgarExpirados(ctx: ContextoNotificaciones): Promise<{ no
 }
 
 /** La preferencia efectiva de un canal: la guardada (de la empresa o global) o, si no hay, la del `cfg`. */
-async function preferenciaDe(ctx: ContextoNotificaciones, usuario: string, canal: string, iempresa: string | null = null): Promise<PreferenciaAviso> {
+async function preferenciaDe(ctx: NotificationsContext, usuario: string, canal: string, iempresa: string | null = null): Promise<PreferenciaAviso> {
   const propias = await ctx.controllers.preferencias.query({ where: { iusuario: usuario, canal, iempresa }, page: 1, pageSize: 5 });
   const propia = propias[0] ? preferenciaDeFila(propias[0]) : undefined;
   if (propia) return propia;
@@ -590,7 +590,7 @@ async function preferenciaDe(ctx: ContextoNotificaciones, usuario: string, canal
 }
 
 /** Las preferencias efectivas del usuario: lo guardado (de su empresa o global) manda sobre lo configurado. */
-export async function preferenciasAviso(ctx: ContextoNotificaciones, usuario: string, iempresa: string | null = null): Promise<PreferenciasAviso> {
+export async function preferenciasAviso(ctx: NotificationsContext, usuario: string, iempresa: string | null = null): Promise<PreferenciasAviso> {
   const guardadas = (await ctx.controllers.preferencias.query({ where: { iusuario: usuario }, page: 1, pageSize: 200 })).map((f) => preferenciaDeFila(f));
   const porCanal = new Map<string, PreferenciaAviso>();
   for (const p of guardadas) {
@@ -604,7 +604,7 @@ export async function preferenciasAviso(ctx: ContextoNotificaciones, usuario: st
 }
 
 /** Guarda (o cambia) la preferencia de un canal del usuario. */
-export async function guardarPreferenciaAviso(ctx: ContextoNotificaciones, usuario: string, canal: string, input: PreferenciaInput, iempresa: string | null = null): Promise<PreferenciaAviso> {
+export async function saveNoticePreference(ctx: NotificationsContext, usuario: string, canal: string, input: PreferenciaInput, iempresa: string | null = null): Promise<PreferenciaAviso> {
   const conocido = ctx.cfg.canales.includes(canal) || CANALES_AVISO.some((c) => c === canal);
   if (!conocido) throw new ValidationError(`El canal "${canal}" no está configurado`);
   const c = ctx.controllers.preferencias;
@@ -629,7 +629,7 @@ export async function guardarPreferenciaAviso(ctx: ContextoNotificaciones, usuar
 }
 
 /** Borra la preferencia de un canal del usuario (vuelve a lo configurado). */
-export async function borrarPreferenciaAviso(ctx: ContextoNotificaciones, usuario: string, canal: string): Promise<Borradas> {
+export async function borrarPreferenciaAviso(ctx: NotificationsContext, usuario: string, canal: string): Promise<Borradas> {
   const c = ctx.controllers.preferencias;
   const prefs = await c.query({ where: { iusuario: usuario, canal }, select: ["id"], page: 1, pageSize: 50 });
   for (const f of prefs) await c.delete({ id: String(f["id"]) });
@@ -639,13 +639,13 @@ export async function borrarPreferenciaAviso(ctx: ContextoNotificaciones, usuari
 /* ── Los silencios (el usuario calla un objeto) ────────────────────────────────────────── */
 
 /** Los silencios del usuario (los objetos de los que no quiere avisos). */
-export async function silenciosDe(ctx: ContextoNotificaciones, usuario: string): Promise<SilencioAviso[]> {
+export async function silenciosDe(ctx: NotificationsContext, usuario: string): Promise<SilencioAviso[]> {
   const filas = await ctx.controllers.silencios.query({ where: { iusuario: usuario }, orderBy: ["-fhcre"], page: 1, pageSize: 200 });
   return filas.map((f) => silencioDe(f));
 }
 
 /** Silencia un objeto (no habrá avisos de ese objeto para ese usuario). */
-export async function silenciar(ctx: ContextoNotificaciones, usuario: string, input: SilencioInput): Promise<SilencioAviso> {
+export async function silenciar(ctx: NotificationsContext, usuario: string, input: SilencioInput): Promise<SilencioAviso> {
   const c = ctx.controllers.silencios;
   const previas = await c.query({ where: { iusuario: usuario, tdespacio: input.tdespacio, iref: input.iref }, page: 1, pageSize: 5 });
   const previa = previas[0];
@@ -657,7 +657,7 @@ export async function silenciar(ctx: ContextoNotificaciones, usuario: string, in
 }
 
 /** Quita el silencio de un objeto (vuelve a recibirse sus avisos). */
-export async function quitarSilencio(ctx: ContextoNotificaciones, usuario: string, input: SilencioInput): Promise<Borradas> {
+export async function quitarSilencio(ctx: NotificationsContext, usuario: string, input: SilencioInput): Promise<Borradas> {
   const c = ctx.controllers.silencios;
   const previas = await c.query({ where: { iusuario: usuario, tdespacio: input.tdespacio, iref: input.iref }, page: 1, pageSize: 50 });
   for (const f of previas) await c.delete({ id: String(f["id"]) });
@@ -665,7 +665,7 @@ export async function quitarSilencio(ctx: ContextoNotificaciones, usuario: strin
 }
 
 /** ¿El usuario silenció ese objeto? (si sí, sus avisos se guardan pero no se ven ni se avisan en vivo). */
-async function silenciadaDe(ctx: ContextoNotificaciones, usuario: string, tdespacio: string | null, iref: string | null): Promise<boolean> {
+async function silenciadaDe(ctx: NotificationsContext, usuario: string, tdespacio: string | null, iref: string | null): Promise<boolean> {
   if (!tdespacio || !iref) return false;
   const filas = await ctx.controllers.silencios.query({ where: { iusuario: usuario, tdespacio, iref }, page: 1, pageSize: 1 });
   return filas.length > 0;
@@ -674,7 +674,7 @@ async function silenciadaDe(ctx: ContextoNotificaciones, usuario: string, tdespa
 /* ── La campana: crear el aviso y avisar en vivo ───────────────────────────────────────── */
 
 /** Crea un aviso para un usuario (lo llaman los servicios internos) y lo avisa en vivo. */
-export async function crearAviso(ctx: ContextoNotificaciones, input: CrearAvisoInput): Promise<Aviso> {
+export async function crearAviso(ctx: NotificationsContext, input: CrearAvisoInput): Promise<Aviso> {
   const c = ctx.controllers.avisos;
   const ahora = momento();
   const expira_en = input.expiraEn ?? expiraEnDe(ctx, ahora);
@@ -713,7 +713,7 @@ export async function crearAviso(ctx: ContextoNotificaciones, input: CrearAvisoI
  * Avisa al consumidor del aviso nuevo (el evento WS «notificacion»). Si el usuario silenció ese
  * objeto, o apagó ese canal o ese tipo, no se avisa en vivo: el aviso queda guardado y lo ve al entrar.
  */
-export async function avisarEnVivo(ctx: ContextoNotificaciones, aviso: Aviso): Promise<void> {
+export async function avisarEnVivo(ctx: NotificationsContext, aviso: Aviso): Promise<void> {
   if (aviso.silenciada) return;
   const pref = await preferenciaDe(ctx, aviso.iusuario, "inapp", aviso.iempresa);
   if (!permiteAviso([pref], "inapp", aviso.origen, aviso.tipo)) return;
@@ -753,3 +753,10 @@ export function canalDePreferencia(params: Record<string, string>): string { ret
 
 /** El límite de las rutas de listado (si no viene, no se limita). */
 export function limiteDe(query: URLSearchParams): number | undefined { return Number(query.get("limite") ?? 0) || undefined; }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `notificationsUserOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const usuarioDeNotificaciones = notificationsUserOf;
+/** @deprecated Renombrado a `saveNoticePreference` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const guardarPreferenciaAviso = saveNoticePreference;

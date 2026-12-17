@@ -29,7 +29,7 @@
  * `GET notificaciones/silencios`, `POST/DELETE notificaciones/silenciar`.
  *
  * ```ts
- * const notif = createClient(notificacionesPlugin, { baseUrl: "/api", headers: auth.headers });
+ * const notif = createClient(notificationsPlugin, { baseUrl: "/api", headers: auth.headers });
  * const { items, noLeidas } = await notif.bandeja();
  * await notif.leer({ todas: true });
  * const pagina = await notif.avisos({ limite: 20 });   // la campana
@@ -42,13 +42,13 @@ import { listar, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-commo
 import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { CANAL_PUSH_POR_DEFECTO, CANALES_PUSH, ORIGEN_AVISO_POR_DEFECTO, ORIGENES_AVISO, PRIORIDAD_AVISO_POR_DEFECTO, PRIORIDADES_AVISO, TIPO_AVISO_POR_DEFECTO, VERBOS_AVISO, ZCrearAviso, ZDesuscribir, ZEstadoAviso, ZLeer, ZLeerAvisos, ZNotificar, ZPreferenciaAviso, ZSilencio, ZSuscribir } from "./schemas.ts";
-import type { Aviso, Bandeja, Bajas, Borradas, CrearAvisoInput, DigestAvisos, EstadoAvisoInput, FiltroAvisos, LeerInput, Marcadas, NoLeidas, Notificacion, NotificarInput, PaginaAvisos, PreferenciaAviso, PreferenciaInput, PreferenciasAviso, ResumenAvisos, SilencioAviso, SilencioInput, SuscribirInput, SuscripcionPush } from "./schemas.ts";
+import type { Aviso, Bandeja, Bajas, Borradas, CrearAvisoInput, DigestAvisos, EstadoAvisoInput, FiltroAvisos, LeerInput, Marcadas, NoLeidas, Notification, NotificarInput, PaginaAvisos, PreferenciaAviso, PreferenciaInput, PreferenciasAviso, ResumenAvisos, SilencioAviso, SilencioInput, SuscribirInput, PushSubscription } from "./schemas.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/logic.ts";
 
 /** JSON transversal de notificaciones: las entidades `notificaciones`, `lecturas` y `suscripciones` y sus paths. */
-export const notificacionesPlugin: PluginDef = {
+export const notificationsPlugin: PluginDef = {
   name: "notificaciones",
   description: "Notificaciones tipo red social: avisos a un usuario o a todos, con actores agrupados, estados de vista, lectura y archivado, campana por usuario, preferencias, silencios y suscripciones push.",
   singular: "notificacion",
@@ -250,8 +250,8 @@ export const notificacionesPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `POST notificaciones/notificar`: crea una por destinatario (`*` = todos). */
-        fn: function notificar(this: ClientPlugin, input: NotificarInput): Promise<Notificacion[]> {
-          return this.call<Notificacion[]>("notificar", input);
+        fn: function notificar(this: ClientPlugin, input: NotificarInput): Promise<Notification[]> {
+          return this.call<Notification[]>("notificar", input);
         },
       },
     },
@@ -264,8 +264,8 @@ export const notificacionesPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `POST notificaciones/suscribir`: guarda la suscripción de push de este navegador/dispositivo. */
-        fn: function suscribir(this: ClientPlugin, input: SuscribirInput): Promise<SuscripcionPush> {
-          return this.call<SuscripcionPush>("suscribir", input);
+        fn: function suscribir(this: ClientPlugin, input: SuscribirInput): Promise<PushSubscription> {
+          return this.call<PushSubscription>("suscribir", input);
         },
       },
     },
@@ -494,3 +494,8 @@ export const notificacionesPlugin: PluginDef = {
     },
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `notificationsPlugin` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const notificacionesPlugin = notificationsPlugin;

@@ -195,7 +195,7 @@ Deno.test("public-controllers: el núcleo versionado (core.js) exporta lo que lo
   for (
     const nombre of [
       "createClient",
-      "fusionarDefinicion",
+      "mergeDefinition",
       "instalarAcciones",
       "plugins",
       "z",

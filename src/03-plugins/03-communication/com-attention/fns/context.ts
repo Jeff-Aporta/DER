@@ -8,11 +8,11 @@
  */
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ctrl, fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import type { AlmacenAtencion, AtencionServicios, ControladorAtencion } from "../schemas.ts";
+import type { AttentionStore, AttentionServices, AttentionController } from "../schemas.ts";
 import { LIMITE_ATENCION_POR_DEFECTO, SIN_INCLUDE_ATENCION } from "../schemas.ts";
 
 /** El controlador de una entidad con el CONTRATO que usa la lógica (filas planas, sin relaciones). */
-function controladorDeAtencion(p: ServerPlugin, entidad: string): ControladorAtencion {
+function controladorDeAtencion(p: ServerPlugin, entidad: string): AttentionController {
   const c = ctrl(p, entidad);
   return {
     get: async (clave) => {
@@ -37,18 +37,27 @@ function controladorDeAtencion(p: ServerPlugin, entidad: string): ControladorAte
 }
 
 /** El almacén que la lógica usa: los controllers de las entidades, el estado, la config y los servicios del consumidor. */
-export function almacenDeAtencion(p: ServerPlugin): AlmacenAtencion {
-  const controllers: Record<string, ControladorAtencion> = {};
+export function attentionStore(p: ServerPlugin): AttentionStore {
+  const controllers: Record<string, AttentionController> = {};
   for (const entidad of Object.keys(p.controllers)) controllers[entidad] = controladorDeAtencion(p, entidad);
-  return { controllers, state: p.state, cfg: p.cfg, services: p.services as AtencionServicios | undefined };
+  return { controllers, state: p.state, cfg: p.cfg, services: p.services as AttentionServices | undefined };
 }
 
 /** La sesión HTTP resuelta por el consumidor; sin `services.contexto` las rutas protegidas no pueden decidir la empresa. */
-export function contextoDeAtencion(p: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<{ iusuario: string; iempresa: string }> {
-  const f = (p.services as AtencionServicios | undefined)?.contexto;
+export function attentionContext(p: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<{ iusuario: string; iempresa: string }> {
+  const f = (p.services as AttentionServices | undefined)?.contexto;
   if (!f) throw new Error("El plugin atencion necesita el servicio `contexto` (sesión → { iusuario, iempresa })");
   return Promise.resolve(f(i.request, ctx.session)).then((c) => ({ iusuario: String(c.iusuario ?? ""), iempresa: String(c.iempresa ?? "") }));
 }
 
 /** El límite de la query (`limite`), con su valor por defecto. */
-export function limiteDeAtencion(i: ExtraRouteInput, def = LIMITE_ATENCION_POR_DEFECTO): number { return Number(i.query.get("limite") ?? def) || def; }
+export function attentionLimit(i: ExtraRouteInput, def = LIMITE_ATENCION_POR_DEFECTO): number { return Number(i.query.get("limite") ?? def) || def; }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `attentionStore` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const almacenDeAtencion = attentionStore;
+/** @deprecated Renombrado a `attentionContext` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const contextoDeAtencion = attentionContext;
+/** @deprecated Renombrado a `attentionLimit` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const limiteDeAtencion = attentionLimit;

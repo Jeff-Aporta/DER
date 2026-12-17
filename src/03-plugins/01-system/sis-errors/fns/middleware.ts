@@ -27,7 +27,7 @@ export function causaDe(error: unknown): string | null {
 }
 
 /** El mensaje de un fallo: el del error o, si no hay, el estado HTTP. */
-export function mensajeDe(error: unknown, status: number): string {
+export function messageOf(error: unknown, status: number): string {
   if (error instanceof Error && error.message) return error.message;
   if (typeof error === "string" && error) return error;
   return `HTTP ${status}`;
@@ -56,7 +56,7 @@ export function falloDeRuta(cfg: ErroresConfig, fallo: FalloMiddleware, p: Nomen
   const ruta = fallo.ruta.path ?? "";
   if (ignoraRuta(cfg, ruta, p)) return null;
   const metodo = fallo.ruta.method || fallo.request.method;
-  const mensaje = mensajeDe(fallo.error, fallo.status);
+  const mensaje = messageOf(fallo.error, fallo.status);
   const stack = stackDe(fallo.error);
   return {
     metodo,
@@ -70,3 +70,8 @@ export function falloDeRuta(cfg: ErroresConfig, fallo: FalloMiddleware, p: Nomen
     entrada: fallo.entrada ?? null,
   };
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `messageOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const mensajeDe = messageOf;

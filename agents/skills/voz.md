@@ -26,7 +26,7 @@ La voz con la que habla una app y la sintesis de las notas de voz. La voz **es p
 DER llama al contrato `MotorVoz`; el motor de verdad (Qwen3-TTS, Edge, Kokoro) vive en el consumidor:
 
 ```ts
-const voz = createServer(vozServer, {
+const voz = createServer(voiceServer, {
   db,
   cfg: { vidaDias: 30, guardar: true },
   services: {

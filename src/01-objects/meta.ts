@@ -35,7 +35,7 @@ export function isB36(c: ColumnDef): boolean { return c.b36 === true; }
  *
  * Si ninguna columna marca `listar`, se listan todas las persistidas (el comportamiento de siempre).
  */
-export function columnasDeListado(meta: SchemaMeta): string[] {
+export function columnsOfListing(meta: SchemaMeta): string[] {
   const marcadas = meta.persisted.filter((k) => meta.column(k).listar);
   if (!marcadas.length) return [...meta.persisted];
   const salida: (string | null)[] = new Array(marcadas.length).fill(null);

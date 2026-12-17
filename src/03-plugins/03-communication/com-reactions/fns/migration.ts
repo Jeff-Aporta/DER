@@ -39,7 +39,7 @@ async function pkVieja(exec: ServerPlugin["db"]["kysely"], tabla: string): Promi
 }
 
 /** Recrea la tabla de reacciones con la PK nueva y copia las filas que había. Devuelve cuántas copió. */
-export async function migraPkReacciones(p: ServerPlugin): Promise<number> {
+export async function migrateReactionsPk(p: ServerPlugin): Promise<number> {
   const c = ctrl(p, "reacciones");
   const exec = c.db.kysely;
   const tabla = c.table;
@@ -59,3 +59,8 @@ export async function migraPkReacciones(p: ServerPlugin): Promise<number> {
   await sql`drop table ${sql.table(copia)}`.execute(exec);
   return total;
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `migrateReactionsPk` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const migraPkReacciones = migrateReactionsPk;

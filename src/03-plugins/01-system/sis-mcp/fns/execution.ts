@@ -9,8 +9,8 @@
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { herramientaRegistrar } from "./entities.ts";
-import { catalogoHerramientas, catalogoPrompts, catalogoRecursos, esFalloMcp, exigePermiso, falloMcp, recursosDePlugins, servidorMcp, textoResultado } from "./protocol.ts";
-import type { McpConfig, McpCtx, McpHerramientaInterna, McpPeticion } from "../schemas.ts";
+import { catalogoHerramientas, catalogoPrompts, catalogoRecursos, esFalloMcp, exigePermiso, falloMcp, recursosDePlugins, mcpProtocolServer, textoResultado } from "./protocol.ts";
+import type { McpConfig, McpCtx, McpHerramientaInterna, McpRequest } from "../schemas.ts";
 import { MCP_ALCANCE, MCP_CLAVE_ARGUMENTOS, MCP_CLAVE_META, MCP_CLAVE_NOMBRE, MCP_CLAVE_URI, CODIGO_INTERNO, CODIGO_METODO, CODIGO_PARAMS, CODIGO_RECURSO, MCP_METODOS, MCP_METODOS_PUBLICOS, MCP_META_SERVIDOR, MCP_MIME_JSON, MCP_PREFIJO_URI, MCP_ROL_MENSAJE, MCP_SERVICIO_RECURSOS, MCP_TIPO_RESULTADO, MCP_TIPO_TEXTO, MCP_TTL_DESCUBRIMIENTO, MCP_TTL_HERRAMIENTAS, MCP_TTL_LISTAS } from "../schemas.ts";
 
 /** El texto del resultado de una herramienta (si el handler devolvio una Response, su cuerpo). */
@@ -29,7 +29,7 @@ function catalogoDe(plugin: ServerPlugin, cfg: McpConfig, soloPlugin: string | n
 }
 
 /** Llama a la herramienta que pidio el modelo (con la sesion del request). */
-async function llamaHerramienta(plugin: ServerPlugin, peticion: McpPeticion, ctx: ServerCtx, sesion: SessionInfo | null, cfg: McpConfig, soloPlugin: string | null): Promise<unknown> {
+async function llamaHerramienta(plugin: ServerPlugin, peticion: McpRequest, ctx: ServerCtx, sesion: SessionInfo | null, cfg: McpConfig, soloPlugin: string | null): Promise<unknown> {
   const params = (peticion.params ?? {}) as Record<string, unknown>;
   const nombre = String(params[MCP_CLAVE_NOMBRE] ?? "");
   if (!nombre) throw falloMcp(400, CODIGO_PARAMS, "Falta el nombre de la herramienta.");
@@ -49,7 +49,7 @@ async function llamaHerramienta(plugin: ServerPlugin, peticion: McpPeticion, ctx
 }
 
 /** Lee un recurso (los del API: `der://<entidad>`; los de la app: los que declara en `cfg.recursos`). */
-async function leeRecurso(plugin: ServerPlugin, peticion: McpPeticion, ctx: ServerCtx, cfg: McpConfig): Promise<unknown> {
+async function leeRecurso(plugin: ServerPlugin, peticion: McpRequest, ctx: ServerCtx, cfg: McpConfig): Promise<unknown> {
   const router = plugin.router;
   if (!router) throw falloMcp(500, CODIGO_INTERNO, "El plugin MCP no esta montado en un router.");
   const params = (peticion.params ?? {}) as Record<string, unknown>;
@@ -84,7 +84,7 @@ async function leeRecurso(plugin: ServerPlugin, peticion: McpPeticion, ctx: Serv
 }
 
 /** El prompt pedido (los que declara la app en `cfg.prompts`, con sus argumentos ya puestos). */
-function tomaPrompt(cfg: McpConfig, peticion: McpPeticion): unknown {
+function tomaPrompt(cfg: McpConfig, peticion: McpRequest): unknown {
   const params = (peticion.params ?? {}) as Record<string, unknown>;
   const nombre = String(params[MCP_CLAVE_NOMBRE] ?? "");
   const propio = (cfg.prompts ?? []).find((p) => p.nombre === nombre);
@@ -102,11 +102,11 @@ function tomaPrompt(cfg: McpConfig, peticion: McpPeticion): unknown {
 export function esPublico(metodo: string): boolean { return MCP_METODOS_PUBLICOS.includes(metodo); }
 
 /** Despacha el metodo MCP (la tabla de metodos del protocolo). */
-export async function despacha(plugin: ServerPlugin, peticion: McpPeticion, ctx: ServerCtx, sesion: SessionInfo | null, cfg: McpConfig, soloPlugin: string | null, versiones: string[]): Promise<unknown> {
+export async function despacha(plugin: ServerPlugin, peticion: McpRequest, ctx: ServerCtx, sesion: SessionInfo | null, cfg: McpConfig, soloPlugin: string | null, versiones: string[]): Promise<unknown> {
   const router = plugin.router;
-  if (peticion.method === MCP_METODOS.initialize) return servidorMcp(cfg, versiones);
+  if (peticion.method === MCP_METODOS.initialize) return mcpProtocolServer(cfg, versiones);
   if (peticion.method === MCP_METODOS.discover) {
-    const srv = servidorMcp(cfg, versiones);
+    const srv = mcpProtocolServer(cfg, versiones);
     return {
       resultType: MCP_TIPO_RESULTADO,
       supportedVersions: versiones,

@@ -24,7 +24,7 @@ Por ámbito hay dos: `<ambito>:ip:<ip>` y `<ambito>:global`. Cada fallo se anota
 ## Uso
 
 ```ts
-const multas = createServer(penalizacionesServer, { db, cfg: {} });
+const multas = createServer(penaltiesServer, { db, cfg: {} });
 const intento = { ambito: "errores", ip };
 const v = await multas.verificar(intento);       // { penalizado, restanteMs, vector, fallidos }
 if (v.penalizado) return 429;                    // este rechazo NO cuenta como fallo

@@ -129,7 +129,7 @@ Lo que se repite en las FORMAS (no en las filas) se hereda de los tipos base de 
 | `AppConfig<T>` | `iapp` + `config` (la configuración de una app) |
 
 ```ts
-export type Calificacion = RefDespacio & { iusuario: string; valor: ValorCalificacion };
+export type Rating = RefDespacio & { iusuario: string; valor: RatingValue };
 export type McpRecurso = ConNombreEn & ConUri & ConTitulo & ConMime;
 ```
 

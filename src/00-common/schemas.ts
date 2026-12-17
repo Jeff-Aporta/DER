@@ -258,15 +258,15 @@ export const BASE_OCULTA = { exposed: false, administrable: false, security } as
 /** Dónde cuelga un path: del `singular` de la entidad, de su `plural` o de ninguna entidad (`none`). */
 export type RoutePrefix = "singular" | "plural" | "none";
 /** Una función de ruta: la acción principal de una ruta o una de sus variantes (`this` = el plugin armado). */
-export type FuncionRuta = (this: any, ...args: any[]) => unknown;
+export type RouteFunction = (this: any, ...args: any[]) => unknown;
 /**
  * La acción PRINCIPAL de una ruta: su función y su nombre público. El nombre público es, por defecto, la CLAVE de la ruta
  * (`action: { fn }` en la ruta `crear` → `plugin.crear`); si la operación tiene otro nombre histórico, se declara
  * (`action: { fn, nombre: "misPermisos" }` → `plugin.misPermisos`) y NUNCA se cambia el nombre ya publicado.
  */
-export type AccionRuta = { fn: FuncionRuta; nombre?: string };
+export type RouteAction = { fn: RouteFunction; nombre?: string };
 /** Las variantes de una ruta: otra forma de la MISMA url (mismo path, método y seguridad): se declaran con su nombre. */
-export type VariantesRuta = Record<string, FuncionRuta>;
+export type VariantesRuta = Record<string, RouteFunction>;
 /** Lo que una variante puede CAMBIAR de la acción principal: el zod de la entrada y el `returns` (lo que no aparece, se hereda). */
 export type CfgVariante = { zod?: z.ZodType; returns?: "pojo" | "list" | "json" | "void" };
 /** Los ajustes de las variantes: un vector PARALELO a `variant` (sus claves son las de `variant`; una de más no compila). */
@@ -288,14 +288,14 @@ export type RutaBase = { method: HttpMethod; path: string; alias?: string; prefi
  * `@<alias>/…` y el motor lo expande al `path` de la ruta que lo declara (`path: "notificaciones/avisos", alias: "avisos"`
  * → `path: "@avisos/contador"` = `notificaciones/avisos/contador`). Es HERMÉTICO: el alias solo vale dentro de su plugin.
  */
-export type IrregularPath<V extends VariantesRuta = VariantesRuta> = RutaBase & { action?: AccionRuta; variant?: V; cfgVariants?: CfgVariantes<V> };
+export type IrregularPath<V extends VariantesRuta = VariantesRuta> = RutaBase & { action?: RouteAction; variant?: V; cfgVariants?: CfgVariantes<V> };
 /**
  * Declara una ruta con sus variantes: INFIERE las claves de `variant` y EXIGE que `cfgVariants` hable de esas mismas
  * (un cfg de una acción que no existe NO compila). Las rutas sin variantes se escriben como una ruta normal.
  */
 export function defineRuta<const V extends VariantesRuta, const C extends CfgVariantes<V>>(
-  ruta: RutaBase & { action: AccionRuta; variant?: V; cfgVariants?: C },
-): RutaBase & { action: AccionRuta; variant?: V; cfgVariants?: C } {
+  ruta: RutaBase & { action: RouteAction; variant?: V; cfgVariants?: C },
+): RutaBase & { action: RouteAction; variant?: V; cfgVariants?: C } {
   return ruta;
 }
 /** Entidad de un plugin: la definición compartida con su schema JSON y, EXPLÍCITOS, `exposed` (se publica por API), `administrable` (admite escrituras por CRUD) y `expose` (qué acciones se publican: si no está, todas; sin `get`/`put`/`delete` la pk NO sale en ninguna URL). */
@@ -393,7 +393,7 @@ const ZRutaBase = z.object({
   description: z.string().optional(),
 });
 /** Zod de una función de ruta (la acción principal o una variante). */
-const ZFuncionRuta = z.custom<FuncionRuta>((v) => typeof v === "function", "la operación de una ruta debe ser una función");
+const ZFuncionRuta = z.custom<RouteFunction>((v) => typeof v === "function", "la operación de una ruta debe ser una función");
 /** Zod de la acción principal de una ruta. */
 const ZAccionRuta = z.object({ fn: ZFuncionRuta, nombre: z.string().min(1).optional() });
 /** Zod de los ajustes de una variante (lo que cambia de la acción principal). */
@@ -460,7 +460,7 @@ export type McpCtxPlugin = { request?: Request; session?: SessionInfo | null; st
 /** Zod de las acciones CRUD que un plugin publica como herramientas MCP de sus entidades. */
 const ZAccionesCrud = z.enum(["listar", "ver", "crear", "editar", "borrar"]);
 /** Las acciones CRUD que un plugin publica como herramientas MCP de sus entidades. */
-export type McpAccionCrud = z.infer<typeof ZAccionesCrud>;
+export type McpCrudAction = z.infer<typeof ZAccionesCrud>;
 /** Zod del handler de una herramienta propia de un plugin (recibe los argumentos del modelo y el contexto del request). */
 const ZHandlerMcp = z.custom<(args: Record<string, unknown>, ctx: McpCtxPlugin) => unknown>((v) => typeof v === "function", "debe ser una función");
 /** Zod del lector de un recurso propio de un plugin (recibe el contexto del request). */
@@ -503,13 +503,13 @@ export type EntradaContexto = { request: Request; sesion: SessionInfo | null; pa
 /** Lo que el proveedor de `permisos` recibe para decidir: el ámbito, el método y el id de la ruta. */
 export type ContextoPermiso = { ambito: Ambito; metodo: string; ruta: string };
 /** Proveedor de `sesion`: la sesión de una petición (`null` = anónima). */
-export type ProveedorSesion = { sesion(request: Request): Promise<SessionInfo | null> | SessionInfo | null };
+export type SessionProvider = { sesion(request: Request): Promise<SessionInfo | null> | SessionInfo | null };
 /** Proveedor de `permisos`: decide una acción; `null` = no opina (en un compuesto decide el siguiente). */
 export type ProveedorPermisos = { decidir(sesion: SessionInfo, accion: string, ctx: ContextoPermiso): Promise<AuthDecision | null> | AuthDecision | null };
 /** Proveedor de `contexto`: el ámbito (app/empresa) de la petición. */
 export type ProveedorContexto = { ambito(entrada: EntradaContexto): Promise<Ambito> | Ambito };
 /** Proveedor de `identidad`: los datos públicos de un usuario. */
-export type ProveedorIdentidad = { usuario(id: string): Promise<{ id: string; nombre: string | null } | null> };
+export type IdentityProvider = { usuario(id: string): Promise<{ id: string; nombre: string | null } | null> };
 /** Proveedor de `almacen`: guarda y lee bytes por clave. */
 export type ProveedorAlmacen = { guardar(clave: string, bytes: Uint8Array): Promise<void>; leer(clave: string): Promise<Uint8Array | null> };
 /** Proveedor de `notificar`: envía un mensaje a un destino (usuario, canal…). */
@@ -517,11 +517,11 @@ export type ProveedorNotificar = { notificar(destino: string, mensaje: string): 
 /** Proveedor de `auditoria`: registra un evento. */
 export type ProveedorAuditoria = { registrar(evento: { accion: string; actor: string | null; detalle?: Record<string, unknown> | undefined }): Promise<void> };
 /** El proveedor de cada capacidad (tipado por capacidad: sin casts al pedirlo). */
-export type Proveedores = { sesion: ProveedorSesion; permisos: ProveedorPermisos; contexto: ProveedorContexto; identidad: ProveedorIdentidad; almacen: ProveedorAlmacen; notificar: ProveedorNotificar; auditoria: ProveedorAuditoria };
+export type Proveedores = { sesion: SessionProvider; permisos: ProveedorPermisos; contexto: ProveedorContexto; identidad: IdentityProvider; almacen: ProveedorAlmacen; notificar: ProveedorNotificar; auditoria: ProveedorAuditoria };
 /** Una acción que un plugin declara (alimenta la semilla del catálogo de id-permissions). */
-export type AccionDeclarada = { clave: string; grupo: string; descripcion?: string};
+export type DeclaredAction = { clave: string; grupo: string; descripcion?: string};
 /** Zod de una acción declarada. */
-export const ZAccionDeclarada = z.object({ clave: z.string().trim().min(1).max(120), grupo: z.string().trim().min(1).max(60), descripcion: z.string().max(300).optional() });
+export const ZDeclaredAction = z.object({ clave: z.string().trim().min(1).max(120), grupo: z.string().trim().min(1).max(60), descripcion: z.string().max(300).optional() });
 
 // ===================================================================================== contratos compartidos (los usan plugins y el núcleo)
 
@@ -542,12 +542,12 @@ export type AlmacenArchivos = { subir(clave: string, bytes: Uint8Array, meta: Co
 /** Los metadatos de un fichero en disco (nombre, tipo, caducidad y tamaño). */
 export type MetaDisco = ConNombre & ConMimeArchivo & { expira: number; bytes: number };
 /** Las opciones del almacén en disco (vida por defecto y reloj). */
-export type OpcionesDisco = { ttlSeg?: number; ahora?: (() => number) };
+export type DiskOptions = { ttlSeg?: number; ahora?: (() => number) };
 
 /** El renombre de una tabla (el nombre viejo y el nuevo): lo declara el plugin que es su dueño. */
-export type RenombreTabla = { de: string; a: string };
+export type TableRename = { de: string; a: string };
 /** La migración de DATOS de una tabla (la vieja, la nueva y el mapeo de columnas): la declara el plugin que es su dueño. */
-export type MigracionDatos = { de: string; a: string; copiar(fila: Record<string, unknown>): Record<string, unknown> };
+export type DataMigration = { de: string; a: string; copiar(fila: Record<string, unknown>): Record<string, unknown> };
 
 // ===================================================================================== diagramas ricos
 

@@ -16,8 +16,8 @@ importan **por su nombre**. Esto **no cambia el comportamiento** (mismas columna
 
 | | Antes | Después |
 |---|---|---|
-| Listado | `listColumns: ["iproducto", "nombre"]` (en la entidad) | `listar` en cada columna: `iproducto: { type: "int", pk, autoincrement, listar }` |
-| Orden de la lista | el del array `listColumns` | el **orden de declaración** de las columnas marcadas; `orden` (posición en la lista, desde 1) mueve una columna de sitio |
+| Listado | `listingColumns: ["iproducto", "nombre"]` (en la entidad) | `listar` en cada columna: `iproducto: { type: "int", pk, autoincrement, listar }` |
+| Orden de la lista | el del array `listingColumns` | el **orden de declaración** de las columnas marcadas; `orden` (posición en la lista, desde 1) mueve una columna de sitio |
 | Bandera de pk | `pk: true` | `pk` (constante `true` de `src/00-common/flags.ts`) |
 | Bandera de única | `unique: true` | `unique` |
 | Identidad | `autoincrement: true` | `autoincrement` |
@@ -32,7 +32,7 @@ importan **por su nombre**. Esto **no cambia el comportamiento** (mismas columna
 
 ## Cómo migra una entidad
 
-1. **Quita `listColumns`** y pon `listar` en **exactamente** las columnas que estaban en ese array.
+1. **Quita `listingColumns`** y pon `listar` en **exactamente** las columnas que estaban en ese array.
 2. **Si el orden viejo no era el de declaración**, fija la posición con `orden` (la posición en la lista, contada
    desde 1): las columnas con `orden` ocupan ese lugar y las demás llenan los huecos que quedan, en su orden de
    declaración.
@@ -46,7 +46,7 @@ importan **por su nombre**. Esto **no cambia el comportamiento** (mismas columna
 const ProductoEntity = defineEntity({
   schema: ProductoSchema,
   singular: "producto", plural: "productos",
-  listColumns: ["iproducto", "nombre"],
+  listingColumns: ["iproducto", "nombre"],
 });
 
 // después
@@ -97,7 +97,7 @@ Lo que se repite en las FORMAS (no en las filas) se hereda de los tipos base de 
 | `AppConfig<T>` | `iapp` + `config` (la configuración de una app) |
 
 ```ts
-export type Calificacion = RefDespacio & { iusuario: string; valor: ValorCalificacion };
+export type Rating = RefDespacio & { iusuario: string; valor: RatingValue };
 export type McpRecurso = ConNombreEn & ConUri & ConTitulo & ConMime;
 ```
 
@@ -108,7 +108,7 @@ de `src/00-common/schemas.ts`: el `$schema` no se escribe a mano en ninguna part
 
 | Cambio | Antes | Después |
 |---|---|---|
-| Listado | array `listColumns` en la entidad | bandera `listar` en la columna |
+| Listado | array `listingColumns` en la entidad | bandera `listar` en la columna |
 | Banderas | `pk: true`, `unique: true`, … | `pk`, `unique`, … (constantes importadas) |
 | Nulos | `nullable: true` en ~150 columnas | omitido (el defecto) |
 | Fechas de auditoría | repetidas en cada schema | heredadas (`FilaFechas`) |
@@ -148,14 +148,14 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 
 ## Bitácora del refactor
 
-- `listColumns` desaparece de `EntityDef` (breaking): los consumidores con SHA fijo siguen en verde (usan el DER
+- `listingColumns` desaparece de `EntityDef` (breaking): los consumidores con SHA fijo siguen en verde (usan el DER
   viejo); al subir el pin hay que migrar a `listar`.
-- El core expone la lista calculada como `entity.listFields` (antes `entity.listColumns`): el nombre viejo no queda
+- El core expone la lista calculada como `entity.listFields` (antes `entity.listingColumns`): el nombre viejo no queda
   en el código (tampoco en `src/`), sólo en la documentación de esta migración.
 - Pruebas: `tests/objects/listing.test.ts` (orden del listado, bandera, `orden` y un guardián que recorre `src/` y
-  `labs/examples/` y comprueba que no queda ni `listColumns` ni un `true` a mano en las banderas).
+  `labs/examples/` y comprueba que no queda ni `listingColumns` ni un `true` a mano en las banderas).
 - **El listado no cambia** en ninguna entidad: se comprobó una por una que la lista calculada (banderas `listar` en
-  orden de declaración, con `orden` donde el orden viejo no era el de declaración) es EXACTAMENTE el `listColumns`
+  orden de declaración, con `orden` donde el orden viejo no era el de declaración) es EXACTAMENTE el `listingColumns`
   anterior. La única diferencia es `pagos.intentos`, que creció con las columnas nuevas del cambio de pagos
   (`medio_pago`, `txn_id`, `fh_pago`, `numero_comprobante`): la entidad es `exposed: false` y su lista la sirve el
   plugin con `query` (no con `list()`), así que no se ve por API.
@@ -163,10 +163,10 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
   (`ctrl.post` + el `prePost` de los defaults) → se borra; ahora se crea con `POST tk` (el CRUD del core). Ningún
   consumidor lo usaba. El resto de los `paths` de los plugins (`publicar`, `calificar`, `reaccionar`, `reportar`,
   `asignar`, `catalogo`…) NO son CRUD: son procedimientos de dominio, y se quedan.
-- Consumidores con `listColumns` en sus propias entidades (migran al subir el pin): `api-crm` (varios `src/*.ts` y el
+- Consumidores con `listingColumns` en sus propias entidades (migran al subir el pin): `api-crm` (varios `src/*.ts` y el
   helper `tabla()` de `apps-datos.ts`), `api-avatar` (`src/domain/entities.ts`), `estudio-videos/canal`
   (`src/dominio/entities.ts`) y el lab `labs/megaretail` (`api/src/domain/domain.ts`).
-- Consumidores SIN `listColumns` en su código (no hay nada que migrar): `whatsapp-bot`, `api-cocontable` y `api-peon`
+- Consumidores SIN `listingColumns` en su código (no hay nada que migrar): `whatsapp-bot`, `api-cocontable` y `api-peon`
   (sólo lo menciona en un ejemplo de su `PROMPT-CLAUDE.md`).
 - El import map de `deno.json` resuelve el alias dentro del repo: `"@Jeff-Aporta/DER/"` → `"./"` (subrutas),
   `"@Jeff-Aporta/DER"` → `"./index.ts"` (el specular) y `exports["./src/*"]` (el paquete por su propio nombre). El
@@ -180,11 +180,11 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 > pega este bloque bajo `## Bitácora` del plan.
 
 > - 30-nov (agente `der-A`, sección A): definiciones aplanadas **sin cambiar el comportamiento** (mismas columnas,
->   mismo orden de listado, mismos datos). Hecho: (1) `listColumns` fuera de `EntityDef` y de todos los plugins: cada
+>   mismo orden de listado, mismos datos). Hecho: (1) `listingColumns` fuera de `EntityDef` y de todos los plugins: cada
 >   columna marca `listar` y el listado se infiere del **orden de
 >   declaración** (`orden` numérico, sólo donde el orden viejo no era el de declaración: tks, tiquetes, pagos,
 >   notificaciones, catálogo); el core expone la lista calculada como `entity.listFields`; el listado se comprobó
->   entidad por entidad y es **exactamente** el `listColumns` anterior (lo único que crece es `pagos.intentos`, con
+>   entidad por entidad y es **exactamente** el `listingColumns` anterior (lo único que crece es `pagos.intentos`, con
 >   las columnas del cambio de pagos, y no se ve por API: la entidad es `exposed: false`); (2) banderas importadas
 >   por nombre desde `src/00-common/flags.ts`
 >   (`pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`)
@@ -196,15 +196,15 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 >   `nullable: false` fuera de las pks (la pk es obligatoria de serie);
 >   (5) skills (`objetos.md`, `plugins.md`, `estilo.md`), docs y ejemplos al día, con el antes/después en
 >   `docs/010-General/030-Migracion-definiciones.md`; (6) pruebas nuevas en `tests/objects/listing.test.ts`
->   (orden del listado, bandera, `orden` y guardián de que no quede `listColumns` ni un `true` a mano);
+>   (orden del listado, bandera, `orden` y guardián de que no quede `listingColumns` ni un `true` a mano);
 >   (7) **A4**: el CRUD no se reescribe en los plugins — fuera `POST tks/crear` (repetía el `post` del core): ahora
 >   se crea con `POST tk`. Los `paths` que quedan son procedimientos de dominio, no CRUD.
 >   Las 2 pruebas rojas que traía el encargo (hermeticidad y pagos P1) quedan verdes. **Sin commit.**
 >   Consumidores: todos tienen el SHA de DER quemado (ninguno usa `@main` ni una rama): `whatsapp-bot`
 >   `445e10dd…`, `api-peon` `5f73804f…`, `api-cocontable` `2b2bae6…`, `api-crm` `2b2bae6…`, `api-avatar` `22eaf81a…`,
->   `estudio-videos/canal` `63a744d2…`/`0e549c41…`. `listColumns` es breaking para los que definen entidades
+>   `estudio-videos/canal` `63a744d2…`/`0e549c41…`. `listingColumns` es breaking para los que definen entidades
 >   (`api-crm`, `api-avatar`, `estudio-videos/canal`, `labs/megaretail`): al subir el pin hay que migrar a `listar`.
->   **Breaking también**: `entity.listColumns` → `entity.listFields` y `POST tks/crear` desaparece (usar `POST tk`).
+>   **Breaking también**: `entity.listingColumns` → `entity.listFields` y `POST tks/crear` desaparece (usar `POST tk`).
 >   **SHA a pinear**: el del commit de DER que traiga este cambio (40 hex, **nunca** `@main`); este trabajo está
 >   **sin commitear**, así que su SHA aún no existe: se escribe cuando el orquestador lo commitee
 >   (`git rev-parse HEAD` en la raíz de DER) y luego se suben los pines de los consumidores y se rehace el lock.

@@ -27,14 +27,14 @@ Import map de la API con el SHA de DER que trae `sis-views`, `id-roles` y la ren
 ```ts
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/server.ts";
 import { politicaPorRoles, rolesServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-roles/server.ts";
-import { vistasServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/server.ts";
+import { viewsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/server.ts";
 
 const auth = createServer(identityServer, { db, env, cfg: { secret: "env:JWT_SECRET", cookie: "der_sesion" } });   // 48 h por defecto
 const roles = createServer(rolesServer, { db, env, cfg: {
   catalogo: { globales: ["root"], app: ["admn_main", "usr_cli"] },
   semilla: { globales: [{ iusuario: "env:ROOT_INICIAL", rol: "root" }] },                                       // el root inicial va en la config/env de la app
 } });
-const vistas = createServer(vistasServer, { db, cfg: { loginEndpoint: "/api/usuarios/login" }, services: {
+const vistas = createServer(viewsServer, { db, cfg: { loginEndpoint: "/api/usuarios/login" }, services: {
   enriquecer: (s) => roles["conRoles"](s),
   vistas: [{
     nombre: "admin-agentes",

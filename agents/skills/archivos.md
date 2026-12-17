@@ -18,12 +18,12 @@ const almacen: AlmacenArchivos = {
   bajar: async (clave) => { const o = await miServicio.get(clave); return o && { cuerpo: o.body, mime: o.mime, bytes: o.size }; },
   borrar: (clave) => miServicio.delete(clave),
 };
-const archivos = createServer(archivosServer, { db, cfg: { secret: "env:JWT_SECRET" }, services: { almacen, politicaArchivos } });
+const archivos = createServer(filesServer, { db, cfg: { secret: "env:JWT_SECRET" }, services: { almacen, politicaArchivos } });
 ```
 
 `politicaArchivos` (opcional): `limiteBytes(ctx)`, `alSubir(q, ctx)` (autoriza lanzando error; devuelve `prefijo` de la clave y `extras`, columnas propias del consumidor) y `puedeVer(archivo, ctx)`. Sin ella hace falta sesión y se ve lo propio o lo que no tiene dueño usuario.
 
-Columnas propias o tabla con prefijo: `Obj.insert(archivosServer, { entities: { archivos: { table: "mi_archivos", schema: { columns: { iempresa: { type: "int" } } } } } })`.
+Columnas propias o tabla con prefijo: `Obj.insert(filesServer, { entities: { archivos: { table: "mi_archivos", schema: { columns: { iempresa: { type: "int" } } } } } })`.
 
 ## Los almacenes que ya trae DER
 
@@ -35,7 +35,7 @@ Columnas propias o tabla con prefijo: `Obj.insert(archivosServer, { entities: { 
 Los dos cumplen el mismo contrato `AlmacenArchivos`, así que el plugin no cambia. `discoAlmacen` deja **30 días de vida por defecto** (`TTL_DISCO_30D`) y `purgarDisco` borra lo vencido:
 
 ```ts
-const archivos = createServer(archivosServer, {
+const archivos = createServer(filesServer, {
   db,
   cfg: { secret: "env:JWT_SECRET" },
   services: { almacen: discoAlmacen("datos/archivos", { ttlSeg: 30 * 86400 }) },
@@ -74,7 +74,7 @@ El JSON transversal escribe sus rutas con COMODINES (la gramática completa, con
 [[transversales/der/agents/skills/plugins|plugins.md]]):
 
 ```ts
-export const archivosPlugin: PluginDef = {
+export const filesPlugin: PluginDef = {
   name: "archivos",          // la nomenclatura va como literal en el propio def (nunca como constante en otro archivo)
   singular: "archivos",
   plural: "archivos/s",
@@ -83,11 +83,11 @@ export const archivosPlugin: PluginDef = {
     archivos: {
       name: "@name.archivo", singular: "archivo", plural: "@plural",
       paths: {
-        subirArchivo:     { method: "POST", path: "subir", prefix: "plural" },               // -> archivos/s/subir
-        urlArchivo:       { method: "GET",  path: "url", prefix: "singular", pks },           // -> archivo/{iarchivo}/url
-        descargarArchivo: { method: "GET",  path: "descarga", prefix: "plural" },            // -> archivos/s/descarga
-        moverArchivo:     { method: "POST", path: "mover", prefix: "singular", pks },         // -> archivo/{iarchivo}/mover
-        arbolArchivos:    { method: "GET",  path: "arbol", prefix: "plural" },               // -> archivos/s/arbol
+        uploadFile:     { method: "POST", path: "subir", prefix: "plural" },               // -> archivos/s/subir
+        fileUrl:       { method: "GET",  path: "url", prefix: "singular", pks },           // -> archivo/{iarchivo}/url
+        downloadFile: { method: "GET",  path: "descarga", prefix: "plural" },            // -> archivos/s/descarga
+        moveFile:     { method: "POST", path: "mover", prefix: "singular", pks },         // -> archivo/{iarchivo}/mover
+        fileTree:    { method: "GET",  path: "arbol", prefix: "plural" },               // -> archivos/s/arbol
       },
     },
   },
@@ -96,7 +96,7 @@ export const archivosPlugin: PluginDef = {
 
 - `@name`/`@singular`/`@plural` son el espacio de nombres del plugin; `@<clave>#plural` (o `#singular`) el de una entidad.
 - El `name`, el `singular`, el `plural` y la `table` se declaran **como literales en el `index.ts` del plugin**: quien los
-  necesita los lee del def (`archivosPlugin.name`, `archivosPlugin.entities.archivos.table`).
+  necesita los lee del def (`filesPlugin.name`, `filesPlugin.entities.archivos.table`).
 - El `prefix` de un path de ENTIDAD (`plural`/`singular`) cuelga del plural/singular de la entidad: el `path` es el sufijo.
 - Un comodín NO cambia la URL servida: sólo la compacta. **TODOS SON OPCIONALES**: un `path: "archivos/s/subir"` literal
   sigue siendo válido y sirve lo mismo.

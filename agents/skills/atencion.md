@@ -45,7 +45,7 @@ WhatsApp: todos menos `encuesta` (usa lista/botones); fuera de la ventana de 24 
 ## Montar
 
 ```ts
-const at = crearAtencion({
+const at = createAttention({
   db,
   cfg: { plazoCalificacionDias: 10, maxIntentosCodigo: 5, ventanaHoras: 24, canales: [{ iempresa: "acme", canal: "whatsapp", icuenta: "1522115", nombre: "Soporte", modo: "entrenamiento" }] },
   services: {
@@ -71,7 +71,7 @@ Enlace = id del chat + código de 4 dígitos. `GET atencion/calificacion?ichat=&
 
 ## Verbos de servidor
 
-`registrarCanal`, `canalDe`, `registrarEntrante`, `enviar`, `proponer`, `resolverBorrador`, `setModo`, `chats`, `mensajes`, `borradores`, `entrenamientos`, `vistaCalificacion`, `calificar`.
+`registrarCanal`, `canalDe`, `registrarEntrante`, `enviar`, `proponer`, `resolverBorrador`, `setModo`, `chats`, `mensajes`, `borradores`, `entrenamientos`, `ratingView`, `calificar`.
 
 ## Errores comunes
 

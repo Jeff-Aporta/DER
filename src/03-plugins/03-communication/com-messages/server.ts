@@ -12,7 +12,7 @@
  * - `qtotalrespuestas` cuenta las respuestas anidadas de cada mensaje (columna virtual).
  *
  * ```ts
- * const mensajes = createServer(mensajesServer, { db, cfg: {} });
+ * const mensajes = createServer(messagesServer, { db, cfg: {} });
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
@@ -25,18 +25,18 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "
 import { ahora, fila, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { RENOMBRES_MENSAJES } from "./schemas.ts";
 import { ZAdjuntoInput, ZEditarMensaje, ZPublicarMensaje, MCP_MENSAJES } from "./schemas.ts";
-import type { Adjunto, AdjuntoInput, EditarMensajeInput, LlaveMensaje, Mensaje, MensajeNodo, OpcionesPagina, PaginaMensajes, PublicarMensajeInput } from "./schemas.ts";
-import { editarMensaje, hiloDeMensajes, historialDe, mensajeDeHilo, nivelDelHilo, opcionesDe, publicarMensaje, referenciaDe, referenciaDePadre, retirarMensaje } from "./fns/messages.ts";
-import { filaDeAdjunto, fuenteDe } from "./fns/source.ts";
+import type { Adjunto, AdjuntoInput, EditarMensajeInput, LlaveMensaje, Mensaje, MensajeNodo, PageOptions, PaginaMensajes, PublicarMensajeInput } from "./schemas.ts";
+import { editarMensaje, hiloDeMensajes, historialDe, threadMessage, nivelDelHilo, optionsOf, publicarMensaje, referenciaDe, referenciaDePadre, retirarMensaje } from "./fns/messages.ts";
+import { attachmentRow, fuenteDe } from "./fns/source.ts";
 import { respuestasDeMensaje } from "./fns/metrics.ts";
-import { mensajesPlugin } from "./client.ts";
+import { messagesPlugin } from "./client.ts";
 
 export * from "./client.ts";
 export * from "./fns/messages.ts";
 export { crearMensajes } from "./fns/factory.ts";
 
-/** JSON transversal del server de mensajes: `mensajesPlugin` + el hilo, las versiones y los adjuntos. */
-export const mensajesServer: ServerPluginDef = Obj.insert(mensajesPlugin, {
+/** JSON transversal del server de mensajes: `messagesPlugin` + el hilo, las versiones y los adjuntos. */
+export const messagesServer: ServerPluginDef = Obj.insert(messagesPlugin, {
   renombres: RENOMBRES_MENSAJES,
   mcp: MCP_MENSAJES,
   entities: {
@@ -92,14 +92,14 @@ export const mensajesServer: ServerPluginDef = Obj.insert(mensajesPlugin, {
           /** Primer nivel del hilo, paginado (lo más reciente primero), con cuántas respuestas tiene cada uno. */
           handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PaginaMensajes> {
             const { tdespacio, iref } = referenciaDe(i.query);
-            return nivelDelHilo(fuenteDe(this, ctx), tdespacio, iref, null, opcionesDe(i.query));
+            return nivelDelHilo(fuenteDe(this, ctx), tdespacio, iref, null, optionsOf(i.query));
           },
         },
         respuestas: {
           /** Respuestas DIRECTAS de un mensaje (`padre`), paginadas: cada nivel se pide aparte, al abrirlo. */
           handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PaginaMensajes> {
             const { tdespacio, iref, padre } = referenciaDePadre(i.query);
-            return nivelDelHilo(fuenteDe(this, ctx), tdespacio, iref, padre, opcionesDe(i.query));
+            return nivelDelHilo(fuenteDe(this, ctx), tdespacio, iref, padre, optionsOf(i.query));
           },
         },
         hilo: {
@@ -127,7 +127,7 @@ export const mensajesServer: ServerPluginDef = Obj.insert(mensajesPlugin, {
             const input = validado<AdjuntoInput>(ZAdjuntoInput, i.body);
             const ctrl = this.controllers["adjuntos"]!;
             const iusuario = ctx.session?.id ? String(ctx.session.id) : null;
-            const guardado = await ctrl.post(ctrl.pojo(filaDeAdjunto(input, iusuario)), ctx);
+            const guardado = await ctrl.post(ctrl.pojo(attachmentRow(input, iusuario)), ctx);
             return guardado as Adjunto;
           },
         },
@@ -137,9 +137,9 @@ export const mensajesServer: ServerPluginDef = Obj.insert(mensajesPlugin, {
   /** En el server, los verbos son métodos directos (sin HTTP): el consumidor pone su sesión delante. */
   setup(this: ServerPlugin) {
     this["publicar"] = (input: PublicarMensajeInput) => publicarMensaje(fuenteDe(this, {}), validado<PublicarMensajeInput>(ZPublicarMensaje, input), null, ahora());
-    this["raices"] = (tdespacio: string, iref: string, opciones?: OpcionesPagina) => nivelDelHilo(fuenteDe(this, {}), tdespacio, iref, null, opciones);
-    this["respuestas"] = (tdespacio: string, iref: string, padre: string, opciones?: OpcionesPagina) => nivelDelHilo(fuenteDe(this, {}), tdespacio, iref, padre, opciones);
-    this["mensaje"] = (tdespacio: string, iref: string, imensaje: string) => mensajeDeHilo(fuenteDe(this, {}), tdespacio, iref, imensaje);
+    this["raices"] = (tdespacio: string, iref: string, opciones?: PageOptions) => nivelDelHilo(fuenteDe(this, {}), tdespacio, iref, null, opciones);
+    this["respuestas"] = (tdespacio: string, iref: string, padre: string, opciones?: PageOptions) => nivelDelHilo(fuenteDe(this, {}), tdespacio, iref, padre, opciones);
+    this["mensaje"] = (tdespacio: string, iref: string, imensaje: string) => threadMessage(fuenteDe(this, {}), tdespacio, iref, imensaje);
     this["retirar"] = (tdespacio: string, iref: string, imensaje: string) => retirarMensaje(fuenteDe(this, {}), tdespacio, iref, imensaje);
   },
   /** Crea sus tablas y les suma las columnas nuevas (idempotente): sirve también sin router. */
@@ -150,3 +150,8 @@ export const mensajesServer: ServerPluginDef = Obj.insert(mensajesPlugin, {
     }
   },
 }) as ServerPluginDef;
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `messagesServer` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const mensajesServer = messagesServer;

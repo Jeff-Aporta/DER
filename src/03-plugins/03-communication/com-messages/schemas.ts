@@ -14,7 +14,7 @@
  */
 import { z } from "zod";
 
-import type { ConNombre, McpPluginDef, RefDespacio, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { ConNombre, McpPluginDef, RefDespacio, TableRename } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ZRefDespacio } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ContenidoMensaje } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 
@@ -64,10 +64,10 @@ export type MensajeConRespuestas = Mensaje & { respuestas: number };
 export type PaginaMensajes = { filas: MensajeConRespuestas[]; total: number; page: number; pageSize: number };
 
 /** Opciones de paginación de raíces y respuestas. */
-export type OpcionesPagina = { page?: number; pageSize?: number};
+export type PageOptions = { page?: number; pageSize?: number};
 
 /** Verbos de servidor de mensajes (sin HTTP): el consumidor pone su propia sesión delante. */
-export type VerbosMensajes = { publicar(input: PublicarMensajeInput): Promise<Mensaje>; raices(tdespacio: string, iref: string, opciones?: OpcionesPagina): Promise<PaginaMensajes>; respuestas(tdespacio: string, iref: string, padre: string, opciones?: OpcionesPagina): Promise<PaginaMensajes>; retirar(tdespacio: string, iref: string, imensaje: string): Promise<Mensaje | null>; mensaje(tdespacio: string, iref: string, imensaje: string): Promise<Mensaje | null> };
+export type VerbosMensajes = { publicar(input: PublicarMensajeInput): Promise<Mensaje>; raices(tdespacio: string, iref: string, opciones?: PageOptions): Promise<PaginaMensajes>; respuestas(tdespacio: string, iref: string, padre: string, opciones?: PageOptions): Promise<PaginaMensajes>; retirar(tdespacio: string, iref: string, imensaje: string): Promise<Mensaje | null>; mensaje(tdespacio: string, iref: string, imensaje: string): Promise<Mensaje | null> };
 
 /** Tamaño de página por defecto (raíces y respuestas). */
 export const PAGINA_POR_DEFECTO = 10;
@@ -89,7 +89,12 @@ export const MCP_MENSAJES: McpPluginDef = {
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
-export const RENOMBRES_MENSAJES: readonly RenombreTabla[] = [
+export const RENOMBRES_MENSAJES: readonly TableRename[] = [
   { de: "mensajes_mensajes", a: "com_mensajes" },
   { de: "mensajes_adjuntos", a: "com_adjuntos" },
 ];
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `PageOptions` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type OpcionesPagina = PageOptions;

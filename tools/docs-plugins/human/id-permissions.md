@@ -23,7 +23,7 @@ Los tres roles base son **root**, **admin** y **auditor** (mas los de trabajo: `
 ## Configuración
 
 ```ts
-createServer(permisosServer, {
+createServer(permissionsServer, {
   db,
   cfg: { cabeceraEmpresa: "x-empresa", empresaGlobal: "*", accionesExtra: [{ clave: "miapp.facturar", grupo: "miapp" }], asignaciones: [{ iusuario: "u1", iempresa: "acme", roles: ["propietario"] }] },
   services: { contexto },
@@ -96,7 +96,7 @@ El catalogo de la base (`muestralo-api`) son **8 roles** (`root`, `gerente`, `ad
 | `catalogo()` | el catalogo de acciones |
 | `roles(empresa)` | los roles visibles en esa empresa |
 | `matriz(irol)` | la matriz del rol contra el catalogo |
-| `crearRol` / `editarRol` / `borrarRol` / `ponerMatriz` / `crearAccion` | administracion (exigen actor y nivel) |
+| `createRole` / `editarRol` / `borrarRol` / `ponerMatriz` / `createAction` | administracion (exigen actor y nivel) |
 | `rolesUsuario` / `asignarRoles` / `quitarRol` / `ponerRoles` | asignacion de roles a usuarios |
 | `exigirPermiso(ctx, clave)` / `tienePermiso(ctx, clave)` | en un handler: leen la sesion y la empresa activa |
 

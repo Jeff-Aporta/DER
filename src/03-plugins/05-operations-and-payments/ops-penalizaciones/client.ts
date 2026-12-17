@@ -16,7 +16,7 @@ export * from "./schemas.ts";
 export * from "./fns.ts";
 
 /** JSON transversal de penalizaciones: una entidad de solo lectura. */
-export const penalizacionesPlugin: PluginDef = {
+export const penaltiesPlugin: PluginDef = {
   name: "penalizaciones",
   description: "Frena la fuerza bruta: cuenta los intentos fallidos por IP y en total, y hace esperar cada vez más a quien sigue fallando. Solo lectura por API; la lógica se usa desde el server con `verificar`, `fallo` y `acierto`.",
   singular: "penalizacion",
@@ -42,3 +42,8 @@ export const penalizacionesPlugin: PluginDef = {
     },
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `penaltiesPlugin` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const penalizacionesPlugin = penaltiesPlugin;

@@ -6,7 +6,7 @@
  *
  * ```ts
  * // cliente (contra el ORIGEN): el HTML de una vista con la sesión de identidad
- * const vistas = createClient(vistasPlugin, { baseUrl: "https://api.miapp.com", headers: auth.headers });
+ * const vistas = createClient(viewsPlugin, { baseUrl: "https://api.miapp.com", headers: auth.headers });
  * const html = await vistas.vista("admin-agentes", { app: "7" });
  * ```
  *
@@ -21,7 +21,7 @@ export * from "./schemas.ts";
 export * from "./fns/logic.ts";
 
 /** JSON transversal de vistas: la ruta de raíz `GET /views/{nombre}` (pública en el router: la política la aplica el plugin por vista). */
-export const vistasPlugin: PluginDef = {
+export const viewsPlugin: PluginDef = {
   name: "vistas",
   description: "Sirve como HTML las vistas que registra la app (`GET /views/<nombre>`), a partir de plantillas con variables `{{nombre}}`. La app decide si cada vista es pública o protegida.",
   singular: "vista",
@@ -45,3 +45,8 @@ export const vistasPlugin: PluginDef = {
     },
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `viewsPlugin` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const vistasPlugin = viewsPlugin;

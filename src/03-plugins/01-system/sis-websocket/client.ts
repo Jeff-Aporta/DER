@@ -6,11 +6,11 @@
  *
  * ```ts
  * // servidor (Deno)
- * const sala = crearSalaWebSocket({ secreto: env.JWT_SECRET, emisor: "peon" });
+ * const sala = createWebSocketRoom({ secreto: env.JWT_SECRET, emisor: "peon" });
  * // en el manejador: Deno.upgradeWebSocket(req) -> sala.entrar(adaptarWebSocket(ws), token)
  *
  * // cliente (navegador)
- * const ws = crearClienteWebSocket({ url: "wss://api.peon.app/api/ws", token });
+ * const ws = createWebSocketClient({ url: "wss://api.peon.app/api/ws", token });
  * ```
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md

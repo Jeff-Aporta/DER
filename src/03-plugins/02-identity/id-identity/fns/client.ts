@@ -10,7 +10,7 @@ import type { ClientPlugin } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 
 /** Olvida el token del cliente y la sesión singleton del registro. */
-export function cerrarSesion(plugin: ClientPlugin): void {
+export function closeSession(plugin: ClientPlugin): void {
   plugin.setToken(null);
   registry.session = null;
 }

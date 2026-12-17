@@ -12,7 +12,7 @@
  * (un chat, un correo) conserva así su hora original.
  *
  * ```ts
- * const mensajes = createClient(mensajesPlugin, { baseUrl: "/api", headers: auth.headers });
+ * const mensajes = createClient(messagesPlugin, { baseUrl: "/api", headers: auth.headers });
  * const fila = await mensajes.publicar({ tdespacio: "tks", iref: "42", contenido: "Voy en camino" });
  * await mensajes.hilo("tks", "42");
  * ```
@@ -30,7 +30,7 @@ export * from "./schemas.ts";
 export * from "./fns/messages.ts";
 
 /** JSON transversal de mensajes: la entidad `mensajes` (con su hilo) y la de `adjuntos` (fichas de R2). */
-export const mensajesPlugin: PluginDef = {
+export const messagesPlugin: PluginDef = {
   name: "mensajes",
   description: "Sistema de conversación para cualquier entidad: mensajes en hilo con historial de versiones, citas y adjuntos, reutilizable para tiquetes, comentarios o mensajes privados.",
   singular: "mensaje",
@@ -171,3 +171,8 @@ export const mensajesPlugin: PluginDef = {
     },
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `messagesPlugin` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const mensajesPlugin = messagesPlugin;

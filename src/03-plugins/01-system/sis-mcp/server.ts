@@ -24,7 +24,7 @@
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { mcpPlugin } from "./client.ts";
-import { aplicaRuta, atender, catalogoHandler, metadatosOauth, montaRegistro } from "./fns/server.ts";
+import { aplicaRuta, atender, catalogoHandler, oauthMetadata, montaRegistro } from "./fns/server.ts";
 import { MCP_MCP, MCP_PARAMETRO_PLUGIN, MCP_RUTA_CATALOGO, MCP_RUTA, MCP_RUTA_PLUGIN, MCP_RUTA_OAUTH, ZMcpConfig } from "./schemas.ts";
 
 export * from "./client.ts";
@@ -72,7 +72,7 @@ export const mcpServer: ServerPluginDef = Obj.insert(mcpPlugin, {
       description: "Metadatos del recurso protegido OAuth (RFC 9728): indica dónde está el servidor de autorización. Responde 404 si no se declaró uno.",
       security: "public",
       /** Los metadatos del recurso protegido OAuth (RFC 9728): donde esta el servidor de autorizacion. */
-      handler(this: ServerPlugin): Response | Record<string, unknown> { return metadatosOauth(this); },
+      handler(this: ServerPlugin): Response | Record<string, unknown> { return oauthMetadata(this); },
     },
   },
   /** Ya montado el router: valida el registro (`cfg.plugins`); un plugin pedido con `true` sin MCP declarado detiene el arranque. */

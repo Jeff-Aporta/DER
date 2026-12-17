@@ -13,7 +13,7 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { cargarTemplate, escaparHtml, esVariableFaltante, limpiarCachePaginas, limpiarCacheTemplates, renderTemplate, resolverUrlTemplate, variablesTemplate, vistasServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/index.ts";
+import { cargarTemplate, escaparHtml, esVariableFaltante, limpiarCachePaginas, limpiarCacheTemplates, renderTemplate, resolverUrlTemplate, variablesTemplate, viewsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/index.ts";
 import type { VistaDef } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/index.ts";
 
 const SHA = "0123456789abcdef0123456789abcdef01234567";
@@ -93,7 +93,7 @@ function montar(vistas: VistaDef[], cfg: Record<string, string> = {}) {
   registry.secure(null);
   const db = sqliteDatabase();
   const falso = fetchFalso();
-  const plugin = createServer(vistasServer, { db, cfg, services: { vistas, fetch: falso.fetch } });
+  const plugin = createServer(viewsServer, { db, cfg, services: { vistas, fetch: falso.fetch } });
   const router = createRouter([], { basePath: "/api", plugins: [plugin] });
   registry.secure({
     extract: (req: Request): SessionInfo | null => {

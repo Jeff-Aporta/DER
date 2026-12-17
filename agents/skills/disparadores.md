@@ -24,7 +24,7 @@ DER **sólo define**: el modelo, el contrato y los helpers. **No lanza nada**: e
 ## Si vas a montarlo en una API
 
 ```ts
-const disparadores = createServer(disparadoresServer, {
+const disparadores = createServer(triggersServer, {
   db,
   cfg: {
     disparadores: [

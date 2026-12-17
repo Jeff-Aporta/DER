@@ -16,7 +16,7 @@ import { ESTADO_RESUELTO } from "../schemas.ts";
 function deFila(f: Record<string, unknown>): ErrorReporte { return f as ErrorReporte; }
 
 /** El controller de la tabla de errores a partir del del servidor: filas tipadas (la lógica no ve POJOs). */
-export function controladorErrores(c: ControladorServidor): ControladorErrores {
+export function errorsController(c: ControladorServidor): ControladorErrores {
   return {
     get: async (pk, ctx) => {
       const f = await c.get(c.pojo(pk), ctx);
@@ -31,7 +31,7 @@ export function controladorErrores(c: ControladorServidor): ControladorErrores {
 }
 
 /** La fila abierta con esta huella (si la hay): el fallo se repite y se cuenta, no se multiplica. */
-export async function filaPorHuella(tabla: ControladorErrores, huella: string, ctx?: unknown): Promise<ErrorReporte | null> {
+export async function rowByFingerprint(tabla: ControladorErrores, huella: string, ctx?: unknown): Promise<ErrorReporte | null> {
   const filas = await tabla.query({ where: { huella, estado: { ne: ESTADO_RESUELTO } }, orderBy: "fhcre", pageSize: 1 }, ctx);
   return filas[0] ?? null;
 }
@@ -42,3 +42,10 @@ export async function exigeFila(tabla: ControladorErrores, ierror: string, ctx?:
   if (!fila) throw new NotFoundError(`El error ${ierror} no existe`);
   return fila;
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `errorsController` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const controladorErrores = errorsController;
+/** @deprecated Renombrado a `rowByFingerprint` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const filaPorHuella = rowByFingerprint;

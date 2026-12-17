@@ -9,8 +9,8 @@ import { sql } from "kysely";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { crearReacciones } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-reactions/index.ts";
-import type { EventoReaccion } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-reactions/index.ts";
+import { createReactions } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-reactions/index.ts";
+import type { ReactionEvent } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-reactions/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 const opts = { sanitizeOps: false, sanitizeResources: false };
@@ -28,7 +28,7 @@ const CATALOGO = {
 
 Deno.test("reacciones: el catálogo de la app dice los tipos y cuántos admite cada persona", opts, async () => {
   const db = sqliteDatabase();
-  const r = crearReacciones({ db, cfg: { catalogo: CATALOGO } });
+  const r = createReactions({ db, cfg: { catalogo: CATALOGO } });
   await r.seed?.();
   const cat = await r.catalogo("app1");
   assertEquals(cat.iapp, "app1");
@@ -42,7 +42,7 @@ Deno.test("reacciones: el catálogo de la app dice los tipos y cuántos admite c
 
 Deno.test("reacciones: conmutar (la misma la quita), cambiar y dejar varias según la configuración", opts, async () => {
   const db = sqliteDatabase();
-  const r = crearReacciones({ db, cfg: { catalogo: CATALOGO } });
+  const r = createReactions({ db, cfg: { catalogo: CATALOGO } });
   await r.seed?.();
   const puesta = await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "like" }, "app1");
   assertEquals(puesta.accion, "puesta");
@@ -63,7 +63,7 @@ Deno.test("reacciones: conmutar (la misma la quita), cambiar y dejar varias seg�
 
 Deno.test("reacciones: con una sola por persona, la segunda cambia la primera", opts, async () => {
   const db = sqliteDatabase();
-  const r = crearReacciones({ db, cfg: {} });
+  const r = createReactions({ db, cfg: {} });
   await r.seed?.();
   await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "like" });
   const cambio = await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "otro" });
@@ -75,7 +75,7 @@ Deno.test("reacciones: con una sola por persona, la segunda cambia la primera", 
 
 Deno.test("reacciones: un tipo fuera del catálogo se rechaza si la app no lo admite", opts, async () => {
   const db = sqliteDatabase();
-  const r = crearReacciones({ db, cfg: { catalogo: CATALOGO, permitirCodigoLibre: false } });
+  const r = createReactions({ db, cfg: { catalogo: CATALOGO, permitirCodigoLibre: false } });
   await r.seed?.();
   await assertRejects(() => r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "inventado" }, "app1"), "el catálogo manda");
   await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "like" }, "app1");
@@ -85,7 +85,7 @@ Deno.test("reacciones: un tipo fuera del catálogo se rechaza si la app no lo ad
 
 Deno.test("reacciones: los conteos por tipo y los votantes paginados (no son anónimos)", opts, async () => {
   const db = sqliteDatabase();
-  const r = crearReacciones({ db, cfg: { catalogo: CATALOGO } });
+  const r = createReactions({ db, cfg: { catalogo: CATALOGO } });
   await r.seed?.();
   await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "like" }, "app1");
   await r.reaccionar("beto", { tdespacio: "noticia", iref: "1", reaccion: "like" }, "app1");
@@ -104,8 +104,8 @@ Deno.test("reacciones: los conteos por tipo y los votantes paginados (no son an�
 
 Deno.test("reacciones: la reacción avisa hacia las notificaciones (services.alReaccionar)", opts, async () => {
   const db = sqliteDatabase();
-  const eventos: EventoReaccion[] = [];
-  const r = crearReacciones({ db, cfg: { catalogo: CATALOGO }, services: { alReaccionar: (e: EventoReaccion) => { eventos.push(e); } } });
+  const eventos: ReactionEvent[] = [];
+  const r = createReactions({ db, cfg: { catalogo: CATALOGO }, services: { alReaccionar: (e: ReactionEvent) => { eventos.push(e); } } });
   await r.seed?.();
   await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "like" }, "app1");
   assertEquals(eventos.length, 1, "la reacción avisa");
@@ -123,7 +123,7 @@ Deno.test("reacciones: la tabla vieja (una reacción por persona) se migra y con
   const db = sqliteDatabase();
   await sql`create table com_reacciones (tdespacio text not null, iref text not null, iusuario text not null, reaccion text not null, primary key (tdespacio, iref, iusuario))`.execute(db.kysely);
   await sql`insert into com_reacciones (tdespacio, iref, iusuario, reaccion) values ('noticia', '1', 'ana', 'like')`.execute(db.kysely);
-  const r = crearReacciones({ db, cfg: { maxPorUsuario: 2 } });
+  const r = createReactions({ db, cfg: { maxPorUsuario: 2 } });
   await r.seed?.();
   assertEquals((await r.resumen("noticia", ["1"], "ana"))["1"], { total: 1, porTipo: { like: 1 }, mias: ["like"] }, "la fila vieja sigue ahí");
   await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "celebrar" });
@@ -134,7 +134,7 @@ Deno.test("reacciones: la tabla vieja (una reacción por persona) se migra y con
 Deno.test("reacciones: por HTTP, la reacción es de la sesión y el catálogo sale de la app", opts, async () => {
   registry.secure(null);
   const db = sqliteDatabase();
-  const r = crearReacciones({ db, cfg: { catalogo: CATALOGO } });
+  const r = createReactions({ db, cfg: { catalogo: CATALOGO } });
   const router = createRouter([], { basePath: "/api", plugins: [r] });
   registry.secure({ extract: (req: Request) => {
     const usuario = req.headers.get("x-usuario");

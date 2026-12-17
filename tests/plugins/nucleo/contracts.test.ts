@@ -10,7 +10,7 @@ import type { ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { clienteContratos } from "@Jeff-Aporta/DER/src/02-controllers/contracts/index.ts";
+import { contractsClient } from "@Jeff-Aporta/DER/src/02-controllers/contracts/index.ts";
 import { contratosServer } from "@Jeff-Aporta/DER/src/02-controllers/contracts/server.ts";
 import type { ContratoEntidad, Contratos } from "@Jeff-Aporta/DER/src/02-controllers/contracts/schemas.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
@@ -209,7 +209,7 @@ function respuestasDelCliente(extra: Record<string, unknown> = {}): Record<strin
 
 Deno.test("contratos: el cliente valida lo que llega y rechaza una respuesta que no cumple", async () => {
   const { fetch: fake } = fetchDe(respuestasDelCliente({ "/api/demo_cosas": [{ id: 1, nombre: 42 }] }));
-  const api = clienteContratos({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24", fetch: fake });
+  const api = contractsClient({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24", fetch: fake });
   const error = await assertRejects(() => api.listar("demo.cosa"));
   assert(error instanceof Error, "el cliente lanza un error");
   assert(error.message.includes("no cumple el contrato"), error.message);
@@ -217,7 +217,7 @@ Deno.test("contratos: el cliente valida lo que llega y rechaza una respuesta que
 
 Deno.test("contratos: el cliente manda siempre x-app y cachea el contrato por versión", async () => {
   const { fetch: fake, pedidas } = fetchDe(respuestasDelCliente());
-  const api = clienteContratos({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24", fetch: fake });
+  const api = contractsClient({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24", fetch: fake });
   await api.listar("demo.cosa");
   await api.ver("demo.cosa", "1");
   await api.listar("demo.cosa", { q: "casa", pagina: 1, tamano: 10 });
@@ -231,7 +231,7 @@ Deno.test("contratos: el cliente hace el CRUD genérico por las rutas del contra
   const { fetch: fake, pedidas } = fetchDe(respuestasDelCliente({
     "/api/demo_cosa": { id: 2, nombre: "casa" },
   }));
-  const api = clienteContratos({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24", fetch: fake });
+  const api = contractsClient({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24", fetch: fake });
   const creado = await api.crear("demo.cosa", { nombre: "casa" });
   assertEquals((creado as { nombre: string }).nombre, "casa");
   await api.editar("demo.cosa", "1", { nombre: "casa nueva" });
@@ -247,7 +247,7 @@ Deno.test("contratos: el cliente hace el CRUD genérico por las rutas del contra
 
 Deno.test("contratos: el cliente llama a una ruta irregular del contrato", async () => {
   const { fetch: fake, pedidas } = fetchDe(respuestasDelCliente({ "/api/demo/salud": { ok: true } }));
-  const api = clienteContratos({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24", fetch: fake });
+  const api = contractsClient({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24", fetch: fake });
   const salud = await api.llamar("demo/salud");
   assertEquals(salud, { ok: true });
   assertEquals(pedidas[1]?.metodo, "GET", "el método sale del contrato");

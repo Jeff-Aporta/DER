@@ -9,7 +9,7 @@
 import type { ColumnDefinitionBuilder, Dialect, Kysely, RawBuilder, SelectQueryBuilder } from "kysely";
 import type { z } from "zod";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
-import type { AccionDeclarada, Action, AuthDecision, BaseCtx, Capacidad, FalloMiddleware, FuncionRuta, McpPluginDef, MigracionDatos, Proveedores, ColumnDef, ControllerOptions, EndpointDef, ExposedName, HttpMethod, Include, IrregularPath, OrderBy, PermissionContext, PluginDef, PluginEntity, RenombreTabla, RouteSecurity, SecurityDef, SecurityHooks, SessionInfo, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { DeclaredAction, Action, AuthDecision, BaseCtx, Capacidad, FalloMiddleware, RouteFunction, McpPluginDef, DataMigration, Proveedores, ColumnDef, ControllerOptions, EndpointDef, ExposedName, HttpMethod, Include, IrregularPath, OrderBy, PermissionContext, PluginDef, PluginEntity, TableRename, RouteSecurity, SecurityDef, SecurityHooks, SessionInfo, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
@@ -60,7 +60,7 @@ export type WritePropagation = { [relation: string]: true | WritePropagation };
  * tabla de `/cfg` (o `false`); `expose` qué rutas se registran; `routes` irregulares; `security` (default: la de la
  * entidad); `hidden` columnas que nunca salen; `getPropagation`/`setPropagation` detalles que se leen/escriben con el padre.
  */
-export type ServerControllerConfig<P extends Pojo> = ControllerOptions<P, ServerController<P>, ServerCtx> & { db: Database; migraciones?: readonly MigracionDatos[]; plugin?: ServerPlugin; table?: string; doc?: DocSources<ServerController<P>>; exposeDoc?: boolean; docBase?: string | URL; identifierCase?: IdentifierCase; columnNames?: Record<string, string>; computed?: Record<string, ComputedSql>; relations?: Record<string, { controller?: () => ServerController<any> }>; sse?: Partial<Record<Action, SseHandler<ServerController<P>>>>; endpoints?: Record<string, ServerEndpoint<P>>; paths?: Record<string, PathImpl<any>>; cfg?: CfgTableDef | false; expose?: ExposedName[]; routes?: ExtraRoute<ServerController<P>>[]; security?: boolean | SecurityDef; hidden?: string[]; indexes?: IndexDef[]; autoIndexes?: boolean; getPropagation?(this: ServerController<P>): Include; setPropagation?(this: ServerController<P>): WritePropagation; defaultOrder?: OrderBy; register?: boolean };
+export type ServerControllerConfig<P extends Pojo> = ControllerOptions<P, ServerController<P>, ServerCtx> & { db: Database; migraciones?: readonly DataMigration[]; plugin?: ServerPlugin; table?: string; doc?: DocSources<ServerController<P>>; exposeDoc?: boolean; docBase?: string | URL; identifierCase?: IdentifierCase; columnNames?: Record<string, string>; computed?: Record<string, ComputedSql>; relations?: Record<string, { controller?: () => ServerController<any> }>; sse?: Partial<Record<Action, SseHandler<ServerController<P>>>>; endpoints?: Record<string, ServerEndpoint<P>>; paths?: Record<string, PathImpl<any>>; cfg?: CfgTableDef | false; expose?: ExposedName[]; routes?: ExtraRoute<ServerController<P>>[]; security?: boolean | SecurityDef; hidden?: string[]; indexes?: IndexDef[]; autoIndexes?: boolean; getPropagation?(this: ServerController<P>): Include; setPropagation?(this: ServerController<P>): WritePropagation; defaultOrder?: OrderBy; register?: boolean };
 /** Implementación en el server de un `path` declarado en la entidad (`this` = el controller, o el plugin si viene de uno). */
 export type PathImpl<Ctl> = { handler?(this: Ctl, input: ExtraRouteInput, ctx: ServerCtx): unknown; sse?(this: Ctl, input: ExtraRouteInput, send: (text: string) => void, ctx: ServerCtx): Promise<void> | void };
 export type SelectOptions = { alias?: string; fields?: string[]; where?: Where; orderBy?: OrderBy; limit?: number; offset?: number; include?: Include; extra?: Raw[]};
@@ -105,7 +105,7 @@ export type ServerPluginEntity = Omit<PluginEntity, "paths"> & ServerEntityExtra
 /** Implementaciones de las puertas que el plugin ofrece (`this` = el plugin armado). El consumidor decide cuáles usa. */
 type ServerSecurityDef = { extract?(this: ServerPlugin, req: Request): Promise<SessionInfo | null> | SessionInfo | null; protected?(this: ServerPlugin, info: SessionInfo | null): boolean | Promise<boolean>; permissions?(this: ServerPlugin, info: SessionInfo | null, action: string, entity: string | null, ctx: PermissionContext): AuthDecision | Promise<AuthDecision> };
 /** JSON del server de un plugin: el transversal con sus particularidades, `cfg` (Zod de la configuración), `security`, `seed` y `setup`. */
-export type ServerPluginDef = Omit<PluginDef, "entities" | "irregularPaths" | "rootPaths"> & { entities?: Record<string, ServerPluginEntity>; irregularPaths?: Record<string, ServerPath>; rootPaths?: Record<string, ServerPath>; cfg?: z.ZodType; renombres?: readonly RenombreTabla[]; security?: ServerSecurityDef; seed?(this: ServerPlugin): Promise<void> | void; setup?(this: ServerPlugin): void; mounted?(this: ServerPlugin): void; mcp?: McpPluginDef; requiere?: Capacidad[]; usa?: Capacidad[]; ofrece?(this: ServerPlugin): Partial<Proveedores>; acciones?: AccionDeclarada[]; enProceso?: Record<string, FuncionRuta>; onFallo?(this: ServerPlugin, fallo: FalloMiddleware): void | Promise<void> };
+export type ServerPluginDef = Omit<PluginDef, "entities" | "irregularPaths" | "rootPaths"> & { entities?: Record<string, ServerPluginEntity>; irregularPaths?: Record<string, ServerPath>; rootPaths?: Record<string, ServerPath>; cfg?: z.ZodType; renombres?: readonly TableRename[]; security?: ServerSecurityDef; seed?(this: ServerPlugin): Promise<void> | void; setup?(this: ServerPlugin): void; mounted?(this: ServerPlugin): void; mcp?: McpPluginDef; requiere?: Capacidad[]; usa?: Capacidad[]; ofrece?(this: ServerPlugin): Partial<Proveedores>; acciones?: DeclaredAction[]; enProceso?: Record<string, RouteFunction>; onFallo?(this: ServerPlugin, fallo: FalloMiddleware): void | Promise<void> };
 /** `db` donde viven las tablas del plugin; `cfg` su configuración JSON (admite `"env:NOMBRE"`); `env` variables para resolverlas (default: el proceso); `services` dependencias vivas que no son JSON (bindings, proveedores), a las que `cfg` se refiere por clave. */
 export type ServerPluginRuntime = { db: Database; cfg?: Record<string, unknown> | undefined; env?: Record<string, string | undefined> | undefined; services?: Record<string, unknown> | undefined };
 /** Plugin armado en el server: `controllers.<clave>`, `list`, `routes` ya resueltas (irregulares y de entidades), `security` enlazada, `seed()`, `state` y las acciones de los paths como métodos. */
@@ -177,16 +177,16 @@ export type SqliteHttpHost = { fetch(req: Request): Promise<Response>; close(): 
 /**
  * El resultado de migrar una pk (o una FK que la apunta) a base 36: `cambiada` dice si se tocó el tipo de la columna.
  */
-export type MigracionB36 = { tabla: string; columna: string; filas: number; cambiada: boolean };
+export type B36Migration = { tabla: string; columna: string; filas: number; cambiada: boolean };
 /** Renombre de tabla: `de` (la vieja) pasa a `a` (la nueva). */
 
 /** Migraci?n de DATOS: la tabla `de` (vieja) se copia a la `a` (la nueva, ya creada con el esquema actual). */
 /** Una fila del estado previo de una migración (el registro de lo que se renombró: tabla vieja, nueva y nº de filas). */
-export type EstadoMigracion = { id: string; fecha: string; de: string; a: string; filas: number };
+export type MigrationState = { id: string; fecha: string; de: string; a: string; filas: number };
 
 /** De dónde sale un dato del ámbito en la petición: un parámetro de query, un parámetro del path, una cabecera o un claim de la sesión. */
 export type FuenteAmbito = { query: string } | { param: string } | { cabecera: string } | { sesion: string };
-/** Cómo resuelve `contextoDesdePeticion` la app y la empresa de la petición (lo que no se diga queda `null`). */
+/** Cómo resuelve `contextFromRequest` la app y la empresa de la petición (lo que no se diga queda `null`). */
 export type FuentesAmbito = { app?: FuenteAmbito; empresa?: FuenteAmbito};
 /** Las capacidades resueltas de un router: el proveedor de cada una y el orden de los plugins (proveedores antes que quien los requiere). */
 export type CapacidadesResueltas = { proveedores: Partial<Proveedores>; orden: ServerPlugin[] };

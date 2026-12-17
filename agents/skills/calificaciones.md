@@ -16,7 +16,7 @@ cubren el dislike y el like. La PK es (espacio, referencia, usuario): un usuario
 ## Montar
 
 ```ts
-const calificaciones = createServer(calificacionesServer, { db, cfg: {} });
+const calificaciones = createServer(ratingsServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [calificaciones] });
 await router.seed();
 ```
@@ -40,7 +40,7 @@ await router.seed();
 
 - `resumen(tdespacio, irefs[], usuario)`: `{ [iref]: { total, promedio, mia } }` de varias entidades a la vez.
 - `calificadores(tdespacio, iref, { page, pageSize })`: quién calificó y con cuánto (no es anónimo).
-- Sin router: `crearCalificaciones({ db, cfg: {} })` → `calificar(usuario, input)`, `resumen`, `calificadores`.
+- Sin router: `createRatings({ db, cfg: {} })` → `calificar(usuario, input)`, `resumen`, `calificadores`.
 
 ## Rutas
 

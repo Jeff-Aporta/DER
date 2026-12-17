@@ -3,14 +3,14 @@
  * Implementa el contrato `AlmacenArchivos` del plugin de archivos, por lo que ambos se pueden enlazar sin adaptadores.
  *
  * ```ts
- * const archivos = createServer(archivosServer, { db, cfg: { secret: env.SIGN_SECRET }, services: { almacen: r2Almacen(env.FILES) } });
+ * const archivos = createServer(filesServer, { db, cfg: { secret: env.SIGN_SECRET }, services: { almacen: r2Almacen(env.FILES) } });
  * export const scheduled = r2CronHandler(env.FILES);
  * ```
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-import type { R2Almacen, R2BucketLike, R2Descriptor, R2ObjectLike, R2Opciones, R2PurgeResult } from "./schemas.ts";
+import type { R2Almacen, R2BucketLike, R2Descriptor, R2ObjectLike, R2Options, R2PurgeResult } from "./schemas.ts";
 
 /** Vida predeterminada de un objeto del canal: 72 horas. */
 export const TTL_R2_72H = 72 * 60 * 60;
@@ -27,7 +27,7 @@ function r2Expiration(object: R2ObjectLike, ttlSeg = TTL_R2_72H): number {
 }
 
 /** Purga los objetos vencidos recorriendo todas las páginas del prefijo. */
-export async function r2PurgeExpired(bucket: R2BucketLike, options: R2Opciones = {}): Promise<R2PurgeResult> {
+export async function r2PurgeExpired(bucket: R2BucketLike, options: R2Options = {}): Promise<R2PurgeResult> {
   const ttlSeg = options.ttlSeg ?? TTL_R2_72H;
   const ahora = (options.now ?? Date.now)();
   let cursor: string | undefined;
@@ -53,7 +53,7 @@ export async function r2PurgeExpired(bucket: R2BucketLike, options: R2Opciones =
 }
 
 /** Fábrica del almacén DER sobre un binding R2: TTL de 72 horas por defecto. */
-export function r2Almacen(bucket: R2BucketLike, options: R2Opciones = {}): R2Almacen {
+export function r2Almacen(bucket: R2BucketLike, options: R2Options = {}): R2Almacen {
   const ttlSeg = options.ttlSeg ?? TTL_R2_72H;
   const ahora = options.now ?? Date.now;
   return {
@@ -99,6 +99,6 @@ export function r2Almacen(bucket: R2BucketLike, options: R2Opciones = {}): R2Alm
 }
 
 /** Handler de Cron de Cloudflare: purga los objetos vencidos de R2. */
-export function r2CronHandler(bucket: R2BucketLike, options: R2Opciones = {}): () => Promise<R2PurgeResult> {
+export function r2CronHandler(bucket: R2BucketLike, options: R2Options = {}): () => Promise<R2PurgeResult> {
   return async (): Promise<R2PurgeResult> => await r2PurgeExpired(bucket, options);
 }

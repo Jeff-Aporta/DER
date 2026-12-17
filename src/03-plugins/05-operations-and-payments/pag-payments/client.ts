@@ -15,8 +15,8 @@
  * total, estado, referencia y el texto para WhatsApp.
  *
  * ```ts
- * const pg = createClient(pagosPlugin, { baseUrl: "/api", headers: auth.headers });
- * const intento = await pg.crearIntento({ metodo: "transferencia", monto: 25000, banco: "nequi" });
+ * const pg = createClient(paymentsPlugin, { baseUrl: "/api", headers: auth.headers });
+ * const intento = await pg.createIntent({ metodo: "transferencia", monto: 25000, banco: "nequi" });
  * await pg.subirComprobante({ referencia: intento.referencia, comprobante: "arch_1" });
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
@@ -25,7 +25,7 @@
  */
 import { listar, nonNullable, pk, security, unique } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { consultaLimpia } from "./fns/policy.ts";
+import { cleanQuery } from "./fns/policy.ts";
 import type { ComprobanteInput, ComprobantePago, DetalleIntento, EventoVista, IntentoInput, IntentoPago, PaginaPagos, RespuestaWebhook, SimularInput, VerificarInput } from "./schemas.ts";
 import { ZComprobanteInput, ZIntentoInput, ZSimularInput, ZVerificarInput } from "./schemas.ts";
 
@@ -35,7 +35,7 @@ export * from "./fns/providers.ts";
 export * from "./fns/policy.ts";
 
 /** JSON transversal de pagos: los intentos de una app, su historial y las rutas del flujo de pago. */
-export const pagosPlugin: PluginDef = {
+export const paymentsPlugin: PluginDef = {
   name: "pagos",
   description: "Los intentos de pago de una app, aislados por `iapp`: transferencia (con comprobante que verifica un admin), tarjeta (la resuelve un proveedor) y efectivo (se acuerda por un canal). Cada cambio de estado queda en el historial y avisa al consumidor.",
   singular: "pagos",
@@ -103,7 +103,7 @@ export const pagosPlugin: PluginDef = {
     },
   },
   irregularPaths: {
-    crearIntento: {
+    createIntent: {
       description: "`POST pagos/intento`: crea el intento de pago de la app (la app sale de la cabecera `x-app` o de la sesión) y devuelve su `referencia`.",
       method: "POST",
       path: "@intentos#singular",
@@ -112,12 +112,12 @@ export const pagosPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `POST pagos/intento`: crea el intento de pago de la app (la app sale de la cabecera `x-app` o de la sesion). */
-        fn: function crearIntento(this: ClientPlugin, input: IntentoInput): Promise<IntentoPago> {
-          return this.call<IntentoPago>("crearIntento", input);
+        fn: function createIntent(this: ClientPlugin, input: IntentoInput): Promise<IntentoPago> {
+          return this.call<IntentoPago>("createIntent", input);
         },
       },
     },
-    consultaIntento: {
+    queryIntent: {
       description: "`GET pagos/intento/{referencia}`: el pago del cliente con su token, con su estado, instrucciones e historial.",
       method: "GET",
       path: "%intento",
@@ -125,8 +125,8 @@ export const pagosPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET pagos/intento/{referencia}`: el pago del cliente con su token (estado, instrucciones e historial). */
-        fn: function consultaIntento(this: ClientPlugin, referencia: string): Promise<DetalleIntento> {
-          return this.call<DetalleIntento>("consultaIntento", undefined, { referencia });
+        fn: function queryIntent(this: ClientPlugin, referencia: string): Promise<DetalleIntento> {
+          return this.call<DetalleIntento>("queryIntent", undefined, { referencia });
         },
       },
     },
@@ -197,7 +197,7 @@ export const pagosPlugin: PluginDef = {
         },
       },
     },
-    listarPagos: {
+    listPayments: {
       description: "`GET pagos`: la página de pagos de la app, filtrable por estado, método, proveedor y tiquete; exige el permiso `pagos.ver`.",
       method: "GET",
       path: "@plural",
@@ -205,8 +205,8 @@ export const pagosPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET pagos?estado=&metodo=&proveedor=&itiquete=&page=&pageSize=`: la pagina de pagos de la app. */
-        fn: function listarPagos(this: ClientPlugin, filtros?: Record<string, string | number | undefined>): Promise<PaginaPagos> {
-          return this.call<PaginaPagos>("listarPagos", consultaLimpia(filtros));
+        fn: function listPayments(this: ClientPlugin, filtros?: Record<string, string | number | undefined>): Promise<PaginaPagos> {
+          return this.call<PaginaPagos>("listPayments", cleanQuery(filtros));
         },
       },
     },
@@ -226,3 +226,8 @@ export const pagosPlugin: PluginDef = {
     },
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `paymentsPlugin` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const pagosPlugin = paymentsPlugin;

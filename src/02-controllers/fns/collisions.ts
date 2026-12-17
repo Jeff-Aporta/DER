@@ -118,7 +118,7 @@ function compruebaRutas(def: PluginDef): void {
 }
 
 /** Las dos comprobaciones: el espacio del singular y del plural no se cruzan. */
-export function compruebaColisiones(def: PluginDef): void {
+export function checkCollisions(def: PluginDef): void {
   const rutas = ZPluginRutas.safeParse({ name: def.name, singular: def.singular, plural: def.plural });
   if (!rutas.success) throw new Error(`El plugin "${def.name}" declara mal sus rutas raíz: ${rutas.error.issues[0]?.message ?? "el singular y el plural no son rutas"}`);
   compruebaEspacios(def);

@@ -6,9 +6,9 @@
  *   archivos (iarchivo, icarpeta, nombre, clave, mime, bytes, ancho, alto, duracion, origin, idorigin, + auditoría)
  *
  * ```ts
- * const archivos = createClient(archivosPlugin, { baseUrl: "/api", headers: auth.headers });
- * const a = await archivos.subirArchivo(blob, { origin: "errores", idorigin: "h" });
- * await archivos.arbolArchivos();  await archivos.moverArchivo(a.iarchivo, { icarpeta: "2" });
+ * const archivos = createClient(filesPlugin, { baseUrl: "/api", headers: auth.headers });
+ * const a = await archivos.uploadFile(blob, { origin: "errores", idorigin: "h" });
+ * await archivos.fileTree();  await archivos.moveFile(a.iarchivo, { icarpeta: "2" });
  * await archivos.controllers.archivos.query({ where: { origin: "errores", idorigin: "h" } });
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
@@ -18,14 +18,14 @@
 import { administrable, b36, exposed, nonNullable, pk, pks, security, unique } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { COLUMNAS_AUDITORIA } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
-import type { ArchivoPublico, ArbolArchivos, MoverInput, SubirOpciones } from "./schemas.ts";
+import type { ArchivoPublico, ArbolArchivos, MoverInput, UploadOptions } from "./schemas.ts";
 import { queryDeSubida } from "./fns/files.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/files.ts";
 
 /** JSON transversal de gestión de archivos: carpetas y archivos, con sus paths de operación. */
-export const archivosPlugin: PluginDef = {
+export const filesPlugin: PluginDef = {
   name: "archivos",
   description: "Guarda archivos y carpetas como un disco: CRUD, árbol, URLs firmadas de descarga y vínculo libre de un archivo con cualquier registro de la app. El almacenamiento físico lo vincula el consumidor.",
   singular: "archivos",
@@ -84,7 +84,7 @@ export const archivosPlugin: PluginDef = {
         },
       },
       paths: {
-        subirArchivo: {
+        uploadFile: {
           description: "Sube un archivo con cuerpo binario (el mime va en `x-archivo-mime`) y devuelve el archivo con su URL firmada.",
           method: "POST",
           path: "subir",
@@ -93,7 +93,7 @@ export const archivosPlugin: PluginDef = {
           returns: "json",
           action: {
             /** `POST archivos/s/subir?...`: cuerpo binario con el mime en `x-archivo-mime`; devuelve el archivo con su URL firmada. */
-            fn: async function subirArchivo(this: ClientPlugin, archivo: Blob, opciones: SubirOpciones = {}): Promise<ArchivoPublico> {
+            fn: async function uploadFile(this: ClientPlugin, archivo: Blob, opciones: UploadOptions = {}): Promise<ArchivoPublico> {
               const nombre = opciones.nombre ?? (archivo as Blob & { name?: string }).name ?? "archivo";
               const headers = new Headers(await this.headers());
               headers.set("content-type", "application/octet-stream");
@@ -107,7 +107,7 @@ export const archivosPlugin: PluginDef = {
             },
           },
         },
-        urlArchivo: {
+        fileUrl: {
           description: "Devuelve el archivo con una URL firmada de corta vida, que sirve en etiquetas `img` o `audio`.",
           method: "GET",
           path: "url",
@@ -117,12 +117,12 @@ export const archivosPlugin: PluginDef = {
           returns: "json",
           action: {
             /** `GET archivo/{iarchivo}/url`: el archivo con una URL firmada de corta vida (sirve en `<img>`/`<audio>`). */
-            fn: function urlArchivo(this: ClientPlugin, iarchivo: string): Promise<ArchivoPublico> {
-              return this.call<ArchivoPublico>("urlArchivo", undefined, { iarchivo });
+            fn: function fileUrl(this: ClientPlugin, iarchivo: string): Promise<ArchivoPublico> {
+              return this.call<ArchivoPublico>("fileUrl", undefined, { iarchivo });
             },
           },
         },
-        descargarArchivo: {
+        downloadFile: {
           description: "Descarga el contenido con una URL firmada (`clave`, `exp` y `sig`); es pública para que funcione en `img` y `audio`, que no mandan Authorization.",
           method: "GET",
           path: "descarga",
@@ -130,7 +130,7 @@ export const archivosPlugin: PluginDef = {
           security: false,
           returns: "void",
         },
-        moverArchivo: {
+        moveFile: {
           description: "Cambia el archivo de carpeta; `null` lo lleva a la raíz.",
           method: "POST",
           path: "mover",
@@ -140,12 +140,12 @@ export const archivosPlugin: PluginDef = {
           returns: "json",
           action: {
             /** `POST archivo/{iarchivo}/mover`: cambia de carpeta (`null` = raíz). */
-            fn: function moverArchivo(this: ClientPlugin, iarchivo: string, input: MoverInput): Promise<ArchivoPublico> {
-              return this.call<ArchivoPublico>("moverArchivo", input, { iarchivo });
+            fn: function moveFile(this: ClientPlugin, iarchivo: string, input: MoverInput): Promise<ArchivoPublico> {
+              return this.call<ArchivoPublico>("moveFile", input, { iarchivo });
             },
           },
         },
-        arbolArchivos: {
+        fileTree: {
           description: "Devuelve el contenido de una carpeta (o de la raíz): la carpeta, sus subcarpetas y sus archivos, filtrado por lo que la sesión puede ver.",
           method: "GET",
           path: "arbol",
@@ -154,8 +154,8 @@ export const archivosPlugin: PluginDef = {
           returns: "json",
           action: {
             /** `GET archivos/s/arbol[?icarpeta=]`: contenido de una carpeta (o de la raíz). */
-            fn: function arbolArchivos(this: ClientPlugin, icarpeta?: string): Promise<ArbolArchivos> {
-              return this.call<ArbolArchivos>("arbolArchivos", icarpeta ? { icarpeta } : undefined);
+            fn: function fileTree(this: ClientPlugin, icarpeta?: string): Promise<ArbolArchivos> {
+              return this.call<ArbolArchivos>("fileTree", icarpeta ? { icarpeta } : undefined);
             },
           },
         },
@@ -163,3 +163,8 @@ export const archivosPlugin: PluginDef = {
     },
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `filesPlugin` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const archivosPlugin = filesPlugin;

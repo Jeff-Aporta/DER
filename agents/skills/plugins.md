@@ -84,7 +84,7 @@ export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
   defecto para los ids que viajan por una URL (rutas con `:id`, enlaces, QR, cuturl, compartir, deep links). Las pks de
   texto que pone la entidad (el slug de la app, el id del usuario, la clave del rol) NO se tocan; las numéricas que
   nunca salen (tablas puente, logs, contadores) pueden quedarse en `autoincrement`. Lo vigila el detector `pk-b36`.
-- **El listado lo marca cada columna** con `listar` (no hay `listColumns`): el orden es el de declaración de las columnas
+- **El listado lo marca cada columna** con `listar` (no hay `listingColumns`): el orden es el de declaración de las columnas
   marcadas; con `orden` (posición en la lista, desde 1) una columna se mueve de sitio. Sin ninguna columna marcada se
   listan todas las persistidas.
 - **La tabla lleva el prefijo de su dominio**: `id_roles`, `com_mensajes`, `pag_intentos`, `ops_tks`, `dat_archivos`,
@@ -124,7 +124,7 @@ Un plugin de DER es **autocontenido**: su carpeta se puede copiar tal cual a otr
 
 ```ts
 // el plugin declara lo suyo (en su schemas.ts): los renombres de sus tablas
-export const RENOMBRES_IDENTITY: readonly RenombreTabla[] = [{ de: "identity_usuarios", a: "id_usuarios" }];
+export const RENOMBRES_IDENTITY: readonly TableRename[] = [{ de: "identity_usuarios", a: "id_usuarios" }];
 // y su server los declara en el def (el router los aplica al sembrar)
 export const identityServer: ServerPluginDef = Obj.insert(identity, { renombres: RENOMBRES_IDENTITY, ... });
 ```
@@ -217,7 +217,7 @@ export const ragPlugin: PluginDef = {
 ### El caso real: `id-permissions` (los cuatro comodines)
 
 ```ts
-export const permisosPlugin: PluginDef = {
+export const permissionsPlugin: PluginDef = {
   name: "permisos",
   singular: "permisos",
   plural: "permisos",
@@ -229,12 +229,12 @@ export const permisosPlugin: PluginDef = {
   },
   irregularPaths: {
     roles:        { method: "GET",  path: "@roles#plural" },        // -> permisos/s/roles
-    crearRol:     { method: "POST", path: "$roles" },               // -> permisos/s/roles (la misma URL)
+    createRole:     { method: "POST", path: "$roles" },               // -> permisos/s/roles (la misma URL)
     editarRol:    { method: "PUT",  path: "%rol" },                  // -> permisos/s/roles/{irol}
     matriz:       { method: "GET",  path: "%rol/matriz" },           // -> permisos/s/roles/{irol}/matriz
     ponerMatriz:  { method: "PUT",  path: "$matriz" },               // -> la misma URL, otro método
     acciones:     { method: "GET",  path: "@acciones#plural" },      // -> permisos/s/acciones
-    crearAccion:  { method: "PUT",  path: "$acciones" },             // -> la misma URL
+    createAction:  { method: "PUT",  path: "$acciones" },             // -> la misma URL
     rolesUsuario: { method: "GET",  path: "@plural/usuarios/{iusuario}/roles" },
     asignarRoles: { method: "PUT",  path: "$rolesUsuario" },         // -> la misma URL
   },

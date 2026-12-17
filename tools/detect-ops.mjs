@@ -115,7 +115,7 @@ function variantesDe(src) {
 }
 
 /** Las claves de un bloque de objeto (las de primer nivel). */
-function clavesDe(bloque) {
+function keysOf(bloque) {
   const cuerpo = bloque.slice(1, -1);
   const out = [];
   let prof = 0;
@@ -205,8 +205,8 @@ function problemasDe(src, f) {
     if (c.bloque.includes("\n") === false) continue;
     const v = variantes.find((x) => x.linea === c.lineaVariant);
     if (!v) continue;
-    const declaradas = clavesDe(v.bloque);
-    for (const clave of clavesDe(c.bloque)) {
+    const declaradas = keysOf(v.bloque);
+    for (const clave of keysOf(c.bloque)) {
       if (!declaradas.includes(clave) && !ignorado(c.linea)) {
         problemas.push({ regla: "cfg", fichero: f, linea: c.linea, detalle: `el cfg de \u00ab${clave}\u00bb no tiene variante: sus claves son las de \`variant\`` });
       }

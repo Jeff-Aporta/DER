@@ -30,7 +30,7 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 El plugin vive en `src/03-plugins/01-system/sis-triggers/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { disparadoresPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-triggers/index.ts";
+import { triggersPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-triggers/index.ts";
 ```
 
 ## Entidades
@@ -663,9 +663,9 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { disparadoresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-triggers/index.ts";
+import { triggersServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-triggers/index.ts";
 
-const disparadores = createServer(disparadoresServer, { db, cfg: {} });
+const disparadores = createServer(triggersServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [disparadores] });
 await router.seed();
 ```
@@ -674,15 +674,15 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { disparadoresPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-triggers/index.ts";
+import { triggersPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-triggers/index.ts";
 
-const disparadores = createClient(disparadoresPlugin, { baseUrl: "/api", headers: auth.headers });
+const disparadores = createClient(triggersPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
 
 ### Ejemplo de consumo: errores → tanda de 15 min → lanzar-agente → al resolver borra el error
 
 ```ts
-const disparadores = createServer(disparadoresServer, {
+const disparadores = createServer(triggersServer, {
   db,
   cfg: {
     disparadores: [

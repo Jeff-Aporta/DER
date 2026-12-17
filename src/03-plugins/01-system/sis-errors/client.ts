@@ -7,13 +7,13 @@
  * o el comportamiento de la app en el navegador), `manual` (una persona lo reportó) o `test`.
  * Su ciclo de vida: `abierto` → `asignado` (a un humano o a un agente) → `resuelto`.
  *
- * Quien reporta: `reportarError` → `adjuntarError` por archivo → `errorListo`, y lo sigue con `seguimientoError`.
+ * Quien reporta: `reportarError` → `attachError` por archivo → `errorListo`, y lo sigue con `seguimientoError`.
  * Quien atiende: `colaErrores` → `tomarError` (solo uno gana) o `asignarError` → `avanceError`… → `resolverError`.
  *
  * ```ts
- * const errores = createClient(erroresPlugin, { baseUrl: "/api", headers: auth.headers });
+ * const errores = createClient(errorsPlugin, { baseUrl: "/api", headers: auth.headers });
  * const { ierror, token } = await errores["reportarError"]({ descripcion: "No guarda", ruta: "/crm", codigo, adjuntos: 1 });
- * await errores.adjuntarError(ierror, token, captura);
+ * await errores.attachError(ierror, token, captura);
  * await errores.errorListo(ierror, token);
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
@@ -35,7 +35,7 @@ export * from "./fns/middleware.ts";
 export * from "./fns/triggers.ts";
 
 /** JSON transversal de errores: la entidad (CRUD para administrar) y sus paths. */
-export const erroresPlugin: PluginDef = {
+export const errorsPlugin: PluginDef = {
   name: "errores",
   description: "Sistema genérico de errores de cualquier app: recoge los fallos de las rutas, los reportes del cliente y los manuales, y deja que un humano o un agente los tome, informe su avance y los resuelva (abierto, asignado, resuelto).",
   singular: "error",
@@ -94,7 +94,7 @@ export const erroresPlugin: PluginDef = {
             },
           },
         },
-        adjuntarError: {
+        attachError: {
           description: "Sube un archivo al reporte (captura, nota de voz); lo que se haga con él lo decide el proveedor de LLM del consumidor. Exige el token del reporte.",
           method: "POST",
           path: "adjuntos",
@@ -104,7 +104,7 @@ export const erroresPlugin: PluginDef = {
           returns: "json",
           action: {
             /** `POST error/{id}/adjuntos`: un archivo (captura, nota de voz…); lo que pase con él lo decide el proveedor de LLM del consumidor. */
-            fn: async function adjuntarError(this: ClientPlugin, ierror: string, token: string, archivo: Blob, nombre?: string): Promise<AdjuntoResultado> {
+            fn: async function attachError(this: ClientPlugin, ierror: string, token: string, archivo: Blob, nombre?: string): Promise<AdjuntoResultado> {
               const n = nombre ?? (archivo as Blob & { name?: string }).name ?? "adjunto";
               const headers = { "content-type": "application/octet-stream", "x-archivo-mime": archivo.type || "application/octet-stream", "x-archivo-nombre": encodeURIComponent(n) };
               const r = await conToken(this, `error/${ierror}/adjuntos`, token, { method: "POST", headers, body: archivo }) as AdjuntoResultado;
@@ -296,7 +296,7 @@ export const erroresPlugin: PluginDef = {
             },
           },
         },
-        abrirError: {
+        openError: {
           description: "Reabre el error (vuelve a `abierto`) con la nota en la bitácora.",
           method: "POST",
           path: "abrir",
@@ -307,8 +307,8 @@ export const erroresPlugin: PluginDef = {
           returns: "json",
           action: {
             /** `POST error/{id}/abrir`: lo reabre (vuelve a `abierto`) con la nota en la bitácora. */
-            fn: function abrirError(this: ClientPlugin, ierror: string, input: AvanceInput): Promise<ErrorReporte> {
-              return this.call<ErrorReporte>("abrirError", input, { ierror });
+            fn: function openError(this: ClientPlugin, ierror: string, input: AvanceInput): Promise<ErrorReporte> {
+              return this.call<ErrorReporte>("openError", input, { ierror });
             },
           },
         },
@@ -316,3 +316,8 @@ export const erroresPlugin: PluginDef = {
     },
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `errorsPlugin` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const erroresPlugin = errorsPlugin;

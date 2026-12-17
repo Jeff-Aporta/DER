@@ -38,7 +38,7 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 El plugin vive en `src/03-plugins/01-system/sis-views/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { vistasPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/index.ts";
+import { viewsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/index.ts";
 ```
 
 ## Entidades
@@ -384,9 +384,9 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { vistasServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/index.ts";
+import { viewsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/index.ts";
 
-const vistas = createServer(vistasServer, { db, cfg: {} });
+const vistas = createServer(viewsServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [vistas] });
 await router.seed();
 ```
@@ -395,9 +395,9 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { vistasPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/index.ts";
+import { viewsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/index.ts";
 
-const vistas = createClient(vistasPlugin, { baseUrl: "https://api.miapp.com", headers: auth.headers });
+const vistas = createClient(viewsPlugin, { baseUrl: "https://api.miapp.com", headers: auth.headers });
 ```
 
 ## Detalle y reglas
@@ -443,7 +443,7 @@ roles) antes de la política. `app` es la fija de la vista o `?app=` de la query
 | global | `id_roles_globales (iusuario, rol, fhcre)` | `root` |
 | por app | `id_roles_app (iusuario, iapp, rol, fhcre)` | `admn_main` en la app 7, `usr_cli` en la 8 |
 
-Helpers puros: `tieneRolGlobal(sesion, rol)`, `tieneRolEnApp(sesion, app, rol)`, `rolesDeSesion(sesion)`,
+Helpers puros: `tieneRolGlobal(sesion, rol)`, `tieneRolEnApp(sesion, app, rol)`, `rolesOfSession(sesion)`,
 `politicaPorRoles({ globales, app })`. Leen `sesion.roles` (lo pone la acción `conRoles`) o `sesion.claims.roles`.
 Operaciones en proceso del server (`ServerPluginDef.enProceso`): `asignarGlobal`, `quitarGlobal`, `asignarEnApp`, `quitarEnApp`, `rolesDe`, `usuariosConRolEnApp`,
 `conRoles`. `GET roles/s/mios` (protegida). `cfg.catalogo` (opcional) limita los nombres; `cfg.semilla` siembra

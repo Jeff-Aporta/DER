@@ -12,8 +12,8 @@ import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { politicaPorRoles, rolesDeSesion, rolesServer, tieneRolEnApp, tieneRolGlobal } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-roles/index.ts";
-import { limpiarCacheTemplates, vistasServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/index.ts";
+import { politicaPorRoles, rolesOfSession, rolesServer, tieneRolEnApp, tieneRolGlobal } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-roles/index.ts";
+import { limpiarCacheTemplates, viewsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/index.ts";
 import type { VistaCtx } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-views/index.ts";
 import { call, identityCfg, login } from "@Jeff-Aporta/DER/tests/_util.ts";
 
@@ -26,8 +26,8 @@ Deno.test("roles (puro): tieneRolGlobal / tieneRolEnApp leen la sesión; un rol 
   assert(tieneRolEnApp(ANA, "8", "usr_cli"));
   assert(!tieneRolGlobal(ANA, "root"));
   assert(tieneRolGlobal(ROOT, "root"), "también desde claims.roles (JWT)");
-  assertEquals(rolesDeSesion(null), { globales: [], apps: {} });
-  assertEquals(rolesDeSesion({ id: "x", roles: "basura" }), { globales: [], apps: {} }, "roles mal formados = sin roles");
+  assertEquals(rolesOfSession(null), { globales: [], apps: {} });
+  assertEquals(rolesOfSession({ id: "x", roles: "basura" }), { globales: [], apps: {} }, "roles mal formados = sin roles");
 });
 
 Deno.test("roles (puro): politicaPorRoles — algún global, o algún rol de la app pedida", () => {
@@ -71,7 +71,7 @@ Deno.test("roles + identidad + vistas: GET roles/s/mios y una vista protegida po
   const auth = createServer(identityServer, { db, cfg: identityCfg() });
   const roles = createServer(rolesServer, { db, cfg: {} });
   const traer = (): Promise<Response> => Promise.resolve(new Response("<p>{{quien}} en {{app}}</p>"));
-  const vistas = createServer(vistasServer, {
+  const vistas = createServer(viewsServer, {
     db,
     cfg: {},
     services: {

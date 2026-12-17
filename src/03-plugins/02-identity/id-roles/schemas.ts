@@ -14,7 +14,7 @@ export type RolesUsuario = { globales: string[]; apps: Record<string, string[]> 
 /** Zod de `RolesUsuario` (lo que viaja en la sesión: `sesion.roles` o `sesion.claims.roles`). */
 export const ZRolesUsuario: z.ZodType<RolesUsuario> = z.object({ globales: z.array(z.string()), apps: z.record(z.string(), z.array(z.string())) });
 /** Una sesión con sus roles (lo que devuelve `conRoles`). */
-export type SesionConRoles = SessionInfo & { roles: RolesUsuario };
+export type SessionWithRoles = SessionInfo & { roles: RolesUsuario };
 /** Fila de un rol global. */
 export type FilaRolGlobal = { iusuario: string; rol: string };
 /** Zod de la fila de un rol global (lee del pojo de la base). */
@@ -56,3 +56,8 @@ export const MCP_ROLES: McpPluginDef = {
     mios: "Los roles globales y por app del usuario de la sesion.",
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `SessionWithRoles` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type SesionConRoles = SessionWithRoles;

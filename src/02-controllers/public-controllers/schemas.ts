@@ -4,13 +4,13 @@
  *
  * Lo que viaja a un módulo es la parte TRANSVERSAL de cada definición (schema sin columnas ocultas ni `zod`, endpoints,
  * paths, seguridad y rutas). Lo que NO viaja: columnas `hidden`, hooks, `zod` de columnas y de paths, `cfg` del plugin,
- * puertas de seguridad y seed. La `action` de los paths (y sus `variant`) sí viajan, pero como CÓDIGO (`AccionModulo`).
+ * puertas de seguridad y seed. La `action` de los paths (y sus `variant`) sí viajan, pero como CÓDIGO (`ModuleAction`).
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md
  */
 import { z } from "zod";
-import type { AccionRuta, HttpMethod, Include, IrregularPath, RoutePrefix, Schema, SecurityDef, SecurityInput, VariantesRuta } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { RouteAction, HttpMethod, Include, IrregularPath, RoutePrefix, Schema, SecurityDef, SecurityInput, VariantesRuta } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { ZContratos } from "@Jeff-Aporta/DER/src/02-controllers/contracts/schemas.ts";
 
@@ -25,19 +25,19 @@ export type DefModulo = { name: string; entities?: Record<string, DefEntidad> | 
 /** Un path del estado montado que un módulo expone: dónde vive en la definición (`ruta` de claves), su definición y su entidad. */
 export type EntradaPath = { ruta: string[]; def: IrregularPath; entity?: Entity<any>};
 /** Una acción que el servidor emite como código en un módulo: dónde vive, cómo se llama y su código fuente. */
-export type AccionModulo = { ruta: string[]; nombre: string; codigo: string; clase: "accion" | "variante" };
+export type ModuleAction = { ruta: string[]; nombre: string; codigo: string; clase: "accion" | "variante" };
 /** Una acción ya evaluada en un módulo: dónde vive y su función (la principal o una variante). */
-export type AccionInstalada = { ruta: string[]; accion?: AccionRuta; variant?: VariantesRuta };
+export type InstalledAction = { ruta: string[]; accion?: RouteAction; variant?: VariantesRuta };
 /** Un módulo antes de generar: su nombre, su definición serializable, sus paths y los nombres de sus entidades. */
-export type ModuloEnConstruccion = { nombre: string; def: DefModulo; entradas: EntradaPath[]; entidades: string[] };
+export type ModuleUnderConstruction = { nombre: string; def: DefModulo; entradas: EntradaPath[]; entidades: string[] };
 /** Lo que se resuelve de un módulo: sus acciones (para el manifiesto), sus rutas, las que se emiten como código y los nombres del núcleo que el módulo importa. */
-export type AccionesDeModulo = { acciones: PublicAccion[]; rutas: PublicRuta[]; emitidas: AccionModulo[]; imports: string[] };
+export type ModuleActions = { acciones: PublicAction[]; rutas: PublicRuta[]; emitidas: ModuleAction[]; imports: string[] };
 /** Un token del código de una op: `id` identificador, `p` puntuador o `v` valor (cadena, número o regex). */
-export type TokenAccion = { tipo: "id" | "p" | "v"; valor: string };
+export type ActionToken = { tipo: "id" | "p" | "v"; valor: string };
 /** Un marco de análisis del código de una op: qué abre, si ya vio un `=` y si lo que contiene es un patrón (parámetros o desestructuración). */
-export type MarcoAccion = { tipo: "llave" | "corchete" | "paren" | "lista" | "decl"; igual: boolean; patron: boolean };
+export type ActionFrame = { tipo: "llave" | "corchete" | "paren" | "lista" | "decl"; igual: boolean; patron: boolean };
 /** Lo que el análisis de una op encuentra: los identificadores que el módulo no puede resolver (`libres`) y los que salen del núcleo (`nucleo`). */
-export type AnalisisAccion = { libres: string[]; nucleo: string[] };
+export type ActionAnalysis = { libres: string[]; nucleo: string[] };
 /** Lo que declara la cabecera de `core.js`: de qué DER y de qué zod salió y qué plugins de cliente trae. */
 export type CabeceraNucleo = { der: string; zod: string; plugins: string[] };
 /** El núcleo cargado: su texto, sus bytes, su ETag, lo que declara su cabecera y el nombre del archivo con hash. */
@@ -47,9 +47,9 @@ export type PublicNucleo = { url: string; etag: string; bytes: number; der: stri
 /** Una ruta irregular que un módulo expone por `call()`: su método, su camino (relativo al `basePath`) y si es pública. */
 export type PublicRuta = { metodo: string; path: string; publica: boolean };
 /** Una acción de un módulo: su nombre, el path que envuelve, si quedó como método del plugin y qué le faltó para poder emitirse. */
-export type PublicAccion = { nombre: string; path: string; emitido: boolean; falta?: string[]};
+export type PublicAction = { nombre: string; path: string; emitido: boolean; falta?: string[]};
 /** Un módulo ESM servido: su nombre, su URL con hash, su ETag, sus bytes, sus entidades, sus rutas irregulares y sus acciones. */
-export type PublicModulo = { nombre: string; url: string; tipos: string; etag: string; bytes: number; entidades: string[]; rutas: PublicRuta[]; acciones: PublicAccion[] };
+export type PublicModulo = { nombre: string; url: string; tipos: string; etag: string; bytes: number; entidades: string[]; rutas: PublicRuta[]; acciones: PublicAction[] };
 /**
  * El manifiesto de `GET public-controllers`: el contrato del servidor (como `GET contratos`) más el núcleo y los módulos de cliente.
  * El tipo SALE del Zod (`z.infer`): las props opcionales admiten `undefined` (como las produce el Zod que lo valida).

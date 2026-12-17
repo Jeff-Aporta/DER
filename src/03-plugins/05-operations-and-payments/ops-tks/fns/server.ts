@@ -118,7 +118,12 @@ export function empresaDeTks(ctx: ServerCtx): string | null {
 }
 
 /** Las llaves primarias de un tiquete, como objeto plano. */
-export function clavesDeTks(ctrl_: ServerController<any>, tk: Tk): Record<string, unknown> {
+export function ticketKeys(ctrl_: ServerController<any>, tk: Tk): Record<string, unknown> {
   const self = tk as Record<string, unknown>;
   return Object.fromEntries(ctrl_.entity.meta.pks.map((k) => [k, self[k]]));
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `ticketKeys` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const clavesDeTks = ticketKeys;

@@ -1,12 +1,12 @@
 /**
  * El listado de una entidad y las banderas de las definiciones:
  *
- * - `list()` devuelve las columnas que marcan `listar`, en el ORDEN DE DECLARACIÓN (no hay `listColumns`).
+ * - `list()` devuelve las columnas que marcan `listar`, en el ORDEN DE DECLARACIÓN (no hay `listingColumns`).
  * - `orden` (la posición en la lista, contada desde 1) mueve una columna de sitio: las que lo declaran ocupan
  *   ese lugar y las demás llenan los huecos que quedan, en su orden de declaración.
  * - Sin ninguna columna marcada se listan todas las persistidas.
  * - Las banderas son constantes `true` (`src/00-common/flags.ts`): en las definiciones no queda ni un
- *   `listColumns` ni un `true` a mano.
+ *   `listingColumns` ni un `true` a mano.
  */
 import { assert, assertEquals } from "@std/assert";
 import { listar, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
@@ -129,14 +129,14 @@ function codigoDe(linea: string, enComentario: boolean): [string, boolean] {
   return [comentario >= 0 ? codigo.slice(0, comentario) : codigo, enComentario];
 }
 
-/** Las líneas malas de un archivo (`n  texto`): `listColumns`, un `true` a mano en una bandera o `nullable: true`. */
+/** Las líneas malas de un archivo (`n  texto`): `listingColumns`, un `true` a mano en una bandera o `nullable: true`. */
 function malasDe(texto: string, banderas: RegExp): string[] {
   const malas: string[] = [];
   let enComentario = false;
   texto.split("\n").forEach((linea, i) => {
     const [codigo, sigue] = codigoDe(linea, enComentario);
     enComentario = sigue;
-    if (codigo.includes("listColumns")) malas.push(`${i + 1} listColumns`);
+    if (codigo.includes("listColumns")) malas.push(`${i + 1} listingColumns`);
     if (banderas.test(codigo)) malas.push(`${i + 1} ${linea.trim()}`);
     if (codigo.includes("nullable: true")) malas.push(`${i + 1} ${linea.trim()}`);
   });
@@ -149,7 +149,7 @@ function malasDe(texto: string, banderas: RegExp): string[] {
  */
 const PENDIENTES: string[] = [];
 
-Deno.test("definiciones: no queda `listColumns` ni un `true` a mano en las banderas (src/ y labs/)", async () => {
+Deno.test("definiciones: no queda `listingColumns` ni un `true` a mano en las banderas (src/ y labs/)", async () => {
   const banderas = await regexBanderas();
   const malos: string[] = [];
   for (const raiz of ["src/", "labs/"]) {

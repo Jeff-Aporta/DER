@@ -3,8 +3,8 @@
  * limites cortan el abuso. Nada que mute datos pasa por el socket.
  */
 import { assert, assertEquals } from "@std/assert";
-import { adaptarWebSocket, crearSalaWebSocket, SalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
-import { FILTROS, MAX_BYTES, MAX_POR_MINUTO, TIPOS_AVISO, TIPOS_PETICION, ZAviso, ZPeticion } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
+import { adaptarWebSocket, createWebSocketRoom, SalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
+import { FILTROS, MAX_BYTES, MAX_POR_MINUTO, TIPOS_AVISO, TIPOS_PETICION, ZAviso, ZRequest } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
 import { signJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import type { Filtro, Socket } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
 
@@ -174,7 +174,7 @@ Deno.test("websocket: el cableado monta la sala y adapta el socket del transport
     send: (datos: string) => enviados.push(datos),
     close: (codigo?: number, motivo?: string) => cierres.push({ ...(codigo === undefined ? {} : { codigo }), ...(motivo === undefined ? {} : { motivo }) }),
   };
-  const sala = crearSalaWebSocket({ secreto: SECRETO, emisor: "peon" });
+  const sala = createWebSocketRoom({ secreto: SECRETO, emisor: "peon" });
   try {
     const adjunto = await sala.entrar(adaptarWebSocket(ws), await token());
     assert(adjunto, "entra con token valido");
@@ -192,7 +192,7 @@ Deno.test("websocket: el contrato manda: el Zod acepta exactamente las listas ce
   assertEquals([...FILTROS], filtros, "los filtros son los del contrato");
   assertEquals(TIPOS_PETICION.length, 2, "las peticiones son las del contrato");
   assertEquals(TIPOS_AVISO.length, 8, "los avisos son los del contrato");
-  const peticion = ZPeticion.safeParse({ tipo: "suscribir", id: "1", ts: "2026-01-01", filtro: "para" });
+  const peticion = ZRequest.safeParse({ tipo: "suscribir", id: "1", ts: "2026-01-01", filtro: "para" });
   assert(peticion.success, "una peticion del contrato se acepta");
   const aviso = ZAviso.safeParse({
     tipo: "hola",
@@ -202,5 +202,5 @@ Deno.test("websocket: el contrato manda: el Zod acepta exactamente las listas ce
     datos: {},
   });
   assert(aviso.success, "un aviso del contrato se acepta");
-  assertEquals(ZPeticion.safeParse({ tipo: "inventado", id: "1", ts: "2026-01-01" }).success, false);
+  assertEquals(ZRequest.safeParse({ tipo: "inventado", id: "1", ts: "2026-01-01" }).success, false);
 });

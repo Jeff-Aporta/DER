@@ -56,10 +56,10 @@ const ProductoSchema = defineSchema({
 
 | | Antes | Después |
 |---|---|---|
-| Listado | `listColumns: ["iproducto", "nombre"]` en la entidad | `listar` en cada columna: `iproducto: { type: "int", pk, autoincrement, listar }` |
+| Listado | `listingColumns: ["iproducto", "nombre"]` en la entidad | `listar` en cada columna: `iproducto: { type: "int", pk, autoincrement, listar }` |
 | Banderas | `pk: true, autoincrement: true` | `pk, autoincrement` (constantes `true` de `src/00-common/flags.ts`) |
 | Nulos | `nullable: true` (el defecto, escrito) | se omite (lo normal es que la columna acepte nulos); `nullable: false` sólo cuando hace falta |
-| Orden de la lista | el del array `listColumns` | el de declaración de las columnas marcadas; `orden` mueve una columna de sitio |
+| Orden de la lista | el del array `listingColumns` | el de declaración de las columnas marcadas; `orden` mueve una columna de sitio |
 | Tipos de fila | `type IntentoPago = { …; fhcre: string; fhact: string | null; … }` | `type IntentoPago = FilaFechas & { … }` (tipos base de `src/00-common/schemas.ts`) |
 
 ## Registro global

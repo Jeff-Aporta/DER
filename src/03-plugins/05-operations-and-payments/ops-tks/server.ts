@@ -30,14 +30,14 @@ import { findController } from "@Jeff-Aporta/DER/src/02-controllers/server/datab
 import type { ComputedHelpers, ComputedSql, ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { tksPlugin } from "./client.ts";
-import { calificacionDeTk, mensajesDeTk } from "./fns/computed.ts";
+import { ticketRating, ticketMessages } from "./fns/computed.ts";
 import { RENOMBRES_TKS } from "./schemas.ts";
-import type { AsignarInput, ClasificarInput, ComentarInput, DetalleTk, EstadoChatInput, EstadoInput, EventoTk, FlujoFila, FlujoInput, PaginaTks, Tk, TkCambio, TkInput, TransicionInput, TipoTkFila, TipoTkInput, VerbosTks, VencidoTk } from "./schemas.ts";
-import { MCP_TKS, ZAsignar, ZClasificar, ZComentar, ZEstado, ZEstadoChat, ZFlujoCatalogoTk, ZTksConfig, ZTkCambio, ZTkInput, ZTransicion, ZTipoCatalogoTk } from "./schemas.ts";
-import { adoptarTique, aplicarPaso, archivarTique, asignarTique, cambiarEstadoTique, cambiarTique, catalogoDeTipos, clasificarTique, comentarTique, crearTique, definirTipo, detalleDeTique, estadoDesdeChat, listarTiques, tiquesDeChat, tiquesVisibles, tksVencidos, validarContraTipo } from "./fns/board.ts";
+import type { AsignarInput, ClasificarInput, ComentarInput, DetalleTk, EstadoChatInput, EstadoInput, EventoTk, FlujoFila, FlujoInput, PaginaTks, Tk, TkCambio, TkInput, TransitionInput, TipoTkFila, TipoTkInput, VerbosTks, VencidoTk } from "./schemas.ts";
+import { MCP_TKS, ZAsignar, ZClasificar, ZComentar, ZEstado, ZEstadoChat, ZFlujoCatalogoTk, ZTksConfig, ZTkCambio, ZTkInput, ZTransition, ZTipoCatalogoTk } from "./schemas.ts";
+import { adoptarTique, aplicarPaso, archivarTique, asignarTique, cambiarEstadoTique, cambiarTique, catalogoDeTipos, clasificarTique, comentarTique, createTicket, definirTipo, ticketDetail, stateFromChat, listTickets, tiquesDeChat, tiquesVisibles, tksVencidos, validateAgainstType } from "./fns/board.ts";
 import { completaPasoDeFlujo, definirFlujo, flujosDe } from "./fns/flows.ts";
 import { MIGRACION_EVENTOS, MIGRACION_TKS, MIGRACION_TIPOS, migraReportesATks } from "./fns/migration.ts";
-import { clavesDeTks, contextoTks, empresaDeTks, fuenteTks } from "./fns/server.ts";
+import { ticketKeys, contextoTks, empresaDeTks, fuenteTks } from "./fns/server.ts";
 import { configDe, filtrosDesdeQuery, normalizaEstado, normalizaTipo, perfilDeTks, reglaDeCierre } from "./fns/policy.ts";
 
 export * from "./client.ts";
@@ -66,7 +66,7 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
           if (tk.bactivo === null || tk.bactivo === undefined) tk.bactivo = true;
           reglaDeCierre(cfg, tk);
           // el tipo manda: su catalogo dice que estados admite y que campos exige
-          if (plugin) await validarContraTipo(fuenteTks(plugin), cfg, empresaDeTks(ctx), tk);
+          if (plugin) await validateAgainstType(fuenteTks(plugin), cfg, empresaDeTks(ctx), tk);
           return null;
         },
         /** Cambio: la regla de cierre mira el estado vigente (el de la fila si el cambio no lo trae). */
@@ -77,7 +77,7 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
             return null;
           }
           if (tk.estado === undefined || tk.estado === null) {
-            const actual = await this.get(this.pojo(clavesDeTks(this, tk)), { ...ctx, include: {} }) as Tk | null;
+            const actual = await this.get(this.pojo(ticketKeys(this, tk)), { ...ctx, include: {} }) as Tk | null;
             if (!actual) return null;
             tk.estado = actual.estado;
           }
@@ -107,7 +107,7 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
         },
         /** La baja es logica: el tk se archiva (`bactivo` false) y la fila se conserva. */
         async delete(this: ServerController<any>, tk: Tk, ctx: ServerCtx) {
-          const claves = clavesDeTks(this, tk);
+          const claves = ticketKeys(this, tk);
           const actual = await this.get(this.pojo(claves), { ...ctx, include: {} }) as Tk | null;
           if (!actual) return null;
           return await this.put(this.pojo({ ...claves, bactivo: false }), ctx) as Tk | null;
@@ -116,7 +116,7 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
         async deleteList(this: ServerController<any>, tks: Tk[], ctx: ServerCtx) {
           const out: Tk[] = [];
           for (const tk of tks) {
-            const claves = clavesDeTks(this, tk);
+            const claves = ticketKeys(this, tk);
             const actual = await this.get(this.pojo(claves), { ...ctx, include: {} }) as Tk | null;
             if (!actual) continue;
             const archivado = await this.put(this.pojo({ ...claves, bactivo: false }), ctx) as Tk | null;
@@ -177,7 +177,7 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
       /** `POST tks/{id}/transicion`: avanza el tiquete al paso que el flujo permite (y renueva su SLA). */
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Tk> {
         const c = await contextoTks(this, i, ctx);
-        return aplicarPaso(fuenteTks(this), c.iempresa, c.iusuario, i.params["id"] ?? "", validado<TransicionInput>(ZTransicion, i.body));
+        return aplicarPaso(fuenteTks(this), c.iempresa, c.iusuario, i.params["id"] ?? "", validado<TransitionInput>(ZTransition, i.body));
       },
     },
     vencidos: {
@@ -191,7 +191,7 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
       /** `GET tks/{id}/historial`: los eventos del tk, en orden de llegada. */
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<DetalleTk> {
         const c = await contextoTks(this, i, ctx);
-        return detalleDeTique(fuenteTks(this), c.iempresa, i.params["id"] ?? "");
+        return ticketDetail(fuenteTks(this), c.iempresa, i.params["id"] ?? "");
       },
     },
     asignacion: {
@@ -236,7 +236,7 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
     },
     clasificar: {
       /** `POST tks/s/clasificar`: decide TIQUETE vs ERROR del sistema y crea lo que corresponda (el bot la llama). */
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<import("./schemas.ts").Clasificacion> {
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<import("./schemas.ts").Classification> {
         const c = await contextoTks(this, i, ctx);
         return clasificarTique(fuenteTks(this), configDe(this.cfg), c.iempresa, c.iusuario, validado<ClasificarInput>(ZClasificar, i.body));
       },
@@ -245,9 +245,9 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
   /** En el server, los verbos son metodos directos (sin HTTP): las mismas funciones que usan los handlers. */
   setup(this: ServerPlugin) {
     const v: VerbosTks = {
-      crearTk: (iempresa, iusuario, input) => crearTique(fuenteTks(this), configDe(this.cfg), iempresa, iusuario, validado<TkInput>(ZTkInput, input)),
-      listarTks: (iempresa, filtros) => listarTiques(fuenteTks(this), iempresa, "", filtros),
-      detalleTk: (iempresa, id) => detalleDeTique(fuenteTks(this), iempresa, id),
+      crearTk: (iempresa, iusuario, input) => createTicket(fuenteTks(this), configDe(this.cfg), iempresa, iusuario, validado<TkInput>(ZTkInput, input)),
+      listarTks: (iempresa, filtros) => listTickets(fuenteTks(this), iempresa, "", filtros),
+      detalleTk: (iempresa, id) => ticketDetail(fuenteTks(this), iempresa, id),
       cambiarTk: (iempresa, id, cambio) => cambiarTique(fuenteTks(this), configDe(this.cfg), iempresa, "", id, validado<TkCambio>(ZTkCambio, cambio)),
       archivarTk: (iempresa, id) => archivarTique(fuenteTks(this), iempresa, "", id),
       asignarTk: (iempresa, id, input) => asignarTique(fuenteTks(this), configDe(this.cfg), iempresa, "", id, validado<AsignarInput>(ZAsignar, input)),
@@ -257,11 +257,11 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
       catalogoTk: (iempresa) => catalogoDeTipos(fuenteTks(this), iempresa),
       flujosTk: (iempresa) => flujosDe(fuenteTks(this), iempresa),
       definirFlujoTk: (iempresa, flujo, input) => definirFlujo(fuenteTks(this), iempresa, flujo, validado<FlujoInput>(ZFlujoCatalogoTk, input)),
-      transicionarTk: (iempresa, iusuario, id, input) => aplicarPaso(fuenteTks(this), iempresa, iusuario, id, validado<TransicionInput>(ZTransicion, input)),
+      transicionarTk: (iempresa, iusuario, id, input) => aplicarPaso(fuenteTks(this), iempresa, iusuario, id, validado<TransitionInput>(ZTransition, input)),
       vencidosTk: (iempresa) => tksVencidos(fuenteTks(this), iempresa),
       definirTipoTk: (iempresa, tipo, input) => definirTipo(fuenteTks(this), configDe(this.cfg), iempresa, tipo, validado<TipoTkInput>(ZTipoCatalogoTk, input)),
       tksDeChat: (iempresa, ichat) => tiquesDeChat(fuenteTks(this), iempresa, ichat),
-      estadoDesdeChat: (iempresa, iusuario, input) => estadoDesdeChat(fuenteTks(this), configDe(this.cfg), iempresa, iusuario, validado<EstadoChatInput>(ZEstadoChat, input)),
+      stateFromChat: (iempresa, iusuario, input) => stateFromChat(fuenteTks(this), configDe(this.cfg), iempresa, iusuario, validado<EstadoChatInput>(ZEstadoChat, input)),
       clasificarTk: (iempresa, iusuario, input) => clasificarTique(fuenteTks(this), configDe(this.cfg), iempresa, iusuario, validado<ClasificarInput>(ZClasificar, input)),
     };
     Object.assign(this, v);
@@ -271,9 +271,9 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
     const ct = this.controllers["tks"]!;
     const computed: Record<string, ComputedSql> = { ...(ct.config.computed ?? {}) };
     const mensajes = findController("mensajes");
-    if (mensajes && mensajes.db === ct.db) computed["qtotalmensajes"] = (h: ComputedHelpers) => mensajesDeTk(h, mensajes.table);
+    if (mensajes && mensajes.db === ct.db) computed["qtotalmensajes"] = (h: ComputedHelpers) => ticketMessages(h, mensajes.table);
     const calificaciones = findController("calificaciones");
-    if (calificaciones && calificaciones.db === ct.db) computed["qcalificacion"] = (h: ComputedHelpers) => calificacionDeTk(h, calificaciones.table);
+    if (calificaciones && calificaciones.db === ct.db) computed["qcalificacion"] = (h: ComputedHelpers) => ticketRating(h, calificaciones.table);
     ct.config.computed = computed;
     for (const c of this.list) {
       await c.seed();

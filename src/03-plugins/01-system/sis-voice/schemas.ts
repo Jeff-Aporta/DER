@@ -11,7 +11,7 @@
  */
 import { z } from "zod";
 
-import type { McpPluginDef, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { McpPluginDef, TableRename } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Los perfiles de generacion: "rapido" (texto en vivo) y "video" (texto con tono). */
 export const PERFILES_VOZ = ["rapido", "video"] as const;
@@ -159,6 +159,6 @@ export const MCP_VOZ: McpPluginDef = {
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
-export const RENOMBRES_VOZ: readonly RenombreTabla[] = [
+export const RENOMBRES_VOZ: readonly TableRename[] = [
   { de: "voz_app", a: "sis_voz_app" },
 ];

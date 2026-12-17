@@ -7,7 +7,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
 import { b64urlDecode, b64urlEncode } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import type { Proyeccion } from "../schemas.ts";
+import type { Projection } from "../schemas.ts";
 
 /** Texto canónico de la huella y del modelo: Unicode NFKC, espacios colapsados, recorte y, si se pide, minúsculas. */
 export function normalizarTexto(texto: string, minusculas: boolean): string {
@@ -16,7 +16,7 @@ export function normalizarTexto(texto: string, minusculas: boolean): string {
 }
 
 /** SHA-256 en hexadecimal. */
-export async function huellaDe(texto: string): Promise<string> {
+export async function fingerprintOf(texto: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -56,7 +56,7 @@ function generador(semilla: number): () => number {
 const MATRICES = new Map<string, Int8Array>();
 
 /** Matriz dispersa de Achlioptas (+1 / -1 con probabilidad 1/6 cada uno, 0 con 2/3), memoizada por isolate. */
-function matrizDe(p: Proyeccion): Int8Array {
+function matrizDe(p: Projection): Int8Array {
   const memo = MATRICES.get(p.iproyeccion);
   if (memo) return memo;
   const azar = generador(p.semilla);
@@ -70,7 +70,7 @@ function matrizDe(p: Proyeccion): Int8Array {
 }
 
 /** Aplica la proyección guardada a un vector crudo: L2, reducción, L2 y decimales. Documentos y consultas pasan por aquí. */
-export function proyectar(crudo: ArrayLike<number>, p: Proyeccion): number[] {
+export function proyectar(crudo: ArrayLike<number>, p: Projection): number[] {
   const unit = normalizarL2(crudo);
   let salida = unit;
   if (p.metodo === "truncar") salida = normalizarL2(unit.slice(0, p.dims));
@@ -122,3 +122,8 @@ export function decodificar(texto: string, decimales: number | null): number[] {
   }
   return out;
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `fingerprintOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const huellaDe = fingerprintOf;

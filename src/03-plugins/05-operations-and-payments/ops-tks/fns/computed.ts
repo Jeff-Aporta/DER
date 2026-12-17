@@ -14,7 +14,7 @@ import type { ComputedHelpers } from "@Jeff-Aporta/DER/src/02-controllers/server
 import { tksPlugin } from "../client.ts";
 
 /** Métrica: cuántos mensajes tiene el tiquete (la tabla de mensajes, con su alias `m`). */
-export function mensajesDeTk(h: ComputedHelpers, tabla: string): Raw {
+export function ticketMessages(h: ComputedHelpers, tabla: string): Raw {
   const sub = h.sub(tabla)
     .select(h.kysely.fn.countAll().as("n"))
     .where(h.ref(tabla, "tdespacio"), "=", tksPlugin.name)
@@ -23,10 +23,17 @@ export function mensajesDeTk(h: ComputedHelpers, tabla: string): Raw {
 }
 
 /** Métrica: la calificación promedio del tiquete (nulo si nadie lo ha calificado). */
-export function calificacionDeTk(h: ComputedHelpers, tabla: string): Raw {
+export function ticketRating(h: ComputedHelpers, tabla: string): Raw {
   const sub = h.sub(tabla)
     .select(h.kysely.fn.avg("valor").as("v"))
     .where(h.ref(tabla, "tdespacio"), "=", tksPlugin.name)
     .where(h.ref(tabla, "iref"), "=", h.ref(h.alias, "id"));
   return sql`${sub}`;
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `ticketMessages` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const mensajesDeTk = ticketMessages;
+/** @deprecated Renombrado a `ticketRating` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const calificacionDeTk = ticketRating;

@@ -25,7 +25,7 @@
  */
 import { z } from "zod";
 
-import type { FilaAutor, FilaEmpresa, FilaEvento, FilaFechas, FilaId, McpPluginDef, RenombreTabla, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FilaAutor, FilaEmpresa, FilaEvento, FilaFechas, FilaId, McpPluginDef, TableRename, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Asignados, Pendientes } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 import { ZAsignados, ZPendiente } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 
@@ -141,7 +141,7 @@ export type AsignarInput = { iusuarioAsignado: string; nota?: string | null};
 export type EstadoInput = { estado: EstadoTk; comentario?: string | null};
 
 /** Transicion de un tiquete por su flujo: el paso destino, la nota y los adjuntos (quedan en el historial). */
-export type TransicionInput = { paso: string; comentario?: string | null; adjuntos?: string[]};
+export type TransitionInput = { paso: string; comentario?: string | null; adjuntos?: string[]};
 
 /** Un tiquete que paso su SLA: el paso, cuando vencia y quien lo tiene. */
 export type VencidoTk = { id: string; titulo: string | null; flujo: string | null; paso: string | null; fhsla: string; iusuarioAsignado: string | null };
@@ -156,16 +156,16 @@ export type EstadoChatInput = FilaId & { ichat: string; estado: EstadoTk; coment
 export type ChatTks = { ichat: string; tks: Tk[] };
 
 /** Contexto que el bot puede aportar a la clasificacion (telemetria de la app): HTTP 5xx o una traza son error del sistema. */
-export type ContextoClasificacion = z.infer<typeof ZContextoClasificacion>;
+export type ClassificationContext = z.infer<typeof ZClassificationContext>;
 
 /** Veredicto determinista: `tiquete` = lo resuelve un humano; `error` = fallo del sistema (cola de errores). */
-export type VeredictoClasificacion = { destino: "tiquete" | "error"; motivo: string; senales: string[]; reglas: string[] };
+export type ClassificationVerdict = { destino: "tiquete" | "error"; motivo: string; senales: string[]; reglas: string[] };
 
 /** Datos para clasificar un reporte del cliente y (por defecto) crear lo que corresponda. */
-export type ClasificarInput = { texto: string; ichat?: string | null; tipo?: TipoTk | null; titulo?: string | null; contexto?: ContextoClasificacion; crear?: boolean};
+export type ClasificarInput = { texto: string; ichat?: string | null; tipo?: TipoTk | null; titulo?: string | null; contexto?: ClassificationContext; crear?: boolean};
 
 /** Resultado de clasificar: el veredicto y lo que se creo (un tk o un reporte en la cola de errores). */
-export type Clasificacion = VeredictoClasificacion & { tk: Tk | null; ierror: number | null };
+export type Classification = ClassificationVerdict & { tk: Tk | null; ierror: number | null };
 
 /** Sesion resuelta por el consumidor: quien actua y en que empresa (el aislamiento, si lo hay, es por `iempresa`). */
 export type ContextoTks = FilaEmpresa & FilaAutor & { rol?: string};
@@ -183,7 +183,7 @@ export type TipoConfiguradoTk = TipoTkInput & FilaEmpresa & { tipo: string };
 export type TksConfig = { estados?: string[]; estadosCierran?: string[]; transiciones?: Record<string, string[]>; permitirFinalizadoManual?: boolean; tipoPorDefecto?: string; prioridadPorDefecto?: string; tipos?: TipoConfiguradoTk[]; flujos?: FlujoConfigurado[]; registrarEnErrores?: boolean};
 
 /** Verbos de servidor del plugin armado (sin HTTP: las mismas funciones que usan los handlers). */
-export type VerbosTks = { crearTk(iempresa: string, iusuario: string, input: TkInput): Promise<Tk>; listarTks(iempresa: string, filtros?: ListaFiltros): Promise<PaginaTks>; detalleTk(iempresa: string, id: string): Promise<DetalleTk>; cambiarTk(iempresa: string, id: string, cambio: TkCambio): Promise<Tk>; archivarTk(iempresa: string, id: string): Promise<Tk>; asignarTk(iempresa: string, id: string, input: AsignarInput): Promise<Tk>; adoptarTk(iempresa: string, iusuario: string, id: string): Promise<Tk>; cambiarEstadoTk(iempresa: string, iusuario: string, id: string, input: EstadoInput): Promise<Tk>; comentarTk(iempresa: string, iusuario: string, id: string, input: ComentarInput): Promise<EventoTk>; catalogoTk(iempresa: string): Promise<TipoTkFila[]>; definirTipoTk(iempresa: string, tipo: string, input: TipoTkInput): Promise<TipoTkFila>; flujosTk(iempresa: string): Promise<FlujoFila[]>; definirFlujoTk(iempresa: string, flujo: string, input: FlujoInput): Promise<FlujoFila>; transicionarTk(iempresa: string, iusuario: string, id: string, input: TransicionInput): Promise<Tk>; vencidosTk(iempresa: string): Promise<VencidoTk[]>; tksDeChat(iempresa: string, ichat: string): Promise<Tk[]>; estadoDesdeChat(iempresa: string, iusuario: string, input: EstadoChatInput): Promise<Tk>; clasificarTk(iempresa: string, iusuario: string, input: ClasificarInput): Promise<Clasificacion> };
+export type VerbosTks = { crearTk(iempresa: string, iusuario: string, input: TkInput): Promise<Tk>; listarTks(iempresa: string, filtros?: ListaFiltros): Promise<PaginaTks>; detalleTk(iempresa: string, id: string): Promise<DetalleTk>; cambiarTk(iempresa: string, id: string, cambio: TkCambio): Promise<Tk>; archivarTk(iempresa: string, id: string): Promise<Tk>; asignarTk(iempresa: string, id: string, input: AsignarInput): Promise<Tk>; adoptarTk(iempresa: string, iusuario: string, id: string): Promise<Tk>; cambiarEstadoTk(iempresa: string, iusuario: string, id: string, input: EstadoInput): Promise<Tk>; comentarTk(iempresa: string, iusuario: string, id: string, input: ComentarInput): Promise<EventoTk>; catalogoTk(iempresa: string): Promise<TipoTkFila[]>; definirTipoTk(iempresa: string, tipo: string, input: TipoTkInput): Promise<TipoTkFila>; flujosTk(iempresa: string): Promise<FlujoFila[]>; definirFlujoTk(iempresa: string, flujo: string, input: FlujoInput): Promise<FlujoFila>; transicionarTk(iempresa: string, iusuario: string, id: string, input: TransitionInput): Promise<Tk>; vencidosTk(iempresa: string): Promise<VencidoTk[]>; tksDeChat(iempresa: string, ichat: string): Promise<Tk[]>; stateFromChat(iempresa: string, iusuario: string, input: EstadoChatInput): Promise<Tk>; clasificarTk(iempresa: string, iusuario: string, input: ClasificarInput): Promise<Classification> };
 
 /** Consulta de filas que pide la logica del tablero (la resuelve el controller del server). */
 export type ConsultaTks = { where: Record<string, unknown>; select?: string[]; orderBy?: string[] | string; page?: number; pageSize?: number };
@@ -267,7 +267,7 @@ export const ZEstado: ZodOf<EstadoInput> = z.strictObject({ estado: z.string().t
 
 /** Zod del comentario. */
 /** Zod de la transicion de un tiquete por su flujo (el paso destino, la nota y los adjuntos). */
-export const ZTransicion: ZodOf<TransicionInput> = z.strictObject({ paso: z.string().trim().min(1).max(40), comentario: z.string().max(4000).nullish(), adjuntos: z.array(z.string().trim().min(1).max(200)).max(20).optional() });
+export const ZTransition: ZodOf<TransitionInput> = z.strictObject({ paso: z.string().trim().min(1).max(40), comentario: z.string().max(4000).nullish(), adjuntos: z.array(z.string().trim().min(1).max(200)).max(20).optional() });
 
 /** Zod del comentario (con los adjuntos que lo acompanan). */
 export const ZComentar: ZodOf<ComentarInput> = z.strictObject({ texto: z.string().trim().min(1).max(8000), adjuntos: z.array(z.string().trim().min(1).max(200)).max(20).optional() });
@@ -276,13 +276,13 @@ export const ZComentar: ZodOf<ComentarInput> = z.strictObject({ texto: z.string(
 export const ZEstadoChat: ZodOf<EstadoChatInput> = z.strictObject({ id: z.string().min(1).max(40), ichat: z.string().min(1).max(40), estado: z.string().trim().min(1).max(40), comentario: z.string().max(4000).nullish() });
 
 /** Zod del contexto de clasificacion (telemetria de la app). */
-export const ZContextoClasificacion = z.strictObject({ codigoHttp: z.number().int().min(100).max(599).optional(), traza: z.string().max(20000).optional(), ruta: z.string().max(1000).optional(), pantalla: z.string().max(200).optional() });
+export const ZClassificationContext = z.strictObject({ codigoHttp: z.number().int().min(100).max(599).optional(), traza: z.string().max(20000).optional(), ruta: z.string().max(1000).optional(), pantalla: z.string().max(200).optional() });
 
 /** Zod de la clasificacion de un reporte. */
-export const ZClasificar: ZodOf<ClasificarInput> = z.strictObject({ texto: z.string().trim().min(1).max(20000), ichat: z.string().max(40).nullish(), tipo: z.string().max(40).nullish(), titulo: z.string().max(200).nullish(), contexto: ZContextoClasificacion.optional(), crear: z.boolean().optional() });
+export const ZClasificar: ZodOf<ClasificarInput> = z.strictObject({ texto: z.string().trim().min(1).max(20000), ichat: z.string().max(40).nullish(), tipo: z.string().max(40).nullish(), titulo: z.string().max(200).nullish(), contexto: ZClassificationContext.optional(), crear: z.boolean().optional() });
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
-export const RENOMBRES_TKS: readonly RenombreTabla[] = [
+export const RENOMBRES_TKS: readonly TableRename[] = [
   { de: "reportes_reportes", a: "ops_reportes" },
 ];
 
@@ -297,3 +297,18 @@ export const ESTADOS_TK_VIEJOS: Record<string, string> = {
   cerrado: "FINALIZADO",
   cancelado: "CANCELADO",
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `TransitionInput` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type TransicionInput = TransitionInput;
+/** @deprecated Renombrado a `ClassificationContext` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ContextoClasificacion = ClassificationContext;
+/** @deprecated Renombrado a `ClassificationVerdict` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type VeredictoClasificacion = ClassificationVerdict;
+/** @deprecated Renombrado a `Classification` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type Clasificacion = Classification;
+/** @deprecated Renombrado a `ZTransition` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZTransicion = ZTransition;
+/** @deprecated Renombrado a `ZClassificationContext` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZContextoClasificacion = ZClassificationContext;

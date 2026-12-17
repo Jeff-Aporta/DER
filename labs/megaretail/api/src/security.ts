@@ -11,7 +11,7 @@ import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.
 import { createServer, HttpError } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/server.ts";
-import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/server.ts";
+import { permissionsServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/server.ts";
 import type { RolSemilla } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ENTIDADES } from "./domain/index.ts";
@@ -110,7 +110,7 @@ function verbos(p: SecurityPlugins["permisos"]): VerbosPermisos {
 export function buildSecurity(db: Database): SecurityPlugins {
   const secret = Deno.env.get("JWT_SECRET") ?? "megaretail-lab-sin-seguridad-0000000000000000";
   const auth = createServer(identityServer, { db, cfg: { secret, admin: { usuario: "admin", password: PASSWORD_LAB, nombre: "Administrador" } } });
-  const permisos = createServer(permisosServer, { db, cfg: { admins: ["admin"], rolAdmin: "admin", roles: ROLES_LAB, acciones: ACCIONES_PERMISOS, aliases: aliases(), accionesExtra: ACCIONES_LAB } });
+  const permisos = createServer(permissionsServer, { db, cfg: { admins: ["admin"], rolAdmin: "admin", roles: ROLES_LAB, acciones: ACCIONES_PERMISOS, aliases: aliases(), accionesExtra: ACCIONES_LAB } });
   // las puertas son un singleton por proceso: se limpian para que no quede la de una app anterior (pruebas)
   registry.secure(null);
   registry.secure({

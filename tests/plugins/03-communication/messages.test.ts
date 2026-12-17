@@ -8,11 +8,11 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import type { Mensaje, MensajeNodo } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
-import { mensajesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
+import { messagesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Sesión sin JWT: la cabecera `x-usuario` dice quién es. */
-function sesionDe(req: Request): { id: string; claims: Record<string, unknown> } | null {
+function sessionOf(req: Request): { id: string; claims: Record<string, unknown> } | null {
   const usuario = req.headers.get("x-usuario");
   if (!usuario) return null;
   return { id: usuario, claims: { roles: [], grupos: [] } };
@@ -22,9 +22,9 @@ function sesionDe(req: Request): { id: string; claims: Record<string, unknown> }
 async function montar() {
   registry.secure(null);
   const db = sqliteDatabase();
-  const mensajes = createServer(mensajesServer, { db, cfg: {} });
+  const mensajes = createServer(messagesServer, { db, cfg: {} });
   const router = createRouter([], { basePath: "/api", plugins: [mensajes] });
-  registry.secure({ extract: sesionDe });
+  registry.secure({ extract: sessionOf });
   await router.seed();
   const cerrar = async () => {
     registry.secure(null);

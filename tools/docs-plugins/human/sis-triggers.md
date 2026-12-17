@@ -18,7 +18,7 @@ Vigila una tabla y, cada cierto tiempo, agrupa lo nuevo y lanza una acción con 
 ### Ejemplo de consumo: errores → tanda de 15 min → lanzar-agente → al resolver borra el error
 
 ```ts
-const disparadores = createServer(disparadoresServer, {
+const disparadores = createServer(triggersServer, {
   db,
   cfg: {
     disparadores: [

@@ -6,12 +6,12 @@ import { assert, assertEquals } from "@std/assert";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import type { Bandeja, Notificacion } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
-import { crearNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
+import type { Bandeja, Notification } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
+import { createNotifications } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Sesión sin JWT: la cabecera `x-usuario` dice quién es. */
-function sesionDe(req: Request): { id: string; claims: Record<string, unknown> } | null {
+function sessionOf(req: Request): { id: string; claims: Record<string, unknown> } | null {
   const usuario = req.headers.get("x-usuario");
   if (!usuario) return null;
   return { id: usuario, claims: { roles: [], grupos: [] } };
@@ -20,13 +20,13 @@ function sesionDe(req: Request): { id: string; claims: Record<string, unknown> }
 async function montar() {
   registry.secure(null);
   const db = sqliteDatabase();
-  const avisadas: Notificacion[][] = [];
-  const notif = crearNotificaciones({
+  const avisadas: Notification[][] = [];
+  const notif = createNotifications({
     db,
-    services: { alNotificar: (f: Notificacion[]) => avisadas.push(f) },
+    services: { alNotificar: (f: Notification[]) => avisadas.push(f) },
   });
   const router = createRouter([], { basePath: "/api", plugins: [notif] });
-  registry.secure({ extract: sesionDe });
+  registry.secure({ extract: sessionOf });
   await router.seed();
   const cerrar = async () => {
     registry.secure(null);
@@ -44,7 +44,7 @@ Deno.test("notificaciones: notificar crea una por destinatario y avisa al consum
     headers: como("admin"),
   });
   assertEquals(r.status, 200, JSON.stringify(r.data));
-  assertEquals((r.data as Notificacion[]).length, 2, "los repetidos se ignoran");
+  assertEquals((r.data as Notification[]).length, 2, "los repetidos se ignoran");
   assertEquals(avisadas.length, 1);
   assertEquals(avisadas[0]?.map((n) => n.iusuario).sort(), ["ana", "beto"]);
   await cerrar();
@@ -102,7 +102,7 @@ Deno.test("notificaciones: sin sesión no hay bandeja; sin router, los verbos y 
   assert(r.status === 401 || r.status === 403 || r.status === 400, `sin sesión: ${r.status}`);
   await cerrar();
   const db = sqliteDatabase();
-  const solo = crearNotificaciones({ db });
+  const solo = createNotifications({ db });
   await solo.seed();
   await solo.notificar({ destinatarios: ["ana"], titulo: "Sin router" });
   assertEquals(await solo.noLeidas("ana"), 1);
@@ -124,7 +124,7 @@ Deno.test("notificaciones: suscripciones de push por usuario, sin duplicados, y 
   registry.secure(null);
   const db = sqliteDatabase();
   const enviados: string[] = [];
-  const notif = crearNotificaciones({ db, services: { enviarPush: (s: { endpoint: string }) => (enviados.push(s.endpoint), s.endpoint.includes("vieja") ? "caducada" : "ok") } });
+  const notif = createNotifications({ db, services: { enviarPush: (s: { endpoint: string }) => (enviados.push(s.endpoint), s.endpoint.includes("vieja") ? "caducada" : "ok") } });
   await notif.seed();
   await notif.suscribir("ana", { canal: "webpush", endpoint: "https://push.example/ana-1", claves: { p256dh: "x", auth: "y" } });
   await notif.suscribir("ana", { canal: "webpush", endpoint: "https://push.example/ana-1", claves: { p256dh: "x", auth: "y" } });

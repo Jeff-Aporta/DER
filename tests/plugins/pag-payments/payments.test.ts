@@ -7,7 +7,7 @@ import { assert, assertEquals } from "@std/assert";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { pagosServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
+import { paymentsServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
 import type { DetalleIntento, EstadoPago, IntentoPago, PaginaPagos, RespuestaWebhook } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
@@ -26,7 +26,7 @@ const CFG = {
 const SECRETO_MP = "TEST-111111111-aabbccddeeff00112233".split("-").slice(1).join("-").toLowerCase().replace(/[^a-z0-9]/g, "");
 
 /** Sesion sin JWT: `x-usuario` dice quien es y `x-app` en que app actua. */
-function sesionDe(req: Request): { id: string; claims: Record<string, unknown> } | null {
+function sessionOf(req: Request): { id: string; claims: Record<string, unknown> } | null {
   const usuario = req.headers.get("x-usuario");
   if (!usuario) return null;
   return { id: usuario, claims: { iapp: req.headers.get("x-app") ?? "" } };
@@ -55,7 +55,7 @@ async function montar(cfg: Record<string, unknown> = CFG) {
   const db = sqliteDatabase();
   const cambios: { ipago: string; anterior: EstadoPago | null; estado: EstadoPago }[] = [];
   const acciones: string[] = [];
-  const pagos = createServer(pagosServer, {
+  const pagos = createServer(paymentsServer, {
     db,
     cfg,
     services: {
@@ -66,7 +66,7 @@ async function montar(cfg: Record<string, unknown> = CFG) {
   });
   const router = createRouter([], { basePath: "/api", plugins: [pagos] });
   registry.secure({
-    extract: sesionDe,
+    extract: sessionOf,
     permissions: (info, action) => {
       acciones.push(`${info?.id ?? "-"}:${action}`);
       if (info?.id === "carla") return { allowed: false, value: false, reason: `Sin permiso: ${action}` };

@@ -54,7 +54,7 @@ de calidad (promedios, reacciones más y menos usadas) y de los "likes" sin inve
 #### Configuración (por app)
 
 ```ts
-const reacciones = createServer(reaccionesServer, {
+const reacciones = createServer(reactionsServer, {
   db,
   cfg: {
     maxPorUsuario: 1, // el defecto: una reacción por persona (Facebook)
@@ -87,7 +87,7 @@ La reacción avisa al consumidor con `services.alReaccionar(evento)`: `{ tipo, t
 anterior, iapp }`. El consumidor lo cablea a su campana (`com-notifications`):
 
 ```ts
-const reacciones = createServer(reaccionesServer, {
+const reacciones = createServer(reactionsServer, {
   db,
   cfg: { catalogo: CATALOGO },
   services: { alReaccionar: (e) => notif.notificar({ destinatarios: [dueñoDe(e.tdespacio, e.iref)], titulo: "Reacción", tipo: "reaccion" }) },
@@ -111,8 +111,8 @@ const reacciones = createServer(reaccionesServer, {
 ### Montar
 
 ```ts
-const calificaciones = createServer(calificacionesServer, { db, cfg: {} });
-const reacciones = createServer(reaccionesServer, { db, cfg: { catalogo: { app1: { tipos: [{ codigo: "like", emoji: "👍" }] } } } });
+const calificaciones = createServer(ratingsServer, { db, cfg: {} });
+const reacciones = createServer(reactionsServer, { db, cfg: { catalogo: { app1: { tipos: [{ codigo: "like", emoji: "👍" }] } } } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [calificaciones, reacciones] });
 await router.seed();
 ```

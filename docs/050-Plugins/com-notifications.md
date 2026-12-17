@@ -31,7 +31,7 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 El plugin vive en `src/03-plugins/03-communication/com-notifications/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { notificacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
+import { notificationsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
 ```
 
 ## Entidades
@@ -4916,9 +4916,9 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { notificacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
+import { notificationsServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
 
-const notificaciones = createServer(notificacionesServer, { db, cfg: {} });
+const notificaciones = createServer(notificationsServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [notificaciones] });
 await router.seed();
 ```
@@ -4927,9 +4927,9 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { notificacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
+import { notificationsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
 
-const notificaciones = createClient(notificacionesPlugin, { baseUrl: "/api", headers: auth.headers });
+const notificaciones = createClient(notificationsPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
 
 ## Detalle y reglas
@@ -4948,7 +4948,7 @@ const notificaciones = createClient(notificacionesPlugin, { baseUrl: "/api", hea
 
 ### Servidor sin puertas
 
-Para APIs con rutas y sesión propias, `crearNotificaciones({ db, services })` devuelve el plugin con los verbos
+Para APIs con rutas y sesión propias, `createNotifications({ db, services })` devuelve el plugin con los verbos
 `notificar`, `bandeja`, `leer` y `noLeidas` como métodos, y `seed()` crea las tablas.
 
 ### Tiempo real

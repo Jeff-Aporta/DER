@@ -8,11 +8,11 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import type { Aviso, PaginaAvisos, PreferenciaAviso, PreferenciasAviso, ResumenAvisos } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
-import { crearNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
+import { createNotifications } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Sesión sin JWT: la cabecera `x-usuario` dice quién es. */
-function sesionDe(req: Request): { id: string; claims: Record<string, unknown> } | null {
+function sessionOf(req: Request): { id: string; claims: Record<string, unknown> } | null {
   const usuario = req.headers.get("x-usuario");
   if (!usuario) return null;
   return { id: usuario, claims: { roles: [], grupos: [] } };
@@ -23,13 +23,13 @@ async function montar(cfg: Record<string, unknown> = {}) {
   registry.secure(null);
   const db = sqliteDatabase();
   const enVivo: Aviso[] = [];
-  const notif = crearNotificaciones({
+  const notif = createNotifications({
     db,
     cfg,
     services: { alAviso: (a: Aviso) => { enVivo.push(a); } },
   });
   const router = createRouter([], { basePath: "/api", plugins: [notif] });
-  registry.secure({ extract: sesionDe });
+  registry.secure({ extract: sessionOf });
   await router.seed();
   const cerrar = async () => {
     registry.secure(null);
@@ -171,7 +171,7 @@ Deno.test("campana: sin `alAviso`, el aviso se publica en la sala como «notific
   registry.secure(null);
   const db = sqliteDatabase();
   const publicadas: { tipo: string; para?: string[] | "todos"; datos: Record<string, unknown> }[] = [];
-  const notif = crearNotificaciones({
+  const notif = createNotifications({
     db,
     services: { sala: { publicar: (d: { tipo: string; para?: string[] | "todos"; datos: Record<string, unknown> }) => { publicadas.push(d); } } },
   });

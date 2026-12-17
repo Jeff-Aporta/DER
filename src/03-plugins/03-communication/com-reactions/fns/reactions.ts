@@ -14,16 +14,16 @@
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { MAX_FILAS_RESUMEN, MAX_FILAS_VOTANTES, MAX_IREFS_RESUMEN, MAX_PAGE_VOTANTES, PAGE_SIZE_VOTANTES, ZReaccionar } from "../schemas.ts";
-import type { CatalogoReacciones, CatalogoVisto, ControladorReacciones, ContextoReacciones, OpcionesVotantes, PaginaVotantes, ReaccionarInput, ReaccionFila, ResumenReacciones, ResultadoReaccion, TipoReaccion, VotanteReaccion } from "../schemas.ts";
+import type { ReactionsCatalog, CatalogoVisto, ReactionsController, ReactionsContext, VoterOptions, PaginaVotantes, ReaccionarInput, ReactionRow, ReactionsSummary, ReactionResult, ReactionType, ReactionVoter } from "../schemas.ts";
 
 /** El catálogo de la app activa: sus tipos y el máximo por persona (si el app no tiene catálogo, el general). */
-export function catalogoDe(ctx: ContextoReacciones): CatalogoReacciones {
+export function catalogoDe(ctx: ReactionsContext): ReactionsCatalog {
   const clave = ctx.iapp ?? "";
   return ctx.cfg.catalogo[clave] ?? { tipos: [], maxPorUsuario: null };
 }
 
 /** Los tipos del catálogo, ordenados (los que no declaran orden, al final y por código). */
-export function tiposDe(ctx: ContextoReacciones): TipoReaccion[] {
+export function tiposDe(ctx: ReactionsContext): ReactionType[] {
   const tipos = [...catalogoDe(ctx).tipos];
   return tipos.sort((a, b) => {
     const oa = a.orden ?? Number.MAX_SAFE_INTEGER;
@@ -34,16 +34,16 @@ export function tiposDe(ctx: ContextoReacciones): TipoReaccion[] {
 }
 
 /** Cuántas reacciones admite cada persona en esta app (una, si nadie dice otra cosa). */
-export function maxDe(ctx: ContextoReacciones): number { return catalogoDe(ctx).maxPorUsuario ?? ctx.cfg.maxPorUsuario; }
+export function maxDe(ctx: ReactionsContext): number { return catalogoDe(ctx).maxPorUsuario ?? ctx.cfg.maxPorUsuario; }
 
 /** El emoji de un código: el del catálogo o el propio código (si la app no tiene catálogo, el código es el emoji). */
-export function emojiDe(ctx: ContextoReacciones, codigo: string): string {
+export function emojiDe(ctx: ReactionsContext, codigo: string): string {
   const tipo = catalogoDe(ctx).tipos.find((t) => t.codigo === codigo);
   return tipo ? tipo.emoji : codigo;
 }
 
 /** Valida que el código sea del catálogo (si la app lo exige): devuelve el código ya limpio. */
-export function validaTipo(ctx: ContextoReacciones, codigo: string): string {
+export function validaTipo(ctx: ReactionsContext, codigo: string): string {
   const catalogo = catalogoDe(ctx);
   if (!catalogo.tipos.length) return codigo;
   if (ctx.cfg.permitirCodigoLibre) return codigo;
@@ -52,7 +52,7 @@ export function validaTipo(ctx: ContextoReacciones, codigo: string): string {
 }
 
 /** Valida la reacción con el contrato del plugin (400 si no cuadra). */
-export function validarReaccion(input: unknown): ReaccionarInput {
+export function validateReaction(input: unknown): ReaccionarInput {
   const r = ZReaccionar.safeParse(input);
   if (!r.success) throw new ValidationError(zodMessage(r.error));
   return r.data;
@@ -66,13 +66,13 @@ export function paginaDeVotantes(page: number | null | undefined, pageSize: numb
 }
 
 /** La fila plana de una reacción (la que sale de la base, con sus columnas sueltas). */
-export function reaccionDe(fila: Record<string, unknown>): ReaccionFila {
+export function reactionOf(fila: Record<string, unknown>): ReactionRow {
   return { tdespacio: String(fila["tdespacio"] ?? ""), iref: String(fila["iref"] ?? ""), iusuario: String(fila["iusuario"] ?? ""), reaccion: String(fila["reaccion"] ?? "") };
 }
 
 /** El resumen de cada entidad: el total, cuántas por tipo y las del usuario que consulta. */
-export function resumenDeReacciones(filas: readonly ReaccionFila[], usuario: string | null): Record<string, ResumenReacciones> {
-  const out: Record<string, ResumenReacciones> = {};
+export function reactionsSummaryOf(filas: readonly ReactionRow[], usuario: string | null): Record<string, ReactionsSummary> {
+  const out: Record<string, ReactionsSummary> = {};
   for (const f of filas) {
     const resumen = out[f.iref] ?? { total: 0, porTipo: {}, mias: [] };
     resumen.total++;
@@ -84,14 +84,14 @@ export function resumenDeReacciones(filas: readonly ReaccionFila[], usuario: str
 }
 
 /** Los tipos que una persona tiene sobre una entidad (sus reacciones). */
-export async function tiposDeUsuario(ctrl: ControladorReacciones, usuario: string, tdespacio: string, iref: string): Promise<string[]> {
+export async function tiposDeUsuario(ctrl: ReactionsController, usuario: string, tdespacio: string, iref: string): Promise<string[]> {
   const filas = await ctrl.query({ where: { tdespacio, iref, iusuario: usuario }, select: ["reaccion"], orderBy: ["reaccion"], pageSize: MAX_FILAS_RESUMEN });
   return filas.map((f) => f.reaccion);
 }
 
 /** Reacciona (conmuta): si ya tenía ese tipo lo quita; si no, lo pone (y si la app admite una sola, cambia la que hubiera). */
-export async function reaccionar(ctrl: ControladorReacciones, ctx: ContextoReacciones, usuario: string, input: unknown): Promise<ResultadoReaccion> {
-  const i = validarReaccion(input);
+export async function reaccionar(ctrl: ReactionsController, ctx: ReactionsContext, usuario: string, input: unknown): Promise<ReactionResult> {
+  const i = validateReaction(input);
   if (!usuario) throw new ValidationError("Reaccionar requiere iniciar sesión");
   const codigo = validaTipo(ctx, i.reaccion);
   const mias = await tiposDeUsuario(ctrl, usuario, i.tdespacio, i.iref);
@@ -112,8 +112,8 @@ export async function reaccionar(ctrl: ControladorReacciones, ctx: ContextoReacc
 }
 
 /** Cambia: la reacción de la persona sobre la entidad es EXACTAMENTE la que se pide (quita las demás). */
-export async function cambiar(ctrl: ControladorReacciones, ctx: ContextoReacciones, usuario: string, input: unknown): Promise<ResultadoReaccion> {
-  const i = validarReaccion(input);
+export async function cambiar(ctrl: ReactionsController, ctx: ReactionsContext, usuario: string, input: unknown): Promise<ReactionResult> {
+  const i = validateReaction(input);
   if (!usuario) throw new ValidationError("Cambiar la reacción requiere iniciar sesión");
   const codigo = validaTipo(ctx, i.reaccion);
   const mias = await tiposDeUsuario(ctrl, usuario, i.tdespacio, i.iref);
@@ -123,7 +123,7 @@ export async function cambiar(ctrl: ControladorReacciones, ctx: ContextoReaccion
 }
 
 /** Retira la reacción de la persona (la de un tipo o todas): a diferencia de la calificación, se puede quitar. */
-export async function quitar(ctrl: ControladorReacciones, ctx: ContextoReacciones, usuario: string, tdespacio: string, iref: string, reaccion: string | null): Promise<ResultadoReaccion> {
+export async function quitar(ctrl: ReactionsController, ctx: ReactionsContext, usuario: string, tdespacio: string, iref: string, reaccion: string | null): Promise<ReactionResult> {
   if (!usuario) throw new ValidationError("Quitar la reacción requiere iniciar sesión");
   const mias = await tiposDeUsuario(ctrl, usuario, tdespacio, iref);
   const aQuitar = reaccion ? mias.filter((c) => c === reaccion) : mias;
@@ -133,12 +133,12 @@ export async function quitar(ctrl: ControladorReacciones, ctx: ContextoReaccione
 }
 
 /** El resumen de VARIAS entidades en una sola consulta: el total, por tipo y las de `usuario`. */
-export async function resumenReacciones(ctrl: ControladorReacciones, tdespacio: string, irefs: string[], usuario: string | null): Promise<Record<string, ResumenReacciones>> {
-  const out: Record<string, ResumenReacciones> = {};
+export async function reactionsSummary(ctrl: ReactionsController, tdespacio: string, irefs: string[], usuario: string | null): Promise<Record<string, ReactionsSummary>> {
+  const out: Record<string, ReactionsSummary> = {};
   for (const r of irefs) out[r] = { total: 0, porTipo: {}, mias: [] };
   if (!irefs.length) return out;
   const filas = await ctrl.query({ where: { tdespacio, iref: irefs.slice(0, MAX_IREFS_RESUMEN) }, select: ["iref", "iusuario", "reaccion"], pageSize: MAX_FILAS_RESUMEN });
-  const calculado = resumenDeReacciones(filas, usuario);
+  const calculado = reactionsSummaryOf(filas, usuario);
   for (const iref of Object.keys(calculado)) {
     const resumen = calculado[iref];
     if (!resumen) continue;
@@ -148,17 +148,17 @@ export async function resumenReacciones(ctrl: ControladorReacciones, tdespacio: 
 }
 
 /** Quién reaccionó (paginado; opcionalmente sólo un tipo): para el modal de votantes. */
-export async function votantes(ctrl: ControladorReacciones, tdespacio: string, iref: string, opciones: OpcionesVotantes): Promise<PaginaVotantes> {
+export async function votantes(ctrl: ReactionsController, tdespacio: string, iref: string, opciones: VoterOptions): Promise<PaginaVotantes> {
   const { page, pageSize } = paginaDeVotantes(opciones.page, opciones.pageSize);
   const where: Record<string, unknown> = { tdespacio, iref };
   if (opciones.reaccion) where["reaccion"] = opciones.reaccion;
   const filas = await ctrl.query({ where, select: ["iusuario", "reaccion"], orderBy: ["iusuario"], pageSize: MAX_FILAS_VOTANTES });
-  const todos: VotanteReaccion[] = filas.map((f) => ({ iusuario: f.iusuario, reaccion: f.reaccion }));
+  const todos: ReactionVoter[] = filas.map((f) => ({ iusuario: f.iusuario, reaccion: f.reaccion }));
   return { filas: todos.slice((page - 1) * pageSize, page * pageSize), total: todos.length, page, pageSize };
 }
 
 /** El catálogo que ve el front: los tipos de la app y cuántas reacciones admite cada persona. */
-export function catalogoVisto(ctx: ContextoReacciones): CatalogoVisto {
+export function catalogoVisto(ctx: ReactionsContext): CatalogoVisto {
   return { iapp: ctx.iapp, tipos: tiposDe(ctx), maxPorUsuario: maxDe(ctx) };
 }
 
@@ -166,6 +166,19 @@ export function catalogoVisto(ctx: ContextoReacciones): CatalogoVisto {
 export function irefsDe(texto: string): string[] { return texto.split(",").map((x) => x.trim()).filter(Boolean); }
 
 /** Las opciones de la ruta de votantes (el tipo y la paginación; el tamaño por defecto es el del plugin). */
-export function opcionesDeVotantes(query: URLSearchParams): OpcionesVotantes {
+export function votersOptions(query: URLSearchParams): VoterOptions {
   return { reaccion: query.get("reaccion"), page: Number(query.get("page") ?? 1), pageSize: Number(query.get("pageSize") ?? PAGE_SIZE_VOTANTES) };
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `validateReaction` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const validarReaccion = validateReaction;
+/** @deprecated Renombrado a `reactionOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const reaccionDe = reactionOf;
+/** @deprecated Renombrado a `reactionsSummaryOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const resumenDeReacciones = reactionsSummaryOf;
+/** @deprecated Renombrado a `reactionsSummary` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const resumenReacciones = reactionsSummary;
+/** @deprecated Renombrado a `votersOptions` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const opcionesDeVotantes = votersOptions;

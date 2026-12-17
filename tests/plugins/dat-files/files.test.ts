@@ -10,7 +10,7 @@ import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { AlmacenArchivos } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/index.ts";
-import { archivosServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/index.ts";
+import { filesServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/index.ts";
 import { SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Almacén en memoria (en una API real lo implementa el consumidor). */
@@ -36,7 +36,7 @@ function almacenMemoria(): AlmacenArchivos {
 async function montar() {
   registry.secure(null);
   const db = sqliteDatabase();
-  const archivos = createServer(archivosServer, { db, cfg: { secret: SECRET }, services: { almacen: almacenMemoria() } });
+  const archivos = createServer(filesServer, { db, cfg: { secret: SECRET }, services: { almacen: almacenMemoria() } });
   const router = createRouter([], { basePath: "/api", plugins: [archivos] });
   await router.seed();
   const cerrar = async () => {

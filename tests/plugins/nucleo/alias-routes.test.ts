@@ -17,8 +17,8 @@ import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/index.t
 import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import { createRouter } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { notificacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
-import { crearNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
+import { notificationsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
+import { createNotifications } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Un plugin de prueba: una ruta con su alias y otra que lo usa. */
@@ -102,8 +102,8 @@ Deno.test("B5 un ciclo de alias falla al cargar", () => {
 });
 
 Deno.test("B6 el piloto (com-notifications): la campana se sirve en las mismas rutas", () => {
-  const ambito = ambitoDe(notificacionesPlugin);
-  const rutas = resuelvePaths(notificacionesPlugin.irregularPaths, ambito)!;
+  const ambito = ambitoDe(notificationsPlugin);
+  const rutas = resuelvePaths(notificationsPlugin.irregularPaths, ambito)!;
   const esperadas: Record<string, string> = {
     avisos: "notificaciones/avisos",
     contadorAvisos: "notificaciones/avisos/contador",
@@ -125,7 +125,7 @@ Deno.test("B6 el piloto (com-notifications): la campana se sirve en las mismas r
 Deno.test("B7 el servidor sirve la campana en las rutas resueltas (el alias no cambia la URL)", async () => {
   registry.secure(null);
   const db = sqliteDatabase();
-  const notif = crearNotificaciones({ db });
+  const notif = createNotifications({ db });
   const router = createRouter([], { basePath: "/api", plugins: [notif] });
   registry.secure({
     extract: (req) => {

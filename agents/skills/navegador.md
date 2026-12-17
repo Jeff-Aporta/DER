@@ -23,14 +23,14 @@ El bundle se versiona en git (como el `core.js` de `public-controllers`) y lo co
 
 ```html
 <script type="module">
-  import { crearMotorNavegador } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/browser/browser.js";
+  import { createBrowserEngine } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/browser/browser.js";
 </script>
 ```
 
 ## Uso mínimo
 
 ```ts
-import { crearMotorNavegador } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/browser/browser.js";
+import { createBrowserEngine } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha>/src/02-controllers/browser/browser.js";
 
 // la entidad: el MISMO schema que usa el servidor (aquí, en JSON plano)
 const pedidos = {
@@ -45,7 +45,7 @@ const pedidos = {
   },
 };
 
-const motor = crearMotorNavegador({
+const motor = createBrowserEngine({
   base: "admin-eats",                       // el namespace de la app (dos apps no se pisan)
   entidades: [pedidos],
   caducidad: { tablas: { pedidos: 15 * 60 * 1000 } },   // 15 minutos

@@ -23,8 +23,8 @@
  */
 import { administrable, exposed, listar, mayus, nonNullable, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { ChatTks, Clasificacion, ClasificarInput, ComentarInput, EstadoInput, EventoTk, FlujoFila, FlujoInput, ListaFiltros, PaginaTks, Tk, TransicionInput, TipoTkFila, TipoTkInput, VencidoTk } from "./schemas.ts";
-import { ZAsignar, ZClasificar, ZComentar, ZEstado, ZFlujoCatalogoTk, ZTransicion, ZTipoCatalogoTk } from "./schemas.ts";
+import type { ChatTks, Classification, ClasificarInput, ComentarInput, EstadoInput, EventoTk, FlujoFila, FlujoInput, ListaFiltros, PaginaTks, Tk, TransitionInput, TipoTkFila, TipoTkInput, VencidoTk } from "./schemas.ts";
+import { ZAsignar, ZClasificar, ZComentar, ZEstado, ZFlujoCatalogoTk, ZTransition, ZTipoCatalogoTk } from "./schemas.ts";
 import { limpiarFiltros } from "./fns/policy.ts";
 
 export * from "./schemas.ts";
@@ -236,11 +236,11 @@ export const tksPlugin: PluginDef = {
       method: "POST",
       path: "%tk/transicion",
       security: "protected",
-      zod: ZTransicion,
+      zod: ZTransition,
       returns: "json",
       action: {
         /** `POST tks/{id}/transicion`: avanza el tiquete al paso siguiente de su flujo (la transicion la valida el flujo). */
-        fn: function transicion(this: ClientPlugin, id: string, input: TransicionInput): Promise<Tk> {
+        fn: function transicion(this: ClientPlugin, id: string, input: TransitionInput): Promise<Tk> {
           return this.call<Tk>("transicion", input, { id });
         },
       },
@@ -348,8 +348,8 @@ export const tksPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `POST tks/s/clasificar`: decide TIQUETE vs ERROR del sistema y crea lo que corresponda (el bot la llama). */
-        fn: function clasificar(this: ClientPlugin, input: ClasificarInput): Promise<Clasificacion> {
-          return this.call<Clasificacion>("clasificar", input);
+        fn: function clasificar(this: ClientPlugin, input: ClasificarInput): Promise<Classification> {
+          return this.call<Classification>("clasificar", input);
         },
       },
     },

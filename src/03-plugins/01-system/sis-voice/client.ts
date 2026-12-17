@@ -24,7 +24,7 @@ export * from "./fns/logic.ts";
  *   voz_app (iapp, motor, voz, perfil, idioma, tono, activa)
  *
  * ```ts
- * const voz = createClient(vozPlugin, { baseUrl: "/api", headers: auth.headers });
+ * const voz = createClient(voicePlugin, { baseUrl: "/api", headers: auth.headers });
  * await voz.controllers.voz_app.post({ iapp: "chat-assistant", voz: "serena", perfil: "rapido" });
  * const a = await voz.sintetizar({ texto: "Hola", iapp: "chat-assistant" });
  * ```
@@ -32,7 +32,7 @@ export * from "./fns/logic.ts";
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md
  */
-export const vozPlugin: PluginDef = {
+export const voicePlugin: PluginDef = {
   name: "voz",
   description: "Configuración de cómo habla cada app (motor, voz, perfil, idioma y tono) y síntesis de notas de voz. El motor de síntesis lo pone el consumidor.",
   singular: "voz",
@@ -117,3 +117,8 @@ export const vozPlugin: PluginDef = {
     },
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `voicePlugin` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const vozPlugin = voicePlugin;

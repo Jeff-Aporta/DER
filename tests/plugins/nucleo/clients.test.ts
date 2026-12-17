@@ -58,7 +58,7 @@ Deno.test("permisos: perfil (mios), catalogo de acciones, roles y matriz (valida
     const auth = createClient(identity, { baseUrl: "http://t/api", fetch: fetchFn });
     const per = createClient(permisos, { baseUrl: "http://t/api", fetch: fetchFn, headers: auth.headers });
     const antes = llamadas();
-    await assertRejects(() => per["crearRol"]({ clave: "", nombre: "X" }), ValidationError);
+    await assertRejects(() => per["createRole"]({ clave: "", nombre: "X" }), ValidationError);
     assertEquals(llamadas(), antes);
     await auth["login"]({ usuario: "admin", password: "admin-12345" });
     const mios = await per["misPermisos"]();
@@ -66,7 +66,7 @@ Deno.test("permisos: perfil (mios), catalogo de acciones, roles y matriz (valida
     assertEquals(mios.permisos["permisos.ver"], true, "el admin tiene el comodin");
     const cat = await per["acciones"]();
     assert(cat.some((a: { clave: string }) => a.clave === "permisos.editar"), "el catalogo trae las acciones de permisos");
-    const rol = await per["crearRol"]({ clave: "vendedor", nombre: "Vendedor", permisos: ["productos.ver"] });
+    const rol = await per["createRole"]({ clave: "vendedor", nombre: "Vendedor", permisos: ["productos.ver"] });
     assertEquals(rol.clave, "vendedor");
     const matriz = await per["matriz"]("vendedor");
     assertEquals(matriz.acciones.find((a: { clave: string }) => a.clave === "productos.ver")?.permitido, true);

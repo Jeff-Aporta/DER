@@ -22,7 +22,7 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { AuditEventInfo, AuditQuery, LoginInput, LoginResult, SessionInfoView } from "./schemas.ts";
 import { ZAuditQuery, ZLoginInput, ZPasswordChangeInput } from "./schemas.ts";
-import { cerrarSesion } from "./fns/client.ts";
+import { closeSession } from "./fns/client.ts";
 
 export * from "./schemas.ts";
 
@@ -117,7 +117,7 @@ export const identity: PluginDef = {
               try {
                 if (this.token) await this.call("logout");
               } finally {
-                cerrarSesion(this);
+                closeSession(this);
               }
             },
           },
@@ -135,7 +135,7 @@ export const identity: PluginDef = {
                 const data = await this.call<{ revocadas?: number } | undefined>("logoutAll");
                 return data?.revocadas ?? 0;
               } finally {
-                cerrarSesion(this);
+                closeSession(this);
               }
             },
           },

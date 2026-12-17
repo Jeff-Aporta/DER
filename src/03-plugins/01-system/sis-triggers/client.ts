@@ -11,7 +11,7 @@
  * (`services.agente`), con sus tiempos, sus instrucciones y su modelo: aquí no hay ningún modelo ni comando por defecto.
  *
  * ```ts
- * const disparadores = createClient(disparadoresPlugin, { baseUrl: "/api", headers: auth.headers });
+ * const disparadores = createClient(triggersPlugin, { baseUrl: "/api", headers: auth.headers });
  * await disparadores.ejecutarDisparadores();      // { resultados: [...] }
  * await disparadores.estadoDisparadores();         // el cursor de cada uno
  * ```
@@ -29,7 +29,7 @@ export * from "./schemas.ts";
 export * from "./fns/index.ts";
 
 /** JSON transversal de los disparadores: el estado (el cursor) y las rutas que los ejecutan. */
-export const disparadoresPlugin: PluginDef = {
+export const triggersPlugin: PluginDef = {
   name: "disparadores",
   description: "Disparadores que vigilan una entidad, toman lo que llegó nuevo desde la última tanda y lo agrupan en una ventana de tiempo para entregarlo a una acción. El estado sobrevive a los reinicios.",
   groups: {
@@ -90,3 +90,8 @@ export const disparadoresPlugin: PluginDef = {
     },
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `triggersPlugin` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const disparadoresPlugin = triggersPlugin;

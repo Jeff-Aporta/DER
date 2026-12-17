@@ -27,12 +27,12 @@ El mismo JSON sirve en los dos lados:
 
 ```ts
 // En el servidor: las tablas, las rutas y la lógica
-const mensajes = createServer(mensajesServer, { db, cfg: {} });
+const mensajes = createServer(messagesServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [mensajes] });
 await router.seed();   // crea o actualiza las tablas
 
 // En el cliente: los mismos nombres, tipados y validados antes de salir a la red
-const mensajes = createClient(mensajesPlugin, { baseUrl: "/api", headers: auth.headers });
+const mensajes = createClient(messagesPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
 
 La configuración se valida al crear el servidor: lo que no declares toma su valor por defecto y una clave desconocida es un error.

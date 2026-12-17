@@ -27,7 +27,7 @@
  */
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { pojoOf } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
-import { columnasDeListado } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
+import { columnsOfListing } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { Action, EndpointDef, EntityDef, Hooks, HttpMethod, Patch, PojoClass, PojoOf, RouteMatch, Schema, SchemaMeta, SchemaZod } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ACTIONS } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
@@ -88,7 +88,7 @@ export class Entity<P extends Pojo = Pojo> {
     this.table = def.table ?? tableName(def.plural) ?? tableName(def.singular);
     if (!this.table) throw new Error(`"${def.singular}": no se pudo determinar el nombre de la tabla (defina table, plural o singular)`);
     const meta = this.meta;
-    this.listFields = columnasDeListado(meta);
+    this.listFields = columnsOfListing(meta);
     this.pageSize = def.pageSize ?? 50;
     this.maxPageSize = def.maxPageSize ?? 1000;
     this.hooks = def.hooks ?? {};

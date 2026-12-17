@@ -71,7 +71,7 @@ type TipoAviso = (typeof TIPOS_AVISO)[number];
 export type Aviso = { tipo: TipoAviso; ts: string; version: string; para: string[]; datos: Record<string, unknown> };
 
 /** Una peticion del cliente al servidor. `suscribir` cambia el filtro; `consultar` es de solo lectura. */
-type Peticion = z.infer<typeof ZPeticion>;
+type Peticion = z.infer<typeof ZRequest>;
 
 /** Lo que el socket puede hacer (lo que el servidor le entrega). Transport-agnostico: sirve para Deno y para Workers. */
 export type Socket = { enviar(texto: string): void; cerrar(codigo?: number, motivo?: string): void };
@@ -83,10 +83,10 @@ export type WebSocketLike = { send(datos: string): void; close(codigo?: number, 
 export type AdjuntoSocket = { id: string; identidad: Identidad; filtro: Filtro; desde: string; ultimoLatido: number; ventana: number; cuenta: number; socket: Socket };
 
 /** Avisos que el servidor difunde (lo pone el consumidor: `publicar`). */
-export type Difusion = { tipo: string; para?: string[] | typeof PARA_TODOS; datos: Record<string, unknown> };
+export type Diffusion = { tipo: string; para?: string[] | typeof PARA_TODOS; datos: Record<string, unknown> };
 
 /** Lo que el cliente necesita para conectar. */
-export type OpcionesCliente = { url: string; token: string; alAbrir?: (() => void); alCerrar?: (() => void)};
+export type ClientOptions = { url: string; token: string; alAbrir?: (() => void); alCerrar?: (() => void)};
 
 /** El cliente: los sockets que oyen un tipo de aviso. */
 export type ClienteWebSocket = { alRecibir(tipo: string, fn: (datos: Record<string, unknown>) => void): () => void; pedir(datos: Record<string, unknown>): void; cerrar(): void; readonly conectado: boolean };
@@ -98,7 +98,7 @@ export type ConfigServidor = { secreto: string; emisor?: string; sesionValida?: 
  * La peticion del cliente. Estricta (`strictObject`): un campo de mas se rechaza, no se ignora en silencio.
  * El `ref` es una referencia publica (la que la app ya usa para pedir las personas), nunca la cedula.
  */
-export const ZPeticion = z.strictObject({
+export const ZRequest = z.strictObject({
   tipo: z.enum(TIPOS_PETICION),
   id: z.string().min(1).max(64),
   ts: z.string().max(40),
@@ -114,3 +114,12 @@ export const ZAviso = z.strictObject({
   para: z.array(z.string().min(1).max(64)).max(200),
   datos: z.record(z.string(), z.unknown()),
 });
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `Diffusion` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type Difusion = Diffusion;
+/** @deprecated Renombrado a `ClientOptions` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type OpcionesCliente = ClientOptions;
+/** @deprecated Renombrado a `ZRequest` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZPeticion = ZRequest;

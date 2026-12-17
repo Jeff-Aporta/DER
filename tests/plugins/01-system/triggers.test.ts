@@ -9,10 +9,10 @@ import { createClient } from "@Jeff-Aporta/DER/src/03-plugins/client.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import type { AdaptadorLanzarAgente, CursorDisparador, Disparador, LanzarAgentePeticion, ResultadoDisparador } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-triggers/index.ts";
-import { disparadoresPlugin, disparadoresServer, nuevosDesde, tocaEntregar } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-triggers/index.ts";
-import { erroresPlugin, erroresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
-import { penalizacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-penalizaciones/index.ts";
+import type { AdaptadorLanzarAgente, CursorDisparador, Disparador, LaunchAgentRequest, ResultadoDisparador } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-triggers/index.ts";
+import { triggersPlugin, triggersServer, nuevosDesde, tocaEntregar } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-triggers/index.ts";
+import { errorsPlugin, errorsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
+import { penaltiesServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-penalizaciones/index.ts";
 import { SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 const CODIGO = "codigo-de-prueba";
@@ -23,13 +23,13 @@ const MS_MINUTO = 60_000;
 async function montar(opciones: { sinAdaptador?: boolean; ventanaMin?: number } = {}) {
   registry.secure(null);
   const db = sqliteDatabase();
-  const llamadas: LanzarAgentePeticion[] = [];
+  const llamadas: LaunchAgentRequest[] = [];
   const adaptador: AdaptadorLanzarAgente = (p) => {
     llamadas.push(p);
     return { ok: true, salida: "hecho" };
   };
-  const multas = createServer(penalizacionesServer, { db, cfg: {} });
-  const errores = createServer(erroresServer, { db, cfg: { secret: SECRET, codigo: CODIGO }, services: { penalizaciones: multas } });
+  const multas = createServer(penaltiesServer, { db, cfg: {} });
+  const errores = createServer(errorsServer, { db, cfg: { secret: SECRET, codigo: CODIGO }, services: { penalizaciones: multas } });
   const listaDisparadores: Disparador[] = [
     {
       nombre: NOMBRE,
@@ -45,14 +45,14 @@ async function montar(opciones: { sinAdaptador?: boolean; ventanaMin?: number } 
       alResolver: async (lote) => { await borrarErrores(lote.registros); },
     },
   ];
-  const disparadores = createServer(disparadoresServer, {
+  const disparadores = createServer(triggersServer, {
     db,
     cfg: { disparadores: listaDisparadores },
     services: opciones.sinAdaptador ? {} : { agente: adaptador },
   });
   const router = createRouter([], { basePath: "/api", plugins: [errores, multas, disparadores] });
   await router.seed();
-  const cliente = createClient(erroresPlugin, {
+  const cliente = createClient(errorsPlugin, {
     baseUrl: "http://t/api",
     fetch: (input, init) => router.fetch(new Request(input, init)),
   });
@@ -175,7 +175,7 @@ Deno.test("disparadores: el cursor persiste (sobrevive a que el plugin se monte 
     assertEquals(guardados[0]?.ultimo_id, String(idError));
     assertEquals(guardados[0]?.entregas, 1);
     // el mismo estado, con el plugin montado otra vez (la memoria no cuenta: la base sí)
-    const otro = createServer(disparadoresServer, { db, cfg: { disparadores: [] } });
+    const otro = createServer(triggersServer, { db, cfg: { disparadores: [] } });
     const filas = await otro.controllers["disparadores"]!.query({});
     assertEquals(filas.map((f) => f.toJSON().ultimo_id), [String(idError)]);
   } finally {
@@ -221,7 +221,7 @@ Deno.test("disparadores: la atención de reportes de punta a punta (el reporte e
 Deno.test("disparadores: el cliente del plugin pide la ejecución y el estado por HTTP", async () => {
   const { router, cerrar } = await montar();
   try {
-    const cliente = createClient(disparadoresPlugin, {
+    const cliente = createClient(triggersPlugin, {
       baseUrl: "http://t/api",
       fetch: (input, init) => router.fetch(new Request(input, init)),
     });

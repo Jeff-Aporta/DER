@@ -6,7 +6,7 @@
 import { assert } from "@std/assert";
 import { assertEquals } from "@std/assert";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { crearCalificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
+import { createRatings } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
 import { crearMensajes } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
 
 const opts = { sanitizeOps: false, sanitizeResources: false };
@@ -39,7 +39,7 @@ Deno.test("mensajes por niveles: raíces paginadas (recientes primero) y respues
 
 Deno.test("calificaciones: promedio, la propia y quienes calificaron", opts, async () => {
   const db = sqliteDatabase();
-  const c = crearCalificaciones({ db, cfg: {} });
+  const c = createRatings({ db, cfg: {} });
   await c.seed?.();
   await c.calificar("ana", { tdespacio: "noticia", iref: "1", valor: 10 });
   await c.calificar("beto", { tdespacio: "noticia", iref: "1", valor: 5 });
@@ -53,9 +53,9 @@ Deno.test("calificaciones: promedio, la propia y quienes calificaron", opts, asy
 Deno.test("mensajes con la tabla renombrada (Obj.insert): la métrica de respuestas usa la tabla real", opts, async () => {
   const { Obj } = await import("@Jeff-Aporta/DER/src/00-common/base.ts");
   const { createServer } = await import("@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts");
-  const { mensajesServer } = await import("@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts");
+  const { messagesServer } = await import("@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts");
   const db = sqliteDatabase();
-  const def = Obj.insert(mensajesServer, { entities: { mensajes: { name: "x.comentario", plural: "comentarios_x", table: "x_comentarios" }, adjuntos: { name: "x.comentario_adjunto", plural: "comentarios_x_adj", table: "x_comentarios_adj" } } });
+  const def = Obj.insert(messagesServer, { entities: { mensajes: { name: "x.comentario", plural: "comentarios_x", table: "x_comentarios" }, adjuntos: { name: "x.comentario_adjunto", plural: "comentarios_x_adj", table: "x_comentarios_adj" } } });
   // deno-lint-ignore no-explicit-any
   const m = createServer(def as never, { db, cfg: {} }) as any;
   await m.seed();

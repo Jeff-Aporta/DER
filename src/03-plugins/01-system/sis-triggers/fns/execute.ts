@@ -13,9 +13,9 @@ import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/sc
 import { servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import type { AdaptadorLanzarAgente, Disparador, DisparadoresConfig, LoteDisparador, ResultadoDisparador } from "../schemas.ts";
 import { ESTADO_EN_ESPERA, ESTADO_ENTREGADO, ESTADO_ERROR, ESTADO_SIN_NUEVOS, MAX_REGISTROS_TANDA, SERVICIO_AGENTE, TIPO_CONSUMIDOR } from "../schemas.ts";
-import { lanzarAgente, peticionAgente, tocaEntregar } from "./index.ts";
+import { lanzarAgente, agentRequest, tocaEntregar } from "./index.ts";
 import { avanzaCursor, cursorDe } from "./state.ts";
-import { columnaIdDe, controllerDe, nuevosDe } from "./origin.ts";
+import { idColumnOf, controllerDe, nuevosDe } from "./origin.ts";
 
 /** La configuración ya validada del plugin. */
 function cfgDe(p: ServerPlugin): DisparadoresConfig { return p.cfg as DisparadoresConfig; }
@@ -57,7 +57,7 @@ async function ejecutaDisparador(p: ServerPlugin, d: Disparador, momento: Date):
   } catch (err) {
     return { disparador: d.nombre, estado: ESTADO_ERROR, nuevos: registros.length, detalle: mensaje(err) };
   }
-  await avanzaCursor(p, cursor, registros, columnaIdDe(c), momento);
+  await avanzaCursor(p, cursor, registros, idColumnOf(c), momento);
   if (d.alResolver) {
     try {
       await d.alResolver(lote);
@@ -76,6 +76,6 @@ async function entrega(p: ServerPlugin, d: Disparador, lote: LoteDisparador): Pr
     return;
   }
   const adaptador = servicioDe<AdaptadorLanzarAgente>(p, SERVICIO_AGENTE);
-  const resultado = await lanzarAgente(adaptador, peticionAgente(accion, lote));
+  const resultado = await lanzarAgente(adaptador, agentRequest(accion, lote));
   if (!resultado.ok) throw new Error(resultado.detalle ?? "el agente no terminó bien");
 }

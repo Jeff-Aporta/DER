@@ -28,7 +28,7 @@ import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/sch
 import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { UrlAnulada, UrlAnuladas, UrlCreada, UrlCorta } from "./schemas.ts";
 import { ZAnularVarios, ZCrearUrl } from "./schemas.ts";
-import { urlPublica } from "./fns/cuturl.ts";
+import { publicUrl } from "./fns/cuturl.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/cuturl.ts";
@@ -149,7 +149,7 @@ export const cuturlPlugin: PluginDef = {
         /** La URL pública del enlace (`<basePublica>/x/<id>`): el GATEWAY que redirige al destino. */
         nombre: "enlace",
         fn: function enlace(this: ClientPlugin, id: string): string {
-          return urlPublica(String(this.cfg["basePublica"] ?? ""), id);
+          return publicUrl(String(this.cfg["basePublica"] ?? ""), id);
         },
       },
     },

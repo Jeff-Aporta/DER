@@ -9,8 +9,8 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
-import type { Borrador, MensajeAtencion, VistaCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-attention/index.ts";
-import { crearAtencion } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-attention/index.ts";
+import type { Borrador, AttentionMessage, RatingView } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-attention/index.ts";
+import { createAttention } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-attention/index.ts";
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
 import { call, identityCfg } from "@Jeff-Aporta/DER/tests/_util.ts";
 
@@ -22,9 +22,9 @@ const EMPRESAS: Record<string, { empresa: string; rol: string }> = {};
 async function montar(fabrica: () => ReturnType<typeof sqliteDatabase>) {
   registry.secure(null);
   const db = fabrica();
-  const entregados: MensajeAtencion[] = [];
+  const entregados: AttentionMessage[] = [];
   const auth = createServer(identityServer, { db, cfg: identityCfg() });
-  const at = crearAtencion({
+  const at = createAttention({
     db,
     cfg: { plazoCalificacionDias: 10, maxIntentosCodigo: 3, canales: [{ iempresa: "acme", canal: "whatsapp", icuenta: "wa-1", nombre: "Soporte Acme" }, { iempresa: "acme", canal: "telegram", icuenta: "tg-1", nombre: "Bot Acme", modo: "auto" }, { iempresa: "zeta", canal: "whatsapp", icuenta: "wa-2", nombre: "Soporte Zeta" }] },
     services: {
@@ -32,7 +32,7 @@ async function montar(fabrica: () => ReturnType<typeof sqliteDatabase>) {
         const iusuario = String(sesion?.id ?? "");
         return Promise.resolve({ iusuario, iempresa: EMPRESAS[iusuario]?.empresa ?? "", rol: EMPRESAS[iusuario]?.rol ?? "agente" });
       },
-      entregar: (_c: unknown, _cl: unknown, m: MensajeAtencion) => {
+      entregar: (_c: unknown, _cl: unknown, m: AttentionMessage) => {
         entregados.push(m);
         return { iexterno: `ext-${entregados.length}` };
       },
@@ -144,12 +144,12 @@ for (const [motor, fabrica] of MOTORES) {
       const m = await at.enviar("acme", { ichat: chat.id, texto: "Te atiendo", iusuario: "ana" });
       const vista = await call(router, "GET", `atencion/calificacion?ichat=${chat.id}&codigo=${chat.codigo}`);
       assertEquals(vista.status, 200, JSON.stringify(vista.data));
-      assertEquals((vista.data as VistaCalificacion).plazoDias, 10);
-      assertEquals((vista.data as VistaCalificacion).mensajes.map((x) => [x.id, x.vigente, x.calificacion]), [[m.id, true, null]]);
+      assertEquals((vista.data as RatingView).plazoDias, 10);
+      assertEquals((vista.data as RatingView).mensajes.map((x) => [x.id, x.vigente, x.calificacion]), [[m.id, true, null]]);
       const ok = await call(router, "POST", "atencion/s/calificar", { body: { ichat: chat.id, codigo: chat.codigo, imensaje: m.id, valor: 4, motivos: ["amable", "rápido"] } });
       assertEquals(ok.status, 200, JSON.stringify(ok.data));
       await call(router, "POST", "atencion/s/calificar", { body: { ichat: chat.id, codigo: chat.codigo, imensaje: m.id, valor: 5 } });
-      const despues = (await call(router, "GET", `atencion/calificacion?ichat=${chat.id}&codigo=${chat.codigo}`)).data as VistaCalificacion;
+      const despues = (await call(router, "GET", `atencion/calificacion?ichat=${chat.id}&codigo=${chat.codigo}`)).data as RatingView;
       assertEquals(despues.mensajes[0]?.calificacion, 5, "calificar de nuevo reemplaza la nota");
       assertEquals((await call(router, "POST", "atencion/s/calificar", { body: { ichat: chat.id, codigo: chat.codigo, imensaje: r.mensaje!.id, valor: 3 } })).status, 404, "el mensaje del cliente no se califica");
       assertEquals((await call(router, "POST", "atencion/s/calificar", { body: { ichat: chat.id, codigo: chat.codigo, imensaje: m.id, valor: 9 } })).status, 400);
@@ -159,7 +159,7 @@ for (const [motor, fabrica] of MOTORES) {
       const vencido = await call(router, "POST", "atencion/s/calificar", { body: { ichat: chat.id, codigo: chat.codigo, imensaje: m.id, valor: 1 } });
       assertEquals(vencido.status, 400);
       assert(JSON.stringify(vencido.data).includes("venció"));
-      assertEquals(((await call(router, "GET", `atencion/calificacion?ichat=${chat.id}&codigo=${chat.codigo}`)).data as VistaCalificacion).mensajes[0]?.vigente, false);
+      assertEquals(((await call(router, "GET", `atencion/calificacion?ichat=${chat.id}&codigo=${chat.codigo}`)).data as RatingView).mensajes[0]?.vigente, false);
       // Código malo: 404 y, tras 3 fallos, 429 aunque luego venga el código bueno.
       const malo = chat.codigo === "0000" ? "1111" : "0000";
       for (let i = 0; i < 3; i++) assertEquals((await call(router, "GET", `atencion/calificacion?ichat=${chat.id}&codigo=${malo}`)).status, 404);
@@ -183,7 +183,7 @@ for (const [motor, fabrica] of MOTORES) {
       assertEquals(((await call(router, "GET", "atencion/s/chats", { token: caro })).data as unknown[]).length, 0);
       assertEquals((await call(router, "GET", `atencion/s/mensajes?ichat=${r.chat!.id}`, { token: caro })).status, 404);
       const env = await call(router, "POST", "atencion/s/enviar", { token: ana, body: { ichat: r.chat!.id, texto: "Hola cliente" } });
-      assertEquals((env.data as MensajeAtencion).iusuario, "ana", "el usuario sale de la sesión, no del cuerpo");
+      assertEquals((env.data as AttentionMessage).iusuario, "ana", "el usuario sale de la sesión, no del cuerpo");
       assertEquals((await call(router, "POST", "atencion/s/enviar", { token: caro, body: { ichat: r.chat!.id, texto: "intruso" } })).status, 404);
       const p = await at.proponer("acme", { ichat: r.chat!.id, texto: "borrador" });
       const lista = (await call(router, "GET", "atencion/s/borradores", { token: ana })).data as Borrador[];

@@ -9,8 +9,8 @@ import { defineEntity } from "@Jeff-Aporta/DER/index.ts";
 import { createServer, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { d1Database } from "@Jeff-Aporta/DER/src/02-controllers/server/d1.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import type { Proyeccion, ReglaPurga } from "@Jeff-Aporta/DER/tests/plugins/dat-embeddings/_embeddings.ts";
-import { codificar, coseno, decodificar, embeddingsServer, erroresContraEntidades, huellaDe, normalizarL2, normalizarTexto, proyectar, ZEmbeddingsConfig, ZReglaPurga } from "@Jeff-Aporta/DER/tests/plugins/dat-embeddings/_embeddings.ts";
+import type { Projection, ReglaPurga } from "@Jeff-Aporta/DER/tests/plugins/dat-embeddings/_embeddings.ts";
+import { codificar, coseno, decodificar, embeddingsServer, errorsAgainstEntities, fingerprintOf, normalizarL2, normalizarTexto, proyectar, ZEmbeddingsConfig, ZReglaPurga } from "@Jeff-Aporta/DER/tests/plugins/dat-embeddings/_embeddings.ts";
 import { d1Simulado } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 const NotaEntity = defineEntity({ name: "pruebas.nota", singular: "nota", plural: "notas", schema: { columns: { inota: { type: "int", pk, autoincrement }, bactivo: { type: "bool", default: true }, titulo: { type: "string", length: 80 }, secreto: { type: "string" }, jdata: { type: "json" }, creado: { type: "datetime" }, doble: { type: "int", virtual } } } });
@@ -75,7 +75,7 @@ Deno.test("config: modelo por defecto, reducción coherente, orden de presión y
 
 Deno.test("reglas: identificadores contra la definición de la entidad", async () => {
   const db = base();
-  const e = (r: Partial<ReglaPurga>) => erroresContraEntidades(regla(r), db).join(" | ");
+  const e = (r: Partial<ReglaPurga>) => errorsAgainstEntities(regla(r), db).join(" | ");
   assertEquals(e({ donde: [{ columna: "bactivo", op: "eq", valor: false }] }), "");
   assertEquals(e({ huerfanos: true }), "");
   assertEquals(e({ sinHitsDias: 3, alcance: { entidad: "lo-que-sea" } }), "", "sin cruce no exige entidad");
@@ -108,7 +108,7 @@ Deno.test("reglas: una entidad de otra base se rechaza con su motivo", async () 
   const otra = sqliteDatabase();
   new ServerController(NotaEntity, { db: otra, table: "notas" });
   const db = sqliteDatabase();
-  assert(erroresContraEntidades(regla({ huerfanos: true }), db)[0]!.includes("otra base"));
+  assert(errorsAgainstEntities(regla({ huerfanos: true }), db)[0]!.includes("otra base"));
   await db.destroy();
   await otra.destroy();
 });
@@ -118,13 +118,13 @@ Deno.test("createServer: config inválida falla al armar, también en D1", () =>
   assertThrows(() => createServer(embeddingsServer, { db, cfg: { modelos: {} } }), Error, "inválida");
 });
 
-const proy = (p: Partial<Proyeccion>): Proyeccion => ({ iproyeccion: crypto.randomUUID(), modelo: "m", dimsorigen: 64, dims: 16, decimales: null, metodo: "aleatoria", semilla: 7, version: 1, ...p });
+const proy = (p: Partial<Projection>): Projection => ({ iproyeccion: crypto.randomUUID(), modelo: "m", dimsorigen: 64, dims: 16, decimales: null, metodo: "aleatoria", semilla: 7, version: 1, ...p });
 const aleatorio = (n: number, s: number) => Array.from({ length: n }, (_, i) => Math.sin(i * 12.9898 + s) * 43758.5453 % 1);
 
 Deno.test("vectores: texto canónico y huella estable", async () => {
   assertEquals(normalizarTexto("  Café\n  MOLIDO\t", true), "café molido");
   assertEquals(normalizarTexto("Ａ  b", false), "A b");
-  assertEquals(await huellaDe("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+  assertEquals(await fingerprintOf("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
 });
 
 Deno.test("vectores: la proyección es determinista, no depende del isolate y su valor queda congelado", () => {

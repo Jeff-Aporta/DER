@@ -20,7 +20,7 @@
  */
 import { z } from "zod";
 
-import type { FilaAutor, FilaCreada, FilaId, McpPluginDef, QuerySpecShape, SessionInfo, RenombreTabla, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FilaAutor, FilaCreada, FilaId, McpPluginDef, QuerySpecShape, SessionInfo, TableRename, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Destinatario comodín: la notificación es para todos los usuarios. */
 export const TODOS = "*";
@@ -107,7 +107,7 @@ export type VerboAviso = (typeof VERBOS_AVISO)[number];
 export type EstadoAviso = (typeof ESTADOS_AVISO)[number];
 
 /** La acción de estado que se pide sobre unos avisos. */
-export type AccionEstado = (typeof ACCIONES_ESTADO)[number];
+export type StateAction = (typeof ACCIONES_ESTADO)[number];
 
 /** El periodo del digest. */
 export type PeriodoDigest = (typeof PERIODOS_DIGEST)[number];
@@ -119,10 +119,10 @@ export type ActorAviso = { iusuario: string; nombre: string | null; avatar: stri
 export type ObjetoAviso = { tdespacio: string | null; iref: string | null };
 
 /** Fila de una notificación. */
-export type Notificacion = FilaId & FilaCreada & FilaAutor & { iactor: string | null; actor: string | null; actores: ActorAviso[] | null; resumen: string | null; titulo: string; texto: string | null; tipo: string; verbo: string | null; enlace: string | null; tdespacio: string | null; iref: string | null; leida: string | null; vista_en: string | null; archivada_en: string | null; expira_en: string | null };
+export type Notification = FilaId & FilaCreada & FilaAutor & { iactor: string | null; actor: string | null; actores: ActorAviso[] | null; resumen: string | null; titulo: string; texto: string | null; tipo: string; verbo: string | null; enlace: string | null; tdespacio: string | null; iref: string | null; leida: string | null; vista_en: string | null; archivada_en: string | null; expira_en: string | null };
 
 /** Fila de lectura de una notificación para todos (`*`): el estado del usuario ante ella. */
-export type LecturaNotificacion = FilaCreada & FilaAutor & { inotificacion: string; vista_en: string | null; leida_en: string | null; archivada_en: string | null };
+export type NotificationRead = FilaCreada & FilaAutor & { inotificacion: string; vista_en: string | null; leida_en: string | null; archivada_en: string | null };
 
 /** El estado del usuario ante una notificación (vista, leída o archivada, con su fecha). */
 export type EstadoUsuario = { vista_en: string | null; leida_en: string | null; archivada_en: string | null };
@@ -137,13 +137,13 @@ export type NotificarInput = { destinatarios: string[]; titulo: string; texto?: 
 export type LeerInput = { ids?: string[]; todas?: boolean };
 
 /** El estado que se pide sobre unos avisos (ver, leer o archivar). */
-export type EstadoAvisoInput = { ids: string[]; accion: AccionEstado };
+export type EstadoAvisoInput = { ids: string[]; accion: StateAction };
 
 /** Silenciar (o quitar el silencio de) un objeto. */
 export type SilencioInput = { tdespacio: string; iref: string };
 
 /** Bandeja de un usuario: las últimas notificaciones (con `leida` resuelta para él) y el contador. */
-export type Bandeja = { items: Notificacion[]; noLeidas: number };
+export type Bandeja = { items: Notification[]; noLeidas: number };
 
 /** Cuántas se marcaron (la respuesta de `leer`, `leerAvisos`, `leerTodasAvisos` y `marcarEstado`). */
 export type Marcadas = { marcadas: number };
@@ -158,13 +158,13 @@ export type Borradas = { borradas: number };
 export type NoLeidas = { noLeidas: number };
 
 /** Suscripción de push de un usuario (una por dispositivo/navegador). `claves` = p256dh/auth de Web Push. */
-export type SuscripcionPush = FilaId & FilaCreada & FilaAutor & { canal: (typeof CANALES_PUSH)[number]; endpoint: string; claves: Record<string, string> | null; agente: string | null; activa: boolean };
+export type PushSubscription = FilaId & FilaCreada & FilaAutor & { canal: (typeof CANALES_PUSH)[number]; endpoint: string; claves: Record<string, string> | null; agente: string | null; activa: boolean };
 
 /** Alta de una suscripción: `webpush` trae `endpoint` + `claves` (de `PushSubscription.toJSON()`); `fcm` trae el token en `endpoint`. */
 export type SuscribirInput = { canal: (typeof CANALES_PUSH)[number]; endpoint: string; claves?: Record<string, string> | null; agente?: string | null };
 
 /** Envío de push que implementa el consumidor (Web Push con VAPID, FCM…). DER no envía nada por su cuenta. */
-export type EnviarPush = (suscripcion: SuscripcionPush, notificacion: Notificacion) => Promise<"ok" | "caducada" | "error"> | "ok" | "caducada" | "error";
+export type EnviarPush = (suscripcion: PushSubscription, notificacion: Notification) => Promise<"ok" | "caducada" | "error"> | "ok" | "caducada" | "error";
 
 /** Un aviso: la notificación de UN usuario (la campana). `enlace` lo interpreta el front (puede llevar `?s=`). */
 export type Aviso = FilaId & FilaAutor & { iempresa: string | null; iapp: string | null; tipo: string; verbo: string | null; titulo: string; cuerpo: string | null; enlace: string | null; icono: string | null; actores: ActorAviso[] | null; resumen: string | null; tdespacio: string | null; iref: string | null; prioridad: PrioridadAviso; leida_en: string | null; vista_en: string | null; archivada_en: string | null; creada_en: string; origen: OrigenAviso; datos: Record<string, unknown> | null; silenciada: boolean; expira_en: string | null };
@@ -206,22 +206,22 @@ export type EventoAviso = { evento: "nueva"; aviso: Aviso };
 export type EventoResumen = { evento: "resumen"; noLeidas: number; perdidas: Aviso[] };
 
 /** Los servicios vivos que el consumidor puede dar al plugin (`services`): los usa la lógica de `fns/logic.ts`. */
-export type ServiciosNotificaciones = { alNotificar?: (filas: Notificacion[]) => unknown; enviarPush?: EnviarPush; alAviso?: (aviso: Aviso) => unknown; sala?: SalaAvisos; contexto?: (request: Request, sesion: SessionInfo | null) => Promise<{ iempresa?: string | null } | null> };
+export type NotificationServices = { alNotificar?: (filas: Notification[]) => unknown; enviarPush?: EnviarPush; alAviso?: (aviso: Aviso) => unknown; sala?: SalaAvisos; contexto?: (request: Request, sesion: SessionInfo | null) => Promise<{ iempresa?: string | null } | null> };
 
 /**
  * Lo que la lógica del plugin necesita de un controller (el server se lo pasa): consultar, escribir y borrar. Es un
  * contrato propio: así `fns/logic.ts` no depende del servidor y la misma lógica sirve para cualquier motor.
  */
-export type ControladorNotificaciones = { get(clave: Record<string, unknown>): Promise<Record<string, unknown> | null>; post(datos: Record<string, unknown>): Promise<Record<string, unknown>>; put(datos: Record<string, unknown>): Promise<Record<string, unknown> | null>; delete(clave: Record<string, unknown>): Promise<Record<string, unknown> | null>; query(consulta: QuerySpecShape): Promise<Record<string, unknown>[]> };
+export type NotificationsController = { get(clave: Record<string, unknown>): Promise<Record<string, unknown> | null>; post(datos: Record<string, unknown>): Promise<Record<string, unknown>>; put(datos: Record<string, unknown>): Promise<Record<string, unknown> | null>; delete(clave: Record<string, unknown>): Promise<Record<string, unknown> | null>; query(consulta: QuerySpecShape): Promise<Record<string, unknown>[]> };
 
 /** Los controllers de las tablas del plugin (los que el server cablea y le pasa a la lógica). */
-export type ControllersNotificaciones = { notificaciones: ControladorNotificaciones; lecturas: ControladorNotificaciones; suscripciones: ControladorNotificaciones; avisos: ControladorNotificaciones; preferencias: ControladorNotificaciones; silencios: ControladorNotificaciones };
+export type NotificationsControllers = { notificaciones: NotificationsController; lecturas: NotificationsController; suscripciones: NotificationsController; avisos: NotificationsController; preferencias: NotificationsController; silencios: NotificationsController };
 
 /** El contexto de la lógica: los controllers del plugin, su configuración y sus servicios. */
-export type ContextoNotificaciones = { controllers: ControllersNotificaciones; cfg: CfgNotificaciones; servicios: ServiciosNotificaciones };
+export type NotificationsContext = { controllers: NotificationsControllers; cfg: NotificationsConfig; servicios: NotificationServices };
 
 /** Verbos de servidor de las notificaciones (sin HTTP): el aviso para todos y el push. */
-export type VerbosNotificaciones = { notificar(input: NotificarInput): Promise<Notificacion[]>; bandeja(usuario: string, limite?: number): Promise<Bandeja>; leer(usuario: string, input: LeerInput): Promise<Marcadas>; noLeidas(usuario: string): Promise<number>; suscribir(usuario: string, input: SuscribirInput): Promise<SuscripcionPush>; desuscribir(usuario: string, endpoint: string): Promise<Bajas>; suscripciones(usuario: string): Promise<SuscripcionPush[]> };
+export type NotificationsVerbs = { notificar(input: NotificarInput): Promise<Notification[]>; bandeja(usuario: string, limite?: number): Promise<Bandeja>; leer(usuario: string, input: LeerInput): Promise<Marcadas>; noLeidas(usuario: string): Promise<number>; suscribir(usuario: string, input: SuscribirInput): Promise<PushSubscription>; desuscribir(usuario: string, endpoint: string): Promise<Bajas>; suscripciones(usuario: string): Promise<PushSubscription[]> };
 
 /** Verbos de servidor de los avisos (sin HTTP): la campana por usuario. */
 export type VerbosAvisos = { crearAviso(input: CrearAvisoInput): Promise<Aviso>; avisos(usuario: string, filtro?: FiltroAvisos): Promise<PaginaAvisos>; contadorAvisos(usuario: string, filtro?: FiltroAvisos): Promise<number>; leerAvisos(usuario: string, ids: string[]): Promise<Marcadas>; leerTodasAvisos(usuario: string): Promise<Marcadas>; marcarEstado(usuario: string, input: EstadoAvisoInput): Promise<Marcadas>; resumenAvisos(usuario: string, limite?: number): Promise<ResumenAvisos>; digestAvisos(usuario: string, periodo?: PeriodoDigest): Promise<DigestAvisos>; preferencias(usuario: string, iempresa?: string | null): Promise<PreferenciasAviso>; guardarPreferencia(usuario: string, canal: string, input: PreferenciaInput, iempresa?: string | null): Promise<PreferenciaAviso>; borrarPreferencia(usuario: string, canal: string): Promise<Borradas>; silenciar(usuario: string, input: SilencioInput): Promise<SilencioAviso>; quitarSilencio(usuario: string, input: SilencioInput): Promise<Borradas>; silencios(usuario: string): Promise<SilencioAviso[]>; purgarExpirados(): Promise<{ notificaciones: number; avisos: number }> };
@@ -298,7 +298,7 @@ export const ZLeerAvisos: z.ZodType<{ ids: string[] }> = z.strictObject({
 });
 
 /** Zod de la configuración del plugin (los canales y sus preferencias por defecto). */
-export const ZCfgNotificaciones = z.strictObject({
+export const ZNotificationsConfig = z.strictObject({
   canales: z.array(z.string().min(1).max(40)).max(20).default([...CANALES_AVISO]),
   preferencias: z.record(z.string().min(1).max(40), ZPreferenciaAviso).default({}),
   limite: z.number().int().min(1).max(LIMITE_LISTAS_MAXIMO).default(LIMITE_BANDEJA_POR_DEFECTO),
@@ -308,7 +308,7 @@ export const ZCfgNotificaciones = z.strictObject({
 });
 
 /** Configuración del plugin: los canales de la app y sus preferencias por defecto (la configuración actual). */
-export type CfgNotificaciones = z.infer<typeof ZCfgNotificaciones>;
+export type NotificationsConfig = z.infer<typeof ZNotificationsConfig>;
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_NOTIFICACIONES: McpPluginDef = {
@@ -340,10 +340,35 @@ export const MCP_NOTIFICACIONES: McpPluginDef = {
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
-export const RENOMBRES_NOTIFICACIONES: readonly RenombreTabla[] = [
+export const RENOMBRES_NOTIFICACIONES: readonly TableRename[] = [
   { de: "notificaciones_notificaciones", a: "com_notificaciones" },
   { de: "notificaciones_lecturas", a: "com_lecturas" },
   { de: "notificaciones_suscripciones", a: "com_suscripciones" },
   { de: "notificaciones_avisos", a: "com_avisos" },
   { de: "notificaciones_preferencias", a: "com_preferencias" },
 ];
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `StateAction` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type AccionEstado = StateAction;
+/** @deprecated Renombrado a `Notification` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type Notificacion = Notification;
+/** @deprecated Renombrado a `NotificationRead` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type LecturaNotificacion = NotificationRead;
+/** @deprecated Renombrado a `PushSubscription` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type SuscripcionPush = PushSubscription;
+/** @deprecated Renombrado a `NotificationServices` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ServiciosNotificaciones = NotificationServices;
+/** @deprecated Renombrado a `NotificationsController` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ControladorNotificaciones = NotificationsController;
+/** @deprecated Renombrado a `NotificationsControllers` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ControllersNotificaciones = NotificationsControllers;
+/** @deprecated Renombrado a `NotificationsContext` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ContextoNotificaciones = NotificationsContext;
+/** @deprecated Renombrado a `NotificationsVerbs` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type VerbosNotificaciones = NotificationsVerbs;
+/** @deprecated Renombrado a `ZNotificationsConfig` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZCfgNotificaciones = ZNotificationsConfig;
+/** @deprecated Renombrado a `NotificationsConfig` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type CfgNotificaciones = NotificationsConfig;

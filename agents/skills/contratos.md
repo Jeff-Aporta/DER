@@ -20,7 +20,7 @@ const contratos = createServer(contratosServer, { db });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [catalogo, pagos, contratos] });
 
 // cliente: descarga el contrato y habla con cualquier entidad
-const api = clienteContratos({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24" });
+const api = contractsClient({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24" });
 const items = await api.listar("catalogo.item", { q: "limonada", pagina: 1, tamano: 20 });
 const uno = await api.ver("catalogo.item", ["riogo24", "lim-001"]);
 ```
@@ -64,7 +64,7 @@ Las rutas las genera el controller de la entidad (su `singular` y su `plural`): 
 
 ```ts
 // cliente (el `servidor` incluye el basePath del API)
-const api = clienteContratos({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24", fetch });
+const api = contractsClient({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24", fetch });
 
 // las rutas del contrato, tal cual
 api.listar("catalogo.item", { q: "limonada", pagina: 1, tamano: 20, orden: "-precio", filtros: { bactivo: true } });

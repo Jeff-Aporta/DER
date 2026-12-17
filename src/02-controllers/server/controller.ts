@@ -33,7 +33,7 @@ import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/databa
 import { registeredControllers } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import { composeFromSources, entityContractMd, entitySheetPath, vaultHtml } from "@Jeff-Aporta/DER/src/02-controllers/server/doc.ts";
 import { applyCase } from "@Jeff-Aporta/DER/src/02-controllers/server/engines.ts";
-import { avanzarSecuencias, migrarPkAB36, migrarDatos, tablasViejasDe } from "@Jeff-Aporta/DER/src/02-controllers/server/migrations.ts";
+import { avanzarSecuencias, migrarPkAB36, migrarDatos, oldTablesOf } from "@Jeff-Aporta/DER/src/02-controllers/server/migrations.ts";
 import type { z } from "zod";
 import type { BuiltSelect, CfgTableDef, ComputedSql, DeferredInclude, DocSheet, DocViewOptions, Engine, IdentifierCase, OutField, Raw, ResolvedIndex, SelectOptions, ServerControllerConfig, ServerCtx, SyncSchemaOptions, SyncSchemaResult, WritePropagation } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
@@ -894,7 +894,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     // La pk en base 36: si la tabla ya existia con la pk numerica, se migra (sin perdida: `n` -> `n.toString(36)`,
     // con sus FKs y la secuencia desde el maximo). Es idempotente: si ya esta migrada, no hace nada.
     if (this.b36Field()) await migrarPkAB36(this, exec);
-    const viejas = await tablasViejasDe(this, exec);
+    const viejas = await oldTablesOf(this, exec);
     if (viejas.length) {
       await this.seedTable(exec);
       for (const vieja of viejas) await migrarDatos(this, vieja, exec);

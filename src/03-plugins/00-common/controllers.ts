@@ -14,7 +14,7 @@
 import type { ControladorServidor, ControladorTabla } from "./schemas.ts";
 
 /** El controller de una tabla a partir del del servidor: filas planas (la lógica no ve POJOs). */
-export function controladorDe(c: ControladorServidor): ControladorTabla {
+export function controllerOf(c: ControladorServidor): ControladorTabla {
   return {
     get: async (pk, ctx) => {
       const f = await c.get(c.pojo(pk), ctx);
@@ -30,3 +30,8 @@ export function controladorDe(c: ControladorServidor): ControladorTabla {
     query: async (consulta, ctx) => (await c.query(consulta, ctx)).map((f) => f.toJSON()),
   };
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `controllerOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const controladorDe = controllerOf;

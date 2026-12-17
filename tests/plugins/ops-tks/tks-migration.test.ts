@@ -12,7 +12,7 @@ import type { Tk } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payme
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Sesión sin JWT: la cabecera `x-usuario` dice quién es. */
-function sesionDe(req: Request): { id: string; claims: Record<string, unknown> } | null {
+function sessionOf(req: Request): { id: string; claims: Record<string, unknown> } | null {
   const usuario = req.headers.get("x-usuario");
   if (!usuario) return null;
   return { id: usuario, claims: { roles: [], grupos: [] } };
@@ -32,7 +32,7 @@ Deno.test("tks-migracion: los reportes viejos se copian a tiquetes y su tabla se
     await tablaVieja(db);
     const tks = createServer(tksServer, { db, cfg: {} });
     const router = createRouter([], { basePath: "/api", plugins: [tks] });
-    registry.secure({ extract: sesionDe });
+    registry.secure({ extract: sessionOf });
     await router.seed();
 
     const lista = await call(router, "GET", "tks/s", { headers: { "x-usuario": "ana" } });

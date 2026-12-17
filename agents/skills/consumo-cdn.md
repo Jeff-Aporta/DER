@@ -45,13 +45,13 @@ aliases: [consumo-cdn]
 import { defineEntity, defineSchema } from "@Jeff-Aporta/DER/index.ts";
 import { autoincrement, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { createRouter, createServer, ServerController, sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { identityServer, permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
+import { identityServer, permissionsServer } from "@Jeff-Aporta/DER/src/03-plugins/index.ts";
 
 const Producto = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk, autoincrement }, nombre: { type: "string", nonNullable: true } } }), singular: "producto", plural: "productos", security: { public: ["list", "get"] } });
 const db = sqliteDatabase("app.db");
 const productos = new ServerController(Producto, { db });
 const auth = createServer(identityServer, { db, cfg: { secret: "env:JWT_SECRET", admin: { usuario: "admin", password: "env:ADMIN_PASSWORD" } } });
-const permisos = createServer(permisosServer, { db, cfg: { admins: ["admin"] } });
+const permisos = createServer(permissionsServer, { db, cfg: { admins: ["admin"] } });
 const router = createRouter([productos], { basePath: "/api", cors: true, plugins: [auth, permisos] });
 await router.seed();
 Deno.serve(router.fetch);

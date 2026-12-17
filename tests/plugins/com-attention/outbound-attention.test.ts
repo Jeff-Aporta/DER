@@ -4,11 +4,11 @@
 import { assertEquals } from "@std/assert";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
-import { atencionServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-attention/index.ts";
+import { attentionServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-attention/index.ts";
 
 Deno.test("atencion: el saliente que ya envio el canal queda en la conversacion con su id externo", async () => {
   const db = sqliteDatabase(":memory:");
-  const p = createServer(atencionServer, { db, cfg: { canales: [{ iempresa: "acme", canal: "whatsapp", icuenta: "123", nombre: "Soporte" }] } } as never);
+  const p = createServer(attentionServer, { db, cfg: { canales: [{ iempresa: "acme", canal: "whatsapp", icuenta: "123", nombre: "Soporte" }] } } as never);
   await p.seed();
   const at = p as unknown as { registrarEntrante(i: unknown): Promise<{ nuevo: boolean; chat: { id: string } | null }>; registrarSaliente(i: unknown): Promise<{ nuevo: boolean; mensaje: { iexterno: string | null; direccion: string; estado: string } | null }>; mensajes(iempresa: string, ichat: string): Promise<{ direccion: string; texto: string | null; iexterno: string | null; estado: string }[]> };
 

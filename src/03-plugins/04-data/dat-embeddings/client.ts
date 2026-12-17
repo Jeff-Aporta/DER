@@ -28,7 +28,7 @@
  */
 import { autoincrement, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { ActualizarPerfilInput, AlimentarInput, AlimentarResultado, BuscarInput, BusquedaResultado, EmbeberInput, EmbeberResultado, Estadisticas, ExplicacionReglas, InformePurga, PerfilResultado, PurgarInput, SimilaresResultado, SimilaresUsuariosInput } from "./schemas.ts";
+import type { ActualizarPerfilInput, AlimentarInput, AlimentarResultado, BuscarInput, BusquedaResultado, EmbeberInput, EmbeberResultado, Estadisticas, RulesExplanation, InformePurga, PerfilResultado, PurgarInput, SimilaresResultado, SimilaresUsuariosInput } from "./schemas.ts";
 import { ZActualizarPerfilInput, ZAlimentarInput, ZBuscarInput, ZEmbeberInput, ZPurgarInput, ZSimilaresUsuariosInput, BASE_SOLO_LECTURA } from "./schemas.ts";
 
 export * from "./schemas.ts";
@@ -221,8 +221,8 @@ export const embeddings: PluginDef = {
       security,
       action: {
         /** `GET embeddings/s/reglas`: orden efectivo, errores y proyecciones vigentes. */
-        fn: function reglas(this: ClientPlugin): Promise<ExplicacionReglas> {
-          return this.call<ExplicacionReglas>("reglas");
+        fn: function reglas(this: ClientPlugin): Promise<RulesExplanation> {
+          return this.call<RulesExplanation>("reglas");
         },
       },
     },

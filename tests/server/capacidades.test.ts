@@ -3,13 +3,13 @@
  * desde la petición (capacidad contexto), fakes estándar, orden topológico del seed y acciones declaradas.
  *
  * Caso real (admin-agentes): la ruta exige «rol global root O admn_main en la app que llega por ?app=». Se declara
- * `security: { action: "agentes.admin" }`; id-roles ofrece `permisos` con `politicas` y `contextoDesdePeticion` saca
+ * `security: { action: "agentes.admin" }`; id-roles ofrece `permisos` con `politicas` y `contextFromRequest` saca
  * la app de la query. Sin código de seguridad en el handler.
  */
 import { assert, assertEquals, assertThrows } from "@std/assert";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { contextoDesdePeticion, createRouter, createServer, denegarTodo, permitirTodo } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { contextFromRequest, createRouter, createServer, denegarTodo, permitirTodo } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import type { ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { rolesServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-roles/index.ts";
@@ -44,7 +44,7 @@ Deno.test("capacidades: admin-agentes = rol global root O admn_main en la app de
   const router = createRouter([], {
     basePath: "/api",
     plugins: [agentes, roles],
-    capacidades: { sesion: sesionPorCabecera, contexto: contextoDesdePeticion({ app: { query: "app" } }) },
+    capacidades: { sesion: sesionPorCabecera, contexto: contextFromRequest({ app: { query: "app" } }) },
   });
   try {
     await router.seed();
@@ -74,7 +74,7 @@ Deno.test("capacidades: requisito sin proveedor = error al arrancar; las puertas
   const agentes = createServer(agentesDef, { db });
   assertThrows(() => createRouter([], { plugins: [agentes] }), Error, "requiere «sesion»");
   assertThrows(() => createRouter([], { plugins: [agentes], capacidades: { sesion: sesionPorCabecera, permisos: permitirTodo() } }), Error, "requiere «contexto»");
-  const ok = createRouter([], { plugins: [agentes], capacidades: { sesion: sesionPorCabecera, permisos: permitirTodo(), contexto: contextoDesdePeticion({}) } });
+  const ok = createRouter([], { plugins: [agentes], capacidades: { sesion: sesionPorCabecera, permisos: permitirTodo(), contexto: contextFromRequest({}) } });
   assert(ok.capacidad("contexto"));
   registry.secure({ extract: () => null, permissions: () => ({ allowed: true }) });
   const legado = createServer({ name: "legado", requiere: ["sesion", "permisos"] }, { db });
@@ -100,7 +100,7 @@ Deno.test("capacidades: fakes permitirTodo / denegarTodo y ámbito desde el path
     createRouter([], {
       basePath: "/api",
       plugins: [createServer(def, { db })],
-      capacidades: { sesion: sesionPorCabecera, permisos, contexto: contextoDesdePeticion({ app: { param: "iapp" }, empresa: { cabecera: "x-empresa" } }) },
+      capacidades: { sesion: sesionPorCabecera, permisos, contexto: contextFromRequest({ app: { param: "iapp" }, empresa: { cabecera: "x-empresa" } }) },
     });
   const req = new Request("http://t/api/fk/apps/42/ver", { headers: { "x-usuario": "u", "x-empresa": "acme" } });
   const si = await montar(permitirTodo()).fetch(req.clone());

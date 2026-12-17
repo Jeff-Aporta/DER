@@ -8,17 +8,17 @@ import { assert, assertEquals } from "@std/assert";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { calificacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
-import { mensajesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
-import { reaccionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-reactions/index.ts";
+import { ratingsServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
+import { messagesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
+import { reactionsServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-reactions/index.ts";
 import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
-import type { Calificacion } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
+import type { Rating } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
 import type { Mensaje, MensajeNodo } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
 import type { Tk } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Sesión sin JWT: la cabecera `x-usuario` dice quién es y `x-roles`/`x-grupos` qué roles y grupos tiene. */
-function sesionDe(req: Request): { id: string; claims: Record<string, unknown> } | null {
+function sessionOf(req: Request): { id: string; claims: Record<string, unknown> } | null {
   const usuario = req.headers.get("x-usuario");
   if (!usuario) return null;
   const roles = (req.headers.get("x-roles") ?? "").split(",").filter(Boolean);
@@ -31,11 +31,11 @@ async function montar() {
   registry.secure(null);
   const db = sqliteDatabase();
   const tks = createServer(tksServer, { db, cfg: { estadosCierran: ["FINALIZADO"] } });
-  const mensajes = createServer(mensajesServer, { db, cfg: {} });
-  const calificaciones = createServer(calificacionesServer, { db, cfg: {} });
-  const reacciones = createServer(reaccionesServer, { db, cfg: {} });
+  const mensajes = createServer(messagesServer, { db, cfg: {} });
+  const calificaciones = createServer(ratingsServer, { db, cfg: {} });
+  const reacciones = createServer(reactionsServer, { db, cfg: {} });
   const router = createRouter([], { basePath: "/api", plugins: [tks, mensajes, calificaciones, reacciones] });
-  registry.secure({ extract: sesionDe });
+  registry.secure({ extract: sessionOf });
   await router.seed();
   const cerrar = async () => {
     registry.secure(null);
@@ -205,12 +205,12 @@ Deno.test("calificaciones: una por usuario, se recalifica y no se borra", async 
   const { router, cerrar } = await montar();
   const uno = await call(router, "POST", "calificaciones/calificar", { body: { tdespacio: "tks", iref: "42", valor: 8 }, headers: como("ana") });
   assertEquals(uno.status, 200, JSON.stringify(uno.data));
-  assertEquals((uno.data as Calificacion).valor, 8);
-  assertEquals((uno.data as Calificacion).iusuario, "ana");
+  assertEquals((uno.data as Rating).valor, 8);
+  assertEquals((uno.data as Rating).iusuario, "ana");
   const dos = await call(router, "POST", "calificaciones/calificar", { body: { tdespacio: "tks", iref: "42", valor: -3 }, headers: como("ana") });
-  assertEquals((dos.data as Calificacion).valor, -3);
+  assertEquals((dos.data as Rating).valor, -3);
   const lista = await call(router, "GET", "calificaciones", { headers: como("ana") });
-  assertEquals((lista.data as Calificacion[]).length, 1, "recalificar no crea otra fila");
+  assertEquals((lista.data as Rating[]).length, 1, "recalificar no crea otra fila");
   const del = await call(router, "DELETE", "calificacion/tks/42/ana", { headers: como("ana") });
   assertEquals(del.status, 400);
   const fuera = await call(router, "POST", "calificaciones/calificar", { body: { tdespacio: "tks", iref: "42", valor: 11 }, headers: como("ana") });

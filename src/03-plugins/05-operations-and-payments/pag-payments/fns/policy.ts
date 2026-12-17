@@ -16,12 +16,12 @@ import type { ComprobantePago, ConceptoPago, CuentaPago, EstadoPago, EventoPago,
 import { CANAL_EFECTIVO_DEFECTO, ESTADO_PASADELA, MAPA_ESTADO_PAGO, PROVEEDOR_MANUAL, PROVEEDOR_TARJETA_DEFECTO, TRANSICIONES_PAGO } from "../schemas.ts";
 
 /** El estado interno de un pago segun la palabra del proveedor (null si no se conoce). */
-export function estadoDe(texto: string): EstadoPago | null {
+export function stateOf(texto: string): EstadoPago | null {
   return MAPA_ESTADO_PAGO[texto.trim().toLowerCase()] ?? null;
 }
 
 /** Un objeto JSON de un valor cualquiera (vacio si no es un objeto). */
-export function objetoDe(v: unknown): Record<string, unknown> {
+export function objectOf(v: unknown): Record<string, unknown> {
   return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 }
 
@@ -59,7 +59,7 @@ export function cuentaDe(cfg: PagosConfig, iapp: string): CuentaPago | null {
 }
 
 /** Las instrucciones de una transferencia: los datos de la cuenta configurada. */
-export function instruccionesDe(cuenta: CuentaPago): string {
+export function instructionsOf(cuenta: CuentaPago): string {
   if (cuenta.instrucciones) return cuenta.instrucciones;
   const datos = [cuenta.banco ? `banco ${cuenta.banco}` : "", cuenta.tipo ?? "", cuenta.numero ?? "", cuenta.titular ? `a nombre de ${cuenta.titular}` : ""].filter((x) => x !== "");
   if (!datos.length) return "Pide al comercio los datos de la cuenta para transferir";
@@ -67,7 +67,7 @@ export function instruccionesDe(cuenta: CuentaPago): string {
 }
 
 /** El canal de un pago en efectivo, como se le dice al cliente. */
-export function canalDePago(canal: string): string {
+export function paymentChannel(canal: string): string {
   const c = canal.trim().toLowerCase();
   if (c === "whatsapp") return "WhatsApp";
   if (c === "telegram") return "Telegram";
@@ -83,17 +83,15 @@ export function proveedorDe(metodo: MetodoPago, pedido: NombreProveedor | undefi
 }
 
 /** Los estados a los que se puede pasar desde un estado. */
-export function estadosSiguientes(estado: EstadoPago): readonly string[] {
-  return TRANSICIONES_PAGO[estado] ?? [];
-}
+export function nextStates(estado: EstadoPago): readonly string[] { return TRANSICIONES_PAGO[estado] ?? []; }
 
 /** ¿Se puede pasar de un estado a otro? */
-export function transicionValida(estado: EstadoPago, nuevo: EstadoPago): boolean {
-  return estadosSiguientes(estado).includes(nuevo);
+export function validTransition(estado: EstadoPago, nuevo: EstadoPago): boolean {
+  return nextStates(estado).includes(nuevo);
 }
 
 /** El evento de un cambio de estado (lo que recibe el consumidor con el aviso). */
-export function eventoDe(clase: string, anterior: EstadoPago | null, estado: EstadoPago, datos?: unknown): EventoPagoCambio {
+export function eventOf(clase: string, anterior: EstadoPago | null, estado: EstadoPago, datos?: unknown): EventoPagoCambio {
   return { clase, estadoAnterior: anterior, estado, datos: datos ?? null };
 }
 
@@ -124,7 +122,7 @@ export function intentoDe(fila: Record<string, unknown>): IntentoPago {
 }
 
 /** Un evento del historial a partir de su fila plana (la tabla `pag_eventos` como la ve la logica). */
-export function eventoPagoDe(fila: Record<string, unknown>): EventoPago {
+export function paymentEventOf(fila: Record<string, unknown>): EventoPago {
   return {
     id: textoDe(fila["id"]),
     iapp: textoDe(fila["iapp"]),
@@ -138,8 +136,8 @@ export function eventoPagoDe(fila: Record<string, unknown>): EventoPago {
 }
 
 /** El intento como lo ve el cliente (sin los datos internos) con las instrucciones del metodo. */
-export function vistaDe(intento: IntentoPago): VistaIntento {
-  const instrucciones = textoDe(objetoDe(intento.jdatos)["instrucciones"]);
+export function viewOf(intento: IntentoPago): VistaIntento {
+  const instrucciones = textoDe(objectOf(intento.jdatos)["instrucciones"]);
   return { ipago: intento.ipago, iapp: intento.iapp, itiquete: intento.itiquete, monto: intento.monto, moneda: intento.moneda, metodo: intento.metodo, banco: intento.banco, proveedor: intento.proveedor, estado: intento.estado, referencia: intento.referencia, url_pago: intento.url_pago, comprobante: intento.comprobante, instrucciones: instrucciones || null, medio_pago: intento.medio_pago, fh_pago: intento.fh_pago, motivo: intento.motivo, fhcre: intento.fhcre, fhact: intento.fhact };
 }
 
@@ -148,7 +146,7 @@ export function diaDe(fecha: string): string { return fecha.slice(0, 10).replace
 
 /** Los conceptos del comprobante: los que dio el consumidor o, si no hay, uno con la descripcion y el monto. */
 export function conceptosDe(intento: IntentoPago): ConceptoPago[] {
-  const datos = objetoDe(intento.jdatos);
+  const datos = objectOf(intento.jdatos);
   const items = datos["items"];
   if (Array.isArray(items) && items.length) return items as ConceptoPago[];
   const descripcion = textoDe(datos["descripcion"]) || `Pago ${intento.referencia}`;
@@ -161,16 +159,16 @@ export function conceptosDe(intento: IntentoPago): ConceptoPago[] {
  * y su texto esta listo para WhatsApp.
  */
 export function comprobanteDe(intento: IntentoPago): ComprobantePago {
-  const datos = objetoDe(intento.jdatos);
+  const datos = objectOf(intento.jdatos);
   const conceptos = conceptosDe(intento);
-  const dinero = objetoDe(datos["dinero"]);
+  const dinero = objectOf(datos["dinero"]);
   const bruto = numeroDe(dinero["bruto"]) ?? intento.monto;
   const comision = numeroDe(dinero["comision"]) ?? 0;
   const neto = numeroDe(dinero["neto"]) ?? bruto - comision;
   const asume = textoDe(dinero["asume_comision"]);
   const asumeComision = asume === "empresa" ? "empresa" : asume === "cliente" ? "cliente" : null;
-  const empresa = { iapp: intento.iapp, nombre: textoDe(objetoDe(datos["empresa"])["nombre"]) || null };
-  const clienteDatos = objetoDe(datos["cliente"]);
+  const empresa = { iapp: intento.iapp, nombre: textoDe(objectOf(datos["empresa"])["nombre"]) || null };
+  const clienteDatos = objectOf(datos["cliente"]);
   const telefono = textoDe(clienteDatos["telefono"]) || null;
   const nombreCliente = textoDe(clienteDatos["nombre"]) || null;
   const cliente = telefono || nombreCliente ? { telefono, nombre: nombreCliente } : null;
@@ -212,8 +210,8 @@ export function comprobanteDe(intento: IntentoPago): ComprobantePago {
 }
 
 /** La descripcion del intento (lo que el consumidor puso al crearlo). */
-export function descripcionDe(intento: IntentoPago): string {
-  const datos = objetoDe(intento.jdatos);
+export function descriptionOf(intento: IntentoPago): string {
+  const datos = objectOf(intento.jdatos);
   return textoDe(datos["descripcion"]) || `Pago ${intento.referencia}`;
 }
 
@@ -221,18 +219,18 @@ export function descripcionDe(intento: IntentoPago): string {
  * Los datos del intento nuevo (lo que va en `jdatos`): las instrucciones, la cuenta o el canal y los datos de la factura
  * (conceptos, empresa, cliente y desglose del dinero). Sin cuenta de transferencia, la app no puede cobrar por transferencia.
  */
-export function datosDeIntento(d: IntentoInput, iapp: string, cfg: PagosConfig): Record<string, unknown> {
+export function intentData(d: IntentoInput, iapp: string, cfg: PagosConfig): Record<string, unknown> {
   const datos: Record<string, unknown> = { descripcion: d.descripcion ?? null };
   if (d.metodo === "transferencia") {
     const cuenta = cuentaDe(cfg, iapp);
     if (!cuenta) throw new ValidationError(`La app «${iapp}» no tiene cuenta de transferencia configurada`);
     datos["cuenta"] = cuenta;
-    datos["instrucciones"] = instruccionesDe(cuenta);
+    datos["instrucciones"] = instructionsOf(cuenta);
   }
   if (d.metodo === "efectivo") {
     const canal = cfg.canalEfectivo ?? CANAL_EFECTIVO_DEFECTO;
     datos["canal"] = canal;
-    datos["instrucciones"] = `se acuerda por ${canalDePago(canal)}`;
+    datos["instrucciones"] = `se acuerda por ${paymentChannel(canal)}`;
   }
   if (d.items?.length) datos["items"] = d.items;
   if (d.empresa) datos["empresa"] = d.empresa;
@@ -284,8 +282,35 @@ export function whereDePagos(filtros: FiltrosPagos, iapp: string): Record<string
 }
 
 /** Quita las claves vacias (una query `?x=undefined` romperia el filtro) y vuelve texto el resto. */
-export function consultaLimpia(q: Record<string, string | number | undefined> | undefined): Record<string, string> | undefined {
+export function cleanQuery(q: Record<string, string | number | undefined> | undefined): Record<string, string> | undefined {
   if (!q) return undefined;
   const e = Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== "");
   return e.length ? Object.fromEntries(e.map(([k, v]) => [k, String(v)])) : undefined;
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `stateOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const estadoDe = stateOf;
+/** @deprecated Renombrado a `objectOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const objetoDe = objectOf;
+/** @deprecated Renombrado a `instructionsOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const instruccionesDe = instructionsOf;
+/** @deprecated Renombrado a `paymentChannel` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const canalDePago = paymentChannel;
+/** @deprecated Renombrado a `nextStates` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const estadosSiguientes = nextStates;
+/** @deprecated Renombrado a `validTransition` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const transicionValida = validTransition;
+/** @deprecated Renombrado a `eventOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const eventoDe = eventOf;
+/** @deprecated Renombrado a `paymentEventOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const eventoPagoDe = paymentEventOf;
+/** @deprecated Renombrado a `viewOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const vistaDe = viewOf;
+/** @deprecated Renombrado a `descriptionOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const descripcionDe = descriptionOf;
+/** @deprecated Renombrado a `intentData` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const datosDeIntento = intentData;
+/** @deprecated Renombrado a `cleanQuery` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const consultaLimpia = cleanQuery;

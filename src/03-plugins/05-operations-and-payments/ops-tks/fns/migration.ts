@@ -14,7 +14,7 @@
 import { sql } from "kysely";
 import { existeTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/migrations.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { MigracionDatos } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { DataMigration } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import type { Tk } from "../schemas.ts";
 import { ESTADO_REPORTE_VIEJO, ESTADOS_TK_VIEJOS, TABLAS_REPORTES_VIEJAS } from "../schemas.ts";
@@ -27,7 +27,7 @@ function estadoNuevo(v: unknown): string {
 }
 
 /** Las migraciones de datos de la entidad `tks` (las de sus tablas viejas). */
-export const MIGRACION_TKS: readonly MigracionDatos[] = [
+export const MIGRACION_TKS: readonly DataMigration[] = [
   {
     de: "tiquetes_tiquetes",
     a: "ops_tks",
@@ -83,7 +83,7 @@ export const MIGRACION_TKS: readonly MigracionDatos[] = [
 ];
 
 /** Las migraciones de datos de la entidad `tipos` (los tipos de tiquete de antes). */
-export const MIGRACION_TIPOS: readonly MigracionDatos[] = [
+export const MIGRACION_TIPOS: readonly DataMigration[] = [
   {
     de: "tiquetes_tipos",
     a: "ops_tks_tipos",
@@ -103,7 +103,7 @@ export const MIGRACION_TIPOS: readonly MigracionDatos[] = [
 ];
 
 /** Las migraciones de datos de la entidad `eventos` (el historial de los tiquetes de antes). */
-export const MIGRACION_EVENTOS: readonly MigracionDatos[] = [
+export const MIGRACION_EVENTOS: readonly DataMigration[] = [
   {
     de: "tiquetes_eventos",
     a: "ops_tks_eventos",

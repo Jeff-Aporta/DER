@@ -21,7 +21,7 @@
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { AdaptadoresPagos, ConfigProveedor, EstadoPago, IntentoPago, PagosConfig, ProveedorPago, ResultadoCrearIntento, ResultadoVerificar, ResultadoWebhook } from "../schemas.ts";
 import { HOSTS_WOMPI, SECRETO_SIMULADO, URL_MERCADOPAGO, URL_STRIPE, VENTANA_FIRMA_SEGUNDOS } from "../schemas.ts";
-import { descripcionDe, estadoDe, objetoDe, textoDe } from "./policy.ts";
+import { descriptionOf, stateOf, objectOf, textoDe } from "./policy.ts";
 
 const enc = new TextEncoder();
 
@@ -52,7 +52,7 @@ function mismaFirma(a: string, b: string): boolean {
 /** Parsea un cuerpo JSON (vacio si no es JSON). */
 function parsea(cuerpo: string): Record<string, unknown> {
   try {
-    return objetoDe(JSON.parse(cuerpo));
+    return objectOf(JSON.parse(cuerpo));
   } catch {
     return {};
   }
@@ -76,7 +76,7 @@ function valorEnRuta(raiz: unknown, ruta: string): string {
   let actual: unknown = raiz;
   for (const parte of ruta.split(".")) {
     if (actual == null) return "";
-    actual = objetoDe(actual)[parte];
+    actual = objectOf(actual)[parte];
   }
   return actual == null ? "" : textoDe(actual);
 }
@@ -92,13 +92,13 @@ function primeroDe(...candidatos: unknown[]): string {
 
 /** La transaccion de un evento o de una respuesta de Wompi (la forma real y las anidas). */
 function transaccionDe(datos: Record<string, unknown>): Record<string, unknown> {
-  const data = objetoDe(datos["data"]);
-  const directa = objetoDe(data["transaction"]);
+  const data = objectOf(datos["data"]);
+  const directa = objectOf(data["transaction"]);
   if (Object.keys(directa).length) return directa;
-  const anidada = objetoDe(objetoDe(data["data"])["transaction"]);
+  const anidada = objectOf(objectOf(data["data"])["transaction"]);
   if (Object.keys(anidada).length) return anidada;
   const lista = Array.isArray(data["data"]) ? data["data"] : Array.isArray(datos["data"]) ? datos["data"] : null;
-  if (lista && lista.length) return objetoDe(lista[0]);
+  if (lista && lista.length) return objectOf(lista[0]);
   return data;
 }
 
@@ -111,7 +111,7 @@ export function adaptadorSimulado(cfg: ConfigProveedor): ProveedorPago {
   return {
     nombre: "simulado",
     habilitado: true,
-    crearIntento(intento: IntentoPago): Promise<ResultadoCrearIntento> {
+    createIntent(intento: IntentoPago): Promise<ResultadoCrearIntento> {
       memoria.set(intento.referencia, { monto: intento.monto, estado: "pendiente" });
       return Promise.resolve({ referencia: intento.referencia, url_pago: `https://simulado.local/pago/${intento.referencia}`, instrucciones: `Paga ${intento.monto} ${intento.moneda} en el enlace de prueba` });
     },
@@ -129,7 +129,7 @@ export function adaptadorSimulado(cfg: ConfigProveedor): ProveedorPago {
       if (!mismaFirma(await hmacHex(secreto, cuerpo), firma)) return null;
       const datos = parsea(cuerpo);
       const referencia = textoDe(datos["referencia"]);
-      const estado = estadoDe(textoDe(datos["estado"]));
+      const estado = stateOf(textoDe(datos["estado"]));
       if (!referencia || !estado) return null;
       const previo = memoria.get(referencia);
       memoria.set(referencia, { monto: previo?.monto ?? 0, estado });
@@ -167,18 +167,18 @@ export function adaptadorWompi(cfg: ConfigProveedor): ProveedorPago {
     const url = txn_id ? `${base}/transactions/${encodeURIComponent(txn_id)}` : `${base}/transactions?reference=${encodeURIComponent(referencia)}`;
     const r = await fetch(url, { headers: { authorization: `Bearer ${secreto}` } });
     if (!r.ok) return null;
-    return transaccionDe(objetoDe(await r.json()));
+    return transaccionDe(objectOf(await r.json()));
   };
   return {
     nombre: "wompi",
     habilitado: secreto !== "" && cfg.habilitado !== false,
-    async crearIntento(intento: IntentoPago): Promise<ResultadoCrearIntento> {
-      const cuerpo = { amount_in_cents: enCentavos ? intento.monto : Math.round(intento.monto * 100), currency: intento.moneda, reference: intento.referencia, description: descripcionDe(intento), public_key: publica };
+    async createIntent(intento: IntentoPago): Promise<ResultadoCrearIntento> {
+      const cuerpo = { amount_in_cents: enCentavos ? intento.monto : Math.round(intento.monto * 100), currency: intento.moneda, reference: intento.referencia, description: descriptionOf(intento), public_key: publica };
       const r = await fetch(`${base}/transactions`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${secreto}` }, body: JSON.stringify(cuerpo) });
       if (!r.ok) throw new HttpError(502, `Wompi respondio ${r.status}: no se pudo crear la transaccion`);
-      const datos = objetoDe(await r.json());
-      const id = textoDe(objetoDe(datos["data"])["id"]);
-      const enlace = textoDe(objetoDe(datos["data"])["permalink"]) || textoDe(objetoDe(datos["data"])["payment_link_id"]);
+      const datos = objectOf(await r.json());
+      const id = textoDe(objectOf(datos["data"])["id"]);
+      const enlace = textoDe(objectOf(datos["data"])["permalink"]) || textoDe(objectOf(datos["data"])["payment_link_id"]);
       // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
       const url = enlace || undefined;
       const txn = id || undefined;
@@ -188,7 +188,7 @@ export function adaptadorWompi(cfg: ConfigProveedor): ProveedorPago {
       try {
         const t = await consulta(referencia, txn_id);
         if (!t) return "pendiente";
-        return estadoDe(textoDe(t["status"])) ?? "pendiente";
+        return stateOf(textoDe(t["status"])) ?? "pendiente";
       } catch {
         return "pendiente";
       }
@@ -197,7 +197,7 @@ export function adaptadorWompi(cfg: ConfigProveedor): ProveedorPago {
       try {
         const t = await consulta(referencia, txn_id);
         if (!t) return { estado: "pendiente" };
-        const estado = estadoDe(textoDe(t["status"])) ?? "pendiente";
+        const estado = stateOf(textoDe(t["status"])) ?? "pendiente";
         // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
         const txn = primeroDe(t["id"], txn_id) || undefined;
         const medio = primeroDe(t["payment_method"]) || undefined;
@@ -211,7 +211,7 @@ export function adaptadorWompi(cfg: ConfigProveedor): ProveedorPago {
     async webhook(request: Request): Promise<ResultadoWebhook | null> {
       const cuerpo = await request.text();
       const datos = parsea(cuerpo);
-      const firma = objetoDe(datos["signature"]);
+      const firma = objectOf(datos["signature"]);
       const timestamp = textoDe(firma["timestamp"]) || textoDe(datos["timestamp"]) || (request.headers.get("x-wompi-timestamp") ?? "");
       const checksum = textoDe(firma["checksum"]) || (request.headers.get("x-wompi-checksum") ?? "");
       if (!timestamp || !checksum) return null;
@@ -220,16 +220,16 @@ export function adaptadorWompi(cfg: ConfigProveedor): ProveedorPago {
       if (!Number.isFinite(tsSegundos) || Math.abs(Math.floor(Date.now() / 1000) - tsSegundos) > VENTANA_FIRMA_SEGUNDOS) return null;
       // Firma real de Wompi: SHA256(valores de signature.properties tomados de `data` + timestamp + secreto de eventos).
       // `properties` llega como OBJETO (valores en su orden) o como arreglo de rutas (se resuelven contra `data`).
-      const raiz = objetoDe(datos["data"]);
+      const raiz = objectOf(datos["data"]);
       const properties = firma["properties"];
       const valores = Array.isArray(properties)
         ? properties.map((ruta) => valorEnRuta(raiz, textoDe(ruta))).join("")
-        : Object.values(objetoDe(properties)).map((v) => textoDe(v)).join("");
+        : Object.values(objectOf(properties)).map((v) => textoDe(v)).join("");
       if (!mismaFirma(await sha256Hex(valores + timestamp + secreto), checksum.trim().toLowerCase())) return null;
       // El evento real trae `data.transaction` (o `data.data.transaction`): la transaccion manda.
       const transaccion = transaccionDe(datos);
       const referencia = textoDe(transaccion["reference"]);
-      const estado = estadoDe(textoDe(transaccion["status"]) || textoDe(objetoDe(datos["data"])["status"]));
+      const estado = stateOf(textoDe(transaccion["status"]) || textoDe(objectOf(datos["data"])["status"]));
       if (!referencia || !estado) return null;
       // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
       const txn = primeroDe(transaccion["id"]) || undefined;
@@ -248,18 +248,18 @@ export function adaptadorStripe(cfg: ConfigProveedor): ProveedorPago {
   return {
     nombre: "stripe",
     habilitado: secreto !== "",
-    async crearIntento(intento: IntentoPago): Promise<ResultadoCrearIntento> {
+    async createIntent(intento: IntentoPago): Promise<ResultadoCrearIntento> {
       const cuerpo = new URLSearchParams({
         mode: "payment",
         client_reference_id: intento.referencia,
         "line_items[0][quantity]": "1",
         "line_items[0][price_data][currency]": intento.moneda.toLowerCase(),
         "line_items[0][price_data][unit_amount]": String(intento.monto),
-        "line_items[0][price_data][product_data][name]": descripcionDe(intento),
+        "line_items[0][price_data][product_data][name]": descriptionOf(intento),
       });
       const r = await fetch(url, { method: "POST", headers: { authorization: `Bearer ${secreto}`, "content-type": "application/x-www-form-urlencoded" }, body: cuerpo });
       if (!r.ok) throw new HttpError(502, `Stripe respondio ${r.status}: no se pudo crear la sesion de pago`);
-      const datos = objetoDe(await r.json());
+      const datos = objectOf(await r.json());
       // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
       const urlPago = textoDe(datos["url"]) || undefined;
       return { referencia: intento.referencia, ...(urlPago === undefined ? {} : { url_pago: urlPago }) };
@@ -268,8 +268,8 @@ export function adaptadorStripe(cfg: ConfigProveedor): ProveedorPago {
       try {
         const r = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(referencia)}`, { headers: { authorization: `Bearer ${secreto}` } });
         if (!r.ok) return "pendiente";
-        const datos = objetoDe(await r.json());
-        return estadoDe(textoDe(datos["payment_status"])) ?? "pendiente";
+        const datos = objectOf(await r.json());
+        return stateOf(textoDe(datos["payment_status"])) ?? "pendiente";
       } catch {
         return "pendiente";
       }
@@ -285,9 +285,9 @@ export function adaptadorStripe(cfg: ConfigProveedor): ProveedorPago {
       const esperado = await hmacHex(secreto, `${timestamp}.${cuerpo}`);
       if (!firmas.some((f) => mismaFirma(esperado, f))) return null;
       const evento = parsea(cuerpo);
-      const objeto = objetoDe(objetoDe(evento["data"])["object"]);
-      const referencia = textoDe(objeto["client_reference_id"]) || textoDe(objetoDe(objeto["metadata"])["referencia"]);
-      const estado = estadoDe(textoDe(objeto["payment_status"]));
+      const objeto = objectOf(objectOf(evento["data"])["object"]);
+      const referencia = textoDe(objeto["client_reference_id"]) || textoDe(objectOf(objeto["metadata"])["referencia"]);
+      const estado = stateOf(textoDe(objeto["payment_status"]));
       if (!referencia || !estado) return null;
       return { referencia, estado };
     },
@@ -295,18 +295,18 @@ export function adaptadorStripe(cfg: ConfigProveedor): ProveedorPago {
 }
 
 /** Adaptador de MercadoPago: la firma viaja en `x-signature` (`ts=<ts>,v1=<HMAC-SHA256>` del manifiesto). */
-export function adaptadorMercadopago(cfg: ConfigProveedor): ProveedorPago {
+export function mercadopagoAdapter(cfg: ConfigProveedor): ProveedorPago {
   const llave = cfg.llave ?? "";
   const url = cfg.url ?? URL_MERCADOPAGO;
   const secreto = secretoMercadopago(llave);
   return {
     nombre: "mercadopago",
     habilitado: secreto !== "",
-    async crearIntento(intento: IntentoPago): Promise<ResultadoCrearIntento> {
-      const cuerpo = { items: [{ title: descripcionDe(intento), quantity: 1, unit_price: intento.monto, currency_id: intento.moneda }], external_reference: intento.referencia, back_urls: { success: "", failure: "", pending: "" } };
+    async createIntent(intento: IntentoPago): Promise<ResultadoCrearIntento> {
+      const cuerpo = { items: [{ title: descriptionOf(intento), quantity: 1, unit_price: intento.monto, currency_id: intento.moneda }], external_reference: intento.referencia, back_urls: { success: "", failure: "", pending: "" } };
       const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${llave}`, "x-idempotency-key": intento.referencia }, body: JSON.stringify(cuerpo) });
       if (!r.ok) throw new HttpError(502, `MercadoPago respondio ${r.status}: no se pudo crear la preferencia de pago`);
-      const datos = objetoDe(await r.json());
+      const datos = objectOf(await r.json());
       // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
       const urlPago = textoDe(datos["init_point"]) || textoDe(datos["sandbox_init_point"]) || undefined;
       return { referencia: intento.referencia, ...(urlPago === undefined ? {} : { url_pago: urlPago }) };
@@ -315,8 +315,8 @@ export function adaptadorMercadopago(cfg: ConfigProveedor): ProveedorPago {
       try {
         const r = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(referencia)}`, { headers: { authorization: `Bearer ${llave}` } });
         if (!r.ok) return "pendiente";
-        const datos = objetoDe(await r.json());
-        return estadoDe(textoDe(datos["status"])) ?? "pendiente";
+        const datos = objectOf(await r.json());
+        return stateOf(textoDe(datos["status"])) ?? "pendiente";
       } catch {
         return "pendiente";
       }
@@ -328,14 +328,14 @@ export function adaptadorMercadopago(cfg: ConfigProveedor): ProveedorPago {
       const firmas = partes["v1"] ?? [];
       if (!timestamp || !firmas.length) return null;
       const datos = parsea(cuerpo);
-      const data = objetoDe(datos["data"]);
+      const data = objectOf(datos["data"]);
       const id = textoDe(data["id"]);
       const requestId = request.headers.get("x-request-id") ?? "";
       const manifiesto = `id:${id};request-id:${requestId};ts:${timestamp};`;
       const esperado = await hmacHex(secreto, manifiesto);
       if (!firmas.some((f) => mismaFirma(esperado, f))) return null;
       const referencia = textoDe(data["external_reference"]);
-      const estado = estadoDe(textoDe(data["status"]));
+      const estado = stateOf(textoDe(data["status"]));
       if (!referencia || !estado) return null;
       return { referencia, estado };
     },
@@ -356,6 +356,11 @@ export function adaptadoresDe(cfg: PagosConfig): AdaptadoresPagos {
     simulado: adaptadorSimulado(proveedores["simulado"] ?? {}),
     wompi: adaptadorWompi(proveedores["wompi"] ?? {}),
     stripe: adaptadorStripe(proveedores["stripe"] ?? {}),
-    mercadopago: adaptadorMercadopago(proveedores["mercadopago"] ?? {}),
+    mercadopago: mercadopagoAdapter(proveedores["mercadopago"] ?? {}),
   };
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `mercadopagoAdapter` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const adaptadorMercadopago = mercadopagoAdapter;

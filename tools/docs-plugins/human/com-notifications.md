@@ -32,7 +32,7 @@ La campana: avisos a un usuario o a todos, con el contador de lo que no ha leíd
 
 ### Servidor sin puertas
 
-Para APIs con rutas y sesión propias, `crearNotificaciones({ db, services })` devuelve el plugin con los verbos
+Para APIs con rutas y sesión propias, `createNotifications({ db, services })` devuelve el plugin con los verbos
 `notificar`, `bandeja`, `leer` y `noLeidas` como métodos, y `seed()` crea las tablas.
 
 ### Tiempo real

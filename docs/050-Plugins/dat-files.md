@@ -33,7 +33,7 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 El plugin vive en `src/03-plugins/04-data/dat-files/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { archivosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/index.ts";
+import { filesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/index.ts";
 ```
 
 ## Entidades
@@ -2803,9 +2803,9 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { archivosServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/index.ts";
+import { filesServer } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/index.ts";
 
-const archivos = createServer(archivosServer, { db, cfg: {} });
+const archivos = createServer(filesServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [archivos] });
 await router.seed();
 ```
@@ -2814,9 +2814,9 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { archivosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/index.ts";
+import { filesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/index.ts";
 
-const archivos = createClient(archivosPlugin, { baseUrl: "/api", headers: auth.headers });
+const archivos = createClient(filesPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
 
 ### Ejemplos de uso

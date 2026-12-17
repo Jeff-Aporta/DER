@@ -29,7 +29,7 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 El plugin vive en `src/03-plugins/01-system/sis-voice/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { vozPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-voice/index.ts";
+import { voicePlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-voice/index.ts";
 ```
 
 ## Entidades
@@ -1718,9 +1718,9 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { vozServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-voice/index.ts";
+import { voiceServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-voice/index.ts";
 
-const voz = createServer(vozServer, { db, cfg: {} });
+const voz = createServer(voiceServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [voz] });
 await router.seed();
 ```
@@ -1729,9 +1729,9 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { vozPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-voice/index.ts";
+import { voicePlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-voice/index.ts";
 
-const voz = createClient(vozPlugin, { baseUrl: "/api", headers: auth.headers });
+const voz = createClient(voicePlugin, { baseUrl: "/api", headers: auth.headers });
 ```
 
 ## Detalle y reglas

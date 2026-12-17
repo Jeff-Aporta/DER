@@ -9,7 +9,7 @@
  * conteos por tipo, quién reaccionó y las reacciones de cada persona.
  *
  * ```ts
- * const reacciones = createClient(reaccionesPlugin, { baseUrl: "/api", headers: auth.headers });
+ * const reacciones = createClient(reactionsPlugin, { baseUrl: "/api", headers: auth.headers });
  * await reacciones.reaccionar({ tdespacio: "tks", iref: "42", reaccion: "like" });
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
@@ -19,14 +19,14 @@
 import { administrable, exposed, security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { COLUMNAS_REACCION } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
-import { ZQuitarReaccion, ZReaccionar } from "./schemas.ts";
-import type { CatalogoVisto, PaginaVotantes, ReaccionarInput, ResumenReacciones, ResultadoReaccion } from "./schemas.ts";
+import { ZRemoveReaction, ZReaccionar } from "./schemas.ts";
+import type { CatalogoVisto, PaginaVotantes, ReaccionarInput, ReactionsSummary, ReactionResult } from "./schemas.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/reactions.ts";
 
 /** JSON transversal de reacciones: la entidad `reacciones` (CRUD) y los paths `reaccionar`, `cambiar`, `quitar`, `resumen`, `votantes` y `catalogo`. */
-export const reaccionesPlugin: PluginDef = {
+export const reactionsPlugin: PluginDef = {
   name: "reacciones",
   description: "Reacciones con emoji sobre cualquier entidad, con el catálogo de tipos de cada app y la política de cuántas admite cada persona.",
   singular: "reaccion",
@@ -57,8 +57,8 @@ export const reaccionesPlugin: PluginDef = {
           returns: "json",
           action: {
             /** `POST reacciones/reaccionar`: conmuta la reacción de la sesión (si la tenía, la quita). */
-            fn: function reaccionar(this: ClientPlugin, input: ReaccionarInput): Promise<ResultadoReaccion> {
-              return this.call<ResultadoReaccion>("reaccionar", input);
+            fn: function reaccionar(this: ClientPlugin, input: ReaccionarInput): Promise<ReactionResult> {
+              return this.call<ReactionResult>("reaccionar", input);
             },
           },
         },
@@ -71,8 +71,8 @@ export const reaccionesPlugin: PluginDef = {
           returns: "json",
           action: {
             /** `POST reacciones/cambiar`: la reacción de la sesión sobre la entidad es exactamente la que se pide. */
-            fn: function cambiar(this: ClientPlugin, input: ReaccionarInput): Promise<ResultadoReaccion> {
-              return this.call<ResultadoReaccion>("cambiar", input);
+            fn: function cambiar(this: ClientPlugin, input: ReaccionarInput): Promise<ReactionResult> {
+              return this.call<ReactionResult>("cambiar", input);
             },
           },
         },
@@ -81,12 +81,12 @@ export const reaccionesPlugin: PluginDef = {
           method: "POST",
           path: "quitar",
           prefix: "plural",
-          zod: ZQuitarReaccion,
+          zod: ZRemoveReaction,
           returns: "json",
           action: {
             /** `POST reacciones/quitar`: retira la reacción de la sesión (la de un tipo o todas). */
-            fn: function quitar(this: ClientPlugin, tdespacio: string, iref: string, reaccion: string | null = null): Promise<ResultadoReaccion> {
-              return this.call<ResultadoReaccion>("quitar", { tdespacio, iref, ...(reaccion ? { reaccion } : {}) });
+            fn: function quitar(this: ClientPlugin, tdespacio: string, iref: string, reaccion: string | null = null): Promise<ReactionResult> {
+              return this.call<ReactionResult>("quitar", { tdespacio, iref, ...(reaccion ? { reaccion } : {}) });
             },
           },
         },
@@ -98,8 +98,8 @@ export const reaccionesPlugin: PluginDef = {
           returns: "json",
           action: {
             /** `GET reacciones/resumen?tdespacio=&irefs=a,b`: resumen de varias entidades (las de la sesión en `mias`). */
-            fn: function resumen(this: ClientPlugin, tdespacio: string, irefs: string[]): Promise<Record<string, ResumenReacciones>> {
-              return this.call<Record<string, ResumenReacciones>>("resumen", { tdespacio, irefs: irefs.join(",") });
+            fn: function resumen(this: ClientPlugin, tdespacio: string, irefs: string[]): Promise<Record<string, ReactionsSummary>> {
+              return this.call<Record<string, ReactionsSummary>>("resumen", { tdespacio, irefs: irefs.join(",") });
             },
           },
         },
@@ -133,3 +133,8 @@ export const reaccionesPlugin: PluginDef = {
     },
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `reactionsPlugin` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const reaccionesPlugin = reactionsPlugin;

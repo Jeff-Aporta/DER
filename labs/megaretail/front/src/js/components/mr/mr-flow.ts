@@ -3,7 +3,7 @@
  * flujo (JSON tipo DER: relaciones → selectores modales, listas → carrito) y al enviar llama el `path` del plugin DER
  * (el `call` del cliente del dominio). Muestra el resultado y respeta `permiso`; la validación la hace el API.
  */
-import { avisar, crearComponente, define, html, mensajeDe } from "../../base/component.ts";
+import { avisar, crearComponente, define, html, messageOf } from "../../base/component.ts";
 import type { FlowProps } from "../../consts/schemas.ts";
 import { dominio } from "../../core/der.ts";
 import { estado, puede } from "../../core/state.ts";
@@ -50,7 +50,7 @@ const MrFlow = crearComponente<FlowProps>(
         const flujo = flujos[props.id];
         if (!flujo) throw new Error(`El flujo "${props.id}" no está en ui/flujos.json`);
         if (host.isConnected) host.props = { flujo, permitido: puede(flujo.permiso, "POST") };
-      }).catch((err: unknown) => root.replaceChildren(html`<iswc-callout color="danger">${mensajeDe(err)}</iswc-callout>`));
+      }).catch((err: unknown) => root.replaceChildren(html`<iswc-callout color="danger">${messageOf(err)}</iswc-callout>`));
       return;
     }
     const flujo = props.flujo;
@@ -71,8 +71,8 @@ const MrFlow = crearComponente<FlowProps>(
         avisar(`${flujo.titulo}: listo`, "success");
         host.props = { resultado: json, error: null, version: props.version + 1 };
       } catch (err) {
-        form.props = { enviando: false, error: mensajeDe(err) };
-        avisar(mensajeDe(err), "danger");
+        form.props = { enviando: false, error: messageOf(err) };
+        avisar(messageOf(err), "danger");
       }
     };
     root.append(html`

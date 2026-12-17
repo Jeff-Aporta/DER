@@ -61,7 +61,7 @@ function valorDe(fuente: FuenteAmbito | undefined, entrada: EntradaContexto): st
 }
 
 /** Proveedor de `contexto` declarativo: la app y la empresa salen de la query, el path, una cabecera o la sesión. */
-export function contextoDesdePeticion(fuentes: FuentesAmbito): ProveedorContexto {
+export function contextFromRequest(fuentes: FuentesAmbito): ProveedorContexto {
   return {
     ambito(entrada: EntradaContexto): Ambito {
       return { app: valorDe(fuentes.app, entrada), empresa: valorDe(fuentes.empresa, entrada) };

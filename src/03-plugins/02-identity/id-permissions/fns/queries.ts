@@ -12,8 +12,8 @@ import type { AuthDecision, PermissionContext, SessionInfo } from "@Jeff-Aporta/
 import type { ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { filas, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { CABECERA_EMPRESA_PERMISOS, COMODIN, EMPRESA_GLOBAL, MOTIVO_SIN_SESION } from "../schemas.ts";
-import type { AccionFila, DecisionPermiso, MatrizRol, NivelActor, PermisosConfig, PermisosResolved, RolFila, RolResumen, UsuarioRolFila } from "../schemas.ts";
-import { aplicaEnEmpresa, celdasDeMatriz, claveDeAccion, decisionFueraDeCatalogo, normalizarAmbito, permisosEfectivos, resumenDe, rolesVigentes } from "./index.ts";
+import type { ActionRow, PermissionDecision, MatrizRol, NivelActor, PermisosConfig, PermisosResolved, RolFila, RolResumen, UsuarioRolFila } from "../schemas.ts";
+import { aplicaEnEmpresa, celdasDeMatriz, actionKey, decisionOutsideCatalog, normalizarAmbito, effectivePermissions, resumenDe, rolesVigentes } from "./index.ts";
 
 /** Configuracion con los defaults aplicados. */
 export function cfg(p: ServerPlugin): PermisosResolved {
@@ -22,7 +22,7 @@ export function cfg(p: ServerPlugin): PermisosResolved {
 }
 
 /** Id del usuario de la sesion (el router lo deja en `ctx.state.session` y `ctx.session`). */
-export function usuarioDe(ctx: Partial<ServerCtx>): string {
+export function userOf(ctx: Partial<ServerCtx>): string {
   const s = (ctx.session ?? ctx.state?.["session"]) as SessionInfo | null | undefined;
   const id = s?.id ?? ctx.state?.["iusuario"];
   return id == null ? "" : String(id);
@@ -43,13 +43,13 @@ export async function empresaDe(p: ServerPlugin, ctx: Partial<ServerCtx>, explic
 }
 
 /** Todas las acciones del catalogo, en orden de pantalla. */
-export async function catalogo(p: ServerPlugin): Promise<AccionFila[]> {
-  const acciones = await filas<AccionFila>(p, "acciones", { orderBy: ["orden", "clave"], pageSize: 1000 });
+export async function catalogo(p: ServerPlugin): Promise<ActionRow[]> {
+  const acciones = await filas<ActionRow>(p, "acciones", { orderBy: ["orden", "clave"], pageSize: 1000 });
   return acciones;
 }
 
 /** Claves del catalogo (para expandir el comodin `*`). */
-export async function clavesCatalogo(p: ServerPlugin): Promise<string[]> { return (await catalogo(p)).map((a) => a.clave); }
+export async function catalogKeys(p: ServerPlugin): Promise<string[]> { return (await catalogo(p)).map((a) => a.clave); }
 
 /** Roles del usuario que aplican en la empresa (asignados a esa empresa o globales). */
 export async function rolesDeUsuario(p: ServerPlugin, usuario: string, empresa: string): Promise<RolResumen[]> {
@@ -89,18 +89,18 @@ export async function mapaDeRol(p: ServerPlugin, irol: string): Promise<Map<stri
 }
 
 /** Permisos efectivos del usuario en la empresa: mapa COMPLETO accion -> permitido. */
-export async function permisosEfectivosDe(p: ServerPlugin, usuario: string, empresa: string): Promise<Record<string, boolean>> {
-  const claves = await clavesCatalogo(p);
+export async function effectivePermissionsOf(p: ServerPlugin, usuario: string, empresa: string): Promise<Record<string, boolean>> {
+  const claves = await catalogKeys(p);
   const roles = await rolesDeUsuario(p, usuario, empresa);
   const matrices = await Promise.all(roles.map(async (r) => ({ irol: String(r.irol), celdas: await mapaDeRol(p, String(r.irol)) })));
-  return permisosEfectivos(matrices, claves);
+  return effectivePermissions(matrices, claves);
 }
 
 /** Decision con motivo (para `puede`, `exigir` y las pruebas). */
-export async function decidir(p: ServerPlugin, usuario: string | null | undefined, empresa: string | null | undefined, clave: string): Promise<DecisionPermiso> {
+export async function decidir(p: ServerPlugin, usuario: string | null | undefined, empresa: string | null | undefined, clave: string): Promise<PermissionDecision> {
   const u = String(usuario ?? "").trim();
   if (!u) return { permitido: false, motivo: MOTIVO_SIN_SESION };
-  const mapa = await permisosEfectivosDe(p, u, normalizarAmbito(empresa, cfg(p).empresaGlobal));
+  const mapa = await effectivePermissionsOf(p, u, normalizarAmbito(empresa, cfg(p).empresaGlobal));
   const permitido = mapa[clave] === true;
   return { permitido, motivo: permitido ? "Permitido" : "El rol del usuario no tiene la accion: " + clave };
 }
@@ -133,9 +133,9 @@ export async function nivelActor(p: ServerPlugin, actor: string, empresa: string
 }
 
 /** Valida que las acciones existan en el catalogo. */
-export async function exigirAcciones(p: ServerPlugin, claves: string[]): Promise<void> {
+export async function requireActions(p: ServerPlugin, claves: string[]): Promise<void> {
   if (!claves.length) return;
-  const conocidas = new Set(await clavesCatalogo(p));
+  const conocidas = new Set(await catalogKeys(p));
   const faltan = [...new Set(claves)].filter((c) => !conocidas.has(c));
   if (faltan.length) throw new ValidationError("Acciones que no estan en el catalogo: " + faltan.join(", "));
 }
@@ -169,17 +169,22 @@ export function rolesUsuarioDe(p: ServerPlugin, usuario: string, empresa: string
  */
 export async function puerta(this: ServerPlugin, info: SessionInfo | null, action: string, _entity: string | null, _ctx: PermissionContext): Promise<AuthDecision> {
   const { aliases, denyByDefault, empresaGlobal } = cfg(this);
-  const clave = claveDeAccion(aliases, action);
-  const usuario = usuarioDe({ session: info } as Partial<ServerCtx>);
+  const clave = actionKey(aliases, action);
+  const usuario = userOf({ session: info } as Partial<ServerCtx>);
   if (!usuario) return { allowed: false, reason: MOTIVO_SIN_SESION };
   const claims = (info?.claims ?? {}) as { iempresa?: unknown };
   const empresa = normalizarAmbito(String(claims.iempresa ?? ""), empresaGlobal);
-  const acciones = await clavesCatalogo(this);
+  const acciones = await catalogKeys(this);
   if (!acciones.includes(clave)) {
     // el comodin de un rol lo permite todo, tambien lo que no esta en el catalogo
     const comodin = (await nivelActor(this, usuario, empresa)).comodin;
-    return decisionFueraDeCatalogo(comodin, denyByDefault, clave);
+    return decisionOutsideCatalog(comodin, denyByDefault, clave);
   }
   const d = await decidir(this, usuario, empresa, clave);
   return { allowed: d.permitido, value: d.permitido, reason: d.motivo };
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `userOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const usuarioDe = userOf;

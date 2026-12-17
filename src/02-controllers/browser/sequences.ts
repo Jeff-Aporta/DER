@@ -11,7 +11,7 @@
 import { burnSequence, lastNumberOf } from "@Jeff-Aporta/DER/src/00-common/sequences.ts";
 import type { SequenceDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { CtxAlmacen, Fila } from "@Jeff-Aporta/DER/src/02-controllers/browser/schemas.ts";
-import { TABLA_SECUENCIAS } from "@Jeff-Aporta/DER/src/02-controllers/browser/schemas.ts";
+import { TABLE_SEQUENCES } from "@Jeff-Aporta/DER/src/02-controllers/browser/schemas.ts";
 
 /** El nombre de la secuencia de una columna (el del servidor: `<tabla>_<campo>_seq` si no se nombra). */
 function nombreSecuencia(tabla: string, campo: string, nombre?: string): string {
@@ -41,7 +41,7 @@ function maximoAmbito(filas: Fila[], scope: string[], campo: string, fila: Fila,
  * El siguiente valor de la secuencia de `campo` para `fila`: lo quemado con el formato del servidor y el contador
  * (por secuencia y por ámbito) queda actualizado en el almacén, dentro de la transacción de la operación.
  */
-export async function siguienteSecuencia(
+export async function nextSequence(
   ctx: CtxAlmacen,
   tabla: string,
   campo: string,
@@ -53,7 +53,7 @@ export async function siguienteSecuencia(
   const clave = claveContador(nombre, def.scope, valores);
   const start = def.start ?? 1;
   const increment = def.increment ?? 1;
-  const guardado = await ctx.get(TABLA_SECUENCIAS, clave);
+  const guardado = await ctx.get(TABLE_SEQUENCES, clave);
   const previo = guardado && typeof guardado["n"] === "number" ? guardado["n"] : null;
   let n: number;
   if (def.scope?.length) {
@@ -65,6 +65,6 @@ export async function siguienteSecuencia(
   } else {
     n = previo === null ? start : previo + increment;
   }
-  await ctx.put(TABLA_SECUENCIAS, clave, { clave, n });
+  await ctx.put(TABLE_SEQUENCES, clave, { clave, n });
   return burnSequence(def, n);
 }

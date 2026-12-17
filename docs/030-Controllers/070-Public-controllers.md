@@ -135,7 +135,7 @@ Las acciones de cada path (la `action` principal y sus `variant`) son **código 
 servidor las emite **como código** en el módulo cuando se bastan solas: sólo usan `this`, globales y lo que exporta el
 núcleo (`registry`, `encodeQuery`, `ValidationError`, `zodMessage`…).
 
-Una acción que usa un **auxiliar del propio plugin** (`cerrarSesion`, `limpio`, `aQuery`…) no se puede emitir: su código
+Una acción que usa un **auxiliar del propio plugin** (`closeSession`, `limpio`, `aQuery`…) no se puede emitir: su código
 no viaja con el closure. Entonces:
 
 - si el núcleo trae ese plugin de cliente (los 25 de DER), el módulo usa **su** acción: queda como método, idéntica;

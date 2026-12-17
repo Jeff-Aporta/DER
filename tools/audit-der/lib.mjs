@@ -163,6 +163,25 @@ export function exportsDeclarados(texto) {
   return salida;
 }
 
+/**
+ * ¿El export está marcado como `@deprecated`?
+ *
+ * Un alias `@deprecated` es un ALIAS DE COMPATIBILIDAD: existe para los consumidores que aún usan el
+ * nombre viejo (migración de idioma, ola 1 del plan). No lo importa nadie del repo porque su
+ * consumidor es de FUERA: por eso el detector de exports muertos NO lo cuenta como código muerto.
+ *
+ * @param {string} texto texto completo del fichero
+ * @param {number} pos posición del `export`
+ * @returns {boolean}
+ */
+export function esDeprecated(texto, pos) {
+  const antes = texto.slice(0, pos).replace(/\s+$/, "");
+  if (!antes.endsWith("*/")) return false;
+  const inicio = antes.lastIndexOf("/*");
+  if (inicio === -1) return false;
+  return antes.slice(inicio).includes("@deprecated");
+}
+
 /** Los `export { ... } from "..."` (reexportaciones: NO cuentan como export propio). */
 export function reexportaciones(texto) {
   const salida = [];

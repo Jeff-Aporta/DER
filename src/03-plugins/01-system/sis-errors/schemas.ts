@@ -15,7 +15,7 @@
  */
 import { z } from "zod";
 
-import type { BaseCtx, McpPluginDef, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { BaseCtx, McpPluginDef, TableRename } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ArchivoPublico } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/client.ts";
 import type { SelloAuditoria } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 
@@ -261,12 +261,12 @@ export type RechazoAnonimo = { motivo: string; segundos: number };
 export type ControladorErrores = { get(pk: Record<string, unknown>, ctx?: unknown): Promise<ErrorReporte | null>; post(fila: Record<string, unknown>, ctx?: unknown): Promise<ErrorReporte>; put(fila: Record<string, unknown>, ctx?: unknown): Promise<ErrorReporte>; delete(pk: Record<string, unknown>, ctx?: unknown): Promise<void>; deleteList(lista: Record<string, unknown>[], ctx?: unknown): Promise<void>; query(consulta: Record<string, unknown>, ctx?: unknown): Promise<ErrorReporte[]> };
 
 /** Lo que hace falta para registrar un fallo del server (el server lo pasa ya armado). */
-export type OpcionesRegistro = { tabla: ControladorErrores; enVuelo: Map<string, Promise<ErrorReporte | null>>; cuentaRepeticion: (ierror: string) => Promise<boolean>; disparaTriggers: (evento: EventoTrigger, extra?: Partial<CtxTrigger>) => Promise<void>; fallo: FalloRegistrable };
+export type LogOptions = { tabla: ControladorErrores; enVuelo: Map<string, Promise<ErrorReporte | null>>; cuentaRepeticion: (ierror: string) => Promise<boolean>; disparaTriggers: (evento: EventoTrigger, extra?: Partial<CtxTrigger>) => Promise<void>; fallo: FalloRegistrable };
 
 /** Los datos con los que se crea un error en la tabla. */
 export type DatosReporte = { titulo: string; descripcion: string | null; tipo: TipoError; categoria: CategoriaCliente | null; severidad: SeveridadError | null; ruta: string | null; url: string | null; html: string | null; contexto: Record<string, unknown> | null; huella: string | null; repeticiones: number };
 /** Lo que hace falta para dejar un error en la tabla (el server lo pasa ya armado). */
-export type OpcionesReporte = { tabla: ControladorErrores; enVuelo: Map<string, Promise<ErrorReporte | null>>; cuentaRepeticion: (ierror: string) => Promise<boolean>; disparaTriggers: (evento: EventoTrigger, extra?: Partial<CtxTrigger>) => Promise<unknown>; datos: DatosReporte; sello: Record<string, unknown> };
+export type ReportOptions = { tabla: ControladorErrores; enVuelo: Map<string, Promise<ErrorReporte | null>>; cuentaRepeticion: (ierror: string) => Promise<boolean>; disparaTriggers: (evento: EventoTrigger, extra?: Partial<CtxTrigger>) => Promise<unknown>; datos: DatosReporte; sello: Record<string, unknown> };
 /** El resultado de dejar un error en la tabla: la fila y si fue una repetición de otra. */
 export type ResultadoReporte = { fila: ErrorReporte; repetido: boolean };
 /** Un cambio de estado: el estado nuevo, los campos que deja y la línea de bitácora. */
@@ -289,7 +289,7 @@ export function esTrigger(v: unknown): v is Trigger {
 export const MCP_ERRORES: McpPluginDef = {
   entidades: true,
   acciones: ["listar", "ver", "crear", "editar", "borrar"],
-  procedimientos: ["reportarError", "colaErrores", "vigilanteErrores", "detalleError", "tomarError", "asignarError", "avanceError", "soltarError", "resolverError", "abrirError", "seguimientoError", "errorListo", "solicitarSolucion", "llaveReportes"],
+  procedimientos: ["reportarError", "colaErrores", "vigilanteErrores", "detalleError", "tomarError", "asignarError", "avanceError", "soltarError", "resolverError", "openError", "seguimientoError", "errorListo", "solicitarSolucion", "llaveReportes"],
   descripciones: {
     reportarError: "Reporta un error; con sesion confiable pasa directo y sin ella exige la llave del dia.",
     colaErrores: "Lo que se puede atender ahora (filtros por estado, tipo, categoria, severidad y asignado).",
@@ -300,7 +300,7 @@ export const MCP_ERRORES: McpPluginDef = {
     avanceError: "Agrega una nota a la bitacora y renueva la asignacion (latido del agente).",
     soltarError: "No se pudo resolver: vuelve a `abierto` con la nota en la bitacora.",
     resolverError: "Resuelve el error (pasa a `resuelto`) y deja la nota en la bitacora.",
-    abrirError: "Reabre el error (vuelve a `abierto`) con la nota en la bitacora.",
+    openError: "Reabre el error (vuelve a `abierto`) con la nota en la bitacora.",
     seguimientoError: "El estado y la bitacora del error, para quien lo reporto.",
     errorListo: "Marca el reporte como listo: entra en la cola.",
     solicitarSolucion: "Pide que se solucione (solo el rol auditor) y lanza el agente del consumidor.",
@@ -309,7 +309,14 @@ export const MCP_ERRORES: McpPluginDef = {
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
-export const RENOMBRES_ERRORES: readonly RenombreTabla[] = [
+export const RENOMBRES_ERRORES: readonly TableRename[] = [
   { de: "errores", a: "ops_errores" },
   { de: "ops_errores", a: "sis_errores" },
 ];
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `LogOptions` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type OpcionesRegistro = LogOptions;
+/** @deprecated Renombrado a `ReportOptions` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type OpcionesReporte = ReportOptions;

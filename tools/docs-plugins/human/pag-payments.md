@@ -21,7 +21,7 @@ Tres metodos:
 ## Configuración
 
 ```ts
-const pg = crearPagos({
+const pg = createPayments({
   db,
   cfg: {
     moneda: "COP",
@@ -106,7 +106,7 @@ aprobado | rechazado | anulado | error | expirado`; `en_verificacion → aprobad
 expirado`; `aprobado → anulado`; `rechazado → pendiente | anulado`; `anulado` es terminal; `error → pendiente | aprobado |
 rechazado | anulado`; `expirado → pendiente | aprobado | anulado`.
 
-**El mapa canonico** de la palabra del proveedor al estado interno vive en el plugin: `estadoDe(texto)`, `MAPA_ESTADO_PAGO`
+**El mapa canonico** de la palabra del proveedor al estado interno vive en el plugin: `stateOf(texto)`, `MAPA_ESTADO_PAGO`
 y `MAPA_ESTADO_WOMPI` (`src/03-plugins/05-operations-and-payments/pag-payments/schemas.ts`), con `ESTADO_PASADELA` al reves (el estado interno → la palabra
 del proveedor). No hay un segundo mapa en el sistema: `cancelled`/`canceled` es `anulado` y `declined`/`failed` es
 `rechazado`.
@@ -125,7 +125,7 @@ El contrato es `ProveedorPago`:
 type ProveedorPago = {
   nombre: "simulado" | "wompi" | "stripe" | "mercadopago" | "manual";
   habilitado: boolean;
-  crearIntento(intento: IntentoPago): Promise<{ referencia: string; url_pago?: string; txn_id?: string; medio?: string }>;
+  createIntent(intento: IntentoPago): Promise<{ referencia: string; url_pago?: string; txn_id?: string; medio?: string }>;
   verificar(referencia: string, txn_id?: string | null): Promise<EstadoPago>;
   detalle?(referencia: string, txn_id?: string | null): Promise<{ estado: EstadoPago; txn_id?: string; medio?: string; fh_pago?: string; motivo?: string }>;
   webhook(request: Request): Promise<{ referencia: string; estado: EstadoPago; txn_id?: string; medio?: string; fh_pago?: string; motivo?: string } | null>;
@@ -190,10 +190,10 @@ await router.seed();
 Cliente:
 
 ```ts
-const pg = createClient(pagosPlugin, { baseUrl: "/api", headers: auth.headers });
-const intento = await pg.crearIntento({ metodo: "transferencia", monto: 25000, banco: "nequi" });
+const pg = createClient(paymentsPlugin, { baseUrl: "/api", headers: auth.headers });
+const intento = await pg.createIntent({ metodo: "transferencia", monto: 25000, banco: "nequi" });
 await pg.subirComprobante({ referencia: intento.referencia, comprobante: "arch_1" });
-const mio = await pg.consultaIntento(intento.referencia);
+const mio = await pg.queryIntent(intento.referencia);
 ```
 
 ### Fijar la versión
@@ -210,7 +210,7 @@ estado.
 
 `tests/plugins/pag-payments/payments-wompi.test.ts`: el webhook de Wompi con la **forma real** del evento (`signature.properties` como
 objeto y la transaccion en `data.data.transaction`) y con la forma antigua (arreglo de rutas), el checksum malo (401 y el
-pago no se mueve), `crearIntento` con Wompi (el monto en centavos, el host del entorno y la consulta por el id de
+pago no se mueve), `createIntent` con Wompi (el monto en centavos, el host del entorno y la consulta por el id de
 transaccion), los filtros `desde`/`hasta`, la ruta del historial con su aislamiento, `pagos/s/verificar` sin `ipago` ni
 `referencia` (400), `moverEstado` con una transicion invalida (no lanza: la registra) y el comprobante de pago. El
 `fetch` de Wompi es simulado en todas: nunca sale a la red.

@@ -13,7 +13,7 @@ import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-i
 import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-mcp/index.ts";
 
 /** Un plugin de DER: su carpeta, el export de su `server.ts`, su configuracion minima y la herramienta que se llama. */
-type Caso = { dir: string; export: string; cfg?: Record<string, unknown>; herramienta: string; args?: Record<string, unknown>; montar?: boolean; cabeceras?: Record<string, string> };
+type Caso = { dir: string; export: string; cfg?: Record<string, unknown>; herramienta: string; herramientaNueva?: string; args?: Record<string, unknown>; montar?: boolean; cabeceras?: Record<string, string> };
 
 const CASOS: Caso[] = [
   { dir: "01-system/sis-apps", export: "appsServer", herramienta: "apps_listarApps" },
@@ -36,7 +36,7 @@ const CASOS: Caso[] = [
   { dir: "04-data/dat-rag", export: "ragServer", herramienta: "rag_listar" },
   { dir: "05-operations-and-payments/ops-penalizaciones", export: "penalizacionesServer", herramienta: "penalizaciones_listar" },
   { dir: "05-operations-and-payments/ops-tks", export: "tksServer", herramienta: "tks_s_listar" },
-  { dir: "05-operations-and-payments/pag-payments", export: "pagosServer", herramienta: "pagos_listarPagos", cabeceras: { "x-app": "prueba" } },
+  { dir: "05-operations-and-payments/pag-payments", export: "pagosServer", herramienta: "pagos_listarPagos", herramientaNueva: "pagos_listPayments", cabeceras: { "x-app": "prueba" } },
 ];
 
 /** El secreto del admin de la prueba (el identity exige 32 caracteres). */
@@ -95,6 +95,13 @@ Deno.test("mcp por plugin: cada plugin lista sus herramientas y ejecuta una", as
         herramientas.some((h) => h.name === caso.herramienta),
         `${caso.dir}: no lista «${caso.herramienta}»`,
       );
+      // La migración de idioma: el procedimiento nuevo se publica con su nombre nuevo y el viejo sigue (doble lectura).
+      if (caso.herramientaNueva !== undefined) {
+        assert(
+          herramientas.some((h) => h.name === caso.herramientaNueva),
+          `${caso.dir}: no lista «${caso.herramientaNueva}»`,
+        );
+      }
       const llamada = await jsonRpc(router, "tools/call", { name: caso.herramienta, arguments: caso.args ?? {} }, token, caso.cabeceras ?? {});
       assert(!llamada.error, `${caso.dir}: la llamada fallo: ${llamada.error?.message ?? ""}`);
       const contenido = llamada.result?.content ?? [];

@@ -12,7 +12,7 @@
  * Este fichero es CABLEADO: las rutas, las operaciones y el MCP. La lógica vive en `fns/`.
  *
  * ```ts
- * const vistas = createServer(vistasServer, { db, cfg: { login: "/login", errorHtml: "https://cdn.miapp.com/error.html" }, services: { vistas: [{ nombre: "panel", template: { url, sha }, acceso: "protegido", vars, politica }], enriquecer: roles.conRoles } });
+ * const vistas = createServer(viewsServer, { db, cfg: { login: "/login", errorHtml: "https://cdn.miapp.com/error.html" }, services: { vistas: [{ nombre: "panel", template: { url, sha }, acceso: "protegido", vars, politica }], enriquecer: roles.conRoles } });
  * const router = createRouter(ctrls, { basePath: "/api", plugins: [auth, roles, vistas] });
  * vistas.registrar({ nombre: "doc", template: { url, sha }, acceso: "publico" });   // también en caliente
  * ```
@@ -23,7 +23,7 @@
  */
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { vistasPlugin } from "./client.ts";
+import { viewsPlugin } from "./client.ts";
 import { nombresDeVistas, registrarVista, registrarVistasIniciales, renderizarEnProceso, servirVista } from "./fns/context.ts";
 import type { VistaCtx, VistaDef } from "./schemas.ts";
 import { MCP_VISTAS, ZVistasConfig } from "./schemas.ts";
@@ -31,7 +31,7 @@ import { MCP_VISTAS, ZVistasConfig } from "./schemas.ts";
 export * from "./client.ts";
 
 /** JSON transversal + el handler de `GET /views/{nombre}` y las operaciones en proceso (`registrar`, `vistas`, `renderizar`). */
-export const vistasServer: ServerPluginDef = Obj.insert(vistasPlugin, {
+export const viewsServer: ServerPluginDef = Obj.insert(viewsPlugin, {
   mcp: MCP_VISTAS,
   cfg: ZVistasConfig,
   rootPaths: {
@@ -53,3 +53,8 @@ export const vistasServer: ServerPluginDef = Obj.insert(vistasPlugin, {
   /** Registra las vistas iniciales de `services.vistas`. */
   setup(this: ServerPlugin) { registrarVistasIniciales(this); },
 }) as ServerPluginDef;
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `viewsServer` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const vistasServer = viewsServer;

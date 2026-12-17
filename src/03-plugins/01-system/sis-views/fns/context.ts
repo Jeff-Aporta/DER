@@ -33,7 +33,7 @@ function vistasDe(p: ServerPlugin): Map<string, VistaDef> {
 }
 
 /** La sesión del request (la puso la puerta del registro), enriquecida si la app lo pidió. */
-export async function sesionDe(p: ServerPlugin, ctx: ServerCtx): Promise<SessionInfo | null> {
+export async function sessionOf(p: ServerPlugin, ctx: ServerCtx): Promise<SessionInfo | null> {
   const sesion = ctx.session ?? null;
   if (!sesion) return null;
   const enriquecer = serviciosDe(p).enriquecer;
@@ -56,7 +56,7 @@ async function respuestaLogin(cfg: VistasConfig, servicios: VistasServicios): Pr
 }
 
 /** La respuesta del error: el HTML que trae `cfg.errorHtml` o, si no lo hay, una respuesta mínima sin HTML. */
-export async function respuestaError(cfg: VistasConfig, servicios: VistasServicios, status: number, mensaje: string): Promise<Response> {
+export async function errorResponse(cfg: VistasConfig, servicios: VistasServicios, status: number, mensaje: string): Promise<Response> {
   const html = await htmlDeError(cfg, { cache: cfg.cache ?? true, ...(servicios.fetch === undefined ? {} : { fetch: servicios.fetch }) }, status, mensaje);
   if (html === null) return respuestaMinima(status, mensaje);
   return respuestaHtml(status, html);
@@ -71,7 +71,7 @@ export async function servirVista(p: ServerPlugin, entrada: ExtraRouteInput, ctx
   const cfg = configDe(p);
   const servicios = serviciosDe(p);
   const vista = vistasDe(p).get(nombre) ?? null;
-  const sesion = await sesionDe(p, ctx);
+  const sesion = await sessionOf(p, ctx);
   const app = vista?.app ?? entrada.query.get("app");
   const decision = await resolverAcceso(vista, nombre, sesion, app, cfg, entrada.request);
   if (decision.tipo === VISTA_TIPO_DECISION_LOGIN) {
@@ -79,7 +79,7 @@ export async function servirVista(p: ServerPlugin, entrada: ExtraRouteInput, ctx
     return respuestaLogin(cfg, servicios);
   }
   if (decision.tipo === VISTA_TIPO_DECISION_ERROR) {
-    return respuestaError(cfg, servicios, decision.status, decision.mensaje);
+    return errorResponse(cfg, servicios, decision.status, decision.mensaje);
   }
   const vctx: VistaCtx = { sesion, app, request: entrada.request, query: entrada.query, nombre };
   try {
@@ -87,7 +87,7 @@ export async function servirVista(p: ServerPlugin, entrada: ExtraRouteInput, ctx
     return respuestaHtml(VISTA_HTTP_OK, cuerpo);
   } catch (e) {
     if (esVariableFaltante(e)) {
-      return respuestaError(cfg, servicios, VISTA_HTTP_FALLO, `La vista ${nombre} ${VISTA_MSG_VARIABLE_FALTA} ${e.variables.join(", ")}`);
+      return errorResponse(cfg, servicios, VISTA_HTTP_FALLO, `La vista ${nombre} ${VISTA_MSG_VARIABLE_FALTA} ${e.variables.join(", ")}`);
     }
     throw e;
   }
@@ -114,3 +114,10 @@ export async function renderizarEnProceso(p: ServerPlugin, vista: VistaDef, vctx
   const cuerpo = await renderizarVista(vista, vctx, { cache: configDe(p).cache ?? true, ...(servicios.fetch === undefined ? {} : { fetch: servicios.fetch }) });
   return cuerpo;
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `sessionOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const sesionDe = sessionOf;
+/** @deprecated Renombrado a `errorResponse` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const respuestaError = errorResponse;

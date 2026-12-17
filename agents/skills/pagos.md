@@ -24,7 +24,7 @@ referencia y un texto para WhatsApp).
 ## Montar
 
 ```ts
-const pg = crearPagos({ db, cfg: { cuentas: { riogo24: { banco: "nequi", numero: "3001234567" } } }, services: { alCambiarEstado } });
+const pg = createPayments({ db, cfg: { cuentas: { riogo24: { banco: "nequi", numero: "3001234567" } } }, services: { alCambiarEstado } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [pg] });
 await router.seed();
 ```
@@ -32,10 +32,10 @@ await router.seed();
 Cliente:
 
 ```ts
-const pg = createClient(pagosPlugin, { baseUrl: "/api", headers: auth.headers });
-const intento = await pg.crearIntento({ metodo: "transferencia", monto: 25000, banco: "nequi" });
+const pg = createClient(paymentsPlugin, { baseUrl: "/api", headers: auth.headers });
+const intento = await pg.createIntent({ metodo: "transferencia", monto: 25000, banco: "nequi" });
 await pg.subirComprobante({ referencia: intento.referencia, comprobante: "arch_1" });
-const mio = await pg.consultaIntento(intento.referencia);
+const mio = await pg.queryIntent(intento.referencia);
 ```
 
 ## Tablas
@@ -94,8 +94,8 @@ entities: {
   eventos:  { name: "@name.evento",  singular: "@singular/evento",  plural: "@plural/eventos", ... },
 },
 irregularPaths: {
-  crearIntento:     { method: "POST", path: "@intentos#singular", ... },        // = pagos/intento
-  consultaIntento:  { method: "GET",  path: "%intento", ... },                  // = pagos/intento/{referencia}
+  createIntent:     { method: "POST", path: "@intentos#singular", ... },        // = pagos/intento
+  queryIntent:  { method: "GET",  path: "%intento", ... },                  // = pagos/intento/{referencia}
   historialIntento: { method: "GET",  path: "%intento/historial", ... },        // = pagos/intento/{referencia}/historial
   comprobanteIntento: { method: "GET", path: "%intento/comprobante", ... },    // = pagos/intento/{referencia}/comprobante
   verificarPago:    { method: "POST", path: "@plural/verificar", ... },         // = pagos/verificar
@@ -120,7 +120,7 @@ aprobado | rechazado | anulado | error | expirado`; `en_verificacion → aprobad
 expirado`; `aprobado → anulado`; `rechazado → pendiente | anulado`; `anulado` es terminal; `error → pendiente | aprobado |
 rechazado | anulado`; `expirado → pendiente | aprobado | anulado`.
 
-**EL MAPA CANONICO** (la palabra del proveedor → el estado interno) esta en el plugin: `estadoDe(texto)` y
+**EL MAPA CANONICO** (la palabra del proveedor → el estado interno) esta en el plugin: `stateOf(texto)` y
 `MAPA_ESTADO_PAGO` (`src/03-plugins/05-operations-and-payments/pag-payments/schemas.ts`). No hay un segundo mapa: quien tenga su propio, que lo borre.
 `MAPA_ESTADO_WOMPI` es el de Wompi (PENDING/APPROVED/DECLINED/VOIDED/ERROR/EXPIRED) y `ESTADO_PASADELA` el inverso (el
 estado interno → la palabra del proveedor, la que ve el cliente).
@@ -131,7 +131,7 @@ cerrado. `cambiaEstado` (el interno) si lanza.
 
 ## Proveedores
 
-El contrato es `ProveedorPago` (`nombre`, `habilitado`, `crearIntento`, `verificar`, `detalle?`, `webhook`). **Sin llave en
+El contrato es `ProveedorPago` (`nombre`, `habilitado`, `createIntent`, `verificar`, `detalle?`, `webhook`). **Sin llave en
 `cfg` el adaptador queda deshabilitado y lo dice** (el intento no se crea y el webhook se rechaza). `detalle?` es
 opcional: si el adaptador lo trae, el plugin guarda con el estado el id de transaccion, el medio, la hora y el motivo.
 
@@ -209,7 +209,7 @@ El CRM usa este plugin por CDN: `"@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/
 | hook | `services.alCambiarEstado` | tercer argumento opcional `evento` (`clase`, `estadoAnterior`, `estado`, `datos`) |
 | rutas | `GET pagos/intento/{referencia}/historial` y `.../comprobante` | el CRM puede leer la bitacora y el comprobante por HTTP |
 | verbos | `moverEstado`, `historialIntento`, `comprobante` | la conciliacion puede mover un pago sin lanzar |
-| mapa canonico | `estadoDe`, `MAPA_ESTADO_PAGO`, `MAPA_ESTADO_WOMPI`, `ESTADO_PASADELA` | el CRM puede borrar sus tres mapas y usar el del plugin |
+| mapa canonico | `stateOf`, `MAPA_ESTADO_PAGO`, `MAPA_ESTADO_WOMPI`, `ESTADO_PASADELA` | el CRM puede borrar sus tres mapas y usar el del plugin |
 | adaptador | Wompi | centavos, host por entorno, checksum con `properties` como objeto, consulta por id de transaccion |
 
 **El SHA:** el del commit de DER que trae este cambio (40 hex, nunca `@main`). El pin de `api-crm/deno.json` esta hoy en
@@ -226,9 +226,9 @@ deno task test:all
 ```
 
 **Que hay que revisar del lado del CRM al pinear:** que el tipo `IntentoPago` que usa siga cuadrando (si el CRM crea el
-intento a mano, que no es por `crearIntento` del plugin, tiene que poner `numero_comprobante` para que el comprobante
+intento a mano, que no es por `createIntent` del plugin, tiene que poner `numero_comprobante` para que el comprobante
 tenga numero), que su `alCambiarEstado` acepte el tercer argumento, y que sus mapas de estado propios puedan delegar en
-`estadoDe` del plugin (una sola verdad).
+`stateOf` del plugin (una sola verdad).
 
 ---
 
@@ -237,7 +237,7 @@ tenga numero), que su `alCambiarEstado` acepte el tercer argumento, y que sus ma
 ### D-1: Estados y transiciones
 - Mapa canónico `MAPA_ESTADO_PAGO` y `MAPA_ESTADO_WOMPI` completos (ya existían).
 - Transiciones `TRANSICIONES_PAGO` validadas en `cambiaEstado` (lanza) y `moverEstado` (no lanza, registra error).
-- Función `estadoDe(texto)` para delegar en una sola verdad.
+- Función `stateOf(texto)` para delegar en una sola verdad.
 
 ### D-2: Campos de transacción/factura
 **Campos ya existentes en `IntentoPago`:**
@@ -260,7 +260,7 @@ tenga numero), que su `alCambiarEstado` acepte el tercer argumento, y que sus ma
 - Seed suma columnas nuevas (`medio_pago`, `txn_id`, `fh_pago`, `motivo`, `numero_comprobante`) sin borrar datos viejos.
 - Pruebas nuevas en `tests/plugins/pag-payments/payments-wompi.test.ts`:
   - **P1**: Conciliación con link vencido pero APPROVED en Wompi → queda aprobado.
-  - **P3**: `crearIntento` con Wompi guarda `txn_id` real y consulta por id de transacción.
+  - **P3**: `createIntent` con Wompi guarda `txn_id` real y consulta por id de transacción.
   - **P4**: Webhook con `payment_method: "NEQUI"` guarda medio real.
   - **P5**: Webhook `DECLINED` con `status_detail` guarda motivo de rechazo consultable.
   - **P7**: Webhook reintento tras fallo intermedio no duplica ni deja pago atascado.

@@ -26,7 +26,7 @@ function entornoGet(nombre: string): string | undefined {
 }
 
 /** La versión/SHA de la app (del entorno); `null` si no se sabe. */
-export function versionDe(): string | null {
+export function versionOf(): string | null {
   for (const nombre of ["APP_SHA", "GIT_SHA", "COMMIT_SHA", "VERSION_COMMIT", "DER_SHA", "APP_VERSION", "VERSION"]) {
     const v = entornoGet(nombre);
     if (v) return v;
@@ -46,7 +46,7 @@ export function nodoDe(): string | null {
 }
 
 /** El usuario de una sesión (del JWT: `sub`, `id` o `usuario`); `null` si no hay o no se puede leer. */
-export function usuarioDe(token: string | null | undefined): string | null {
+export function userOf(token: string | null | undefined): string | null {
   if (!token) return null;
   const partes = token.split(".");
   if (partes.length < 2) return null;
@@ -82,7 +82,7 @@ export async function huellaDeError(controller: string, mensaje: string, stack?:
 }
 
 /** Título por defecto: el comienzo de la descripción o la ruta. */
-export function tituloDe(titulo: string | undefined, descripcion: string, ruta: string | undefined): string { return (titulo ?? (descripcion.trim().split("\n")[0] || `Reporte en ${ruta ?? "la app"}`)).slice(0, MAX_TITULO); }
+export function titleOf(titulo: string | undefined, descripcion: string, ruta: string | undefined): string { return (titulo ?? (descripcion.trim().split("\n")[0] || `Reporte en ${ruta ?? "la app"}`)).slice(0, MAX_TITULO); }
 
 /** El contexto MÁXIMO y SANEADO de un fallo: lo que se guarda en `contexto` (nunca secretos). */
 export function contextoFallo(fallo: FalloRegistrable): Record<string, unknown> {
@@ -95,7 +95,7 @@ export function contextoFallo(fallo: FalloRegistrable): Record<string, unknown> 
     schema: fallo.schema ?? null,
     stack: fallo.stack ?? null,
     entrada: sanea(fallo.entrada ?? null),
-    version: fallo.version ?? versionDe(),
+    version: fallo.version ?? versionOf(),
     nodo: fallo.nodo ?? nodoDe(),
     usuario: fallo.usuario ?? null,
   };
@@ -114,7 +114,7 @@ export function bitacora(v: unknown): LineaAvance[] {
  * Máx. 5 por minuto, sin repetir el mismo fallo en 60 s y sin reportar los de `errores/` (no se reporta a sí mismo). Nunca lanza.
  *
  * ```ts
- * const errores = createClient(erroresPlugin, { baseUrl: "/api", headers: auth.headers });
+ * const errores = createClient(errorsPlugin, { baseUrl: "/api", headers: auth.headers });
  * const crm = createClient(crmPlugin, { baseUrl: "/api", headers: auth.headers, onFail: reportarFallosCon(errores, { apporigin: "crm" }) });
  * ```
  */
@@ -147,9 +147,9 @@ export function reportarFallosCon(errores: ClientPlugin, opts: { apporigin?: str
             url: fallo.url ?? null,
             stack: fallo.stack ?? null,
             entrada: fallo.body ?? null,
-            version: versionDe(),
+            version: versionOf(),
             nodo: nodoDe(),
-            usuario: usuarioDe(errores.token),
+            usuario: userOf(errores.token),
           },
           ...(opts.apporigin ? { apporigin: opts.apporigin } : {}),
           ...(llave ? { llave } : {}),
@@ -164,7 +164,7 @@ export function reportarFallosCon(errores: ClientPlugin, opts: { apporigin?: str
  * con su categoría (`ui`, `ux` o `comportamiento`). Sin sesión pide la llave pública del día. Nunca lanza.
  *
  * ```ts
- * const errores = createClient(erroresPlugin, { baseUrl: "/api", headers: auth.headers });
+ * const errores = createClient(errorsPlugin, { baseUrl: "/api", headers: auth.headers });
  * await reportarCliente(errores, { apporigin: "crm" })({ titulo: "El botón no guarda", categoria: "ui", descripcion: "…" });
  * ```
  */
@@ -180,7 +180,7 @@ export function reportarCliente(errores: ClientPlugin, opts: { apporigin?: strin
         categoria: reporte.categoria ?? CATEGORIA_UI,
         ...(reporte.ruta ? { ruta: reporte.ruta } : {}),
         ...(reporte.url ? { url: reporte.url } : {}),
-        contexto: { origen: ORIGEN_CLIENT, version: versionDe(), nodo: nodoDe(), usuario: usuarioDe(errores.token), ...(reporte.contexto ?? {}) },
+        contexto: { origen: ORIGEN_CLIENT, version: versionOf(), nodo: nodoDe(), usuario: userOf(errores.token), ...(reporte.contexto ?? {}) },
         ...(opts.apporigin ? { apporigin: opts.apporigin } : {}),
         ...(llave ? { llave } : {}),
       });
@@ -218,3 +218,12 @@ export async function avisaSolicitud(enlaces: EnlacesErrores, fila: ErrorReporte
     console.error("[errores] alSolicitarSolucion", err instanceof Error ? err.message : String(err));
   }
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `versionOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const versionDe = versionOf;
+/** @deprecated Renombrado a `userOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const usuarioDe = userOf;
+/** @deprecated Renombrado a `titleOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const tituloDe = titleOf;

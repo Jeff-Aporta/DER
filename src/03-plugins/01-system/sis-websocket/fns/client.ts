@@ -5,7 +5,7 @@
  * al instante y no se rompe en silencio.
  *
  * ```ts
- * const ws = crearClienteWebSocket({ url: "wss://api.peon.app/api/ws", token: sesion.token });
+ * const ws = createWebSocketClient({ url: "wss://api.peon.app/api/ws", token: sesion.token });
  * ws.alRecibir("cambio", (datos) => refrescar());
  * ```
  *
@@ -14,10 +14,10 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { MAX_BYTES, ZAviso } from "../schemas.ts";
-import type { Aviso, ClienteWebSocket, OpcionesCliente } from "../schemas.ts";
+import type { Aviso, ClienteWebSocket, ClientOptions } from "../schemas.ts";
 
 /** Conecta (y reconecta) al socket del servidor. */
-export function crearClienteWebSocket(opciones: OpcionesCliente): ClienteWebSocket {
+export function createWebSocketClient(opciones: ClientOptions): ClienteWebSocket {
   const oyentes = new Map<string, Set<(datos: Record<string, unknown>) => void>>();
   let socket: WebSocket | null = null;
   let cerrado = false;
@@ -113,3 +113,8 @@ export function crearClienteWebSocket(opciones: OpcionesCliente): ClienteWebSock
     get conectado() { return socket?.readyState === WebSocket.OPEN; },
   };
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `createWebSocketClient` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const crearClienteWebSocket = createWebSocketClient;

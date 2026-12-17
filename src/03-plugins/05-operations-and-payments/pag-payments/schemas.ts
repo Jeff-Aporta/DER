@@ -19,7 +19,7 @@
  */
 import { z } from "zod";
 
-import type { FilaCreada, FilaEvento, FilaFechas, FilaId, McpPluginDef, RenombreTabla, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FilaCreada, FilaEvento, FilaFechas, FilaId, McpPluginDef, TableRename, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ControladorTabla } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 
 // ===================================================================================== constantes
@@ -144,11 +144,11 @@ export const PREFIJO_COMPROBANTE = "COM-";
 export const MCP_PAGOS: McpPluginDef = {
   entidades: ["intentos", "eventos"],
   acciones: [],
-  procedimientos: ["consultaIntento", "historialIntento", "listarPagos", "verificarPago"],
+  procedimientos: ["queryIntent", "historialIntento", "listPayments", "verificarPago"],
   descripciones: {
-    consultaIntento: "El pago del cliente con su token (estado, instrucciones e historial).",
+    queryIntent: "El pago del cliente con su token (estado, instrucciones e historial).",
     historialIntento: "La bitacora de estados del pago (la misma que devuelve el detalle).",
-    listarPagos: "La pagina de pagos de la app (por estado, metodo, proveedor o tiquete).",
+    listPayments: "La pagina de pagos de la app (por estado, metodo, proveedor o tiquete).",
     verificarPago: "Aprueba o rechaza el comprobante recibido (permiso `pagos.verificar`).",
   },
 };
@@ -168,7 +168,7 @@ export type NombreProveedor = (typeof PROVEEDORES_PAGO)[number];
 export type EstadoPago = (typeof ESTADOS_PAGO)[number];
 
 /** Resultado de una verificacion: aprobado o rechazado. */
-export type EstadoVerificacion = (typeof ESTADOS_VERIFICACION)[number];
+export type VerificationState = (typeof ESTADOS_VERIFICACION)[number];
 
 /** Regla del proveedor simulado. */
 export type ReglaSimulado = (typeof REGLAS_SIMULADO)[number];
@@ -207,7 +207,7 @@ export type ClientePago = { telefono: string | null; nombre: string | null };
  */
 export type ComprobantePago = { numero: string; fecha: string; empresa: { iapp: string; nombre: string | null }; cliente: { telefono: string | null; nombre: string | null } | null; referencia: string; estado: EstadoPago; estado_pago: string; conceptos: ConceptoPago[]; subtotal: number; comision: number; asume_comision: "cliente" | "empresa" | null; total: number; neto_empresa: number; medio_pago: string | null; txn_id: string | null; fh_pago: string | null; texto: string };
 
-/** Lo que devuelve `crearIntento` de un adaptador. */
+/** Lo que devuelve `createIntent` de un adaptador. */
 export type ResultadoCrearIntento = { referencia: string; url_pago?: string; instrucciones?: string; txn_id?: string; medio?: string };
 
 /** Lo que devuelve `webhook` de un adaptador (null = la peticion no venia firmada por el proveedor). */
@@ -217,7 +217,7 @@ export type ResultadoWebhook = { referencia: string; estado: EstadoPago; txn_id?
 export type ResultadoVerificar = { estado: EstadoPago; txn_id?: string; medio?: string; fh_pago?: string; motivo?: string };
 
 /** El adaptador de un proveedor: crea el intento, consulta el estado y lee su webhook (con firma verificada). */
-export type ProveedorPago = { nombre: NombreProveedor; habilitado: boolean; crearIntento(intento: IntentoPago): Promise<ResultadoCrearIntento>; verificar(referencia: string, txn_id?: string | null): Promise<EstadoPago>; detalle?(referencia: string, txn_id?: string | null): Promise<ResultadoVerificar>; webhook(request: Request): Promise<ResultadoWebhook | null>; simular?(referencia: string, estado: EstadoPago): boolean };
+export type ProveedorPago = { nombre: NombreProveedor; habilitado: boolean; createIntent(intento: IntentoPago): Promise<ResultadoCrearIntento>; verificar(referencia: string, txn_id?: string | null): Promise<EstadoPago>; detalle?(referencia: string, txn_id?: string | null): Promise<ResultadoVerificar>; webhook(request: Request): Promise<ResultadoWebhook | null>; simular?(referencia: string, estado: EstadoPago): boolean };
 
 /** Los adaptadores de proveedor, por su nombre (los que arman la configuracion del plugin). */
 export type AdaptadoresPagos = Record<string, ProveedorPago>;
@@ -251,10 +251,10 @@ export type IntentoInput = { itiquete?: string | null; monto: number; moneda?: s
 export type ComprobanteInput = { referencia: string; comprobante: string };
 
 /** Verificacion de un admin: aprueba o rechaza el pago que esta en verificacion. */
-export type VerificarInput = { ipago?: string; referencia?: string; estado: EstadoVerificacion; nota?: string | null };
+export type VerificarInput = { ipago?: string; referencia?: string; estado: VerificationState; nota?: string | null };
 
 /** Forzado del resultado en el proveedor simulado (endpoint de pruebas). */
-export type SimularInput = { resultado: EstadoVerificacion };
+export type SimularInput = { resultado: VerificationState };
 
 /** Filtros de la lista de pagos de una app. */
 export type FiltrosPagos = { estado?: EstadoPago; metodo?: MetodoPago; proveedor?: NombreProveedor; itiquete?: string; desde?: string; hasta?: string; page?: number; pageSize?: number };
@@ -278,7 +278,7 @@ export type ControladorPagos = ControladorTabla;
 export type ContextoPagos = { intentos: ControladorPagos; eventos: ControladorPagos; cfg: PagosConfig; adaptadores: AdaptadoresPagos; avisar: AvisoPagos | null };
 
 /** Verbos de servidor del plugin armado (sin HTTP: las mismas funciones que usan los handlers). */
-export type VerbosPagos = { crearIntento(iapp: string, input: IntentoInput): Promise<IntentoPago>; consultaIntento(referencia: string): Promise<DetalleIntento>; subirComprobante(referencia: string, comprobante: string, iapp?: string | null): Promise<IntentoPago>; verificarPago(ipago: string, estado: EstadoVerificacion, nota?: string | null, iapp?: string | null): Promise<IntentoPago>; listarPagos(iapp: string, filtros?: FiltrosPagos): Promise<PaginaPagos>; webhookPago(proveedor: string, request: Request): Promise<RespuestaWebhook>; simular(ipago: string, resultado: EstadoVerificacion, iapp?: string | null): Promise<IntentoPago>; historial(ipago: string): Promise<EventoPago[]>; historialIntento(referencia: string): Promise<EventoPago[]>; moverEstado(ipago: string, nuevo: EstadoPago, clase?: string, datos?: unknown): Promise<ResultadoMoverEstado>; comprobante(referencia: string): Promise<ComprobantePago> };
+export type VerbosPagos = { createIntent(iapp: string, input: IntentoInput): Promise<IntentoPago>; queryIntent(referencia: string): Promise<DetalleIntento>; subirComprobante(referencia: string, comprobante: string, iapp?: string | null): Promise<IntentoPago>; verificarPago(ipago: string, estado: VerificationState, nota?: string | null, iapp?: string | null): Promise<IntentoPago>; listPayments(iapp: string, filtros?: FiltrosPagos): Promise<PaginaPagos>; webhookPago(proveedor: string, request: Request): Promise<RespuestaWebhook>; simular(ipago: string, resultado: VerificationState, iapp?: string | null): Promise<IntentoPago>; historial(ipago: string): Promise<EventoPago[]>; historialIntento(referencia: string): Promise<EventoPago[]>; moverEstado(ipago: string, nuevo: EstadoPago, clase?: string, datos?: unknown): Promise<ResultadoMoverEstado>; comprobante(referencia: string): Promise<ComprobantePago> };
 
 // ===================================================================================== zod
 
@@ -319,7 +319,12 @@ export const ZVerificarInput: ZodOf<VerificarInput> = z.strictObject({ ipago: z.
 export const ZSimularInput = z.strictObject({ resultado: z.enum(ESTADOS_VERIFICACION) });
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
-export const RENOMBRES_PAGOS: readonly RenombreTabla[] = [
+export const RENOMBRES_PAGOS: readonly TableRename[] = [
   { de: "pagos_intentos", a: "pag_intentos" },
   { de: "pagos_eventos", a: "pag_eventos" },
 ];
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `VerificationState` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type EstadoVerificacion = VerificationState;

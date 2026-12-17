@@ -101,9 +101,9 @@ Este plugin no tiene rutas HTTP: no hay rutas que ilustrar.
 Este plugin no se monta con `createServer` ni `createClient`: su ejemplo es el de abajo.
 
 ```ts
-import { crearClienteWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/client.ts";
+import { createWebSocketClient } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/client.ts";
 
-const ws = crearClienteWebSocket({ url: "wss://api.miapp.com/api/ws", token });
+const ws = createWebSocketClient({ url: "wss://api.miapp.com/api/ws", token });
 ws.alRecibir("cambio", (datos) => { ... });
 ```
 

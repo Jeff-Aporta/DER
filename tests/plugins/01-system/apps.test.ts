@@ -12,7 +12,7 @@ import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlit
 import { ambitoApp, crearApps } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-apps/index.ts";
 import type { App, AppPublica } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-apps/index.ts";
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
-import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
+import { permissionsServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 import { call, identityCfg, login } from "@Jeff-Aporta/DER/tests/_util.ts";
 import { ACCIONES_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/tests/_seed.ts";
 
@@ -41,7 +41,7 @@ async function falla(fn: () => Promise<unknown>): Promise<HttpError> {
 }
 
 /** Sesion sin JWT: `x-usuario` dice quien es; `x-empresa` en que empresa actua (el ambito de app va en `x-app`). */
-function sesionDe(req: Request): { id: string; claims: Record<string, unknown> } | null {
+function sessionOf(req: Request): { id: string; claims: Record<string, unknown> } | null {
   const usuario = req.headers.get("x-usuario");
   if (!usuario) return null;
   return { id: usuario, claims: { iempresa: req.headers.get("x-empresa") ?? "" } };
@@ -62,7 +62,7 @@ async function montar() {
   const apps = crearApps({ db, cfg: {} });
   const datos = new ServerController(entidadDatos, { db });
   const router = createRouter([], { basePath: "/api", plugins: [apps] });
-  registry.secure({ extract: sesionDe });
+  registry.secure({ extract: sessionOf });
   await router.seed();
   await datos.seed();
   const cerrar = async () => {
@@ -77,7 +77,7 @@ async function montarConPermisos() {
   registry.secure(null);
   const db = sqliteDatabase();
   const auth = createServer(identityServer, { db, cfg: identityCfg() });
-  const permisos = createServer(permisosServer, { db, cfg: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA, admins: ["admin"], rolAdmin: "admin", asignaciones: [{ iusuario: "admin", roles: ["root"] }] } });
+  const permisos = createServer(permissionsServer, { db, cfg: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA, admins: ["admin"], rolAdmin: "admin", asignaciones: [{ iusuario: "admin", roles: ["root"] }] } });
   const apps = crearApps({ db, cfg: {} });
   const router = createRouter([], { basePath: "/api", plugins: [auth, permisos, apps] });
   await router.seed();

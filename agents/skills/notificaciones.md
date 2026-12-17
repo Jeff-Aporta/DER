@@ -45,9 +45,9 @@ Las cuatro entidades van con `exposed: false`: **nunca** se publican por CRUD (c
 ## Montar (con las puertas del registro)
 
 ```ts
-import { crearNotificaciones } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/server.ts";
+import { createNotifications } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/server.ts";
 
-const notif = crearNotificaciones({ db, services: { alNotificar: (filas) => emitirEnVivo(filas) } });
+const notif = createNotifications({ db, services: { alNotificar: (filas) => emitirEnVivo(filas) } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [notif] });
 await router.seed();
 ```
@@ -63,7 +63,7 @@ await router.seed();
 El plugin armado trae los mismos verbos como métodos de servidor; las tablas se crean con `notif.seed()`:
 
 ```ts
-const notif = crearNotificaciones({ db });
+const notif = createNotifications({ db });
 await notif.seed();
 await notif.notificar({ destinatarios: ["*"], titulo: "Hay una noticia nueva", enlace: "noticias:7" });
 const { items, noLeidas } = await notif.bandeja(cedula, 30);
@@ -79,7 +79,7 @@ transporte: SSE, WebSocket, canal de Cloudflare. Sin el servicio, la campana se 
 ## Cliente
 
 ```ts
-const notif = createClient(notificacionesPlugin, { baseUrl: "/api", headers: auth.headers });
+const notif = createClient(notificationsPlugin, { baseUrl: "/api", headers: auth.headers });
 await notif.bandeja();  await notif.leer({ todas: true });  await notif.notificar({ destinatarios: ["ana"], titulo: "Hola" });
 ```
 
@@ -164,7 +164,7 @@ No rompe nada de lo anterior: son **tablas y rutas nuevas** (`com_avisos`, `com_
 ## Montar
 
 ```ts
-const notif = crearNotificaciones({
+const notif = createNotifications({
   db,
   cfg: { canales: ["inapp", "email"], preferencias: { email: { bactivo: false } } },
   services: {

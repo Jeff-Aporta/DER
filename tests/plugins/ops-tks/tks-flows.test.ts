@@ -15,7 +15,7 @@ import type { EventoTk, FlujoFila, Tk, VencidoTk } from "@Jeff-Aporta/DER/src/03
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Sesión sin JWT: la cabecera `x-usuario` dice quién es. */
-function sesionDe(req: Request): { id: string; claims: Record<string, unknown> } | null {
+function sessionOf(req: Request): { id: string; claims: Record<string, unknown> } | null {
   const usuario = req.headers.get("x-usuario");
   if (!usuario) return null;
   return { id: usuario, claims: { roles: [], grupos: [] } };
@@ -27,7 +27,7 @@ async function montar() {
   const db = sqliteDatabase();
   const tks = createServer(tksServer, { db, cfg: {} });
   const router = createRouter([], { basePath: "/api", plugins: [tks] });
-  registry.secure({ extract: sesionDe });
+  registry.secure({ extract: sessionOf });
   await router.seed();
   const cerrar = async () => {
     registry.secure(null);
@@ -167,7 +167,7 @@ Deno.test("tks-flujos: los flujos se declaran tambien en la configuracion del pl
       cfg: { flujos: [{ iempresa: "*", flujo: "DELIVERY", ...DELIVERY }] },
     });
     const router = createRouter([], { basePath: "/api", plugins: [tks] });
-    registry.secure({ extract: sesionDe });
+    registry.secure({ extract: sessionOf });
     await router.seed();
     const fluidos = await call(router, "GET", "tks/s/flujos", { headers: como("ana") });
     assertEquals(((fluidos.data as FlujoFila[]).map((f) => f.flujo)), ["DELIVERY"]);

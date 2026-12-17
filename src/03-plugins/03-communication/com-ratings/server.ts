@@ -8,7 +8,7 @@
  * en `fns/logic.ts` y los contratos en `schemas.ts`.
  *
  * ```ts
- * const calificaciones = createServer(calificacionesServer, { db, cfg: {} });
+ * const calificaciones = createServer(ratingsServer, { db, cfg: {} });
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
@@ -17,30 +17,30 @@
 import { Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ctrl, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { calificacionesPlugin } from "./client.ts";
-import { calificarCalificacion, calificadores, resumenCalificaciones } from "./fns/logic.ts";
+import { ratingsPlugin } from "./client.ts";
+import { rateRating, calificadores, ratingsSummary } from "./fns/logic.ts";
 import { RENOMBRES_CALIFICACIONES } from "./schemas.ts";
 import { ZCalificar, MCP_CALIFICACIONES } from "./schemas.ts";
-import type { Calificacion, CalificarInput, OpcionesCalificadores } from "./schemas.ts";
+import type { Rating, CalificarInput, RaterOptions } from "./schemas.ts";
 
 export * from "./client.ts";
 export * from "./fns/logic.ts";
-export { crearCalificaciones } from "./fns/factory.ts";
+export { createRatings } from "./fns/factory.ts";
 
-/** JSON del server de calificaciones: `calificacionesPlugin` + el autor de la sesión y la regla de no borrar. */
-export const calificacionesServer: ServerPluginDef = Obj.insert(calificacionesPlugin, {
+/** JSON del server de calificaciones: `ratingsPlugin` + el autor de la sesión y la regla de no borrar. */
+export const ratingsServer: ServerPluginDef = Obj.insert(ratingsPlugin, {
   renombres: RENOMBRES_CALIFICACIONES,
   mcp: MCP_CALIFICACIONES,
   entities: {
     calificaciones: {
       hooks: {
         /** Quien califica es la sesión. */
-        prePost(c: Calificacion, ctx: ServerCtx) {
+        prePost(c: Rating, ctx: ServerCtx) {
           if (!c.iusuario && ctx.session?.id) c.iusuario = String(ctx.session.id);
           return null;
         },
         /** En un cambio, la calificación sigue siendo de quien la puso. */
-        prePut(c: Calificacion, ctx: ServerCtx) {
+        prePut(c: Rating, ctx: ServerCtx) {
           if (!c.iusuario && ctx.session?.id) c.iusuario = String(ctx.session.id);
           return null;
         },
@@ -53,10 +53,10 @@ export const calificacionesServer: ServerPluginDef = Obj.insert(calificacionesPl
       paths: {
         calificar: {
           /** Califica (o recalifica) la entidad: el valor es el de la sesión. */
-          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Calificacion> {
+          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Rating> {
             const input = validado<CalificarInput>(ZCalificar, i.body);
             const iusuario = ctx.session?.id ? String(ctx.session.id) : "";
-            const calificada = await calificarCalificacion(ctrl(this, "calificaciones"), iusuario, input, ctx);
+            const calificada = await rateRating(ctrl(this, "calificaciones"), iusuario, input, ctx);
             return calificada;
           },
         },
@@ -65,9 +65,9 @@ export const calificacionesServer: ServerPluginDef = Obj.insert(calificacionesPl
   },
   /** En el server, los verbos son métodos directos (sin HTTP). */
   setup(this: ServerPlugin) {
-    this["calificar"] = (usuario: string, input: CalificarInput) => calificarCalificacion(ctrl(this, "calificaciones"), usuario, validado<CalificarInput>(ZCalificar, input));
-    this["resumen"] = (tdespacio: string, irefs: string[], usuario?: string | null) => resumenCalificaciones(ctrl(this, "calificaciones"), tdespacio, irefs, usuario ?? null);
-    this["calificadores"] = (tdespacio: string, iref: string, opciones?: OpcionesCalificadores) => calificadores(ctrl(this, "calificaciones"), tdespacio, iref, opciones ?? {});
+    this["calificar"] = (usuario: string, input: CalificarInput) => rateRating(ctrl(this, "calificaciones"), usuario, validado<CalificarInput>(ZCalificar, input));
+    this["resumen"] = (tdespacio: string, irefs: string[], usuario?: string | null) => ratingsSummary(ctrl(this, "calificaciones"), tdespacio, irefs, usuario ?? null);
+    this["calificadores"] = (tdespacio: string, iref: string, opciones?: RaterOptions) => calificadores(ctrl(this, "calificaciones"), tdespacio, iref, opciones ?? {});
   },
   /** Crea sus tablas y les suma las columnas nuevas (idempotente): sirve también sin router. */
   async seed(this: ServerPlugin) {
@@ -77,3 +77,8 @@ export const calificacionesServer: ServerPluginDef = Obj.insert(calificacionesPl
     }
   },
 }) as ServerPluginDef;
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `ratingsServer` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const calificacionesServer = ratingsServer;

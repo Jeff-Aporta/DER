@@ -19,7 +19,7 @@ import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/con
 import { controllerRouteSpecs, routeId } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { falloMcp } from "./protocol.ts";
-import type { McpColumna, McpEntidad, McpEntidadRegistrada, McpHerramientaInterna, McpRelacion } from "../schemas.ts";
+import type { McpColumna, McpEntidad, McpEntidadRegistrada, McpHerramientaInterna, McpRelation } from "../schemas.ts";
 import { ACCION_REGISTRO, CODIGO_INTERNO, CODIGO_PARAMS, ESQUEMA_REGISTRO, MCP_NOMBRE_HERRAMIENTA_REGISTRO, ZMcpRegistro } from "../schemas.ts";
 
 /** La columna del schema de DER que pide el modelo (sin lo que no viaja en JSON: `zod`, `sequence` y `virtual`). */
@@ -40,7 +40,7 @@ function columnaDe(c: McpColumna): ColumnDef {
 }
 
 /** La relacion del schema de DER que pide el modelo. */
-function relacionDe(r: McpRelacion): RelationDef { return { kind: r.kind, target: r.target, on: r.on }; }
+function relacionDe(r: McpRelation): RelationDef { return { kind: r.kind, target: r.target, on: r.on }; }
 
 /** La definicion de la entidad que pide el modelo, ya con el schema de DER. */
 function defDe(e: McpEntidad): Omit<EntityDef<PojoOf<Schema>>, "schema" | "pojo"> & { schema: Schema } {

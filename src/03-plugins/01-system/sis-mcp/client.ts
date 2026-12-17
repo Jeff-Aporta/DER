@@ -25,7 +25,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { herramientasMcp, inicializarMcp, llamarMcp, peticionMcp, recursosMcp } from "./fns/client.ts";
+import { herramientasMcp, inicializarMcp, llamarMcp, mcpRequest, recursosMcp } from "./fns/client.ts";
 import type { McpHerramienta, McpRecurso, McpResultado, McpServidor } from "./schemas.ts";
 import { MCP_RUTA } from "./schemas.ts";
 
@@ -47,7 +47,7 @@ export const mcpPlugin: PluginDef = {
       action: {
         /** Envia una peticion JSON-RPC al servidor MCP y devuelve su `result` (si hay error, lo lanza). Con `plugin`, habla con `/mcp/<plugin>` (solo el catalogo de ese plugin). */
         fn: async function peticion(this: ClientPlugin, metodo: string, params?: Record<string, unknown>, plugin?: string): Promise<unknown> {
-          const r = await peticionMcp(this, metodo, params, plugin);
+          const r = await mcpRequest(this, metodo, params, plugin);
           return r;
         },
         nombre: "peticion",

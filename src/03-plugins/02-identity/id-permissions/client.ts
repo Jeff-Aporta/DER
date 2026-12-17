@@ -14,7 +14,7 @@
  *
  * Ejemplo de consumo en el front:
  *
- *   const permisos = createClient(permisosPlugin, { baseUrl: "/api", headers: auth.headers });
+ *   const permisos = createClient(permissionsPlugin, { baseUrl: "/api", headers: auth.headers });
  *   const { permisos: mapa } = await permisos.misPermisos();
  *   if (mapa["usuarios.rol"]) { ... },
  *
@@ -25,14 +25,14 @@
 import { listar, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { ZAccionInput, ZAsignarRoles, ZCrearRol, ZEditarRol, ZPonerMatriz } from "./schemas.ts";
-import type { AccionFila, AccionInput, AsignarRolesInput, CrearRolInput, EditarRolInput, MatrizRol, MisPermisos, PonerMatrizInput, RolResumen, UsuarioRolFila } from "./schemas.ts";
+import { ZActionInput, ZAsignarRoles, ZCrearRol, ZEditarRol, ZPonerMatriz } from "./schemas.ts";
+import type { ActionRow, ActionInput, AsignarRolesInput, CrearRolInput, EditarRolInput, MatrizRol, MisPermisos, PonerMatrizInput, RolResumen, UsuarioRolFila } from "./schemas.ts";
 
 export * from "./schemas.ts";
 // La lógica pura vive en el catálogo (`fns/`, cuya entrada es `fns/index.ts`) y la consume el SERVER (`id-permissions/server.ts`): el cliente no la necesita.
 
 /** JSON transversal de permisos: las cuatro tablas (sin CRUD publicado) y los paths `permisos/...`. */
-export const permisosPlugin: PluginDef = {
+export const permissionsPlugin: PluginDef = {
   name: "permisos",
   description: "Qué puede hacer cada quien: roles, catálogo de acciones y matriz rol por acción guardados en la base, con asignación de roles a usuarios por empresa y la puerta de permisos del router. El código solo comprueba acciones, nunca nombres de rol.",
   groups: {
@@ -169,7 +169,7 @@ export const permisosPlugin: PluginDef = {
         fn: function roles(this: ClientPlugin): Promise<RolResumen[]> { return this.call<RolResumen[]>("roles"); }
       },
     },
-    crearRol: {
+    createRole: {
       description: "Crea un rol nuevo, de la empresa activa o global, y opcionalmente su matriz de acciones.",
       method: "POST",
       path: "$roles",
@@ -178,7 +178,7 @@ export const permisosPlugin: PluginDef = {
       returns: "json",
       action: {
         /** POST permisos/s/roles: crea un rol nuevo (de la empresa activa o global) y opcionalmente su matriz. */
-        fn: function crearRol(this: ClientPlugin, input: CrearRolInput): Promise<RolResumen> { return this.call<RolResumen>("crearRol", input); }
+        fn: function createRole(this: ClientPlugin, input: CrearRolInput): Promise<RolResumen> { return this.call<RolResumen>("createRole", input); }
       },
     },
     editarRol: {
@@ -243,19 +243,19 @@ export const permisosPlugin: PluginDef = {
       returns: "json",
       action: {
         /** GET permisos/s/acciones: el catalogo completo de acciones del sistema. */
-        fn: function acciones(this: ClientPlugin): Promise<AccionFila[]> { return this.call<AccionFila[]>("acciones"); }
+        fn: function acciones(this: ClientPlugin): Promise<ActionRow[]> { return this.call<ActionRow[]>("acciones"); }
       },
     },
-    crearAccion: {
+    createAction: {
       description: "Da de alta o edita una acción del catálogo sin necesidad de desplegar.",
       method: "PUT",
       path: "$acciones",
       security: "protected",
-      zod: ZAccionInput,
+      zod: ZActionInput,
       returns: "json",
       action: {
         /** PUT permisos/s/acciones: alta/edicion de una accion del catalogo (sin desplegar). */
-        fn: function crearAccion(this: ClientPlugin, input: AccionInput): Promise<AccionFila> { return this.call<AccionFila>("crearAccion", input); }
+        fn: function createAction(this: ClientPlugin, input: ActionInput): Promise<ActionRow> { return this.call<ActionRow>("createAction", input); }
       },
     },
     rolesUsuario: {
@@ -287,3 +287,8 @@ export const permisosPlugin: PluginDef = {
     },
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `permissionsPlugin` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const permisosPlugin = permissionsPlugin;

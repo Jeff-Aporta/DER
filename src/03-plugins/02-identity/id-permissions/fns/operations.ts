@@ -10,9 +10,9 @@
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ahora, ctrl, fila, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import type { AccionFila, AccionInput, AsignarRolesInput, CrearRolInput, EditarRolInput, MatrizRol, PonerMatrizInput, RolFila, RolResumen, RolSemilla, UsuarioRolFila } from "../schemas.ts";
-import { aplicarMatrizSemilla, cambiosDeRol, datosDeRol, desconocidasDe, exigirEditable, irolPara, motivoDeAsignacion, normalizarAmbito, resumenDe } from "./index.ts";
-import { buscarRol, cfg, catalogo, clavesCatalogo, exigirAcciones, mapaDeRol, matrizDe, nivelActor, rolesUsuarioDe } from "./queries.ts";
+import type { ActionRow, ActionInput, AsignarRolesInput, CrearRolInput, EditarRolInput, MatrizRol, PonerMatrizInput, RolFila, RolResumen, RolSemilla, UsuarioRolFila } from "../schemas.ts";
+import { aplicarMatrizSemilla, cambiosDeRol, roleData, desconocidasDe, exigirEditable, irolPara, assignmentReason, normalizarAmbito, resumenDe } from "./index.ts";
+import { buscarRol, cfg, catalogo, catalogKeys, requireActions, mapaDeRol, matrizDe, nivelActor, rolesUsuarioDe } from "./queries.ts";
 
 /** Inserta o cambia una fila por llave. */
 async function guardarFila(p: ServerPlugin, entidad: string, datos: Record<string, unknown>): Promise<void> {
@@ -30,13 +30,13 @@ async function guardarFila(p: ServerPlugin, entidad: string, datos: Record<strin
  */
 async function escribirMatriz(p: ServerPlugin, irol: string, celdas: { clave: string; permitido: boolean }[]): Promise<void> {
   if (!celdas.length) return;
-  const desconocidas = desconocidasDe(celdas, await clavesCatalogo(p));
+  const desconocidas = desconocidasDe(celdas, await catalogKeys(p));
   if (desconocidas.length) throw new ValidationError("Acciones que no estan en el catalogo: " + desconocidas.join(", "));
   for (const celda of celdas) await guardarFila(p, "rolAccion", { irol, clave: celda.clave, permitido: celda.permitido === true });
 }
 
 /** Crea un rol (y su matriz inicial) en el ambito pedido. */
-export async function crearRol(p: ServerPlugin, actor: string, empresaCtx: string, input: CrearRolInput): Promise<RolResumen> {
+export async function createRole(p: ServerPlugin, actor: string, empresaCtx: string, input: CrearRolInput): Promise<RolResumen> {
   const { empresaGlobal } = cfg(p);
   const actorNivel = await nivelActor(p, actor, empresaCtx);
   const ambito = normalizarAmbito(input.iempresa ?? empresaCtx, empresaGlobal);
@@ -46,8 +46,8 @@ export async function crearRol(p: ServerPlugin, actor: string, empresaCtx: strin
   const existente = await porPk<RolFila>(p, "roles", { irol });
   if (existente) throw new ValidationError("Ya existe el rol: " + irol);
   const permisos = input.permisos ?? [];
-  await exigirAcciones(p, permisos);
-  const datos = datosDeRol(irol, ambito, empresaGlobal, input, ahora());
+  await requireActions(p, permisos);
+  const datos = roleData(irol, ambito, empresaGlobal, input, ahora());
   await ctrl(p, "roles").post(ctrl(p, "roles").pojo(datos));
   if (permisos.length) await escribirMatriz(p, irol, permisos.map((clave) => ({ clave, permitido: true })));
   return resumenDe(datos);
@@ -84,7 +84,7 @@ export async function ponerMatriz(p: ServerPlugin, actor: string, empresaCtx: st
   const rol = await buscarRol(p, empresaCtx, irolOCLave);
   exigirEditable(await nivelActor(p, actor, empresaCtx), empresaCtx, rol, cfg(p).empresaGlobal);
   const claves = input.acciones.map((a) => a.clave);
-  await exigirAcciones(p, claves.filter((c) => c !== "*"));
+  await requireActions(p, claves.filter((c) => c !== "*"));
   const irol = String(rol.irol);
   if (input.reemplazar) {
     const actuales = await mapaDeRol(p, irol);
@@ -98,10 +98,10 @@ export async function ponerMatriz(p: ServerPlugin, actor: string, empresaCtx: st
 }
 
 /** Alta/edicion de una accion del catalogo (sin desplegar). */
-export async function crearAccion(p: ServerPlugin, actor: string, empresaCtx: string, input: AccionInput): Promise<AccionFila> {
+export async function createAction(p: ServerPlugin, actor: string, empresaCtx: string, input: ActionInput): Promise<ActionRow> {
   const actorNivel = await nivelActor(p, actor, empresaCtx);
   if (!actorNivel.comodin) throw new HttpError(403, "Solo un rol con permiso total edita el catalogo de acciones");
-  const datos: AccionFila = { clave: input.clave, grupo: input.grupo, descripcion: input.descripcion ?? null, orden: input.orden ?? 900, sistema: false };
+  const datos: ActionRow = { clave: input.clave, grupo: input.grupo, descripcion: input.descripcion ?? null, orden: input.orden ?? 900, sistema: false };
   await guardarFila(p, "acciones", datos);
   return datos;
 }
@@ -115,7 +115,7 @@ export async function asignarRoles(p: ServerPlugin, actor: string, empresaCtx: s
   const iroles: string[] = [];
   for (const pedido of input.roles) {
     const rol = await buscarRol(p, ambito, pedido);
-    const motivo = motivoDeAsignacion(rol, ambito, empresaGlobal, actorNivel);
+    const motivo = assignmentReason(rol, ambito, empresaGlobal, actorNivel);
     if (motivo) throw new HttpError(403, motivo);
     iroles.push(String(rol.irol));
   }

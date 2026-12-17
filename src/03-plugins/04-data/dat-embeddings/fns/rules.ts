@@ -13,7 +13,7 @@ import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/databa
 import { findController } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Raw } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { Alcance, Condicion, Proyeccion, ReglaPurga } from "../schemas.ts";
+import type { Alcance, Condition, Projection, ReglaPurga } from "../schemas.ts";
 
 const DIA_MS = 86_400_000;
 const COMPARA: Record<string, string> = { eq: "=", ne: "<>", lt: "<", lte: "<=", gt: ">", gte: ">=" };
@@ -29,7 +29,7 @@ export function controllerEn(db: Database, plural: string): ServerController<any
 function hace(ahora: Date, dias: number): Date { return new Date(ahora.getTime() - dias * DIA_MS); }
 
 /** Errores de un valor frente al tipo de su columna. */
-function errorDeValor(c: Condicion, columna: ColumnDef): string | null {
+function errorDeValor(c: Condition, columna: ColumnDef): string | null {
   if (c.op === "masDeDias") return FECHAS.includes(columna.type) ? null : `masDeDias requiere una columna de fecha ("${c.columna}" es ${columna.type})`;
   if (c.op === "nulo" || c.op === "noNulo") return null;
   if (columna.type === "bool" && !["eq", "ne"].includes(c.op)) return `"${c.columna}" es bool: solo eq y ne`;
@@ -43,7 +43,7 @@ function errorDeValor(c: Condicion, columna: ColumnDef): string | null {
 }
 
 /** Errores de una regla contra las entidades de `db`: entidad, pk simple, columnas persistidas, visibles y de tipo comparable. */
-export function erroresContraEntidades(r: ReglaPurga, db: Database): string[] {
+export function errorsAgainstEntities(r: ReglaPurga, db: Database): string[] {
   const cruza = !!r.donde || !!r.huerfanos;
   const entidad = r.alcance?.entidad;
   if (!cruza || !entidad) return [];
@@ -76,7 +76,7 @@ function partesDeAlcance(a: Alcance | undefined, cache: ServerController<any>): 
 }
 
 /** Condición sobre la entidad referida (alias `e`), con sus valores ya convertidos al motor de la base principal. */
-export function condicionDe(ctrl: ServerController<any>, c: Condicion, ahora: Date): Raw {
+export function conditionOf(ctrl: ServerController<any>, c: Condition, ahora: Date): Raw {
   const ref = ctrl.col("e", c.columna);
   if (c.op === "nulo") return sql`${ref} is null`;
   if (c.op === "noNulo") return sql`${ref} is not null`;
@@ -110,7 +110,7 @@ export function predicadoGeneral(dias: number, reglas: ReglaPurga[], cache: Serv
 }
 
 /** Predicado de filas de una proyección que ya no es la vigente de su modelo (no sirven: su espacio cambió). */
-export function predicadoObsoletas(vigentes: Proyeccion[], cache: ServerController<any>): Raw {
+export function predicadoObsoletas(vigentes: Projection[], cache: ServerController<any>): Raw {
   if (!vigentes.length) return sql`1 = 0`;
   return sql`(${sql.join(vigentes.map((p) => sql`(${cache.col("c", "modelo")} = ${p.modelo} and ${cache.col("c", "iproyeccion")} <> ${p.iproyeccion})`), sql` or `)})`;
 }
@@ -119,3 +119,10 @@ export function predicadoObsoletas(vigentes: Proyeccion[], cache: ServerControll
 export function ordenLru(cache: ServerController<any>): Raw {
   return sql`${ultimoUso(cache)} asc, ${cache.col("c", "icache")} asc`;
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `errorsAgainstEntities` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const erroresContraEntidades = errorsAgainstEntities;
+/** @deprecated Renombrado a `conditionOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const condicionDe = conditionOf;

@@ -13,7 +13,7 @@
  */
 import { z } from "zod";
 
-import type { FilaAutor, FilaCreada, FilaEmpresa, McpPluginDef, RenombreTabla, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FilaAutor, FilaCreada, FilaEmpresa, McpPluginDef, TableRename, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Sentinela de empresa para roles y asignaciones GLOBALES (aplican en cualquier empresa). */
 export const EMPRESA_GLOBAL = "*";
@@ -30,7 +30,7 @@ export const MOTIVO_ROL_DE_OTRA_EMPRESA = "Ese rol es de otra empresa";
 export const CABECERA_EMPRESA_PERMISOS = "x-empresa";
 
 /** Una accion del catalogo: la clave es lo que el codigo comprueba (`usuarios.rol`). */
-export type AccionFila = { clave: string; grupo: string; descripcion: string | null; orden: number; sistema: boolean };
+export type ActionRow = { clave: string; grupo: string; descripcion: string | null; orden: number; sistema: boolean };
 
 /** Un rol guardado: de sistema (semilla, no se borra) o de empresa (editable/borrable). */
 export type RolFila = FilaCreada & { irol: string; iempresa: string | null; grupo: string | null; clave: string; nombre: string; descripcion: string | null; etiqueta: string | null; nivel: number; sistema: boolean; bactivo: boolean };
@@ -66,25 +66,25 @@ export type PonerMatrizInput = { acciones: { clave: string; permitido: boolean }
 export type AsignarRolesInput = { iempresa?: string | null; roles: string[] };
 
 /** Cuerpo de `PUT permisos/s/acciones`: alta/edicion de una accion del catalogo. */
-export type AccionInput = { clave: string; grupo: string; descripcion?: string | null; orden?: number};
+export type ActionInput = { clave: string; grupo: string; descripcion?: string | null; orden?: number};
 
 /** Resultado de una decision de permiso con su motivo (para logs y pruebas). */
-export type DecisionPermiso = { permitido: boolean; motivo: string };
+export type PermissionDecision = { permitido: boolean; motivo: string };
 
 /**
  * Configuracion del plugin. `acciones` y `roles` son la SIEMBRA que declara el CONSUMIDOR: DER no trae ningun
  * rol ni ninguna accion quemados (el catalogo y los roles son dato de la app, no de la libreria).
  */
-export type PermisosConfig = { cabeceraEmpresa?: string; empresaGlobal?: string; acciones?: readonly AccionSemilla[]; roles?: readonly RolSemilla[]; accionesExtra?: AccionInput[]; asignaciones?: AsignacionSemilla[]; aliases?: Record<string, string>; denyByDefault?: boolean; admins?: string[]; rolAdmin?: string};
+export type PermisosConfig = { cabeceraEmpresa?: string; empresaGlobal?: string; acciones?: readonly SeedAction[]; roles?: readonly RolSemilla[]; accionesExtra?: ActionInput[]; asignaciones?: SeedAssignment[]; aliases?: Record<string, string>; denyByDefault?: boolean; admins?: string[]; rolAdmin?: string};
 
 /** Configuracion con los defaults aplicados. */
-export type PermisosResolved = { cabeceraEmpresa: string; empresaGlobal: string; acciones: readonly AccionSemilla[]; roles: readonly RolSemilla[]; accionesExtra: AccionInput[]; aliases: Record<string, string>; denyByDefault: boolean; admins: string[]; rolAdmin?: string };
+export type PermisosResolved = { cabeceraEmpresa: string; empresaGlobal: string; acciones: readonly SeedAction[]; roles: readonly RolSemilla[]; accionesExtra: ActionInput[]; aliases: Record<string, string>; denyByDefault: boolean; admins: string[]; rolAdmin?: string };
 
 /** Asignacion de roles sembrada por el consumidor (para arrancar con usuarios ya repartidos). */
-export type AsignacionSemilla = FilaAutor & { iempresa?: string | null; roles: string[] };
+export type SeedAssignment = FilaAutor & { iempresa?: string | null; roles: string[] };
 
 /** Verbos del plugin armado (server): lo que usan los consumidores desde codigo y los handlers. */
-export type VerbosPermisos = { puede(usuario: string | null | undefined, empresa: string | null | undefined, clave: string): Promise<boolean>; exigir(usuario: string | null | undefined, empresa: string | null | undefined, clave: string): Promise<void>; permisosDe(usuario: string, empresa: string): Promise<Record<string, boolean>>; rolesDe(usuario: string, empresa: string): Promise<RolResumen[]>; misPermisos(usuario: string, empresa: string): Promise<MisPermisos>; catalogo(): Promise<AccionFila[]>; roles(empresa?: string | null): Promise<RolResumen[]>; matriz(irol: string): Promise<MatrizRol>; crearRol(actor: string, empresa: string, input: CrearRolInput): Promise<RolResumen>; editarRol(actor: string, empresa: string, irol: string, input: EditarRolInput): Promise<RolResumen>; borrarRol(actor: string, empresa: string, irol: string): Promise<{ borrado: boolean }>; ponerMatriz(actor: string, empresa: string, irol: string, input: PonerMatrizInput): Promise<MatrizRol>; crearAccion(actor: string, empresa: string, input: AccionInput): Promise<AccionFila>; rolesUsuario(iusuario: string, empresa: string): Promise<UsuarioRolFila[]>; asignarRoles(actor: string, empresa: string, iusuario: string, input: AsignarRolesInput): Promise<{ roles: string[] }>; quitarRol(actor: string, empresa: string, iusuario: string, irol: string): Promise<{ roles: string[] }>; ponerRoles(iusuario: string, empresa: string, claves: string[]): Promise<void>; exigirPermiso(ctx: unknown, clave: string, empresa?: string | null): Promise<void>; tienePermiso(ctx: unknown, clave: string, empresa?: string | null): Promise<boolean> };
+export type VerbosPermisos = { puede(usuario: string | null | undefined, empresa: string | null | undefined, clave: string): Promise<boolean>; exigir(usuario: string | null | undefined, empresa: string | null | undefined, clave: string): Promise<void>; permisosDe(usuario: string, empresa: string): Promise<Record<string, boolean>>; rolesDe(usuario: string, empresa: string): Promise<RolResumen[]>; misPermisos(usuario: string, empresa: string): Promise<MisPermisos>; catalogo(): Promise<ActionRow[]>; roles(empresa?: string | null): Promise<RolResumen[]>; matriz(irol: string): Promise<MatrizRol>; createRole(actor: string, empresa: string, input: CrearRolInput): Promise<RolResumen>; editarRol(actor: string, empresa: string, irol: string, input: EditarRolInput): Promise<RolResumen>; borrarRol(actor: string, empresa: string, irol: string): Promise<{ borrado: boolean }>; ponerMatriz(actor: string, empresa: string, irol: string, input: PonerMatrizInput): Promise<MatrizRol>; createAction(actor: string, empresa: string, input: ActionInput): Promise<ActionRow>; rolesUsuario(iusuario: string, empresa: string): Promise<UsuarioRolFila[]>; asignarRoles(actor: string, empresa: string, iusuario: string, input: AsignarRolesInput): Promise<{ roles: string[] }>; quitarRol(actor: string, empresa: string, iusuario: string, irol: string): Promise<{ roles: string[] }>; ponerRoles(iusuario: string, empresa: string, claves: string[]): Promise<void>; exigirPermiso(ctx: unknown, clave: string, empresa?: string | null): Promise<void>; tienePermiso(ctx: unknown, clave: string, empresa?: string | null): Promise<boolean> };
 
 /** Celdas de la matriz de un rol: el mapa accion -> permitido (admite la fila comodin `*`). */
 export type CeldasRol = { irol: string; celdas: ReadonlyMap<string, boolean> };
@@ -93,40 +93,40 @@ export type CeldasRol = { irol: string; celdas: ReadonlyMap<string, boolean> };
 export type NivelActor = { nivel: number; comodin: boolean; editaPermisos: boolean };
 
 /** Una accion de la semilla del catalogo. */
-export type AccionSemilla = { clave: string; grupo: string; descripcion: string };
+export type SeedAction = { clave: string; grupo: string; descripcion: string };
 
 /** Un rol de la semilla, con la lista de acciones permitidas ("*" = todo el catalogo). */
 export type RolSemilla = { clave: string; nombre: string; descripcion: string; etiqueta: string; nivel: number; grupo?: string; permisos: "*" | string[] };
 
 const texto = (max: number) => z.string().trim().min(1).max(max);
 /** Clave de accion: `grupo.accion` en minusculas, con puntos y guiones. */
-export const ZClaveAccion = z.string().trim().regex(/^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)+$/, "La accion debe ser grupo.accion (minusculas, puntos y guiones)");
+export const ZActionKey = z.string().trim().regex(/^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)+$/, "La accion debe ser grupo.accion (minusculas, puntos y guiones)");
 /** Clave de rol: minusculas, digitos, guiones y guion bajo. */
 export const ZClaveRol = z.string().trim().regex(/^[a-z0-9][a-z0-9_-]{1,59}$/, "La clave del rol va en minusculas (letras, digitos, - y _)");
 
 /** Zod del alta de un rol. */
-export const ZCrearRol: ZodOf<CrearRolInput> = z.strictObject({ clave: ZClaveRol, nombre: texto(120), iempresa: z.string().trim().max(40).nullish(), descripcion: z.string().max(1000).nullish(), etiqueta: z.string().trim().max(30).nullish(), nivel: z.number().int().min(0).max(1000).optional(), permisos: z.array(ZClaveAccion).max(1000).optional() });
+export const ZCrearRol: ZodOf<CrearRolInput> = z.strictObject({ clave: ZClaveRol, nombre: texto(120), iempresa: z.string().trim().max(40).nullish(), descripcion: z.string().max(1000).nullish(), etiqueta: z.string().trim().max(30).nullish(), nivel: z.number().int().min(0).max(1000).optional(), permisos: z.array(ZActionKey).max(1000).optional() });
 
 /** Zod de la edicion de un rol. */
 export const ZEditarRol: ZodOf<EditarRolInput> = z.strictObject({ nombre: texto(120).optional(), descripcion: z.string().max(1000).nullish(), etiqueta: z.string().trim().max(30).nullish(), nivel: z.number().int().min(0).max(1000).optional(), bactivo: z.boolean().optional() });
 
 /** Zod de la matriz de un rol. */
-export const ZPonerMatriz: ZodOf<PonerMatrizInput> = z.strictObject({ acciones: z.array(z.strictObject({ clave: ZClaveAccion, permitido: z.boolean() })).max(2000), reemplazar: z.boolean().optional() });
+export const ZPonerMatriz: ZodOf<PonerMatrizInput> = z.strictObject({ acciones: z.array(z.strictObject({ clave: ZActionKey, permitido: z.boolean() })).max(2000), reemplazar: z.boolean().optional() });
 
 /** Zod de la asignacion de roles. */
 export const ZAsignarRoles: ZodOf<AsignarRolesInput> = z.strictObject({ iempresa: z.string().trim().max(40).nullish(), roles: z.array(z.union([ZClaveRol, z.string().trim().min(1).max(120)])).max(50) });
 
 /** Zod del alta/edicion de una accion del catalogo. */
-export const ZAccionInput: ZodOf<AccionInput> = z.strictObject({ clave: ZClaveAccion, grupo: z.string().trim().regex(/^[a-z][a-z0-9_-]*$/, "El grupo va en minusculas").max(60), descripcion: z.string().max(300).nullish(), orden: z.number().int().min(0).max(10000).optional() });
+export const ZActionInput: ZodOf<ActionInput> = z.strictObject({ clave: ZActionKey, grupo: z.string().trim().regex(/^[a-z][a-z0-9_-]*$/, "El grupo va en minusculas").max(60), descripcion: z.string().max(300).nullish(), orden: z.number().int().min(0).max(10000).optional() });
 
 /** Zod de una accion de la semilla que declara el consumidor. */
-export const ZAccionSemilla: ZodOf<AccionSemilla> = z.strictObject({ clave: ZClaveAccion, grupo: z.string().trim().regex(/^[a-z][a-z0-9_-]*$/, "El grupo va en minusculas").max(60), descripcion: z.string().trim().min(1).max(300) });
+export const ZSeedAction: ZodOf<SeedAction> = z.strictObject({ clave: ZActionKey, grupo: z.string().trim().regex(/^[a-z][a-z0-9_-]*$/, "El grupo va en minusculas").max(60), descripcion: z.string().trim().min(1).max(300) });
 
 /** Zod de un rol de la semilla que declara el consumidor (`"*"` = todo el catalogo). */
-export const ZRolSemilla: ZodOf<RolSemilla> = z.strictObject({ clave: ZClaveRol, nombre: texto(120), descripcion: z.string().trim().min(1).max(1000), etiqueta: texto(30), nivel: z.number().int().min(0).max(1000), grupo: z.string().trim().min(1).max(60).optional(), permisos: z.union([z.literal("*"), z.array(ZClaveAccion).max(1000)]) });
+export const ZRolSemilla: ZodOf<RolSemilla> = z.strictObject({ clave: ZClaveRol, nombre: texto(120), descripcion: z.string().trim().min(1).max(1000), etiqueta: texto(30), nivel: z.number().int().min(0).max(1000), grupo: z.string().trim().min(1).max(60).optional(), permisos: z.union([z.literal("*"), z.array(ZActionKey).max(1000)]) });
 
 /** Zod de la configuracion del plugin. */
-export const ZAsignacionSemilla: ZodOf<AsignacionSemilla> = z.strictObject({ iusuario: z.string().trim().min(1).max(120), iempresa: z.string().trim().max(40).nullish(), roles: z.array(z.string().trim().min(1).max(160)).max(50) });
+export const ZSeedAssignment: ZodOf<SeedAssignment> = z.strictObject({ iusuario: z.string().trim().min(1).max(120), iempresa: z.string().trim().max(40).nullish(), roles: z.array(z.string().trim().min(1).max(160)).max(50) });
 /** Zod de la configuracion del plugin. */
 /**
  * Zod de la configuracion del plugin.
@@ -135,33 +135,54 @@ export const ZAsignacionSemilla: ZodOf<AsignacionSemilla> = z.strictObject({ ius
  * `ZodOf` solo ensancha el primer nivel; para que casara habria que reescribir los tipos anidados (y el detector
  * `undefined-opcional` prohibe el `| undefined` que lleva la salida de Zod). El tipo sale del Zod, que ya lo declara.
  */
-export const ZPermisosConfig = z.strictObject({ cabeceraEmpresa: z.string().trim().min(1).max(60).optional(), empresaGlobal: z.string().trim().min(1).max(10).optional(), acciones: z.array(ZAccionSemilla).max(2000).optional(), roles: z.array(ZRolSemilla).max(500).optional(), accionesExtra: z.array(ZAccionInput).max(500).optional(), asignaciones: z.array(ZAsignacionSemilla).max(5000).optional(), aliases: z.record(z.string(), z.string().trim().min(1).max(120)).optional(), denyByDefault: z.boolean().optional(), admins: z.array(z.string().trim().min(1).max(120)).max(500).optional(), rolAdmin: z.string().trim().min(1).max(60).optional() });
+export const ZPermisosConfig = z.strictObject({ cabeceraEmpresa: z.string().trim().min(1).max(60).optional(), empresaGlobal: z.string().trim().min(1).max(10).optional(), acciones: z.array(ZSeedAction).max(2000).optional(), roles: z.array(ZRolSemilla).max(500).optional(), accionesExtra: z.array(ZActionInput).max(500).optional(), asignaciones: z.array(ZSeedAssignment).max(5000).optional(), aliases: z.record(z.string(), z.string().trim().min(1).max(120)).optional(), denyByDefault: z.boolean().optional(), admins: z.array(z.string().trim().min(1).max(120)).max(500).optional(), rolAdmin: z.string().trim().min(1).max(60).optional() });
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_PERMISOS: McpPluginDef = {
   entidades: ["roles", "acciones", "rolAccion", "usuariosRoles"],
   acciones: ["listar", "ver"],
-  procedimientos: ["mios", "puede", "roles", "crearRol", "editarRol", "borrarRol", "matriz", "ponerMatriz", "acciones", "crearAccion", "rolesUsuario", "asignarRoles"],
+  procedimientos: ["mios", "puede", "roles", "createRole", "editarRol", "borrarRol", "matriz", "ponerMatriz", "acciones", "createAction", "rolesUsuario", "asignarRoles"],
   descripciones: {
     mios: "El rol de la sesion y el mapa completo accion -> permitido.",
     puede: "Si la sesion puede una accion concreta.",
     roles: "Los roles del ambito (con su etiqueta y su nivel).",
-    crearRol: "Crea un rol (de empresa o global) y, si se pide, su matriz.",
+    createRole: "Crea un rol (de empresa o global) y, si se pide, su matriz.",
     editarRol: "Cambia el nombre, la descripcion, la etiqueta, el nivel o la baja de un rol.",
     borrarRol: "Borra un rol de empresa (los de sistema no se borran).",
     matriz: "La matriz del rol contra todo el catalogo de acciones.",
     ponerMatriz: "Cambia celdas de la matriz de un rol y devuelve la matriz final.",
     acciones: "El catalogo de acciones del sistema.",
-    crearAccion: "Da de alta o edita una accion del catalogo.",
+    createAction: "Da de alta o edita una accion del catalogo.",
     rolesUsuario: "Los roles asignados a un usuario en la empresa activa.",
     asignarRoles: "Reemplaza los roles de un usuario en la empresa activa.",
   },
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
-export const RENOMBRES_PERMISOS: readonly RenombreTabla[] = [
+export const RENOMBRES_PERMISOS: readonly TableRename[] = [
   { de: "rbac_roles", a: "id_roles" },
   { de: "rbac_acciones", a: "id_acciones" },
   { de: "rbac_matriz", a: "id_matriz" },
   { de: "rbac_usuarios_roles", a: "id_asignaciones" },
 ];
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `ActionRow` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type AccionFila = ActionRow;
+/** @deprecated Renombrado a `ActionInput` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type AccionInput = ActionInput;
+/** @deprecated Renombrado a `PermissionDecision` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type DecisionPermiso = PermissionDecision;
+/** @deprecated Renombrado a `SeedAssignment` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type AsignacionSemilla = SeedAssignment;
+/** @deprecated Renombrado a `SeedAction` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type AccionSemilla = SeedAction;
+/** @deprecated Renombrado a `ZActionKey` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZClaveAccion = ZActionKey;
+/** @deprecated Renombrado a `ZActionInput` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZAccionInput = ZActionInput;
+/** @deprecated Renombrado a `ZSeedAction` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZAccionSemilla = ZSeedAction;
+/** @deprecated Renombrado a `ZSeedAssignment` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZAsignacionSemilla = ZSeedAssignment;

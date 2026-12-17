@@ -14,13 +14,13 @@
 import { assertEquals } from "@std/assert";
 import type { PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ambitoDe, resuelveEntity } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
-import { penalizacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-penalizaciones/index.ts";
+import { penaltiesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-penalizaciones/index.ts";
 import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
-import { pagosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
+import { paymentsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
 import { DORADO, fotoCon, motorDe, textoDe } from "../../../tools/dump-urls.ts";
 
 /** Los plugins del dominio 05-operations-and-payments. */
-const PLUGINS: PluginDef[] = [pagosPlugin, tksPlugin, penalizacionesPlugin];
+const PLUGINS: PluginDef[] = [paymentsPlugin, tksPlugin, penaltiesPlugin];
 
 /** Los `path` CRUDOS de un plugin (los irregulares, los de raíz y los de sus entidades). */
 function pathsCrudos(def: PluginDef): { origen: string; path: string }[] {

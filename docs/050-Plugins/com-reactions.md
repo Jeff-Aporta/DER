@@ -33,7 +33,7 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 El plugin vive en `src/03-plugins/03-communication/com-reactions/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { reaccionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-reactions/index.ts";
+import { reactionsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-reactions/index.ts";
 ```
 
 ## Entidades
@@ -2003,9 +2003,9 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { reaccionesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-reactions/index.ts";
+import { reactionsServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-reactions/index.ts";
 
-const reacciones = createServer(reaccionesServer, { db, cfg: {} });
+const reacciones = createServer(reactionsServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [reacciones] });
 await router.seed();
 ```
@@ -2014,9 +2014,9 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { reaccionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-reactions/index.ts";
+import { reactionsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-reactions/index.ts";
 
-const reacciones = createClient(reaccionesPlugin, { baseUrl: "/api", headers: auth.headers });
+const reacciones = createClient(reactionsPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
 
 ## Detalle y reglas
@@ -2055,7 +2055,7 @@ const reacciones = createClient(reaccionesPlugin, { baseUrl: "/api", headers: au
 #### Configuración (por app)
 
 ```ts
-const reacciones = createServer(reaccionesServer, {
+const reacciones = createServer(reactionsServer, {
   db,
   cfg: {
     maxPorUsuario: 1, // el defecto: una reacción por persona (Facebook)
@@ -2088,7 +2088,7 @@ La reacción avisa al consumidor con `services.alReaccionar(evento)`: `{ tipo, t
 anterior, iapp }`. El consumidor lo cablea a su campana (`com-notifications`):
 
 ```ts
-const reacciones = createServer(reaccionesServer, {
+const reacciones = createServer(reactionsServer, {
   db,
   cfg: { catalogo: CATALOGO },
   services: { alReaccionar: (e) => notif.notificar({ destinatarios: [dueñoDe(e.tdespacio, e.iref)], titulo: "Reacción", tipo: "reaccion" }) },
@@ -2112,8 +2112,8 @@ const reacciones = createServer(reaccionesServer, {
 ### Montar
 
 ```ts
-const calificaciones = createServer(calificacionesServer, { db, cfg: {} });
-const reacciones = createServer(reaccionesServer, { db, cfg: { catalogo: { app1: { tipos: [{ codigo: "like", emoji: "👍" }] } } } });
+const calificaciones = createServer(ratingsServer, { db, cfg: {} });
+const reacciones = createServer(reactionsServer, { db, cfg: { catalogo: { app1: { tipos: [{ codigo: "like", emoji: "👍" }] } } } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [calificaciones, reacciones] });
 await router.seed();
 ```

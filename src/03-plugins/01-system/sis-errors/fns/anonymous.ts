@@ -45,7 +45,7 @@ export function llaveValida(llave: string | undefined, llaves: string[]): boolea
 function estadoNuevo(): EstadoAbuso { return { marcas: [], infracciones: [], bloqueos: [], hasta: 0 }; }
 
 /** Las claves que cuentan: la IP y la huella del equipo (`x-huella`). */
-export function clavesDe(ip: string | null, huella: string | null): string[] {
+export function keysOf(ip: string | null, huella: string | null): string[] {
   const claves = [`ip:${ip ?? "?"}`];
   if (huella) claves.push(`huella:${huella.slice(0, MAX_ACTOR)}`);
   return claves;
@@ -85,3 +85,8 @@ export function puertaAnonima(estados: EstadosAbuso, claves: string[], cfg: Erro
   for (const e of deClave) e.marcas.push(ahora);
   return null;
 }
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `keysOf` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const clavesDe = keysOf;

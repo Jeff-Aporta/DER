@@ -33,7 +33,7 @@ El consumidor fija el SHA de DER en su import map (nunca `@main`):
 El plugin vive en `src/03-plugins/03-communication/com-messages/`; sus entradas públicas son `index.ts` (todo) y `client.ts` (lo del navegador).
 
 ```ts
-import { mensajesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
+import { messagesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
 ```
 
 ## Entidades
@@ -2772,9 +2772,9 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ```ts
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import { mensajesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
+import { messagesServer } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
 
-const mensajes = createServer(mensajesServer, { db, cfg: {} });
+const mensajes = createServer(messagesServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [mensajes] });
 await router.seed();
 ```
@@ -2783,9 +2783,9 @@ await router.seed();
 
 ```ts
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
-import { mensajesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
+import { messagesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
 
-const mensajes = createClient(mensajesPlugin, { baseUrl: "/api", headers: auth.headers });
+const mensajes = createClient(messagesPlugin, { baseUrl: "/api", headers: auth.headers });
 ```
 
 ## Detalle y reglas
@@ -2842,7 +2842,7 @@ ordenar el hilo por su tiempo real (el índice es el orden de publicación, no n
 ### Montar
 
 ```ts
-const mensajes = createServer(mensajesServer, { db, cfg: {} });
+const mensajes = createServer(messagesServer, { db, cfg: {} });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [mensajes] });
 await router.seed();
 ```

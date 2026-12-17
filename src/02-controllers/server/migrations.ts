@@ -29,11 +29,11 @@ import { sql } from "kysely";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { registeredControllers } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import { sequenceOf } from "@Jeff-Aporta/DER/src/00-common/sequences.ts";
-import type { EstadoMigracion, MigracionB36 } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { MigracionDatos, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { MigrationState, B36Migration } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { DataMigration, TableRename } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Las migraciones de datos que declara la entidad (las aporta su plugin: el núcleo no las conoce). */
-function migracionesDe(ctrl: ServerController<any>): readonly MigracionDatos[] {
+function migracionesDe(ctrl: ServerController<any>): readonly DataMigration[] {
   return ctrl.config.migraciones ?? [];
 }
 
@@ -51,7 +51,7 @@ export async function existeTabla(exec: Kysely<any>, tabla: string): Promise<boo
  * Cada renombre queda **registrado** en `sis_migracion_estado` (estado previo: qué tabla era, cuál quedó y cuántas
  * filas tenía), para que la migración se pueda **revertir** con `revertirRenombres`.
  */
-export async function aplicarRenombres(exec: Kysely<any>, renombres: readonly RenombreTabla[]): Promise<string[]> {
+export async function aplicarRenombres(exec: Kysely<any>, renombres: readonly TableRename[]): Promise<string[]> {
   const hechas: string[] = [];
   for (const r of renombres) {
     if (r.de === r.a) continue;
@@ -89,9 +89,9 @@ async function registrarRenombre(exec: Kysely<any>, de: string, a: string, filas
 }
 
 /** El estado previo registrado (los renombres hechos, del más reciente al más antiguo). */
-export async function estadoMigraciones(exec: Kysely<any>): Promise<EstadoMigracion[]> {
+export async function migrationsState(exec: Kysely<any>): Promise<MigrationState[]> {
   if (!(await existeTabla(exec, TABLA_ESTADO_MIGRACION))) return [];
-  const { rows } = await sql<EstadoMigracion>`select * from ${sql.table(TABLA_ESTADO_MIGRACION)} order by ${sql.id("fecha")} desc`.execute(exec);
+  const { rows } = await sql<MigrationState>`select * from ${sql.table(TABLA_ESTADO_MIGRACION)} order by ${sql.id("fecha")} desc`.execute(exec);
   return rows;
 }
 
@@ -101,7 +101,7 @@ export async function estadoMigraciones(exec: Kysely<any>): Promise<EstadoMigrac
  */
 export async function revertirRenombres(exec: Kysely<any>): Promise<string[]> {
   const hechas: string[] = [];
-  for (const e of await estadoMigraciones(exec)) {
+  for (const e of await migrationsState(exec)) {
     if (!(await existeTabla(exec, e.a))) continue;
     if (await existeTabla(exec, e.de)) continue;
     await sql`alter table ${sql.table(e.a)} rename to ${sql.table(e.de)}`.execute(exec);
@@ -131,7 +131,7 @@ export async function migrarDatos(ctrl: ServerController<any>, vieja: string, ex
 
 
 /** Las tablas VIEJAS de las que hay que migrar los datos a esta (si existen y la nueva todavia no). */
-export async function tablasViejasDe(ctrl: ServerController<any>, exec: Kysely<any> = ctrl.db.kysely): Promise<string[]> {
+export async function oldTablesOf(ctrl: ServerController<any>, exec: Kysely<any> = ctrl.db.kysely): Promise<string[]> {
   const migraciones = migracionesDe(ctrl);
   if (!migraciones.length) return [];
   if (await existeTabla(exec, ctrl.table)) return [];
@@ -298,9 +298,9 @@ function fksDePk(ctrl: ServerController<any>, campo: string): { tabla: string; c
  * número, otra base), las FKs que la apuntan siguen vivas y la secuencia continúa desde el máximo. Es IDEMPOTENTE:
  * si la tabla ya tiene la columna interna de la secuencia (la marca de la migración), no se vuelve a tocar.
  */
-export async function migrarPkAB36(ctrl: ServerController<any>, exec: Kysely<any> = ctrl.db.kysely): Promise<MigracionB36> {
+export async function migrarPkAB36(ctrl: ServerController<any>, exec: Kysely<any> = ctrl.db.kysely): Promise<B36Migration> {
   const campo = ctrl.b36Field();
-  const vacio: MigracionB36 = { tabla: ctrl.table, columna: ctrl.dbCol(campo ?? ""), filas: 0, cambiada: false };
+  const vacio: B36Migration = { tabla: ctrl.table, columna: ctrl.dbCol(campo ?? ""), filas: 0, cambiada: false };
   if (!campo) return vacio;
   if (!(await existeTabla(exec, ctrl.table))) return vacio;
   const interna = ctrl.b36Col(campo);

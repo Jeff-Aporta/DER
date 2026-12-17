@@ -21,8 +21,8 @@ import type { AuthDecision, ContextoPermiso, Proveedores, SessionInfo } from "@J
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { rolesPlugin } from "./client.ts";
 import { MCP_ROLES, ZFilaRolApp, ZRolesConfig } from "./schemas.ts";
-import type { RolesUsuario, SesionConRoles } from "./schemas.ts";
-import { politicaPorRoles, rolesDeSesion, sesionDe } from "./fns/index.ts";
+import type { RolesUsuario, SessionWithRoles } from "./schemas.ts";
+import { politicaPorRoles, rolesOfSession, sessionOf } from "./fns/index.ts";
 import { configDe } from "./fns/catalog.ts";
 import { asignarEnApp, asignarGlobal, rolesDe } from "./fns/assignments.ts";
 
@@ -34,7 +34,7 @@ export const rolesServer: ServerPluginDef = Obj.insert(rolesPlugin, {
   cfg: ZRolesConfig,
   irregularPaths: {
     mios: {
-      handler(this: ServerPlugin, _input: ExtraRouteInput, ctx: ServerCtx): Promise<RolesUsuario> { return rolesDe.call(this, sesionDe(ctx.session).id); },
+      handler(this: ServerPlugin, _input: ExtraRouteInput, ctx: ServerCtx): Promise<RolesUsuario> { return rolesDe.call(this, sessionOf(ctx.session).id); },
       action: {
         fn: rolesDe,
         nombre: "rolesDe",
@@ -59,7 +59,7 @@ export const rolesServer: ServerPluginDef = Obj.insert(rolesPlugin, {
       return filas.map((f) => f.iusuario);
     },
     /** La sesión con sus roles (`sesion.roles`): lo que leen `tieneRolGlobal` / `tieneRolEnApp`. Es el `enriquecer` de las vistas. */
-    async conRoles(this: ServerPlugin, sesion: SessionInfo): Promise<SesionConRoles> {
+    async conRoles(this: ServerPlugin, sesion: SessionInfo): Promise<SessionWithRoles> {
       return { ...sesion, roles: await rolesDe.call(this, sesion.id) };
     },
   },
@@ -72,7 +72,7 @@ export const rolesServer: ServerPluginDef = Obj.insert(rolesPlugin, {
         decidir: async (sesion: SessionInfo, accion: string, ctx: ContextoPermiso): Promise<AuthDecision | null> => {
           const requisito = politicas[accion];
           if (!requisito) return null;
-          const directos = rolesDeSesion(sesion);
+          const directos = rolesOfSession(sesion);
           const sinCargar = !directos.globales.length && !Object.keys(directos.apps).length;
           const roles = sinCargar ? await rolesDe.call(this, sesion.id) : directos;
           const entra = politicaPorRoles(requisito)({ ...sesion, roles }, ctx.ambito.app);

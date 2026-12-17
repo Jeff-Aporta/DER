@@ -281,10 +281,10 @@ export type McpEsquema = EsquemaJson;
 export type McpModo = "listar" | "consultar" | "clave" | "crear" | "editar";
 
 /** Las pistas de una herramienta (lo que el modelo lee para decidir si la llama). */
-export type McpAnotaciones = ConTitulo & { readOnlyHint?: boolean; destructiveHint?: boolean; idempotentHint?: boolean; openWorldHint?: boolean};
+export type McpAnnotations = ConTitulo & { readOnlyHint?: boolean; destructiveHint?: boolean; idempotentHint?: boolean; openWorldHint?: boolean};
 
 /** Una herramienta MCP: su nombre, su descripcion y el esquema de su entrada. */
-export type McpHerramienta = ConNombreEn & ConTitulo & { inputSchema: McpEsquema; outputSchema?: McpEsquema; annotations?: McpAnotaciones};
+export type McpHerramienta = ConNombreEn & ConTitulo & { inputSchema: McpEsquema; outputSchema?: McpEsquema; annotations?: McpAnnotations};
 
 /** Un recurso MCP: una URI, su nombre y su tipo de contenido. */
 export type McpRecurso = ConNombreEn & ConUri & ConTitulo & ConMime;
@@ -302,7 +302,7 @@ export type McpPrompt = ConNombreEn & ConTitulo & { arguments?: McpArgumento[]};
 export type McpMensaje = { role: "user" | "assistant"; content: { type: "text"; text: string } };
 
 /** La peticion JSON-RPC 2.0 que llega al endpoint MCP. */
-export type McpPeticion = { jsonrpc: "2.0"; id?: string | number | null; method: string; params?: Record<string, unknown> | undefined };
+export type McpRequest = { jsonrpc: "2.0"; id?: string | number | null; method: string; params?: Record<string, unknown> | undefined };
 
 /** El error JSON-RPC 2.0 (con su codigo y su mensaje). */
 export type McpError = { code: number; message: string; data?: unknown };
@@ -323,7 +323,7 @@ export type McpClave = { nombre?: string; rol?: string; iapp?: string; acciones?
 export type McpOauth = { servidor: string; recursos?: string[]; scopes?: string[]; audiencia?: string};
 
 /** Una herramienta PROPIA de la app (la declara el consumidor en el JSON de configuracion). */
-export type McpHerramientaPropia = ConNombre & ConTituloEs & { entrada?: McpEsquema; salida?: McpEsquema; anotaciones?: McpAnotaciones; accion?: string; soloLectura?: boolean};
+export type McpHerramientaPropia = ConNombre & ConTituloEs & { entrada?: McpEsquema; salida?: McpEsquema; anotaciones?: McpAnnotations; accion?: string; soloLectura?: boolean};
 
 /** Un recurso PROPIO de la app (la declaracion; el contenido lo da el servicio). */
 export type McpRecursoPropio = ConNombre & ConUri & ConTituloEs & ConMime;
@@ -350,7 +350,7 @@ export type McpConfig = { ruta?: string; nombre?: string; version?: string; desc
 export const ZMcpEsquema = z.looseObject({ type: z.string().optional(), properties: z.record(z.string(), z.any()).optional(), required: z.array(z.string()).optional() });
 
 /** Zod de las anotaciones de una herramienta. */
-export const ZMcpAnotaciones = z.looseObject({ title: z.string().optional(), readOnlyHint: z.boolean().optional(), destructiveHint: z.boolean().optional(), idempotentHint: z.boolean().optional(), openWorldHint: z.boolean().optional() });
+export const ZMcpAnnotations = z.looseObject({ title: z.string().optional(), readOnlyHint: z.boolean().optional(), destructiveHint: z.boolean().optional(), idempotentHint: z.boolean().optional(), openWorldHint: z.boolean().optional() });
 
 /** Zod de una clave de maquina. */
 export const ZMcpClave = z.object({ nombre: z.string().optional(), rol: z.string().optional(), iapp: z.string().optional(), acciones: z.array(z.string()).optional() });
@@ -359,7 +359,7 @@ export const ZMcpClave = z.object({ nombre: z.string().optional(), rol: z.string
 export const ZMcpOauth = z.object({ servidor: z.string().min(1), recursos: z.array(z.string()).optional(), scopes: z.array(z.string()).optional(), audiencia: z.string().optional() });
 
 /** Zod de una herramienta propia de la app. */
-export const ZMcpHerramientaPropia = z.object({ nombre: z.string().min(1), titulo: z.string().optional(), descripcion: z.string().optional(), entrada: ZMcpEsquema.optional(), salida: ZMcpEsquema.optional(), anotaciones: ZMcpAnotaciones.optional(), accion: z.string().optional(), soloLectura: z.boolean().optional() });
+export const ZMcpHerramientaPropia = z.object({ nombre: z.string().min(1), titulo: z.string().optional(), descripcion: z.string().optional(), entrada: ZMcpEsquema.optional(), salida: ZMcpEsquema.optional(), anotaciones: ZMcpAnnotations.optional(), accion: z.string().optional(), soloLectura: z.boolean().optional() });
 
 /** Zod de un recurso propio de la app. */
 export const ZMcpRecursoPropio = z.object({ uri: z.string().min(1), nombre: z.string().min(1), titulo: z.string().optional(), descripcion: z.string().optional(), mimeType: z.string().optional() });
@@ -384,13 +384,13 @@ export const ZMcpColumna = z.object({ type: z.enum(["string", "text", "int", "bi
 export type McpColumna = z.infer<typeof ZMcpColumna>;
 
 /** Zod de una relacion de la entidad que se registra desde el MCP. */
-export const ZMcpRelacion = z.object({ kind: z.enum(["one", "many"]), target: z.string().min(1), on: z.record(z.string(), z.string()) });
+export const ZMcpRelation = z.object({ kind: z.enum(["one", "many"]), target: z.string().min(1), on: z.record(z.string(), z.string()) });
 
 /** Una relacion de la entidad que se registra desde el MCP (`target` es el nombre de la otra entidad). */
-export type McpRelacion = z.infer<typeof ZMcpRelacion>;
+export type McpRelation = z.infer<typeof ZMcpRelation>;
 
 /** Zod de una entidad que se registra desde el MCP. */
-export const ZMcpEntidad = z.object({ singular: z.string().min(1), plural: z.string().min(1), nombre: z.string().optional(), tabla: z.string().optional(), columnas: z.record(z.string(), ZMcpColumna), relaciones: z.record(z.string(), ZMcpRelacion).optional() });
+export const ZMcpEntidad = z.object({ singular: z.string().min(1), plural: z.string().min(1), nombre: z.string().optional(), tabla: z.string().optional(), columnas: z.record(z.string(), ZMcpColumna), relaciones: z.record(z.string(), ZMcpRelation).optional() });
 
 /** Una entidad que se registra desde el MCP: su schema en JSON y sus rutas. */
 export type McpEntidad = z.infer<typeof ZMcpEntidad>;
@@ -412,3 +412,16 @@ export const MCP_MCP: McpPluginDef = {
     catalogo: "El catalogo MCP del servidor: los plugins registrados y las herramientas de cada uno.",
   },
 };
+
+/* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
+   los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
+/** @deprecated Renombrado a `McpAnnotations` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type McpAnotaciones = McpAnnotations;
+/** @deprecated Renombrado a `McpRequest` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type McpPeticion = McpRequest;
+/** @deprecated Renombrado a `ZMcpAnnotations` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZMcpAnotaciones = ZMcpAnnotations;
+/** @deprecated Renombrado a `ZMcpRelation` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZMcpRelacion = ZMcpRelation;
+/** @deprecated Renombrado a `McpRelation` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type McpRelacion = McpRelation;

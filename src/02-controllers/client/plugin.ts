@@ -14,8 +14,8 @@ import { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { ClientController, clientRequest, errorMessage } from "@Jeff-Aporta/DER/src/02-controllers/client/controller.ts";
 import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
-import { findPath, pluginEntity, registraPlugin, routePath, rutasConClave } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
-import { compruebaColisiones } from "@Jeff-Aporta/DER/src/02-controllers/fns/collisions.ts";
+import { findPath, nombreAccionLegacy, pluginEntity, registraPlugin, routePath, rutasConClave } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
+import { checkCollisions } from "@Jeff-Aporta/DER/src/02-controllers/fns/collisions.ts";
 
 /** El contexto de una VARIANTE: su `call` usa el zod y el `returns` de la variante (lo que no declare, lo de la ruta). */
 function contextoDeVariante(plugin: ClientPlugin, cfg: CfgVariante | undefined): ClientPlugin {
@@ -29,7 +29,7 @@ function contextoDeVariante(plugin: ClientPlugin, cfg: CfgVariante | undefined):
 export function createClient(defDef: PluginDef, config: ClientPluginConfig): ClientPlugin {
   const def = defDef;
   // el GENERADOR de paths falla si el singular y el plural chocan (el autor lo resuelve en el JSON con el comodín "/s")
-  compruebaColisiones(def);
+  checkCollisions(def);
   let token: string | null = config.token ?? null;
   const entities = new Map<string, Entity<any>>();
   const headers = async (): Promise<HeadersInit> => {
@@ -92,6 +92,9 @@ export function createClient(defDef: PluginDef, config: ClientPluginConfig): Cli
   for (const [clave, p] of rutasConClave(def)) {
     if (p.action === undefined) continue;
     plugin[p.action.nombre ?? clave] = p.action.fn.bind(plugin);
+    // Doble lectura (migración de idioma): el método viejo sigue existiendo durante el periodo de gracia.
+    const viejo = nombreAccionLegacy(p.action.nombre ?? clave);
+    if (viejo !== undefined) plugin[viejo] = plugin[p.action.nombre ?? clave];
     for (const [nombre, fn] of Object.entries(p.variant ?? {})) {
       plugin[nombre] = fn.bind(contextoDeVariante(plugin, p.cfgVariants?.[nombre]));
     }

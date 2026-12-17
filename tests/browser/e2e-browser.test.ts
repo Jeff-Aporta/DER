@@ -35,7 +35,7 @@ const PAGINA = `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><title>motor de navegador</title></head>
 <body><pre id="salida">sin hacer</pre>
 <script type="module">
-import { crearMotorNavegador } from "/motor.js";
+import { createBrowserEngine } from "/motor.js";
 
 const pedidos = {
   plural: "pedidos",
@@ -49,7 +49,7 @@ const pedidos = {
   },
 };
 
-const motor = crearMotorNavegador({ base: "e2e-edge", entidades: [pedidos] });
+const motor = createBrowserEngine({ base: "e2e-edge", entidades: [pedidos] });
 
 async function avisar(datos) {
   await fetch("/resultado", {
