@@ -16,6 +16,7 @@
  */
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { erDiagramPayload } from "@Jeff-Aporta/DER/src/01-objects/diagram.ts";
+import type { DocGroup } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Operación CRUD de una ruta sobre su tabla (la del puente `-(O=`). */
 export type CrudOp = "C" | "R" | "U" | "D";
@@ -32,10 +33,14 @@ export type RichRoute = {
   sse?: boolean;
   /** ¿Pasa por la puerta de seguridad (sesión y permiso)? */
   secured?: boolean;
+  /** Una ruta sin entidad (un path del plugin) valida su cuerpo sólo si declara su molde Zod. */
+  validates?: boolean;
   /** Verificaciones `pre*` que corren antes de escribir. */
   hooks?: readonly string[];
   /** Relaciones que se escriben o leen con el maestro (detalle propagado). */
   details?: readonly string[];
+  /** Descripción (md o html) de la ruta: la muestran el tooltip y el modal del diagrama. */
+  description?: string;
 };
 
 /** La fuente de los diagramas: un plugin (o un API) con sus entidades, sus rutas y de quién es cada tabla. */
@@ -52,6 +57,10 @@ export type RichSource = {
   foreign?: readonly Entity<any>[];
   /** Dominio de una entidad ajena (por defecto `externo`). */
   domainOf?: (entity: Entity<any>) => string;
+  /** Grupos documentales del plugin (las entidades los declaran en `groups`): regiones con descripción. */
+  groups?: Record<string, DocGroup>;
+  /** Descripción del plugin o API. */
+  description?: string;
   /** Entidad protagonista (la hoja de una entidad): va en su propio cajón dentro del dominio. */
   focus?: string;
 };
@@ -86,7 +95,7 @@ function atributos(e: Entity<any>, solo?: readonly string[]): { name: string; ty
   const fks = new Set(Object.values(e.meta.relations).flatMap((r) => Object.keys(r.on)));
   return e.meta.persisted
     .filter((c) => !solo || solo.includes(c))
-    .map((c) => ({ name: c, type: tipoSql(e, c), ...(e.meta.pks.includes(c) ? { key: "PK" } : fks.has(c) ? { key: "FK" } : {}) }));
+    .map((c) => ({ name: c, type: tipoSql(e, c), ...(e.meta.pks.includes(c) ? { key: "PK" } : fks.has(c) ? { key: "FK" } : {}), ...(e.meta.column(c).description ? { description: e.meta.column(c).description } : {}) }));
 }
 
 // ===================================================================================== ER
@@ -105,6 +114,14 @@ export function erDomainPayload(src: RichSource): ReturnType<typeof erDiagramPay
     { id: base, name: `${src.name}${src.engine ? ` · ${src.engine}` : ""}`, hue: 190, palette: "#FFFFBA" },
     { id: propio, name: src.domain, hue: 190, parent: base, palette: "#7ACFF4" },
   ];
+  for (const [id, g] of Object.entries(src.groups ?? {})) {
+    groups.push({ id: `${propio}_${slug(id)}`, name: g.name, hue: 190, parent: g.parent ? `${propio}_${slug(g.parent)}` : propio, ...(g.palette ? { palette: g.palette } : {}), ...(g.description ? { description: g.description } : {}) } as never);
+  }
+  const declarado = (e: { readonly name: string }): string | null => {
+    const ent = src.entities.find((x) => x.name === e.name);
+    const g = ent?.def.groups?.find((x) => src.groups?.[x]);
+    return g ? `${propio}_${slug(g)}` : null;
+  };
   const foco = src.focus ? `${propio}_foco` : null;
   if (foco) groups.push({ id: foco, name: `Esta entidad · ${src.focus}`, hue: 210, parent: propio, palette: "#C7B8FF" });
   const ajenos = [...new Set(foreign.map(domainOf))];
@@ -116,7 +133,7 @@ export function erDomainPayload(src: RichSource): ReturnType<typeof erDiagramPay
     direction: "LR",
     ratio: 1.6,
     groups: groups as never,
-    groupOf: (e) => (foco && e.name === src.focus ? foco : src.entities.some((x) => x.name === e.name) ? propio : `g_ajeno_${slug(domainOf(foreign.find((x) => x.name === e.name)!))}`),
+    groupOf: (e) => (foco && e.name === src.focus ? foco : declarado(e) ?? (src.entities.some((x) => x.name === e.name) ? propio : `g_ajeno_${slug(domainOf(foreign.find((x) => x.name === e.name)!))}`)),
   });
   const vistas = new Set<string>();
   payload.erDiagram.relations = payload.erDiagram.relations
@@ -155,7 +172,7 @@ export function componentsPayload(src: RichSource): Record<string, unknown> {
   for (const [ent, rutas] of porEntidad) {
     const e = src.entities.find((x) => x.name === ent);
     const id = `grp-${slug(ent)}`;
-    components.push({ id, name: e ? e.plural : "rutas del plugin", stereotype: e ? e.table ?? e.plural : "paths", package: "pkg-api", x: 380, y, w: 420, h: 90, items: rutas.map((r) => `${r.method} ${r.path}`) });
+    components.push({ id, name: e ? e.plural : "rutas del plugin", stereotype: e ? e.table ?? e.plural : "paths", package: "pkg-api", x: 380, y, w: 420, h: 90, items: rutas.map((r) => `${r.method} ${r.path}`), ...(e?.def.description ? { description: e.def.description } : {}), itemDescriptions: Object.fromEntries(rutas.filter((r) => r.description).map((r) => [`${r.method} ${r.path}`, r.description])) });
     links.push({ from: "app", to: id, label: "HTTP" });
     if (e) links.push({ from: id, to: "db", label: "SQL" });
     y += 110;
@@ -196,7 +213,7 @@ export function routeSteps(src: RichSource, r: RichRoute): Paso[] {
   const op = crudOpOf(r.name, r.method);
   const pasos: Paso[] = [];
   if (r.secured !== false) pasos.push({ id: "seg", label: "Puerta: sesión y permiso de la acción (401 / 403)", icon: "mdi:shield-check-outline" });
-  if (op === "C" || op === "U") pasos.push({ id: "val", label: `Valida el cuerpo con el molde Zod de ${e?.singular ?? "la ruta"} (400)`, icon: "mdi:check-decagram-outline" });
+  if ((op === "C" || op === "U") && (e || r.validates)) pasos.push({ id: "val", label: `Valida el cuerpo con el molde Zod de ${e?.singular ?? "la ruta"} (400)`, icon: "mdi:check-decagram-outline" });
   for (const h of r.hooks ?? []) pasos.push({ id: `h-${slug(h)}`, label: `Verificación ${h} (texto = 400)`, icon: "mdi:filter-check-outline" });
   if (e) {
     const verbo = { C: "Inserta", R: "Lee", U: "Actualiza", D: "Borra" }[op];
@@ -206,7 +223,7 @@ export function routeSteps(src: RichSource, r: RichRoute): Paso[] {
     pasos.push({ id: "acc", label: `Ejecuta ${r.name}()`, icon: "mdi:cog-outline" });
   }
   if (r.sse) pasos.push({ id: "sse", label: "Emite cada evento por SSE (text/event-stream)", icon: "mdi:broadcast", sse: true });
-  pasos.push({ id: "ok", label: r.sse ? "Cierra el stream" : op === "C" ? "201 con el registro creado" : op === "D" ? "204 sin cuerpo" : "200 con el JSON", icon: "mdi:reply-outline" });
+  pasos.push({ id: "ok", label: r.sse ? "Cierra el stream" : op === "C" && e ? "201 con el registro creado" : op === "D" && e ? "204 sin cuerpo" : "200 con el JSON", icon: "mdi:reply-outline" });
   return pasos;
 }
 
@@ -220,7 +237,7 @@ export function routeVectorPayload(src: RichSource, r: RichRoute): Record<string
     { id: "cliente", label: "Cliente", tipo: "clientes", align: "center", nodes: [{ id: "cliente", label: e ? `ClientController(${e.plural})` : "createClient", kind: "class", class: { name: e ? `${pascal(e.plural)}Client` : "createClient", stereotype: "ClientController", methods: [`${r.name}()`] } }] },
     {
       id: "C", label: "App / API", tipo: "componentes", groups: [{ id: "propios", label: `Propios (${src.name})` }],
-      nodes: [{ id: "api", label: src.name, kind: "component", group: "propios", component: { name: e ? e.plural : src.name, stereotype: `DER · ${src.domain}`, items: [ruta] } }, { id: "fin", label: "Fin", shape: "end" }],
+      nodes: [{ id: "api", label: src.name, kind: "component", group: "propios", component: { name: e ? e.plural : src.name, stereotype: `DER · ${src.domain}`, items: [ruta] }, ...(r.description ? { description: r.description } : {}) }, { id: "fin", label: "Fin", shape: "end" }],
     },
     { id: "F", label: `DER · ${ctl}`, tipo: "flujo", nodes: pasos.map((p) => ({ id: p.id, label: p.label, icon: p.icon })) },
   ];
@@ -245,7 +262,7 @@ export function routeVectorPayload(src: RichSource, r: RichRoute): Record<string
     const grupo = `${slug(src.name)}-${slug(src.domain)}`;
     columns.push({
       id: "P", label: src.engine ?? "Base de datos", tipo: "tablas", groups: [{ id: grupo, label: `${src.name} · ${src.domain}` }],
-      nodes: [{ id: "tabla", label: e.table ?? e.plural, kind: "tableder", group: grupo, table: { name: e.table ?? e.plural, attributes: atributos(e) } }],
+      nodes: [{ id: "tabla", label: e.table ?? e.plural, kind: "tableder", group: grupo, table: { name: e.table ?? e.plural, attributes: atributos(e) }, ...(e.meta.schema.description ? { description: e.meta.schema.description } : {}) }],
     });
   }
   if (r.sse) (columns[2]!["nodes"] as Record<string, unknown>[]).push({ id: "n-sse", shape: "comment", about: "sse", label: "Se repite por cada evento del stream" });
@@ -262,7 +279,7 @@ export function routeSequencePayload(src: RichSource, r: RichRoute): Record<stri
     { id: "S", label: `DER · ${e ? `ServerController(${e.plural})` : src.name}`, icon: "mdi:server", kind: "participant" },
     ...(e ? [{ id: "P", label: src.engine ?? "Base de datos", icon: "mdi:database", kind: "participant" }] : []),
   ];
-  const messages: Record<string, unknown>[] = [{ id: "m1", from: "C", to: "S", label: ruta, kind: "sync" }];
+  const messages: Record<string, unknown>[] = [{ id: "m1", from: "C", to: "S", label: ruta, kind: "sync", ...(r.description ? { description: r.description } : {}) }];
   for (const p of pasos) {
     const toca = p.op && e;
     messages.push({ id: `m${messages.length + 1}`, from: "S", to: p.id === "ok" ? "C" : toca ? "P" : "S", label: toca ? `${SQL_DE_OP[p.op!]} · ${p.label}` : p.label, kind: p.id === "ok" ? "reply" : toca ? "sync" : "self" });
@@ -287,7 +304,7 @@ export function entityRoutes(e: Entity<any>, basePath = ""): RichRoute[] {
   out.push({ name: "query", method: "GET", path: `${L}?q=<QuerySpec>`, entity: e.name });
   for (const [name, ep] of Object.entries(e.endpoints)) {
     const seg = ep.path ?? name;
-    out.push({ name, method: ep.method, path: ep.scope === "one" ? `${S}/${P}/${seg}` : `${L}/${seg}`, entity: e.name });
+    out.push({ name, method: ep.method, path: ep.scope === "one" ? `${S}/${P}/${seg}` : `${L}/${seg}`, entity: e.name, ...(ep.description ? { description: ep.description } : {}) });
   }
   return out;
 }

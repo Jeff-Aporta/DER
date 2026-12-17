@@ -44,6 +44,7 @@ export class Categoria extends pojoOf(CategoriaSchema) {
 
 export const CategoriaEntity = defineEntity({
   pojo: Categoria,
+  exposeDoc: true,
   singular: "categoria",
   plural: "categorias",
 });
@@ -79,6 +80,7 @@ export class Producto extends pojoOf(ProductoSchema) {
 
 export const ProductoEntity = defineEntity({
   pojo: Producto,
+  exposeDoc: true,
   singular: "producto",
   plural: "productos",
   getInclude: { categoria: true },
@@ -110,7 +112,7 @@ export class Pedido extends pojoOf(PedidoSchema) {
   declare lineas: Linea[];
 }
 
-export const PedidoEntity = defineEntity({ pojo: Pedido, singular: "pedido", plural: "pedidos" });
+export const PedidoEntity = defineEntity({ pojo: Pedido, exposeDoc: true, singular: "pedido", plural: "pedidos" });
 
 const LineaSchema = defineSchema({
   columns: {
@@ -132,6 +134,7 @@ export class Linea extends pojoOf(LineaSchema) {
 
 export const LineaEntity = defineEntity({
   pojo: Linea,
+  exposeDoc: true,
   singular: "pedido/linea",
   plural: "pedido/lineas",
   hooks: {
@@ -151,4 +154,4 @@ const CrisisSchema = defineSchema({
 export class Crisis extends pojoOf(CrisisSchema) {}
 
 /** singular === plural → el AUTOR declara el comodín "/s" del plural (el motor nunca lo añade solo). */
-export const CrisisEntity = defineEntity({ pojo: Crisis, singular: "crisis", plural: "crisis/s" });
+export const CrisisEntity = defineEntity({ pojo: Crisis, exposeDoc: true, singular: "crisis", plural: "crisis/s" });

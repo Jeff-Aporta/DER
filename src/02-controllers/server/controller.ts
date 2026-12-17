@@ -762,24 +762,29 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     return typeof d === "function" ? await d.call(this) : d;
   }
 
-  /** Contrato generado de la entidad (rutas, columnas, relaciones, endpoints, cfg). */
-  contractMd(basePath = ""): string {
-    return entityContractMd(this.entity, { table: this.table, basePath, cfg: this.hasCfg() });
+  /** ¿Se publica `plural/doc`? Solo si se pide con `exposeDoc: true` (config del controller o definición de la entidad). */
+  docExposed(): boolean {
+    return this.config.exposeDoc ?? this.entity.def.exposeDoc === true;
+  }
+
+  /** Contrato generado de la entidad (rutas, columnas, relaciones, endpoints, cfg). `entities`: las vecinas para el diagrama. */
+  contractMd(basePath = "", entities?: Entity<any>[]): string {
+    return entityContractMd(this.entity, { table: this.table, basePath, cfg: this.hasCfg(), ...(entities ? { entities } : {}) });
   }
 
   /** Doc expuesta: el contrato autogenerado + las fuentes `doc` concatenadas como secciones. */
-  async composedDoc(basePath = ""): Promise<string> {
-    return composeFromSources(this.contractMd(basePath), await this.docSources(), this.config.docBase);
+  async composedDoc(basePath = "", entities?: Entity<any>[]): Promise<string> {
+    return composeFromSources(this.contractMd(basePath, entities), await this.docSources(), this.config.docBase);
   }
 
   /** La doc compuesta como hoja del libro (`productos.md`). */
-  async docSheet(basePath = ""): Promise<DocSheet> {
-    return { path: entitySheetPath(this.entity), content: await this.composedDoc(basePath) };
+  async docSheet(basePath = "", entities?: Entity<any>[]): Promise<DocSheet> {
+    return { path: entitySheetPath(this.entity), content: await this.composedDoc(basePath, entities) };
   }
 
-  /** `plural/doc?v=1`: la doc compuesta en `iswc-md-docs-vault`. */
-  async docView(basePath = "", view?: DocViewOptions): Promise<string> {
-    return vaultHtml([await this.docSheet(basePath)], `${this.entity.plural} · Documentación`, view);
+  /** `plural/doc?v=1`: la doc compuesta en `docs-book` (el visor del kit de docs). */
+  async docView(basePath = "", view?: DocViewOptions, entities?: Entity<any>[]): Promise<string> {
+    return vaultHtml([await this.docSheet(basePath, entities)], `${this.entity.plural} · Documentación`, view);
   }
 
   protected executeDoc(ctx: ServerCtx): Promise<string> {
@@ -1169,5 +1174,31 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     await this.ensureSequences(exec);
     await this.ensureIndexes(this.resolvedIndexes(), exec);
     await this.ensureIndexes(this.requestedIndexes(), exec);
+    await this.ensureComments(exec);
   }
+
+  /**
+   * Las descripciones (`schema.description` y `ColumnDef.description`, md o html) como comentarios del motor: PostgreSQL
+   * (y PGlite) en tabla y columnas, MySQL en la tabla. Los motores sin comentarios (SQLite, D1, SQL Server)
+   * no guardan nada: la descripción vive en la definición y la muestran la doc y los diagramas.
+   */
+  async ensureComments(exec: Kysely<any> = this.db.kysely): Promise<void> {
+    const meta = this.entity.meta;
+    const tabla = meta.schema.description;
+    const lit = (t: string) => sql.lit(textoPlano(t));
+    if (this.engine.name === "pg") {
+      if (tabla) await sql`COMMENT ON TABLE ${sql.table(this.table)} IS ${lit(tabla)}`.execute(exec);
+      for (const f of meta.persisted) {
+        const doc = meta.column(f).description;
+        if (doc) await sql`COMMENT ON COLUMN ${sql.ref(`${this.table}.${this.dbCol(f)}`)} IS ${lit(doc)}`.execute(exec);
+      }
+    } else if (this.engine.name === "mysql" && tabla) {
+      await sql`ALTER TABLE ${sql.table(this.table)} COMMENT = ${lit(tabla)}`.execute(exec);
+    }
+  }
+}
+
+/** md o html → texto plano de una línea (lo que cabe en un comentario del motor). */
+export function textoPlano(t: string): string {
+  return t.replace(/<[^>]+>/g, "").replace(/[*_`#>]|\[([^\]]*)\]\([^)]*\)/g, (_m, a) => a ?? "").replace(/\s+/g, " ").trim();
 }

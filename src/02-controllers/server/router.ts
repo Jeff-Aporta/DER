@@ -23,6 +23,7 @@ import { PREFIJOS_RAIZ_RESERVADOS } from "@Jeff-Aporta/DER/src/00-common/schemas
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { decodeQuery } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
+import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { apiIndexMd, composeFromSources, vaultHtml } from "@Jeff-Aporta/DER/src/02-controllers/server/doc.ts";
 import { checkControllerSecurity, checkRouteSecurity, controllerRouteSpecs, controllerSecurity, entityPathRoutes, joinPath, literalCount, matchTemplate, routeId, routeKey, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import { aplicarRenombres } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
@@ -394,19 +395,30 @@ export class Router {
 
   /** Doc general: el índice autogenerado del API + las fuentes de `options.doc` concatenadas como secciones. */
   async doc(): Promise<string> {
-    const index = apiIndexMd(this.controllers.map((c) => c.entity), this.basePathStr);
+    const index = apiIndexMd(this.#documented().map((c) => c.entity), this.basePathStr);
     return composeFromSources(index, await this.#docSources(), this.options.docBase);
   }
 
   /** Hojas del libro del API: el índice general y la doc compuesta de cada controller. */
   async docSheets(): Promise<DocSheet[]> {
-    const per = await Promise.all(this.controllers.map((c) => c.docSheet(this.basePathStr)));
+    const pool = this.#entities();
+    const per = await Promise.all(this.#documented().map((c) => c.docSheet(this.basePathStr, pool)));
     return [{ path: "README.md", content: await this.doc() }, ...per];
   }
 
   /** `{base}/doc?v=1`: HTML del libro completo del API. */
   async docView(): Promise<string> {
     return vaultHtml(await this.docSheets(), this.options.docView?.title ?? "API · Documentación", this.options.docView);
+  }
+
+  /** Los controllers que publican su doc (`exposeDoc: true`). */
+  #documented(): ServerController<any>[] {
+    return this.controllers.filter((c) => c.docExposed());
+  }
+
+  /** Todas las entidades del API: el diagrama de una entidad dibuja también sus vecinas. */
+  #entities(): Entity<any>[] {
+    return this.controllers.map((c) => c.entity);
   }
 
   async #docSources(): Promise<string[]> {
@@ -425,7 +437,7 @@ export class Router {
     const inc = url.searchParams.get("include");
     if (inc) ctx.include = parseQ(inc, "include") as Include;
     const e = ctrl.entity;
-    if (m.name === "doc" && wantsView(url)) return html(await ctrl.docView(this.basePathStr, this.options.docView));
+    if (m.name === "doc" && wantsView(url)) return html(await ctrl.docView(this.basePathStr, this.options.docView, this.#entities()));
     if (m.name === "doc") return markdown(await ctrl.doc(ctx));
     const body = await readBody(req);
     ctx.body = body;

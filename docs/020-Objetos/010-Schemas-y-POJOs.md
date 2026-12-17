@@ -121,3 +121,20 @@ export class Producto extends pojoOf(ProductoSchema) {
 | `molde` | molde de `Obj.insert`: `null` → null si la columna admite null; si no, se quita |
 
 Los mensajes de error salen en español (`Falta el campo requerido "x"`, `"x" no puede ser nulo`, `"x" debe ser uno de: …`, `"x" supera N caracteres`). `ZQuerySpec`, `ZInclude`, `ZConsulta`, `ZJson`, `ZAccionObj` y `ZRefObj` se exportan junto a los tipos. `z` se reexporta para que la app use la misma instancia.
+
+## Descripciones documentales (`description`)
+
+Todo lo que se define en JSON puede llevar `description` (md o html): el schema (la tabla), cada columna, cada relación, la entidad, cada endpoint, cada ruta del plugin y el plugin. Los grupos son etiquetas: la entidad declara `groups: ["apuntes"]` y el plugin define `groups: { apuntes: { name, description, palette?, parent? } }`.
+
+| dónde | para qué sirve |
+| --- | --- |
+| seed | el motor guarda la descripción si admite comentarios: PostgreSQL (y PGlite) en tabla y columnas, MySQL en la tabla. El md o el html se reduce a texto plano de una línea. SQLite, D1 y SQL Server no guardan comentarios. |
+| doc servida | la de la tabla abre la sección de columnas y la de cada columna va en su fila. |
+| diagramas | viajan en el payload (`description` en entidades, atributos, grupos, rutas y tablas): el tooltip y, en pantallas táctiles, el modal de pulsación larga las muestran. |
+
+```ts
+schema: {
+  description: "Una **nota** por fila.",
+  columns: { texto: { type: "string", length: 200, description: "El contenido de la nota." } },
+}
+```

@@ -191,3 +191,7 @@ Operadores: `eq ne gt gte lt lte in nin between like ilike contains startsWith e
 ## Diagramas para is-webcomponents
 
 `erDiagramPayload(entities)` / `classDiagramPayload(entities)` devuelven exactamente el `ErSpec` / `ClassSpec` del kit (tipos por CDN): se incrustan tal cual en `<iswc-er-diagram>` / `<iswc-class-diagram>`.
+
+## Descripciones (`description`, md o html)
+
+Ponle `description` a todo lo que defines: schema (tabla), columnas, relaciones, entidad, endpoints, rutas del plugin y plugin. Los grupos de los diagramas son etiquetas: la entidad declara `groups: ["x"]` y el plugin define `groups: { x: { name, description } }`. El seed las vuelve comentarios del motor si lo admite (PostgreSQL en tabla y columnas, MySQL en la tabla); la doc y los diagramas (tooltip y modal táctil) las muestran siempre. Guía: `docs/020-Objetos/010-Schemas-y-POJOs.md`.

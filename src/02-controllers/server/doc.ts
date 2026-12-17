@@ -204,14 +204,15 @@ export function entityContractMd(
   for (const r of rows) out.push(`| ${r.map(cell).join(" | ")} |`);
   out.push("", "Cualquier acción admite su variante Server-Sent Events agregando `/sse` (si el server la define).", "");
 
-  out.push("## Columnas", "", "| campo | tipo | pk | nulo | default | notas |", "| --- | --- | --- | --- | --- | --- |");
+  if (meta.schema.description) out.push(meta.schema.description, "");
+  out.push("## Columnas", "", "| campo | tipo | pk | nulo | default | descripción | notas |", "| --- | --- | --- | --- | --- | --- | --- |");
   for (const [k, c] of Object.entries(meta.columns)) {
     const isPk = meta.pks.includes(k);
     const nullable = !isPk && c.nullable !== false;
     const def = c.default === undefined ? "" : typeof c.default === "object" && c.default !== null
       ? `SQL: ${c.default.sql}`
       : JSON.stringify(c.default);
-    out.push(`| ${[k, c.type, isPk ? "sí" : "", nullable ? "sí" : "no", def, columnNotes(c)].map(cell).join(" | ")} |`);
+    out.push(`| ${[k, c.type, isPk ? "sí" : "", nullable ? "sí" : "no", def, c.description ?? "", columnNotes(c)].map(cell).join(" | ")} |`);
   }
   out.push("");
 

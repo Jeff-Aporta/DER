@@ -43,12 +43,13 @@ export type SequenceDef = { name?: string; start?: number; increment?: number; s
  * Las banderas que se activan (`pk`, `unique`, `autoincrement`, `b36`, `virtual`, `sequence`, `listar`, `requerido`) se escriben
  * con la constante `true` de `src/00-common/banderas.ts` y la propiedad abreviada (`{ type: "string", pk, listar }`).
  */
-export type ColumnDef = { type: ColumnType; pk?: true; autoincrement?: true; b36?: true; nullable?: boolean; requerido?: true; nonNullable?: true; length?: number; precision?: number; scale?: number; unique?: true; default?: JsonPrimitive | { sql: string }; enum?: readonly (string | number)[]; virtual?: true; sequence?: true | SequenceDef; zod?: z.ZodType; listar?: true; orden?: number };
+export type ColumnDef = { type: ColumnType; pk?: true; autoincrement?: true; b36?: true; nullable?: boolean; requerido?: true; nonNullable?: true; length?: number; precision?: number; scale?: number; unique?: true; default?: JsonPrimitive | { sql: string }; enum?: readonly (string | number)[]; virtual?: true; sequence?: true | SequenceDef; zod?: z.ZodType; listar?: true; orden?: number; description?: string };
 /** `one` → objeto (1:1 / N:1), `many` → lista (1:N). `target` = nombre de la entidad (JSON puro, se resuelve en diferido) o thunk a la clase. `on` = `columnaLocal: columnaDelDetalle`. */
-export type RelationDef = { kind: "one" | "many"; target: string | (() => PojoClass<any>); on: Record<string, string> };
+export type RelationDef = { kind: "one" | "many"; target: string | (() => PojoClass<any>); on: Record<string, string>; description?: string };
 /** Cómo aplica el PUT singular el cuerpo sobre el registro actual (acciones de `Obj`): `insert` (default, parcial), `insertIgnore`, `update` o `replace`. */
 export type PutMode = "insert" | "insertIgnore" | "update" | "replace";
-export type Schema = { columns: Record<string, ColumnDef>; relations?: Record<string, RelationDef>; primaryKey?: readonly string[]; put?: PutMode };
+/** `description` (md o html) describe la tabla y cada `ColumnDef.description` su columna: el seed los vuelve comentarios del motor si los admite, y la doc y los diagramas los muestran. */
+export type Schema = { columns: Record<string, ColumnDef>; relations?: Record<string, RelationDef>; primaryKey?: readonly string[]; put?: PutMode; description?: string };
 type TSOf<T extends ColumnType> = T extends "int" | "bigint" | "float" | "decimal" ? number : T extends "bool" ? boolean : T extends "datetime" ? Date : T extends "json" ? any : string;
 type ColValue<C extends ColumnDef> = C extends { zod: z.ZodType<infer Z> } ? Z : C extends { enum: readonly (infer E)[] } ? E : TSOf<C["type"]>;
 /** Campos (columnas) de un schema con sus tipos TS. */
@@ -174,15 +175,15 @@ export type Hooks<P extends Pojo, Ctl = any, Ctx = any> = { preConfirm?(this: Ct
 /** Configuración JSON de la ENTIDAD (`GET/PUT plural/cfg`): `zod` = molde con defaults; el PUT aplica `Obj.update` (sólo llaves del molde). */
 export type CfgDef = { zod: z.ZodType };
 /** Endpoint especial: `one` → singular/pks.../nombre con un pojo; `many` → plural/nombre con pojo[]. `returns` cómo castea el client. */
-export type EndpointDef<P extends Pojo = any> = { method: HttpMethod; scope: "one" | "many"; returns?: "pojo" | "list" | "json"; path?: string; alias?: string; pre?(this: any, arg: P | P[], ctx: any): CheckResult };
+export type EndpointDef<P extends Pojo = any> = { method: HttpMethod; scope: "one" | "many"; returns?: "pojo" | "list" | "json"; path?: string; alias?: string; pre?(this: any, arg: P | P[], ctx: any): CheckResult; description?: string };
 /**
  * Definición de una entidad REST. `pojo` (clase) o `schema` (JSON: el POJO se genera); `name` para relaciones (default
  * `singular`); `table` nombre en BD (default: plural, luego singular, con `/` → `_`); `security` compartida con el
- * client (qué acciones son públicas/protegidas); `doc` fuentes `.md` para `plural/doc`.
+ * client (qué acciones son públicas/protegidas); `doc` fuentes `.md` para `plural/doc`; `exposeDoc` expone `plural/doc` (por defecto NO: la doc de una entidad se publica solo si se pide).
  *
  * Las columnas que salen en `list()` las marca cada columna con `listar` (ver `ColumnDef`): no hay lista aparte.
  */
-export type EntityDef<P extends Pojo = Pojo> = { pojo?: PojoClass<P>; schema?: Schema; name?: string; singular: string; plural: string; table?: string; singularSuffix?: string; pluralSuffix?: string; getInclude?: Include; pageSize?: number; maxPageSize?: number; hooks?: Hooks<P>; endpoints?: Record<string, EndpointDef<P>>; paths?: Record<string, IrregularPath>; cfg?: CfgDef; doc?: string[]; itemHooksOnLists?: boolean; security?: boolean | SecurityDef; exposed?: boolean; administrable?: boolean };
+export type EntityDef<P extends Pojo = Pojo> = { pojo?: PojoClass<P>; schema?: Schema; name?: string; singular: string; plural: string; table?: string; singularSuffix?: string; pluralSuffix?: string; getInclude?: Include; pageSize?: number; maxPageSize?: number; hooks?: Hooks<P>; endpoints?: Record<string, EndpointDef<P>>; paths?: Record<string, IrregularPath>; cfg?: CfgDef; doc?: string[]; exposeDoc?: boolean; itemHooksOnLists?: boolean; security?: boolean | SecurityDef; exposed?: boolean; administrable?: boolean; description?: string; groups?: readonly string[] };
 export type RouteMatch = { name: Action | string; endpoint?: EndpointDef; pks: string[]; sse: boolean };
 
 // ===================================================================================== seguridad (transversal)
@@ -271,7 +272,7 @@ export type CfgVariante = { zod?: z.ZodType; returns?: "pojo" | "list" | "json" 
 /** Los ajustes de las variantes: un vector PARALELO a `variant` (sus claves son las de `variant`; una de más no compila). */
 export type CfgVariantes<V extends VariantesRuta = VariantesRuta> = { [K in keyof V]?: CfgVariante };
 /** La parte TRANSVERSAL de una ruta: su método, su path y lo demás (sin sus operaciones). */
-export type RutaBase = { method: HttpMethod; path: string; alias?: string; prefix?: RoutePrefix; pks?: boolean; security?: SecurityInput; zod?: z.ZodType; returns?: "pojo" | "list" | "json" | "void"; id?: string };
+export type RutaBase = { method: HttpMethod; path: string; alias?: string; prefix?: RoutePrefix; pks?: boolean; security?: SecurityInput; zod?: z.ZodType; returns?: "pojo" | "list" | "json" | "void"; id?: string; description?: string };
 /**
  * Path irregular (no sigue las reglas REST). A nivel de plugin (`irregularPaths`) no pertenece a ninguna entidad (`prefix` `none`);
  * dentro de una entidad (`paths`) cuelga de su `plural` (default) o `singular`; con `pks` (solo `singular`) lleva las pks de la
@@ -344,7 +345,9 @@ export const ATRIBUTOS_CITA: readonly string[] = ["name", "singular", "plural"];
  * Los valores CRUDOS se resuelven al CITARLOS (así una entidad puede citar a otra sin ciclos de carga).
  */
 export type AmbitoAlias = { name: string; singular: string; plural: string; alias: Record<string, string>; entidades: Record<string, AliasEntidad>; irregulares: Record<string, string> };
-export type PluginDef = { name: string; singular?: string; plural?: string; alias?: Record<string, string>; entities?: Record<string, PluginEntity>; irregularPaths?: Record<string, IrregularPath>; rootPaths?: Record<string, IrregularPath>; mcp?: McpPluginDef };
+/** Grupo documental: una etiqueta que las entidades declaran en `groups`; los diagramas lo dibujan como región con su descripción. */
+export type DocGroup = { name: string; description?: string; palette?: string; parent?: string };
+export type PluginDef = { name: string; singular?: string; plural?: string; alias?: Record<string, string>; entities?: Record<string, PluginEntity>; irregularPaths?: Record<string, IrregularPath>; rootPaths?: Record<string, IrregularPath>; mcp?: McpPluginDef; description?: string; groups?: Record<string, DocGroup> };
 /**
  * El comodín del plural: "/s" (el ÚNICO que admite el JSON de un plugin). Cuando el singular y el plural de un plugin
  * son iguales, el AUTOR lo resuelve en el JSON (`plural: "embeddings/s"`): las rutas de lote cuelgan de `.../embeddings/s`
@@ -387,6 +390,7 @@ const ZRutaBase = z.object({
   zod: z.custom<z.ZodType>((v) => v instanceof z.ZodType, "el zod de la ruta debe ser un Zod").optional(),
   returns: z.enum(["pojo", "list", "json", "void"]).optional(),
   id: z.string().optional(),
+  description: z.string().optional(),
 });
 /** Zod de una función de ruta (la acción principal o una variante). */
 const ZFuncionRuta = z.custom<FuncionRuta>((v) => typeof v === "function", "la operación de una ruta debe ser una función");
