@@ -12,7 +12,12 @@
     href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ctext y=%2226%22 font-size=%2226%22%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E">
   <style>
     /* El visor ocupa la ventana entera: el scroll es del panel central, no de la página. */
-    html, body { margin: 0; block-size: 100%; overflow: hidden; }
+    html,
+    body {
+      margin: 0;
+      block-size: 100%;
+      overflow: hidden;
+    }
   </style>
 </head>
 
@@ -20,8 +25,9 @@
   <!-- El visor: <docs-book> es del plugin iswc-docs-kit. Trae el armazón (docs-layout), el índice de
        hojas con buscador, la hoja (iswc-md-render del kit), el índice de la hoja con scroll-spy, el
        pager y el estado de navegación (?s=). Aquí no hay lógica de visor: solo la lista de hojas. -->
-  <docs-book brand="DER" main="README.md" adjuntos="er:999-Adjuntos">
-    <iswc-theme-toggle slot="cabecera" scope="root" dark="true" aria-label="Cambiar entre claro y oscuro"></iswc-theme-toggle>
+  <docs-book brand="DER" icon="mdi:database-cog" main="README.md" adjuntos="er:999-Adjuntos">
+    <iswc-theme-toggle slot="cabecera" scope="root" dark="true"
+      aria-label="Cambiar entre claro y oscuro"></iswc-theme-toggle>
     <iswc-palette-selector slot="cabecera" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
     <iswc-prefs-clear slot="cabecera" scope="cache" color="brand" title="Borrar la caché de esta app y recargar"
       aria-label="Borrar caché"></iswc-prefs-clear>
@@ -30,94 +36,29 @@
          (y el punto de entrada para agentes LLM que referencian todos los index.ts).
          La lista la escribe `deno task docs:plugins` (tools/docs-plugins.ts): tiene que ser el PRIMER bloque JSON. -->
     <script type="application/json" id="lista">
-[
-  "README.md",
-  "010-General/010-Arquitectura.md",
-  "010-General/020-Consumo-por-CDN.md",
-  "010-General/030-Migracion-definiciones.md",
-  "010-General/040-Propuesta-Plugins-Transversales.md",
-  "020-Objetos/010-Schemas-y-POJOs.md",
-  "020-Objetos/020-Obj-y-acciones-JSON.md",
-  "020-Objetos/030-Entidades-y-rutas.md",
-  "020-Objetos/040-Query.md",
-  "030-Controllers/010-Controllers.md",
-  "030-Controllers/020-Propagacion-y-multi-db.md",
-  "030-Controllers/030-SSE-y-cfg.md",
-  "030-Controllers/040-Documentacion-servida.md",
-  "030-Controllers/050-Motor-navegador.md",
-  "040-Servidor/010-Motores-seed-y-sync.md",
-  "040-Servidor/020-Hosts.md",
-  "050-Plugins/010-Seguridad.md",
-  "050-Plugins/020-Embeddings.md",
-  "050-Plugins/030-Archivos.md",
-  "050-Plugins/040-Errores.md",
-  "050-Plugins/050-Penalizaciones.md",
-  "050-Plugins/060-Modelo-de-datos.md",
-  "050-Plugins/070-Tks.md",
-  "050-Plugins/080-Mensajes.md",
-  "050-Plugins/090-Calificaciones-y-reacciones.md",
-  "050-Plugins/100-Canal.md",
-  "050-Plugins/110-Notificaciones.md",
-  "050-Plugins/140-Atencion.md",
-  "050-Plugins/150-Reportes.md",
-  "050-Plugins/160-Voz.md",
-  "050-Plugins/180-Permisos.md",
-  "050-Plugins/190-Apps.md",
-  "050-Plugins/210-Pagos.md",
-  "050-Plugins/220-Contratos.md",
-  "050-Plugins/230-CDN.md",
-  "050-Plugins/240-Cuturl.md",
-  "050-Plugins/250-RAG.md",
-  "050-Plugins/260-Vistas-roles-y-JWT.md",
-  "050-Plugins/270-Public-controllers.md",
-  "050-Plugins/b36-inventario-pks.md",
-  "050-Plugins/bitacora-b.md",
-  "050-Plugins/bitacora-h.md",
-  "050-Plugins/briefs.md",
-  "050-Plugins/com-atencion.md",
-  "050-Plugins/com-calificaciones.md",
-  "050-Plugins/com-mensajes.md",
-  "050-Plugins/com-notificaciones.md",
-  "050-Plugins/com-reacciones.md",
-  "050-Plugins/dat-archivos.md",
-  "050-Plugins/dat-cdn.md",
-  "050-Plugins/dat-cuturl.md",
-  "050-Plugins/dat-embeddings.md",
-  "050-Plugins/dat-rag.md",
-  "050-Plugins/id-identity.md",
-  "050-Plugins/id-permisos.md",
-  "050-Plugins/id-roles.md",
-  "050-Plugins/inventario.md",
-  "050-Plugins/ops-penalizaciones.md",
-  "050-Plugins/ops-tks.md",
-  "050-Plugins/pag-pagos.md",
-  "050-Plugins/pines.md",
-  "050-Plugins/sis-apps.md",
-  "050-Plugins/sis-disparadores.md",
-  "050-Plugins/sis-errores.md",
-  "050-Plugins/sis-mcp.md",
-  "050-Plugins/sis-vistas.md",
-  "050-Plugins/sis-voz.md",
-  "050-Plugins/sis-websocket.md",
-  "auditoria-cierre.md",
-  "auditoria-linea-base.md"
-]
-</script>
+      [
+        "README.md","010-General/010-Arquitectura.md","010-General/020-Consumo-por-CDN.md","010-General/030-Migracion-definiciones.md","010-General/040-Propuesta-Plugins-Transversales.md","020-Objetos/010-Schemas-y-POJOs.md","020-Objetos/020-Obj-y-acciones-JSON.md","020-Objetos/030-Entidades-y-rutas.md","020-Objetos/040-Query.md","030-Controllers/010-Controllers.md","030-Controllers/020-Propagacion-y-multi-db.md","030-Controllers/030-SSE-y-cfg.md","030-Controllers/040-Documentacion-servida.md","030-Controllers/050-Motor-navegador.md","040-Servidor/010-Motores-seed-y-sync.md","040-Servidor/020-Hosts.md",
+        "050-Plugins/010-Seguridad.md","050-Plugins/020-Embeddings.md","050-Plugins/030-Archivos.md","050-Plugins/040-Errores.md","050-Plugins/050-Penalizaciones.md","050-Plugins/060-Modelo-de-datos.md","050-Plugins/070-Tks.md","050-Plugins/080-Mensajes.md","050-Plugins/090-Calificaciones-y-reacciones.md","050-Plugins/100-Canal.md","050-Plugins/110-Notificaciones.md","050-Plugins/140-Atencion.md","050-Plugins/150-Reportes.md","050-Plugins/160-Voz.md","050-Plugins/180-Permisos.md","050-Plugins/190-Apps.md","050-Plugins/210-Pagos.md","050-Plugins/220-Contratos.md","050-Plugins/230-CDN.md","050-Plugins/240-Cuturl.md","050-Plugins/250-RAG.md","050-Plugins/260-Vistas-roles-y-JWT.md","050-Plugins/270-Public-controllers.md",
+        "050-Plugins/b36-inventario-pks.md","050-Plugins/bitacora-b.md","050-Plugins/bitacora-h.md","050-Plugins/briefs.md","050-Plugins/com-atencion.md","050-Plugins/com-calificaciones.md","050-Plugins/com-mensajes.md","050-Plugins/com-notificaciones.md","050-Plugins/com-reacciones.md","050-Plugins/dat-archivos.md","050-Plugins/dat-cdn.md","050-Plugins/dat-cuturl.md","050-Plugins/dat-embeddings.md","050-Plugins/dat-rag.md","050-Plugins/id-identity.md","050-Plugins/id-permisos.md","050-Plugins/id-roles.md","050-Plugins/inventario.md","050-Plugins/ops-penalizaciones.md","050-Plugins/ops-tks.md","050-Plugins/pag-pagos.md","050-Plugins/pines.md","050-Plugins/sis-apps.md","050-Plugins/sis-disparadores.md","050-Plugins/sis-errores.md","050-Plugins/sis-mcp.md","050-Plugins/sis-vistas.md","050-Plugins/sis-voz.md","050-Plugins/sis-websocket.md","auditoria-cierre.md","auditoria-linea-base.md"
+      ]
+    </script>
   </docs-book>
 
-  <!-- Los plugins del kit que usa el visor (forma declarativa del loader: src/cdn/loader.md § «Forma declarativa»). -->
+  <!-- Los plugins del kit que usa el visor (forma declarativa del loader: src/cdn/loader.md § «Forma declarativa»).
+       «tipo»: «componentes» + la lista de tags que el visor usa: el loader precarga SOLO esos y deja el
+       resto del plugin perezoso (lo que no se pide, no se descarga). Con «todo» se bajaba el plugin entero. -->
   <script type="application/json" data-iswc-plugin>
-[
-  { "usuario": "Jeff-Aporta", "repo": "iswc-ui-kit", "sha": "03a9c4a277006f38b4512c8dc1ec70a1fed5e243", "tipo": "todo" },
-  { "usuario": "Jeff-Aporta", "repo": "iswc-docs-kit", "sha": "a2380e4d17cbe06237ff0949d64b76bb249ecf7c", "tipo": "todo" }
-]
+    [
+      {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"db1b645fb44cb69ca7875d6f710550adf493d8e7","tipo":"componentes","tags":["iswc-button","iswc-drawer","iswc-split-panel","iswc-copy-button","iswc-code","iswc-theme-toggle","iswc-palette-selector","iswc-prefs-clear","iswc-input","iswc-details","iswc-icon"]},
+      {"usuario":"Jeff-Aporta","repo":"iswc-docs-kit","sha":"5687b4fe95aece9614483c31d9ae0b819573875f","tipo":"componentes","tags":["docs-book","docs-layout"]}
+    ]
   </script>
 
   <script type="module">
     // Arranque mínimo del kit: el loader (trae is-base.min.css y las paletas), los plugins declarados
     // arriba y el autoloader, que define cada tag del kit o de sus plugins en cuanto aparece en la
     // página. Sin listas de tags y sin lógica de visor: la lógica vive en <docs-book>.
-    const { iswcLoader: L } = await import('https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@3c3f0501e1764be498f43425eea7241fef80f009/dist/cdn/core/loader.min.mjs');
+    const { iswcLoader: L } = await import('https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@74677bd0d45344f47f9b19dfeb579b1c38651e81/dist/cdn/core/loader.min.mjs');
     await Promise.all([L.loadPageStyles(['iswc-palettes-default']), L.cargarDeclarativos()]);
     await L.observar();
   </script>
