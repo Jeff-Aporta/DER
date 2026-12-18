@@ -30,10 +30,10 @@ export type { CrudOp, RichRoute, RichSource };
 /** La fuente de los diagramas: un plugin (o un API) con sus entidades, sus rutas y de quién es cada tabla. */
 
 /** Verbo SQL de cada operación CRUD (etiqueta de la arista paso → puente). */
-export const SQL_DE_OP: Readonly<Record<CrudOp, string>> = { C: "INSERT", R: "SELECT", U: "UPDATE", D: "DELETE" };
+const SQL_DE_OP: Readonly<Record<CrudOp, string>> = { C: "INSERT", R: "SELECT", U: "UPDATE", D: "DELETE" };
 
 /** Operación CRUD de una acción por su nombre y su método. */
-export function crudOpOf(name: string, method: string): CrudOp {
+function crudOpOf(name: string, method: string): CrudOp {
   const n = name.toLowerCase();
   if (/^(get|list|query|getcfg|buscar|search|count)/.test(n)) return "R";
   if (/^(post|insert|crear|create|registrar|alta)/.test(n)) return "C";

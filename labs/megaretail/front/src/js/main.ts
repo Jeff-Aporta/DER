@@ -4,12 +4,7 @@
  */
 import { KIT_TAGS } from "./kit-tags.ts";
 
-type Loader = {
-  loadPageStyles(hrefs: string[]): Promise<unknown>;
-  cargarDeclarativos(): Promise<unknown>;
-  load(...ids: string[]): Promise<unknown>;
-  observar(raiz?: ParentNode): Promise<unknown>;
-};
+type Loader = { loadPageStyles(hrefs: string[]): Promise<unknown>; cargarDeclarativos(): Promise<unknown>; load(...ids: string[]): Promise<unknown>; observar(raiz?: ParentNode): Promise<unknown> };
 
 /** Espera a que el loader del kit exista en `globalThis` (lo pone `loader.min.js`). */
 async function esperarLoader(ms = 8000): Promise<Loader> {

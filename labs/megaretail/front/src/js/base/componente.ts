@@ -200,7 +200,7 @@ export function crearComponente<P extends object>(
 }
 
 /** Los tonos del catálogo de color del core ISWC (`brand`, `neutral`, `text`, `success`, `warning`, `danger`, `info`, `error`). */
-export type ColorCatalogo = (typeof CATALOGO_INTENT)[number];
+type ColorCatalogo = (typeof CATALOGO_INTENT)[number];
 
 /**
  * Notificación con el toast del shell (`<iswc-app-shell toast>`); si no está montado, consola.

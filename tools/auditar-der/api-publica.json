@@ -4,5 +4,7 @@
   "crearClienteWebSocket": "API pública documentada del plugin WebSocket (docs/050-Plugins/sis-websocket.md): el cliente del navegador que usan las apps.",
   "Kysely": "Tipo del motor SQL reexportado por la entrada del server (`@Jeff-Aporta/DER/server`): lo consumen los plugins y las apps que escriben consultas.",
   "d1HttpDatabaseFromEnv": "API documentada para el despliegue en D1 (agents/skills/servidor.md): el adaptador HTTP con las variables de entorno.",
-  "D1HttpEnv": "Tipo de las variables de entorno del adaptador HTTP de D1 (va con `d1HttpDatabaseFromEnv`)."
+  "D1HttpEnv": "Tipo de las variables de entorno del adaptador HTTP de D1 (va con `d1HttpDatabaseFromEnv`).",
+  "dominioDe": "API pública documentada de la documentación servida (docs/030-Controllers/040-Documentacion-servida.md): el dominio de una entidad (el plugin que registró su ruta, o `app`); la reexporta la entrada pública del server (`@Jeff-Aporta/DER/server`).",
+  "DOC_PLUGINS": "API pública documentada de la documentación servida (docs/030-Controllers/040-Documentacion-servida.md): los plugins del kit que usa la vista, pineados por SHA de 40; la reexporta la entrada pública del server (`@Jeff-Aporta/DER/server`)."
 }
