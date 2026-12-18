@@ -140,6 +140,9 @@ export const LIMITE_CONSULTA = 1000;
 /** El prefijo del numero de comprobante de pago (`COM-{fecha}-{secuencia}`). */
 export const PREFIJO_COMPROBANTE = "COM-";
 
+/** Las horas que un intento de pago puede quedar abierto (sin moverse) antes de que se reporte como obsoleto. */
+export const HORAS_VIGENCIA_PAGO = 72;
+
 /** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): consulta y verificacion de pagos. */
 export const MCP_PAGOS: McpPluginDef = {
   entidades: ["intentos", "eventos"],

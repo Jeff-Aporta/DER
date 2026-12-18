@@ -165,6 +165,8 @@ export type MuestraPurga = { huella: string; entidad: string; id: string; tipo: 
 export type PasoPurga = { paso: string; fase: "regla" | "presion"; filas: number; bytes: number; estimado: boolean; muestra: MuestraPurga[] };
 /** Tamaño de la caché. */
 export type TamanoCache = { filas: number; bytes: number };
+/** La fila de la caché que mira el detector de invariantes (la referencia: modelo, dims, tipo, entidad e id). */
+export type FilaCacheInvariante = { modelo: string; dims: number; tipo: string; entidad: string; id: string };
 /** Estado de la presión en una corrida. */
 export type InformePresion = { activada: boolean; maxFilas: number | null; maxBytes: number | null; objetivoFilas: number | null; objetivoBytes: number | null };
 /** Informe de `purgar`. `pendiente`: se agotó el presupuesto de la corrida (`lote` × `maxLotes`); falta otra corrida. `usuarios`: paso de perfiles en la base principal. */

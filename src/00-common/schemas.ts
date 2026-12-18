@@ -69,6 +69,8 @@ export type FilaFechas = FilaCreada & { fhact: string | null };
 export type FilaEmpresa = { iempresa: string };
 /** La fila que tiene autor (quién la hizo). */
 export type FilaAutor = { iusuario: string };
+/** Una invariante rota: el caso que se rompió, el objeto que lo rompe y el motivo (lo que va al reporte). */
+export type ViolacionInvariante = { caso: string; objeto: string; detalle: string; evidencia?: string };
 /** La fila que dice de dónde viene: la entidad y la fila de origen. */
 export type FilaOrigen = { origin: string | null; idorigin: string | null };
 /** La fila de un evento (el rastro): qué pasó, de qué estado a qué estado, con qué datos y cuándo. */

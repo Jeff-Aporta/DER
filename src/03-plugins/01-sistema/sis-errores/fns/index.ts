@@ -10,6 +10,7 @@ export * from "./anonimos.ts";
 export * from "./consulta.ts";
 export * from "./contexto.ts";
 export * from "./estado.ts";
+export * from "./invariantes.ts";
 export * from "./middleware.ts";
 export * from "./on-error.ts";
 export * from "./purga.ts";

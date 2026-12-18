@@ -225,6 +225,8 @@ export type AvanceInput = z.infer<typeof ZAvanceInput>;
 export type LineaAvance = { fh: string; agente: string; texto: string };
 /** Fila de error. */
 export type ErrorReporte = SelloAuditoria & { ierror: string; titulo: string; descripcion: string | null; transcripcion: string | null; tipo: TipoError; categoria: CategoriaCliente | null; severidad: SeveridadError | null; estado: EstadoError; ruta: string | null; url: string | null; html: string | null; contexto: Record<string, unknown> | null; huella: string | null; repeticiones: number; asignado_a: string | null; asignado_tipo: TipoAsignado | null; fasignado: Date | null; resuelto_por: string | null; fhresuelto: Date | null; avance: LineaAvance[] | null };
+/** La fila de la cola de errores que mira el detector de invariantes (los campos que el caso necesita). */
+export type FilaErrorInvariante = { ierror: string; estado: string; asignado_a: string | null; fasignado: string | null; resuelto_por: string | null; fhresuelto: string | null };
 /** Respuesta de un reporte: el id y el token de corta vida para adjuntar y seguirlo. */
 export type ReporteCreado = { ierror: string; estado: EstadoError; token: string };
 /** Resultado de un adjunto: el texto si se transcribió, el archivo si se conservó. */

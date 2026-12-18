@@ -9,6 +9,7 @@
 export * from "./cache.ts";
 export * from "./conexion.ts";
 export * from "./cruce.ts";
+export * from "./invariantes.ts";
 export * from "./proveedores.ts";
 export * from "./purga.ts";
 export * from "./rules.ts";

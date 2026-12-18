@@ -7,6 +7,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 export * from "./fabrica.ts";
+export * from "./invariantes.ts";
 export * from "./operaciones.ts";
 export * from "./proveedores.ts";
 export * from "./reglas.ts";
