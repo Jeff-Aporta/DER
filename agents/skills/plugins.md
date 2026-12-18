@@ -102,7 +102,7 @@ export const miPluginServer: ServerPluginDef = Obj.insert(miPlugin, {
 ## La hermeticidad del plugin (la carpeta se copia a un repo aparte)
 
 Un plugin de DER es **autocontenido**: su carpeta se puede copiar tal cual a otro repo (como `iswc-ui-kit` deja
-`is-webcomponents` atrás) sin tocar nada de fuera. Las reglas (las vigila `tests/arch/plugins-hermeticos.test.ts`):
+`is-webcomponents` atrás) sin tocar nada de fuera. Las reglas (las vigila `tests/arch/plugins/plugins-hermeticos.test.ts`):
 
 - **Entradas públicas**: de un plugin, fuera de su carpeta, sólo se importan `index.ts` (la entrada completa) y
   `client.ts` (la del cliente). `fns/`, `schemas.ts` y `server.ts` son **internos**: nadie fuera de la carpeta los
@@ -120,7 +120,7 @@ Un plugin de DER es **autocontenido**: su carpeta se puede copiar tal cual a otr
   sola prueba, su fichero se agrupa en la carpeta de su dominio (`tests/plugins/01-system/`, `02-identity/`,
   `03-communication/`, `04-data/`, `05-operations-and-payments/`), con la MISMA agrupación que `src/03-plugins/`. El núcleo de
   la librería tiene las suyas en `tests/plugins/nucleo/`. Ninguna carpeta tiene un solo fichero (lo vigila la prueba
-  `tests/arch/test-structure.test.ts`). No dependen de otro plugin.
+  `tests/arch/structure/test-structure.test.ts`). No dependen de otro plugin.
 
 ```ts
 // el plugin declara lo suyo (en su schemas.ts): los renombres de sus tablas
@@ -135,7 +135,7 @@ El `name`, el `singular`, el `plural` (del plugin y de cada entidad) y la `table
 propio `index.ts` del plugin**: nunca como constantes de `schemas.ts` ni de ningún otro archivo. Quien los necesita (las
 `fns/`, el `server.ts`, el middleware) los **lee del def** (`miPlugin.name`, `miPlugin.plural`,
 `miPlugin.entities.cosas.table`) o cita los comodines `@name`/`@singular`/`@plural`. Lo vigila el guardián
-`tests/arch/naming-def.test.ts`.
+`tests/arch/structure/naming-def.test.ts`.
 
 ## Las rutas: los COMODINES `@ # $ %` y el espacio de nombres
 
@@ -159,7 +159,7 @@ export const embeddings: PluginDef = {
 
 - **Sin colisión, el plural va SIN `/s`** (el motor no lo añade nunca por su cuenta: mínima verbosidad).
 - Si el autor pone `/s` donde no hace falta, el motor lo acepta y el detector del gate (`plural-s-redundante`) lo avisa.
-- Lo vigilan `tests/plugins/nucleo/collisions.test.ts` y el detector `plural-s-redundante` de `tools/audit-der/`.
+- Lo vigilan `tests/plugins/nucleo/core/collisions.test.ts` y el detector `plural-s-redundante` de `tools/audit-der/`.
 
 El `PluginDef` declara su **espacio de nombres** (`singular` y `plural` de raíz) y sus **alias** de ruta. Las rutas se
 escriben con COMODINES que se resuelven **dentro del plugin** (herméticos: un plugin nunca ve lo de otro). Cada
@@ -206,7 +206,7 @@ export const ragPlugin: PluginDef = {
 - **Las rutas son palabras**: el singular y el plural NO llevan `_` ni `-` (`permisos/rol`, no `permisos_rol`).
 - **La unicidad es del repo**: el singular y el plural son ÚNICOS entre plugins; al registrar uno que repite el de otro,
   el registro **aborta** (el error nombra a los dos plugins y a la ruta). Lo vigilan los detectores `unicidad-nombres` y
-  `snake-kebab` (tools/audit-der/) y la prueba `tests/plugins/nucleo/alias.test.ts`.
+  `snake-kebab` (tools/audit-der/) y la prueba `tests/plugins/nucleo/actions/alias.test.ts`.
 - **TODOS LOS COMODINES SON OPCIONALES**: un path literal y extenso (`permisos/s/roles`) sigue siendo válido y sirve lo
   mismo; los comodines sólo COMPACTAN los mappings de los plugins de DER. El detector del gate, por eso, se limita a
   los plugins de ESTE repo (`src/03-plugins`): nunca rechaza un plugin externo con literales.
@@ -248,9 +248,9 @@ export const permissionsPlugin: PluginDef = {
 3. Dos o más paths del mismo plugin con la **MISMA URL resuelta** → todos menos uno usan `$<clave>`.
 4. Un prefijo repetido **sin entidad** → entrada en la tabla de alias y `%…`.
 
-El detector (`tools/audit-der/detector-alias-wildcards.mjs`) BLOQUEA el gate (`tests/arch/alias-wildcards.test.ts`)
+El detector (`tools/audit-der/detectors/detector-alias-wildcards.mjs`) BLOQUEA el gate (`tests/arch/code/alias-wildcards.test.ts`)
 y el codemod (`tools/codemod-alias-wildcards.mjs`, `--aplicar`) aplica los cambios sin tocar ninguna URL (lo
-comprueba `tests/plugins/nucleo/urls.test.ts`, con la foto de la línea base en `tests/plugins/nucleo/urls-doradas.json`).
+comprueba `tests/plugins/nucleo/urls/urls.test.ts`, con la foto de la línea base en `tests/plugins/nucleo/urls/urls-doradas.json`).
 
 ## Armar
 

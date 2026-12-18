@@ -7,10 +7,10 @@
  *   deno run -A tools/codemod-alias-wildcards.mjs --aplicar  → lo aplica
  *
  * La gramática está en `agents/specs/foundation/50-plugins.md`; el detector, en
- * `tools/audit-der/detector-alias-wildcards.mjs`; la prueba que BLOQUEA, en `tests/arch/alias-wildcards.test.ts`.
+ * `tools/audit-der/detectors/detector-alias-wildcards.mjs`; la prueba que BLOQUEA, en `tests/arch/code/alias-wildcards.test.ts`.
  */
 import { join } from "node:path";
-import { analizar } from "./audit-der/detector-alias-wildcards.mjs";
+import { analizar } from "./audit-der/detectors/detector-alias-wildcards.mjs";
 
 const RAIZ = new URL("../", import.meta.url).pathname.replace(/\/$/, "");
 

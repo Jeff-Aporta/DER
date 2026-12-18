@@ -21,7 +21,7 @@ createRouter(ctrls, { plugins, capacidades: { sesion, contexto: contextFromReque
 - **id-roles como proveedor de `permisos`**: `cfg.politicas: { "agentes.admin": { globales: ["root"], app: ["admn_main"] } }` → decide esas acciones (rol global O rol en la app del ámbito; carga los roles de la base si la sesión no los trae) y no opina del resto (decide id-permissions / el registro).
 - **Orden**: el `seed` de los plugins corre en orden topológico (quien ofrece antes que quien requiere/usa); un ciclo es error.
 - **Fakes**: `permitirTodo()`, `denegarTodo()`.
-- Prueba de referencia: `tests/server/capacidades.test.ts` (caso admin-agentes).
+- Prueba de referencia: `tests/server/core/capacidades.test.ts` (caso admin-agentes).
 
 ## Pendiente (siguiente fase)
 

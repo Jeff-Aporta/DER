@@ -238,9 +238,9 @@ Todas las entidades son **`exposed`** (`domain.ts:36,52,66,89,126,159,199,228,26
 | `movimiento` | `movimientos` | `id_movimiento` int autoincrement (`:318`) | sí (`GET movimiento/{id_movimiento}`) | **b36** |
 
 **Evidencia de que el id sale en la URL desde el front**: el front usa el controller genérico
-`controller(e.plural).get({ [remoto]: v })` (`labs/megaretail/front/src/js/components/mr/mr-relation-field.ts:19`), y el
+`controller(e.plural).get({ [remoto]: v })` (`labs/megaretail/front/src/js/components/mr/forms/mr-relation-field.ts:19`), y el
 cliente DER construye `GET /api/<plural>/<pk>`; lo mismo en el flujo de negocio con `pks`
-(`labs/megaretail/front/src/js/components/mr/mr-flow.ts:69`).
+(`labs/megaretail/front/src/js/components/mr/forms/mr-flow.ts:69`).
 
 **Seed** (`labs/megaretail/api/src/seed.ts`): **no fija ids literales**; toma los ids generados por el motor y los
 encadena como FK (`cat("Tecnología")` → `id_categoria`, `prov(0)` → `id_proveedor`, `prod("TEC-001")` → `id_producto`,
@@ -299,5 +299,5 @@ Las **FKs** que apuntan a esas pks pasaron de `int` a `string`: `dat_archivos.ic
 | Motor | `src/02-controllers/server/controller.ts` (`b36Field`, `b36Value`, `b36Col`, `orderExpr`) | contador por entidad, id = `n.toString(36)`, columna interna `_b36_<campo>` con la secuencia numérica (orden y rango). |
 | Secuencia | `src/02-controllers/server/engines.ts` (`setValue`) | la secuencia sólo avanza (un id explícito no puede repetir al siguiente). |
 | Migración | `src/02-controllers/server/migrations.ts` (`migrarPkAB36`) | idempotente, por motor: `n` → `n.toString(36)`, FKs, secuencia desde el máximo; la llama el `seed()`. |
-| Detector | `tools/audit-der/detector-pk-b36.mjs` + `tests/arch/pk-b36.test.ts` | bloquea una pk NUMÉRICA expuesta en una URL. |
-| Pruebas | `tests/server/b36.test.ts` | generación, unicidad bajo concurrencia, orden por la secuencia, ida y vuelta y migración con datos (SQLite y PGlite). |
+| Detector | `tools/audit-der/detectors/detector-pk-b36.mjs` + `tests/arch/code/pk-b36.test.ts` | bloquea una pk NUMÉRICA expuesta en una URL. |
+| Pruebas | `tests/server/core/b36.test.ts` | generación, unicidad bajo concurrencia, orden por la secuencia, ida y vuelta y migración con datos (SQLite y PGlite). |

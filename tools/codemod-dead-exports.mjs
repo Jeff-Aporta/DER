@@ -12,7 +12,7 @@
  *   deno task codemod:exports                       → informe de lo que haría (dry-run)
  *   deno task codemod:exports -- --aplicar          → lo aplica
  */
-import { detectar } from "./audit-der/detector-dead-exports.mjs";
+import { detectar } from "./audit-der/detectors/detector-dead-exports.mjs";
 import { read, listFiles } from "./audit-der/lib.mjs";
 import { writeFileSync } from "node:fs";
 

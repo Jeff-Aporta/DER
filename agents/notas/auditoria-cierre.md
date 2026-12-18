@@ -36,7 +36,7 @@ resolvió y qué se discover. Todo lo que hay aquí está **verificado** con los
 | **TOTAL** | | **54** | **0** | |
 
 Los dos detectores **BLOQUEANTES** (`undefined-opcional` y `exports-muertos`) están en **0** y los vigilan
-`tests/arch/optional-undefined.test.ts` y `tests/arch/dead-exports.test.ts`: el gate no puede ponerse en rojo por
+`tests/arch/code/optional-undefined.test.ts` y `tests/arch/code/dead-exports.test.ts`: el gate no puede ponerse en rojo por
 ellos.
 
 ## 2 · El gate

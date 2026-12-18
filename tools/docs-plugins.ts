@@ -15,7 +15,7 @@
  * SSE, `cfg`, banderas) y los diagramas (ER por dominios, componentes y rutas enriquecidas con su secuencia) los produce
  * `src/01-objects/diagram-rich.ts`. El texto de una persona (qué resuelve, cuándo usarlo, ejemplos, reglas) vive en
  * `tools/docs-plugins/human/<plugin>.md`. Si una hoja no cumple la plantilla, lo dice la prueba
- * `tests/arch/docs-plugins.test.ts`.
+ * `tests/arch/plugins/docs-plugins.test.ts`.
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md

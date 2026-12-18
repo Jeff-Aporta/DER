@@ -64,7 +64,7 @@ Las hojas de `docs/050-Plugins/<plugin>.md` no se escriben a mano: las genera `d
 | 14 | Guías y skill relacionada | la skill de los agentes y las hojas hermanas |
 | 15 | Código | los ficheros del plugin |
 
-Todos los diagramas salen de `src/01-objects/diagram-rich.ts` (`erDomainPayload`, `componentsPayload`, `routeVectorPayload`, `routeSequencePayload`) a partir de un `RichSource` por plugin. Las pruebas `tests/arch/docs-plugins.test.ts` (plantilla, diagramas, texto humano) y `tests/arch/descripciones-plugins.test.ts` (toda columna, entidad, tabla, endpoint y path lleva `description`) lo vigilan.
+Todos los diagramas salen de `src/01-objects/diagram-rich.ts` (`erDomainPayload`, `componentsPayload`, `routeVectorPayload`, `routeSequencePayload`) a partir de un `RichSource` por plugin. Las pruebas `tests/arch/plugins/docs-plugins.test.ts` (plantilla, diagramas, texto humano) y `tests/arch/plugins/descripciones-plugins.test.ts` (toda columna, entidad, tabla, endpoint y path lleva `description`) lo vigilan.
 
 ## Secciones: rutas `.md` para concatenar
 

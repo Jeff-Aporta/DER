@@ -50,7 +50,7 @@ aliases: [bitacora-b]
 >      con el mapa plugin → hoja). Generadores: `tools/docs-plugins.ts` (`deno task docs:plugins`),
 >      `tools/er-diagrams.ts` (`deno task er:diagrams`) y `tools/docs-frontmatter.ts`
 >      (`deno task docs:frontmatter`, que normaliza el frontmatter Obsidian de todas las hojas).
->      **Prueba de la plantilla**: `tests/arch/docs-plugins.test.ts` (falla si un plugin no cumple la
+>      **Prueba de la plantilla**: `tests/arch/plugins/docs-plugins.test.ts` (falla si un plugin no cumple la
 >      plantilla, si queda documentación en `src/`, si el visor no lista todas las hojas o si le falta su ER).
 >      El patrón de **compartir por endpoint** (`/cdn/`) queda documentado en `agents/skills/plugins.md` y en
 >      `agents/skills/consumo-cdn.md`.

@@ -25,7 +25,7 @@ async function arrancar(): Promise<void> {
   await L.cargarDeclarativos();
   await L.load(...KIT_TAGS);
   await L.observar();
-  await import("./components/mr/mr-app.ts");
+  await import("./components/mr/shell/mr-app.ts");
 }
 
 const ready = () => document.documentElement.setAttribute("data-app-ready", "");

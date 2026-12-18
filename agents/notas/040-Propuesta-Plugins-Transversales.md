@@ -164,7 +164,7 @@ src/03-plugins/<plugin>/
   sentencia por linea; tablas con prefijo de dominio (`pagos_intentos`); entidad `dominio.entidad`;
   mensajes de error en espanol.
 
-El guardián que lo comprueba: `tests/plugins/nucleo/plugin-contract.test.ts` (que cada plugin tenga sus tres
+El guardián que lo comprueba: `tests/plugins/nucleo/actions/plugin-contract.test.ts` (que cada plugin tenga sus tres
 ficheros, este en los dos barrels y tenga su skill).
 
 ## 6. Lo que decide el autor

@@ -12,7 +12,7 @@
  *
  * El plugin es la fuente única de la verdad: lo usan el gate (`deno lint`), el codemod
  * (`tools/codemod-style.mjs`, vía `deno lint --fix`) y el guardian
- * (`tests/arch/style.test.ts`, vía `Deno.lint.runPlugin`).
+ * (`tests/arch/structure/style.test.ts`, vía `Deno.lint.runPlugin`).
  */
 
 import type { FuncionConBody } from "./schemas.ts";

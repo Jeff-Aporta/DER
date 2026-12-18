@@ -12,7 +12,14 @@ const route = (u: URL) => decodeURIComponent(u.pathname.replace(/^\/([A-Za-z]:)/
 
 async function list(dir: URL, ext: string): Promise<URL[]> {
   const out: URL[] = [];
-  for await (const e of Deno.readDir(dir)) if (e.isFile && e.name.endsWith(ext)) out.push(new URL(e.name, dir));
+  // Los componentes viven en subcarpetas por dominio: se recorren en profundidad.
+  for await (const e of Deno.readDir(dir)) {
+    if (e.isDirectory) {
+      out.push(...await list(new URL(`${e.name}/`, dir), ext));
+      continue;
+    }
+    if (e.isFile && e.name.endsWith(ext)) out.push(new URL(e.name, dir));
+  }
   return out.sort((a, b) => a.href.localeCompare(b.href));
 }
 

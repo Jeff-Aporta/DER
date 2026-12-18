@@ -136,7 +136,7 @@ const catalogo = await api.llamar("catalogo/items", undefined, { params: { categ
 
 ## Pruebas
 
-`tests/plugins/nucleo/contracts.test.ts`: el contrato lista las entidades montadas con su esquema y sus rutas, no expone los
+`tests/plugins/nucleo/core/contracts.test.ts`: el contrato lista las entidades montadas con su esquema y sus rutas, no expone los
 campos ocultos ni las entidades no publicadas, la versión cambia si cambia un esquema, el filtro `?plugins=` acota el
 contrato, el cliente rechaza una respuesta que no cumple, manda siempre `x-app` y hace el CRUD por las rutas del
 contrato.

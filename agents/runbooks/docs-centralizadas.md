@@ -20,7 +20,7 @@ disparadores:
 ## Rutas por equipo
 
 > `<BAUL>` es la carpeta del baul de trabajo: en el PC, la carpeta `VPS` del disco `D:`; en el VPS, `/root/work`.
-> Un proyecto nunca escribe la ruta absoluta de la maquina: se escribe `<BAUL>` (lo vigila `tests/arch/hermeticity.test.mjs`).
+> Un proyecto nunca escribe la ruta absoluta de la maquina: se escribe `<BAUL>` (lo vigila `tests/arch/plugins/hermeticity.test.mjs`).
 
 | Cosa | PC | VPS |
 |---|---|---|
@@ -47,7 +47,7 @@ disparadores:
    `--iswc-code-min-height: 0` y `block-size: auto` en los contenedores estirados (se inyecta en el shadow
    del lector del kit).
 7. **Ningún dato del repo sale de su carpeta**: ni rutas absolutas, ni `file:`/`link:`, ni symlinks
-   (lo vigila `tests/arch/hermeticity.test.mjs`).
+   (lo vigila `tests/arch/plugins/hermeticity.test.mjs`).
 8. **Las pruebas son al QUÉ**: si cambia la estructura, se BORRA la prueba obsoleta y se siembra la mínima
    nueva (no se adapta una por una).
 

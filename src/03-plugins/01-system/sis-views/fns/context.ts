@@ -3,7 +3,7 @@
  * mapa de vistas registradas (`plugin.state`), la sesión del request y las respuestas (HTML del login, HTML del error o
  * respuesta mínima). Aquí vive la lógica del handler de `GET /views/<nombre>`; el `server.ts` sólo cablea.
  *
- * NUNCA se re-exporta desde `index.ts`: el guardián de arquitectura (`tests/arch/arch.test.ts`) prohíbe que la entrada de
+ * NUNCA se re-exporta desde `index.ts`: el guardián de arquitectura (`tests/arch/structure/arch.test.ts`) prohíbe que la entrada de
  * cliente alcance `02-controllers/server/`.
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md

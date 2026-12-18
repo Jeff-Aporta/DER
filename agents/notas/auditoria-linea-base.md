@@ -10,7 +10,7 @@ aliases: [auditoria-der, linea-base]
 
 Generado por `deno task audit` (detectores en `tools/audit-der/`). Los detectores **informan**;
 `undefined-opcional` y `exports-muertos` son además **BLOQUEANTES** (los vigilan
-`tests/arch/optional-undefined.test.ts` y `tests/arch/dead-exports.test.ts`: si el detector encuentra algo, el gate se pone en rojo).
+`tests/arch/code/optional-undefined.test.ts` y `tests/arch/code/dead-exports.test.ts`: si el detector encuentra algo, el gate se pone en rojo).
 
 | detector | qué mira | hallazgos |
 |---|---|---:|
@@ -28,7 +28,7 @@ Generado por `deno task audit` (detectores en `tools/audit-der/`). Los detectore
 
 ## undefined-opcional — Props opcionales con `| undefined` (0)
 
-Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/optional-undefined.test.ts`, que falla si
+Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/code/optional-undefined.test.ts`, que falla si
 aparece un `?: Tipo | undefined`. El que lo arregla es el codemod
 `deno task codemod:undefined -- --aplicar` (`tools/codemod-optional-undefined.mjs`).
 
@@ -43,7 +43,7 @@ las props opcionales) sin reescribir el `T` del repo.
 
 ## exports-muertos — Exports que nadie importa (0)
 
-Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/dead-exports.test.ts`, que falla si
+Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/code/dead-exports.test.ts`, que falla si
 queda un export que nadie importa. El que lo arregla es el codemod
 `deno task codemod:exports -- --aplicar` (`tools/codemod-dead-exports.mjs`).
 

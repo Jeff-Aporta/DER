@@ -35,7 +35,7 @@ Los scripts de DER ya vivían en `tools/` (raíz). **No se mueven**: se enlazan 
 
 Los tres scripts de aquí son Node puro (sin dependencias): comprueban y arreglan las TRES reglas
 de formato del autor (11-dic-2026), y la regla **falla sola** (la prueba
-`tests/arch/format.test.ts` llama a `analizarRepo()` y falla si hay una sola violación).
+`tests/arch/structure/format.test.ts` llama a `analizarRepo()` y falla si hay una sola violación).
 
 | Script | Para qué sirve |
 |---|---|

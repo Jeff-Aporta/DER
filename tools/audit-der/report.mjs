@@ -14,11 +14,11 @@ export const BLOQUEANTES = new Set(["undefined-opcional", "exports-muertos"]);
 /** Notas de cada detector bloqueante (van en el Markdown de la línea base). */
 const NOTAS = {
   "undefined-opcional":
-    "Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/optional-undefined.test.ts`, que falla si\n" +
+    "Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/code/optional-undefined.test.ts`, que falla si\n" +
     "aparece un `?: Tipo | undefined`. El que lo arregla es el codemod\n" +
     "`deno task codemod:undefined -- --aplicar` (`tools/codemod-optional-undefined.mjs`).",
   "exports-muertos":
-    "Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/dead-exports.test.ts`, que falla si\n" +
+    "Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/code/dead-exports.test.ts`, que falla si\n" +
     "queda un export que nadie importa. El que lo arregla es el codemod\n" +
     "`deno task codemod:exports -- --aplicar` (`tools/codemod-dead-exports.mjs`).\n" +
     "\n" +
@@ -71,7 +71,7 @@ export function escribirMd(informe) {
   lineas.push(
     `Generado por \`deno task audit\` (detectores en \`tools/audit-der/\`). Los detectores **informan**;\n` +
       `\`undefined-opcional\` y \`exports-muertos\` son además **BLOQUEANTES** (los vigilan\n` +
-      `\`tests/arch/optional-undefined.test.ts\` y \`tests/arch/dead-exports.test.ts\`: si el detector encuentra algo, el gate se pone en rojo).`,
+      `\`tests/arch/code/optional-undefined.test.ts\` y \`tests/arch/code/dead-exports.test.ts\`: si el detector encuentra algo, el gate se pone en rojo).`,
   );
   lineas.push("");
   lineas.push("| detector | qué mira | hallazgos |");

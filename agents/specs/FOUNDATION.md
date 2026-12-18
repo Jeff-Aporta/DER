@@ -40,4 +40,4 @@ aliases: [FOUNDATION, foundation]
 
 ## 3. Reconstrucción
 
-Para reconstruir `src/` desde cero: leer `0`, luego las specs en el orden del mapa, implementar cada `[W-*]` respetando los `[HS-*]`, y dar por terminado solo cuando los tests descritos en cada sección 6 existan y estén en verde (`deno task check` y `deno task test`). El guardián `tests/arch/arch.test.ts` verifica que cada spec del mapa existe, tiene IDs y que no hay IDs repetidos.
+Para reconstruir `src/` desde cero: leer `0`, luego las specs en el orden del mapa, implementar cada `[W-*]` respetando los `[HS-*]`, y dar por terminado solo cuando los tests descritos en cada sección 6 existan y estén en verde (`deno task check` y `deno task test`). El guardián `tests/arch/structure/arch.test.ts` verifica que cada spec del mapa existe, tiene IDs y que no hay IDs repetidos.

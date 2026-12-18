@@ -78,7 +78,7 @@ navegador (IndexedDB, con `localStorage` como respaldo). Un frente puede trabaja
 
 - CRUD completo por entidad (alta con secuencia, lectura por pk, cambio, borrado y el borrado de una fila que no está).
 - Consulta: filtros (los operadores y los lógicos), orden ascendente y descendente, paginación y `select`.
-- Secuencias: los casos del servidor (`tests/server/sequences.test.ts`): global con inicio, con patrón, por ámbito
+- Secuencias: los casos del servidor (`tests/server/core/sequences.test.ts`): global con inicio, con patrón, por ámbito
   (numérica y con patrón), el valor explícito que manda y la secuencia que sigue su curso; y las bases 2..36 (pk en
   base 36, ámbito en base 16 con patrón, quemada como texto).
 - El contador sobrevive a una recarga (no se repite un consecutivo).

@@ -1,5 +1,5 @@
 /**
- * idioma-actualizar-doradas.mjs — regenera la foto dorada de las URLs (`tests/plugins/nucleo/urls-doradas.json`)
+ * idioma-actualizar-doradas.mjs — regenera la foto dorada de las URLs (`tests/plugins/nucleo/urls/urls-doradas.json`)
  * DESPUÉS de un renombrado de claves de acción, y PROBÁ que ninguna URL servida cambió (solo la clave).
  *
  * La foto dorada guarda, por plugin, cada ruta con su clave (`irregularPaths.<accion>`, `entities.<e>.paths.<accion>`)

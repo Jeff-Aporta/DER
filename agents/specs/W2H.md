@@ -22,7 +22,7 @@ Antes de cerrar CUALQUIER cambio que altere algo observable: una ruta, un payloa
 6. **Elimina lo obsoleto** en la misma spec (no dejes reglas que el código ya no cumple). Las diferencias conocidas o deuda van a la sección 7 "Notas".
 7. **Reglas transversales**: si el cambio introduce una regla que aplica a todo (como "pojos siempre indirectos"), agrégala a la sección 0 de `FOUNDATION.md` y al brief `foundation/_BRIEF-DESTILACION.md`.
 8. **Docs**: `docs/` explica el HOW para humanos y agentes que consumen; si la spec cambió, revisa la hoja de docs del mismo tema.
-9. **Verifica**: `deno task check` y `deno task test` (incluye el guardián de cobertura de specs en `tests/arch/arch.test.ts`).
+9. **Verifica**: `deno task check` y `deno task test` (incluye el guardián de cobertura de specs en `tests/arch/structure/arch.test.ts`).
 
 ## 3. Lo que NO va en las specs
 
