@@ -31,6 +31,12 @@ Los scripts de DER ya vivían en `tools/` (raíz). **No se mueven**: se enlazan 
 | [tools/er-diagramas.ts](../../tools/er-diagramas.ts) | Escribe las fuentes y renderiza los SVG del diagrama entidad-relación de cada plugin y del modelo general, con el kit de diagramas de `iswc-base`. Se corre con `deno task er:diagramas`. |
 | [tools/renombrar-tablas.ts](../../tools/renombrar-tablas.ts) | Aplica los renombres de tabla de DER (por prefijo de dominio: `id_`, `com_`, `pag_`, `ops_`, `dat_`, `sis_`) sobre una base que ya existe. Es idempotente. Se corre con `deno task tablas:renombrar`. |
 
+## El inspector de las invariantes
+
+| Script | Para qué sirve |
+|---|---|
+| [invariantes.ts](invariantes.ts) | El INSPECTOR del catálogo de invariantes de DER: mira los casos base (pagos, tiquetes, errores y embeddings) contra una base de datos y dice cuáles están OK y cuáles están ROTOS, con su detalle y su evidencia. No repara (salvo `--marcar`, que solo toca campos derivados). Es el comando de la suite de salud (`agents/salud/der.json`). Se corre con `deno task invariantes --sqlite <ruta>` (o con `DER_DB`). |
+
 ## Las reglas de formato del autor
 
 Los tres scripts de aquí son Node puro (sin dependencias): comprueban y arreglan las TRES reglas

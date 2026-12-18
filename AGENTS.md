@@ -17,8 +17,8 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 ## Runbooks
 
 - [README](agents/runbooks/README.md) — Los runbooks (el CÓMO)
+- [diagramas-svg-png](agents/runbooks/diagramas-svg-png.md) — Pintar los diagramas (ER, clases, flujo) en SVG y PNG con Playwright headless (Edge o Chromium) a partir del JSON de diagram.ts, y dejarlos en docs/999-Adjuntos con el enlace en la hoja.
 - [docs-centralizadas](agents/runbooks/docs-centralizadas.md) — Centralizar la documentación de un repo en docs/ con un único visor HTML, wikilinks, frontmatter Obsidian y diagramas ER por módulo, sin dejar visores ni hojas dentro de src/.
-- [diagramas-svg-png](agents/runbooks/diagramas-svg-png.md) — Pintar los diagramas (ER, clases, flujo) en SVG y PNG con Playwright headless (Edge o Chromium) desde el JSON de diagram.ts, y enlazarlos desde la hoja.
 - [front-public-controllers](agents/runbooks/front-public-controllers.md) — Un front consume los controllers que sirve su API (sin vendor de DER)
 - [tipos-derivados-del-zod](agents/runbooks/tipos-derivados-del-zod.md) — Derivar los tipos del Zod y que el check cubra todo el repo
 - [vista-protegida](agents/runbooks/vista-protegida.md) — Registrar una vista protegida en una API sobre DER
@@ -37,6 +37,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [50-plugins](agents/specs/foundation/50-plugins.md) — "50 — Plugins JSON: createClient / createServer, identidad, permisos, embeddings, archivos, errores y penalizaciones"
 - [60-arquitectura-cdn](agents/specs/foundation/60-arquitectura-cdn.md) — 60 — Arquitectura, consumo por CDN, estilo, guardianes y tests
 - [_BRIEF-DESTILACION](agents/specs/foundation/_BRIEF-DESTILACION.md) — Brief de destilación — reconstruir DER desde las specs
+- [invariantes-der](agents/specs/invariantes-der.md) — "Invariantes de DER — el catálogo de casos base y el protocolo de consistencia"
 
 ## Skills
 
@@ -52,7 +53,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [contratos](agents/skills/contratos.md) — "Skill: contratos (el contrato homogéneo que sirve el servidor)"
 - [controllers](agents/skills/controllers.md) — "Skill: controllers (client fetch y server SQL)"
 - [cuturl](agents/skills/cuturl.md) — "Skill: cuturl (el acortador de URLs)"
-- [disparadores](agents/skills/disparadores.md) — "Skill: disparadores (tandas de registros nuevos y la tool «lanzar-agente»)"
+- [disparadores](agents/skills/disparadores.md) — "Skill: disparadores (tandas de registros nuevos y tool «lanzar-agente»)"
 - [embeddings](agents/skills/embeddings.md) — "Skill: caché de embeddings (plugin de embeddings)"
 - [errores](agents/skills/errores.md) — "Skill: errores (el sistema genérico de errores)"
 - [estilo](agents/skills/estilo.md) — "Skill: estilo y reglas para modificar DER"
@@ -77,6 +78,18 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 
 ## Herramientas y scripts
 
+- [030-Migracion-definiciones](agents/notas/030-Migracion-definiciones.md) — Definiciones: `listar` y banderas (migración)
+- [040-Propuesta-Plugins-Transversales](agents/notas/040-Propuesta-Plugins-Transversales.md) — Propuesta: que sistemas recurrentes se abstraen en DER
+- [100-Canal](agents/notas/100-Canal.md) — Canal de bots: la entrada (ahora en deno-utils)
+- [auditoria-cierre](agents/notas/auditoria-cierre.md) — Auditoría DER · cierre del refactor (comparado con la línea base)
+- [auditoria-linea-base](agents/notas/auditoria-linea-base.md) — Auditoría DER · línea base
+- [b36-inventario-pks](agents/notas/b36-inventario-pks.md) — b36 · inventario de pk de los plugins (y los labs) de DER
+- [bitacora-b](agents/notas/bitacora-b.md) — Bitácora del refactor: sección B (inventario, consolidación, desaturación) + C, E y F
+- [bitacora-h](agents/notas/bitacora-h.md) — Bitácora del refactor: sección H (RAG compartido, prefijos de tipo y enlaces de un solo uso)
+- [briefs](agents/notas/briefs.md) — Briefs: qué absorbe cada app cuando un plugin sale de DER
+- [inventario](agents/notas/inventario.md) — Inventario de plugins: qué hay, qué se fusió y qué se fue a cada app
+- [pines](agents/notas/pines.md) — Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir
+- [README](agents/salud/README.md) — Esta carpeta es el **semillero de los chequeos de salud** de DER: el contexto `consistencia` del sistema de pruebas
 - [README](agents/scripts/README.md) — Los scripts (las herramientas)
 
 ## Subproyectos
@@ -92,32 +105,35 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [030-SSE-y-cfg](docs/030-Controllers/030-SSE-y-cfg.md) — SSE y configuración JSON
 - [040-Documentacion-servida](docs/030-Controllers/040-Documentacion-servida.md) — Documentación servida (/doc)
 - [050-Motor-navegador](docs/030-Controllers/050-Motor-navegador.md) — Motor de navegador (los datos en el frente)
+- [060-Contratos](docs/030-Controllers/060-Contratos.md) — "Contratos: el contrato homogéneo que sirve el servidor y consume el front"
+- [070-Public-controllers](docs/030-Controllers/070-Public-controllers.md) — "Public-controllers: los controllers de cliente que sirve el servidor"
 - [010-Motores-seed-y-sync](docs/040-Servidor/010-Motores-seed-y-sync.md) — Motores, seed, syncSchema, secuencias e índices
 - [020-Hosts](docs/040-Servidor/020-Hosts.md) — Hosts: Azure, Workers, Deno
+- [000-Como-es-un-plugin](docs/050-Plugins/000-Como-es-un-plugin.md) — Cómo es un plugin
 - [060-Modelo-de-datos](docs/050-Plugins/060-Modelo-de-datos.md) — Modelo de datos de los plugins
-- [com-atencion](docs/050-Plugins/com-atencion.md) — Atención omnicanal · plugin de DER
-- [com-calificaciones](docs/050-Plugins/com-calificaciones.md) — Calificaciones · plugin de DER
-- [com-mensajes](docs/050-Plugins/com-mensajes.md) — Mensajes · plugin de DER
-- [com-notificaciones](docs/050-Plugins/com-notificaciones.md) — Notificaciones · plugin de DER
-- [com-reacciones](docs/050-Plugins/com-reacciones.md) — Reacciones · plugin de DER
-- [dat-archivos](docs/050-Plugins/dat-archivos.md) — Archivos · plugin de DER
-- [dat-cdn](docs/050-Plugins/dat-cdn.md) — CDN · plugin de DER
-- [dat-cuturl](docs/050-Plugins/dat-cuturl.md) — Acortador de URLs · plugin de DER
-- [dat-embeddings](docs/050-Plugins/dat-embeddings.md) — Embeddings · plugin de DER
-- [dat-rag](docs/050-Plugins/dat-rag.md) — RAG (índice compartido) · plugin de DER
-- [id-identity](docs/050-Plugins/id-identity.md) — Identidad · plugin de DER
-- [id-permisos](docs/050-Plugins/id-permisos.md) — Permisos (RBAC) · plugin de DER
-- [id-roles](docs/050-Plugins/id-roles.md) — Roles globales y por app · plugin de DER
-- [ops-penalizaciones](docs/050-Plugins/ops-penalizaciones.md) — Penalizaciones · plugin de DER
-- [ops-tks](docs/050-Plugins/ops-tks.md) — Tiquetes · plugin de DER
-- [pag-pagos](docs/050-Plugins/pag-pagos.md) — Pagos · plugin de DER
-- [sis-apps](docs/050-Plugins/sis-apps.md) — Apps · plugin de DER
-- [sis-disparadores](docs/050-Plugins/sis-disparadores.md) — Disparadores (tandas de registros nuevos y la tool «lanzar-agente») · plugin de DER
-- [sis-errores](docs/050-Plugins/sis-errores.md) — Errores · plugin de DER
-- [sis-mcp](docs/050-Plugins/sis-mcp.md) — MCP (Model Context Protocol) · plugin de DER
-- [sis-vistas](docs/050-Plugins/sis-vistas.md) — Vistas por plantilla · plugin de DER
-- [sis-voz](docs/050-Plugins/sis-voz.md) — Voz · plugin de DER
-- [sis-websocket](docs/050-Plugins/sis-websocket.md) — WebSocket · plugin de DER
+- [com-atencion](docs/050-Plugins/com-atencion.md) — Atención omnicanal
+- [com-calificaciones](docs/050-Plugins/com-calificaciones.md) — Calificaciones
+- [com-mensajes](docs/050-Plugins/com-mensajes.md) — Mensajes
+- [com-notificaciones](docs/050-Plugins/com-notificaciones.md) — Notificaciones
+- [com-reacciones](docs/050-Plugins/com-reacciones.md) — Reacciones
+- [dat-archivos](docs/050-Plugins/dat-archivos.md) — Archivos
+- [dat-cdn](docs/050-Plugins/dat-cdn.md) — CDN
+- [dat-cuturl](docs/050-Plugins/dat-cuturl.md) — Acortador de URLs
+- [dat-embeddings](docs/050-Plugins/dat-embeddings.md) — Embeddings
+- [dat-rag](docs/050-Plugins/dat-rag.md) — RAG (índice compartido)
+- [id-identity](docs/050-Plugins/id-identity.md) — Identidad
+- [id-permisos](docs/050-Plugins/id-permisos.md) — Permisos (RBAC)
+- [id-roles](docs/050-Plugins/id-roles.md) — Roles globales y por app
+- [ops-penalizaciones](docs/050-Plugins/ops-penalizaciones.md) — Penalizaciones
+- [ops-tks](docs/050-Plugins/ops-tks.md) — Tiquetes
+- [pag-pagos](docs/050-Plugins/pag-pagos.md) — Pagos
+- [sis-apps](docs/050-Plugins/sis-apps.md) — Apps
+- [sis-disparadores](docs/050-Plugins/sis-disparadores.md) — Disparadores
+- [sis-errores](docs/050-Plugins/sis-errores.md) — Errores
+- [sis-mcp](docs/050-Plugins/sis-mcp.md) — MCP (Model Context Protocol)
+- [sis-vistas](docs/050-Plugins/sis-vistas.md) — Vistas por plantilla
+- [sis-voz](docs/050-Plugins/sis-voz.md) — Voz
+- [sis-websocket](docs/050-Plugins/sis-websocket.md) — WebSocket
 - [README](docs/README.md) — DER · Punto de entrada
 - [productos-faq](labs/examples/docs/productos-faq.md) — - **¿Por qué `list()` no trae la categoría?** `list()` es aplanado; usa `query({ include: { categoria: true } })`.
 - [productos](labs/examples/docs/productos.md) — Catálogo de productos vendibles. Cada producto pertenece (opcionalmente) a una categoría.
@@ -135,24 +151,33 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [mr-session](labs/megaretail/front/src/js/components/mr/mr-session.md) — Sesión del lab sin contraseña: select de usuarios, rol efectivo y modal con lo que ese rol puede hacer.
 - [mr-stats](labs/megaretail/front/src/js/components/mr/mr-stats.md) — Fila de iswc-stat definidos en JSON: valor por consulta Obj.getValue sobre el resultado y formato.
 - [README](src/03-plugins/README.md) — Plugins de DER · mapa de la documentación
+- [com-atencion](tools/docs-plugins/humano/com-atencion.md) — La bandeja de atención al cliente por WhatsApp y Telegram: canales, clientes, chats, un bot que propone o responde y la calificación de cada respuesta.
+- [com-calificaciones](tools/docs-plugins/humano/com-calificaciones.md) — Calificar cualquier registro (un tiquete, un producto, una respuesta) con un número de -10 a 10.
+- [com-mensajes](tools/docs-plugins/humano/com-mensajes.md) — El hilo de conversación que cualquier registro puede tener: comentarios, mensajes privados o reseñas, con respuestas anidadas.
+- [com-notificaciones](tools/docs-plugins/humano/com-notificaciones.md) — La campana: avisos a un usuario o a todos, con el contador de lo que no ha leído y las preferencias de cada uno.
+- [com-reacciones](tools/docs-plugins/humano/com-reacciones.md) — Reacciones con emoji sobre cualquier registro (un mensaje, un producto, una publicación).
+- [dat-archivos](tools/docs-plugins/humano/dat-archivos.md) — Guarda archivos y carpetas como un disco, con URLs firmadas para descargar y la posibilidad de colgar un archivo de cualquier registro de la app.
+- [dat-cdn](tools/docs-plugins/humano/dat-cdn.md) — Comparte carpetas por HTTP sin publicar el repositorio: tú decides qué se sirve y desde dónde.
+- [dat-cuturl](tools/docs-plugins/humano/dat-cuturl.md) — Enlaces cortos con un código público, por ejemplo para los links de pago.
+- [dat-embeddings](tools/docs-plugins/humano/dat-embeddings.md) — Busca por significado y no solo por palabras: guarda los embeddings de los textos (sin repetir llamadas al modelo) y los compara.
+- [dat-rag](tools/docs-plugins/humano/dat-rag.md) — El índice donde una app guarda los textos que su asistente debe recordar para contestar mejor.
+- [id-identity](tools/docs-plugins/humano/id-identity.md) — Quién es quién: usuarios, contraseñas, inicio de sesión y sesiones con JWT.
+- [id-permisos](tools/docs-plugins/humano/id-permisos.md) — Qué puede hacer cada quien: roles, el catálogo de acciones y la matriz rol × acción guardada en la base.
+- [id-roles](tools/docs-plugins/humano/id-roles.md) — Los roles de cada usuario, en dos niveles: los que tiene en todo el sistema (por ejemplo `root`) y los que tiene dentro de una app concreta (por ejemplo, admini
+- [ops-penalizaciones](tools/docs-plugins/humano/ops-penalizaciones.md) — Frena los ataques de fuerza bruta: cuenta los intentos fallidos (por IP y en total) y hace esperar cada vez más a quien sigue fallando.
+- [ops-tks](tools/docs-plugins/humano/ops-tks.md) — El tiquete: un trabajo que alguien resuelve, sea una tarea del tablero o una solicitud de un cliente, con sus estados, sus responsables y su historial.
+- [pag-pagos](tools/docs-plugins/humano/pag-pagos.md) — Los intentos de pago de una app: cuánto se debe, cómo se paga (transferencia, tarjeta o efectivo) y en qué estado está.
+- [sis-apps](tools/docs-plugins/humano/sis-apps.md) — Cada negocio como una app aislada: su identificador, su marca, su modo y la limpieza de sus datos.
+- [sis-disparadores](tools/docs-plugins/humano/sis-disparadores.md) — Vigila una tabla y, cada cierto tiempo, agrupa lo nuevo y lanza una acción con ello (por ejemplo, pasarle a un agente los errores de la última tanda).
+- [sis-errores](tools/docs-plugins/humano/sis-errores.md) — Recibe los errores que reporta cualquier app (o cualquier persona) y deja que un agente los tome, informe su avance y los cierre.
+- [sis-mcp](tools/docs-plugins/humano/sis-mcp.md) — Publica el API de DER como un **servidor MCP**: un endpoint JSON-RPC 2.0 en la **raíz del origen** (`POST /mcp`) donde
+- [sis-vistas](tools/docs-plugins/humano/sis-vistas.md) — Páginas protegidas servidas desde plantillas en el CDN, según el rol de quien las pide.
+- [sis-voz](tools/docs-plugins/humano/sis-voz.md) — La voz con la que habla cada app: qué motor, qué voz y con qué tono convierte el texto en audio.
+- [sis-websocket](tools/docs-plugins/humano/sis-websocket.md) — Avisos en vivo del servidor al navegador y consultas de solo lectura, con un contrato único para los dos lados.
 
 ## Documentación
 
 - [README](README.md) — DER
-
-- [000-Como-es-un-plugin](docs/050-Plugins/000-Como-es-un-plugin.md) — Cómo es un plugin
-- [030-Migracion-definiciones](agents/notas/030-Migracion-definiciones.md) — Definiciones: `listar` y banderas (migración)
-- [040-Propuesta-Plugins-Transversales](agents/notas/040-Propuesta-Plugins-Transversales.md) — Propuesta: que sistemas recurrentes se abstraen en DER
-- [060-Contratos](docs/030-Controllers/060-Contratos.md) — "Contratos: el contrato homogéneo que sirve el servidor y consume el front"
-- [070-Public-controllers](docs/030-Controllers/070-Public-controllers.md) — "Public-controllers: los controllers de cliente que sirve el servidor"
-- [auditoria-cierre](agents/notas/auditoria-cierre.md) — Auditoría DER · cierre del refactor (comparado con la línea base)
-- [auditoria-linea-base](agents/notas/auditoria-linea-base.md) — Auditoría DER · línea base
-- [b36-inventario-pks](agents/notas/b36-inventario-pks.md) — b36 · inventario de pk de los plugins (y los labs) de DER
-- [bitacora-b](agents/notas/bitacora-b.md) — Bitácora del refactor: sección B (inventario, consolidación, desaturación) + C, E y F
-- [bitacora-h](agents/notas/bitacora-h.md) — Bitácora del refactor: sección H (RAG compartido, prefijos de tipo y enlaces de un solo uso)
-- [briefs](agents/notas/briefs.md) — Briefs: qué absorbe cada app cuando un plugin sale de DER
-- [inventario](agents/notas/inventario.md) — Inventario de plugins: qué hay, qué se fusió y qué se fue a cada app
-- [pines](agents/notas/pines.md) — Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir
 
 <!-- FIN ÍNDICE GENERADO POR migrar-agents.mjs -->
 
