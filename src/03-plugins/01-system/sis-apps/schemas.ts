@@ -11,112 +11,199 @@
  */
 import { z } from "zod";
 
-import type { ConNombre, FilaCreada, McpPluginDef, SessionInfo, TableRename } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { ConName, RowCreada, McpPluginDef, SessionInfo, TableRename } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** La cabecera que lleva el ambito de la app (por defecto `x-app`). */
-export const CABECERA_APP = "x-app";
+export const HEADER_APP = "x-app"
+/** @deprecated Renombrado a `HEADER_APP` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const CABECERA_APP = HEADER_APP;
+;
 
 /** La cabecera que lleva la empresa (además del claim `iempresa` de la sesion). */
-export const CABECERA_EMPRESA = "x-empresa";
+export const HEADER_COMPANY = "x-empresa"
+/** @deprecated Renombrado a `HEADER_COMPANY` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const CABECERA_EMPRESA = HEADER_COMPANY;
+;
 
 /** La accion que exige la puerta de administracion de las apps. */
-export const PERMISO_ADMINISTRAR = "apps.administrar";
+export const PERMISSION_ADMINISTER = "apps.administrar"
+/** @deprecated Renombrado a `PERMISSION_ADMINISTER` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const PERMISO_ADMINISTRAR = PERMISSION_ADMINISTER;
+;
 
 /** La columna clave de la app: el `iapp`. */
-export const CAMPO_IAPP = "iapp";
+export const FIELD_IAPP = "iapp"
+/** @deprecated Renombrado a `FIELD_IAPP` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const CAMPO_IAPP = FIELD_IAPP;
+;
 
 /** La columna del nombre de la app. */
-export const CAMPO_NOMBRE = "nombre";
+export const FIELD_NAME = "nombre"
+/** @deprecated Renombrado a `FIELD_NAME` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const CAMPO_NOMBRE = FIELD_NAME;
+;
 
 /** La columna del modo de la app. */
-export const CAMPO_MODO = "modo";
+export const FIELD_MODE = "modo"
+/** @deprecated Renombrado a `FIELD_MODE` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const CAMPO_MODO = FIELD_MODE;
+;
 
 /** La columna de la empresa de la app. */
-export const CAMPO_IEMPRESA = "iempresa";
+export const FIELD_IEMPRESA = "iempresa"
+/** @deprecated Renombrado a `FIELD_IEMPRESA` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const CAMPO_IEMPRESA = FIELD_IEMPRESA;
+;
 
 /** El filtro del modo en la lista de apps. */
-export const FILTRO_MODO = "modo";
+export const FILTER_MODE = "modo"
+/** @deprecated Renombrado a `FILTER_MODE` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const FILTRO_MODO = FILTER_MODE;
+;
 
 /** El filtro de la empresa en la lista de apps. */
-export const FILTRO_IEMPRESA = "iempresa";
+export const FILTER_IEMPRESA = "iempresa"
+/** @deprecated Renombrado a `FILTER_IEMPRESA` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const FILTRO_IEMPRESA = FILTER_IEMPRESA;
+;
 
 /** El filtro de busqueda (texto libre) en la lista de apps. */
-export const FILTRO_BUSQUEDA = "q";
+export const FILTER_SEARCH = "q"
+/** @deprecated Renombrado a `FILTER_SEARCH` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const FILTRO_BUSQUEDA = FILTER_SEARCH;
+;
 
 /** La clave del filtro alternativo del `where` (`$or`). */
-export const CLAVE_ALTERNATIVA = "$or";
+export const KEY_ALTERNATIVE = "$or"
+/** @deprecated Renombrado a `KEY_ALTERNATIVE` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const CLAVE_ALTERNATIVA = KEY_ALTERNATIVE;
+;
 
 /** El `iapp` por defecto (cuando el nombre de la app no deja nada utilizable). */
-export const IAPP_POR_DEFECTO = "app";
+export const IAPP_POR_DEFAULT = "app"
+/** @deprecated Renombrado a `IAPP_POR_DEFAULT` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const IAPP_POR_DEFECTO = IAPP_POR_DEFAULT;
+;
 
 /** La longitud maxima del `iapp`. */
-export const LONGITUD_IAPP = 40;
+export const LENGTH_IAPP = 40
+/** @deprecated Renombrado a `LENGTH_IAPP` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const LONGITUD_IAPP = LENGTH_IAPP;
+;
 
 /** La longitud maxima de la empresa. */
-export const LONGITUD_IEMPRESA = 40;
+export const LENGTH_IEMPRESA = 40
+/** @deprecated Renombrado a `LENGTH_IEMPRESA` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const LONGITUD_IEMPRESA = LENGTH_IEMPRESA;
+;
 
 /** Las filas que trae la lista de apps. */
-export const FILAS_LISTA_APPS = 500;
+export const ROWS_LIST_APPS = 500
+/** @deprecated Renombrado a `ROWS_LIST_APPS` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const FILAS_LISTA_APPS = ROWS_LIST_APPS;
+;
 
 /** Las filas que lee la purga por tabla. */
-export const FILAS_PURGA = 1000;
+export const ROWS_PURGE = 1000
+/** @deprecated Renombrado a `ROWS_PURGE` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const FILAS_PURGA = ROWS_PURGE;
+;
 
 /**
  * Modo de la app: el modo decide plantilla, textos y flujo. Lo declara cada app (es su dato, no el de la
  * libreria): DER no quema ningun catalogo de modos.
  */
-export type ModoApp = string;
+export type ModeApp = string;
+/** @deprecated Renombrado a `ModeApp` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ModoApp = ModeApp;
+
 
 /** Zod de la marca de la app. */
-export const ZMarcaApp = z.strictObject({ colores: z.array(z.string().trim().max(32)).max(12).optional(), logo: z.string().trim().max(500).nullish(), favicon: z.string().trim().max(500).nullish() });
+export const ZBrandApp = z.strictObject({ colores: z.array(z.string().trim().max(32)).max(12).optional(), logo: z.string().trim().max(500).nullish(), favicon: z.string().trim().max(500).nullish() })
+/** @deprecated Renombrado a `ZBrandApp` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZMarcaApp = ZBrandApp;
+;
 
 /** Marca de la app: lo que pinta el front (colores, logo y favicon). */
-export type MarcaApp = z.infer<typeof ZMarcaApp>;
+export type BrandApp = z.infer<typeof ZBrandApp>;
+/** @deprecated Renombrado a `BrandApp` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type MarcaApp = BrandApp;
+
 
 /** Una app: la instancia de negocio con su modo, su marca y su empresa (la del CRM que la administra). */
-export type App = FilaCreada & ConNombre & { iapp: string; modo: ModoApp; iempresa: string | null; bdemo: boolean; servidor: string | null; marca: MarcaApp | null; soporte_wa: boolean; contacto_wa: string | null };
+export type App = RowCreada & ConName & { iapp: string; modo: ModeApp; iempresa: string | null; bdemo: boolean; servidor: string | null; marca: BrandApp | null; soporte_wa: boolean; contacto_wa: string | null };
 
 /** La app PUBLICA: lo que el front puede ver (nada de datos internos: ni `iempresa`, ni `bdemo`, ni `fhcre`). */
-export type AppPublica = { nombre: string; modo: ModoApp; marca: MarcaApp | null; servidor: string | null; contacto_wa: string | null };
+export type AppPublic = { nombre: string; modo: ModeApp; marca: BrandApp | null; servidor: string | null; contacto_wa: string | null };
+/** @deprecated Renombrado a `AppPublic` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type AppPublica = AppPublic;
+
 
 /** Alta de una app (el `iapp` es opcional: si no viene, el servidor lo deduce del nombre). */
-export type AppInput = { iapp?: string; nombre: string; modo: ModoApp; iempresa?: string | null; bdemo?: boolean; servidor?: string | null; marca?: MarcaApp | null; soporte_wa?: boolean; contacto_wa?: string | null};
+export type AppInput = { iapp?: string; nombre: string; modo: ModeApp; iempresa?: string | null; bdemo?: boolean; servidor?: string | null; marca?: BrandApp | null; soporte_wa?: boolean; contacto_wa?: string | null};
 
 /** Cambio de una app (lo editable: el `iapp` NO cambia). */
-export type AppCambio = { nombre?: string; modo?: ModoApp; iempresa?: string | null; bdemo?: boolean; servidor?: string | null; marca?: MarcaApp | null; soporte_wa?: boolean; contacto_wa?: string | null};
+export type AppChange = { nombre?: string; modo?: ModeApp; iempresa?: string | null; bdemo?: boolean; servidor?: string | null; marca?: BrandApp | null; soporte_wa?: boolean; contacto_wa?: string | null};
+/** @deprecated Renombrado a `AppChange` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type AppCambio = AppChange;
+
 
 /** El cuerpo del cambio cuando la `iapp` viaja dentro (la ruta `PUT apps`). */
-export type AppCambioCuerpo = AppCambio & { iapp?: string};
+export type AppChangeBody = AppChange & { iapp?: string};
+/** @deprecated Renombrado a `AppChangeBody` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type AppCambioCuerpo = AppChangeBody;
+
 
 /** Contexto que resuelve el ambito de la app: la peticion (cabecera `X-App`) o la sesion. */
-export type ContextoApp = { request?: Request; session?: SessionInfo | null};
+export type ContextApp = { request?: Request; session?: SessionInfo | null};
+/** @deprecated Renombrado a `ContextApp` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ContextoApp = ContextApp;
+
 
 /** Filtros de la lista de apps. */
-export type ListaAppsFiltros = { modo?: ModoApp; iempresa?: string; q?: string};
+export type ListAppsFilters = { modo?: ModeApp; iempresa?: string; q?: string};
+/** @deprecated Renombrado a `ListAppsFilters` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ListaAppsFiltros = ListAppsFilters;
+
 
 /** Opciones de la purga: `forzar` permite borrar los datos de una app que NO es demo. */
-export type PurgaOpciones = { forzar?: boolean};
+export type PurgeOptions = { forzar?: boolean};
+/** @deprecated Renombrado a `PurgeOptions` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type PurgaOpciones = PurgeOptions;
+
 
 /** Resultado de la purga: cuantas filas borro cada tabla. */
-export type PurgaResultado = { iapp: string; tablas: { tabla: string; borrados: number }[]; total: number };
+export type PurgeResult = { iapp: string; tablas: { tabla: string; borrados: number }[]; total: number };
+/** @deprecated Renombrado a `PurgeResult` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type PurgaResultado = PurgeResult;
+
 
 /** Configuracion del plugin: `cabecera` es la cabecera que lleva el ambito de la app (por defecto `x-app`). */
 export type AppsConfig = { cabecera?: string};
 
 /** Verbos del server (sin HTTP): los mismos metodos que usan los handlers. */
-export type VerbosApps = { exigirApp(iapp: string): Promise<App>; purgarApp(iapp: string, tablas: string[], opciones?: PurgaOpciones): Promise<PurgaResultado> };
+export type VerbsApps = { exigirApp(iapp: string): Promise<App>; purgarApp(iapp: string, tables: string[], options?: PurgeOptions): Promise<PurgeResult> };
+/** @deprecated Renombrado a `VerbsApps` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type VerbosApps = VerbsApps;
+
 
 /** Zod del alta de una app. */
-export const ZAppInput = z.strictObject({ iapp: z.string().trim().min(1).max(LONGITUD_IAPP).optional(), nombre: z.string().trim().min(1).max(160), modo: z.string().trim().min(1).max(40), iempresa: z.string().trim().max(LONGITUD_IEMPRESA).nullish(), bdemo: z.boolean().optional(), servidor: z.string().trim().max(300).nullish(), marca: ZMarcaApp.nullish(), soporte_wa: z.boolean().optional(), contacto_wa: z.string().trim().max(60).nullish() });
+export const ZAppInput = z.strictObject({ iapp: z.string().trim().min(1).max(LENGTH_IAPP).optional(), nombre: z.string().trim().min(1).max(160), modo: z.string().trim().min(1).max(40), iempresa: z.string().trim().max(LENGTH_IEMPRESA).nullish(), bdemo: z.boolean().optional(), servidor: z.string().trim().max(300).nullish(), marca: ZBrandApp.nullish(), soporte_wa: z.boolean().optional(), contacto_wa: z.string().trim().max(60).nullish() });
 
 /** Zod del cambio de una app. */
-export const ZAppCambio = z.strictObject({ nombre: z.string().trim().min(1).max(160).optional(), modo: z.string().trim().min(1).max(40).optional(), iempresa: z.string().trim().max(LONGITUD_IEMPRESA).nullish(), bdemo: z.boolean().optional(), servidor: z.string().trim().max(300).nullish(), marca: ZMarcaApp.nullish(), soporte_wa: z.boolean().optional(), contacto_wa: z.string().trim().max(60).nullish() });
+export const ZAppChange = z.strictObject({ nombre: z.string().trim().min(1).max(160).optional(), modo: z.string().trim().min(1).max(40).optional(), iempresa: z.string().trim().max(LENGTH_IEMPRESA).nullish(), bdemo: z.boolean().optional(), servidor: z.string().trim().max(300).nullish(), marca: ZBrandApp.nullish(), soporte_wa: z.boolean().optional(), contacto_wa: z.string().trim().max(60).nullish() })
+/** @deprecated Renombrado a `ZAppChange` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZAppCambio = ZAppChange;
+;
 
 /** Zod del cambio de una app con la `iapp` en el cuerpo (`PUT apps`). */
-export const ZAppCambioCuerpo = ZAppCambio.extend({ iapp: z.string().trim().min(1).max(LONGITUD_IAPP) });
+export const ZAppChangeBody = ZAppChange.extend({ iapp: z.string().trim().min(1).max(LENGTH_IAPP) })
+/** @deprecated Renombrado a `ZAppChangeBody` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZAppCambioCuerpo = ZAppChangeBody;
+;
 
 /** Zod de la configuracion del plugin. */
-export const ZAppsConfig = z.strictObject({ cabecera: z.string().trim().min(1).max(40).default(CABECERA_APP) });
+export const ZAppsConfig = z.strictObject({ cabecera: z.string().trim().min(1).max(40).default(HEADER_APP) });
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_APPS: McpPluginDef = {
@@ -132,6 +219,9 @@ export const MCP_APPS: McpPluginDef = {
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
-export const RENOMBRES_APPS: readonly TableRename[] = [
+export const RENAMES_APPS: readonly TableRename[] = [
   { de: "apps_apps", a: "sis_apps" },
-];
+]
+/** @deprecated Renombrado a `RENAMES_APPS` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const RENOMBRES_APPS = RENAMES_APPS;
+;

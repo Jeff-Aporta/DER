@@ -15,35 +15,35 @@ import type { LoginResult } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
 import { permissionsServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 import { signJwt } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { CategoryEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 import { ADMIN, apiConPlugins, call, identityCfg, login, SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
-import { ACCIONES_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/tests/_seed.ts";
+import { ACTIONS_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/tests/_seed.ts";
 
 function controllers(db: Database) {
-  const categorias = new ServerController(CategoriaEntity, { db, table: "categorias" }); // pública
-  const productos = new ServerController(ProductoEntity, { db, table: "productos", security: { public: ["list", "get", "doc"] } }); // el resto: sesión + permisos
-  return [categorias, productos];
+  const categories = new ServerController(CategoryEntity, { db, table: "categorias" }); // pública
+  const products = new ServerController(ProductoEntity, { db, table: "productos", security: { public: ["list", "get", "doc"] } }); // el resto: sesión + permisos
+  return [categories, products];
 }
 
-const setup = (cfg: Parameters<typeof apiConPlugins>[2] = { identity: { secret: "env:TEST_JWT_SECRET", iterations: 10_000, admin: ADMIN }, permisos: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA, admins: ["admin"], rolAdmin: "admin" }, env: { TEST_JWT_SECRET: SECRET } }) => {
+const setup = (cfg: Parameters<typeof apiConPlugins>[2] = { identity: { secret: "env:TEST_JWT_SECRET", iterations: 10_000, admin: ADMIN }, permisos: { acciones: ACTIONS_SEMILLA, roles: ROLES_SEMILLA, admins: ["admin"], rolAdmin: "admin" }, env: { TEST_JWT_SECRET: SECRET } }) => {
   const db = sqliteDatabase();
   return apiConPlugins(db, controllers(db), cfg);
 };
 
 Deno.test("seguridad: sin plugins no aplica (skip), aunque las rutas declaren security", async () => {
-  const { router, cerrar } = await setup({});
+  const { router, cerrar: close } = await setup({});
   try {
     assertEquals(registry.secured, false);
     assertEquals((await call(router, "POST", "producto", { body: { nombre: "A", precio: 1 } })).status, 201);
     assertEquals((await call(router, "DELETE", "producto/1")).status, 200);
     assertEquals((await call(router, "POST", "usuarios/login", { body: {} })).status, 404); // sin plugin no hay /login
   } finally {
-    await cerrar();
+    await close();
   }
 });
 
 Deno.test("identidad: login/logout, rutas públicas vs protegidas y validación del token", async () => {
-  const { router, cerrar } = await setup();
+  const { router, cerrar: close } = await setup();
   try {
     const mal = await call(router, "POST", "usuarios/login", { body: { usuario: "admin", password: "otra-cosa" } });
     assertEquals([mal.status, mal.data.error], [401, "Usuario o contraseña inválidos"]);
@@ -68,35 +68,35 @@ Deno.test("identidad: login/logout, rutas públicas vs protegidas y validación 
     assertEquals([tras.status, tras.data.error], [401, "Sesión cerrada o inexistente"]);
     assertEquals((await call(router, "DELETE", "usuario/logout")).status, 401);
   } finally {
-    await cerrar();
+    await close();
   }
 });
 
 Deno.test("identidad: alg distinto de HS384, firma ajena y token vencido se rechazan con códigos distintos", async () => {
-  const { router, auth, cerrar } = await setup();
+  const { router, auth, cerrar: close } = await setup();
   try {
     const now = Math.floor(Date.now() / 1000);
     await auth.controllers["sesiones"]!.post({ jti: "s1", iusuario: "admin", emitido: new Date(), expira: new Date() });
-    const vencido = await signJwt({ sub: "admin", jti: "s1", iat: now - 100, exp: now - 10 }, SECRET);
-    const r1 = await call(router, "POST", "producto", { token: vencido, body: { nombre: "A", precio: 1 } });
+    const expired = await signJwt({ sub: "admin", jti: "s1", iat: now - 100, exp: now - 10 }, SECRET);
+    const r1 = await call(router, "POST", "producto", { token: expired, body: { nombre: "A", precio: 1 } });
     assertEquals([r1.status, r1.data.error], [401, "Token vencido"]);
     const ajeno = await signJwt({ sub: "admin", jti: "s1", iat: now, exp: now + 60 }, "otra-secret-con-mas-de-32-caracteres!!");
     assertMatch((await call(router, "POST", "producto", { token: ajeno, body: {} })).data.error, /firma/);
-    const [, payload] = vencido.split(".");
+    const [, payload] = expired.split(".");
     const none = `${btoa(JSON.stringify({ alg: "none", typ: "JWT" })).replace(/=+$/, "")}.${payload}.`;
     assertMatch((await call(router, "POST", "producto", { token: none, body: {} })).data.error, /Token inválido/);
   } finally {
-    await cerrar();
+    await close();
   }
 });
 
 Deno.test("identidad: usuarios con hash PBKDF2+pepper, nunca expuesto ni consultable; pojos indirectos", async () => {
-  const { db, router, auth, cerrar } = await setup();
+  const { db, router, auth, cerrar: close } = await setup();
   try {
     const admin = await login(router, "admin", "admin-12345");
-    const alta = await call(router, "POST", "usuario", { token: admin, body: { iusuario: "ana", nombre: "Ana", password: "ana-secreta-1" } });
-    assertEquals(alta.status, 201);
-    assertEquals([alta.data.hash, alta.data.password], [undefined, undefined]);
+    const signup = await call(router, "POST", "usuario", { token: admin, body: { iusuario: "ana", nombre: "Ana", password: "ana-secreta-1" } });
+    assertEquals(signup.status, 201);
+    assertEquals([signup.data.hash, signup.data.password], [undefined, undefined]);
     const corta = await call(router, "POST", "usuario", { token: admin, body: { iusuario: "x", password: "123" } });
     assertEquals([corta.status, corta.data.error], [400, "La contraseña debe tener al menos 8 caracteres"]);
     const got = await call(router, "GET", "usuario/ana", { token: admin });
@@ -121,12 +121,12 @@ Deno.test("identidad: usuarios con hash PBKDF2+pepper, nunca expuesto ni consult
     assertEquals([u.iusuario, registry.pojo<{ iusuario: string } & typeof u>("usuarios", { iusuario: "dani" }).iusuario], ["caro", "dani"]);
     assertEquals(registry.entity("usuarios").table, "id_usuarios");
   } finally {
-    await cerrar();
+    await close();
   }
 });
 
 Deno.test("permisos: la puerta del registro decide con la MISMA matriz que ve el front (aliases y denyByDefault)", async () => {
-  const { router, cerrar } = await setup({ identity: identityCfg(), permisos: { admins: ["admin"], rolAdmin: "admin", aliases: { "DELETE:/producto/{iproducto}": "productos.borrar" }, denyByDefault: true, accionesExtra: [{ clave: "productos.borrar", grupo: "productos", descripcion: "Borrar productos" }] } });
+  const { router, cerrar: close } = await setup({ identity: identityCfg(), permisos: { admins: ["admin"], rolAdmin: "admin", aliases: { "DELETE:/producto/{iproducto}": "productos.borrar" }, denyByDefault: true, accionesExtra: [{ clave: "productos.borrar", grupo: "productos", descripcion: "Borrar productos" }] } });
   try {
     const admin = await login(router, "admin", "admin-12345");
     await call(router, "POST", "usuario", { token: admin, body: { iusuario: "ana", password: "ana-clave-123" } });
@@ -145,19 +145,19 @@ Deno.test("permisos: la puerta del registro decide con la MISMA matriz que ve el
     assertEquals(mios.permisos["productos.borrar"], false);
     assertEquals(mios.permisos["productos.editar"], undefined);
   } finally {
-    await cerrar();
+    await close();
   }
 });
 
 Deno.test("permisos: sólo identidad (sin plugin de permisos = sólo sesión)", async () => {
-  const soloJwt = await setup({ identity: identityCfg() });
+  const onlyJwt = await setup({ identity: identityCfg() });
   try {
-    const admin = await login(soloJwt.router, "admin", "admin-12345");
-    assertEquals((await call(soloJwt.router, "DELETE", "producto/1", { token: admin })).status, 404);
-    assertEquals((await call(soloJwt.router, "DELETE", "producto/1")).status, 401);
-    assertEquals((await call(soloJwt.router, "GET", "permisos/s/mios")).status, 404);
+    const admin = await login(onlyJwt.router, "admin", "admin-12345");
+    assertEquals((await call(onlyJwt.router, "DELETE", "producto/1", { token: admin })).status, 404);
+    assertEquals((await call(onlyJwt.router, "DELETE", "producto/1")).status, 401);
+    assertEquals((await call(onlyJwt.router, "GET", "permisos/s/mios")).status, 404);
   } finally {
-    await soloJwt.cerrar();
+    await onlyJwt.cerrar();
   }
 });
 
@@ -167,8 +167,8 @@ Deno.test("hermeticidad: permisos con un sistema de identidad propio del consumi
   try {
     // el consumidor define su propia extracción de sesión: `x-user` → sesión
     registry.secure({ extract: (req) => (req.headers.get("x-user") ? { id: req.headers.get("x-user")! } : null) });
-    const permisos = createServer(permissionsServer, { db, cfg: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA, admins: ["root"], rolAdmin: "root" } });
-    const router = createRouter(controllers(db), { basePath: "/api", plugins: [permisos] });
+    const permissions = createServer(permissionsServer, { db, cfg: { acciones: ACTIONS_SEMILLA, roles: ROLES_SEMILLA, admins: ["root"], rolAdmin: "root" } });
+    const router = createRouter(controllers(db), { basePath: "/api", plugins: [permissions] });
     await router.seed();
     const as = (u: string) => ({ headers: { "x-user": u } });
     assertEquals((await call(router, "POST", "producto", { body: { nombre: "A", precio: 1 } })).status, 401);
@@ -203,15 +203,15 @@ Deno.test("hermeticidad: identidad con un sistema de permisos propio del consumi
 
 Deno.test("seguridad: /doc es pública por defecto (contexto para agentes), salvo que se proteja explícitamente", async () => {
   const db = sqliteDatabase();
-  const ctrls = [new ServerController(CategoriaEntity, { db, table: "categorias", security, exposeDoc: true }), new ServerController(ProductoEntity, { db, table: "productos", exposeDoc: true, security: { protected: ["post", "doc"] } })];
-  const { router, cerrar } = await apiConPlugins(db, ctrls, { identity: identityCfg(), permisos: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA, admins: ["admin"], rolAdmin: "admin" } });
+  const ctrls = [new ServerController(CategoryEntity, { db, table: "categorias", security, exposeDoc: true }), new ServerController(ProductoEntity, { db, table: "productos", exposeDoc: true, security: { protected: ["post", "doc"] } })];
+  const { router, cerrar: close } = await apiConPlugins(db, ctrls, { identity: identityCfg(), permisos: { acciones: ACTIONS_SEMILLA, roles: ROLES_SEMILLA, admins: ["admin"], rolAdmin: "admin" } });
   try {
     const doc = (p: string) => router.fetch(new Request(`http://t/api/${p}`)); // markdown, no JSON
     assertEquals((await doc("categorias/doc")).status, 200);
     assertEquals((await call(router, "GET", "categorias")).status, 401);
     assertEquals((await doc("productos/doc")).status, 401); // protegida a propósito
   } finally {
-    await cerrar();
+    await close();
   }
 });
 

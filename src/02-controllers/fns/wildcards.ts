@@ -10,24 +10,24 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md
  * Skill del alias de ruta: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-import type { AliasEntidad, AmbitoAlias } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { ATRIBUTOS_CITA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { AliasEntity, ScopeAlias } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { ATTRIBUTES_QUOTE } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Un comodín: `@entidad#attr`, `$irregular` o `%alias` (el `#` sólo puede ir detrás de un `@`). */
-const COMODIN = /([@$%])([A-Za-z][A-Za-z0-9_]*)(?:#([A-Za-z][A-Za-z0-9_]*))?/g;
+const WILDCARD = /([@$%])([A-Za-z][A-Za-z0-9_]*)(?:#([A-Za-z][A-Za-z0-9_]*))?/g;
 /** Tope de anidamiento de comodines (evita los bucles). */
 const PROFUNDIDAD_MAXIMA = 8;
 /** Lo que ya se resolvió de cada comodín (por ámbito): el valor de un comodín no cambia dentro de un plugin. */
-const MEMORIA = new WeakMap<AmbitoAlias, Map<string, string>>();
+const MEMORY = new WeakMap<ScopeAlias, Map<string, string>>();
 
 /** La memoria de un ámbito (la crea si no existe). */
-function memoriaDe(ambito: AmbitoAlias): Map<string, string> {
-  let memoria = MEMORIA.get(ambito);
-  if (memoria === undefined) {
-    memoria = new Map();
-    MEMORIA.set(ambito, memoria);
+function memoryOf(scope: ScopeAlias): Map<string, string> {
+  let memory = MEMORY.get(scope);
+  if (memory === undefined) {
+    memory = new Map();
+    MEMORY.set(scope, memory);
   }
-  return memoria;
+  return memory;
 }
 
 /**
@@ -41,37 +41,37 @@ function memoriaDe(ambito: AmbitoAlias): Map<string, string> {
  * @param origen dónde se cita (la ruta), para el mensaje de error
  * @returns {string}
  */
-function valorDe(ambito: AmbitoAlias, signo: string, clave: string, attr: string | undefined, id: string, origen: string): string {
+function valueOf(scope: ScopeAlias, signo: string, key: string, attr: string | undefined, id: string, origin: string): string {
   if (signo === "$") {
-    const valor = ambito.irregulares[clave];
+    const valor = scope.irregulares[key];
     if (valor === undefined) {
-      throw new Error(`El plugin "${ambito.name}" usa el comodín "${id}" en ${origen} y no hay ningún path irregular con esa clave`);
+      throw new Error(`El plugin "${scope.name}" usa el comodín "${id}" en ${origin} y no hay ningún path irregular con esa clave`);
     }
     return valor;
   }
   if (signo === "%") {
-    const valor = ambito.alias[clave];
+    const valor = scope.alias[key];
     if (valor === undefined) {
-      throw new Error(`El plugin "${ambito.name}" usa el comodín "${id}" en ${origen} y no hay ningún alias con esa clave (la tabla "alias" del plugin)`);
+      throw new Error(`El plugin "${scope.name}" usa el comodín "${id}" en ${origin} y no hay ningún alias con esa clave (la tabla "alias" del plugin)`);
     }
     return valor;
   }
-  if (clave === "name") return ambito.name;
-  if (clave === "singular") return ambito.singular;
-  if (clave === "plural") return ambito.plural;
-  const entidad = ambito.entidades[clave];
-  if (entidad === undefined) {
-    throw new Error(`El plugin "${ambito.name}" usa el comodín "${id}" en ${origen} y no lo define (las entidades se citan por su clave: "@<clave>#singular" o "@<clave>#plural")`);
+  if (key === "name") return scope.name;
+  if (key === "singular") return scope.singular;
+  if (key === "plural") return scope.plural;
+  const entity = scope.entidades[key];
+  if (entity === undefined) {
+    throw new Error(`El plugin "${scope.name}" usa el comodín "${id}" en ${origin} y no lo define (las entidades se citan por su clave: "@<clave>#singular" o "@<clave>#plural")`);
   }
   if (attr === undefined) {
-    throw new Error(`El plugin "${ambito.name}" cita la entidad "${clave}" sin selector en ${origen}: usa "${id}#singular" o "${id}#plural"`);
+    throw new Error(`El plugin "${scope.name}" cita la entidad "${key}" sin selector en ${origin}: usa "${id}#singular" o "${id}#plural"`);
   }
-  if (!ATRIBUTOS_CITA.includes(attr)) {
-    throw new Error(`El plugin "${ambito.name}" cita la entidad "${clave}" con el atributo desconocido "#${attr}" en ${origen} (los atributos son ${ATRIBUTOS_CITA.map((a) => `#${a}`).join(", ")})`);
+  if (!ATTRIBUTES_QUOTE.includes(attr)) {
+    throw new Error(`El plugin "${scope.name}" cita la entidad "${key}" con el atributo desconocido "#${attr}" en ${origin} (los atributos son ${ATTRIBUTES_QUOTE.map((a) => `#${a}`).join(", ")})`);
   }
-  const valor = entidad[attr as keyof AliasEntidad];
+  const valor = entity[attr as keyof AliasEntity];
   if (valor === undefined) {
-    throw new Error(`El plugin "${ambito.name}" cita la entidad "${clave}" con el atributo "#${attr}" en ${origen} y esa entidad no lo declara`);
+    throw new Error(`El plugin "${scope.name}" cita la entidad "${key}" con el atributo "#${attr}" en ${origin} y esa entidad no lo declara`);
   }
   return valor;
 }
@@ -86,21 +86,21 @@ function valorDe(ambito: AmbitoAlias, signo: string, clave: string, attr: string
  * @param origen dónde se cita (la ruta), para el mensaje de error
  * @returns {string}
  */
-export function resuelveTokens(ambito: AmbitoAlias, texto: string, cadena: string[] = [], origen = "una ruta"): string {
+export function resolvesTokens(scope: ScopeAlias, text: string, cadena: string[] = [], origin = "una ruta"): string {
   if (cadena.length > PROFUNDIDAD_MAXIMA) {
-    throw new Error(`El plugin "${ambito.name}" tiene un comodín demasiado anidado (más de ${PROFUNDIDAD_MAXIMA} niveles) en ${origen}`);
+    throw new Error(`El plugin "${scope.name}" tiene un comodín demasiado anidado (más de ${PROFUNDIDAD_MAXIMA} niveles) en ${origin}`);
   }
-  const memoria = memoriaDe(ambito);
-  return texto.replace(COMODIN, (_m: string, signo: string, clave: string, attr: string | undefined) => {
-    const id = `${signo}${clave}${attr === undefined ? "" : `#${attr}`}`;
+  const memory = memoryOf(scope);
+  return text.replace(WILDCARD, (_m: string, signo: string, key: string, attr: string | undefined) => {
+    const id = `${signo}${key}${attr === undefined ? "" : `#${attr}`}`;
     if (cadena.includes(id)) {
-      throw new Error(`El plugin "${ambito.name}" tiene un ciclo de comodines en ${origen}: ${[...cadena, id].join(" → ")}`);
+      throw new Error(`El plugin "${scope.name}" tiene un ciclo de comodines en ${origin}: ${[...cadena, id].join(" → ")}`);
     }
-    const guardado = memoria.get(id);
-    if (guardado !== undefined) return guardado;
-    const bruto = valorDe(ambito, signo, clave, attr, id, origen);
-    const valor = resuelveTokens(ambito, bruto, [...cadena, id], origen);
-    memoria.set(id, valor);
-    return valor;
+    const save = memory.get(id);
+    if (save !== undefined) return save;
+    const bruto = valueOf(scope, signo, key, attr, id, origin);
+    const value = resolvesTokens(scope, bruto, [...cadena, id], origin);
+    memory.set(id, value);
+    return value;
   });
 }

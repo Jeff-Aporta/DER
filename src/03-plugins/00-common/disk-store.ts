@@ -13,17 +13,17 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
  */
-import type { AlmacenArchivos, MetaDisco, ObjetoAlmacen, DiskOptions } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { StorageFiles, MetaDisk, ObjectStorage, DiskOptions } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Vida por defecto de un fichero en disco: 30 dias. */
-const TTL_DISCO_30D = 30 * 24 * 60 * 60;
+const TTL_DISK_30D = 30 * 24 * 60 * 60;
 
 /** Extension del fichero de metadatos que va al lado del objeto (caducidad, mime, nombre). */
-const META_DISCO = ".meta.json";
+const META_DISK = ".meta.json";
 
 /** La clave del objeto es una ruta relativa dentro de la carpeta: se limpian los `..` y las barras. */
-function claveSegura(clave: string): string {
-  return clave
+function keySecure(key: string): string {
+  return key
     .replace(/\\/g, "/")
     .split("/")
     .filter((p) => p && p !== "." && p !== "..")
@@ -32,33 +32,36 @@ function claveSegura(clave: string): string {
 }
 
 /** La carpeta de un fichero (sin node:path, para que tambien funcione en Workers). */
-function dirnameDe(ruta: string): string {
-  const i = ruta.lastIndexOf("/");
-  return i <= 0 ? "/" : ruta.slice(0, i);
+function dirnameOf(route: string): string {
+  const i = route.lastIndexOf("/");
+  return i <= 0 ? "/" : route.slice(0, i);
 }
 
 /** La ruta absoluta del objeto dentro de la carpeta. */
-export function rutaDe(base: string, clave: string): string {
-  const limpio = claveSegura(clave);
-  const raiz = base.replace(/[/\\]+$/, "");
-  return limpio ? raiz + "/" + limpio : raiz;
+export function routeOf(base: string, key: string): string {
+  const clean = keySecure(key);
+  const root = base.replace(/[/\\]+$/, "");
+  return clean ? root + "/" + clean : root;
 }
+/** @deprecated Renombrado a `routeOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const rutaDe = routeOf;
+
 
 /** El fichero de metadatos de un objeto. */
-function metaDe(base: string, clave: string): string { return rutaDe(base, clave) + META_DISCO; }
+function metaOf(base: string, key: string): string { return routeOf(base, key) + META_DISK; }
 
 /** Escribe los metadatos al lado del objeto. */
-async function escribirMeta(base: string, clave: string, meta: MetaDisco): Promise<void> {
-  const ruta = metaDe(base, clave);
-  await Deno.mkdir(dirnameDe(ruta), { recursive: true });
-  await Deno.writeTextFile(ruta, JSON.stringify(meta));
+async function writeMeta(base: string, key: string, meta: MetaDisk): Promise<void> {
+  const route = metaOf(base, key);
+  await Deno.mkdir(dirnameOf(route), { recursive: true });
+  await Deno.writeTextFile(route, JSON.stringify(meta));
 }
 
 /** Lee los metadatos de un objeto (o null si no estan). */
-async function leerMeta(base: string, clave: string): Promise<MetaDisco | null> {
+async function readMeta(base: string, key: string): Promise<MetaDisk | null> {
   try {
-    const texto = await Deno.readTextFile(metaDe(base, clave));
-    const v = JSON.parse(texto) as MetaDisco;
+    const text = await Deno.readTextFile(metaOf(base, key));
+    const v = JSON.parse(text) as MetaDisk;
     return typeof v?.expira === "number" ? v : null;
   } catch {
     return null;
@@ -69,13 +72,13 @@ async function leerMeta(base: string, clave: string): Promise<MetaDisco | null> 
  * El almacen en disco: cumple el contrato `AlmacenArchivos` y ademas deja el fichero con su caducidad.
  * Con `ttlSeg` de 30 dias, el objeto se purga a los 30 dias con `purgarDisco`.
  */
-export function discoAlmacen(base: string, options: DiskOptions = {}): AlmacenArchivos & {
+export function diskStorage(base: string, options: DiskOptions = {}): StorageFiles & {
   /** Sube el objeto y devuelve su caducidad (epoch en segundos). */
   subirConCaducidad(clave: string, bytes: Uint8Array, meta: { mime: string; nombre: string; ttlSeg?: number}): Promise<{ clave: string; expira: number }>;
   /** La caducidad que tendria un objeto (la guardada o la de ahora + TTL). */
   expiracion(clave: string): Promise<number>;
 } {
-  const ttlSeg = options.ttlSeg ?? TTL_DISCO_30D;
+  const ttlSeg = options.ttlSeg ?? TTL_DISK_30D;
   const ahora = options.ahora ?? Date.now;
 
   return {
@@ -89,25 +92,25 @@ export function discoAlmacen(base: string, options: DiskOptions = {}): AlmacenAr
       meta: { mime: string; nombre: string; ttlSeg?: number},
     ): Promise<{ clave: string; expira: number }> {
       const vida = meta.ttlSeg ?? ttlSeg;
-      const expira = Math.floor((ahora() + vida * 1000) / 1000);
-      const ruta = rutaDe(base, clave);
-      await Deno.mkdir(dirnameDe(ruta), { recursive: true });
-      await Deno.writeFile(ruta, bytes);
-      await escribirMeta(base, clave, { expira, mime: meta.mime || "application/octet-stream", nombre: meta.nombre, bytes: bytes.length });
-      return { clave, expira };
+      const expires = Math.floor((ahora() + vida * 1000) / 1000);
+      const route = routeOf(base, clave);
+      await Deno.mkdir(dirnameOf(route), { recursive: true });
+      await Deno.writeFile(route, bytes);
+      await writeMeta(base, clave, { expira: expires, mime: meta.mime || "application/octet-stream", nombre: meta.nombre, bytes: bytes.length });
+      return { clave, expira: expires };
     },
 
     async expiracion(clave: string): Promise<number> {
-      const meta = await leerMeta(base, clave);
+      const meta = await readMeta(base, clave);
       if (meta) return meta.expira;
       return Math.floor((ahora() + ttlSeg * 1000) / 1000);
     },
 
-    async bajar(clave: string): Promise<ObjetoAlmacen | null> {
-      const ruta = rutaDe(base, clave);
+    async bajar(clave: string): Promise<ObjectStorage | null> {
+      const route = routeOf(base, clave);
       try {
-        const bytes = await Deno.readFile(ruta);
-        const meta = await leerMeta(base, clave);
+        const bytes = await Deno.readFile(route);
+        const meta = await readMeta(base, clave);
         return { cuerpo: bytes as unknown as BodyInit, bytes: bytes.length, ...(meta?.mime === undefined ? {} : { mime: meta.mime }) };
       } catch {
         return null;
@@ -115,9 +118,9 @@ export function discoAlmacen(base: string, options: DiskOptions = {}): AlmacenAr
     },
 
     async borrar(clave: string): Promise<void> {
-      for (const ruta of [rutaDe(base, clave), metaDe(base, clave)]) {
+      for (const route of [routeOf(base, clave), metaOf(base, clave)]) {
         try {
-          await Deno.remove(ruta);
+          await Deno.remove(route);
         } catch {
           // si no esta, no hay nada que borrar
         }
@@ -125,16 +128,19 @@ export function discoAlmacen(base: string, options: DiskOptions = {}): AlmacenAr
     },
   };
 }
+/** @deprecated Renombrado a `diskStorage` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const discoAlmacen = diskStorage;
+
 
 /**
  * Purga los objetos vencidos de la carpeta (los que pasaron su caducidad). Borra tambien su fichero de
  * metadatos y las carpetas que quedan vacias.
  */
-export async function purgarDisco(
+export async function purgeDisk(
   base: string,
   options: DiskOptions & { prefijo?: string} = {},
 ): Promise<{ borrados: number; escaneados: number }> {
-  const ttlSeg = options.ttlSeg ?? TTL_DISCO_30D;
+  const ttlSeg = options.ttlSeg ?? TTL_DISK_30D;
   const ahora = (options.ahora ?? Date.now)();
   let escaneados = 0;
   let borrados = 0;
@@ -147,25 +153,25 @@ export async function purgarDisco(
       return;
     }
     for (const e of entradas) {
-      const ruta = dir + "/" + e.name;
+      const route = dir + "/" + e.name;
       if (e.isDirectory) {
-        await visitar(ruta);
+        await visitar(route);
         continue;
       }
-      if (e.name.endsWith(META_DISCO)) continue;
+      if (e.name.endsWith(META_DISK)) continue;
       escaneados++;
-      const clave = ruta.slice(base.length + 1);
-      if (options.prefijo && !clave.startsWith(options.prefijo)) continue;
-      const meta = await leerMeta(base, clave);
-      const expira = meta?.expira ?? Math.floor((ahora + ttlSeg * 1000) / 1000);
-      if (expira * 1000 <= ahora) {
+      const key = route.slice(base.length + 1);
+      if (options.prefijo && !key.startsWith(options.prefijo)) continue;
+      const meta = await readMeta(base, key);
+      const expires = meta?.expira ?? Math.floor((ahora + ttlSeg * 1000) / 1000);
+      if (expires * 1000 <= ahora) {
         try {
-          await Deno.remove(ruta);
+          await Deno.remove(route);
         } catch {
           // ya no estaba
         }
         try {
-          await Deno.remove(metaDe(base, clave));
+          await Deno.remove(metaOf(base, key));
         } catch {
           // ya no estaba
         }
@@ -177,3 +183,6 @@ export async function purgarDisco(
   await visitar(base.replace(/[/\\]+$/, ""));
   return { borrados, escaneados };
 }
+/** @deprecated Renombrado a `purgeDisk` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const purgarDisco = purgeDisk;
+

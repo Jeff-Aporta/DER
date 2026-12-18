@@ -16,6 +16,6 @@ const ROOT = new URL("../../", import.meta.url).pathname.replace(/\/$/, "");
 Deno.test("sql-crudo: los plugins no tienen SQL crudo (bloqueante)", () => {
   const ctx = escanearRepo(ROOT, ["src"]);
   const r = detectar(ctx);
-  const lista = r.hallazgos.map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);
-  assertEquals(lista, [], `SQL crudo en los plugins (arma la consulta con Kysely):\n${lista.join("\n")}`);
+  const list = r.hallazgos.map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);
+  assertEquals(list, [], `SQL crudo en los plugins (arma la consulta con Kysely):\n${list.join("\n")}`);
 });

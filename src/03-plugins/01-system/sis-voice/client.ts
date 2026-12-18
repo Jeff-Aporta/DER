@@ -6,8 +6,8 @@
  */
 import { administrable, exposed, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { AppConfig, ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { GuardarVoz, Sintetizar, VozApp, VozCatalogo } from "./schemas.ts";
-import { ZGuardarVoz, ZSintetizar } from "./schemas.ts";
+import type { SaveVoice, Synthesize, VoiceApp, VoiceCatalog } from "./schemas.ts";
+import { ZSaveVoice, ZSynthesize } from "./schemas.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/logic.ts";
@@ -70,8 +70,8 @@ export const voicePlugin: PluginDef = {
       returns: "json",
       action: {
         /** §GET voz/s/config?iapp=§: la voz de esa app (o la de por defecto). */
-        fn: function config(this: ClientPlugin, query: { iapp: string }): Promise<AppConfig<VozApp>> {
-          return this.call<AppConfig<VozApp>>("config", query);
+        fn: function config(this: ClientPlugin, query: { iapp: string }): Promise<AppConfig<VoiceApp>> {
+          return this.call<AppConfig<VoiceApp>>("config", query);
         },
       },
     },
@@ -80,12 +80,12 @@ export const voicePlugin: PluginDef = {
       path: "$config",
       description: "Cambia la voz de una app (motor, voz, perfil, idioma, tono y si está activa).",
       security: "protected",
-      zod: ZGuardarVoz,
+      zod: ZSaveVoice,
       returns: "json",
       action: {
         /** §POST voz/s/config§: cambia la voz de una app (motor, voz, perfil, idioma, tono, activa). */
-        fn: function guardarConfig(this: ClientPlugin, input: GuardarVoz): Promise<AppConfig<VozApp>> {
-          return this.call<AppConfig<VozApp>>("guardarConfig", input);
+        fn: function guardarConfig(this: ClientPlugin, input: SaveVoice): Promise<AppConfig<VoiceApp>> {
+          return this.call<AppConfig<VoiceApp>>("guardarConfig", input);
         },
       },
     },
@@ -94,10 +94,10 @@ export const voicePlugin: PluginDef = {
       path: "@plural/sintetizar",
       description: "Sintetiza el texto con la voz de la app y devuelve el audio binario (OGG/Opus).",
       security: "protected",
-      zod: ZSintetizar,
+      zod: ZSynthesize,
       action: {
         /** §POST voz/s/sintetizar§: sintetiza el texto; devuelve el audio binario (OGG/Opus). */
-        fn: function sintetizar(this: ClientPlugin, input: Sintetizar): Promise<Uint8Array> {
+        fn: function sintetizar(this: ClientPlugin, input: Synthesize): Promise<Uint8Array> {
           return this.call<Uint8Array>("sintetizar", input);
         },
       },
@@ -110,8 +110,8 @@ export const voicePlugin: PluginDef = {
       returns: "json",
       action: {
         /** §GET voz/s/voces§: las voces que el motor tiene (para el selector del panel). */
-        fn: function voces(this: ClientPlugin): Promise<VozCatalogo[]> {
-          return this.call<VozCatalogo[]>("voces");
+        fn: function voces(this: ClientPlugin): Promise<VoiceCatalog[]> {
+          return this.call<VoiceCatalog[]>("voces");
         },
       },
     },

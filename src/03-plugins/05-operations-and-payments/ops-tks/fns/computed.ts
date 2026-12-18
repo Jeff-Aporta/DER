@@ -14,26 +14,32 @@ import type { ComputedHelpers } from "@Jeff-Aporta/DER/src/02-controllers/server
 import { tksPlugin } from "../client.ts";
 
 /** Métrica: cuántos mensajes tiene el tiquete (la tabla de mensajes, con su alias `m`). */
-export function ticketMessages(h: ComputedHelpers, tabla: string): Raw {
-  const sub = h.sub(tabla)
+export function ticketMessages(h: ComputedHelpers, table: string): Raw {
+  const sub = h.sub(table)
     .select(h.kysely.fn.countAll().as("n"))
-    .where(h.ref(tabla, "tdespacio"), "=", tksPlugin.name)
-    .where(h.ref(tabla, "iref"), "=", h.ref(h.alias, "id"));
+    .where(h.ref(table, "tdespacio"), "=", tksPlugin.name)
+    .where(h.ref(table, "iref"), "=", h.ref(h.alias, "id"));
   return sql`${sub}`;
 }
 
 /** Métrica: la calificación promedio del tiquete (nulo si nadie lo ha calificado). */
-export function ticketRating(h: ComputedHelpers, tabla: string): Raw {
-  const sub = h.sub(tabla)
+export function ticketRating(h: ComputedHelpers, table: string): Raw {
+  const sub = h.sub(table)
     .select(h.kysely.fn.avg("valor").as("v"))
-    .where(h.ref(tabla, "tdespacio"), "=", tksPlugin.name)
-    .where(h.ref(tabla, "iref"), "=", h.ref(h.alias, "id"));
+    .where(h.ref(table, "tdespacio"), "=", tksPlugin.name)
+    .where(h.ref(table, "iref"), "=", h.ref(h.alias, "id"));
   return sql`${sub}`;
 }
 
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
    los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
 /** @deprecated Renombrado a `ticketMessages` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
-export const mensajesDeTk = ticketMessages;
+export const messagesOfTk = ticketMessages
+/** @deprecated Renombrado a `messagesOfTk` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const mensajesDeTk = messagesOfTk;
+;
 /** @deprecated Renombrado a `ticketRating` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
-export const calificacionDeTk = ticketRating;
+export const ratingOfTk = ticketRating
+/** @deprecated Renombrado a `ratingOfTk` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const calificacionDeTk = ratingOfTk;
+;

@@ -17,7 +17,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md
  */
-import { listar, pk, security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
+import { list, pk, security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ZRolesUsuario } from "./schemas.ts";
 import type { RolesUsuario } from "./schemas.ts";
@@ -44,9 +44,9 @@ export const rolesPlugin: PluginDef = {
       schema: {
         description: "Tabla `id_roles_globales`: un renglón por usuario y rol global.",
         columns: {
-          iusuario: { type: "string", pk, length: 120, listar, description: "Usuario que tiene el rol." },
-          rol: { type: "string", pk, length: 80, listar, description: "Nombre del rol global (por ejemplo `root`); cada app decide sus nombres." },
-          fhcre: { type: "datetime", listar, description: "Fecha y hora en que se asignó el rol." },
+          iusuario: { type: "string", pk, length: 120, listar: list, description: "Usuario que tiene el rol." },
+          rol: { type: "string", pk, length: 80, listar: list, description: "Nombre del rol global (por ejemplo `root`); cada app decide sus nombres." },
+          fhcre: { type: "datetime", listar: list, description: "Fecha y hora en que se asignó el rol." },
         },
       },
     },
@@ -62,10 +62,10 @@ export const rolesPlugin: PluginDef = {
       schema: {
         description: "Tabla `id_roles_app`: un renglón por usuario, app y rol.",
         columns: {
-          iusuario: { type: "string", pk, length: 120, listar, description: "Usuario que tiene el rol." },
-          iapp: { type: "string", pk, length: 120, listar, description: "Identificador de la app en la que vale el rol." },
-          rol: { type: "string", pk, length: 80, listar, description: "Nombre del rol dentro de esa app (por ejemplo `admn_main`)." },
-          fhcre: { type: "datetime", listar, description: "Fecha y hora en que se asignó el rol." },
+          iusuario: { type: "string", pk, length: 120, listar: list, description: "Usuario que tiene el rol." },
+          iapp: { type: "string", pk, length: 120, listar: list, description: "Identificador de la app en la que vale el rol." },
+          rol: { type: "string", pk, length: 80, listar: list, description: "Nombre del rol dentro de esa app (por ejemplo `admn_main`)." },
+          fhcre: { type: "datetime", listar: list, description: "Fecha y hora en que se asignó el rol." },
         },
       },
     },
@@ -78,7 +78,7 @@ export const rolesPlugin: PluginDef = {
       security: "protected",
       action: {
         /** `GET roles/s/mios`: los roles globales y por app del usuario de la sesión. */
-        fn: async function misRoles(this: ClientPlugin): Promise<RolesUsuario> { return ZRolesUsuario.parse(await this.call<unknown>("mios")); },
+        fn: async function mios(this: ClientPlugin): Promise<RolesUsuario> { return ZRolesUsuario.parse(await this.call<unknown>("mios")); },
         nombre: "misRoles",
       },
     },

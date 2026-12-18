@@ -24,25 +24,25 @@ for (const [name, make] of ENGINES) {
         .execute(db.kysely);
       await sql`insert into productos (iproducto, _b36_iproducto, nombre, precio, viejo) values ('1', 1, 'Café', 3.5, 'CO'), ('2', 2, 'Té', 2, null)`
         .execute(db.kysely);
-      const productos = new ServerController(ProductoEntity, { db, table: "productos" });
+      const products = new ServerController(ProductoEntity, { db, table: "productos" });
 
-      const plan = await productos.syncSchema({ dryRun: true });
+      const plan = await products.syncSchema({ dryRun: true });
       assertEquals(plan.dropped, []); // por defecto no se borra nada
       assertEquals(plan.added.sort(), ["creado", "icategoria", "jconfig", "lanzamiento", "meta", "stock", "tipo"]);
-      assertEquals((await productos.list()).length, 2); // dryRun no tocó nada
+      assertEquals((await products.list()).length, 2); // dryRun no tocó nada
 
-      const r = await productos.syncSchema({
+      const r = await products.syncSchema({
         migrate: (prev) => (prev["viejo"] ? { meta: { origen: prev["viejo"] } } : undefined),
       });
       assertEquals([r.created, r.migrated, r.dropped], [false, 1, []]);
-      const cafe = (await productos.get({ iproducto: 1 }, { include: {} }))!;
+      const cafe = (await products.get({ iproducto: 1 }, { include: {} }))!;
       assertEquals([cafe.nombre, cafe.precio, cafe.meta], ["Café", 3.5, { origen: "CO" }]); // valores conservados + migrados
       assertEquals(cafe.stock, 0); // default de la columna nueva
-      const again = await productos.syncSchema();
+      const again = await products.syncSchema();
       assertEquals([again.added, again.dropped, again.migrated], [[], [], 0]); // idempotente
       // `keepExtra: false` sí elimina las columnas que el POJO ya no tiene (la vieja y la agregada a mano)
       await sql`alter table productos add column otra text`.execute(db.kysely);
-      assertEquals((await productos.syncSchema({ keepExtra: false })).dropped, ["viejo", "otra"]);
+      assertEquals((await products.syncSchema({ keepExtra: false })).dropped, ["viejo", "otra"]);
     } finally {
       await db.destroy();
     }
@@ -52,8 +52,8 @@ for (const [name, make] of ENGINES) {
 Deno.test("syncSchema: tabla inexistente se crea; columna del schema sin getter/setter falla", async () => {
   const db = sqliteDatabase();
   try {
-    const productos = new ServerController(ProductoEntity, { db, table: "productos_nuevos" });
-    const r = await productos.syncSchema();
+    const products = new ServerController(ProductoEntity, { db, table: "productos_nuevos" });
+    const r = await products.syncSchema();
     assertEquals(r.created, true);
     // POJO manual al que le falta el accessor de `nombre`
     class Mal extends Pojo {
@@ -74,11 +74,11 @@ for (const [name, make] of ENGINES) {
     try {
       await sql`create table productos_viejos (iproducto text primary key, _b36_iproducto bigint, nombre text not null, precio numeric not null)`.execute(db.kysely);
       await sql`insert into productos_viejos (iproducto, _b36_iproducto, nombre, precio) values ('1', 1, 'Café', 3.5)`.execute(db.kysely);
-      const productos = new ServerController(ProductoEntity, { db, table: "productos_viejos", indexes: [{ columns: ["icategoria", "nombre"] }] } as never);
-      await productos.seed({ propagate: false }); // antes: "no such column: icategoria" al crear el indice
-      const cafe = (await productos.get({ iproducto: 1 }, { include: {} }))!;
+      const products = new ServerController(ProductoEntity, { db, table: "productos_viejos", indexes: [{ columns: ["icategoria", "nombre"] }] } as never);
+      await products.seed({ propagate: false }); // antes: "no such column: icategoria" al crear el indice
+      const cafe = (await products.get({ iproducto: 1 }, { include: {} }))!;
       assertEquals([cafe.nombre, cafe.stock], ["Café", 0]); // fila conservada y columna nueva con su default
-      await productos.seed({ propagate: false }); // idempotente
+      await products.seed({ propagate: false }); // idempotente
     } finally {
       await db.destroy();
     }

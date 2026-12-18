@@ -9,32 +9,32 @@ import { publicControllersServer } from "@Jeff-Aporta/DER/src/02-controllers/pub
 import type { Database, Router } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { buildControllers } from "./controllers.ts";
 import { frontRoutes } from "./front.ts";
-import { buildSecurity, seedSecurity, usuariosLab } from "./security.ts";
-import { seedDatos } from "./seed.ts";
+import { buildSecurity, seedSecurity, usersLab } from "./security.ts";
+import { seedData } from "./seed.ts";
 import type { App, AppOptions } from "./schemas.ts";
 
 /** basePath del API. */
 export const BASE_PATH = "/api";
 /** El artefacto de los controllers de cliente (manifiesto + módulos): lo escribe `deno task controllers:build`. */
-const ARTEFACTO_CONTROLLERS = "./public-controllers.gen.json";
+const ARTIFACT_CONTROLLERS = "./public-controllers.gen.json";
 /** El núcleo de los controllers de cliente (el lado cliente de DER + zod): el mismo DER que usa el API, pineado por SHA. */
-const NUCLEO_URL = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@ccefc107221667dfe3c3588281cfb81ca9b490cd/src/02-controllers/public-controllers/core.js";
+const CORE_URL = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@ccefc107221667dfe3c3588281cfb81ca9b490cd/src/02-controllers/public-controllers/core.js";
 
-let nucleoCache: Promise<string> | null = null;
+let coreCache: Promise<string> | null = null;
 
 /**
  * El texto del núcleo: lo sirve `public-controllers` como `core.<hash>.js` y lo importan los módulos de cliente.
  * El API consume DER por CDN (no hay `core.js` en el disco), así que se pide una vez al CDN pineado y se cachea.
  */
-function nucleo(): Promise<string> {
-  if (!nucleoCache) {
-    nucleoCache = (async () => {
-      const res = await fetch(NUCLEO_URL);
+function core(): Promise<string> {
+  if (!coreCache) {
+    coreCache = (async () => {
+      const res = await fetch(CORE_URL);
       if (!res.ok) throw new HttpError(500, `public-controllers: no se pudo leer el núcleo (${res.status})`);
       return await res.text();
     })();
   }
-  return nucleoCache;
+  return coreCache;
 }
 
 /** La app lista: `await app.seed()` crea tablas, DER de permisos y usuarios; `await app.seedDatos()` los datos de muestra. */
@@ -42,7 +42,7 @@ export function buildApp(db: Database, opts: AppOptions = {}): App {
   const controllers = buildControllers(db);
   const plugins = buildSecurity(db);
   // `services.nucleo`: el texto del núcleo de cliente (en Workers/Azure, `services.artefacto` + `cfg.runtime: "nunca"`).
-  const publico = createServer(publicControllersServer, { db, cfg: { dominio: "dominio", artefacto: ARTEFACTO_CONTROLLERS }, services: { nucleo } });
+  const publico = createServer(publicControllersServer, { db, cfg: { dominio: "dominio", artefacto: ARTIFACT_CONTROLLERS }, services: { nucleo: core } });
   const router = createRouter(Object.values(controllers), {
     basePath: BASE_PATH,
     cors,
@@ -50,7 +50,7 @@ export function buildApp(db: Database, opts: AppOptions = {}): App {
     plugins: [plugins.auth, plugins.permisos, publico],
     routes: [
       ...frontRoutes(opts.front),
-      { method: "GET", path: "lab/usuarios", security: "public", handler: () => usuariosLab(plugins) },
+      { method: "GET", path: "lab/usuarios", security: "public", handler: () => usersLab(plugins) },
     ],
     docView: { title: "MegaRetail · API" },
   });
@@ -63,7 +63,7 @@ export function buildApp(db: Database, opts: AppOptions = {}): App {
       await router.seed();
       await seedSecurity(plugins);
     },
-    seedDatos: () => seedDatos(controllers),
+    seedDatos: () => seedData(controllers),
   };
 }
 

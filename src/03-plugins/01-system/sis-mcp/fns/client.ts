@@ -14,35 +14,35 @@
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ClientPlugin } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { McpHerramienta, McpRequest, McpRecurso, McpRespuesta, McpResultado, McpServidor } from "../schemas.ts";
-import { MCP_ACEPTE, MCP_CABECERA_METODO, MCP_CABECERA_NOMBRE, MCP_CABECERA_VERSION, MCP_CLAVE_ARGUMENTOS, MCP_CLAVE_CFG_RUTA, MCP_CLAVE_JSONRPC, MCP_CLAVE_META, MCP_CLAVE_NOMBRE, MCP_METODOS, MCP_META_VERSION, MCP_NOMBRE_SERVIDOR, MCP_RUTA, MCP_VERSION_JSONRPC, VERSION_MCP_CLIENTE, MCP_VERSION_SERVIDOR } from "../schemas.ts";
+import type { McpTool, McpRequest, McpResource, McpRespuesta, McpResult, McpServer } from "../schemas.ts";
+import { MCP_ACCEPT, MCP_HEADER_METHOD, MCP_HEADER_NAME, MCP_HEADER_VERSION, MCP_KEY_ARGS, MCP_KEY_CFG_ROUTE, MCP_KEY_JSONRPC, MCP_KEY_META, MCP_KEY_NAME, MCP_METHODS, MCP_META_VERSION, MCP_NAME_SERVER, MCP_ROUTE, MCP_VERSION_JSONRPC, VERSION_MCP_CLIENT, MCP_VERSION_SERVER } from "../schemas.ts";
 
 /** El contador de peticiones (el `id` del JSON-RPC). */
-let contador = 0;
+let counter = 0;
 
 /** La ruta del endpoint MCP (la que pidio el consumidor o la de fabrica). */
-function rutaDe(cli: ClientPlugin): string { return String(cli.cfg?.[MCP_CLAVE_CFG_RUTA] ?? MCP_RUTA).replace(/^\/+/, ""); }
+function routeOf(cli: ClientPlugin): string { return String(cli.cfg?.[MCP_KEY_CFG_ROUTE] ?? MCP_ROUTE).replace(/^\/+/, ""); }
 
 /** El cuerpo JSON-RPC de la peticion (con su `id`, su metodo y sus parametros). */
-function cuerpoDe(metodo: string, params?: Record<string, unknown>): McpRequest {
-  const id = ++contador;
+function bodyOf(method: string, params?: Record<string, unknown>): McpRequest {
+  const id = ++counter;
   return {
-    [MCP_CLAVE_JSONRPC]: MCP_VERSION_JSONRPC,
+    [MCP_KEY_JSONRPC]: MCP_VERSION_JSONRPC,
     id,
-    method: metodo,
-    params: { ...(params ?? {}), [MCP_CLAVE_META]: { [MCP_META_VERSION]: VERSION_MCP_CLIENTE } },
+    method: method,
+    params: { ...(params ?? {}), [MCP_KEY_META]: { [MCP_META_VERSION]: VERSION_MCP_CLIENT } },
   };
 }
 
 /** Las cabeceras de la peticion (la version, el metodo y, si la hay, el nombre de la herramienta). */
-function cabecerasDe(metodo: string, params?: Record<string, unknown>): Record<string, string> {
+function cabecerasOf(method: string, params?: Record<string, unknown>): Record<string, string> {
   const headers: Record<string, string> = {
-    accept: MCP_ACEPTE,
-    [MCP_CABECERA_VERSION]: VERSION_MCP_CLIENTE,
-    [MCP_CABECERA_METODO]: metodo,
+    accept: MCP_ACCEPT,
+    [MCP_HEADER_VERSION]: VERSION_MCP_CLIENT,
+    [MCP_HEADER_METHOD]: method,
   };
-  const nombre = params?.[MCP_CLAVE_NOMBRE];
-  if (typeof nombre === "string") headers[MCP_CABECERA_NOMBRE] = nombre;
+  const name = params?.[MCP_KEY_NAME];
+  if (typeof name === "string") headers[MCP_HEADER_NAME] = name;
   return headers;
 }
 
@@ -50,46 +50,61 @@ function cabecerasDe(metodo: string, params?: Record<string, unknown>): Record<s
  * Envia una peticion JSON-RPC al servidor MCP y devuelve su `result` (si hay error, lo lanza). Con `plugin`, habla con
  * `/mcp/<plugin>` (solo el catalogo de ese plugin).
  */
-export async function mcpRequest(cli: ClientPlugin, metodo: string, params?: Record<string, unknown>, plugin?: string): Promise<unknown> {
-  const base = rutaDe(cli);
-  const ruta = plugin ? `${base}/${plugin}` : base;
-  const cuerpo = cuerpoDe(metodo, params);
-  const headers = cabecerasDe(metodo, params);
-  const res = await cli.request("POST", ruta, cuerpo, { headers });
-  const datos = (await res.json()) as McpRespuesta;
-  if (datos?.error) throw new HttpError(400, datos.error.message);
-  return datos?.result;
+export async function mcpRequest(cli: ClientPlugin, method: string, params?: Record<string, unknown>, plugin?: string): Promise<unknown> {
+  const base = routeOf(cli);
+  const route = plugin ? `${base}/${plugin}` : base;
+  const body = bodyOf(method, params);
+  const headers = cabecerasOf(method, params);
+  const res = await cli.request("POST", route, body, { headers });
+  const data = (await res.json()) as McpRespuesta;
+  if (data?.error) throw new HttpError(400, data.error.message);
+  return data?.result;
 }
 
 /** `initialize`: lo que el servidor MCP dice de si mismo (version, capacidades y como usarlo). */
-export async function inicializarMcp(cli: ClientPlugin, plugin?: string): Promise<McpServidor> {
-  const r = await mcpRequest(cli, MCP_METODOS.initialize, {
-    protocolVersion: VERSION_MCP_CLIENTE,
+export async function initializeMcp(cli: ClientPlugin, plugin?: string): Promise<McpServer> {
+  const r = await mcpRequest(cli, MCP_METHODS.initialize, {
+    protocolVersion: VERSION_MCP_CLIENT,
     capabilities: {},
-    clientInfo: { name: MCP_NOMBRE_SERVIDOR, version: MCP_VERSION_SERVIDOR },
+    clientInfo: { name: MCP_NAME_SERVER, version: MCP_VERSION_SERVER },
   }, plugin);
-  return r as McpServidor;
+  return r as McpServer;
 }
+/** @deprecated Renombrado a `initializeMcp` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const inicializarMcp = initializeMcp;
+
 
 /** `tools/list`: las herramientas que publica el servidor (todas, o solo las de `plugin`). */
-export async function herramientasMcp(cli: ClientPlugin, plugin?: string): Promise<McpHerramienta[]> {
-  const r = await mcpRequest(cli, MCP_METODOS.toolsList, {}, plugin) as { tools?: McpHerramienta[] };
+export async function toolsMcp(cli: ClientPlugin, plugin?: string): Promise<McpTool[]> {
+  const r = await mcpRequest(cli, MCP_METHODS.toolsList, {}, plugin) as { tools?: McpTool[] };
   return r?.tools ?? [];
 }
+/** @deprecated Renombrado a `toolsMcp` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const herramientasMcp = toolsMcp;
+
 
 /** `tools/call`: llama una herramienta del servidor y devuelve su resultado. */
-export async function llamarMcp(cli: ClientPlugin, nombre: string, argumentos?: Record<string, unknown>, plugin?: string): Promise<McpResultado> {
-  const r = await mcpRequest(cli, MCP_METODOS.toolsCall, { [MCP_CLAVE_NOMBRE]: nombre, [MCP_CLAVE_ARGUMENTOS]: argumentos ?? {} }, plugin);
-  return r as McpResultado;
+export async function callMcp(cli: ClientPlugin, name: string, args?: Record<string, unknown>, plugin?: string): Promise<McpResult> {
+  const r = await mcpRequest(cli, MCP_METHODS.toolsCall, { [MCP_KEY_NAME]: name, [MCP_KEY_ARGS]: args ?? {} }, plugin);
+  return r as McpResult;
 }
+/** @deprecated Renombrado a `callMcp` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const llamarMcp = callMcp;
+
 
 /** `resources/list`: los recursos que se pueden leer del servidor (todos, o solo los de `plugin`). */
-export async function recursosMcp(cli: ClientPlugin, plugin?: string): Promise<McpRecurso[]> {
-  const r = await mcpRequest(cli, MCP_METODOS.resourcesList, {}, plugin) as { resources?: McpRecurso[] };
+export async function resourcesMcp(cli: ClientPlugin, plugin?: string): Promise<McpResource[]> {
+  const r = await mcpRequest(cli, MCP_METHODS.resourcesList, {}, plugin) as { resources?: McpResource[] };
   return r?.resources ?? [];
 }
+/** @deprecated Renombrado a `resourcesMcp` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const recursosMcp = resourcesMcp;
+
 
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
    los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
 /** @deprecated Renombrado a `mcpRequest` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
-export const peticionMcp = mcpRequest;
+export const requestMcp = mcpRequest
+/** @deprecated Renombrado a `requestMcp` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const peticionMcp = requestMcp;
+;

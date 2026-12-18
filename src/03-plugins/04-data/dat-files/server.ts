@@ -19,36 +19,36 @@ import { HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER
 import { unique } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { selloAlta, selloCambio } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { firmarHmac, verificarHmac } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { stampSignup, stampChange } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { firmarHmac, verifyHmac } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { ipReal, serviceOf } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { filesPlugin } from "./client.ts";
-import { baseDeDescarga, fileKey, expirationOf, leerBinario, motivoRechazo, rutaDeCarpeta, signedUrl } from "./fns/files.ts";
-import { almacenDe, marcaPlugin, pluginDe } from "./fns/server.ts";
-import { RENOMBRES_ARCHIVOS } from "./schemas.ts";
-import type { Archivo, ArchivoPublico, ArchivosConfig, ArbolArchivos, Carpeta, DatosGuardar, PoliticaArchivos } from "./schemas.ts";
-import { MEGA, ZArchivosConfig, ZMoverInput, ZSubirQuery, MCP_ARCHIVOS } from "./schemas.ts";
+import { baseOfDownload, fileKey, expirationOf, readBinary, reasonRejection, routeOfFolder, signedUrl } from "./fns/files.ts";
+import { storageOf, brandPlugin, pluginOf } from "./fns/server.ts";
+import { RENAMES_FILES } from "./schemas.ts";
+import type { Archivo, FilePublic, FilesConfig, TreeFiles, Folder, DataSave, PoliticaFiles } from "./schemas.ts";
+import { MEGA, ZFilesConfig, ZMoveInput, ZUploadQuery, MCP_FILES } from "./schemas.ts";
 
 export * from "./client.ts";
 
 /** JSON del server de gestión de archivos: `filesPlugin` + handlers, hooks y acciones. */
 export const filesServer: ServerPluginDef = Obj.insert(filesPlugin, {
-  renombres: RENOMBRES_ARCHIVOS,
-  mcp: MCP_ARCHIVOS,
-  cfg: ZArchivosConfig,
+  renombres: RENAMES_FILES,
+  mcp: MCP_FILES,
+  cfg: ZFilesConfig,
   entities: {
     archivos: {
       hooks: {
         /** Cada fila borrada se lleva su objeto del almacén (también por CRUD). */
-        async afterDelete(this: ServerController<any>, fila: Archivo) {
-          const p = pluginDe(this);
-          if (p && fila?.clave) await almacenDe(p).borrar(String(fila.clave)).catch((e: unknown) => console.error("[archivos] borrar objeto", String(e)));
+        async afterDelete(this: ServerController<any>, row: Archivo) {
+          const p = pluginOf(this);
+          if (p && row?.clave) await storageOf(p).borrar(String(row.clave)).catch((e: unknown) => console.error("[archivos] borrar objeto", String(e)));
         },
         /** Igual en el borrado en plural. */
-        async afterDeleteList(this: ServerController<any>, filas: Archivo[]) {
-          const p = pluginDe(this);
-          if (p) await Promise.all(filas.filter((f) => f?.clave).map((f) => almacenDe(p).borrar(String(f.clave)).catch((e: unknown) => console.error("[archivos] borrar objeto", String(e)))));
+        async afterDeleteList(this: ServerController<any>, rows: Archivo[]) {
+          const p = pluginOf(this);
+          if (p) await Promise.all(rows.filter((f) => f?.clave).map((f) => storageOf(p).borrar(String(f.clave)).catch((e: unknown) => console.error("[archivos] borrar objeto", String(e)))));
         },
       },
       indexes: [{ columns: ["origin", "idorigin"], name: "ix_archivos_origen" }],
@@ -56,41 +56,41 @@ export const filesServer: ServerPluginDef = Obj.insert(filesPlugin, {
         uploadFile: {
           /** Valida tamaño y tipo, deja que la política autorice y guarda objeto + fila. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx) {
-            const q = validado(ZSubirQuery, Object.fromEntries(i.query));
-            const politica = servicioDe<PoliticaArchivos>(this, "politicaArchivos");
+            const q = validado(ZUploadQuery, Object.fromEntries(i.query));
+            const politica = serviceOf<PoliticaFiles>(this, "politicaArchivos");
             const decision = await politica?.alSubir?.(q, ctx);
-            const maxBytes = await politica?.limiteBytes?.(ctx) ?? (this.cfg as ArchivosConfig).maxMb * MEGA;
-            const largo = Number(i.request.headers.get("content-length") ?? 0);
-            if (largo > maxBytes + 64 * 1024) throw new HttpError(413, `El archivo supera ${Math.round(maxBytes / MEGA)} MB`);
-            const cabecera = i.request.headers.get("x-archivo-nombre");
-            const { bytes, nombre, mime } = await leerBinario(i.request, q.nombre ?? (cabecera ? decodeURIComponent(cabecera) : undefined));
-            const fila = await this["guardar"]({ bytes, nombre, mime, icarpeta: q.icarpeta ?? null, origin: q.origin ?? null, idorigin: q.idorigin ?? null, ancho: q.ancho ?? null, alto: q.alto ?? null, duracion: q.duracion ?? null, maxBytes, ...(decision ?? {}) }, ctx);
-            return this["publico"](fila, ctx);
+            const maxBytes = await politica?.limiteBytes?.(ctx) ?? (this.cfg as FilesConfig).maxMb * MEGA;
+            const long = Number(i.request.headers.get("content-length") ?? 0);
+            if (long > maxBytes + 64 * 1024) throw new HttpError(413, `El archivo supera ${Math.round(maxBytes / MEGA)} MB`);
+            const header = i.request.headers.get("x-archivo-nombre");
+            const { bytes, nombre: name, mime } = await readBinary(i.request, q.nombre ?? (header ? decodeURIComponent(header) : undefined));
+            const row = await this["guardar"]({ bytes, nombre: name, mime, icarpeta: q.icarpeta ?? null, origin: q.origin ?? null, idorigin: q.idorigin ?? null, ancho: q.ancho ?? null, alto: q.alto ?? null, duracion: q.duracion ?? null, maxBytes, ...(decision ?? {}) }, ctx);
+            return this["publico"](row, ctx);
           },
         },
         fileUrl: {
           /** URL firmada, si la política (o ser dueño) lo permite. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx) {
-            const fila = await this.controllers["archivos"]!.get({ iarchivo: i.params["iarchivo"] ?? "" }, { ...ctx, include: {} }) as Archivo | null;
-            if (!fila) throw new NotFoundError(`El archivo ${i.params["iarchivo"]} no existe`);
-            if (!(await this["puedeVer"](fila, ctx))) throw new HttpError(403, "No tienes acceso a este archivo");
-            return this["publico"](fila, ctx);
+            const row = await this.controllers["archivos"]!.get({ iarchivo: i.params["iarchivo"] ?? "" }, { ...ctx, include: {} }) as Archivo | null;
+            if (!row) throw new NotFoundError(`El archivo ${i.params["iarchivo"]} no existe`);
+            if (!(await this["puedeVer"](row, ctx))) throw new HttpError(403, "No tienes acceso a este archivo");
+            return this["publico"](row, ctx);
           },
         },
         downloadFile: {
           /** `GET archivos/s/descarga?clave=&exp=&sig=`: pública pero firmada, así sirve en `<img>`/`<audio>`. */
           async handler(this: ServerPlugin, i: ExtraRouteInput) {
-            const clave = i.query.get("clave") ?? "";
+            const key = i.query.get("clave") ?? "";
             const exp = Number(i.query.get("exp"));
             const sig = i.query.get("sig") ?? "";
-            if (!clave || !Number.isInteger(exp) || !sig) throw new ValidationError("Falta la firma");
+            if (!key || !Number.isInteger(exp) || !sig) throw new ValidationError("Falta la firma");
             const ahora = Math.floor(Date.now() / 1000);
             if (exp < ahora) throw new HttpError(403, "El enlace venció");
-            if (!(await verificarHmac((this.cfg as ArchivosConfig).secret, `archivo:${clave}:${exp}`, sig))) throw new HttpError(403, "Firma inválida");
-            const obj = await almacenDe(this).bajar(clave);
+            if (!(await verifyHmac((this.cfg as FilesConfig).secret, `archivo:${key}:${exp}`, sig))) throw new HttpError(403, "Firma inválida");
+            const obj = await storageOf(this).bajar(key);
             if (!obj) throw new NotFoundError("No encontrado");
-            const nombre = clave.split("/").pop() ?? "archivo";
-            const headers = new Headers({ "content-type": obj.mime ?? "application/octet-stream", "content-disposition": `inline; filename*=UTF-8''${encodeURIComponent(nombre)}`, "cache-control": `private, max-age=${Math.max(0, exp - ahora)}`, "x-content-type-options": "nosniff" });
+            const name = key.split("/").pop() ?? "archivo";
+            const headers = new Headers({ "content-type": obj.mime ?? "application/octet-stream", "content-disposition": `inline; filename*=UTF-8''${encodeURIComponent(name)}`, "cache-control": `private, max-age=${Math.max(0, exp - ahora)}`, "x-content-type-options": "nosniff" });
             if (obj.bytes !== undefined) headers.set("content-length", String(obj.bytes));
             return new Response(i.request.method === "HEAD" ? null : obj.cuerpo, { status: 200, headers });
           },
@@ -98,29 +98,29 @@ export const filesServer: ServerPluginDef = Obj.insert(filesPlugin, {
         moveFile: {
           /** Cambia de carpeta. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx) {
-            const { icarpeta } = validado(ZMoverInput, i.body);
+            const { icarpeta } = validado(ZMoveInput, i.body);
             const ctrl = this.controllers["archivos"]!;
-            const fila = await ctrl.get({ iarchivo: i.params["iarchivo"] ?? "" }, { ...ctx, include: {} }) as Archivo | null;
-            if (!fila) throw new NotFoundError(`El archivo ${i.params["iarchivo"]} no existe`);
-            if (!(await this["puedeVer"](fila, ctx))) throw new HttpError(403, "No tienes acceso a este archivo");
-            const nueva = await ctrl.put(ctrl.pojo({ iarchivo: fila.iarchivo, icarpeta, ...selloCambio() }), ctx) as Archivo;
+            const row = await ctrl.get({ iarchivo: i.params["iarchivo"] ?? "" }, { ...ctx, include: {} }) as Archivo | null;
+            if (!row) throw new NotFoundError(`El archivo ${i.params["iarchivo"]} no existe`);
+            if (!(await this["puedeVer"](row, ctx))) throw new HttpError(403, "No tienes acceso a este archivo");
+            const nueva = await ctrl.put(ctrl.pojo({ iarchivo: row.iarchivo, icarpeta, ...stampChange() }), ctx) as Archivo;
             return this["publico"](nueva, ctx);
           },
         },
         fileTree: {
           /** Contenido de una carpeta: subcarpetas y archivos visibles, con su URL. */
-          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ArbolArchivos> {
+          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<TreeFiles> {
             const dato = i.query.get("icarpeta");
             const icarpeta = dato ?? null;
-            const carpeta = icarpeta ? await this.controllers["carpetas"]!.get({ icarpeta }, { ...ctx, include: {} }) as Carpeta | null : null;
-            if (icarpeta && !carpeta) throw new NotFoundError(`La carpeta ${icarpeta} no existe`);
-            const [carpetas, filas] = await Promise.all([
-              this.controllers["carpetas"]!.query({ where: { ipadre: icarpeta }, orderBy: "nombre", pageSize: 200 }, { ...ctx, include: {} }) as Promise<Carpeta[]>,
+            const folder = icarpeta ? await this.controllers["carpetas"]!.get({ icarpeta }, { ...ctx, include: {} }) as Folder | null : null;
+            if (icarpeta && !folder) throw new NotFoundError(`La carpeta ${icarpeta} no existe`);
+            const [folders, rows] = await Promise.all([
+              this.controllers["carpetas"]!.query({ where: { ipadre: icarpeta }, orderBy: "nombre", pageSize: 200 }, { ...ctx, include: {} }) as Promise<Folder[]>,
               this.controllers["archivos"]!.query({ where: { icarpeta }, orderBy: "nombre", pageSize: 200 }, { ...ctx, include: {} }) as Promise<Archivo[]>,
             ]);
-            const visibles = [];
-            for (const f of filas) if (await this["puedeVer"](f, ctx)) visibles.push(f);
-            return { carpeta, carpetas, archivos: await Promise.all(visibles.map((f) => this["publico"](f, ctx) as Promise<ArchivoPublico>)) };
+            const visible = [];
+            for (const f of rows) if (await this["puedeVer"](f, ctx)) visible.push(f);
+            return { carpeta: folder, carpetas: folders, archivos: await Promise.all(visible.map((f) => this["publico"](f, ctx) as Promise<FilePublic>)) };
           },
         },
       },
@@ -128,12 +128,12 @@ export const filesServer: ServerPluginDef = Obj.insert(filesPlugin, {
     carpetas: {
       hooks: {
         /** La ruta se deriva del padre; el consumidor nunca la escribe a mano. */
-        async prePost(this: ServerController<any>, c: Carpeta, ctx: ServerCtx) {
-          const padre = c.ipadre ? await this.get({ icarpeta: c.ipadre }, { ...ctx, include: {} }) as Carpeta | null : null;
-          if (c.ipadre && !padre) return `La carpeta padre ${c.ipadre} no existe`;
-          c.ruta = rutaDeCarpeta(padre?.ruta ?? null, c.nombre);
-          const p = pluginDe(this);
-          Object.assign(c, selloAlta(ctx, { ip: p ? ipReal(p, ctx.request) : null }));
+        async prePost(this: ServerController<any>, c: Folder, ctx: ServerCtx) {
+          const parent = c.ipadre ? await this.get({ icarpeta: c.ipadre }, { ...ctx, include: {} }) as Folder | null : null;
+          if (c.ipadre && !parent) return `La carpeta padre ${c.ipadre} no existe`;
+          c.ruta = routeOfFolder(parent?.ruta ?? null, c.nombre);
+          const p = pluginOf(this);
+          Object.assign(c, stampSignup(ctx, { ip: p ? ipReal(p, ctx.request) : null }));
           return null;
         },
       },
@@ -141,43 +141,43 @@ export const filesServer: ServerPluginDef = Obj.insert(filesPlugin, {
     },
   },
   setup(this: ServerPlugin) {
-    for (const c of this.list) marcaPlugin(c, this);
+    for (const c of this.list) brandPlugin(c, this);
     /** Guarda objeto + fila; si la fila falla, borra el objeto (D1 no tiene transacciones). */
-    this["guardar"] = async (d: DatosGuardar, ctx: Partial<ServerCtx> = {}): Promise<Archivo> => {
-      const cfg = this.cfg as ArchivosConfig;
+    this["guardar"] = async (d: DataSave, ctx: Partial<ServerCtx> = {}): Promise<Archivo> => {
+      const cfg = this.cfg as FilesConfig;
       const maxBytes = d.maxBytes ?? cfg.maxMb * MEGA;
-      const motivo = motivoRechazo(d.nombre, d.mime, d.bytes.length, maxBytes);
-      if (motivo) throw new HttpError(d.bytes.length > maxBytes ? 413 : 415, motivo);
-      const prefijo = d.prefijo ?? d.origin ?? "general";
-      const clave = fileKey(prefijo, new Date(), d.nombre);
-      const almacen = almacenDe(this);
-      await almacen.subir(clave, d.bytes, { mime: d.mime, nombre: d.nombre.slice(0, 200) });
+      const reason = reasonRejection(d.nombre, d.mime, d.bytes.length, maxBytes);
+      if (reason) throw new HttpError(d.bytes.length > maxBytes ? 413 : 415, reason);
+      const prefix = d.prefijo ?? d.origin ?? "general";
+      const key = fileKey(prefix, new Date(), d.nombre);
+      const storage = storageOf(this);
+      await storage.subir(key, d.bytes, { mime: d.mime, nombre: d.nombre.slice(0, 200) });
       const ctrl = this.controllers["archivos"]!;
       try {
         // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
-        const sello = { ...(d.apporigin === undefined ? {} : { apporigin: d.apporigin }), ...(d.pagina === undefined ? {} : { pagina: d.pagina }), ip: d.ip ?? ipReal(this, ctx.request) };
-        return (await ctrl.post(ctrl.pojo({ ...selloAlta(ctx, sello), ...d.extras, clave, nombre: d.nombre.slice(0, 200), mime: d.mime.slice(0, 120), bytes: d.bytes.length, icarpeta: d.icarpeta ?? null, origin: d.origin ?? null, idorigin: d.idorigin ?? null, ancho: d.ancho ?? null, alto: d.alto ?? null, duracion: d.duracion ?? null }), ctx)) as Archivo;
+        const stamp = { ...(d.apporigin === undefined ? {} : { apporigin: d.apporigin }), ...(d.pagina === undefined ? {} : { pagina: d.pagina }), ip: d.ip ?? ipReal(this, ctx.request) };
+        return (await ctrl.post(ctrl.pojo({ ...stampSignup(ctx, stamp), ...d.extras, clave: key, nombre: d.nombre.slice(0, 200), mime: d.mime.slice(0, 120), bytes: d.bytes.length, icarpeta: d.icarpeta ?? null, origin: d.origin ?? null, idorigin: d.idorigin ?? null, ancho: d.ancho ?? null, alto: d.alto ?? null, duracion: d.duracion ?? null }), ctx)) as Archivo;
       } catch (err) {
-        await almacen.borrar(clave);
+        await storage.borrar(key);
         throw err;
       }
     };
     /** La fila como la ve un cliente, con URL firmada de corta vida. */
-    this["publico"] = async (a: Archivo, ctx: Partial<ServerCtx> = {}, base?: string): Promise<ArchivoPublico> => {
-      const cfg = this.cfg as ArchivosConfig;
-      const clave = String(a.clave);
-      const { exp, expira } = expirationOf(cfg.ttlSeg, Date.now());
-      const sig = await firmarHmac(cfg.secret, `archivo:${clave}:${exp}`);
-      const origen = ctx.request ? new URL(ctx.request.url).origin : "";
-      const baseUrl = base ?? baseDeDescarga(origen, ctx.state?.["basePath"] as string | null ?? null);
-      return { iarchivo: String(a.iarchivo), nombre: String(a.nombre), mime: String(a.mime), bytes: Number(a.bytes), ancho: a.ancho == null ? null : Number(a.ancho), alto: a.alto == null ? null : Number(a.alto), duracion: a.duracion == null ? null : Number(a.duracion), origin: a.origin ?? null, idorigin: a.idorigin ?? null, url: signedUrl(baseUrl, clave, exp, sig), expira };
+    this["publico"] = async (a: Archivo, ctx: Partial<ServerCtx> = {}, base?: string): Promise<FilePublic> => {
+      const cfg = this.cfg as FilesConfig;
+      const key = String(a.clave);
+      const { exp, expira: expires } = expirationOf(cfg.ttlSeg, Date.now());
+      const sig = await firmarHmac(cfg.secret, `archivo:${key}:${exp}`);
+      const origin = ctx.request ? new URL(ctx.request.url).origin : "";
+      const baseUrl = base ?? baseOfDownload(origin, ctx.state?.["basePath"] as string | null ?? null);
+      return { iarchivo: String(a.iarchivo), nombre: String(a.nombre), mime: String(a.mime), bytes: Number(a.bytes), ancho: a.ancho == null ? null : Number(a.ancho), alto: a.alto == null ? null : Number(a.alto), duracion: a.duracion == null ? null : Number(a.duracion), origin: a.origin ?? null, idorigin: a.idorigin ?? null, url: signedUrl(baseUrl, key, exp, sig), expira: expires };
     };
     /** ¿La sesión ve este archivo? La política manda; sin ella, lo propio y lo que no tiene dueño usuario. */
     this["puedeVer"] = async (a: Archivo, ctx: ServerCtx): Promise<boolean> => {
-      const politica = servicioDe<PoliticaArchivos>(this, "politicaArchivos");
+      const politica = serviceOf<PoliticaFiles>(this, "politicaArchivos");
       if (politica?.puedeVer) {
-        const visto = await politica.puedeVer(a, ctx);
-        return visto;
+        const seen = await politica.puedeVer(a, ctx);
+        return seen;
       }
       if (a.propietario_tipo !== "usuario") return true;
       return String(ctx.session?.id ?? "") === String(a.propietario);
@@ -188,9 +188,9 @@ export const filesServer: ServerPluginDef = Obj.insert(filesPlugin, {
     };
     /** Borra los archivos de esas filas (objeto + fila); devuelve cuántos. */
     this["olvidarDe"] = async (origin: string, ids: string[]): Promise<number> => {
-      const filas = await this["archivosDe"](origin, ids) as Archivo[];
-      await Promise.all(filas.map((f) => this.controllers["archivos"]!.delete({ iarchivo: f.iarchivo })));
-      return filas.length;
+      const rows = await this["archivosDe"](origin, ids) as Archivo[];
+      await Promise.all(rows.map((f) => this.controllers["archivos"]!.delete({ iarchivo: f.iarchivo })));
+      return rows.length;
     };
   },
 }) as ServerPluginDef;

@@ -13,7 +13,7 @@
  *   deno task codemod:exports -- --aplicar          → lo aplica
  */
 import { detectar } from "./audit-der/detector-dead-exports.mjs";
-import { leer, listarFicheros } from "./audit-der/lib.mjs";
+import { read, listFiles } from "./audit-der/lib.mjs";
 import { writeFileSync } from "node:fs";
 
 /** Fin de una declaración que empieza en `pos` (devuelve el índice DESPUÉS del final). */
@@ -145,7 +145,7 @@ export function aplicarCambios(raiz, escribir, raizVPS) {
   const nuevosTextos = new Map();
   for (const [fichero, hallazgos] of porFichero) {
     const ruta = `${raiz}/${fichero}`;
-    let texto = nuevosTextos.get(fichero) ?? leer(ruta);
+    let texto = nuevosTextos.get(fichero) ?? read(ruta);
     // De atrás hacia delante: las posiciones no se mueven al editar antes.
     const ordenados = [...hallazgos].sort((a, b) => b.linea - a.linea);
     for (const h of ordenados) {
@@ -177,13 +177,13 @@ export function aplicarCambios(raiz, escribir, raizVPS) {
   // Los barrels: si reexportaban un símbolo muerto, fuera (en TODOS los ficheros del repo).
   const muertos = new Set(r.hallazgos.map((h) => h.detalle));
   const todos = new Set(nuevosTextos.keys());
-  for (const f of listarFicheros(raiz, [".ts", ".tsx", ".mts", ".js", ".mjs"])) {
+  for (const f of listFiles(raiz, [".ts", ".tsx", ".mts", ".js", ".mjs"])) {
     const rel = f.slice(raiz.length + 1).replace(/\\/g, "/");
     if (!/(^|\/)src\//.test(rel) && !/(^|\/)labs\//.test(rel) && !rel.endsWith("index.ts")) continue;
     todos.add(rel);
   }
   for (const fichero of todos) {
-    const texto = nuevosTextos.get(fichero) ?? leer(`${raiz}/${fichero}`);
+    const texto = nuevosTextos.get(fichero) ?? read(`${raiz}/${fichero}`);
     let nuevo = texto;
     for (const nombre of muertos) nuevo = limpiarReexport(nuevo, nombre);
     if (nuevo !== texto) {

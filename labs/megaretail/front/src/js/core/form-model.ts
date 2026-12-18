@@ -6,17 +6,17 @@
  * También convierte valores formulario ↔ API (fechas locales ↔ ISO 8601 UTC, números). La validación la hace el
  * servidor (el front ya no valida con el Zod de la entidad: el API responde 400 con el mensaje).
  */
-import type { ColumnaDef, Schema, CampoOverride, CampoUi, Control, FormModel, Opcion } from "../consts/schemas.ts";
+import type { ColumnDef, Schema, FieldOverride, FieldUi, Control, FormModel, Opcion } from "../consts/schemas.ts";
 import { nucleo, obj } from "./der.ts";
 
 /** `id_sede` → `Id sede`, `razon_social` → `Razon social`, `fecha_venta` → `Fecha venta`. */
-export function etiquetaDe(nombre: string): string {
-  const limpio = nombre.replace(/^id_/, "").replace(/_/g, " ").trim();
-  return limpio.charAt(0).toUpperCase() + limpio.slice(1);
+export function labelOf(name: string): string {
+  const clean = name.replace(/^id_/, "").replace(/_/g, " ").trim();
+  return clean.charAt(0).toUpperCase() + clean.slice(1);
 }
 
 /** Control base según el tipo de columna DER. */
-function controlDe(c: ColumnaDef): Control {
+function controlOf(c: ColumnDef): Control {
   if (c.enum) return "select";
   switch (c.type) {
     case "int":
@@ -43,7 +43,7 @@ function controlDe(c: ColumnaDef): Control {
 }
 
 /** Opciones de un enum. */
-function optionsOf(c: ColumnaDef): Opcion[] | undefined {
+function optionsOf(c: ColumnDef): Opcion[] | undefined {
   return c.enum?.map((v) => ({ value: String(v), label: String(v) }));
 }
 
@@ -51,58 +51,58 @@ function optionsOf(c: ColumnaDef): Opcion[] | undefined {
  * Modelo base de un schema. `modo` cambia pks/secuencias: al crear se ocultan (las pone el server), al editar quedan
  * de sólo lectura. Las relaciones `one` con una sola columna local convierten esa columna en control `relacion`.
  */
-export function modeloDeSchema(schema: Schema, modo: "crear" | "editar" = "crear"): FormModel {
+export function modeloOfSchema(schema: Schema, mode: "crear" | "editar" = "crear"): FormModel {
   const pks = schema.primaryKey ? [...schema.primaryKey] : Object.entries(schema.columns).filter(([, c]) => c.pk).map(([k]) => k);
-  const campos: Record<string, CampoUi> = {};
-  const orden: string[] = [];
+  const fields: Record<string, FieldUi> = {};
+  const order: string[] = [];
   for (const [nombre, c] of Object.entries(schema.columns)) {
     const esPk = pks.includes(nombre);
     const generada = !!c.autoincrement || c.sequence !== undefined;
     const virtual = !!c.virtual;
-    const campo: CampoUi = {
+    const campo: FieldUi = {
       nombre,
-      label: etiquetaDe(nombre),
-      control: controlDe(c),
+      label: labelOf(nombre),
+      control: controlOf(c),
       requerido: !virtual && !generada && c.default === undefined && (esPk || c.nullable === false),
-      soloLectura: (esPk && modo === "editar") || (generada && modo === "editar"),
-      oculto: virtual || (generada && modo === "crear"),
-      orden: orden.length,
+      soloLectura: (esPk && mode === "editar") || (generada && mode === "editar"),
+      oculto: virtual || (generada && mode === "crear"),
+      orden: order.length,
     };
-    const opciones = optionsOf(c);
-    if (opciones) campo.opciones = opciones;
+    const options = optionsOf(c);
+    if (options) campo.opciones = options;
     if (c.default !== undefined && c.default !== null && typeof c.default !== "object") campo.valor = c.default;
     if (c.type === "decimal" || c.type === "float") campo.paso = 0.01;
     if (c.length) campo.max = c.length;
-    campos[nombre] = campo;
-    orden.push(nombre);
+    fields[nombre] = campo;
+    order.push(nombre);
   }
   for (const [nombre, rel] of Object.entries(schema.relations ?? {})) {
     const target = typeof rel.target === "string" ? rel.target : "";
     const pares = Object.entries(rel.on);
-    if (rel.kind === "one" && pares.length === 1 && pares[0] && campos[pares[0][0]] && !pks.includes(pares[0][0])) {
+    if (rel.kind === "one" && pares.length === 1 && pares[0] && fields[pares[0][0]] && !pks.includes(pares[0][0])) {
       const [local, remoto] = pares[0];
-      const campo = campos[local]!;
+      const campo = fields[local]!;
       campo.control = "relacion";
-      campo.label = etiquetaDe(nombre);
+      campo.label = labelOf(nombre);
       campo.relacion = { entidad: target, kind: "one", local, remoto };
       continue;
     }
     if (rel.kind === "one" && pares.length === 1 && pares[0] && pks.includes(pares[0][0])) {
       // pk que además es FK (tablas puente): selector modal, obligatorio al crear
       const [local, remoto] = pares[0];
-      const campo = campos[local]!;
+      const campo = fields[local]!;
       campo.control = "relacion";
-      campo.label = etiquetaDe(nombre);
+      campo.label = labelOf(nombre);
       campo.relacion = { entidad: target, kind: "one", local, remoto };
       continue;
     }
     if (rel.kind === "many" && pares.length === 1 && pares[0]) {
       const [local, remoto] = pares[0];
-      campos[nombre] = { nombre, label: etiquetaDe(nombre), control: "relacion", requerido: false, soloLectura: false, oculto: true, relacion: { entidad: target, kind: "many", local, remoto }, extra: true, orden: orden.length };
-      orden.push(nombre);
+      fields[nombre] = { nombre, label: labelOf(nombre), control: "relacion", requerido: false, soloLectura: false, oculto: true, relacion: { entidad: target, kind: "many", local, remoto }, extra: true, orden: order.length };
+      order.push(nombre);
     }
   }
-  return { campos, orden };
+  return { campos: fields, orden: order };
 }
 
 /**
@@ -110,22 +110,22 @@ export function modeloDeSchema(schema: Schema, modo: "crear" | "editar" = "crear
  * conserva); un campo del JSON que no existe en el schema se agrega como `extra` (viaja igual en el cuerpo).
  * `orden` del JSON manda sobre el orden derivado; lo que no nombre va después.
  */
-export function aplicarUi(base: FormModel, ui: { campos?: Record<string, CampoOverride> | undefined; orden?: string[]}): FormModel {
-  const campos: Record<string, CampoUi> = {};
-  for (const [nombre, campo] of Object.entries(base.campos)) campos[nombre] = { ...campo };
-  for (const [nombre, cambios] of Object.entries(ui.campos ?? {})) {
-    const actual = campos[nombre] ?? { nombre, label: etiquetaDe(nombre), control: "texto", requerido: false, soloLectura: false, oculto: false, extra: true, orden: Object.keys(campos).length };
-    campos[nombre] = obj().insert(actual, cambios);
-    campos[nombre].nombre = nombre;
+export function applyUi(base: FormModel, ui: { campos?: Record<string, FieldOverride> | undefined; orden?: string[]}): FormModel {
+  const fields: Record<string, FieldUi> = {};
+  for (const [nombre, field] of Object.entries(base.campos)) fields[nombre] = { ...field };
+  for (const [nombre, changes] of Object.entries(ui.campos ?? {})) {
+    const actual = fields[nombre] ?? { nombre, label: labelOf(nombre), control: "texto", requerido: false, soloLectura: false, oculto: false, extra: true, orden: Object.keys(fields).length };
+    fields[nombre] = obj().insert(actual, changes);
+    fields[nombre].nombre = nombre;
   }
   const nombrados = ui.orden ?? [];
-  const resto = Object.values(campos).filter((c) => !nombrados.includes(c.nombre)).sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)).map((c) => c.nombre);
-  const orden = [...nombrados.filter((n) => campos[n]), ...resto];
-  return { campos, orden };
+  const rest = Object.values(fields).filter((c) => !nombrados.includes(c.nombre)).sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)).map((c) => c.nombre);
+  const order = [...nombrados.filter((n) => fields[n]), ...rest];
+  return { campos: fields, orden: order };
 }
 
 /** Campos visibles en el orden de pintado. */
-export function camposVisibles(m: FormModel): CampoUi[] {
+export function fieldsVisible(m: FormModel): FieldUi[] {
   return m.orden.map((n) => m.campos[n]!).filter((c) => c && !c.oculto && c.control !== "oculto");
 }
 
@@ -150,67 +150,67 @@ export function localAIso(local: unknown): string | null {
 }
 
 /** Valor de la API → valor del control. */
-export function aControl(campo: CampoUi, v: unknown): unknown {
-  if (campo.control === "fechahora") return isoALocal(v);
-  if (campo.control === "fecha") return v == null ? "" : String(v).slice(0, 10);
-  if (campo.control === "json") return v == null ? "" : JSON.stringify(v, null, 2);
-  if (campo.control === "bool") return !!v;
-  if (campo.control === "relacion" && campo.relacion?.kind === "many") return Array.isArray(v) ? v : [];
+export function aControl(field: FieldUi, v: unknown): unknown {
+  if (field.control === "fechahora") return isoALocal(v);
+  if (field.control === "fecha") return v == null ? "" : String(v).slice(0, 10);
+  if (field.control === "json") return v == null ? "" : JSON.stringify(v, null, 2);
+  if (field.control === "bool") return !!v;
+  if (field.control === "relacion" && field.relacion?.kind === "many") return Array.isArray(v) ? v : [];
   return v ?? "";
 }
 
 /** Valor del control → valor para la API (vacío → `undefined` al crear, `null` al editar un campo no requerido). */
-function aApi(campo: CampoUi, v: unknown, modo: "crear" | "editar"): unknown {
-  const vacio = v === "" || v === undefined || v === null;
-  if (campo.control === "bool") return !!v;
-  if (campo.control === "relacion" && campo.relacion?.kind === "many") return Array.isArray(v) ? v : [];
-  if (campo.control === "lista") return Array.isArray(v) ? v : [];
-  if (vacio) return modo === "editar" && !campo.requerido ? null : undefined;
-  if (campo.control === "entero") return Number.parseInt(String(v), 10);
-  if (campo.control === "numero" || campo.control === "relacion") {
+function aApi(field: FieldUi, v: unknown, mode: "crear" | "editar"): unknown {
+  const empty = v === "" || v === undefined || v === null;
+  if (field.control === "bool") return !!v;
+  if (field.control === "relacion" && field.relacion?.kind === "many") return Array.isArray(v) ? v : [];
+  if (field.control === "lista") return Array.isArray(v) ? v : [];
+  if (empty) return mode === "editar" && !field.requerido ? null : undefined;
+  if (field.control === "entero") return Number.parseInt(String(v), 10);
+  if (field.control === "numero" || field.control === "relacion") {
     const n = Number(v);
     return Number.isNaN(n) ? v : n;
   }
-  if (campo.control === "fechahora") return localAIso(v);
-  if (campo.control === "json") {
+  if (field.control === "fechahora") return localAIso(v);
+  if (field.control === "json") {
     try {
       return JSON.parse(String(v));
     } catch {
-      throw new Error(`"${campo.label}" no es JSON válido`);
+      throw new Error(`"${field.label}" no es JSON válido`);
     }
   }
   return v;
 }
 
 /** Cuerpo para la API a partir de los valores de los controles (sólo campos visibles y editables + valores por defecto de los ocultos). */
-export function cuerpoDe(m: FormModel, valores: Record<string, unknown>, modo: "crear" | "editar"): Record<string, unknown> {
+export function bodyOf(m: FormModel, values: Record<string, unknown>, mode: "crear" | "editar"): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  for (const nombre of m.orden) {
-    const campo = m.campos[nombre]!;
-    if (campo.oculto || campo.control === "oculto") {
-      if (campo.valor !== undefined) out[nombre] = campo.valor;
-      else if (valores[nombre] !== undefined && campo.soloLectura) out[nombre] = valores[nombre];
+  for (const name of m.orden) {
+    const field = m.campos[name]!;
+    if (field.oculto || field.control === "oculto") {
+      if (field.valor !== undefined) out[name] = field.valor;
+      else if (values[name] !== undefined && field.soloLectura) out[name] = values[name];
       continue;
     }
-    const v = aApi(campo, valores[nombre] ?? campo.valor, modo);
-    if (v !== undefined) out[nombre] = v;
+    const v = aApi(field, values[name] ?? field.valor, mode);
+    if (v !== undefined) out[name] = v;
   }
   return out;
 }
 
 /** Campo al que apunta un mensaje de error de Zod/DER (`"precio_base" debe ser…` → `precio_base`), o `null`. */
-export function campoDelError(m: FormModel, mensaje: string): string | null {
-  const m1 = /"([A-Za-z_][A-Za-z0-9_]*)"/.exec(mensaje);
+export function fieldOfError(m: FormModel, message: string): string | null {
+  const m1 = /"([A-Za-z_][A-Za-z0-9_]*)"/.exec(message);
   if (m1 && m.campos[m1[1]!]) return m1[1]!;
-  const m2 = /^([A-Za-z_][A-Za-z0-9_]*)(?:\.|:)/.exec(mensaje);
+  const m2 = /^([A-Za-z_][A-Za-z0-9_]*)(?:\.|:)/.exec(message);
   if (m2 && m.campos[m2[1]!]) return m2[1]!;
   return null;
 }
 
 /** Texto de una fila según una plantilla `{sku} · {nombre}` (campos faltantes → vacío). */
-export function plantilla(texto: string, fila: Record<string, unknown>): string {
-  return texto.replace(/\{([A-Za-z_][A-Za-z0-9_.]*)\}/g, (_m, ruta: string) => {
-    const v = ruta.split(".").reduce<unknown>((acc, k) => (acc != null && typeof acc === "object" ? (acc as Record<string, unknown>)[k] : undefined), fila);
+export function template(text: string, row: Record<string, unknown>): string {
+  return text.replace(/\{([A-Za-z_][A-Za-z0-9_.]*)\}/g, (_m, route: string) => {
+    const v = route.split(".").reduce<unknown>((acc, k) => (acc != null && typeof acc === "object" ? (acc as Record<string, unknown>)[k] : undefined), row);
     return v == null ? "" : String(v);
   });
 }

@@ -46,7 +46,10 @@ export const virtual = true;
 /** La columna se llena al insertar (secuencia). */
 export const sequence = true;
 /** La columna sale en `list()` (el listado se infiere de las que lo marcan). */
-export const listar = true;
+export const list = true
+/** @deprecated Renombrado a `list` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const listar = list;
+;
 /** La entidad se publica por API. */
 export const exposed = true;
 /** La entidad admite escrituras por el CRUD. */
@@ -56,7 +59,10 @@ export const security = true;
 /** La ruta lleva las pks de la entidad (`singular/{pks}/…`). */
 export const pks = true;
 /** La columna es obligatoria: el schema lo traduce a `nullable: false` (`requerido` + `nullable: true` es error). */
-export const requerido = true;
+export const required = true
+/** @deprecated Renombrado a `required` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const requerido = required;
+;
 /** La columna es obligatoria (forma nueva: las columnas son nulas por defecto). */
 export const nonNullable = true;
 /** El router responde al preflight CORS y pone las cabeceras en cada respuesta. */

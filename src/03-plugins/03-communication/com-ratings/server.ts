@@ -18,10 +18,10 @@ import { Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ctrl, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { ratingsPlugin } from "./client.ts";
-import { rateRating, calificadores, ratingsSummary } from "./fns/logic.ts";
-import { RENOMBRES_CALIFICACIONES } from "./schemas.ts";
-import { ZCalificar, MCP_CALIFICACIONES } from "./schemas.ts";
-import type { Rating, CalificarInput, RaterOptions } from "./schemas.ts";
+import { rateRating, raters, ratingsSummary } from "./fns/logic.ts";
+import { RENAMES_RATINGS } from "./schemas.ts";
+import { ZRate, MCP_RATINGS } from "./schemas.ts";
+import type { Rating, RateInput, RaterOptions } from "./schemas.ts";
 
 export * from "./client.ts";
 export * from "./fns/logic.ts";
@@ -29,8 +29,8 @@ export { createRatings } from "./fns/factory.ts";
 
 /** JSON del server de calificaciones: `ratingsPlugin` + el autor de la sesión y la regla de no borrar. */
 export const ratingsServer: ServerPluginDef = Obj.insert(ratingsPlugin, {
-  renombres: RENOMBRES_CALIFICACIONES,
-  mcp: MCP_CALIFICACIONES,
+  renombres: RENAMES_RATINGS,
+  mcp: MCP_RATINGS,
   entities: {
     calificaciones: {
       hooks: {
@@ -54,7 +54,7 @@ export const ratingsServer: ServerPluginDef = Obj.insert(ratingsPlugin, {
         calificar: {
           /** Califica (o recalifica) la entidad: el valor es el de la sesión. */
           async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Rating> {
-            const input = validado<CalificarInput>(ZCalificar, i.body);
+            const input = validado<RateInput>(ZRate, i.body);
             const iusuario = ctx.session?.id ? String(ctx.session.id) : "";
             const calificada = await rateRating(ctrl(this, "calificaciones"), iusuario, input, ctx);
             return calificada;
@@ -65,9 +65,9 @@ export const ratingsServer: ServerPluginDef = Obj.insert(ratingsPlugin, {
   },
   /** En el server, los verbos son métodos directos (sin HTTP). */
   setup(this: ServerPlugin) {
-    this["calificar"] = (usuario: string, input: CalificarInput) => rateRating(ctrl(this, "calificaciones"), usuario, validado<CalificarInput>(ZCalificar, input));
+    this["calificar"] = (usuario: string, input: RateInput) => rateRating(ctrl(this, "calificaciones"), usuario, validado<RateInput>(ZRate, input));
     this["resumen"] = (tdespacio: string, irefs: string[], usuario?: string | null) => ratingsSummary(ctrl(this, "calificaciones"), tdespacio, irefs, usuario ?? null);
-    this["calificadores"] = (tdespacio: string, iref: string, opciones?: RaterOptions) => calificadores(ctrl(this, "calificaciones"), tdespacio, iref, opciones ?? {});
+    this["calificadores"] = (tdespacio: string, iref: string, options?: RaterOptions) => raters(ctrl(this, "calificaciones"), tdespacio, iref, options ?? {});
   },
   /** Crea sus tablas y les suma las columnas nuevas (idempotente): sirve también sin router. */
   async seed(this: ServerPlugin) {

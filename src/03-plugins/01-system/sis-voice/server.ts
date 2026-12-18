@@ -22,43 +22,43 @@
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { voicePlugin } from "./client.ts";
-import { configDe, configurar, rutaConfig, rutaGuardarConfig, rutaSintetizar, rutaVoces, sintetizar, voces } from "./fns/context.ts";
-import { RENOMBRES_VOZ } from "./schemas.ts";
-import type { CambiosVoz, VozApp } from "./schemas.ts";
-import { MCP_VOZ, ZVozConfig } from "./schemas.ts";
+import { configDe, configure, routeConfig, routeSaveConfig, routeSynthesize, routeVoices, synthesize, voices } from "./fns/context.ts";
+import { RENAMES_VOICE } from "./schemas.ts";
+import type { ChangesVoice, VoiceApp } from "./schemas.ts";
+import { MCP_VOICE, ZVoiceConfig } from "./schemas.ts";
 
 export * from "./client.ts";
 
 /** JSON del server de voz: la entidad `voz_app` mas las acciones. */
 export const voiceServer: ServerPluginDef = Obj.insert(voicePlugin, {
-  renombres: RENOMBRES_VOZ,
-  mcp: MCP_VOZ,
-  cfg: ZVozConfig,
+  renombres: RENAMES_VOICE,
+  mcp: MCP_VOICE,
+  cfg: ZVoiceConfig,
   setup(this: ServerPlugin) {
     /** La voz de una app (la suya o la de por defecto). */
-    this["configDe"] = (iapp: string): Promise<VozApp> => configDe(this, iapp);
+    this["configDe"] = (iapp: string): Promise<VoiceApp> => configDe(this, iapp);
 
     /** Guarda (o cambia) la voz de una app. */
-    this["configurar"] = (iapp: string, cambios: CambiosVoz): Promise<VozApp> => configurar(this, iapp, cambios);
+    this["configurar"] = (iapp: string, changes: ChangesVoice): Promise<VoiceApp> => configure(this, iapp, changes);
 
     /** Sintetiza el texto con la voz de la app. */
-    this["sintetizar"] = (entrada: unknown) => sintetizar(this, entrada);
+    this["sintetizar"] = (input: unknown) => synthesize(this, input);
 
     /** Las voces que el motor tiene (para el panel de administracion). */
-    this["voces"] = () => voces(this);
+    this["voces"] = () => voices(this);
   },
   irregularPaths: {
     config: {
-      handler(this: ServerPlugin, i: ExtraRouteInput) { return rutaConfig(this, i); },
+      handler(this: ServerPlugin, i: ExtraRouteInput) { return routeConfig(this, i); },
     },
     guardarConfig: {
-      handler(this: ServerPlugin, i: ExtraRouteInput) { return rutaGuardarConfig(this, i); },
+      handler(this: ServerPlugin, i: ExtraRouteInput) { return routeSaveConfig(this, i); },
     },
     voces: {
-      handler(this: ServerPlugin) { return rutaVoces(this); },
+      handler(this: ServerPlugin) { return routeVoices(this); },
     },
     sintetizar: {
-      handler(this: ServerPlugin, i: ExtraRouteInput) { return rutaSintetizar(this, i); },
+      handler(this: ServerPlugin, i: ExtraRouteInput) { return routeSynthesize(this, i); },
     },
   },
   /** Crea sus tablas (y les suma columnas nuevas) en cualquier motor. */

@@ -20,11 +20,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/rag.md
  */
-import { b36, listar, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
+import { b36, list, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { BusquedaRag, DocumentoRag, IndexadoRag } from "./schemas.ts";
-import { ZBuscarRag, ZIndexarRag } from "./schemas.ts";
+import { BASE_HIDDEN } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { SearchRag, DocumentRag, IndexadoRag } from "./schemas.ts";
+import { ZSearchRag, ZIndexarRag } from "./schemas.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/rag.ts";
@@ -44,19 +44,19 @@ export const ragPlugin: PluginDef = {
       singular: "@singular/documento",
       plural: "@plural/documentos",
       table: "dat_rag_documentos",
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       schema: {
         description: "Documentos indexados, uno por fila, con su texto, su tipo y su alcance por usuario, empresa y app.",
         columns: {
-          idrag: { type: "string", pk, b36, length: 40, listar, description: "Id del documento: lo genera el motor como número en base 36; viaja por la URL y lo usa el motor de embeddings." },
-          tipo: { type: "string", length: 60, nonNullable, listar, description: "Tipo del documento con prefijo de familia (`familia.clase`); sirve para filtrar por tipo exacto o por familia." },
-          clave: { type: "string", length: 200, nonNullable, listar, description: "Clave del documento dentro de su tipo; junto con el tipo identifica el documento al reindexarlo." },
-          titulo: { type: "string", length: 200, listar, description: "Título opcional del documento; también se busca por texto." },
+          idrag: { type: "string", pk, b36, length: 40, listar: list, description: "Id del documento: lo genera el motor como número en base 36; viaja por la URL y lo usa el motor de embeddings." },
+          tipo: { type: "string", length: 60, nonNullable, listar: list, description: "Tipo del documento con prefijo de familia (`familia.clase`); sirve para filtrar por tipo exacto o por familia." },
+          clave: { type: "string", length: 200, nonNullable, listar: list, description: "Clave del documento dentro de su tipo; junto con el tipo identifica el documento al reindexarlo." },
+          titulo: { type: "string", length: 200, listar: list, description: "Título opcional del documento; también se busca por texto." },
           texto: { type: "text", nonNullable, description: "Texto del documento: el contexto que se devuelve al buscar." },
-          iusuario: { type: "string", length: 120, listar, description: "Usuario al que pertenece el documento, si el alcance es de usuario." },
-          iempresa: { type: "string", length: 40, listar, description: "Empresa a la que pertenece el documento, si el alcance es de empresa." },
-          iapp: { type: "string", length: 40, listar, description: "App a la que pertenece el documento, si el alcance es de app." },
-          fhcre: { type: "datetime", listar, description: "Fecha y hora en que se indexó el documento." },
+          iusuario: { type: "string", length: 120, listar: list, description: "Usuario al que pertenece el documento, si el alcance es de usuario." },
+          iempresa: { type: "string", length: 40, listar: list, description: "Empresa a la que pertenece el documento, si el alcance es de empresa." },
+          iapp: { type: "string", length: 40, listar: list, description: "App a la que pertenece el documento, si el alcance es de app." },
+          fhcre: { type: "datetime", listar: list, description: "Fecha y hora en que se indexó el documento." },
         },
       },
     },
@@ -81,12 +81,12 @@ export const ragPlugin: PluginDef = {
       method: "POST",
       path: "@plural/buscar",
       security: "protected",
-      zod: ZBuscarRag,
+      zod: ZSearchRag,
       returns: "json",
       action: {
         /** `POST rag/s/buscar`: los documentos que responden a la pregunta, con su texto. */
-        fn: function buscar(this: ClientPlugin, input: { q: string; tipos?: string[]; iusuario?: string | null; iempresa?: string | null; iapp?: string | null; limite?: number}): Promise<BusquedaRag> {
-          return this.call<BusquedaRag>("buscar", input);
+        fn: function buscar(this: ClientPlugin, input: { q: string; tipos?: string[]; iusuario?: string | null; iempresa?: string | null; iapp?: string | null; limite?: number}): Promise<SearchRag> {
+          return this.call<SearchRag>("buscar", input);
         },
       },
     },
@@ -98,8 +98,8 @@ export const ragPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET rag/s/documentos?tipo=&iusuario=&iempresa=&iapp=`: los documentos del consumidor. */
-        fn: function listar(this: ClientPlugin, filtros?: { tipo?: string; iusuario?: string | null; iempresa?: string | null; iapp?: string | null; limite?: number}): Promise<DocumentoRag[]> {
-          return this.call<DocumentoRag[]>("listar", filtros);
+        fn: function listar(this: ClientPlugin, filters?: { tipo?: string; iusuario?: string | null; iempresa?: string | null; iapp?: string | null; limite?: number}): Promise<DocumentRag[]> {
+          return this.call<DocumentRag[]>("listar", filters);
         },
       },
     },

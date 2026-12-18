@@ -1,7 +1,7 @@
 /**
  * Detector `snake-kebab`: el singular y el plural NO llevan `_` ni `-` (son palabras: `app`, `apps`).
  */
-import { buscarEnPlugin, rutasDe } from "./lib.mjs";
+import { searchEnPlugin, routesOf } from "./lib.mjs";
 
 export const nombre = "snake-kebab";
 export const titulo = "Singular/plural con `_` o `-`";
@@ -13,11 +13,11 @@ export function detectar(ctx) {
   const hallazgos = [];
   for (const p of ctx.cargados ?? []) {
     if (!p.def) continue;
-    for (const r of rutasDe(p.def)) {
+    for (const r of routesOf(p.def)) {
       const valor = r.valor;
       if (!valor) continue;
       if (!/[_-]/.test(valor)) continue;
-      const donde = buscarEnPlugin(ctx.raiz, p, new RegExp(`\\b${r.campo}\\s*:`));
+      const donde = searchEnPlugin(ctx.raiz, p, new RegExp(`\\b${r.campo}\\s*:`));
       hallazgos.push({
         regla: nombre,
         fichero: donde.fichero,

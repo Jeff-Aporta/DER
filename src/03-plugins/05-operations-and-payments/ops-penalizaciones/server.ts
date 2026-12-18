@@ -21,42 +21,42 @@ import type { ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-cont
 import { controllerOf } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { penaltiesPlugin } from "./client.ts";
-import { anotaFallo, idVectorGlobal, idVectorIp, intentosDe, vectorActivo, veredicto } from "./fns.ts";
-import { RENOMBRES_PENALIZACIONES } from "./schemas.ts";
-import type { Intento, PenaltiesConfig, Veredicto } from "./schemas.ts";
-import { ZPenaltiesConfig, MCP_PENALIZACIONES } from "./schemas.ts";
+import { anotaFailure, idVectorGlobal, idVectorIp, intentosOf, vectorActivo, verdict } from "./fns.ts";
+import { RENAMES_PENALTIES } from "./schemas.ts";
+import type { Intento, PenaltiesConfig, Verdict } from "./schemas.ts";
+import { ZPenaltiesConfig, MCP_PENALTIES } from "./schemas.ts";
 
 export * from "./client.ts";
 
 /** JSON del server de penalizaciones: `penaltiesPlugin` + el MCP + los verbos. */
 export const penaltiesServer: ServerPluginDef = Obj.insert(penaltiesPlugin, {
-  renombres: RENOMBRES_PENALIZACIONES,
-  mcp: MCP_PENALIZACIONES,
+  renombres: RENAMES_PENALTIES,
+  mcp: MCP_PENALTIES,
   cfg: ZPenaltiesConfig,
   /** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): la tabla de vectores, de solo lectura. */
   setup(this: ServerPlugin) {
     /** ¿Este intento está penalizado ahora? */
-    this["verificar"] = async (i: Intento): Promise<Veredicto> => {
+    this["verificar"] = async (i: Intento): Promise<Verdict> => {
       const ahora = Date.now();
       const cfg = this.cfg as PenaltiesConfig;
-      const tabla = controllerOf(ctrl(this, "penalizaciones"));
-      const global = await intentosDe(tabla, idVectorGlobal(i));
+      const table = controllerOf(ctrl(this, "penalizaciones"));
+      const global = await intentosOf(table, idVectorGlobal(i));
       const vector = vectorActivo(i.ip, global, cfg, ahora);
-      return veredicto(vector, vector === "global" ? global : await intentosDe(tabla, idVectorIp(i)), cfg, ahora);
+      return verdict(vector, vector === "global" ? global : await intentosOf(table, idVectorIp(i)), cfg, ahora);
     };
     /** Registra un intento fallido en el vector de la IP (si la hay) y en el global. */
     this["fallo"] = async (i: Intento): Promise<void> => {
       const ahora = Date.now();
       const cfg = this.cfg as PenaltiesConfig;
-      const tabla = controllerOf(ctrl(this, "penalizaciones"));
-      await anotaFallo(tabla, idVectorGlobal(i), ahora, cfg.maxIntentos);
-      if (i.ip) await anotaFallo(tabla, idVectorIp(i), ahora, cfg.maxIntentos);
+      const table = controllerOf(ctrl(this, "penalizaciones"));
+      await anotaFailure(table, idVectorGlobal(i), ahora, cfg.maxIntentos);
+      if (i.ip) await anotaFailure(table, idVectorIp(i), ahora, cfg.maxIntentos);
     };
     /** Un acierto limpia el vector de esa IP; el global se vacía solo con su ventana. */
     this["acierto"] = async (i: Intento): Promise<void> => {
       if (!i.ip) return;
-      const tabla = controllerOf(ctrl(this, "penalizaciones"));
-      await tabla.delete({ id: idVectorIp(i) }).catch(() => null);
+      const table = controllerOf(ctrl(this, "penalizaciones"));
+      await table.delete({ id: idVectorIp(i) }).catch(() => null);
     };
   },
 }) as ServerPluginDef;

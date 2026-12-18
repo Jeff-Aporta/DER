@@ -1,6 +1,6 @@
 import { assertEquals, assertThrows } from "@std/assert";
 import { Obj, ValidationError, zodOf } from "@Jeff-Aporta/DER/index.ts";
-import { Linea, Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { Line, Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 Deno.test("obj: nomenclatura insert · insertIgnore · update · delete · get · getValue · replace", () => {
   const base: Record<string, unknown> = { a: 1, b: { c: 2 } };
@@ -48,7 +48,7 @@ Deno.test("pojo: json SIN molde se reemplaza directo; insertIgnore/update/delete
 });
 
 Deno.test("pojo: push sobre relaciones usa el molde del detalle", () => {
-  const l = new Linea({ ipedido: 1, ilinea: 1, producto: { iproducto: 1, nombre: "A" } });
+  const l = new Line({ ipedido: 1, ilinea: 1, producto: { iproducto: 1, nombre: "A" } });
   l.insert({ producto: { precio: 3 } });
   assertEquals(l.producto!.toJSON(), { iproducto: "1", nombre: "A", precio: 3 });
 });

@@ -17,23 +17,23 @@ const SOPORTA_HOJAS = (() => {
 })();
 
 /** `…/app.js` → `…/<nombre>.css` (la hoja hermana vive junto al bundle). */
-function hrefCss(moduleUrl: string, nombre: string): string {
+function hrefCss(moduleUrl: string, name: string): string {
   const u = new URL(moduleUrl);
-  u.pathname = u.pathname.replace(/[^/]+$/, `${nombre}.css`);
+  u.pathname = u.pathname.replace(/[^/]+$/, `${name}.css`);
   u.search = "";
   return u.href;
 }
 
-function descargarHoja(href: string): Promise<CSSStyleSheet | null> {
+function descargarSheet(href: string): Promise<CSSStyleSheet | null> {
   const enCurso = CARGAS.get(href);
   if (enCurso) return enCurso;
   const carga = fetch(href)
     .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`${r.status} ${href}`))))
-    .then((texto) => {
-      const hoja = new CSSStyleSheet();
-      hoja.replaceSync(texto);
-      HOJAS.set(href, hoja);
-      return hoja;
+    .then((text) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(text);
+      HOJAS.set(href, sheet);
+      return sheet;
     })
     .catch(() => null);
   CARGAS.set(href, carga);
@@ -41,14 +41,14 @@ function descargarHoja(href: string): Promise<CSSStyleSheet | null> {
 }
 
 /** Empieza a bajar la hoja al definir el componente (el primer pintado tampoco parpadea). */
-function precargarCss(moduleUrl: string, nombre: string): void {
-  if (SOPORTA_HOJAS) void descargarHoja(hrefCss(moduleUrl, nombre));
+function precargarCss(moduleUrl: string, name: string): void {
+  if (SOPORTA_HOJAS) void descargarSheet(hrefCss(moduleUrl, name));
 }
 
 /** Adopta la hoja hermana. Llamar DESPUÉS de rellenar el shadow (el <link> de respaldo es un hijo). */
-function adoptCss(shadow: ShadowRoot, moduleUrl: string, nombre: string): void {
-  const href = hrefCss(moduleUrl, nombre);
-  const adoptar = (h: CSSStyleSheet) => {
+function adoptCss(shadow: ShadowRoot, moduleUrl: string, name: string): void {
+  const href = hrefCss(moduleUrl, name);
+  const adopt = (h: CSSStyleSheet) => {
     if (!shadow.adoptedStyleSheets.includes(h)) shadow.adoptedStyleSheets = [...shadow.adoptedStyleSheets, h];
   };
   const enlazar = () => {
@@ -62,12 +62,12 @@ function adoptCss(shadow: ShadowRoot, moduleUrl: string, nombre: string): void {
     if (!shadow.querySelector("link[rel=\"stylesheet\"]")) enlazar();
     return;
   }
-  const hoja = HOJAS.get(href);
-  if (hoja) return adoptar(hoja);
+  const sheet = HOJAS.get(href);
+  if (sheet) return adopt(sheet);
   const link = enlazar();
-  void descargarHoja(href).then((h) => {
+  void descargarSheet(href).then((h) => {
     if (!h) return;
-    adoptar(h);
+    adopt(h);
     link.remove();
   });
 }
@@ -106,10 +106,10 @@ export const html = (strings: TemplateStringsArray, ...values: unknown[]): Docum
       continue;
     }
     if (v == null || v === false || v === true) continue;
-    const evento = typeof v === "function" ? acc.match(/\s+on([a-zA-Z][\w-]*)=\s*$/) : null;
-    if (evento) {
-      acc = `${acc.slice(0, acc.length - evento[0].length)} data-ev="${handlers.length}"`;
-      handlers.push({ evento: evento[1]!.toLowerCase(), fn: v as EventListener });
+    const event = typeof v === "function" ? acc.match(/\s+on([a-zA-Z][\w-]*)=\s*$/) : null;
+    if (event) {
+      acc = `${acc.slice(0, acc.length - event[0].length)} data-ev="${handlers.length}"`;
+      handlers.push({ evento: event[1]!.toLowerCase(), fn: v as EventListener });
       continue;
     }
     for (const item of Array.isArray(v) ? v : [v]) {
@@ -141,12 +141,12 @@ export const define = (tag: string, clase: CustomElementConstructor): void => {
 };
 
 /** Emite un evento de dominio que cruza el Shadow DOM. Única forma de emitir. */
-export const emitir = (host: HTMLElement, nombre: string, detail?: unknown): void => {
-  host.dispatchEvent(new CustomEvent(nombre, { detail, bubbles: true, composed: true }));
+export const emitir = (host: HTMLElement, name: string, detail?: unknown): void => {
+  host.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
 };
 
 /** Props asignadas ANTES de definir el tag quedan como propiedad propia que sombrea el setter: se rescatan al conectar. */
-function adoptarPropsTardias(host: HTMLElement & { props?: unknown }): void {
+function adoptPropsTardias(host: HTMLElement & { props?: unknown }): void {
   if (!Object.prototype.hasOwnProperty.call(host, "props")) return;
   const tardias = host.props;
   delete (host as { props?: unknown }).props;
@@ -160,20 +160,20 @@ type HostProps<P> = HTMLElement & { get props(): P; set props(v: Partial<P> | nu
  * Fábrica de componente: `props` mezcla lo nuevo con lo anterior y repinta. `nombre` = tag = nombre de la hoja.
  * `parcial` evita el repintado completo cuando devuelve `true`.
  */
-export function crearComponente<P extends object>(
+export function createComponente<P extends object>(
   moduleUrl: string,
-  nombre: string,
-  inicial: P,
+  name: string,
+  initial: P,
   render: (root: ShadowRoot, props: P, host: HostProps<P>) => void,
   parcial?: (root: ShadowRoot, props: P, previos: P, host: HostProps<P>) => boolean,
 ): CustomElementConstructor {
-  precargarCss(moduleUrl, nombre);
+  precargarCss(moduleUrl, name);
   return class extends HTMLElement {
-    #props: P = inicial;
+    #props: P = initial;
     #root = this.attachShadow({ mode: "open" });
 
     connectedCallback(): void {
-      adoptarPropsTardias(this);
+      adoptPropsTardias(this);
       this.#pintar();
     }
 
@@ -190,16 +190,16 @@ export function crearComponente<P extends object>(
     #pintar(): void {
       this.#root.replaceChildren();
       render(this.#root, this.#props, this as unknown as HostProps<P>);
-      adoptCss(this.#root, moduleUrl, nombre);
+      adoptCss(this.#root, moduleUrl, name);
     }
   };
 }
 
 /** Notificación con el toast del shell (`<iswc-app-shell toast>`); si no está montado, consola. */
-export function avisar(mensaje: string, color: "brand" | "success" | "warning" | "danger" | "neutral" = "brand"): void {
+export function notify(message: string, color: "brand" | "success" | "warning" | "danger" | "neutral" = "brand"): void {
   const shell = document.querySelector("iswc-app-shell") as (HTMLElement & { toast?(m: string, o?: object): unknown }) | null;
-  if (shell?.toast) void shell.toast(mensaje, { color, duration: color === "danger" ? 8000 : 4000 });
-  else console.info(`[mr] ${color}: ${mensaje}`);
+  if (shell?.toast) void shell.toast(message, { color, duration: color === "danger" ? 8000 : 4000 });
+  else console.info(`[mr] ${color}: ${message}`);
 }
 
 /** Mensaje de un error cualquiera (DER lanza `HttpError`/`ValidationError` con `message`). */

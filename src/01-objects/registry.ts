@@ -43,10 +43,10 @@ class Registry {
    * misma ruta: el segundo que llega aborta (el error nombra a los dos). El mismo plugin puede repetirla (registro
    * idempotente: el client y el server del mismo plugin se registered en el mismo proceso).
    */
-  registraRutaPlugin(ruta: string, plugin: string): void {
-    const previa = this.#rutasPlugin.get(ruta);
-    if (previa !== undefined && previa !== plugin) throw new Error(`Los plugins "${previa}" y "${plugin}" comparten la ruta "${ruta}"`);
-    this.#rutasPlugin.set(ruta, plugin);
+  registraRutaPlugin(route: string, plugin: string): void {
+    const previa = this.#rutasPlugin.get(route);
+    if (previa !== undefined && previa !== plugin) throw new Error(`Los plugins "${previa}" y "${plugin}" comparten la ruta "${route}"`);
+    this.#rutasPlugin.set(route, plugin);
   }
 
   /** Las rutas de plugins registradas (ruta → plugin). */

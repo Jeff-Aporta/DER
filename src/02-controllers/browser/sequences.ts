@@ -10,27 +10,27 @@
  */
 import { burnSequence, lastNumberOf } from "@Jeff-Aporta/DER/src/00-common/sequences.ts";
 import type { SequenceDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { CtxAlmacen, Fila } from "@Jeff-Aporta/DER/src/02-controllers/browser/schemas.ts";
+import type { CtxStorage, Row } from "@Jeff-Aporta/DER/src/02-controllers/browser/schemas.ts";
 import { TABLE_SEQUENCES } from "@Jeff-Aporta/DER/src/02-controllers/browser/schemas.ts";
 
 /** El nombre de la secuencia de una columna (el del servidor: `<tabla>_<campo>_seq` si no se nombra). */
-function nombreSecuencia(tabla: string, campo: string, nombre?: string): string {
-  return nombre ?? `${tabla}_${campo}_seq`;
+function nameSecuencia(table: string, field: string, name?: string): string {
+  return name ?? `${table}_${field}_seq`;
 }
 
 /** La clave del contador: la de la secuencia global o la de su ámbito (con los valores del ámbito). */
-function claveContador(nombre: string, scope: string[] | undefined, valores: unknown[]): string {
-  return scope?.length ? `${nombre}|${valores.map((v) => String(v)).join("|")}` : nombre;
+function keyCounter(name: string, scope: string[] | undefined, values: unknown[]): string {
+  return scope?.length ? `${name}|${values.map((v) => String(v)).join("|")}` : name;
 }
 
 /** El mayor número ya quemado en el ámbito de la fila (leído en la base de la secuencia). */
-function maximoAmbito(filas: Fila[], scope: string[], campo: string, fila: Fila, base: number): number | null {
+function maxScope(rows: Row[], scope: string[], field: string, row: Row, base: number): number | null {
   let max: number | null = null;
-  for (const f of filas) {
-    if (!scope.every((k) => f[k] === fila[k])) continue;
-    const valor = f[campo];
-    if (valor === null || valor === undefined) continue;
-    const n = typeof valor === "number" ? valor : lastNumberOf(String(valor), base);
+  for (const f of rows) {
+    if (!scope.every((k) => f[k] === row[k])) continue;
+    const value = f[field];
+    if (value === null || value === undefined) continue;
+    const n = typeof value === "number" ? value : lastNumberOf(String(value), base);
     if (!Number.isFinite(n)) continue;
     if (max === null || n > max) max = n;
   }
@@ -42,29 +42,29 @@ function maximoAmbito(filas: Fila[], scope: string[], campo: string, fila: Fila,
  * (por secuencia y por ámbito) queda actualizado en el almacén, dentro de la transacción de la operación.
  */
 export async function nextSequence(
-  ctx: CtxAlmacen,
-  tabla: string,
-  campo: string,
+  ctx: CtxStorage,
+  table: string,
+  field: string,
   def: SequenceDef & { base: number; as: "number" | "string" },
-  fila: Fila,
+  row: Row,
 ): Promise<number | string> {
-  const nombre = nombreSecuencia(tabla, campo, def.name);
-  const valores = (def.scope ?? []).map((k) => fila[k]);
-  const clave = claveContador(nombre, def.scope, valores);
+  const name = nameSecuencia(table, field, def.name);
+  const values = (def.scope ?? []).map((k) => row[k]);
+  const key = keyCounter(name, def.scope, values);
   const start = def.start ?? 1;
   const increment = def.increment ?? 1;
-  const guardado = await ctx.get(TABLE_SEQUENCES, clave);
-  const previo = guardado && typeof guardado["n"] === "number" ? guardado["n"] : null;
+  const save = await ctx.get(TABLE_SEQUENCES, key);
+  const previo = save && typeof save["n"] === "number" ? save["n"] : null;
   let n: number;
   if (def.scope?.length) {
-    const filas = await ctx.getAll(tabla);
-    const max = maximoAmbito(filas, def.scope, campo, fila, def.base);
+    const rows = await ctx.getAll(table);
+    const max = maxScope(rows, def.scope, field, row, def.base);
     n = max === null ? start : max + increment;
     // el contador persistente manda: un consecutivo nunca se repite aunque el ámbito se vacíe
     if (previo !== null && previo + increment > n) n = previo + increment;
   } else {
     n = previo === null ? start : previo + increment;
   }
-  await ctx.put(TABLE_SEQUENCES, clave, { clave, n });
+  await ctx.put(TABLE_SEQUENCES, key, { clave: key, n });
   return burnSequence(def, n);
 }

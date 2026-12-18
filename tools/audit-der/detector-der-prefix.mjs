@@ -1,7 +1,7 @@
 /**
  * Detector `prefijo-der`: nada en DER lleva el prefijo `der_` (ni en singular/plural, ni en tabla, ni en nombre).
  */
-import { buscarEnPlugin, entidadesDe } from "./lib.mjs";
+import { searchEnPlugin, entitiesOf } from "./lib.mjs";
 
 export const nombre = "prefijo-der";
 export const titulo = "Nombres con el prefijo `der_`";
@@ -13,7 +13,7 @@ export function detectar(ctx) {
   const hallazgos = [];
   for (const p of ctx.cargados ?? []) {
     if (!p.def) continue;
-    for (const ent of entidadesDe(p.def)) {
+    for (const ent of entitiesOf(p.def)) {
       const campos = [
         ["singular", ent.singular],
         ["plural", ent.plural],
@@ -23,7 +23,7 @@ export function detectar(ctx) {
       for (const [campo, valor] of campos) {
         if (!valor) continue;
         if (!valor.startsWith("der_")) continue;
-        const donde = buscarEnPlugin(ctx.raiz, p, new RegExp(`\\b${campo}\\s*:`));
+        const donde = searchEnPlugin(ctx.raiz, p, new RegExp(`\\b${campo}\\s*:`));
         hallazgos.push({
           regla: nombre,
           fichero: donde.fichero,

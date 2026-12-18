@@ -90,19 +90,19 @@ function columnNotes(c: ColumnDef): string {
 }
 
 /** Dominio de una entidad: el plugin que sirve su ruta, o la app que la define. */
-function dominioDe(e: Entity<any>): string { return registry.rutasPlugin()[e.pluralPath.join("/")] ?? "app"; }
+function domainOf(e: Entity<any>): string { return registry.rutasPlugin()[e.pluralPath.join("/")] ?? "app"; }
 
-const nombreDominio = (d: string): string => (d === "app" ? "la app" : `plugin ${d}`);
+const nameDomain = (d: string): string => (d === "app" ? "la app" : `plugin ${d}`);
 
 /** La fuente rica de la hoja de una entidad: ella y sus vecinas de su dominio; las de otros dominios, como ajenas. */
-function fuenteDe(entity: Entity<any>, vecinas: Entity<any>[], _table: string): RichSource {
-  const propio = dominioDe(entity);
+function sourceOf(entity: Entity<any>, vecinas: Entity<any>[], _table: string): RichSource {
+  const own = domainOf(entity);
   return {
-    name: propio === "app" ? "API" : `plugin ${propio}`,
-    domain: propio === "app" ? "la app" : propio,
-    entities: [entity, ...vecinas.filter((v) => dominioDe(v) === propio)],
-    foreign: vecinas.filter((v) => dominioDe(v) !== propio),
-    domainOf: (e) => nombreDominio(dominioDe(e)),
+    name: own === "app" ? "API" : `plugin ${own}`,
+    domain: own === "app" ? "la app" : own,
+    entities: [entity, ...vecinas.filter((v) => domainOf(v) === own)],
+    foreign: vecinas.filter((v) => domainOf(v) !== own),
+    domainOf: (e) => nameDomain(domainOf(e)),
     focus: entity.name,
     routes: entityRoutes(entity).map((r) => ({ ...r, entity: entity.name })),
     engine: "SQL",
@@ -111,13 +111,13 @@ function fuenteDe(entity: Entity<any>, vecinas: Entity<any>[], _table: string): 
 
 /** ER por dominios: la base, el dominio con la entidad resaltada y los dominios ajenos aparte. */
 function erSection(entity: Entity<any>, vecinas: Entity<any>[], table: string): string[] {
-  const payload = erDomainPayload(fuenteDe(entity, vecinas, table));
+  const payload = erDomainPayload(sourceOf(entity, vecinas, table));
   return ["## Diagrama entidad-relación", "", "La entidad (en su propio cajón), las demás tablas de su dominio y, aparte, las de otros dominios con las que se relaciona. Una relación y su inversa son una sola línea.", "", "```iswc-er diagram-style=paradigm color=viewer", prettyJson(payload), "```", ""];
 }
 
 /** Componentes: quién consume la entidad, quién la sirve, dónde se guarda y con qué dominios se relaciona. */
 function componentsSection(entity: Entity<any>, vecinas: Entity<any>[], table: string): string[] {
-  const src = fuenteDe(entity, vecinas, table);
+  const src = sourceOf(entity, vecinas, table);
   const payload = componentsPayload({ ...src, entities: [entity] });
   return ["## Diagrama de componentes", "", "Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.", "", "```iswc-component-diagram diagram-style=paradigm", prettyJson(payload), "```", ""];
 }
@@ -126,7 +126,7 @@ function componentsSection(entity: Entity<any>, vecinas: Entity<any>[], table: s
 function routesFlowSection(entity: Entity<any>, vecinas: Entity<any>[], table: string, rows: readonly (readonly string[])[]): string[] {
   // las mismas filas de la tabla «Rutas» (con su prefijo real), menos las de la propia doc
   const routes = rows.filter(([n]) => n !== "doc" && n !== "docView").map(([name, method, path]) => ({ name: name!, method: method!, path: path!, entity: entity.name, hooks: name === "post" || name === "put" ? Object.keys(entity.hooks).filter((h) => h === (name === "post" ? "prePost" : "prePut")) : [] }));
-  const src = { ...fuenteDe(entity, vecinas, table), routes };
+  const src = { ...sourceOf(entity, vecinas, table), routes };
   const out = ["## Rutas ilustradas", "", "Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente, API, flujo, controllers y base), y en la pestaña de al lado la misma ruta como secuencia.", ""];
   for (const r of src.routes) {
     out.push(`### ${r.name} · \`${r.method} ${r.path}\``, "", "---", "", '```iswc-flowchart diagram-style=paradigm animation=flow color=viewer tab="Enriquecido"', prettyJson(routeVectorPayload(src, r)), "```", "", '```iswc-sequence diagram-style=paradigm color=viewer tab="Secuencia"', prettyJson(routeSequencePayload(src, r)), "```", "", "---", "");
@@ -135,11 +135,11 @@ function routesFlowSection(entity: Entity<any>, vecinas: Entity<any>[], table: s
 }
 
 /** ¿Alguna relación de `e` apunta a la entidad `nombre`? */
-function apuntaA(e: Entity<any>, nombre: string): boolean {
+function apuntaA(e: Entity<any>, name: string): boolean {
   return Object.values(e.meta.relations).some((r) => {
-    if (typeof r.target === "string") return r.target === nombre;
+    if (typeof r.target === "string") return r.target === name;
     try {
-      return resolvePojo(r.target).name === nombre;
+      return resolvePojo(r.target).name === name;
     } catch {
       return false;
     }

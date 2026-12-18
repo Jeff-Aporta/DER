@@ -16,28 +16,28 @@ import { assertEquals } from "@std/assert";
 import { dirname } from "node:path";
 import {
   detectar,
-  existeDirectorio,
-  raizDeConsumidores,
+  existsDirectorio,
+  rootOfConsumidores,
 } from "../../tools/audit-der/detector-dead-exports.mjs";
 
 const ROOT = new URL("../../", import.meta.url).pathname.replace(/\/$/, "");
 const TRANSVERSALES = dirname(ROOT);
-const RAIZ_CONSUMIDORES = raizDeConsumidores(ROOT, TRANSVERSALES);
+const ROOT_CONSUMIDORES = rootOfConsumidores(ROOT, TRANSVERSALES);
 
 /** Sin el árbol de repos de los consumidores no se puede afirmar nada: la prueba se salta. */
-const HAY_CONSUMIDORES = existeDirectorio(RAIZ_CONSUMIDORES);
+const HAY_CONSUMIDORES = existsDirectorio(ROOT_CONSUMIDORES);
 
 Deno.test({
   name: "exports-muertos: ningún export se queda sin consumidor (bloqueante)",
   ignore: !HAY_CONSUMIDORES,
   fn: () => {
     const r = detectar({ raiz: ROOT, transversales: TRANSVERSALES });
-    const lista = r.hallazgos.map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);
+    const list = r.hallazgos.map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);
     assertEquals(
-      lista,
+      list,
       [],
       `exports sin consumidor (arregla con el codemod 'deno task codemod:exports -- --aplicar'):\n${
-        lista.join("\n")
+        list.join("\n")
       }`,
     );
   },

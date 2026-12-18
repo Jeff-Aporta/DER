@@ -8,14 +8,14 @@
  */
 import { fileURLToPath } from "node:url";
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { ambitoDe, resuelveEntity } from "../../src/02-controllers/fns/alias.ts";
+import { scopeOf, resolvesEntity } from "../../src/02-controllers/fns/alias.ts";
 import { join, relative } from "node:path";
 
 /** Extensiones que se auditan. */
-export const EXTENSIONES = [".ts", ".tsx", ".mts", ".js", ".mjs", ".jsx"];
+export const EXTENSIONS = [".ts", ".tsx", ".mts", ".js", ".mjs", ".jsx"];
 
 /** Carpetas que nunca se auditan (ruido: dependencias, builds, historiales). */
-export const CARPETAS_IGNORADAS = new Set([
+export const FOLDERS_IGNORADAS = new Set([
   "node_modules",
   ".git",
   "dist",
@@ -30,10 +30,10 @@ export const CARPETAS_IGNORADAS = new Set([
 ]);
 
 /** Raíz del repo DER (dos niveles arriba de `tools/audit-der/`). */
-export const RAIZ = fileURLToPath(new URL("../../", import.meta.url)).replace(/\\/g, "/").replace(/\/$/, "");
+export const ROOT = fileURLToPath(new URL("../../", import.meta.url)).replace(/\\/g, "/").replace(/\/$/, "");
 
 /** Lista recursivamente los ficheros con extensión admitida bajo `dir`. */
-export function listarFicheros(dir, exts = EXTENSIONES) {
+export function listFiles(dir, exts = EXTENSIONS) {
   const salida = [];
   let entradas = [];
   try {
@@ -43,47 +43,47 @@ export function listarFicheros(dir, exts = EXTENSIONES) {
   }
   for (const e of entradas) {
     if (e.name.startsWith(".") && e.name !== ".deno.json") continue;
-    const ruta = join(dir, e.name);
+    const route = join(dir, e.name);
     if (e.isDirectory()) {
-      if (CARPETAS_IGNORADAS.has(e.name)) continue;
-      salida.push(...listarFicheros(ruta, exts));
+      if (FOLDERS_IGNORADAS.has(e.name)) continue;
+      salida.push(...listFiles(route, exts));
       continue;
     }
     if (!exts.some((x) => e.name.endsWith(x))) continue;
     let st;
     try {
-      st = statSync(ruta);
+      st = statSync(route);
     } catch {
       continue;
     }
     if (st.size > 2_000_000) continue;
-    salida.push(ruta);
+    salida.push(route);
   }
   return salida;
 }
 
 /** Lee un fichero y devuelve su texto (o "" si no se puede). */
-export function leer(ruta) {
+export function read(route) {
   try {
-    return readFileSync(ruta, "utf8");
+    return readFileSync(route, "utf8");
   } catch {
     return "";
   }
 }
 
 /** Ruta relativa al repo con separadores "/" (para informes estables). */
-export function relativa(raiz, ruta) { return relative(raiz, ruta).replace(/\\/g, "/"); }
+export function relativa(root, route) { return relative(root, route).replace(/\\/g, "/"); }
 
 /** Número de línea (1-based) de la posición `pos` dentro del texto. */
-export function lineaDe(texto, pos) {
+export function lineOf(text, pos) {
   let n = 1;
-  for (let i = 0; i < pos && i < texto.length; i++) if (texto[i] === "\n") n++;
+  for (let i = 0; i < pos && i < text.length; i++) if (text[i] === "\n") n++;
   return n;
 }
 
 /** ¿La línea es un comentario (o está dentro de un bloque de comentario)? */
-export function esComentario(linea) {
-  const t = linea.trim();
+export function esComentario(line) {
+  const t = line.trim();
   return t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || t.startsWith("*/");
 }
 
@@ -93,13 +93,13 @@ export function esComentario(linea) {
  * @param {string} raiz raíz del repo
  * @param {string[]} [carpetas] carpetas a auditar (por defecto `src` y `tools`)
  */
-export function escanearRepo(raiz, carpetas = ["src", "tools"]) {
-  const ficheros = [];
-  for (const c of carpetas) {
-    for (const f of listarFicheros(join(raiz, c))) ficheros.push(f);
+export function escanearRepo(root, folders = ["src", "tools"]) {
+  const files = [];
+  for (const c of folders) {
+    for (const f of listFiles(join(root, c))) files.push(f);
   }
-  const plugins = descubrirPlugins(raiz);
-  return { raiz, ficheros, plugins, textos: new Map(ficheros.map((f) => [f, leer(f)])) };
+  const plugins = descubrirPlugins(root);
+  return { raiz: root, ficheros: files, plugins, textos: new Map(files.map((f) => [f, read(f)])) };
 }
 
 /**
@@ -108,16 +108,16 @@ export function escanearRepo(raiz, carpetas = ["src", "tools"]) {
  * @param {string} raiz raíz del repo
  * @returns {{grupo: string, nombre: string, dir: string, rel: string, ficheros: string[]}[]}
  */
-export function descubrirPlugins(raiz) {
-  const base = join(raiz, "src", "03-plugins");
+export function descubrirPlugins(root) {
+  const base = join(root, "src", "03-plugins");
   const salida = [];
-  let grupos = [];
+  let groups = [];
   try {
-    grupos = readdirSync(base, { withFileTypes: true });
+    groups = readdirSync(base, { withFileTypes: true });
   } catch {
     return salida;
   }
-  for (const g of grupos) {
+  for (const g of groups) {
     if (!g.isDirectory()) continue;
     const gdir = join(base, g.name);
     let plugins = [];
@@ -134,8 +134,8 @@ export function descubrirPlugins(raiz) {
         grupo: g.name,
         nombre: p.name,
         dir,
-        rel: relativa(raiz, dir),
-        ficheros: listarFicheros(dir),
+        rel: relativa(root, dir),
+        ficheros: listFiles(dir),
       });
     }
   }
@@ -143,22 +143,22 @@ export function descubrirPlugins(raiz) {
 }
 
 /** ¿Existe el fichero? */
-export function existsFile(ruta) {
+export function existsFile(route) {
   try {
-    return statSync(ruta).isFile();
+    return statSync(route).isFile();
   } catch {
     return false;
   }
 }
 
 /** Los `export const` / `export function` / `export class` / `export type` / `export interface` de un texto. */
-export function exportsDeclarados(texto) {
+export function exportsDeclarados(text) {
   const salida = [];
   const re =
     /^export\s+(?:declare\s+)?(?:async\s+)?(const|let|var|function|class|type|interface|enum)\s+([A-Za-z_$][\w$]*)/gm;
   let m;
-  while ((m = re.exec(texto)) !== null) {
-    salida.push({ clase: m[1], nombre: m[2], pos: m.index, linea: lineaDe(texto, m.index) });
+  while ((m = re.exec(text)) !== null) {
+    salida.push({ clase: m[1], nombre: m[2], pos: m.index, linea: lineOf(text, m.index) });
   }
   return salida;
 }
@@ -174,8 +174,8 @@ export function exportsDeclarados(texto) {
  * @param {number} pos posición del `export`
  * @returns {boolean}
  */
-export function esDeprecated(texto, pos) {
-  const antes = texto.slice(0, pos).replace(/\s+$/, "");
+export function esDeprecated(text, pos) {
+  const antes = text.slice(0, pos).replace(/\s+$/, "");
   if (!antes.endsWith("*/")) return false;
   const inicio = antes.lastIndexOf("/*");
   if (inicio === -1) return false;
@@ -183,13 +183,13 @@ export function esDeprecated(texto, pos) {
 }
 
 /** Los `export { ... } from "..."` (reexportaciones: NO cuentan como export propio). */
-export function reexportaciones(texto) {
+export function reexportaciones(text) {
   const salida = [];
   const re = /^export\s*\{([^}]*)\}\s*from\s*["'][^"']+["']/gm;
   let m;
-  while ((m = re.exec(texto)) !== null) {
-    for (const parte of m[1].split(",")) {
-      const nom = parte.trim().split(/\s+as\s+/).pop()?.trim();
+  while ((m = re.exec(text)) !== null) {
+    for (const part of m[1].split(",")) {
+      const nom = part.trim().split(/\s+as\s+/).pop()?.trim();
       if (nom) salida.push(nom);
     }
   }
@@ -207,31 +207,31 @@ export function reexportaciones(texto) {
  * @param {number} fin fin del tipo
  * @returns {{inicio: number, fin: number, texto: string}[]}
  */
-export function miembrosUnion(texto, inicio, fin) {
+export function miembrosUnion(text, inicio, end) {
   const miembros = [];
   let prof = 0;
   let ini = inicio;
-  for (let i = inicio; i < fin; i++) {
-    const c = texto[i];
+  for (let i = inicio; i < end; i++) {
+    const c = text[i];
     if (c === "(" || c === "[" || c === "{") {
       prof++;
     } else if (c === ")" || c === "]" || c === "}") {
       prof--;
     } else if (c === "|" && prof === 0) {
-      miembros.push({ inicio: ini, fin: i, texto: texto.slice(ini, i) });
+      miembros.push({ inicio: ini, fin: i, texto: text.slice(ini, i) });
       ini = i + 1;
     }
   }
-  miembros.push({ inicio: ini, fin, texto: texto.slice(ini, fin) });
+  miembros.push({ inicio: ini, fin: end, texto: text.slice(ini, end) });
   return miembros;
 }
 
 /** El texto de la línea que contiene la posición `pos`. */
-export function lineaDeTexto(texto, pos) {
-  const ini = texto.lastIndexOf("\n", pos - 1) + 1;
-  let fin = texto.indexOf("\n", pos);
-  if (fin < 0) fin = texto.length;
-  return texto.slice(ini, fin);
+export function lineOfText(text, pos) {
+  const ini = text.lastIndexOf("\n", pos - 1) + 1;
+  let end = text.indexOf("\n", pos);
+  if (end < 0) end = text.length;
+  return text.slice(ini, end);
 }
 
 /**
@@ -245,27 +245,27 @@ export function lineaDeTexto(texto, pos) {
  * @returns {{prop: string, tipo: string, pos: number, linea: number, inicio: number, fin: number,
  *   miembros: {inicio: number, fin: number, texto: string}[], indiceUndefined: number}[]}
  */
-export function propsOpcionales(texto) {
+export function propsOpcionales(text) {
   const salida = [];
   const re = /([A-Za-z_$][\w$]*|'[^']*'|"[^"]*")\?\s*:\s*/g;
   let m;
-  while ((m = re.exec(texto)) !== null) {
-    if (esComentario(lineaDeTexto(texto, m.index).trim())) continue;
+  while ((m = re.exec(text)) !== null) {
+    if (esComentario(lineOfText(text, m.index).trim())) continue;
     const inicio = m.index + m[0].length;
-    const fin = finDeTipo(texto, inicio);
-    const tipo = texto.slice(inicio, fin);
-    const miembros = miembrosUnion(texto, inicio, fin);
-    const indiceUndefined = miembros.findIndex((mi) => mi.texto.trim() === "undefined");
-    if (indiceUndefined >= 0) {
+    const end = endOfTipo(text, inicio);
+    const tipo = text.slice(inicio, end);
+    const miembros = miembrosUnion(text, inicio, end);
+    const indexUndefined = miembros.findIndex((mi) => mi.texto.trim() === "undefined");
+    if (indexUndefined >= 0) {
       salida.push({
         prop: m[1],
         tipo: tipo.replace(/\s+/g, " ").trim(),
         pos: m.index,
-        linea: lineaDe(texto, m.index),
+        linea: lineOf(text, m.index),
         inicio,
-        fin,
+        fin: end,
         miembros,
-        indiceUndefined,
+        indiceUndefined: indexUndefined,
       });
     }
   }
@@ -281,12 +281,12 @@ export function propsOpcionales(texto) {
  * @param {string} texto texto completo
  * @param {number} inicio posición tras el `?:`
  */
-export function finDeTipo(texto, inicio) {
+export function endOfTipo(text, inicio) {
   let i = inicio;
   let prof = 0;
-  const tope = Math.min(texto.length, inicio + 600);
+  const tope = Math.min(text.length, inicio + 600);
   while (i < tope) {
-    const c = texto[i];
+    const c = text[i];
     if (c === "(" || c === "[" || c === "{") {
       prof++;
     } else if (c === ")" || c === "]" || c === "}") {
@@ -294,10 +294,10 @@ export function finDeTipo(texto, inicio) {
       prof--;
     } else if (prof === 0) {
       if (c === ";" || c === ",") return i;
-      if (c === "=" && texto[i + 1] !== ">") return i;
+      if (c === "=" && text[i + 1] !== ">") return i;
       if (c === "\n") {
-        const prev = texto[i - 1];
-        const sig = texto[i + 1] ?? "";
+        const prev = text[i - 1];
+        const sig = text[i + 1] ?? "";
         const sigue = "|,&=(<".includes(prev) || "|,&=".includes(sig);
         if (!sigue) return i;
       }
@@ -313,7 +313,7 @@ export function finDeTipo(texto, inicio) {
  *
  * @param {{plugins: {nombre: string, dir: string, rel: string}[]}} ctx
  */
-export async function cargarPlugins(ctx) {
+export async function loadPlugins(ctx) {
   const salida = [];
   for (const p of ctx.plugins) {
     const url = new URL(`file://${p.dir}/index.ts`).href;
@@ -347,22 +347,22 @@ export async function cargarPlugins(ctx) {
  *
  * @param {any} def PluginDef
  */
-export function entidadesDe(def) {
+export function entitiesOf(def) {
   if (!def || !def.entities) return [];
   const salida = [];
-  for (const [clave, ent] of Object.entries(def.entities)) {
-    const columnas = [];
+  for (const [key, ent] of Object.entries(def.entities)) {
+    const columns = [];
     const cols = ent && ent.schema && ent.schema.columns ? ent.schema.columns : {};
-    for (const [nombreCol, col] of Object.entries(cols)) {
-      columnas.push({ nombre: nombreCol, col: col ?? {} });
+    for (const [nameCol, col] of Object.entries(cols)) {
+      columns.push({ nombre: nameCol, col: col ?? {} });
     }
     salida.push({
-      clave,
+      clave: key,
       name: ent && ent.name ? ent.name : "",
       singular: ent && ent.singular ? ent.singular : "",
       plural: ent && ent.plural ? ent.plural : "",
       table: ent && ent.table ? ent.table : "",
-      columnas,
+      columnas: columns,
     });
   }
   return salida;
@@ -375,27 +375,27 @@ export function entidadesDe(def) {
  * @param {any} def la `PluginDef` del plugin
  * @returns {{campo: string, valor: string, clave: string}[]}
  */
-export function rutasDe(def) {
+export function routesOf(def) {
   if (!def) return [];
-  const ambito = ambitoDe(def);
+  const scope = scopeOf(def);
   const salida = [
-    { campo: "singular", valor: ambito.singular, clave: "" },
-    { campo: "plural", valor: ambito.plural, clave: "" },
+    { campo: "singular", valor: scope.singular, clave: "" },
+    { campo: "plural", valor: scope.plural, clave: "" },
   ];
-  for (const [clave, ent] of Object.entries(def.entities ?? {})) {
-    const r = resuelveEntity(ent, ambito);
-    if (r.singular) salida.push({ campo: "singular", valor: r.singular, clave });
-    if (r.plural) salida.push({ campo: "plural", valor: r.plural, clave });
+  for (const [key, ent] of Object.entries(def.entities ?? {})) {
+    const r = resolvesEntity(ent, scope);
+    if (r.singular) salida.push({ campo: "singular", valor: r.singular, clave: key });
+    if (r.plural) salida.push({ campo: "plural", valor: r.plural, clave: key });
   }
   return salida;
 }
 
 /** Línea (1-based) de la primera aparición del patrón en el fichero; 0 si no aparece. */
-export function lineaDePatron(raiz, ficheroRel, patron) {
-  const texto = leer(join(raiz, ficheroRel));
-  const i = texto.search(patron);
+export function lineOfPattern(root, fileRel, pattern) {
+  const text = read(join(root, fileRel));
+  const i = text.search(pattern);
   if (i < 0) return 0;
-  return lineaDe(texto, i);
+  return lineOf(text, i);
 }
 
 /**
@@ -406,12 +406,12 @@ export function lineaDePatron(raiz, ficheroRel, patron) {
  * @param {RegExp} patron
  * @returns {{fichero: string, linea: number}}
  */
-export function buscarEnPlugin(raiz, plugin, patron) {
-  for (const nombre of ["index.ts", "schemas.ts"]) {
-    const rel = `${plugin.rel}/${nombre}`;
-    const texto = leer(join(raiz, rel));
-    const i = texto.search(patron);
-    if (i >= 0) return { fichero: rel, linea: lineaDe(texto, i) };
+export function searchEnPlugin(root, plugin, pattern) {
+  for (const name of ["index.ts", "schemas.ts"]) {
+    const rel = `${plugin.rel}/${name}`;
+    const text = read(join(root, rel));
+    const i = text.search(pattern);
+    if (i >= 0) return { fichero: rel, linea: lineOf(text, i) };
   }
   return { fichero: `${plugin.rel}/index.ts`, linea: 0 };
 }

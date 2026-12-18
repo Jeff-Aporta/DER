@@ -39,16 +39,16 @@ export const cdnPlugin: PluginDef = {
       returns: "void",
       action: {
         /** La URL pública de un archivo del CDN (lo que se importa por URL desde otra app). */
-        fn: function url(this: ClientPlugin, prefijo: string, ruta: string): string {
+        fn: function archivo(this: ClientPlugin, prefix: string, route: string): string {
           const base = String(this.config?.baseUrl ?? "").replace(/\/+$/, "");
-          return `${base}/${this.name}/${encodeURIComponent(prefijo)}/${ruta.split("/").map(encodeURIComponent).join("/")}`;
+          return `${base}/${this.name}/${encodeURIComponent(prefix)}/${route.split("/").map(encodeURIComponent).join("/")}`;
         },
         nombre: "url",
       },
       variant: {
         /** Importa dinámicamente un módulo del CDN por URL (Deno): `await cdn.importar("mi-app", "mod.ts")`. */
-        importar(this: ClientPlugin, prefijo: string, ruta: string): Promise<unknown> {
-          return import(this["url"](prefijo, ruta));
+        importar(this: ClientPlugin, prefix: string, route: string): Promise<unknown> {
+          return import(this["url"](prefix, route));
         },
       },
     },

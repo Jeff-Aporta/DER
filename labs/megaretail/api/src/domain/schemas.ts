@@ -40,8 +40,8 @@ export type RankingReport = { desde: string; hasta: string; top: number; totalPo
 /** Alerta de stock crítico con el proveedor principal (menor costo de compra). */
 export type AlertaStock = { id_sede: number; sede: string | null; id_producto: number; sku: string | null; producto: string | null; stock_actual: number; stock_minimo: number; faltante: number; proveedor: { id_proveedor: number; razon_social: string | null; costo_compra: number } | null };
 /** Cliente fiel: gasto total, compras, ticket promedio y sede más frecuente. */
-export type ClienteFiel = { id_cliente: number; documento: string | null; nombre: string | null; gasto_total: number; compras: number; ticket_promedio: number; sede_frecuente: { id_sede: number; sede: string | null; compras: number } | null };
+export type ClientFiel = { id_cliente: number; documento: string | null; nombre: string | null; gasto_total: number; compras: number; ticket_promedio: number; sede_frecuente: { id_sede: number; sede: string | null; compras: number } | null };
 /** Celda del cubo sede × categoría; `nivel` distingue detalle, subtotal de sede y gran total. */
-export type CuboCelda = { nivel: "detalle" | "subtotal" | "total"; id_sede: number | null; sede: string | null; id_categoria: number | null; categoria: string | null; unidades: number; total: number };
+export type CuboCell = { nivel: "detalle" | "subtotal" | "total"; id_sede: number | null; sede: string | null; id_categoria: number | null; categoria: string | null; unidades: number; total: number };
 /** Reporte del cubo de ventas con subtotales por sede y gran total (equivalente a ROLLUP). */
-export type CuboReport = { desde: string | null; hasta: string | null; sedes: string[]; categorias: string[]; celdas: CuboCelda[] };
+export type CuboReport = { desde: string | null; hasta: string | null; sedes: string[]; categorias: string[]; celdas: CuboCell[] };

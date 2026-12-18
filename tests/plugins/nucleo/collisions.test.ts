@@ -14,17 +14,17 @@ import type { PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/index.ts";
 
 /** Un plugin de prueba: una entidad con su singular y su plural (del espacio de nombres del plugin). */
-function pluginDePrueba(nombre: string, singular: string, plural: string): PluginDef {
+function pluginOfPrueba(name: string, singular: string, plural: string): PluginDef {
   return {
-    name: nombre,
+    name: name,
     singular,
     plural,
     entities: {
       cosas: {
-        name: `@name.cos${nombre}`,
+        name: `@name.cos${name}`,
         singular: "@singular/cosa",
         plural: "@plural/cosas",
-        table: `prueba_${nombre}`,
+        table: `prueba_${name}`,
         exposed: false,
         administrable: false,
         schema: { columns: { id: { type: "string", pk } } },
@@ -34,28 +34,28 @@ function pluginDePrueba(nombre: string, singular: string, plural: string): Plugi
 }
 
 Deno.test("C1 el singular y el plural iguales abortan al cargar el plugin (con la corrección sugerida)", () => {
-  const def = pluginDePrueba("colision", "colision", "colision");
+  const def = pluginOfPrueba("colision", "colision", "colision");
   const error = assertThrows(() => createClient(def, { baseUrl: "/api" }), Error);
-  const mensaje = error.message;
-  assert(mensaje.includes('"colision"'), `el error nombra el plugin: ${mensaje}`);
-  assert(mensaje.includes('"cosas"'), `el error nombra la entidad: ${mensaje}`);
-  assert(mensaje.includes("POST colision/cosa"), `el error dice la ruta de uno: ${mensaje}`);
-  assert(mensaje.includes("GET colision/cosas"), `el error dice la ruta de lote: ${mensaje}`);
-  assert(mensaje.includes('plural: "colision/s"'), `el error sugiere el comodín "/s": ${mensaje}`);
+  const message = error.message;
+  assert(message.includes('"colision"'), `el error nombra el plugin: ${message}`);
+  assert(message.includes('"cosas"'), `el error nombra la entidad: ${message}`);
+  assert(message.includes("POST colision/cosa"), `el error dice la ruta de uno: ${message}`);
+  assert(message.includes("GET colision/cosas"), `el error dice la ruta de lote: ${message}`);
+  assert(message.includes('plural: "colision/s"'), `el error sugiere el comodín "/s": ${message}`);
 });
 
 Deno.test("C2 el comodín /s del JSON del plugin resuelve: las rutas de lote cuelgan de <x>/s", () => {
-  const def = pluginDePrueba("colision", "colision", "colision/s");
+  const def = pluginOfPrueba("colision", "colision", "colision/s");
   const plugin = createClient(def, { baseUrl: "/api" });
-  const entidad = plugin.controllers["cosas"]?.entity;
-  assertEquals(entidad?.singularPath.join("/"), "colision/cosa");
-  assertEquals(entidad?.pluralPath.join("/"), "colision/s/cosas");
+  const entity = plugin.controllers["cosas"]?.entity;
+  assertEquals(entity?.singularPath.join("/"), "colision/cosa");
+  assertEquals(entity?.pluralPath.join("/"), "colision/s/cosas");
 });
 
 Deno.test("C3 sin colisión el plural va sin /s (el motor no lo añade por su cuenta)", () => {
-  const def = pluginDePrueba("sinc", "cosa", "cosas");
+  const def = pluginOfPrueba("sinc", "cosa", "cosas");
   const plugin = createClient(def, { baseUrl: "/api" });
-  const entidad = plugin.controllers["cosas"]?.entity;
-  assertEquals(entidad?.singularPath.join("/"), "cosa/cosa");
-  assertEquals(entidad?.pluralPath.join("/"), "cosas/cosas");
+  const entity = plugin.controllers["cosas"]?.entity;
+  assertEquals(entity?.singularPath.join("/"), "cosa/cosa");
+  assertEquals(entity?.pluralPath.join("/"), "cosas/cosas");
 });

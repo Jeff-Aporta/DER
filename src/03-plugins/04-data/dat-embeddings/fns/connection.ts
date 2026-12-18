@@ -17,39 +17,39 @@ import type { PluginEntity } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { EmbeddingsConfig } from "../schemas.ts";
 
 /** Claves del plugin que viven en la base de embeddings; `usuarios` se queda en la base principal. */
-const CLAVES_EMBEDDINGS: readonly string[] = ["cache", "proyecciones", "contadores", "cursores"];
+const KEYS_EMBEDDINGS: readonly string[] = ["cache", "proyecciones", "contadores", "cursores"];
 
 /** Configuración del plugin en crudo (la tipada). */
-function cfgDeConexion(p: ServerPlugin): EmbeddingsConfig { return p.cfg as unknown as EmbeddingsConfig; }
+function cfgOfConexion(p: ServerPlugin): EmbeddingsConfig { return p.cfg as unknown as EmbeddingsConfig; }
 
 /** Ruta del archivo SQLite de embeddings, o `null` para memoria (también si la ruta es `":memory:"`). */
-function rutaDe(c: EmbeddingsConfig): string | null {
-  const ruta = c.db ?? c.ruta ?? null;
-  return ruta && ruta !== ":memory:" ? ruta : null;
+function routeOf(c: EmbeddingsConfig): string | null {
+  const route = c.db ?? c.ruta ?? null;
+  return route && route !== ":memory:" ? route : null;
 }
 
 /** Abre (o reutiliza) la base de embeddings: una inyectada en `services.embeddingsDb`, el archivo de `cfg.db`/`cfg.ruta`, o memoria. */
-function abrirDbEmbeddings(p: ServerPlugin): Database {
+function openDbEmbeddings(p: ServerPlugin): Database {
   const inyectada = p.services?.["embeddingsDb"] as Database | undefined;
   if (inyectada) {
     p.state["embeddingsDb"] = inyectada;
     p.state["embeddingsPropia"] = false;
     return inyectada;
   }
-  const ruta = rutaDe(cfgDeConexion(p));
+  const route = routeOf(cfgOfConexion(p));
   // la carpeta del archivo debe existir (node:fs/node:path no se importan en un plugin: el server es hermético)
-  const db = sqliteDatabase(ruta ?? ":memory:");
+  const db = sqliteDatabase(route ?? ":memory:");
   p.state["embeddingsDb"] = db;
   p.state["embeddingsPropia"] = true;
   return db;
 }
 
 /** Arma la base de embeddings y sustituye los controllers de `cache`, `proyecciones`, `contadores` y `cursores` por los de esa base. */
-export function montarDbEmbeddings(p: ServerPlugin): Database {
-  const db = abrirDbEmbeddings(p);
+export function mountDbEmbeddings(p: ServerPlugin): Database {
+  const db = openDbEmbeddings(p);
   const viejos = new Map(Object.entries(p.controllers));
   const nuevos = new Map<string, ServerController<any>>();
-  for (const clave of CLAVES_EMBEDDINGS) {
+  for (const clave of KEYS_EMBEDDINGS) {
     const e = p.def.entities?.[clave];
     if (!e) continue;
     const entity = pluginEntity(p.def, clave, e as unknown as PluginEntity);
@@ -63,29 +63,40 @@ export function montarDbEmbeddings(p: ServerPlugin): Database {
     if (viejo) (viejo as unknown as Record<string, unknown>)["seed"] = () => Promise.resolve();
   }
   for (const [clave, ctrl] of nuevos) p.controllers[clave] = ctrl;
-  const porViejo = new Map([...viejos].map(([clave, ctrl]) => [ctrl, clave] as const));
+  const porOld = new Map([...viejos].map(([clave, ctrl]) => [ctrl, clave] as const));
   p.list = p.list.map((ctrl) => {
-    const clave = porViejo.get(ctrl);
+    const clave = porOld.get(ctrl);
     return clave ? nuevos.get(clave) ?? ctrl : ctrl;
   });
   return db;
 }
+/** @deprecated Renombrado a `mountDbEmbeddings` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const montarDbEmbeddings = mountDbEmbeddings;
+
 
 /** Base de embeddings ya abierta por `montarDbEmbeddings` (la de la caché y sus tablas). */
-export function dbEmbeddingsDe(p: ServerPlugin): Database {
+export function dbEmbeddingsOf(p: ServerPlugin): Database {
   const db = p.state["embeddingsDb"] as Database | undefined;
   if (!db) throw new Error("embeddings: la base de embeddings no está montada (falta el setup del plugin)");
   return db;
 }
+/** @deprecated Renombrado a `dbEmbeddingsOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const dbEmbeddingsDe = dbEmbeddingsOf;
+
 
 /** Conexión Kysely de la base de embeddings: la que usan la caché, la purga y las estadísticas. */
-export function kyselyDe(p: ServerPlugin): Database["kysely"] { return dbEmbeddingsDe(p).kysely; }
+export function kyselyOf(p: ServerPlugin): Database["kysely"] { return dbEmbeddingsOf(p).kysely; }
+/** @deprecated Renombrado a `kyselyOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const kyselyDe = kyselyOf;
+
 
 /** Cierra la base de embeddings si la abrió el plugin (una inyectada en `services` la cierra su dueño). */
-export async function cerrarDbEmbeddings(p: ServerPlugin): Promise<void> {
+export async function closeDbEmbeddings(p: ServerPlugin): Promise<void> {
   const db = p.state["embeddingsDb"] as Database | undefined;
-  const propia = p.state["embeddingsPropia"] === true;
+  const own = p.state["embeddingsPropia"] === true;
   delete p.state["embeddingsDb"];
   delete p.state["embeddingsPropia"];
-  if (db && propia) await db.destroy();
+  if (db && own) await db.destroy();
 }
+/** @deprecated Renombrado a `closeDbEmbeddings` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const cerrarDbEmbeddings = closeDbEmbeddings;

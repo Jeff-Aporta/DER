@@ -11,26 +11,29 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
-import type { CtxTrigger, ErroresConfig, EventoTrigger } from "../schemas.ts";
+import type { CtxTrigger, ErrorsConfig, EventTrigger } from "../schemas.ts";
 
 /**
  * Dispara los triggers del `cfg` para un evento. UN TRIGGER QUE FALLA NUNCA ROMPE EL REPORTE: se registra y sigue.
  * Devuelve cuántos corrieron (para las pruebas).
  */
-export async function dispararTriggers(cfg: ErroresConfig, evento: EventoTrigger, extra: Partial<CtxTrigger> = {}): Promise<number> {
-  const lista = cfg.triggers ?? [];
-  if (!lista.length) return 0;
-  const ctx: CtxTrigger = { ...extra, evento, app: extra.app ?? cfg.app ?? "app", cfg, ahora: new Date() };
+export async function triggerTriggers(cfg: ErrorsConfig, event: EventTrigger, extra: Partial<CtxTrigger> = {}): Promise<number> {
+  const list = cfg.triggers ?? [];
+  if (!list.length) return 0;
+  const ctx: CtxTrigger = { ...extra, evento: event, app: extra.app ?? cfg.app ?? "app", cfg, ahora: new Date() };
   let corridos = 0;
-  for (const t of lista) {
-    if (!t.en.includes(evento)) continue;
+  for (const t of list) {
+    if (!t.en.includes(event)) continue;
     try {
-      if (t.cuando && !(await t.cuando(evento, ctx))) continue;
-      await t.ejecutar(evento, ctx);
+      if (t.cuando && !(await t.cuando(event, ctx))) continue;
+      await t.ejecutar(event, ctx);
       corridos++;
     } catch (err) {
-      console.error(`[errores] trigger "${t.nombre}" (${evento})`, err instanceof Error ? err.message : String(err));
+      console.error(`[errores] trigger "${t.nombre}" (${event})`, err instanceof Error ? err.message : String(err));
     }
   }
   return corridos;
 }
+/** @deprecated Renombrado a `triggerTriggers` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const dispararTriggers = triggerTriggers;
+

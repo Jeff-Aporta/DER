@@ -38,11 +38,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/notificaciones.md
  */
-import { listar, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
-import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { list, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
+import { BASE_HIDDEN } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { CANAL_PUSH_POR_DEFECTO, CANALES_PUSH, ORIGEN_AVISO_POR_DEFECTO, ORIGENES_AVISO, PRIORIDAD_AVISO_POR_DEFECTO, PRIORIDADES_AVISO, TIPO_AVISO_POR_DEFECTO, VERBOS_AVISO, ZCrearAviso, ZDesuscribir, ZEstadoAviso, ZLeer, ZLeerAvisos, ZNotificar, ZPreferenciaAviso, ZSilencio, ZSuscribir } from "./schemas.ts";
-import type { Aviso, Bandeja, Bajas, Borradas, CrearAvisoInput, DigestAvisos, EstadoAvisoInput, FiltroAvisos, LeerInput, Marcadas, NoLeidas, Notification, NotificarInput, PaginaAvisos, PreferenciaAviso, PreferenciaInput, PreferenciasAviso, ResumenAvisos, SilencioAviso, SilencioInput, SuscribirInput, PushSubscription } from "./schemas.ts";
+import { CHANNEL_PUSH_POR_DEFAULT, CHANNELS_PUSH, ORIGIN_NOTICE_POR_DEFAULT, ORIGINS_NOTICE, PRIORITY_NOTICE_POR_DEFAULT, PRIORITIES_NOTICE, TIPO_NOTICE_POR_DEFAULT, VERBS_NOTICE, ZCreateNotice, ZUnsubscribe, ZStateNotice, ZRead, ZReadNotices, ZNotificar, ZPreferenceNotice, ZSilence, ZSubscribe } from "./schemas.ts";
+import type { Aviso, Inbox, Drops, Deleted, CreateNoticeInput, DigestNotices, StateNoticeInput, FilterNotices, ReadInput, Marked, NoRead, Notification, NotificarInput, PageNotices, PreferenceNotice, PreferenceInput, PreferencesNotice, SummaryNotices, SilenceNotice, SilenceInput, SubscribeInput, PushSubscription } from "./schemas.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/logic.ts";
@@ -66,27 +66,27 @@ export const notificationsPlugin: PluginDef = {
       singular: "@singular",
       plural: "@plural",
       table: "com_notificaciones",
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       schema: {
         description: "Notificaciones dirigidas a un usuario o a todos, con el modelo de una red social (actores, verbo, objeto y estados).",
         columns: {
-          id: { type: "string", pk, length: 40, listar, description: "Identificador único de la notificación." },
-          iusuario: { type: "string", length: 120, nonNullable, listar, description: "Destinatario de la notificación; `*` significa que es para todos los usuarios (una sola fila)." },
+          id: { type: "string", pk, length: 40, listar: list, description: "Identificador único de la notificación." },
+          iusuario: { type: "string", length: 120, nonNullable, listar: list, description: "Destinatario de la notificación; `*` significa que es para todos los usuarios (una sola fila)." },
           iactor: { type: "string", length: 120, description: "Identificador de quien provocó la notificación (el actor principal)." },
-          actor: { type: "string", length: 120, listar, description: "Nombre visible del actor principal, para mostrarlo sin consultar otra tabla." },
+          actor: { type: "string", length: 120, listar: list, description: "Nombre visible del actor principal, para mostrarlo sin consultar otra tabla." },
           actores: { type: "json", description: "Actores agrupados (hasta 5, con su avatar) para armar resúmenes como «Ana y 3 más»." },
-          titulo: { type: "string", length: 160, nonNullable, listar, description: "Título corto de la notificación que se muestra en la bandeja." },
+          titulo: { type: "string", length: 160, nonNullable, listar: list, description: "Título corto de la notificación que se muestra en la bandeja." },
           texto: { type: "text", description: "Texto largo opcional con el detalle de la notificación." },
-          tipo: { type: "string", length: 40, default: TIPO_AVISO_POR_DEFECTO, listar, description: "Tipo de notificación, texto libre; `info` por defecto." },
-          verbo: { type: "string", length: 40, enum: VERBOS_AVISO, description: "Lo que hizo el actor sobre el objeto (comentó, reaccionó, publicó, respondió, mencionó, asignó, cambió, solicitó, invitó o añadió)." },
+          tipo: { type: "string", length: 40, default: TIPO_NOTICE_POR_DEFAULT, listar: list, description: "Tipo de notificación, texto libre; `info` por defecto." },
+          verbo: { type: "string", length: 40, enum: VERBS_NOTICE, description: "Lo que hizo el actor sobre el objeto (comentó, reaccionó, publicó, respondió, mencionó, asignó, cambió, solicitó, invitó o añadió)." },
           enlace: { type: "string", length: 300, description: "Enlace profundo hacia el objeto; lo interpreta el front." },
           tdespacio: { type: "string", length: 60, description: "Tipo de contexto del objeto al que se refiere la notificación (relación abierta, sin FK)." },
           iref: { type: "string", length: 120, description: "Identificador del objeto al que se refiere la notificación dentro de su tipo de contexto." },
-          leida: { type: "datetime", listar, description: "Fecha y hora en que se leyó; sirve de estado de lectura para las notificaciones dirigidas a un usuario." },
+          leida: { type: "datetime", listar: list, description: "Fecha y hora en que se leyó; sirve de estado de lectura para las notificaciones dirigidas a un usuario." },
           vista_en: { type: "datetime", description: "Fecha y hora en que el usuario vio la notificación en la bandeja, sin necesariamente abrirla." },
           archivada_en: { type: "datetime", description: "Fecha y hora en que el usuario la archivó; lo archivado no cuenta como pendiente." },
           expira_en: { type: "datetime", description: "Fecha y hora a partir de la cual la notificación caduca y puede purgarse." },
-          fhcre: { type: "datetime", nonNullable, listar, description: "Fecha y hora de creación de la notificación." },
+          fhcre: { type: "datetime", nonNullable, listar: list, description: "Fecha y hora de creación de la notificación." },
         },
       },
     },
@@ -97,7 +97,7 @@ export const notificationsPlugin: PluginDef = {
       singular: "lectura",
       plural: "lecturas",
       table: "com_lecturas",
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       schema: {
         description: "Una fila por usuario y notificación para todos, con su vista, lectura y archivado propios.",
         columns: {
@@ -117,13 +117,13 @@ export const notificationsPlugin: PluginDef = {
       singular: "suscripcion",
       plural: "suscripciones",
       table: "com_suscripciones",
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       schema: {
         description: "Suscripciones push por usuario y dispositivo; una respuesta de caducada las desactiva.",
         columns: {
           id: { type: "string", pk, length: 64, description: "Identificador de la suscripción de este dispositivo." },
           iusuario: { type: "string", length: 120, nonNullable, description: "Usuario dueño del dispositivo suscrito." },
-          canal: { type: "string", enum: CANALES_PUSH, default: CANAL_PUSH_POR_DEFECTO, description: "Canal de envío push: `webpush` (navegador con VAPID) o `fcm` (móvil con Capacitor)." },
+          canal: { type: "string", enum: CHANNELS_PUSH, default: CHANNEL_PUSH_POR_DEFAULT, description: "Canal de envío push: `webpush` (navegador con VAPID) o `fcm` (móvil con Capacitor)." },
           endpoint: { type: "string", length: 1000, nonNullable, description: "Dirección del servicio push del dispositivo; identifica la suscripción y evita duplicados." },
           claves: { type: "json", description: "Claves de cifrado de la suscripción push, tal como las entrega el navegador." },
           agente: { type: "string", length: 200, description: "Descripción del navegador o dispositivo que se suscribió (user agent)." },
@@ -140,30 +140,30 @@ export const notificationsPlugin: PluginDef = {
       singular: "aviso",
       plural: "avisos",
       table: "com_avisos",
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       maxPageSize: 2000,
       schema: {
         description: "Avisos de la campana, una fila por usuario y aviso, con estados de vista, lectura y archivado.",
         columns: {
-          id: { type: "string", pk, length: 40, listar, description: "Identificador único del aviso." },
+          id: { type: "string", pk, length: 40, listar: list, description: "Identificador único del aviso." },
           iusuario: { type: "string", length: 120, nonNullable, description: "Usuario al que pertenece el aviso; solo él lo ve en su campana." },
           iempresa: { type: "string", length: 120, description: "Empresa (inquilino) en cuyo contexto se generó el aviso." },
           iapp: { type: "string", length: 120, description: "Aplicación en cuyo contexto se generó el aviso." },
-          tipo: { type: "string", length: 40, default: TIPO_AVISO_POR_DEFECTO, listar, description: "Tipo del aviso, texto libre usado por las preferencias; `info` por defecto." },
-          verbo: { type: "string", length: 40, enum: VERBOS_AVISO, description: "Lo que hizo el actor sobre el objeto (comentó, reaccionó, publicó, respondió, mencionó, asignó, cambió, solicitó, invitó o añadió)." },
-          titulo: { type: "string", length: 160, nonNullable, listar, description: "Título corto del aviso que se muestra en la campana." },
+          tipo: { type: "string", length: 40, default: TIPO_NOTICE_POR_DEFAULT, listar: list, description: "Tipo del aviso, texto libre usado por las preferencias; `info` por defecto." },
+          verbo: { type: "string", length: 40, enum: VERBS_NOTICE, description: "Lo que hizo el actor sobre el objeto (comentó, reaccionó, publicó, respondió, mencionó, asignó, cambió, solicitó, invitó o añadió)." },
+          titulo: { type: "string", length: 160, nonNullable, listar: list, description: "Título corto del aviso que se muestra en la campana." },
           cuerpo: { type: "text", description: "Texto largo opcional con el detalle del aviso." },
           enlace: { type: "string", length: 500, description: "Enlace profundo hacia el objeto; si no viene, se arma con el objeto (`/<espacio>/<ref>`)." },
           icono: { type: "string", length: 120, description: "Nombre del icono con que el front pinta el aviso." },
           actores: { type: "json", description: "Actores agrupados (hasta 5, con su avatar) para armar resúmenes como «Ana y 3 más»." },
           tdespacio: { type: "string", length: 60, description: "Tipo de contexto del objeto al que se refiere el aviso (relación abierta, sin FK)." },
           iref: { type: "string", length: 120, description: "Identificador del objeto al que se refiere el aviso dentro de su tipo de contexto." },
-          prioridad: { type: "string", enum: PRIORIDADES_AVISO, default: PRIORIDAD_AVISO_POR_DEFECTO, listar, description: "Prioridad del aviso: `baja`, `normal` (por defecto) o `alta`." },
-          leida_en: { type: "datetime", listar, description: "Fecha y hora en que el usuario leyó el aviso; vacío significa que está sin leer." },
+          prioridad: { type: "string", enum: PRIORITIES_NOTICE, default: PRIORITY_NOTICE_POR_DEFAULT, listar: list, description: "Prioridad del aviso: `baja`, `normal` (por defecto) o `alta`." },
+          leida_en: { type: "datetime", listar: list, description: "Fecha y hora en que el usuario leyó el aviso; vacío significa que está sin leer." },
           vista_en: { type: "datetime", description: "Fecha y hora en que el usuario vio el aviso en la campana." },
           archivada_en: { type: "datetime", description: "Fecha y hora en que el usuario archivó el aviso; lo archivado no sale ni cuenta." },
-          creada_en: { type: "datetime", nonNullable, listar, description: "Fecha y hora de creación del aviso; ordena la campana (lo más reciente primero)." },
-          origen: { type: "string", enum: ORIGENES_AVISO, default: ORIGEN_AVISO_POR_DEFECTO, listar, orden: 5, description: "Módulo que generó el aviso: `tiquete`, `pago`, `error`, `mensaje` o `sistema` (por defecto)." },
+          creada_en: { type: "datetime", nonNullable, listar: list, description: "Fecha y hora de creación del aviso; ordena la campana (lo más reciente primero)." },
+          origen: { type: "string", enum: ORIGINS_NOTICE, default: ORIGIN_NOTICE_POR_DEFAULT, listar: list, orden: 5, description: "Módulo que generó el aviso: `tiquete`, `pago`, `error`, `mensaje` o `sistema` (por defecto)." },
           datos: { type: "json", description: "Datos libres en JSON que el origen adjunta al aviso." },
           silenciada: { type: "bool", default: false, description: "Si el aviso se guardó marcado como silenciado porque el usuario silenció su objeto; no se ve, no cuenta ni se avisa en vivo." },
           expira_en: { type: "datetime", description: "Fecha y hora a partir de la cual el aviso caduca y se purga." },
@@ -178,19 +178,19 @@ export const notificationsPlugin: PluginDef = {
       singular: "preferencia",
       plural: "preferencias",
       table: "com_preferencias",
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       schema: {
         description: "Configuración de la campana por usuario y canal, con los orígenes y tipos permitidos.",
         columns: {
-          id: { type: "string", pk, length: 40, listar, description: "Identificador de la preferencia." },
-          iusuario: { type: "string", length: 120, nonNullable, listar, description: "Usuario al que pertenece la preferencia." },
+          id: { type: "string", pk, length: 40, listar: list, description: "Identificador de la preferencia." },
+          iusuario: { type: "string", length: 120, nonNullable, listar: list, description: "Usuario al que pertenece la preferencia." },
           iempresa: { type: "string", length: 120, description: "Empresa (inquilino) a la que aplica la preferencia." },
-          canal: { type: "string", length: 40, nonNullable, listar, description: "Canal de entrega al que aplica la preferencia (por ejemplo el de la campana o un push)." },
-          origenes: { type: "json", listar, description: "Lista JSON de los orígenes de aviso que el usuario quiere recibir por este canal." },
-          tipos: { type: "json", listar, description: "Lista JSON de los tipos de aviso que el usuario quiere recibir por este canal." },
-          bactivo: { type: "bool", default: true, listar, description: "Si el canal está activo para el usuario; verdadero por defecto." },
+          canal: { type: "string", length: 40, nonNullable, listar: list, description: "Canal de entrega al que aplica la preferencia (por ejemplo el de la campana o un push)." },
+          origenes: { type: "json", listar: list, description: "Lista JSON de los orígenes de aviso que el usuario quiere recibir por este canal." },
+          tipos: { type: "json", listar: list, description: "Lista JSON de los tipos de aviso que el usuario quiere recibir por este canal." },
+          bactivo: { type: "bool", default: true, listar: list, description: "Si el canal está activo para el usuario; verdadero por defecto." },
           fhcre: { type: "datetime", nonNullable, description: "Fecha y hora de creación de la preferencia." },
-          fhmod: { type: "datetime", listar, description: "Fecha y hora de la última modificación de la preferencia." },
+          fhmod: { type: "datetime", listar: list, description: "Fecha y hora de la última modificación de la preferencia." },
         },
       },
     },
@@ -202,15 +202,15 @@ export const notificationsPlugin: PluginDef = {
       singular: "silencio",
       plural: "silencios",
       table: "com_silencios",
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       schema: {
         description: "Objetos silenciados por cada usuario, identificados por su tipo de contexto y referencia.",
         columns: {
-          id: { type: "string", pk, length: 40, listar, description: "Identificador del silencio." },
-          iusuario: { type: "string", length: 120, nonNullable, listar, description: "Usuario que silenció el objeto." },
-          tdespacio: { type: "string", length: 60, nonNullable, listar, description: "Tipo de contexto del objeto silenciado." },
-          iref: { type: "string", length: 120, nonNullable, listar, description: "Identificador del objeto silenciado dentro de su tipo de contexto." },
-          fhcre: { type: "datetime", nonNullable, listar, description: "Fecha y hora en que se silenció el objeto." },
+          id: { type: "string", pk, length: 40, listar: list, description: "Identificador del silencio." },
+          iusuario: { type: "string", length: 120, nonNullable, listar: list, description: "Usuario que silenció el objeto." },
+          tdespacio: { type: "string", length: 60, nonNullable, listar: list, description: "Tipo de contexto del objeto silenciado." },
+          iref: { type: "string", length: 120, nonNullable, listar: list, description: "Identificador del objeto silenciado dentro de su tipo de contexto." },
+          fhcre: { type: "datetime", nonNullable, listar: list, description: "Fecha y hora en que se silenció el objeto." },
         },
       },
     },
@@ -224,7 +224,7 @@ export const notificationsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET notificaciones/bandeja`: las últimas de la sesión (propias y para todos) y cuántas no ha leído. */
-        fn: function bandeja(this: ClientPlugin): Promise<Bandeja> { return this.call<Bandeja>("bandeja"); },
+        fn: function bandeja(this: ClientPlugin): Promise<Inbox> { return this.call<Inbox>("bandeja"); },
       },
     },
     leer: {
@@ -232,12 +232,12 @@ export const notificationsPlugin: PluginDef = {
       method: "POST",
       path: "@plural/leer",
       security: "protected",
-      zod: ZLeer,
+      zod: ZRead,
       returns: "json",
       action: {
         /** `POST notificaciones/leer`: marca leídas unas (`ids`) o todas (`todas: true`). */
-        fn: function leer(this: ClientPlugin, input: LeerInput): Promise<Marcadas> {
-          return this.call<Marcadas>("leer", input);
+        fn: function leer(this: ClientPlugin, input: ReadInput): Promise<Marked> {
+          return this.call<Marked>("leer", input);
         },
       },
     },
@@ -260,11 +260,11 @@ export const notificationsPlugin: PluginDef = {
       method: "POST",
       path: "@plural/suscribir",
       security: "protected",
-      zod: ZSuscribir,
+      zod: ZSubscribe,
       returns: "json",
       action: {
         /** `POST notificaciones/suscribir`: guarda la suscripción de push de este navegador/dispositivo. */
-        fn: function suscribir(this: ClientPlugin, input: SuscribirInput): Promise<PushSubscription> {
+        fn: function suscribir(this: ClientPlugin, input: SubscribeInput): Promise<PushSubscription> {
           return this.call<PushSubscription>("suscribir", input);
         },
       },
@@ -274,12 +274,12 @@ export const notificationsPlugin: PluginDef = {
       method: "POST",
       path: "@plural/desuscribir",
       security: "protected",
-      zod: ZDesuscribir,
+      zod: ZUnsubscribe,
       returns: "json",
       action: {
         /** `POST notificaciones/desuscribir`: da de baja la suscripción de ese `endpoint`. */
-        fn: function desuscribir(this: ClientPlugin, input: { endpoint: string }): Promise<Bajas> {
-          return this.call<Bajas>("desuscribir", input);
+        fn: function desuscribir(this: ClientPlugin, input: { endpoint: string }): Promise<Drops> {
+          return this.call<Drops>("desuscribir", input);
         },
       },
     },
@@ -293,14 +293,14 @@ export const notificationsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET notificaciones/avisos?cursor=&limite=&noLeidas=1`: la campana, los más recientes primero. */
-        fn: function avisos(this: ClientPlugin, filtro?: FiltroAvisos): Promise<PaginaAvisos> {
+        fn: function avisos(this: ClientPlugin, filter?: FilterNotices): Promise<PageNotices> {
           const q: Record<string, string | number> = {};
-          if (filtro?.cursor) q["cursor"] = filtro.cursor;
-          if (filtro?.limite) q["limite"] = filtro.limite;
-          if (filtro?.noLeidas) q["noLeidas"] = "1";
-          if (filtro?.origen) q["origen"] = filtro.origen;
-          if (filtro?.tipo) q["tipo"] = filtro.tipo;
-          return this.call<PaginaAvisos>("avisos", q);
+          if (filter?.cursor) q["cursor"] = filter.cursor;
+          if (filter?.limite) q["limite"] = filter.limite;
+          if (filter?.noLeidas) q["noLeidas"] = "1";
+          if (filter?.origen) q["origen"] = filter.origen;
+          if (filter?.tipo) q["tipo"] = filter.tipo;
+          return this.call<PageNotices>("avisos", q);
         },
       },
     },
@@ -312,8 +312,8 @@ export const notificationsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET notificaciones/avisos/contador`: cuántas no leídas tiene la sesión. */
-        fn: function contadorAvisos(this: ClientPlugin): Promise<NoLeidas> {
-          return this.call<NoLeidas>("contadorAvisos");
+        fn: function contadorAvisos(this: ClientPlugin): Promise<NoRead> {
+          return this.call<NoRead>("contadorAvisos");
         },
       },
     },
@@ -325,8 +325,8 @@ export const notificationsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET notificaciones/avisos/resumen`: el conteo y las perdidas (para cuando se conecta). */
-        fn: function resumenAvisos(this: ClientPlugin, limite?: number): Promise<ResumenAvisos> {
-          return this.call<ResumenAvisos>("resumenAvisos", limite ? { limite } : {});
+        fn: function resumenAvisos(this: ClientPlugin, limit?: number): Promise<SummaryNotices> {
+          return this.call<SummaryNotices>("resumenAvisos", limit ? { limite: limit } : {});
         },
       },
     },
@@ -338,8 +338,8 @@ export const notificationsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET notificaciones/avisos/digest?periodo=diario`: lo acumulado, agrupado por tipo y origen. */
-        fn: function digestAvisos(this: ClientPlugin, periodo?: string): Promise<DigestAvisos> {
-          return this.call<DigestAvisos>("digestAvisos", periodo ? { periodo } : {});
+        fn: function digestAvisos(this: ClientPlugin, period?: string): Promise<DigestNotices> {
+          return this.call<DigestNotices>("digestAvisos", period ? { periodo: period } : {});
         },
       },
     },
@@ -348,12 +348,12 @@ export const notificationsPlugin: PluginDef = {
       method: "POST",
       path: "$avisos/leer",
       security: "protected",
-      zod: ZLeerAvisos,
+      zod: ZReadNotices,
       returns: "json",
       action: {
         /** `POST notificaciones/avisos/leer`: marca leídos unos avisos (`ids`). */
-        fn: function leerAvisos(this: ClientPlugin, input: { ids: string[] }): Promise<Marcadas> {
-          return this.call<Marcadas>("leerAvisos", input);
+        fn: function leerAvisos(this: ClientPlugin, input: { ids: string[] }): Promise<Marked> {
+          return this.call<Marked>("leerAvisos", input);
         },
       },
     },
@@ -365,8 +365,8 @@ export const notificationsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `POST notificaciones/avisos/leer-todas`: marca leídos todos los avisos de la sesión. */
-        fn: function leerTodasAvisos(this: ClientPlugin): Promise<Marcadas> {
-          return this.call<Marcadas>("leerTodasAvisos", {});
+        fn: function leerTodasAvisos(this: ClientPlugin): Promise<Marked> {
+          return this.call<Marked>("leerTodasAvisos", {});
         },
       },
     },
@@ -375,12 +375,12 @@ export const notificationsPlugin: PluginDef = {
       method: "POST",
       path: "$avisos/estado",
       security: "protected",
-      zod: ZEstadoAviso,
+      zod: ZStateNotice,
       returns: "json",
       action: {
         /** `POST notificaciones/avisos/estado`: marca unos avisos como vistos, leídos o archivados. */
-        fn: function marcarEstado(this: ClientPlugin, input: EstadoAvisoInput): Promise<Marcadas> {
-          return this.call<Marcadas>("marcarEstado", input);
+        fn: function marcarEstado(this: ClientPlugin, input: StateNoticeInput): Promise<Marked> {
+          return this.call<Marked>("marcarEstado", input);
         },
       },
     },
@@ -389,11 +389,11 @@ export const notificationsPlugin: PluginDef = {
       method: "POST",
       path: "$avisos",
       security,
-      zod: ZCrearAviso,
+      zod: ZCreateNotice,
       returns: "json",
       action: {
         /** `POST notificaciones/avisos`: crea un aviso (lo usan los servicios internos). */
-        fn: function crearAviso(this: ClientPlugin, input: CrearAvisoInput): Promise<Aviso> {
+        fn: function crearAviso(this: ClientPlugin, input: CreateNoticeInput): Promise<Aviso> {
           return this.call<Aviso>("crearAviso", input);
         },
       },
@@ -419,8 +419,8 @@ export const notificationsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET notificaciones/preferencias`: las preferencias de la sesión por canal (lo guardado manda). */
-        fn: function preferencias(this: ClientPlugin): Promise<PreferenciasAviso> {
-          return this.call<PreferenciasAviso>("preferencias");
+        fn: function preferencias(this: ClientPlugin): Promise<PreferencesNotice> {
+          return this.call<PreferencesNotice>("preferencias");
         },
       },
     },
@@ -429,12 +429,12 @@ export const notificationsPlugin: PluginDef = {
       method: "PUT",
       path: "@plural/preferencias/{canal}",
       security: "protected",
-      zod: ZPreferenciaAviso,
+      zod: ZPreferenceNotice,
       returns: "json",
       action: {
         /** `PUT notificaciones/preferencias/{canal}`: guarda la preferencia de un canal (orígenes y tipos). */
-        fn: function guardarPreferencia(this: ClientPlugin, canal: string, input: PreferenciaInput): Promise<PreferenciaAviso> {
-          return this.call<PreferenciaAviso>("guardarPreferencia", input, { canal });
+        fn: function guardarPreferencia(this: ClientPlugin, channel: string, input: PreferenceInput): Promise<PreferenceNotice> {
+          return this.call<PreferenceNotice>("guardarPreferencia", input, { canal: channel });
         },
       },
     },
@@ -446,8 +446,8 @@ export const notificationsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `DELETE notificaciones/preferencias/{canal}`: borra la preferencia de un canal. */
-        fn: function borrarPreferencia(this: ClientPlugin, canal: string): Promise<Borradas> {
-          return this.call<Borradas>("borrarPreferencia", {}, { canal });
+        fn: function borrarPreferencia(this: ClientPlugin, channel: string): Promise<Deleted> {
+          return this.call<Deleted>("borrarPreferencia", {}, { canal: channel });
         },
       },
     },
@@ -459,8 +459,8 @@ export const notificationsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET notificaciones/silencios`: los objetos que la sesión ha silenciado. */
-        fn: function silencios(this: ClientPlugin): Promise<SilencioAviso[]> {
-          return this.call<SilencioAviso[]>("silencios");
+        fn: function silencios(this: ClientPlugin): Promise<SilenceNotice[]> {
+          return this.call<SilenceNotice[]>("silencios");
         },
       },
     },
@@ -469,12 +469,12 @@ export const notificationsPlugin: PluginDef = {
       method: "POST",
       path: "@plural/silenciar",
       security: "protected",
-      zod: ZSilencio,
+      zod: ZSilence,
       returns: "json",
       action: {
         /** `POST notificaciones/silenciar`: silencia un objeto (de él no llegan avisos). */
-        fn: function silenciar(this: ClientPlugin, input: SilencioInput): Promise<SilencioAviso> {
-          return this.call<SilencioAviso>("silenciar", input);
+        fn: function silenciar(this: ClientPlugin, input: SilenceInput): Promise<SilenceNotice> {
+          return this.call<SilenceNotice>("silenciar", input);
         },
       },
     },
@@ -483,12 +483,12 @@ export const notificationsPlugin: PluginDef = {
       method: "POST",
       path: "@plural/silenciar/quitar",
       security: "protected",
-      zod: ZSilencio,
+      zod: ZSilence,
       returns: "json",
       action: {
         /** `POST notificaciones/silenciar/quitar`: quita el silencio de un objeto. */
-        fn: function quitarSilencio(this: ClientPlugin, input: SilencioInput): Promise<Borradas> {
-          return this.call<Borradas>("quitarSilencio", input);
+        fn: function quitarSilencio(this: ClientPlugin, input: SilenceInput): Promise<Deleted> {
+          return this.call<Deleted>("quitarSilencio", input);
         },
       },
     },

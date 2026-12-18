@@ -16,7 +16,7 @@ import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 const opts = { sanitizeOps: false, sanitizeResources: false };
 
 /** El catálogo de una app: los tipos (código + emoji) y cuántas reacciones admite cada persona. */
-const CATALOGO = {
+const CATALOG = {
   app1: {
     tipos: [
       { codigo: "like", emoji: "👍", nombre: "Me gusta", orden: 0 },
@@ -28,7 +28,7 @@ const CATALOGO = {
 
 Deno.test("reacciones: el catálogo de la app dice los tipos y cuántos admite cada persona", opts, async () => {
   const db = sqliteDatabase();
-  const r = createReactions({ db, cfg: { catalogo: CATALOGO } });
+  const r = createReactions({ db, cfg: { catalogo: CATALOG } });
   await r.seed?.();
   const cat = await r.catalogo("app1");
   assertEquals(cat.iapp, "app1");
@@ -42,7 +42,7 @@ Deno.test("reacciones: el catálogo de la app dice los tipos y cuántos admite c
 
 Deno.test("reacciones: conmutar (la misma la quita), cambiar y dejar varias según la configuración", opts, async () => {
   const db = sqliteDatabase();
-  const r = createReactions({ db, cfg: { catalogo: CATALOGO } });
+  const r = createReactions({ db, cfg: { catalogo: CATALOG } });
   await r.seed?.();
   const puesta = await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "like" }, "app1");
   assertEquals(puesta.accion, "puesta");
@@ -66,16 +66,16 @@ Deno.test("reacciones: con una sola por persona, la segunda cambia la primera", 
   const r = createReactions({ db, cfg: {} });
   await r.seed?.();
   await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "like" });
-  const cambio = await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "otro" });
-  assertEquals(cambio.accion, "cambiada");
-  assertEquals(cambio.anterior, "like");
+  const change = await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "otro" });
+  assertEquals(change.accion, "cambiada");
+  assertEquals(change.anterior, "like");
   assertEquals((await r.resumen("noticia", ["1"], "ana"))["1"]?.total, 1, "no suma otra: la cambia");
   await db.destroy();
 });
 
 Deno.test("reacciones: un tipo fuera del catálogo se rechaza si la app no lo admite", opts, async () => {
   const db = sqliteDatabase();
-  const r = createReactions({ db, cfg: { catalogo: CATALOGO, permitirCodigoLibre: false } });
+  const r = createReactions({ db, cfg: { catalogo: CATALOG, permitirCodigoLibre: false } });
   await r.seed?.();
   await assertRejects(() => r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "inventado" }, "app1"), "el catálogo manda");
   await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "like" }, "app1");
@@ -85,7 +85,7 @@ Deno.test("reacciones: un tipo fuera del catálogo se rechaza si la app no lo ad
 
 Deno.test("reacciones: los conteos por tipo y los votantes paginados (no son anónimos)", opts, async () => {
   const db = sqliteDatabase();
-  const r = createReactions({ db, cfg: { catalogo: CATALOGO } });
+  const r = createReactions({ db, cfg: { catalogo: CATALOG } });
   await r.seed?.();
   await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "like" }, "app1");
   await r.reaccionar("beto", { tdespacio: "noticia", iref: "1", reaccion: "like" }, "app1");
@@ -104,18 +104,18 @@ Deno.test("reacciones: los conteos por tipo y los votantes paginados (no son an�
 
 Deno.test("reacciones: la reacción avisa hacia las notificaciones (services.alReaccionar)", opts, async () => {
   const db = sqliteDatabase();
-  const eventos: ReactionEvent[] = [];
-  const r = createReactions({ db, cfg: { catalogo: CATALOGO }, services: { alReaccionar: (e: ReactionEvent) => { eventos.push(e); } } });
+  const events: ReactionEvent[] = [];
+  const r = createReactions({ db, cfg: { catalogo: CATALOG }, services: { alReaccionar: (e: ReactionEvent) => { events.push(e); } } });
   await r.seed?.();
   await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "like" }, "app1");
-  assertEquals(eventos.length, 1, "la reacción avisa");
-  assertEquals(eventos[0]?.tipo, "puesta");
-  assertEquals(eventos[0]?.reaccion, "like");
-  assertEquals(eventos[0]?.emoji, "👍");
-  assertEquals(eventos[0]?.iref, "1");
-  assertEquals(eventos[0]?.iapp, "app1");
+  assertEquals(events.length, 1, "la reacción avisa");
+  assertEquals(events[0]?.tipo, "puesta");
+  assertEquals(events[0]?.reaccion, "like");
+  assertEquals(events[0]?.emoji, "👍");
+  assertEquals(events[0]?.iref, "1");
+  assertEquals(events[0]?.iapp, "app1");
   await r.reaccionar("ana", { tdespacio: "noticia", iref: "1", reaccion: "like" }, "app1");
-  assertEquals(eventos[1]?.tipo, "retirada", "también avisa la retirada");
+  assertEquals(events[1]?.tipo, "retirada", "también avisa la retirada");
   await db.destroy();
 });
 
@@ -134,7 +134,7 @@ Deno.test("reacciones: la tabla vieja (una reacción por persona) se migra y con
 Deno.test("reacciones: por HTTP, la reacción es de la sesión y el catálogo sale de la app", opts, async () => {
   registry.secure(null);
   const db = sqliteDatabase();
-  const r = createReactions({ db, cfg: { catalogo: CATALOGO } });
+  const r = createReactions({ db, cfg: { catalogo: CATALOG } });
   const router = createRouter([], { basePath: "/api", plugins: [r] });
   registry.secure({ extract: (req: Request) => {
     const usuario = req.headers.get("x-usuario");
@@ -147,10 +147,10 @@ Deno.test("reacciones: por HTTP, la reacción es de la sesión y el catálogo sa
   });
   assertEquals(post.status, 200, JSON.stringify(post.data));
   assertEquals((post.data as { accion: string }).accion, "puesta");
-  const resumen = await call(router, "GET", "reacciones/resumen?tdespacio=noticia&irefs=1", { headers: { "x-usuario": "ana" } });
-  assertEquals((resumen.data as Record<string, { mias: string[] }>)["1"]?.mias, ["like"], "la reacción es de la sesión");
-  const catalogo = await call(router, "GET", "reacciones/catalogo?iapp=app1", { headers: { "x-usuario": "ana" } });
-  assertEquals((catalogo.data as { tipos: { codigo: string }[] }).tipos.map((t) => t.codigo), ["like", "celebrar"]);
+  const summary = await call(router, "GET", "reacciones/resumen?tdespacio=noticia&irefs=1", { headers: { "x-usuario": "ana" } });
+  assertEquals((summary.data as Record<string, { mias: string[] }>)["1"]?.mias, ["like"], "la reacción es de la sesión");
+  const catalog = await call(router, "GET", "reacciones/catalogo?iapp=app1", { headers: { "x-usuario": "ana" } });
+  assertEquals((catalog.data as { tipos: { codigo: string }[] }).tipos.map((t) => t.codigo), ["like", "celebrar"]);
   registry.secure(null);
   await db.destroy();
 });

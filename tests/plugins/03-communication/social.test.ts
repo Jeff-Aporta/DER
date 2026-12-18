@@ -7,13 +7,13 @@ import { assert } from "@std/assert";
 import { assertEquals } from "@std/assert";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { createRatings } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
-import { crearMensajes } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
+import { createMessages } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
 
 const opts = { sanitizeOps: false, sanitizeResources: false };
 
 Deno.test("mensajes por niveles: raíces paginadas (recientes primero) y respuestas de un padre aparte, con su conteo", opts, async () => {
   const db = sqliteDatabase();
-  const m = crearMensajes({ db, cfg: {} });
+  const m = createMessages({ db, cfg: {} });
   await m.seed?.();
   for (let i = 0; i < 12; i++) await m.publicar({ tdespacio: "noticia", iref: "7", contenido: `raíz ${i}`, iusuario: `u${i % 3}` });
   for (let i = 0; i < 5; i++) await m.publicar({ tdespacio: "noticia", iref: "7", contenido: `resp ${i}`, indexcita: "10", iusuario: "u9" });
@@ -61,8 +61,8 @@ Deno.test("mensajes con la tabla renombrada (Obj.insert): la métrica de respues
   await m.seed();
   await m.publicar({ tdespacio: "n", iref: "1", contenido: "raíz", iusuario: "a" });
   await m.publicar({ tdespacio: "n", iref: "1", contenido: "resp", indexcita: "0", iusuario: "b" });
-  const fila = await m.controllers["mensajes"].get(m.controllers["mensajes"].pojo({ tdespacio: "n", iref: "1", imensaje: "0" }));
-  assertEquals(Number(fila.qtotalrespuestas), 1, "la subconsulta usa {#tabla}, no el nombre quemado");
+  const row = await m.controllers["mensajes"].get(m.controllers["mensajes"].pojo({ tdespacio: "n", iref: "1", imensaje: "0" }));
+  assertEquals(Number(row.qtotalrespuestas), 1, "la subconsulta usa {#tabla}, no el nombre quemado");
   assertEquals((await m.raices("n", "1")).filas[0].respuestas, 1);
   await db.destroy();
 });

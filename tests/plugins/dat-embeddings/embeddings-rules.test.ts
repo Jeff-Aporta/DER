@@ -9,21 +9,21 @@ import { defineEntity } from "@Jeff-Aporta/DER/index.ts";
 import { createServer, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { d1Database } from "@Jeff-Aporta/DER/src/02-controllers/server/d1.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import type { Projection, ReglaPurga } from "@Jeff-Aporta/DER/tests/plugins/dat-embeddings/_embeddings.ts";
-import { codificar, coseno, decodificar, embeddingsServer, errorsAgainstEntities, fingerprintOf, normalizarL2, normalizarTexto, proyectar, ZEmbeddingsConfig, ZReglaPurga } from "@Jeff-Aporta/DER/tests/plugins/dat-embeddings/_embeddings.ts";
+import type { Projection, RulePurge } from "@Jeff-Aporta/DER/tests/plugins/dat-embeddings/_embeddings.ts";
+import { encode, coseno, decode, embeddingsServer, errorsAgainstEntities, fingerprintOf, normalizeL2, normalizeText, project, ZEmbeddingsConfig, ZRulePurge } from "@Jeff-Aporta/DER/tests/plugins/dat-embeddings/_embeddings.ts";
 import { d1Simulado } from "@Jeff-Aporta/DER/tests/_util.ts";
 
-const NotaEntity = defineEntity({ name: "pruebas.nota", singular: "nota", plural: "notas", schema: { columns: { inota: { type: "int", pk, autoincrement }, bactivo: { type: "bool", default: true }, titulo: { type: "string", length: 80 }, secreto: { type: "string" }, jdata: { type: "json" }, creado: { type: "datetime" }, doble: { type: "int", virtual } } } });
+const NoteEntity = defineEntity({ name: "pruebas.nota", singular: "nota", plural: "notas", schema: { columns: { inota: { type: "int", pk, autoincrement }, bactivo: { type: "bool", default: true }, titulo: { type: "string", length: 80 }, secreto: { type: "string" }, jdata: { type: "json" }, creado: { type: "datetime" }, doble: { type: "int", virtual } } } });
 const DobleEntity = defineEntity({ name: "pruebas.doble", singular: "doble", plural: "dobles", schema: { columns: { a: { type: "int", pk }, b: { type: "int", pk } } } });
 
 function base() {
   const db = sqliteDatabase();
-  new ServerController(NotaEntity, { db, table: "notas", hidden: ["secreto"], computed: { doble: "{inota} * 2" } });
+  new ServerController(NoteEntity, { db, table: "notas", hidden: ["secreto"], computed: { doble: "{inota} * 2" } });
   new ServerController(DobleEntity, { db, table: "dobles" });
   return db;
 }
 
-const regla = (r: Partial<ReglaPurga>): ReglaPurga => ({ nombre: "r", alcance: { entidad: "notas" }, ...r });
+const rule = (r: Partial<RulePurge>): RulePurge => ({ nombre: "r", alcance: { entidad: "notas" }, ...r });
 const CFG = { modelos: { m: { id: "x/m", dims: 8, proveedor: "p" } } };
 
 Deno.test("README: el JSON completo de ejemplo es una configuración válida", async () => {
@@ -51,9 +51,9 @@ Deno.test("reglas: la forma se valida con Zod (identificadores, claves extra, cr
     { nombre: "x", alcance: { entidad: "notas", tipo: "consulta" }, huerfanos: true },
     { nombre: "x", todo: true, sinHitsDias: 3 },
   ];
-  for (const m of malas) assert(!ZReglaPurga.safeParse(m).success, JSON.stringify(m));
-  assert(ZReglaPurga.safeParse({ nombre: "mensajes-inactivos", alcance: { entidad: "mensajes" }, sinHitsDias: 3, donde: [{ columna: "bactivo", op: "eq", valor: false }] }).success);
-  assert(ZReglaPurga.safeParse({ nombre: "consultas", alcance: { tipo: "consulta" }, soloPresion: true }).success);
+  for (const m of malas) assert(!ZRulePurge.safeParse(m).success, JSON.stringify(m));
+  assert(ZRulePurge.safeParse({ nombre: "mensajes-inactivos", alcance: { entidad: "mensajes" }, sinHitsDias: 3, donde: [{ columna: "bactivo", op: "eq", valor: false }] }).success);
+  assert(ZRulePurge.safeParse({ nombre: "consultas", alcance: { tipo: "consulta" }, soloPresion: true }).success);
 });
 
 Deno.test("config: modelo por defecto, reducción coherente, orden de presión y presupuesto de parámetros", () => {
@@ -69,13 +69,13 @@ Deno.test("config: modelo por defecto, reducción coherente, orden de presión y
   assert(!ok({ ...CFG, purga: { presion: { objetivoPct: 80 } } }));
   assert(!ok({ ...CFG, purga: { presion: { maxFilas: 10, orden: ["nadie"] } } }));
   assert(!ok({ ...CFG, purga: { reglas: [{ nombre: "a", todo: true }, { nombre: "a", todo: true }] } }));
-  const muchas = Array.from({ length: 10 }, (_, i) => ({ nombre: `r${i}`, alcance: { entidad: "notas" }, donde: [{ columna: "inota", op: "in", valor: Array.from({ length: 20 }, (_x, j) => j) }] }));
-  assert(!ok({ ...CFG, purga: { reglas: muchas } }), "más de 90 parámetros");
+  const many = Array.from({ length: 10 }, (_, i) => ({ nombre: `r${i}`, alcance: { entidad: "notas" }, donde: [{ columna: "inota", op: "in", valor: Array.from({ length: 20 }, (_x, j) => j) }] }));
+  assert(!ok({ ...CFG, purga: { reglas: many } }), "más de 90 parámetros");
 });
 
 Deno.test("reglas: identificadores contra la definición de la entidad", async () => {
   const db = base();
-  const e = (r: Partial<ReglaPurga>) => errorsAgainstEntities(regla(r), db).join(" | ");
+  const e = (r: Partial<RulePurge>) => errorsAgainstEntities(rule(r), db).join(" | ");
   assertEquals(e({ donde: [{ columna: "bactivo", op: "eq", valor: false }] }), "");
   assertEquals(e({ huerfanos: true }), "");
   assertEquals(e({ sinHitsDias: 3, alcance: { entidad: "lo-que-sea" } }), "", "sin cruce no exige entidad");
@@ -105,12 +105,12 @@ Deno.test("reglas: una regla inválida frena seed y purga, y /reglas la explica 
 });
 
 Deno.test("reglas: una entidad de otra base se rechaza con su motivo", async () => {
-  const otra = sqliteDatabase();
-  new ServerController(NotaEntity, { db: otra, table: "notas" });
+  const other = sqliteDatabase();
+  new ServerController(NoteEntity, { db: other, table: "notas" });
   const db = sqliteDatabase();
-  assert(errorsAgainstEntities(regla({ huerfanos: true }), db)[0]!.includes("otra base"));
+  assert(errorsAgainstEntities(rule({ huerfanos: true }), db)[0]!.includes("otra base"));
   await db.destroy();
-  await otra.destroy();
+  await other.destroy();
 });
 
 Deno.test("createServer: config inválida falla al armar, también en D1", () => {
@@ -122,49 +122,49 @@ const proy = (p: Partial<Projection>): Projection => ({ iproyeccion: crypto.rand
 const aleatorio = (n: number, s: number) => Array.from({ length: n }, (_, i) => Math.sin(i * 12.9898 + s) * 43758.5453 % 1);
 
 Deno.test("vectores: texto canónico y huella estable", async () => {
-  assertEquals(normalizarTexto("  Café\n  MOLIDO\t", true), "café molido");
-  assertEquals(normalizarTexto("Ａ  b", false), "A b");
+  assertEquals(normalizeText("  Café\n  MOLIDO\t", true), "café molido");
+  assertEquals(normalizeText("Ａ  b", false), "A b");
   assertEquals(await fingerprintOf("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
 });
 
 Deno.test("vectores: la proyección es determinista, no depende del isolate y su valor queda congelado", () => {
   const v = aleatorio(64, 1);
-  const a = proyectar(v, proy({}));
-  const b = proyectar(v, proy({}));
+  const a = project(v, proy({}));
+  const b = project(v, proy({}));
   assertEquals(a, b, "ids distintos, misma semilla: misma matriz");
-  assert(a.some((x, i) => x !== proyectar(v, proy({ semilla: 8 }))[i]), "otra semilla, otro espacio");
+  assert(a.some((x, i) => x !== project(v, proy({ semilla: 8 }))[i]), "otra semilla, otro espacio");
   assertAlmostEquals(Math.hypot(...a), 1, 1e-9);
   // congela el PRNG: si esto cambia, hay que subir VERSION_PROYECCION
-  assertEquals(proyectar(Array.from({ length: 8 }, (_, i) => i + 1), proy({ dimsorigen: 8, dims: 3, decimales: 3, semilla: 42 })), [-0.457, -0.61, 0.648]);
+  assertEquals(project(Array.from({ length: 8 }, (_, i) => i + 1), proy({ dimsorigen: 8, dims: 3, decimales: 3, semilla: 42 })), [-0.457, -0.61, 0.648]);
 });
 
 Deno.test("vectores: truncar y decimales", () => {
-  assertEquals(proyectar([3, 4, 100, 100], proy({ dimsorigen: 4, dims: 2, metodo: "truncar", decimales: 2 })), [0.6, 0.8]);
-  assertEquals(proyectar([1, 0], proy({ dimsorigen: 2, dims: 2, metodo: "ninguna" })), [1, 0]);
+  assertEquals(project([3, 4, 100, 100], proy({ dimsorigen: 4, dims: 2, metodo: "truncar", decimales: 2 })), [0.6, 0.8]);
+  assertEquals(project([1, 0], proy({ dimsorigen: 2, dims: 2, metodo: "ninguna" })), [1, 0]);
 });
 
 Deno.test("vectores: codificar ↔ decodificar en los tres anchos y ahorro de 1024 → 256 con 3 decimales", () => {
-  const v = normalizarL2(aleatorio(1024, 2));
+  const v = normalizeL2(aleatorio(1024, 2));
   for (const decimales of [1, 2, 3, 4]) {
-    const r = proyectar(v, proy({ dimsorigen: 1024, dims: 1024, metodo: "ninguna", decimales }));
-    assertEquals(decodificar(codificar(r, decimales), decimales), r, `decimales ${decimales}`);
+    const r = project(v, proy({ dimsorigen: 1024, dims: 1024, metodo: "ninguna", decimales }));
+    assertEquals(decode(encode(r, decimales), decimales), r, `decimales ${decimales}`);
   }
-  const f = proyectar(v, proy({ dimsorigen: 1024, dims: 1024, metodo: "ninguna" }));
-  assert(coseno(decodificar(codificar(f, null), null), f) > 0.999999);
-  const reducido = proyectar(v, proy({ dimsorigen: 1024, dims: 256, decimales: 3 }));
-  assertEquals(codificar(f, null).length, 5462);
-  assertEquals(codificar(reducido, 3).length, 683, "12.5 % del original");
+  const f = project(v, proy({ dimsorigen: 1024, dims: 1024, metodo: "ninguna" }));
+  assert(coseno(decode(encode(f, null), null), f) > 0.999999);
+  const reducido = project(v, proy({ dimsorigen: 1024, dims: 256, decimales: 3 }));
+  assertEquals(encode(f, null).length, 5462);
+  assertEquals(encode(reducido, 3).length, 683, "12.5 % del original");
 });
 
 Deno.test("vectores: 1024 → 256 con 3 decimales conserva el vecino más cercano en datos sintéticos agrupados", () => {
   const p = proy({ dimsorigen: 1024, dims: 256, decimales: 3 });
-  const centros = Array.from({ length: 20 }, (_, i) => normalizarL2(aleatorio(1024, i * 31 + 5)));
-  const doc = (c: number, k: number) => normalizarL2(centros[c]!.map((x, j) => x + 0.6 * (aleatorio(1, c * 1000 + k * 37 + j)[0]! / Math.sqrt(1024))));
+  const centros = Array.from({ length: 20 }, (_, i) => normalizeL2(aleatorio(1024, i * 31 + 5)));
+  const doc = (c: number, k: number) => normalizeL2(centros[c]!.map((x, j) => x + 0.6 * (aleatorio(1, c * 1000 + k * 37 + j)[0]! / Math.sqrt(1024))));
   const docs = Array.from({ length: 20 }, (_, c) => doc(c, 1));
   let aciertos = 0;
   for (let c = 0; c < 20; c++) {
-    const q = proyectar(doc(c, 2), p);
-    const top = docs.map((d, i) => [coseno(q, proyectar(d, p)), i] as const).sort((a, b) => b[0] - a[0])[0]!;
+    const q = project(doc(c, 2), p);
+    const top = docs.map((d, i) => [coseno(q, project(d, p)), i] as const).sort((a, b) => b[0] - a[0])[0]!;
     if (top[1] === c) aciertos++;
   }
   assertEquals(aciertos, 20);

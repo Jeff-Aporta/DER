@@ -48,7 +48,7 @@ export const MIGRACION_MATRIZ: readonly DataMigration[] = [
 ];
 
 /** Las migraciones de datos de la entidad `asignaciones` (los roles por usuario de antes). */
-export const MIGRACION_ASIGNACIONES: readonly DataMigration[] = [
+export const MIGRACION_ASSIGNMENTS: readonly DataMigration[] = [
   {
     de: "permisos_rolesusuario",
     a: "id_asignaciones",
@@ -63,4 +63,7 @@ export const MIGRACION_ASIGNACIONES: readonly DataMigration[] = [
       bprincipal: f["bprincipal"] === true,
     }),
   },
-];
+]
+/** @deprecated Renombrado a `MIGRACION_ASSIGNMENTS` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const MIGRACION_ASIGNACIONES = MIGRACION_ASSIGNMENTS;
+;

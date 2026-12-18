@@ -22,11 +22,11 @@ Deno.test("atencion: el saliente que ya envio el canal queda en la conversacion 
   assertEquals(s.mensaje?.estado, "enviado");
 
   // el mismo wamid dos veces: no se duplica
-  const otra = await at.registrarSaliente({ canal: "whatsapp", icuenta: "123", cliente: { iexterno: "573100000000" }, mensaje: { iexterno: "wamid-out-1", texto: "Buenas" } });
-  assertEquals(otra.nuevo, false);
+  const other = await at.registrarSaliente({ canal: "whatsapp", icuenta: "123", cliente: { iexterno: "573100000000" }, mensaje: { iexterno: "wamid-out-1", texto: "Buenas" } });
+  assertEquals(other.nuevo, false);
 
-  const mensajes = await at.mensajes("acme", e.chat!.id);
-  assertEquals(mensajes.map((m) => m.direccion), ["entrante", "saliente"]);
-  assertEquals(mensajes[1]?.iexterno, "wamid-out-1");
+  const messages = await at.mensajes("acme", e.chat!.id);
+  assertEquals(messages.map((m) => m.direccion), ["entrante", "saliente"]);
+  assertEquals(messages[1]?.iexterno, "wamid-out-1");
   await db.destroy();
 });

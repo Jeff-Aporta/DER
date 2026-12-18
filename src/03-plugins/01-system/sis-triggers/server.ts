@@ -20,9 +20,9 @@
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { triggersPlugin } from "./client.ts";
-import { rutaEjecutarDisparadores, rutaEstadoDisparadores } from "./fns/routes.ts";
-import { instalaDisparadores } from "./fns/server.ts";
-import { MCP_DISPARADORES, PERMISO_EJECUTAR, ZDisparadoresConfig } from "./schemas.ts";
+import { routeExecuteTriggers, routeStateTriggers } from "./fns/routes.ts";
+import { instalaTriggers } from "./fns/server.ts";
+import { MCP_TRIGGERS, PERMISSION_EXECUTE, ZTriggersConfig } from "./schemas.ts";
 
 export * from "./client.ts";
 export * from "./fns/execute.ts";
@@ -31,14 +31,14 @@ export * from "./fns/origin.ts";
 
 /** JSON del server de disparadores: `triggersPlugin` + handlers + MCP. */
 export const triggersServer: ServerPluginDef = Obj.insert(triggersPlugin, {
-  mcp: MCP_DISPARADORES,
-  acciones: [{ clave: PERMISO_EJECUTAR, grupo: triggersPlugin.name, descripcion: "Ejecutar los disparadores (las tandas de registros nuevos)" }],
-  cfg: ZDisparadoresConfig,
+  mcp: MCP_TRIGGERS,
+  acciones: [{ clave: PERMISSION_EXECUTE, grupo: triggersPlugin.name, descripcion: "Ejecutar los disparadores (las tandas de registros nuevos)" }],
+  cfg: ZTriggersConfig,
   irregularPaths: {
-    ejecutarDisparadores: { handler: rutaEjecutarDisparadores },
-    estadoDisparadores: { handler: rutaEstadoDisparadores },
+    ejecutarDisparadores: { handler: routeExecuteTriggers },
+    estadoDisparadores: { handler: routeStateTriggers },
   },
-  setup(this: ServerPlugin) { instalaDisparadores.call(this); },
+  setup(this: ServerPlugin) { instalaTriggers.call(this); },
 }) as ServerPluginDef;
 
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para

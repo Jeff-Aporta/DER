@@ -17,11 +17,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md
  */
-import { listar, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
+import { list, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { App, AppCambio, AppInput, AppPublica, ListaAppsFiltros } from "./schemas.ts";
-import { PERMISO_ADMINISTRAR, ZAppCambio, ZAppCambioCuerpo, ZAppInput } from "./schemas.ts";
-import { limpio } from "./fns/logic.ts";
+import type { App, AppChange, AppInput, AppPublic, ListAppsFilters } from "./schemas.ts";
+import { PERMISSION_ADMINISTER, ZAppChange, ZAppChangeBody, ZAppInput } from "./schemas.ts";
+import { clean } from "./fns/logic.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/logic.ts";
@@ -45,16 +45,16 @@ export const appsPlugin: PluginDef = {
       schema: {
         description: "Tabla de las apps: una fila por instancia de negocio, con la marca que pinta el front y la marca de demo para poder purgar sus datos.",
         columns: {
-          iapp: { type: "string", pk, length: 40, listar, description: "Identificador de la app: el que viaja en la cabecera `X-App`; se deduce del nombre si no se da." },
-          nombre: { type: "string", length: 160, nonNullable, listar, description: "Nombre visible de la app." },
-          modo: { type: "string", nonNullable, listar, description: "Modo de la app: decide la plantilla, los textos y el flujo; el catálogo de modos lo declara cada app." },
-          iempresa: { type: "string", length: 40, listar, description: "Empresa del CRM que administra la app (la del claim `iempresa` de la sesión); vacío si no tiene." },
-          bdemo: { type: "bool", default: false, listar, description: "Si la app es de demostración (por defecto no): permite purgar sus datos." },
+          iapp: { type: "string", pk, length: 40, listar: list, description: "Identificador de la app: el que viaja en la cabecera `X-App`; se deduce del nombre si no se da." },
+          nombre: { type: "string", length: 160, nonNullable, listar: list, description: "Nombre visible de la app." },
+          modo: { type: "string", nonNullable, listar: list, description: "Modo de la app: decide la plantilla, los textos y el flujo; el catálogo de modos lo declara cada app." },
+          iempresa: { type: "string", length: 40, listar: list, description: "Empresa del CRM que administra la app (la del claim `iempresa` de la sesión); vacío si no tiene." },
+          bdemo: { type: "bool", default: false, listar: list, description: "Si la app es de demostración (por defecto no): permite purgar sus datos." },
           servidor: { type: "string", length: 300, description: "Dirección del servidor de la app, que el front recibe en su vista pública." },
           marca: { type: "json", description: "Marca de la app (JSON): lo que pinta el front, como logo y colores." },
           soporte_wa: { type: "bool", default: false, description: "Si la app ofrece soporte por WhatsApp (por defecto no)." },
           contacto_wa: { type: "string", length: 60, description: "Número de contacto de WhatsApp de la app; se muestra en su vista pública." },
-          fhcre: { type: "datetime", nonNullable, listar, description: "Fecha y hora en que se creó la app." },
+          fhcre: { type: "datetime", nonNullable, listar: list, description: "Fecha y hora en que se creó la app." },
         },
       },
     },
@@ -68,8 +68,8 @@ export const appsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET apps/{iapp}/publica`: la app tal como la ve el front (sin datos internos). */
-        fn: function publica(this: ClientPlugin, iapp: string): Promise<AppPublica> {
-          return this.call<AppPublica>("publica", undefined, { iapp });
+        fn: function publica(this: ClientPlugin, iapp: string): Promise<AppPublic> {
+          return this.call<AppPublic>("publica", undefined, { iapp });
         },
       },
     },
@@ -77,12 +77,12 @@ export const appsPlugin: PluginDef = {
       method: "GET",
       path: "@apps#plural",
       description: "Lista las apps del ámbito (la del `X-App` si viene; si no, las de la empresa), filtrables por modo, empresa y texto `q`. Requiere el permiso `apps.administrar`.",
-      security: { action: PERMISO_ADMINISTRAR },
+      security: { action: PERMISSION_ADMINISTER },
       returns: "json",
       action: {
         /** `GET apps?modo=&iempresa=&q=`: las apps del ambito (la del `X-App`, si lo hay; si no, las de la empresa). */
-        fn: function listarApps(this: ClientPlugin, filtros?: ListaAppsFiltros): Promise<App[]> {
-          return this.call<App[]>("listarApps", limpio(filtros));
+        fn: function listarApps(this: ClientPlugin, filters?: ListAppsFilters): Promise<App[]> {
+          return this.call<App[]>("listarApps", clean(filters));
         },
       },
     },
@@ -90,7 +90,7 @@ export const appsPlugin: PluginDef = {
       method: "POST",
       path: "$listarApps",
       description: "Crea una app; si no se da el `iapp`, el servidor lo deduce del nombre. Requiere el permiso `apps.administrar`.",
-      security: { action: PERMISO_ADMINISTRAR },
+      security: { action: PERMISSION_ADMINISTER },
       zod: ZAppInput,
       returns: "json",
       action: {
@@ -104,13 +104,13 @@ export const appsPlugin: PluginDef = {
       method: "PUT",
       path: "@apps#plural/{iapp}",
       description: "Cambia lo editable de la app `iapp` (el `iapp` no cambia). Requiere el permiso `apps.administrar`.",
-      security: { action: PERMISO_ADMINISTRAR },
-      zod: ZAppCambio,
+      security: { action: PERMISSION_ADMINISTER },
+      zod: ZAppChange,
       returns: "json",
       action: {
         /** `PUT apps/{iapp}`: cambia lo editable de la app (el `iapp` NO cambia). */
-        fn: function cambiarApp(this: ClientPlugin, iapp: string, cambio: AppCambio): Promise<App> {
-          return this.call<App>("cambiarApp", cambio, { iapp });
+        fn: function cambiarApp(this: ClientPlugin, iapp: string, change: AppChange): Promise<App> {
+          return this.call<App>("cambiarApp", change, { iapp });
         },
       },
     },
@@ -118,13 +118,13 @@ export const appsPlugin: PluginDef = {
       method: "PUT",
       path: "$listarApps",
       description: "Cambia lo editable de una app llevando el `iapp` en el cuerpo en vez de en la ruta. Requiere el permiso `apps.administrar`.",
-      security: { action: PERMISO_ADMINISTRAR },
-      zod: ZAppCambioCuerpo,
+      security: { action: PERMISSION_ADMINISTER },
+      zod: ZAppChangeBody,
       returns: "json",
       action: {
         /** `PUT apps` (la `iapp` va en el cuerpo): cambia lo editable de la app. */
-        fn: function cambiarAppCuerpo(this: ClientPlugin, iapp: string, cambio: AppCambio): Promise<App> {
-          return this.call<App>("cambiarAppCuerpo", { ...cambio, iapp });
+        fn: function cambiarAppCuerpo(this: ClientPlugin, iapp: string, change: AppChange): Promise<App> {
+          return this.call<App>("cambiarAppCuerpo", { ...change, iapp });
         },
       },
     },

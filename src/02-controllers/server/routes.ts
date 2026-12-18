@@ -33,8 +33,8 @@ export function routeKey(method: string, path: string): string {
  */
 export function matchTemplate(template: string, segs: readonly string[]): Record<string, string> | null {
   const parts = joinPath(template).split("/").filter(Boolean);
-  const comodin = parts.length ? /^\{\*(\w+)\}$/.exec(parts[parts.length - 1] ?? "") : null;
-  if (comodin) {
+  const wildcard = parts.length ? /^\{\*(\w+)\}$/.exec(parts[parts.length - 1] ?? "") : null;
+  if (wildcard) {
     if (segs.length < parts.length) return null;
   } else if (parts.length !== segs.length) return null;
   const params: Record<string, string> = {};
@@ -162,36 +162,36 @@ export function routeSecurity(sec: SecurityInput | undefined): RouteSecurity {
 
 /** La combinación declarada de una ruta, para el mensaje de error. */
 function combinacion(sec: SecurityObject): string {
-  const partes: string[] = [];
-  if (sec.protected !== undefined) partes.push(`protected: ${sec.protected}`);
-  if (sec.permissions !== undefined) partes.push(`permissions: ${sec.permissions}`);
-  if (sec.action !== undefined) partes.push(`action: "${sec.action}"`);
-  return `{ ${partes.join(", ")} }`;
+  const parts: string[] = [];
+  if (sec.protected !== undefined) parts.push(`protected: ${sec.protected}`);
+  if (sec.permissions !== undefined) parts.push(`permissions: ${sec.permissions}`);
+  if (sec.action !== undefined) parts.push(`action: "${sec.action}"`);
+  return `{ ${parts.join(", ")} }`;
 }
 
 /**
  * Lanza si la seguridad DECLARADA de una ruta irregular contradice la inferencia (`action ⇒ permissions ⇒ protected`).
  * Se llama al REGISTRAR la ruta (nunca al pedirla: los resolutores no lanzan): el mensaje nombra la ruta y la combinación.
  */
-export function checkRouteSecurity(sec: SecurityInput | undefined, ruta: string): void {
+export function checkRouteSecurity(sec: SecurityInput | undefined, route: string): void {
   if (!sec || typeof sec !== "object") return;
   const comb = combinacion(sec);
-  if (sec.action !== undefined && !sec.action) throw new Error(`Ruta ${ruta}: security ${comb} se contradice: una action no puede ser vacía`);
-  if (sec.action !== undefined && sec.permissions === false) throw new Error(`Ruta ${ruta}: security ${comb} se contradice: una action exige permissions`);
-  if (sec.action !== undefined && sec.protected === false) throw new Error(`Ruta ${ruta}: security ${comb} se contradice: una action exige sesión (protected)`);
-  if (sec.permissions === true && sec.protected === false) throw new Error(`Ruta ${ruta}: security ${comb} se contradice: los permisos exigen sesión (protected)`);
+  if (sec.action !== undefined && !sec.action) throw new Error(`Ruta ${route}: security ${comb} se contradice: una action no puede ser vacía`);
+  if (sec.action !== undefined && sec.permissions === false) throw new Error(`Ruta ${route}: security ${comb} se contradice: una action exige permissions`);
+  if (sec.action !== undefined && sec.protected === false) throw new Error(`Ruta ${route}: security ${comb} se contradice: una action exige sesión (protected)`);
+  if (sec.permissions === true && sec.protected === false) throw new Error(`Ruta ${route}: security ${comb} se contradice: los permisos exigen sesión (protected)`);
 }
 
 /**
  * Lanza si la seguridad DECLARADA por la entidad/controller para la acción `name` contradice la inferencia: una `action`
  * declarada no puede vivir en una ruta pública ni con `permissions: false`. Se llama al REGISTRAR la ruta; el mensaje la nombra.
  */
-export function checkControllerSecurity(ctrl: ServerController<any>, name: string, ruta: string): void {
+export function checkControllerSecurity(ctrl: ServerController<any>, name: string, route: string): void {
   const sec: boolean | SecurityDef | undefined = ctrl.config.security ?? ctrl.entity.def.security;
   if (!sec || sec === true) return;
   const declarada = sec.actions?.[name];
   const action = actionOf(ctrl, name, declarada);
   if (!action) return;
-  if (declarada && isPublicAction(sec, name)) throw new Error(`Ruta ${ruta}: security declara actions.${name} = "${action}" en una acción pública; una action exige sesión y permisos`);
-  if (sec.permissions === false) throw new Error(`Ruta ${ruta}: security { permissions: false, actions.${name}: "${action}" } se contradice: una action exige permissions`);
+  if (declarada && isPublicAction(sec, name)) throw new Error(`Ruta ${route}: security declara actions.${name} = "${action}" en una acción pública; una action exige sesión y permisos`);
+  if (sec.permissions === false) throw new Error(`Ruta ${route}: security { permissions: false, actions.${name}: "${action}" } se contradice: una action exige permissions`);
 }

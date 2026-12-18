@@ -13,11 +13,11 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/public-controllers.md
  */
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
-import { construirArtefacto } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/generar.ts";
+import { buildArtifact } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/generar.ts";
 
 /** El valor de una opción `--nombre valor` (o `--nombre=valor`). */
-function opcion(nombre: string): string | null {
-  const i = Deno.args.findIndex((a) => a === `--${nombre}` || a.startsWith(`--${nombre}=`));
+function option(name: string): string | null {
+  const i = Deno.args.findIndex((a) => a === `--${name}` || a.startsWith(`--${name}=`));
   if (i < 0) return null;
   const a = Deno.args[i]!;
   return a.includes("=") ? a.slice(a.indexOf("=") + 1) : (Deno.args[i + 1] ?? null);
@@ -29,25 +29,25 @@ function esRouter(v: unknown): v is Router {
 }
 
 /** El Router que exporta el módulo de la app. */
-async function routerDe(app: string): Promise<Router> {
+async function routerOf(app: string): Promise<Router> {
   const cwd = Deno.cwd().replaceAll("\\", "/").replace(/^\/?/, "/");
   const url = new URL(app, `file://${cwd}/`);
   const mod: Record<string, unknown> = await import(url.href);
-  const fabrica = mod["routerParaControllers"];
-  const valor: unknown = typeof fabrica === "function" ? await fabrica() : mod["router"];
-  if (!esRouter(valor)) throw new Error(`${app} no exporta routerParaControllers() ni router`);
-  return valor;
+  const factory = mod["routerParaControllers"];
+  const value: unknown = typeof factory === "function" ? await factory() : mod["router"];
+  if (!esRouter(value)) throw new Error(`${app} no exporta routerParaControllers() ni router`);
+  return value;
 }
 
 if (import.meta.main) {
-  const app = opcion("app");
-  const salida = opcion("salida") ?? "public-controllers.gen.json";
+  const app = option("app");
+  const salida = option("salida") ?? "public-controllers.gen.json";
   if (!app) {
     console.error("uso: controllers-build.ts --app <modulo.ts> [--salida public-controllers.gen.json]");
     Deno.exit(1);
   }
-  const router = await routerDe(app);
-  const { texto, version } = await construirArtefacto(router);
-  await Deno.writeTextFile(salida, texto);
-  console.log(`public-controllers: ${salida} (versión ${version.slice(0, 16)}, ${texto.length} bytes)`);
+  const router = await routerOf(app);
+  const { texto: text, version } = await buildArtifact(router);
+  await Deno.writeTextFile(salida, text);
+  console.log(`public-controllers: ${salida} (versión ${version.slice(0, 16)}, ${text.length} bytes)`);
 }

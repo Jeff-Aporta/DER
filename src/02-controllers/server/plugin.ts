@@ -9,8 +9,8 @@
  */
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
-import { ENTITY_KEYS, pluginEntity, registraPlugin, routePath, rutasConClave } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
-import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
+import { ENTITY_KEYS, pluginEntity, registerPlugin, routePath, routesConKey } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
+import { scopeOf, resolvesPaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import { checkCollisions } from "@Jeff-Aporta/DER/src/02-controllers/fns/collisions.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ExtraRoute, PathImpl, ServerControllerConfig, ServerEndpoint, ServerPath, ServerPlugin, ServerPluginDef, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
@@ -45,7 +45,7 @@ function bound(p: ServerPath, plugin: ServerPlugin): PathImpl<any> {
 export function createServer(def: ServerPluginDef, runtime: ServerPluginRuntime): ServerPlugin {
   // el GENERADOR de paths falla si el singular y el plural chocan (el autor lo resuelve en el JSON con el comodín "/s")
   checkCollisions(def);
-  const ambito = ambitoDe(def);
+  const scope = scopeOf(def);
   const raw = runtime.cfg ?? {};
   const parsed = def.cfg ? def.cfg.safeParse(raw) : { success: true as const, data: raw };
   if (!parsed.success) throw new Error(`Configuración de "${def.name}" inválida: ${zodMessage(parsed.error)}`);
@@ -91,15 +91,15 @@ export function createServer(def: ServerPluginDef, runtime: ServerPluginRuntime)
     plugin.controllers[key] = ctrl;
     plugin.list.push(ctrl);
   }
-  registraPlugin(def, entities);
-  const irregulares = resuelvePaths(def.irregularPaths, ambito, "irregularPaths") ?? {};
-  const deRaiz = resuelvePaths(def.rootPaths, ambito, "rootPaths") ?? {};
+  registerPlugin(def, entities);
+  const irregulares = resolvesPaths(def.irregularPaths, scope, "irregularPaths") ?? {};
+  const ofRoot = resolvesPaths(def.rootPaths, scope, "rootPaths") ?? {};
   for (const [name, p] of Object.entries(irregulares)) {
     if (!p.handler && !p.sse) throw new Error(`El path irregular "${name}" del plugin "${def.name}" no tiene handler ni sse en el server`);
     plugin.routes.push({ method: p.method, path: routePath(p), prefix: "none", ...(p.security === undefined ? {} : { security: p.security }), ...(p.id === undefined ? {} : { id: p.id }), ...bound(p, plugin) });
   }
   // Las rutas de RAÍZ: se montan en el origen, fuera del `basePath` del API (el MCP va en `/mcp`).
-  for (const [name, p] of Object.entries(deRaiz)) {
+  for (const [name, p] of Object.entries(ofRoot)) {
     if (!p.handler && !p.sse) throw new Error(`El path de raíz "${name}" del plugin "${def.name}" no tiene handler ni sse en el server`);
     plugin.rootRoutes.push({ method: p.method, path: routePath({ ...p, prefix: "none" }), prefix: "none", ...(p.security === undefined ? {} : { security: p.security }), ...(p.id === undefined ? {} : { id: p.id }), ...bound(p, plugin) });
   }
@@ -109,7 +109,7 @@ export function createServer(def: ServerPluginDef, runtime: ServerPluginRuntime)
   if (sec.permissions) plugin.security.permissions = sec.permissions.bind(plugin);
   // La ACCIÓN principal de cada ruta queda como método con el nombre de la clave de la ruta (o el que declare su `nombre`);
   // sus VARIANTES, con el nombre de la variante; y las `acciones` del plugin (lo que no cuelga de una url), con el suyo.
-  for (const [clave, p] of rutasConClave(def)) {
+  for (const [clave, p] of routesConKey(def)) {
     if (p.action === undefined) continue;
     plugin[p.action.nombre ?? clave] = p.action.fn.bind(plugin);
     for (const [nombre, fn] of Object.entries(p.variant ?? {})) plugin[nombre] = fn.bind(plugin);

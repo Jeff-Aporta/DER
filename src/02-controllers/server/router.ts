@@ -18,16 +18,16 @@
  */
 import { encodeEvent, TextChannel } from "@Jeff-Aporta/DER/src/00-common/sse.ts";
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { Ambito, CanFn, Capacidad, FalloMiddleware, Include, Proveedores, RouteMatch, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { PREFIJOS_RAIZ_RESERVADOS } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { Scope, CanFn, Capability, FailureMiddleware, Include, Providers, RouteMatch, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { PREFIXES_ROOT_RESERVED } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { decodeQuery } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { apiIndexMd, composeFromSources, vaultHtml } from "@Jeff-Aporta/DER/src/02-controllers/server/doc.ts";
 import { checkControllerSecurity, checkRouteSecurity, controllerRouteSpecs, controllerSecurity, entityPathRoutes, joinPath, literalCount, matchTemplate, routeId, routeKey, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
-import { aplicarRenombres } from "@Jeff-Aporta/DER/src/02-controllers/server/migrations.ts";
-import { resolverCapacidades } from "@Jeff-Aporta/DER/src/02-controllers/server/capacidades.ts";
+import { applyRenames } from "@Jeff-Aporta/DER/src/02-controllers/server/migrations.ts";
+import { resolveCapabilities } from "@Jeff-Aporta/DER/src/02-controllers/server/capacidades.ts";
 import type { CorsOptions, DocSheet, ExtraRoute, ExtraRouteInput, RouteDef, RouteInfo, RouterOptions, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /** `?v=1` (o cualquier valor salvo `0`/`false`) pide la vista HTML del mismo endpoint `/doc`. `?v=` vacío cuenta como truthy. */
@@ -77,18 +77,18 @@ export class Router {
     this.routes = this.#buildRoutes();
     this.rootRoutes = this.#buildRootRoutes();
     // capacidades: proveedores (los del consumidor ganan; permisos se compone) y orden de seed; requisito sin proveedor = error
-    const resueltas = resolverCapacidades(this.plugins, options.capacidades ?? {}, registry.secured);
-    this.#proveedores = resueltas.proveedores;
-    this.#orden = resueltas.orden;
+    const resolved = resolveCapabilities(this.plugins, options.capacidades ?? {}, registry.secured);
+    this.#proveedores = resolved.proveedores;
+    this.#orden = resolved.orden;
     // ya montado todo: cada plugin puede validar lo que necesita del router (un error aquí detiene el arranque)
     for (const plugin of this.plugins) plugin.def.mounted?.call(plugin);
   }
 
-  #proveedores: Partial<Proveedores> = {};
+  #proveedores: Partial<Providers> = {};
   #orden: ServerPlugin[] = [];
 
   /** El proveedor de una capacidad (`null` si nadie la ofrece: una capacidad opcional es `T | null`, sin casts). */
-  capacidad<K extends Capacidad>(cap: K): Proveedores[K] | null { return this.#proveedores[cap] ?? null; }
+  capacidad<K extends Capability>(cap: K): Providers[K] | null { return this.#proveedores[cap] ?? null; }
 
   /** basePath normalizado (`/api` o ""). */
   get basePathStr(): string { return this.basePath.length ? `/${this.basePath.join("/")}` : ""; }
@@ -98,22 +98,22 @@ export class Router {
   #buildRoutes(): RouteDef[] {
     const routes: RouteDef[] = [];
     const seen = new Map<string, string>();
-    const push = (def: RouteDef, origen: string) => {
+    const push = (def: RouteDef, origin: string) => {
       const key = routeKey(def.method, def.path);
       const previa = seen.get(key);
-      if (previa) throw new Error(`Ruta duplicada o ambigua: ${def.method} /${def.path} (${origen}) ya la registró ${previa}`);
-      seen.set(key, origen);
+      if (previa) throw new Error(`Ruta duplicada o ambigua: ${def.method} /${def.path} (${origin}) ya la registró ${previa}`);
+      seen.set(key, origin);
       routes.push(def);
     };
     const docInfo: RouteInfo = { id: routeId("GET", "doc"), method: "GET", path: "doc", kind: "doc", name: "doc", sse: false, security: routeSecurity(false) };
     push({ ...docInfo, handle: (req) => this.#run(docInfo, req, () => this.#docResponse(req)) }, "router");
     for (const ctrl of this.controllers) {
       for (const spec of controllerRouteSpecs(ctrl)) {
-        const ruta = routeId(spec.method, spec.path);
+        const route = routeId(spec.method, spec.path);
         // lo contradictorio da error AL REGISTRAR la ruta (nunca al pedirla: los resolutores no lanzan)
-        checkControllerSecurity(ctrl, spec.name, ruta);
-        if (spec.name === "list" && !spec.sse) checkControllerSecurity(ctrl, "query", ruta);
-        const info: RouteInfo = { id: ruta, method: spec.method, path: joinPath(spec.path), kind: spec.name === "doc" ? "doc" : "action", name: spec.name, entity: ctrl.entity.name, sse: spec.sse, security: controllerSecurity(ctrl, spec.name) };
+        checkControllerSecurity(ctrl, spec.name, route);
+        if (spec.name === "list" && !spec.sse) checkControllerSecurity(ctrl, "query", route);
+        const info: RouteInfo = { id: route, method: spec.method, path: joinPath(spec.path), kind: spec.name === "doc" ? "doc" : "action", name: spec.name, entity: ctrl.entity.name, sse: spec.sse, security: controllerSecurity(ctrl, spec.name) };
         // `GET plural` es `list`; con `?q=` es `query` (misma ruta, otra acción y su propia seguridad)
         const queryExposed = !ctrl.config.expose || ctrl.config.expose.includes("query");
         const queryInfo: RouteInfo = { ...info, name: "query", security: controllerSecurity(ctrl, "query") };
@@ -145,11 +145,11 @@ export class Router {
   #buildRootRoutes(): RouteDef[] {
     const routes: RouteDef[] = [];
     const seen = new Map<string, string>();
-    const push = (def: RouteDef, origen: string): void => {
+    const push = (def: RouteDef, origin: string): void => {
       const key = routeKey(def.method, def.path);
       const previa = seen.get(key);
-      if (previa) throw new Error(`Ruta duplicada o ambigua: ${def.method} /${def.path} (${origen}) ya la registró ${previa}`);
-      seen.set(key, origen);
+      if (previa) throw new Error(`Ruta duplicada o ambigua: ${def.method} /${def.path} (${origin}) ya la registró ${previa}`);
+      seen.set(key, origin);
       routes.push(def);
     };
     for (const extra of this.options.raiz ?? []) {
@@ -170,12 +170,12 @@ export class Router {
    * `dueno` vacío = la app del consumidor (que tampoco puede pisarlo).
    */
   #reservaPrefijo(path: string, dueno: string): void {
-    const prefijo = joinPath(path).split("/")[0] ?? "";
-    const reservado = PREFIJOS_RAIZ_RESERVADOS[prefijo];
+    const prefix = joinPath(path).split("/")[0] ?? "";
+    const reservado = PREFIXES_ROOT_RESERVED[prefix];
     if (!reservado) return;
     if (reservado === dueno) return;
     const quien = dueno ? `el plugin "${dueno}"` : "la app";
-    throw new Error(`El prefijo de raíz "/${prefijo}" está reservado al plugin "${reservado}": ${quien} no puede servirlo`);
+    throw new Error(`El prefijo de raíz "/${prefix}" está reservado al plugin "${reservado}": ${quien} no puede servirlo`);
   }
 
   /**
@@ -287,12 +287,12 @@ export class Router {
    * El MIDDLEWARE GLOBAL: avisa a los plugins que lo piden (`def.onFallo`) de que una ruta falló (excepción o 5xx).
    * Un plugin que falla al avisar NUNCA rompe la respuesta.
    */
-  async #avisaFallo(fallo: FalloMiddleware): Promise<void> {
+  async #avisaFallo(failure: FailureMiddleware): Promise<void> {
     for (const plugin of this.plugins) {
       const avisa = plugin.def.onFallo;
       if (!avisa) continue;
       try {
-        await avisa.call(plugin, fallo);
+        await avisa.call(plugin, failure);
       } catch (err) {
         console.error("[router] el middleware de un plugin falló", err instanceof Error ? err.message : String(err));
       }
@@ -304,14 +304,14 @@ export class Router {
     const state = ctx.state ?? {};
     ctx.state = state;
     let session: SessionInfo | null = null;
-    const can: CanFn = (action, entity = null) => registry.decide(session, action, entity, { method: info.method, route: info });
+    const can: CanFn = (actionLocal, entity = null) => registry.decide(session, actionLocal, entity, { method: info.method, route: info });
     state["can"] = can;
     ctx.session = null;
     state["session"] = null;
-    const porCapacidad = this.#proveedores.sesion ?? null;
-    if (!registry.secured && !porCapacidad) return;
+    const porCapability = this.#proveedores.sesion ?? null;
+    if (!registry.secured && !porCapability) return;
     try {
-      session = porCapacidad ? await porCapacidad.sesion(req) : await registry.security.extract!(req);
+      session = porCapability ? await porCapability.sesion(req) : await registry.security.extract!(req);
     } catch (err) {
       if (info.security.protected) throw err;
     }
@@ -320,13 +320,13 @@ export class Router {
     if (!info.security.protected) return;
     const logueado = registry.secured ? await registry.isLogged(session) : session !== null;
     if (!logueado || !session) throw new HttpError(401, `Requiere autenticación: ${info.id}`);
-    const contexto = this.#proveedores.contexto ?? null;
-    const ambito: Ambito = contexto ? await contexto.ambito({ request: req, sesion: session, patron: info.path }) : { app: null, empresa: null };
-    state["ambito"] = ambito;
+    const context = this.#proveedores.contexto ?? null;
+    const scope: Scope = context ? await context.ambito({ request: req, sesion: session, patron: info.path }) : { app: null, empresa: null };
+    state["ambito"] = scope;
     if (!info.security.permissions) return;
-    const accion = info.security.action ?? info.id;
-    const porProveedor = this.#proveedores.permisos ? await this.#proveedores.permisos.decidir(session, accion, { ambito, metodo: info.method, ruta: info.id }) : null;
-    const decision = porProveedor ?? await registry.decide(session, accion, info.entity ?? null, { method: info.method, route: info });
+    const action = info.security.action ?? info.id;
+    const porProvider = this.#proveedores.permisos ? await this.#proveedores.permisos.decidir(session, action, { ambito: scope, metodo: info.method, ruta: info.id }) : null;
+    const decision = porProvider ?? await registry.decide(session, action, info.entity ?? null, { method: info.method, route: info });
     if (!decision.allowed) throw new HttpError(403, decision.reason ?? `Sin permiso: ${info.id}`);
     state["permiso"] = decision.value;
   }
@@ -337,9 +337,9 @@ export class Router {
     //    la base ya con los nombres nuevos y no cree tablas duplicadas.
     //    los declara cada plugin (su `def`): el núcleo no conoce los nombres de tabla de ningún plugin.
     for (const plugin of this.#orden) {
-      const renombres = plugin.def.renombres ?? [];
-      if (!renombres.length) continue;
-      await aplicarRenombres(plugin.db.kysely, renombres);
+      const renames = plugin.def.renombres ?? [];
+      if (!renames.length) continue;
+      await applyRenames(plugin.db.kysely, renames);
     }
     // 2) el esquema de cada controller (que ademas migra los datos de los plugins consolidados)
     const visited = new Set<ServerController<any>>();

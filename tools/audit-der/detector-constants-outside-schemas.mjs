@@ -8,7 +8,7 @@
  * - Las constantes que son FUNCIONES (`const f = (x) => …`): su sitio es `fns.ts` / `fns/`, no `schemas.ts`; lo
  *   vigila el detector de cableado.
  */
-import { exportsDeclarados, leer, relativa } from "./lib.mjs";
+import { exportsDeclarados, read, relativa } from "./lib.mjs";
 
 export const nombre = "constantes-fuera-de-schemas";
 export const titulo = "Constantes exportadas fuera de `schemas.ts`";
@@ -43,7 +43,7 @@ export function detectar(ctx) {
       const rel = relativa(ctx.raiz, fichero);
       const base = rel.slice(rel.lastIndexOf("/") + 1);
       if (PERMITIDOS.has(base)) continue;
-      const texto = leer(fichero);
+      const texto = read(fichero);
       for (const e of exportsDeclarados(texto)) {
         if (e.clase !== "const") continue;
         const desde = texto.slice(e.pos, e.pos + 200);

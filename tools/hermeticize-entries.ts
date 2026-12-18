@@ -4,8 +4,8 @@
  *
  * Uso: `deno run -A tools/hermeticize-entries.ts`
  */
-const RAIZ = new URL("../", import.meta.url);
-const PREFIJO = "src/03-plugins/";
+const ROOT = new URL("../", import.meta.url);
+const PREFIX = "src/03-plugins/";
 
 /** La skill particular de cada carpeta de plugin. */
 const PARTICULAR: Record<string, string> = {
@@ -38,16 +38,16 @@ const BASE = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/";
 
 /** Los plugins del disco. */
 const plugins: { grupo: string; plugin: string; dir: string }[] = [];
-for await (const g of Deno.readDir(new URL(PREFIJO, RAIZ))) {
+for await (const g of Deno.readDir(new URL(PREFIX, ROOT))) {
   if (!g.isDirectory || g.name === "00-common") continue;
-  for await (const p of Deno.readDir(new URL(`${g.name}/`, new URL(PREFIJO, RAIZ)))) {
+  for await (const p of Deno.readDir(new URL(`${g.name}/`, new URL(PREFIX, ROOT)))) {
     if (!p.isDirectory) continue;
-    plugins.push({ grupo: g.name, plugin: p.name, dir: `${PREFIJO}${g.name}/${p.name}` });
+    plugins.push({ grupo: g.name, plugin: p.name, dir: `${PREFIX}${g.name}/${p.name}` });
   }
 }
 
 /** La cabecera de un fichero de la capa de plugins (skills y docs). */
-function cabecera(que: string, particular: string): string {
+function header(que: string, particular: string): string {
   return `/**
  * ${que}
  *
@@ -58,28 +58,28 @@ function cabecera(que: string, particular: string): string {
 `;
 }
 
-for (const { grupo, plugin, dir } of plugins) {
-  const particular = PARTICULAR[`${grupo}/${plugin}`] ?? "plugins.md";
-  const url = new URL(`${dir}/index.ts`, RAIZ);
+for (const { grupo: group, plugin, dir } of plugins) {
+  const particular = PARTICULAR[`${group}/${plugin}`] ?? "plugins.md";
+  const url = new URL(`${dir}/index.ts`, ROOT);
   // ¿tiene catálogo de funciones? (`fns/index.ts` o `fns.ts`)
   let fns = "./fns/index.ts";
   try {
-    await Deno.stat(new URL(`${dir}/fns/index.ts`, RAIZ));
+    await Deno.stat(new URL(`${dir}/fns/index.ts`, ROOT));
   } catch {
     try {
-      await Deno.stat(new URL(`${dir}/fns.ts`, RAIZ));
+      await Deno.stat(new URL(`${dir}/fns.ts`, ROOT));
       fns = "./fns.ts";
     } catch {
       fns = "";
     }
   }
-  const lineas = [`export * from "./client.ts";`];
-  if (fns) lineas.push(`export * from "${fns}";`);
-  lineas.push(`export * from "./server.ts";`);
-  const texto = cabecera(
+  const lines = [`export * from "./client.ts";`];
+  if (fns) lines.push(`export * from "${fns}";`);
+  lines.push(`export * from "./server.ts";`);
+  const text = header(
     `Entrada PÚBLICA del plugin \`${plugin}\`: el JSON transversal (cliente), los tipos, el catálogo de funciones y el JSON del server. Lo que hay dentro de la carpeta y no es esta entrada (\`fns/\`, \`schemas.ts\`) es INTERNO: nadie fuera de la carpeta lo importa.`,
     particular,
-  ) + `${lineas.join("\n")}\n`;
-  await Deno.writeTextFile(url, texto);
+  ) + `${lines.join("\n")}\n`;
+  await Deno.writeTextFile(url, text);
   console.log(`entrada: ${dir}/index.ts`);
 }

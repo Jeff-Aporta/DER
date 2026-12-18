@@ -3,24 +3,24 @@
  *
  * Regla: `campo?: Tipo | undefined` es redundante. Debe ser `campo?: Tipo`.
  */
-import { leer, propsOpcionales, relativa } from "./lib.mjs";
+import { read, propsOpcionales, relativa } from "./lib.mjs";
 
-export const nombre = "undefined-opcional";
-export const titulo = "Props opcionales con `| undefined`";
+export const name = "undefined-opcional";
+export const title = "Props opcionales con `| undefined`";
 
 /**
  * @param {{raiz: string, ficheros: string[]}} ctx
  * @returns {{hallazgos: {regla: string, fichero: string, linea: number, mensaje: string}[]}}
  */
 export function detectar(ctx) {
-  const hallazgos = [];
-  for (const fichero of ctx.ficheros) {
-    if (!/\.(ts|tsx|mts)$/.test(fichero)) continue;
-    const texto = leer(fichero);
-    for (const p of propsOpcionales(texto)) {
-      hallazgos.push({
-        regla: nombre,
-        fichero: relativa(ctx.raiz, fichero),
+  const findings = [];
+  for (const file of ctx.ficheros) {
+    if (!/\.(ts|tsx|mts)$/.test(file)) continue;
+    const text = read(file);
+    for (const p of propsOpcionales(text)) {
+      findings.push({
+        regla: name,
+        fichero: relativa(ctx.raiz, file),
         linea: p.linea,
         mensaje: `prop opcional '${p.prop}' declara '| undefined': sobra (déjalo como '${
           p.tipo.replace(/\s*\|\s*undefined\s*$/, "").trim()
@@ -29,5 +29,5 @@ export function detectar(ctx) {
       });
     }
   }
-  return { hallazgos };
+  return { hallazgos: findings };
 }

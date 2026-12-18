@@ -1,7 +1,7 @@
 /** `GET /app`: el API sirve el front leído por ruta relativa (index, dist, ui), sin salir de la carpeta. */
 import { assert, assertEquals, assertMatch, assertStringIncludes } from "@std/assert";
-import { appDePrueba, call } from "./_setup.ts";
-import { aliasApp, frontPorDefecto } from "../src/front.ts";
+import { appOfPrueba, call } from "./_setup.ts";
+import { aliasApp, frontPorDefault } from "../src/front.ts";
 
 /** Front de prueba en una carpeta temporal. */
 async function frontTemporal(): Promise<URL> {
@@ -17,7 +17,7 @@ async function frontTemporal(): Promise<URL> {
 
 Deno.test("front: index, archivos de dist/ui con content-type, redirección a la barra y 404 fuera de lo público", async () => {
   const front = await frontTemporal();
-  const app = await appDePrueba({ front });
+  const app = await appOfPrueba({ front });
   try {
     const redir = await call(app, "GET", "app", { usuario: null, raw: true });
     assertEquals(redir.status, 302);
@@ -46,6 +46,6 @@ Deno.test("front: index, archivos de dist/ui con content-type, redirección a la
 });
 
 Deno.test("front real: labs/megaretail/front/index.html existe y monta <mr-app>", async () => {
-  const index = await Deno.readTextFile(new URL("index.html", frontPorDefecto()));
+  const index = await Deno.readTextFile(new URL("index.html", frontPorDefault()));
   assert(index.includes("<mr-app"));
 });

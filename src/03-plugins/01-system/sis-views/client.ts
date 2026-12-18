@@ -34,11 +34,11 @@ export const viewsPlugin: PluginDef = {
       security: "public",
       action: {
         /** El HTML de una vista (con `app` opcional en la query). Un 401/403/404 se lanza como `HttpError`. */
-        fn: async function vista(this: ClientPlugin, nombre: string, query: Record<string, string> = {}): Promise<string> {
+        fn: async function vista(this: ClientPlugin, name: string, query: Record<string, string> = {}): Promise<string> {
           const qs = new URLSearchParams(query).toString();
-          const res = await this.request("GET", `views/${encodeURIComponent(nombre)}${qs ? `?${qs}` : ""}`);
+          const res = await this.request("GET", `views/${encodeURIComponent(name)}${qs ? `?${qs}` : ""}`);
           const html = await res.text();
-          if (!res.ok) throw new HttpError(res.status, `Vista ${nombre}: HTTP ${res.status}`);
+          if (!res.ok) throw new HttpError(res.status, `Vista ${name}: HTTP ${res.status}`);
           return html;
         },
       },

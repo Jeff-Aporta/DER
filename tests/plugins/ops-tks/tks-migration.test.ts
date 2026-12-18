@@ -19,7 +19,7 @@ function sessionOf(req: Request): { id: string; claims: Record<string, unknown> 
 }
 
 /** La tabla vieja del plugin de reportes, con sus filas. */
-async function tablaVieja(db: { kysely: any }): Promise<void> {
+async function tableVieja(db: { kysely: any }): Promise<void> {
   await sql`create table ops_reportes (id text primary key, iempresa text, origin text, idorigin text, ambito text, tipo text, motivo text, correccion text, severidad text, jcontexto text, autor text, estado text, atendido_por text, ftoma text, javance text, iaplicador text, resultado text, fhcre text, fhcierre text)`.execute(db.kysely);
   await sql`insert into ops_reportes (id, iempresa, origin, idorigin, ambito, tipo, motivo, autor, estado, fhcre) values ('rep-1', 'acme', 'atencion.mensaje', 'm1', 'bot-ventas', 'redaccion', 'El tono es muy formal', 'ana', 'pendiente', '2026-01-01T10:00:00.000Z')`.execute(db.kysely);
   await sql`insert into ops_reportes (id, iempresa, origin, idorigin, ambito, tipo, motivo, autor, estado, fhcre) values ('rep-2', 'acme', 'crm.contacto', 'c1', 'ventas', 'dato', 'El telefono esta mal', 'beto', 'aplicada', '2026-01-02T10:00:00.000Z')`.execute(db.kysely);
@@ -29,28 +29,28 @@ Deno.test("tks-migracion: los reportes viejos se copian a tiquetes y su tabla se
   registry.secure(null);
   const db = sqliteDatabase();
   try {
-    await tablaVieja(db);
+    await tableVieja(db);
     const tks = createServer(tksServer, { db, cfg: {} });
     const router = createRouter([], { basePath: "/api", plugins: [tks] });
     registry.secure({ extract: sessionOf });
     await router.seed();
 
-    const lista = await call(router, "GET", "tks/s", { headers: { "x-usuario": "ana" } });
-    assertEquals((lista.data as Tk[]).length, 2, "las dos observaciones son tiquetes");
+    const list = await call(router, "GET", "tks/s", { headers: { "x-usuario": "ana" } });
+    assertEquals((list.data as Tk[]).length, 2, "las dos observaciones son tiquetes");
     const primero = (await call(router, "GET", "tk/rep-1", { headers: { "x-usuario": "ana" } })).data as Tk;
     assertEquals(primero.estado, "POR_HACER", "el estado viejo se traduce al del tablero");
     assertEquals(primero.contenido, "El tono es muy formal");
     assertEquals(primero.iusuario, "ana");
-    const datos = primero.datos as { origen?: string; origin?: string; tipo?: string };
-    assertEquals(datos.origen, "reportes");
-    assertEquals(datos.origin, "atencion.mensaje");
-    assertEquals(datos.tipo, "redaccion");
+    const data = primero.datos as { origen?: string; origin?: string; tipo?: string };
+    assertEquals(data.origen, "reportes");
+    assertEquals(data.origin, "atencion.mensaje");
+    assertEquals(data.tipo, "redaccion");
     const segundo = (await call(router, "GET", "tk/rep-2", { headers: { "x-usuario": "ana" } })).data as Tk;
     assertEquals(segundo.estado, "FINALIZADO", "una observacion cerrada queda cerrada");
     assertEquals(segundo.bfinalizado, true);
 
-    const { rows: viejas } = await sql<{ n: number }>`select count(*) as n from sqlite_master where type = 'table' and name = 'ops_reportes'`.execute(db.kysely);
-    assertEquals(Number(viejas[0]?.n ?? 0), 0, "la tabla vieja se borra");
+    const { rows: old } = await sql<{ n: number }>`select count(*) as n from sqlite_master where type = 'table' and name = 'ops_reportes'`.execute(db.kysely);
+    assertEquals(Number(old[0]?.n ?? 0), 0, "la tabla vieja se borra");
   } finally {
     registry.secure(null);
     await db.destroy();

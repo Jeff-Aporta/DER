@@ -11,7 +11,7 @@
  * Los detectores viven en `tools/audit-der/detector-*.mjs`; cada uno tiene su prueba (`*_test.mjs`).
  */
 import { escribirMd, imprimir } from "./report.mjs";
-import { cargarPlugins, escanearRepo, RAIZ } from "./lib.mjs";
+import { loadPlugins, escanearRepo, ROOT } from "./lib.mjs";
 import { dirname } from "node:path";
 
 import * as dUndefined from "./detector-optional-undefined.mjs";
@@ -57,11 +57,11 @@ export const DETECTORES = [
  * @param {{raiz?: string, transversales?: string}} opciones
  */
 export async function auditar(opciones = {}) {
-  const raiz = opciones.raiz ?? RAIZ;
+  const raiz = opciones.raiz ?? ROOT;
   const transversales = opciones.transversales ?? dirname(raiz);
   const ctx = escanearRepo(raiz);
   ctx.transversales = transversales;
-  ctx.cargados = await cargarPlugins(ctx);
+  ctx.cargados = await loadPlugins(ctx);
   const resultados = [];
   for (const d of DETECTORES) {
     const r = await d.detectar(ctx);
@@ -78,7 +78,7 @@ export async function auditar(opciones = {}) {
 /** Punto de entrada de CLI. */
 async function main() {
   const args = Deno.args;
-  const raiz = RAIZ;
+  const raiz = ROOT;
   const transversales = dirname(raiz);
   const informe = await auditar({ raiz, transversales });
   if (args.includes("--json")) {

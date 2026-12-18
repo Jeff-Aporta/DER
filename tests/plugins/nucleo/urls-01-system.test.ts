@@ -8,16 +8,16 @@
  * del dominio, y tarda menos.
  */
 import { assert, assertEquals } from "@std/assert";
-import { DORADO, fotoCon, motorDe } from "../../../tools/dump-urls.ts";
+import { DORADO, fotoCon, motorOf } from "../../../tools/dump-urls.ts";
 
 /** Los plugins del dominio 01-system (los que declaran un `PluginDef`: el websocket no tiene rutas HTTP). */
-const DOMINIO = ["apps", "errores", "mcp", "vistas", "voz"];
+const DOMAIN = ["apps", "errores", "mcp", "vistas", "voz"];
 
 Deno.test("urls-01-system: las rutas resueltas de los plugins del dominio son las de la línea base", async () => {
-  const motor = await motorDe();
+  const motor = await motorOf();
   const foto = await fotoCon(motor);
   const dorado = JSON.parse(await Deno.readTextFile(DORADO)) as Record<string, unknown>;
-  for (const plugin of DOMINIO) {
+  for (const plugin of DOMAIN) {
     const fotoPlugin = foto[plugin];
     assert(fotoPlugin !== undefined, `el plugin "${plugin}" no está en la foto`);
     assertEquals(fotoPlugin, dorado[plugin], `las URLs resueltas del plugin "${plugin}" han cambiado`);

@@ -49,14 +49,17 @@ export function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
 }
 
 /** Firma HMAC-SHA256 de un texto en base64url (URLs firmadas, tickets de corta vida). */
-export async function firmarHmac(secret: string, texto: string): Promise<string> {
-  return b64urlEncode(new Uint8Array(await crypto.subtle.sign("HMAC", await hmacKey(secret, "SHA-256"), enc.encode(texto))));
+export async function firmarHmac(secret: string, text: string): Promise<string> {
+  return b64urlEncode(new Uint8Array(await crypto.subtle.sign("HMAC", await hmacKey(secret, "SHA-256"), enc.encode(text))));
 }
 
 /** ¿`firma` corresponde a `texto`? En tiempo constante. */
-export async function verificarHmac(secret: string, texto: string, firma: string): Promise<boolean> {
-  return timingSafeEqual(enc.encode(await firmarHmac(secret, texto)), enc.encode(firma));
+export async function verifyHmac(secret: string, text: string, firma: string): Promise<boolean> {
+  return timingSafeEqual(enc.encode(await firmarHmac(secret, text)), enc.encode(firma));
 }
+/** @deprecated Renombrado a `verifyHmac` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const verificarHmac = verifyHmac;
+
 
 async function derive(password: string, secret: string, salt: Uint8Array<ArrayBuffer>, iterations: number) {
   const peppered = await crypto.subtle.sign("HMAC", await hmacKey(secret, "SHA-256"), enc.encode(password));
@@ -91,7 +94,7 @@ export async function signJwt(claims: JwtClaims, secret: string): Promise<string
   return `${body}.${b64urlEncode(new Uint8Array(sig))}`;
 }
 
-const invalid = (detalle: string) => new HttpError(401, `Token inválido: ${detalle}`);
+const invalid = (detail: string) => new HttpError(401, `Token inválido: ${detail}`);
 
 /** Verifica firma, algoritmo, forma y vigencia. Lanza `HttpError(401)` ("Token vencido" / "Token inválido: ..."). */
 export async function verifyJwt(

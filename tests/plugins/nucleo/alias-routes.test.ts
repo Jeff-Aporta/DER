@@ -14,7 +14,7 @@ import { assert, assertEquals, assertThrows } from "@std/assert";
 import type { PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/index.ts";
-import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
+import { scopeOf, resolvesPaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import { createRouter } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { notificationsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
@@ -22,13 +22,13 @@ import { createNotifications } from "@Jeff-Aporta/DER/src/03-plugins/03-communic
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Un plugin de prueba: una ruta con su alias y otra que lo usa. */
-function pluginConAlias(nombre: string): PluginDef {
+function pluginConAlias(name: string): PluginDef {
   return {
-    name: nombre,
-    singular: nombre,
-    plural: nombre,
+    name: name,
+    singular: name,
+    plural: name,
     irregularPaths: {
-      avisos: { method: "GET", path: `${nombre}/avisos`, alias: "avisos" },
+      avisos: { method: "GET", path: `${name}/avisos`, alias: "avisos" },
       contador: { method: "GET", path: "%avisos/contador" },
       resumen: { method: "GET", path: "%avisos/resumen" },
     },
@@ -53,14 +53,14 @@ Deno.test("B1 una ruta declara su alias y las demás lo usan: la URL es la misma
 
 Deno.test("B2 el alias es hermético: el de un plugin no existe en otro", () => {
   const conAlias = pluginConAlias("pruebahermetica");
-  const sinAlias: PluginDef = {
+  const withoutAlias: PluginDef = {
     name: "pruebasinalias",
     singular: "pruebasinalias",
     plural: "pruebasinalias",
     irregularPaths: { contador: { method: "GET", path: "%avisos/contador" } },
   };
-  assertEquals(resuelvePaths(conAlias.irregularPaths, ambitoDe(conAlias))!["contador"]!.path, "pruebahermetica/avisos/contador");
-  assertThrows(() => createClient(sinAlias, { baseUrl: "/api" }), Error, "pruebasinalias");
+  assertEquals(resolvesPaths(conAlias.irregularPaths, scopeOf(conAlias))!["contador"]!.path, "pruebahermetica/avisos/contador");
+  assertThrows(() => createClient(withoutAlias, { baseUrl: "/api" }), Error, "pruebasinalias");
 });
 
 Deno.test("B3 un alias repetido en el plugin falla al cargar (y el error dice dónde)", () => {
@@ -102,8 +102,8 @@ Deno.test("B5 un ciclo de alias falla al cargar", () => {
 });
 
 Deno.test("B6 el piloto (com-notifications): la campana se sirve en las mismas rutas", () => {
-  const ambito = ambitoDe(notificationsPlugin);
-  const rutas = resuelvePaths(notificationsPlugin.irregularPaths, ambito)!;
+  const scope = scopeOf(notificationsPlugin);
+  const routes = resolvesPaths(notificationsPlugin.irregularPaths, scope)!;
   const esperadas: Record<string, string> = {
     avisos: "notificaciones/avisos",
     contadorAvisos: "notificaciones/avisos/contador",
@@ -114,12 +114,12 @@ Deno.test("B6 el piloto (com-notifications): la campana se sirve en las mismas r
     marcarEstado: "notificaciones/avisos/estado",
     crearAviso: "notificaciones/avisos",
   };
-  for (const [nombre, ruta] of Object.entries(esperadas)) {
-    assertEquals(rutas[nombre]?.path, ruta, `la ruta "${nombre}" cambió`);
+  for (const [name, route] of Object.entries(esperadas)) {
+    assertEquals(routes[name]?.path, route, `la ruta "${name}" cambió`);
   }
   // la campana se cita con `$<clave>` (el path irregular que la declara) y sólo vale dentro del plugin
-  assertEquals(rutas["contadorAvisos"]?.path, "notificaciones/avisos/contador");
-  assert(ambito.irregulares["avisos"] !== undefined, "la ruta \"avisos\" no es un path irregular del plugin");
+  assertEquals(routes["contadorAvisos"]?.path, "notificaciones/avisos/contador");
+  assert(scope.irregulares["avisos"] !== undefined, "la ruta \"avisos\" no es un path irregular del plugin");
 });
 
 Deno.test("B7 el servidor sirve la campana en las rutas resueltas (el alias no cambia la URL)", async () => {

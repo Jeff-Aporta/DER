@@ -7,34 +7,34 @@
  */
 import { assertEquals } from "@std/assert";
 import { detectar } from "../../../tools/audit-der/detector-alias-wildcards.mjs";
-import { cargarPlugins, escanearRepo } from "../../../tools/audit-der/lib.mjs";
-import { DORADO, fotoCon, motorDe, textoDe } from "../../../tools/dump-urls.ts";
+import { loadPlugins, escanearRepo } from "../../../tools/audit-der/lib.mjs";
+import { DORADO, fotoCon, motorOf, textOf } from "../../../tools/dump-urls.ts";
 
 /** Los plugins del dominio de datos (por nombre de plugin). */
-const DOMINIO = ["archivos", "cdn", "cuturl", "embeddings", "rag"];
+const DOMAIN = ["archivos", "cdn", "cuturl", "embeddings", "rag"];
 
 /** La foto de las URLs (la que devuelve `fotoCon`). */
 type Foto = Awaited<ReturnType<typeof fotoCon>>;
 
 /** La carpeta del dominio (para filtrar los hallazgos del detector). */
-const CARPETA = "src/03-plugins/04-data/";
+const FOLDER = "src/03-plugins/04-data/";
 
 /** Sólo los plugins del dominio. */
-function soloDominio(foto: Foto): Foto {
-  return Object.fromEntries(Object.entries(foto).filter(([nombre]) => DOMINIO.includes(nombre)));
+function onlyDomain(foto: Foto): Foto {
+  return Object.fromEntries(Object.entries(foto).filter(([name]) => DOMAIN.includes(name)));
 }
 
 Deno.test("urls 04-data: las rutas resueltas de los plugins de datos son las de la línea base", async () => {
-  const motor = await motorDe();
+  const motor = await motorOf();
   const foto = await fotoCon(motor);
   const dorado = JSON.parse(await Deno.readTextFile(DORADO)) as Foto;
-  assertEquals(textoDe(soloDominio(foto)), textoDe(soloDominio(dorado)), "las URLs resueltas de algún plugin de datos han cambiado");
+  assertEquals(textOf(onlyDomain(foto)), textOf(onlyDomain(dorado)), "las URLs resueltas de algún plugin de datos han cambiado");
 });
 
 Deno.test("urls 04-data: el detector de comodines no encuentra nada en el dominio", async () => {
   const base = escanearRepo(new URL("../../../", import.meta.url).pathname.replace(/\/$/, ""), ["src"]);
-  const ctx = { raiz: base.raiz, cargados: await cargarPlugins(base) };
+  const ctx = { raiz: base.raiz, cargados: await loadPlugins(base) };
   const r = detectar(ctx);
-  const lista = r.hallazgos.filter((h) => h.fichero.startsWith(CARPETA)).map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);
-  assertEquals(lista, [], `prefijos que se pueden compactar con un comodín en 04-data:\n${lista.join("\n")}`);
+  const list = r.hallazgos.filter((h) => h.fichero.startsWith(FOLDER)).map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);
+  assertEquals(list, [], `prefijos que se pueden compactar con un comodín en 04-data:\n${list.join("\n")}`);
 });

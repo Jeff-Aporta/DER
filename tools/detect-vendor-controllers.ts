@@ -15,32 +15,32 @@
  *
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/public-controllers.md
  */
-import type { HallazgoVendor } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
-import { ZContratoMinimo } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
+import type { FindingVendor } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
+import { ZContractMin } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
 
 /** Carpetas que no se recorren. */
 const IGNORAR: ReadonlySet<string> = new Set(["node_modules", ".git", "dist", "build", ".wrangler"]);
 /** Extensiones de código que se revisan. */
-const CODIGO = /\.(ts|tsx|js|jsx|mjs|vue|svelte|html)$/;
+const CODE = /\.(ts|tsx|js|jsx|mjs|vue|svelte|html)$/;
 /** Import directo de DER (el especificador o su CDN). */
 const IMPORT_DER = /from\s+["'](@Jeff-Aporta\/DER\/|https:\/\/cdn\.jsdelivr\.net\/gh\/Jeff-Aporta\/DER@)/;
 
 /** Los archivos de un directorio, recursivo, con su ruta relativa (con `/`). */
-async function archivos(raiz: string, rel = ""): Promise<string[]> {
+async function files(root: string, rel = ""): Promise<string[]> {
   const out: string[] = [];
-  for await (const e of Deno.readDir(`${raiz}/${rel}`)) {
+  for await (const e of Deno.readDir(`${root}/${rel}`)) {
     if (IGNORAR.has(e.name)) continue;
     const r = rel ? `${rel}/${e.name}` : e.name;
-    if (e.isDirectory) out.push(...await archivos(raiz, r));
+    if (e.isDirectory) out.push(...await files(root, r));
     else if (e.isFile) out.push(r);
   }
   return out;
 }
 
 /** Los nombres de entidad del contrato (singular, plural y nombre) de un manifiesto, de archivo o URL. */
-async function entidadesDe(contrato: string): Promise<Set<string>> {
-  const texto = /^https?:/.test(contrato) ? await (await fetch(contrato)).text() : await Deno.readTextFile(contrato);
-  const m = ZContratoMinimo.parse(JSON.parse(texto));
+async function entitiesOf(contract: string): Promise<Set<string>> {
+  const text = /^https?:/.test(contract) ? await (await fetch(contract)).text() : await Deno.readTextFile(contract);
+  const m = ZContractMin.parse(JSON.parse(text));
   const out = new Set<string>();
   for (const e of m.entidades) {
     for (const n of [e.singular, e.plural]) {
@@ -51,24 +51,24 @@ async function entidadesDe(contrato: string): Promise<Set<string>> {
 }
 
 /** Lo que el detector encuentra en un front (vacío = limpio). */
-export async function detectarVendor(front: string, contrato: string | null = null): Promise<HallazgoVendor[]> {
-  const entidades = contrato ? await entidadesDe(contrato) : new Set<string>();
-  const out: HallazgoVendor[] = [];
-  for (const rel of await archivos(front)) {
+export async function detectarVendor(front: string, contract: string | null = null): Promise<FindingVendor[]> {
+  const entities = contract ? await entitiesOf(contract) : new Set<string>();
+  const out: FindingVendor[] = [];
+  for (const rel of await files(front)) {
     const enVendor = /(^|\/)vendor\//.test(rel);
     if (/(^|\/)vendor\/der\//.test(rel)) {
       out.push({ tipo: "vendor-der", archivo: rel, detalle: "copia de DER en vendor/der" });
       continue;
     }
-    if (!CODIGO.test(rel)) continue;
-    const texto = await Deno.readTextFile(`${front}/${rel}`);
-    if (enVendor && /\b(createClient|ClientController)\b/.test(texto)) {
+    if (!CODE.test(rel)) continue;
+    const text = await Deno.readTextFile(`${front}/${rel}`);
+    if (enVendor && /\b(createClient|ClientController)\b/.test(text)) {
       out.push({ tipo: "vendor-cliente", archivo: rel, detalle: "cliente de DER vendorizado" });
-    } else if (!enVendor && IMPORT_DER.test(texto)) {
+    } else if (!enVendor && IMPORT_DER.test(text)) {
       out.push({ tipo: "import-der", archivo: rel, detalle: "import directo de DER: use los módulos de GET public-controllers" });
     }
-    if (rel.endsWith(".schemas.ts") && entidades.size) {
-      const repetidas = [...entidades].filter((n) => new RegExp(`["'\`]${n}["'\`]`).test(texto));
+    if (rel.endsWith(".schemas.ts") && entities.size) {
+      const repetidas = [...entities].filter((n) => new RegExp(`["'\`]${n}["'\`]`).test(text));
       if (repetidas.length) out.push({ tipo: "schemas-duplicados", archivo: rel, detalle: `redeclara ${repetidas.join(", ")}` });
     }
   }
@@ -76,17 +76,17 @@ export async function detectarVendor(front: string, contrato: string | null = nu
 }
 
 /** El valor de una opción `--nombre valor` (o `--nombre=valor`). */
-function opcion(nombre: string): string | null {
-  const i = Deno.args.findIndex((a) => a === `--${nombre}` || a.startsWith(`--${nombre}=`));
+function option(name: string): string | null {
+  const i = Deno.args.findIndex((a) => a === `--${name}` || a.startsWith(`--${name}=`));
   if (i < 0) return null;
   const a = Deno.args[i]!;
   return a.includes("=") ? a.slice(a.indexOf("=") + 1) : (Deno.args[i + 1] ?? null);
 }
 
 if (import.meta.main) {
-  const front = opcion("front") ?? ".";
-  const hallazgos = await detectarVendor(front, opcion("contrato"));
-  for (const h of hallazgos) console.log(`${h.tipo}\t${h.archivo}\t${h.detalle}`);
-  console.log(hallazgos.length ? `detectar-vendor-controllers: ${hallazgos.length} hallazgo(s)` : "detectar-vendor-controllers: limpio");
-  if (hallazgos.length) Deno.exit(1);
+  const front = option("front") ?? ".";
+  const findings = await detectarVendor(front, option("contrato"));
+  for (const h of findings) console.log(`${h.tipo}\t${h.archivo}\t${h.detalle}`);
+  console.log(findings.length ? `detectar-vendor-controllers: ${findings.length} hallazgo(s)` : "detectar-vendor-controllers: limpio");
+  if (findings.length) Deno.exit(1);
 }

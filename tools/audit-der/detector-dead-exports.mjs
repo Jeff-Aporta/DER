@@ -25,16 +25,16 @@
  * Los imports de espacio de nombres (`import * as ns from "..."`) consumen TODA la superficie
  * exportada del módulo (por eso hay que resolver la superficie con los `export *`).
  */
-import { esComentario, esDeprecated, exportsDeclarados, leer, listarFicheros, relativa } from "./lib.mjs";
+import { esComentario, esDeprecated, exportsDeclarados, read, listFiles, relativa } from "./lib.mjs";
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 export const nombre = "exports-muertos";
-export const titulo = "Exports que nadie importa";
+export const title = "Exports que nadie importa";
 
 /** Extensiones de código que se leen para buscar consumidores. */
-const CODIGO = [".ts", ".tsx", ".mts", ".js", ".mjs", ".jsx"];
+const CODE = [".ts", ".tsx", ".mts", ".js", ".mjs", ".jsx"];
 
 /** Carpetas que nunca se recorren al buscar consumidores (trabajo, respaldos, dependencias). */
 const NO_RECORRER = new Set(["node_modules", "wt", "WT", "vendor", "dist", "build", "coverage"]);
@@ -49,18 +49,18 @@ const cache = new Map();
  *
  * @returns {Map<string, string>} símbolo -> motivo
  */
-export function apiPublica() {
-  const ruta = new URL("./api-public.json", import.meta.url);
+export function apiPublic() {
+  const route = new URL("./api-public.json", import.meta.url);
   try {
-    const datos = JSON.parse(readFileSync(ruta, "utf8"));
-    return new Map(Object.entries(datos));
+    const data = JSON.parse(readFileSync(route, "utf8"));
+    return new Map(Object.entries(data));
   } catch {
     return new Map();
   }
 }
 
 /** ¿El path es un directorio? */
-export function existeDirectorio(dir) {
+export function existsDirectorio(dir) {
   try {
     return statSync(dir).isDirectory();
   } catch {
@@ -75,11 +75,11 @@ export function existeDirectorio(dir) {
  * @param {string} raiz
  * @returns {string|null}
  */
-export function checkoutCanonico(raiz) {
+export function checkoutCanonical(root) {
   try {
-    const salida = execFileSync("git", ["worktree", "list", "--porcelain"], { cwd: raiz, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-    for (const linea of salida.split("\n")) {
-      if (linea.startsWith("worktree ")) return linea.slice("worktree ".length).trim();
+    const salida = execFileSync("git", ["worktree", "list", "--porcelain"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    for (const line of salida.split("\n")) {
+      if (line.startsWith("worktree ")) return line.slice("worktree ".length).trim();
     }
   } catch {
     // sin git (o sin worktrees): se sigue con la heurística de la carpeta
@@ -97,14 +97,14 @@ export function checkoutCanonico(raiz) {
  * @param {string} [transversales]
  * @returns {string}
  */
-export function raizDeConsumidores(raiz, transversales) {
-  const canonico = checkoutCanonico(raiz);
-  if (canonico && canonico !== raiz) {
-    const trans = dirname(canonico);
-    if (existeDirectorio(trans)) return dirname(trans);
+export function rootOfConsumidores(root, transversales) {
+  const canonical = checkoutCanonical(root);
+  if (canonical && canonical !== root) {
+    const trans = dirname(canonical);
+    if (existsDirectorio(trans)) return dirname(trans);
   }
   if (transversales) return dirname(transversales);
-  return dirname(dirname(raiz));
+  return dirname(dirname(root));
 }
 
 /**
@@ -113,7 +113,7 @@ export function raizDeConsumidores(raiz, transversales) {
  * @param {string} dir
  * @returns {string[]}
  */
-export function listarCodigo(dir) {
+export function listCode(dir) {
   const salida = [];
   const visitar = (actual) => {
     let entradas = [];
@@ -123,20 +123,20 @@ export function listarCodigo(dir) {
       return;
     }
     for (const e of entradas) {
-      const ruta = join(actual, e.name);
+      const route = join(actual, e.name);
       if (e.isDirectory()) {
         if (e.name.startsWith("_") || e.name.startsWith(".")) continue;
         if (NO_RECORRER.has(e.name)) continue;
-        visitar(ruta);
+        visitar(route);
         continue;
       }
-      if (!CODIGO.some((x) => e.name.endsWith(x))) continue;
+      if (!CODE.some((x) => e.name.endsWith(x))) continue;
       try {
-        if (statSync(ruta).size > 2_000_000) continue;
+        if (statSync(route).size > 2_000_000) continue;
       } catch {
         continue;
       }
-      salida.push(ruta);
+      salida.push(route);
     }
   };
   visitar(dir);
@@ -149,25 +149,25 @@ export function listarCodigo(dir) {
  * @param {string} texto
  * @returns {{modulo: string, importados: string[]}[]}
  */
-export function importsDe(texto) {
+export function importsOf(text) {
   const salida = [];
   // La cláusula no puede pasar de un `;` (si no, se traga media Sentencia y se cuelan nombres).
   const re = /(?:^|[\n;])\s*import\s+(?:type\s+)?([^;]*?)\s+from\s*["']([^"']+)["']/g;
   let m;
-  while ((m = re.exec(texto)) !== null) {
-    const cuerpo = m[1] ?? "";
-    const modulo = m[2];
-    const llaves = /\{([\s\S]*?)\}/.exec(cuerpo);
-    if (!llaves) continue;
+  while ((m = re.exec(text)) !== null) {
+    const body = m[1] ?? "";
+    const module = m[2];
+    const keys = /\{([\s\S]*?)\}/.exec(body);
+    if (!keys) continue;
     const importados = [];
-    for (const parte of llaves[1].split(",")) {
-      const limpio = parte.replace(/\/\/.*$/, "").trim();
-      if (!limpio) continue;
-      const trozos = limpio.split(/\s+as\s+/);
+    for (const part of keys[1].split(",")) {
+      const clean = part.replace(/\/\/.*$/, "").trim();
+      if (!clean) continue;
+      const trozos = clean.split(/\s+as\s+/);
       const nombre = (trozos[0] ?? "").trim().replace(/^type\s+/, "");
       if (nombre) importados.push(nombre);
     }
-    if (importados.length > 0) salida.push({ modulo, importados });
+    if (importados.length > 0) salida.push({ modulo: module, importados });
   }
   return salida;
 }
@@ -178,11 +178,11 @@ export function importsDe(texto) {
  * @param {string} texto
  * @returns {{modulo: string, alias: string}[]}
  */
-export function importsDeNamespace(texto) {
+export function importsOfNamespace(text) {
   const salida = [];
   const re = /^import\s+\*\s+as\s+([A-Za-z_$][\w$]*)\s+from\s*["']([^"']+)["']/gm;
   let m;
-  while ((m = re.exec(texto)) !== null) salida.push({ alias: m[1], modulo: m[2] });
+  while ((m = re.exec(text)) !== null) salida.push({ alias: m[1], modulo: m[2] });
   return salida;
 }
 
@@ -192,21 +192,21 @@ export function importsDeNamespace(texto) {
  * @param {string} texto
  * @returns {{modulo: string, nombres: string[]}[]}
  */
-export function reexportsDe(texto) {
+export function reexportsOf(text) {
   const salida = [];
   const re = /^export\s*(?:type\s*)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/gm;
   let m;
-  while ((m = re.exec(texto)) !== null) {
-    const nombres = [];
-    for (const parte of m[1].split(",")) {
-      const limpio = parte.trim();
-      if (!limpio) continue;
-      const trozos = limpio.split(/\s+as\s+/);
+  while ((m = re.exec(text)) !== null) {
+    const names = [];
+    for (const part of m[1].split(",")) {
+      const clean = part.trim();
+      if (!clean) continue;
+      const trozos = clean.split(/\s+as\s+/);
       const nombre = (trozos[0] ?? "").trim().replace(/^type\s+/, "");
-      if (nombre) nombres.push(nombre);
+      if (nombre) names.push(nombre);
     }
-    const linea = texto.slice(0, m.index).split("\n").length;
-    if (nombres.length > 0) salida.push({ modulo: m[2], nombres, linea });
+    const line = text.slice(0, m.index).split("\n").length;
+    if (names.length > 0) salida.push({ modulo: m[2], nombres: names, linea: line });
   }
   return salida;
 }
@@ -217,11 +217,11 @@ export function reexportsDe(texto) {
  * @param {string} texto
  * @returns {string[]}
  */
-export function estrellasDe(texto) {
+export function estrellasOf(text) {
   const salida = [];
   const re = /^export\s*\*\s*from\s*["']([^"']+)["']/gm;
   let m;
-  while ((m = re.exec(texto)) !== null) salida.push(m[1]);
+  while ((m = re.exec(text)) !== null) salida.push(m[1]);
   return salida;
 }
 
@@ -234,17 +234,17 @@ export function estrellasDe(texto) {
  * @param {string} raiz raíz del repo DER
  * @returns {"interno" | "externo" | "nada"}
  */
-export function origenDelImport(modulo, desdeFichero, raiz) {
-  if (/Jeff-Aporta\/DER/i.test(modulo)) {
-    return desdeFichero.startsWith(raiz) ? "interno" : "externo";
+export function originOfImport(module, desdeFile, root) {
+  if (/Jeff-Aporta\/DER/i.test(module)) {
+    return desdeFile.startsWith(root) ? "interno" : "externo";
   }
-  if (modulo.startsWith(".")) {
-    const destino = resolve(dirname(desdeFichero), modulo);
-    const rel = relative(raiz, destino);
+  if (module.startsWith(".")) {
+    const target = resolve(dirname(desdeFile), module);
+    const rel = relative(root, target);
     const dentro = rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
     if (dentro) return "interno";
-    const partes = rel.split(/[\\/]/);
-    if (partes.includes("der")) return "externo";
+    const parts = rel.split(/[\\/]/);
+    if (parts.includes("der")) return "externo";
     return "nada";
   }
   return "nada";
@@ -258,22 +258,22 @@ export function origenDelImport(modulo, desdeFichero, raiz) {
  * @param {string} raiz
  * @returns {string|null}
  */
-export function resolverModulo(modulo, desdeFichero, raiz) {
-  let destino = null;
-  const alias = modulo.match(/@Jeff-Aporta\/DER\/(.*)$/);
-  const cdn = modulo.match(/Jeff-Aporta\/DER@[^/]*\/(.*)$/);
-  if (alias) destino = join(raiz, alias[1]);
-  else if (cdn) destino = join(raiz, cdn[1]);
-  else if (modulo.startsWith(".")) destino = resolve(dirname(desdeFichero), modulo);
-  if (!destino) return null;
-  const rel = relative(raiz, destino);
+export function resolveModule(module, desdeFile, root) {
+  let target = null;
+  const alias = module.match(/@Jeff-Aporta\/DER\/(.*)$/);
+  const cdn = module.match(/Jeff-Aporta\/DER@[^/]*\/(.*)$/);
+  if (alias) target = join(root, alias[1]);
+  else if (cdn) target = join(root, cdn[1]);
+  else if (module.startsWith(".")) target = resolve(dirname(desdeFile), module);
+  if (!target) return null;
+  const rel = relative(root, target);
   if (rel.startsWith("..") || isAbsolute(rel)) return null;
   try {
-    if (statSync(destino).isDirectory()) return join(destino, "index.ts");
+    if (statSync(target).isDirectory()) return join(target, "index.ts");
   } catch {
     return null;
   }
-  return destino;
+  return target;
 }
 
 /**
@@ -282,33 +282,33 @@ export function resolverModulo(modulo, desdeFichero, raiz) {
  * @param {string} texto
  * @returns {Map<string, number>}
  */
-export function conteoDeIdentificadores(texto) {
-  const mapa = new Map();
-  for (const linea of texto.split("\n")) {
-    if (esComentario(linea)) continue;
+export function conteoOfIdentificadores(text) {
+  const map = new Map();
+  for (const line of text.split("\n")) {
+    if (esComentario(line)) continue;
     const re = /[A-Za-z_$][\w$]*/g;
     let m;
-    while ((m = re.exec(linea)) !== null) {
+    while ((m = re.exec(line)) !== null) {
       const id = m[0];
-      mapa.set(id, (mapa.get(id) ?? 0) + 1);
+      map.set(id, (map.get(id) ?? 0) + 1);
     }
   }
-  return mapa;
+  return map;
 }
 
 /** Los `export { A, B as C }` (sin `from`): exportan algo local. */
-export function exportsLocales(texto) {
+export function exportsLocales(text) {
   const salida = [];
   const re = /^export\s*(?:type\s*)?\{([^}]*)\}(?!\s*from)/gm;
   let m;
-  while ((m = re.exec(texto)) !== null) {
-    for (const parte of m[1].split(",")) {
-      const limpio = parte.trim();
-      if (!limpio) continue;
-      const trozos = limpio.split(/\s+as\s+/);
+  while ((m = re.exec(text)) !== null) {
+    for (const part of m[1].split(",")) {
+      const clean = part.trim();
+      if (!clean) continue;
+      const trozos = clean.split(/\s+as\s+/);
       const nombre = (trozos[0] ?? "").trim().replace(/^type\s+/, "");
-      const linea = texto.slice(0, m.index).split("\n").length;
-      if (nombre) salida.push({ clase: "local", nombre, pos: m.index, linea });
+      const line = text.slice(0, m.index).split("\n").length;
+      if (nombre) salida.push({ clase: "local", nombre, pos: m.index, linea: line });
     }
   }
   return salida;
@@ -322,16 +322,16 @@ export function exportsLocales(texto) {
  * @param {Map<string, string>} ficheros ruta -> texto
  * @returns {Map<string, Set<string>>}
  */
-export function superficiesDe(raiz, ficheros) {
+export function superficiesOf(root, files) {
   const directas = new Map();
   const estrellas = new Map();
-  for (const [ruta, texto] of ficheros) {
+  for (const [ruta, text] of files) {
     const propias = new Set();
-    for (const e of exportsDeclarados(texto)) propias.add(e.nombre);
-    for (const e of exportsLocales(texto)) propias.add(e.nombre);
-    for (const r of reexportsDe(texto)) for (const n of r.nombres) propias.add(n);
+    for (const e of exportsDeclarados(text)) propias.add(e.nombre);
+    for (const e of exportsLocales(text)) propias.add(e.nombre);
+    for (const r of reexportsOf(text)) for (const n of r.nombres) propias.add(n);
     directas.set(ruta, propias);
-    estrellas.set(ruta, estrellasDe(texto));
+    estrellas.set(ruta, estrellasOf(text));
   }
   const memo = new Map();
   const calcular = (ruta, pila = new Set()) => {
@@ -340,15 +340,15 @@ export function superficiesDe(raiz, ficheros) {
     pila.add(ruta);
     const salida = new Set(directas.get(ruta) ?? []);
     for (const mod of estrellas.get(ruta) ?? []) {
-      const destino = resolverModulo(mod, ruta, raiz);
-      if (!destino) continue;
-      for (const n of calcular(destino, pila)) salida.add(n);
+      const target = resolveModule(mod, ruta, root);
+      if (!target) continue;
+      for (const n of calcular(target, pila)) salida.add(n);
     }
     pila.delete(ruta);
     memo.set(ruta, salida);
     return salida;
   };
-  for (const ruta of ficheros.keys()) calcular(ruta);
+  for (const ruta of files.keys()) calcular(ruta);
   return memo;
 }
 
@@ -359,13 +359,13 @@ export function superficiesDe(raiz, ficheros) {
  * @param {string} raiz
  * @returns {Set<string>}
  */
-export function importsDeLaDocumentacion(raiz) {
+export function importsOfLaDocumentacion(root) {
   const salida = new Set();
-  for (const f of listarFicheros(raiz, [".md"])) {
-    const rel = relativa(raiz, f);
+  for (const f of listFiles(root, [".md"])) {
+    const rel = relativa(root, f);
     if (!rel.startsWith("docs/") && !rel.startsWith("agents/")) continue;
-    const texto = leer(f);
-    for (const imp of importsDe(texto)) {
+    const text = read(f);
+    for (const imp of importsOf(text)) {
       if (!/Jeff-Aporta\/DER/i.test(imp.modulo)) continue;
       for (const nombre of imp.importados) salida.add(nombre);
     }
@@ -381,15 +381,15 @@ export function importsDeLaDocumentacion(raiz) {
  * @param {string} raiz
  * @returns {Set<string>}
  */
-export function exportsDeArquitectura(raiz) {
+export function exportsOfArquitectura(root) {
   const salida = new Set();
   const rePlugin = /export\s+const\s+([A-Za-z_$][\w$]*)\s*:\s*PluginDef\s*=\s*\{/g;
   const reServer = /export\s+const\s+([A-Za-z_$][\w$]*Server)\s*:\s*ServerPluginDef\s*=\s*Obj\.insert\(/g;
-  for (const f of listarFicheros(raiz, CODIGO)) {
-    const texto = leer(f);
+  for (const f of listFiles(root, CODE)) {
+    const text = read(f);
     let m;
-    while ((m = rePlugin.exec(texto)) !== null) salida.add(m[1]);
-    while ((m = reServer.exec(texto)) !== null) salida.add(m[1]);
+    while ((m = rePlugin.exec(text)) !== null) salida.add(m[1]);
+    while ((m = reServer.exec(text)) !== null) salida.add(m[1]);
   }
   return salida;
 }
@@ -401,62 +401,62 @@ export function exportsDeArquitectura(raiz) {
  * @param {string} raizVPS raíz del árbol de trabajo (donde viven los consumidores)
  * @returns {{internos: Set<string>, externos: Set<string>, etiquetas: string[]}}
  */
-export function mapaDeImports(raiz, raizVPS) {
+export function mapOfImports(root, rootVPS) {
   const internos = new Set();
   const externos = new Set();
-  const etiquetas = new Set();
-  const ficheros = new Map();
-  for (const f of listarFicheros(raiz, CODIGO)) ficheros.set(f, leer(f));
-  const superficies = superficiesDe(raiz, ficheros);
+  const labels = new Set();
+  const files = new Map();
+  for (const f of listFiles(root, CODE)) files.set(f, read(f));
+  const superficies = superficiesOf(root, files);
 
-  const barrer = (fichero) => {
-    const dentroDeDer = fichero.startsWith(raiz + "/") || fichero.startsWith(raiz + "\\");
-    const texto = leer(fichero);
-    for (const imp of importsDe(texto)) {
-      const origen = origenDelImport(imp.modulo, fichero, raiz);
-      if (origen === "nada") continue;
+  const barrer = (file) => {
+    const dentroOfDer = file.startsWith(root + "/") || file.startsWith(root + "\\");
+    const text = read(file);
+    for (const imp of importsOf(text)) {
+      const origin = originOfImport(imp.modulo, file, root);
+      if (origin === "nada") continue;
       for (const nombre of imp.importados) {
-        if (origen === "interno") internos.add(nombre);
+        if (origin === "interno") internos.add(nombre);
         else {
           externos.add(nombre);
-          etiquetas.add(etiquetaDeRepo(fichero, raizVPS));
+          labels.add(labelOfRepo(file, rootVPS));
         }
       }
     }
-    for (const ns of importsDeNamespace(texto)) {
-      const destino = resolverModulo(ns.modulo, fichero, raiz);
-      if (!destino) continue;
-      const superficie = superficies.get(destino);
+    for (const ns of importsOfNamespace(text)) {
+      const target = resolveModule(ns.modulo, file, root);
+      if (!target) continue;
+      const superficie = superficies.get(target);
       if (!superficie) continue;
       for (const nombre of superficie) {
-        if (dentroDeDer) internos.add(nombre);
+        if (dentroOfDer) internos.add(nombre);
         else {
           externos.add(nombre);
-          etiquetas.add(etiquetaDeRepo(fichero, raizVPS));
+          labels.add(labelOfRepo(file, rootVPS));
         }
       }
     }
-    if (dentroDeDer) return;
-    for (const re of reexportsDe(texto)) {
-      if (origenDelImport(re.modulo, fichero, raiz) === "nada") continue;
+    if (dentroOfDer) return;
+    for (const re of reexportsOf(text)) {
+      if (originOfImport(re.modulo, file, root) === "nada") continue;
       for (const nombre of re.nombres) {
         externos.add(nombre);
-        etiquetas.add(etiquetaDeRepo(fichero, raizVPS));
+        labels.add(labelOfRepo(file, rootVPS));
       }
     }
   };
 
-  for (const f of listarFicheros(raiz, CODIGO)) barrer(f);
-  if (raizVPS && existeDirectorio(raizVPS)) {
+  for (const f of listFiles(root, CODE)) barrer(f);
+  if (rootVPS && existsDirectorio(rootVPS)) {
     // El checkout canónico del repo NO es un consumidor de sí mismo (es el mismo DER).
-    const canonico = checkoutCanonico(raiz);
-    for (const f of listarCodigo(raizVPS)) {
-      if (f.startsWith(raiz + "/") || f.startsWith(raiz + "\\")) continue;
-      if (canonico && (f === canonico || f.startsWith(canonico + "/") || f.startsWith(canonico + "\\"))) continue;
+    const canonical = checkoutCanonical(root);
+    for (const f of listCode(rootVPS)) {
+      if (f.startsWith(root + "/") || f.startsWith(root + "\\")) continue;
+      if (canonical && (f === canonical || f.startsWith(canonical + "/") || f.startsWith(canonical + "\\"))) continue;
       barrer(f);
     }
   }
-  return { internos, externos, etiquetas: [...etiquetas].sort() };
+  return { internos, externos, etiquetas: [...labels].sort() };
 }
 
 /**
@@ -466,38 +466,38 @@ export function mapaDeImports(raiz, raizVPS) {
  * @param {string} raizVPS
  * @returns {string}
  */
-export function etiquetaDeRepo(fichero, raizVPS) {
-  const rel = relative(raizVPS, fichero);
-  const partes = rel.split(/[\\/]/).filter((p) => p && p !== "..");
-  return partes.slice(0, 2).join("/");
+export function labelOfRepo(file, rootVPS) {
+  const rel = relative(rootVPS, file);
+  const parts = rel.split(/[\\/]/).filter((p) => p && p !== "..");
+  return parts.slice(0, 2).join("/");
 }
 
 /**
  * @param {{raiz: string, transversales?: string, raizVPS?: string}} ctx
  */
 export function detectar(ctx) {
-  const raiz = ctx.raiz;
-  const raizVPS = ctx.raizVPS ?? raizDeConsumidores(raiz, ctx.transversales);
-  const clave = `${raiz}|${raizVPS}`;
-  if (!cache.has(clave)) {
-    cache.set(clave, mapaDeImports(raiz, raizVPS));
+  const root = ctx.raiz;
+  const rootVPS = ctx.raizVPS ?? rootOfConsumidores(root, ctx.transversales);
+  const key = `${root}|${rootVPS}`;
+  if (!cache.has(key)) {
+    cache.set(key, mapOfImports(root, rootVPS));
   }
-  const imports = cache.get(clave);
-  const permitidos = apiPublica();
+  const imports = cache.get(key);
+  const permitidos = apiPublic();
   const usados = new Set([
     ...imports.internos,
     ...imports.externos,
     ...permitidos.keys(),
-    ...exportsDeArquitectura(raiz),
-    ...importsDeLaDocumentacion(raiz),
+    ...exportsOfArquitectura(root),
+    ...importsOfLaDocumentacion(root),
   ]);
-  const hallazgos = [];
-  const codigo = listarFicheros(raiz, CODIGO).filter((f) =>
+  const findings = [];
+  const code = listFiles(root, CODE).filter((f) =>
     /(^|[\\/])src[\\/]/.test(f) || /(^|[\\/])index\.ts$/.test(f) || /(^|[\\/])labs[\\/]/.test(f)
   );
-  for (const fichero of codigo) {
-    const texto = leer(fichero);
-    const conteo = conteoDeIdentificadores(texto);
+  for (const fichero of code) {
+    const texto = read(fichero);
+    const conteo = conteoOfIdentificadores(texto);
     const declarados = [...exportsDeclarados(texto), ...exportsLocales(texto)];
     for (const e of declarados) {
       const nombre = e.nombre;
@@ -507,9 +507,9 @@ export function detectar(ctx) {
       // ¿Se usa dentro de su propio fichero (además de la declaración)? → solo pierde el `export`.
       const usos = (conteo.get(nombre) ?? 0) - 1;
       const uso = usos > 0 ? "propio" : "ninguno";
-      hallazgos.push({
+      findings.push({
         regla: nombre,
-        fichero: relativa(raiz, fichero),
+        fichero: relativa(root, fichero),
         linea: e.linea,
         mensaje: uso === "propio"
           ? `export '${nombre}' no lo importa nadie: solo se usa aquí, pierde el 'export'`
@@ -520,14 +520,14 @@ export function detectar(ctx) {
     }
   }
   // Los barrels: un `export { X } from "..."` cuyo nombre no importa nadie también es un export muerto.
-  for (const fichero of codigo) {
-    const texto = leer(fichero);
-    for (const r of reexportsDe(texto)) {
+  for (const fichero of code) {
+    const texto = read(fichero);
+    for (const r of reexportsOf(texto)) {
       for (const nombre of r.nombres) {
         if (usados.has(nombre)) continue;
-        hallazgos.push({
+        findings.push({
           regla: nombre,
-          fichero: relativa(raiz, fichero),
+          fichero: relativa(root, fichero),
           linea: r.linea,
           mensaje: `reexport '${nombre}' no lo importa nadie: se quita del barrel`,
           detalle: nombre,
@@ -536,16 +536,16 @@ export function detectar(ctx) {
       }
     }
   }
-  return { hallazgos };
+  return { hallazgos: findings };
 }
 
 /** Nombres de los repos consumidores detectados (para el informe). */
 export function consumidoresDetectados(ctx) {
-  const raizVPS = ctx.raizVPS ?? raizDeConsumidores(ctx.raiz, ctx.transversales);
-  const clave = `${ctx.raiz}|${raizVPS}`;
-  const entrada = cache.get(clave);
-  return entrada ? entrada.etiquetas : [];
+  const rootVPS = ctx.raizVPS ?? rootOfConsumidores(ctx.raiz, ctx.transversales);
+  const key = `${ctx.raiz}|${rootVPS}`;
+  const input = cache.get(key);
+  return input ? input.etiquetas : [];
 }
 
 /** ¿El repositorio `transversales` existe? (para la prueba) */
-export function existeTransversales(dir) { return existeDirectorio(dir); }
+export function existsTransversales(dir) { return existsDirectorio(dir); }

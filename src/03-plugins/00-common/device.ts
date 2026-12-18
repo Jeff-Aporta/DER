@@ -43,7 +43,7 @@ function navegadorOf(ua: string): string {
   return UNKNOWN;
 }
 
-function dispositivoOf(ua: string): string {
+function deviceOf(ua: string): string {
   if (/bot|crawler|spider|curl\/|wget\/|python-requests|axios\//i.test(ua)) return "bot";
   if (/iPad|Tablet|PlayBook|Silk/i.test(ua)) return "tablet";
   if (/Mobile|Android|iPhone|iPod/i.test(ua)) return "movil";
@@ -62,7 +62,7 @@ export async function deviceInfo(req: Request, trustProxy = 0): Promise<DeviceIn
   return {
     ip: clientIp(req, trustProxy),
     userAgent,
-    dispositivo: dispositivoOf(userAgent),
+    dispositivo: deviceOf(userAgent),
     so: soOf(userAgent),
     navegador: navegadorOf(userAgent),
     huella: await huellaOf(userAgent),

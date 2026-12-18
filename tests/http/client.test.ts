@@ -4,10 +4,10 @@ import { ClientController, decodeQuery, HttpError } from "@Jeff-Aporta/DER/src/0
 import { createRouter, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { defineEntity } from "@Jeff-Aporta/DER/index.ts";
-import { Categoria } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { Category } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 const CatEntity = defineEntity({
-  pojo: Categoria,
+  pojo: Category,
   name: "cli.categoria",
   singular: "cli/categoria",
   plural: "cli/categorias",
@@ -25,9 +25,9 @@ async function setup() {
     table: "categorias",
     endpoints: {
       buscar: {
-        handler(lista) {
-          const nombres = (lista as Categoria[]).map((c) => c.nombre ?? "");
-          return this.query({ where: { nombre: nombres } });
+        handler(list) {
+          const names = (list as Category[]).map((c) => c.nombre ?? "");
+          return this.query({ where: { nombre: names } });
         },
       },
       tocar: { handler: () => undefined }, // → 204
@@ -74,7 +74,7 @@ Deno.test("client: endpoint GET viaja como ?q=, 204 da undefined, 500 llega como
   const { db, vistos, fetchFn } = await setup();
   try {
     const cli = new ClientController(CatEntity, { baseUrl: "http://t/api", fetch: fetchFn });
-    const encontrados = await cli.call<Categoria[]>("buscar", [{ nombre: "A" }, { nombre: "C" }]);
+    const encontrados = await cli.call<Category[]>("buscar", [{ nombre: "A" }, { nombre: "C" }]);
     assertEquals(encontrados.map((c) => c.nombre), ["A", "C"]);
     const url = new URL(vistos.at(-1)?.url ?? "");
     assertEquals([vistos.at(-1)?.method, url.pathname], ["GET", "/api/cli/categorias/buscar"]);

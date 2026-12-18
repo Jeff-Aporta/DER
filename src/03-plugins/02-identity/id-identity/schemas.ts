@@ -13,7 +13,10 @@ export const ALG_HS384 = "HS384";
 /** Algoritmo de firma asimétrico del JWT de sesión (la llave pública se publica en el JWKS). */
 export const ALG_ES256 = "ES256";
 /** Resultado de un intento de login correcto (en la auditoría de intentos). */
-export const RESULTADO_OK = "ok";
+export const RESULT_OK = "ok"
+/** @deprecated Renombrado a `RESULT_OK` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const RESULTADO_OK = RESULT_OK;
+;
 
 /** Política de contraseña (mínimos): `minLength` default 8, nunca menos de 8. */
 export type IdentityPasswordPolicy = { minLength?: number};
@@ -47,17 +50,32 @@ export const ZIdentitySecurityConfig = z.object({ maxAttempts: z.number().int().
  */
 export const ZIdentityConfig = z.object({ secret: z.string().min(1, "secret es obligatorio"), pepper: z.string().min(32, "pepper debe tener al menos 32 caracteres").optional(), expiresIn: z.number().int().positive().optional(), issuer: z.string().optional(), iterations: z.number().int().min(10000).max(100000).optional(), admin: z.object({ usuario: z.string().min(1), password: z.string().min(8), nombre: z.string().optional() }).strict().optional(), security: ZIdentitySecurityConfig.optional(), trustProxy: z.number().int().min(0).max(10).optional(), trustedIssuers: z.array(z.object({ name: z.string().min(1), jwksUrl: z.string().url(), issuer: z.string().optional() }).strict()).optional(), jwt: z.object({ alg: z.enum([ALG_HS384, ALG_ES256]).optional(), kid: z.string().min(1).optional(), privateJwk: z.record(z.string(), z.unknown()).optional(), publicJwk: z.record(z.string(), z.unknown()).optional() }).strict().optional(), renovable: z.boolean().optional(), cookie: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, "cookie: nombre de cookie (A-Z, 0-9, _ y -)").optional() }).strict();
 /** Vigencia por defecto del JWT de sesión: 48 h (en segundos). Durante ese tiempo no se vuelve a pedir login; `renovar` la extiende. */
-export const VIGENCIA_JWT_DEFECTO = 172_800;
+export const VIGENCIA_JWT_DEFAULT = 172_800
+/** @deprecated Renombrado a `VIGENCIA_JWT_DEFAULT` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const VIGENCIA_JWT_DEFECTO = VIGENCIA_JWT_DEFAULT;
+;
 /** El mensaje de credenciales inválidas: el mismo para usuario inexistente, contraseña que no cuadra y usuario inactivo (no se filtra cuál fue). */
-export const CREDENCIALES_INVALIDAS = "Usuario o contraseña inválidos";
+export const CREDENTIALS_INVALID = "Usuario o contraseña inválidos"
+/** @deprecated Renombrado a `CREDENTIALS_INVALID` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const CREDENCIALES_INVALIDAS = CREDENTIALS_INVALID;
+;
 /** Cada cuánto se refresca `ultimo_acceso` de una sesión (evita una escritura por request). */
-export const ULTIMO_ACCESO_MS = 60_000;
+export const LAST_ACCESS_MS = 60_000
+/** @deprecated Renombrado a `LAST_ACCESS_MS` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ULTIMO_ACCESO_MS = LAST_ACCESS_MS;
+;
 /** El encabezado de autorización que lleva el token: `Bearer <token>`. */
-export const PATRON_BEARER = /^Bearer\s+(\S+)$/i;
+export const PATTERN_BEARER = /^Bearer\s+(\S+)$/i
+/** @deprecated Renombrado a `PATTERN_BEARER` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const PATRON_BEARER = PATTERN_BEARER;
+;
 /** Cuánto se cachea el JWKS de un emisor de confianza (en milisegundos). */
 export const TTL_JWKS_MS = 300_000;
 /** El dispositivo cuando la petición no trae ninguno (un login en proceso, sin `request`). */
-export const DISPOSITIVO_DESCONOCIDO: DeviceInfo = { ip: "desconocido", userAgent: "", dispositivo: "desconocido", so: "desconocido", navegador: "desconocido", huella: "" };
+export const DEVICE_UNKNOWN: DeviceInfo = { ip: "desconocido", userAgent: "", dispositivo: "desconocido", so: "desconocido", navegador: "desconocido", huella: "" }
+/** @deprecated Renombrado a `DEVICE_UNKNOWN` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const DISPOSITIVO_DESCONOCIDO = DEVICE_UNKNOWN;
+;
 /** Entrada del caché de JWKS por URL. */
 export type JwksCacheEntry = { jwks: { keys: Record<string, unknown>[] }; exp: number };
 /** Body de `POST /login`. */
@@ -87,18 +105,24 @@ export type PasswordChangeInput = { actual: string; nueva: string };
 /** Zod del body de cambio de contraseña (nueva ≥ 8). */
 export const ZPasswordChangeInput: z.ZodType<PasswordChangeInput> = z.object({ actual: z.string().min(1, "Falta la contraseña actual"), nueva: z.string().min(8, "La contraseña debe tener al menos 8 caracteres") }).strict();
 /** Fila de la tabla de usuarios (la que lee el server en el login). */
-export type FilaUsuario = { iusuario: string; nombre: string | null; hash: string | null; bactivo: boolean | null };
+export type RowUsuario = { iusuario: string; nombre: string | null; hash: string | null; bactivo: boolean | null };
+/** @deprecated Renombrado a `RowUsuario` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type FilaUsuario = RowUsuario;
+
 /** Fila de la tabla de sesiones (la que lee el server). */
 export type SessionRow = { jti: string; iusuario: string | null; emitido: Date | string | number | null; expira: Date | string | number | null; brevocado: boolean | null; ip: string | null; user_agent: string | null; dispositivo: string | null; so: string | null; navegador: string | null; huella: string | null; ultimo_acceso: Date | string | number | null };
 /** Fila de la tabla de eventos (la auditoría que lee el server). */
 export type FilaEvento = { ievento: string; iusuario: string | null; accion: string; entidad: string | null; entidad_id: string | null; ip: string | null; user_agent: string | null; dispositivo: string | null; jdata: unknown; creado: Date | string | number | null };
 /** Fila de la tabla de intentos (los fallos de login). */
-export type FilaIntento = { iintento: number; iusuario: string | null; ip: string | null; user_agent: string | null; dispositivo: string | null; so: string | null; navegador: string | null; resultado: string; motivo: string | null; creado: Date | string | number | null };
+export type RowIntento = { iintento: number; iusuario: string | null; ip: string | null; user_agent: string | null; dispositivo: string | null; so: string | null; navegador: string | null; resultado: string; motivo: string | null; creado: Date | string | number | null };
+/** @deprecated Renombrado a `RowIntento` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type FilaIntento = RowIntento;
+
 /** Estado derivado de la configuración que el server de identidad guarda en `plugin.state` (lo arma `setup`). */
 export type IdentityState = { secret: string; pepper: string; alg: "HS384" | "ES256"; iterations: number; expiresIn: number; trustProxy: number; trustedIssuers: TrustedIssuer[]; renovable: boolean; cookie: string | null; maxAttempts: number; windowSeconds: number; lockSeconds: number; blockNewDevice: boolean; travelEnabled: boolean; travelMinMinutes: number; travelBlock: boolean; minLength: number; ventanaMs: number; jwksCache: Map<string, JwksCacheEntry>; es256Keys?: Promise<CryptoKeyPair>};
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
-export const MCP_IDENTIDAD: McpPluginDef = {
+export const MCP_IDENTITY: McpPluginDef = {
   entidades: ["usuarios"],
   acciones: ["listar", "ver"],
   procedimientos: ["login", "renovar", "logout", "logoutAll", "sessions", "password", "events"],
@@ -111,17 +135,26 @@ export const MCP_IDENTIDAD: McpPluginDef = {
     password: "Cambia la contrasena del usuario de la sesion.",
     events: "La auditoria de identidad, filtrable por usuario, accion y rango de fechas.",
   },
-};
+}
+/** @deprecated Renombrado a `MCP_IDENTITY` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const MCP_IDENTIDAD = MCP_IDENTITY;
+;
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
-export const RENOMBRES_IDENTITY: readonly TableRename[] = [
+export const RENAMES_IDENTITY: readonly TableRename[] = [
   { de: "identity_usuarios", a: "id_usuarios" },
   { de: "identity_sesiones", a: "id_sesiones" },
   { de: "identity_intentos", a: "id_intentos" },
   { de: "identity_eventos", a: "id_eventos" },
-];
+]
+/** @deprecated Renombrado a `RENAMES_IDENTITY` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const RENOMBRES_IDENTITY = RENAMES_IDENTITY;
+;
 
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
    los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
 /** @deprecated Renombrado a `SessionRow` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
-export type FilaSesion = SessionRow;
+export type RowSession = SessionRow;
+/** @deprecated Renombrado a `RowSession` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type FilaSesion = RowSession;
+

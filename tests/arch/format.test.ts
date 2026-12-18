@@ -12,13 +12,13 @@
  * Fuente de las reglas: `ESTANDARES-FORMATO.md` (repo `dsh-agentes`).
  */
 import { assertEquals } from "@std/assert";
-import { analizarRepo } from "../../agents/scripts/check-format.mjs";
+import { analyzeRepo } from "../../agents/scripts/check-format.mjs";
 
 /** La raíz del repo (el detector barre el repo entero). */
-const RAIZ = new URL("../../", import.meta.url).pathname;
+const ROOT = new URL("../../", import.meta.url).pathname;
 
 Deno.test("formato: una sentencia por línea, un type por línea y type (nunca interface)", () => {
-  const res = analizarRepo(RAIZ);
-  const detalle = res.violaciones.map((v) => `${v.archivo}:${v.linea} [${v.regla}] ${v.detalle}`);
-  assertEquals(detalle, [], `el repo rompe las reglas de formato:\n${detalle.join("\n")}`);
+  const res = analyzeRepo(ROOT);
+  const detail = res.violaciones.map((v) => `${v.archivo}:${v.linea} [${v.regla}] ${v.detalle}`);
+  assertEquals(detail, [], `el repo rompe las reglas de formato:\n${detail.join("\n")}`);
 });

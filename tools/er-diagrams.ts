@@ -23,12 +23,12 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { erDiagramPayload } from "@Jeff-Aporta/DER/src/01-objects/diagram.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import type { DiagramGroup } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { CARPETA_ER, PLUGINS, defDe } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
+import { FOLDER_ER, PLUGINS, defOf } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
 import { renderizar as renderizarDiagramas } from "@Jeff-Aporta/DER/tools/diagramas.ts";
-import type { FuenteEr } from "./schemas.ts";
+import type { SourceEr } from "./schemas.ts";
 
 /** La raíz del repo (el script vive en `tools/`). */
-const RAIZ = new URL("../", import.meta.url);
+const ROOT = new URL("../", import.meta.url);
 
 /** El SHA del kit: la herramienta de lote se pide a raw con ese SHA (nunca `main`). */
 export const PIN_KIT = "71727885caceb0839ba1fd0cdaf91347874e0fff";
@@ -41,7 +41,7 @@ export const SCRIPT_ER = "js/components/iswd/vistas/iswd-er-diagram.min.mjs";
 export const ESTILO_ER = "paradigm";
 
 /** La fuente del diagrama de un plugin (la misma forma que las del kit). El título va dentro del payload. */
-export function fuenteDe(slug: string, payload: unknown): FuenteEr {
+export function sourceOf(slug: string, payload: unknown): SourceEr {
   return {
     slug,
     module: "DER",
@@ -53,8 +53,8 @@ export function fuenteDe(slug: string, payload: unknown): FuenteEr {
 }
 
 /** Las entidades de un plugin (las del `PluginDef`, como entidades del ER). */
-async function entidadesDe(carpeta: string): Promise<Entity<any>[]> {
-  const leido = await defDe(carpeta);
+async function entitiesOf(folder: string): Promise<Entity<any>[]> {
+  const leido = await defOf(folder);
   if (!leido) return [];
   return leido[1];
 }
@@ -63,46 +63,46 @@ async function entidadesDe(carpeta: string): Promise<Entity<any>[]> {
  * Las fuentes de TODOS los diagramas: una por plugin con entidades y una general (todo el modelo, agrupado
  * por dominio de plugin).
  */
-export async function fuentes(): Promise<{ archivo: string; fuente: FuenteEr }[]> {
-  const out: { archivo: string; fuente: FuenteEr }[] = [];
-  const dominioDe = new Map<string, string>();
+export async function sources(): Promise<{ archivo: string; fuente: SourceEr }[]> {
+  const out: { archivo: string; fuente: SourceEr }[] = [];
+  const domainOf = new Map<string, string>();
   const todas: Entity<any>[] = [];
-  for (const { carpeta, titulo, dominio } of PLUGINS) {
-    const crudas = await entidadesDe(carpeta);
+  for (const { carpeta, titulo: title, dominio } of PLUGINS) {
+    const crudas = await entitiesOf(carpeta);
     if (!crudas.length) continue;
-    dominioDe.set(carpeta, dominio);
-    const payload = erDiagramPayload(crudas, { title: titulo });
-    out.push({ archivo: `${carpeta}.json`, fuente: fuenteDe(carpeta, payload) });
+    domainOf.set(carpeta, dominio);
+    const payload = erDiagramPayload(crudas, { title: title });
+    out.push({ archivo: `${carpeta}.json`, fuente: sourceOf(carpeta, payload) });
     todas.push(...crudas);
   }
   // El general: todas las entidades, agrupadas por el dominio de su plugin.
-  const grupos: DiagramGroup[] = [];
-  for (const [i, [carpeta, dominio]] of [...dominioDe].entries()) {
-    grupos.push({ id: `g_${carpeta.replace(/[^a-z0-9]+/gi, "_")}`, name: dominio, hue: (i * 47) % 360 });
+  const groups: DiagramGroup[] = [];
+  for (const [i, [carpeta, dominio]] of [...domainOf].entries()) {
+    groups.push({ id: `g_${carpeta.replace(/[^a-z0-9]+/gi, "_")}`, name: dominio, hue: (i * 47) % 360 });
   }
-  const idGrupo = (nombre: string): string | undefined => {
-    const plugin = nombre.split(".")[0] ?? "";
-    return grupos.find((g) => g.id === `g_${plugin.replace(/[^a-z0-9]+/gi, "_")}`)?.id;
+  const idGroup = (name: string): string | undefined => {
+    const plugin = name.split(".")[0] ?? "";
+    return groups.find((g) => g.id === `g_${plugin.replace(/[^a-z0-9]+/gi, "_")}`)?.id;
   };
   const general = erDiagramPayload(todas, {
     title: "DER · modelo de datos de los plugins",
     direction: "LR",
-    groups: grupos,
-    groupOf: (entidad) => idGrupo(entidad.name),
+    groups: groups,
+    groupOf: (entity) => idGroup(entity.name),
   });
-  out.push({ archivo: "der.json", fuente: fuenteDe("der", general) });
+  out.push({ archivo: "der.json", fuente: sourceOf("der", general) });
   return out;
 }
 
 /** Escribe las fuentes JSON en `docs/999-Adjuntos/er/fuentes/` (o en la carpeta que se le pase). */
-export async function escribirFuentes(destino?: string): Promise<string[]> {
-  const dir = new URL(`${destino ?? `docs/${CARPETA_ER}/fuentes/`}`, RAIZ);
+export async function writeSources(target?: string): Promise<string[]> {
+  const dir = new URL(`${target ?? `docs/${FOLDER_ER}/fuentes/`}`, ROOT);
   mkdirSync(dir, { recursive: true });
   const escritos: string[] = [];
-  for (const { archivo, fuente } of await fuentes()) {
-    const ruta = new URL(archivo, dir);
-    writeFileSync(ruta, `${JSON.stringify(fuente, null, 1)}\n`, "utf-8");
-    escritos.push(`docs/${CARPETA_ER}/fuentes/${archivo}`);
+  for (const { archivo: file, fuente: source } of await sources()) {
+    const route = new URL(file, dir);
+    writeFileSync(route, `${JSON.stringify(source, null, 1)}\n`, "utf-8");
+    escritos.push(`docs/${FOLDER_ER}/fuentes/${file}`);
   }
   return escritos;
 }
@@ -113,18 +113,18 @@ export async function escribirFuentes(destino?: string): Promise<string[]> {
  * el núcleo del kit y los componentes se sirven del disco (sin red).
  */
 export async function renderizar(opciones: { kit?: string; plugin?: string } = {}): Promise<number> {
-  const resultado = await renderizarDiagramas({
-    carpeta: `docs/${CARPETA_ER}/fuentes`,
-    salida: `docs/${CARPETA_ER}`,
+  const result = await renderizarDiagramas({
+    carpeta: `docs/${FOLDER_ER}/fuentes`,
+    salida: `docs/${FOLDER_ER}`,
     ...opciones.kit ? { kit: opciones.kit } : {},
     ...opciones.plugin ? { plugin: opciones.plugin } : {},
   });
-  return resultado.fallidos.length ? 1 : 0;
+  return result.fallidos.length ? 1 : 0;
 }
 
 /** Genera las fuentes y (opcionalmente) los SVG y los PNG. */
-export async function generar(opts: { kit?: string; plugin?: string; render?: boolean } = {}): Promise<string[]> {
-  const escritos = await escribirFuentes();
+export async function generate(opts: { kit?: string; plugin?: string; render?: boolean } = {}): Promise<string[]> {
+  const escritos = await writeSources();
   if (opts.render !== false) {
     const code = await renderizar(opts);
     if (code !== 0) throw new Error(`er-diagramas: el render de los diagramas salió con ${code}`);
@@ -134,13 +134,13 @@ export async function generar(opts: { kit?: string; plugin?: string; render?: bo
 
 if (import.meta.main) {
   const args = Deno.args;
-  const valor = (nombre: string): string | undefined => args.find((a) => a.startsWith(`--${nombre}=`))?.slice(`--${nombre}=`.length);
-  const sinRender = args.includes("--sin-render");
+  const value = (name: string): string | undefined => args.find((a) => a.startsWith(`--${name}=`))?.slice(`--${name}=`.length);
+  const withoutRender = args.includes("--sin-render");
   const opciones: { kit?: string; plugin?: string } = {};
-  const kit = valor("kit") ?? Deno.env.get("ISWC_KIT");
-  const plugin = valor("plugin") ?? Deno.env.get("ISWC_PLUGIN");
+  const kit = value("kit") ?? Deno.env.get("ISWC_KIT");
+  const plugin = value("plugin") ?? Deno.env.get("ISWC_PLUGIN");
   if (kit) opciones.kit = kit;
   if (plugin) opciones.plugin = plugin;
-  const escritos = await generar({ ...opciones, render: !sinRender });
-  console.log(`Diagramas ER: ${escritos.length} fuentes${sinRender ? " (sin renderizar)" : ` y SVG + PNG en docs/${CARPETA_ER}/`}.`);
+  const escritos = await generate({ ...opciones, render: !withoutRender });
+  console.log(`Diagramas ER: ${escritos.length} fuentes${withoutRender ? " (sin renderizar)" : ` y SVG + PNG en docs/${FOLDER_ER}/`}.`);
 }

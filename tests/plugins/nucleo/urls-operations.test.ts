@@ -13,11 +13,11 @@
  */
 import { assertEquals } from "@std/assert";
 import type { PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { ambitoDe, resuelveEntity } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
+import { scopeOf, resolvesEntity } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import { penaltiesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-penalizaciones/index.ts";
 import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
 import { paymentsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
-import { DORADO, fotoCon, motorDe, textoDe } from "../../../tools/dump-urls.ts";
+import { DORADO, fotoCon, motorOf, textOf } from "../../../tools/dump-urls.ts";
 
 /** Los plugins del dominio 05-operations-and-payments. */
 const PLUGINS: PluginDef[] = [paymentsPlugin, tksPlugin, penaltiesPlugin];
@@ -27,9 +27,9 @@ function pathsCrudos(def: PluginDef): { origen: string; path: string }[] {
   const salida: { origen: string; path: string }[] = [];
   for (const [clave, ruta] of Object.entries(def.irregularPaths ?? {})) salida.push({ origen: `irregularPaths.${clave}`, path: ruta.path });
   for (const [clave, ruta] of Object.entries(def.rootPaths ?? {})) salida.push({ origen: `rootPaths.${clave}`, path: ruta.path });
-  for (const [clave, entidad] of Object.entries(def.entities ?? {})) {
-    for (const [nombre, ruta] of Object.entries(entidad.paths ?? {})) salida.push({ origen: `entities.${clave}.paths.${nombre}`, path: ruta.path });
-    for (const [nombre, ep] of Object.entries(entidad.endpoints ?? {})) {
+  for (const [clave, entity] of Object.entries(def.entities ?? {})) {
+    for (const [nombre, ruta] of Object.entries(entity.paths ?? {})) salida.push({ origen: `entities.${clave}.paths.${nombre}`, path: ruta.path });
+    for (const [nombre, ep] of Object.entries(entity.endpoints ?? {})) {
       if (ep.path === undefined) continue;
       salida.push({ origen: `entities.${clave}.endpoints.${nombre}`, path: ep.path });
     }
@@ -38,38 +38,38 @@ function pathsCrudos(def: PluginDef): { origen: string; path: string }[] {
 }
 
 /** ¿El texto empieza por el prefijo, en un límite de segmento? */
-function empiezaPor(texto: string, prefijo: string): boolean {
-  if (!texto.startsWith(prefijo)) return false;
-  return texto.length === prefijo.length || texto[prefijo.length] === "/";
+function empiezaPor(text: string, prefix: string): boolean {
+  if (!text.startsWith(prefix)) return false;
+  return text.length === prefix.length || text[prefix.length] === "/";
 }
 
 Deno.test("urls-operacion: las URLs resueltas de pagos, tks y penalizaciones son las de la línea base", async () => {
-  const motor = await motorDe();
+  const motor = await motorOf();
   const foto = await fotoCon(motor);
   const dorado = JSON.parse(await Deno.readTextFile(DORADO)) as Record<string, unknown>;
-  const actual = JSON.parse(textoDe(foto)) as Record<string, unknown>;
+  const actual = JSON.parse(textOf(foto)) as Record<string, unknown>;
   for (const def of PLUGINS) {
     assertEquals(actual[def.name], dorado[def.name], `las URLs resueltas de "${def.name}" han cambiado`);
   }
 });
 
 Deno.test("urls-operacion: ningún path del dominio repite a mano un prefijo que ya es comodín", () => {
-  const hallazgos: string[] = [];
+  const findings: string[] = [];
   for (const def of PLUGINS) {
-    const ambito = ambitoDe(def);
-    const prefijos = [ambito.plural, ambito.singular];
-    for (const [clave, entidad] of Object.entries(def.entities ?? {})) {
-      const resuelta = resuelveEntity(entidad, ambito, `entities.${clave}`);
-      if (resuelta.plural !== undefined) prefijos.push(resuelta.plural);
-      if (resuelta.singular !== undefined) prefijos.push(resuelta.singular);
+    const scope = scopeOf(def);
+    const prefixes = [scope.plural, scope.singular];
+    for (const [key, entity] of Object.entries(def.entities ?? {})) {
+      const resolved = resolvesEntity(entity, scope, `entities.${key}`);
+      if (resolved.plural !== undefined) prefixes.push(resolved.plural);
+      if (resolved.singular !== undefined) prefixes.push(resolved.singular);
     }
-    for (const ruta of pathsCrudos(def)) {
-      if (/[@$%]/.test(ruta.path)) continue;
-      for (const prefijo of prefijos) {
-        if (!empiezaPor(ruta.path, prefijo)) continue;
-        hallazgos.push(`${def.name} · ${ruta.origen} · "${ruta.path}" repite el prefijo "${prefijo}"`);
+    for (const route of pathsCrudos(def)) {
+      if (/[@$%]/.test(route.path)) continue;
+      for (const prefix of prefixes) {
+        if (!empiezaPor(route.path, prefix)) continue;
+        findings.push(`${def.name} · ${route.origen} · "${route.path}" repite el prefijo "${prefix}"`);
       }
     }
   }
-  assertEquals(hallazgos, [], `prefijos literales en el dominio 05-operations-and-payments:\n${hallazgos.join("\n")}`);
+  assertEquals(findings, [], `prefijos literales en el dominio 05-operations-and-payments:\n${findings.join("\n")}`);
 });

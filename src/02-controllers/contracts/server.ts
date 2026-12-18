@@ -27,14 +27,14 @@ import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/serve
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
 import { controllerRouteSpecs, controllerSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import type { ActionRouteSpec, ExtraRouteInput, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { esquemaObjeto } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { contratosPlugin } from "@Jeff-Aporta/DER/src/02-controllers/contracts/index.ts";
-import type { ContratoEntidad, ContratoRutaExtra, Contratos, JsonSchema } from "@Jeff-Aporta/DER/src/02-controllers/contracts/schemas.ts";
+import { schemaObject } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { contractsPlugin } from "@Jeff-Aporta/DER/src/02-controllers/contracts/index.ts";
+import type { ContractEntity, ContractRouteExtra, Contracts, JsonSchema } from "@Jeff-Aporta/DER/src/02-controllers/contracts/schemas.ts";
 
 export * from "@Jeff-Aporta/DER/src/02-controllers/contracts/index.ts";
 
 /** El JSON Schema de un Zod (o `{}` si el tipo no se puede representar en JSON Schema). */
-function jsonDeZod(molde: z.ZodType): JsonSchema {
+function jsonOfZod(molde: z.ZodType): JsonSchema {
   try {
     return z.toJSONSchema(molde, { unrepresentable: "any" }) as unknown as JsonSchema;
   } catch {
@@ -43,7 +43,7 @@ function jsonDeZod(molde: z.ZodType): JsonSchema {
 }
 
 /** El JSON Schema de la entidad: sus columnas (sin las ocultas) tal como las devuelve el servidor. */
-function esquemaDe(ctrl: ServerController<any>): JsonSchema {
+function schemaOf(ctrl: ServerController<any>): JsonSchema {
   const props: Record<string, z.ZodType> = {};
   for (const [nombre, col] of Object.entries(ctrl.entity.meta.columns)) {
     if (ctrl.isHidden(nombre)) continue;
@@ -53,15 +53,15 @@ function esquemaDe(ctrl: ServerController<any>): JsonSchema {
     return z.toJSONSchema(z.object(props), { unrepresentable: "any" }) as unknown as JsonSchema;
   } catch {
     const properties: Record<string, JsonSchema> = {};
-    for (const [nombre, molde] of Object.entries(props)) properties[nombre] = jsonDeZod(molde);
-    return esquemaObjeto(properties);
+    for (const [nombre, molde] of Object.entries(props)) properties[nombre] = jsonOfZod(molde);
+    return schemaObject(properties);
   }
 }
 
 /** La entidad del contrato: sus rutas (las que publica su controller), su esquema y si son públicas. */
-function entidadDe(ctrl: ServerController<any>, specs: ActionRouteSpec[]): ContratoEntidad {
+function entityOf(ctrl: ServerController<any>, specs: ActionRouteSpec[]): ContractEntity {
   const entity = ctrl.entity;
-  const ruta = (name: string): string => {
+  const route = (name: string): string => {
     const spec = specs.find((s) => s.name === name && !s.sse) ?? specs.find((s) => s.name === name);
     return spec?.path ?? "";
   };
@@ -72,28 +72,28 @@ function entidadDe(ctrl: ServerController<any>, specs: ActionRouteSpec[]): Contr
     pk: [...entity.meta.pks],
     iapp: entity.meta.isColumn("iapp"),
     publica: { list: !controllerSecurity(ctrl, "list").protected, get: !controllerSecurity(ctrl, "get").protected },
-    esquema: esquemaDe(ctrl),
-    rutas: { list: ruta("list"), get: ruta("get"), post: ruta("post"), put: ruta("put"), delete: ruta("delete") },
+    esquema: schemaOf(ctrl),
+    rutas: { list: route("list"), get: route("get"), post: route("post"), put: route("put"), delete: route("delete") },
   };
 }
 
 /** De qué plugin es cada controller (los del consumidor no tienen plugin). */
-function dueniosDe(router: Router): Map<ServerController<any>, string> {
+function dueniosOf(router: Router): Map<ServerController<any>, string> {
   const out = new Map<ServerController<any>, string>();
   for (const plugin of router.plugins) for (const ctrl of plugin.list) out.set(ctrl, plugin.name);
   return out;
 }
 
 /** La salida de una ruta irregular (la del POJO o la del POJO en lista; si no se sabe, no se inventa). */
-function salidaDe(def: { path: IrregularPath; ctrl: ServerController<any> | null } | undefined): JsonSchema | undefined {
+function salidaOf(def: { path: IrregularPath; ctrl: ServerController<any> | null } | undefined): JsonSchema | undefined {
   if (!def?.ctrl) return undefined;
-  if (def.path.returns === "pojo") return esquemaDe(def.ctrl);
-  if (def.path.returns === "list") return { type: "array", items: esquemaDe(def.ctrl) };
+  if (def.path.returns === "pojo") return schemaOf(def.ctrl);
+  if (def.path.returns === "list") return { type: "array", items: schemaOf(def.ctrl) };
   return undefined;
 }
 
 /** Las rutas irregulares que el servidor publica (las de los plugins), con su entrada y su salida. */
-function extrasDe(router: Router, permitidos: Set<string> | null): ContratoRutaExtra[] {
+function extrasOf(router: Router, permitidos: Set<string> | null): ContractRouteExtra[] {
   const defs = new Map<string, { plugin: string; path: IrregularPath; ctrl: ServerController<any> | null }>();
   for (const plugin of router.plugins) {
     for (const def of Object.values(plugin.def.irregularPaths ?? {})) {
@@ -105,14 +105,14 @@ function extrasDe(router: Router, permitidos: Set<string> | null): ContratoRutaE
       }
     }
   }
-  const out: ContratoRutaExtra[] = [];
-  for (const ruta of router.routes) {
-    if (ruta.kind !== "extra" || ruta.sse) continue;
-    const def = defs.get(`${ruta.method} ${ruta.path}`);
+  const out: ContractRouteExtra[] = [];
+  for (const route of router.routes) {
+    if (route.kind !== "extra" || route.sse) continue;
+    const def = defs.get(`${route.method} ${route.path}`);
     if (permitidos && (!def || !permitidos.has(def.plugin))) continue;
-    const extra: ContratoRutaExtra = { metodo: ruta.method, path: ruta.path, publica: !ruta.security.protected };
-    if (def?.path.zod) extra.entrada = jsonDeZod(def.path.zod);
-    const salida = salidaDe(def);
+    const extra: ContractRouteExtra = { metodo: route.method, path: route.path, publica: !route.security.protected };
+    if (def?.path.zod) extra.entrada = jsonOfZod(def.path.zod);
+    const salida = salidaOf(def);
     if (salida) extra.salida = salida;
     out.push(extra);
   }
@@ -120,46 +120,55 @@ function extrasDe(router: Router, permitidos: Set<string> | null): ContratoRutaE
 }
 
 /** El hash sha256 del contenido del contrato (estable: sólo depende de las entidades y de las rutas). */
-export async function hashDe(contenido: unknown): Promise<string> {
-  const bytes = new TextEncoder().encode(JSON.stringify(contenido));
+export async function hashOf(content: unknown): Promise<string> {
+  const bytes = new TextEncoder().encode(JSON.stringify(content));
   const hash = await crypto.subtle.digest("SHA-256", bytes);
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+/** @deprecated Renombrado a `hashOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const hashDe = hashOf;
+
 
 /**
  * El contrato del servidor: las entidades montadas (con su esquema y sus rutas) y las rutas irregulares.
  * `filtro` (el `?plugins=`) acota el contrato a los plugins indicados.
  */
-export async function contratoDelRouter(router: Router, filtro?: string | null): Promise<Contratos> {
-  const permitidos = filtro ? new Set(filtro.split(",").map((p) => p.trim()).filter(Boolean)) : null;
-  const duenios = dueniosDe(router);
-  const entidades: ContratoEntidad[] = [];
-  const vistas = new Set<string>();
+export async function contractOfRouter(router: Router, filter?: string | null): Promise<Contracts> {
+  const permitidos = filter ? new Set(filter.split(",").map((p) => p.trim()).filter(Boolean)) : null;
+  const duenios = dueniosOf(router);
+  const entities: ContractEntity[] = [];
+  const views = new Set<string>();
   for (const ctrl of router.controllers) {
     const plugin = duenios.get(ctrl);
     if (permitidos && (!plugin || !permitidos.has(plugin))) continue;
     const specs = controllerRouteSpecs(ctrl);
     if (!specs.length) continue;
-    if (vistas.has(ctrl.entity.name)) continue;
-    vistas.add(ctrl.entity.name);
-    entidades.push(entidadDe(ctrl, specs));
+    if (views.has(ctrl.entity.name)) continue;
+    views.add(ctrl.entity.name);
+    entities.push(entityOf(ctrl, specs));
   }
-  entidades.sort((a, b) => (a.nombre < b.nombre ? -1 : a.nombre > b.nombre ? 1 : 0));
-  const rutasExtra = extrasDe(router, permitidos);
-  const contenido = { entidades, rutasExtra };
-  const version = await hashDe(contenido);
-  return { version, generado: new Date().toISOString(), ...contenido };
+  entities.sort((a, b) => (a.nombre < b.nombre ? -1 : a.nombre > b.nombre ? 1 : 0));
+  const routesExtra = extrasOf(router, permitidos);
+  const content = { entidades: entities, rutasExtra: routesExtra };
+  const version = await hashOf(content);
+  return { version, generado: new Date().toISOString(), ...content };
 }
+/** @deprecated Renombrado a `contractOfRouter` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const contratoDelRouter = contractOfRouter;
+
 
 /** JSON del server de contratos: la ruta pública `GET contratos` que sirve el contrato del API. */
-export const contratosServer: ServerPluginDef = Obj.insert(contratosPlugin, {
+export const contractsServer: ServerPluginDef = Obj.insert(contractsPlugin, {
   irregularPaths: {
     contratos: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<Contratos> {
+      async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<Contracts> {
         const router = this.router;
         if (!router) throw new HttpError(500, "El plugin de contratos necesita un router");
-        return await contratoDelRouter(router, i.query.get("plugins"));
+        return await contractOfRouter(router, i.query.get("plugins"));
       },
     },
   },
-}) as ServerPluginDef;
+}) as ServerPluginDef
+/** @deprecated Renombrado a `contractsServer` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const contratosServer = contractsServer;
+;

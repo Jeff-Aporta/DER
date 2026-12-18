@@ -18,29 +18,32 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { verifyJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { FILTRO_TODOS, INTERVALO_LATIDO_MS, MAX_BYTES, MAX_POR_MINUTO, PARA_TODOS, TIMEOUT_SILENCIO_MS, VENTANA_LIMITE_MS, VERSION_PROTOCOLO, ZAviso, ZRequest } from "../schemas.ts";
-import type { AdjuntoSocket, ConfigServidor, Diffusion, Socket, WebSocketLike } from "../schemas.ts";
+import { FILTER_TODOS, INTERVAL_LATIDO_MS, MAX_BYTES, MAX_POR_MINUTE, PARA_TODOS, TIMEOUT_SILENCE_MS, WINDOW_LIMIT_MS, VERSION_PROTOCOL, ZNotice, ZRequest } from "../schemas.ts";
+import type { AttachmentSocket, ConfigServer, Diffusion, Socket, WebSocketLike } from "../schemas.ts";
 
 /** Monta la sala para el consumidor, con su configuracion (secreto, emisor, sesion y consultas). */
-export function createWebSocketRoom(cfg: ConfigServidor): SalaWebSocket { return new SalaWebSocket(cfg); }
+export function createWebSocketRoom(cfg: ConfigServer): RoomWebSocket { return new RoomWebSocket(cfg); }
 
 /** Convierte el WebSocket del transporte (Deno o Workers) en el socket que la sala entiende. */
-export function adaptarWebSocket(ws: WebSocketLike): Socket {
+export function adaptWebSocket(ws: WebSocketLike): Socket {
   return {
-    enviar: (texto: string) => ws.send(texto),
-    cerrar: (codigo?: number, motivo?: string) => ws.close(codigo, motivo),
+    enviar: (text: string) => ws.send(text),
+    cerrar: (code?: number, reason?: string) => ws.close(code, reason),
   };
 }
+/** @deprecated Renombrado a `adaptWebSocket` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const adaptarWebSocket = adaptWebSocket;
+
 
 /** La sala: los sockets conectados, con su identidad y su filtro. */
-export class SalaWebSocket {
-  readonly #sockets = new Map<string, AdjuntoSocket>();
-  readonly #cfg: ConfigServidor;
+export class RoomWebSocket {
+  readonly #sockets = new Map<string, AttachmentSocket>();
+  readonly #cfg: ConfigServer;
   #latido: ReturnType<typeof setInterval> | undefined;
 
-  constructor(cfg: ConfigServidor) {
+  constructor(cfg: ConfigServer) {
     this.#cfg = cfg;
-    this.#latido = setInterval(() => this.#vigilar(), INTERVALO_LATIDO_MS);
+    this.#latido = setInterval(() => this.#vigilar(), INTERVAL_LATIDO_MS);
   }
 
   /** Cierra la sala (al apagar el servidor). */
@@ -57,7 +60,7 @@ export class SalaWebSocket {
    * Entra un socket. El token se verifica **antes**: si no vale, se cierra con 4401 y no entra en la sala.
    * Devuelve el socket si entro, o `null` si se rechazo.
    */
-  async entrar(socket: Socket, token: string | null): Promise<AdjuntoSocket | null> {
+  async entrar(socket: Socket, token: string | null): Promise<AttachmentSocket | null> {
     if (!token) {
       socket.cerrar(4401, "falta el token");
       return null;
@@ -77,34 +80,34 @@ export class SalaWebSocket {
       socket.cerrar(4403, "sesion no valida");
       return null;
     }
-    const identidad = this.#cfg.identidad?.(claims) ?? {
+    const identity = this.#cfg.identidad?.(claims) ?? {
       sub: String(claims["sub"] ?? ""),
       rol: String(claims["rol"] ?? ""),
       ref: null,
     };
-    if (!identidad.sub) {
+    if (!identity.sub) {
       socket.cerrar(4401, "token sin identidad");
       return null;
     }
-    const adjunto: AdjuntoSocket = {
+    const attachment: AttachmentSocket = {
       id: crypto.randomUUID(),
-      identidad,
-      filtro: FILTRO_TODOS,
+      identidad: identity,
+      filtro: FILTER_TODOS,
       desde: new Date().toISOString(),
       ultimoLatido: Date.now(),
       ventana: Date.now(),
       cuenta: 0,
       socket,
     };
-    this.#sockets.set(adjunto.id, adjunto);
-    this.#enviar(adjunto, {
+    this.#sockets.set(attachment.id, attachment);
+    this.#enviar(attachment, {
       tipo: "hola",
       ts: new Date().toISOString(),
-      version: VERSION_PROTOCOLO,
-      para: [identidad.sub],
-      datos: { filtro: adjunto.filtro },
+      version: VERSION_PROTOCOL,
+      para: [identity.sub],
+      datos: { filtro: attachment.filtro },
     });
-    return adjunto;
+    return attachment;
   }
 
   /** Sale un socket. */
@@ -114,80 +117,80 @@ export class SalaWebSocket {
    * Llega un mensaje del cliente. Se valida con Zod; si no encaja, se avisa y se sigue (no se cierra el socket:
    * un mensaje raro no es un ataque, y cerrarle al usuario por un error suyo seria peor).
    */
-  async mensaje(id: string, texto: string): Promise<void> {
-    const adjunto = this.#sockets.get(id);
-    if (!adjunto) return;
-    adjunto.ultimoLatido = Date.now();
-    if (texto.length > MAX_BYTES) {
-      adjunto.socket.cerrar(1009, "mensaje demasiado grande");
+  async mensaje(id: string, text: string): Promise<void> {
+    const attachment = this.#sockets.get(id);
+    if (!attachment) return;
+    attachment.ultimoLatido = Date.now();
+    if (text.length > MAX_BYTES) {
+      attachment.socket.cerrar(1009, "mensaje demasiado grande");
       this.#sockets.delete(id);
       return;
     }
-    if (!this.#pasaElLimite(adjunto)) {
-      this.#enviar(adjunto, {
+    if (!this.#pasaElLimite(attachment)) {
+      this.#enviar(attachment, {
         tipo: "error",
         ts: new Date().toISOString(),
-        version: VERSION_PROTOCOLO,
-        para: [adjunto.identidad.sub],
+        version: VERSION_PROTOCOL,
+        para: [attachment.identidad.sub],
         datos: { motivo: "demasiados mensajes" },
       });
       return;
     }
     let crudo: unknown;
     try {
-      crudo = JSON.parse(texto);
+      crudo = JSON.parse(text);
     } catch {
       return;
     }
-    const peticion = ZRequest.safeParse(crudo);
-    if (!peticion.success) {
-      this.#enviar(adjunto, {
+    const request = ZRequest.safeParse(crudo);
+    if (!request.success) {
+      this.#enviar(attachment, {
         tipo: "error",
         ts: new Date().toISOString(),
-        version: VERSION_PROTOCOLO,
-        para: [adjunto.identidad.sub],
+        version: VERSION_PROTOCOL,
+        para: [attachment.identidad.sub],
         datos: { motivo: "peticion invalida" },
       });
       return;
     }
-    const p = peticion.data;
+    const p = request.data;
     if (p.tipo === "suscribir") {
-      if (p.filtro) adjunto.filtro = p.filtro;
-      this.#enviar(adjunto, {
+      if (p.filtro) attachment.filtro = p.filtro;
+      this.#enviar(attachment, {
         tipo: "hola",
         ts: new Date().toISOString(),
-        version: VERSION_PROTOCOLO,
-        para: [adjunto.identidad.sub],
-        datos: { filtro: adjunto.filtro },
+        version: VERSION_PROTOCOL,
+        para: [attachment.identidad.sub],
+        datos: { filtro: attachment.filtro },
       });
       return;
     }
     // «consultar»: solo lectura. Si el consumidor no la define, se rechaza (nada de improvisar).
     if (!this.#cfg.consultar) {
-      this.#enviar(adjunto, {
+      this.#enviar(attachment, {
         tipo: "error",
         ts: new Date().toISOString(),
-        version: VERSION_PROTOCOLO,
-        para: [adjunto.identidad.sub],
+        version: VERSION_PROTOCOL,
+        para: [attachment.identidad.sub],
         datos: { motivo: "la consulta no esta disponible" },
       });
       return;
     }
     try {
-      const datos = await this.#cfg.consultar(p, adjunto.identidad);
-      this.#enviar(adjunto, {
+      const data = await this.#cfg.consultar(p, attachment.identidad);
+      this.#enviar(attachment, {
         tipo: "consulta",
         ts: new Date().toISOString(),
-        version: VERSION_PROTOCOLO,
-        para: [adjunto.identidad.sub],
-        datos: { id: p.id, ...datos },
+        version: VERSION_PROTOCOL,
+        para: [attachment.identidad.sub],
+        datos: { id: p.id, ...data },
       });
     } catch (e) {
-      this.#enviar(adjunto, {
+      this.#enviar(attachment, {
         tipo: "error",
         ts: new Date().toISOString(),
-        version: VERSION_PROTOCOLO,
-        para: [adjunto.identidad.sub],
+        version: VERSION_PROTOCOL,
+        para: [attachment.identidad.sub],
         datos: { motivo: e instanceof Error ? e.message : "error" },
       });
     }
@@ -198,23 +201,23 @@ export class SalaWebSocket {
    * su filtro y su identidad.
    */
   publicar(d: Diffusion): void {
-    const aviso = {
+    const notice = {
       tipo: d.tipo,
       ts: new Date().toISOString(),
-      version: VERSION_PROTOCOLO,
+      version: VERSION_PROTOCOL,
       para: d.para === PARA_TODOS ? [] : (d.para ?? []),
       datos: d.datos,
     };
-    if (!ZAviso.safeParse(aviso).success) return;
+    if (!ZNotice.safeParse(notice).success) return;
     for (const s of this.#sockets.values()) {
       if (d.para === PARA_TODOS) {
-        if (s.filtro !== FILTRO_TODOS) continue;
-        this.#enviar(s, aviso);
+        if (s.filtro !== FILTER_TODOS) continue;
+        this.#enviar(s, notice);
         continue;
       }
       const para = d.para ?? [];
       if (!para.includes(s.identidad.sub)) continue;
-      this.#enviar(s, aviso);
+      this.#enviar(s, notice);
     }
   }
 
@@ -222,7 +225,7 @@ export class SalaWebSocket {
   #vigilar(): void {
     const ahora = Date.now();
     for (const s of [...this.#sockets.values()]) {
-      if (ahora - s.ultimoLatido > TIMEOUT_SILENCIO_MS) {
+      if (ahora - s.ultimoLatido > TIMEOUT_SILENCE_MS) {
         s.socket.cerrar(1001, "silencio");
         this.#sockets.delete(s.id);
         continue;
@@ -230,7 +233,7 @@ export class SalaWebSocket {
       this.#enviar(s, {
         tipo: "latido",
         ts: new Date().toISOString(),
-        version: VERSION_PROTOCOLO,
+        version: VERSION_PROTOCOL,
         para: [s.identidad.sub],
         datos: {},
       });
@@ -238,8 +241,8 @@ export class SalaWebSocket {
   }
 
   /** Envia un aviso (si el Zod no lo acepta, no se manda: el contrato manda). */
-  #enviar(s: AdjuntoSocket, aviso: Record<string, unknown>): void {
-    const bien = ZAviso.safeParse(aviso);
+  #enviar(s: AttachmentSocket, notice: Record<string, unknown>): void {
+    const bien = ZNotice.safeParse(notice);
     if (!bien.success) return;
     try {
       s.socket.enviar(JSON.stringify(bien.data));
@@ -249,16 +252,19 @@ export class SalaWebSocket {
   }
 
   /** El limite anti-abuso: mensajes por minuto y por socket. */
-  #pasaElLimite(s: AdjuntoSocket): boolean {
+  #pasaElLimite(s: AttachmentSocket): boolean {
     const ahora = Date.now();
-    if (ahora - s.ventana > VENTANA_LIMITE_MS) {
+    if (ahora - s.ventana > WINDOW_LIMIT_MS) {
       s.ventana = ahora;
       s.cuenta = 0;
     }
     s.cuenta += 1;
-    return s.cuenta <= MAX_POR_MINUTO;
+    return s.cuenta <= MAX_POR_MINUTE;
   }
 }
+/** @deprecated Renombrado a `RoomWebSocket` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export { RoomWebSocket as SalaWebSocket };
+
 
 /** El cliente del WebSocket (el que usa el navegador): con el mismo contrato que el servidor. */
 export * from "./client.ts";
@@ -266,4 +272,7 @@ export * from "./client.ts";
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
    los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
 /** @deprecated Renombrado a `createWebSocketRoom` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
-export const crearSalaWebSocket = createWebSocketRoom;
+export const createRoomWebSocket = createWebSocketRoom
+/** @deprecated Renombrado a `createRoomWebSocket` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const crearSalaWebSocket = createRoomWebSocket;
+;

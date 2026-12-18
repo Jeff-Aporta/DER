@@ -17,11 +17,11 @@ import type { JwtHs256Claims, JwtHs256EnvOptions, JwtHs256MiddlewareOptions, Jwt
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
-const invalid = (detalle: string) => new HttpError(401, `Token inválido: ${detalle}`);
+const invalid = (detail: string) => new HttpError(401, `Token inválido: ${detail}`);
 const BEARER = /^Bearer\s+([^\s]+)$/i;
 
 /** Clave HMAC-SHA256 a partir del secreto del entorno. */
-async function claveHs256(secret: string): Promise<CryptoKey> {
+async function keyHs256(secret: string): Promise<CryptoKey> {
   if (!secret || secret.length < 32) throw new Error("El secreto JWT HS256 debe tener al menos 32 caracteres");
   return await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 }
@@ -40,15 +40,15 @@ export async function signJwtHs256(claims: JwtHs256Claims, secret: string, optio
   if (options.audience !== undefined) payload["aud"] = options.audience;
   const header = b64urlEncode(enc.encode(JSON.stringify({ alg: "HS256", typ: "JWT" })));
   const body = `${header}.${b64urlEncode(enc.encode(JSON.stringify(payload)))}`;
-  const firma = await crypto.subtle.sign("HMAC", await claveHs256(secret), enc.encode(body));
+  const firma = await crypto.subtle.sign("HMAC", await keyHs256(secret), enc.encode(body));
   return `${body}.${b64urlEncode(new Uint8Array(firma))}`;
 }
 
 /** Verifica firma, algoritmo, claims, emisor, audiencia y vigencia de un JWT HS256. */
 export async function verifyJwtHs256(token: string, secret: string, options: JwtHs256VerifyOptions = {}): Promise<JwtHs256Claims> {
-  const partes = token.split(".");
-  const [h, p, s] = partes;
-  if (partes.length !== 3 || !h || !p || !s) throw invalid("formato");
+  const parts = token.split(".");
+  const [h, p, s] = parts;
+  if (parts.length !== 3 || !h || !p || !s) throw invalid("formato");
   let header: unknown;
   let payload: unknown;
   let firma: Uint8Array<ArrayBuffer>;
@@ -62,7 +62,7 @@ export async function verifyJwtHs256(token: string, secret: string, options: Jwt
   if (!header || typeof header !== "object" || (header as Record<string, unknown>)["alg"] !== "HS256") {
     throw invalid("algoritmo no admitido");
   }
-  const ok = await crypto.subtle.verify("HMAC", await claveHs256(secret), firma, enc.encode(`${h}.${p}`));
+  const ok = await crypto.subtle.verify("HMAC", await keyHs256(secret), firma, enc.encode(`${h}.${p}`));
   if (!ok) throw invalid("firma");
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw invalid("claims");
   const claims = payload as Record<string, unknown>;
@@ -71,8 +71,8 @@ export async function verifyJwtHs256(token: string, secret: string, options: Jwt
   if (options.issuer !== undefined && claims["iss"] !== options.issuer) throw invalid("emisor");
   if (options.audience !== undefined) {
     const aud = claims["aud"];
-    const coincide = aud === options.audience || Array.isArray(aud) && aud.includes(options.audience);
-    if (!coincide) throw invalid("audiencia");
+    const matches = aud === options.audience || Array.isArray(aud) && aud.includes(options.audience);
+    if (!matches) throw invalid("audiencia");
   }
   const nowMs = options.now ?? Date.now();
   const tolerancia = (options.clockToleranceSec ?? 0) * 1000;
@@ -103,9 +103,9 @@ export function jwtAuthMiddleware(options: JwtHs256MiddlewareOptions): (req: Req
 
 /** Middleware HS256 que toma el secreto del entorno (`JWT_SECRET` por defecto). */
 export function jwtAuthMiddlewareFromEnv(env: Record<string, string | undefined>, options: JwtHs256EnvOptions = {}): (req: Request) => Promise<SessionInfo | null> {
-  const nombre = options.secretEnv ?? "JWT_SECRET";
-  const secret = env[nombre];
-  if (!secret) throw new Error(`Variable de entorno no definida: ${nombre}`);
+  const name = options.secretEnv ?? "JWT_SECRET";
+  const secret = env[name];
+  if (!secret) throw new Error(`Variable de entorno no definida: ${name}`);
   return jwtAuthMiddleware({
     secret,
     ...(options.issuer !== undefined ? { issuer: options.issuer } : {}),

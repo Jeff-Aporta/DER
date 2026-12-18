@@ -19,8 +19,8 @@
 import type { z } from "zod";
 import { NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import type { CuturlController, EstadoUrl, FilaUrl, Redirect, UrlAnulada, UrlAnuladas, UrlCreada, UrlCorta } from "../schemas.ts";
-import { CODIGOS_LEGADOS, PREFIJO_GATEWAY, ZAnularVarios, ZCrearUrl, ZListarUrl } from "../schemas.ts";
+import type { CuturlController, StateUrl, RowUrl, Redirect, UrlAnulada, UrlAnuladas, UrlCreada, UrlCorta } from "../schemas.ts";
+import { CODES_LEGACY, PREFIX_GATEWAY, ZRevokeSeveral, ZCreateUrl, ZListUrl } from "../schemas.ts";
 
 /** Valida con un Zod y lanza 400 con el detalle. */
 function validado<T>(zod: z.ZodType<T>, v: unknown): T {
@@ -35,26 +35,29 @@ function validado<T>(zod: z.ZodType<T>, v: unknown): T {
  * - Un código LEGADO (base 62, con relleno: `00000A`) se traduce a su id (`10`) con la tabla de equivalencias.
  * - El resto se normaliza: espacios fuera y MAYÚSCULAS dentro (`" 1A "` → `1a`): el id es en minúsculas.
  */
-export function idDe(token: string): string | null {
+export function idOf(token: string): string | null {
   const bruto = (token ?? "").trim();
   if (!bruto) return null;
-  const legado = CODIGOS_LEGADOS[bruto];
+  const legado = CODES_LEGACY[bruto];
   if (legado) return legado;
-  const limpio = bruto.toLowerCase();
-  if (!/^[0-9a-z]+$/.test(limpio)) return null;
-  const n = parseInt(limpio, 36);
+  const clean = bruto.toLowerCase();
+  if (!/^[0-9a-z]+$/.test(clean)) return null;
+  const n = parseInt(clean, 36);
   if (!Number.isFinite(n)) return null;
   return n.toString(36);
 }
+/** @deprecated Renombrado a `idOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const idDe = idOf;
+
 
 /** La URL pública de un id (`<basePublica>/x/<id>`): el GATEWAY que redirige al destino. */
-export function publicUrl(basePublica: string, id: string): string {
-  const base = (basePublica ?? "").replace(/#.*$/, "").replace(/\/+$/, "");
-  return `${base}/${PREFIJO_GATEWAY}/${id}`;
+export function publicUrl(basePublic: string, id: string): string {
+  const base = (basePublic ?? "").replace(/#.*$/, "").replace(/\/+$/, "");
+  return `${base}/${PREFIX_GATEWAY}/${id}`;
 }
 
 /** El enlace corto de una fila. */
-export function comoUrl(f: FilaUrl): UrlCorta {
+export function likeUrl(f: RowUrl): UrlCorta {
   return {
     id: String(f["idurl"] ?? ""),
     destino: String(f["destino"] ?? ""),
@@ -62,60 +65,67 @@ export function comoUrl(f: FilaUrl): UrlCorta {
     iempresa: f["iempresa"] == null ? null : String(f["iempresa"]),
     origin: f["origin"] == null ? null : String(f["origin"]),
     idorigin: f["idorigin"] == null ? null : String(f["idorigin"]),
-    estado: String(f["estado"] ?? "activo") as EstadoUrl,
+    estado: String(f["estado"] ?? "activo") as StateUrl,
     expira: f["expira"] == null ? null : String(f["expira"]),
     visitas: Number(f["visitas"] ?? 0),
     unSoloUso: f["unSoloUso"] === true || f["unSoloUso"] === 1 || f["unSoloUso"] === "1",
     fhcre: f["fhcre"] == null ? null : String(f["fhcre"]),
   };
 }
+/** @deprecated Renombrado a `likeUrl` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const comoUrl = likeUrl;
+
 
 /** ¿El enlace ya venció? */
-export function vencido(f: FilaUrl): boolean {
-  const expira = f["expira"];
-  if (!expira) return false;
-  const t = Date.parse(String(expira));
+export function expired(f: RowUrl): boolean {
+  const expires = f["expira"];
+  if (!expires) return false;
+  const t = Date.parse(String(expires));
   return !Number.isNaN(t) && t < Date.now();
 }
+/** @deprecated Renombrado a `expired` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const vencido = expired;
+
 
 /** ¿El destino es una URL que se puede redirigir? (sólo `http`/`https`: nunca `javascript:`, `data:` ni `file:`). */
-export function destinoSeguro(destino: string): boolean {
-  return /^https?:\/\//i.test((destino ?? "").trim());
-}
+export function targetSecure(target: string): boolean { return /^https?:\/\//i.test((target ?? "").trim()); }
+/** @deprecated Renombrado a `targetSecure` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const destinoSeguro = targetSecure;
+
 
 /** Crea un enlace corto y devuelve su id y su URL pública. */
-export async function createUrl(ctrl: CuturlController, basePublica: string, iempresa: string | null, input: unknown, ahora: () => string): Promise<UrlCreada> {
-  const d = validado(ZCrearUrl, input);
-  if (!destinoSeguro(d.destino)) throw new ValidationError("El destino debe ser una URL http(s)");
-  const expira = d.expira ?? (d.ttlMinutos ? new Date(Date.now() + d.ttlMinutos * 60000).toISOString() : null);
-  const fila = await ctrl.post({
+export async function createUrl(ctrl: CuturlController, basePublic: string, iempresa: string | null, input: unknown, ahora: () => string): Promise<UrlCreada> {
+  const d = validado(ZCreateUrl, input);
+  if (!targetSecure(d.destino)) throw new ValidationError("El destino debe ser una URL http(s)");
+  const expires = d.expira ?? (d.ttlMinutos ? new Date(Date.now() + d.ttlMinutos * 60000).toISOString() : null);
+  const row = await ctrl.post({
     destino: d.destino,
     tipo: d.tipo ?? "pago",
     iempresa: d.iempresa ?? iempresa,
     origin: d.origin ?? null,
     idorigin: d.idorigin ?? null,
     estado: "activo",
-    expira,
+    expira: expires,
     visitas: 0,
     unSoloUso: d.unSoloUso ?? false,
     fhcre: ahora(),
   });
-  const id = String(fila["idurl"] ?? "");
-  return { id, url: publicUrl(basePublica, id), destino: d.destino, tipo: d.tipo ?? "pago", estado: "activo", expira, unSoloUso: d.unSoloUso ?? false };
+  const id = String(row["idurl"] ?? "");
+  return { id, url: publicUrl(basePublic, id), destino: d.destino, tipo: d.tipo ?? "pago", estado: "activo", expira: expires, unSoloUso: d.unSoloUso ?? false };
 }
 
 /** El enlace por su id (null si no existe). */
-export async function porId(ctrl: CuturlController, id: string): Promise<FilaUrl | null> {
-  const fila = await ctrl.get({ idurl: id });
-  return fila ?? null;
+export async function porId(ctrl: CuturlController, id: string): Promise<RowUrl | null> {
+  const row = await ctrl.get({ idurl: id });
+  return row ?? null;
 }
 
 /** El estado de un enlace para el que se pide el destino (sin gastarlo). */
-export function urlState(f: FilaUrl): { id: string; estado: EstadoUrl } {
+export function urlState(f: RowUrl): { id: string; estado: StateUrl } {
   const id = String(f["idurl"] ?? "");
-  const estado = String(f["estado"] ?? "activo");
-  if (estado === "anulado" || estado === "usado") return { id, estado };
-  if (vencido(f)) return { id, estado: "vencido" };
+  const state = String(f["estado"] ?? "activo");
+  if (state === "anulado" || state === "usado") return { id, estado: state };
+  if (expired(f)) return { id, estado: "vencido" };
   return { id, estado: "activo" };
 }
 
@@ -127,24 +137,27 @@ export function urlState(f: FilaUrl): { id: string; estado: EstadoUrl } {
  * - `anulado`/`usado`/`vencido`: 410 (el enlace ya no sirve).
  * - `inexistente`/`invalido`: 404 (no hay ese enlace).
  */
-export async function redirigirUrl(ctrl: CuturlController, token: string, ahora: () => string): Promise<Redirect> {
-  const id = idDe(token);
+export async function redirectUrl(ctrl: CuturlController, token: string, ahora: () => string): Promise<Redirect> {
+  const id = idOf(token);
   if (!id) return { ok: false, id: String(token ?? "").trim(), estado: "invalido" };
   const f = await porId(ctrl, id);
   if (!f) return { ok: false, id, estado: "inexistente" };
-  const estado = urlState(f).estado;
-  if (estado === "anulado" || estado === "usado" || estado === "vencido") return { ok: false, id, estado };
-  if (estado !== "activo") return { ok: false, id, estado: "inexistente" };
-  const destino = String(f["destino"] ?? "");
-  if (!destinoSeguro(destino)) return { ok: false, id, estado: "inexistente" };
-  const como = comoUrl(f);
-  await ctrl.put({ ...f, visitas: como.visitas + 1, ...(como.unSoloUso ? { estado: "usado" } : {}), fhmod: ahora() });
-  return { ok: true, id, destino };
+  const state = urlState(f).estado;
+  if (state === "anulado" || state === "usado" || state === "vencido") return { ok: false, id, estado: state };
+  if (state !== "activo") return { ok: false, id, estado: "inexistente" };
+  const target = String(f["destino"] ?? "");
+  if (!targetSecure(target)) return { ok: false, id, estado: "inexistente" };
+  const like = likeUrl(f);
+  await ctrl.put({ ...f, visitas: like.visitas + 1, ...(like.unSoloUso ? { estado: "usado" } : {}), fhmod: ahora() });
+  return { ok: true, id, destino: target };
 }
+/** @deprecated Renombrado a `redirectUrl` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const redirigirUrl = redirectUrl;
+
 
 /** Anula un enlace por su id (admite el id pelado o un código legado). */
-export async function anularUrl(ctrl: CuturlController, pedido: string, ahora: () => string): Promise<UrlAnulada> {
-  const id = idDe(pedido);
+export async function revokeUrl(ctrl: CuturlController, pedido: string, ahora: () => string): Promise<UrlAnulada> {
+  const id = idOf(pedido);
   if (!id) throw new NotFoundError("No existe ese enlace");
   const f = await porId(ctrl, id);
   if (!f) throw new NotFoundError("No existe ese enlace");
@@ -152,14 +165,17 @@ export async function anularUrl(ctrl: CuturlController, pedido: string, ahora: (
   await ctrl.put({ ...f, estado: "anulado", fhmod: ahora() });
   return { id, estado: "anulado" };
 }
+/** @deprecated Renombrado a `revokeUrl` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const anularUrl = revokeUrl;
+
 
 /** Anula todos los enlaces de un origen, menos el que se conserva. */
-export async function anularVarios(ctrl: CuturlController, iempresa: string | null, input: unknown, ahora: () => string): Promise<UrlAnuladas> {
-  const d = validado(ZAnularVarios, input);
+export async function revokeSeveral(ctrl: CuturlController, iempresa: string | null, input: unknown, ahora: () => string): Promise<UrlAnuladas> {
+  const d = validado(ZRevokeSeveral, input);
   const where: Record<string, unknown> = { origin: d.origin, idorigin: d.idorigin, estado: "activo" };
-  const empresa = d.iempresa ?? iempresa;
-  if (empresa) where["iempresa"] = empresa;
-  const conservar = d.conservar ? idDe(d.conservar) : null;
+  const company = d.iempresa ?? iempresa;
+  if (company) where["iempresa"] = company;
+  const conservar = d.conservar ? idOf(d.conservar) : null;
   const candidatos = await ctrl.query({ where, pageSize: 500 });
   const anulados: string[] = [];
   for (const f of candidatos) {
@@ -170,27 +186,36 @@ export async function anularVarios(ctrl: CuturlController, iempresa: string | nu
   }
   return { anulados };
 }
+/** @deprecated Renombrado a `revokeSeveral` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const anularVarios = revokeSeveral;
+
 
 /** Los enlaces del consumidor, con los filtros pedidos. */
-export async function listUrls(ctrl: CuturlController, iempresa: string | null, filtros: unknown): Promise<UrlCorta[]> {
-  const d = validado(ZListarUrl, filtros ?? {});
+export async function listUrls(ctrl: CuturlController, iempresa: string | null, filters: unknown): Promise<UrlCorta[]> {
+  const d = validado(ZListUrl, filters ?? {});
   const where: Record<string, unknown> = {};
   if (d.origin) where["origin"] = d.origin;
   if (d.idorigin) where["idorigin"] = d.idorigin;
   if (d.tipo) where["tipo"] = d.tipo;
-  const empresa = d.iempresa ?? iempresa;
-  if (empresa) where["iempresa"] = empresa;
-  const filas = await ctrl.query({ where, orderBy: "-idurl", pageSize: d.limite ?? 100 });
-  return filas.map((f) => comoUrl(f));
+  const company = d.iempresa ?? iempresa;
+  if (company) where["iempresa"] = company;
+  const rows = await ctrl.query({ where, orderBy: "-idurl", pageSize: d.limite ?? 100 });
+  return rows.map((f) => likeUrl(f));
 }
 
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
    los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
 /** @deprecated Renombrado a `publicUrl` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
-export const urlPublica = publicUrl;
+export const urlPublic = publicUrl
+/** @deprecated Renombrado a `urlPublic` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const urlPublica = urlPublic;
+;
 /** @deprecated Renombrado a `createUrl` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
 export const crearUrl = createUrl;
 /** @deprecated Renombrado a `urlState` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
-export const estadoDeUrl = urlState;
+export const stateOfUrl = urlState
+/** @deprecated Renombrado a `stateOfUrl` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const estadoDeUrl = stateOfUrl;
+;
 /** @deprecated Renombrado a `listUrls` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
 export const listarUrls = listUrls;

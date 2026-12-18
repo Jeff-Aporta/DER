@@ -28,8 +28,8 @@
  */
 import { autoincrement, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { ActualizarPerfilInput, AlimentarInput, AlimentarResultado, BuscarInput, BusquedaResultado, EmbeberInput, EmbeberResultado, Estadisticas, RulesExplanation, InformePurga, PerfilResultado, PurgarInput, SimilaresResultado, SimilaresUsuariosInput } from "./schemas.ts";
-import { ZActualizarPerfilInput, ZAlimentarInput, ZBuscarInput, ZEmbeberInput, ZPurgarInput, ZSimilaresUsuariosInput, BASE_SOLO_LECTURA } from "./schemas.ts";
+import type { UpdateProfileInput, FeedInput, FeedResult, SearchInput, SearchResult, EmbeberInput, EmbeberResult, Statistics, RulesExplanation, ReportPurge, ProfileResult, PurgeInput, SimilarResult, SimilarUsersInput } from "./schemas.ts";
+import { ZUpdateProfileInput, ZFeedInput, ZSearchInput, ZEmbeberInput, ZPurgeInput, ZSimilarUsersInput, BASE_ONLY_READ } from "./schemas.ts";
 
 export * from "./schemas.ts";
 
@@ -51,7 +51,7 @@ export const embeddings: PluginDef = {
       table: "dat_embeddings_cache",
       description: "Una fila de la caché de embeddings por referencia y huella de texto; guarda el vector reducido sin guardar el texto.",
       groups: ["cache"],
-      ...BASE_SOLO_LECTURA,
+      ...BASE_ONLY_READ,
       // la cache es INTERNA (se purga por TTL): sus rutas de pk no se publican, asi que el id numerico no sale
       expose: ["list", "query", "doc"],
       schema: {
@@ -81,7 +81,7 @@ export const embeddings: PluginDef = {
       table: "dat_embeddings_proyecciones",
       description: "La reducción de dimensiones aplicada a un modelo, guardada para repetirla igual en documentos y consultas.",
       groups: ["cache"],
-      ...BASE_SOLO_LECTURA,
+      ...BASE_ONLY_READ,
       schema: {
         description: "Tabla `dat_embeddings_proyecciones`: una fila por reducción aplicada.",
         columns: {
@@ -105,7 +105,7 @@ export const embeddings: PluginDef = {
       table: "dat_embeddings_contadores",
       description: "Contadores acumulados de aciertos, fallos y purgas por modelo, dimensiones, tipo y entidad.",
       groups: ["cache"],
-      ...BASE_SOLO_LECTURA,
+      ...BASE_ONLY_READ,
       schema: {
         description: "Tabla `dat_embeddings_contadores`: contadores acumulados por modelo, dimensiones, tipo y entidad.",
         columns: {
@@ -128,7 +128,7 @@ export const embeddings: PluginDef = {
       table: "dat_embeddings_cursores",
       description: "El avance de la alimentación periódica de la caché, uno por entidad.",
       groups: ["cache"],
-      ...BASE_SOLO_LECTURA,
+      ...BASE_ONLY_READ,
       schema: {
         description: "Tabla `dat_embeddings_cursores`: una fila por entidad con el avance de la alimentación.",
         columns: {
@@ -146,7 +146,7 @@ export const embeddings: PluginDef = {
       table: "dat_embeddings_usuarios",
       description: "El perfil embebido de un usuario: su vector, su modelo y sus preferencias.",
       groups: ["perfiles"],
-      ...BASE_SOLO_LECTURA,
+      ...BASE_ONLY_READ,
       schema: {
         description: "Tabla `dat_embeddings_usuarios`: una fila por usuario con su perfil embebido; vive en la base principal y no caduca por antigüedad.",
         columns: {
@@ -171,8 +171,8 @@ export const embeddings: PluginDef = {
       zod: ZEmbeberInput,
       action: {
         /** `POST embeddings/s/embeber`: vectores (reducidos) con caché por huella. */
-        fn: function embeber(this: ClientPlugin, input: EmbeberInput): Promise<EmbeberResultado> {
-          return this.call<EmbeberResultado>("embeber", input);
+        fn: function embeber(this: ClientPlugin, input: EmbeberInput): Promise<EmbeberResult> {
+          return this.call<EmbeberResult>("embeber", input);
         },
       },
     },
@@ -181,11 +181,11 @@ export const embeddings: PluginDef = {
       method: "POST",
       path: "@plural/buscar",
       security,
-      zod: ZBuscarInput,
+      zod: ZSearchInput,
       action: {
         /** `POST embeddings/s/buscar`: coincidencia exacta primero, luego embeddings. */
-        fn: function buscar(this: ClientPlugin, input: BuscarInput): Promise<BusquedaResultado> {
-          return this.call<BusquedaResultado>("buscar", input);
+        fn: function buscar(this: ClientPlugin, input: SearchInput): Promise<SearchResult> {
+          return this.call<SearchResult>("buscar", input);
         },
       },
     },
@@ -196,8 +196,8 @@ export const embeddings: PluginDef = {
       security,
       action: {
         /** `GET embeddings/s/estadisticas`: hits, tasa y tamaño por modelo y por referencia. */
-        fn: function estadisticas(this: ClientPlugin): Promise<Estadisticas> {
-          return this.call<Estadisticas>("estadisticas");
+        fn: function estadisticas(this: ClientPlugin): Promise<Statistics> {
+          return this.call<Statistics>("estadisticas");
         },
       },
     },
@@ -206,11 +206,11 @@ export const embeddings: PluginDef = {
       method: "POST",
       path: "@plural/purgar",
       security,
-      zod: ZPurgarInput,
+      zod: ZPurgeInput,
       action: {
         /** `POST embeddings/s/purgar`: bajo demanda; `{ simular: true }` informa sin borrar. */
-        fn: function purgar(this: ClientPlugin, input: PurgarInput = {}): Promise<InformePurga> {
-          return this.call<InformePurga>("purgar", input);
+        fn: function purgar(this: ClientPlugin, input: PurgeInput = {}): Promise<ReportPurge> {
+          return this.call<ReportPurge>("purgar", input);
         },
       },
     },
@@ -231,11 +231,11 @@ export const embeddings: PluginDef = {
       method: "POST",
       path: "@plural/alimentar",
       security,
-      zod: ZAlimentarInput,
+      zod: ZFeedInput,
       action: {
         /** `POST embeddings/s/alimentar`: una tanda por entidad desde su cursor. */
-        fn: function alimentar(this: ClientPlugin, input: AlimentarInput = {}): Promise<AlimentarResultado> {
-          return this.call<AlimentarResultado>("alimentar", input);
+        fn: function alimentar(this: ClientPlugin, input: FeedInput = {}): Promise<FeedResult> {
+          return this.call<FeedResult>("alimentar", input);
         },
       },
     },
@@ -244,11 +244,11 @@ export const embeddings: PluginDef = {
       method: "POST",
       path: "@usuarios#plural/perfil",
       security,
-      zod: ZActualizarPerfilInput,
+      zod: ZUpdateProfileInput,
       action: {
         /** `POST embeddings/s/usuarios/perfil`: guarda el perfil embebido del usuario (textos o vector) y sus preferencias. */
-        fn: function perfil(this: ClientPlugin, input: ActualizarPerfilInput): Promise<PerfilResultado> {
-          return this.call<PerfilResultado>("perfil", input);
+        fn: function perfil(this: ClientPlugin, input: UpdateProfileInput): Promise<ProfileResult> {
+          return this.call<ProfileResult>("perfil", input);
         },
       },
     },
@@ -257,11 +257,11 @@ export const embeddings: PluginDef = {
       method: "POST",
       path: "@usuarios#plural/similares",
       security,
-      zod: ZSimilaresUsuariosInput,
+      zod: ZSimilarUsersInput,
       action: {
         /** `POST embeddings/s/usuarios/similares`: los N usuarios más parecidos por coseno, con sus preferencias. */
-        fn: function similares(this: ClientPlugin, input: SimilaresUsuariosInput): Promise<SimilaresResultado> {
-          return this.call<SimilaresResultado>("similares", input);
+        fn: function similares(this: ClientPlugin, input: SimilarUsersInput): Promise<SimilarResult> {
+          return this.call<SimilarResult>("similares", input);
         },
       },
     },

@@ -6,7 +6,7 @@
  *    traía tipos pasa a `import type`.
  * 2. `funcion-una-sentencia`: toda función (declarada, flecha o método) cuyo cuerpo es UNA
  *    sola sentencia se escribe COMPLETA en una línea (firma + cuerpo). Si la línea resultante
- *    no cabe en `ANCHO_MAXIMO` (110, el `fmt.lineWidth` del repo), se deja como está.
+ *    no cabe en `ANCHO_MAX` (110, el `fmt.lineWidth` del repo), se deja como está.
  *
  * El ARREGLO lo hace el plugin `tools/lint/estilo.ts` (la fuente única de la verdad): este
  * script lo ejecuta con `deno lint --fix` sobre una config temporal que deja activas SÓLO
@@ -16,12 +16,12 @@
  *   deno task codemod:estilo -- --aplicar → escribe
  *   deno run -A tools/codemod-style.mjs --aplicar src tests
  */
-import { listarFicheros, relativa, RAIZ } from "./audit-der/lib.mjs";
+import { listFiles, relativa, ROOT } from "./audit-der/lib.mjs";
 import {
-  ANCHO_MAXIMO,
-  NOMBRE_PLUGIN,
-  REGLA_FUNCIONES,
-  REGLA_IMPORTS,
+  ANCHO_MAX,
+  NAME_PLUGIN,
+  RULE_FUNCIONES,
+  RULE_IMPORTS,
 } from "./lint/estilo.ts";
 
 /** Carpetas que se barren por defecto (el encargo: src, pruebas, labs y scripts). */
@@ -31,7 +31,7 @@ export const CARPETAS = ["src", "tests", "tools", "labs", "agents"];
 const EXCLUIDOS = new Set(["src/02-controllers/public-controllers/core.js"]);
 
 /** Reglas que aplica este codemod. */
-export const REGLAS = [REGLA_IMPORTS, REGLA_FUNCIONES];
+export const REGLAS = [RULE_IMPORTS, RULE_FUNCIONES];
 
 /**
  * Los ficheros de código que hay que revisar.
@@ -43,7 +43,7 @@ export const REGLAS = [REGLA_IMPORTS, REGLA_FUNCIONES];
 export function ficheros(raiz, carpetas) {
   const salida = [];
   for (const carpeta of carpetas) {
-    for (const ruta of listarFicheros(`${raiz}/${carpeta}`)) {
+    for (const ruta of listFiles(`${raiz}/${carpeta}`)) {
       if (!/\.(ts|tsx|mts|js|mjs|jsx)$/.test(ruta)) continue;
       if (EXCLUIDOS.has(relativa(raiz, ruta))) continue;
       salida.push(ruta);
@@ -65,7 +65,7 @@ async function configTemporal(raiz) {
   await Deno.writeTextFile(ruta, JSON.stringify({
     lint: {
       plugins: [plugin],
-      rules: { tags: [], include: REGLAS.map((r) => `${NOMBRE_PLUGIN}/${r}`) },
+      rules: { tags: [], include: REGLAS.map((r) => `${NAME_PLUGIN}/${r}`) },
     },
   }, null, 2));
   return ruta;
@@ -132,7 +132,7 @@ async function arreglar(config, rutas) {
  * @param {{raiz?: string, carpetas?: string[], escribir?: boolean}} opciones
  */
 export async function barrer(opciones = {}) {
-  const raiz = opciones.raiz ?? RAIZ;
+  const raiz = opciones.raiz ?? ROOT;
   const carpetas = opciones.carpetas ?? CARPETAS;
   const escribir = opciones.escribir === true;
   const rutas = ficheros(raiz, carpetas);
@@ -142,16 +142,16 @@ export async function barrer(opciones = {}) {
     let errores = antes.errores;
     if (escribir) errores = [...errores, ...await arreglar(config, rutas)];
     const despues = await diagnosticar(config, rutas);
-    const cuenta = (r) => antes.reglas[`${NOMBRE_PLUGIN}/${r}`] ?? 0;
-    const quedan = (r) => despues.reglas[`${NOMBRE_PLUGIN}/${r}`] ?? 0;
+    const cuenta = (r) => antes.reglas[`${NAME_PLUGIN}/${r}`] ?? 0;
+    const quedan = (r) => despues.reglas[`${NAME_PLUGIN}/${r}`] ?? 0;
     return {
       raiz,
       carpetas,
       ficheros: rutas.length,
-      anchoMaximo: ANCHO_MAXIMO,
-      importsPartidos: cuenta(REGLA_IMPORTS),
-      funcionesCompactadas: cuenta(REGLA_FUNCIONES),
-      sinArreglar: quedan(REGLA_IMPORTS) + quedan(REGLA_FUNCIONES),
+      anchoMaximo: ANCHO_MAX,
+      importsPartidos: cuenta(RULE_IMPORTS),
+      funcionesCompactadas: cuenta(RULE_FUNCIONES),
+      sinArreglar: quedan(RULE_IMPORTS) + quedan(RULE_FUNCIONES),
       errores: [...new Set(errores)],
       escrito: escribir,
     };

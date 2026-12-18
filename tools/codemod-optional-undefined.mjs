@@ -12,7 +12,7 @@
  * Usa el mismo escáner que el detector `undefined-opcional` (tools/audit-der/lib.mjs): solo se toca el
  * `undefined` que es MIEMBRO de la union del tipo opcional (no el de un genérico como `Array<string | undefined>`).
  */
-import { listarFicheros, leer, relativa, propsOpcionales, RAIZ } from "./audit-der/lib.mjs";
+import { listFiles, read, relativa, propsOpcionales, ROOT } from "./audit-der/lib.mjs";
 
 /** Carpetas que se barren por defecto. */
 export const CARPETAS = ["src", "tests", "tools", "labs"];
@@ -46,16 +46,16 @@ export function aplicar(texto) {
  * @param {{raiz?: string, carpetas?: string[], escribir?: boolean}} opciones
  */
 export function barrer(opciones = {}) {
-  const raiz = opciones.raiz ?? RAIZ;
+  const raiz = opciones.raiz ?? ROOT;
   const carpetas = opciones.carpetas ?? CARPETAS;
   const escribir = opciones.escribir === true;
   let ficheros = 0;
   let cambios = 0;
   const tocados = [];
   for (const c of carpetas) {
-    for (const ruta of listarFicheros(`${raiz}/${c}`)) {
+    for (const ruta of listFiles(`${raiz}/${c}`)) {
       if (!/\.(ts|tsx|mts)$/.test(ruta)) continue;
-      const texto = leer(ruta);
+      const texto = read(ruta);
       const r = aplicar(texto);
       if (r.cambios === 0) continue;
       ficheros++;

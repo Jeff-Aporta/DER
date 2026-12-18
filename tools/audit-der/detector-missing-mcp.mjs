@@ -8,48 +8,48 @@
  * `PluginDef` (p. ej. `sis-websocket`, que es el CONTRATO del transporte en vivo, sin entidades ni servidor) no son
  * plugins: no se montan en el servidor, así que no pueden exponer MCP y no se miran aquí.
  */
-import { leer } from "./lib.mjs";
+import { read } from "./lib.mjs";
 import { join } from "node:path";
 
-export const nombre = "mcp-faltante";
-export const titulo = "Plugins sin MCP";
+export const name = "mcp-faltante";
+export const title = "Plugins sin MCP";
 
 /** Lo que dice el cargador cuando la carpeta NO exporta `PluginDef` (no es un plugin). */
-const SIN_PLUGIN_DEF = "no se encontró la PluginDef exportada";
+const WITHOUT_PLUGIN_DEF = "no se encontró la PluginDef exportada";
 
 /**
  * @param {{raiz: string, plugins: any[], cargados?: any[]}} ctx
  */
 export function detectar(ctx) {
-  const hallazgos = [];
+  const findings = [];
   const cargados = new Map((ctx.cargados ?? []).map((p) => [p.nombre, p]));
   for (const p of ctx.plugins ?? []) {
-    const cargado = cargados.get(p.nombre);
-    if (cargado && !cargado.def) {
+    const loaded = cargados.get(p.nombre);
+    if (loaded && !loaded.def) {
       // No es un plugin (la carpeta no exporta `PluginDef`): no se monta, no puede exponer MCP.
-      if (cargado.error && cargado.error !== SIN_PLUGIN_DEF) {
-        hallazgos.push({
-          regla: nombre,
+      if (loaded.error && loaded.error !== WITHOUT_PLUGIN_DEF) {
+        findings.push({
+          regla: name,
           fichero: p.rel,
           linea: 0,
-          mensaje: `el plugin '${p.nombre}' no se pudo cargar (${cargado.error})`,
+          mensaje: `el plugin '${p.nombre}' no se pudo cargar (${loaded.error})`,
           detalle: p.rel,
         });
       }
       continue;
     }
-    const enIndex = /(^|[\s{,])mcp\s*:/.test(leer(join(p.dir, "index.ts")));
-    const enServer = /(^|[\s{,])mcp\s*:/.test(leer(join(p.dir, "server.ts")));
-    const enSchemas = /export\s+const\s+mcp\b/.test(leer(join(p.dir, "schemas.ts")));
-    const enDef = cargado?.def ? "mcp" in cargado.def : false;
+    const enIndex = /(^|[\s{,])mcp\s*:/.test(read(join(p.dir, "index.ts")));
+    const enServer = /(^|[\s{,])mcp\s*:/.test(read(join(p.dir, "server.ts")));
+    const enSchemas = /export\s+const\s+mcp\b/.test(read(join(p.dir, "schemas.ts")));
+    const enDef = loaded?.def ? "mcp" in loaded.def : false;
     if (enIndex || enServer || enSchemas || enDef) continue;
-    hallazgos.push({
-      regla: nombre,
+    findings.push({
+      regla: name,
       fichero: p.rel,
       linea: 0,
       mensaje: `el plugin '${p.nombre}' no expone MCP (mcp en su PluginDef o en su ServerPluginDef)`,
       detalle: p.rel,
     });
   }
-  return { hallazgos };
+  return { hallazgos: findings };
 }

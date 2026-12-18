@@ -2,56 +2,56 @@
  * <mr-report> — reporte definido en `ui/reportes.json`: parámetros (formulario generado, GET con query string),
  * indicadores (`<mr-stats>`) y la tabla (`<iswc-ag-grid>`) con columnas JSON, filtro y agrupación opcionales.
  */
-import { avisar, crearComponente, define, html, messageOf } from "../../base/component.ts";
+import { notify, createComponente, define, html, messageOf } from "../../base/component.ts";
 import type { GridEl, ReportProps } from "../../consts/schemas.ts";
-import { dominio } from "../../core/der.ts";
-import { estado, puede } from "../../core/state.ts";
-import { aplicarUi, modeloDeSchema } from "../../core/form-model.ts";
-import { aplanar, valorRuta } from "../../core/grid-model.ts";
-import { reportesUi } from "../../core/ui-config.ts";
+import { domain } from "../../core/der.ts";
+import { state, can } from "../../core/state.ts";
+import { applyUi, modeloOfSchema } from "../../core/form-model.ts";
+import { aplanar, valueRoute } from "../../core/grid-model.ts";
+import { reportsUi } from "../../core/ui-config.ts";
 import "./mr-form.ts";
 import "./mr-stats.ts";
 
 /** Filas del resultado: `filas` (ruta) o el arreglo raíz; aplanadas y filtradas según el JSON. */
-function filasDe(reporte: ReportProps["reporte"], datos: unknown): Record<string, unknown>[] {
-  if (!reporte) return [];
-  const base = reporte.filas ? valorRuta(datos, reporte.filas) : datos;
-  const lista = Array.isArray(base) ? base as Record<string, unknown>[] : [];
-  const filtro = reporte.filtro ?? {};
-  return lista.filter((f) => Object.entries(filtro).every(([k, v]) => f[k] === v)).map((f, i) => ({ __id: String(i), ...aplanar(f, reporte.columnas) }));
+function rowsOf(report: ReportProps["reporte"], data: unknown): Record<string, unknown>[] {
+  if (!report) return [];
+  const base = report.filas ? valueRoute(data, report.filas) : data;
+  const list = Array.isArray(base) ? base as Record<string, unknown>[] : [];
+  const filter = report.filtro ?? {};
+  return list.filter((f) => Object.entries(filter).every(([k, v]) => f[k] === v)).map((f, i) => ({ __id: String(i), ...aplanar(f, report.columnas) }));
 }
 
-async function consultar(props: ReportProps, host: HTMLElement & { props: Partial<ReportProps> }, params: Record<string, unknown>): Promise<void> {
+async function query(props: ReportProps, host: HTMLElement & { props: Partial<ReportProps> }, params: Record<string, unknown>): Promise<void> {
   if (!props.reporte) return;
   host.props = { cargando: true, error: null };
   try {
-    const limpio = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => [k, String(v)]));
-    const datos = await dominio().call(props.reporte.path, Object.keys(limpio).length ? limpio : undefined);
-    host.props = { datos, filas: filasDe(props.reporte, datos), cargando: false };
+    const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => [k, String(v)]));
+    const data = await domain().call(props.reporte.path, Object.keys(clean).length ? clean : undefined);
+    host.props = { datos: data, filas: rowsOf(props.reporte, data), cargando: false };
   } catch (err) {
     host.props = { cargando: false, error: messageOf(err), filas: [], datos: null };
-    avisar(messageOf(err), "danger");
+    notify(messageOf(err), "danger");
   }
 }
 
-const MrReport = crearComponente<ReportProps>(
+const MrReport = createComponente<ReportProps>(
   import.meta.url,
   "mr-report",
   { id: "", reporte: null, datos: null, filas: [], error: null, cargando: false, permitido: true },
   (root, props, host) => {
     if (!props.reporte) {
       root.append(html`<iswc-spinner></iswc-spinner>`);
-      void reportesUi().then((reportes) => {
-        const reporte = reportes[props.id];
-        if (!reporte) throw new Error(`El reporte "${props.id}" no está en ui/reportes.json`);
+      void reportsUi().then((reports) => {
+        const report = reports[props.id];
+        if (!report) throw new Error(`El reporte "${props.id}" no está en ui/reportes.json`);
         if (!host.isConnected) return;
-        host.props = { reporte, permitido: puede(reporte.permiso, "GET") };
-        void consultar({ ...props, reporte }, host, {});
+        host.props = { reporte: report, permitido: can(report.permiso, "GET") };
+        void query({ ...props, reporte: report }, host, {});
       }).catch((err: unknown) => root.replaceChildren(html`<iswc-callout color="danger">${messageOf(err)}</iswc-callout>`));
       return;
     }
     const r = props.reporte;
-    const modelo = r.params ? aplicarUi(modeloDeSchema({ columns: r.params.columns }, "crear"), { campos: r.campos }) : null;
+    const modelo = r.params ? applyUi(modeloOfSchema({ columns: r.params.columns }, "crear"), { campos: r.campos }) : null;
     root.append(html`
       <section class="reporte" part="reporte">
         <header class="cabecera" part="cabecera">
@@ -62,8 +62,8 @@ const MrReport = crearComponente<ReportProps>(
           </div>
           ${r.permiso ? html`<iswc-badge color=${props.permitido ? "success" : "danger"} variant="soft">${r.permiso}</iswc-badge>` : ""}
         </header>
-        ${props.permitido ? "" : html`<iswc-callout color="warning" icon="mdi:lock">${estado.usuario ? `El rol ${estado.perfil?.irol ?? ""} no tiene el permiso «${r.permiso}».` : "Sin usuario activo: elige uno en la barra superior."}</iswc-callout>`}
-        ${modelo ? html`<iswc-card class="parametros"><mr-form onmr-submit=${(e: Event) => consultar(props, host, (e as CustomEvent<{ cuerpo: Record<string, unknown> }>).detail.cuerpo)}></mr-form></iswc-card>` : ""}
+        ${props.permitido ? "" : html`<iswc-callout color="warning" icon="mdi:lock">${state.usuario ? `El rol ${state.perfil?.irol ?? ""} no tiene el permiso «${r.permiso}».` : "Sin usuario activo: elige uno en la barra superior."}</iswc-callout>`}
+        ${modelo ? html`<iswc-card class="parametros"><mr-form onmr-submit=${(e: Event) => query(props, host, (e as CustomEvent<{ cuerpo: Record<string, unknown> }>).detail.cuerpo)}></mr-form></iswc-card>` : ""}
         ${props.error ? html`<iswc-callout color="danger" icon="mdi:alert-circle">${props.error}</iswc-callout>` : ""}
         <mr-stats></mr-stats>
         <div class="tabla" part="tabla">

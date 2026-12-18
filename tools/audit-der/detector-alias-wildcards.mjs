@@ -22,12 +22,12 @@
  * aplica el codemod `tools/codemod-alias-wildcards.mjs` (`--aplicar`).
  */
 import { join } from "node:path";
-import { ambitoDe, resuelveEntity, resuelvePaths } from "../../src/02-controllers/fns/alias.ts";
-import { resuelveTokens } from "../../src/02-controllers/fns/wildcards.ts";
-import { escanearRepo, leer, lineaDe } from "./lib.mjs";
+import { scopeOf, resolvesEntity, resolvesPaths } from "../../src/02-controllers/fns/alias.ts";
+import { resolvesTokens } from "../../src/02-controllers/fns/wildcards.ts";
+import { escanearRepo, read, lineOf } from "./lib.mjs";
 
 export const nombre = "alias-comodines";
-export const titulo = "Prefijos de ruta que se pueden compactar con un comodín";
+export const title = "Prefijos de ruta que se pueden compactar con un comodín";
 
 /**
  * Las rutas declaradas por un plugin (las irregulares, las de raíz y las `paths`/`endpoints` de sus entidades), con
@@ -36,7 +36,7 @@ export const titulo = "Prefijos de ruta que se pueden compactar con un comodín"
  * @param {any} def la `PluginDef`
  * @returns {{clave: string, origen: string, espacio: string, path: string, entidad?: string}[]}
  */
-function rutasDe(def) {
+function routesOf(def) {
   const salida = [];
   for (const [clave, ruta] of Object.entries(def.irregularPaths ?? {})) {
     salida.push({ clave, origen: `irregularPaths.${clave}`, espacio: "raiz", path: ruta.path });
@@ -44,11 +44,11 @@ function rutasDe(def) {
   for (const [clave, ruta] of Object.entries(def.rootPaths ?? {})) {
     salida.push({ clave, origen: `rootPaths.${clave}`, espacio: "raiz", path: ruta.path });
   }
-  for (const [clave, entidad] of Object.entries(def.entities ?? {})) {
-    for (const [nombre, ruta] of Object.entries(entidad.paths ?? {})) {
+  for (const [clave, entity] of Object.entries(def.entities ?? {})) {
+    for (const [nombre, ruta] of Object.entries(entity.paths ?? {})) {
       salida.push({ clave: nombre, origen: `entities.${clave}.paths.${nombre}`, espacio: "entidad", path: ruta.path, entidad: clave });
     }
-    for (const [nombre, ep] of Object.entries(entidad.endpoints ?? {})) {
+    for (const [nombre, ep] of Object.entries(entity.endpoints ?? {})) {
       if (typeof ep?.path !== "string") continue;
       salida.push({ clave: nombre, origen: `entities.${clave}.endpoints.${nombre}`, espacio: "entidad", path: ep.path, entidad: clave });
     }
@@ -62,7 +62,7 @@ function rutasDe(def) {
  * @param {string} texto
  * @returns {string}
  */
-function escapa(texto) { return texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function escapa(text) { return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
 /**
  * Los prefijos que se pueden citar con un comodín: el del plugin y el de cada entidad (con su token).
@@ -71,18 +71,18 @@ function escapa(texto) { return texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
  * @param {any} ambito el ámbito del plugin
  * @returns {{prefijo: string, token: string, segmentos: number}[]}
  */
-function prefijosDe(def, ambito) {
+function prefixesOf(def, scope) {
   const salida = [];
-  const anota = (prefijo, token) => {
-    if (typeof prefijo !== "string" || !prefijo) return;
-    salida.push({ prefijo, token, segmentos: prefijo.split("/").length });
+  const anota = (prefix, token) => {
+    if (typeof prefix !== "string" || !prefix) return;
+    salida.push({ prefijo: prefix, token, segmentos: prefix.split("/").length });
   };
-  anota(ambito.plural, "@plural");
-  if (ambito.singular !== ambito.plural) anota(ambito.singular, "@singular");
-  for (const [clave, entidad] of Object.entries(def.entities ?? {})) {
-    const r = resuelveEntity(entidad, ambito, `entities.${clave}`);
-    anota(r.plural, `@${clave}#plural`);
-    if (r.singular !== r.plural) anota(r.singular, `@${clave}#singular`);
+  anota(scope.plural, "@plural");
+  if (scope.singular !== scope.plural) anota(scope.singular, "@singular");
+  for (const [key, entity] of Object.entries(def.entities ?? {})) {
+    const r = resolvesEntity(entity, scope, `entities.${key}`);
+    anota(r.plural, `@${key}#plural`);
+    if (r.singular !== r.plural) anota(r.singular, `@${key}#singular`);
   }
   return salida.sort((a, b) => b.segmentos - a.segmentos);
 }
@@ -94,9 +94,9 @@ function prefijosDe(def, ambito) {
  * @param {string} prefijo
  * @returns {boolean}
  */
-function empiezaPor(texto, prefijo) {
-  if (!texto.startsWith(prefijo)) return false;
-  return texto.length === prefijo.length || texto[prefijo.length] === "/";
+function empiezaPor(text, prefix) {
+  if (!text.startsWith(prefix)) return false;
+  return text.length === prefix.length || text[prefix.length] === "/";
 }
 
 /**
@@ -108,14 +108,14 @@ function empiezaPor(texto, prefijo) {
  * @param {string} pathViejo el `path` declarado
  * @returns {{fichero: string, linea: number}}
  */
-function lineaDeRuta(raiz, p, clave, pathViejo) {
-  const fichero = `${p.rel}/index.ts`;
-  const texto = leer(join(raiz, fichero));
-  const bloque = new RegExp(`\\b${escapa(clave)}\\s*:\\s*\\{[^}]*?path\\s*:\\s*"${escapa(pathViejo)}"`).exec(texto);
-  if (!bloque) return { fichero, linea: 0 };
+function lineOfRoute(root, p, key, pathOld) {
+  const file = `${p.rel}/index.ts`;
+  const text = read(join(root, file));
+  const bloque = new RegExp(`\\b${escapa(key)}\\s*:\\s*\\{[^}]*?path\\s*:\\s*"${escapa(pathOld)}"`).exec(text);
+  if (!bloque) return { fichero: file, linea: 0 };
   const dentro = /path\s*:\s*"/.exec(bloque[0]);
-  if (!dentro) return { fichero, linea: lineaDe(texto, bloque.index) };
-  return { fichero, linea: lineaDe(texto, bloque.index + dentro.index) };
+  if (!dentro) return { fichero: file, linea: lineOf(text, bloque.index) };
+  return { fichero: file, linea: lineOf(text, bloque.index + dentro.index) };
 }
 
 /**
@@ -128,14 +128,14 @@ function lineaDeRuta(raiz, p, clave, pathViejo) {
  * @param {string} valor el valor declarado
  * @returns {{fichero: string, linea: number}}
  */
-function lineaDeEntidad(raiz, p, clave, campo, valor) {
-  const fichero = `${p.rel}/index.ts`;
-  const texto = leer(join(raiz, fichero));
-  const bloque = new RegExp(`\\b${escapa(clave)}\\s*:\\s*\\{[^}]*?${campo}\\s*:\\s*"${escapa(valor)}"`).exec(texto);
-  if (!bloque) return { fichero, linea: 0 };
-  const dentro = new RegExp(`${campo}\\s*:\\s*"`).exec(bloque[0]);
-  if (!dentro) return { fichero, linea: lineaDe(texto, bloque.index) };
-  return { fichero, linea: lineaDe(texto, bloque.index + dentro.index) };
+function lineOfEntity(root, p, key, field, value) {
+  const file = `${p.rel}/index.ts`;
+  const text = read(join(root, file));
+  const bloque = new RegExp(`\\b${escapa(key)}\\s*:\\s*\\{[^}]*?${field}\\s*:\\s*"${escapa(value)}"`).exec(text);
+  if (!bloque) return { fichero: file, linea: 0 };
+  const dentro = new RegExp(`${field}\\s*:\\s*"`).exec(bloque[0]);
+  if (!dentro) return { fichero: file, linea: lineOf(text, bloque.index) };
+  return { fichero: file, linea: lineOf(text, bloque.index + dentro.index) };
 }
 
 /**
@@ -144,14 +144,14 @@ function lineaDeEntidad(raiz, p, clave, campo, valor) {
  * @param {string[][]} listas las listas de segmentos
  * @returns {string[]}
  */
-function prefijoComun(listas) {
-  if (!listas.length) return [];
-  let largo = listas[0].length;
-  for (const lista of listas) largo = Math.min(largo, lista.length);
+function prefixComun(lists) {
+  if (!lists.length) return [];
+  let long = lists[0].length;
+  for (const lista of lists) long = Math.min(long, lista.length);
   const comunes = [];
-  for (let i = 0; i < largo; i++) {
-    const seg = listas[0][i];
-    if (listas.every((lista) => lista[i] === seg)) comunes.push(seg);
+  for (let i = 0; i < long; i++) {
+    const seg = lists[0][i];
+    if (lists.every((lista) => lista[i] === seg)) comunes.push(seg);
     else break;
   }
   return comunes;
@@ -161,15 +161,15 @@ function prefijoComun(listas) {
  * @param {{raiz: string, cargados: any[]}} ctx
  */
 export function detectar(ctx) {
-  const hallazgos = [];
+  const findings = [];
   for (const p of ctx.cargados ?? []) {
     if (!p.def) continue;
     const def = p.def;
-    let ambito;
+    let scope;
     try {
-      ambito = ambitoDe(def);
+      scope = scopeOf(def);
     } catch (e) {
-      hallazgos.push({
+      findings.push({
         regla: nombre,
         fichero: `${p.rel}/index.ts`,
         linea: 0,
@@ -178,42 +178,42 @@ export function detectar(ctx) {
       });
       continue;
     }
-    const rutas = rutasDe(def);
-    const prefijos = prefijosDe(def, ambito);
-    const resueltos = new Map();
-    const irregulares = resuelvePaths(def.irregularPaths, ambito, "irregularPaths") ?? {};
-    const deRaiz = resuelvePaths(def.rootPaths, ambito, "rootPaths") ?? {};
-    for (const r of rutas) {
+    const routes = routesOf(def);
+    const prefixes = prefixesOf(def, scope);
+    const resolved = new Map();
+    const irregulares = resolvesPaths(def.irregularPaths, scope, "irregularPaths") ?? {};
+    const ofRoot = resolvesPaths(def.rootPaths, scope, "rootPaths") ?? {};
+    for (const r of routes) {
       if (r.espacio !== "raiz") continue;
-      const resueltosR = r.origen.startsWith("irregularPaths.") ? irregulares[r.clave] : deRaiz[r.clave];
-      resueltos.set(r.origen, resueltosR ? resueltosR.path : r.path);
+      const resolvedR = r.origen.startsWith("irregularPaths.") ? irregulares[r.clave] : ofRoot[r.clave];
+      resolved.set(r.origen, resolvedR ? resolvedR.path : r.path);
     }
     // Las rutas que sirven la MISMA URL (la repetida usa `$<clave>`): se calculan primero, porque su regla manda
     // sobre la del prefijo literal (la repetida se cita con `$`, no con `@plural`).
-    const grupos = new Map();
-    for (const r of rutas) {
+    const groups = new Map();
+    for (const r of routes) {
       if (r.espacio !== "raiz") continue;
-      const url = resueltos.get(r.origen);
-      if (!grupos.has(url)) grupos.set(url, []);
-      grupos.get(url).push(r);
+      const url = resolved.get(r.origen);
+      if (!groups.has(url)) groups.set(url, []);
+      groups.get(url).push(r);
     }
     const repetidas = new Set();
-    for (const miembros of grupos.values()) {
+    for (const miembros of groups.values()) {
       if (miembros.length < 2) continue;
       for (const otra of miembros.slice(1)) repetidas.add(otra.origen);
     }
     // 1 y 2: el prefijo LITERAL del plugin o de una entidad.
-    for (const r of rutas) {
+    for (const r of routes) {
       if (r.espacio !== "raiz") continue;
       if (repetidas.has(r.origen)) continue;
       if (/[@$%]/.test(r.path)) continue;
-      for (const pre of prefijos) {
+      for (const pre of prefixes) {
         if (!empiezaPor(r.path, pre.prefijo)) continue;
         const resto = r.path.slice(pre.prefijo.length);
         const nuevo = `${pre.token}${resto}`;
-        const donde = lineaDeRuta(ctx.raiz, p, r.clave, r.path);
+        const donde = lineOfRoute(ctx.raiz, p, r.clave, r.path);
         if (!donde.linea) continue;
-        hallazgos.push({
+        findings.push({
           regla: nombre,
           fichero: donde.fichero,
           linea: donde.linea,
@@ -228,27 +228,27 @@ export function detectar(ctx) {
       }
     }
     // 3: el singular o el plural de una entidad que repite el prefijo LITERAL del plugin.
-    for (const [clave, entidad] of Object.entries(def.entities ?? {})) {
-      for (const campo of ["singular", "plural"]) {
-        const valor = entidad[campo];
-        if (typeof valor !== "string" || valor === "") continue;
-        if (/[@$%]/.test(valor)) continue;
-        for (const pre of prefijos) {
+    for (const [clave, entity] of Object.entries(def.entities ?? {})) {
+      for (const field of ["singular", "plural"]) {
+        const value = entity[field];
+        if (typeof value !== "string" || value === "") continue;
+        if (/[@$%]/.test(value)) continue;
+        for (const pre of prefixes) {
           if (!pre.token.startsWith("@plural") && !pre.token.startsWith("@singular")) continue;
-          if (!empiezaPor(valor, pre.prefijo)) continue;
-          const resto = valor.slice(pre.prefijo.length);
+          if (!empiezaPor(value, pre.prefijo)) continue;
+          const resto = value.slice(pre.prefijo.length);
           const nuevo = `${pre.token}${resto}`;
-          const donde = lineaDeEntidad(ctx.raiz, p, clave, campo, valor);
+          const donde = lineOfEntity(ctx.raiz, p, clave, field, value);
           if (!donde.linea) continue;
-          hallazgos.push({
+          findings.push({
             regla: nombre,
             fichero: donde.fichero,
             linea: donde.linea,
-            mensaje: `la entidad "${clave}" (su ${campo}) repite el prefijo literal "${pre.prefijo}": escribe "${nuevo}"`,
-            detalle: `plugin=${def.name} entidad=${clave} campo=${campo} viejo=${valor} nuevo=${nuevo}`,
-            campo,
+            mensaje: `la entidad "${clave}" (su ${field}) repite el prefijo literal "${pre.prefijo}": escribe "${nuevo}"`,
+            detalle: `plugin=${def.name} entidad=${clave} campo=${field} viejo=${value} nuevo=${nuevo}`,
+            campo: field,
             clave,
-            viejo: valor,
+            viejo: value,
             nuevo,
           });
           break;
@@ -256,14 +256,14 @@ export function detectar(ctx) {
       }
     }
     // 4: dos rutas del mismo plugin que sirven la MISMA URL (la repetida usa `$<clave>`).
-    for (const [url, miembros] of grupos) {
+    for (const [url, miembros] of groups) {
       if (miembros.length < 2) continue;
       const canonica = miembros[0];
       for (const otra of miembros.slice(1)) {
         if (otra.path.includes("$")) continue;
-        const donde = lineaDeRuta(ctx.raiz, p, otra.clave, otra.path);
+        const donde = lineOfRoute(ctx.raiz, p, otra.clave, otra.path);
         if (!donde.linea) continue;
-        hallazgos.push({
+        findings.push({
           regla: nombre,
           fichero: donde.fichero,
           linea: donde.linea,
@@ -277,7 +277,7 @@ export function detectar(ctx) {
       }
     }
     // 5: un prefijo repetido SIN entidad (ni del plugin): entra en la tabla de alias y se cita con `%`.
-    const literales = rutas.filter((r) => r.espacio === "raiz" && !/[@$%]/.test(r.path));
+    const literales = routes.filter((r) => r.espacio === "raiz" && !/[@$%]/.test(r.path));
     const porPrimero = new Map();
     for (const r of literales) {
       const seg = r.path.split("/").filter(Boolean);
@@ -288,43 +288,43 @@ export function detectar(ctx) {
     }
     for (const miembros of porPrimero.values()) {
       if (miembros.length < 2) continue;
-      const comun = prefijoComun(miembros.map((m) => m.seg));
+      const comun = prefixComun(miembros.map((m) => m.seg));
       if (comun.length < 2) continue;
-      const prefijo = comun.join("/");
+      const prefix = comun.join("/");
       // si el prefijo es el del plugin o el de una entidad, lo cubre la regla de los comodines
-      if (prefijos.some((pre) => empiezaPor(prefijo, pre.prefijo))) continue;
-      const nombres = miembros.map((m) => `${m.origen}`).join(" y ");
-      const donde = lineaDeRuta(ctx.raiz, p, miembros[0].clave, miembros[0].path);
+      if (prefixes.some((pre) => empiezaPor(prefix, pre.prefijo))) continue;
+      const names = miembros.map((m) => `${m.origen}`).join(" y ");
+      const donde = lineOfRoute(ctx.raiz, p, miembros[0].clave, miembros[0].path);
       if (!donde.linea) continue;
-      hallazgos.push({
+      findings.push({
         regla: nombre,
         fichero: donde.fichero,
         linea: donde.linea,
-        mensaje: `las rutas ${nombres} repiten el prefijo "${prefijo}": declara el alias "${comun[0]}" en la tabla "alias" del plugin y cita "%${comun[0]}/…"`,
-        detalle: `plugin=${def.name} prefijo=${prefijo} rutas=${nombres}`,
+        mensaje: `las rutas ${names} repiten el prefijo "${prefix}": declara el alias "${comun[0]}" en la tabla "alias" del plugin y cita "%${comun[0]}/…"`,
+        detalle: `plugin=${def.name} prefijo=${prefix} rutas=${names}`,
       });
     }
     // El `@<alias>` viejo (ahora es `%<alias>`).
-    for (const r of rutas) {
-      for (const nombreAlias of Object.keys(ambito.alias)) {
-        const viejo = new RegExp(`@${escapa(nombreAlias)}(?![A-Za-z0-9_])`);
-        if (!viejo.test(r.path)) continue;
-        const donde = lineaDeRuta(ctx.raiz, p, r.clave, r.path);
-        hallazgos.push({
+    for (const r of routes) {
+      for (const nameAlias of Object.keys(scope.alias)) {
+        const old = new RegExp(`@${escapa(nameAlias)}(?![A-Za-z0-9_])`);
+        if (!old.test(r.path)) continue;
+        const donde = lineOfRoute(ctx.raiz, p, r.clave, r.path);
+        findings.push({
           regla: nombre,
           fichero: donde.fichero,
           linea: donde.linea,
-          mensaje: `la ruta "${r.origen}" usa el alias con "@" ("@${nombreAlias}"): los alias se citan con "%" ("%${nombreAlias}")`,
-          detalle: `plugin=${def.name} origen=${r.origen} alias=${nombreAlias}`,
+          mensaje: `la ruta "${r.origen}" usa el alias con "@" ("@${nameAlias}"): los alias se citan con "%" ("%${nameAlias}")`,
+          detalle: `plugin=${def.name} origen=${r.origen} alias=${nameAlias}`,
           campo: "path",
           clave: r.clave,
           viejo: r.path,
-          nuevo: r.path.replace(viejo, `%${nombreAlias}`),
+          nuevo: r.path.replace(old, `%${nameAlias}`),
         });
       }
     }
   }
-  return { hallazgos };
+  return { hallazgos: findings };
 }
 
 /**
@@ -333,9 +333,9 @@ export function detectar(ctx) {
  * @param {string} raiz raíz del repo
  * @returns {Promise<{hallazgos: any[], ctx: any}>}
  */
-export async function analizar(raiz) {
-  const ctx = escanearRepo(raiz, ["src"]);
-  ctx.cargados = await (await import("./lib.mjs")).cargarPlugins(ctx);
+export async function analyze(root) {
+  const ctx = escanearRepo(root, ["src"]);
+  ctx.cargados = await (await import("./lib.mjs")).loadPlugins(ctx);
   const r = detectar({ raiz: ctx.raiz, cargados: ctx.cargados });
   return { hallazgos: r.hallazgos, ctx };
 }
@@ -347,6 +347,6 @@ export async function analizar(raiz) {
  * @param {string} clave la clave del alias
  * @returns {string}
  */
-export function expansionDe(ambito, clave) {
-  return resuelveTokens(ambito, ambito.alias[clave] ?? "", [], `el alias "%${clave}"`);
+export function expansionOf(scope, key) {
+  return resolvesTokens(scope, scope.alias[key] ?? "", [], `el alias "%${key}"`);
 }

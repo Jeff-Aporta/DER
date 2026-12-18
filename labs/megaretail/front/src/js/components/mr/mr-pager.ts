@@ -3,12 +3,12 @@
  * DER no devuelve el total de filas, así que "siguiente" se deshabilita cuando la página trae menos filas que `pageSize`.
  * Emite `mr-page` `{ page, pageSize }`.
  */
-import { crearComponente, define, emitir, html } from "../../base/component.ts";
+import { createComponente, define, emitir, html } from "../../base/component.ts";
 import type { PagerProps, SelectEl } from "../../consts/schemas.ts";
 
-const MrPager = crearComponente<PagerProps>(import.meta.url, "mr-pager", { page: 1, pageSize: 25, cantidad: 0, opciones: [10, 25, 50, 100] }, (root, props, host) => {
+const MrPager = createComponente<PagerProps>(import.meta.url, "mr-pager", { page: 1, pageSize: 25, cantidad: 0, opciones: [10, 25, 50, 100] }, (root, props, host) => {
   const ir = (page: number) => emitir(host, "mr-page", { page: Math.max(1, page), pageSize: props.pageSize });
-  const tamano = (e: Event) => emitir(host, "mr-page", { page: 1, pageSize: Number((e.target as SelectEl).value) || props.pageSize });
+  const size = (e: Event) => emitir(host, "mr-page", { page: 1, pageSize: Number((e.target as SelectEl).value) || props.pageSize });
   const ultima = props.cantidad < props.pageSize;
   root.append(html`
     <nav class="pager" part="pager" aria-label="Paginación">
@@ -19,7 +19,7 @@ const MrPager = crearComponente<PagerProps>(import.meta.url, "mr-pager", { page:
       <iswc-button variant="outlined" color="neutral" size="small" ?disabled=${ultima} onclick=${() => ir(props.page + 1)}>
         Siguiente<iswc-icon slot="end" icon="mdi:chevron-right"></iswc-icon>
       </iswc-button>
-      <iswc-select class="tamano" label="Por página" label-placement="start" value=${String(props.pageSize)} oniswc-change=${tamano}>
+      <iswc-select class="tamano" label="Por página" label-placement="start" value=${String(props.pageSize)} oniswc-change=${size}>
         ${props.opciones.map((n) => html`<iswc-option value=${String(n)}>${n}</iswc-option>`)}
       </iswc-select>
     </nav>

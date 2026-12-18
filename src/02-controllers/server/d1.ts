@@ -70,18 +70,18 @@ class D1Introspector implements DatabaseIntrospector {
   getSchemas(): Promise<SchemaMetadata[]> { return Promise.resolve([]); }
   /** Tablas y vistas del usuario (sin `sqlite_*` ni `_cf_*`) con sus columnas. */
   async getTables(): Promise<TableMetadata[]> {
-    const tablas = await sql<
+    const tables = await sql<
       { name: string; sql: string | null; type: string }
     >`select name, sql, type from sqlite_master where type in ('table', 'view') and substr(name, 1, 7) != 'sqlite_' and substr(name, 1, 4) != '_cf_' order by name`
       .execute(this.#db);
-    const columnas = await sql<
+    const columns = await sql<
       D1ColumnRow
     >`select tl.name as tabla, p.name, p.type, p."notnull", p.dflt_value, p.pk from sqlite_master tl, pragma_table_info(tl.name) p where tl.type in ('table', 'view') and substr(tl.name, 1, 7) != 'sqlite_' and substr(tl.name, 1, 4) != '_cf_' order by tl.name, p.cid`
       .execute(this.#db);
-    const porTabla = new Map<string, D1ColumnRow[]>();
-    for (const c of columnas.rows) porTabla.set(c.tabla, [...(porTabla.get(c.tabla) ?? []), c]);
-    return tablas.rows.map((t) => {
-      const cols = porTabla.get(t.name) ?? [];
+    const porTable = new Map<string, D1ColumnRow[]>();
+    for (const c of columns.rows) porTable.set(c.tabla, [...(porTable.get(c.tabla) ?? []), c]);
+    return tables.rows.map((t) => {
+      const cols = porTable.get(t.name) ?? [];
       const pks = cols.filter((c) => c.pk > 0);
       const auto =
         /autoincrement/i.test(t.sql ?? "") || (pks.length === 1 && pks[0]!.type.toLowerCase() === "integer")
@@ -160,9 +160,9 @@ class D1HttpStatement implements D1StatementLike {
       messages?: { message?: string }[];
     };
     if (!res.ok || envelope.success === false) {
-      const detalle = envelope.errors?.[0]?.message ?? envelope.messages?.[0]?.message ??
+      const detail = envelope.errors?.[0]?.message ?? envelope.messages?.[0]?.message ??
         `HTTP ${res.status}`;
-      throw new Error(`D1 HTTP: ${detalle}`);
+      throw new Error(`D1 HTTP: ${detail}`);
     }
     const result = envelope.result?.[0];
     if (!result) throw new Error("D1 HTTP: la respuesta no trae resultado");

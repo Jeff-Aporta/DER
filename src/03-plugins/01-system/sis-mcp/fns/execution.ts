@@ -8,129 +8,135 @@
  */
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { herramientaRegistrar } from "./entities.ts";
-import { catalogoHerramientas, catalogoPrompts, catalogoRecursos, esFalloMcp, exigePermiso, falloMcp, recursosDePlugins, mcpProtocolServer, textoResultado } from "./protocol.ts";
-import type { McpConfig, McpCtx, McpHerramientaInterna, McpRequest } from "../schemas.ts";
-import { MCP_ALCANCE, MCP_CLAVE_ARGUMENTOS, MCP_CLAVE_META, MCP_CLAVE_NOMBRE, MCP_CLAVE_URI, CODIGO_INTERNO, CODIGO_METODO, CODIGO_PARAMS, CODIGO_RECURSO, MCP_METODOS, MCP_METODOS_PUBLICOS, MCP_META_SERVIDOR, MCP_MIME_JSON, MCP_PREFIJO_URI, MCP_ROL_MENSAJE, MCP_SERVICIO_RECURSOS, MCP_TIPO_RESULTADO, MCP_TIPO_TEXTO, MCP_TTL_DESCUBRIMIENTO, MCP_TTL_HERRAMIENTAS, MCP_TTL_LISTAS } from "../schemas.ts";
+import { toolRegister } from "./entities.ts";
+import { catalogTools, catalogPrompts, catalogResources, esFailureMcp, requiresPermission, failureMcp, resourcesOfPlugins, mcpProtocolServer, textResult } from "./protocol.ts";
+import type { McpConfig, McpCtx, McpToolInterna, McpRequest } from "../schemas.ts";
+import { MCP_ALCANCE, MCP_KEY_ARGS, MCP_KEY_META, MCP_KEY_NAME, MCP_KEY_URI, CODE_INTERNO, CODE_METHOD, CODE_PARAMS, CODE_RESOURCE, MCP_METHODS, MCP_METHODS_PUBLIC, MCP_META_SERVER, MCP_MIME_JSON, MCP_PREFIX_URI, MCP_ROLE_MESSAGE, MCP_SERVICE_RESOURCES, MCP_TIPO_RESULT, MCP_TIPO_TEXT, MCP_TTL_DISCOVERY, MCP_TTL_TOOLS, MCP_TTL_LISTS } from "../schemas.ts";
 
 /** El texto del resultado de una herramienta (si el handler devolvio una Response, su cuerpo). */
-async function textoDe(valor: unknown): Promise<string> {
-  if (valor instanceof Response) return await valor.text();
-  return textoResultado(valor);
+async function textOf(value: unknown): Promise<string> {
+  if (value instanceof Response) return await value.text();
+  return textResult(value);
 }
 
 /** El catalogo del endpoint: el del servidor, mas la herramienta de registro (solo en `/mcp`, no por plugin). */
-function catalogoDe(plugin: ServerPlugin, cfg: McpConfig, soloPlugin: string | null): McpHerramientaInterna[] {
+function catalogOf(plugin: ServerPlugin, cfg: McpConfig, onlyPlugin: string | null): McpToolInterna[] {
   const router = plugin.router;
-  if (!router) throw falloMcp(500, CODIGO_INTERNO, "El plugin MCP no esta montado en un router.");
-  const catalogo = catalogoHerramientas(router, cfg, plugin.services ?? {}, soloPlugin);
-  if (soloPlugin === null && cfg.registro !== false) catalogo.push(herramientaRegistrar(plugin));
-  return catalogo;
+  if (!router) throw failureMcp(500, CODE_INTERNO, "El plugin MCP no esta montado en un router.");
+  const catalog = catalogTools(router, cfg, plugin.services ?? {}, onlyPlugin);
+  if (onlyPlugin === null && cfg.registro !== false) catalog.push(toolRegister(plugin));
+  return catalog;
 }
 
 /** Llama a la herramienta que pidio el modelo (con la sesion del request). */
-async function llamaHerramienta(plugin: ServerPlugin, peticion: McpRequest, ctx: ServerCtx, sesion: SessionInfo | null, cfg: McpConfig, soloPlugin: string | null): Promise<unknown> {
-  const params = (peticion.params ?? {}) as Record<string, unknown>;
-  const nombre = String(params[MCP_CLAVE_NOMBRE] ?? "");
-  if (!nombre) throw falloMcp(400, CODIGO_PARAMS, "Falta el nombre de la herramienta.");
-  const argumentos = (params[MCP_CLAVE_ARGUMENTOS] ?? {}) as Record<string, unknown>;
-  const catalogo = catalogoDe(plugin, cfg, soloPlugin);
-  const herramienta = catalogo.find((h) => h.herramienta.name === nombre);
-  if (!herramienta) throw falloMcp(404, CODIGO_PARAMS, `Herramienta desconocida: ${nombre}`);
-  await exigePermiso(herramienta, sesion);
+async function llamaTool(plugin: ServerPlugin, request: McpRequest, ctx: ServerCtx, session: SessionInfo | null, cfg: McpConfig, onlyPlugin: string | null): Promise<unknown> {
+  const params = (request.params ?? {}) as Record<string, unknown>;
+  const name = String(params[MCP_KEY_NAME] ?? "");
+  if (!name) throw failureMcp(400, CODE_PARAMS, "Falta el nombre de la herramienta.");
+  const args = (params[MCP_KEY_ARGS] ?? {}) as Record<string, unknown>;
+  const catalog = catalogOf(plugin, cfg, onlyPlugin);
+  const tool = catalog.find((h) => h.herramienta.name === name);
+  if (!tool) throw failureMcp(404, CODE_PARAMS, `Herramienta desconocida: ${name}`);
+  await requiresPermission(tool, session);
   try {
-    const valor = await herramienta.ejecutar(argumentos, ctx as McpCtx);
-    return { resultType: MCP_TIPO_RESULTADO, content: [{ type: MCP_TIPO_TEXTO, text: await textoDe(valor) }] };
+    const value = await tool.ejecutar(args, ctx as McpCtx);
+    return { resultType: MCP_TIPO_RESULT, content: [{ type: MCP_TIPO_TEXT, text: await textOf(value) }] };
   } catch (err) {
-    if (esFalloMcp(err)) throw err;
-    const mensaje = err instanceof Error ? err.message : String(err);
-    return { resultType: MCP_TIPO_RESULTADO, content: [{ type: MCP_TIPO_TEXTO, text: mensaje }], isError: true };
+    if (esFailureMcp(err)) throw err;
+    const message = err instanceof Error ? err.message : String(err);
+    return { resultType: MCP_TIPO_RESULT, content: [{ type: MCP_TIPO_TEXT, text: message }], isError: true };
   }
 }
 
 /** Lee un recurso (los del API: `der://<entidad>`; los de la app: los que declara en `cfg.recursos`). */
-async function leeRecurso(plugin: ServerPlugin, peticion: McpRequest, ctx: ServerCtx, cfg: McpConfig): Promise<unknown> {
+async function leeResource(plugin: ServerPlugin, request: McpRequest, ctx: ServerCtx, cfg: McpConfig): Promise<unknown> {
   const router = plugin.router;
-  if (!router) throw falloMcp(500, CODIGO_INTERNO, "El plugin MCP no esta montado en un router.");
-  const params = (peticion.params ?? {}) as Record<string, unknown>;
-  const uri = String(params[MCP_CLAVE_URI] ?? "");
-  if (!uri) throw falloMcp(400, CODIGO_PARAMS, "Falta la URI del recurso.");
-  const dePlugin = recursosDePlugins(router, cfg).find((r) => r.recurso.uri === uri);
-  if (dePlugin) {
-    const contenido = await dePlugin.recurso.leer(ctx);
-    return { resultType: MCP_TIPO_RESULTADO, contents: [{ uri, mimeType: dePlugin.recurso.mimeType ?? MCP_MIME_JSON, text: await textoDe(contenido) }] };
+  if (!router) throw failureMcp(500, CODE_INTERNO, "El plugin MCP no esta montado en un router.");
+  const params = (request.params ?? {}) as Record<string, unknown>;
+  const uri = String(params[MCP_KEY_URI] ?? "");
+  if (!uri) throw failureMcp(400, CODE_PARAMS, "Falta la URI del recurso.");
+  const ofPlugin = resourcesOfPlugins(router, cfg).find((r) => r.recurso.uri === uri);
+  if (ofPlugin) {
+    const contenido = await ofPlugin.recurso.leer(ctx);
+    return { resultType: MCP_TIPO_RESULT, contents: [{ uri, mimeType: ofPlugin.recurso.mimeType ?? MCP_MIME_JSON, text: await textOf(contenido) }] };
   }
-  const propia = (cfg.recursos ?? []).find((r) => r.uri === uri);
-  if (propia) {
-    const mapa = (plugin.services?.[MCP_SERVICIO_RECURSOS] ?? {}) as Record<string, (ctx: McpCtx) => Promise<unknown>>;
-    const fn = mapa[uri];
-    if (!fn) throw falloMcp(404, CODIGO_RECURSO, `El recurso «${uri}» no tiene implementacion.`);
+  const own = (cfg.recursos ?? []).find((r) => r.uri === uri);
+  if (own) {
+    const map = (plugin.services?.[MCP_SERVICE_RESOURCES] ?? {}) as Record<string, (ctx: McpCtx) => Promise<unknown>>;
+    const fn = map[uri];
+    if (!fn) throw failureMcp(404, CODE_RESOURCE, `El recurso «${uri}» no tiene implementacion.`);
     const contenido = await fn(ctx as McpCtx);
-    return { resultType: MCP_TIPO_RESULTADO, contents: [{ uri, mimeType: propia.mimeType ?? MCP_MIME_JSON, text: await textoDe(contenido) }] };
+    return { resultType: MCP_TIPO_RESULT, contents: [{ uri, mimeType: own.mimeType ?? MCP_MIME_JSON, text: await textOf(contenido) }] };
   }
-  const catalogo = catalogoRecursos(router, cfg);
-  const base = catalogo.find((r) => r.uri === uri) ?? catalogo.find((r) => uri.startsWith(`${r.uri}/`));
-  if (!base) throw falloMcp(404, CODIGO_RECURSO, `Recurso desconocido: ${uri}`);
-  const plural = base.uri.startsWith(MCP_PREFIJO_URI) ? base.uri.slice(MCP_PREFIJO_URI.length) : base.uri;
-  const resto = uri.slice(base.uri.length).replace(/^\//, "");
+  const catalog = catalogResources(router, cfg);
+  const base = catalog.find((r) => r.uri === uri) ?? catalog.find((r) => uri.startsWith(`${r.uri}/`));
+  if (!base) throw failureMcp(404, CODE_RESOURCE, `Recurso desconocido: ${uri}`);
+  const plural = base.uri.startsWith(MCP_PREFIX_URI) ? base.uri.slice(MCP_PREFIX_URI.length) : base.uri;
+  const rest = uri.slice(base.uri.length).replace(/^\//, "");
   const ctrl = router.controllers.find((c) => c.entity.pluralPath.join("/") === plural);
-  if (!ctrl) throw falloMcp(404, CODIGO_RECURSO, `Recurso desconocido: ${uri}`);
-  if (!resto) {
-    const filas = await ctrl.list(ctx as never);
-    return { resultType: MCP_TIPO_RESULTADO, contents: [{ uri, mimeType: MCP_MIME_JSON, text: await textoDe(filas) }] };
+  if (!ctrl) throw failureMcp(404, CODE_RESOURCE, `Recurso desconocido: ${uri}`);
+  if (!rest) {
+    const rows = await ctrl.list(ctx as never);
+    return { resultType: MCP_TIPO_RESULT, contents: [{ uri, mimeType: MCP_MIME_JSON, text: await textOf(rows) }] };
   }
-  const fila = await ctrl.get(ctrl.entity.pojoFromPks(resto.split("/")) as never, ctx as never);
-  return { resultType: MCP_TIPO_RESULTADO, contents: [{ uri, mimeType: MCP_MIME_JSON, text: await textoDe(fila) }] };
+  const row = await ctrl.get(ctrl.entity.pojoFromPks(rest.split("/")) as never, ctx as never);
+  return { resultType: MCP_TIPO_RESULT, contents: [{ uri, mimeType: MCP_MIME_JSON, text: await textOf(row) }] };
 }
 
 /** El prompt pedido (los que declara la app en `cfg.prompts`, con sus argumentos ya puestos). */
-function tomaPrompt(cfg: McpConfig, peticion: McpRequest): unknown {
-  const params = (peticion.params ?? {}) as Record<string, unknown>;
-  const nombre = String(params[MCP_CLAVE_NOMBRE] ?? "");
-  const propio = (cfg.prompts ?? []).find((p) => p.nombre === nombre);
-  if (!propio) throw falloMcp(404, CODIGO_PARAMS, `Prompt desconocido: ${nombre}`);
-  const argumentos = (params[MCP_CLAVE_ARGUMENTOS] ?? {}) as Record<string, unknown>;
-  const texto = propio.texto.replace(/\{\{(\w+)\}\}/g, (_m, clave: string) => String(argumentos[clave] ?? ""));
+function tomaPrompt(cfg: McpConfig, request: McpRequest): unknown {
+  const params = (request.params ?? {}) as Record<string, unknown>;
+  const name = String(params[MCP_KEY_NAME] ?? "");
+  const own = (cfg.prompts ?? []).find((p) => p.nombre === name);
+  if (!own) throw failureMcp(404, CODE_PARAMS, `Prompt desconocido: ${name}`);
+  const args = (params[MCP_KEY_ARGS] ?? {}) as Record<string, unknown>;
+  const text = own.texto.replace(/\{\{(\w+)\}\}/g, (_m, key: string) => String(args[key] ?? ""));
   return {
-    resultType: MCP_TIPO_RESULTADO,
-    ...(propio.descripcion ? { description: propio.descripcion } : {}),
-    messages: [{ role: MCP_ROL_MENSAJE.user, content: { type: MCP_TIPO_TEXTO, text: texto } }],
+    resultType: MCP_TIPO_RESULT,
+    ...(own.descripcion ? { description: own.descripcion } : {}),
+    messages: [{ role: MCP_ROLE_MESSAGE.user, content: { type: MCP_TIPO_TEXT, text: text } }],
   };
 }
 
 /** Los metodos que NO exigen sesion: el apretón de manos (el cliente negocia antes de tener credencial). */
-export function esPublico(metodo: string): boolean { return MCP_METODOS_PUBLICOS.includes(metodo); }
+export function esPublic(method: string): boolean { return MCP_METHODS_PUBLIC.includes(method); }
+/** @deprecated Renombrado a `esPublic` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const esPublico = esPublic;
+
 
 /** Despacha el metodo MCP (la tabla de metodos del protocolo). */
-export async function despacha(plugin: ServerPlugin, peticion: McpRequest, ctx: ServerCtx, sesion: SessionInfo | null, cfg: McpConfig, soloPlugin: string | null, versiones: string[]): Promise<unknown> {
+export async function dispatch(plugin: ServerPlugin, request: McpRequest, ctx: ServerCtx, session: SessionInfo | null, cfg: McpConfig, onlyPlugin: string | null, versions: string[]): Promise<unknown> {
   const router = plugin.router;
-  if (peticion.method === MCP_METODOS.initialize) return mcpProtocolServer(cfg, versiones);
-  if (peticion.method === MCP_METODOS.discover) {
-    const srv = mcpProtocolServer(cfg, versiones);
+  if (request.method === MCP_METHODS.initialize) return mcpProtocolServer(cfg, versions);
+  if (request.method === MCP_METHODS.discover) {
+    const srv = mcpProtocolServer(cfg, versions);
     return {
-      resultType: MCP_TIPO_RESULTADO,
-      supportedVersions: versiones,
+      resultType: MCP_TIPO_RESULT,
+      supportedVersions: versions,
       capabilities: srv.capabilities,
-      [MCP_CLAVE_META]: { [MCP_META_SERVIDOR]: srv.serverInfo },
+      [MCP_KEY_META]: { [MCP_META_SERVER]: srv.serverInfo },
       ...(srv.instructions ? { instructions: srv.instructions } : {}),
-      ttlMs: MCP_TTL_DESCUBRIMIENTO,
+      ttlMs: MCP_TTL_DISCOVERY,
       cacheScope: MCP_ALCANCE.publico,
     };
   }
-  if (peticion.method === MCP_METODOS.ping) return {};
-  if (peticion.method === MCP_METODOS.initialized) return undefined;
-  if (peticion.method === MCP_METODOS.toolsList) {
-    if (!router) throw falloMcp(500, CODIGO_INTERNO, "El plugin MCP no esta montado en un router.");
-    const catalogo = catalogoDe(plugin, cfg, soloPlugin);
-    return { resultType: MCP_TIPO_RESULTADO, tools: catalogo.map((h) => h.herramienta), ttlMs: MCP_TTL_HERRAMIENTAS, cacheScope: MCP_ALCANCE.privado };
+  if (request.method === MCP_METHODS.ping) return {};
+  if (request.method === MCP_METHODS.initialized) return undefined;
+  if (request.method === MCP_METHODS.toolsList) {
+    if (!router) throw failureMcp(500, CODE_INTERNO, "El plugin MCP no esta montado en un router.");
+    const catalog = catalogOf(plugin, cfg, onlyPlugin);
+    return { resultType: MCP_TIPO_RESULT, tools: catalog.map((h) => h.herramienta), ttlMs: MCP_TTL_TOOLS, cacheScope: MCP_ALCANCE.privado };
   }
-  if (peticion.method === MCP_METODOS.toolsCall) return await llamaHerramienta(plugin, peticion, ctx, sesion, cfg, soloPlugin);
-  if (peticion.method === "resources/list") {
-    if (!router) throw falloMcp(500, CODIGO_INTERNO, "El plugin MCP no esta montado en un router.");
-    return { resultType: MCP_TIPO_RESULTADO, resources: catalogoRecursos(router, cfg), ttlMs: MCP_TTL_LISTAS, cacheScope: MCP_ALCANCE.privado };
+  if (request.method === MCP_METHODS.toolsCall) return await llamaTool(plugin, request, ctx, session, cfg, onlyPlugin);
+  if (request.method === "resources/list") {
+    if (!router) throw failureMcp(500, CODE_INTERNO, "El plugin MCP no esta montado en un router.");
+    return { resultType: MCP_TIPO_RESULT, resources: catalogResources(router, cfg), ttlMs: MCP_TTL_LISTS, cacheScope: MCP_ALCANCE.privado };
   }
-  if (peticion.method === MCP_METODOS.resourcesRead) return await leeRecurso(plugin, peticion, ctx, cfg);
-  if (peticion.method === MCP_METODOS.promptsList) return { resultType: MCP_TIPO_RESULTADO, prompts: catalogoPrompts(cfg), ttlMs: MCP_TTL_LISTAS, cacheScope: MCP_ALCANCE.publico };
-  if (peticion.method === MCP_METODOS.promptsGet) return tomaPrompt(cfg, peticion);
-  throw falloMcp(404, CODIGO_METODO, `Metodo MCP desconocido: ${peticion.method}`);
+  if (request.method === MCP_METHODS.resourcesRead) return await leeResource(plugin, request, ctx, cfg);
+  if (request.method === MCP_METHODS.promptsList) return { resultType: MCP_TIPO_RESULT, prompts: catalogPrompts(cfg), ttlMs: MCP_TTL_LISTS, cacheScope: MCP_ALCANCE.publico };
+  if (request.method === MCP_METHODS.promptsGet) return tomaPrompt(cfg, request);
+  throw failureMcp(404, CODE_METHOD, `Metodo MCP desconocido: ${request.method}`);
 }
+/** @deprecated Renombrado a `dispatch` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const despacha = dispatch;
+

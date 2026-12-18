@@ -108,11 +108,11 @@ export class Entity<P extends Pojo = Pojo> {
   get zod(): SchemaZod { return schemaZod(this.pojo.schema); }
 
   /** Copia del pojo con un upsert parcial tipado aplicado (`Obj.insert` con el molde Zod). No muta el original. */
-  patch(pojo: P, cambios: Patch<P>): P { return this.toPojo(pojo.toJSON()).insert(cambios as Patch<P>); }
+  patch(pojo: P, changes: Patch<P>): P { return this.toPojo(pojo.toJSON()).insert(changes as Patch<P>); }
 
   /** Aplica una lista de acciones `Obj` sobre el JSON del pojo y lo valida contra el molde. */
-  aplicar(pojo: P, acciones: Parameters<typeof Obj.aplicar>[1]): P {
-    return this.toPojo({}).replace(Obj.aplicar(pojo.toJSON(), acciones) as Record<string, unknown>);
+  aplicar(pojo: P, actions: Parameters<typeof Obj.aplicar>[1]): P {
+    return this.toPojo({}).replace(Obj.aplicar(pojo.toJSON(), actions) as Record<string, unknown>);
   }
 
   /** Molde Zod de la configuración de la entidad (`plural/cfg`); `undefined` si la entidad no define `cfg`. */

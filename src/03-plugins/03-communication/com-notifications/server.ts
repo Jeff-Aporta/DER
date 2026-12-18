@@ -43,11 +43,11 @@ import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { notificationsPlugin } from "./client.ts";
-import { contextoDe, empresaActivaDe } from "./fns/context.ts";
-import { activasDe, bandeja, borrarPreferenciaAviso, canalDePreferencia, contadorAvisos, crearAviso, desuscribir, digestAvisos, filtroDeAvisos, saveNoticePreference, leer, leerAvisos, leerTodasAvisos, limiteDe, listarAvisos, marcarEstado, noLeidas, notificar, periodoDe, preferenciasAviso, purgarExpirados, quitarSilencio, resumenAvisos, silenciar, silenciosDe, suscribir, notificationsUserOf } from "./fns/logic.ts";
-import { RENOMBRES_NOTIFICACIONES } from "./schemas.ts";
-import { ZNotificationsConfig, ZCrearAviso, ZDesuscribir, ZEstadoAviso, ZLeer, ZLeerAvisos, ZNotificar, ZPreferenciaAviso, ZSilencio, ZSuscribir, MCP_NOTIFICACIONES, LIMITE_BANDEJA_POR_DEFECTO } from "./schemas.ts";
-import type { Aviso, Bandeja, Bajas, Borradas, CrearAvisoInput, DigestAvisos, EstadoAvisoInput, FiltroAvisos, LeerInput, Marcadas, NoLeidas, Notification, NotificarInput, PaginaAvisos, PeriodoDigest, PreferenciaAviso, PreferenciaInput, PreferenciasAviso, ResumenAvisos, SilencioAviso, SilencioInput, SuscribirInput, PushSubscription } from "./schemas.ts";
+import { contextOf, companyActivaOf } from "./fns/context.ts";
+import { activasOf, inbox, deletePreferenceNotice, channelOfPreference, counterNotices, createNotice, unsubscribe, digestNotices, filterOfNotices, saveNoticePreference, leer, readNotices, readTodasNotices, limitOf, listNotices, markState, noRead, notificar, periodOf, preferencesNotice, purgeExpired, removeSilence, summaryNotices, silence, silencesOf, subscribe, notificationsUserOf } from "./fns/logic.ts";
+import { RENAMES_NOTIFICATIONS } from "./schemas.ts";
+import { ZNotificationsConfig, ZCreateNotice, ZUnsubscribe, ZStateNotice, ZRead, ZReadNotices, ZNotificar, ZPreferenceNotice, ZSilence, ZSubscribe, MCP_NOTIFICATIONS, LIMIT_INBOX_POR_DEFAULT } from "./schemas.ts";
+import type { Aviso, Inbox, Drops, Deleted, CreateNoticeInput, DigestNotices, StateNoticeInput, FilterNotices, ReadInput, Marked, NoRead, Notification, NotificarInput, PageNotices, PeriodDigest, PreferenceNotice, PreferenceInput, PreferencesNotice, SummaryNotices, SilenceNotice, SilenceInput, SubscribeInput, PushSubscription } from "./schemas.ts";
 
 export * from "./client.ts";
 export * from "./fns/logic.ts";
@@ -55,8 +55,8 @@ export { createNotifications } from "./fns/factory.ts";
 
 /** JSON del server de notificaciones: `notificationsPlugin` + handlers con la sesión + verbos de servidor. */
 export const notificationsServer: ServerPluginDef = Obj.insert(notificationsPlugin, {
-  renombres: RENOMBRES_NOTIFICACIONES,
-  mcp: MCP_NOTIFICACIONES,
+  renombres: RENAMES_NOTIFICATIONS,
+  mcp: MCP_NOTIFICATIONS,
   /** La configuración: los canales de la app y sus preferencias por defecto (lo configurado manda si el usuario no guardó nada). */
   cfg: ZNotificationsConfig,
   /** El MCP de este plugin (lo declara su server): sus entidades y sus procedimientos reales. */
@@ -76,151 +76,151 @@ export const notificationsServer: ServerPluginDef = Obj.insert(notificationsPlug
   },
   irregularPaths: {
     bandeja: {
-      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Bandeja> {
-        return bandeja(contextoDe(this), notificationsUserOf(ctx.session), limiteDe(i.query) ?? LIMITE_BANDEJA_POR_DEFECTO);
+      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Inbox> {
+        return inbox(contextOf(this), notificationsUserOf(ctx.session), limitOf(i.query) ?? LIMIT_INBOX_POR_DEFAULT);
       },
     },
     leer: {
-      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Marcadas> {
-        const d = validado<LeerInput>(ZLeer, i.body ?? {});
-        return leer(contextoDe(this), notificationsUserOf(ctx.session), d);
+      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Marked> {
+        const d = validado<ReadInput>(ZRead, i.body ?? {});
+        return leer(contextOf(this), notificationsUserOf(ctx.session), d);
       },
     },
     notificar: {
       handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Notification[]> {
         notificationsUserOf(ctx.session);
         const d = validado<NotificarInput>(ZNotificar, i.body);
-        return notificar(contextoDe(this), d);
+        return notificar(contextOf(this), d);
       },
     },
     suscribir: {
       handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PushSubscription> {
-        const d = validado<SuscribirInput>(ZSuscribir, i.body);
-        return suscribir(contextoDe(this), notificationsUserOf(ctx.session), d);
+        const d = validado<SubscribeInput>(ZSubscribe, i.body);
+        return subscribe(contextOf(this), notificationsUserOf(ctx.session), d);
       },
     },
     desuscribir: {
-      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Bajas> {
-        const d = validado<{ endpoint: string }>(ZDesuscribir, i.body);
-        return desuscribir(contextoDe(this), notificationsUserOf(ctx.session), d.endpoint);
+      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Drops> {
+        const d = validado<{ endpoint: string }>(ZUnsubscribe, i.body);
+        return unsubscribe(contextOf(this), notificationsUserOf(ctx.session), d.endpoint);
       },
     },
     /* ── la campana (avisos por usuario) ── */
     avisos: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PaginaAvisos> {
-        const filtro = filtroDeAvisos(i.query);
-        filtro.iempresa = await empresaActivaDe(this, i.request, ctx.session ?? null);
-        return listarAvisos(contextoDe(this), notificationsUserOf(ctx.session), filtro);
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PageNotices> {
+        const filter = filterOfNotices(i.query);
+        filter.iempresa = await companyActivaOf(this, i.request, ctx.session ?? null);
+        return listNotices(contextOf(this), notificationsUserOf(ctx.session), filter);
       },
     },
     contadorAvisos: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<NoLeidas> {
-        const iempresa = await empresaActivaDe(this, i.request, ctx.session ?? null);
-        return { noLeidas: await contadorAvisos(contextoDe(this), notificationsUserOf(ctx.session), { iempresa }) };
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<NoRead> {
+        const iempresa = await companyActivaOf(this, i.request, ctx.session ?? null);
+        return { noLeidas: await counterNotices(contextOf(this), notificationsUserOf(ctx.session), { iempresa }) };
       },
     },
     resumenAvisos: {
-      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ResumenAvisos> {
-        return resumenAvisos(contextoDe(this), notificationsUserOf(ctx.session), limiteDe(i.query));
+      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<SummaryNotices> {
+        return summaryNotices(contextOf(this), notificationsUserOf(ctx.session), limitOf(i.query));
       },
     },
     digestAvisos: {
-      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<DigestAvisos> {
-        return digestAvisos(contextoDe(this), notificationsUserOf(ctx.session), periodoDe(i.query));
+      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<DigestNotices> {
+        return digestNotices(contextOf(this), notificationsUserOf(ctx.session), periodOf(i.query));
       },
     },
     leerAvisos: {
-      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Marcadas> {
-        const d = validado<{ ids: string[] }>(ZLeerAvisos, i.body);
-        return leerAvisos(contextoDe(this), notificationsUserOf(ctx.session), d.ids);
+      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Marked> {
+        const d = validado<{ ids: string[] }>(ZReadNotices, i.body);
+        return readNotices(contextOf(this), notificationsUserOf(ctx.session), d.ids);
       },
     },
     leerTodasAvisos: {
-      handler(this: ServerPlugin, _i: ExtraRouteInput, ctx: ServerCtx): Promise<Marcadas> {
-        return leerTodasAvisos(contextoDe(this), notificationsUserOf(ctx.session));
+      handler(this: ServerPlugin, _i: ExtraRouteInput, ctx: ServerCtx): Promise<Marked> {
+        return readTodasNotices(contextOf(this), notificationsUserOf(ctx.session));
       },
     },
     marcarEstado: {
-      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Marcadas> {
-        const d = validado<EstadoAvisoInput>(ZEstadoAviso, i.body);
-        return marcarEstado(contextoDe(this), notificationsUserOf(ctx.session), d);
+      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Marked> {
+        const d = validado<StateNoticeInput>(ZStateNotice, i.body);
+        return markState(contextOf(this), notificationsUserOf(ctx.session), d);
       },
     },
     crearAviso: {
       handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Aviso> {
         notificationsUserOf(ctx.session);
-        const d = validado<CrearAvisoInput>(ZCrearAviso, i.body);
-        return crearAviso(contextoDe(this), d);
+        const d = validado<CreateNoticeInput>(ZCreateNotice, i.body);
+        return createNotice(contextOf(this), d);
       },
     },
     purgar: {
       handler(this: ServerPlugin, _i: ExtraRouteInput, _ctx: ServerCtx): Promise<{ notificaciones: number; avisos: number }> {
-        return purgarExpirados(contextoDe(this));
+        return purgeExpired(contextOf(this));
       },
     },
     preferencias: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PreferenciasAviso> {
-        const iempresa = await empresaActivaDe(this, i.request, ctx.session ?? null);
-        return preferenciasAviso(contextoDe(this), notificationsUserOf(ctx.session), iempresa);
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PreferencesNotice> {
+        const iempresa = await companyActivaOf(this, i.request, ctx.session ?? null);
+        return preferencesNotice(contextOf(this), notificationsUserOf(ctx.session), iempresa);
       },
     },
     guardarPreferencia: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PreferenciaAviso> {
-        const canal = canalDePreferencia(i.params);
-        const d = validado<PreferenciaInput>(ZPreferenciaAviso, i.body);
-        const iempresa = await empresaActivaDe(this, i.request, ctx.session ?? null);
-        return saveNoticePreference(contextoDe(this), notificationsUserOf(ctx.session), canal, d, iempresa);
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PreferenceNotice> {
+        const channel = channelOfPreference(i.params);
+        const d = validado<PreferenceInput>(ZPreferenceNotice, i.body);
+        const iempresa = await companyActivaOf(this, i.request, ctx.session ?? null);
+        return saveNoticePreference(contextOf(this), notificationsUserOf(ctx.session), channel, d, iempresa);
       },
     },
     borrarPreferencia: {
-      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Borradas> {
-        const canal = canalDePreferencia(i.params);
-        return borrarPreferenciaAviso(contextoDe(this), notificationsUserOf(ctx.session), canal);
+      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Deleted> {
+        const channel = channelOfPreference(i.params);
+        return deletePreferenceNotice(contextOf(this), notificationsUserOf(ctx.session), channel);
       },
     },
     silencios: {
-      handler(this: ServerPlugin, _i: ExtraRouteInput, ctx: ServerCtx): Promise<SilencioAviso[]> {
-        return silenciosDe(contextoDe(this), notificationsUserOf(ctx.session));
+      handler(this: ServerPlugin, _i: ExtraRouteInput, ctx: ServerCtx): Promise<SilenceNotice[]> {
+        return silencesOf(contextOf(this), notificationsUserOf(ctx.session));
       },
     },
     silenciar: {
-      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<SilencioAviso> {
-        const d = validado<SilencioInput>(ZSilencio, i.body);
-        return silenciar(contextoDe(this), notificationsUserOf(ctx.session), d);
+      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<SilenceNotice> {
+        const d = validado<SilenceInput>(ZSilence, i.body);
+        return silence(contextOf(this), notificationsUserOf(ctx.session), d);
       },
     },
     quitarSilencio: {
-      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Borradas> {
-        const d = validado<SilencioInput>(ZSilencio, i.body);
-        return quitarSilencio(contextoDe(this), notificationsUserOf(ctx.session), d);
+      handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Deleted> {
+        const d = validado<SilenceInput>(ZSilence, i.body);
+        return removeSilence(contextOf(this), notificationsUserOf(ctx.session), d);
       },
     },
   },
   /** En el server, los verbos son métodos directos (sin HTTP): sustituyen a las acciones de cliente. */
   setup(this: ServerPlugin) {
-    this["notificar"] = (input: NotificarInput) => notificar(contextoDe(this), validado<NotificarInput>(ZNotificar, input));
-    this["bandeja"] = (usuario: string, limite?: number) => bandeja(contextoDe(this), usuario, limite);
-    this["leer"] = (usuario: string, input: LeerInput) => leer(contextoDe(this), usuario, validado<LeerInput>(ZLeer, input ?? {}));
-    this["noLeidas"] = (usuario: string) => noLeidas(contextoDe(this), usuario);
-    this["suscribir"] = (usuario: string, input: SuscribirInput) => suscribir(contextoDe(this), usuario, validado<SuscribirInput>(ZSuscribir, input));
-    this["desuscribir"] = (usuario: string, endpoint: string) => desuscribir(contextoDe(this), usuario, endpoint);
-    this["suscripciones"] = (usuario: string) => activasDe(contextoDe(this), [usuario]);
+    this["notificar"] = (input: NotificarInput) => notificar(contextOf(this), validado<NotificarInput>(ZNotificar, input));
+    this["bandeja"] = (usuario: string, limit?: number) => inbox(contextOf(this), usuario, limit);
+    this["leer"] = (usuario: string, input: ReadInput) => leer(contextOf(this), usuario, validado<ReadInput>(ZRead, input ?? {}));
+    this["noLeidas"] = (usuario: string) => noRead(contextOf(this), usuario);
+    this["suscribir"] = (usuario: string, input: SubscribeInput) => subscribe(contextOf(this), usuario, validado<SubscribeInput>(ZSubscribe, input));
+    this["desuscribir"] = (usuario: string, endpoint: string) => unsubscribe(contextOf(this), usuario, endpoint);
+    this["suscripciones"] = (usuario: string) => activasOf(contextOf(this), [usuario]);
     /* la campana */
-    this["crearAviso"] = (input: CrearAvisoInput) => crearAviso(contextoDe(this), validado<CrearAvisoInput>(ZCrearAviso, input));
-    this["avisos"] = (usuario: string, filtro?: FiltroAvisos) => listarAvisos(contextoDe(this), usuario, filtro);
-    this["contadorAvisos"] = (usuario: string, filtro?: FiltroAvisos) => contadorAvisos(contextoDe(this), usuario, filtro);
-    this["leerAvisos"] = (usuario: string, ids: string[]) => leerAvisos(contextoDe(this), usuario, ids);
-    this["leerTodasAvisos"] = (usuario: string) => leerTodasAvisos(contextoDe(this), usuario);
-    this["marcarEstado"] = (usuario: string, input: EstadoAvisoInput) => marcarEstado(contextoDe(this), usuario, validado<EstadoAvisoInput>(ZEstadoAviso, input));
-    this["resumenAvisos"] = (usuario: string, limite?: number) => resumenAvisos(contextoDe(this), usuario, limite);
-    this["digestAvisos"] = (usuario: string, periodo?: PeriodoDigest) => digestAvisos(contextoDe(this), usuario, periodo);
-    this["preferencias"] = (usuario: string, iempresa?: string | null) => preferenciasAviso(contextoDe(this), usuario, iempresa ?? null);
-    this["guardarPreferencia"] = (usuario: string, canal: string, input: PreferenciaInput, iempresa?: string | null) => saveNoticePreference(contextoDe(this), usuario, canal, validado<PreferenciaInput>(ZPreferenciaAviso, input), iempresa ?? null);
-    this["borrarPreferencia"] = (usuario: string, canal: string) => borrarPreferenciaAviso(contextoDe(this), usuario, canal);
-    this["silenciar"] = (usuario: string, input: SilencioInput) => silenciar(contextoDe(this), usuario, validado<SilencioInput>(ZSilencio, input));
-    this["quitarSilencio"] = (usuario: string, input: SilencioInput) => quitarSilencio(contextoDe(this), usuario, validado<SilencioInput>(ZSilencio, input));
-    this["silencios"] = (usuario: string) => silenciosDe(contextoDe(this), usuario);
-    this["purgarExpirados"] = () => purgarExpirados(contextoDe(this));
+    this["crearAviso"] = (input: CreateNoticeInput) => createNotice(contextOf(this), validado<CreateNoticeInput>(ZCreateNotice, input));
+    this["avisos"] = (usuario: string, filter?: FilterNotices) => listNotices(contextOf(this), usuario, filter);
+    this["contadorAvisos"] = (usuario: string, filter?: FilterNotices) => counterNotices(contextOf(this), usuario, filter);
+    this["leerAvisos"] = (usuario: string, ids: string[]) => readNotices(contextOf(this), usuario, ids);
+    this["leerTodasAvisos"] = (usuario: string) => readTodasNotices(contextOf(this), usuario);
+    this["marcarEstado"] = (usuario: string, input: StateNoticeInput) => markState(contextOf(this), usuario, validado<StateNoticeInput>(ZStateNotice, input));
+    this["resumenAvisos"] = (usuario: string, limit?: number) => summaryNotices(contextOf(this), usuario, limit);
+    this["digestAvisos"] = (usuario: string, period?: PeriodDigest) => digestNotices(contextOf(this), usuario, period);
+    this["preferencias"] = (usuario: string, iempresa?: string | null) => preferencesNotice(contextOf(this), usuario, iempresa ?? null);
+    this["guardarPreferencia"] = (usuario: string, channel: string, input: PreferenceInput, iempresa?: string | null) => saveNoticePreference(contextOf(this), usuario, channel, validado<PreferenceInput>(ZPreferenceNotice, input), iempresa ?? null);
+    this["borrarPreferencia"] = (usuario: string, channel: string) => deletePreferenceNotice(contextOf(this), usuario, channel);
+    this["silenciar"] = (usuario: string, input: SilenceInput) => silence(contextOf(this), usuario, validado<SilenceInput>(ZSilence, input));
+    this["quitarSilencio"] = (usuario: string, input: SilenceInput) => removeSilence(contextOf(this), usuario, validado<SilenceInput>(ZSilence, input));
+    this["silencios"] = (usuario: string) => silencesOf(contextOf(this), usuario);
+    this["purgarExpirados"] = () => purgeExpired(contextOf(this));
   },
   /** Crea sus tablas y les suma las columnas nuevas (idempotente): sirve también sin router. */
   async seed(this: ServerPlugin) {

@@ -29,11 +29,11 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/atencion.md
  */
 import { nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
-import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { BASE_HIDDEN } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { cleanAttention } from "./fns/logic.ts";
-import type { Borrador, CAPACIDADES, AttentionRating, RateAttentionInput, AttentionChat, Entrenamiento, SendAttentionInput, AttentionMessage, ModoInput, ResolverBorradorInput, RatingView } from "./schemas.ts";
-import { CANALES_ATENCION, CLASES_ENTRENAMIENTO, DIRECCIONES, ESTADO_BORRADOR_PENDIENTE, ESTADO_CHAT_ABIERTO, ESTADO_MENSAJE_RECIBIDO, ESTADOS_BORRADOR, ESTADOS_CHAT, MODOS, MODO_POR_DEFECTO, ORIGENES, TIPO_MENSAJE_POR_DEFECTO, TIPOS_MENSAJE, ZRateAttention, ZSendAttention, ZModo, ZResolverBorrador } from "./schemas.ts";
+import type { Draft, CAPABILITIES, AttentionRating, RateAttentionInput, AttentionChat, Training, SendAttentionInput, AttentionMessage, ModeInput, ResolveDraftInput, RatingView } from "./schemas.ts";
+import { CHANNELS_ATTENTION, CLASSES_TRAINING, ADDRESSES, STATE_DRAFT_PENDING, STATE_CHAT_OPEN, STATE_MESSAGE_RECEIVED, STATES_DRAFT, STATES_CHAT, MODES, MODE_POR_DEFAULT, ORIGINS, TIPO_MESSAGE_POR_DEFAULT, TIPOS_MESSAGE, ZRateAttention, ZSendAttention, ZMode, ZResolveDraft } from "./schemas.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/logic.ts";
@@ -51,7 +51,7 @@ export const attentionPlugin: PluginDef = {
   plural: "atencion/s",
   entities: {
     canales: {
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       name: "@name.canal",
       singular: "@singular/canal",
       plural: "@plural/canales",
@@ -63,11 +63,11 @@ export const attentionPlugin: PluginDef = {
         columns: {
           id: { type: "string", pk, length: 40, description: "Identificador del canal." },
           iempresa: { type: "string", length: 40, nonNullable, description: "Empresa dueña del canal (aislamiento por inquilino)." },
-          canal: { type: "string", enum: CANALES_ATENCION, nonNullable, description: "Tipo de canal: `whatsapp` o `telegram`." },
+          canal: { type: "string", enum: CHANNELS_ATTENTION, nonNullable, description: "Tipo de canal: `whatsapp` o `telegram`." },
           icuenta: { type: "string", length: 120, nonNullable, description: "Identificador de la cuenta en el proveedor del canal; con `canal` es único." },
           nombre: { type: "string", length: 160, nonNullable, description: "Nombre visible del canal." },
           cuenta: { type: "string", length: 160, description: "Número o usuario legible de la cuenta (opcional)." },
-          modo: { type: "string", enum: MODOS, default: MODO_POR_DEFECTO, description: "Modo por defecto de los chats del canal: `auto` o `entrenamiento` (por defecto `entrenamiento`)." },
+          modo: { type: "string", enum: MODES, default: MODE_POR_DEFAULT, description: "Modo por defecto de los chats del canal: `auto` o `entrenamiento` (por defecto `entrenamiento`)." },
           bactivo: { type: "bool", default: true, description: "Si el canal está activo (por defecto sí)." },
           jdata: { type: "json", description: "Datos propios del canal en JSON." },
           fhcre: { type: "datetime", nonNullable, description: "Fecha y hora en que se registró el canal." },
@@ -75,7 +75,7 @@ export const attentionPlugin: PluginDef = {
       },
     },
     clientes: {
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       name: "@name.cliente",
       singular: "@singular/cliente",
       plural: "@plural/clientes",
@@ -101,7 +101,7 @@ export const attentionPlugin: PluginDef = {
       },
     },
     chats: {
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       name: "@name.chat",
       singular: "@singular/chat",
       plural: "@plural/chats",
@@ -115,9 +115,9 @@ export const attentionPlugin: PluginDef = {
           iempresa: { type: "string", length: 40, nonNullable, description: "Empresa dueña del chat." },
           icanal: { type: "string", length: 40, nonNullable, description: "Canal en el que ocurre el chat." },
           icliente: { type: "string", length: 40, nonNullable, description: "Cliente que conversa." },
-          modo: { type: "string", enum: MODOS, description: "Modo del chat: `auto` o `entrenamiento`; vacío hereda el del canal." },
+          modo: { type: "string", enum: MODES, description: "Modo del chat: `auto` o `entrenamiento`; vacío hereda el del canal." },
           codigo: { type: "string", length: 4, nonNullable, description: "Código de 4 dígitos que, con el id del chat, permite al cliente final calificar sin sesión." },
-          estado: { type: "string", enum: ESTADOS_CHAT, default: ESTADO_CHAT_ABIERTO, description: "Estado del chat: `abierto` (por defecto) o `cerrado`." },
+          estado: { type: "string", enum: STATES_CHAT, default: STATE_CHAT_OPEN, description: "Estado del chat: `abierto` (por defecto) o `cerrado`." },
           fhventana: { type: "datetime", description: "Hasta cuándo está abierta la ventana de servicio de WhatsApp (24 h por defecto, tras el último mensaje del cliente); fuera de ella solo se envían plantillas." },
           fhultimo: { type: "datetime", nonNullable, description: "Fecha y hora del último mensaje del chat." },
           fhcre: { type: "datetime", nonNullable, description: "Fecha y hora en que se abrió el chat." },
@@ -125,7 +125,7 @@ export const attentionPlugin: PluginDef = {
       },
     },
     mensajes: {
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       name: "@name.mensaje",
       singular: "@singular/mensaje",
       plural: "@plural/mensajes",
@@ -138,22 +138,22 @@ export const attentionPlugin: PluginDef = {
           id: { type: "string", pk, length: 40, description: "Identificador del mensaje." },
           iempresa: { type: "string", length: 40, nonNullable, description: "Empresa dueña del mensaje." },
           ichat: { type: "string", length: 40, nonNullable, description: "Chat al que pertenece el mensaje." },
-          direccion: { type: "string", enum: DIRECCIONES, nonNullable, description: "Sentido del mensaje: `entrante` (del cliente) o `saliente`." },
-          origen: { type: "string", enum: ORIGENES, nonNullable, description: "Quién lo originó: `cliente`, `usuario` (humano) o `bot`." },
+          direccion: { type: "string", enum: ADDRESSES, nonNullable, description: "Sentido del mensaje: `entrante` (del cliente) o `saliente`." },
+          origen: { type: "string", enum: ORIGINS, nonNullable, description: "Quién lo originó: `cliente`, `usuario` (humano) o `bot`." },
           iusuario: { type: "string", length: 120, description: "Usuario humano que lo envió, si el origen es `usuario`." },
-          tipo: { type: "string", enum: TIPOS_MENSAJE, default: TIPO_MENSAJE_POR_DEFECTO, description: "Tipo de mensaje (texto, imagen, audio, plantilla, botones y otros que admite el canal); por defecto texto." },
+          tipo: { type: "string", enum: TIPOS_MESSAGE, default: TIPO_MESSAGE_POR_DEFAULT, description: "Tipo de mensaje (texto, imagen, audio, plantilla, botones y otros que admite el canal); por defecto texto." },
           texto: { type: "text", description: "Texto del mensaje." },
           jcontenido: { type: "json", description: "Contenido propio del tipo en JSON (media, botones, ubicación y similares)." },
           ireply: { type: "string", length: 40, description: "Mensaje al que responde, si cita otro." },
           iexterno: { type: "string", length: 200, description: "Identificador del mensaje en el canal (wamid o message_id); da idempotencia a los entrantes." },
-          estado: { type: "string", length: 20, default: ESTADO_MENSAJE_RECIBIDO, description: "Estado de entrega del mensaje (por defecto `recibido`)." },
+          estado: { type: "string", length: 20, default: STATE_MESSAGE_RECEIVED, description: "Estado de entrega del mensaje (por defecto `recibido`)." },
           error: { type: "text", description: "Detalle del error si la entrega falló." },
           fhcre: { type: "datetime", nonNullable, description: "Fecha y hora del mensaje." },
         },
       },
     },
     borradores: {
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       name: "@name.borrador",
       singular: "@singular/borrador",
       plural: "@plural/borradores",
@@ -166,10 +166,10 @@ export const attentionPlugin: PluginDef = {
           id: { type: "string", pk, length: 40, description: "Identificador del borrador." },
           iempresa: { type: "string", length: 40, nonNullable, description: "Empresa dueña del borrador." },
           ichat: { type: "string", length: 40, nonNullable, description: "Chat al que iría la respuesta." },
-          tipo: { type: "string", enum: TIPOS_MENSAJE, default: TIPO_MENSAJE_POR_DEFECTO, description: "Tipo de mensaje propuesto; por defecto texto." },
+          tipo: { type: "string", enum: TIPOS_MESSAGE, default: TIPO_MESSAGE_POR_DEFAULT, description: "Tipo de mensaje propuesto; por defecto texto." },
           texto: { type: "text", description: "Texto propuesto por el bot." },
           jcontenido: { type: "json", description: "Contenido propio del tipo en JSON." },
-          estado: { type: "string", enum: ESTADOS_BORRADOR, default: ESTADO_BORRADOR_PENDIENTE, description: "Estado: `pendiente` (por defecto), `enviado`, `corregido`, `reportado` o `descartado`." },
+          estado: { type: "string", enum: STATES_DRAFT, default: STATE_DRAFT_PENDING, description: "Estado: `pendiente` (por defecto), `enviado`, `corregido`, `reportado` o `descartado`." },
           iusuario: { type: "string", length: 120, description: "Usuario que resolvió el borrador." },
           fhcre: { type: "datetime", nonNullable, description: "Fecha y hora en que el bot propuso el borrador." },
           fhresuelto: { type: "datetime", description: "Fecha y hora en que se resolvió." },
@@ -177,7 +177,7 @@ export const attentionPlugin: PluginDef = {
       },
     },
     entrenamientos: {
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       name: "@name.entrenamiento",
       singular: "@singular/entrenamiento",
       plural: "@plural/entrenamientos",
@@ -191,7 +191,7 @@ export const attentionPlugin: PluginDef = {
           iempresa: { type: "string", length: 40, nonNullable, description: "Empresa dueña del ejemplo." },
           ichat: { type: "string", length: 40, nonNullable, description: "Chat del que salió el ejemplo." },
           iborrador: { type: "string", length: 40, nonNullable, description: "Borrador que originó el ejemplo." },
-          clase: { type: "string", enum: CLASES_ENTRENAMIENTO, nonNullable, description: "Clase: `correccion` (se envió el texto corregido) o `error_redaccion` (se reportó el error)." },
+          clase: { type: "string", enum: CLASSES_TRAINING, nonNullable, description: "Clase: `correccion` (se envió el texto corregido) o `error_redaccion` (se reportó el error)." },
           propuesto: { type: "text", description: "Texto que había propuesto el bot." },
           corregido: { type: "text", description: "Texto corregido por el humano (en las correcciones)." },
           motivo: { type: "text", description: "Motivo de la corrección o del error reportado." },
@@ -202,7 +202,7 @@ export const attentionPlugin: PluginDef = {
       },
     },
     calificaciones: {
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       name: "@name.calificacion",
       singular: "@singular/calificacion",
       plural: "@plural/calificaciones",
@@ -233,8 +233,8 @@ export const attentionPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET atencion/s/capacidades`: la matriz canal × tipo de mensaje que permite cada canal. */
-        fn: function capacidades(this: ClientPlugin): Promise<typeof CAPACIDADES> {
-          return this.call<typeof CAPACIDADES>("capacidades");
+        fn: function capacidades(this: ClientPlugin): Promise<typeof CAPABILITIES> {
+          return this.call<typeof CAPABILITIES>("capacidades");
         },
       },
     },
@@ -286,8 +286,8 @@ export const attentionPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET atencion/s/borradores?ichat=`: lo que el bot propuso y espera decisión (modo entrenamiento). */
-        fn: function borradores(this: ClientPlugin, query?: { ichat?: string }): Promise<Borrador[]> {
-          return this.call<Borrador[]>("borradores", cleanAttention(query));
+        fn: function borradores(this: ClientPlugin, query?: { ichat?: string }): Promise<Draft[]> {
+          return this.call<Draft[]>("borradores", cleanAttention(query));
         },
       },
     },
@@ -296,11 +296,11 @@ export const attentionPlugin: PluginDef = {
       path: "@borradores#plural/resolver",
       description: "Resuelve un borrador: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`.",
       security: "protected",
-      zod: ZResolverBorrador,
+      zod: ZResolveDraft,
       returns: "json",
       action: {
         /** `POST atencion/s/borradores/resolver`: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`. */
-        fn: function resolver(this: ClientPlugin, input: ResolverBorradorInput): Promise<{ borrador: Borrador; mensaje: AttentionMessage | null; entrenamiento: Entrenamiento | null }> {
+        fn: function resolver(this: ClientPlugin, input: ResolveDraftInput): Promise<{ borrador: Draft; mensaje: AttentionMessage | null; entrenamiento: Training | null }> {
           return this.call("resolver", input);
         },
       },
@@ -310,11 +310,11 @@ export const attentionPlugin: PluginDef = {
       path: "@plural/modo",
       description: "Cambia el modo `auto` o `entrenamiento` de un chat o de un canal; en un chat, `null` hereda el del canal. Devuelve cuántos registros actualizó.",
       security: "protected",
-      zod: ZModo,
+      zod: ZMode,
       returns: "json",
       action: {
         /** `POST atencion/s/modo`: `auto` o `entrenamiento` por chat o por canal (`modo: null` en un chat hereda el del canal). */
-        fn: function modo(this: ClientPlugin, input: ModoInput): Promise<{ actualizados: number }> {
+        fn: function modo(this: ClientPlugin, input: ModeInput): Promise<{ actualizados: number }> {
           return this.call<{ actualizados: number }>("modo", input);
         },
       },
@@ -327,8 +327,8 @@ export const attentionPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET atencion/s/entrenamientos?limite=`: correcciones y errores reportados (para mejorar el contrato del bot). */
-        fn: function entrenamientos(this: ClientPlugin, query?: { limite?: number }): Promise<Entrenamiento[]> {
-          return this.call<Entrenamiento[]>("entrenamientos", cleanAttention(query));
+        fn: function entrenamientos(this: ClientPlugin, query?: { limite?: number }): Promise<Training[]> {
+          return this.call<Training[]>("entrenamientos", cleanAttention(query));
         },
       },
     },

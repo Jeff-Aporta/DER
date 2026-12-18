@@ -11,20 +11,20 @@
  */
 import { existsSync, readdirSync } from "node:fs";
 
-export const nombre = "estructura-plugin";
-export const titulo = "Estructura de la carpeta del plugin";
+export const name = "estructura-plugin";
+export const title = "Estructura de la carpeta del plugin";
 
 /** Ficheros permitidos en la raíz de la carpeta del plugin. */
-export const FICHEROS_PERMITIDOS = new Set(["index.ts", "schemas.ts", "server.ts", "client.ts", "fns.ts"]);
+export const FILES_PERMITIDOS = new Set(["index.ts", "schemas.ts", "server.ts", "client.ts", "fns.ts"]);
 
 /** Carpetas permitidas en la carpeta del plugin. */
-export const CARPETAS_PERMITIDAS = new Set(["fns"]);
+export const FOLDERS_PERMITIDAS = new Set(["fns"]);
 
 /**
  * @param {{raiz: string, plugins: any[]}} ctx
  */
 export function detectar(ctx) {
-  const hallazgos = [];
+  const findings = [];
   for (const p of ctx.plugins ?? []) {
     let entradas = [];
     try {
@@ -34,9 +34,9 @@ export function detectar(ctx) {
     }
     for (const e of entradas) {
       if (e.isDirectory()) {
-        if (!CARPETAS_PERMITIDAS.has(e.name)) {
-          hallazgos.push({
-            regla: nombre,
+        if (!FOLDERS_PERMITIDAS.has(e.name)) {
+          findings.push({
+            regla: name,
             fichero: `${p.rel}/${e.name}`,
             linea: 0,
             mensaje: `carpeta '${e.name}' no permitida: solo 'fns/' (el catalogo de funciones)`,
@@ -44,13 +44,13 @@ export function detectar(ctx) {
           });
           continue;
         }
-        hallazgos.push(...detectarSuelto(p, e.name));
-        hallazgos.push(...detectarFns(p, e.name));
+        findings.push(...detectarSuelto(p, e.name));
+        findings.push(...detectarFns(p, e.name));
         continue;
       }
-      if (FICHEROS_PERMITIDOS.has(e.name)) continue;
-      hallazgos.push({
-        regla: nombre,
+      if (FILES_PERMITIDOS.has(e.name)) continue;
+      findings.push({
+        regla: name,
         fichero: `${p.rel}/${e.name}`,
         linea: 0,
         mensaje: `fichero '${e.name}' no permitido: solo index.ts, schemas.ts, fns.ts, server.ts y client.ts`,
@@ -58,7 +58,7 @@ export function detectar(ctx) {
       });
     }
   }
-  return { hallazgos };
+  return { hallazgos: findings };
 }
 
 /**
@@ -68,26 +68,26 @@ export function detectar(ctx) {
  * @param {{nombre: string, dir: string, rel: string}} p
  * @param {string} carpeta
  */
-function detectarFns(p, carpeta) {
-  const hallazgos = [];
+function detectarFns(p, folder) {
+  const findings = [];
   let entradas = [];
   try {
-    entradas = readdirSync(`${p.dir}/${carpeta}`, { withFileTypes: true });
+    entradas = readdirSync(`${p.dir}/${folder}`, { withFileTypes: true });
   } catch {
-    return hallazgos;
+    return findings;
   }
   for (const e of entradas) {
     if (e.isDirectory()) {
-      hallazgos.push({
-        regla: nombre,
-        fichero: `${p.rel}/${carpeta}/${e.name}`,
+      findings.push({
+        regla: name,
+        fichero: `${p.rel}/${folder}/${e.name}`,
         linea: 0,
-        mensaje: `subcarpeta '${e.name}' en '${carpeta}/': el catálogo de funciones son archivos sueltos`,
+        mensaje: `subcarpeta '${e.name}' en '${folder}/': el catálogo de funciones son archivos sueltos`,
         detalle: e.name,
       });
     }
   }
-  return hallazgos;
+  return findings;
 }
 
 /**
@@ -97,16 +97,16 @@ function detectarFns(p, carpeta) {
  * @param {{nombre: string, dir: string, rel: string}} p
  * @param {string} carpeta
  */
-function detectarSuelto(p, carpeta) {
-  const hallazgos = [];
-  const suelto = `${p.dir}/${carpeta}.ts`;
-  if (!existsSync(suelto)) return hallazgos;
-  hallazgos.push({
-    regla: nombre,
-    fichero: `${p.rel}/${carpeta}.ts`,
+function detectarSuelto(p, folder) {
+  const findings = [];
+  const suelto = `${p.dir}/${folder}.ts`;
+  if (!existsSync(suelto)) return findings;
+  findings.push({
+    regla: name,
+    fichero: `${p.rel}/${folder}.ts`,
     linea: 0,
-    mensaje: `archivo suelto '${carpeta}.ts' junto a la carpeta '${carpeta}/': la lógica va dentro de la carpeta (la entrada es '${carpeta}/index.ts')`,
-    detalle: `${carpeta}.ts`,
+    mensaje: `archivo suelto '${folder}.ts' junto a la carpeta '${folder}/': la lógica va dentro de la carpeta (la entrada es '${folder}/index.ts')`,
+    detalle: `${folder}.ts`,
   });
-  return hallazgos;
+  return findings;
 }

@@ -12,22 +12,25 @@
  */
 import { z } from "zod";
 
-import type { FilaId, McpPluginDef, TableRename } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { RowId, McpPluginDef, TableRename } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Un minuto en milisegundos (la escala de penalizaciones va en minutos). */
-export const MINUTO_MS = 60_000;
+export const MINUTE_MS = 60_000
+/** @deprecated Renombrado a `MINUTE_MS` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const MINUTO_MS = MINUTE_MS;
+;
 
 /** La escala por defecto: los minutos que penaliza cada intento fallido (el último se repite). */
-const ESCALA_MIN_POR_DEFECTO = [0, 0, 5, 10, 15, 20, 25, 30];
+const SCALE_MIN_POR_DEFAULT = [0, 0, 5, 10, 15, 20, 25, 30];
 
 /** Configuración: minutos por intento fallido (el último se repite), umbral de ataque y ventanas. */
-export const ZPenaltiesConfig = z.strictObject({ escalaMin: z.array(z.number().nonnegative()).min(1).default(ESCALA_MIN_POR_DEFECTO), umbralGlobal: z.number().int().positive().default(10), ventanaGlobalMin: z.number().positive().default(60), ventanaMin: z.number().positive().default(1440), maxIntentos: z.number().int().positive().default(50) });
+export const ZPenaltiesConfig = z.strictObject({ escalaMin: z.array(z.number().nonnegative()).min(1).default(SCALE_MIN_POR_DEFAULT), umbralGlobal: z.number().int().positive().default(10), ventanaGlobalMin: z.number().positive().default(60), ventanaMin: z.number().positive().default(1440), maxIntentos: z.number().int().positive().default(50) });
 
 /** Configuración ya validada. */
 export type PenaltiesConfig = z.infer<typeof ZPenaltiesConfig>;
 
 /** Fila: un vector de intentos fallidos (`<ambito>:ip:<ip>` o `<ambito>:global`). */
-export type Penalty = FilaId & { intentos: number[]; fhmod: Date };
+export type Penalty = RowId & { intentos: number[]; fhmod: Date };
 
 /** Vector que decide: el de la IP o el global. */
 export type VectorActivo = "ip" | "global";
@@ -36,19 +39,28 @@ export type VectorActivo = "ip" | "global";
 export type Intento = { ambito: string; ip?: string | null };
 
 /** Veredicto: si está penalizado, cuánto falta y qué vector decidió. */
-export type Veredicto = { penalizado: boolean; restanteMs: number; vector: VectorActivo; fallidos: number };
+export type Verdict = { penalizado: boolean; restanteMs: number; vector: VectorActivo; fallidos: number };
+/** @deprecated Renombrado a `Verdict` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type Veredicto = Verdict;
+
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
-export const MCP_PENALIZACIONES: McpPluginDef = {
+export const MCP_PENALTIES: McpPluginDef = {
   entidades: ["penalizaciones"],
   acciones: ["listar", "ver"],
   procedimientos: [],
-};
+}
+/** @deprecated Renombrado a `MCP_PENALTIES` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const MCP_PENALIZACIONES = MCP_PENALTIES;
+;
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
-export const RENOMBRES_PENALIZACIONES: readonly TableRename[] = [
+export const RENAMES_PENALTIES: readonly TableRename[] = [
   { de: "penalizaciones", a: "ops_penalizaciones" },
-];
+]
+/** @deprecated Renombrado a `RENAMES_PENALTIES` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const RENOMBRES_PENALIZACIONES = RENAMES_PENALTIES;
+;
 
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
    los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */

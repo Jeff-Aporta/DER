@@ -7,17 +7,17 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/disparadores.md
  */
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { CursorDisparador, ResultadoDisparador } from "../schemas.ts";
-import { cursoresDe } from "./state.ts";
-import { ejecutaDisparadores } from "./execute.ts";
+import type { CursorTrigger, ResultTrigger } from "../schemas.ts";
+import { cursoresOf } from "./state.ts";
+import { ejecutaTriggers } from "./execute.ts";
 
 /** `POST disparadores/ejecutar`: ejecuta los disparadores (lo nuevo, agrupado por ventana) y dice qué pasó con cada uno. */
-export async function rutaEjecutarDisparadores(this: ServerPlugin): Promise<{ resultados: ResultadoDisparador[] }> {
-  const resultados = await ejecutaDisparadores(this, new Date());
-  return { resultados };
+export async function routeExecuteTriggers(this: ServerPlugin): Promise<{ resultados: ResultTrigger[] }> {
+  const results = await ejecutaTriggers(this, new Date());
+  return { resultados: results };
 }
 
 /** `GET disparadores/estado`: el cursor de cada disparador (hasta dónde se atendió y cuántas entregas hizo). */
-export async function rutaEstadoDisparadores(this: ServerPlugin): Promise<CursorDisparador[]> {
-  return await cursoresDe(this);
+export async function routeStateTriggers(this: ServerPlugin): Promise<CursorTrigger[]> {
+  return await cursoresOf(this);
 }

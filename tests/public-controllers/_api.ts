@@ -25,7 +25,7 @@ const ZSaludo = z.object({ nombre: z.string().min(2) }).refine(
 function auxiliarMayusculas(s: string): string { return s.toUpperCase(); }
 
 /** Las columnas de la entidad de prueba (la que tiene la columna oculta `secreto`). */
-export const COLUMNAS: Record<string, ColumnDef> = {
+export const COLUMNS: Record<string, ColumnDef> = {
   id: { type: "int", pk, autoincrement },
   nombre: { type: "string", length: 60, nullable: false },
   iapp: { type: "string", length: 40 },
@@ -33,7 +33,7 @@ export const COLUMNAS: Record<string, ColumnDef> = {
 };
 
 /** Las marcas que NUNCA deben aparecer en el manifiesto ni en los módulos (lo que el servidor no publica). */
-export const MARCAS_SENSIBLES = [
+export const BRANDS_SENSIBLES = [
   "secreto",
   "REGLA-DE-NEGOCIO-NO-SALE",
   "ESTE-HOOK-NO-SALE",
@@ -43,10 +43,10 @@ export const MARCAS_SENSIBLES = [
 ];
 
 /** El nombre del auxiliar del plugin: no debe aparecer en ningún módulo (en el manifiesto sólo se dice qué le faltó a una op). */
-export const MARCA_AUXILIAR = "auxiliarMayusculas";
+export const BRAND_AUXILIAR = "auxiliarMayusculas";
 
 /** El JSON transversal del plugin de prueba (con el sufijo para no chocar con otras pruebas en el registro global). */
-export function pluginDemo(sufijo = "", columnas: Record<string, ColumnDef> = COLUMNAS): PluginDef {
+export function pluginDemo(sufijo = "", columns: Record<string, ColumnDef> = COLUMNS): PluginDef {
   const nombre = `pc${sufijo}`;
   return {
     name: "prueba",
@@ -58,7 +58,7 @@ export function pluginDemo(sufijo = "", columnas: Record<string, ColumnDef> = CO
         exposed,
         administrable,
         security: false,
-        schema: { columns: columnas },
+        schema: { columns: columns },
         hooks: {
           prePost(u) { return u.nombre === "prohibido" ? "ESTE-HOOK-NO-SALE" : null; },
         },
@@ -100,15 +100,15 @@ export function pluginDemo(sufijo = "", columnas: Record<string, ColumnDef> = CO
 }
 
 /** El API de prueba: el plugin `prueba`, una entidad del consumidor y el plugin de public-controllers, sobre SQLite en memoria. */
-export async function montar(
-  columnas: Record<string, ColumnDef> = COLUMNAS,
+export async function mount(
+  columns: Record<string, ColumnDef> = COLUMNS,
   sufijo = "",
   cors = false,
-  publicoOpts: { cfg?: Record<string, unknown>; services?: Record<string, unknown> } = {},
+  publicOpts: { cfg?: Record<string, unknown>; services?: Record<string, unknown> } = {},
 ): Promise<{ router: Router; cerrar: () => Promise<void> }> {
   registry.secure(null);
   const db = sqliteDatabase();
-  const def = Obj.insert(pluginDemo(sufijo, columnas), {
+  const def = Obj.insert(pluginDemo(sufijo, columns), {
     entities: {
       cosas: {
         hidden: ["secreto"],
@@ -138,35 +138,35 @@ export async function montar(
   });
   const publico = createServer(publicControllersServer, {
     db,
-    cfg: publicoOpts.cfg ?? {},
-    ...(publicoOpts.services ? { services: publicoOpts.services } : {}),
+    cfg: publicOpts.cfg ?? {},
+    ...(publicOpts.services ? { services: publicOpts.services } : {}),
   });
   const plural = `pc${sufijo}_propias`;
-  const propia = registry.has(plural) ? registry.entity(plural) : defineEntity({
+  const own = registry.has(plural) ? registry.entity(plural) : defineEntity({
     schema: { columns: { id: { type: "int", pk, autoincrement }, titulo: { type: "string", length: 80 } } },
     singular: `pc${sufijo}_propia`,
     plural,
     name: `dominio${sufijo}.propia`,
     security: false,
   });
-  const router = createRouter([new ServerController(propia, { db })], {
+  const router = createRouter([new ServerController(own, { db })], {
     basePath: "/api",
     ...(cors ? { cors: true } : {}),
     plugins: [prueba, publico],
   });
   await router.seed();
-  const cerrar = async () => {
+  const close = async () => {
     registry.secure(null);
     await db.destroy();
   };
-  return { router, cerrar };
+  return { router, cerrar: close };
 }
 
 /** Lo que el endpoint responde en una ruta (el texto y la respuesta). */
 export function pedir(
   router: Router,
-  ruta: string,
+  route: string,
   cabeceras: Record<string, string> = {},
 ): Promise<Response> {
-  return router.fetch(new Request(`http://t/api/${ruta}`, { headers: cabeceras }));
+  return router.fetch(new Request(`http://t/api/${route}`, { headers: cabeceras }));
 }

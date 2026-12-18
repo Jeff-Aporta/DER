@@ -12,53 +12,53 @@
  */
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { VistasConfig, VistasServicios, VistaCtx, VistaDef } from "../schemas.ts";
-import { CLAVE_VISTAS, VISTA_CACHE_NO_STORE, VISTA_CABECERA_LOCATION, VISTA_HTTP_FALLO, VISTA_HTTP_OK, VISTA_HTTP_REDIRECCION, VISTA_HTTP_SIN_SESION, VISTA_MSG_SIN_SESION, VISTA_MSG_VARIABLE_FALTA, VISTA_TIPO_DECISION_ERROR, VISTA_TIPO_DECISION_LOGIN, VISTA_TIPO_HTML, VISTA_TIPO_TEXTO, ZVistaDef, ZVistasConfig, ZVistasServicios } from "../schemas.ts";
+import type { ViewsConfig, ViewsServices, ViewCtx, ViewDef } from "../schemas.ts";
+import { KEY_VIEWS, VIEW_CACHE_NO_STORE, VIEW_HEADER_LOCATION, VIEW_HTTP_FAILURE, VIEW_HTTP_OK, VIEW_HTTP_REDIRECT, VIEW_HTTP_WITHOUT_SESSION, VIEW_MSG_WITHOUT_SESSION, VIEW_MSG_VARIABLE_MISSING, VIEW_TIPO_DECISION_ERROR, VIEW_TIPO_DECISION_LOGIN, VIEW_TIPO_HTML, VIEW_TIPO_TEXT, ZViewDef, ZViewsConfig, ZViewsServices } from "../schemas.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { esVariableFaltante, htmlDeError, htmlDeLogin, renderizarVista, resolverAcceso } from "./logic.ts";
+import { esVariableMissing, htmlOfError, htmlOfLogin, renderizarView, resolveAccess } from "./logic.ts";
 
 /** La configuración validada del plugin. */
-export function configDe(p: ServerPlugin): VistasConfig { return validado<VistasConfig>(ZVistasConfig, p.cfg ?? {}); }
+export function configDe(p: ServerPlugin): ViewsConfig { return validado<ViewsConfig>(ZViewsConfig, p.cfg ?? {}); }
 
 /** Los servicios validados del plugin (vistas iniciales, enriquecedor y fetch). */
-function serviciosDe(p: ServerPlugin): VistasServicios { return validado<VistasServicios>(ZVistasServicios, p.services ?? {}); }
+function servicesOf(p: ServerPlugin): ViewsServices { return validado<ViewsServices>(ZViewsServices, p.services ?? {}); }
 
 /** El mapa de vistas registradas (lo crea `setup`). */
-function vistasDe(p: ServerPlugin): Map<string, VistaDef> {
-  const actual = p.state[CLAVE_VISTAS];
+function viewsOf(p: ServerPlugin): Map<string, ViewDef> {
+  const actual = p.state[KEY_VIEWS];
   if (actual instanceof Map) return actual;
-  const nuevo = new Map<string, VistaDef>();
-  p.state[CLAVE_VISTAS] = nuevo;
+  const nuevo = new Map<string, ViewDef>();
+  p.state[KEY_VIEWS] = nuevo;
   return nuevo;
 }
 
 /** La sesión del request (la puso la puerta del registro), enriquecida si la app lo pidió. */
 export async function sessionOf(p: ServerPlugin, ctx: ServerCtx): Promise<SessionInfo | null> {
-  const sesion = ctx.session ?? null;
-  if (!sesion) return null;
-  const enriquecer = serviciosDe(p).enriquecer;
-  if (!enriquecer) return sesion;
-  const enriquecida = await enriquecer(sesion);
+  const session = ctx.session ?? null;
+  if (!session) return null;
+  const enriquecer = servicesOf(p).enriquecer;
+  if (!enriquecer) return session;
+  const enriquecida = await enriquecer(session);
   return enriquecida;
 }
 
 /** Una respuesta HTML con su status (las protegidas no se cachean en intermediarios). */
-function respuestaHtml(status: number, cuerpo: string): Response { return new Response(cuerpo, { status, headers: { "content-type": VISTA_TIPO_HTML, "cache-control": VISTA_CACHE_NO_STORE } }); }
+function respuestaHtml(status: number, body: string): Response { return new Response(body, { status, headers: { "content-type": VIEW_TIPO_HTML, "cache-control": VIEW_CACHE_NO_STORE } }); }
 
 /** Una respuesta mínima SIN HTML (cuando el consumidor no declara la URL de su página de error o de login). */
-function respuestaMinima(status: number, mensaje: string): Response { return new Response(`${status} ${mensaje}`, { status, headers: { "content-type": VISTA_TIPO_TEXTO, "cache-control": VISTA_CACHE_NO_STORE } }); }
+function respuestaMinima(status: number, message: string): Response { return new Response(`${status} ${message}`, { status, headers: { "content-type": VIEW_TIPO_TEXT, "cache-control": VIEW_CACHE_NO_STORE } }); }
 
 /** La respuesta del login: el HTML que trae `cfg.loginHtml` o, si no lo hay, una respuesta mínima sin HTML. */
-async function respuestaLogin(cfg: VistasConfig, servicios: VistasServicios): Promise<Response> {
-  const html = await htmlDeLogin(cfg, { cache: cfg.cache ?? true, ...(servicios.fetch === undefined ? {} : { fetch: servicios.fetch }) });
-  if (html === null) return respuestaMinima(VISTA_HTTP_SIN_SESION, VISTA_MSG_SIN_SESION);
-  return respuestaHtml(VISTA_HTTP_SIN_SESION, html);
+async function respuestaLogin(cfg: ViewsConfig, services: ViewsServices): Promise<Response> {
+  const html = await htmlOfLogin(cfg, { cache: cfg.cache ?? true, ...(services.fetch === undefined ? {} : { fetch: services.fetch }) });
+  if (html === null) return respuestaMinima(VIEW_HTTP_WITHOUT_SESSION, VIEW_MSG_WITHOUT_SESSION);
+  return respuestaHtml(VIEW_HTTP_WITHOUT_SESSION, html);
 }
 
 /** La respuesta del error: el HTML que trae `cfg.errorHtml` o, si no lo hay, una respuesta mínima sin HTML. */
-export async function errorResponse(cfg: VistasConfig, servicios: VistasServicios, status: number, mensaje: string): Promise<Response> {
-  const html = await htmlDeError(cfg, { cache: cfg.cache ?? true, ...(servicios.fetch === undefined ? {} : { fetch: servicios.fetch }) }, status, mensaje);
-  if (html === null) return respuestaMinima(status, mensaje);
+export async function errorResponse(cfg: ViewsConfig, services: ViewsServices, status: number, message: string): Promise<Response> {
+  const html = await htmlOfError(cfg, { cache: cfg.cache ?? true, ...(services.fetch === undefined ? {} : { fetch: services.fetch }) }, status, message);
+  if (html === null) return respuestaMinima(status, message);
   return respuestaHtml(status, html);
 }
 
@@ -66,54 +66,69 @@ export async function errorResponse(cfg: VistasConfig, servicios: VistasServicio
  * Lo que se sirve ante una petición a una vista: la redirección al login, el HTML de login, el HTML de error o el HTML de
  * la vista (con sus variables). Una variable que falta es un 500 con el nombre de la variable (un fallo de la app).
  */
-export async function servirVista(p: ServerPlugin, entrada: ExtraRouteInput, ctx: ServerCtx): Promise<Response> {
-  const nombre = entrada.params["nombre"] ?? "";
+export async function serveView(p: ServerPlugin, input: ExtraRouteInput, ctx: ServerCtx): Promise<Response> {
+  const name = input.params["nombre"] ?? "";
   const cfg = configDe(p);
-  const servicios = serviciosDe(p);
-  const vista = vistasDe(p).get(nombre) ?? null;
-  const sesion = await sessionOf(p, ctx);
-  const app = vista?.app ?? entrada.query.get("app");
-  const decision = await resolverAcceso(vista, nombre, sesion, app, cfg, entrada.request);
-  if (decision.tipo === VISTA_TIPO_DECISION_LOGIN) {
-    if (decision.redireccion) return new Response(null, { status: VISTA_HTTP_REDIRECCION, headers: { [VISTA_CABECERA_LOCATION]: decision.redireccion, "cache-control": VISTA_CACHE_NO_STORE } });
-    return respuestaLogin(cfg, servicios);
+  const services = servicesOf(p);
+  const view = viewsOf(p).get(name) ?? null;
+  const session = await sessionOf(p, ctx);
+  const app = view?.app ?? input.query.get("app");
+  const decision = await resolveAccess(view, name, session, app, cfg, input.request);
+  if (decision.tipo === VIEW_TIPO_DECISION_LOGIN) {
+    if (decision.redireccion) return new Response(null, { status: VIEW_HTTP_REDIRECT, headers: { [VIEW_HEADER_LOCATION]: decision.redireccion, "cache-control": VIEW_CACHE_NO_STORE } });
+    return respuestaLogin(cfg, services);
   }
-  if (decision.tipo === VISTA_TIPO_DECISION_ERROR) {
-    return errorResponse(cfg, servicios, decision.status, decision.mensaje);
+  if (decision.tipo === VIEW_TIPO_DECISION_ERROR) {
+    return errorResponse(cfg, services, decision.status, decision.mensaje);
   }
-  const vctx: VistaCtx = { sesion, app, request: entrada.request, query: entrada.query, nombre };
+  const vctx: ViewCtx = { sesion: session, app, request: input.request, query: input.query, nombre: name };
   try {
-    const cuerpo = await renderizarVista(decision.vista, vctx, { cache: cfg.cache ?? true, ...(servicios.fetch === undefined ? {} : { fetch: servicios.fetch }) });
-    return respuestaHtml(VISTA_HTTP_OK, cuerpo);
+    const body = await renderizarView(decision.vista, vctx, { cache: cfg.cache ?? true, ...(services.fetch === undefined ? {} : { fetch: services.fetch }) });
+    return respuestaHtml(VIEW_HTTP_OK, body);
   } catch (e) {
-    if (esVariableFaltante(e)) {
-      return errorResponse(cfg, servicios, VISTA_HTTP_FALLO, `La vista ${nombre} ${VISTA_MSG_VARIABLE_FALTA} ${e.variables.join(", ")}`);
+    if (esVariableMissing(e)) {
+      return errorResponse(cfg, services, VIEW_HTTP_FAILURE, `La vista ${name} ${VIEW_MSG_VARIABLE_MISSING} ${e.variables.join(", ")}`);
     }
     throw e;
   }
 }
+/** @deprecated Renombrado a `serveView` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const servirVista = serveView;
+
 
 /** Registra (o reemplaza) una vista; valida su forma con Zod. */
-export function registrarVista(p: ServerPlugin, vista: VistaDef): void {
-  const valida = ZVistaDef.parse(vista);
-  vistasDe(p).set(valida.nombre, valida);
+export function registerView(p: ServerPlugin, view: ViewDef): void {
+  const valida = ZViewDef.parse(view);
+  viewsOf(p).set(valida.nombre, valida);
 }
+/** @deprecated Renombrado a `registerView` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const registrarVista = registerView;
+
 
 /** Los nombres de las vistas registradas. */
-export function nombresDeVistas(p: ServerPlugin): string[] { return [...vistasDe(p).keys()]; }
+export function namesOfViews(p: ServerPlugin): string[] { return [...viewsOf(p).keys()]; }
+/** @deprecated Renombrado a `namesOfViews` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const nombresDeVistas = namesOfViews;
+
 
 /** Registra las vistas iniciales que declara la app en `services.vistas`. */
-export function registrarVistasIniciales(p: ServerPlugin): void {
-  const mapa = vistasDe(p);
-  for (const vista of serviciosDe(p).vistas ?? []) mapa.set(vista.nombre, vista);
+export function registerViewsInitial(p: ServerPlugin): void {
+  const map = viewsOf(p);
+  for (const view of servicesOf(p).vistas ?? []) map.set(view.nombre, view);
 }
+/** @deprecated Renombrado a `registerViewsInitial` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const registrarVistasIniciales = registerViewsInitial;
+
 
 /** Renderiza una vista en proceso (sin política): plantilla por CDN + variables de la app. */
-export async function renderizarEnProceso(p: ServerPlugin, vista: VistaDef, vctx: VistaCtx): Promise<string> {
-  const servicios = serviciosDe(p);
-  const cuerpo = await renderizarVista(vista, vctx, { cache: configDe(p).cache ?? true, ...(servicios.fetch === undefined ? {} : { fetch: servicios.fetch }) });
-  return cuerpo;
+export async function renderizarEnProcess(p: ServerPlugin, view: ViewDef, vctx: ViewCtx): Promise<string> {
+  const services = servicesOf(p);
+  const body = await renderizarView(view, vctx, { cache: configDe(p).cache ?? true, ...(services.fetch === undefined ? {} : { fetch: services.fetch }) });
+  return body;
 }
+/** @deprecated Renombrado a `renderizarEnProcess` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const renderizarEnProceso = renderizarEnProcess;
+
 
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
    los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */

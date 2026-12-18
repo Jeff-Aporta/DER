@@ -1,6 +1,6 @@
 import { assertEquals, assertThrows } from "@std/assert";
 import { defineEntity } from "@Jeff-Aporta/DER/index.ts";
-import { CrisisEntity, LineaEntity, ProductoEntity, Crisis, Linea, Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { CrisisEntity, LineEntity, ProductoEntity, Crisis, Line, Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 Deno.test("rutas: singular con pks, plural sin pks", () => {
   const p = new Producto({ iproducto: 5 });
@@ -19,8 +19,8 @@ Deno.test("rutas: singular con pks, plural sin pks", () => {
 });
 
 Deno.test("rutas: pks compuestas y codificación", () => {
-  const l = new Linea({ ipedido: 3, ilinea: 9 });
-  assertEquals(LineaEntity.route("get", l).path, "pedido/linea/3/9");
+  const l = new Line({ ipedido: 3, ilinea: 9 });
+  assertEquals(LineEntity.route("get", l).path, "pedido/linea/3/9");
   const c = new Crisis({ codigo: "a/b c" });
   assertEquals(CrisisEntity.route("get", c).path, "crisis/a%2Fb%20c");
 });
@@ -50,8 +50,8 @@ Deno.test("rutas: match de acciones, endpoints y sse", () => {
   assertEquals(m("PATCH", "producto/5"), null);
   assertEquals(m("GET", "producto"), null);
   assertEquals(m("GET", "producto/1/2"), null);
-  assertEquals(LineaEntity.match("PUT", ["pedido", "linea", "1", "2"])?.pks, ["1", "2"]);
-  assertEquals(LineaEntity.match("GET", ["pedido", "lineas"])?.name, "list");
+  assertEquals(LineEntity.match("PUT", ["pedido", "linea", "1", "2"])?.pks, ["1", "2"]);
+  assertEquals(LineEntity.match("GET", ["pedido", "lineas"])?.name, "list");
 });
 
 Deno.test("rutas: validaciones de definición", () => {

@@ -3,12 +3,12 @@
  * limites cortan el abuso. Nada que mute datos pasa por el socket.
  */
 import { assert, assertEquals } from "@std/assert";
-import { adaptarWebSocket, createWebSocketRoom, SalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
-import { FILTROS, MAX_BYTES, MAX_POR_MINUTO, TIPOS_AVISO, TIPOS_PETICION, ZAviso, ZRequest } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
+import { adaptWebSocket, createWebSocketRoom, RoomWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
+import { FILTERS, MAX_BYTES, MAX_POR_MINUTE, TIPOS_NOTICE, TIPOS_REQUEST, ZNotice, ZRequest } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
 import { signJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import type { Filtro, Socket } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
+import type { Filter, Socket } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
 
-const SECRETO = "secreto-de-prueba-para-el-websocket-con-32-caracteres";
+const SECRET = "secreto-de-prueba-para-el-websocket-con-32-caracteres";
 
 /** Un socket de mentira: guarda lo que se le envia. */
 function socketFalso() {
@@ -16,146 +16,146 @@ function socketFalso() {
   const cierres: { codigo?: number; motivo?: string}[] = [];
   const s: Socket = {
     enviar: (t) => enviados.push(t),
-    cerrar: (codigo, motivo) => cierres.push({ ...(codigo === undefined ? {} : { codigo }), ...(motivo === undefined ? {} : { motivo }) }),
+    cerrar: (code, reason) => cierres.push({ ...(code === undefined ? {} : { codigo: code }), ...(reason === undefined ? {} : { motivo: reason }) }),
   };
   return { s, enviados, cierres };
 }
 
-const token = (claims: Record<string, unknown> = {}, secreto = SECRETO) =>
-  signJwtHs256({ sub: "1094955983", rol: "ADMIN", ...claims }, secreto, { expiresIn: 3600, issuer: "peon" });
+const token = (claims: Record<string, unknown> = {}, secret = SECRET) =>
+  signJwtHs256({ sub: "1094955983", rol: "ADMIN", ...claims }, secret, { expiresIn: 3600, issuer: "peon" });
 
 Deno.test("websocket: sin token o con token invalido, el socket se cierra y NO entra en la sala", async () => {
-  const sala = new SalaWebSocket({ secreto: SECRETO, emisor: "peon" });
+  const room = new RoomWebSocket({ secreto: SECRET, emisor: "peon" });
   try {
     const a = socketFalso();
-    assertEquals(await sala.entrar(a.s, null), null, "sin token no entra");
+    assertEquals(await room.entrar(a.s, null), null, "sin token no entra");
     assertEquals(a.cierres[0]?.codigo, 4401, "se cierra con 4401");
 
     const b = socketFalso();
-    assertEquals(await sala.entrar(b.s, "no-es-un-token"), null, "token invalido no entra");
+    assertEquals(await room.entrar(b.s, "no-es-un-token"), null, "token invalido no entra");
     assertEquals(b.cierres[0]?.codigo, 4401);
 
     const c = socketFalso();
     assertEquals(
-      await sala.entrar(c.s, await token({}, "otro-secreto-distinto-de-32-caracteres")),
+      await room.entrar(c.s, await token({}, "otro-secreto-distinto-de-32-caracteres")),
       null,
       "firma ajena no entra",
     );
     assertEquals(c.cierres[0]?.codigo, 4401);
 
-    assertEquals(sala.cantidad, 0, "no entro ninguno");
+    assertEquals(room.cantidad, 0, "no entro ninguno");
   } finally {
-    sala.cerrar();
+    room.cerrar();
   }
 });
 
 Deno.test("websocket: con token valido entra, y recibe el aviso «hola» con su identidad", async () => {
-  const sala = new SalaWebSocket({ secreto: SECRETO, emisor: "peon" });
+  const room = new RoomWebSocket({ secreto: SECRET, emisor: "peon" });
   try {
     const a = socketFalso();
-    const adjunto = await sala.entrar(a.s, await token());
-    assert(adjunto, "entra con token valido");
-    assertEquals(adjunto.identidad.sub, "1094955983");
-    assertEquals(adjunto.identidad.rol, "ADMIN");
-    assertEquals(sala.cantidad, 1);
+    const attachment = await room.entrar(a.s, await token());
+    assert(attachment, "entra con token valido");
+    assertEquals(attachment.identidad.sub, "1094955983");
+    assertEquals(attachment.identidad.rol, "ADMIN");
+    assertEquals(room.cantidad, 1);
     const hola = JSON.parse(a.enviados[0] ?? "{}");
     assertEquals(hola.tipo, "hola");
     assertEquals(hola.version, "1.0.0");
   } finally {
-    sala.cerrar();
+    room.cerrar();
   }
 });
 
 Deno.test("websocket: la sesion revocada deja entrar al socket pero no a la sala", async () => {
-  const sala = new SalaWebSocket({
-    secreto: SECRETO,
+  const room = new RoomWebSocket({
+    secreto: SECRET,
     emisor: "peon",
     sesionValida: () => false,
   });
   try {
     const a = socketFalso();
-    assertEquals(await sala.entrar(a.s, await token()), null, "una sesion cerrada no entra");
+    assertEquals(await room.entrar(a.s, await token()), null, "una sesion cerrada no entra");
     assertEquals(a.cierres[0]?.codigo, 4403);
-    assertEquals(sala.cantidad, 0);
+    assertEquals(room.cantidad, 0);
   } finally {
-    sala.cerrar();
+    room.cerrar();
   }
 });
 
 Deno.test("websocket: los avisos llegan solo a quien son (y «todos» a los que no filtran)", async () => {
-  const sala = new SalaWebSocket({ secreto: SECRETO, emisor: "peon" });
+  const room = new RoomWebSocket({ secreto: SECRET, emisor: "peon" });
   try {
     const ana = socketFalso();
     const beto = socketFalso();
-    await sala.entrar(ana.s, await token({ sub: "111" }));
-    await sala.entrar(beto.s, await token({ sub: "222" }));
-    sala.publicar({ tipo: "cambio", para: ["111"], datos: { entidad: "persona" } });
-    const deAna = ana.enviados.filter((t) => t.includes("cambio"));
-    const deBeto = beto.enviados.filter((t) => t.includes("cambio"));
-    assertEquals(deAna.length, 1, "ana recibe su aviso");
-    assertEquals(deBeto.length, 0, "beto no recibe lo de ana");
+    await room.entrar(ana.s, await token({ sub: "111" }));
+    await room.entrar(beto.s, await token({ sub: "222" }));
+    room.publicar({ tipo: "cambio", para: ["111"], datos: { entidad: "persona" } });
+    const ofAna = ana.enviados.filter((t) => t.includes("cambio"));
+    const ofBeto = beto.enviados.filter((t) => t.includes("cambio"));
+    assertEquals(ofAna.length, 1, "ana recibe su aviso");
+    assertEquals(ofBeto.length, 0, "beto no recibe lo de ana");
   } finally {
-    sala.cerrar();
+    room.cerrar();
   }
 });
 
 Deno.test("websocket: una peticion que no encaja en el contrato se rechaza sin tumbar el socket", async () => {
-  const sala = new SalaWebSocket({ secreto: SECRETO, emisor: "peon" });
+  const room = new RoomWebSocket({ secreto: SECRET, emisor: "peon" });
   try {
     const a = socketFalso();
-    const adjunto = await sala.entrar(a.s, await token());
-    assert(adjunto);
-    await sala.mensaje(adjunto.id, JSON.stringify({ tipo: "borrar_todo", id: "1", ts: "2026-01-01" }));
-    const errores = a.enviados.filter((t) => t.includes("peticion invalida"));
-    assertEquals(errores.length, 1, "avisa del error");
+    const attachment = await room.entrar(a.s, await token());
+    assert(attachment);
+    await room.mensaje(attachment.id, JSON.stringify({ tipo: "borrar_todo", id: "1", ts: "2026-01-01" }));
+    const errors = a.enviados.filter((t) => t.includes("peticion invalida"));
+    assertEquals(errors.length, 1, "avisa del error");
     assertEquals(a.cierres.length, 0, "no cierra el socket por un mensaje raro");
-    assertEquals(sala.cantidad, 1, "sigue en la sala");
+    assertEquals(room.cantidad, 1, "sigue en la sala");
   } finally {
-    sala.cerrar();
+    room.cerrar();
   }
 });
 
 Deno.test("websocket: un mensaje enorme cierra el socket (no se traga la memoria)", async () => {
-  const sala = new SalaWebSocket({ secreto: SECRETO, emisor: "peon" });
+  const room = new RoomWebSocket({ secreto: SECRET, emisor: "peon" });
   try {
     const a = socketFalso();
-    const adjunto = await sala.entrar(a.s, await token());
-    assert(adjunto);
-    await sala.mensaje(adjunto.id, "x".repeat(MAX_BYTES + 1));
+    const attachment = await room.entrar(a.s, await token());
+    assert(attachment);
+    await room.mensaje(attachment.id, "x".repeat(MAX_BYTES + 1));
     assertEquals(a.cierres[0]?.codigo, 1009);
-    assertEquals(sala.cantidad, 0);
+    assertEquals(room.cantidad, 0);
   } finally {
-    sala.cerrar();
+    room.cerrar();
   }
 });
 
 Deno.test("websocket: el limite de mensajes por minuto corta el abuso", async () => {
-  const sala = new SalaWebSocket({ secreto: SECRETO, emisor: "peon" });
+  const room = new RoomWebSocket({ secreto: SECRET, emisor: "peon" });
   try {
     const a = socketFalso();
-    const adjunto = await sala.entrar(a.s, await token());
-    assert(adjunto);
-    const peticion = JSON.stringify({ tipo: "suscribir", id: "1", ts: "2026-01-01" });
-    for (let i = 0; i < MAX_POR_MINUTO + 5; i++) await sala.mensaje(adjunto.id, peticion);
-    const errores = a.enviados.filter((t) => t.includes("demasiados mensajes"));
-    assert(errores.length >= 1, "avisa del limite");
+    const attachment = await room.entrar(a.s, await token());
+    assert(attachment);
+    const request = JSON.stringify({ tipo: "suscribir", id: "1", ts: "2026-01-01" });
+    for (let i = 0; i < MAX_POR_MINUTE + 5; i++) await room.mensaje(attachment.id, request);
+    const errors = a.enviados.filter((t) => t.includes("demasiados mensajes"));
+    assert(errors.length >= 1, "avisa del limite");
   } finally {
-    sala.cerrar();
+    room.cerrar();
   }
 });
 
 Deno.test("websocket: «consultar» responde por el socket y solo de lectura", async () => {
-  const sala = new SalaWebSocket({
-    secreto: SECRETO,
+  const room = new RoomWebSocket({
+    secreto: SECRET,
     emisor: "peon",
     consultar: (p) => Promise.resolve({ ref: p.ref ?? null, ok: true }),
   });
   try {
     const a = socketFalso();
-    const adjunto = await sala.entrar(a.s, await token());
-    assert(adjunto);
-    await sala.mensaje(
-      adjunto.id,
+    const attachment = await room.entrar(a.s, await token());
+    assert(attachment);
+    await room.mensaje(
+      attachment.id,
       JSON.stringify({ tipo: "consultar", id: "q1", ts: "2026-01-01", ref: "nix123" }),
     );
     const respuesta = a.enviados.filter((t) => t.includes("consulta")).map((t) => JSON.parse(t));
@@ -163,7 +163,7 @@ Deno.test("websocket: «consultar» responde por el socket y solo de lectura", a
     assertEquals(ultima.datos.ref, "nix123");
     assertEquals(ultima.datos.ok, true);
   } finally {
-    sala.cerrar();
+    room.cerrar();
   }
 });
 
@@ -171,36 +171,36 @@ Deno.test("websocket: el cableado monta la sala y adapta el socket del transport
   const enviados: string[] = [];
   const cierres: { codigo?: number; motivo?: string}[] = [];
   const ws = {
-    send: (datos: string) => enviados.push(datos),
-    close: (codigo?: number, motivo?: string) => cierres.push({ ...(codigo === undefined ? {} : { codigo }), ...(motivo === undefined ? {} : { motivo }) }),
+    send: (data: string) => enviados.push(data),
+    close: (code?: number, reason?: string) => cierres.push({ ...(code === undefined ? {} : { codigo: code }), ...(reason === undefined ? {} : { motivo: reason }) }),
   };
-  const sala = createWebSocketRoom({ secreto: SECRETO, emisor: "peon" });
+  const room = createWebSocketRoom({ secreto: SECRET, emisor: "peon" });
   try {
-    const adjunto = await sala.entrar(adaptarWebSocket(ws), await token());
-    assert(adjunto, "entra con token valido");
+    const attachment = await room.entrar(adaptWebSocket(ws), await token());
+    assert(attachment, "entra con token valido");
     assertEquals(enviados.length, 1, "manda el «hola» por el transporte");
     assertEquals(JSON.parse(enviados[0] ?? "{}").tipo, "hola");
-    sala.cerrar();
+    room.cerrar();
     assertEquals(cierres[0]?.codigo, 1001, "al cerrar la sala, el socket se cierra");
   } finally {
-    sala.cerrar();
+    room.cerrar();
   }
 });
 
 Deno.test("websocket: el contrato manda: el Zod acepta exactamente las listas cerradas", () => {
-  const filtros: Filtro[] = ["todos", "para", "mencion"];
-  assertEquals([...FILTROS], filtros, "los filtros son los del contrato");
-  assertEquals(TIPOS_PETICION.length, 2, "las peticiones son las del contrato");
-  assertEquals(TIPOS_AVISO.length, 8, "los avisos son los del contrato");
-  const peticion = ZRequest.safeParse({ tipo: "suscribir", id: "1", ts: "2026-01-01", filtro: "para" });
-  assert(peticion.success, "una peticion del contrato se acepta");
-  const aviso = ZAviso.safeParse({
+  const filters: Filter[] = ["todos", "para", "mencion"];
+  assertEquals([...FILTERS], filters, "los filtros son los del contrato");
+  assertEquals(TIPOS_REQUEST.length, 2, "las peticiones son las del contrato");
+  assertEquals(TIPOS_NOTICE.length, 8, "los avisos son los del contrato");
+  const request = ZRequest.safeParse({ tipo: "suscribir", id: "1", ts: "2026-01-01", filtro: "para" });
+  assert(request.success, "una peticion del contrato se acepta");
+  const notice = ZNotice.safeParse({
     tipo: "hola",
     ts: "2026-01-01",
     version: "1.0.0",
     para: ["1094955983"],
     datos: {},
   });
-  assert(aviso.success, "un aviso del contrato se acepta");
+  assert(notice.success, "un aviso del contrato se acepta");
   assertEquals(ZRequest.safeParse({ tipo: "inventado", id: "1", ts: "2026-01-01" }).success, false);
 });

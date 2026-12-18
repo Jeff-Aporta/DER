@@ -9,17 +9,17 @@ import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlit
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
 import { PGlite } from "@electric-sql/pglite";
 import { at } from "@Jeff-Aporta/DER/tests/_util.ts";
-import { buildControllers, CFG_TABLA } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
-import { Categoria, Linea, Pedido, Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { buildControllers, CFG_TABLE } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
+import { Category, Line, Pedido, Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 // Una sola instancia PGlite (arrancarla es lo costoso); cada test recrea el schema `public`.
 let sharedPg: PGlite | undefined;
 const ENGINES: [string, () => Promise<Database>][] = [
-  ["sqlite", () => Promise.resolve(sqliteDatabase(":memory:", { cfg: CFG_TABLA }))],
+  ["sqlite", () => Promise.resolve(sqliteDatabase(":memory:", { cfg: CFG_TABLE }))],
   ["pg", async () => {
     sharedPg ??= new PGlite();
     await sharedPg.exec("drop schema public cascade; create schema public;");
-    const db = pgliteDatabase(sharedPg, { cfg: CFG_TABLA });
+    const db = pgliteDatabase(sharedPg, { cfg: CFG_TABLE });
     // no cerrar la instancia compartida
     Object.defineProperty(db, "destroy", { value: () => Promise.resolve() });
     return db;
@@ -60,7 +60,7 @@ for (const [name, make] of ENGINES) {
       const got = (await c.productos.get({ iproducto: cafe.iproducto }))!;
       assertEquals(got.nombre, "Café");
       assertEquals(got.total, 35); // computed "{precio} * {stock}"
-      assertInstanceOf(got.categoria, Categoria); // getInclude por defecto
+      assertInstanceOf(got.categoria, Category); // getInclude por defecto
       assertEquals(got.categoria!.nombre, "Bebidas");
       assertEquals(got.categoria!.bactivo, true); // bool desde 1/true según motor
 
@@ -76,8 +76,8 @@ for (const [name, make] of ENGINES) {
       assertEquals(upd.nombre, "Café"); // PUT parcial: lo no enviado se conserva
 
       assertEquals(await c.productos.put({ iproducto: 9999, precio: 1 }), null);
-      const del = await c.productos.delete({ iproducto: at(prods, 1).iproducto });
-      assertEquals(del!.nombre, "Té 100%_verde");
+      const of = await c.productos.delete({ iproducto: at(prods, 1).iproducto });
+      assertEquals(of!.nombre, "Té 100%_verde");
       assertEquals(await c.productos.get({ iproducto: at(prods, 1).iproducto }), null);
       assertEquals(beb.bactivo, true); // default de la columna
     } finally {
@@ -108,8 +108,8 @@ for (const [name, make] of ENGINES) {
         ["Té 100%_verde"],
       );
       // filtro por relación (EXISTS) y por columna calculada
-      const deComidas = await c.productos.query({ where: { categoria: { bactivo: false } } });
-      assertEquals(deComidas.map((p) => p.icategoria), [com.icategoria]);
+      const ofComidas = await c.productos.query({ where: { categoria: { bactivo: false } } });
+      assertEquals(ofComidas.map((p) => p.icategoria), [com.icategoria]);
       assertEquals((await c.productos.query({ where: { total: { gt: 40 } } })).map((p) => p.nombre), ["Arepa"]);
       // paginación estable por pk
       const p1 = await c.productos.query({ page: 1, pageSize: 3 });
@@ -131,7 +131,7 @@ for (const [name, make] of ENGINES) {
       assertInstanceOf(p, Pedido);
       assertEquals(p.fecha, "2024-06-01");
       assertEquals(p.lineas.length, 2);
-      assertInstanceOf(at(p.lineas, 0), Linea);
+      assertInstanceOf(at(p.lineas, 0), Line);
       assertEquals(at(p.lineas, 0).producto!.nombre, "Café");
       assertEquals(at(p.lineas, 0).producto!.categoria!.icategoria, beb.icategoria);
       assertEquals(at(p.lineas, 1).producto!.categoria!.nombre, "Comidas");
@@ -142,9 +142,9 @@ for (const [name, make] of ENGINES) {
       const l = (await c.lineas.get({ ipedido: ped.ipedido, ilinea: 2 }, { include: { pedido: true } }))!;
       assertEquals(l.cantidad, 5);
       assertEquals(l.pedido!.cliente, "Ana");
-      const vacio = await c.pedidos.post({ cliente: "Sin líneas" });
-      const sin = at(await c.pedidos.query({ where: { ipedido: vacio.ipedido }, include: { lineas: true } }), 0);
-      assertEquals(sin.lineas, []);
+      const empty = await c.pedidos.post({ cliente: "Sin líneas" });
+      const without = at(await c.pedidos.query({ where: { ipedido: empty.ipedido }, include: { lineas: true } }), 0);
+      assertEquals(without.lineas, []);
     } finally {
       await db.destroy();
     }
@@ -199,9 +199,9 @@ for (const [name, make] of ENGINES) {
       for await (const t of c.productos.stream("post", { nombre: "Nuevo", precio: 1 })) textos.push(t);
       assertEquals(JSON.parse(at(textos, 0)), { paso: "validado" });
       assertEquals(JSON.parse(at(textos, 1)).paso, "creado");
-      const lista: string[] = [];
-      for await (const t of c.productos.stream("list")) lista.push(t);
-      assertEquals(lista, ["Hola", "mundo\nmultilínea"]);
+      const list: string[] = [];
+      for await (const t of c.productos.stream("list")) list.push(t);
+      assertEquals(list, ["Hola", "mundo\nmultilínea"]);
       // el pre corre antes del stream
       await assertRejects(async () => {
         for await (const _ of c.productos.stream("post", { nombre: "x", precio: -1 })) { /* nada */ }

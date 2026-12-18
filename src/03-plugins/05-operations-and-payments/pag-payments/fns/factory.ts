@@ -9,10 +9,10 @@
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ServerPlugin, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { paymentsServer } from "../server.ts";
-import type { VerbosPagos } from "../schemas.ts";
+import type { VerbsPayments } from "../schemas.ts";
 
 /** `createServer(paymentsServer, runtime)` con los verbos tipados (services: alCambiarEstado). */
-export function createPayments(runtime: ServerPluginRuntime): ServerPlugin & VerbosPagos { return createServer(paymentsServer, runtime) as ServerPlugin & VerbosPagos; }
+export function createPayments(runtime: ServerPluginRuntime): ServerPlugin & VerbsPayments { return createServer(paymentsServer, runtime) as ServerPlugin & VerbsPayments; }
 
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
    los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */

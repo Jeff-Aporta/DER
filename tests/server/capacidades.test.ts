@@ -9,13 +9,13 @@
 import { assert, assertEquals, assertThrows } from "@std/assert";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { contextFromRequest, createRouter, createServer, denegarTodo, permitirTodo } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import { contextFromRequest, createRouter, createServer, denyTodo, allowTodo } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import type { ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { rolesServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-roles/index.ts";
 
 /** Sesión por cabecera `x-usuario` (proveedor de la capacidad `sesion` de las pruebas). */
-const sesionPorCabecera = { sesion: (req: Request): SessionInfo | null => {
+const sessionPorHeader = { sesion: (req: Request): SessionInfo | null => {
   const id = req.headers.get("x-usuario");
   return id ? { id } : null;
 } };
@@ -44,22 +44,22 @@ Deno.test("capacidades: admin-agentes = rol global root O admn_main en la app de
   const router = createRouter([], {
     basePath: "/api",
     plugins: [agentes, roles],
-    capacidades: { sesion: sesionPorCabecera, contexto: contextFromRequest({ app: { query: "app" } }) },
+    capacidades: { sesion: sessionPorHeader, contexto: contextFromRequest({ app: { query: "app" } }) },
   });
   try {
     await router.seed();
     const pedir = (usuario: string | null, app: string): Promise<Response> =>
       router.fetch(new Request(`http://t/api/agentes/admin?app=${app}`, { headers: usuario ? { "x-usuario": usuario } : {} }));
-    const estado = async (usuario: string | null, app: string): Promise<number> => {
+    const state = async (usuario: string | null, app: string): Promise<number> => {
       const r = await pedir(usuario, app);
       await r.body?.cancel();
       return r.status;
     };
-    assertEquals(await estado("raiz", "99"), 200, "root global entra en cualquier app");
-    assertEquals(await estado("ana", "7"), 200, "admn_main en la app 7 entra en la 7");
-    assertEquals(await estado("ana", "8"), 403, "admn_main de la 7 no entra en la 8");
-    assertEquals(await estado("beto", "7"), 403, "usr_cli no basta");
-    assertEquals(await estado(null, "7"), 401, "sin sesión");
+    assertEquals(await state("raiz", "99"), 200, "root global entra en cualquier app");
+    assertEquals(await state("ana", "7"), 200, "admn_main en la app 7 entra en la 7");
+    assertEquals(await state("ana", "8"), 403, "admn_main de la 7 no entra en la 8");
+    assertEquals(await state("beto", "7"), 403, "usr_cli no basta");
+    assertEquals(await state(null, "7"), 401, "sin sesión");
     assert(router.capacidad("permisos") !== null);
     assertEquals(router.capacidad("almacen"), null, "una capacidad que nadie ofrece es null (sin casts)");
   } finally {
@@ -73,8 +73,8 @@ Deno.test("capacidades: requisito sin proveedor = error al arrancar; las puertas
   const db = sqliteDatabase();
   const agentes = createServer(agentesDef, { db });
   assertThrows(() => createRouter([], { plugins: [agentes] }), Error, "requiere «sesion»");
-  assertThrows(() => createRouter([], { plugins: [agentes], capacidades: { sesion: sesionPorCabecera, permisos: permitirTodo() } }), Error, "requiere «contexto»");
-  const ok = createRouter([], { plugins: [agentes], capacidades: { sesion: sesionPorCabecera, permisos: permitirTodo(), contexto: contextFromRequest({}) } });
+  assertThrows(() => createRouter([], { plugins: [agentes], capacidades: { sesion: sessionPorHeader, permisos: allowTodo() } }), Error, "requiere «contexto»");
+  const ok = createRouter([], { plugins: [agentes], capacidades: { sesion: sessionPorHeader, permisos: allowTodo(), contexto: contextFromRequest({}) } });
   assert(ok.capacidad("contexto"));
   registry.secure({ extract: () => null, permissions: () => ({ allowed: true }) });
   const legado = createServer({ name: "legado", requiere: ["sesion", "permisos"] }, { db });
@@ -96,17 +96,17 @@ Deno.test("capacidades: fakes permitirTodo / denegarTodo y ámbito desde el path
       },
     },
   };
-  const montar = (permisos: ReturnType<typeof permitirTodo>) =>
+  const mount = (permissions: ReturnType<typeof allowTodo>) =>
     createRouter([], {
       basePath: "/api",
       plugins: [createServer(def, { db })],
-      capacidades: { sesion: sesionPorCabecera, permisos, contexto: contextFromRequest({ app: { param: "iapp" }, empresa: { cabecera: "x-empresa" } }) },
+      capacidades: { sesion: sessionPorHeader, permisos: permissions, contexto: contextFromRequest({ app: { param: "iapp" }, empresa: { cabecera: "x-empresa" } }) },
     });
   const req = new Request("http://t/api/fk/apps/42/ver", { headers: { "x-usuario": "u", "x-empresa": "acme" } });
-  const si = await montar(permitirTodo()).fetch(req.clone());
+  const si = await mount(allowTodo()).fetch(req.clone());
   assertEquals(si.status, 200);
   assertEquals(await si.json(), { ambito: { app: "42", empresa: "acme" } });
-  const no = await montar(denegarTodo()).fetch(req.clone());
+  const no = await mount(denyTodo()).fetch(req.clone());
   await no.body?.cancel();
   assertEquals(no.status, 403);
   registry.secure(null);
@@ -116,15 +116,15 @@ Deno.test("capacidades: fakes permitirTodo / denegarTodo y ámbito desde el path
 Deno.test("capacidades: el seed corre en orden topológico (proveedor antes que quien lo requiere)", async () => {
   registry.secure(null);
   const db = sqliteDatabase();
-  const orden: string[] = [];
-  const usa: ServerPluginDef = { name: "usa", requiere: ["auditoria"], seed: () => { orden.push("usa"); } };
+  const order: string[] = [];
+  const usa: ServerPluginDef = { name: "usa", requiere: ["auditoria"], seed: () => { order.push("usa"); } };
   const da: ServerPluginDef = {
     name: "da",
     ofrece: () => ({ auditoria: { registrar: () => Promise.resolve() } }),
-    seed: () => { orden.push("da"); },
+    seed: () => { order.push("da"); },
   };
   const router = createRouter([], { plugins: [createServer(usa, { db }), createServer(da, { db })] });
   await router.seed();
-  assertEquals(orden, ["da", "usa"]);
+  assertEquals(order, ["da", "usa"]);
   await db.destroy();
 });

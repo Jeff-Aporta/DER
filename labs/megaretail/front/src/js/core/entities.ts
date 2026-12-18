@@ -2,50 +2,50 @@
  * entities.ts — resolución de una entidad para la UI: su `Entity` de DER, su JSON de UI, su título y la función de
  * etiqueta de filas; y la de las entidades destino de sus relaciones (para grillas y selectores).
  */
-import type { Entidad, EntidadUi } from "../consts/schemas.ts";
-import { entidad, entidadPorNombre } from "./der.ts";
-import { etiquetaFila, relacionesUno } from "./grid-model.ts";
-import { etiquetaDe } from "./form-model.ts";
-import { appUi, entidadUi } from "./ui-config.ts";
+import type { Entity, EntityUi } from "../consts/schemas.ts";
+import { entity, entityPorName } from "./der.ts";
+import { labelRow, relationsUno } from "./grid-model.ts";
+import { labelOf } from "./form-model.ts";
+import { appUi, entityUi } from "./ui-config.ts";
 
 /** Entidad resuelta para la UI. */
-export type EntidadResuelta = { plural: string; entity: Entidad; ui: EntidadUi; titulo: string; etiqueta(fila: Record<string, unknown>): string };
+export type EntityResolved = { plural: string; entity: Entity; ui: EntityUi; titulo: string; etiqueta(fila: Record<string, unknown>): string };
 
-const cache = new Map<string, Promise<EntidadResuelta>>();
+const cache = new Map<string, Promise<EntityResolved>>();
 
 /** Título de una entidad: JSON de UI, luego `app.json`, luego el plural con mayúscula. */
-async function titleOf(plural: string, ui: EntidadUi): Promise<string> {
+async function titleOf(plural: string, ui: EntityUi): Promise<string> {
   if (ui.titulo) return ui.titulo;
   const app = await appUi();
-  return app.entidades[plural]?.titulo ?? etiquetaDe(plural.split("/").at(-1) ?? plural);
+  return app.entidades[plural]?.titulo ?? labelOf(plural.split("/").at(-1) ?? plural);
 }
 
 /** Resuelve una entidad por su plural (lanza si no está registrada). */
-export function resolverEntidad(plural: string): Promise<EntidadResuelta> {
+export function resolveEntity(plural: string): Promise<EntityResolved> {
   if (!cache.has(plural)) {
     cache.set(plural, (async () => {
-      const entity = entidad(plural);
-      if (!entity) throw new Error(`La entidad "${plural}" no existe en el DER`);
-      const ui = await entidadUi(plural);
-      const titulo = await titleOf(plural, ui);
-      return { plural, entity, ui, titulo, etiqueta: (fila) => etiquetaFila(entity, ui, fila) };
+      const entityLocal = entity(plural);
+      if (!entityLocal) throw new Error(`La entidad "${plural}" no existe en el DER`);
+      const ui = await entityUi(plural);
+      const title = await titleOf(plural, ui);
+      return { plural, entity: entityLocal, ui, titulo: title, etiqueta: (fila) => labelRow(entityLocal, ui, fila) };
     })());
   }
   return cache.get(plural)!;
 }
 
 /** Resuelve una entidad por su `name` (destino de una relación), o `null` si no existe. */
-export function resolverPorNombre(name: string): Promise<EntidadResuelta | null> {
-  const e = entidadPorNombre(name);
+export function resolvePorName(name: string): Promise<EntityResolved | null> {
+  const e = entityPorName(name);
   if (!e) return Promise.resolve(null);
-  return resolverEntidad(e.pluralPath.join("/"));
+  return resolveEntity(e.pluralPath.join("/"));
 }
 
 /** Entidades destino de las relaciones `one` de una entidad, por `name` del destino. */
-export async function destinos(entity: Entidad): Promise<Map<string, EntidadResuelta>> {
-  const out = new Map<string, EntidadResuelta>();
-  for (const rel of relacionesUno(entity.pojo.schema)) {
-    const r = await resolverPorNombre(rel.target);
+export async function destinos(entityLocal: Entity): Promise<Map<string, EntityResolved>> {
+  const out = new Map<string, EntityResolved>();
+  for (const rel of relationsUno(entityLocal.pojo.schema)) {
+    const r = await resolvePorName(rel.target);
     if (r) out.set(rel.target, r);
   }
   return out;

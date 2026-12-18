@@ -47,17 +47,15 @@ export const publicControllersPlugin: PluginDef = {
       returns: "void",
       action: {
         /** La URL de un archivo del endpoint a partir de su nombre en el manifiesto (`core.<hash>.js`, `<modulo>.<hash>.js`). */
-        fn: function url(this: ClientPlugin, archivo: string): string {
+        fn: function url(this: ClientPlugin, file: string): string {
           const base = String(this.config?.baseUrl ?? "").replace(/\/+$/, "");
-          return `${base}/public-controllers/${archivo.split("/").map(encodeURIComponent).join("/")}`;
+          return `${base}/public-controllers/${file.split("/").map(encodeURIComponent).join("/")}`;
         },
         nombre: "url",
       },
       variant: {
         /** Importa un módulo del endpoint por su archivo (`await publico.importar("demo.<hash>.js")`). */
-        importar(this: ClientPlugin, archivo: string): Promise<unknown> {
-          return import(this["url"](archivo));
-        },
+        importar(this: ClientPlugin, file: string): Promise<unknown> { return import(this["url"](file)); },
       },
     },
   },

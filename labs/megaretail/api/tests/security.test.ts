@@ -1,10 +1,10 @@
 /** Seguridad del lab: sesión por cabecera `x-usuario` (sin contraseña) y permisos de DER evaluados por rol en cada ruta. */
 import { assert, assertEquals } from "@std/assert";
-import { appDePrueba, at, call } from "./_setup.ts";
-import { USUARIOS_SEMILLA } from "../src/security.ts";
+import { appOfPrueba, at, call } from "./_setup.ts";
+import { USERS_SEMILLA } from "../src/security.ts";
 
 Deno.test("sesión: sin cabecera es anónimo (401 en rutas protegidas); usuario desconocido o inactivo 401", async () => {
-  const app = await appDePrueba();
+  const app = await appOfPrueba();
   try {
     assertEquals((await call(app, "GET", "sedes", { usuario: null })).status, 401);
     assertEquals((await call(app, "GET", "sedes", { usuario: "nadie" })).status, 401);
@@ -12,7 +12,7 @@ Deno.test("sesión: sin cabecera es anónimo (401 en rutas protegidas); usuario 
     assertEquals((await call(app, "GET", "doc", { usuario: null })).status, 200);
     const publico = await call(app, "GET", "lab/usuarios", { usuario: null });
     assertEquals(publico.status, 200);
-    assertEquals(publico.data.map((u: { iusuario: string }) => u.iusuario).sort(), USUARIOS_SEMILLA.map((u) => u.iusuario).sort());
+    assertEquals(publico.data.map((u: { iusuario: string }) => u.iusuario).sort(), USERS_SEMILLA.map((u) => u.iusuario).sort());
     assertEquals(publico.data.find((u: { iusuario: string }) => u.iusuario === "ana").roles, ["VENDEDOR"]);
     await call(app, "PUT", "usuario/dario", { body: { bactivo: false } });
     assertEquals((await call(app, "GET", "sedes", { usuario: "dario" })).status, 401);
@@ -22,15 +22,15 @@ Deno.test("sesión: sin cabecera es anónimo (401 en rutas protegidas); usuario 
 });
 
 Deno.test("permisos: cada rol sólo puede lo suyo; el rol base lee todo; ADMIN todo", async () => {
-  const app = await appDePrueba();
+  const app = await appOfPrueba();
   try {
     const c = app.controllers;
     const sede = at(await c.sedes.list(), 0);
     const vendedor = at(await c.vendedores.query({ where: { id_sede: sede.id_sede } }), 0);
-    const cliente = at(await c.clientes.list(), 0);
+    const client = at(await c.clientes.list(), 0);
     const [cafe] = await c.productos.query({ where: { sku: "ALI-001" } });
     assert(cafe);
-    const venta = { id_sede: sede.id_sede, id_vendedor: vendedor.id_vendedor, id_cliente: cliente.id_cliente, items: [{ id_producto: cafe.id_producto, cantidad: 1 }] };
+    const venta = { id_sede: sede.id_sede, id_vendedor: vendedor.id_vendedor, id_cliente: client.id_cliente, items: [{ id_producto: cafe.id_producto, cantidad: 1 }] };
     const compra = { id_sede: sede.id_sede, id_producto: cafe.id_producto, cantidad: 1 };
     // base (dario): lee, no escribe
     assertEquals((await call(app, "GET", "ventas", { usuario: "dario" })).status, 200);
@@ -65,7 +65,7 @@ Deno.test("permisos: cada rol sólo puede lo suyo; el rol base lee todo; ADMIN t
 });
 
 Deno.test("perfil: GET permisos/mios informa rol efectivo, roles vigentes y el valor por acción", async () => {
-  const app = await appDePrueba();
+  const app = await appOfPrueba();
   try {
     const ana = (await call(app, "GET", "permisos/s/mios", { usuario: "ana" })).data;
     assertEquals(ana.rol.clave, "vendedor");
@@ -87,14 +87,14 @@ Deno.test("perfil: GET permisos/mios informa rol efectivo, roles vigentes y el v
     // sin sesión, la ruta de permisos está protegida
     assertEquals((await call(app, "GET", "permisos/s/mios", { usuario: null })).status, 401);
     // el catálogo de acciones lista las del lab (y las del sistema de DER)
-    const catalogo = (await call(app, "GET", "permisos/s/acciones", { usuario: "admin" })).data as { clave: string }[];
-    const ids = catalogo.map((x) => x.clave);
+    const catalog = (await call(app, "GET", "permisos/s/acciones", { usuario: "admin" })).data as { clave: string }[];
+    const ids = catalog.map((x) => x.clave);
     for (const id of ["ventas.registrar", "ventas.anular", "inventario.comprar", "inventario.transferir", "catalogo.escribir", "seguridad.administrar", "reportes.ranking"]) assert(ids.includes(id), id);
     // el catálogo de roles incluye los del lab
     const roles = (await call(app, "GET", "permisos/s/roles", { usuario: "admin" })).data as { clave: string; etiqueta: string | null }[];
-    const rol = roles.find((r) => r.clave === "vendedor");
-    assert(rol, "el rol vendedor debe existir");
-    assertEquals(rol.etiqueta, "VENDEDOR");
+    const role = roles.find((r) => r.clave === "vendedor");
+    assert(role, "el rol vendedor debe existir");
+    assertEquals(role.etiqueta, "VENDEDOR");
   } finally {
     await app.db.destroy();
   }

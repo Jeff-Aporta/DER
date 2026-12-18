@@ -16,24 +16,24 @@
  * El codemod que lo arregla es `tools/codemod-style.mjs` (`--aplicar`).
  */
 import { assertEquals } from "@std/assert";
-import { listarFicheros, relativa, RAIZ } from "../../tools/audit-der/lib.mjs";
+import { listFiles, relativa, ROOT } from "../../tools/audit-der/lib.mjs";
 import plugin, {
-  ANCHO_MAXIMO,
-  NOMBRE_PLUGIN,
-  REGLA_FUNCIONES,
-  REGLA_IMPORTS,
+  ANCHO_MAX,
+  NAME_PLUGIN,
+  RULE_FUNCIONES,
+  RULE_IMPORTS,
 } from "../../tools/lint/estilo.ts";
 
 /** Las carpetas donde no puede quedar un `type` suelto ni una función partida. */
-const CARPETAS = ["src", "tests", "tools", "labs", "agents"];
+const FOLDERS = ["src", "tests", "tools", "labs", "agents"];
 
 /** Extensiones que se revisan. */
-const EXTENSIONES = /\.(ts|tsx|mts|js|mjs|jsx)$/;
+const EXTENSIONS = /\.(ts|tsx|mts|js|mjs|jsx)$/;
 
 /** Número de línea (1-based) de una posición en bytes dentro del texto. */
-function lineaDe(texto: string, pos: number): number {
+function lineOf(text: string, pos: number): number {
   let n = 1;
-  for (let i = 0; i < pos && i < texto.length; i++) if (texto[i] === "\n") n++;
+  for (let i = 0; i < pos && i < text.length; i++) if (text[i] === "\n") n++;
   return n;
 }
 
@@ -44,54 +44,54 @@ function lineaDe(texto: string, pos: number): number {
  * @param {string} texto contenido del fichero
  * @returns {{fichero: string, linea: number, regla: string, mensaje: string}[]}
  */
-function revisar(ruta: string, texto: string) {
-  const diagnosticos = Deno.lint.runPlugin(plugin, ruta, texto);
+function revisar(route: string, text: string) {
+  const diagnosticos = Deno.lint.runPlugin(plugin, route, text);
   return diagnosticos.map((d) => ({
-    fichero: relativa(RAIZ, ruta),
-    linea: lineaDe(texto, d.range[0]),
+    fichero: relativa(ROOT, route),
+    linea: lineOf(text, d.range[0]),
     regla: d.id,
     mensaje: d.message,
   }));
 }
 
 Deno.test("estilo: los tipos se importan en su propia línea (bloqueante)", () => {
-  const id = `${NOMBRE_PLUGIN}/${REGLA_IMPORTS}`;
-  const lista: string[] = [];
-  for (const carpeta of CARPETAS) {
-    for (const ruta of listarFicheros(`${RAIZ}/${carpeta}`)) {
-      if (!EXTENSIONES.test(ruta)) continue;
-      const texto = Deno.readTextFileSync(ruta);
-      for (const h of revisar(ruta, texto)) {
+  const id = `${NAME_PLUGIN}/${RULE_IMPORTS}`;
+  const list: string[] = [];
+  for (const folder of FOLDERS) {
+    for (const route of listFiles(`${ROOT}/${folder}`)) {
+      if (!EXTENSIONS.test(route)) continue;
+      const text = Deno.readTextFileSync(route);
+      for (const h of revisar(route, text)) {
         if (h.regla !== id) continue;
-        lista.push(`${h.fichero}:${h.linea} · ${h.mensaje}`);
+        list.push(`${h.fichero}:${h.linea} · ${h.mensaje}`);
       }
     }
   }
   assertEquals(
-    lista,
+    list,
     [],
-    `imports con \`type\` suelto (arregla con \`deno task codemod:estilo -- --aplicar\`):\n${lista.join("\n")}`,
+    `imports con \`type\` suelto (arregla con \`deno task codemod:estilo -- --aplicar\`):\n${list.join("\n")}`,
   );
 });
 
 Deno.test("estilo: una función de una sola sentencia va en una línea (bloqueante)", () => {
-  const id = `${NOMBRE_PLUGIN}/${REGLA_FUNCIONES}`;
-  const lista: string[] = [];
-  for (const carpeta of CARPETAS) {
-    for (const ruta of listarFicheros(`${RAIZ}/${carpeta}`)) {
-      if (!EXTENSIONES.test(ruta)) continue;
-      const texto = Deno.readTextFileSync(ruta);
-      for (const h of revisar(ruta, texto)) {
+  const id = `${NAME_PLUGIN}/${RULE_FUNCIONES}`;
+  const list: string[] = [];
+  for (const folder of FOLDERS) {
+    for (const route of listFiles(`${ROOT}/${folder}`)) {
+      if (!EXTENSIONS.test(route)) continue;
+      const text = Deno.readTextFileSync(route);
+      for (const h of revisar(route, text)) {
         if (h.regla !== id) continue;
-        lista.push(`${h.fichero}:${h.linea} · ${h.mensaje}`);
+        list.push(`${h.fichero}:${h.linea} · ${h.mensaje}`);
       }
     }
   }
   assertEquals(
-    lista,
+    list,
     [],
     `funciones de una sola sentencia partida en varias líneas ` +
-      `(ancho máximo ${ANCHO_MAXIMO}; arregla con \`deno task codemod:estilo -- --aplicar\`):\n` +
-      lista.join("\n"),
+      `(ancho máximo ${ANCHO_MAX}; arregla con \`deno task codemod:estilo -- --aplicar\`):\n` +
+      list.join("\n"),
   );
 });

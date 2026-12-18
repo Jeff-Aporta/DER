@@ -23,11 +23,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
-import { listar, nonNullable, pk, security, unique } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
+import { list, nonNullable, pk, security, unique } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { cleanQuery } from "./fns/policy.ts";
-import type { ComprobanteInput, ComprobantePago, DetalleIntento, EventoVista, IntentoInput, IntentoPago, PaginaPagos, RespuestaWebhook, SimularInput, VerificarInput } from "./schemas.ts";
-import { ZComprobanteInput, ZIntentoInput, ZSimularInput, ZVerificarInput } from "./schemas.ts";
+import type { ReceiptInput, ReceiptPayment, DetailIntento, EventView, IntentoInput, IntentoPayment, PagePayments, RespuestaWebhook, SimulateInput, VerifyInput } from "./schemas.ts";
+import { ZReceiptInput, ZIntentoInput, ZSimulateInput, ZVerifyInput } from "./schemas.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/operations.ts";
@@ -55,26 +55,26 @@ export const paymentsPlugin: PluginDef = {
       schema: {
         description: "Intentos de pago por app, con el método, el proveedor, el estado y los datos de la transacción.",
         columns: {
-          ipago: { type: "string", pk, length: 40, listar, description: "Id interno del intento de pago (`pg_...`)." },
-          iapp: { type: "string", length: 40, nonNullable, listar, description: "App (instancia de negocio) dueña del intento; una app nunca ve los pagos de otra." },
-          itiquete: { type: "string", length: 40, listar, description: "Id del tiquete al que se asocia el pago, si lo hay." },
-          monto: { type: "int", nonNullable, listar, description: "Monto a pagar, en entero, en la moneda del intento." },
-          moneda: { type: "string", length: 8, nonNullable, default: "COP", listar, description: "Código de la moneda del pago; `COP` por defecto." },
-          metodo: { type: "string", enum: ["transferencia", "tarjeta", "efectivo"], nonNullable, listar, description: "Método de pago: `transferencia`, `tarjeta` o `efectivo`." },
-          banco: { type: "string", length: 60, listar, description: "Banco o medio de la transferencia (texto libre que declara la app, como `nequi`)." },
-          proveedor: { type: "string", enum: ["simulado", "wompi", "stripe", "mercadopago", "manual"], nonNullable, listar, description: "Quién procesa el pago: `simulado`, `wompi`, `stripe`, `mercadopago` o `manual` (transferencia y efectivo, sin pasarela)." },
-          estado: { type: "string", enum: ["creado", "pendiente", "en_verificacion", "aprobado", "rechazado", "anulado", "error", "expirado"], nonNullable, default: "creado", listar, description: "Estado del pago: creado, pendiente, en_verificacion, aprobado, rechazado, anulado, error o expirado." },
-          referencia: { type: "string", length: 64, nonNullable, unique, listar, description: "Token público e irrepetible del intento: con él el cliente consulta su pago y sube su comprobante." },
+          ipago: { type: "string", pk, length: 40, listar: list, description: "Id interno del intento de pago (`pg_...`)." },
+          iapp: { type: "string", length: 40, nonNullable, listar: list, description: "App (instancia de negocio) dueña del intento; una app nunca ve los pagos de otra." },
+          itiquete: { type: "string", length: 40, listar: list, description: "Id del tiquete al que se asocia el pago, si lo hay." },
+          monto: { type: "int", nonNullable, listar: list, description: "Monto a pagar, en entero, en la moneda del intento." },
+          moneda: { type: "string", length: 8, nonNullable, default: "COP", listar: list, description: "Código de la moneda del pago; `COP` por defecto." },
+          metodo: { type: "string", enum: ["transferencia", "tarjeta", "efectivo"], nonNullable, listar: list, description: "Método de pago: `transferencia`, `tarjeta` o `efectivo`." },
+          banco: { type: "string", length: 60, listar: list, description: "Banco o medio de la transferencia (texto libre que declara la app, como `nequi`)." },
+          proveedor: { type: "string", enum: ["simulado", "wompi", "stripe", "mercadopago", "manual"], nonNullable, listar: list, description: "Quién procesa el pago: `simulado`, `wompi`, `stripe`, `mercadopago` o `manual` (transferencia y efectivo, sin pasarela)." },
+          estado: { type: "string", enum: ["creado", "pendiente", "en_verificacion", "aprobado", "rechazado", "anulado", "error", "expirado"], nonNullable, default: "creado", listar: list, description: "Estado del pago: creado, pendiente, en_verificacion, aprobado, rechazado, anulado, error o expirado." },
+          referencia: { type: "string", length: 64, nonNullable, unique, listar: list, description: "Token público e irrepetible del intento: con él el cliente consulta su pago y sube su comprobante." },
           url_pago: { type: "string", length: 500, description: "Dirección del checkout del proveedor donde el cliente paga con tarjeta." },
           comprobante: { type: "string", length: 200, description: "Id del archivo del comprobante de transferencia subido por el cliente." },
           jdatos: { type: "json", description: "JSON con lo propio del método (instrucciones, cuenta, canal, descripción) y de la factura (items, empresa, cliente y dinero)." },
-          fhcre: { type: "datetime", nonNullable, listar, orden: 15, description: "Fecha y hora de creación del intento." },
+          fhcre: { type: "datetime", nonNullable, listar: list, orden: 15, description: "Fecha y hora de creación del intento." },
           fhact: { type: "datetime", description: "Fecha y hora del último cambio del intento." },
-          medio_pago: { type: "string", length: 40, listar, description: "Medio real con que se pagó, según el proveedor (CARD, PSE, NEQUI, DAVIPLATA, BANCOLOMBIA_QR)." },
-          txn_id: { type: "string", length: 80, listar, description: "Id de la transacción en el proveedor." },
-          fh_pago: { type: "datetime", listar, description: "Fecha y hora en que el proveedor registró el pago." },
+          medio_pago: { type: "string", length: 40, listar: list, description: "Medio real con que se pagó, según el proveedor (CARD, PSE, NEQUI, DAVIPLATA, BANCOLOMBIA_QR)." },
+          txn_id: { type: "string", length: 80, listar: list, description: "Id de la transacción en el proveedor." },
+          fh_pago: { type: "datetime", listar: list, description: "Fecha y hora en que el proveedor registró el pago." },
           motivo: { type: "string", length: 500, description: "Motivo del rechazo o del error del pago, cuando el proveedor lo informa." },
-          numero_comprobante: { type: "string", length: 64, listar, description: "Número del comprobante de pago con el formato `COM-{fecha}-{secuencia}`; la secuencia es por app y por día." },
+          numero_comprobante: { type: "string", length: 64, listar: list, description: "Número del comprobante de pago con el formato `COM-{fecha}-{secuencia}`; la secuencia es por app y por día." },
         },
       },
     },
@@ -90,14 +90,14 @@ export const paymentsPlugin: PluginDef = {
       schema: {
         description: "Bitácora de eventos de los intentos de pago, aislada por app.",
         columns: {
-          id: { type: "string", pk, length: 40, listar, description: "Id del evento." },
-          iapp: { type: "string", length: 40, nonNullable, listar, description: "App dueña del evento." },
-          ipago: { type: "string", length: 40, nonNullable, listar, description: "Id del intento de pago al que pertenece el evento." },
-          clase: { type: "string", length: 40, nonNullable, listar, description: "Clase del evento (alta, comprobante, estado, webhook, verificación o transición)." },
+          id: { type: "string", pk, length: 40, listar: list, description: "Id del evento." },
+          iapp: { type: "string", length: 40, nonNullable, listar: list, description: "App dueña del evento." },
+          ipago: { type: "string", length: 40, nonNullable, listar: list, description: "Id del intento de pago al que pertenece el evento." },
+          clase: { type: "string", length: 40, nonNullable, listar: list, description: "Clase del evento (alta, comprobante, estado, webhook, verificación o transición)." },
           estadoAnterior: { type: "string", length: 40, description: "Estado del pago antes del evento; vacío en el alta." },
-          estado: { type: "string", length: 40, listar, description: "Estado del pago después del evento." },
+          estado: { type: "string", length: 40, listar: list, description: "Estado del pago después del evento." },
           datos: { type: "json", description: "Datos adicionales del evento en JSON." },
-          fhcre: { type: "datetime", nonNullable, listar, description: "Fecha y hora del evento." },
+          fhcre: { type: "datetime", nonNullable, listar: list, description: "Fecha y hora del evento." },
         },
       },
     },
@@ -112,8 +112,8 @@ export const paymentsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `POST pagos/intento`: crea el intento de pago de la app (la app sale de la cabecera `x-app` o de la sesion). */
-        fn: function createIntent(this: ClientPlugin, input: IntentoInput): Promise<IntentoPago> {
-          return this.call<IntentoPago>("createIntent", input);
+        fn: function createIntent(this: ClientPlugin, input: IntentoInput): Promise<IntentoPayment> {
+          return this.call<IntentoPayment>("createIntent", input);
         },
       },
     },
@@ -125,8 +125,8 @@ export const paymentsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET pagos/intento/{referencia}`: el pago del cliente con su token (estado, instrucciones e historial). */
-        fn: function queryIntent(this: ClientPlugin, referencia: string): Promise<DetalleIntento> {
-          return this.call<DetalleIntento>("queryIntent", undefined, { referencia });
+        fn: function queryIntent(this: ClientPlugin, reference: string): Promise<DetailIntento> {
+          return this.call<DetailIntento>("queryIntent", undefined, { referencia: reference });
         },
       },
     },
@@ -138,8 +138,8 @@ export const paymentsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET pagos/intento/{referencia}/historial`: la bitacora de estados del pago (la misma que devuelve el detalle). */
-        fn: function historialIntento(this: ClientPlugin, referencia: string): Promise<EventoVista[]> {
-          return this.call<EventoVista[]>("historialIntento", undefined, { referencia });
+        fn: function historialIntento(this: ClientPlugin, reference: string): Promise<EventView[]> {
+          return this.call<EventView[]>("historialIntento", undefined, { referencia: reference });
         },
       },
     },
@@ -151,8 +151,8 @@ export const paymentsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET pagos/intento/{referencia}/comprobante`: el comprobante de pago (numero, fecha, empresa, cliente, conceptos, subtotal, comision, total, estado, referencia y el texto). */
-        fn: function comprobanteIntento(this: ClientPlugin, referencia: string): Promise<ComprobantePago> {
-          return this.call<ComprobantePago>("comprobanteIntento", undefined, { referencia });
+        fn: function comprobanteIntento(this: ClientPlugin, reference: string): Promise<ReceiptPayment> {
+          return this.call<ReceiptPayment>("comprobanteIntento", undefined, { referencia: reference });
         },
       },
     },
@@ -161,12 +161,12 @@ export const paymentsPlugin: PluginDef = {
       method: "POST",
       path: "@plural/comprobante",
       security: "public",
-      zod: ZComprobanteInput,
+      zod: ZReceiptInput,
       returns: "json",
       action: {
         /** `POST pagos/s/comprobante`: el cliente sube el comprobante de su transferencia (pasa a `en_verificacion`). */
-        fn: function subirComprobante(this: ClientPlugin, input: ComprobanteInput): Promise<IntentoPago> {
-          return this.call<IntentoPago>("subirComprobante", input);
+        fn: function subirComprobante(this: ClientPlugin, input: ReceiptInput): Promise<IntentoPayment> {
+          return this.call<IntentoPayment>("subirComprobante", input);
         },
       },
     },
@@ -175,12 +175,12 @@ export const paymentsPlugin: PluginDef = {
       method: "POST",
       path: "@plural/verificar",
       security: { action: "pagos.verificar" },
-      zod: ZVerificarInput,
+      zod: ZVerifyInput,
       returns: "json",
       action: {
         /** `POST pagos/s/verificar`: un admin (permiso `pagos.verificar`) aprueba o rechaza el comprobante recibido. */
-        fn: function verificarPago(this: ClientPlugin, input: VerificarInput): Promise<IntentoPago> {
-          return this.call<IntentoPago>("verificarPago", input);
+        fn: function verificarPago(this: ClientPlugin, input: VerifyInput): Promise<IntentoPayment> {
+          return this.call<IntentoPayment>("verificarPago", input);
         },
       },
     },
@@ -192,8 +192,8 @@ export const paymentsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `POST pagos/s/webhook/{proveedor}`: el aviso del proveedor (solo con la firma valida de su llave). */
-        fn: function webhookPago(this: ClientPlugin, proveedor: string, cuerpo: unknown): Promise<RespuestaWebhook> {
-          return this.call<RespuestaWebhook>("webhookPago", cuerpo, { proveedor });
+        fn: function webhookPago(this: ClientPlugin, provider: string, body: unknown): Promise<RespuestaWebhook> {
+          return this.call<RespuestaWebhook>("webhookPago", body, { proveedor: provider });
         },
       },
     },
@@ -205,8 +205,8 @@ export const paymentsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET pagos?estado=&metodo=&proveedor=&itiquete=&page=&pageSize=`: la pagina de pagos de la app. */
-        fn: function listPayments(this: ClientPlugin, filtros?: Record<string, string | number | undefined>): Promise<PaginaPagos> {
-          return this.call<PaginaPagos>("listPayments", cleanQuery(filtros));
+        fn: function listPayments(this: ClientPlugin, filters?: Record<string, string | number | undefined>): Promise<PagePayments> {
+          return this.call<PagePayments>("listPayments", cleanQuery(filters));
         },
       },
     },
@@ -215,12 +215,12 @@ export const paymentsPlugin: PluginDef = {
       method: "POST",
       path: "@plural/simular/{ipago}",
       security: "protected",
-      zod: ZSimularInput,
+      zod: ZSimulateInput,
       returns: "json",
       action: {
         /** `POST pagos/s/simular/{ipago}`: endpoint de pruebas: fuerza el resultado del proveedor simulado. */
-        fn: function simularPago(this: ClientPlugin, ipago: string, input: SimularInput): Promise<IntentoPago> {
-          return this.call<IntentoPago>("simularPago", input, { ipago });
+        fn: function simularPago(this: ClientPlugin, ipago: string, input: SimulateInput): Promise<IntentoPayment> {
+          return this.call<IntentoPayment>("simularPago", input, { ipago });
         },
       },
     },

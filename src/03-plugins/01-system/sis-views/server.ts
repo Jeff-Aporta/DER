@@ -24,34 +24,34 @@
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { viewsPlugin } from "./client.ts";
-import { nombresDeVistas, registrarVista, registrarVistasIniciales, renderizarEnProceso, servirVista } from "./fns/context.ts";
-import type { VistaCtx, VistaDef } from "./schemas.ts";
-import { MCP_VISTAS, ZVistasConfig } from "./schemas.ts";
+import { namesOfViews, registerView, registerViewsInitial, renderizarEnProcess, serveView } from "./fns/context.ts";
+import type { ViewCtx, ViewDef } from "./schemas.ts";
+import { MCP_VIEWS, ZViewsConfig } from "./schemas.ts";
 
 export * from "./client.ts";
 
 /** JSON transversal + el handler de `GET /views/{nombre}` y las operaciones en proceso (`registrar`, `vistas`, `renderizar`). */
 export const viewsServer: ServerPluginDef = Obj.insert(viewsPlugin, {
-  mcp: MCP_VISTAS,
-  cfg: ZVistasConfig,
+  mcp: MCP_VIEWS,
+  cfg: ZViewsConfig,
   rootPaths: {
     vista: {
-      handler(this: ServerPlugin, entrada: ExtraRouteInput, ctx: ServerCtx): Promise<Response> {
-        return servirVista(this, entrada, ctx);
+      handler(this: ServerPlugin, input: ExtraRouteInput, ctx: ServerCtx): Promise<Response> {
+        return serveView(this, input, ctx);
       },
     },
   },
   /** Las operaciones EN PROCESO del plugin (las que NO cuelgan de una url): quedan como métodos del plugin. */
   enProceso: {
     /** Registra (o reemplaza) una vista; valida su forma con Zod. */
-    registrar(this: ServerPlugin, vista: VistaDef): void { registrarVista(this, vista); },
+    registrar(this: ServerPlugin, view: ViewDef): void { registerView(this, view); },
     /** Los nombres de las vistas registradas. */
-    vistas(this: ServerPlugin): string[] { return nombresDeVistas(this); },
+    vistas(this: ServerPlugin): string[] { return namesOfViews(this); },
     /** Renderiza una vista en proceso (sin política): plantilla por CDN + variables de la app. */
-    renderizar(this: ServerPlugin, vista: VistaDef, vctx: VistaCtx): Promise<string> { return renderizarEnProceso(this, vista, vctx); },
+    renderizar(this: ServerPlugin, view: ViewDef, vctx: ViewCtx): Promise<string> { return renderizarEnProcess(this, view, vctx); },
   },
   /** Registra las vistas iniciales de `services.vistas`. */
-  setup(this: ServerPlugin) { registrarVistasIniciales(this); },
+  setup(this: ServerPlugin) { registerViewsInitial(this); },
 }) as ServerPluginDef;
 
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para

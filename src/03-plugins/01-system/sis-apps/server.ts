@@ -22,56 +22,56 @@
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { appsPlugin } from "./client.ts";
-import { cambiarApp, cambiarAppCuerpo, crearApp, exigirApp, iappDe, listarApps, purgarApp } from "./fns/context.ts";
-import { filtrosDeQuery, publicaDe } from "./fns/logic.ts";
-import { RENOMBRES_APPS } from "./schemas.ts";
-import type { App, AppPublica, VerbosApps } from "./schemas.ts";
-import { MCP_APPS, PERMISO_ADMINISTRAR, ZAppsConfig } from "./schemas.ts";
+import { changeApp, changeAppBody, createApp, requireApp, iappOf, listApps, purgeApp } from "./fns/context.ts";
+import { filtersOfQuery, publicOf } from "./fns/logic.ts";
+import { RENAMES_APPS } from "./schemas.ts";
+import type { App, AppPublic, VerbsApps } from "./schemas.ts";
+import { MCP_APPS, PERMISSION_ADMINISTER, ZAppsConfig } from "./schemas.ts";
 
 export * from "./client.ts";
 
 /** JSON del server de apps: appsPlugin + handlers + verbos + seed. */
 export const appsServer: ServerPluginDef = Obj.insert(appsPlugin, {
-  renombres: RENOMBRES_APPS,
+  renombres: RENAMES_APPS,
   mcp: MCP_APPS,
-  acciones: [{ clave: PERMISO_ADMINISTRAR, grupo: appsPlugin.name, descripcion: "Administrar las apps (crear, cambiar)" }],
+  acciones: [{ clave: PERMISSION_ADMINISTER, grupo: appsPlugin.name, descripcion: "Administrar las apps (crear, cambiar)" }],
   cfg: ZAppsConfig,
   irregularPaths: {
     publica: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<AppPublica> {
-        return publicaDe(await exigirApp(this, iappDe(i)));
+      async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<AppPublic> {
+        return publicOf(await requireApp(this, iappOf(i)));
       },
     },
     listarApps: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<App[]> {
-        const apps = await listarApps(this, ctx, i.request, filtrosDeQuery(i.query));
+        const apps = await listApps(this, ctx, i.request, filtersOfQuery(i.query));
         return apps;
       },
     },
     crearApp: {
       async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<App> {
-        const app = await crearApp(this, i.body);
+        const app = await createApp(this, i.body);
         return app;
       },
     },
     cambiarApp: {
       async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<App> {
-        const app = await cambiarApp(this, iappDe(i), i.body);
+        const app = await changeApp(this, iappOf(i), i.body);
         return app;
       },
     },
     cambiarAppCuerpo: {
       async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<App> {
-        const app = await cambiarAppCuerpo(this, i.body);
+        const app = await changeAppBody(this, i.body);
         return app;
       },
     },
   },
   /** En el server, los verbos son metodos directos (sin HTTP): las mismas funciones que usan los handlers. */
   setup(this: ServerPlugin) {
-    const v: VerbosApps = {
-      exigirApp: (iapp) => exigirApp(this, iapp),
-      purgarApp: (iapp, tablas, opciones) => purgarApp(this, iapp, tablas, opciones),
+    const v: VerbsApps = {
+      exigirApp: (iapp) => requireApp(this, iapp),
+      purgarApp: (iapp, tables, options) => purgeApp(this, iapp, tables, options),
     };
     Object.assign(this, v);
   },
@@ -84,4 +84,4 @@ export const appsServer: ServerPluginDef = Obj.insert(appsPlugin, {
   },
 }) as ServerPluginDef;
 
-export { crearApps } from "./fns/server.ts";
+export { createApps } from "./fns/server.ts";

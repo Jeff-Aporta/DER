@@ -5,114 +5,114 @@
  * Al enviar arma el cuerpo (`cuerpoDe`), lo valida con `validar` (el Zod de DER) y emite `mr-submit` `{ cuerpo }`.
  * En modo `compacto` no tiene botones: emite `mr-cambio` `{ valores }` con cada cambio (filas de una lista).
  */
-import { crearComponente, define, emitir, html, messageOf } from "../../base/component.ts";
-import type { CheckedEl, FormProps, ValorEl, CampoUi } from "../../consts/schemas.ts";
-import { aControl, campoDelError, camposVisibles, cuerpoDe } from "../../core/form-model.ts";
+import { createComponente, define, emitir, html, messageOf } from "../../base/component.ts";
+import type { CheckedEl, FormProps, ValueEl, FieldUi } from "../../consts/schemas.ts";
+import { aControl, fieldOfError, fieldsVisible, bodyOf } from "../../core/form-model.ts";
 import "./mr-relation-field.ts";
 import "./mr-form-lista.ts";
 
 /** Control del kit para un campo. */
-function control(campo: CampoUi, valor: unknown, alCambiar: (nombre: string, v: unknown) => void, error: string | undefined, modo: "crear" | "editar"): DocumentFragment {
-  const v = aControl(campo, valor);
-  const disabled = campo.soloLectura;
-  const comun = { label: campo.label, name: campo.nombre };
-  const cambio = (e: Event) => alCambiar(campo.nombre, (e.target as ValorEl).value);
+function control(field: FieldUi, value: unknown, alChange: (name: string, v: unknown) => void, error: string | undefined, mode: "crear" | "editar"): DocumentFragment {
+  const v = aControl(field, value);
+  const disabled = field.soloLectura;
+  const comun = { label: field.label, name: field.nombre };
+  const change = (e: Event) => alChange(field.nombre, (e.target as ValueEl).value);
   const err = error ?? "";
-  switch (campo.control) {
+  switch (field.control) {
     case "select":
-      return html`<iswc-select label=${comun.label} name=${comun.name} value=${String(v ?? "")} ?required=${campo.requerido} ?disabled=${disabled} ?clearable=${!campo.requerido} ?error=${!!err} error-text=${err} hint=${campo.hint ?? ""} oniswc-change=${cambio}>
-        ${(campo.opciones ?? []).map((o) => html`<iswc-option value=${o.value}>${o.label}</iswc-option>`)}
+      return html`<iswc-select label=${comun.label} name=${comun.name} value=${String(v ?? "")} ?required=${field.requerido} ?disabled=${disabled} ?clearable=${!field.requerido} ?error=${!!err} error-text=${err} hint=${field.hint ?? ""} oniswc-change=${change}>
+        ${(field.opciones ?? []).map((o) => html`<iswc-option value=${o.value}>${o.label}</iswc-option>`)}
       </iswc-select>`;
     case "radio":
-      return html`<iswc-radio-group label=${comun.label} name=${comun.name} value=${String(v ?? "")} row ?required=${campo.requerido} ?disabled=${disabled} ?error=${!!err} error-text=${err} hint=${campo.hint ?? ""} oniswc-change=${cambio}>
-        ${(campo.opciones ?? []).map((o) => html`<iswc-radio value=${o.value}>${o.label}</iswc-radio>`)}
+      return html`<iswc-radio-group label=${comun.label} name=${comun.name} value=${String(v ?? "")} row ?required=${field.requerido} ?disabled=${disabled} ?error=${!!err} error-text=${err} hint=${field.hint ?? ""} oniswc-change=${change}>
+        ${(field.opciones ?? []).map((o) => html`<iswc-radio value=${o.value}>${o.label}</iswc-radio>`)}
       </iswc-radio-group>`;
     case "fecha":
-      return html`<iswc-date-field label=${comun.label} name=${comun.name} value=${String(v ?? "")} ?required=${campo.requerido} ?disabled=${disabled} ?clearable=${!campo.requerido} ?invalid=${!!err} hint=${err || campo.hint || ""} oniswc-change=${cambio}></iswc-date-field>`;
+      return html`<iswc-date-field label=${comun.label} name=${comun.name} value=${String(v ?? "")} ?required=${field.requerido} ?disabled=${disabled} ?clearable=${!field.requerido} ?invalid=${!!err} hint=${err || field.hint || ""} oniswc-change=${change}></iswc-date-field>`;
     case "fechahora":
-      return html`<iswc-date-time-field label=${comun.label} name=${comun.name} value=${String(v ?? "")} hour24 ?required=${campo.requerido} ?disabled=${disabled} ?clearable=${!campo.requerido} ?invalid=${!!err} hint=${err || campo.hint || "Hora local; se guarda en UTC (ISO 8601)"} oniswc-change=${cambio}></iswc-date-time-field>`;
+      return html`<iswc-date-time-field label=${comun.label} name=${comun.name} value=${String(v ?? "")} hour24 ?required=${field.requerido} ?disabled=${disabled} ?clearable=${!field.requerido} ?invalid=${!!err} hint=${err || field.hint || "Hora local; se guarda en UTC (ISO 8601)"} oniswc-change=${change}></iswc-date-time-field>`;
     case "hora":
-      return html`<iswc-input type="time" step="1" label=${comun.label} name=${comun.name} value=${String(v ?? "")} ?required=${campo.requerido} ?disabled=${disabled} ?error=${!!err} error-text=${err} oniswc-change=${cambio}></iswc-input>`;
+      return html`<iswc-input type="time" step="1" label=${comun.label} name=${comun.name} value=${String(v ?? "")} ?required=${field.requerido} ?disabled=${disabled} ?error=${!!err} error-text=${err} oniswc-change=${change}></iswc-input>`;
     case "bool":
-      return html`<iswc-switch name=${comun.name} ?checked=${!!v} ?disabled=${disabled} hint=${campo.hint ?? ""} oniswc-change=${(e: Event) => alCambiar(campo.nombre, (e.target as CheckedEl).checked)}>${comun.label}</iswc-switch>`;
+      return html`<iswc-switch name=${comun.name} ?checked=${!!v} ?disabled=${disabled} hint=${field.hint ?? ""} oniswc-change=${(e: Event) => alChange(field.nombre, (e.target as CheckedEl).checked)}>${comun.label}</iswc-switch>`;
     case "textarea":
     case "json":
-      return html`<iswc-textarea label=${comun.label} name=${comun.name} value=${String(v ?? "")} rows=${campo.control === "json" ? "5" : "3"} ?required=${campo.requerido} ?disabled=${disabled} ?error=${!!err} error-text=${err} hint=${campo.hint ?? (campo.control === "json" ? "JSON" : "")} placeholder=${campo.placeholder ?? ""} oniswc-change=${cambio}></iswc-textarea>`;
+      return html`<iswc-textarea label=${comun.label} name=${comun.name} value=${String(v ?? "")} rows=${field.control === "json" ? "5" : "3"} ?required=${field.requerido} ?disabled=${disabled} ?error=${!!err} error-text=${err} hint=${field.hint ?? (field.control === "json" ? "JSON" : "")} placeholder=${field.placeholder ?? ""} oniswc-change=${change}></iswc-textarea>`;
     case "relacion":
       return html`<mr-relation-field onmr-cambio=${(e: Event) => {
         e.stopPropagation();
-        alCambiar(campo.nombre, (e as CustomEvent<{ valor: unknown }>).detail.valor);
+        alChange(field.nombre, (e as CustomEvent<{ valor: unknown }>).detail.valor);
       }}></mr-relation-field>`;
     case "lista":
       return html`<mr-form-lista onmr-cambio=${(e: Event) => {
         e.stopPropagation();
-        alCambiar(campo.nombre, (e as CustomEvent<{ filas: unknown[] }>).detail.filas);
+        alChange(field.nombre, (e as CustomEvent<{ filas: unknown[] }>).detail.filas);
       }}></mr-form-lista>`;
     case "entero":
     case "numero":
-      return html`<iswc-input type="number" step=${campo.control === "entero" ? "1" : String(campo.paso ?? "any")} min=${campo.min !== undefined ? String(campo.min) : ""} max=${campo.max !== undefined ? String(campo.max) : ""} label=${comun.label} name=${comun.name} value=${String(v ?? "")} ?required=${campo.requerido} ?disabled=${disabled} ?error=${!!err} error-text=${err} hint=${campo.hint ?? ""} placeholder=${campo.placeholder ?? ""} oniswc-change=${cambio}></iswc-input>`;
+      return html`<iswc-input type="number" step=${field.control === "entero" ? "1" : String(field.paso ?? "any")} min=${field.min !== undefined ? String(field.min) : ""} max=${field.max !== undefined ? String(field.max) : ""} label=${comun.label} name=${comun.name} value=${String(v ?? "")} ?required=${field.requerido} ?disabled=${disabled} ?error=${!!err} error-text=${err} hint=${field.hint ?? ""} placeholder=${field.placeholder ?? ""} oniswc-change=${change}></iswc-input>`;
     default:
-      return html`<iswc-input type="text" label=${comun.label} name=${comun.name} value=${String(v ?? "")} maxlength=${campo.max !== undefined ? String(campo.max) : ""} ?required=${campo.requerido} ?disabled=${disabled && modo === "editar"} ?readonly=${disabled} ?error=${!!err} error-text=${err} hint=${campo.hint ?? ""} placeholder=${campo.placeholder ?? ""} ?clearable=${!campo.requerido && !disabled} oniswc-change=${cambio}></iswc-input>`;
+      return html`<iswc-input type="text" label=${comun.label} name=${comun.name} value=${String(v ?? "")} maxlength=${field.max !== undefined ? String(field.max) : ""} ?required=${field.requerido} ?disabled=${disabled && mode === "editar"} ?readonly=${disabled} ?error=${!!err} error-text=${err} hint=${field.hint ?? ""} placeholder=${field.placeholder ?? ""} ?clearable=${!field.requerido && !disabled} oniswc-change=${change}></iswc-input>`;
   }
 }
 
-const MrForm = crearComponente<FormProps>(
+const MrForm = createComponente<FormProps>(
   import.meta.url,
   "mr-form",
   { modelo: null, valor: {}, modo: "crear", validar: null, enviando: false, error: null, errores: {}, textoEnviar: "Guardar", textoCancelar: "Cancelar", compacto: false },
   (root, props, host) => {
     const modelo = props.modelo;
     if (!modelo) return;
-    const valores: Record<string, unknown> = { ...props.valor };
-    const alCambiar = (nombre: string, v: unknown) => {
-      valores[nombre] = v;
+    const values: Record<string, unknown> = { ...props.valor };
+    const alChange = (name: string, v: unknown) => {
+      values[name] = v;
       if (!props.compacto) return;
       // compacto (fila de una lista): se emiten los valores ya convertidos para la API (números, fechas ISO)
       try {
-        emitir(host, "mr-cambio", { valores: cuerpoDe(modelo, valores, props.modo) });
+        emitir(host, "mr-cambio", { valores: bodyOf(modelo, values, props.modo) });
       } catch {
-        emitir(host, "mr-cambio", { valores: { ...valores } });
+        emitir(host, "mr-cambio", { valores: { ...values } });
       }
     };
-    const enviar = (e: Event) => {
+    const send = (e: Event) => {
       e.preventDefault();
       try {
-        const cuerpo = cuerpoDe(modelo, valores, props.modo);
-        const mensaje = props.validar ? props.validar(cuerpo) : null;
-        if (mensaje) {
-          const campo = campoDelError(modelo, mensaje);
-          host.props = { valor: { ...valores }, error: campo ? null : mensaje, errores: campo ? { [campo]: mensaje } : {} };
+        const body = bodyOf(modelo, values, props.modo);
+        const message = props.validar ? props.validar(body) : null;
+        if (message) {
+          const campo = fieldOfError(modelo, message);
+          host.props = { valor: { ...values }, error: campo ? null : message, errores: campo ? { [campo]: message } : {} };
           return;
         }
-        host.props = { valor: { ...valores }, error: null, errores: {} };
-        emitir(host, "mr-submit", { cuerpo });
+        host.props = { valor: { ...values }, error: null, errores: {} };
+        emitir(host, "mr-submit", { cuerpo: body });
       } catch (err) {
-        host.props = { valor: { ...valores }, error: messageOf(err), errores: {} };
+        host.props = { valor: { ...values }, error: messageOf(err), errores: {} };
       }
     };
     const cancelar = () => emitir(host, "mr-cancel");
-    const visibles = camposVisibles(modelo);
+    const visible = fieldsVisible(modelo);
     const form = html`
-      <form class="form" part="form" ?data-compacto=${props.compacto} novalidate onsubmit=${enviar}>
+      <form class="form" part="form" ?data-compacto=${props.compacto} novalidate onsubmit=${send}>
         ${props.error ? html`<iswc-callout color="danger" icon="mdi:alert-circle">${props.error}</iswc-callout>` : ""}
         <div class="campos" part="campos">
-          ${visibles.map((campo) => html`<div class="campo" data-nombre=${campo.nombre} ?data-completo=${campo.ancho === "completo" || campo.control === "lista" || campo.control === "textarea" || campo.control === "json"}>${control(campo, valores[campo.nombre] ?? campo.valor, alCambiar, props.errores[campo.nombre], props.modo)}</div>`)}
+          ${visible.map((campo) => html`<div class="campo" data-nombre=${campo.nombre} ?data-completo=${campo.ancho === "completo" || campo.control === "lista" || campo.control === "textarea" || campo.control === "json"}>${control(campo, values[campo.nombre] ?? campo.valor, alChange, props.errores[campo.nombre], props.modo)}</div>`)}
         </div>
         ${props.compacto ? "" : html`
           <div class="acciones" part="acciones">
             ${props.textoCancelar ? html`<iswc-button type="button" variant="text" color="neutral" onclick=${cancelar}>${props.textoCancelar}</iswc-button>` : ""}
-            <iswc-button type="button" color="brand" ?loading=${props.enviando} ?disabled=${props.enviando} onclick=${enviar}><iswc-icon slot="start" icon="mdi:content-save-outline"></iswc-icon>${props.textoEnviar}</iswc-button>
+            <iswc-button type="button" color="brand" ?loading=${props.enviando} ?disabled=${props.enviando} onclick=${send}><iswc-icon slot="start" icon="mdi:content-save-outline"></iswc-icon>${props.textoEnviar}</iswc-button>
           </div>`}
       </form>
     `;
     root.append(form);
     // los campos compuestos reciben sus props después de montarse (no se pueden pasar por atributo)
-    for (const campo of visibles) {
+    for (const campo of visible) {
       const caja = root.querySelector(`.campo[data-nombre="${campo.nombre}"]`);
       const rel = caja?.querySelector<HTMLElement & { props: unknown }>("mr-relation-field");
-      if (rel) rel.props = { campo, valor: valores[campo.nombre] ?? campo.valor ?? null, disabled: campo.soloLectura, error: props.errores[campo.nombre] ?? null };
-      const lista = caja?.querySelector<HTMLElement & { props: unknown }>("mr-form-lista");
-      if (lista) lista.props = { campo, filas: Array.isArray(valores[campo.nombre]) ? valores[campo.nombre] : [] };
+      if (rel) rel.props = { campo, valor: values[campo.nombre] ?? campo.valor ?? null, disabled: campo.soloLectura, error: props.errores[campo.nombre] ?? null };
+      const list = caja?.querySelector<HTMLElement & { props: unknown }>("mr-form-lista");
+      if (list) list.props = { campo, filas: Array.isArray(values[campo.nombre]) ? values[campo.nombre] : [] };
     }
   },
 );

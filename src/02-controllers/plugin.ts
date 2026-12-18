@@ -7,10 +7,10 @@
  */
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { defineEntity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
-import { ambitoDe, resuelveEntity } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
-import { resuelveTokens } from "@Jeff-Aporta/DER/src/02-controllers/fns/wildcards.ts";
+import { scopeOf, resolvesEntity } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
+import { resolvesTokens } from "@Jeff-Aporta/DER/src/02-controllers/fns/wildcards.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import { COMODIN_PLURAL } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { WILDCARD_PLURAL } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { EntityDef, IrregularPath, PluginDef, PluginEntity } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Llaves de `EntityDef` (lo transversal); todo lo demás que traiga la entidad de un plugin es configuración de servidor. */
@@ -20,7 +20,7 @@ export const ENTITY_KEYS: ReadonlySet<string> = new Set(["schema", "name", "sing
  * Los nombres VIEJOS de las acciones de los plugins (migración de idioma, 11-dic-2026): el loader los
  * acepta igual durante el periodo de gracia (doble lectura). Se retiran en la Ola 6 del plan de idioma.
  */
-export const ACCIONES_LEGACY: Readonly<Record<string, string>> = Object.freeze({
+export const ACTIONS_LEGACY: Readonly<Record<string, string>> = Object.freeze({
   adjuntarError: "attachError",
   arbolArchivos: "fileTree",
   abrirError: "openError",
@@ -33,16 +33,25 @@ export const ACCIONES_LEGACY: Readonly<Record<string, string>> = Object.freeze({
   moverArchivo: "moveFile",
   subirArchivo: "uploadFile",
   urlArchivo: "fileUrl",
-});
+})
+/** @deprecated Renombrado a `ACTIONS_LEGACY` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ACCIONES_LEGACY = ACTIONS_LEGACY;
+;
 
 /** El nombre NUEVO de una acción a partir del viejo (o el mismo si no es una clave migrada). */
-export function nombreAccion(nombre: string): string { return ACCIONES_LEGACY[nombre] ?? nombre; }
+export function nameAction(name: string): string { return ACTIONS_LEGACY[name] ?? name; }
+/** @deprecated Renombrado a `nameAction` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const nombreAccion = nameAction;
+
 
 /** El nombre VIEJO de una acción a partir del nuevo (o el mismo si no es una clave migrada). */
-export function nombreAccionLegacy(nombre: string): string | undefined {
-  for (const [viejo, nuevo] of Object.entries(ACCIONES_LEGACY)) if (nuevo === nombre) return viejo;
+export function nameActionLegacy(name: string): string | undefined {
+  for (const [old, nuevo] of Object.entries(ACTIONS_LEGACY)) if (nuevo === name) return old;
   return undefined;
 }
+/** @deprecated Renombrado a `nameActionLegacy` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const nombreAccionLegacy = nameActionLegacy;
+
 
 
 /** La parte transversal de un path (sin handler/sse del server). */
@@ -62,7 +71,7 @@ function pathDef(p: IrregularPath): IrregularPath {
 }
 
 /** Las rutas del plugin con su clave: las de raíz, las irregulares y las de cada entidad (la clave es el nombre de la ruta). */
-export function rutasConClave(def: PluginDef): [string, IrregularPath][] {
+export function routesConKey(def: PluginDef): [string, IrregularPath][] {
   const out: [string, IrregularPath][] = [];
   for (const [clave, p] of Object.entries(def.rootPaths ?? {})) out.push([clave, p]);
   for (const [clave, p] of Object.entries(def.irregularPaths ?? {})) out.push([clave, p]);
@@ -71,24 +80,27 @@ export function rutasConClave(def: PluginDef): [string, IrregularPath][] {
   }
   return out;
 }
+/** @deprecated Renombrado a `routesConKey` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const rutasConClave = routesConKey;
+
 
 /** Entidad registrada de la clave `key` del plugin: la reusa si ya existe con ese plural (mismo nombre); si no, la define. */
 export function pluginEntity(pluginDef: PluginDef, key: string, e: PluginEntity): Entity<any> {
   const pluginName = pluginDef.name;
-  const entidad = resuelveEntity(e, ambitoDe(pluginDef));
-  const name = entidad.name ?? `${pluginName}.${key}`;
+  const entity = resolvesEntity(e, scopeOf(pluginDef));
+  const name = entity.name ?? `${pluginName}.${key}`;
   const def: Record<string, unknown> = { name };
-  for (const k of Object.keys(entidad)) if (ENTITY_KEYS.has(k)) def[k] = (entidad as Record<string, unknown>)[k];
-  if (entidad.endpoints) def["endpoints"] = Object.fromEntries(Object.entries(entidad.endpoints).map(([n, ep]) => [n, { method: ep.method, scope: ep.scope, ...(ep.returns ? { returns: ep.returns } : {}), ...(ep.path ? { path: ep.path } : {}), ...(ep.alias ? { alias: ep.alias } : {}), ...(ep.pre ? { pre: ep.pre } : {}) }]));
-  if (entidad.paths) def["paths"] = Object.fromEntries(Object.entries(entidad.paths).map(([n, p]) => [n, pathDef(p)]));
+  for (const k of Object.keys(entity)) if (ENTITY_KEYS.has(k)) def[k] = (entity as Record<string, unknown>)[k];
+  if (entity.endpoints) def["endpoints"] = Object.fromEntries(Object.entries(entity.endpoints).map(([n, ep]) => [n, { method: ep.method, scope: ep.scope, ...(ep.returns ? { returns: ep.returns } : {}), ...(ep.path ? { path: ep.path } : {}), ...(ep.alias ? { alias: ep.alias } : {}), ...(ep.pre ? { pre: ep.pre } : {}) }]));
+  if (entity.paths) def["paths"] = Object.fromEntries(Object.entries(entity.paths).map(([n, p]) => [n, pathDef(p)]));
   // el comodín "/s" lo pone el AUTOR en el JSON: el motor NUNCA lo añade por su cuenta (nunca corrige en silencio)
-  const pluralSuffix = entidad.pluralSuffix;
-  const singularPath = [...entidad.singular.split("/"), ...(entidad.singularSuffix ? entidad.singularSuffix.split("/") : [])].join("/");
-  const pluralPath = [...entidad.plural.split("/"), ...(pluralSuffix ? pluralSuffix.split("/") : [])].join("/");
+  const pluralSuffix = entity.pluralSuffix;
+  const singularPath = [...entity.singular.split("/"), ...(entity.singularSuffix ? entity.singularSuffix.split("/") : [])].join("/");
+  const pluralPath = [...entity.plural.split("/"), ...(pluralSuffix ? pluralSuffix.split("/") : [])].join("/");
   if (singularPath === pluralPath) {
-    throw new Error(`El plugin "${pluginName}" choca sus rutas en la entidad "${key}": el singular "${singularPath}" y el plural "${pluralPath}" son la misma ruta (las acciones sobre uno y las acciones en lote no pueden colgar del mismo sitio). Declara el plural con el comodín "${COMODIN_PLURAL}": plural: "${pluralPath}${COMODIN_PLURAL}"`);
+    throw new Error(`El plugin "${pluginName}" choca sus rutas en la entidad "${key}": el singular "${singularPath}" y el plural "${pluralPath}" son la misma ruta (las acciones sobre uno y las acciones en lote no pueden colgar del mismo sitio). Declara el plural con el comodín "${WILDCARD_PLURAL}": plural: "${pluralPath}${WILDCARD_PLURAL}"`);
   }
-  const pluralKey = [entidad.plural, pluralSuffix].filter(Boolean).join("/");
+  const pluralKey = [entity.plural, pluralSuffix].filter(Boolean).join("/");
   if (registry.has(pluralKey)) {
     const existing = registry.entity(pluralKey);
     if (existing.name === name) return existing;
@@ -100,16 +112,19 @@ export function pluginEntity(pluginDef: PluginDef, key: string, e: PluginEntity)
  * Registra las rutas del plugin (su singular y su plural, y los de sus entidades): DOS PLUGINS NO PUEDEN servir la
  * misma ruta. El segundo que llega aborta con el error (nombra a los dos plugins y a la ruta).
  */
-export function registraPlugin(def: PluginDef, entidades: Map<string, Entity<any>>): void {
-  const ambito = ambitoDe(def);
-  const anota = (ruta: string) => registry.registraRutaPlugin(ruta, def.name);
-  anota(ambito.singular);
-  anota(ambito.plural);
-  for (const e of entidades.values()) {
+export function registerPlugin(def: PluginDef, entities: Map<string, Entity<any>>): void {
+  const scope = scopeOf(def);
+  const anota = (route: string) => registry.registraRutaPlugin(route, def.name);
+  anota(scope.singular);
+  anota(scope.plural);
+  for (const e of entities.values()) {
     anota(e.singularPath.join("/"));
     anota(e.pluralPath.join("/"));
   }
 }
+/** @deprecated Renombrado a `registerPlugin` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const registraPlugin = registerPlugin;
+
 
 /** Ruta (sin basePath) de un path: con entidad cuelga de su `plural` (default) o `singular` (y con `pks` lleva `{pk}`); sin entidad (`irregularPaths`) va tal cual. */
 export function routePath(r: IrregularPath, entity?: Entity<any>): string {
@@ -123,19 +138,19 @@ export function routePath(r: IrregularPath, entity?: Entity<any>): string {
 
 /** Path por nombre: primero las rutas de RAÍZ del plugin, luego los irregulares y luego los `paths` de cada entidad (devuelve la entidad dueña si la hay). */
 export function findPath(def: PluginDef, name: string, entities: Map<string, Entity<any>>): { path: IrregularPath; entity?: Entity<any> } | null {
-  const ambito = ambitoDe(def);
-  const raiz = def.rootPaths?.[name];
-  if (raiz) return { path: { ...raiz, path: resuelveTokens(ambito, raiz.path) } };
+  const scope = scopeOf(def);
+  const root = def.rootPaths?.[name];
+  if (root) return { path: { ...root, path: resolvesTokens(scope, root.path) } };
   const irregular = def.irregularPaths?.[name];
-  if (irregular) return { path: { ...irregular, path: resuelveTokens(ambito, irregular.path) } };
+  if (irregular) return { path: { ...irregular, path: resolvesTokens(scope, irregular.path) } };
   for (const [key, e] of Object.entries(def.entities ?? {})) {
     const p = e.paths?.[name];
     const entity = entities.get(key);
-    if (p && entity) return { path: { ...p, path: resuelveTokens(ambito, p.path) }, entity };
-    if (p) return { path: { ...p, path: resuelveTokens(ambito, p.path) } };
+    if (p && entity) return { path: { ...p, path: resolvesTokens(scope, p.path) }, entity };
+    if (p) return { path: { ...p, path: resolvesTokens(scope, p.path) } };
   }
   // Doble lectura (migración de idioma): el nombre viejo de la acción sigue valiendo.
-  const nuevo = ACCIONES_LEGACY[name];
+  const nuevo = ACTIONS_LEGACY[name];
   if (nuevo === undefined || nuevo === name) return null;
   return findPath(def, nuevo, entities);
 }

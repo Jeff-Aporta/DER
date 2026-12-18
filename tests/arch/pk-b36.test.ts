@@ -8,19 +8,19 @@
  */
 import { assertEquals } from "@std/assert";
 import { detectar } from "../../tools/audit-der/detector-pk-b36.mjs";
-import { cargarPlugins, escanearRepo, RAIZ } from "../../tools/audit-der/lib.mjs";
+import { loadPlugins, escanearRepo, ROOT } from "../../tools/audit-der/lib.mjs";
 
 Deno.test({
   name: "pk-b36: ninguna pk numérica sale en una URL (bloqueante)",
   fn: async () => {
-    const ctx = escanearRepo(RAIZ);
-    const cargados = await cargarPlugins(ctx);
+    const ctx = escanearRepo(ROOT);
+    const cargados = await loadPlugins(ctx);
     const r = detectar({ cargados });
-    const lista = r.hallazgos.map((h) => `${h.fichero} · ${h.mensaje}`);
+    const list = r.hallazgos.map((h) => `${h.fichero} · ${h.mensaje}`);
     assertEquals(
-      lista,
+      list,
       [],
-      `pk numérica expuesta en una URL (usa b36: texto base 36 que genera el motor):\n${lista.join("\n")}`,
+      `pk numérica expuesta en una URL (usa b36: texto base 36 que genera el motor):\n${list.join("\n")}`,
     );
   },
 });

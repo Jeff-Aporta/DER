@@ -10,20 +10,20 @@ const TIPOS: Record<string, string> = { ".html": "text/html; charset=utf-8", ".j
 const PUBLICAS = new Set(["dist", "ui", "assets"]);
 
 /** Carpeta del front por defecto: `labs/megaretail/front/`, relativa a este archivo. */
-export function frontPorDefecto(): URL { return new URL("../../front/", import.meta.url); }
+export function frontPorDefault(): URL { return new URL("../../front/", import.meta.url); }
 
 /** Content-type por extensión (octet-stream si no se conoce). */
-function contentType(nombre: string): string {
-  const ext = nombre.slice(nombre.lastIndexOf(".")).toLowerCase();
+function contentType(name: string): string {
+  const ext = name.slice(name.lastIndexOf(".")).toLowerCase();
   return TIPOS[ext] ?? "application/octet-stream";
 }
 
 /** Archivo del front como Response (404 si no existe o la ruta no es pública; nunca sale de la carpeta). */
-async function archivoFront(front: URL, segmentos: string[]): Promise<Response> {
+async function fileFront(front: URL, segmentos: string[]): Promise<Response> {
   if (!segmentos.length || segmentos.some((s) => !s || s === "." || s === ".." || s.includes("\\"))) return Response.json({ error: "Ruta no encontrada" }, { status: 404 });
-  const [carpeta] = segmentos;
-  if (segmentos.length > 1 && !PUBLICAS.has(carpeta ?? "")) return Response.json({ error: "Ruta no encontrada" }, { status: 404 });
-  if (segmentos.length === 1 && carpeta !== "index.html") return Response.json({ error: "Ruta no encontrada" }, { status: 404 });
+  const [folder] = segmentos;
+  if (segmentos.length > 1 && !PUBLICAS.has(folder ?? "")) return Response.json({ error: "Ruta no encontrada" }, { status: 404 });
+  if (segmentos.length === 1 && folder !== "index.html") return Response.json({ error: "Ruta no encontrada" }, { status: 404 });
   const url = new URL(segmentos.map(encodeURIComponent).join("/"), front);
   try {
     const bytes = await Deno.readFile(url);
@@ -34,18 +34,18 @@ async function archivoFront(front: URL, segmentos: string[]): Promise<Response> 
 }
 
 /** Rutas irregulares del router para el front: `app` (index, con redirección a la barra final) y hasta tres niveles de archivos. */
-export function frontRoutes(front: URL = frontPorDefecto()): ExtraRoute<Router>[] {
+export function frontRoutes(front: URL = frontPorDefault()): ExtraRoute<Router>[] {
   const index = async ({ request }: ExtraRouteInput): Promise<Response> => {
     const url = new URL(request.url);
     if (!url.pathname.endsWith("/")) return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 302);
-    return await archivoFront(front, ["index.html"]);
+    return await fileFront(front, ["index.html"]);
   };
-  const archivo = ({ params }: ExtraRouteInput): Promise<Response> => archivoFront(front, ["a", "b", "c"].map((k) => params[k]).filter((s): s is string => s !== undefined));
+  const file = ({ params }: ExtraRouteInput): Promise<Response> => fileFront(front, ["a", "b", "c"].map((k) => params[k]).filter((s): s is string => s !== undefined));
   return [
     { method: "GET", path: "app", security: "public", handler: index },
-    { method: "GET", path: "app/{a}", security: "public", handler: archivo },
-    { method: "GET", path: "app/{a}/{b}", security: "public", handler: archivo },
-    { method: "GET", path: "app/{a}/{b}/{c}", security: "public", handler: archivo },
+    { method: "GET", path: "app/{a}", security: "public", handler: file },
+    { method: "GET", path: "app/{a}/{b}", security: "public", handler: file },
+    { method: "GET", path: "app/{a}/{b}/{c}", security: "public", handler: file },
   ];
 }
 

@@ -10,12 +10,12 @@ import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlit
 import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-mcp/index.ts";
 import { registerAzure } from "@Jeff-Aporta/DER/src/02-controllers/server/hosts/azure.ts";
 import { defineWorker } from "@Jeff-Aporta/DER/src/02-controllers/server/hosts/cloudflare.ts";
-import { buildControllers, CFG_TABLA } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
-import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { buildControllers, CFG_TABLE } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
+import { CategoryEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 import { defineEntity, defineSchema, encodeQuery, registry } from "@Jeff-Aporta/DER/index.ts";
 
 async function setup() {
-  const db = sqliteDatabase(":memory:", { cfg: CFG_TABLA });
+  const db = sqliteDatabase(":memory:", { cfg: CFG_TABLE });
   const ctrls = buildControllers(db);
   await db.seed();
   return { db, ctrls };
@@ -64,7 +64,7 @@ Deno.test("rutas: la tabla expone cada acción del controller con id METHOD:/rut
 Deno.test("rutas: expose (como `aplicar`) limita lo registrado y las duplicadas/ambiguas fallan", async () => {
   const db: Database = sqliteDatabase();
   try {
-    const cats = new ServerController(CategoriaEntity, { db, table: "categorias", expose: ["get", "list", "doc"] });
+    const cats = new ServerController(CategoryEntity, { db, table: "categorias", expose: ["get", "list", "doc"] });
     const router = createRouter([cats]);
     assertEquals(router.routes.map((r) => r.id).sort(), [
       "GET:/categoria/{icategoria}",
@@ -86,7 +86,7 @@ Deno.test("rutas: expose (como `aplicar`) limita lo registrado y las duplicadas/
 Deno.test("rutas irregulares: del controller (this = controller) y del router, con params, body y SSE", async () => {
   const db = sqliteDatabase();
   try {
-    const productos = new ServerController(ProductoEntity, {
+    const products = new ServerController(ProductoEntity, {
       db,
       table: "productos",
       routes: [
@@ -101,17 +101,17 @@ Deno.test("rutas irregulares: del controller (this = controller) y del router, c
           method: "POST",
           path: "procesos/importar",
           async sse({ body }, send) {
-            const lista = body as { nombre: string; precio: number }[];
-            for (const p of lista) send(`importando ${p.nombre}`);
-            await this.postList(lista);
+            const list = body as { nombre: string; precio: number }[];
+            for (const p of list) send(`importando ${p.nombre}`);
+            await this.postList(list);
             send("fin");
           },
         },
       ],
     });
-    new ServerController(CategoriaEntity, { db, table: "categorias" });
+    new ServerController(CategoryEntity, { db, table: "categorias" });
     await db.seed();
-    const router = createRouter(productos.db.controllers, {
+    const router = createRouter(products.db.controllers, {
       basePath: "/api",
       routes: [
         { method: "GET", path: "salud", handler: () => ({ ok: true }) },
@@ -162,9 +162,9 @@ Deno.test("rutas: CORS (preflight + cabeceras) y guard por id de ruta", async ()
     assertEquals(pre.status, 204);
     assertEquals(pre.headers.get("access-control-allow-origin"), "https://app.x");
     assertEquals((await router.fetch(new Request("http://t/api/nada", { method: "OPTIONS" }))).status, 404);
-    const del = await router.fetch(new Request("http://t/api/producto/1", { method: "DELETE" }));
-    assertEquals([del.status, (await del.json()).error], [403, "Sin permiso para eliminar"]);
-    assertEquals(del.headers.get("access-control-allow-origin"), "https://app.x");
+    const of = await router.fetch(new Request("http://t/api/producto/1", { method: "DELETE" }));
+    assertEquals([of.status, (await of.json()).error], [403, "Sin permiso para eliminar"]);
+    assertEquals(of.headers.get("access-control-allow-origin"), "https://app.x");
     const lst = await router.fetch(new Request("http://t/api/productos", { headers: { "x-bloqueo": "1" } }));
     assertEquals(lst.status, 423);
     assertEquals((await router.fetch(new Request("http://t/api/productos"))).status, 200);
@@ -225,8 +225,8 @@ Deno.test("azure: una función por ruta (nombres válidos y únicos) que atiende
     assertEquals(bad.status, 400);
     // query = la misma función GET plural con ?q=<base64url>: consultable desde la barra del navegador
     const q = encodeQuery({ where: { nombre: { contains: "caf" } }, select: ["nombre"] });
-    const consulta = await az.invoke("GET", "productos", `http://h/api/productos?q=${q}`, {});
-    assertEquals(JSON.parse(await text(consulta)), [{ nombre: "Café" }]);
+    const query = await az.invoke("GET", "productos", `http://h/api/productos?q=${q}`, {});
+    assertEquals(JSON.parse(await text(query)), [{ nombre: "Café" }]);
     assertEquals((await az.invoke("GET", "productos", "http://h/api/productos?q=no-es-json", {})).status, 400);
   } finally {
     await db.destroy();
@@ -236,7 +236,7 @@ Deno.test("azure: una función por ruta (nombres válidos y únicos) que atiende
 Deno.test("azure: prefijos reservados del host fallan al registrar", async () => {
   const db = sqliteDatabase();
   try {
-    const cats = new ServerController(CategoriaEntity, { db, table: "categorias", expose: ["list"] });
+    const cats = new ServerController(CategoryEntity, { db, table: "categorias", expose: ["list"] });
     const router = createRouter([cats], { routes: [{ method: "GET", path: "admin/x", handler: () => 1 }] });
     assertThrows(() => registerAzure(fakeAzure().app, router), Error, "reservada");
   } finally {
@@ -262,8 +262,8 @@ Deno.test("cloudflare: defineWorker crea el router una vez por isolate y lo rein
     assertEquals([r1.status, r2.status, calls], [200, 200, 2]);
     assertEquals((await worker.fetch(new Request("http://w/otra"), { PREFIX: "/api" }, ctx)).status, 404);
     const q = encodeQuery({ where: { precio: { gte: 0 } }, orderBy: ["-precio"], pageSize: 1 });
-    const consulta = await worker.fetch(new Request(`http://w/api/productos?q=${q}`), { PREFIX: "/api" }, ctx);
-    assertEquals([consulta.status, Array.isArray(await consulta.json())], [200, true]);
+    const query = await worker.fetch(new Request(`http://w/api/productos?q=${q}`), { PREFIX: "/api" }, ctx);
+    assertEquals([query.status, Array.isArray(await query.json())], [200, true]);
   } finally {
     await db.destroy();
   }
@@ -294,10 +294,10 @@ Deno.test("azure: registra también las rutas de RAÍZ del router (el MCP y sus 
 
 Deno.test("GET plural?q=: público responde en el navegador; protegido explica con 401/403 en JSON (Azure y Cloudflare)", async () => {
   const db = sqliteDatabase(":memory:");
-  const Nota = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk, autoincrement }, texto: { type: "string" } } }), singular: "nota-q", plural: "notas-q" });
+  const Note = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk, autoincrement }, texto: { type: "string" } } }), singular: "nota-q", plural: "notas-q" });
   try {
-    const publica = new ServerController(Nota, { db, table: "notas_q", security: { public: ["list", "query"] } });
-    const protegida = new ServerController(Nota, { db, table: "notas_q", security: { public: ["list"], protected: ["query"] }, register: false });
+    const publica = new ServerController(Note, { db, table: "notas_q", security: { public: ["list", "query"] } });
+    const protegida = new ServerController(Note, { db, table: "notas_q", security: { public: ["list"], protected: ["query"] }, register: false });
     await db.seed();
     await publica.post(publica.pojo({ texto: "hola" }));
     registry.secure({ extract: () => null });
@@ -308,8 +308,8 @@ Deno.test("GET plural?q=: público responde en el navegador; protegido explica c
     assertEquals([abierta.status, JSON.parse(await text(abierta)).length], [200, 1]);
     const worker = defineWorker(() => createRouter([protegida], { basePath: "/api" }));
     const ctx = { waitUntil: () => {} };
-    const lista = await worker.fetch(new Request("http://w/api/notas-q"), {}, ctx);
-    assertEquals(lista.status, 200); // list sigue pública
+    const list = await worker.fetch(new Request("http://w/api/notas-q"), {}, ctx);
+    assertEquals(list.status, 200); // list sigue pública
     const cerrada = await worker.fetch(new Request(`http://w/api/notas-q?q=${q}`), {}, ctx);
     assertEquals([cerrada.status, await cerrada.json()], [401, { error: "Requiere autenticación: GET:/notas-q" }]);
   } finally {
@@ -321,10 +321,10 @@ Deno.test("GET plural?q=: público responde en el navegador; protegido explica c
 Deno.test("paths de entidad: prefijo singular/plural, con pks, y entidad administrable: false (solo lectura) o no expuesta", async () => {
   const db = sqliteDatabase();
   try {
-    const Lectura = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk }, nombre: { type: "string" } } }), singular: "lectura", plural: "lecturas", administrable: false, paths: { resumen: { method: "GET", path: "resumen" }, saludo: { method: "GET", path: "saludo", prefix: "singular", pks } } });
-    const Oculta = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk } } }), singular: "oculta", plural: "ocultas", exposed: false });
-    new ServerController(Lectura, { db, paths: { resumen: { handler() { return { total: this.entity.plural }; } }, saludo: { handler({ pks }) { return { hola: pks?.[0] }; } } } });
-    new ServerController(Oculta, { db });
+    const Read = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk }, nombre: { type: "string" } } }), singular: "lectura", plural: "lecturas", administrable: false, paths: { resumen: { method: "GET", path: "resumen" }, saludo: { method: "GET", path: "saludo", prefix: "singular", pks } } });
+    const Hidden = defineEntity({ schema: defineSchema({ columns: { id: { type: "int", pk } } }), singular: "oculta", plural: "ocultas", exposed: false });
+    new ServerController(Read, { db, paths: { resumen: { handler() { return { total: this.entity.plural }; } }, saludo: { handler({ pks }) { return { hola: pks?.[0] }; } } } });
+    new ServerController(Hidden, { db });
     await db.seed();
     const router = createRouter(db.controllers, { basePath: "/api" });
     const ids = router.routes.map((r) => r.id);

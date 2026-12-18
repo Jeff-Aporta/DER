@@ -6,38 +6,38 @@
  */
 import * as sass from "sass";
 
-const raiz = new URL("../", import.meta.url);
-const dist = new URL("dist/", raiz);
-const ruta = (u: URL) => decodeURIComponent(u.pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+const root = new URL("../", import.meta.url);
+const dist = new URL("dist/", root);
+const route = (u: URL) => decodeURIComponent(u.pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 
-async function listar(dir: URL, ext: string): Promise<URL[]> {
+async function list(dir: URL, ext: string): Promise<URL[]> {
   const out: URL[] = [];
   for await (const e of Deno.readDir(dir)) if (e.isFile && e.name.endsWith(ext)) out.push(new URL(e.name, dir));
   return out.sort((a, b) => a.href.localeCompare(b.href));
 }
 
 async function scss(): Promise<void> {
-  const estilos = new URL("src/styles/", raiz);
-  const componentes = new URL("src/js/components/mr/", raiz);
-  const compilar = async (archivo: URL, salida: string) => {
-    const r = sass.compile(ruta(archivo), { loadPaths: [ruta(estilos)], style: "compressed" });
+  const estilos = new URL("src/styles/", root);
+  const componentes = new URL("src/js/components/mr/", root);
+  const compilar = async (file: URL, salida: string) => {
+    const r = sass.compile(route(file), { loadPaths: [route(estilos)], style: "compressed" });
     await Deno.writeTextFile(new URL(salida, dist), r.css);
   };
   await compilar(new URL("app.scss", estilos), "app.css");
-  for (const f of await listar(componentes, ".scss")) {
-    const nombre = f.pathname.split("/").at(-1)!.replace(/\.scss$/, "");
-    await compilar(f, `${nombre}.css`);
+  for (const f of await list(componentes, ".scss")) {
+    const name = f.pathname.split("/").at(-1)!.replace(/\.scss$/, "");
+    await compilar(f, `${name}.css`);
   }
 }
 
-async function bundle(entrada: string, salida: string): Promise<void> {
-  const cmd = new Deno.Command(Deno.execPath(), { args: ["bundle", "--platform", "browser", "--minify", "-o", ruta(new URL(salida, dist)), ruta(new URL(entrada, raiz))], cwd: ruta(raiz), stdout: "inherit", stderr: "inherit" });
+async function bundle(input: string, salida: string): Promise<void> {
+  const cmd = new Deno.Command(Deno.execPath(), { args: ["bundle", "--platform", "browser", "--minify", "-o", route(new URL(salida, dist)), route(new URL(input, root))], cwd: route(root), stdout: "inherit", stderr: "inherit" });
   const { success } = await cmd.output();
-  if (!success) throw new Error(`deno bundle falló: ${entrada}`);
+  if (!success) throw new Error(`deno bundle falló: ${input}`);
 }
 
 /** Construye todo una vez. */
-async function construir(): Promise<void> {
+async function build(): Promise<void> {
   await Deno.mkdir(dist, { recursive: true });
   await scss();
   await bundle("src/js/boot.ts", "boot.js");
@@ -48,13 +48,13 @@ async function construir(): Promise<void> {
 }
 
 if (import.meta.main) {
-  await construir();
+  await build();
   if (Deno.args.includes("--watch")) {
     console.log("[build] vigilando src/ …");
-    let pendiente: number | null = null;
-    for await (const _ of Deno.watchFs(ruta(new URL("src/", raiz)))) {
-      if (pendiente !== null) clearTimeout(pendiente);
-      pendiente = setTimeout(() => void construir().catch((e: unknown) => console.error(e)), 120);
+    let pending: number | null = null;
+    for await (const _ of Deno.watchFs(route(new URL("src/", root)))) {
+      if (pending !== null) clearTimeout(pending);
+      pending = setTimeout(() => void build().catch((e: unknown) => console.error(e)), 120);
     }
   }
 }

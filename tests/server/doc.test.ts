@@ -14,7 +14,7 @@ import {
 } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { buildControllers } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
-import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { CategoryEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 async function setup() {
   const db = sqliteDatabase();
@@ -123,7 +123,7 @@ Deno.test("doc: fuentes indistintas (ruta relativa, file:, http) y función que 
     assertEquals(await readDocSource(url), "# Remoto\n");
     assertStringIncludes(await readDocSource(import.meta.resolve("@Jeff-Aporta/DER/labs/examples/docs/productos.md")), "# Productos");
     assertStringIncludes(await readDocSource("productos.md", import.meta.resolve("@Jeff-Aporta/DER/labs/examples/docs/")), "# Productos");
-    const ctrl = new ServerController(CategoriaEntity, {
+    const ctrl = new ServerController(CategoryEntity, {
       db,
       table: "categorias",
       doc() { return [url, import.meta.resolve("@Jeff-Aporta/DER/labs/examples/docs/productos.md")]; },
@@ -141,9 +141,9 @@ Deno.test("doc: fuentes indistintas (ruta relativa, file:, http) y función que 
 Deno.test("doc: sin exposeDoc la doc de la entidad no se publica (ni su ruta ni su hoja en el libro)", async () => {
   const db = sqliteDatabase();
   try {
-    const categorias = new ServerController(CategoriaEntity, { db, table: "categorias", exposeDoc: false });
-    const productos = new ServerController(ProductoEntity, { db, table: "productos" });
-    const router = createRouter([categorias, productos], { basePath: "/api", onError: () => {} });
+    const categories = new ServerController(CategoryEntity, { db, table: "categorias", exposeDoc: false });
+    const products = new ServerController(ProductoEntity, { db, table: "productos" });
+    const router = createRouter([categories, products], { basePath: "/api", onError: () => {} });
     await db.seed();
     assertEquals((await get(router, "/api/categorias/doc")).status, 404); // la config del controller manda sobre la entidad
     assertEquals((await get(router, "/api/productos/doc")).status, 200); // la entidad la pide con exposeDoc: true
@@ -153,7 +153,7 @@ Deno.test("doc: sin exposeDoc la doc de la entidad no se publica (ni su ruta ni 
     assertEquals(data.sheets.map((s) => s.path), ["README.md", "productos.md"]);
     // la hoja de productos dibuja a categoria (su vecina) aunque categoria no publique su doc
     assertStringIncludes(data.sheets[1]?.content ?? "", "```iswc-er diagram-style=paradigm color=viewer\n");
-    assertStringIncludes(data.sheets[1]?.content ?? "", `"id": "${CategoriaEntity.name}"`);
+    assertStringIncludes(data.sheets[1]?.content ?? "", `"id": "${CategoryEntity.name}"`);
   } finally {
     await db.destroy();
   }

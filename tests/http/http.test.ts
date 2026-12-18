@@ -7,11 +7,11 @@ import { ClientController, encodeQuery, HttpError, ValidationError } from "@Jeff
 import { createRouter } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { at } from "@Jeff-Aporta/DER/tests/_util.ts";
-import { buildControllers, CFG_TABLA } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
-import { CategoriaEntity, CrisisEntity, LineaEntity, PedidoEntity, ProductoEntity, Categoria, Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { buildControllers, CFG_TABLE } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
+import { CategoryEntity, CrisisEntity, LineEntity, PedidoEntity, ProductoEntity, Category, Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 async function setup() {
-  const db = sqliteDatabase(":memory:", { cfg: CFG_TABLA });
+  const db = sqliteDatabase(":memory:", { cfg: CFG_TABLE });
   const srv = buildControllers(db);
   await db.seed();
   const router = createRouter(Object.values(srv), { basePath: "/api", onError: () => {} });
@@ -23,10 +23,10 @@ async function setup() {
   };
   const cfg = { baseUrl: "http://test/api", fetch: fetchFn };
   const cli = {
-    categorias: new ClientController(CategoriaEntity, cfg),
+    categorias: new ClientController(CategoryEntity, cfg),
     productos: new ClientController(ProductoEntity, cfg),
     pedidos: new ClientController(PedidoEntity, cfg),
-    lineas: new ClientController(LineaEntity, cfg),
+    lineas: new ClientController(LineEntity, cfg),
     crisis: new ClientController(CrisisEntity, cfg),
   };
   return { db, router, cli, calls };
@@ -36,7 +36,7 @@ Deno.test("http: CRUD + listas con las rutas RESTful", async () => {
   const { db, cli, calls } = await setup();
   try {
     const [cat] = await cli.categorias.postList([{ nombre: "Bebidas" }]);
-    assertInstanceOf(cat, Categoria);
+    assertInstanceOf(cat, Category);
     const p = await cli.productos.post({ nombre: "Café", precio: 3, stock: 2, icategoria: cat.icategoria });
     assertInstanceOf(p, Producto);
     const got = (await cli.productos.get(p))!;
@@ -131,9 +131,9 @@ Deno.test("http: SSE (texto plano por evento, multilínea, errores y verbos con 
     const textos: string[] = [];
     for await (const t of cli.productos.stream("post", { nombre: "Nuevo", precio: 1 })) textos.push(t);
     assertEquals(textos.map((t) => JSON.parse(t).paso), ["validado", "creado"]);
-    const lista: string[] = [];
-    for await (const t of cli.productos.stream("list")) lista.push(t);
-    assertEquals(lista, ["Hola", "mundo\nmultilínea"]);
+    const list: string[] = [];
+    for await (const t of cli.productos.stream("list")) list.push(t);
+    assertEquals(list, ["Hola", "mundo\nmultilínea"]);
     const ep: string[] = [];
     for await (const t of cli.productos.stream("ajustarStock", { iproducto: 1, stock: 1 })) ep.push(t);
     assertEquals(ep, ["ajustando 1", "listo"]);
@@ -145,8 +145,8 @@ Deno.test("http: SSE (texto plano por evento, multilínea, errores y verbos con 
     await assertRejects(async () => {
       for await (const _ of cli.productos.stream("post", { nombre: "x", precio: -1 })) { /* */ }
     }, ValidationError);
-    const sinSse = await router.fetch(new Request("http://test/api/categorias/sse"));
-    assertEquals(sinSse.status, 404);
+    const withoutSse = await router.fetch(new Request("http://test/api/categorias/sse"));
+    assertEquals(withoutSse.status, 404);
     await assertRejects(async () => {
       for await (const _ of cli.categorias.stream("list")) { /* */ }
     }, HttpError);

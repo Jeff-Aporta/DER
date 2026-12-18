@@ -3,35 +3,35 @@
  * JSON de UI, datos por `query` (`GET plural?q=<base64url>`) con paginación en el server y las relaciones `one`
  * incluidas para mostrar su etiqueta. Selección `none | single | multiple`; emite `mr-select` `{ filas }` y `mr-page`.
  */
-import { avisar, crearComponente, define, emitir, html, messageOf } from "../../base/component.ts";
+import { notify, createComponente, define, emitir, html, messageOf } from "../../base/component.ts";
 import type { EntityGridProps, GridEl } from "../../consts/schemas.ts";
 import { controller } from "../../core/der.ts";
-import { destinos, resolverEntidad } from "../../core/entities.ts";
-import { columnasDe, filaGrid, includeDe, ROW_ID } from "../../core/grid-model.ts";
+import { destinos, resolveEntity } from "../../core/entities.ts";
+import { columnsOf, rowGrid, includeOf, ROW_ID } from "../../core/grid-model.ts";
 import "./mr-pager.ts";
 
 /** Consulta la página y pinta; `version` fuerza la recarga. */
-async function cargar(root: ShadowRoot, props: EntityGridProps, host: HTMLElement): Promise<void> {
+async function load(root: ShadowRoot, props: EntityGridProps, host: HTMLElement): Promise<void> {
   const grid = root.querySelector<GridEl>("iswc-ag-grid");
   const pager = root.querySelector<HTMLElement & { props: unknown }>("mr-pager");
   if (!grid) return;
   host.toggleAttribute("cargando", true);
   try {
-    const e = await resolverEntidad(props.entidad);
+    const e = await resolveEntity(props.entidad);
     const rel = await destinos(e.entity);
-    const columnas = columnasDe(e.entity.pojo.schema, e.ui, (target) => (rel.get(target) ? target : null));
-    const spec: Record<string, unknown> = { page: props.page, pageSize: props.pageSize, include: includeDe(e.entity.pojo.schema, e.ui) };
+    const columns = columnsOf(e.entity.pojo.schema, e.ui, (target) => (rel.get(target) ? target : null));
+    const spec: Record<string, unknown> = { page: props.page, pageSize: props.pageSize, include: includeOf(e.entity.pojo.schema, e.ui) };
     if (props.where) spec["where"] = props.where;
     if (e.ui.orderBy) spec["orderBy"] = e.ui.orderBy;
     const filas = await controller(props.entidad).query(spec);
-    const rows = filas.map((p) => filaGrid(e.entity, p.toJSON(), (target, fila) => rel.get(target)?.etiqueta(fila) ?? ""));
-    grid.api.setColumns(columnas);
+    const rows = filas.map((p) => rowGrid(e.entity, p.toJSON(), (target, row) => rel.get(target)?.etiqueta(row) ?? ""));
+    grid.api.setColumns(columns);
     grid.api.setRows(rows);
     grid.api.clearSelection();
     if (pager) pager.props = { page: props.page, pageSize: props.pageSize, cantidad: rows.length };
     root.querySelector(".vacio")?.toggleAttribute("hidden", rows.length > 0);
   } catch (err) {
-    avisar(messageOf(err), "danger");
+    notify(messageOf(err), "danger");
     grid.api.setRows([]);
     root.querySelector(".vacio")?.toggleAttribute("hidden", false);
   } finally {
@@ -39,7 +39,7 @@ async function cargar(root: ShadowRoot, props: EntityGridProps, host: HTMLElemen
   }
 }
 
-const MrEntityGrid = crearComponente<EntityGridProps>(
+const MrEntityGrid = createComponente<EntityGridProps>(
   import.meta.url,
   "mr-entity-grid",
   { entidad: "", seleccion: "single", pageSize: 25, page: 1, where: undefined, version: 0, alto: "60vh", seleccionados: [] },
@@ -61,13 +61,13 @@ const MrEntityGrid = crearComponente<EntityGridProps>(
       </div>
       <mr-pager onmr-page=${alPaginar}></mr-pager>
     `);
-    if (props.entidad) void cargar(root, props, host);
+    if (props.entidad) void load(root, props, host);
   },
   (root, props, previos, host) => {
     // cambios de página/versión/entidad recargan los datos sin reconstruir el grid
     const mismo = props.entidad === previos.entidad && props.seleccion === previos.seleccion && props.alto === previos.alto;
     if (!mismo) return false;
-    void cargar(root, props, host);
+    void load(root, props, host);
     return true;
   },
 );

@@ -11,14 +11,14 @@
  */
 import { assertEquals } from "@std/assert";
 import { detectar } from "../../tools/audit-der/detector-alias-wildcards.mjs";
-import { cargarPlugins, escanearRepo } from "../../tools/audit-der/lib.mjs";
+import { loadPlugins, escanearRepo } from "../../tools/audit-der/lib.mjs";
 
 const ROOT = new URL("../../", import.meta.url).pathname.replace(/\/$/, "");
 
 Deno.test("alias-comodines: ningún path repite un prefijo que hay como comodín (bloqueante)", async () => {
   const base = escanearRepo(ROOT, ["src"]);
-  const ctx = { raiz: base.raiz, cargados: await cargarPlugins(base) };
+  const ctx = { raiz: base.raiz, cargados: await loadPlugins(base) };
   const r = detectar(ctx);
-  const lista = r.hallazgos.map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);
-  assertEquals(lista, [], `prefijos que se pueden compactar con un comodín:\n${lista.join("\n")}`);
+  const list = r.hallazgos.map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);
+  assertEquals(list, [], `prefijos que se pueden compactar con un comodín:\n${list.join("\n")}`);
 });

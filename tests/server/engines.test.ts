@@ -10,22 +10,22 @@ import { mysqlDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/mysql.
 import { mssqlDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/mssql.ts";
 import type { AsyncSqlite } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { CategoryEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 /** Pool mysql2 falso: Kysely sólo lo usa al ejecutar. */
 const fakeMysql = () => mysqlDatabase({ getConnection: () => { throw new Error("sin conexión en el test"); } } as never);
 const fakeMssql = () => mssqlDatabase({ tarn: { Pool: class {}, options: { min: 0, max: 1 } }, tedious: { Connection: class {}, Request: class {}, TYPES: {}, connectionFactory: () => { throw new Error("sin conexión en el test"); } } } as never);
 
 function compiled(db: Database) {
-  const productos: ServerController<any> = new ServerController(ProductoEntity, { db, table: "productos", computed: { total: "{precio} * {stock}" }, relations: { categoria: { controller: () => categorias } }, register: false });
-  const categorias: ServerController<any> = new ServerController(CategoriaEntity, { db, table: "categorias", register: false, relations: { productos: { controller: () => productos } } });
-  const q = productos.buildSelect({ include: { categoria: true }, where: { nombre: { contains: "caf" }, precio: { gt: 1 } }, limit: 10, offset: 20 }).query.compile(db.kysely);
-  return { q, productos, categorias };
+  const products: ServerController<any> = new ServerController(ProductoEntity, { db, table: "productos", computed: { total: "{precio} * {stock}" }, relations: { categoria: { controller: () => categories } }, register: false });
+  const categories: ServerController<any> = new ServerController(CategoryEntity, { db, table: "categorias", register: false, relations: { productos: { controller: () => products } } });
+  const q = products.buildSelect({ include: { categoria: true }, where: { nombre: { contains: "caf" }, precio: { gt: 1 } }, limit: 10, offset: 20 }).query.compile(db.kysely);
+  return { q, productos: products, categorias: categories };
 }
 
 Deno.test("mysql: json_object/json_arrayagg, lower() like sin escape, limit/offset, tipos y relectura (sin RETURNING)", () => {
   const db = fakeMysql();
-  const { q, productos } = compiled(db);
+  const { q, productos: products } = compiled(db);
   assertStringIncludes(q.sql, "json_object(");
   assertStringIncludes(q.sql, "lower(`t0`.`nombre`) like lower(?)");
   assert(!q.sql.includes("escape"), "MySQL usa el escape por defecto (backslash)");
@@ -34,17 +34,17 @@ Deno.test("mysql: json_object/json_arrayagg, lower() like sin escape, limit/offs
   assertEquals([db.engine.returning, db.engine.columnType({ type: "bool" }), db.engine.columnType({ type: "string", length: 60 }), db.engine.columnType({ type: "json" })], ["none", "tinyint(1)", "varchar(60)", "json"]);
   assertEquals(db.engine.toDb({ type: "datetime" }, new Date(0)), "1970-01-01T00:00:00.000"); // UTC sin zona: el driver no lo corre
   assertStringIncludes(q.sql, "date_format(`t0`.`creado`, '%Y-%m-%dT%H:%i:%s.%fZ')");
-  assertEquals(productos.table, "productos");
+  assertEquals(products.table, "productos");
 });
 
 Deno.test("mssql: for json path, json_query en lo anidado, offset/fetch, [corchetes], output y tipos", () => {
   const db = fakeMssql();
-  const { q, categorias } = compiled(db);
+  const { q, categorias: categories } = compiled(db);
   assertStringIncludes(q.sql, "for json path, without_array_wrapper");
   assertStringIncludes(q.sql, "offset ");
   assertStringIncludes(q.sql, "fetch next 10 rows only");
   assertStringIncludes(q.sql, "like lower(@1) escape");
-  const many = categorias.buildSelect({ include: { productos: true } }).query.compile(db.kysely);
+  const many = categories.buildSelect({ include: { productos: true } }).query.compile(db.kysely);
   assertStringIncludes(many.sql, "isnull((select");
   assertStringIncludes(many.sql, "json_query(");
   assertStringIncludes(many.sql, "for json path), '[]')");
@@ -83,18 +83,18 @@ function asyncOf(db: DatabaseSync): AsyncSqlite {
 Deno.test("sqlite asíncrono (sqlite3-like): seed, post con autoincrement, query, transacción y rollback", async () => {
   const db = sqliteDatabase(asyncOf(new DatabaseSync(":memory:")));
   try {
-    const categorias = new ServerController(CategoriaEntity, { db, table: "categorias" });
-    const productos = new ServerController(ProductoEntity, { db, table: "productos" });
+    const categories = new ServerController(CategoryEntity, { db, table: "categorias" });
+    const products = new ServerController(ProductoEntity, { db, table: "productos" });
     await db.seed();
-    const beb = await categorias.post({ nombre: "Bebidas" });
-    const cafe = await productos.post({ nombre: "Café", precio: 3, icategoria: beb.icategoria });
-    assertEquals([typeof cafe.iproducto, (await productos.get({ iproducto: cafe.iproducto }))?.categoria?.nombre], ["string", "Bebidas"]);
-    assertEquals((await productos.query({ where: { nombre: { contains: "caf" } } })).length, 1);
+    const beb = await categories.post({ nombre: "Bebidas" });
+    const cafe = await products.post({ nombre: "Café", precio: 3, icategoria: beb.icategoria });
+    assertEquals([typeof cafe.iproducto, (await products.get({ iproducto: cafe.iproducto }))?.categoria?.nombre], ["string", "Bebidas"]);
+    assertEquals((await products.query({ where: { nombre: { contains: "caf" } } })).length, 1);
     await db.transaction(async (tx) => {
-      await categorias.post({ nombre: "Temporal" }, tx);
+      await categories.post({ nombre: "Temporal" }, tx);
       throw new Error("rollback");
     }).catch(() => undefined);
-    assertEquals((await categorias.list()).length, 1);
+    assertEquals((await categories.list()).length, 1);
   } finally {
     await db.destroy();
   }

@@ -59,6 +59,6 @@ export { tksPlugin, tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operati
 
 // El WebSocket: el contrato en vivo (avisos y consultas de solo lectura) que comparten servidor y cliente.
 // No es un plugin de datos (no tiene entidades): es el transporte en vivo con el mismo contrato en los dos lados.
-export { SalaWebSocket, adaptarWebSocket, createWebSocketRoom } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
+export { RoomWebSocket, adaptWebSocket, createWebSocketRoom } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
 export { createWebSocketClient } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
-export { FILTROS, INTERVALO_LATIDO_MS, MAX_BYTES, MAX_POR_MINUTO, TIMEOUT_SILENCIO_MS, TIPOS_AVISO, TIPOS_PETICION, VERSION_PROTOCOLO } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";
+export { FILTERS, INTERVAL_LATIDO_MS, MAX_BYTES, MAX_POR_MINUTE, TIMEOUT_SILENCE_MS, TIPOS_NOTICE, TIPOS_REQUEST, VERSION_PROTOCOL } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-websocket/index.ts";

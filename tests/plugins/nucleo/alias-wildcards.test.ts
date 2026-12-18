@@ -17,24 +17,24 @@ import { assert, assertEquals, assertThrows } from "@std/assert";
 import { pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/index.ts";
-import { ambitoDe, resuelveEntity, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
-import { resuelveTokens } from "@Jeff-Aporta/DER/src/02-controllers/fns/wildcards.ts";
+import { scopeOf, resolvesEntity, resolvesPaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
+import { resolvesTokens } from "@Jeff-Aporta/DER/src/02-controllers/fns/wildcards.ts";
 import { appsPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-apps/index.ts";
 import { embeddings } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-embeddings/index.ts";
 
 /** Un plugin de prueba con una entidad, un path irregular y un alias. */
-function pluginDePrueba(nombre: string): PluginDef {
+function pluginOfPrueba(name: string): PluginDef {
   return {
-    name: nombre,
-    singular: nombre,
-    plural: nombre,
+    name: name,
+    singular: name,
+    plural: name,
     alias: { rol: `@usuarios#plural/{irol}` },
     entities: {
       usuarios: {
         name: `@name.usuario`,
         singular: `@singular/usuario`,
         plural: `@plural/usuarios`,
-        table: `prueba_${nombre}`,
+        table: `prueba_${name}`,
         exposed: false,
         administrable: false,
         schema: { columns: { id: { type: "string", pk } } },
@@ -48,27 +48,27 @@ function pluginDePrueba(nombre: string): PluginDef {
 }
 
 Deno.test("C1 `@<clave>#<attr>` se expande al atributo RESUELTO de la entidad", () => {
-  const ambito = ambitoDe(pluginDePrueba("pruebacomodines"));
-  assertEquals(resuelveTokens(ambito, "@usuarios#plural"), "pruebacomodines/usuarios");
-  assertEquals(resuelveTokens(ambito, "@usuarios#singular"), "pruebacomodines/usuario");
-  assertEquals(resuelveTokens(ambito, "@usuarios#name"), "pruebacomodines.usuario");
-  assertEquals(resuelveTokens(ambito, "@usuarios#plural/perfil"), "pruebacomodines/usuarios/perfil");
+  const scope = scopeOf(pluginOfPrueba("pruebacomodines"));
+  assertEquals(resolvesTokens(scope, "@usuarios#plural"), "pruebacomodines/usuarios");
+  assertEquals(resolvesTokens(scope, "@usuarios#singular"), "pruebacomodines/usuario");
+  assertEquals(resolvesTokens(scope, "@usuarios#name"), "pruebacomodines.usuario");
+  assertEquals(resolvesTokens(scope, "@usuarios#plural/perfil"), "pruebacomodines/usuarios/perfil");
 });
 
 Deno.test("C2 `$<clave>` se expande al `path` RESUELTO del path irregular", () => {
-  const ambito = ambitoDe(pluginDePrueba("pruebacomodines2"));
-  assertEquals(resuelveTokens(ambito, "$roles"), "pruebacomodines2/usuarios");
-  assertEquals(resuelveTokens(ambito, "$detalle"), "pruebacomodines2/usuarios");
+  const scope = scopeOf(pluginOfPrueba("pruebacomodines2"));
+  assertEquals(resolvesTokens(scope, "$roles"), "pruebacomodines2/usuarios");
+  assertEquals(resolvesTokens(scope, "$detalle"), "pruebacomodines2/usuarios");
 });
 
 Deno.test("C3 `%<clave>` se expande al valor RESUELTO del alias", () => {
-  const ambito = ambitoDe(pluginDePrueba("pruebacomodines3"));
-  assertEquals(resuelveTokens(ambito, "%rol"), "pruebacomodines3/usuarios/{irol}");
-  assertEquals(resuelveTokens(ambito, "%rol/matriz"), "pruebacomodines3/usuarios/{irol}/matriz");
+  const scope = scopeOf(pluginOfPrueba("pruebacomodines3"));
+  assertEquals(resolvesTokens(scope, "%rol"), "pruebacomodines3/usuarios/{irol}");
+  assertEquals(resolvesTokens(scope, "%rol/matriz"), "pruebacomodines3/usuarios/{irol}/matriz");
 });
 
 Deno.test("C4 una entidad citada SIN SELECTOR falla al cargar (y el mensaje dice plugin, ruta y token)", () => {
-  const sinSelector: PluginDef = {
+  const withoutSelector: PluginDef = {
     name: "pruebasinselector",
     singular: "pruebasinselector",
     plural: "pruebasinselector",
@@ -85,7 +85,7 @@ Deno.test("C4 una entidad citada SIN SELECTOR falla al cargar (y el mensaje dice
     },
     irregularPaths: { perfil: { method: "GET", path: "@usuarios/perfil" } },
   };
-  const error = assertThrows(() => createClient(sinSelector, { baseUrl: "/api" }), Error);
+  const error = assertThrows(() => createClient(withoutSelector, { baseUrl: "/api" }), Error);
   assert(error.message.includes("pruebasinselector"), "el error no nombra el plugin");
   assert(error.message.includes("irregularPaths"), "el error no nombra la ruta");
   assert(error.message.includes("@usuarios"), "el error no nombra el token");
@@ -116,10 +116,10 @@ Deno.test("C5 un selector desconocido falla al cargar", () => {
 });
 
 Deno.test("C6 HERMÉTICO: la entidad y el alias de otro plugin no existen en éste", () => {
-  const otro = pluginDePrueba("pruebaotroplugin");
-  const ambito = ambitoDe(otro);
-  assertThrows(() => resuelveTokens(ambito, "@ajenos#plural"), Error, "pruebaotroplugin");
-  assertThrows(() => resuelveTokens(ambito, "%ajeno"), Error, "pruebaotroplugin");
+  const other = pluginOfPrueba("pruebaotroplugin");
+  const scope = scopeOf(other);
+  assertThrows(() => resolvesTokens(scope, "@ajenos#plural"), Error, "pruebaotroplugin");
+  assertThrows(() => resolvesTokens(scope, "%ajeno"), Error, "pruebaotroplugin");
 });
 
 Deno.test("C7 una colisión (la clave de una entidad igual a un alias, o a un token reservado) falla al cargar", () => {
@@ -172,7 +172,7 @@ Deno.test("C8 un ciclo de comodines falla al cargar", () => {
   };
   const error = assertThrows(() => createClient(ciclo, { baseUrl: "/api" }), Error);
   assert(error.message.includes("ciclo"), "el error no dice que hay un ciclo");
-  const cicloEntidad: PluginDef = {
+  const cicloEntity: PluginDef = {
     name: "pruebacicloentidad",
     singular: "pruebacicloentidad",
     plural: "pruebacicloentidad",
@@ -197,12 +197,12 @@ Deno.test("C8 un ciclo de comodines falla al cargar", () => {
       },
     },
   };
-  assertThrows(() => createClient(cicloEntidad, { baseUrl: "/api" }), Error, "ciclo");
+  assertThrows(() => createClient(cicloEntity, { baseUrl: "/api" }), Error, "ciclo");
 });
 
 Deno.test("C9 el piloto (dat-embeddings): las rutas que cuelgan de la entidad usan su alias y las URLs no cambian", () => {
-  const ambito = ambitoDe(embeddings);
-  const rutas = resuelvePaths(embeddings.irregularPaths, ambito)!;
+  const scope = scopeOf(embeddings);
+  const routes = resolvesPaths(embeddings.irregularPaths, scope)!;
   const esperadas: Record<string, string> = {
     embeber: "embeddings/s/embeber",
     buscar: "embeddings/s/buscar",
@@ -213,18 +213,18 @@ Deno.test("C9 el piloto (dat-embeddings): las rutas que cuelgan de la entidad us
     perfil: "embeddings/s/usuarios/perfil",
     similares: "embeddings/s/usuarios/similares",
   };
-  for (const [nombre, ruta] of Object.entries(esperadas)) {
-    assertEquals(rutas[nombre]?.path, ruta, `la ruta "${nombre}" cambió`);
+  for (const [name, route] of Object.entries(esperadas)) {
+    assertEquals(routes[name]?.path, route, `la ruta "${name}" cambió`);
   }
   // la entidad "usuarios" se cita con su alias y su selector
-  const entidad = resuelveEntity(embeddings.entities!["usuarios"]!, ambito);
-  assertEquals(entidad.plural, "embeddings/s/usuarios");
-  assertEquals(entidad.singular, "embeddings/usuario");
+  const entity = resolvesEntity(embeddings.entities!["usuarios"]!, scope);
+  assertEquals(entity.plural, "embeddings/s/usuarios");
+  assertEquals(entity.singular, "embeddings/usuario");
 });
 
 Deno.test("C10 el barrido de 01-system (sis-apps): las rutas que cuelgan de la entidad usan su alias y las URLs no cambian", () => {
-  const ambito = ambitoDe(appsPlugin);
-  const rutas = resuelvePaths(appsPlugin.irregularPaths, ambito)!;
+  const scope = scopeOf(appsPlugin);
+  const routes = resolvesPaths(appsPlugin.irregularPaths, scope)!;
   const esperadas: Record<string, string> = {
     publica: "apps/{iapp}/publica",
     listarApps: "apps",
@@ -232,12 +232,12 @@ Deno.test("C10 el barrido de 01-system (sis-apps): las rutas que cuelgan de la e
     cambiarApp: "apps/{iapp}",
     cambiarAppCuerpo: "apps",
   };
-  for (const [nombre, ruta] of Object.entries(esperadas)) {
-    assertEquals(rutas[nombre]?.path, ruta, `la ruta "${nombre}" cambió`);
+  for (const [name, route] of Object.entries(esperadas)) {
+    assertEquals(routes[name]?.path, route, `la ruta "${name}" cambió`);
   }
   // la entidad "apps" se cita con su alias y su selector
-  const entidad = resuelveEntity(appsPlugin.entities!["apps"]!, ambito);
-  assertEquals(entidad.plural, "apps");
-  assertEquals(entidad.singular, "app");
-  assertEquals(resuelveTokens(ambito, "@apps#plural/{iapp}/publica"), "apps/{iapp}/publica");
+  const entity = resolvesEntity(appsPlugin.entities!["apps"]!, scope);
+  assertEquals(entity.plural, "apps");
+  assertEquals(entity.singular, "app");
+  assertEquals(resolvesTokens(scope, "@apps#plural/{iapp}/publica"), "apps/{iapp}/publica");
 });

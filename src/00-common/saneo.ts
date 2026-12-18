@@ -11,7 +11,10 @@
  */
 
 /** Lo que sustituye a un secreto. */
-export const OCULTO = "***";
+export const HIDDEN = "***"
+/** @deprecated Renombrado a `HIDDEN` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const OCULTO = HIDDEN;
+;
 
 /** Palabras que delatan un secreto en el nombre de una clave (normalizado: sin acentos, minúsculas, con `_`). */
 const SECRETAS = new Set([
@@ -57,23 +60,29 @@ const SECRETAS = new Set([
 ]);
 
 /** Normaliza el nombre de una clave (sin acentos, en minúsculas, con `_` entre palabras). */
-export function normClave(clave: string): string {
-  return clave.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+export function normKey(key: string): string {
+  return key.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_");
 }
+/** @deprecated Renombrado a `normKey` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const normClave = normKey;
+
 
 /** ¿El nombre de esta clave delata un secreto? (mira las partes: `user_password` también). */
-export function esSecreto(clave: string): boolean {
-  const n = normClave(clave);
+export function esSecret(key: string): boolean {
+  const n = normKey(key);
   if (!n) return false;
   if (SECRETAS.has(n)) return true;
   return n.split("_").some((p) => SECRETAS.has(p));
 }
+/** @deprecated Renombrado a `esSecret` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const esSecreto = esSecret;
+
 
 /** Sanea un valor para guardarlo o reportarlo: secretos en «***», textos recortados, profundidad limitada. */
-export function sanea(valor: unknown, opts: { max?: number; prof?: number } = {}): unknown {
+export function sanitize(value: unknown, opts: { max?: number; prof?: number } = {}): unknown {
   const max = opts.max ?? 500;
   const profMax = opts.prof ?? 4;
-  const ver = (v: unknown, p: number): unknown => {
+  const see = (v: unknown, p: number): unknown => {
     if (v === undefined) return null;
     if (v === null) return null;
     if (typeof v === "string") return v.length > max ? `${v.slice(0, max)}…` : v;
@@ -83,18 +92,24 @@ export function sanea(valor: unknown, opts: { max?: number; prof?: number } = {}
     if (v instanceof Date) return v.toISOString();
     if (v instanceof Error) return { mensaje: v.message, stack: v.stack ?? null };
     if (p >= profMax) return "[…]";
-    if (Array.isArray(v)) return v.slice(0, 50).map((x) => ver(x, p + 1));
+    if (Array.isArray(v)) return v.slice(0, 50).map((x) => see(x, p + 1));
     if (typeof v === "object") {
       const out: Record<string, unknown> = {};
-      for (const [k, x] of Object.entries(v as Record<string, unknown>).slice(0, 100)) out[k] = esSecreto(k) ? OCULTO : ver(x, p + 1);
+      for (const [k, x] of Object.entries(v as Record<string, unknown>).slice(0, 100)) out[k] = esSecret(k) ? HIDDEN : see(x, p + 1);
       return out;
     }
     return String(v);
   };
-  return ver(valor, 0);
+  return see(value, 0);
 }
+/** @deprecated Renombrado a `sanitize` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const sanea = sanitize;
+
 
 /** Recorta un texto (sin claves: aquí sólo se acota la longitud). */
-export function saneaTexto(texto: string, max = 500): string {
-  return texto.length > max ? `${texto.slice(0, max)}…` : texto;
+export function sanitizeText(text: string, max = 500): string {
+  return text.length > max ? `${text.slice(0, max)}…` : text;
 }
+/** @deprecated Renombrado a `sanitizeText` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const saneaTexto = sanitizeText;
+

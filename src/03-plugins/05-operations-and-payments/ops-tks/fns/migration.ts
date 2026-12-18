@@ -12,18 +12,18 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
 import { sql } from "kysely";
-import { existeTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/migrations.ts";
+import { existsTable } from "@Jeff-Aporta/DER/src/02-controllers/server/migrations.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import type { DataMigration } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import type { Tk } from "../schemas.ts";
-import { ESTADO_REPORTE_VIEJO, ESTADOS_TK_VIEJOS, TABLAS_REPORTES_VIEJAS } from "../schemas.ts";
-import { fuenteTks } from "./server.ts";
+import { STATE_REPORT_OLD, STATES_TK_OLD, TABLES_REPORTS_OLD } from "../schemas.ts";
+import { sourceTks } from "./server.ts";
 
 /** El estado viejo de un tiquete, al estado del tablero. */
-function estadoNuevo(v: unknown): string {
+function stateNew(v: unknown): string {
   const s = String(v ?? "").trim().toUpperCase();
-  return ESTADOS_TK_VIEJOS[s.toLowerCase()] ?? (s || "POR_HACER");
+  return STATES_TK_OLD[s.toLowerCase()] ?? (s || "POR_HACER");
 }
 
 /** Las migraciones de datos de la entidad `tks` (las de sus tablas viejas). */
@@ -35,7 +35,7 @@ export const MIGRACION_TKS: readonly DataMigration[] = [
       id: f["id"],
       iempresa: f["iempresa"] ?? null,
       tipo: String(f["tipo"] ?? "general").toUpperCase(),
-      estado: estadoNuevo(f["estado"]),
+      estado: stateNew(f["estado"]),
       titulo: f["titulo"] ?? null,
       contenido: f["descripcion"] ?? null,
       jtodo: null,
@@ -61,7 +61,7 @@ export const MIGRACION_TKS: readonly DataMigration[] = [
       id: f["itk"],
       iempresa: null,
       tipo: "GENERAL",
-      estado: estadoNuevo(f["estado"]),
+      estado: stateNew(f["estado"]),
       titulo: f["proposito"] ?? null,
       contenido: f["requerimiento"] ?? null,
       jtodo: f["jtodo"] ?? null,
@@ -103,7 +103,7 @@ export const MIGRACION_TIPOS: readonly DataMigration[] = [
 ];
 
 /** Las migraciones de datos de la entidad `eventos` (el historial de los tiquetes de antes). */
-export const MIGRACION_EVENTOS: readonly DataMigration[] = [
+export const MIGRACION_EVENTS: readonly DataMigration[] = [
   {
     de: "tiquetes_eventos",
     a: "ops_tks_eventos",
@@ -120,25 +120,28 @@ export const MIGRACION_EVENTOS: readonly DataMigration[] = [
       fhcre: f["fhcre"] ?? null,
     }),
   },
-];
+]
+/** @deprecated Renombrado a `MIGRACION_EVENTS` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const MIGRACION_EVENTOS = MIGRACION_EVENTS;
+;
 
 /** El texto de un dato de la fila vieja (null si no hay). */
-function texto(v: unknown): string | null {
+function text(v: unknown): string | null {
   if (v === null || v === undefined) return null;
   return String(v);
 }
 
 /** El tiquete que sale de un reporte viejo (el detalle del reporte queda en `datos`). */
-function tiqueDeReporte(f: Record<string, unknown>, ahora: string): Partial<Tk> {
-  const estadoViejo = String(f["estado"] ?? "pendiente").trim().toLowerCase();
-  const estado = ESTADO_REPORTE_VIEJO[estadoViejo] ?? "POR_HACER";
-  const motivo = String(f["motivo"] ?? "");
+function ticketOfReport(f: Record<string, unknown>, ahora: string): Partial<Tk> {
+  const stateOld = String(f["estado"] ?? "pendiente").trim().toLowerCase();
+  const state = STATE_REPORT_OLD[stateOld] ?? "POR_HACER";
+  const reason = String(f["motivo"] ?? "");
   return {
     id: String(f["id"] ?? ""),
     iempresa: f["iempresa"] === null || f["iempresa"] === undefined ? null : String(f["iempresa"]),
-    estado,
-    titulo: motivo.slice(0, 300),
-    contenido: motivo,
+    estado: state,
+    titulo: reason.slice(0, 300),
+    contenido: reason,
     datos: {
       origen: "reportes",
       origin: f["origin"] ?? null,
@@ -151,30 +154,33 @@ function tiqueDeReporte(f: Record<string, unknown>, ahora: string): Partial<Tk> 
       javance: f["javance"] ?? null,
     },
     prioridad: "MEDIA",
-    bfinalizado: estado === "FINALIZADO" || estado === "CANCELADO",
-    fhcre: texto(f["fhcre"]) ?? ahora,
-    fhact: texto(f["fhcierre"]),
+    bfinalizado: state === "FINALIZADO" || state === "CANCELADO",
+    fhcre: text(f["fhcre"]) ?? ahora,
+    fhact: text(f["fhcierre"]),
     bactivo: true,
     iusuario: f["autor"] === null || f["autor"] === undefined ? null : String(f["autor"]),
   };
 }
 
 /** Copia los reportes viejos a tiquetes (y borra la tabla vieja). Devuelve cuantos se copiaron. */
-export async function migraReportesATks(p: ServerPlugin): Promise<number> {
+export async function migraReportsATks(p: ServerPlugin): Promise<number> {
   const tks = ctrl(p, "tks");
   const exec = tks.db.kysely;
-  const fuente = fuenteTks(p);
+  const source = sourceTks(p);
   let copiadas = 0;
-  for (const tabla of TABLAS_REPORTES_VIEJAS) {
-    if (!(await existeTabla(exec, tabla))) continue;
-    const { rows } = await sql<Record<string, unknown>>`select * from ${sql.table(tabla)}`.execute(exec);
+  for (const table of TABLES_REPORTS_OLD) {
+    if (!(await existsTable(exec, table))) continue;
+    const { rows } = await sql<Record<string, unknown>>`select * from ${sql.table(table)}`.execute(exec);
     for (const f of rows) {
-      const tique = tiqueDeReporte(f, fuente.ahora());
-      if (!tique.id) continue;
-      await fuente.crearTque(tiqueDeReporte(f, fuente.ahora()));
+      const ticket = ticketOfReport(f, source.ahora());
+      if (!ticket.id) continue;
+      await source.crearTque(ticketOfReport(f, source.ahora()));
       copiadas++;
     }
-    await sql`drop table ${sql.table(tabla)}`.execute(exec);
+    await sql`drop table ${sql.table(table)}`.execute(exec);
   }
   return copiadas;
 }
+/** @deprecated Renombrado a `migraReportsATks` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const migraReportesATks = migraReportsATks;
+

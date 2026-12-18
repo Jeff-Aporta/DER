@@ -7,10 +7,10 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cdn.md
  */
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { ConfigCdn, ServiciosCdn } from "../schemas.ts";
+import type { ConfigCdn, ServicesCdn } from "../schemas.ts";
 
 /** Configuración con los defaults aplicados. */
 export function cfg(p: ServerPlugin): ConfigCdn { return (p.cfg ?? {}) as ConfigCdn; }
 
 /** Los servicios opcionales del consumidor. */
-export function servicios(p: ServerPlugin): ServiciosCdn { return (p.services ?? {}) as ServiciosCdn; }
+export function servicios(p: ServerPlugin): ServicesCdn { return (p.services ?? {}) as ServicesCdn; }

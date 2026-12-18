@@ -8,21 +8,30 @@
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import type { AlmacenArchivos } from "../schemas.ts";
+import { serviceOf } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { StorageFiles } from "../schemas.ts";
 
 /** Plugin dueño de cada controller, para los hooks. */
 const plugins = new WeakMap<object, ServerPlugin>();
 
 /** El almacén vinculado, o 503. */
-export function almacenDe(p: ServerPlugin): AlmacenArchivos {
-  const a = servicioDe<AlmacenArchivos>(p, "almacen");
+export function storageOf(p: ServerPlugin): StorageFiles {
+  const a = serviceOf<StorageFiles>(p, "almacen");
   if (!a) throw new HttpError(503, "Almacenamiento de archivos no disponible");
   return a;
 }
+/** @deprecated Renombrado a `storageOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const almacenDe = storageOf;
+
 
 /** Anota el plugin dueño de un controller (lo hace el `setup` del server). */
-export function marcaPlugin(c: object, p: ServerPlugin): void { plugins.set(c, p); }
+export function brandPlugin(c: object, p: ServerPlugin): void { plugins.set(c, p); }
+/** @deprecated Renombrado a `brandPlugin` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const marcaPlugin = brandPlugin;
+
 
 /** El plugin dueño de un controller, o `null` si nadie lo anotó. */
-export function pluginDe(c: object): ServerPlugin | null { return plugins.get(c) ?? null; }
+export function pluginOf(c: object): ServerPlugin | null { return plugins.get(c) ?? null; }
+/** @deprecated Renombrado a `pluginOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const pluginDe = pluginOf;
+

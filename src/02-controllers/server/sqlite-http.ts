@@ -37,40 +37,40 @@ export { sqlite } from "@Jeff-Aporta/DER/src/02-controllers/server/engines.ts";
 
 /** Base64 estándar de unos bytes (binarios del protocolo). */
 function aBase64(bytes: Uint8Array): string {
-  let texto = "";
-  for (const b of bytes) texto += String.fromCharCode(b);
-  return btoa(texto);
+  let text = "";
+  for (const b of bytes) text += String.fromCharCode(b);
+  return btoa(text);
 }
 
 /** Bytes de un base64 estándar. */
-function deBase64(texto: string): Uint8Array {
-  const bin = atob(texto);
+function ofBase64(text: string): Uint8Array {
+  const bin = atob(text);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return bytes;
 }
 
 /** Valor de JS al protocolo: binarios como `{ $b64 }`, `bigint` como número, `undefined` como `null`, booleanos como 0/1. */
-export function sqliteHttpEncode(valor: unknown): SqliteHttpValue {
-  if (valor === undefined || valor === null) return null;
-  if (valor instanceof Uint8Array) return { $b64: aBase64(valor) };
-  if (typeof valor === "bigint") return Number(valor);
-  if (typeof valor === "boolean") return valor ? 1 : 0;
-  if (typeof valor === "string" || typeof valor === "number") return valor;
-  return JSON.stringify(valor);
+export function sqliteHttpEncode(value: unknown): SqliteHttpValue {
+  if (value === undefined || value === null) return null;
+  if (value instanceof Uint8Array) return { $b64: aBase64(value) };
+  if (typeof value === "bigint") return Number(value);
+  if (typeof value === "boolean") return value ? 1 : 0;
+  if (typeof value === "string" || typeof value === "number") return value;
+  return JSON.stringify(value);
 }
 
 /** Valor del protocolo a JS: `{ $b64 }` vuelve a ser `Uint8Array`. */
-export function sqliteHttpDecode(valor: SqliteHttpValue): unknown {
-  if (valor !== null && typeof valor === "object") return deBase64(valor.$b64);
-  return valor;
+export function sqliteHttpDecode(value: SqliteHttpValue): unknown {
+  if (value !== null && typeof value === "object") return ofBase64(value.$b64);
+  return value;
 }
 
 /** Firma del protocolo: HMAC-SHA256 de `ts.cuerpo` en hexadecimal (WebCrypto: igual en Workers y en Deno). */
-export async function sqliteHttpFirma(secreto: string, ts: string, cuerpo: string): Promise<string> {
+export async function sqliteHttpFirma(secret: string, ts: string, body: string): Promise<string> {
   const enc = new TextEncoder();
-  const llave = await crypto.subtle.importKey("raw", enc.encode(secreto), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const firma = new Uint8Array(await crypto.subtle.sign("HMAC", llave, enc.encode(`${ts}.${cuerpo}`)));
+  const llave = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const firma = new Uint8Array(await crypto.subtle.sign("HMAC", llave, enc.encode(`${ts}.${body}`)));
   return [...firma].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
@@ -86,32 +86,32 @@ export class SqliteHttpClient {
   /** Nombre lógico de la base en el anfitrión. */
   get db(): string { return this.#opts.db; }
   /** Envía una operación del protocolo y devuelve su respuesta; un fallo del anfitrión se lanza con su mensaje. */
-  async send(peticion: Omit<SqliteHttpRequest, "db">): Promise<SqliteHttpResponse> {
+  async send(request: Omit<SqliteHttpRequest, "db">): Promise<SqliteHttpResponse> {
     const doFetch = this.#opts.fetch ?? fetch;
     const endpoint = typeof this.#opts.endpoint === "function" ? await this.#opts.endpoint() : this.#opts.endpoint;
     const token = typeof this.#opts.token === "function" ? await this.#opts.token() : this.#opts.token;
-    const cuerpo = JSON.stringify({ ...peticion, db: this.#opts.db });
+    const body = JSON.stringify({ ...request, db: this.#opts.db });
     const ts = String(Date.now());
     const headers = new Headers();
     headers.set("content-type", "application/json");
     headers.set("x-der-ts", ts);
-    headers.set("x-der-firma", await sqliteHttpFirma(this.#opts.secreto, ts, cuerpo));
+    headers.set("x-der-firma", await sqliteHttpFirma(this.#opts.secreto, ts, body));
     if (token) headers.set("authorization", `Bearer ${token}`);
-    const res = await doFetch(endpoint, { method: "POST", headers, body: cuerpo });
-    const texto = await res.text();
-    let datos: SqliteHttpResponse;
+    const res = await doFetch(endpoint, { method: "POST", headers, body: body });
+    const text = await res.text();
+    let data: SqliteHttpResponse;
     try {
-      datos = JSON.parse(texto) as SqliteHttpResponse;
+      data = JSON.parse(text) as SqliteHttpResponse;
     } catch {
       throw new Error(`SQLite HTTP: respuesta no válida (HTTP ${res.status})`);
     }
-    if (!res.ok || datos.error) throw new Error(`SQLite HTTP: ${datos.error ?? `HTTP ${res.status}`}`);
-    return datos;
+    if (!res.ok || data.error) throw new Error(`SQLite HTTP: ${data.error ?? `HTTP ${res.status}`}`);
+    return data;
   }
   /** Lista de sentencias en UNA transacción del anfitrión (un solo viaje): o todas o ninguna. */
   async batch(stmts: { sql: string; params?: unknown[] }[]): Promise<SqliteHttpResult[]> {
-    const lista: SqliteHttpStmt[] = stmts.map((s) => ({ sql: s.sql, params: (s.params ?? []).map(sqliteHttpEncode) }));
-    const r = await this.send({ op: "batch", stmts: lista });
+    const list: SqliteHttpStmt[] = stmts.map((s) => ({ sql: s.sql, params: (s.params ?? []).map(sqliteHttpEncode) }));
+    const r = await this.send({ op: "batch", stmts: list });
     return r.results ?? [];
   }
 }
@@ -125,7 +125,7 @@ class SqliteHttpConnection implements DatabaseConnection {
   async executeQuery<R>(compiled: CompiledQuery): Promise<QueryResult<R>> {
     const params = compiled.parameters.map(sqliteHttpEncode);
     const r = await this.client.send({ op: "exec", sql: compiled.sql, params, ...(this.tx ? { tx: this.tx } : {}) });
-    const rows = (r.rows ?? []).map((fila) => Object.fromEntries(Object.entries(fila).map(([k, v]) => [k, sqliteHttpDecode(v)]))) as R[];
+    const rows = (r.rows ?? []).map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, sqliteHttpDecode(v)]))) as R[];
     const changes = r.changes ?? 0;
     const affected = { numAffectedRows: BigInt(changes) };
     const inserted = r.lastId === undefined || r.lastId === null || !changes ? {} : { insertId: BigInt(r.lastId) };

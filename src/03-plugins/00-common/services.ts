@@ -15,36 +15,39 @@
 import { resolveEnv } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { clientIp } from "./device.ts";
-import type { ConfigServicios, Credencial } from "./schemas.ts";
+import type { ConfigServices, Credential } from "./schemas.ts";
 
-const credenciales = new Map<string, Credencial>();
+const credentials = new Map<string, Credential>();
 const vinculados = new Map<string, unknown>();
 
 /** El singleton: una sola configuración por proceso (o isolate). */
-export const servicios = {
+export const services = {
   /** Fija las credenciales (reemplaza las anteriores) y, si vienen, las implementaciones. Un `env:` sin definir deja el campo fuera: el servicio es opcional. */
-  configurar(cfg: ConfigServicios, env?: Record<string, string | undefined>): void {
-    credenciales.clear();
-    for (const [nombre, datos] of Object.entries(cfg.credenciales ?? {})) credenciales.set(nombre, resolverCredencial(datos, env));
+  configurar(cfg: ConfigServices, env?: Record<string, string | undefined>): void {
+    credentials.clear();
+    for (const [nombre, data] of Object.entries(cfg.credenciales ?? {})) credentials.set(nombre, resolveCredential(data, env));
     for (const [nombre, impl] of Object.entries(cfg.vinculos ?? {})) vinculados.set(nombre, impl);
   },
   /** Datos de una credencial, o `null` si no está configurada. */
-  credencial(nombre: string): Credencial | null { return credenciales.get(nombre) ?? null; },
+  credencial(name: string): Credential | null { return credentials.get(name) ?? null; },
   /** Vincula la implementación de un servicio (la escribe el consumidor). */
-  vincular(nombre: string, impl: unknown): void { vinculados.set(nombre, impl); },
+  vincular(name: string, impl: unknown): void { vinculados.set(name, impl); },
   /** Implementación vinculada, o `null`. */
-  servicio<T>(nombre: string): T | null { return (vinculados.get(nombre) as T | undefined) ?? null; },
+  servicio<T>(name: string): T | null { return (vinculados.get(name) as T | undefined) ?? null; },
   /** Vacía el singleton (tests). */
   limpiar(): void {
-    credenciales.clear();
+    credentials.clear();
     vinculados.clear();
   },
-};
+}
+/** @deprecated Renombrado a `services` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const servicios = services;
+;
 
 /** Resuelve cada `env:`; el que no existe queda fuera en vez de tumbar el arranque. */
-function resolverCredencial(datos: Credencial, env?: Record<string, string | undefined>): Credencial {
-  const out: Credencial = {};
-  for (const [k, v] of Object.entries(datos)) {
+function resolveCredential(data: Credential, env?: Record<string, string | undefined>): Credential {
+  const out: Credential = {};
+  for (const [k, v] of Object.entries(data)) {
     try {
       out[k] = resolveEnv(v, env);
     } catch {
@@ -55,15 +58,18 @@ function resolverCredencial(datos: Credencial, env?: Record<string, string | und
 }
 
 /** Servicio de un plugin: su `services` propio y, si no, el del singleton. */
-export function servicioDe<T>(plugin: ServerPlugin, nombre: string): T | null {
-  return (plugin.services?.[nombre] as T | undefined) ?? servicios.servicio<T>(nombre);
+export function serviceOf<T>(plugin: ServerPlugin, name: string): T | null {
+  return (plugin.services?.[name] as T | undefined) ?? services.servicio<T>(name);
 }
+/** @deprecated Renombrado a `serviceOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const servicioDe = serviceOf;
+
 
 /** IP real del request: la que diga el servicio `ipDe` del consumidor (cada host sabe qué cabecera es confiable); si no, `clientIp`. `null` si no se conoce. */
 export function ipReal(plugin: ServerPlugin, req: Request | undefined): string | null {
   if (!req) return null;
-  const ipDe = servicioDe<(r: Request) => string | null>(plugin, "ipDe");
-  if (ipDe) return ipDe(req);
+  const ipOf = serviceOf<(r: Request) => string | null>(plugin, "ipDe");
+  if (ipOf) return ipOf(req);
   const ip = clientIp(req);
   return ip === "desconocido" ? null : ip;
 }

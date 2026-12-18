@@ -9,7 +9,7 @@
 import type { ColumnDefinitionBuilder, Dialect, Kysely, RawBuilder, SelectQueryBuilder } from "kysely";
 import type { z } from "zod";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
-import type { DeclaredAction, Action, AuthDecision, BaseCtx, Capacidad, FalloMiddleware, RouteFunction, McpPluginDef, DataMigration, Proveedores, ColumnDef, ControllerOptions, EndpointDef, ExposedName, HttpMethod, Include, IrregularPath, OrderBy, PermissionContext, PluginDef, PluginEntity, TableRename, RouteSecurity, SecurityDef, SecurityHooks, SessionInfo, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { DeclaredAction, Action, AuthDecision, BaseCtx, Capability, FailureMiddleware, RouteFunction, McpPluginDef, DataMigration, Providers, ColumnDef, ControllerOptions, EndpointDef, ExposedName, HttpMethod, Include, IrregularPath, OrderBy, PermissionContext, PluginDef, PluginEntity, TableRename, RouteSecurity, SecurityDef, SecurityHooks, SessionInfo, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
@@ -43,7 +43,7 @@ export type ServerCtx = BaseCtx & { request?: Request; exec: Kysely<any>; inTran
  * constructor de consultas), `ref` (una columna de otra tabla, calificada y con el caso del motor; el propio alias de la fila no se cambia) y `sub` (una
  * subconsulta sobre otra tabla).
  */
-export type ComputedHelpers = { col(field: string): Raw; alias: string; engine: Engine; table: string; db: Database; kysely: Kysely<any>; ref(calificador: string, campo: string): Raw; sub(tabla: string): SelectQueryBuilder<any, any, any>; concatTexto(columna: Raw, sufijo: string): Raw };
+export type ComputedHelpers = { col(field: string): Raw; alias: string; engine: Engine; table: string; db: Database; kysely: Kysely<any>; ref(calificador: string, campo: string): Raw; sub(table: string): SelectQueryBuilder<any, any, any>; concatTexto(column: Raw, sufijo: string): Raw };
 /** SQL quemado para columnas virtuales: string con `{campo}`, `{ pg, sqlite, mysql, mssql }` por motor, o función con helpers. */
 export type ComputedSql = string | Partial<Record<EngineName, string>> | ((h: ComputedHelpers) => Raw | string);
 type SseHandler<Ctl> = (this: Ctl, arg: any, send: (text: string) => void, ctx: ServerCtx) => Promise<void> | void;
@@ -81,7 +81,7 @@ export type DbFactoryOptions = { identifierCase?: IdentifierCase; cfg?: CfgTable
  * `plugins` = resultados de `createServer` (sus controllers y rutas se registran; sus puertas entran al registro si el
  * consumidor no definió las suyas); `doc`/`docView` documentación general; `cors` preflight y cabeceras.
  */
-export type RouterOptions = { basePath?: string; context?(req: Request): Partial<ServerCtx> | Promise<Partial<ServerCtx>>; exposeErrors?: boolean; onError?(error: unknown, req: Request, info?: RouteInfo, ctx?: Partial<ServerCtx>): void; doc?: DocSources<unknown>; docBase?: string | URL; docView?: DocViewOptions; routes?: ExtraRoute<Router>[]; raiz?: ExtraRoute<Router>[]; cors?: boolean | CorsOptions; guard?(route: RouteInfo, req: Request, ctx: Partial<ServerCtx>): Response | undefined | void | Promise<Response | undefined | void>; plugins?: ServerPlugin[]; capacidades?: Partial<Proveedores>};
+export type RouterOptions = { basePath?: string; context?(req: Request): Partial<ServerCtx> | Promise<Partial<ServerCtx>>; exposeErrors?: boolean; onError?(error: unknown, req: Request, info?: RouteInfo, ctx?: Partial<ServerCtx>): void; doc?: DocSources<unknown>; docBase?: string | URL; docView?: DocViewOptions; routes?: ExtraRoute<Router>[]; raiz?: ExtraRoute<Router>[]; cors?: boolean | CorsOptions; guard?(route: RouteInfo, req: Request, ctx: Partial<ServerCtx>): Response | undefined | void | Promise<Response | undefined | void>; plugins?: ServerPlugin[]; capacidades?: Partial<Providers>};
 export type CorsOptions = { origin?: string; methods?: string; headers?: string; maxAge?: number };
 
 // ===================================================================================== rutas
@@ -105,7 +105,7 @@ export type ServerPluginEntity = Omit<PluginEntity, "paths"> & ServerEntityExtra
 /** Implementaciones de las puertas que el plugin ofrece (`this` = el plugin armado). El consumidor decide cuáles usa. */
 type ServerSecurityDef = { extract?(this: ServerPlugin, req: Request): Promise<SessionInfo | null> | SessionInfo | null; protected?(this: ServerPlugin, info: SessionInfo | null): boolean | Promise<boolean>; permissions?(this: ServerPlugin, info: SessionInfo | null, action: string, entity: string | null, ctx: PermissionContext): AuthDecision | Promise<AuthDecision> };
 /** JSON del server de un plugin: el transversal con sus particularidades, `cfg` (Zod de la configuración), `security`, `seed` y `setup`. */
-export type ServerPluginDef = Omit<PluginDef, "entities" | "irregularPaths" | "rootPaths"> & { entities?: Record<string, ServerPluginEntity>; irregularPaths?: Record<string, ServerPath>; rootPaths?: Record<string, ServerPath>; cfg?: z.ZodType; renombres?: readonly TableRename[]; security?: ServerSecurityDef; seed?(this: ServerPlugin): Promise<void> | void; setup?(this: ServerPlugin): void; mounted?(this: ServerPlugin): void; mcp?: McpPluginDef; requiere?: Capacidad[]; usa?: Capacidad[]; ofrece?(this: ServerPlugin): Partial<Proveedores>; acciones?: DeclaredAction[]; enProceso?: Record<string, RouteFunction>; onFallo?(this: ServerPlugin, fallo: FalloMiddleware): void | Promise<void> };
+export type ServerPluginDef = Omit<PluginDef, "entities" | "irregularPaths" | "rootPaths"> & { entities?: Record<string, ServerPluginEntity>; irregularPaths?: Record<string, ServerPath>; rootPaths?: Record<string, ServerPath>; cfg?: z.ZodType; renombres?: readonly TableRename[]; security?: ServerSecurityDef; seed?(this: ServerPlugin): Promise<void> | void; setup?(this: ServerPlugin): void; mounted?(this: ServerPlugin): void; mcp?: McpPluginDef; requiere?: Capability[]; usa?: Capability[]; ofrece?(this: ServerPlugin): Partial<Providers>; acciones?: DeclaredAction[]; enProceso?: Record<string, RouteFunction>; onFallo?(this: ServerPlugin, failure: FailureMiddleware): void | Promise<void> };
 /** `db` donde viven las tablas del plugin; `cfg` su configuración JSON (admite `"env:NOMBRE"`); `env` variables para resolverlas (default: el proceso); `services` dependencias vivas que no son JSON (bindings, proveedores), a las que `cfg` se refiere por clave. */
 export type ServerPluginRuntime = { db: Database; cfg?: Record<string, unknown> | undefined; env?: Record<string, string | undefined> | undefined; services?: Record<string, unknown> | undefined };
 /** Plugin armado en el server: `controllers.<clave>`, `list`, `routes` ya resueltas (irregulares y de entidades), `security` enlazada, `seed()`, `state` y las acciones de los paths como métodos. */
@@ -169,8 +169,8 @@ export type SqliteHttpResponse = Partial<SqliteHttpResult> & { results?: SqliteH
 export type SqliteHttpOptions = { endpoint: string | (() => string | Promise<string>); db: string; secreto: string; token?: string | (() => string | Promise<string>); fetch?: typeof fetch };
 /** Opciones del anfitrión: carpeta de las bases, secreto HMAC, ventana de la firma, vida máxima de una transacción, filtro de bases y puerta extra. */
 /** Temporizador del anfitrión SQLite HTTP (inyectable: las pruebas vencen transacciones sin carreras de reloj). */
-export type RelojTx = { programar(fn: () => void, ms: number): number; cancelar(id: number): void };
-export type SqliteHttpHostOptions = { dir: string; secreto: string; ventanaMs?: number; txTimeoutMs?: number; reloj?: RelojTx; permitir?(db: string): boolean; autorizar?(req: Request): boolean | Promise<boolean> };
+export type ClockTx = { programar(fn: () => void, ms: number): number; cancelar(id: number): void };
+export type SqliteHttpHostOptions = { dir: string; secreto: string; ventanaMs?: number; txTimeoutMs?: number; reloj?: ClockTx; permitir?(db: string): boolean; autorizar?(req: Request): boolean | Promise<boolean> };
 /** Anfitrión armado: `fetch` atiende el protocolo y `close` cierra las bases abiertas. */
 export type SqliteHttpHost = { fetch(req: Request): Promise<Response>; close(): void };
 
@@ -185,8 +185,8 @@ export type B36Migration = { tabla: string; columna: string; filas: number; camb
 export type MigrationState = { id: string; fecha: string; de: string; a: string; filas: number };
 
 /** De dónde sale un dato del ámbito en la petición: un parámetro de query, un parámetro del path, una cabecera o un claim de la sesión. */
-export type FuenteAmbito = { query: string } | { param: string } | { cabecera: string } | { sesion: string };
+export type SourceScope = { query: string } | { param: string } | { cabecera: string } | { sesion: string };
 /** Cómo resuelve `contextFromRequest` la app y la empresa de la petición (lo que no se diga queda `null`). */
-export type FuentesAmbito = { app?: FuenteAmbito; empresa?: FuenteAmbito};
+export type SourcesScope = { app?: SourceScope; empresa?: SourceScope};
 /** Las capacidades resueltas de un router: el proveedor de cada una y el orden de los plugins (proveedores antes que quien los requiere). */
-export type CapacidadesResueltas = { proveedores: Partial<Proveedores>; orden: ServerPlugin[] };
+export type CapabilitiesResolved = { proveedores: Partial<Providers>; orden: ServerPlugin[] };

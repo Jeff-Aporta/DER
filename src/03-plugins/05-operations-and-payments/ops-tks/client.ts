@@ -21,11 +21,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
-import { administrable, exposed, listar, mayus, nonNullable, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
+import { administrable, exposed, list, mayus, nonNullable, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { ChatTks, Classification, ClasificarInput, ComentarInput, EstadoInput, EventoTk, FlujoFila, FlujoInput, ListaFiltros, PaginaTks, Tk, TransitionInput, TipoTkFila, TipoTkInput, VencidoTk } from "./schemas.ts";
-import { ZAsignar, ZClasificar, ZComentar, ZEstado, ZFlujoCatalogoTk, ZTransition, ZTipoCatalogoTk } from "./schemas.ts";
-import { limpiarFiltros } from "./fns/policy.ts";
+import type { ChatTks, Classification, ClassifyInput, CommentInput, StateInput, EventTk, FlujoRow, FlujoInput, ListFilters, PageTks, Tk, TransitionInput, TipoTkRow, TipoTkInput, ExpiredTk } from "./schemas.ts";
+import { ZAssign, ZClassify, ZComment, ZState, ZFlujoCatalogTk, ZTransition, ZTipoCatalogTk } from "./schemas.ts";
+import { cleanFilters } from "./fns/policy.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/classification.ts";
@@ -57,29 +57,29 @@ export const tksPlugin: PluginDef = {
       schema: {
         description: "Tabla de tiquetes; el `id` es el número legible (secuencia en base 36, MAYÚSCULAS, 6 dígitos).",
         columns: {
-          id: { type: "string", pk, length: 40, sequence: { name: "ops_tks_id", start: 1, increment: 1, base: 36, as: "string", mayus, pattern: "{n:6}" }, listar, description: "Llave del tiquete y su número legible: secuencia base 36 en MAYÚSCULAS con relleno a 6 dígitos (000001, 00000A)." },
-          iempresa: { type: "string", length: 40, listar, description: "Empresa dueña del tiquete cuando el consumidor aísla por empresa; limita qué filas ve la sesión." },
-          tipo: { type: "string", length: 40, nonNullable, default: "GENERAL", listar, description: "Tipo del catálogo de la empresa, en MAYÚSCULAS; `GENERAL` por defecto." },
-          estado: { type: "string", length: 40, nonNullable, default: "POR_HACER", listar, description: "Columna del tablero donde está el tiquete (MAYÚSCULAS con guion bajo); `POR_HACER` por defecto." },
-          flujo: { type: "string", length: 40, listar, description: "Clave del flujo (máquina de estados) que gobierna el tiquete, si tiene uno." },
-          paso: { type: "string", length: 40, listar, description: "Paso del flujo en el que está ahora el tiquete." },
-          fhsla: { type: "datetime", listar, description: "Fecha y hora en que vence el SLA del paso actual." },
-          titulo: { type: "string", length: 300, listar, description: "Asunto del tiquete." },
+          id: { type: "string", pk, length: 40, sequence: { name: "ops_tks_id", start: 1, increment: 1, base: 36, as: "string", mayus, pattern: "{n:6}" }, listar: list, description: "Llave del tiquete y su número legible: secuencia base 36 en MAYÚSCULAS con relleno a 6 dígitos (000001, 00000A)." },
+          iempresa: { type: "string", length: 40, listar: list, description: "Empresa dueña del tiquete cuando el consumidor aísla por empresa; limita qué filas ve la sesión." },
+          tipo: { type: "string", length: 40, nonNullable, default: "GENERAL", listar: list, description: "Tipo del catálogo de la empresa, en MAYÚSCULAS; `GENERAL` por defecto." },
+          estado: { type: "string", length: 40, nonNullable, default: "POR_HACER", listar: list, description: "Columna del tablero donde está el tiquete (MAYÚSCULAS con guion bajo); `POR_HACER` por defecto." },
+          flujo: { type: "string", length: 40, listar: list, description: "Clave del flujo (máquina de estados) que gobierna el tiquete, si tiene uno." },
+          paso: { type: "string", length: 40, listar: list, description: "Paso del flujo en el que está ahora el tiquete." },
+          fhsla: { type: "datetime", listar: list, description: "Fecha y hora en que vence el SLA del paso actual." },
+          titulo: { type: "string", length: 300, listar: list, description: "Asunto del tiquete." },
           contenido: { type: "text", description: "Cuerpo del tiquete en texto (html o md)." },
           jtodo: { type: "json", description: "Lista JSON de pendientes del tiquete: cada uno con `hecho`, `contenido` y `jedit`." },
           datos: { type: "json", description: "Campos propios del tipo en JSON; se validan contra los campos que declara el catálogo." },
-          prioridad: { type: "string", length: 40, nonNullable, default: "MEDIA", listar, description: "Prioridad: BAJA, MEDIA, ALTA o URGENTE; `MEDIA` por defecto." },
+          prioridad: { type: "string", length: 40, nonNullable, default: "MEDIA", listar: list, description: "Prioridad: BAJA, MEDIA, ALTA o URGENTE; `MEDIA` por defecto." },
           fcha: { type: "datetime", description: "Fecha de negocio del tiquete (cuándo ocurre o empieza)." },
           fchaFin: { type: "datetime", description: "Fecha de negocio de fin (hasta cuándo)." },
-          bfinalizado: { type: "bool", default: false, listar, description: "Indica si el tiquete está cerrado; si la configuración declara estados de cierre, lo decide el estado." },
-          fhcre: { type: "datetime", listar, description: "Fecha y hora de creación del tiquete." },
+          bfinalizado: { type: "bool", default: false, listar: list, description: "Indica si el tiquete está cerrado; si la configuración declara estados de cierre, lo decide el estado." },
+          fhcre: { type: "datetime", listar: list, description: "Fecha y hora de creación del tiquete." },
           fhact: { type: "datetime", description: "Fecha y hora del último cambio del tiquete." },
-          bactivo: { type: "bool", default: true, listar, description: "Baja lógica: false cuando está archivado; la fila nunca se borra." },
-          iusuario: { type: "string", length: 120, listar, description: "Usuario de la sesión que creó el tiquete." },
-          iusuarioAsignado: { type: "string", length: 120, listar, description: "Usuario responsable del tiquete." },
+          bactivo: { type: "bool", default: true, listar: list, description: "Baja lógica: false cuando está archivado; la fila nunca se borra." },
+          iusuario: { type: "string", length: 120, listar: list, description: "Usuario de la sesión que creó el tiquete." },
+          iusuarioAsignado: { type: "string", length: 120, listar: list, description: "Usuario responsable del tiquete." },
           jasignados: { type: "json", description: "JSON con a quién se asigna: `usuarios`, `roles` y `grupos` (`*` en grupos significa todos); decide quién lo ve." },
-          ichat: { type: "string", length: 40, listar, description: "Conversación del bot a la que pertenece el tiquete." },
-          iexterno: { type: "string", length: 200, listar, description: "Id externo que hace idempotente el alta (el bot puede repetirla sin duplicar)." },
+          ichat: { type: "string", length: 40, listar: list, description: "Conversación del bot a la que pertenece el tiquete." },
+          iexterno: { type: "string", length: 200, listar: list, description: "Id externo que hace idempotente el alta (el bot puede repetirla sin duplicar)." },
           qtotalmensajes: { type: "int", virtual, description: "Total de mensajes del tiquete; virtual, se calcula si está el plugin de mensajes." },
           qcalificacion: { type: "float", virtual, description: "Calificación del tiquete; virtual, se calcula si está el plugin de calificaciones." },
         },
@@ -98,13 +98,13 @@ export const tksPlugin: PluginDef = {
       schema: {
         description: "Flujos por empresa; cada paso lleva clave, etiqueta, SLA en minutos, asignación y siguientes permitidos.",
         columns: {
-          iempresa: { type: "string", pk, length: 40, listar, description: "Empresa dueña del flujo." },
-          flujo: { type: "string", pk, length: 40, listar, description: "Clave del flujo dentro de la empresa." },
-          nombre: { type: "string", length: 160, nonNullable, listar, description: "Nombre legible del flujo." },
+          iempresa: { type: "string", pk, length: 40, listar: list, description: "Empresa dueña del flujo." },
+          flujo: { type: "string", pk, length: 40, listar: list, description: "Clave del flujo dentro de la empresa." },
+          nombre: { type: "string", length: 160, nonNullable, listar: list, description: "Nombre legible del flujo." },
           descripcion: { type: "text", description: "Texto que explica para qué sirve el flujo." },
           pasos: { type: "json", description: "Lista JSON de pasos en orden: `clave`, `etiqueta`, `slaMin`, `asignacion`, `siguientes` y `final`; el primero es el inicio y el último el fin." },
-          bactivo: { type: "bool", default: true, listar, description: "Indica si el flujo está activo." },
-          fhcre: { type: "datetime", listar, description: "Fecha y hora de creación del flujo." },
+          bactivo: { type: "bool", default: true, listar: list, description: "Indica si el flujo está activo." },
+          fhcre: { type: "datetime", listar: list, description: "Fecha y hora de creación del flujo." },
           fhact: { type: "datetime", description: "Fecha y hora del último cambio del flujo." },
         },
       },
@@ -122,15 +122,15 @@ export const tksPlugin: PluginDef = {
       schema: {
         description: "Catálogo de tipos por empresa; un tipo nuevo se declara sin tocar código.",
         columns: {
-          iempresa: { type: "string", pk, length: 40, listar, description: "Empresa dueña del tipo." },
-          tipo: { type: "string", pk, length: 40, listar, description: "Clave del tipo dentro de la empresa (la que usa `tks.tipo`)." },
-          nombre: { type: "string", length: 160, nonNullable, listar, description: "Nombre legible del tipo." },
+          iempresa: { type: "string", pk, length: 40, listar: list, description: "Empresa dueña del tipo." },
+          tipo: { type: "string", pk, length: 40, listar: list, description: "Clave del tipo dentro de la empresa (la que usa `tks.tipo`)." },
+          nombre: { type: "string", length: 160, nonNullable, listar: list, description: "Nombre legible del tipo." },
           descripcion: { type: "text", description: "Texto que explica para qué sirve el tipo." },
           estados: { type: "json", description: "Lista JSON de los estados que admite el tipo." },
           cierran: { type: "json", description: "Lista JSON de los estados del tipo que cierran el tiquete." },
           campos: { type: "json", description: "Lista JSON de los campos propios del tipo (clave, etiqueta, tipo, requerido, opciones) que validan `datos`." },
-          bactivo: { type: "bool", default: true, listar, description: "Indica si el tipo está activo." },
-          fhcre: { type: "datetime", listar, description: "Fecha y hora de creación del tipo." },
+          bactivo: { type: "bool", default: true, listar: list, description: "Indica si el tipo está activo." },
+          fhcre: { type: "datetime", listar: list, description: "Fecha y hora de creación del tipo." },
           fhact: { type: "datetime", description: "Fecha y hora del último cambio del tipo." },
         },
       },
@@ -148,17 +148,17 @@ export const tksPlugin: PluginDef = {
       schema: {
         description: "Historial de eventos de los tiquetes, con actor, fecha, nota y adjuntos.",
         columns: {
-          id: { type: "string", pk, length: 40, listar, description: "Id del evento." },
-          iempresa: { type: "string", length: 40, listar, description: "Empresa del tiquete al que pertenece el evento." },
-          itk: { type: "string", length: 40, nonNullable, listar, description: "Id del tiquete al que pertenece el evento." },
-          clase: { type: "string", length: 40, nonNullable, listar, description: "Clase del evento: creado, asignado, adoptado, estado, comentario, actualizado o archivado." },
+          id: { type: "string", pk, length: 40, listar: list, description: "Id del evento." },
+          iempresa: { type: "string", length: 40, listar: list, description: "Empresa del tiquete al que pertenece el evento." },
+          itk: { type: "string", length: 40, nonNullable, listar: list, description: "Id del tiquete al que pertenece el evento." },
+          clase: { type: "string", length: 40, nonNullable, listar: list, description: "Clase del evento: creado, asignado, adoptado, estado, comentario, actualizado o archivado." },
           estadoAnterior: { type: "string", length: 40, description: "Estado del tiquete antes del evento, cuando el evento lo cambia." },
-          estado: { type: "string", length: 40, listar, description: "Estado del tiquete después del evento." },
+          estado: { type: "string", length: 40, listar: list, description: "Estado del tiquete después del evento." },
           iusuario: { type: "string", length: 120, description: "Usuario que provocó el evento." },
           texto: { type: "text", description: "Nota o comentario del evento." },
           datos: { type: "json", description: "Datos adicionales del evento en JSON." },
           adjuntos: { type: "json", description: "Lista JSON de adjuntos (ids) del evento." },
-          fhcre: { type: "datetime", nonNullable, listar, description: "Fecha y hora del evento." },
+          fhcre: { type: "datetime", nonNullable, listar: list, description: "Fecha y hora del evento." },
         },
       },
     },
@@ -172,8 +172,8 @@ export const tksPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET tks/s/mis`: los tks que la sesion puede ver (creador, asignados por usuario, rol o grupo). */
-        fn: function mis(this: ClientPlugin, filtros?: ListaFiltros): Promise<PaginaTks> {
-          return this.call<PaginaTks>("mis", limpiarFiltros(filtros));
+        fn: function mis(this: ClientPlugin, filters?: ListFilters): Promise<PageTks> {
+          return this.call<PageTks>("mis", cleanFilters(filters));
         },
       },
     },
@@ -185,8 +185,8 @@ export const tksPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET tks/s/catalogo`: los tipos de la empresa con sus estados y sus campos (lo declarativo). */
-        fn: function catalogo(this: ClientPlugin): Promise<TipoTkFila[]> {
-          return this.call<TipoTkFila[]>("catalogo");
+        fn: function catalogo(this: ClientPlugin): Promise<TipoTkRow[]> {
+          return this.call<TipoTkRow[]>("catalogo");
         },
       },
     },
@@ -195,12 +195,12 @@ export const tksPlugin: PluginDef = {
       method: "PUT",
       path: "$catalogo/{tipo}",
       security: "protected",
-      zod: ZTipoCatalogoTk,
+      zod: ZTipoCatalogTk,
       returns: "json",
       action: {
         /** `PUT tks/s/catalogo/{tipo}`: define o cambia un tipo de la empresa sin tocar codigo. */
-        fn: function tipo(this: ClientPlugin, tipo: string, input: TipoTkInput): Promise<TipoTkFila> {
-          return this.call<TipoTkFila>("tipo", input, { tipo });
+        fn: function tipo(this: ClientPlugin, tipo: string, input: TipoTkInput): Promise<TipoTkRow> {
+          return this.call<TipoTkRow>("tipo", input, { tipo });
         },
       },
     },
@@ -212,8 +212,8 @@ export const tksPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET tks/s/flujos`: los flujos de la empresa con sus pasos (la maquina de estados que declaro la app). */
-        fn: function flujos(this: ClientPlugin): Promise<FlujoFila[]> {
-          return this.call<FlujoFila[]>("flujos");
+        fn: function flujos(this: ClientPlugin): Promise<FlujoRow[]> {
+          return this.call<FlujoRow[]>("flujos");
         },
       },
     },
@@ -222,12 +222,12 @@ export const tksPlugin: PluginDef = {
       method: "PUT",
       path: "@flujos#plural/{flujo}",
       security: "protected",
-      zod: ZFlujoCatalogoTk,
+      zod: ZFlujoCatalogTk,
       returns: "json",
       action: {
         /** `PUT tks/s/flujos/{flujo}`: define o cambia un flujo (los pasos, en orden) sin tocar codigo. */
-        fn: function flujo(this: ClientPlugin, flujo: string, input: FlujoInput): Promise<FlujoFila> {
-          return this.call<FlujoFila>("flujo", input, { flujo });
+        fn: function flujo(this: ClientPlugin, flujo: string, input: FlujoInput): Promise<FlujoRow> {
+          return this.call<FlujoRow>("flujo", input, { flujo });
         },
       },
     },
@@ -253,8 +253,8 @@ export const tksPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET tks/s/vencidos`: los tiquetes que han pasado el SLA de su paso. */
-        fn: function vencidos(this: ClientPlugin): Promise<VencidoTk[]> {
-          return this.call<VencidoTk[]>("vencidos");
+        fn: function vencidos(this: ClientPlugin): Promise<ExpiredTk[]> {
+          return this.call<ExpiredTk[]>("vencidos");
         },
       },
     },
@@ -266,8 +266,8 @@ export const tksPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET tks/{id}/historial`: los eventos del tk (alta asignacion, estado comentario, baja), en orden de llegada. */
-        fn: function historial(this: ClientPlugin, id: string): Promise<{ tk: Tk; eventos: EventoTk[] }> {
-          return this.call<{ tk: Tk; eventos: EventoTk[] }>("historial", undefined, { id });
+        fn: function historial(this: ClientPlugin, id: string): Promise<{ tk: Tk; eventos: EventTk[] }> {
+          return this.call<{ tk: Tk; eventos: EventTk[] }>("historial", undefined, { id });
         },
       },
     },
@@ -276,7 +276,7 @@ export const tksPlugin: PluginDef = {
       method: "POST",
       path: "%tk/asignacion",
       security: "protected",
-      zod: ZAsignar,
+      zod: ZAssign,
       returns: "json",
       action: {
         /** `POST tks/{id}/asignacion`: le pone responsable y lo pasa a `ASIGNADO` si estaba en `POR_HACER`. */
@@ -303,11 +303,11 @@ export const tksPlugin: PluginDef = {
       method: "POST",
       path: "%tk/estado",
       security: "protected",
-      zod: ZEstado,
+      zod: ZState,
       returns: "json",
       action: {
         /** `POST tks/{id}/estado`: mueve el tk por la maquina de estados y deja el comentario en el historial. */
-        fn: function estado(this: ClientPlugin, id: string, input: EstadoInput): Promise<Tk> {
+        fn: function estado(this: ClientPlugin, id: string, input: StateInput): Promise<Tk> {
           return this.call<Tk>("estado", input, { id });
         },
       },
@@ -317,12 +317,12 @@ export const tksPlugin: PluginDef = {
       method: "POST",
       path: "%tk/comentario",
       security: "protected",
-      zod: ZComentar,
+      zod: ZComment,
       returns: "json",
       action: {
         /** `POST tks/{id}/comentario`: agrega un comentario al historial. */
-        fn: function comentario(this: ClientPlugin, id: string, input: ComentarInput): Promise<{ evento: EventoTk }> {
-          return this.call<{ evento: EventoTk }>("comentario", input, { id });
+        fn: function comentario(this: ClientPlugin, id: string, input: CommentInput): Promise<{ evento: EventTk }> {
+          return this.call<{ evento: EventTk }>("comentario", input, { id });
         },
       },
     },
@@ -344,11 +344,11 @@ export const tksPlugin: PluginDef = {
       method: "POST",
       path: "@plural/clasificar",
       security: "protected",
-      zod: ZClasificar,
+      zod: ZClassify,
       returns: "json",
       action: {
         /** `POST tks/s/clasificar`: decide TIQUETE vs ERROR del sistema y crea lo que corresponda (el bot la llama). */
-        fn: function clasificar(this: ClientPlugin, input: ClasificarInput): Promise<Classification> {
+        fn: function clasificar(this: ClientPlugin, input: ClassifyInput): Promise<Classification> {
           return this.call<Classification>("clasificar", input);
         },
       },

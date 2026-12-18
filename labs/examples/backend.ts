@@ -5,18 +5,18 @@
 import type { CfgTableDef, Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import type { Producto } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
-import { CategoriaEntity, CrisisEntity, LineaEntity, PedidoEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { CategoryEntity, CrisisEntity, LineEntity, PedidoEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 /**
  * Tabla de configuración de las entidades (`plural/cfg`), se pasa al crear la base (`sqliteDatabase(ruta, { cfg })`).
  * El consumidor elige los nombres y declara cuál es cada columna: pk con el plural, JSON y fecha de actualización.
  */
-export const CFG_TABLA: CfgTableDef = { table: "der_cfg", columns: { pk: "id", json: "jcfg", fecha: "fhultact" } };
+export const CFG_TABLE: CfgTableDef = { table: "der_cfg", columns: { pk: "id", json: "jcfg", fecha: "fhultact" } };
 
 export function buildControllers(db: Database) {
-  const categorias = new ServerController(CategoriaEntity, { db, table: "categorias" });
+  const categories = new ServerController(CategoryEntity, { db, table: "categorias" });
 
-  const productos = new ServerController(ProductoEntity, {
+  const products = new ServerController(ProductoEntity, {
     db,
     table: "productos",
     doc: [new URL("./docs/productos.md", import.meta.url).href, new URL("./docs/productos-faq.md", import.meta.url).href],
@@ -25,7 +25,7 @@ export function buildControllers(db: Database) {
       // verificación sólo de servidor (además de las compartidas de la entidad)
       async prePost(p) {
         if (p.icategoria == null) return null;
-        const cat = await categorias.get({ icategoria: p.icategoria });
+        const cat = await categories.get({ icategoria: p.icategoria });
         return cat ? null : `La categoría ${p.icategoria} no existe`;
       },
     },
@@ -59,9 +59,9 @@ export function buildControllers(db: Database) {
     },
   });
 
-  const pedidos = new ServerController(PedidoEntity, { db, table: "pedidos" });
-  const lineas = new ServerController(LineaEntity, { db, table: "pedido_lineas" });
+  const orders = new ServerController(PedidoEntity, { db, table: "pedidos" });
+  const lines = new ServerController(LineEntity, { db, table: "pedido_lineas" });
   const crisis = new ServerController(CrisisEntity, { db, table: "crisis", identifierCase: "upper" });
 
-  return { categorias, productos, pedidos, lineas, crisis };
+  return { categorias: categories, productos: products, pedidos: orders, lineas: lines, crisis };
 }

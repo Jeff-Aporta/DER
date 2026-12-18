@@ -3,17 +3,17 @@
  * Orden: localStorage del kit (`iswc-theme`, `iswc-palette`) > `light` / `contapyme`. El lab es de tema claro.
  */
 (function () {
-  const raiz = document.documentElement;
-  const leer = (k: string) => {
+  const root = document.documentElement;
+  const read = (k: string) => {
     try {
       return localStorage.getItem(k);
     } catch {
       return null;
     }
   };
-  const tema = leer("iswc-theme") === "dark" ? "dark" : "light";
-  raiz.dataset["theme"] = tema;
-  raiz.classList.toggle("theme-dark", tema === "dark");
-  raiz.classList.toggle("theme-light", tema === "light");
-  raiz.dataset["palette"] = leer("iswc-palette") || "contapyme";
+  const tema = read("iswc-theme") === "dark" ? "dark" : "light";
+  root.dataset["theme"] = tema;
+  root.classList.toggle("theme-dark", tema === "dark");
+  root.classList.toggle("theme-light", tema === "light");
+  root.dataset["palette"] = read("iswc-palette") || "contapyme";
 })();

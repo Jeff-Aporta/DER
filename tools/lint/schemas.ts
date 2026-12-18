@@ -4,4 +4,4 @@
  */
 
 /** Nodo con cuerpo de bloque: declaración, expresión y flecha. */
-export type FuncionConCuerpo = Deno.lint.FunctionDeclaration | Deno.lint.FunctionExpression | Deno.lint.ArrowFunctionExpression;
+export type FuncionConBody = Deno.lint.FunctionDeclaration | Deno.lint.FunctionExpression | Deno.lint.ArrowFunctionExpression;

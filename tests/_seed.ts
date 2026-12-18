@@ -8,14 +8,14 @@
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  */
-import type { SeedAction, RolSemilla } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
+import type { SeedAction, RoleSemilla } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 
 /**
  * CATALOGO DE ACCIONES: la lista completa de lo que el sistema sabe hacer. Cada accion es una capacidad
  * verificable (`exigirPermiso(ctx, "usuarios.rol")`) y el front pinta los botones con `puede("usuarios.rol")`.
  * El grupo ordena la pantalla de permisos.
  */
-export const ACCIONES_SEMILLA: readonly SeedAction[] = [
+export const ACTIONS_SEMILLA: readonly SeedAction[] = [
   // permisos: administrar el propio sistema de permisos
   { clave: "permisos.ver", grupo: "permisos", descripcion: "Ver el catalogo de acciones, los roles y sus matrices" },
   { clave: "permisos.editar", grupo: "permisos", descripcion: "Crear y editar roles, matrices y acciones del catalogo" },
@@ -84,15 +84,15 @@ export const ACCIONES_SEMILLA: readonly SeedAction[] = [
 ];
 
 /** Grupo al que pertenece cada accion. */
-const GRUPO: Record<string, string> = Object.fromEntries(ACCIONES_SEMILLA.map((a) => [a.clave, a.grupo]));
+const GROUP: Record<string, string> = Object.fromEntries(ACTIONS_SEMILLA.map((a) => [a.clave, a.grupo]));
 
 /** Las acciones de un grupo (azucar para escribir la matriz sin repetir el prefijo a mano). */
-function grupo(nombre: string): string[] {
-  return ACCIONES_SEMILLA.filter((a) => GRUPO[a.clave] === nombre).map((a) => a.clave);
+function group(name: string): string[] {
+  return ACTIONS_SEMILLA.filter((a) => GROUP[a.clave] === name).map((a) => a.clave);
 }
 
 /** TODAS las acciones del catalogo (lo que trae "*"). */
-const TODAS: readonly string[] = ACCIONES_SEMILLA.map((a) => a.clave);
+const TODAS: readonly string[] = ACTIONS_SEMILLA.map((a) => a.clave);
 
 /**
  * MATRIZ POR DEFECTO. Propietario (ROOT) lo puede todo; gerente (ADMN_MAIN) administra la empresa pero no
@@ -100,7 +100,7 @@ const TODAS: readonly string[] = ACCIONES_SEMILLA.map((a) => a.clave);
  * agente atiende la operacion; wrkr (trabajador) SOLO tiquetes (adopta, cambia estado, comenta y resuelve);
  * lector solo lee; cliente no tiene permisos (es el cliente final).
  */
-export const ROLES_SEMILLA: readonly RolSemilla[] = [
+export const ROLES_SEMILLA: readonly RoleSemilla[] = [
   { clave: "root", nombre: "Root", etiqueta: "ROOT", nivel: 100, grupo: "sistema", descripcion: "El dueno de la empresa: todo, incluidos los permisos y los canales.", permisos: "*" },
   {
     clave: "gerente",
@@ -127,7 +127,7 @@ export const ROLES_SEMILLA: readonly RolSemilla[] = [
     etiqueta: "AGENTE",
     nivel: 50,
     descripcion: "Atiende la bandeja, el chat y los tiquetes de la empresa.",
-    permisos: [...grupo("inbox"), ...grupo("chat"), ...grupo("contactos"), ...grupo("prospectos"), "metricas.ver", "empresa.ver", "usuarios.ver", "notificaciones.prefs", "retencion.ver", ...grupo("tiquetes"), "csat.ver", "csat.enviar", "pagos.ver", "entrenamientos.ver", "adjuntos.subir", "notas.editar", "marcas.editar", "ia.usar", "resumenes.generar", "salud.ver"],
+    permisos: [...group("inbox"), ...group("chat"), ...group("contactos"), ...group("prospectos"), "metricas.ver", "empresa.ver", "usuarios.ver", "notificaciones.prefs", "retencion.ver", ...group("tiquetes"), "csat.ver", "csat.enviar", "pagos.ver", "entrenamientos.ver", "adjuntos.subir", "notas.editar", "marcas.editar", "ia.usar", "resumenes.generar", "salud.ver"],
   },
   { clave: "wrkr", nombre: "Trabajador", etiqueta: "WRKR", nivel: 30, descripcion: "Trabajador de tiquetes: SOLO tiquetes (adopta, cambia estado, comenta y resuelve); sin conversaciones, errores ni estadisticas.", permisos: ["tiquetes.ver", "tiquetes.adoptar", "tiquetes.estado", "tiquetes.comentar", "tiquetes.cerrar"] },
   { clave: "lector", nombre: "Lector", etiqueta: "LECTURA", nivel: 20, descripcion: "Solo lectura de la bandeja y la empresa.", permisos: ["inbox.ver", "chat.ver", "contactos.ver", "empresa.ver", "tiquetes.ver"] },

@@ -14,11 +14,11 @@ import { escanearRepo } from "../../tools/audit-der/lib.mjs";
 
 const ROOT = new URL("../../", import.meta.url).pathname.replace(/\/$/, "");
 /** Las carpetas donde no puede quedar un `?: Tipo | undefined`. */
-const CARPETAS = ["src", "tests", "tools", "labs"];
+const FOLDERS = ["src", "tests", "tools", "labs"];
 
 Deno.test("undefined-opcional: ninguna prop opcional declara `| undefined` (bloqueante)", () => {
-  const ctx = escanearRepo(ROOT, CARPETAS);
+  const ctx = escanearRepo(ROOT, FOLDERS);
   const r = detectar(ctx);
-  const lista = r.hallazgos.map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);
-  assertEquals(lista, [], `props opcionales con '| undefined' (arregla con el codemod):\n${lista.join("\n")}`);
+  const list = r.hallazgos.map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);
+  assertEquals(list, [], `props opcionales con '| undefined' (arregla con el codemod):\n${list.join("\n")}`);
 });

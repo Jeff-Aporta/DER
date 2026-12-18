@@ -40,7 +40,7 @@ const CASOS: Caso[] = [
 ];
 
 /** El secreto del admin de la prueba (el identity exige 32 caracteres). */
-const SECRETO = "secreto-de-prueba-de-32-caracteres-minimo";
+const SECRET = "secreto-de-prueba-de-32-caracteres-minimo";
 /** El admin que siembra el plugin de identidad (para tener sesion en las llamadas). */
 const ADMIN = { usuario: "admin", password: "admin12345" };
 
@@ -48,25 +48,25 @@ const ADMIN = { usuario: "admin", password: "admin12345" };
 type Respuesta = { result?: { tools?: { name: string }[]; content?: { type: string; text: string }[]; isError?: boolean }; error?: { message: string } };
 
 /** Una peticion JSON-RPC al endpoint MCP (con el token de la sesion). */
-async function jsonRpc(router: { fetch(req: Request): Promise<Response> }, metodo: string, params?: Record<string, unknown>, token = "", cabeceras: Record<string, string> = {}): Promise<Respuesta> {
+async function jsonRpc(router: { fetch(req: Request): Promise<Response> }, method: string, params?: Record<string, unknown>, token = "", cabeceras: Record<string, string> = {}): Promise<Respuesta> {
   const res = await router.fetch(new Request("http://t/mcp", {
     method: "POST",
     headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}), ...cabeceras },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: metodo, ...(params ? { params } : {}) }),
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: method, ...(params ? { params } : {}) }),
   }));
   return await res.json() as Respuesta;
 }
 
 /** El token del admin (la sesion con la que se llaman las herramientas protegidas). */
-async function tokenDe(router: { fetch(req: Request): Promise<Response> }): Promise<string> {
+async function tokenOf(router: { fetch(req: Request): Promise<Response> }): Promise<string> {
   const res = await router.fetch(new Request("http://t/api/usuarios/login", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(ADMIN),
   }));
   assertEquals(res.status, 200, "el admin de la prueba no puede iniciar sesion");
-  const cuerpo = await res.json() as { token: string };
-  return cuerpo.token;
+  const body = await res.json() as { token: string };
+  return body.token;
 }
 
 Deno.test("mcp por plugin: cada plugin lista sus herramientas y ejecuta una", async () => {
@@ -80,33 +80,33 @@ Deno.test("mcp por plugin: cada plugin lista sus herramientas y ejecuta una", as
       assert(def, `${caso.dir}: no exporta ${caso.export}`);
       plugins.push(createServer(def, { db, cfg: caso.cfg ?? {} }));
     }
-    const auth = createServer(identityServer, { db, cfg: { secret: SECRETO, admin: ADMIN } });
+    const auth = createServer(identityServer, { db, cfg: { secret: SECRET, admin: ADMIN } });
     const mcp = createServer(mcpServer, { db, cfg: { requiereSesion: false } });
     const router = createRouter([], { basePath: "/api", plugins: [auth, ...plugins, mcp] });
     await router.seed();
-    const token = await tokenDe(router);
+    const token = await tokenOf(router);
 
-    const listado = await jsonRpc(router, "tools/list", undefined, token);
-    const herramientas = listado.result?.tools ?? [];
-    assert(herramientas.length > 0, `no lista herramientas: ${JSON.stringify(listado).slice(0, 300)}`);
+    const listing = await jsonRpc(router, "tools/list", undefined, token);
+    const tools = listing.result?.tools ?? [];
+    assert(tools.length > 0, `no lista herramientas: ${JSON.stringify(listing).slice(0, 300)}`);
 
     for (const caso of CASOS) {
       assert(
-        herramientas.some((h) => h.name === caso.herramienta),
+        tools.some((h) => h.name === caso.herramienta),
         `${caso.dir}: no lista «${caso.herramienta}»`,
       );
       // La migración de idioma: el procedimiento nuevo se publica con su nombre nuevo y el viejo sigue (doble lectura).
       if (caso.herramientaNueva !== undefined) {
         assert(
-          herramientas.some((h) => h.name === caso.herramientaNueva),
+          tools.some((h) => h.name === caso.herramientaNueva),
           `${caso.dir}: no lista «${caso.herramientaNueva}»`,
         );
       }
-      const llamada = await jsonRpc(router, "tools/call", { name: caso.herramienta, arguments: caso.args ?? {} }, token, caso.cabeceras ?? {});
-      assert(!llamada.error, `${caso.dir}: la llamada fallo: ${llamada.error?.message ?? ""}`);
-      const contenido = llamada.result?.content ?? [];
-      assert(contenido.length > 0, `${caso.dir}: la llamada no devolvio contenido`);
-      assertEquals(llamada.result?.isError ?? false, false, `${caso.dir}: la llamada dio error: ${contenido[0]?.text ?? ""}`);
+      const call = await jsonRpc(router, "tools/call", { name: caso.herramienta, arguments: caso.args ?? {} }, token, caso.cabeceras ?? {});
+      assert(!call.error, `${caso.dir}: la llamada fallo: ${call.error?.message ?? ""}`);
+      const content = call.result?.content ?? [];
+      assert(content.length > 0, `${caso.dir}: la llamada no devolvio contenido`);
+      assertEquals(call.result?.isError ?? false, false, `${caso.dir}: la llamada dio error: ${content[0]?.text ?? ""}`);
     }
   } finally {
     await db.destroy();

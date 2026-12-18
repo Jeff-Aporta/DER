@@ -2,47 +2,45 @@
  * ui-config.ts — carga y valida (Zod, `safeParse`) los JSON de UI: `ui/app.json`, `ui/entities/<plural>.json`,
  * `ui/flujos.json` y `ui/reportes.json`, con caché. Un JSON de entidad que no existe es `{}` (todo derivado del schema).
  */
-import { ZAppUi, ZEntidadUi, ZFlujosUi, ZReportesUi } from "../consts/schemas.ts";
-import type { AppUi, EntidadUi, FlujoUi, ReporteUi } from "../consts/schemas.ts";
+import { ZAppUi, ZEntityUi, ZFlujosUi, ZReportsUi } from "../consts/schemas.ts";
+import type { AppUi, EntityUi, FlujoUi, ReportUi } from "../consts/schemas.ts";
 import type { z } from "zod";
 
 const base = "./ui/";
 const cache = new Map<string, Promise<unknown>>();
 
 
-async function leer<T>(ruta: string, schema: z.ZodType<T>, opcional: boolean): Promise<T> {
-  const key = ruta;
+async function read<T>(route: string, schema: z.ZodType<T>, opcional: boolean): Promise<T> {
+  const key = route;
   if (!cache.has(key)) {
     cache.set(key, (async () => {
-      const res = await fetch(`${base}${ruta}`, { cache: "no-cache" });
+      const res = await fetch(`${base}${route}`, { cache: "no-cache" });
       if (res.status === 404 && opcional) return schema.parse({});
-      if (!res.ok) throw new Error(`No se pudo cargar ${ruta} (${res.status})`);
+      if (!res.ok) throw new Error(`No se pudo cargar ${route} (${res.status})`);
       const r = schema.safeParse(await res.json());
-      if (!r.success) throw new Error(`${ruta}: ${r.error.issues[0]?.message ?? "JSON inválido"}`);
+      if (!r.success) throw new Error(`${route}: ${r.error.issues[0]?.message ?? "JSON inválido"}`);
       return r.data;
     })());
   }
-  const valor = await cache.get(key);
-  return valor as T;
+  const value = await cache.get(key);
+  return value as T;
 }
 
 /** `ui/app.json`. */
-export function appUi(): Promise<AppUi> { return leer("app.json", ZAppUi, false); }
+export function appUi(): Promise<AppUi> { return read("app.json", ZAppUi, false); }
 
 /** Nombre de archivo del JSON de una entidad: el plural con `/` → `_` (`permisos/roles` → `permisos_roles.json`). */
-export function archivoEntidad(plural: string): string {
-  return `entities/${plural.replace(/\//g, "_")}.json`;
-}
+export function fileEntity(plural: string): string { return `entities/${plural.replace(/\//g, "_")}.json`; }
 
 /** JSON de UI de una entidad (vacío si no existe). */
-export function entidadUi(plural: string): Promise<EntidadUi> {
-  return leer(archivoEntidad(plural), ZEntidadUi, true);
+export function entityUi(plural: string): Promise<EntityUi> {
+  return read(fileEntity(plural), ZEntityUi, true);
 }
 
 /** `ui/flujos.json`. */
-export function flujosUi(): Promise<Record<string, FlujoUi>> { return leer("flujos.json", ZFlujosUi, false); }
+export function flujosUi(): Promise<Record<string, FlujoUi>> { return read("flujos.json", ZFlujosUi, false); }
 
 /** `ui/reportes.json`. */
-export function reportesUi(): Promise<Record<string, ReporteUi>> {
-  return leer("reportes.json", ZReportesUi, false);
+export function reportsUi(): Promise<Record<string, ReportUi>> {
+  return read("reportes.json", ZReportsUi, false);
 }

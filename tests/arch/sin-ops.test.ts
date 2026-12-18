@@ -11,10 +11,10 @@ import { assertEquals } from "@std/assert";
 import { detectarOps } from "../../tools/detect-ops.mjs";
 
 /** Las carpetas donde no puede quedar un `ops:` de ruta. */
-const CARPETAS = ["src", "agents", "docs", "tests", "labs"];
+const FOLDERS = ["src", "agents", "docs", "tests", "labs"];
 
 Deno.test("sin-ops: ninguna ruta declara `ops` (bloqueante)", () => {
-  const problemas = detectarOps(CARPETAS);
-  const lista = problemas.map((p) => `${p.fichero}:${p.linea} · ${p.detalle}`);
-  assertEquals(lista, [], `rutas con \`ops\` o con la acción mal declarada:\n${lista.join("\n")}`);
+  const problemas = detectarOps(FOLDERS);
+  const list = problemas.map((p) => `${p.fichero}:${p.linea} · ${p.detalle}`);
+  assertEquals(list, [], `rutas con \`ops\` o con la acción mal declarada:\n${list.join("\n")}`);
 });

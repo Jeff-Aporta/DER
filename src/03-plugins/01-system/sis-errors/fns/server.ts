@@ -11,176 +11,188 @@
  */
 import { sql } from "kysely";
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { FalloMiddleware } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FailureMiddleware } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ExtraRouteInput, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { selloCambio } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { firmarHmac, verificarHmac } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { ipReal, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { stampChange } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { firmarHmac, verifyHmac } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { ipReal, serviceOf } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { keysOf, llavesDe, llaveDelDiaDe, llaveValida, puertaAnonima } from "./anonymous.ts";
+import { keysOf, llavesDe, llaveOfDayOf, llaveValida, gateAnonymous } from "./anonymous.ts";
 import { bitacora } from "./context.ts";
-import { falloDeRuta } from "./middleware.ts";
-import { purgarResueltos } from "./purge.ts";
-import { registraFallo } from "./log.ts";
+import { failureOfRoute } from "./middleware.ts";
+import { purgeResolved } from "./purge.ts";
+import { registerFailure } from "./log.ts";
 import { errorsController } from "./table.ts";
-import { dispararTriggers } from "./triggers.ts";
-import type { CtxTrigger, ErrorReporte, ErroresConfig, EstadoAbuso, EventoTrigger, FalloRegistrable, LineaAvance } from "../schemas.ts";
-import { CABECERA_HUELLA, CABECERA_TOKEN_REPORTE, COL_ERROR, COL_ESTADO, COL_FHMOD, COL_REPETICIONES, ESTADO_RESUELTO, HTTP_MUCHAS_SOLICITUDES, HTTP_NO_AUTORIZADO, HTTP_NO_DISPONIBLE, HTTP_SIN_PERMISO, MAX_BITACORA, MIN_CODIGO, MS_SEGUNDO, SEGUNDOS_POR_MINUTO, TAREA_PURGA, TIPO_SISTEMA } from "../schemas.ts";
-import type { Veredicto } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-penalizaciones/index.ts";
+import { triggerTriggers } from "./triggers.ts";
+import type { CtxTrigger, ErrorReport, ErrorsConfig, StateAbuse, EventTrigger, FailureRegisterable, LineProgress } from "../schemas.ts";
+import { HEADER_HUELLA, HEADER_TOKEN_REPORT, COL_ERROR, COL_STATE, COL_FHMOD, COL_REPETITIONS, STATE_RESOLVED, HTTP_MANY_SOLICITUDES, HTTP_NO_AUTHORIZED, HTTP_NO_AVAILABLE, HTTP_WITHOUT_PERMISSION, MAX_BITACORA, MIN_CODE, MS_SEGUNDO, SECONDS_POR_MINUTE, TASK_PURGE, TIPO_SYSTEM } from "../schemas.ts";
+import type { Verdict } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-penalizaciones/index.ts";
 
 /** Los plugins montados (para los hooks de la entidad): el de cada controller. */
 const plugins = new WeakMap<object, ServerPlugin>();
 
 /** La configuración ya validada del plugin. */
-function cfgDe(p: ServerPlugin): ErroresConfig { return p.cfg as ErroresConfig; }
+function cfgOf(p: ServerPlugin): ErrorsConfig { return p.cfg as ErrorsConfig; }
 
 /** Token de un reporte: `<exp>.<firma>`. */
-async function firmaTokenDe(cfg: ErroresConfig, ierror: string): Promise<string> {
+async function firmaTokenOf(cfg: ErrorsConfig, ierror: string): Promise<string> {
   const exp = Math.floor(Date.now() / MS_SEGUNDO) + cfg.tokenSeg;
   const firma = await firmarHmac(cfg.secret, `reporte:${ierror}:${exp}`);
   return `${exp}.${firma}`;
 }
 
 /** Exige el token del reporte en `x-reporte-token`. */
-async function exigeTokenEn(cfg: ErroresConfig, i: ExtraRouteInput): Promise<void> {
-  const [exp, sig] = (i.request.headers.get(CABECERA_TOKEN_REPORTE) ?? "").split(".");
-  const vigente = Number(exp) >= Math.floor(Date.now() / MS_SEGUNDO);
-  if (!exp || !sig || !vigente || !(await verificarHmac(cfg.secret, `reporte:${i.params[COL_ERROR] ?? ""}:${exp}`, sig))) throw new HttpError(HTTP_NO_AUTORIZADO, "Token del reporte inválido o vencido");
+async function requiresTokenEn(cfg: ErrorsConfig, i: ExtraRouteInput): Promise<void> {
+  const [exp, sig] = (i.request.headers.get(HEADER_TOKEN_REPORT) ?? "").split(".");
+  const current = Number(exp) >= Math.floor(Date.now() / MS_SEGUNDO);
+  if (!exp || !sig || !current || !(await verifyHmac(cfg.secret, `reporte:${i.params[COL_ERROR] ?? ""}:${exp}`, sig))) throw new HttpError(HTTP_NO_AUTHORIZED, "Token del reporte inválido o vencido");
 }
 
 /** Sin sesión confiable: la llave del día y el límite de abuso. Lanza o responde 429 si no pasa. */
-async function exigeAnonimoEn(p: ServerPlugin, cfg: ErroresConfig, llave: string | undefined, req: Request | undefined, ahora = Date.now()): Promise<Response | null> {
-  if (!llaveValida(llave, await llavesDe(cfg.secret, ahora))) throw new HttpError(HTTP_SIN_PERMISO, "Llave pública del día inválida o vencida: pídela en errores/llave");
-  const estados = p.state["abusoAnonimo"] as Map<string, EstadoAbuso>;
-  const huella = req?.headers.get(CABECERA_HUELLA) ?? null;
-  const rechazo = puertaAnonima(estados, keysOf(ipReal(p, req), huella), cfg, ahora);
-  if (!rechazo) return null;
-  return Response.json({ error: rechazo.motivo }, { status: HTTP_MUCHAS_SOLICITUDES, headers: { "retry-after": String(Math.ceil(rechazo.segundos)) } });
+async function requiresAnonymousEn(p: ServerPlugin, cfg: ErrorsConfig, llave: string | undefined, req: Request | undefined, ahora = Date.now()): Promise<Response | null> {
+  if (!llaveValida(llave, await llavesDe(cfg.secret, ahora))) throw new HttpError(HTTP_WITHOUT_PERMISSION, "Llave pública del día inválida o vencida: pídela en errores/llave");
+  const states = p.state["abusoAnonimo"] as Map<string, StateAbuse>;
+  const huella = req?.headers.get(HEADER_HUELLA) ?? null;
+  const rejection = gateAnonymous(states, keysOf(ipReal(p, req), huella), cfg, ahora);
+  if (!rejection) return null;
+  return Response.json({ error: rejection.motivo }, { status: HTTP_MANY_SOLICITUDES, headers: { "retry-after": String(Math.ceil(rejection.segundos)) } });
 }
 
 /** Sin sesión confiable: penalizaciones y código. Lanza o responde 429 si no pasa. */
-async function exigeCodigoEn(p: ServerPlugin, cfg: ErroresConfig, codigo: string | undefined, req: Request | undefined): Promise<Response | null> {
-  if (!cfg.codigo) throw new HttpError(HTTP_NO_AUTORIZADO, "Reportar requiere iniciar sesión");
-  const multas = servicioDe<ServerPlugin>(p, "penalizaciones");
-  if (!multas) throw new HttpError(HTTP_NO_DISPONIBLE, "Penalizaciones no disponibles");
+async function requiresCodeEn(p: ServerPlugin, cfg: ErrorsConfig, code: string | undefined, req: Request | undefined): Promise<Response | null> {
+  if (!cfg.codigo) throw new HttpError(HTTP_NO_AUTHORIZED, "Reportar requiere iniciar sesión");
+  const multas = serviceOf<ServerPlugin>(p, "penalizaciones");
+  if (!multas) throw new HttpError(HTTP_NO_AVAILABLE, "Penalizaciones no disponibles");
   const intento = { ambito: p.name, ip: ipReal(p, req) };
-  const v = await multas["verificar"](intento) as Veredicto;
+  const v = await multas["verificar"](intento) as Verdict;
   if (v.penalizado) {
     const seg = Math.ceil(v.restanteMs / MS_SEGUNDO);
-    const minutos = Math.ceil(seg / SEGUNDOS_POR_MINUTO);
-    return Response.json({ error: `Demasiados intentos: espera ${minutos} min`, vector: v.vector }, { status: HTTP_MUCHAS_SOLICITUDES, headers: { "retry-after": String(seg) } });
+    const minutes = Math.ceil(seg / SECONDS_POR_MINUTE);
+    return Response.json({ error: `Demasiados intentos: espera ${minutes} min`, vector: v.vector }, { status: HTTP_MANY_SOLICITUDES, headers: { "retry-after": String(seg) } });
   }
   // se comparan firmas: el largo del código tampoco se filtra
-  const dado = await firmarHmac(cfg.secret, codigo ?? "");
-  if (!(await verificarHmac(cfg.secret, cfg.codigo, dado))) {
+  const dado = await firmarHmac(cfg.secret, code ?? "");
+  if (!(await verifyHmac(cfg.secret, cfg.codigo, dado))) {
     await multas["fallo"](intento);
-    throw new HttpError(HTTP_SIN_PERMISO, "Código de reporte incorrecto");
+    throw new HttpError(HTTP_WITHOUT_PERMISSION, "Código de reporte incorrecto");
   }
   await multas["acierto"](intento);
   return null;
 }
 
 /** Cuenta una repetición del mismo fallo (atómico: `repeticiones + 1`) y lo deja en la bitácora. */
-async function cuentaRepeticionEn(p: ServerPlugin, ierror: string): Promise<boolean> {
+async function accountRepeticionEn(p: ServerPlugin, ierror: string): Promise<boolean> {
   const ahora = Date.now();
   const crud = ctrl(p, "errores");
-  const tabla = errorsController(crud);
+  const table = errorsController(crud);
   const col = (f: string) => crud.col(null, f);
-  const fecha = (campo: string, ms: number) => crud.toDb(campo, new Date(ms));
-  const r = await sql`update ${sql.table(crud.table)} set ${col(COL_REPETICIONES)} = ${col(COL_REPETICIONES)} + 1, ${col(COL_FHMOD)} = ${fecha(COL_FHMOD, ahora)} where ${col(COL_ERROR)} = ${ierror} and ${col(COL_ESTADO)} <> ${ESTADO_RESUELTO}`.execute(crud.db.kysely);
+  const date = (field: string, ms: number) => crud.toDb(field, new Date(ms));
+  const r = await sql`update ${sql.table(crud.table)} set ${col(COL_REPETITIONS)} = ${col(COL_REPETITIONS)} + 1, ${col(COL_FHMOD)} = ${date(COL_FHMOD, ahora)} where ${col(COL_ERROR)} = ${ierror} and ${col(COL_STATE)} <> ${STATE_RESOLVED}`.execute(crud.db.kysely);
   if (!Number(r.numAffectedRows ?? 0)) return false;
   try {
-    const fila = await tabla.get({ ierror });
-    if (!fila) return true;
-    const linea: LineaAvance = { fh: new Date().toISOString(), agente: TIPO_SISTEMA, texto: `Repetición ${(fila.repeticiones ?? 0) + 1}` };
-    await tabla.put({ ierror, avance: [...bitacora(fila.avance), linea].slice(-MAX_BITACORA), ...selloCambio() });
+    const row = await table.get({ ierror });
+    if (!row) return true;
+    const line: LineProgress = { fh: new Date().toISOString(), agente: TIPO_SYSTEM, texto: `Repetición ${(row.repeticiones ?? 0) + 1}` };
+    await table.put({ ierror, avance: [...bitacora(row.avance), line].slice(-MAX_BITACORA), ...stampChange() });
   } catch { /* el contador ya está: la bitácora es un extra */ }
   return true;
 }
 
 /** Los plugins montados: el de cada controller (lo usan los hooks de la entidad). */
-function registraControladores(p: ServerPlugin): void { for (const c of p.list) plugins.set(c, p); }
+function registerControllers(p: ServerPlugin): void { for (const c of p.list) plugins.set(c, p); }
 
 /** Un error borrado (resuelto) se lleva sus archivos. */
-export async function hookBorraError(this: ServerController<any>, fila: ErrorReporte): Promise<void> {
+export async function hookDeleteError(this: ServerController<any>, row: ErrorReport): Promise<void> {
   const p = plugins.get(this);
   if (!p) return;
-  await p["olvidaArchivos"]([fila.ierror]);
+  await p["olvidaArchivos"]([row.ierror]);
 }
+/** @deprecated Renombrado a `hookDeleteError` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const hookBorraError = hookDeleteError;
+
 
 /** Igual en el borrado en plural (`DELETE errores`), la forma normal de cerrar lo resuelto. */
-export async function hookBorraErrores(this: ServerController<any>, filas: ErrorReporte[]): Promise<void> {
+export async function hookDeleteErrors(this: ServerController<any>, rows: ErrorReport[]): Promise<void> {
   const p = plugins.get(this);
   if (!p) return;
-  await p["olvidaArchivos"](filas.map((f) => f.ierror));
+  await p["olvidaArchivos"](rows.map((f) => f.ierror));
 }
+/** @deprecated Renombrado a `hookDeleteErrors` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const hookBorraErrores = hookDeleteErrors;
+
 
 /**
  * Instala el plugin en el server: la tabla de errores, el token de los reportes, la llave del día, el límite de los
  * reportes anónimos, el contador de repeticiones, la cola de los triggers, la purga y las tareas programadas.
  */
-export function instalaErrores(this: ServerPlugin): void {
-  const cfg = cfgDe(this);
-  if (cfg.codigo !== undefined && cfg.codigo.length < MIN_CODIGO) throw new Error("El código de reportes debe tener mínimo 8 caracteres");
+export function instalaErrors(this: ServerPlugin): void {
+  const cfg = cfgOf(this);
+  if (cfg.codigo !== undefined && cfg.codigo.length < MIN_CODE) throw new Error("El código de reportes debe tener mínimo 8 caracteres");
   const crud = ctrl(this, "errores");
-  const tabla = errorsController(crud);
-  registraControladores(this);
-  this.state["abusoAnonimo"] = new Map<string, EstadoAbuso>();
-  this.state["enVuelo"] = new Map<string, Promise<ErrorReporte | null>>();
+  const table = errorsController(crud);
+  registerControllers(this);
+  this.state["abusoAnonimo"] = new Map<string, StateAbuse>();
+  this.state["enVuelo"] = new Map<string, Promise<ErrorReport | null>>();
   /** La tabla de errores, como la ve la lógica. */
-  this["tabla"] = tabla;
+  this["tabla"] = table;
   /** Token de un reporte: `<exp>.<firma>`. */
-  this["firmaToken"] = (ierror: string): Promise<string> => firmaTokenDe(cfg, ierror);
+  this["firmaToken"] = (ierror: string): Promise<string> => firmaTokenOf(cfg, ierror);
   /** Exige el token del reporte en `x-reporte-token`. */
-  this["exigeToken"] = (i: ExtraRouteInput): Promise<void> => exigeTokenEn(cfg, i);
+  this["exigeToken"] = (i: ExtraRouteInput): Promise<void> => requiresTokenEn(cfg, i);
   /** Sin sesión confiable: la llave del día y el límite de abuso. Lanza o responde 429 si no pasa. */
-  this["exigeAnonimo"] = (llave: string | undefined, req: Request | undefined, ahora = Date.now()): Promise<Response | null> => exigeAnonimoEn(this, cfg, llave, req, ahora);
+  this["exigeAnonimo"] = (llave: string | undefined, req: Request | undefined, ahora = Date.now()): Promise<Response | null> => requiresAnonymousEn(this, cfg, llave, req, ahora);
   /** Sin sesión confiable: penalizaciones y código. Lanza o responde 429 si no pasa. */
-  this["exigeCodigo"] = (codigo: string | undefined, req: Request | undefined): Promise<Response | null> => exigeCodigoEn(this, cfg, codigo, req);
+  this["exigeCodigo"] = (code: string | undefined, req: Request | undefined): Promise<Response | null> => requiresCodeEn(this, cfg, code, req);
   /** Cuenta una repetición del mismo fallo (atómico: `repeticiones + 1`) y lo deja en la bitácora. */
-  this["cuentaRepeticion"] = (ierror: string): Promise<boolean> => cuentaRepeticionEn(this, ierror);
+  this["cuentaRepeticion"] = (ierror: string): Promise<boolean> => accountRepeticionEn(this, ierror);
   /** Dispara los triggers del `cfg` para un evento (uno que falla nunca rompe el reporte). */
-  this["dispararTriggers"] = async (evento: EventoTrigger, extra: Partial<CtxTrigger> = {}): Promise<number> => {
-    const corridos = await dispararTriggers(cfg, evento, extra);
+  this["dispararTriggers"] = async (event: EventTrigger, extra: Partial<CtxTrigger> = {}): Promise<number> => {
+    const corridos = await triggerTriggers(cfg, event, extra);
     return corridos;
   };
   /** La llave pública del día (rota a medianoche UTC) que exigen los reportes anónimos. */
   this["llaveDelDia"] = async (): Promise<{ llave: string; dia: string; expira: string }> => {
-    const llave = await llaveDelDiaDe(cfg.secret, Date.now());
+    const llave = await llaveOfDayOf(cfg.secret, Date.now());
     return llave;
   };
   /** Registra directo en la tabla un fallo del server (un endpoint que revienta). */
-  this["registrarFallo"] = async (fallo: FalloRegistrable): Promise<ErrorReporte | null> => {
-    const fila = await registraFallo({
-      tabla,
-      enVuelo: this.state["enVuelo"] as Map<string, Promise<ErrorReporte | null>>,
+  this["registrarFallo"] = async (failure: FailureRegisterable): Promise<ErrorReport | null> => {
+    const row = await registerFailure({
+      tabla: table,
+      enVuelo: this.state["enVuelo"] as Map<string, Promise<ErrorReport | null>>,
       cuentaRepeticion: (ierror) => this["cuentaRepeticion"](ierror),
-      disparaTriggers: (evento, extra) => this["dispararTriggers"](evento, extra),
-      fallo,
+      disparaTriggers: (event, extra) => this["dispararTriggers"](event, extra),
+      fallo: failure,
     });
-    return fila;
+    return row;
   };
   /** Borra los errores `resuelto` (y sus archivos); es lo que corre la tarea programada de purga. */
   this["purgaResueltos"] = async (): Promise<number> => {
-    const borrados = await purgarResueltos(this);
+    const borrados = await purgeResolved(this);
     return borrados;
   };
   /** Borra los archivos de los errores eliminados. */
   this["olvidaArchivos"] = async (ids: string[]): Promise<void> => {
-    const archivos = servicioDe<ServerPlugin>(this, "archivos");
-    if (archivos && ids.length) await archivos["olvidarDe"](this.name, ids);
+    const files = serviceOf<ServerPlugin>(this, "archivos");
+    if (files && ids.length) await files["olvidarDe"](this.name, ids);
   };
   /** Las tareas programadas del plugin (la purga de lo resuelto). */
   this["tareas"] = () => [
-    { nombre: TAREA_PURGA, cron: cfg.purgaResueltosCron, handler: () => this["purgaResueltos"]() },
+    { nombre: TASK_PURGE, cron: cfg.purgaResueltosCron, handler: () => this["purgaResueltos"]() },
   ];
 }
+/** @deprecated Renombrado a `instalaErrors` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const instalaErrores = instalaErrors;
+
 
 /** El MIDDLEWARE GLOBAL: toda ruta que falle (5xx o excepción) deja su error en la tabla. */
-export async function operaFallo(this: ServerPlugin, fallo: FalloMiddleware): Promise<void> {
-  const cfg = cfgDe(this);
-  const registrable = falloDeRuta(cfg, fallo, this);
-  if (!registrable) return;
-  await this["registrarFallo"](registrable);
+export async function operateFailure(this: ServerPlugin, failure: FailureMiddleware): Promise<void> {
+  const cfg = cfgOf(this);
+  const registerable = failureOfRoute(cfg, failure, this);
+  if (!registerable) return;
+  await this["registrarFallo"](registerable);
 }
+/** @deprecated Renombrado a `operateFailure` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const operaFallo = operateFailure;
+

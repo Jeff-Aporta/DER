@@ -6,10 +6,10 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md
  */
 import { createIndexedDbStore } from "@Jeff-Aporta/DER/src/02-controllers/browser/store-indexeddb.ts";
-import type { Almacen, CtxAlmacen, EstadoAlmacen, FabricaIdb, TipoAlmacen } from "@Jeff-Aporta/DER/src/02-controllers/browser/schemas.ts";
+import type { Almacen, CtxStorage, StateStorage, FactoryIdb, TipoStorage } from "@Jeff-Aporta/DER/src/02-controllers/browser/schemas.ts";
 
 /** El `localStorage` del entorno (si lo hay). */
-function almacenLocal(): Storage | null {
+function storageLocal(): Storage | null {
   try {
     return (globalThis as { localStorage?: Storage }).localStorage ?? null;
   } catch {
@@ -18,48 +18,48 @@ function almacenLocal(): Storage | null {
 }
 
 /** El almacén con `localStorage`: una clave por base y una escritura atómica por operación. */
-function crearAlmacenLocalStorage(base: string): Almacen {
-  const clave = `der:${base}:estado`;
-  let estado: EstadoAlmacen = { tablas: {}, meta: {} };
-  let cola: Promise<unknown> = Promise.resolve();
+function createStorageLocalStorage(base: string): Almacen {
+  const key = `der:${base}:estado`;
+  let state: StateStorage = { tablas: {}, meta: {} };
+  let queue: Promise<unknown> = Promise.resolve();
 
   /** Lee el estado del `localStorage` (otra pestaña pudo escribir mientras tanto). */
-  function cargar(): void {
-    const local = almacenLocal();
+  function load(): void {
+    const local = storageLocal();
     if (!local) throw new Error("Este entorno no tiene localStorage");
-    const texto = local.getItem(clave);
-    if (!texto) {
-      estado = { tablas: {}, meta: {} };
+    const text = local.getItem(key);
+    if (!text) {
+      state = { tablas: {}, meta: {} };
       return;
     }
     try {
-      const leido = JSON.parse(texto) as EstadoAlmacen;
-      estado = { tablas: leido.tablas ?? {}, meta: leido.meta ?? {} };
+      const leido = JSON.parse(text) as StateStorage;
+      state = { tablas: leido.tablas ?? {}, meta: leido.meta ?? {} };
     } catch {
-      estado = { tablas: {}, meta: {} };
+      state = { tablas: {}, meta: {} };
     }
   }
 
   /** Escribe el estado (un solo `setItem`: la operación es atómica). */
-  function guardar(): void {
-    const local = almacenLocal();
+  function save(): void {
+    const local = storageLocal();
     if (!local) throw new Error("Este entorno no tiene localStorage");
-    local.setItem(clave, JSON.stringify(estado));
+    local.setItem(key, JSON.stringify(state));
   }
 
   /** El contexto de la transacción: opera sobre el estado en memoria. */
-  function contexto(): CtxAlmacen {
+  function context(): CtxStorage {
     return {
-      get: (tabla, claveFila) => Promise.resolve(estado.tablas[tabla]?.[claveFila] ?? null),
-      getAll: (tabla) => Promise.resolve(Object.values(estado.tablas[tabla] ?? {})),
-      put: (tabla, claveFila, fila) => {
-        const t = estado.tablas[tabla] ?? (estado.tablas[tabla] = {});
-        t[claveFila] = fila;
+      get: (table, keyRow) => Promise.resolve(state.tablas[table]?.[keyRow] ?? null),
+      getAll: (table) => Promise.resolve(Object.values(state.tablas[table] ?? {})),
+      put: (table, keyRow, row) => {
+        const t = state.tablas[table] ?? (state.tablas[table] = {});
+        t[keyRow] = row;
         return Promise.resolve();
       },
-      delete: (tabla, claveFila) => {
-        const t = estado.tablas[tabla];
-        if (t) delete t[claveFila];
+      delete: (table, keyRow) => {
+        const t = state.tablas[table];
+        if (t) delete t[keyRow];
         return Promise.resolve();
       },
     };
@@ -68,36 +68,36 @@ function crearAlmacenLocalStorage(base: string): Almacen {
   return {
     tipo: "localstorage",
     abrir(): Promise<void> {
-      cargar();
+      load();
       return Promise.resolve();
     },
-    async transaccion<T>(_tablas: string[], fn: (ctx: CtxAlmacen) => Promise<T>): Promise<T> {
-      const ejecutar = async (): Promise<T> => {
-        cargar();
-        const antes = structuredClone(estado);
+    async transaccion<T>(_tables: string[], fn: (ctx: CtxStorage) => Promise<T>): Promise<T> {
+      const execute = async (): Promise<T> => {
+        load();
+        const antes = structuredClone(state);
         try {
-          const resultado = await fn(contexto());
-          guardar();
-          return resultado;
+          const result = await fn(context());
+          save();
+          return result;
         } catch (err) {
-          estado = antes;
+          state = antes;
           throw err;
         }
       };
-      const siguiente = cola.then(ejecutar, ejecutar);
-      cola = siguiente.then(() => undefined, () => undefined);
+      const siguiente = queue.then(execute, execute);
+      queue = siguiente.then(() => undefined, () => undefined);
       return await siguiente;
     },
-    cerrar(): void { cola = Promise.resolve(); },
+    cerrar(): void { queue = Promise.resolve(); },
   };
 }
 
 /** ¿El entorno tiene IndexedDB? */
-function hayIndexedDb(): boolean { return Boolean((globalThis as { indexedDB?: FabricaIdb }).indexedDB); }
+function hayIndexedDb(): boolean { return Boolean((globalThis as { indexedDB?: FactoryIdb }).indexedDB); }
 
 /** El almacén que pide el consumidor: IndexedDB si lo hay (o si lo pide), `localStorage` si no. */
-export function createStore(base: string, tipo: TipoAlmacen = "auto"): Almacen {
+export function createStore(base: string, tipo: TipoStorage = "auto"): Almacen {
   if (tipo === "indexeddb") return createIndexedDbStore(base);
-  if (tipo === "localstorage") return crearAlmacenLocalStorage(base);
-  return hayIndexedDb() ? createIndexedDbStore(base) : crearAlmacenLocalStorage(base);
+  if (tipo === "localstorage") return createStorageLocalStorage(base);
+  return hayIndexedDb() ? createIndexedDbStore(base) : createStorageLocalStorage(base);
 }

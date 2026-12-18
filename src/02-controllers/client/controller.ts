@@ -13,7 +13,7 @@ import { BaseController } from "@Jeff-Aporta/DER/src/02-controllers/controller.t
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import type { Action, CfgAction, ClientConfig, ClientFail, ClientCtx, EndpointDef, HeadersSource } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { HttpError, NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import { sanea } from "@Jeff-Aporta/DER/src/00-common/saneo.ts";
+import { sanitize } from "@Jeff-Aporta/DER/src/00-common/saneo.ts";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { encodeQuery } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
@@ -45,10 +45,10 @@ export async function clientRequest(config: { baseUrl: string; fetch?: typeof fe
   if (ctx?.signal) init.signal = ctx.signal;
   const url = `${config.baseUrl.replace(/\/+$/, "")}/${path}`;
   // El aviso lleva el contexto MÁXIMO y SANEADO (la entrada sin secretos): lo usa el autorreporte de errores.
-  const avisar = (status: number, message: string, extra?: { stack?: string }) => {
+  const notify = (status: number, message: string, extra?: { stack?: string }) => {
     try {
       const fallo: ClientFail = { method, path, status, message, controller: path.split("/")[0] ?? "", url };
-      if (body !== undefined) fallo.body = sanea(body);
+      if (body !== undefined) fallo.body = sanitize(body);
       if (extra?.stack !== undefined) fallo.stack = extra.stack;
       config.onFail?.(fallo);
     } catch { /* el reporte de fallos nunca tumba la petición */ }
@@ -58,12 +58,12 @@ export async function clientRequest(config: { baseUrl: string; fetch?: typeof fe
     res = await (config.fetch ?? fetch)(url, init);
   } catch (e) {
     const stack = e instanceof Error ? e.stack : undefined;
-    avisar(0, (e as Error).message, stack === undefined ? undefined : { stack });
+    notify(0, (e as Error).message, stack === undefined ? undefined : { stack });
     throw e;
   }
   if (res.ok || res.status === 404) return res;
   const msg = await errorMessage(res);
-  avisar(res.status, msg);
+  notify(res.status, msg);
   throw res.status === 400 ? new ValidationError(msg) : new HttpError(res.status, msg);
 }
 
@@ -138,9 +138,9 @@ export class ClientController<P extends Pojo> extends BaseController<P, ClientCt
   }
 
   /** `plural/cfg`: 404 = el server no expone la configuración de esta entidad (no definió tabla de cfg). */
-  protected async executeCfg(action: CfgAction, cambios: Record<string, unknown> | undefined, ctx: ClientCtx): Promise<unknown> {
+  protected async executeCfg(action: CfgAction, changes: Record<string, unknown> | undefined, ctx: ClientCtx): Promise<unknown> {
     const r = this.entity.route(action);
-    const res = await this.request(r.method, r.path, action === "putCfg" ? cambios : undefined, ctx);
+    const res = await this.request(r.method, r.path, action === "putCfg" ? changes : undefined, ctx);
     if (res.status === 404) throw new NotFoundError(await errorMessage(res));
     return await res.json();
   }

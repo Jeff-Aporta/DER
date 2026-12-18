@@ -9,37 +9,37 @@
  */
 import { assertEquals } from "@std/assert";
 
-const RAIZ = "src/03-plugins";
+const ROOT = "src/03-plugins";
 const BASE = "@Jeff-Aporta/DER/src/03-plugins";
 
 /** Las carpetas de un nivel (con su nombre y si es directorio). */
-async function nivel(ruta: string): Promise<{ nombre: string; dir: boolean }[]> {
+async function nivel(route: string): Promise<{ nombre: string; dir: boolean }[]> {
   const out: { nombre: string; dir: boolean }[] = [];
-  for await (const entry of Deno.readDir(ruta)) out.push({ nombre: entry.name, dir: entry.isDirectory });
+  for await (const entry of Deno.readDir(route)) out.push({ nombre: entry.name, dir: entry.isDirectory });
   return out;
 }
 
 /** Los plugins de DER: las carpetas de segundo nivel (una por plugin). */
 async function plugins(): Promise<string[]> {
   const out: string[] = [];
-  for (const grupo of await nivel(RAIZ)) {
-    if (!grupo.dir) continue;
-    for (const plugin of await nivel(`${RAIZ}/${grupo.nombre}`)) {
+  for (const group of await nivel(ROOT)) {
+    if (!group.dir) continue;
+    for (const plugin of await nivel(`${ROOT}/${group.nombre}`)) {
       if (!plugin.dir) continue;
-      out.push(`${RAIZ}/${grupo.nombre}/${plugin.nombre}`);
+      out.push(`${ROOT}/${group.nombre}/${plugin.nombre}`);
     }
   }
   return out.sort();
 }
 
 /** Los ficheros del repo que se llaman `mcp.ts` (no debe haber ninguno). */
-async function ficherosMcp(): Promise<string[]> {
+async function filesMcp(): Promise<string[]> {
   const out: string[] = [];
-  async function recorre(ruta: string): Promise<void> {
-    for (const entrada of await nivel(ruta)) {
-      const completa = `${ruta}/${entrada.nombre}`;
-      if (entrada.dir) await recorre(completa);
-      else if (entrada.nombre === "mcp.ts") out.push(completa);
+  async function recorre(route: string): Promise<void> {
+    for (const input of await nivel(route)) {
+      const complete = `${route}/${input.nombre}`;
+      if (input.dir) await recorre(complete);
+      else if (input.nombre === "mcp.ts") out.push(complete);
     }
   }
   await recorre("src");
@@ -47,11 +47,11 @@ async function ficherosMcp(): Promise<string[]> {
 }
 
 /** Los exports de un módulo que son un `PluginDef` (un objeto con `name` y su forma de plugin). */
-function defsDe(mod: Record<string, unknown>): Record<string, unknown>[] {
+function defsOf(mod: Record<string, unknown>): Record<string, unknown>[] {
   const out: Record<string, unknown>[] = [];
-  for (const valor of Object.values(mod)) {
-    if (!valor || typeof valor !== "object") continue;
-    const def = valor as Record<string, unknown>;
+  for (const value of Object.values(mod)) {
+    if (!value || typeof value !== "object") continue;
+    const def = value as Record<string, unknown>;
     if (typeof def["name"] !== "string") continue;
     if (!("entities" in def) && !("irregularPaths" in def) && !("rootPaths" in def) && !("mcp" in def)) continue;
     out.push(def);
@@ -60,34 +60,34 @@ function defsDe(mod: Record<string, unknown>): Record<string, unknown>[] {
 }
 
 Deno.test("detector mcp-faltante: no queda ningun mcp.ts en el repo", async () => {
-  const ficheros = await ficherosMcp();
-  assertEquals(ficheros, [], `mcp.ts prohibidos: ${ficheros.join(", ")}`);
+  const files = await filesMcp();
+  assertEquals(files, [], `mcp.ts prohibidos: ${files.join(", ")}`);
 });
 
 Deno.test("detector mcp-faltante: todo plugin con ServerPluginDef declara su MCP en el server.ts", async () => {
-  const sinMcp: string[] = [];
-  const enCliente: string[] = [];
-  const vacios: string[] = [];
-  for (const carpeta of await plugins()) {
-    const mod = await import(`${BASE}/${carpeta.replace(/^src\/03-plugins\//, "")}/server.ts`) as Record<string, unknown>;
-    const defs = defsDe(mod);
+  const withoutMcp: string[] = [];
+  const enClient: string[] = [];
+  const empty: string[] = [];
+  for (const folder of await plugins()) {
+    const mod = await import(`${BASE}/${folder.replace(/^src\/03-plugins\//, "")}/server.ts`) as Record<string, unknown>;
+    const defs = defsOf(mod);
     if (!defs.length) continue;
     const conMcp = defs.filter((d) => d["mcp"] !== undefined);
     const mcp = conMcp[0]?.["mcp"] as { entidades?: unknown; procedimientos?: unknown; herramientas?: unknown } | undefined;
     if (!mcp) {
-      sinMcp.push(`${carpeta}: su ServerPluginDef no declara mcp`);
+      withoutMcp.push(`${folder}: su ServerPluginDef no declara mcp`);
       continue;
     }
-    const entidades = mcp.entidades === true || (Array.isArray(mcp.entidades) && mcp.entidades.length > 0);
+    const entities = mcp.entidades === true || (Array.isArray(mcp.entidades) && mcp.entidades.length > 0);
     const procedimientos = mcp.procedimientos === true || (Array.isArray(mcp.procedimientos) && mcp.procedimientos.length > 0);
-    const herramientas = Array.isArray(mcp.herramientas) && mcp.herramientas.length > 0;
-    if (!entidades && !procedimientos && !herramientas) vacios.push(`${carpeta}: su MCP no publica nada`);
-    const indice = await import(`${BASE}/${carpeta.replace(/^src\/03-plugins\//, "")}/client.ts`) as Record<string, unknown>;
-    for (const def of defsDe(indice)) {
-      if ("mcp" in def) enCliente.push(`${carpeta}: el client.ts (cliente) declara MCP; vive en el server.ts`);
+    const tools = Array.isArray(mcp.herramientas) && mcp.herramientas.length > 0;
+    if (!entities && !procedimientos && !tools) empty.push(`${folder}: su MCP no publica nada`);
+    const index = await import(`${BASE}/${folder.replace(/^src\/03-plugins\//, "")}/client.ts`) as Record<string, unknown>;
+    for (const def of defsOf(index)) {
+      if ("mcp" in def) enClient.push(`${folder}: el client.ts (cliente) declara MCP; vive en el server.ts`);
     }
   }
-  assertEquals(sinMcp, []);
-  assertEquals(vacios, []);
-  assertEquals(enCliente, []);
+  assertEquals(withoutMcp, []);
+  assertEquals(empty, []);
+  assertEquals(enClient, []);
 });

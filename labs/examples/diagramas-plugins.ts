@@ -17,25 +17,25 @@ import { penaltiesServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-a
 import { permissionsServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 
 /** Fuentes de los diagramas ER por slug: lo que hay que escribir en `fuentes/`. */
-export async function fuentesModelo(): Promise<Record<string, string>> {
+export async function sourcesModelo(): Promise<Record<string, string>> {
   const db = sqliteDatabase();
   const secret = "secreto-solo-para-armar-el-diagrama";
-  const entidades = (...planes: ReturnType<typeof createServer>[]) => planes.flatMap((p) => p.list.map((c) => c.entity));
-  const er = (slug: string, lista: ReturnType<typeof entidades>): [string, string] => {
-    const { er: payload } = diagramPayloads(lista);
+  const entities = (...plans: ReturnType<typeof createServer>[]) => plans.flatMap((p) => p.list.map((c) => c.entity));
+  const er = (slug: string, list: ReturnType<typeof entities>): [string, string] => {
+    const { er: payload } = diagramPayloads(list);
     return [slug, `${JSON.stringify({ slug, module: "DER", tag: "iswc-er-diagram", script: "diagrams/er-diagram.min.js", attrs: { "diagram-style": "insoft" }, payload }, null, 1)}\n`];
   };
-  const reportes = er("er-reportes", entidades(createServer(filesServer, { db, cfg: { secret } }), createServer(errorsServer, { db, cfg: { secret } }), createServer(penaltiesServer, { db, cfg: {} })));
-  const seguridad = er("er-seguridad", entidades(createServer(identityServer, { db, cfg: { secret, admin: { usuario: "admin", password: "solo-para-el-diagrama" } } }), createServer(permissionsServer, { db, cfg: {} })));
-  const embeddings = er("er-embeddings", entidades(createServer(embeddingsServer, { db, cfg: { modelos: { m: { id: "x/m", dims: 8, proveedor: "p" } } } })));
+  const reports = er("er-reportes", entities(createServer(filesServer, { db, cfg: { secret } }), createServer(errorsServer, { db, cfg: { secret } }), createServer(penaltiesServer, { db, cfg: {} })));
+  const security = er("er-seguridad", entities(createServer(identityServer, { db, cfg: { secret, admin: { usuario: "admin", password: "solo-para-el-diagrama" } } }), createServer(permissionsServer, { db, cfg: {} })));
+  const embeddings = er("er-embeddings", entities(createServer(embeddingsServer, { db, cfg: { modelos: { m: { id: "x/m", dims: 8, proveedor: "p" } } } })));
   await db.destroy();
-  return Object.fromEntries([reportes, seguridad, embeddings]);
+  return Object.fromEntries([reports, security, embeddings]);
 }
 
-const imagen = (slug: string, alt: string): string => `[![${alt}](../999-Adjuntos/010-Diagramas/${slug}.svg)](../999-Adjuntos/010-Diagramas/${slug}.svg)`;
+const image = (slug: string, alt: string): string => `[![${alt}](../999-Adjuntos/010-Diagramas/${slug}.svg)](../999-Adjuntos/010-Diagramas/${slug}.svg)`;
 
 /** Texto completo de la hoja. */
-export function hojaModelo(): string {
+export function sheetModelo(): string {
   return [
     "---",
     "title: Modelo de datos de los plugins",
@@ -66,20 +66,20 @@ export function hojaModelo(): string {
     "",
     "## Archivos, errores y penalizaciones",
     "",
-    imagen("er-reportes", "Archivos, errores y penalizaciones"),
+    image("er-reportes", "Archivos, errores y penalizaciones"),
     "",
     "## Identidad y permisos",
     "",
-    imagen("er-seguridad", "Identidad y permisos"),
+    image("er-seguridad", "Identidad y permisos"),
     "",
     "## Embeddings",
     "",
-    imagen("er-embeddings", "Embeddings"),
+    image("er-embeddings", "Embeddings"),
     "",
   ].join("\n");
 }
 
 if (import.meta.main) {
-  await Deno.writeTextFile(new URL("../../docs/050-Plugins/060-Modelo-de-datos.md", import.meta.url), hojaModelo());
-  for (const [slug, texto] of Object.entries(await fuentesModelo())) await Deno.writeTextFile(new URL(`../../docs/999-Adjuntos/010-Diagramas/fuentes/${slug}.json`, import.meta.url), texto);
+  await Deno.writeTextFile(new URL("../../docs/050-Plugins/060-Modelo-de-datos.md", import.meta.url), sheetModelo());
+  for (const [slug, text] of Object.entries(await sourcesModelo())) await Deno.writeTextFile(new URL(`../../docs/999-Adjuntos/010-Diagramas/fuentes/${slug}.json`, import.meta.url), text);
 }

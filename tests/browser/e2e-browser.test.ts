@@ -12,7 +12,7 @@
 import { assertEquals } from "@std/assert";
 
 /** Los sitios donde puede estar el navegador: el de Windows y el del VPS (Edge, Chrome o Chromium). */
-const RUTAS_NAVEGADOR = [
+const ROUTES_NAVEGADOR = [
   "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
   "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
   "/usr/bin/microsoft-edge",
@@ -28,10 +28,10 @@ const RUTAS_NAVEGADOR = [
 const BUNDLE = new URL("../../src/02-controllers/browser/browser.js", import.meta.url);
 
 /** Lo que la página avisa al servidor de la prueba. */
-type Aviso = { fase: number; numeros: string[]; clientes: string[]; nuevo?: string; contador?: number };
+type Notice = { fase: number; numeros: string[]; clientes: string[]; nuevo?: string; contador?: number };
 
 /** La página de ejemplo: crea dos pedidos (fase 1), avisa y se recarga; tras recargar lista y crea otro (fase 2). */
-const PAGINA = `<!doctype html>
+const PAGE = `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><title>motor de navegador</title></head>
 <body><pre id="salida">sin hacer</pre>
 <script type="module">
@@ -83,12 +83,12 @@ if (fase === "1") {
 </script></body></html>`;
 
 /** El navegador headless del sistema (Edge, Chrome o Chromium), o `null` si no está ninguno. */
-function binarioHeadless(): string | null {
-  const porDefecto = Deno.env.get("DER_NAVEGADOR");
-  const candidatas = porDefecto ? [porDefecto, ...RUTAS_NAVEGADOR] : RUTAS_NAVEGADOR;
-  for (const ruta of candidatas) {
+function binaryHeadless(): string | null {
+  const porDefault = Deno.env.get("DER_NAVEGADOR");
+  const candidatas = porDefault ? [porDefault, ...ROUTES_NAVEGADOR] : ROUTES_NAVEGADOR;
+  for (const route of candidatas) {
     try {
-      if (Deno.statSync(ruta).isFile) return ruta;
+      if (Deno.statSync(route).isFile) return route;
     } catch {
       // no está en este sitio
     }
@@ -106,24 +106,24 @@ function puertoLibre(): number {
 
 Deno.test({
   name: "e2e: el motor en un navegador headless crea, recarga y el consecutivo base 36 sigue",
-  ignore: binarioHeadless() === null,
+  ignore: binaryHeadless() === null,
   async fn() {
-    const binario = binarioHeadless();
-    if (!binario) return;
+    const binary = binaryHeadless();
+    if (!binary) return;
     const bundle = await Deno.readTextFile(BUNDLE);
     const puerto = puertoLibre();
-    const avisos: Aviso[] = [];
-    const servidor = Deno.serve({ hostname: "127.0.0.1", port: puerto, onListen: () => {} }, async (req) => {
+    const notices: Notice[] = [];
+    const server = Deno.serve({ hostname: "127.0.0.1", port: puerto, onListen: () => {} }, async (req) => {
       const url = new URL(req.url);
       if (url.pathname === "/motor.js") return new Response(bundle, { headers: { "content-type": "text/javascript" } });
       if (url.pathname === "/resultado" && req.method === "POST") {
-        avisos.push(await req.json() as Aviso);
+        notices.push(await req.json() as Notice);
         return new Response("ok");
       }
-      return new Response(PAGINA, { headers: { "content-type": "text/html; charset=utf-8" } });
+      return new Response(PAGE, { headers: { "content-type": "text/html; charset=utf-8" } });
     });
-    const perfil = await Deno.makeTempDir({ prefix: "der-navegador-e2e-" });
-    const navegador = new Deno.Command(binario, {
+    const profile = await Deno.makeTempDir({ prefix: "der-navegador-e2e-" });
+    const navegador = new Deno.Command(binary, {
       args: [
         "--headless=new",
         "--disable-gpu",
@@ -132,19 +132,19 @@ Deno.test({
         "--no-default-browser-check",
         "--disable-extensions",
         "--no-proxy-server",
-        `--user-data-dir=${perfil}`,
+        `--user-data-dir=${profile}`,
         `http://127.0.0.1:${puerto}/`,
       ],
       stdout: "null",
       stderr: "null",
     }).spawn();
     try {
-      const limite = Date.now() + 60000;
-      while (avisos.length < 2 && Date.now() < limite) {
+      const limit = Date.now() + 60000;
+      while (notices.length < 2 && Date.now() < limit) {
         await new Promise((r) => setTimeout(r, 200));
       }
-      assertEquals(avisos.length, 2, "la página no avisó de las dos fases");
-      const [uno, dos] = avisos as [Aviso, Aviso];
+      assertEquals(notices.length, 2, "la página no avisó de las dos fases");
+      const [uno, dos] = notices as [Notice, Notice];
       assertEquals(uno.fase, 1);
       assertEquals(uno.numeros, ["P-0001", "P-0002"]);
       assertEquals(uno.clientes, ["Ana", "Beto"]);
@@ -161,8 +161,8 @@ Deno.test({
         // el navegador ya no está
       }
       await navegador.status.catch(() => undefined);
-      await servidor.shutdown();
-      await Deno.remove(perfil, { recursive: true }).catch(() => undefined);
+      await server.shutdown();
+      await Deno.remove(profile, { recursive: true }).catch(() => undefined);
     }
   },
 });

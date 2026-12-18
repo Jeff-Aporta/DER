@@ -18,9 +18,9 @@
  */
 import { administrable, exposed, security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { COLUMNAS_REACCION } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
+import { COLUMNS_REACCION } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 import { ZRemoveReaction, ZReaccionar } from "./schemas.ts";
-import type { CatalogoVisto, PaginaVotantes, ReaccionarInput, ReactionsSummary, ReactionResult } from "./schemas.ts";
+import type { CatalogSeen, PageVoters, ReaccionarInput, ReactionsSummary, ReactionResult } from "./schemas.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/reactions.ts";
@@ -44,7 +44,7 @@ export const reactionsPlugin: PluginDef = {
       schema: {
         description: "Una fila por usuario, entidad y tipo de reacción (PK espacio, referencia, usuario y reacción); de ahí salen los conteos y los votantes.",
         columns: {
-          ...COLUMNAS_REACCION,
+          ...COLUMNS_REACCION,
         },
       },
       paths: {
@@ -111,8 +111,8 @@ export const reactionsPlugin: PluginDef = {
           returns: "json",
           action: {
             /** `GET reacciones/votantes?tdespacio=&iref=&reaccion=&page=&pageSize=`: quién reaccionó (no anónimo). */
-            fn: function votantes(this: ClientPlugin, tdespacio: string, iref: string, reaccion: string | null = null, page = 1, pageSize = 20): Promise<PaginaVotantes> {
-              return this.call<PaginaVotantes>("votantes", { tdespacio, iref, ...(reaccion ? { reaccion } : {}), page, pageSize });
+            fn: function votantes(this: ClientPlugin, tdespacio: string, iref: string, reaccion: string | null = null, page = 1, pageSize = 20): Promise<PageVoters> {
+              return this.call<PageVoters>("votantes", { tdespacio, iref, ...(reaccion ? { reaccion } : {}), page, pageSize });
             },
           },
         },
@@ -124,8 +124,8 @@ export const reactionsPlugin: PluginDef = {
           returns: "json",
           action: {
             /** `GET reacciones/catalogo?iapp=`: los tipos de reacción de la app y cuántas admite cada persona. */
-            fn: function catalogo(this: ClientPlugin, iapp: string | null = null): Promise<CatalogoVisto> {
-              return this.call<CatalogoVisto>("catalogo", iapp ? { iapp } : undefined);
+            fn: function catalogo(this: ClientPlugin, iapp: string | null = null): Promise<CatalogSeen> {
+              return this.call<CatalogSeen>("catalogo", iapp ? { iapp } : undefined);
             },
           },
         },

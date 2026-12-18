@@ -22,11 +22,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md
  */
-import { listar, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
-import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { list, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
+import { BASE_HIDDEN } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { ZActionInput, ZAsignarRoles, ZCrearRol, ZEditarRol, ZPonerMatriz } from "./schemas.ts";
-import type { ActionRow, ActionInput, AsignarRolesInput, CrearRolInput, EditarRolInput, MatrizRol, MisPermisos, PonerMatrizInput, RolResumen, UsuarioRolFila } from "./schemas.ts";
+import { ZActionInput, ZAssignRoles, ZCreateRole, ZEditarRole, ZPutMatriz } from "./schemas.ts";
+import type { ActionRow, ActionInput, AssignRolesInput, CreateRoleInput, EditarRoleInput, MatrizRole, MisPermissions, PutMatrizInput, RoleSummary, UsuarioRoleRow } from "./schemas.ts";
 
 export * from "./schemas.ts";
 // La lógica pura vive en el catálogo (`fns/`, cuya entrada es `fns/index.ts`) y la consume el SERVER (`id-permissions/server.ts`): el cliente no la necesita.
@@ -51,20 +51,20 @@ export const permissionsPlugin: PluginDef = {
       table: "id_roles",
       description: "Un rol, global (sin empresa) o propio de una empresa, con su nombre, etiqueta y nivel; el nivel ordena y limita quién puede editarlo, pero no concede permisos.",
       groups: ["catalogo"],
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       schema: {
         description: "Tabla `id_roles`: un rol por fila, global o de una empresa.",
         columns: {
-          irol: { type: "string", pk, length: 160, listar, description: "Identificador del rol: la clave si es global (`root`) o `empresa:clave` si es de una empresa (`acme:supervisor`)." },
-          iempresa: { type: "string", length: 40, listar, description: "Empresa dueña del rol; nulo significa rol global, que aplica en cualquier empresa." },
-          grupo: { type: "string", length: 60, listar, description: "Grupo con que se agrupa el rol para mostrarlo." },
-          clave: { type: "string", length: 60, nonNullable, listar, description: "Clave corta del rol dentro de su ámbito (por ejemplo `admin`)." },
-          nombre: { type: "string", length: 120, nonNullable, listar, description: "Nombre legible del rol." },
+          irol: { type: "string", pk, length: 160, listar: list, description: "Identificador del rol: la clave si es global (`root`) o `empresa:clave` si es de una empresa (`acme:supervisor`)." },
+          iempresa: { type: "string", length: 40, listar: list, description: "Empresa dueña del rol; nulo significa rol global, que aplica en cualquier empresa." },
+          grupo: { type: "string", length: 60, listar: list, description: "Grupo con que se agrupa el rol para mostrarlo." },
+          clave: { type: "string", length: 60, nonNullable, listar: list, description: "Clave corta del rol dentro de su ámbito (por ejemplo `admin`)." },
+          nombre: { type: "string", length: 120, nonNullable, listar: list, description: "Nombre legible del rol." },
           descripcion: { type: "text", description: "Texto que explica para qué sirve el rol." },
           etiqueta: { type: "string", length: 30, description: "Rótulo corto del rol para el badge de la interfaz." },
-          nivel: { type: "int", default: 0, listar, description: "Número que ordena los roles y desempata el rol principal; nadie edita ni asigna un rol de nivel igual o superior al suyo. No concede permisos." },
-          sistema: { type: "bool", default: false, listar, description: "Si el rol es de fábrica: no se borra, pero su matriz sí se edita." },
-          bactivo: { type: "bool", default: true, listar, description: "Si el rol está activo; un rol dado de baja deja de contar." },
+          nivel: { type: "int", default: 0, listar: list, description: "Número que ordena los roles y desempata el rol principal; nadie edita ni asigna un rol de nivel igual o superior al suyo. No concede permisos." },
+          sistema: { type: "bool", default: false, listar: list, description: "Si el rol es de fábrica: no se borra, pero su matriz sí se edita." },
+          bactivo: { type: "bool", default: true, listar: list, description: "Si el rol está activo; un rol dado de baja deja de contar." },
           fhcre: { type: "datetime", description: "Fecha y hora en que se creó el rol." },
         },
         relations: { permisos: { kind: "many", target: "permisos.rolaccion", on: { irol: "irol" } } },
@@ -77,15 +77,15 @@ export const permissionsPlugin: PluginDef = {
       table: "id_acciones",
       description: "Una acción del catálogo (por ejemplo `usuarios.rol`): lo único que el código comprueba para permitir o negar.",
       groups: ["catalogo"],
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       schema: {
         description: "Tabla `id_acciones`: el catálogo de acciones comprobables.",
         columns: {
-          clave: { type: "string", pk, length: 120, listar, description: "Clave de la acción, con forma `modulo.accion` (por ejemplo `tiquetes.ver`); es la llave primaria." },
-          grupo: { type: "string", length: 60, nonNullable, listar, description: "Grupo (módulo) al que pertenece la acción." },
+          clave: { type: "string", pk, length: 120, listar: list, description: "Clave de la acción, con forma `modulo.accion` (por ejemplo `tiquetes.ver`); es la llave primaria." },
+          grupo: { type: "string", length: 60, nonNullable, listar: list, description: "Grupo (módulo) al que pertenece la acción." },
           descripcion: { type: "string", length: 300, description: "Texto que explica qué permite la acción." },
-          orden: { type: "int", default: 0, listar, description: "Posición con que se ordena la acción dentro de su grupo." },
-          sistema: { type: "bool", default: false, listar, description: "Si la acción es de fábrica: no se borra." },
+          orden: { type: "int", default: 0, listar: list, description: "Posición con que se ordena la acción dentro de su grupo." },
+          sistema: { type: "bool", default: false, listar: list, description: "Si la acción es de fábrica: no se borra." },
         },
       },
     },
@@ -96,13 +96,13 @@ export const permissionsPlugin: PluginDef = {
       table: "id_matriz",
       description: "Una celda de la matriz: si un rol tiene permitida o no una acción del catálogo.",
       groups: ["asignacion"],
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       schema: {
         description: "Tabla `id_matriz`: una fila por par rol y acción, con si está permitido.",
         columns: {
-          irol: { type: "string", pk, length: 160, listar, description: "Rol al que pertenece la celda." },
-          clave: { type: "string", pk, length: 120, listar, description: "Acción del catálogo a la que se refiere la celda." },
-          permitido: { type: "bool", default: false, listar, description: "Si el rol tiene concedida la acción; la celda explícita gana sobre el comodín `*` del mismo rol." },
+          irol: { type: "string", pk, length: 160, listar: list, description: "Rol al que pertenece la celda." },
+          clave: { type: "string", pk, length: 120, listar: list, description: "Acción del catálogo a la que se refiere la celda." },
+          permitido: { type: "bool", default: false, listar: list, description: "Si el rol tiene concedida la acción; la celda explícita gana sobre el comodín `*` del mismo rol." },
         },
         relations: { rol: { kind: "one", target: "permisos.rol", on: { irol: "irol" } }, accion: { kind: "one", target: "permisos.accion", on: { clave: "clave" } } },
       },
@@ -114,18 +114,18 @@ export const permissionsPlugin: PluginDef = {
       table: "id_asignaciones",
       description: "La asignación de un rol a un usuario en una empresa, con su vigencia y si es el rol principal.",
       groups: ["asignacion"],
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       schema: {
         description: "Tabla `id_asignaciones`: una fila por usuario, empresa y rol asignado.",
         columns: {
-          iusuario: { type: "string", pk, length: 120, listar, description: "Usuario al que se le asigna el rol." },
-          iempresa: { type: "string", pk, length: 40, listar, description: "Empresa en la que vale la asignación (la global se escribe `*`)." },
-          irol: { type: "string", pk, length: 160, listar, description: "Rol asignado." },
-          fhcre: { type: "datetime", listar, description: "Fecha y hora en que se creó la asignación." },
+          iusuario: { type: "string", pk, length: 120, listar: list, description: "Usuario al que se le asigna el rol." },
+          iempresa: { type: "string", pk, length: 40, listar: list, description: "Empresa en la que vale la asignación (la global se escribe `*`)." },
+          irol: { type: "string", pk, length: 160, listar: list, description: "Rol asignado." },
+          fhcre: { type: "datetime", listar: list, description: "Fecha y hora en que se creó la asignación." },
           fhasigno: { type: "datetime", description: "Fecha y hora en que se asignó el rol al usuario." },
           finicial: { type: "datetime", description: "Inicio de la vigencia de la asignación." },
           ffinal: { type: "datetime", description: "Fin de la vigencia de la asignación." },
-          bprincipal: { type: "bool", default: false, listar, description: "Si es el rol principal del usuario en esa empresa." },
+          bprincipal: { type: "bool", default: false, listar: list, description: "Si es el rol principal del usuario en esa empresa." },
         },
         relations: { rol: { kind: "one", target: "permisos.rol", on: { irol: "irol" } } },
       },
@@ -140,7 +140,7 @@ export const permissionsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** GET permisos/s/mios: el rol de la sesion y el mapa COMPLETO accion -> permitido (para el front). */
-        fn: function misPermisos(this: ClientPlugin): Promise<MisPermisos> { return this.call<MisPermisos>("mios"); },
+        fn: function mios(this: ClientPlugin): Promise<MisPermissions> { return this.call<MisPermissions>("mios"); },
         nombre: "misPermisos",
       },
     },
@@ -152,9 +152,9 @@ export const permissionsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** GET permisos/s/puede?clave=usuarios.rol: decision para la sesion en la empresa activa. */
-        fn: function puede(this: ClientPlugin, clave: string): Promise<{ permitido: boolean }> {
+        fn: function puede(this: ClientPlugin, key: string): Promise<{ permitido: boolean }> {
           // el GET manda el cuerpo como query: `GET permisos/s/puede?clave=usuarios.rol`
-          return this.call<{ permitido: boolean }>("puede", { clave });
+          return this.call<{ permitido: boolean }>("puede", { clave: key });
         },
       },
     },
@@ -166,7 +166,7 @@ export const permissionsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** GET permisos/s/roles: catalogo de roles (globales + los de la empresa activa). */
-        fn: function roles(this: ClientPlugin): Promise<RolResumen[]> { return this.call<RolResumen[]>("roles"); }
+        fn: function roles(this: ClientPlugin): Promise<RoleSummary[]> { return this.call<RoleSummary[]>("roles"); }
       },
     },
     createRole: {
@@ -174,11 +174,11 @@ export const permissionsPlugin: PluginDef = {
       method: "POST",
       path: "$roles",
       security: "protected",
-      zod: ZCrearRol,
+      zod: ZCreateRole,
       returns: "json",
       action: {
         /** POST permisos/s/roles: crea un rol nuevo (de la empresa activa o global) y opcionalmente su matriz. */
-        fn: function createRole(this: ClientPlugin, input: CrearRolInput): Promise<RolResumen> { return this.call<RolResumen>("createRole", input); }
+        fn: function createRole(this: ClientPlugin, input: CreateRoleInput): Promise<RoleSummary> { return this.call<RoleSummary>("createRole", input); }
       },
     },
     editarRol: {
@@ -186,12 +186,12 @@ export const permissionsPlugin: PluginDef = {
       method: "PUT",
       path: "%rol",
       security: "protected",
-      zod: ZEditarRol,
+      zod: ZEditarRole,
       returns: "json",
       action: {
         /** PUT permisos/s/roles/{irol}: nombre, descripcion, etiqueta, nivel o baja del rol. */
-        fn: function editarRol(this: ClientPlugin, irol: string, input: EditarRolInput): Promise<RolResumen> {
-          return this.call<RolResumen>("editarRol", input, { irol });
+        fn: function editarRol(this: ClientPlugin, irol: string, input: EditarRoleInput): Promise<RoleSummary> {
+          return this.call<RoleSummary>("editarRol", input, { irol });
         },
       },
     },
@@ -216,8 +216,8 @@ export const permissionsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** GET permisos/s/roles/{irol}/matriz: la matriz del rol contra TODO el catalogo. */
-        fn: function matriz(this: ClientPlugin, irol: string): Promise<MatrizRol> {
-          return this.call<MatrizRol>("matriz", undefined, { irol });
+        fn: function matriz(this: ClientPlugin, irol: string): Promise<MatrizRole> {
+          return this.call<MatrizRole>("matriz", undefined, { irol });
         },
       },
     },
@@ -226,12 +226,12 @@ export const permissionsPlugin: PluginDef = {
       method: "PUT",
       path: "$matriz",
       security: "protected",
-      zod: ZPonerMatriz,
+      zod: ZPutMatriz,
       returns: "json",
       action: {
         /** PUT permisos/s/roles/{irol}/matriz: cambia celdas de la matriz (y devuelve la matriz final). */
-        fn: function ponerMatriz(this: ClientPlugin, irol: string, input: PonerMatrizInput): Promise<MatrizRol> {
-          return this.call<MatrizRol>("ponerMatriz", input, { irol });
+        fn: function ponerMatriz(this: ClientPlugin, irol: string, input: PutMatrizInput): Promise<MatrizRole> {
+          return this.call<MatrizRole>("ponerMatriz", input, { irol });
         },
       },
     },
@@ -266,8 +266,8 @@ export const permissionsPlugin: PluginDef = {
       returns: "json",
       action: {
         /** GET permisos/s/usuarios/{iusuario}/roles: roles asignados al usuario en la empresa activa. */
-        fn: function rolesUsuario(this: ClientPlugin, iusuario: string): Promise<UsuarioRolFila[]> {
-          return this.call<UsuarioRolFila[]>("rolesUsuario", undefined, { iusuario });
+        fn: function rolesUsuario(this: ClientPlugin, iusuario: string): Promise<UsuarioRoleRow[]> {
+          return this.call<UsuarioRoleRow[]>("rolesUsuario", undefined, { iusuario });
         },
       },
     },
@@ -276,11 +276,11 @@ export const permissionsPlugin: PluginDef = {
       method: "PUT",
       path: "$rolesUsuario",
       security: "protected",
-      zod: ZAsignarRoles,
+      zod: ZAssignRoles,
       returns: "json",
       action: {
         /** PUT permisos/s/usuarios/{iusuario}/roles: reemplaza los roles del usuario en la empresa activa. */
-        fn: function asignarRoles(this: ClientPlugin, iusuario: string, input: AsignarRolesInput): Promise<{ roles: string[] }> {
+        fn: function asignarRoles(this: ClientPlugin, iusuario: string, input: AssignRolesInput): Promise<{ roles: string[] }> {
           return this.call<{ roles: string[] }>("asignarRoles", input, { iusuario });
         },
       },

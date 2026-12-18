@@ -16,18 +16,18 @@
  */
 import { assertEquals } from "@std/assert";
 import { detectar } from "../../tools/audit-der/detector-plugin-hermeticity.mjs";
-import { descubrirPlugins, RAIZ } from "../../tools/audit-der/lib.mjs";
+import { descubrirPlugins, ROOT } from "../../tools/audit-der/lib.mjs";
 
 Deno.test({
   name: "plugins-hermeticos: cada plugin es autocontenido (el núcleo no conoce plugins y nadie entra en sus internos) (bloqueante)",
   fn: () => {
-    const r = detectar({ raiz: RAIZ, plugins: descubrirPlugins(RAIZ) });
-    const lista = r.hallazgos.map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);
+    const r = detectar({ raiz: ROOT, plugins: descubrirPlugins(ROOT) });
+    const list = r.hallazgos.map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);
     assertEquals(
-      lista,
+      list,
       [],
       `plugins no herméticos (de un plugin, sólo su entrada pública; dentro de la carpeta, imports relativos; el núcleo, sin conocer plugins):\n${
-        lista.join("\n")
+        list.join("\n")
       }`,
     );
   },

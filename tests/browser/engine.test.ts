@@ -11,16 +11,16 @@ import { assertEquals, assertRejects } from "@std/assert";
 import { pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { BrowserEngine } from "@Jeff-Aporta/DER/src/02-controllers/browser/engine.ts";
 import { defineSchema } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
-import { FabricaIndexedDbFalsa, LocalStorageFalso } from "@Jeff-Aporta/DER/tests/browser/double-indexeddb.ts";
+import { FactoryIndexedDbFalsa, LocalStorageFalso } from "@Jeff-Aporta/DER/tests/browser/double-indexeddb.ts";
 
 /** Instala el doble de IndexedDB y el de `localStorage` (y los devuelve para poder limpiarlos). */
-function instalarDobles(): { fabrica: FabricaIndexedDbFalsa; local: LocalStorageFalso } {
-  const fabrica = new FabricaIndexedDbFalsa();
+function instalarDobles(): { fabrica: FactoryIndexedDbFalsa; local: LocalStorageFalso } {
+  const factory = new FactoryIndexedDbFalsa();
   const local = new LocalStorageFalso();
   // `defineProperty` y no una asignación: en Deno `localStorage` es un getter (la asignación se pierde en silencio)
-  Object.defineProperty(globalThis, "indexedDB", { value: fabrica, configurable: true, writable: true });
+  Object.defineProperty(globalThis, "indexedDB", { value: factory, configurable: true, writable: true });
   Object.defineProperty(globalThis, "localStorage", { value: local, configurable: true, writable: true });
-  return { fabrica, local };
+  return { fabrica: factory, local };
 }
 
 const FacturaSchema = defineSchema({
@@ -34,7 +34,7 @@ const FacturaSchema = defineSchema({
   },
 });
 
-const CodigoSchema = defineSchema({
+const CodeSchema = defineSchema({
   columns: {
     codigo: { type: "string", pk, length: 20, sequence: { base: 36, start: 35 } },
     iempresa: { type: "string", length: 20, nonNullable: true },
@@ -59,18 +59,18 @@ const B36Schema = defineSchema({
   },
 });
 
-const facturas = { plural: "facturas", singular: "factura", schema: FacturaSchema };
-const codigos = { plural: "codigos", singular: "codigo", schema: CodigoSchema };
-const pedidos = { plural: "pedidos", singular: "pedido", schema: PedidoSchema };
+const invoices = { plural: "facturas", singular: "factura", schema: FacturaSchema };
+const codes = { plural: "codigos", singular: "codigo", schema: CodeSchema };
+const orders = { plural: "pedidos", singular: "pedido", schema: PedidoSchema };
 const b36 = { plural: "tickets", singular: "ticket", schema: B36Schema };
 
 Deno.test("motor: inserta, lee, cambia y borra (CRUD por entidad)", async () => {
   instalarDobles();
-  const motor = new BrowserEngine({ base: "crud", entidades: [pedidos], almacen: "indexeddb" });
+  const motor = new BrowserEngine({ base: "crud", entidades: [orders], almacen: "indexeddb" });
   await motor.abrir();
-  const alta = await motor.insertar("pedidos", { cliente: "Ana", total: 10 });
-  assertEquals(alta["numero"], "P-0001");
-  assertEquals(alta["cliente"], "Ana");
+  const signup = await motor.insertar("pedidos", { cliente: "Ana", total: 10 });
+  assertEquals(signup["numero"], "P-0001");
+  assertEquals(signup["cliente"], "Ana");
   assertEquals((await motor.obtener("pedidos", "P-0001"))?.["cliente"], "Ana");
   const cambiada = await motor.actualizar("pedidos", "P-0001", { total: 12 });
   assertEquals(cambiada?.["total"], 12);
@@ -81,7 +81,7 @@ Deno.test("motor: inserta, lee, cambia y borra (CRUD por entidad)", async () => 
 
 Deno.test("motor: la consulta filtra, ordena y pagina (lo de query.ts)", async () => {
   instalarDobles();
-  const motor = new BrowserEngine({ base: "consulta", entidades: [facturas], almacen: "indexeddb" });
+  const motor = new BrowserEngine({ base: "consulta", entidades: [invoices], almacen: "indexeddb" });
   await motor.abrir();
   await motor.insertarVarios("facturas", [
     { iempresa: "A", total: 30 },
@@ -96,15 +96,15 @@ Deno.test("motor: la consulta filtra, ordena y pagina (lo de query.ts)", async (
   assertEquals((await motor.consultar("facturas", { where: { $or: [{ iempresa: "A" }, { total: 20 }] } })).length, 3);
   const ordenadas = await motor.consultar("facturas", { orderBy: ["-total"] });
   assertEquals(ordenadas.map((f) => f["total"]), [30, 20, 10]);
-  const pagina = await motor.consultar("facturas", { orderBy: ["total"], page: 2, pageSize: 2 });
-  assertEquals(pagina.map((f) => f["total"]), [30]);
+  const page = await motor.consultar("facturas", { orderBy: ["total"], page: 2, pageSize: 2 });
+  assertEquals(page.map((f) => f["total"]), [30]);
   const elegidas = await motor.consultar("facturas", { select: ["iempresa"], where: { iempresa: "B" } });
   assertEquals(Object.keys(elegidas[0] ?? {}), ["iempresa"]);
 });
 
 Deno.test("motor: secuencias idénticas al servidor (global con inicio, con formato y por ámbito)", async () => {
   instalarDobles();
-  const motor = new BrowserEngine({ base: "secuencias", entidades: [facturas], almacen: "indexeddb" });
+  const motor = new BrowserEngine({ base: "secuencias", entidades: [invoices], almacen: "indexeddb" });
   await motor.abrir();
   const [a1, a2, b1] = await motor.insertarVarios("facturas", [{ iempresa: "A", total: 10 }, { iempresa: "A" }, { iempresa: "B" }]);
   assertEquals([a1?.["ifactura"], a2?.["ifactura"], b1?.["ifactura"]], [1000, 1001, 1002]);
@@ -120,7 +120,7 @@ Deno.test("motor: secuencias idénticas al servidor (global con inicio, con form
 
 Deno.test("motor: secuencias en base 2..36 (pk en base 36, ámbito en base 16 con patrón, quemada como texto)", async () => {
   instalarDobles();
-  const motor = new BrowserEngine({ base: "bases", entidades: [codigos], almacen: "indexeddb" });
+  const motor = new BrowserEngine({ base: "bases", entidades: [codes], almacen: "indexeddb" });
   await motor.abrir();
   const [a, b, c] = await motor.insertarVarios("codigos", [{ iempresa: "A" }, { iempresa: "A" }, { iempresa: "B" }]);
   assertEquals([a?.["codigo"], b?.["codigo"], c?.["codigo"]], ["z", "10", "11"]);
@@ -138,20 +138,20 @@ Deno.test("motor: la pk b36 se genera en base 36 como texto (el mismo id que el 
   const ids: string[] = [];
   for (let i = 0; i < 11; i++) ids.push(String((await motor.insertar("tickets", { nombre: `t${i}` }))["id"]));
   assertEquals(ids, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b"]);
-  const fila = await motor.obtener("tickets", "a");
-  assertEquals(fila?.["nombre"], "t9");
+  const row = await motor.obtener("tickets", "a");
+  assertEquals(row?.["nombre"], "t9");
 });
 
 Deno.test("motor: el contador de la secuencia sobrevive a una recarga (no se repite un consecutivo)", async () => {
   instalarDobles();
-  const primero = new BrowserEngine({ base: "recarga", entidades: [pedidos], almacen: "indexeddb" });
+  const primero = new BrowserEngine({ base: "recarga", entidades: [orders], almacen: "indexeddb" });
   await primero.abrir();
   await primero.insertar("pedidos", { cliente: "Ana" });
   primero.cerrar();
-  const segundo = new BrowserEngine({ base: "recarga", entidades: [pedidos], almacen: "indexeddb" });
+  const segundo = new BrowserEngine({ base: "recarga", entidades: [orders], almacen: "indexeddb" });
   await segundo.abrir();
-  const fila = await segundo.insertar("pedidos", { cliente: "Beto" });
-  assertEquals(fila["numero"], "P-0002");
+  const row = await segundo.insertar("pedidos", { cliente: "Beto" });
+  assertEquals(row["numero"], "P-0002");
 });
 
 Deno.test("motor: la caducidad por tabla purga las filas vencidas", async () => {
@@ -159,7 +159,7 @@ Deno.test("motor: la caducidad por tabla purga las filas vencidas", async () => 
   let ahora = 1_000_000;
   const motor = new BrowserEngine({
     base: "caducidad",
-    entidades: [pedidos],
+    entidades: [orders],
     almacen: "indexeddb",
     caducidad: { tablas: { pedidos: 15 * 60 * 1000 } },
     ahora: () => ahora,
@@ -178,9 +178,9 @@ Deno.test("motor: la caducidad por fila (la que decide la fila) manda sobre la d
   let ahora = 1_000_000;
   const motor = new BrowserEngine({
     base: "caducidad-fila",
-    entidades: [pedidos],
+    entidades: [orders],
     almacen: "indexeddb",
-    caducidad: { tablas: { pedidos: 60_000 }, porFila: (_tabla, fila) => (fila["cliente"] === "Ana" ? ahora + 1000 : null) },
+    caducidad: { tablas: { pedidos: 60_000 }, porFila: (_table, row) => (row["cliente"] === "Ana" ? ahora + 1000 : null) },
     ahora: () => ahora,
   });
   await motor.abrir();
@@ -194,7 +194,7 @@ Deno.test("motor: la caducidad por fila (la que decide la fila) manda sobre la d
 
 Deno.test("motor: la consulta inválida es un error (columna que no existe, operador desconocido, page)", async () => {
   instalarDobles();
-  const motor = new BrowserEngine({ base: "consulta-invalida", entidades: [facturas], almacen: "indexeddb" });
+  const motor = new BrowserEngine({ base: "consulta-invalida", entidades: [invoices], almacen: "indexeddb" });
   await motor.abrir();
   await assertRejects(() => motor.consultar("facturas", { where: { inexistente: "A" } }), Error, "inexistente");
   await assertRejects(() => motor.consultar("facturas", { where: { total: { raro: 1 } } }), Error, "raro");
@@ -204,7 +204,7 @@ Deno.test("motor: la consulta inválida es un error (columna que no existe, oper
 
 Deno.test("motor: limpiar vacía la tabla (las filas y su caducidad)", async () => {
   instalarDobles();
-  const motor = new BrowserEngine({ base: "limpiar", entidades: [pedidos], almacen: "indexeddb", caducidad: { tablas: { pedidos: 60_000 } } });
+  const motor = new BrowserEngine({ base: "limpiar", entidades: [orders], almacen: "indexeddb", caducidad: { tablas: { pedidos: 60_000 } } });
   await motor.abrir();
   await motor.insertarVarios("pedidos", [{ cliente: "Ana" }, { cliente: "Beto" }]);
   assertEquals((await motor.listar("pedidos")).length, 2);
@@ -215,14 +215,14 @@ Deno.test("motor: limpiar vacía la tabla (las filas y su caducidad)", async () 
 
 Deno.test("motor: dos bases no se pisan (el namespace de cada app)", async () => {
   instalarDobles();
-  const uno = new BrowserEngine({ base: "app-uno", entidades: [pedidos], almacen: "indexeddb" });
-  const otro = new BrowserEngine({ base: "app-dos", entidades: [pedidos], almacen: "indexeddb" });
+  const uno = new BrowserEngine({ base: "app-uno", entidades: [orders], almacen: "indexeddb" });
+  const other = new BrowserEngine({ base: "app-dos", entidades: [orders], almacen: "indexeddb" });
   await uno.abrir();
-  await otro.abrir();
+  await other.abrir();
   await uno.insertar("pedidos", { cliente: "Ana" });
   assertEquals((await uno.listar("pedidos")).length, 1);
-  assertEquals((await otro.listar("pedidos")).length, 0);
-  assertEquals((await otro.insertar("pedidos", { cliente: "Beto" }))["numero"], "P-0001");
+  assertEquals((await other.listar("pedidos")).length, 0);
+  assertEquals((await other.insertar("pedidos", { cliente: "Beto" }))["numero"], "P-0001");
 });
 
 Deno.test("motor: al cambiar el schema las filas viejas ganan las columnas nuevas", async () => {
@@ -250,21 +250,21 @@ Deno.test("motor: al cambiar el schema las filas viejas ganan las columnas nueva
     version: 2,
   });
   await despues.abrir();
-  const fila = await despues.obtener("pedidos", "P-0001");
-  assertEquals(fila?.["notas"], null);
-  assertEquals(fila?.["cliente"], "Ana");
+  const row = await despues.obtener("pedidos", "P-0001");
+  assertEquals(row?.["notas"], null);
+  assertEquals(row?.["cliente"], "Ana");
 });
 
 Deno.test("motor: sin IndexedDB el motor funciona con localStorage (el respaldo)", async () => {
   instalarDobles();
   Object.defineProperty(globalThis, "indexedDB", { value: undefined, configurable: true, writable: true });
-  const motor = new BrowserEngine({ base: "respaldo", entidades: [pedidos], almacen: "auto" });
+  const motor = new BrowserEngine({ base: "respaldo", entidades: [orders], almacen: "auto" });
   await motor.abrir();
   assertEquals(motor.almacen.tipo, "localstorage");
-  const fila = await motor.insertar("pedidos", { cliente: "Ana" });
-  assertEquals(fila["numero"], "P-0001");
+  const row = await motor.insertar("pedidos", { cliente: "Ana" });
+  assertEquals(row["numero"], "P-0001");
   assertEquals((await motor.listar("pedidos")).length, 1);
-  const segundo = new BrowserEngine({ base: "respaldo", entidades: [pedidos], almacen: "localstorage" });
+  const segundo = new BrowserEngine({ base: "respaldo", entidades: [orders], almacen: "localstorage" });
   await segundo.abrir();
   assertEquals((await segundo.listar("pedidos")).length, 1);
   assertEquals((await segundo.insertar("pedidos", { cliente: "Beto" }))["numero"], "P-0002");
@@ -272,21 +272,21 @@ Deno.test("motor: sin IndexedDB el motor funciona con localStorage (el respaldo)
 
 Deno.test("motor: la entidad que no existe da un error claro", async () => {
   instalarDobles();
-  const motor = new BrowserEngine({ base: "error", entidades: [pedidos], almacen: "indexeddb" });
+  const motor = new BrowserEngine({ base: "error", entidades: [orders], almacen: "indexeddb" });
   await motor.abrir();
   await assertRejects(() => motor.insertar("clientes", {}), Error, "clientes");
 });
 
 Deno.test("motor: una operación que falla no deja nada a medias (es atómica)", async () => {
   instalarDobles();
-  const motor = new BrowserEngine({ base: "atomica", entidades: [pedidos], almacen: "indexeddb" });
+  const motor = new BrowserEngine({ base: "atomica", entidades: [orders], almacen: "indexeddb" });
   await motor.abrir();
   await motor.insertar("pedidos", { cliente: "Ana", total: 10 });
   // el cambio con una columna que no existe falla: la fila sigue como estaba
   await assertRejects(() => motor.actualizar("pedidos", "P-0001", { inventada: 1 }), Error, "inventada");
-  const fila = await motor.obtener("pedidos", "P-0001");
-  assertEquals(fila?.["cliente"], "Ana");
-  assertEquals(fila?.["total"], 10);
+  const row = await motor.obtener("pedidos", "P-0001");
+  assertEquals(row?.["cliente"], "Ana");
+  assertEquals(row?.["total"], 10);
   assertEquals((await motor.listar("pedidos")).length, 1);
   // una transacción que falla a medias no deja la fila escrita (se aborta)
   await assertRejects(

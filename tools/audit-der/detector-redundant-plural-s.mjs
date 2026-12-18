@@ -9,7 +9,7 @@
  * Este detector sólo INFORMA (no bloquea) del caso contrario: un "/s" puesto donde no hace falta (el singular ya es
  * distinto del plural sin el comodín). El generador lo acepta (el autor manda), pero el gate avisa.
  */
-import { buscarEnPlugin } from "./lib.mjs";
+import { searchEnPlugin } from "./lib.mjs";
 
 export const nombre = "plural-s-redundante";
 export const titulo = "El comodín /s del plural sobra";
@@ -26,7 +26,7 @@ export function detectar(ctx) {
     if (!plural.endsWith("/s")) continue;
     const singular = typeof def.singular === "string" ? def.singular : def.name;
     if (plural.slice(0, -2) === singular) continue;
-    const donde = buscarEnPlugin(ctx.raiz, p, /plural\s*:/);
+    const donde = searchEnPlugin(ctx.raiz, p, /plural\s*:/);
     hallazgos.push({
       regla: nombre,
       fichero: donde.fichero,

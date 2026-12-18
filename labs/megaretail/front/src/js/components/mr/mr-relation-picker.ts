@@ -3,11 +3,11 @@
  * `kind: "one"` → exactamente una fila (1:1 / N:1); `kind: "many"` → selección múltiple (1:N / N:M).
  * Emite `mr-pick` `{ filas }` al confirmar y `mr-cancel` al cerrar.
  */
-import { crearComponente, define, emitir, html } from "../../base/component.ts";
+import { createComponente, define, emitir, html } from "../../base/component.ts";
 import type { DialogEl, RelationPickerProps } from "../../consts/schemas.ts";
 import "./mr-entity-grid.ts";
 
-const MrRelationPicker = crearComponente<RelationPickerProps>(
+const MrRelationPicker = createComponente<RelationPickerProps>(
   import.meta.url,
   "mr-relation-picker",
   { entidad: "", kind: "one", abierto: false, valor: [], titulo: "Elegir" },
@@ -22,18 +22,18 @@ const MrRelationPicker = crearComponente<RelationPickerProps>(
       emitir(host, "mr-pick", { filas: props.kind === "one" ? elegidas.slice(0, 1) : elegidas });
       host.props = { abierto: false };
     };
-    const cerrar = () => {
+    const close = () => {
       host.props = { abierto: false };
       emitir(host, "mr-cancel");
     };
-    const alOcultar = () => { if (host.props.abierto) cerrar(); };
+    const alOcultar = () => { if (host.props.abierto) close(); };
     root.append(html`
       <iswc-dialog label=${props.titulo} backdrop-variant="basic" ?open=${props.abierto} oniswc-after-hide=${alOcultar}>
         <p class="ayuda" part="ayuda">${props.kind === "one" ? "Elige exactamente una fila." : "Marca todas las filas que quieras relacionar."}</p>
         <mr-entity-grid onmr-select=${alSeleccionar}></mr-entity-grid>
         <div slot="footer" class="pie">
           <span class="cuenta"></span>
-          <iswc-button variant="text" color="neutral" onclick=${cerrar}>Cancelar</iswc-button>
+          <iswc-button variant="text" color="neutral" onclick=${close}>Cancelar</iswc-button>
           <iswc-button class="confirmar" color="brand" disabled onclick=${confirmar}>${props.kind === "one" ? "Seleccionar" : "Relacionar"}</iswc-button>
         </div>
       </iswc-dialog>

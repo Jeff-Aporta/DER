@@ -17,9 +17,9 @@
  */
 import { administrable, b36, exposed, nonNullable, pk, pks, security, unique } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { COLUMNAS_AUDITORIA } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
-import type { ArchivoPublico, ArbolArchivos, MoverInput, UploadOptions } from "./schemas.ts";
-import { queryDeSubida } from "./fns/files.ts";
+import { COLUMNS_AUDIT } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
+import type { FilePublic, TreeFiles, MoveInput, UploadOptions } from "./schemas.ts";
+import { queryOfUpload } from "./fns/files.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/files.ts";
@@ -47,7 +47,7 @@ export const filesPlugin: PluginDef = {
           ipadre: { type: "string", description: "Carpeta que contiene a esta; nulo significa que cuelga de la raíz." },
           nombre: { type: "string", length: 200, nonNullable, description: "Nombre de la carpeta." },
           ruta: { type: "string", length: 1000, nonNullable, description: "Ruta completa de la carpeta desde la raíz." },
-          ...COLUMNAS_AUDITORIA,
+          ...COLUMNS_AUDIT,
         },
         relations: {
           padre: { kind: "one", target: "archivos.carpeta", on: { ipadre: "icarpeta" } },
@@ -77,7 +77,7 @@ export const filesPlugin: PluginDef = {
           duracion: { type: "decimal", precision: 10, scale: 2, description: "Duración en segundos, si el archivo es de audio o video." },
           origin: { type: "string", length: 60, description: "Tabla u origen del registro del que cuelga el archivo (por ejemplo `errores`); junto a `idorigin` forma una relación libre sin llave foránea." },
           idorigin: { type: "string", length: 120, description: "Identificador del registro de `origin` del que cuelga el archivo." },
-          ...COLUMNAS_AUDITORIA,
+          ...COLUMNS_AUDIT,
         },
         relations: {
           carpeta: { kind: "one", target: "archivos.carpeta", on: { icarpeta: "icarpeta" } },
@@ -93,17 +93,17 @@ export const filesPlugin: PluginDef = {
           returns: "json",
           action: {
             /** `POST archivos/s/subir?...`: cuerpo binario con el mime en `x-archivo-mime`; devuelve el archivo con su URL firmada. */
-            fn: async function uploadFile(this: ClientPlugin, archivo: Blob, opciones: UploadOptions = {}): Promise<ArchivoPublico> {
-              const nombre = opciones.nombre ?? (archivo as Blob & { name?: string }).name ?? "archivo";
+            fn: async function uploadFile(this: ClientPlugin, file: Blob, options: UploadOptions = {}): Promise<FilePublic> {
+              const name = options.nombre ?? (file as Blob & { name?: string }).name ?? "archivo";
               const headers = new Headers(await this.headers());
               headers.set("content-type", "application/octet-stream");
-              headers.set("x-archivo-mime", archivo.type || "application/octet-stream");
+              headers.set("x-archivo-mime", file.type || "application/octet-stream");
               const base = String(this.config.baseUrl).replace(/\/+$/, "");
               const hacer = (this.config.fetch ?? fetch) as typeof fetch;
-              const res = await hacer(`${base}/${this.name}/subir?${queryDeSubida({ ...opciones, nombre })}`, { method: "POST", headers, body: archivo });
-              const data = await res.json().catch(() => null) as (ArchivoPublico & { error?: string }) | null;
+              const res = await hacer(`${base}/${this.name}/subir?${queryOfUpload({ ...options, nombre: name })}`, { method: "POST", headers, body: file });
+              const data = await res.json().catch(() => null) as (FilePublic & { error?: string }) | null;
               if (!res.ok) throw new Error(data?.error ?? `HTTP ${res.status}`);
-              return data as ArchivoPublico;
+              return data as FilePublic;
             },
           },
         },
@@ -117,8 +117,8 @@ export const filesPlugin: PluginDef = {
           returns: "json",
           action: {
             /** `GET archivo/{iarchivo}/url`: el archivo con una URL firmada de corta vida (sirve en `<img>`/`<audio>`). */
-            fn: function fileUrl(this: ClientPlugin, iarchivo: string): Promise<ArchivoPublico> {
-              return this.call<ArchivoPublico>("fileUrl", undefined, { iarchivo });
+            fn: function fileUrl(this: ClientPlugin, iarchivo: string): Promise<FilePublic> {
+              return this.call<FilePublic>("fileUrl", undefined, { iarchivo });
             },
           },
         },
@@ -140,8 +140,8 @@ export const filesPlugin: PluginDef = {
           returns: "json",
           action: {
             /** `POST archivo/{iarchivo}/mover`: cambia de carpeta (`null` = raíz). */
-            fn: function moveFile(this: ClientPlugin, iarchivo: string, input: MoverInput): Promise<ArchivoPublico> {
-              return this.call<ArchivoPublico>("moveFile", input, { iarchivo });
+            fn: function moveFile(this: ClientPlugin, iarchivo: string, input: MoveInput): Promise<FilePublic> {
+              return this.call<FilePublic>("moveFile", input, { iarchivo });
             },
           },
         },
@@ -154,8 +154,8 @@ export const filesPlugin: PluginDef = {
           returns: "json",
           action: {
             /** `GET archivos/s/arbol[?icarpeta=]`: contenido de una carpeta (o de la raíz). */
-            fn: function fileTree(this: ClientPlugin, icarpeta?: string): Promise<ArbolArchivos> {
-              return this.call<ArbolArchivos>("fileTree", icarpeta ? { icarpeta } : undefined);
+            fn: function fileTree(this: ClientPlugin, icarpeta?: string): Promise<TreeFiles> {
+              return this.call<TreeFiles>("fileTree", icarpeta ? { icarpeta } : undefined);
             },
           },
         },

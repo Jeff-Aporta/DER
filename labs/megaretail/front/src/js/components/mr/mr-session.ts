@@ -4,44 +4,44 @@
  * Cambiar de usuario cambia la cabecera `x-usuario` de todas las peticiones y repinta la vista: así se compara el
  * sistema de permisos en vivo. Emite `mr-usuario` `{ usuario }`.
  */
-import { avisar, crearComponente, define, emitir, html, messageOf } from "../../base/component.ts";
+import { notify, createComponente, define, emitir, html, messageOf } from "../../base/component.ts";
 import type { DialogEl, SelectEl, SessionProps } from "../../consts/schemas.ts";
-import { perfil, usuariosLab } from "../../core/der.ts";
-import { estado, setPerfil, setUsuario } from "../../core/state.ts";
+import { profile, usersLab } from "../../core/der.ts";
+import { state, setProfile, setUsuario } from "../../core/state.ts";
 
 /** Lee usuarios y perfil y actualiza las props. */
-export async function refrescarSesion(host: HTMLElement & { props: Partial<SessionProps> }): Promise<void> {
+export async function refreshSession(host: HTMLElement & { props: Partial<SessionProps> }): Promise<void> {
   host.props = { cargando: true };
   try {
-    const usuarios = await usuariosLab();
-    const p = await perfil();
-    setPerfil(p);
-    host.props = { usuarios, usuario: p.usuario, irol: p.irol, etiqueta: p.etiqueta, roles: p.roles, permisos: p.permisos, cargando: false };
+    const users = await usersLab();
+    const p = await profile();
+    setProfile(p);
+    host.props = { usuarios: users, usuario: p.usuario, irol: p.irol, etiqueta: p.etiqueta, roles: p.roles, permisos: p.permisos, cargando: false };
   } catch (err) {
-    setPerfil(null);
+    setProfile(null);
     host.props = { cargando: false, usuario: null, irol: null, etiqueta: null, roles: [], permisos: {} };
-    avisar(messageOf(err), "danger");
+    notify(messageOf(err), "danger");
   }
 }
 
 /** Texto de un valor de permiso (el API ya lo devuelve como booleano por acción). */
-function textoValor(v: boolean): { texto: string; color: "success" | "danger" | "neutral" } {
+function textValue(v: boolean): { texto: string; color: "success" | "danger" | "neutral" } {
   if (v) return { texto: "permitido", color: "success" };
   return { texto: "denegado", color: "danger" };
 }
 
-const MrSession = crearComponente<SessionProps>(
+const MrSession = createComponente<SessionProps>(
   import.meta.url,
   "mr-session",
-  { usuarios: [], usuario: estado.usuario, irol: null, etiqueta: null, roles: [], permisos: {}, cargando: true },
+  { usuarios: [], usuario: state.usuario, irol: null, etiqueta: null, roles: [], permisos: {}, cargando: true },
   (root, props, host) => {
-    const cambiar = (e: Event) => {
+    const change = (e: Event) => {
       const v = (e.target as SelectEl).value;
       setUsuario(v || null);
       emitir(host, "mr-usuario", { usuario: v || null });
-      void refrescarSesion(host);
+      void refreshSession(host);
     };
-    const abrir = () => {
+    const open = () => {
       const dlg = root.querySelector<DialogEl>("iswc-dialog");
       if (dlg) dlg.open = true;
     };
@@ -50,11 +50,11 @@ const MrSession = crearComponente<SessionProps>(
     root.append(html`
       <div class="sesion" part="sesion">
         <iswc-icon class="icono" icon="mdi:account-circle"></iswc-icon>
-        <iswc-select class="usuario" label="Usuario" label-placement="start" placeholder="Anónimo" clearable value=${props.usuario ?? ""} ?disabled=${props.cargando} oniswc-change=${cambiar}>
+        <iswc-select class="usuario" label="Usuario" label-placement="start" placeholder="Anónimo" clearable value=${props.usuario ?? ""} ?disabled=${props.cargando} oniswc-change=${change}>
           ${props.usuarios.map((x) => html`<iswc-option value=${x.iusuario} ?disabled=${!x.bactivo}>${x.nombre ?? x.iusuario}${x.roles.length ? ` · ${x.roles.join(", ")}` : " · rol base"}${x.bactivo ? "" : " (inactivo)"}</iswc-option>`)}
         </iswc-select>
         ${props.usuario ? html`<iswc-badge class="rol" color=${props.etiqueta === "ADMN" ? "danger" : props.etiqueta === "BASE" ? "neutral" : "brand"} variant="filled" pill title="Rol efectivo"><iswc-icon slot="start" icon="mdi:shield-account-outline"></iswc-icon>${props.etiqueta ?? props.irol ?? "…"}</iswc-badge>` : html`<iswc-badge class="rol" color="neutral" variant="soft" pill>anónimo</iswc-badge>`}
-        <iswc-button variant="text" color="neutral" size="small" title="Qué puede hacer este usuario" onclick=${abrir}><iswc-icon icon="mdi:key-chain-variant"></iswc-icon></iswc-button>
+        <iswc-button variant="text" color="neutral" size="small" title="Qué puede hacer este usuario" onclick=${open}><iswc-icon icon="mdi:key-chain-variant"></iswc-icon></iswc-button>
       </div>
       <iswc-dialog label=${`Permisos de ${u?.nombre ?? props.usuario ?? "anónimo"}`} backdrop-variant="basic">
         <div class="resumen">
@@ -65,9 +65,9 @@ const MrSession = crearComponente<SessionProps>(
         ${perms.length ? html`
           <table class="permisos">
             <thead><tr><th>Acción</th><th>Valor efectivo</th></tr></thead>
-            <tbody>${perms.map(([accion, v]) => {
-              const t = textoValor(v);
-              return html`<tr><td><code>${accion}</code></td><td><iswc-tag color=${t.color} variant="soft">${t.texto}</iswc-tag></td></tr>`;
+            <tbody>${perms.map(([action, v]) => {
+              const t = textValue(v);
+              return html`<tr><td><code>${action}</code></td><td><iswc-tag color=${t.color} variant="soft">${t.texto}</iswc-tag></td></tr>`;
             })}</tbody>
           </table>` : html`<iswc-callout color="neutral">Sin sesión no hay acciones evaluadas.</iswc-callout>`}
         <div slot="footer"><iswc-button data-dialog="close" variant="text" color="neutral">Cerrar</iswc-button></div>

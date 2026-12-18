@@ -22,9 +22,9 @@
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { cdnPlugin } from "./client.ts";
-import { etagDe, mapaDeCarpetas, mimeDe, rutaSegura } from "./fns/cdn.ts";
+import { etagOf, mapOfFolders, mimeOf, routeSecure } from "./fns/cdn.ts";
 import { cfg, servicios } from "./fns/server.ts";
-import type { AlmacenCdn, ConfigCdn } from "./schemas.ts";
+import type { StorageCdn, ConfigCdn } from "./schemas.ts";
 import { ZCdnConfig, MCP_CDN } from "./schemas.ts";
 
 export * from "./client.ts";
@@ -38,28 +38,28 @@ export const cdnServer: ServerPluginDef = Obj.insert(cdnPlugin, {
       async handler(this: ServerPlugin, i: ExtraRouteInput, _ctx: ServerCtx): Promise<Response> {
         const { ttlSeg, token } = cfg(this) as ConfigCdn & { token?: string};
         if (token && i.query.get("token") !== token) return new Response(JSON.stringify({ error: "Token inválido" }), { status: 403, headers: { "content-type": "application/json" } });
-        const prefijo = (i.params["prefijo"] ?? "").toLowerCase();
-        const mapa = mapaDeCarpetas(cfg(this).carpetas ?? [], servicios(this).prefijo);
-        const carpeta = mapa.get(prefijo);
-        if (!carpeta) return new Response(JSON.stringify({ error: "No existe ese prefijo" }), { status: 404, headers: { "content-type": "application/json" } });
-        const relativa = rutaSegura(i.params["ruta"] ?? "");
+        const prefix = (i.params["prefijo"] ?? "").toLowerCase();
+        const map = mapOfFolders(cfg(this).carpetas ?? [], servicios(this).prefijo);
+        const folder = map.get(prefix);
+        if (!folder) return new Response(JSON.stringify({ error: "No existe ese prefijo" }), { status: 404, headers: { "content-type": "application/json" } });
+        const relativa = routeSecure(i.params["ruta"] ?? "");
         if (!relativa) return new Response(JSON.stringify({ error: "Ruta inválida" }), { status: 400, headers: { "content-type": "application/json" } });
-        const almacen = servicios(this).almacen as AlmacenCdn | undefined;
-        if (!almacen) return new Response(JSON.stringify({ error: "El plugin no tiene almacén" }), { status: 503, headers: { "content-type": "application/json" } });
-        const clave = `${carpeta.ruta.replace(/\\/g, "/").replace(/\/+$/, "")}/${relativa}`;
-        const leido = await almacen.leer(clave);
+        const storage = servicios(this).almacen as StorageCdn | undefined;
+        if (!storage) return new Response(JSON.stringify({ error: "El plugin no tiene almacén" }), { status: 503, headers: { "content-type": "application/json" } });
+        const key = `${folder.ruta.replace(/\\/g, "/").replace(/\/+$/, "")}/${relativa}`;
+        const leido = await storage.leer(key);
         if (!leido) return new Response(JSON.stringify({ error: "No encontrado" }), { status: 404, headers: { "content-type": "application/json" } });
         const bytes = leido.bytes;
-        const etag = `"${await etagDe(bytes)}"`;
+        const etag = `"${await etagOf(bytes)}"`;
         const cabeceras: Record<string, string> = {
-          "content-type": leido.mime ?? mimeDe(relativa),
+          "content-type": leido.mime ?? mimeOf(relativa),
           "content-length": String(bytes.length),
           etag,
           "cache-control": `public, max-age=${ttlSeg ?? 3600}`,
           "x-content-type-options": "nosniff",
         };
-        const peticion = i.request.headers.get("if-none-match");
-        if (peticion && peticion.split(",").map((x) => x.trim()).includes(etag)) return new Response(null, { status: 304, headers: cabeceras });
+        const request = i.request.headers.get("if-none-match");
+        if (request && request.split(",").map((x) => x.trim()).includes(etag)) return new Response(null, { status: 304, headers: cabeceras });
         return new Response(bytes as BodyInit, { status: 200, headers: cabeceras });
       },
     },
@@ -69,7 +69,7 @@ export const cdnServer: ServerPluginDef = Obj.insert(cdnPlugin, {
    * AL REGISTRAR (no en runtime, cuando alguien pida un archivo).
    */
   setup(this: ServerPlugin) {
-    const mapa = mapaDeCarpetas(cfg(this).carpetas ?? [], servicios(this).prefijo);
-    this.state["carpetas"] = [...mapa.entries()].map(([prefijo, carpeta]) => ({ prefijo, carpeta }));
+    const map = mapOfFolders(cfg(this).carpetas ?? [], servicios(this).prefijo);
+    this.state["carpetas"] = [...map.entries()].map(([prefix, folder]) => ({ prefijo: prefix, carpeta: folder }));
   },
 }) as ServerPluginDef;

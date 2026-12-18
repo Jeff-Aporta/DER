@@ -15,28 +15,28 @@ import { assertEquals } from "@std/assert";
 import { detectar as cableado } from "../../tools/audit-der/detector-plugin-wiring.mjs";
 import { detectar as estructura } from "../../tools/audit-der/detector-plugin-structure.mjs";
 import { detectar as mcp } from "../../tools/audit-der/detector-missing-mcp.mjs";
-import { escanearRepo, RAIZ } from "../../tools/audit-der/lib.mjs";
+import { escanearRepo, ROOT } from "../../tools/audit-der/lib.mjs";
 
 /** El área que vigila este guardián. */
 const AREA = "src/03-plugins/03-communication";
 
 /** El contexto del repo con sólo los plugins del área. */
-function contextoArea() {
-  const ctx = escanearRepo(RAIZ);
+function contextArea() {
+  const ctx = escanearRepo(ROOT);
   const plugins = (ctx.plugins ?? []).filter((p) => p.rel.startsWith(AREA));
   return { ...ctx, plugins };
 }
 
 /** Los hallazgos de un detector, como texto legible. */
-function lista(hallazgos: { fichero: string; linea: number; mensaje: string }[]): string[] {
-  return hallazgos.map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);
+function list(findings: { fichero: string; linea: number; mensaje: string }[]): string[] {
+  return findings.map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);
 }
 
 Deno.test({
   name: "comunicación: el server.ts y el index.ts de cada plugin son sólo cableado (bloqueante)",
   fn: () => {
-    const r = cableado(contextoArea());
-    const l = lista(r.hallazgos);
+    const r = cableado(contextArea());
+    const l = list(r.hallazgos);
     assertEquals(l, [], `el cableado de un plugin no lleva lógica (la lógica va en fns.ts/fns/):\n${l.join("\n")}`);
   },
 });
@@ -44,8 +44,8 @@ Deno.test({
 Deno.test({
   name: "comunicación: cada plugin tiene la estructura del catálogo de funciones (bloqueante)",
   fn: () => {
-    const r = estructura(contextoArea());
-    const l = lista(r.hallazgos);
+    const r = estructura(contextArea());
+    const l = list(r.hallazgos);
     assertEquals(l, [], `la carpeta del plugin sólo lleva index.ts, schemas.ts, server.ts y fns.ts/fns/:\n${l.join("\n")}`);
   },
 });
@@ -53,8 +53,8 @@ Deno.test({
 Deno.test({
   name: "comunicación: cada plugin expone su MCP en el server.ts (bloqueante)",
   fn: () => {
-    const r = mcp(contextoArea());
-    const l = lista(r.hallazgos);
+    const r = mcp(contextArea());
+    const l = list(r.hallazgos);
     assertEquals(l, [], `el MCP del plugin vive en su server.ts:\n${l.join("\n")}`);
   },
 });

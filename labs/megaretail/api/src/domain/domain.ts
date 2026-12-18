@@ -11,7 +11,7 @@
  */
 import type { PluginDef, PluginEntity } from "@Jeff-Aporta/DER/index.ts";
 import { defineEntity, defineSchema } from "@Jeff-Aporta/DER/index.ts";
-import { administrable, autoincrement, exposed, listar, pk, pks, security, unique, virtual } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
+import { administrable, autoincrement, exposed, list, pk, pks, security, unique, virtual } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { ZAjustePreciosInput, ZAnulacionInput, ZCompraInput, ZLimpiezaInput, ZTransferenciaInput, ZVentaInput } from "./schemas.ts";
 
 /** Columna de dinero: decimal con dos decimales. */
@@ -38,7 +38,7 @@ export const SedeEntity = defineEntity({ schema: SedeSchema, singular: "sede", p
 
 // ===================================================================================== proveedor
 
-export const ProveedorSchema = defineSchema({
+export const ProviderSchema = defineSchema({
   columns: {
     id_proveedor: { type: "int", pk, autoincrement },
     razon_social: { type: "string", length: 160, nullable: false },
@@ -50,11 +50,11 @@ export const ProveedorSchema = defineSchema({
   },
 });
 
-export const ProveedorEntity = defineEntity({ schema: ProveedorSchema, singular: "proveedor", plural: "proveedores", name: "proveedor", security, exposed, administrable });
+export const ProviderEntity = defineEntity({ schema: ProviderSchema, singular: "proveedor", plural: "proveedores", name: "proveedor", security, exposed, administrable });
 
 // ===================================================================================== categoria
 
-export const CategoriaSchema = defineSchema({
+export const CategorySchema = defineSchema({
   columns: {
     id_categoria: { type: "int", pk, autoincrement },
     nombre: { type: "string", length: 80, nullable: false, unique },
@@ -64,16 +64,16 @@ export const CategoriaSchema = defineSchema({
   },
 });
 
-export const CategoriaEntity = defineEntity({ schema: CategoriaSchema, singular: "categoria", plural: "categorias", name: "categoria", security, exposed, administrable });
+export const CategoryEntity = defineEntity({ schema: CategorySchema, singular: "categoria", plural: "categorias", name: "categoria", security, exposed, administrable });
 
 // ===================================================================================== producto
 
 export const ProductoSchema = defineSchema({
   columns: {
-    id_producto: { type: "int", pk, autoincrement, listar },
-    id_categoria: { type: "int", nullable: false, listar },
-    sku: { type: "string", length: 40, nullable: false, unique, listar },
-    nombre: { type: "string", length: 160, nullable: false, listar },
+    id_producto: { type: "int", pk, autoincrement, listar: list },
+    id_categoria: { type: "int", nullable: false, listar: list },
+    sku: { type: "string", length: 40, nullable: false, unique, listar: list },
+    nombre: { type: "string", length: 160, nullable: false, listar: list },
     precio_base: dinero,
   },
   relations: {
@@ -110,7 +110,7 @@ export const ProductoEntity = defineEntity({
 
 // ===================================================================================== producto_proveedor (N:M)
 
-export const ProductoProveedorSchema = defineSchema({
+export const ProductoProviderSchema = defineSchema({
   columns: {
     id_producto: { type: "int", pk },
     id_proveedor: { type: "int", pk },
@@ -124,8 +124,8 @@ export const ProductoProveedorSchema = defineSchema({
   },
 });
 
-export const ProductoProveedorEntity = defineEntity({
-  schema: ProductoProveedorSchema,
+export const ProductoProviderEntity = defineEntity({
+  schema: ProductoProviderSchema,
   singular: "producto-proveedor",
   plural: "productos-proveedores",
   name: "producto_proveedor",
@@ -185,9 +185,9 @@ export const InventarioSedeEntity = defineEntity({
 
 export const VendedorSchema = defineSchema({
   columns: {
-    id_vendedor: { type: "int", pk, autoincrement, listar },
+    id_vendedor: { type: "int", pk, autoincrement, listar: list },
     id_sede: { type: "int", nullable: false },
-    nombre: { type: "string", length: 160, nullable: false, listar },
+    nombre: { type: "string", length: 160, nullable: false, listar: list },
     email: { type: "string", length: 160 },
     fecha_contratacion: { type: "date" },
   },
@@ -213,11 +213,11 @@ export const VendedorEntity = defineEntity({
 
 // ===================================================================================== cliente
 
-export const ClienteSchema = defineSchema({
+export const ClientSchema = defineSchema({
   columns: {
-    id_cliente: { type: "int", pk, autoincrement, listar },
+    id_cliente: { type: "int", pk, autoincrement, listar: list },
     documento: { type: "string", length: 30, nullable: false, unique },
-    nombre: { type: "string", length: 160, nullable: false, listar },
+    nombre: { type: "string", length: 160, nullable: false, listar: list },
     email: { type: "string", length: 160 },
     fecha_registro: { type: "date" },
   },
@@ -226,8 +226,8 @@ export const ClienteSchema = defineSchema({
   },
 });
 
-export const ClienteEntity = defineEntity({
-  schema: ClienteSchema,
+export const ClientEntity = defineEntity({
+  schema: ClientSchema,
   singular: "cliente",
   plural: "clientes",
   name: "cliente",
@@ -242,7 +242,7 @@ export const ClienteEntity = defineEntity({
 // ===================================================================================== venta
 
 /** Estados de una venta. */
-const ESTADOS_VENTA = ["Completada", "Anulada"] as const;
+const STATES_VENTA = ["Completada", "Anulada"] as const;
 
 export const VentaSchema = defineSchema({
   columns: {
@@ -253,7 +253,7 @@ export const VentaSchema = defineSchema({
     id_cliente: { type: "int", nullable: false },
     fecha_venta: { type: "datetime", nullable: false },
     total_venta: { ...dinero, default: 0 },
-    estado: { type: "string", length: 20, enum: ESTADOS_VENTA, default: "Completada" },
+    estado: { type: "string", length: 20, enum: STATES_VENTA, default: "Completada" },
   },
   relations: {
     sede: { kind: "one", target: "sede", on: { id_sede: "id_sede" } },
@@ -282,7 +282,7 @@ export const VentaEntity = defineEntity({
 
 // ===================================================================================== detalle_venta
 
-export const DetalleVentaSchema = defineSchema({
+export const DetailVentaSchema = defineSchema({
   columns: {
     id_detalle: { type: "int", pk, autoincrement },
     id_venta: { type: "int", nullable: false },
@@ -297,8 +297,8 @@ export const DetalleVentaSchema = defineSchema({
   },
 });
 
-export const DetalleVentaEntity = defineEntity({
-  schema: DetalleVentaSchema,
+export const DetailVentaEntity = defineEntity({
+  schema: DetailVentaSchema,
   singular: "detalle",
   plural: "detalles",
   name: "detalle_venta",
@@ -346,22 +346,22 @@ export const MovimientoInventarioEntity = defineEntity({
 // ===================================================================================== plugin JSON (lado cliente)
 
 /** Las once entidades, por su clave de plugin. */
-export const ENTIDADES = {
+export const ENTITIES = {
   sedes: SedeEntity,
-  proveedores: ProveedorEntity,
-  categorias: CategoriaEntity,
+  proveedores: ProviderEntity,
+  categorias: CategoryEntity,
   productos: ProductoEntity,
-  productosProveedores: ProductoProveedorEntity,
+  productosProveedores: ProductoProviderEntity,
   inventarios: InventarioSedeEntity,
   vendedores: VendedorEntity,
-  clientes: ClienteEntity,
+  clientes: ClientEntity,
   ventas: VentaEntity,
-  detalles: DetalleVentaEntity,
+  detalles: DetailVentaEntity,
   movimientos: MovimientoInventarioEntity,
 } as const;
 
 /** La `EntityDef` como `PluginEntity` (misma `name`, así `createClient` reusa la entidad ya registrada). */
-function comoPluginEntity(e: typeof SedeEntity | typeof ProductoEntity | typeof VentaEntity | typeof InventarioSedeEntity | typeof VendedorEntity | typeof ClienteEntity | typeof ProveedorEntity | typeof CategoriaEntity | typeof ProductoProveedorEntity | typeof DetalleVentaEntity | typeof MovimientoInventarioEntity): PluginEntity {
+function likePluginEntity(e: typeof SedeEntity | typeof ProductoEntity | typeof VentaEntity | typeof InventarioSedeEntity | typeof VendedorEntity | typeof ClientEntity | typeof ProviderEntity | typeof CategoryEntity | typeof ProductoProviderEntity | typeof DetailVentaEntity | typeof MovimientoInventarioEntity): PluginEntity {
   const def = e.def;
   return { ...def, schema: def.schema!, name: e.name, exposed: def.exposed !== false, administrable: def.administrable !== false };
 }
@@ -372,5 +372,5 @@ function comoPluginEntity(e: typeof SedeEntity | typeof ProductoEntity | typeof 
  */
 export const megaretail: PluginDef = {
   name: "megaretail",
-  entities: Object.fromEntries(Object.entries(ENTIDADES).map(([k, e]) => [k, comoPluginEntity(e)])),
+  entities: Object.fromEntries(Object.entries(ENTITIES).map(([k, e]) => [k, likePluginEntity(e)])),
 };

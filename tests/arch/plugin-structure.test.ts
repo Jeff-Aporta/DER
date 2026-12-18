@@ -12,18 +12,18 @@
  */
 import { assertEquals } from "@std/assert";
 import { detectar } from "../../tools/audit-der/detector-plugin-structure.mjs";
-import { descubrirPlugins, RAIZ } from "../../tools/audit-der/lib.mjs";
+import { descubrirPlugins, ROOT } from "../../tools/audit-der/lib.mjs";
 
 Deno.test({
   name: "estructura-plugin: la carpeta de cada plugin sólo tiene los ficheros homologados (bloqueante)",
   fn: () => {
-    const r = detectar({ raiz: RAIZ, plugins: descubrirPlugins(RAIZ) });
-    const lista = r.hallazgos.map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);
+    const r = detectar({ raiz: ROOT, plugins: descubrirPlugins(ROOT) });
+    const list = r.hallazgos.map((h) => `${h.fichero}:${h.linea} · ${h.mensaje}`);
     assertEquals(
-      lista,
+      list,
       [],
       `estructura fuera de la homologación (deja el fichero dentro de index.ts, schemas.ts, fns.ts, fns/ o server.ts; y suelta ningún fichero junto a su carpeta):\n${
-        lista.join("\n")
+        list.join("\n")
       }`,
     );
   },

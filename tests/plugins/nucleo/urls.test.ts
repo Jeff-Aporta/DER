@@ -6,11 +6,11 @@
  * compactan el MAPPING: la URL servida es la misma, byte a byte.
  */
 import { assertEquals } from "@std/assert";
-import { DORADO, fotoCon, motorDe, textoDe } from "../../../tools/dump-urls.ts";
+import { DORADO, fotoCon, motorOf, textOf } from "../../../tools/dump-urls.ts";
 
 Deno.test("urls: las rutas resueltas de todos los plugins son las de la línea base", async () => {
-  const motor = await motorDe();
+  const motor = await motorOf();
   const foto = await fotoCon(motor);
   const dorado = await Deno.readTextFile(DORADO);
-  assertEquals(textoDe(foto), dorado, "las URLs resueltas de algún plugin han cambiado");
+  assertEquals(textOf(foto), dorado, "las URLs resueltas de algún plugin han cambiado");
 });

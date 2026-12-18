@@ -11,15 +11,15 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
-import type { Ambito, AuthDecision, Capacidad, ContextoPermiso, EntradaContexto, ProveedorContexto, ProveedorPermisos, Proveedores, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { CapacidadesResueltas, FuenteAmbito, FuentesAmbito, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { Scope, AuthDecision, Capability, ContextPermission, InputContext, ProviderContext, ProviderPermissions, Providers, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { CapabilitiesResolved, SourceScope, SourcesScope, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /** Permisos compuestos: decide el primero que opine (no `null`); si ninguno opina, `null`. */
-function componerPermisos(...proveedores: ProveedorPermisos[]): ProveedorPermisos {
+function componerPermissions(...providers: ProviderPermissions[]): ProviderPermissions {
   return {
-    async decidir(sesion: SessionInfo, accion: string, ctx: ContextoPermiso): Promise<AuthDecision | null> {
-      for (const p of proveedores) {
-        const d = await p.decidir(sesion, accion, ctx);
+    async decidir(session: SessionInfo, action: string, ctx: ContextPermission): Promise<AuthDecision | null> {
+      for (const p of providers) {
+        const d = await p.decidir(session, action, ctx);
         if (d !== null) return d;
       }
       return null;
@@ -28,60 +28,60 @@ function componerPermisos(...proveedores: ProveedorPermisos[]): ProveedorPermiso
 }
 
 /** Fake de `permisos`: todo permitido (pruebas). */
-export function permitirTodo(): ProveedorPermisos {
+export function allowTodo(): ProviderPermissions {
   return { decidir: (): AuthDecision => ({ allowed: true }) };
 }
 
 /** Fake de `permisos`: todo denegado (pruebas). */
-export function denegarTodo(): ProveedorPermisos {
-  return { decidir: (_s: SessionInfo, accion: string): AuthDecision => ({ allowed: false, reason: `Denegado (denegarTodo): ${accion}` }) };
+export function denyTodo(): ProviderPermissions {
+  return { decidir: (_s: SessionInfo, action: string): AuthDecision => ({ allowed: false, reason: `Denegado (denegarTodo): ${action}` }) };
 }
 
 /** Los parámetros de un path real según su patrón (`apps/{iapp}/x` contra `/api/apps/7/x`, alineado por el final). */
-function parametrosDe(patron: string, camino: string): Record<string, string> {
-  const p = patron.split("/").filter(Boolean);
+function parametersOf(pattern: string, camino: string): Record<string, string> {
+  const p = pattern.split("/").filter(Boolean);
   const c = camino.split("/").filter(Boolean).slice(-p.length);
   const out: Record<string, string> = {};
   p.forEach((seg, i) => {
     const m = /^\{(\w+)\}$/.exec(seg);
-    const valor = c[i];
-    if (m && m[1] && valor !== undefined) out[m[1]] = decodeURIComponent(valor);
+    const value = c[i];
+    if (m && m[1] && value !== undefined) out[m[1]] = decodeURIComponent(value);
   });
   return out;
 }
 
 /** El valor de una fuente del ámbito en la petición (`null` si no viene). */
-function valorDe(fuente: FuenteAmbito | undefined, entrada: EntradaContexto): string | null {
-  if (!fuente) return null;
-  if ("query" in fuente) return new URL(entrada.request.url).searchParams.get(fuente.query);
-  if ("cabecera" in fuente) return entrada.request.headers.get(fuente.cabecera);
-  if ("param" in fuente) return parametrosDe(entrada.patron, new URL(entrada.request.url).pathname)[fuente.param] ?? null;
-  const claim = entrada.sesion?.[fuente.sesion] ?? entrada.sesion?.claims?.[fuente.sesion];
+function valueOf(source: SourceScope | undefined, input: InputContext): string | null {
+  if (!source) return null;
+  if ("query" in source) return new URL(input.request.url).searchParams.get(source.query);
+  if ("cabecera" in source) return input.request.headers.get(source.cabecera);
+  if ("param" in source) return parametersOf(input.patron, new URL(input.request.url).pathname)[source.param] ?? null;
+  const claim = input.sesion?.[source.sesion] ?? input.sesion?.claims?.[source.sesion];
   return typeof claim === "string" ? claim : null;
 }
 
 /** Proveedor de `contexto` declarativo: la app y la empresa salen de la query, el path, una cabecera o la sesión. */
-export function contextFromRequest(fuentes: FuentesAmbito): ProveedorContexto {
+export function contextFromRequest(sources: SourcesScope): ProviderContext {
   return {
-    ambito(entrada: EntradaContexto): Ambito {
-      return { app: valorDe(fuentes.app, entrada), empresa: valorDe(fuentes.empresa, entrada) };
+    ambito(input: InputContext): Scope {
+      return { app: valueOf(sources.app, input), empresa: valueOf(sources.empresa, input) };
     },
   };
 }
 
 /** El orden topológico de los plugins: quien ofrece una capacidad va antes que quien la requiere o la usa. */
-function ordenTopologico(plugins: ServerPlugin[], ofrecidas: Map<ServerPlugin, Set<Capacidad>>): ServerPlugin[] {
+function orderTopologico(plugins: ServerPlugin[], ofrecidas: Map<ServerPlugin, Set<Capability>>): ServerPlugin[] {
   const out: ServerPlugin[] = [];
-  const estado = new Map<ServerPlugin, "visitando" | "hecho">();
+  const state = new Map<ServerPlugin, "visitando" | "hecho">();
   const visitar = (p: ServerPlugin): void => {
-    const e = estado.get(p);
+    const e = state.get(p);
     if (e === "hecho") return;
     if (e === "visitando") throw new Error(`Capacidades: ciclo entre plugins al ordenar (pasa por «${p.name}»)`);
-    estado.set(p, "visitando");
+    state.set(p, "visitando");
     for (const cap of [...(p.def.requiere ?? []), ...(p.def.usa ?? [])]) {
-      for (const otro of plugins) if (otro !== p && ofrecidas.get(otro)?.has(cap)) visitar(otro);
+      for (const other of plugins) if (other !== p && ofrecidas.get(other)?.has(cap)) visitar(other);
     }
-    estado.set(p, "hecho");
+    state.set(p, "hecho");
     out.push(p);
   };
   for (const p of plugins) visitar(p);
@@ -93,30 +93,30 @@ function ordenTopologico(plugins: ServerPlugin[], ofrecidas: Map<ServerPlugin, S
  * de los plugins. Lanza si un plugin requiere una capacidad que nadie ofrece (las puertas del registro cuentan para
  * `sesion` y `permisos`).
  */
-export function resolverCapacidades(plugins: ServerPlugin[], propias: Partial<Proveedores>, registroSeguro: boolean): CapacidadesResueltas {
-  const ofrecidas = new Map<ServerPlugin, Set<Capacidad>>();
-  const proveedores: Partial<Proveedores> = {};
-  const permisos: ProveedorPermisos[] = propias.permisos ? [propias.permisos] : [];
+export function resolveCapabilities(plugins: ServerPlugin[], propias: Partial<Providers>, recordSecure: boolean): CapabilitiesResolved {
+  const ofrecidas = new Map<ServerPlugin, Set<Capability>>();
+  const providers: Partial<Providers> = {};
+  const permissions: ProviderPermissions[] = propias.permisos ? [propias.permisos] : [];
   for (const p of plugins) {
-    const dados: Partial<Proveedores> = p.def.ofrece ? p.def.ofrece.call(p) : {};
-    ofrecidas.set(p, new Set(Object.keys(dados).filter((k): k is Capacidad => k in VACIO)));
-    if (dados.permisos) permisos.push(dados.permisos);
-    if (dados.sesion && !proveedores.sesion) proveedores.sesion = dados.sesion;
-    if (dados.contexto && !proveedores.contexto) proveedores.contexto = dados.contexto;
-    if (dados.identidad && !proveedores.identidad) proveedores.identidad = dados.identidad;
-    if (dados.almacen && !proveedores.almacen) proveedores.almacen = dados.almacen;
-    if (dados.notificar && !proveedores.notificar) proveedores.notificar = dados.notificar;
-    if (dados.auditoria && !proveedores.auditoria) proveedores.auditoria = dados.auditoria;
+    const dados: Partial<Providers> = p.def.ofrece ? p.def.ofrece.call(p) : {};
+    ofrecidas.set(p, new Set(Object.keys(dados).filter((k): k is Capability => k in EMPTY)));
+    if (dados.permisos) permissions.push(dados.permisos);
+    if (dados.sesion && !providers.sesion) providers.sesion = dados.sesion;
+    if (dados.contexto && !providers.contexto) providers.contexto = dados.contexto;
+    if (dados.identidad && !providers.identidad) providers.identidad = dados.identidad;
+    if (dados.almacen && !providers.almacen) providers.almacen = dados.almacen;
+    if (dados.notificar && !providers.notificar) providers.notificar = dados.notificar;
+    if (dados.auditoria && !providers.auditoria) providers.auditoria = dados.auditoria;
   }
-  Object.assign(proveedores, { ...propias, ...(permisos.length ? { permisos: componerPermisos(...permisos) } : {}) });
+  Object.assign(providers, { ...propias, ...(permissions.length ? { permisos: componerPermissions(...permissions) } : {}) });
   for (const p of plugins) {
     for (const cap of p.def.requiere ?? []) {
-      const implicita = registroSeguro && (cap === "sesion" || cap === "permisos");
-      if (!proveedores[cap] && !implicita) throw new Error(`Capacidades: el plugin «${p.name}» requiere «${cap}» y ningún plugin ni el consumidor la ofrece`);
+      const implicita = recordSecure && (cap === "sesion" || cap === "permisos");
+      if (!providers[cap] && !implicita) throw new Error(`Capacidades: el plugin «${p.name}» requiere «${cap}» y ningún plugin ni el consumidor la ofrece`);
     }
   }
-  return { proveedores, orden: ordenTopologico(plugins, ofrecidas) };
+  return { proveedores: providers, orden: orderTopologico(plugins, ofrecidas) };
 }
 
 /** Las claves del catálogo (para estrechar las de un objeto de proveedores sin casts). */
-const VACIO: Record<Capacidad, true> = { sesion: true, permisos: true, contexto: true, identidad: true, almacen: true, notificar: true, auditoria: true };
+const EMPTY: Record<Capability, true> = { sesion: true, permisos: true, contexto: true, identidad: true, almacen: true, notificar: true, auditoria: true };

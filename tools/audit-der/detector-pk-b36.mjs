@@ -10,8 +10,8 @@
  * pk también viaja en esas rutas. Las pks de texto (la clave de la entidad: el slug de la app, el id del usuario, la
  * clave del rol…) NO son de este detector: no las genera el motor y base 36 no les aporta nada.
  */
-export const nombre = "pk-b36";
-export const titulo = "Pk numéricas expuestas en rutas";
+export const name = "pk-b36";
+export const title = "Pk numéricas expuestas en rutas";
 
 /** ¿La columna es numérica (o la genera el motor con autoincrement)? */
 function esNumerica(col) {
@@ -22,11 +22,11 @@ function esNumerica(col) {
 }
 
 /** Las pk de una entidad (las columnas marcadas `pk`, o la `primaryKey` del schema). */
-function pksDe(ent) {
+function pksOf(ent) {
   const cols = ent?.schema?.columns ?? {};
   const primary = ent?.schema?.primaryKey;
-  const nombres = Array.isArray(primary) && primary.length ? primary : Object.keys(cols).filter((n) => cols[n]?.pk === true);
-  return nombres.map((n) => ({ nombre: n, col: cols[n] ?? {} }));
+  const names = Array.isArray(primary) && primary.length ? primary : Object.keys(cols).filter((n) => cols[n]?.pk === true);
+  return names.map((n) => ({ nombre: n, col: cols[n] ?? {} }));
 }
 
 /**
@@ -35,8 +35,8 @@ function pksDe(ent) {
  * Una entidad con `paths` que llevan las pks (`pks: true`) también las saca, expuesta o no.
  */
 function saleEnUrl(ent) {
-  const rutas = ent?.paths ?? {};
-  if (Object.values(rutas).some((p) => p && p.pks === true)) return true;
+  const routes = ent?.paths ?? {};
+  if (Object.values(routes).some((p) => p && p.pks === true)) return true;
   if (ent?.exposed === false) return false;
   const expose = ent?.expose;
   if (!Array.isArray(expose)) return true;
@@ -47,25 +47,25 @@ function saleEnUrl(ent) {
  * @param {{cargados?: any[]}} ctx
  */
 export function detectar(ctx) {
-  const hallazgos = [];
+  const findings = [];
   for (const p of ctx.cargados ?? []) {
     const def = p.def;
     if (!def || !def.entities) continue;
-    for (const [clave, ent] of Object.entries(def.entities)) {
+    for (const [key, ent] of Object.entries(def.entities)) {
       if (!saleEnUrl(ent)) continue;
-      const pks = pksDe(ent);
+      const pks = pksOf(ent);
       if (pks.length !== 1) continue;
-      for (const { nombre: campo, col } of pks) {
+      for (const { nombre: field, col } of pks) {
         if (!esNumerica(col)) continue;
-        hallazgos.push({
-          regla: nombre,
+        findings.push({
+          regla: name,
           fichero: p.rel,
           linea: 0,
-          mensaje: `la pk '${campo}' de la entidad '${clave}' es numérica y sale en una URL: usa b36 (texto base 36 que genera el motor)`,
-          detalle: `${p.rel}#${clave}.${campo}`,
+          mensaje: `la pk '${field}' de la entidad '${key}' es numérica y sale en una URL: usa b36 (texto base 36 que genera el motor)`,
+          detalle: `${p.rel}#${key}.${field}`,
         });
       }
     }
   }
-  return { hallazgos };
+  return { hallazgos: findings };
 }

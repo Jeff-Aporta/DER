@@ -5,12 +5,12 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { createRouter, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { CategoriaEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { CategoryEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 Deno.test("after*: corren tras post/put/delete y sus listas, entidad y controller, con la fila resultante", async () => {
   const db = sqliteDatabase();
   const log: string[] = [];
-  const categorias = new ServerController(CategoriaEntity, {
+  const categories = new ServerController(CategoryEntity, {
     db,
     table: "after_categorias",
     register: false,
@@ -27,16 +27,16 @@ Deno.test("after*: corren tras post/put/delete y sus listas, entidad y controlle
     },
   });
   try {
-    await categorias.seed();
-    const a = await categorias.post(categorias.pojo({ nombre: "A" }));
-    await categorias.put(categorias.pojo({ icategoria: a.icategoria, nombre: "A2" }));
-    assertEquals(await categorias.put(categorias.pojo({ icategoria: 999, nombre: "X" })), null);
-    const lista = await categorias.postList([{ nombre: "B" }, { nombre: "C" }]);
-    await categorias.putList(lista.map((c) => ({ icategoria: c.icategoria, nombre: `${c.nombre}!` })));
-    await categorias.deleteList(lista.map((c) => ({ icategoria: c.icategoria })));
-    await categorias.delete({ icategoria: a.icategoria });
-    assertEquals(await categorias.delete({ icategoria: a.icategoria }), null);
-    await categorias.query({});
+    await categories.seed();
+    const a = await categories.post(categories.pojo({ nombre: "A" }));
+    await categories.put(categories.pojo({ icategoria: a.icategoria, nombre: "A2" }));
+    assertEquals(await categories.put(categories.pojo({ icategoria: 999, nombre: "X" })), null);
+    const list = await categories.postList([{ nombre: "B" }, { nombre: "C" }]);
+    await categories.putList(list.map((c) => ({ icategoria: c.icategoria, nombre: `${c.nombre}!` })));
+    await categories.deleteList(list.map((c) => ({ icategoria: c.icategoria })));
+    await categories.delete({ icategoria: a.icategoria });
+    assertEquals(await categories.delete({ icategoria: a.icategoria }), null);
+    await categories.query({});
     assertEquals(log, [`post:A:${a.icategoria}`, "put:A2", "postList:2", "putList:2", "deleteList:2", `delete:${a.icategoria}`]);
   } finally {
     await db.destroy();
@@ -45,7 +45,7 @@ Deno.test("after*: corren tras post/put/delete y sus listas, entidad y controlle
 
 Deno.test("after*: un error del hook sube al llamador y la escritura ya quedó hecha", async () => {
   const db = sqliteDatabase();
-  const categorias = new ServerController(CategoriaEntity, {
+  const categories = new ServerController(CategoryEntity, {
     db,
     table: "after_errores",
     register: false,
@@ -54,9 +54,9 @@ Deno.test("after*: un error del hook sube al llamador y la escritura ya quedó h
     },
   });
   try {
-    await categorias.seed();
-    await assertRejects(() => categorias.post(categorias.pojo({ nombre: "A" })), Error, "falló el índice");
-    assertEquals((await categorias.list()).length, 1);
+    await categories.seed();
+    await assertRejects(() => categories.post(categories.pojo({ nombre: "A" })), Error, "falló el índice");
+    assertEquals((await categories.list()).length, 1);
   } finally {
     await db.destroy();
   }
@@ -64,8 +64,8 @@ Deno.test("after*: un error del hook sube al llamador y la escritura ya quedó h
 
 Deno.test("router: un cuerpo binario no se parsea como JSON y queda para el handler", async () => {
   const db = sqliteDatabase();
-  const categorias = new ServerController(CategoriaEntity, { db, table: "after_binario", register: false });
-  const router = createRouter([categorias], {
+  const categories = new ServerController(CategoryEntity, { db, table: "after_binario", register: false });
+  const router = createRouter([categories], {
     basePath: "/api",
     routes: [
       {

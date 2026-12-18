@@ -8,7 +8,7 @@ import { DatabaseSync } from "node:sqlite";
 import { ServerController, sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import type { D1Like, D1StatementLike } from "@Jeff-Aporta/DER/src/02-controllers/server/d1.ts";
 import { d1Database, d1HttpD1, d1HttpDatabase, d1HttpEndpoint } from "@Jeff-Aporta/DER/src/02-controllers/server/d1.ts";
-import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { CategoryEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 /** D1 de mentira: misma superficie que `D1Database` (lo que usa el driver), ejecutando en `node:sqlite`. */
 function fakeD1(db: DatabaseSync, log: string[]): D1Like {
@@ -48,21 +48,21 @@ Deno.test("d1: seed, autoincrement, relación anidada y transacciones no-op", as
   const log: string[] = [];
   const db = d1Database(fakeD1(new DatabaseSync(":memory:"), log));
   assertEquals(db.engine.name, "sqlite");
-  const categorias = new ServerController(CategoriaEntity, { db, table: "d1_categorias", register: false });
-  const productos = new ServerController(ProductoEntity, {
+  const categories = new ServerController(CategoryEntity, { db, table: "d1_categorias", register: false });
+  const products = new ServerController(ProductoEntity, {
     db,
     table: "d1_productos",
     register: false,
-    relations: { categoria: { controller: () => categorias } },
+    relations: { categoria: { controller: () => categories } },
   });
-  await categorias.seed();
-  await productos.seed();
-  const cat = await categorias.post(categorias.pojo({ nombre: "Bebidas" }));
-  const p = await productos.post(
-    productos.pojo({ nombre: "Café", precio: 3.5, stock: 10, icategoria: cat.icategoria }),
+  await categories.seed();
+  await products.seed();
+  const cat = await categories.post(categories.pojo({ nombre: "Bebidas" }));
+  const p = await products.post(
+    products.pojo({ nombre: "Café", precio: 3.5, stock: 10, icategoria: cat.icategoria }),
   );
   assert(typeof p.iproducto === "string" && p.iproducto.length > 0, "id en base 36");
-  const rows = await productos.query({
+  const rows = await products.query({
     include: { categoria: true },
     where: { nombre: { contains: "caf" } },
   });
@@ -70,12 +70,12 @@ Deno.test("d1: seed, autoincrement, relación anidada y transacciones no-op", as
   assertEquals(rows[0]?.categoria?.nombre, "Bebidas");
   // una transacción Kysely pasa por el driver sin emitir BEGIN/COMMIT (D1 los rechazaría)
   await db.transaction(async (tx) => {
-    await productos.post(
-      productos.pojo({ nombre: "Té", precio: 2, stock: 1, icategoria: cat.icategoria }),
+    await products.post(
+      products.pojo({ nombre: "Té", precio: 2, stock: 1, icategoria: cat.icategoria }),
       tx,
     );
   });
-  assertEquals((await productos.list()).length, 2);
+  assertEquals((await products.list()).length, 2);
   assert(!log.some((s) => /^\s*(begin|commit|rollback)\b/i.test(s)), "sin BEGIN/COMMIT/ROLLBACK en D1");
   await db.destroy();
 });
@@ -88,29 +88,29 @@ Deno.test("d1: syncSchema agrega columnas con la tabla interna _cf_KV presente",
   );
   raw.exec("insert into d1_sync (nombre, precio) values ('Café', 3.5)");
   const db = d1Database(fakeD1(raw, []));
-  const productos = new ServerController(ProductoEntity, { db, table: "d1_sync", register: false });
-  const tablas = await db.kysely.introspection.getTables();
-  assert(!tablas.some((t) => t.name.startsWith("_cf_")), "el introspector ignora _cf_*");
+  const products = new ServerController(ProductoEntity, { db, table: "d1_sync", register: false });
+  const tables = await db.kysely.introspection.getTables();
+  assert(!tables.some((t) => t.name.startsWith("_cf_")), "el introspector ignora _cf_*");
   assert(
-    tablas.find((t) => t.name === "d1_sync")?.columns.find((c) => c.name === "iproducto")?.isAutoIncrementing,
+    tables.find((t) => t.name === "d1_sync")?.columns.find((c) => c.name === "iproducto")?.isAutoIncrementing,
     "detecta el autoincrement",
   );
-  const r = await productos.syncSchema({ keepExtra: true });
+  const r = await products.syncSchema({ keepExtra: true });
   assert(r.added.includes("stock") && r.added.includes("creado"), `agregó columnas: ${r.added.join(", ")}`);
-  const cafe = await productos.get({ iproducto: 1 }, { include: {} });
+  const cafe = await products.get({ iproducto: 1 }, { include: {} });
   assertEquals([cafe?.nombre, cafe?.stock], ["Café", 0]);
-  const otra = await productos.syncSchema({ keepExtra: true });
-  assertEquals(otra.added, [], "idempotente");
+  const other = await products.syncSchema({ keepExtra: true });
+  assertEquals(other.added, [], "idempotente");
   assertEquals((await sql<{ n: number }>`select count(*) as n from _cf_KV`.execute(db.kysely)).rows[0]?.n, 0);
   await db.destroy();
 });
 
 Deno.test("d1 HTTP: emulate prepare/bind/run/all/first sobre un endpoint mock", async () => {
-  const peticiones: { url: string; auth: string; body: { sql: string; params: unknown[] } }[] = [];
+  const requests: { url: string; auth: string; body: { sql: string; params: unknown[] } }[] = [];
   const fakeFetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const req = new Request(input, init);
     const body = await req.json() as { sql: string; params: unknown[] };
-    peticiones.push({ url: req.url, auth: req.headers.get("authorization") ?? "", body });
+    requests.push({ url: req.url, auth: req.headers.get("authorization") ?? "", body });
     return Response.json({
       success: true,
       result: [{ success: true, results: [{ n: 2, texto: "ok" }], meta: { changes: 1, last_row_id: 7 } }],
@@ -125,9 +125,9 @@ Deno.test("d1 HTTP: emulate prepare/bind/run/all/first sobre un endpoint mock", 
   assertEquals(all.meta?.last_row_id, 7);
   assertEquals(await stmt.first?.("n"), 2);
   assertEquals((await stmt.run?.())?.meta?.changes, 1);
-  assertEquals(peticiones.length, 3);
-  assertEquals(peticiones[0]?.auth, "Bearer token-de-prueba");
-  assertEquals(peticiones[0]?.body, { sql: "select ? as n", params: [2] });
+  assertEquals(requests.length, 3);
+  assertEquals(requests[0]?.auth, "Bearer token-de-prueba");
+  assertEquals(requests[0]?.body, { sql: "select ? as n", params: [2] });
 });
 
 Deno.test("d1 HTTP: el mismo controller SQLite funciona contra el endpoint mock", async () => {
@@ -138,11 +138,11 @@ Deno.test("d1 HTTP: el mismo controller SQLite funciona contra el endpoint mock"
   raw.exec(
     "create table d1_http_categorias (icategoria text primary key, _b36_icategoria bigint, nombre text not null, bactivo integer default 1)",
   );
-  const peticiones: { auth: string; body: { sql: string; params: unknown[] } }[] = [];
+  const requests: { auth: string; body: { sql: string; params: unknown[] } }[] = [];
   const fakeFetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const req = new Request(input, init);
     const body = await req.json() as { sql: string; params: unknown[] };
-    peticiones.push({ auth: req.headers.get("authorization") ?? "", body });
+    requests.push({ auth: req.headers.get("authorization") ?? "", body });
     const prep = raw.prepare(body.sql);
     if (prep.columns().length > 0) {
       const results = prep.all(...(body.params as never[])) as Record<string, unknown>[];
@@ -162,17 +162,17 @@ Deno.test("d1 HTTP: el mismo controller SQLite funciona contra el endpoint mock"
     });
   };
   const db = d1HttpDatabase({ endpoint: "https://d1.test/query", token: "secreto", fetch: fakeFetch });
-  const categorias = new ServerController(CategoriaEntity, {
+  const categories = new ServerController(CategoryEntity, {
     db,
     table: "d1_http_categorias",
     register: false,
   });
-  const creada = await categorias.post(categorias.pojo({ nombre: "Bebidas" }));
+  const creada = await categories.post(categories.pojo({ nombre: "Bebidas" }));
   assertEquals(creada.nombre, "Bebidas");
-  assertEquals(peticiones[0]?.auth, "Bearer secreto");
+  assertEquals(requests[0]?.auth, "Bearer secreto");
   // la primera petición es la secuencia de la pk b36; el alta va después
   assert(
-    peticiones.some((p) => p.body.sql.includes("insert into")),
+    requests.some((p) => p.body.sql.includes("insert into")),
     "el controller sigue usando el contrato normal de DER",
   );
   await db.destroy();

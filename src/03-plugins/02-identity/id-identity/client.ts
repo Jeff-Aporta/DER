@@ -15,7 +15,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/identity.md
  */
-import { administrable, autoincrement, exposed, listar, nonNullable, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
+import { administrable, autoincrement, exposed, list, nonNullable, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
@@ -52,10 +52,10 @@ export const identity: PluginDef = {
       schema: {
         description: "Tabla `id_usuarios`: una fila por cuenta, con su hash de contraseña y su estado.",
         columns: {
-          iusuario: { type: "string", pk, length: 120, listar, description: "Identificador del usuario (el nombre de usuario con que inicia sesión); es la llave primaria y viaja como `sub` del JWT." },
-          nombre: { type: "string", length: 200, listar, description: "Nombre para mostrar de la persona." },
-          email: { type: "string", length: 200, listar, description: "Correo electrónico del usuario." },
-          bactivo: { type: "bool", default: true, listar, description: "Si la cuenta está activa; una cuenta inactiva no puede iniciar sesión ni usar tokens ya emitidos." },
+          iusuario: { type: "string", pk, length: 120, listar: list, description: "Identificador del usuario (el nombre de usuario con que inicia sesión); es la llave primaria y viaja como `sub` del JWT." },
+          nombre: { type: "string", length: 200, listar: list, description: "Nombre para mostrar de la persona." },
+          email: { type: "string", length: 200, listar: list, description: "Correo electrónico del usuario." },
+          bactivo: { type: "bool", default: true, listar: list, description: "Si la cuenta está activa; una cuenta inactiva no puede iniciar sesión ni usar tokens ya emitidos." },
           jdata: { type: "json", description: "JSON libre con datos adicionales del usuario definidos por la app." },
           creado: { type: "datetime", description: "Fecha y hora en que se creó la cuenta." },
           hash: { type: "string", length: 300, description: "Hash PBKDF2-SHA256 de la contraseña (formato `pbkdf2-sha256$iteraciones$sal$hash`); columna oculta que nunca se devuelve ni se consulta." },
@@ -160,7 +160,7 @@ export const identity: PluginDef = {
           zod: ZPasswordChangeInput,
           action: {
             /** `PUT usuario/password`: cambia la contraseña (exige la actual) y cierra las demás sesiones. Devuelve cuántas revocó. */
-            fn: async function changePassword(this: ClientPlugin, actual: string, nueva: string): Promise<number> {
+            fn: async function password(this: ClientPlugin, actual: string, nueva: string): Promise<number> {
               const data = await this.call<{ revocadas?: number } | undefined>("password", { actual, nueva });
               return data?.revocadas ?? 0;
             },

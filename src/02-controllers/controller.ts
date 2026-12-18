@@ -107,16 +107,16 @@ export abstract class BaseController<P extends Pojo, Ctx extends BaseCtx = BaseC
   }
 
   /** Ajusta la configuración de la entidad (`PUT plural/cfg`) con un JSON PARCIAL (`Obj.update`: sólo llaves del molde) y retorna la config completa. */
-  async putCfg<T = Record<string, unknown>>(cambios: Record<string, unknown>, ctx?: Partial<Ctx>): Promise<T> {
+  async putCfg<T = Record<string, unknown>>(changes: Record<string, unknown>, ctx?: Partial<Ctx>): Promise<T> {
     const c = this.makeCtx(ctx);
     let e = this.#cfgCheck();
-    if (!e && !Obj.esPlano(cambios)) e = "La configuración debe ser un objeto JSON";
-    const patch = this.entity.cfgPatchZod?.safeParse(cambios);
+    if (!e && !Obj.esPlano(changes)) e = "La configuración debe ser un objeto JSON";
+    const patch = this.entity.cfgPatchZod?.safeParse(changes);
     if (!e && patch && !patch.success) e = zodMessage(patch.error);
-    e ??= await this.#runConfirm({ action: "putCfg", arg: undefined, cambios }, c);
-    e ??= await this.#runCfgHook("prePutCfg", [cambios, c]);
+    e ??= await this.#runConfirm({ action: "putCfg", arg: undefined, cambios: changes }, c);
+    e ??= await this.#runCfgHook("prePutCfg", [changes, c]);
     if (e) throw new ValidationError(e);
-    return await this.executeCfg("putCfg", cambios, c) as T;
+    return await this.executeCfg("putCfg", changes, c) as T;
   }
 
   #cfgCheck(): string | null {
@@ -315,5 +315,5 @@ export abstract class BaseController<P extends Pojo, Ctx extends BaseCtx = BaseC
   protected abstract executeEndpoint(name: string, ep: EndpointDef<P>, arg: unknown, ctx: Ctx): Promise<unknown>;
   protected abstract executeStream(name: string, arg: unknown, ctx: Ctx): AsyncIterable<string>;
   protected abstract executeDoc(ctx: Ctx): Promise<string>;
-  protected abstract executeCfg(action: CfgAction, cambios: Record<string, unknown> | undefined, ctx: Ctx): Promise<unknown>;
+  protected abstract executeCfg(action: CfgAction, changes: Record<string, unknown> | undefined, ctx: Ctx): Promise<unknown>;
 }

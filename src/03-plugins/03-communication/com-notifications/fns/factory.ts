@@ -10,10 +10,10 @@
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ServerPlugin, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { notificationsServer } from "../server.ts";
-import type { VerbosAvisos, NotificationsVerbs } from "../schemas.ts";
+import type { VerbsNotices, NotificationsVerbs } from "../schemas.ts";
 
 /** `createServer(notificationsServer, runtime)` con los verbos tipados (`services.alNotificar` y `enviarPush` opcionales). */
-export function createNotifications(runtime: ServerPluginRuntime): ServerPlugin & NotificationsVerbs & VerbosAvisos { return createServer(notificationsServer, runtime) as ServerPlugin & NotificationsVerbs & VerbosAvisos; }
+export function createNotifications(runtime: ServerPluginRuntime): ServerPlugin & NotificationsVerbs & VerbsNotices { return createServer(notificationsServer, runtime) as ServerPlugin & NotificationsVerbs & VerbsNotices; }
 
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
    los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */

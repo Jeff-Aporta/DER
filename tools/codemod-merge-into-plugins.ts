@@ -7,34 +7,34 @@
  *
  * Uso: `deno run -A tools/codemod-merge-into-plugins.ts`
  */
-const RAIZ = new URL("../", import.meta.url);
-const PREFIJO = "src/03-plugins/";
-const AGREGADO = `${PREFIJO}index.ts`;
-const COMPARTIDA = `${PREFIJO}00-common`;
+const ROOT = new URL("../", import.meta.url);
+const PREFIX = "src/03-plugins/";
+const AGREGADO = `${PREFIX}index.ts`;
+const COMPARTIDA = `${PREFIX}00-common`;
 
 /** El URL de un fichero del repo. */
-function urlDe(ruta: string): URL { return new URL(ruta, RAIZ); }
+function urlOf(ruta: string): URL { return new URL(ruta, ROOT); }
 
 /** Los plugins del disco. */
 async function plugins(): Promise<{ grupo: string; plugin: string; dir: string }[]> {
   const out: { grupo: string; plugin: string; dir: string }[] = [];
-  for await (const g of Deno.readDir(urlDe(PREFIJO))) {
+  for await (const g of Deno.readDir(urlOf(PREFIX))) {
     if (!g.isDirectory || g.name === "00-common") continue;
-    for await (const p of Deno.readDir(urlDe(`${PREFIJO}${g.name}/`))) {
+    for await (const p of Deno.readDir(urlOf(`${PREFIX}${g.name}/`))) {
       if (!p.isDirectory) continue;
-      out.push({ grupo: g.name, plugin: p.name, dir: `${PREFIJO}${g.name}/${p.name}` });
+      out.push({ grupo: g.name, plugin: p.name, dir: `${PREFIX}${g.name}/${p.name}` });
     }
   }
   return out;
 }
 
 /** Los ficheros de un plugin (su entrada y lo que exporta). */
-async function ficherosDe(dir: string): Promise<string[]> {
+async function filesOf(dir: string): Promise<string[]> {
   const out: string[] = [];
-  for await (const f of Deno.readDir(urlDe(dir))) {
+  for await (const f of Deno.readDir(urlOf(dir))) {
     if (f.isFile && f.name.endsWith(".ts")) out.push(`${dir}/${f.name}`);
     if (f.isDirectory && f.name === "fns") {
-      for await (const g of Deno.readDir(urlDe(`${dir}/fns/`))) {
+      for await (const g of Deno.readDir(urlOf(`${dir}/fns/`))) {
         if (g.isFile && g.name.endsWith(".ts")) out.push(`${dir}/fns/${g.name}`);
       }
     }
@@ -56,27 +56,27 @@ function simbolos(txt: string): { nombre: string; tipo: boolean }[] {
 /** Quién exporta cada símbolo (el primer plugin que lo tiene). */
 const duenos = new Map<string, { ruta: string; tipo: boolean }>();
 // la librería compartida manda: un nombre genérico vive allí, no en un plugin concreto
-for (const f of await ficherosDe(COMPARTIDA)) {
-  for (const s of simbolos(await Deno.readTextFile(urlDe(f)))) {
+for (const f of await filesOf(COMPARTIDA)) {
+  for (const s of simbolos(await Deno.readTextFile(urlOf(f)))) {
     if (!duenos.has(s.nombre)) duenos.set(s.nombre, { ruta: `${COMPARTIDA}/index.ts`, tipo: s.tipo });
   }
 }
 for (const { dir } of await plugins()) {
-  for (const f of await ficherosDe(dir)) {
-    for (const s of simbolos(await Deno.readTextFile(urlDe(f)))) {
+  for (const f of await filesOf(dir)) {
+    for (const s of simbolos(await Deno.readTextFile(urlOf(f)))) {
       if (!duenos.has(s.nombre)) duenos.set(s.nombre, { ruta: `${dir}/index.ts`, tipo: s.tipo });
     }
   }
 }
 
 /** Todos los ficheros con código del repo. */
-async function* ficheros(base: string = ""): AsyncGenerator<string> {
+async function* files(base: string = ""): AsyncGenerator<string> {
   const saltar = new Set([".git", "node_modules", "docs", ".codebase-memory", "dist"]);
-  for await (const f of Deno.readDir(urlDe(base))) {
+  for await (const f of Deno.readDir(urlOf(base))) {
     if (saltar.has(f.name)) continue;
     const rel = base ? `${base}/${f.name}` : f.name;
     if (f.isDirectory) {
-      yield* ficheros(rel);
+      yield* files(rel);
       continue;
     }
     if (!/\.(ts|mjs|tsx|js)$/.test(f.name)) continue;
@@ -84,37 +84,37 @@ async function* ficheros(base: string = ""): AsyncGenerator<string> {
   }
 }
 
-let cambios = 0;
+let changes = 0;
 const perdidos: string[] = [];
-for await (const ruta of await ficheros()) {
-  const txt = await Deno.readTextFile(urlDe(ruta));
+for await (const ruta of await files()) {
+  const txt = await Deno.readTextFile(urlOf(ruta));
   if (!txt.includes(AGREGADO)) continue;
-  const nuevo = txt.replace(/import\s+(type\s+)?\{([^}]*)\}\s+from\s+"@Jeff-Aporta\/DER\/src\/03-plugins\/index\.ts";/g, (_m, _tipo: string, lista: string) => {
-    const nombres = lista.split(",").map((s) => s.trim().replace(/^type\s+/, "")).filter((s) => s.length);
-    const porRuta = new Map<string, { valores: string[]; tipos: string[] }>();
-    for (const n of nombres) {
+  const nuevo = txt.replace(/import\s+(type\s+)?\{([^}]*)\}\s+from\s+"@Jeff-Aporta\/DER\/src\/03-plugins\/index\.ts";/g, (_m, _tipo: string, list: string) => {
+    const names = list.split(",").map((s) => s.trim().replace(/^type\s+/, "")).filter((s) => s.length);
+    const porRoute = new Map<string, { valores: string[]; tipos: string[] }>();
+    for (const n of names) {
       const dueno = duenos.get(n);
       if (!dueno) {
         perdidos.push(`${ruta}: ${n}`);
         continue;
       }
-      const grupo = porRuta.get(dueno.ruta) ?? { valores: [], tipos: [] };
+      const grupo = porRoute.get(dueno.ruta) ?? { valores: [], tipos: [] };
       if (dueno.tipo) grupo.tipos.push(n);
       else grupo.valores.push(n);
-      porRuta.set(dueno.ruta, grupo);
+      porRoute.set(dueno.ruta, grupo);
     }
-    const lineas: string[] = [];
-    for (const [destino, grupo] of porRuta) {
-      if (grupo.tipos.length) lineas.push(`import type { ${grupo.tipos.join(", ")} } from "@Jeff-Aporta/DER/${destino}";`);
-      if (grupo.valores.length) lineas.push(`import { ${grupo.valores.join(", ")} } from "@Jeff-Aporta/DER/${destino}";`);
+    const lines: string[] = [];
+    for (const [target, grupo] of porRoute) {
+      if (grupo.tipos.length) lines.push(`import type { ${grupo.tipos.join(", ")} } from "@Jeff-Aporta/DER/${target}";`);
+      if (grupo.valores.length) lines.push(`import { ${grupo.valores.join(", ")} } from "@Jeff-Aporta/DER/${target}";`);
     }
-    if (!lineas.length) return _m;
-    return lineas.join("\n");
+    if (!lines.length) return _m;
+    return lines.join("\n");
   });
   if (nuevo === txt) continue;
-  await Deno.writeTextFile(urlDe(ruta), nuevo);
-  cambios++;
+  await Deno.writeTextFile(urlOf(ruta), nuevo);
+  changes++;
   console.log(`  agregado: ${ruta}`);
 }
-console.log(`agregado: ${cambios} ficheros`);
+console.log(`agregado: ${changes} ficheros`);
 for (const p of perdidos) console.log(`PERDIDO ${p}`);

@@ -8,10 +8,10 @@
  * Es BLOQUEANTE: lo vigila `tests/arch/plugin-wiring.test.ts`.
  */
 import { join } from "node:path";
-import { leer } from "./lib.mjs";
+import { read } from "./lib.mjs";
 
-export const nombre = "cableado-plugin";
-export const titulo = "Cableado sin lógica en `server.ts` e `index.ts`";
+export const name = "cableado-plugin";
+export const title = "Cableado sin lógica en `server.ts` e `index.ts`";
 
 /** Los ficheros de un plugin que son cableado puro. */
 const CABLEADO = ["server.ts", "index.ts"];
@@ -23,7 +23,7 @@ const RE_CONST = /^(export\s+)?(const|let|var)\s+([A-Za-z_$][\w$]*)\s*([:;=(])/;
 /** El JSON del plugin: `export const xPlugin: PluginDef = ...` (o su push en el server). */
 const RE_JSON = /:\s*(Server)?PluginDef\b/;
 /** El JSON del plugin también se reconoce por el nombre (`...Plugin`, `...Server`). */
-const RE_NOMBRE_JSON = /\b[A-Za-z_$][\w$]*(Plugin|Server)\b/;
+const RE_NAME_JSON = /\b[A-Za-z_$][\w$]*(Plugin|Server)\b/;
 
 /**
  * ¿La línea está dentro de un comentario de bloque?
@@ -31,10 +31,10 @@ const RE_NOMBRE_JSON = /\b[A-Za-z_$][\w$]*(Plugin|Server)\b/;
  * @param {string[]} lineas
  * @param {number} i
  */
-function enComentario(lineas, i) {
+function enComentario(lines, i) {
   let dentro = false;
   for (let j = 0; j <= i; j++) {
-    const t = lineas[j].trim();
+    const t = lines[j].trim();
     if (t.startsWith("/*")) dentro = true;
     if (dentro) {
       if (t.endsWith("*/")) dentro = false;
@@ -48,26 +48,26 @@ function enComentario(lineas, i) {
  * @param {{raiz: string, plugins: any[]}} ctx
  */
 export function detectar(ctx) {
-  const hallazgos = [];
+  const findings = [];
   for (const p of ctx.plugins ?? []) {
-    for (const fichero of CABLEADO) {
-      let texto;
+    for (const file of CABLEADO) {
+      let text;
       try {
-        texto = leer(join(p.dir, fichero));
+        text = read(join(p.dir, file));
       } catch {
         continue;
       }
-      const lineas = texto.split("\n");
-      lineas.forEach((linea, i) => {
-        if (enComentario(lineas, i)) return;
-        if (!/^\S/.test(linea)) return;
-        const t = linea.trim();
+      const lines = text.split("\n");
+      lines.forEach((line, i) => {
+        if (enComentario(lines, i)) return;
+        if (!/^\S/.test(line)) return;
+        const t = line.trim();
         if (!t) return;
         const f = RE_FUNCION.exec(t);
         if (f) {
-          hallazgos.push({
-            regla: nombre,
-            fichero: `${p.rel}/${fichero}`,
+          findings.push({
+            regla: name,
+            fichero: `${p.rel}/${file}`,
             linea: i + 1,
             mensaje: `función '${f[4]}' en el cableado: la lógica va en el catálogo de funciones (fns.ts o fns/)`,
             detalle: f[4],
@@ -76,10 +76,10 @@ export function detectar(ctx) {
         }
         const c = RE_CONST.exec(t);
         if (!c) return;
-        if (RE_JSON.test(t) || RE_NOMBRE_JSON.test(c[3])) return;
-        hallazgos.push({
-          regla: nombre,
-          fichero: `${p.rel}/${fichero}`,
+        if (RE_JSON.test(t) || RE_NAME_JSON.test(c[3])) return;
+        findings.push({
+          regla: name,
+          fichero: `${p.rel}/${file}`,
           linea: i + 1,
           mensaje: `const de valor '${c[3]}' en el cableado: las constantes van en schemas.ts`,
           detalle: c[3],
@@ -87,5 +87,5 @@ export function detectar(ctx) {
       });
     }
   }
-  return { hallazgos };
+  return { hallazgos: findings };
 }

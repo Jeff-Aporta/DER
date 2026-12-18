@@ -9,17 +9,17 @@
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { ZNombreRol, ZRolesConfig } from "../schemas.ts";
+import { ZNameRole, ZRolesConfig } from "../schemas.ts";
 import type { RolesConfig } from "../schemas.ts";
 
 /** La configuración validada del plugin. */
-export function configDe(p: ServerPlugin): RolesConfig { return validado<RolesConfig>(ZRolesConfig, p.cfg ?? {}); }
+export function configOf(p: ServerPlugin): RolesConfig { return validado<RolesConfig>(ZRolesConfig, p.cfg ?? {}); }
 
 /** Valida el nombre del rol y, si la app declaró catálogo, que esté en él. */
-export function validateRole(p: ServerPlugin, ambito: "globales" | "app", rol: string): string {
-  const nombre = ZNombreRol.safeParse(rol);
-  if (!nombre.success) throw new ValidationError(`Rol inválido: ${rol}`);
-  const catalogo = configDe(p).catalogo?.[ambito];
-  if (catalogo && !catalogo.includes(rol)) throw new ValidationError(`El rol ${rol} no está en el catálogo (${ambito}) de la app`);
-  return nombre.data;
+export function validateRole(p: ServerPlugin, scope: "globales" | "app", role: string): string {
+  const name = ZNameRole.safeParse(role);
+  if (!name.success) throw new ValidationError(`Rol inválido: ${role}`);
+  const catalog = configOf(p).catalogo?.[scope];
+  if (catalog && !catalog.includes(role)) throw new ValidationError(`El rol ${role} no está en el catálogo (${scope}) de la app`);
+  return name.data;
 }

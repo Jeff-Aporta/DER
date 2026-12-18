@@ -91,7 +91,8 @@
     "zod": "npm:zod@4.6.7",
     "kysely": "npm:kysely@0.28.17",
     "@electric-sql/pglite": "npm:@electric-sql/pglite@0.3.16",
-    "@std/assert": "jsr:@std/assert@1"
+    "@std/assert": "jsr:@std/assert@1",
+    "typescript": "npm:typescript@5.6"
   },
   "tasks": {
     "test": "deno test -A && deno task --config labs/megaretail/api/deno.json test && deno task --config labs/megaretail/front/deno.json test",

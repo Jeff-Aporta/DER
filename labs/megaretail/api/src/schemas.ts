@@ -2,27 +2,27 @@
  * schemas.ts (api) — tipos del servidor del lab (uno por línea): POJOs de cada entidad, el mapa de controllers y la app armada.
  */
 import type { PojoOf, ServerController, ServerPlugin, Router, Database } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
-import type { CategoriaSchema, ClienteSchema, DetalleVentaSchema, InventarioSedeSchema, MovimientoInventarioSchema, ProductoProveedorSchema, ProductoSchema, ProveedorSchema, SedeSchema, VendedorSchema, VentaSchema } from "./domain/index.ts";
+import type { CategorySchema, ClientSchema, DetailVentaSchema, InventarioSedeSchema, MovimientoInventarioSchema, ProductoProviderSchema, ProductoSchema, ProviderSchema, SedeSchema, VendedorSchema, VentaSchema } from "./domain/index.ts";
 
 type Sede = PojoOf<typeof SedeSchema>;
-type Proveedor = PojoOf<typeof ProveedorSchema>;
-export type Categoria = PojoOf<typeof CategoriaSchema>;
-export type Producto = PojoOf<typeof ProductoSchema> & { categoria?: Categoria | null; proveedores?: ProductoProveedor[] };
-export type ProductoProveedor = PojoOf<typeof ProductoProveedorSchema> & { proveedor?: Proveedor | null; producto?: Producto | null };
+type Provider = PojoOf<typeof ProviderSchema>;
+export type Category = PojoOf<typeof CategorySchema>;
+export type Producto = PojoOf<typeof ProductoSchema> & { categoria?: Category | null; proveedores?: ProductoProvider[] };
+export type ProductoProvider = PojoOf<typeof ProductoProviderSchema> & { proveedor?: Provider | null; producto?: Producto | null };
 export type InventarioSede = PojoOf<typeof InventarioSedeSchema> & { sede?: Sede | null; producto?: Producto | null };
 type Vendedor = PojoOf<typeof VendedorSchema> & { sede?: Sede | null };
-type Cliente = PojoOf<typeof ClienteSchema>;
-export type Venta = PojoOf<typeof VentaSchema> & { sede?: Sede | null; vendedor?: Vendedor | null; cliente?: Cliente | null; detalles?: DetalleVenta[] };
-type DetalleVenta = PojoOf<typeof DetalleVentaSchema> & { producto?: Producto | null; venta?: Venta | null };
+type Client = PojoOf<typeof ClientSchema>;
+export type Venta = PojoOf<typeof VentaSchema> & { sede?: Sede | null; vendedor?: Vendedor | null; cliente?: Client | null; detalles?: DetailVenta[] };
+type DetailVenta = PojoOf<typeof DetailVentaSchema> & { producto?: Producto | null; venta?: Venta | null };
 type MovimientoInventario = PojoOf<typeof MovimientoInventarioSchema>;
 /** Un ServerController por entidad del dominio. */
-export type Controllers = { sedes: ServerController<Sede>; proveedores: ServerController<Proveedor>; categorias: ServerController<Categoria>; productos: ServerController<Producto>; productosProveedores: ServerController<ProductoProveedor>; inventarios: ServerController<InventarioSede>; vendedores: ServerController<Vendedor>; clientes: ServerController<Cliente>; ventas: ServerController<Venta>; detalles: ServerController<DetalleVenta>; movimientos: ServerController<MovimientoInventario> };
+export type Controllers = { sedes: ServerController<Sede>; proveedores: ServerController<Provider>; categorias: ServerController<Category>; productos: ServerController<Producto>; productosProveedores: ServerController<ProductoProvider>; inventarios: ServerController<InventarioSede>; vendedores: ServerController<Vendedor>; clientes: ServerController<Client>; ventas: ServerController<Venta>; detalles: ServerController<DetailVenta>; movimientos: ServerController<MovimientoInventario> };
 /** Plugins de seguridad armados: identidad (usuarios) y permisos (roles). */
 export type SecurityPlugins = { auth: ServerPlugin; permisos: ServerPlugin };
 /** Una asignación de rol a un usuario (el plugin de permisos no publica su CRUD). */
-type AsignacionRol = { iusuario: string; iempresa: string; irol: string };
+type AssignmentRole = { iusuario: string; iempresa: string; irol: string };
 /** Los verbos del plugin de permisos que usa el lab (el plugin los deja como métodos dinámicos). */
-export type VerbosPermisos = { rolesUsuario(iusuario: string, empresa: string): Promise<AsignacionRol[]>; ponerRoles(iusuario: string, empresa: string, claves: string[]): Promise<void> };
+export type VerbsPermissions = { rolesUsuario(iusuario: string, empresa: string): Promise<AssignmentRole[]>; ponerRoles(iusuario: string, empresa: string, keys: string[]): Promise<void> };
 /** Opciones de `buildApp`: `front` = carpeta del front a servir en `GET /app` (default `../front/`). */
 export type AppOptions = { front?: URL};
 /** La app armada: base, controllers, plugins, router y el seed completo (tablas + DER de permisos + usuarios de muestra). */

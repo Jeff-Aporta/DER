@@ -8,7 +8,10 @@ import { z } from "zod";
 import type { McpPluginDef, SessionInfo, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Nombre de un rol (lo define la app): minúsculas, dígitos, `_`, `-`, `.` y `:`. */
-export const ZNombreRol = z.string().regex(/^[a-z0-9][a-z0-9_.:-]{0,79}$/, "El rol es un nombre en minúsculas (a-z, 0-9, _ . : -)");
+export const ZNameRole = z.string().regex(/^[a-z0-9][a-z0-9_.:-]{0,79}$/, "El rol es un nombre en minúsculas (a-z, 0-9, _ . : -)")
+/** @deprecated Renombrado a `ZNameRole` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZNombreRol = ZNameRole;
+;
 /** Los roles de un usuario: los globales y, por app, los de cada app. */
 export type RolesUsuario = { globales: string[]; apps: Record<string, string[]> };
 /** Zod de `RolesUsuario` (lo que viaja en la sesión: `sesion.roles` o `sesion.claims.roles`). */
@@ -16,15 +19,30 @@ export const ZRolesUsuario: z.ZodType<RolesUsuario> = z.object({ globales: z.arr
 /** Una sesión con sus roles (lo que devuelve `conRoles`). */
 export type SessionWithRoles = SessionInfo & { roles: RolesUsuario };
 /** Fila de un rol global. */
-export type FilaRolGlobal = { iusuario: string; rol: string };
+export type RowRoleGlobal = { iusuario: string; rol: string };
+/** @deprecated Renombrado a `RowRoleGlobal` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type FilaRolGlobal = RowRoleGlobal;
+
 /** Zod de la fila de un rol global (lee del pojo de la base). */
-export const ZFilaRolGlobal: z.ZodType<FilaRolGlobal> = z.object({ iusuario: z.string(), rol: z.string() });
+export const ZRowRoleGlobal: z.ZodType<RowRoleGlobal> = z.object({ iusuario: z.string(), rol: z.string() })
+/** @deprecated Renombrado a `ZRowRoleGlobal` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZFilaRolGlobal = ZRowRoleGlobal;
+;
 /** Fila de un rol en una app. */
-export type FilaRolApp = { iusuario: string; iapp: string; rol: string };
+export type RowRoleApp = { iusuario: string; iapp: string; rol: string };
+/** @deprecated Renombrado a `RowRoleApp` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type FilaRolApp = RowRoleApp;
+
 /** Zod de la fila de un rol en una app. */
-export const ZFilaRolApp: z.ZodType<FilaRolApp> = z.object({ iusuario: z.string(), iapp: z.string(), rol: z.string() });
+export const ZRowRoleApp: z.ZodType<RowRoleApp> = z.object({ iusuario: z.string(), iapp: z.string(), rol: z.string() })
+/** @deprecated Renombrado a `ZRowRoleApp` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZFilaRolApp = ZRowRoleApp;
+;
 /** Catálogo opcional de roles válidos (si se declara, asignar uno que no está falla). */
-export type CatalogoRoles = z.infer<typeof ZCatalogoRoles>;
+export type CatalogRoles = z.infer<typeof ZCatalogRoles>;
+/** @deprecated Renombrado a `CatalogRoles` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type CatalogoRoles = CatalogRoles;
+
 /** Asignaciones iniciales que siembra `seed()` (idempotente): p. ej. el `root` inicial de la app, desde su config. */
 export type SemillaRoles = z.infer<typeof ZSemillaRoles>;
 /**
@@ -32,20 +50,23 @@ export type SemillaRoles = z.infer<typeof ZSemillaRoles>;
  * `politicas`, id-roles OFRECE la capacidad `permisos`: decide esas acciones (la app sale del ámbito de la capacidad
  * `contexto`) y no opina del resto (decide el siguiente proveedor, p. ej. id-permissions).
  */
-export type RolesConfig = { catalogo?: CatalogoRoles; semilla?: SemillaRoles; politicas?: Record<string, RequisitoRoles>};
+export type RolesConfig = { catalogo?: CatalogRoles; semilla?: SemillaRoles; politicas?: Record<string, RequirementRoles>};
 /** Requisito de roles de una política: entra quien tenga ALGUNO de los globales o ALGUNO de los de la app. */
-export type RequisitoRoles = z.infer<typeof ZRequisitoRoles>;
+export type RequirementRoles = z.infer<typeof ZRequirementRoles>;
+/** @deprecated Renombrado a `RequirementRoles` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type RequisitoRoles = RequirementRoles;
+
 /** Política de acceso por roles (misma firma que la política de una vista). */
-export type PoliticaRoles = (sesion: SessionInfo, app: string | null) => boolean;
+export type PoliticaRoles = (session: SessionInfo, app: string | null) => boolean;
 
 /** Zod del catálogo opcional de roles válidos (de ahí sale el tipo `CatalogoRoles`). */
-const ZCatalogoRoles = z.strictObject({ globales: z.array(ZNombreRol).optional(), app: z.array(ZNombreRol).optional() });
+const ZCatalogRoles = z.strictObject({ globales: z.array(ZNameRole).optional(), app: z.array(ZNameRole).optional() });
 /** Zod de las asignaciones iniciales que siembra `seed()` (de ahí sale el tipo `SemillaRoles`). */
-const ZSemillaRoles = z.strictObject({ globales: z.array(z.strictObject({ iusuario: z.string().min(1), rol: ZNombreRol })).optional(), apps: z.array(z.strictObject({ iusuario: z.string().min(1), iapp: z.string().min(1), rol: ZNombreRol })).optional() });
+const ZSemillaRoles = z.strictObject({ globales: z.array(z.strictObject({ iusuario: z.string().min(1), rol: ZNameRole })).optional(), apps: z.array(z.strictObject({ iusuario: z.string().min(1), iapp: z.string().min(1), rol: ZNameRole })).optional() });
 /** Zod del requisito de roles de una política (de ahí sale el tipo `RequisitoRoles`). */
-const ZRequisitoRoles = z.strictObject({ globales: z.array(ZNombreRol).optional(), app: z.array(ZNombreRol).optional() });
+const ZRequirementRoles = z.strictObject({ globales: z.array(ZNameRole).optional(), app: z.array(ZNameRole).optional() });
 /** Zod de `RolesConfig`. */
-export const ZRolesConfig: ZodOf<RolesConfig> = z.strictObject({ catalogo: ZCatalogoRoles.optional(), semilla: ZSemillaRoles.optional(), politicas: z.record(z.string().min(1), ZRequisitoRoles).optional() });
+export const ZRolesConfig: ZodOf<RolesConfig> = z.strictObject({ catalogo: ZCatalogRoles.optional(), semilla: ZSemillaRoles.optional(), politicas: z.record(z.string().min(1), ZRequirementRoles).optional() });
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_ROLES: McpPluginDef = {
@@ -60,4 +81,7 @@ export const MCP_ROLES: McpPluginDef = {
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
    los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
 /** @deprecated Renombrado a `SessionWithRoles` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
-export type SesionConRoles = SessionWithRoles;
+export type SessionConRoles = SessionWithRoles;
+/** @deprecated Renombrado a `SessionConRoles` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type SesionConRoles = SessionConRoles;
+

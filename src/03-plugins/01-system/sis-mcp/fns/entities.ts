@@ -18,12 +18,12 @@ import { defineEntity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import { controllerRouteSpecs, routeId } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { falloMcp } from "./protocol.ts";
-import type { McpColumna, McpEntidad, McpEntidadRegistrada, McpHerramientaInterna, McpRelation } from "../schemas.ts";
-import { ACCION_REGISTRO, CODIGO_INTERNO, CODIGO_PARAMS, ESQUEMA_REGISTRO, MCP_NOMBRE_HERRAMIENTA_REGISTRO, ZMcpRegistro } from "../schemas.ts";
+import { failureMcp } from "./protocol.ts";
+import type { McpColumn, McpEntity, McpEntityRegistered, McpToolInterna, McpRelation } from "../schemas.ts";
+import { ACTION_RECORD, CODE_INTERNO, CODE_PARAMS, SCHEMA_RECORD, MCP_NAME_TOOL_RECORD, ZMcpRecord } from "../schemas.ts";
 
 /** La columna del schema de DER que pide el modelo (sin lo que no viaja en JSON: `zod`, `sequence` y `virtual`). */
-function columnaDe(c: McpColumna): ColumnDef {
+function columnOf(c: McpColumn): ColumnDef {
   const out: ColumnDef = { type: c.type as ColumnDef["type"] };
   if (c.pk) out.pk = true;
   if (c.autoincrement) out.autoincrement = true;
@@ -40,16 +40,16 @@ function columnaDe(c: McpColumna): ColumnDef {
 }
 
 /** La relacion del schema de DER que pide el modelo. */
-function relacionDe(r: McpRelation): RelationDef { return { kind: r.kind, target: r.target, on: r.on }; }
+function relationOf(r: McpRelation): RelationDef { return { kind: r.kind, target: r.target, on: r.on }; }
 
 /** La definicion de la entidad que pide el modelo, ya con el schema de DER. */
-function defDe(e: McpEntidad): Omit<EntityDef<PojoOf<Schema>>, "schema" | "pojo"> & { schema: Schema } {
+function defOf(e: McpEntity): Omit<EntityDef<PojoOf<Schema>>, "schema" | "pojo"> & { schema: Schema } {
   const columns: Record<string, ColumnDef> = {};
-  for (const [nombre, c] of Object.entries(e.columnas)) columns[nombre] = columnaDe(c);
+  for (const [nombre, c] of Object.entries(e.columnas)) columns[nombre] = columnOf(c);
   const schema: Schema = { columns };
   if (e.relaciones) {
     const relations: Record<string, RelationDef> = {};
-    for (const [nombre, r] of Object.entries(e.relaciones)) relations[nombre] = relacionDe(r);
+    for (const [nombre, r] of Object.entries(e.relaciones)) relations[nombre] = relationOf(r);
     schema.relations = relations;
   }
   const def: Omit<EntityDef<PojoOf<Schema>>, "schema" | "pojo"> & { schema: Schema } = { schema, singular: e.singular, plural: e.plural };
@@ -59,32 +59,32 @@ function defDe(e: McpEntidad): Omit<EntityDef<PojoOf<Schema>>, "schema" | "pojo"
 }
 
 /** Define la entidad (si el plural o el nombre ya existen, el registro lo dice y no se registra nada). */
-function defineEntidad(e: McpEntidad): ReturnType<typeof defineEntity> {
+function defineEntidad(e: McpEntity): ReturnType<typeof defineEntity> {
   try {
-    return defineEntity(defDe(e));
+    return defineEntity(defOf(e));
   } catch (err) {
-    throw falloMcp(409, CODIGO_PARAMS, err instanceof Error ? err.message : String(err));
+    throw failureMcp(409, CODE_PARAMS, err instanceof Error ? err.message : String(err));
   }
 }
 
 /** Registra las entidades pedidas: las define, las monta en el router y crea su tabla. */
-async function registrar(plugin: ServerPlugin, args: Record<string, unknown>): Promise<{ registradas: McpEntidadRegistrada[] }> {
-  const parsed = ZMcpRegistro.safeParse(args);
+async function register(plugin: ServerPlugin, args: Record<string, unknown>): Promise<{ registradas: McpEntityRegistered[] }> {
+  const parsed = ZMcpRecord.safeParse(args);
   if (!parsed.success) {
-    const detalle = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
-    throw falloMcp(400, CODIGO_PARAMS, `La entrada de entidades_registrar no es valida: ${detalle}`);
+    const detail = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
+    throw failureMcp(400, CODE_PARAMS, `La entrada de entidades_registrar no es valida: ${detail}`);
   }
   const router = plugin.router;
-  if (!router) throw falloMcp(500, CODIGO_INTERNO, "El plugin MCP no esta montado en un router.");
+  if (!router) throw failureMcp(500, CODE_INTERNO, "El plugin MCP no esta montado en un router.");
   const sembrar = parsed.data.sembrar !== false;
-  const registradas: McpEntidadRegistrada[] = [];
+  const registradas: McpEntityRegistered[] = [];
   for (const def of parsed.data.entidades) {
     const entity = defineEntidad(def);
     const ctrl = new ServerController(entity, { db: plugin.db });
     try {
       router.registrar(ctrl);
     } catch (err) {
-      throw falloMcp(409, CODIGO_PARAMS, err instanceof Error ? err.message : String(err));
+      throw failureMcp(409, CODE_PARAMS, err instanceof Error ? err.message : String(err));
     }
     if (sembrar) await ctrl.seed();
     registradas.push({
@@ -99,22 +99,25 @@ async function registrar(plugin: ServerPlugin, args: Record<string, unknown>): P
 }
 
 /** La herramienta `entidades_registrar` del catálogo MCP (sólo en el endpoint global). */
-export function herramientaRegistrar(plugin: ServerPlugin): McpHerramientaInterna {
+export function toolRegister(plugin: ServerPlugin): McpToolInterna {
   return {
     herramienta: {
-      name: MCP_NOMBRE_HERRAMIENTA_REGISTRO,
+      name: MCP_NAME_TOOL_RECORD,
       title: "registrar entidades",
       description: "Registra entidades nuevas en el API (su schema, su tabla y sus rutas REST y MCP). Exige el permiso «MCP:/entidades».",
-      inputSchema: ESQUEMA_REGISTRO,
+      inputSchema: SCHEMA_RECORD,
       annotations: { title: "registrar entidades", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
-    accion: ACCION_REGISTRO,
+    accion: ACTION_RECORD,
     entidad: null,
     plugin: null,
     metodo: "POST",
-    ruta: ACCION_REGISTRO,
+    ruta: ACTION_RECORD,
     requiereSesion: true,
     pidePermisos: true,
-    ejecutar: (args) => registrar(plugin, args),
+    ejecutar: (args) => register(plugin, args),
   };
 }
+/** @deprecated Renombrado a `toolRegister` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const herramientaRegistrar = toolRegister;
+

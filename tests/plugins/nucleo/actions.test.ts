@@ -8,13 +8,13 @@ import type { CanFn, Database } from "@Jeff-Aporta/DER/src/02-controllers/server
 import { createRouter, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
-import { CFG_TABLA } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
+import { CategoryEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { CFG_TABLE } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
 import { apiConPlugins, call, identityCfg, login } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 function controllers(db: Database) {
-  const categorias = new ServerController(CategoriaEntity, { db, table: "categorias" });
-  const productos = new ServerController(ProductoEntity, {
+  const categories = new ServerController(CategoryEntity, { db, table: "categorias" });
+  const products = new ServerController(ProductoEntity, {
     db,
     table: "productos",
     // un solo id para leer y escribir la config (como CFG:/ de ISS)
@@ -29,12 +29,12 @@ function controllers(db: Database) {
       },
     }],
   });
-  return [categorias, productos];
+  return [categories, products];
 }
 
 Deno.test("acciones personalizadas: compartidas, partidas por verbo, en rutas irregulares y sólo de código", async () => {
-  const db = sqliteDatabase(":memory:", { cfg: CFG_TABLA });
-  const { router, cerrar } = await apiConPlugins(db, controllers(db), {
+  const db = sqliteDatabase(":memory:", { cfg: CFG_TABLE });
+  const { router, cerrar: close } = await apiConPlugins(db, controllers(db), {
     identity: identityCfg(),
     permisos: {
       admins: ["admin"],
@@ -64,8 +64,8 @@ Deno.test("acciones personalizadas: compartidas, partidas por verbo, en rutas ir
     const superv = await login(router, "sup", "sup-clave-123");
     const p = (await call(router, "POST", "producto", { token: base, body: { nombre: "A", precio: 1 } })).data;
     // delete vinculado a "productos.eliminar": el lector no la tiene
-    const del = await call(router, "DELETE", `producto/${p.iproducto}`, { token: base });
-    assertEquals(del.status, 403);
+    const of = await call(router, "DELETE", `producto/${p.iproducto}`, { token: base });
+    assertEquals(of.status, 403);
     // config: el lector no puede cambiar la configuracion; el supervisor si
     assertEquals((await call(router, "GET", "productos/cfg", { token: base })).status, 200);
     assertEquals((await call(router, "PUT", "productos/cfg", { token: base, body: { stockMinimo: 3 } })).status, 403);
@@ -77,15 +77,15 @@ Deno.test("acciones personalizadas: compartidas, partidas por verbo, en rutas ir
     // el supervisor tampoco tiene `productos.eliminar`: esa accion es de otro rol
     assertEquals((await call(router, "DELETE", `producto/${p.iproducto}`, { token: superv })).status, 403);
     // el perfil es el MISMO mapa que usa la puerta
-    const perfilBase = (await call(router, "GET", "permisos/s/mios", { token: base })).data;
-    const perfilSup = (await call(router, "GET", "permisos/s/mios", { token: superv })).data;
-    assertEquals(perfilBase.permisos["productos.config"], false);
-    assertEquals(perfilSup.permisos["productos.config"], true);
-    assertEquals([perfilBase.permisos["reportes.auditoria"], perfilSup.permisos["reportes.auditoria"]], [false, true]);
+    const profileBase = (await call(router, "GET", "permisos/s/mios", { token: base })).data;
+    const profileSup = (await call(router, "GET", "permisos/s/mios", { token: superv })).data;
+    assertEquals(profileBase.permisos["productos.config"], false);
+    assertEquals(profileSup.permisos["productos.config"], true);
+    assertEquals([profileBase.permisos["reportes.auditoria"], profileSup.permisos["reportes.auditoria"]], [false, true]);
     // una acción que NO está en el catálogo no concede nada (y con denyByDefault, se puede negar)
-    assertEquals(perfilSup.permisos["DELETE:/producto/{iproducto}"], undefined);
+    assertEquals(profileSup.permisos["DELETE:/producto/{iproducto}"], undefined);
   } finally {
-    await cerrar();
+    await close();
   }
 });
 

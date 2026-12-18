@@ -36,13 +36,13 @@ export function isB36(c: ColumnDef): boolean { return c.b36 === true; }
  * Si ninguna columna marca `listar`, se listan todas las persistidas (el comportamiento de siempre).
  */
 export function columnsOfListing(meta: SchemaMeta): string[] {
-  const marcadas = meta.persisted.filter((k) => meta.column(k).listar);
-  if (!marcadas.length) return [...meta.persisted];
-  const salida: (string | null)[] = new Array(marcadas.length).fill(null);
+  const marked = meta.persisted.filter((k) => meta.column(k).listar);
+  if (!marked.length) return [...meta.persisted];
+  const salida: (string | null)[] = new Array(marked.length).fill(null);
   const sueltos: string[] = [];
-  for (const k of marcadas) {
-    const orden = meta.column(k).orden;
-    const puesto = orden === undefined ? -1 : Math.min(Math.max(orden - 1, 0), salida.length - 1);
+  for (const k of marked) {
+    const order = meta.column(k).orden;
+    const puesto = order === undefined ? -1 : Math.min(Math.max(order - 1, 0), salida.length - 1);
     if (puesto < 0 || salida[puesto] !== null) sueltos.push(k);
     else salida[puesto] = k;
   }

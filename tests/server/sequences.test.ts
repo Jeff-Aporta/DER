@@ -6,7 +6,7 @@ import { ServerController, sql } from "@Jeff-Aporta/DER/src/02-controllers/serve
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
 import { defineEntity, defineSchema, pojoOf, zodOf } from "@Jeff-Aporta/DER/index.ts";
-import { CategoriaEntity, LineaEntity, PedidoEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { CategoryEntity, LineEntity, PedidoEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 const FacturaSchema = defineSchema({
   columns: {
@@ -38,7 +38,7 @@ for (const [name, make] of ENGINES) {
   Deno.test(`[${name}] secuencias: global con inicio, con formato y por ámbito (numérica y con formato)`, async () => {
     const db = make();
     try {
-      const facturas = new ServerController(FacturaEntity, {
+      const invoices = new ServerController(FacturaEntity, {
         db,
         table: "facturas",
         indexes: [{ columns: ["iempresa", "consecutivo"], unique }],
@@ -46,18 +46,18 @@ for (const [name, make] of ENGINES) {
       await db.seed();
       // el client no exige la pk con secuencia
       assertEquals(zodOf(Factura).insert.safeParse({ iempresa: "A" }).success, true);
-      const [a1, a2, b1] = await facturas.postList([{ iempresa: "A", total: 10 }, { iempresa: "A" }, { iempresa: "B" }]);
+      const [a1, a2, b1] = await invoices.postList([{ iempresa: "A", total: 10 }, { iempresa: "A" }, { iempresa: "B" }]);
       assertEquals([a1?.ifactura, a2?.ifactura, b1?.ifactura], [1000, 1001, 1002]);
       assertEquals([a1?.numero, a2?.numero, b1?.numero], ["FAC-00001", "FAC-00002", "FAC-00003"]);
       assertEquals([a1?.consecutivo, a2?.consecutivo, b1?.consecutivo], [1, 2, 1]);
       assertEquals([a1?.codigo, a2?.codigo, b1?.codigo], ["E-001", "E-002", "E-001"]);
       // un valor explícito se respeta; la secuencia sigue su curso
-      const manual = await facturas.post({ ifactura: 5000, iempresa: "B", consecutivo: 7 });
+      const manual = await invoices.post({ ifactura: 5000, iempresa: "B", consecutivo: 7 });
       assertEquals([manual.ifactura, manual.consecutivo], [5000, 7]);
-      assertEquals((await facturas.post({ iempresa: "B" })).consecutivo, 8); // máximo del ámbito + 1
-      assertEquals((await facturas.post({ iempresa: "C" })).ifactura, 1004); // 1003 lo tomó el post anterior
+      assertEquals((await invoices.post({ iempresa: "B" })).consecutivo, 8); // máximo del ámbito + 1
+      assertEquals((await invoices.post({ iempresa: "C" })).ifactura, 1004); // 1003 lo tomó el post anterior
       // el índice único explícito se cumple
-      await assertRejects(() => facturas.post({ iempresa: "A", consecutivo: 1 }));
+      await assertRejects(() => invoices.post({ iempresa: "A", consecutivo: 1 }));
       assert((await indexNames(db, "facturas")).includes("ux_facturas_iempresa_consecutivo"));
     } finally {
       await db.destroy();
@@ -67,17 +67,17 @@ for (const [name, make] of ENGINES) {
   Deno.test(`[${name}] índices automáticos (FK 1:1 y llaves de detalles 1:N) sin depender del orden del seed`, async () => {
     const db = make();
     try {
-      new ServerController(CategoriaEntity, { db, table: "categorias" });
-      const productos = new ServerController(ProductoEntity, { db, table: "productos" });
+      new ServerController(CategoryEntity, { db, table: "categorias" });
+      const products = new ServerController(ProductoEntity, { db, table: "productos" });
       new ServerController(PedidoEntity, { db, table: "pedidos" });
-      new ServerController(LineaEntity, { db, table: "pedido_lineas" });
+      new ServerController(LineEntity, { db, table: "pedido_lineas" });
       await db.seed();
       assertEquals(await indexNames(db, "productos"), ["ix_productos_icategoria"]);
       // linea.producto (1:1) → iproducto; pedido.lineas (1:N) sobre ipedido no se indexa: es prefijo de la pk
       assertEquals(await indexNames(db, "pedido_lineas"), ["ix_pedido_lineas_iproducto"]);
       // syncSchema recrea un índice faltante
       await sql`drop index ix_productos_icategoria`.execute(db.kysely);
-      await productos.syncSchema();
+      await products.syncSchema();
       assertEquals(await indexNames(db, "productos"), ["ix_productos_icategoria"]);
     } finally {
       await db.destroy();
@@ -85,7 +85,7 @@ for (const [name, make] of ENGINES) {
   });
 }
 
-const CodigoSchema = defineSchema({
+const CodeSchema = defineSchema({
   columns: {
     codigo: { type: "string", pk, length: 20, sequence: { base: 36, start: 35 } },
     iempresa: { type: "string", length: 20, nullable: false },
@@ -93,22 +93,22 @@ const CodigoSchema = defineSchema({
     numero: { type: "string", length: 20, sequence: { as: "string", start: 7 } },
   },
 });
-class Codigo extends pojoOf(CodigoSchema) {}
-const CodigoEntity = defineEntity({ pojo: Codigo, name: "seq.codigo", singular: "seq/codigo", plural: "seq/codigos" });
+class Code extends pojoOf(CodeSchema) {}
+const CodeEntity = defineEntity({ pojo: Code, name: "seq.codigo", singular: "seq/codigo", plural: "seq/codigos" });
 
 for (const [name, make] of ENGINES) {
   Deno.test(`[${name}] secuencias en base 2..36: pk string en base 36, por ámbito en base 16 con patrón, numérica quemada como texto`, async () => {
     const db = make();
     try {
-      const codigos = new ServerController(CodigoEntity, { db, table: "codigos" });
+      const codes = new ServerController(CodeEntity, { db, table: "codigos" });
       await db.seed();
-      const [a, b, c] = await codigos.postList([{ iempresa: "A" }, { iempresa: "A" }, { iempresa: "B" }]);
+      const [a, b, c] = await codes.postList([{ iempresa: "A" }, { iempresa: "A" }, { iempresa: "B" }]);
       assertEquals([a?.codigo, b?.codigo, c?.codigo], ["z", "10", "11"]); // 35, 36, 37 en base 36
       assertEquals([a?.folio, b?.folio, c?.folio], ["F-001", "F-002", "F-001"]);
       assertEquals([a?.numero, b?.numero, typeof c?.numero], ["7", "8", "string"]);
       // el máximo del ámbito se lee en su base: tras F-00f (15) sigue F-010 (16)
-      for (let i = 0; i < 13; i++) await codigos.post({ iempresa: "A" });
-      assertEquals((await codigos.post({ iempresa: "A" })).folio, "F-010");
+      for (let i = 0; i < 13; i++) await codes.post({ iempresa: "A" });
+      assertEquals((await codes.post({ iempresa: "A" })).folio, "F-010");
     } finally {
       await db.destroy();
     }

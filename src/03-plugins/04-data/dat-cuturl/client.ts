@@ -23,11 +23,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cuturl.md
  */
-import { b36, listar, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
+import { b36, list, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { BASE_HIDDEN } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { UrlAnulada, UrlAnuladas, UrlCreada, UrlCorta } from "./schemas.ts";
-import { ZAnularVarios, ZCrearUrl } from "./schemas.ts";
+import { ZRevokeSeveral, ZCreateUrl } from "./schemas.ts";
 import { publicUrl } from "./fns/cuturl.ts";
 
 export * from "./schemas.ts";
@@ -46,21 +46,21 @@ export const cuturlPlugin: PluginDef = {
       singular: "@singular",
       plural: "@plural",
       table: "dat_urls",
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       schema: {
         description: "Enlaces cortos con su destino, su estado, sus visitas y su origen.",
         columns: {
-          idurl: { type: "string", pk, b36, length: 40, listar, description: "Id del enlace en base 36, que pone el motor; es el que va en `/x/<id>`." },
+          idurl: { type: "string", pk, b36, length: 40, listar: list, description: "Id del enlace en base 36, que pone el motor; es el que va en `/x/<id>`." },
           destino: { type: "text", nonNullable, description: "URL a la que redirige el enlace corto." },
-          tipo: { type: "string", length: 40, nonNullable, default: "pago", listar, description: "Clase de enlace (por ejemplo `pago`); `pago` por defecto." },
-          iempresa: { type: "string", length: 40, listar, description: "Empresa dueña del enlace, para aislar por empresa." },
-          origin: { type: "string", length: 80, listar, description: "Origen que generó el enlace (por ejemplo `pago`); junto con `idorigin` permite anular los enlaces anteriores." },
-          idorigin: { type: "string", length: 120, listar, description: "Id del objeto del origen al que pertenece el enlace." },
-          estado: { type: "string", length: 20, nonNullable, default: "activo", listar, description: "Estado del enlace: `activo` por defecto; pasa a `usado` o `anulado` y 410 cuando ya no sirve." },
+          tipo: { type: "string", length: 40, nonNullable, default: "pago", listar: list, description: "Clase de enlace (por ejemplo `pago`); `pago` por defecto." },
+          iempresa: { type: "string", length: 40, listar: list, description: "Empresa dueña del enlace, para aislar por empresa." },
+          origin: { type: "string", length: 80, listar: list, description: "Origen que generó el enlace (por ejemplo `pago`); junto con `idorigin` permite anular los enlaces anteriores." },
+          idorigin: { type: "string", length: 120, listar: list, description: "Id del objeto del origen al que pertenece el enlace." },
+          estado: { type: "string", length: 20, nonNullable, default: "activo", listar: list, description: "Estado del enlace: `activo` por defecto; pasa a `usado` o `anulado` y 410 cuando ya no sirve." },
           expira: { type: "datetime", description: "Fecha y hora en que caduca el enlace; vacío si no caduca." },
-          visitas: { type: "int", default: 0, listar, description: "Cuántas veces se ha abierto el enlace." },
-          unSoloUso: { type: "bool", default: false, listar, description: "Si es true, el enlace se consume al abrirlo y la segunda vez responde 410." },
-          fhcre: { type: "datetime", listar, description: "Fecha y hora de creación del enlace." },
+          visitas: { type: "int", default: 0, listar: list, description: "Cuántas veces se ha abierto el enlace." },
+          unSoloUso: { type: "bool", default: false, listar: list, description: "Si es true, el enlace se consume al abrirlo y la segunda vez responde 410." },
+          fhcre: { type: "datetime", listar: list, description: "Fecha y hora de creación del enlace." },
           fhmod: { type: "datetime", description: "Fecha y hora del último cambio del enlace (visita, uso o anulación)." },
         },
       },
@@ -75,7 +75,7 @@ export const cuturlPlugin: PluginDef = {
       method: "POST",
       path: "url",
       security: "protected",
-      zod: ZCrearUrl,
+      zod: ZCreateUrl,
       returns: "json",
       action: {
         /** `POST url`: crea un enlace corto y devuelve su id y su URL pública. */
@@ -115,7 +115,7 @@ export const cuturlPlugin: PluginDef = {
       method: "POST",
       path: "$listar/anular",
       security: "protected",
-      zod: ZAnularVarios,
+      zod: ZRevokeSeveral,
       returns: "json",
       action: {
         /** `POST urls/anular`: anula todos los enlaces de un origen (menos el que se conserva). */
@@ -132,8 +132,8 @@ export const cuturlPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET urls?origin=&idorigin=&iempresa=&tipo=`: los enlaces del consumidor. */
-        fn: function listar(this: ClientPlugin, filtros?: { origin?: string; idorigin?: string; iempresa?: string; tipo?: string; limite?: number }): Promise<UrlCorta[]> {
-          return this.call<UrlCorta[]>("listar", filtros);
+        fn: function listar(this: ClientPlugin, filters?: { origin?: string; idorigin?: string; iempresa?: string; tipo?: string; limite?: number }): Promise<UrlCorta[]> {
+          return this.call<UrlCorta[]>("listar", filters);
         },
       },
     },
@@ -148,7 +148,7 @@ export const cuturlPlugin: PluginDef = {
       action: {
         /** La URL pública del enlace (`<basePublica>/x/<id>`): el GATEWAY que redirige al destino. */
         nombre: "enlace",
-        fn: function enlace(this: ClientPlugin, id: string): string {
+        fn: function gateway(this: ClientPlugin, id: string): string {
           return publicUrl(String(this.cfg["basePublica"] ?? ""), id);
         },
       },

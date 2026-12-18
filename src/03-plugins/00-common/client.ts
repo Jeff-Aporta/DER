@@ -9,6 +9,6 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 export * from "./audit.ts";
-export type { ControladorServidor, ControladorTabla } from "./schemas.ts";
+export type { ControllerServer, ControllerTable } from "./schemas.ts";
 export * from "./schemas.ts";
 export * from "./social.ts";

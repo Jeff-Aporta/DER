@@ -15,19 +15,19 @@
  * (`tests/arch/style.test.ts`, vía `Deno.lint.runPlugin`).
  */
 
-import type { FuncionConCuerpo } from "./schemas.ts";
+import type { FuncionConBody } from "./schemas.ts";
 
 /** Ancho máximo de línea del repo (el mismo que `fmt.lineWidth` de `deno.json`). */
-export const ANCHO_MAXIMO = 110;
+export const ANCHO_MAX = 110;
 
 /** Nombre del plugin (prefija el id de cada regla: `<plugin>/<regla>`). */
-export const NOMBRE_PLUGIN = "estilo";
+export const NAME_PLUGIN = "estilo";
 
 /** Regla 1: los tipos se importan en su propia línea. */
-export const REGLA_IMPORTS = "import-type-propio";
+export const RULE_IMPORTS = "import-type-propio";
 
 /** Regla 2: una función de una sola sentencia va en una línea. */
-export const REGLA_FUNCIONES = "funcion-una-sentencia";
+export const RULE_FUNCIONES = "funcion-una-sentencia";
 
 /** ¿Es un especificador de tipo (`import { type X }`)? */
 function esTipo(spec: Deno.lint.ImportDeclaration["specifiers"][number]): boolean {
@@ -35,19 +35,19 @@ function esTipo(spec: Deno.lint.ImportDeclaration["specifiers"][number]): boolea
 }
 
 /** Texto de la línea donde empieza `pos`, sin el salto de línea. */
-function prefijoLinea(texto: string, pos: number): string {
-  const desde = texto.lastIndexOf("\n", pos - 1) + 1;
-  return texto.slice(desde, pos);
+function prefixLine(text: string, pos: number): string {
+  const desde = text.lastIndexOf("\n", pos - 1) + 1;
+  return text.slice(desde, pos);
 }
 
 /** Texto que queda en la línea donde termina `pos` (hasta el salto de línea). */
-function sufijoLinea(texto: string, pos: number): string {
-  const hasta = texto.indexOf("\n", pos);
-  return hasta === -1 ? texto.slice(pos) : texto.slice(pos, hasta);
+function sufijoLine(text: string, pos: number): string {
+  const hasta = text.indexOf("\n", pos);
+  return hasta === -1 ? text.slice(pos) : text.slice(pos, hasta);
 }
 
 /** ¿Es sólo espacios en blanco (sin comentarios)? */
-function soloEspacios(texto: string): boolean { return texto.trim() === ""; }
+function onlyEspacios(text: string): boolean { return text.trim() === ""; }
 
 /**
  * Regla 1 — `import-type-propio`.
@@ -55,26 +55,26 @@ function soloEspacios(texto: string): boolean { return texto.trim() === ""; }
  * Se informa cuando un import de VALORES lleva algún `type` suelto, y también cuando un
  * import que sólo trae tipos está escrito como `import { type X }` (debe ser `import type`).
  */
-function revisarImport(ctx: Deno.lint.RuleContext, nodo: Deno.lint.ImportDeclaration): void {
+function revisarImport(ctx: Deno.lint.RuleContext, node: Deno.lint.ImportDeclaration): void {
   // `import type { X } from "…"` ya está conforme.
-  if (nodo.importKind === "type") return;
+  if (node.importKind === "type") return;
   // Los atributos (`with { type: "json" }`) no se tocan: el arreglo sería más delicate.
-  if (nodo.attributes.length > 0) return;
+  if (node.attributes.length > 0) return;
   // Un comentario dentro de las llaves no se sabe mover con seguridad: se deja como está.
-  if (ctx.sourceCode.getCommentsInside(nodo).length > 0) return;
+  if (ctx.sourceCode.getCommentsInside(node).length > 0) return;
 
-  const tipos = nodo.specifiers.filter(esTipo);
+  const tipos = node.specifiers.filter(esTipo);
   if (tipos.length === 0) return;
 
-  const valores = nodo.specifiers.filter((s) => !esTipo(s));
-  const soloTipos = valores.length === 0;
+  const values = node.specifiers.filter((s) => !esTipo(s));
+  const onlyTipos = values.length === 0;
 
   ctx.report({
-    node: nodo,
-    message: soloTipos
+    node: node,
+    message: onlyTipos
       ? `los tipos van en su propia línea: usa \`import type { … } from …\` en vez de \`import { type … }\``
       : `un import de valores no lleva \`type\` suelto: parte los tipos en su propia línea (\`import type { … }\`)`,
-    fix: (fixer) => fixer.replaceText(nodo, importarPartido(ctx, nodo, tipos, valores)),
+    fix: (fixer) => fixer.replaceText(node, importarPartido(ctx, node, tipos, values)),
   });
 }
 
@@ -86,37 +86,37 @@ function revisarImport(ctx: Deno.lint.RuleContext, nodo: Deno.lint.ImportDeclara
  */
 function importarPartido(
   ctx: Deno.lint.RuleContext,
-  nodo: Deno.lint.ImportDeclaration,
+  node: Deno.lint.ImportDeclaration,
   tipos: Deno.lint.ImportDeclaration["specifiers"],
-  valores: Deno.lint.ImportDeclaration["specifiers"],
+  values: Deno.lint.ImportDeclaration["specifiers"],
 ): string {
-  const sangria = prefijoLinea(ctx.sourceCode.text, nodo.range[0]);
-  const origen = nodo.source.raw;
+  const sangria = prefixLine(ctx.sourceCode.text, node.range[0]);
+  const origin = node.source.raw;
 
   // `import type { A, B as C } from "…";`
-  const lineaTipos = `${sangria}import type { ${nombres(ctx, tipos)} } from ${origen};`;
+  const lineTipos = `${sangria}import type { ${names(ctx, tipos)} } from ${origin};`;
 
   // Si el import sólo traía tipos, la línea de valores no existe: se queda una sola línea.
-  if (valores.length === 0) return lineaTipos;
+  if (values.length === 0) return lineTipos;
 
   // `import Def, { a, b as c } from "…";`
-  const porDefecto = valores.filter((s) => s.type === "ImportDefaultSpecifier");
-  const conNombre = valores.filter((s) => s.type === "ImportSpecifier");
-  const conEstrella = valores.filter((s) => s.type === "ImportNamespaceSpecifier");
+  const porDefault = values.filter((s) => s.type === "ImportDefaultSpecifier");
+  const conName = values.filter((s) => s.type === "ImportSpecifier");
+  const conEstrella = values.filter((s) => s.type === "ImportNamespaceSpecifier");
   const cabeza = [
-    ...porDefecto.map((s) => s.local.name),
+    ...porDefault.map((s) => s.local.name),
     ...conEstrella.map((s) => `* as ${s.local.name}`),
   ];
-  const lista = nombres(ctx, conNombre);
-  const cola = lista === "" ? "" : `{ ${lista} }`;
-  const separador = cabeza.length > 0 && cola !== "" ? ", " : "";
-  const lineaValores = `${sangria}import ${cabeza.join(", ")}${separador}${cola} from ${origen};`;
+  const list = names(ctx, conName);
+  const queue = list === "" ? "" : `{ ${list} }`;
+  const separador = cabeza.length > 0 && queue !== "" ? ", " : "";
+  const lineValues = `${sangria}import ${cabeza.join(", ")}${separador}${queue} from ${origin};`;
 
-  return `${lineaTipos}\n${lineaValores}`;
+  return `${lineTipos}\n${lineValues}`;
 }
 
 /** Los nombres de los especificadores, sin el `type` de delante. */
-function nombres(
+function names(
   ctx: Deno.lint.RuleContext,
   specs: Deno.lint.ImportDeclaration["specifiers"],
 ): string {
@@ -136,46 +136,46 @@ function nombres(
  * - hay comentarios dentro del cuerpo;
  * - la línea resultante pasa de `ANCHO_MAXIMO` caracteres.
  */
-function revisarFuncion(ctx: Deno.lint.RuleContext, nodo: FuncionConCuerpo): void {
-  const cuerpo = nodo.body;
-  if (cuerpo === null || cuerpo.type !== "BlockStatement") return;
-  if (cuerpo.body.length !== 1) return;
+function revisarFuncion(ctx: Deno.lint.RuleContext, node: FuncionConBody): void {
+  const body = node.body;
+  if (body === null || body.type !== "BlockStatement") return;
+  if (body.body.length !== 1) return;
 
-  const texto = ctx.sourceCode.text;
-  const sentencia = cuerpo.body[0]!;
+  const text = ctx.sourceCode.text;
+  const sentencia = body.body[0]!;
 
   // El cuerpo ya cabe en una línea: conforme.
-  if (!ctx.sourceCode.getText(cuerpo).includes("\n")) return;
+  if (!ctx.sourceCode.getText(body).includes("\n")) return;
 
   // La sentencia ocupa varias líneas: no se puede compactar (excepción).
   if (ctx.sourceCode.getText(sentencia).includes("\n")) return;
 
   // Entre la llave y la sentencia, y entre la sentencia y la llave, sólo puede haber
   // espacios: si hay un comentario, se perdería al compactar (excepción).
-  if (!soloEspacios(texto.slice(cuerpo.range[0] + 1, sentencia.range[0]))) return;
-  if (!soloEspacios(texto.slice(sentencia.range[1], cuerpo.range[1] - 1))) return;
+  if (!onlyEspacios(text.slice(body.range[0] + 1, sentencia.range[0]))) return;
+  if (!onlyEspacios(text.slice(sentencia.range[1], body.range[1] - 1))) return;
 
-  const compacto = compactar(ctx, nodo, cuerpo, sentencia);
-  const linea = prefijoLinea(texto, nodo.range[0]).length + compacto.length +
-    sufijoLinea(texto, nodo.range[1]).length;
-  if (linea > ANCHO_MAXIMO) return;
+  const compacto = compactar(ctx, node, body, sentencia);
+  const line = prefixLine(text, node.range[0]).length + compacto.length +
+    sufijoLine(text, node.range[1]).length;
+  if (line > ANCHO_MAX) return;
 
   ctx.report({
-    node: nodo,
+    node: node,
     message: `una función de una sola sentencia va en una línea (firma + cuerpo)`,
-    fix: (fixer) => fixer.replaceText(nodo, compacto),
+    fix: (fixer) => fixer.replaceText(node, compacto),
   });
 }
 
 /** El texto de la función con su cuerpo en una sola línea. */
 function compactar(
   ctx: Deno.lint.RuleContext,
-  nodo: FuncionConCuerpo,
-  cuerpo: Deno.lint.BlockStatement,
+  node: FuncionConBody,
+  body: Deno.lint.BlockStatement,
   sentencia: Deno.lint.Statement,
 ): string {
-  const textoNodo = ctx.sourceCode.getText(nodo);
-  const antes = textoNodo.slice(0, cuerpo.range[0] - nodo.range[0]);
+  const textNode = ctx.sourceCode.getText(node);
+  const antes = textNode.slice(0, body.range[0] - node.range[0]);
   return `${antes}{ ${ctx.sourceCode.getText(sentencia).trim()} }`;
 }
 
@@ -187,24 +187,24 @@ function compactar(
  * sentencia partida en varias líneas.
  */
 const plugin = {
-  name: NOMBRE_PLUGIN,
+  name: NAME_PLUGIN,
   rules: {
-    [REGLA_IMPORTS]: {
+    [RULE_IMPORTS]: {
       create(ctx: Deno.lint.RuleContext): Deno.lint.LintVisitor {
         return {
-          ImportDeclaration(nodo: Deno.lint.ImportDeclaration): void { revisarImport(ctx, nodo); },
+          ImportDeclaration(node: Deno.lint.ImportDeclaration): void { revisarImport(ctx, node); },
         };
       },
     },
-    [REGLA_FUNCIONES]: {
+    [RULE_FUNCIONES]: {
       create(ctx: Deno.lint.RuleContext): Deno.lint.LintVisitor {
         return {
-          FunctionDeclaration(nodo: Deno.lint.FunctionDeclaration): void {
-            if (nodo.body !== null) revisarFuncion(ctx, nodo);
+          FunctionDeclaration(node: Deno.lint.FunctionDeclaration): void {
+            if (node.body !== null) revisarFuncion(ctx, node);
           },
-          FunctionExpression(nodo: Deno.lint.FunctionExpression): void { revisarFuncion(ctx, nodo); },
-          ArrowFunctionExpression(nodo: Deno.lint.ArrowFunctionExpression): void {
-            revisarFuncion(ctx, nodo);
+          FunctionExpression(node: Deno.lint.FunctionExpression): void { revisarFuncion(ctx, node); },
+          ArrowFunctionExpression(node: Deno.lint.ArrowFunctionExpression): void {
+            revisarFuncion(ctx, node);
           },
         };
       },

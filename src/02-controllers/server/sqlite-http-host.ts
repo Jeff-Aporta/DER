@@ -24,19 +24,19 @@ import type { SqliteHttpRequest } from "@Jeff-Aporta/DER/src/02-controllers/serv
 import type { SqliteHttpResponse } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import type { SqliteHttpResult } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import type { SqliteHttpValue } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { RelojTx } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { ClockTx } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { sqliteHttpDecode } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite-http.ts";
 import { sqliteHttpEncode } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite-http.ts";
 import { sqliteHttpFirma } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite-http.ts";
 
 /** Nombre válido de una base: minúsculas, dígitos, guion y guion bajo; nunca una ruta. */
-const NOMBRE_DB = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+const NAME_DB = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 /** Sentencia de solo lectura (no espera la fila de escritura). `returning` y `with … insert` cuentan como escritura. */
-const SOLO_LECTURA = /^\s*(select|pragma|explain)\b/i;
+const ONLY_READ = /^\s*(select|pragma|explain)\b/i;
 
 /** Error del protocolo con su estado HTTP. */
-class ErrorProtocolo extends Error {
-  constructor(readonly estado: number, mensaje: string) { super(mensaje); }
+class ErrorProtocol extends Error {
+  constructor(readonly state: number, message: string) { super(message); }
 }
 
 /** Una base abierta: conexión de lectura, conexión de escritura, la fila de escritores y la transacción abierta. */
@@ -48,10 +48,10 @@ class BaseAbierta {
   #fila: Promise<void> = Promise.resolve();
   /** Transacción abierta en la conexión de escritura (su id, quién suelta el turno y su reloj de vencimiento). */
   tx: { id: string; soltar: () => void; reloj: number; cancelar: (id: number) => void } | undefined;
-  constructor(ruta: string) {
-    this.escritura = new DatabaseSync(ruta);
+  constructor(route: string) {
+    this.escritura = new DatabaseSync(route);
     this.escritura.exec("pragma journal_mode = wal; pragma synchronous = normal; pragma foreign_keys = on; pragma busy_timeout = 5000;");
-    this.lectura = new DatabaseSync(ruta);
+    this.lectura = new DatabaseSync(route);
     this.lectura.exec("pragma foreign_keys = on; pragma busy_timeout = 5000;");
   }
   /** Toma el turno de escritura: resuelve con la función que lo suelta cuando el anterior terminó. */
@@ -77,23 +77,23 @@ class BaseAbierta {
 }
 
 /** Ejecuta una sentencia en una conexión y arma el resultado del protocolo. */
-function ejecutar(conn: DatabaseSync, sql: string, params: SqliteHttpValue[] = []): SqliteHttpResult {
+function execute(conn: DatabaseSync, sql: string, params: SqliteHttpValue[] = []): SqliteHttpResult {
   const st = conn.prepare(sql);
   const args = params.map(sqliteHttpDecode) as never[];
   if (st.columns().length > 0) {
     const filas = st.all(...args) as Record<string, unknown>[];
-    const rows = filas.map((fila) => Object.fromEntries(Object.entries(fila).map(([k, v]) => [k, sqliteHttpEncode(v)])));
-    const leyo = SOLO_LECTURA.test(sql);
-    const cambios = leyo ? 0 : rows.length;
-    const ultimo = leyo ? null : Number((conn.prepare("select last_insert_rowid() as id").get() as { id: number | bigint }).id);
-    return { rows, changes: cambios, lastId: ultimo };
+    const rows = filas.map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, sqliteHttpEncode(v)])));
+    const leyo = ONLY_READ.test(sql);
+    const changes = leyo ? 0 : rows.length;
+    const last = leyo ? null : Number((conn.prepare("select last_insert_rowid() as id").get() as { id: number | bigint }).id);
+    return { rows, changes: changes, lastId: last };
   }
   const r = st.run(...args);
   return { rows: [], changes: Number(r.changes), lastId: Number(r.lastInsertRowid) };
 }
 
 /** Compara dos textos en tiempo constante (firmas). */
-function igualSeguro(a: string, b: string): boolean {
+function igualSecure(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let dif = 0;
   for (let i = 0; i < a.length; i++) dif |= a.charCodeAt(i) ^ b.charCodeAt(i);
@@ -101,7 +101,7 @@ function igualSeguro(a: string, b: string): boolean {
 }
 
 /** El reloj real del anfitrión: `setTimeout` detrás de ids numéricos propios (los de `RelojTx`). */
-function relojReal(): RelojTx {
+function clockReal(): ClockTx {
   const timers = new Map<number, ReturnType<typeof setTimeout>>();
   let siguiente = 0;
   return {
@@ -128,16 +128,16 @@ function relojReal(): RelojTx {
  */
 export function sqliteHttpHost(opts: SqliteHttpHostOptions): SqliteHttpHost {
   if (!opts.secreto || opts.secreto.length < 32) throw new Error("SQLite HTTP: el secreto debe tener al menos 32 caracteres");
-  const ventanaMs = opts.ventanaMs ?? 60_000;
+  const windowMs = opts.ventanaMs ?? 60_000;
   const txTimeoutMs = opts.txTimeoutMs ?? 15_000;
-  const relojTx: RelojTx = opts.reloj ?? relojReal();
+  const clockTx: ClockTx = opts.reloj ?? clockReal();
   const bases = new Map<string, BaseAbierta>();
   mkdirSync(opts.dir, { recursive: true });
 
   /** La base abierta para un nombre (la crea al primer uso). */
-  const abrir = (db: string): BaseAbierta => {
-    if (!NOMBRE_DB.test(db)) throw new ErrorProtocolo(400, "nombre de base inválido");
-    if (opts.permitir && !opts.permitir(db)) throw new ErrorProtocolo(403, "base no permitida");
+  const open = (db: string): BaseAbierta => {
+    if (!NAME_DB.test(db)) throw new ErrorProtocol(400, "nombre de base inválido");
+    if (opts.permitir && !opts.permitir(db)) throw new ErrorProtocol(403, "base no permitida");
     let base = bases.get(db);
     if (!base) {
       base = new BaseAbierta(join(opts.dir, `${db}.sqlite`));
@@ -147,21 +147,21 @@ export function sqliteHttpHost(opts: SqliteHttpHostOptions): SqliteHttpHost {
   };
 
   /** Cierra la transacción abierta de una base con `commit` o `rollback` y suelta el turno. */
-  const cerrarTx = (base: BaseAbierta, orden: "commit" | "rollback"): void => {
+  const closeTx = (base: BaseAbierta, order: "commit" | "rollback"): void => {
     const tx = base.tx;
     if (!tx) return;
     tx.cancelar(tx.reloj);
     base.tx = undefined;
     try {
-      base.escritura.exec(orden);
+      base.escritura.exec(order);
     } finally {
       tx.soltar();
     }
   };
 
   /** Atiende una petición ya autenticada. */
-  const atender = async (p: SqliteHttpRequest): Promise<SqliteHttpResponse> => {
-    const base = abrir(p.db);
+  const attend = async (p: SqliteHttpRequest): Promise<SqliteHttpResponse> => {
+    const base = open(p.db);
     if (p.op === "begin") {
       const soltar = await base.turno();
       try {
@@ -171,13 +171,13 @@ export function sqliteHttpHost(opts: SqliteHttpHostOptions): SqliteHttpHost {
         throw err;
       }
       const id = crypto.randomUUID();
-      const reloj = relojTx.programar(() => base.tx?.id === id && cerrarTx(base, "rollback"), txTimeoutMs);
-      base.tx = { id, soltar, reloj, cancelar: relojTx.cancelar };
+      const clock = clockTx.programar(() => base.tx?.id === id && closeTx(base, "rollback"), txTimeoutMs);
+      base.tx = { id, soltar, reloj: clock, cancelar: clockTx.cancelar };
       return { tx: id };
     }
     if (p.op === "commit" || p.op === "rollback") {
-      if (!p.tx || base.tx?.id !== p.tx) throw new ErrorProtocolo(409, "transacción desconocida o vencida");
-      cerrarTx(base, p.op);
+      if (!p.tx || base.tx?.id !== p.tx) throw new ErrorProtocol(409, "transacción desconocida o vencida");
+      closeTx(base, p.op);
       return {};
     }
     if (p.op === "batch") {
@@ -185,7 +185,7 @@ export function sqliteHttpHost(opts: SqliteHttpHostOptions): SqliteHttpHost {
       try {
         base.escritura.exec("begin immediate");
         try {
-          const results = (p.stmts ?? []).map((s) => ejecutar(base.escritura, s.sql, s.params));
+          const results = (p.stmts ?? []).map((s) => execute(base.escritura, s.sql, s.params));
           base.escritura.exec("commit");
           return { results };
         } catch (err) {
@@ -196,15 +196,15 @@ export function sqliteHttpHost(opts: SqliteHttpHostOptions): SqliteHttpHost {
         soltar();
       }
     }
-    if (p.op !== "exec" || typeof p.sql !== "string") throw new ErrorProtocolo(400, "operación inválida");
+    if (p.op !== "exec" || typeof p.sql !== "string") throw new ErrorProtocol(400, "operación inválida");
     if (p.tx) {
-      if (base.tx?.id !== p.tx) throw new ErrorProtocolo(409, "transacción desconocida o vencida");
-      return ejecutar(base.escritura, p.sql, p.params);
+      if (base.tx?.id !== p.tx) throw new ErrorProtocol(409, "transacción desconocida o vencida");
+      return execute(base.escritura, p.sql, p.params);
     }
-    if (SOLO_LECTURA.test(p.sql)) return ejecutar(base.lectura, p.sql, p.params);
+    if (ONLY_READ.test(p.sql)) return execute(base.lectura, p.sql, p.params);
     const soltar = await base.turno();
     try {
-      return ejecutar(base.escritura, p.sql, p.params);
+      return execute(base.escritura, p.sql, p.params);
     } finally {
       soltar();
     }
@@ -213,26 +213,26 @@ export function sqliteHttpHost(opts: SqliteHttpHostOptions): SqliteHttpHost {
   return {
     async fetch(req: Request): Promise<Response> {
       try {
-        if (req.method !== "POST") throw new ErrorProtocolo(400, "solo POST");
-        const cuerpo = await req.text();
+        if (req.method !== "POST") throw new ErrorProtocol(400, "solo POST");
+        const body = await req.text();
         const ts = req.headers.get("x-der-ts") ?? "";
         const firma = req.headers.get("x-der-firma") ?? "";
-        const edad = Math.abs(Date.now() - Number(ts));
-        if (!ts || !firma || !Number.isFinite(edad) || edad > ventanaMs) throw new ErrorProtocolo(401, "firma ausente o vencida");
-        if (!igualSeguro(firma, await sqliteHttpFirma(opts.secreto, ts, cuerpo))) throw new ErrorProtocolo(401, "firma inválida");
-        if (opts.autorizar && !(await opts.autorizar(req))) throw new ErrorProtocolo(401, "no autorizado");
-        let peticion: SqliteHttpRequest;
+        const age = Math.abs(Date.now() - Number(ts));
+        if (!ts || !firma || !Number.isFinite(age) || age > windowMs) throw new ErrorProtocol(401, "firma ausente o vencida");
+        if (!igualSecure(firma, await sqliteHttpFirma(opts.secreto, ts, body))) throw new ErrorProtocol(401, "firma inválida");
+        if (opts.autorizar && !(await opts.autorizar(req))) throw new ErrorProtocol(401, "no autorizado");
+        let request: SqliteHttpRequest;
         try {
-          peticion = JSON.parse(cuerpo) as SqliteHttpRequest;
+          request = JSON.parse(body) as SqliteHttpRequest;
         } catch {
-          throw new ErrorProtocolo(400, "cuerpo no es JSON");
+          throw new ErrorProtocol(400, "cuerpo no es JSON");
         }
-        if (!peticion || typeof peticion.db !== "string" || typeof peticion.op !== "string") throw new ErrorProtocolo(400, "petición inválida");
-        return Response.json(await atender(peticion));
+        if (!request || typeof request.db !== "string" || typeof request.op !== "string") throw new ErrorProtocol(400, "petición inválida");
+        return Response.json(await attend(request));
       } catch (err) {
-        const estado = err instanceof ErrorProtocolo ? err.estado : 500;
-        const mensaje = err instanceof Error ? err.message : String(err);
-        return Response.json({ error: mensaje }, { status: estado });
+        const state = err instanceof ErrorProtocol ? err.state : 500;
+        const message = err instanceof Error ? err.message : String(err);
+        return Response.json({ error: message }, { status: state });
       }
     },
     close(): void {

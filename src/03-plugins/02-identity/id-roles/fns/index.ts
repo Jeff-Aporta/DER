@@ -16,42 +16,51 @@
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ZRolesUsuario } from "../schemas.ts";
-import type { PoliticaRoles, RequisitoRoles, RolesUsuario } from "../schemas.ts";
+import type { PoliticaRoles, RequirementRoles, RolesUsuario } from "../schemas.ts";
 
 /** Roles vacíos (sin sesión o sin roles cargados). */
-export function sinRoles(): RolesUsuario { return { globales: [], apps: {} }; }
+export function withoutRoles(): RolesUsuario { return { globales: [], apps: {} }; }
+/** @deprecated Renombrado a `withoutRoles` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const sinRoles = withoutRoles;
+
 
 /** Los roles que trae la sesión (validados con Zod); sin sesión o sin roles, vacíos. */
-export function rolesOfSession(sesion: SessionInfo | null | undefined): RolesUsuario {
-  if (!sesion) return sinRoles();
-  const directos = ZRolesUsuario.safeParse(sesion["roles"]);
+export function rolesOfSession(session: SessionInfo | null | undefined): RolesUsuario {
+  if (!session) return withoutRoles();
+  const directos = ZRolesUsuario.safeParse(session["roles"]);
   if (directos.success) return directos.data;
-  const enClaims = ZRolesUsuario.safeParse(sesion.claims?.["roles"]);
+  const enClaims = ZRolesUsuario.safeParse(session.claims?.["roles"]);
   if (enClaims.success) return enClaims.data;
-  return sinRoles();
+  return withoutRoles();
 }
 
 /** ¿La sesión tiene el rol GLOBAL `rol`? */
-export function tieneRolGlobal(sesion: SessionInfo | null | undefined, rol: string): boolean { return rolesOfSession(sesion).globales.includes(rol); }
+export function tieneRoleGlobal(session: SessionInfo | null | undefined, role: string): boolean { return rolesOfSession(session).globales.includes(role); }
+/** @deprecated Renombrado a `tieneRoleGlobal` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const tieneRolGlobal = tieneRoleGlobal;
+
 
 /** ¿La sesión tiene el rol `rol` EN la app `app`? (un rol en otra app no cuenta) */
-export function tieneRolEnApp(sesion: SessionInfo | null | undefined, app: string, rol: string): boolean { return rolesOfSession(sesion).apps[app]?.includes(rol) ?? false; }
+export function tieneRoleEnApp(session: SessionInfo | null | undefined, app: string, role: string): boolean { return rolesOfSession(session).apps[app]?.includes(role) ?? false; }
+/** @deprecated Renombrado a `tieneRoleEnApp` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const tieneRolEnApp = tieneRoleEnApp;
+
 
 /** Política por roles: entra quien tenga ALGUNO de los globales pedidos o ALGUNO de los de la app (si hay app). */
-export function politicaPorRoles(requisito: RequisitoRoles): PoliticaRoles {
-  const globales = requisito.globales ?? [];
-  const deApp = requisito.app ?? [];
-  return (sesion: SessionInfo, app: string | null): boolean => {
-    if (globales.some((rol) => tieneRolGlobal(sesion, rol))) return true;
+export function politicaPorRoles(requirement: RequirementRoles): PoliticaRoles {
+  const globales = requirement.globales ?? [];
+  const ofApp = requirement.app ?? [];
+  return (session: SessionInfo, app: string | null): boolean => {
+    if (globales.some((role) => tieneRoleGlobal(session, role))) return true;
     if (app === null) return false;
-    return deApp.some((rol) => tieneRolEnApp(sesion, app, rol));
+    return ofApp.some((role) => tieneRoleEnApp(session, app, role));
   };
 }
 
 /** La sesión del request o 401. */
-export function sessionOf(sesion: SessionInfo | null | undefined): SessionInfo {
-  if (!sesion) throw new HttpError(401, "Requiere autenticación");
-  return sesion;
+export function sessionOf(session: SessionInfo | null | undefined): SessionInfo {
+  if (!session) throw new HttpError(401, "Requiere autenticación");
+  return session;
 }
 
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para

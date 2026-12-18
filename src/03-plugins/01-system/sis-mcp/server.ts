@@ -24,8 +24,8 @@
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { mcpPlugin } from "./client.ts";
-import { aplicaRuta, atender, catalogoHandler, oauthMetadata, montaRegistro } from "./fns/server.ts";
-import { MCP_MCP, MCP_PARAMETRO_PLUGIN, MCP_RUTA_CATALOGO, MCP_RUTA, MCP_RUTA_PLUGIN, MCP_RUTA_OAUTH, ZMcpConfig } from "./schemas.ts";
+import { applyRoute, attend, catalogHandler, oauthMetadata, mountRecord } from "./fns/server.ts";
+import { MCP_MCP, MCP_PARAMETER_PLUGIN, MCP_ROUTE_CATALOG, MCP_ROUTE, MCP_ROUTE_PLUGIN, MCP_ROUTE_OAUTH, ZMcpConfig } from "./schemas.ts";
 
 export * from "./client.ts";
 
@@ -36,39 +36,39 @@ export const mcpServer: ServerPluginDef = Obj.insert(mcpPlugin, {
   rootPaths: {
     mcp: {
       method: "POST",
-      path: MCP_RUTA,
+      path: MCP_ROUTE,
       security: "public",
       returns: "json",
       /** `POST /mcp`: una peticion JSON-RPC, una respuesta JSON-RPC (el catálogo agregado). */
       handler(this: ServerPlugin, input: ExtraRouteInput, ctx: ServerCtx): Promise<Response> {
-        return atender(this, input, ctx, null);
+        return attend(this, input, ctx, null);
       },
     },
     mcpDePlugin: {
       method: "POST",
-      path: MCP_RUTA_PLUGIN,
+      path: MCP_ROUTE_PLUGIN,
       description: "Endpoint JSON-RPC del MCP de un solo plugin registrado: expone únicamente las herramientas y recursos de ese plugin.",
       security: "public",
       returns: "json",
       /** `POST /mcp/{plugin}`: el MCP de un solo plugin registrado (sólo sus herramientas). */
       handler(this: ServerPlugin, input: ExtraRouteInput, ctx: ServerCtx): Promise<Response> {
-        return atender(this, input, ctx, input.params[MCP_PARAMETRO_PLUGIN] ?? "");
+        return attend(this, input, ctx, input.params[MCP_PARAMETER_PLUGIN] ?? "");
       },
     },
     catalogo: {
       method: "GET",
-      path: MCP_RUTA_CATALOGO,
+      path: MCP_ROUTE_CATALOG,
       description: "Devuelve el modo del MCP, los plugins registrados y cada herramienta con su seguridad. Exige sesión salvo que `requiereSesion` sea false.",
       security: "public",
       returns: "json",
       /** `GET /mcp/catalogo`: el modo, los plugins registrados y cada herramienta con su seguridad (exige sesión salvo `requiereSesion: false`). */
       handler(this: ServerPlugin, input: ExtraRouteInput, ctx: ServerCtx): Promise<Response> {
-        return catalogoHandler(this, input, ctx);
+        return catalogHandler(this, input, ctx);
       },
     },
     oauth: {
       method: "GET",
-      path: MCP_RUTA_OAUTH,
+      path: MCP_ROUTE_OAUTH,
       description: "Metadatos del recurso protegido OAuth (RFC 9728): indica dónde está el servidor de autorización. Responde 404 si no se declaró uno.",
       security: "public",
       /** Los metadatos del recurso protegido OAuth (RFC 9728): donde esta el servidor de autorizacion. */
@@ -76,7 +76,7 @@ export const mcpServer: ServerPluginDef = Obj.insert(mcpPlugin, {
     },
   },
   /** Ya montado el router: valida el registro (`cfg.plugins`); un plugin pedido con `true` sin MCP declarado detiene el arranque. */
-  mounted(this: ServerPlugin) { montaRegistro(this); },
+  mounted(this: ServerPlugin) { mountRecord(this); },
   /** Al arrancar: aplica la ruta que pidio el consumidor y publica los metadatos OAuth con ese camino. */
-  setup(this: ServerPlugin) { aplicaRuta(this); },
+  setup(this: ServerPlugin) { applyRoute(this); },
 }) as ServerPluginDef;

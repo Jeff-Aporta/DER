@@ -9,7 +9,10 @@
 import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/plugin.ts";
 import type { ServerPlugin, ServerPluginRuntime } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { appsServer } from "../server.ts";
-import type { VerbosApps } from "../schemas.ts";
+import type { VerbsApps } from "../schemas.ts";
 
 /** createServer(appsServer, runtime) con los verbos tipados. */
-export function crearApps(runtime: ServerPluginRuntime): ServerPlugin & VerbosApps { return createServer(appsServer, runtime) as ServerPlugin & VerbosApps; }
+export function createApps(runtime: ServerPluginRuntime): ServerPlugin & VerbsApps { return createServer(appsServer, runtime) as ServerPlugin & VerbsApps; }
+/** @deprecated Renombrado a `createApps` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const crearApps = createApps;
+

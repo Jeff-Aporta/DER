@@ -24,14 +24,14 @@ class Peticion<T> {
   #valor: T;
   #error: unknown;
 
-  constructor(valor: T, error: unknown = null) {
-    this.#valor = valor;
+  constructor(value: T, error: unknown = null) {
+    this.#valor = value;
     this.#error = error;
   }
 
   /** La petición va bien: se resuelve en otra tarea. */
-  resolver(valor?: T): void {
-    this.result = valor === undefined ? this.#valor : valor;
+  resolver(value?: T): void {
+    this.result = value === undefined ? this.#valor : value;
     this.error = this.#error;
     setTimeout(() => this.onsuccess?.(), 0);
   }
@@ -44,7 +44,7 @@ class Peticion<T> {
 }
 
 /** La petición de apertura de la base (con su `onupgradeneeded`). */
-class PeticionAbierta extends Peticion<BaseFalsa> {
+class RequestAbierta extends Peticion<BaseFalsa> {
   /** Se llama cuando hay que crear los stores (la versión cambió o la base es nueva). */
   onupgradeneeded: (() => void) | null = null;
   /** Se llama cuando otra pestaña tiene la base abierta. */
@@ -56,15 +56,15 @@ class StoreFalsa {
   #datos: Map<string, unknown>;
   #tx: TransaccionFalsa;
 
-  constructor(datos: Map<string, unknown>, tx: TransaccionFalsa) {
-    this.#datos = datos;
+  constructor(data: Map<string, unknown>, tx: TransaccionFalsa) {
+    this.#datos = data;
     this.#tx = tx;
   }
 
   /** Lee una fila por su clave. */
-  get(clave: string): Peticion<unknown> {
+  get(key: string): Peticion<unknown> {
     const req = new Peticion<unknown>(undefined);
-    this.#tx.encolar(() => req.resolver(this.#datos.get(clave)));
+    this.#tx.encolar(() => req.resolver(this.#datos.get(key)));
     return req;
   }
 
@@ -76,20 +76,20 @@ class StoreFalsa {
   }
 
   /** Guarda una fila (con su clave). */
-  put(valor: unknown, clave: string): Peticion<string> {
-    const req = new Peticion<string>(clave);
+  put(value: unknown, key: string): Peticion<string> {
+    const req = new Peticion<string>(key);
     this.#tx.encolar(() => {
-      this.#datos.set(clave, valor);
-      req.resolver(clave);
+      this.#datos.set(key, value);
+      req.resolver(key);
     });
     return req;
   }
 
   /** Borra una fila por su clave. */
-  delete(clave: string): Peticion<undefined> {
+  delete(key: string): Peticion<undefined> {
     const req = new Peticion<undefined>(undefined);
     this.#tx.encolar(() => {
-      this.#datos.delete(clave);
+      this.#datos.delete(key);
       req.resolver();
     });
     return req;
@@ -113,22 +113,22 @@ class TransaccionFalsa {
   #terminada = false;
   #abortada = false;
 
-  constructor(datos: Map<string, Map<string, unknown>>) {
-    this.#datos = datos;
-    this.#copia = new Map([...datos].map(([k, v]) => [k, new Map(v)]));
+  constructor(data: Map<string, Map<string, unknown>>) {
+    this.#datos = data;
+    this.#copia = new Map([...data].map(([k, v]) => [k, new Map(v)]));
   }
 
   /** El store de una tabla. */
-  objectStore(nombre: string): StoreFalsa {
-    const datos = this.#datos.get(nombre);
-    if (!datos) throw new Error(`NotFoundError: no existe el store "${nombre}"`);
-    return new StoreFalsa(datos, this);
+  objectStore(name: string): StoreFalsa {
+    const data = this.#datos.get(name);
+    if (!data) throw new Error(`NotFoundError: no existe el store "${name}"`);
+    return new StoreFalsa(data, this);
   }
 
   /** Encola una operación (se ejecuta en otra tarea, como en el navegador). */
-  encolar(tarea: () => void): void {
+  encolar(task: () => void): void {
     if (this.#abortada || this.#terminada) throw new Error("TransactionInactiveError: la transacción ya no está activa");
-    this.#cola.push(tarea);
+    this.#cola.push(task);
     this.#programar();
   }
 
@@ -144,8 +144,8 @@ class TransaccionFalsa {
 
   #drenar(): void {
     this.#programada = false;
-    const tarea = this.#cola.shift();
-    if (!tarea) {
+    const task = this.#cola.shift();
+    if (!task) {
       // no hay nada que hacer: se espera un tick por si el motor encadena otra petición
       setTimeout(() => {
         if (this.#cola.length) {
@@ -157,7 +157,7 @@ class TransaccionFalsa {
       return;
     }
     try {
-      tarea();
+      task();
     } catch (err) {
       this.#abortar(err);
       return;
@@ -175,11 +175,11 @@ class TransaccionFalsa {
     if (this.#abortada || this.#terminada) return;
     this.#abortada = true;
     this.error = error;
-    for (const [nombre, datos] of this.#datos) {
-      const antes = this.#copia.get(nombre);
-      datos.clear();
+    for (const [name, data] of this.#datos) {
+      const antes = this.#copia.get(name);
+      data.clear();
       if (!antes) continue;
-      for (const [k, v] of antes) datos.set(k, v);
+      for (const [k, v] of antes) data.set(k, v);
     }
     this.onabort?.();
   }
@@ -193,23 +193,23 @@ class BaseFalsa {
   version: number;
   #datos: Map<string, Map<string, unknown>>;
 
-  constructor(datos: Map<string, Map<string, unknown>>, version: number) {
-    this.#datos = datos;
+  constructor(data: Map<string, Map<string, unknown>>, version: number) {
+    this.#datos = data;
     this.version = version;
     this.objectStoreNames = { contains: (nombre: string) => this.#datos.has(nombre) };
   }
 
   /** Crea un store (en la apertura con `onupgradeneeded`). */
-  createObjectStore(nombre: string): { get(clave: string): Peticion<unknown>; getAll(): Peticion<unknown[]>; put(valor: unknown, clave: string): Peticion<string>; delete(clave: string): Peticion<undefined> } {
-    const datos = this.#datos.get(nombre) ?? new Map<string, unknown>();
-    this.#datos.set(nombre, datos);
-    return new StoreFalsa(datos, new TransaccionFalsa(this.#datos));
+  createObjectStore(nombre: string): { get(clave: string): Peticion<unknown>; getAll(): Peticion<unknown[]>; put(value: unknown, clave: string): Peticion<string>; delete(clave: string): Peticion<undefined> } {
+    const data = this.#datos.get(nombre) ?? new Map<string, unknown>();
+    this.#datos.set(nombre, data);
+    return new StoreFalsa(data, new TransaccionFalsa(this.#datos));
   }
 
   /** Abre una transacción sobre las tablas dadas. */
-  transaction(tablas: string[], _modo: string): TransaccionFalsa {
+  transaction(tables: string[], _mode: string): TransaccionFalsa {
     const tx = new TransaccionFalsa(this.#datos);
-    for (const t of tablas) if (!this.#datos.has(t)) throw new Error(`NotFoundError: no existe el store "${t}"`);
+    for (const t of tables) if (!this.#datos.has(t)) throw new Error(`NotFoundError: no existe el store "${t}"`);
     return tx;
   }
 
@@ -218,26 +218,26 @@ class BaseFalsa {
 }
 
 /** La fábrica de IndexedDB falsa: una base por nombre (el namespace de cada app). */
-export class FabricaIndexedDbFalsa {
+export class FactoryIndexedDbFalsa {
   #bases = new Map<string, Map<string, Map<string, unknown>>>();
   #versiones = new Map<string, number>();
 
   /** Abre (o crea) una base. */
-  open(nombre: string, version?: number): PeticionAbierta {
-    const req = new PeticionAbierta(new BaseFalsa(new Map(), 1));
+  open(name: string, version?: number): RequestAbierta {
+    const req = new RequestAbierta(new BaseFalsa(new Map(), 1));
     setTimeout(() => {
-      const actual = this.#versiones.get(nombre) ?? 0;
+      const actual = this.#versiones.get(name) ?? 0;
       if (version !== undefined && version < actual) {
         req.fallar(new Error("VersionError: la versión es menor que la de la base"));
         return;
       }
-      const existia = this.#bases.has(nombre);
-      const datos = this.#bases.get(nombre) ?? new Map<string, Map<string, unknown>>();
-      this.#bases.set(nombre, datos);
-      const base = new BaseFalsa(datos, Math.max(version ?? 1, actual));
+      const existia = this.#bases.has(name);
+      const data = this.#bases.get(name) ?? new Map<string, Map<string, unknown>>();
+      this.#bases.set(name, data);
+      const base = new BaseFalsa(data, Math.max(version ?? 1, actual));
       req.result = base;
       if (!existia || (version !== undefined && version > actual)) {
-        this.#versiones.set(nombre, base.version);
+        this.#versiones.set(name, base.version);
         req.onupgradeneeded?.();
       }
       req.resolver(base);
@@ -246,9 +246,9 @@ export class FabricaIndexedDbFalsa {
   }
 
   /** Borra la base (lo usan las pruebas para empezar limpio). */
-  borrar(nombre: string): void {
-    this.#bases.delete(nombre);
-    this.#versiones.delete(nombre);
+  borrar(name: string): void {
+    this.#bases.delete(name);
+    this.#versiones.delete(name);
   }
 }
 
@@ -257,13 +257,13 @@ export class LocalStorageFalso {
   #datos = new Map<string, string>();
 
   /** El texto de una clave (o `null`). */
-  getItem(clave: string): string | null { return this.#datos.get(clave) ?? null; }
+  getItem(key: string): string | null { return this.#datos.get(key) ?? null; }
 
   /** Guarda el texto de una clave. */
-  setItem(clave: string, valor: string): void { this.#datos.set(clave, valor); }
+  setItem(key: string, value: string): void { this.#datos.set(key, value); }
 
   /** Borra una clave. */
-  removeItem(clave: string): void { this.#datos.delete(clave); }
+  removeItem(key: string): void { this.#datos.delete(key); }
 
   /** Borra todo. */
   clear(): void { this.#datos.clear(); }

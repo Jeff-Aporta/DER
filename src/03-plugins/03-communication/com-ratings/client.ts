@@ -17,12 +17,12 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/calificaciones.md
  */
-import { administrable, exposed, listar, nonNullable, security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
+import { administrable, exposed, list, nonNullable, security } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { ZRatingValue } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
-import { COLUMNAS_VOTO } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
-import { ZCalificar } from "./schemas.ts";
-import type { Rating, CalificarInput } from "./schemas.ts";
+import { COLUMNS_VOTE } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
+import { ZRate } from "./schemas.ts";
+import type { Rating, RateInput } from "./schemas.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/logic.ts";
@@ -46,8 +46,8 @@ export const ratingsPlugin: PluginDef = {
       schema: {
         description: "Una fila por usuario y entidad calificada (PK espacio, referencia y usuario); no admite borrado.",
         columns: {
-          ...COLUMNAS_VOTO,
-          valor: { type: "int", nonNullable, zod: ZRatingValue, listar, description: "Calificación entera de -10 (lo peor) a 10 (lo mejor); 0 es neutro y equivale a no calificado." },
+          ...COLUMNS_VOTE,
+          valor: { type: "int", nonNullable, zod: ZRatingValue, listar: list, description: "Calificación entera de -10 (lo peor) a 10 (lo mejor); 0 es neutro y equivale a no calificado." },
         },
       },
       paths: {
@@ -56,11 +56,11 @@ export const ratingsPlugin: PluginDef = {
           method: "POST",
           path: "calificar",
           prefix: "plural",
-          zod: ZCalificar,
+          zod: ZRate,
           returns: "json",
           action: {
             /** `POST calificaciones/calificar`: califica (o recalifica) la entidad de la sesión. */
-            fn: function calificar(this: ClientPlugin, input: CalificarInput): Promise<Rating> {
+            fn: function calificar(this: ClientPlugin, input: RateInput): Promise<Rating> {
               return this.call<Rating>("calificar", input);
             },
           },

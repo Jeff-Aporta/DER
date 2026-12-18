@@ -2,7 +2,7 @@
  * Definiciones COMPARTIDAS (front y back): schemas JSON, POJOs y entidades.
  * Este archivo no importa nada de SQL: el front lo puede importar tal cual.
  */
-import { b36, defineEntity, defineSchema, listar, pk, pojoOf, virtual, z } from "@Jeff-Aporta/DER/index.ts";
+import { b36, defineEntity, defineSchema, list, pk, pojoOf, virtual, z } from "@Jeff-Aporta/DER/index.ts";
 
 /**
  * Molde Zod del JSON propio de CADA producto (columna `jconfig`). Se ajusta con el PUT singular del producto, que
@@ -18,7 +18,7 @@ const ZProductoCfg = z.object({
  * Molde Zod de la configuración de la ENTIDAD productos (`GET/PUT productos/cfg`): sus valores por defecto.
  * Los `.default(...)` son el punto de partida; el PUT sólo ajusta estas llaves (`Obj.update`).
  */
-const ZProductosCfg = z.object({
+const ZProductsCfg = z.object({
   moneda: z.string().default("COP"),
   stockMinimo: z.number().int().min(0).default(5),
   catalogo: z.object({ porPagina: z.number().int().min(1).default(24), mostrarAgotados: z.boolean().default(false) })
@@ -27,7 +27,7 @@ const ZProductosCfg = z.object({
 
 // ------------------------------------------------------------------ Categoria
 
-export const CategoriaSchema = defineSchema({
+export const CategorySchema = defineSchema({
   columns: {
     icategoria: { type: "string", pk, b36, length: 40 },
     nombre: { type: "string", length: 60, nullable: false },
@@ -38,12 +38,12 @@ export const CategoriaSchema = defineSchema({
   },
 });
 
-export class Categoria extends pojoOf(CategoriaSchema) {
+export class Category extends pojoOf(CategorySchema) {
   declare productos: Producto[];
 }
 
-export const CategoriaEntity = defineEntity({
-  pojo: Categoria,
+export const CategoryEntity = defineEntity({
+  pojo: Category,
   exposeDoc: true,
   singular: "categoria",
   plural: "categorias",
@@ -53,8 +53,8 @@ export const CategoriaEntity = defineEntity({
 
 export const ProductoSchema = defineSchema({
   columns: {
-    iproducto: { type: "string", pk, b36, length: 40, listar },
-    nombre: { type: "string", length: 100, nullable: false, listar },
+    iproducto: { type: "string", pk, b36, length: 40, listar: list },
+    nombre: { type: "string", length: 100, nullable: false, listar: list },
     precio: { type: "decimal", precision: 12, scale: 2, nullable: false },
     stock: { type: "int", default: 0 },
     tipo: { type: "string", enum: ["fisico", "digital"], default: "fisico" },
@@ -72,7 +72,7 @@ export const ProductoSchema = defineSchema({
 });
 
 export class Producto extends pojoOf(ProductoSchema) {
-  declare categoria: Categoria | null;
+  declare categoria: Category | null;
 
   /** Getter propio (no es columna, no se serializa). */
   get etiqueta(): string { return `${this.nombre} ($${this.precio})`; }
@@ -84,7 +84,7 @@ export const ProductoEntity = defineEntity({
   singular: "producto",
   plural: "productos",
   getInclude: { categoria: true },
-  cfg: { zod: ZProductosCfg },
+  cfg: { zod: ZProductsCfg },
   hooks: {
     prePost(p) { return p.precio != null && p.precio < 0 ? "El precio no puede ser negativo" : null; },
     prePut(p) { return p.precio != null && p.precio < 0 ? "El precio no puede ser negativo" : null; },
@@ -109,12 +109,12 @@ const PedidoSchema = defineSchema({
 });
 
 export class Pedido extends pojoOf(PedidoSchema) {
-  declare lineas: Linea[];
+  declare lineas: Line[];
 }
 
 export const PedidoEntity = defineEntity({ pojo: Pedido, exposeDoc: true, singular: "pedido", plural: "pedidos" });
 
-const LineaSchema = defineSchema({
+const LineSchema = defineSchema({
   columns: {
     ipedido: { type: "string", pk },
     ilinea: { type: "int", pk },
@@ -127,13 +127,13 @@ const LineaSchema = defineSchema({
   },
 });
 
-export class Linea extends pojoOf(LineaSchema) {
+export class Line extends pojoOf(LineSchema) {
   declare producto: Producto | null;
   declare pedido: Pedido | null;
 }
 
-export const LineaEntity = defineEntity({
-  pojo: Linea,
+export const LineEntity = defineEntity({
+  pojo: Line,
   exposeDoc: true,
   singular: "pedido/linea",
   plural: "pedido/lineas",

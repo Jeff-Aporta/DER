@@ -8,39 +8,42 @@
  */
 import { NotFoundError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import type { Adjunto, AdjuntoInput, ConsultaMensajes, FuenteMensajes, LlaveMensaje, Mensaje } from "../schemas.ts";
+import { row } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { Attachment, AttachmentInput, QueryMessages, SourceMessages, LlaveMessage, Message } from "../schemas.ts";
 
 /**
  * La fuente de datos de la lógica del hilo: el controller de la entidad `mensajes` (el server habla SQL; la lógica
  * no sabe de él). Las filas vuelven planas (sin POJO) para que la lógica sólo vea `Mensaje`.
  */
-export function fuenteDe(plugin: ServerPlugin, ctx: Partial<ServerCtx>): FuenteMensajes {
+export function sourceOf(plugin: ServerPlugin, ctx: Partial<ServerCtx>): SourceMessages {
   const c = plugin.controllers["mensajes"]!;
   return {
-    async consultar(consulta: ConsultaMensajes): Promise<Mensaje[]> {
-      const q = { where: consulta.where, ...(consulta.select === undefined ? {} : { select: consulta.select }), pageSize: consulta.pageSize ?? c.entity.maxPageSize };
-      const filas = await c.query(q, { ...ctx, include: {} });
-      return filas.map((f) => fila(f) as Mensaje);
+    async consultar(query: QueryMessages): Promise<Message[]> {
+      const q = { where: query.where, ...(query.select === undefined ? {} : { select: query.select }), pageSize: query.pageSize ?? c.entity.maxPageSize };
+      const rows = await c.query(q, { ...ctx, include: {} });
+      return rows.map((f) => row(f) as Message);
     },
-    async leer(llave: LlaveMensaje): Promise<Mensaje | null> {
+    async leer(llave: LlaveMessage): Promise<Message | null> {
       const p = await c.get(c.pojo({ tdespacio: llave.tdespacio, iref: llave.iref, imensaje: llave.imensaje }), { ...ctx, include: {} });
-      return p ? (fila(p) as Mensaje) : null;
+      return p ? (row(p) as Message) : null;
     },
-    async crear(mensaje: Mensaje): Promise<Mensaje> {
-      const p = await c.post(c.pojo({ tdespacio: mensaje.tdespacio, iref: mensaje.iref, imensaje: mensaje.imensaje, jcontenido: mensaje.jcontenido, indexcita: mensaje.indexcita, bactivo: mensaje.bactivo, iusuario: mensaje.iusuario }), { ...ctx, include: {} });
-      return fila(p) as Mensaje;
+    async crear(message: Message): Promise<Message> {
+      const p = await c.post(c.pojo({ tdespacio: message.tdespacio, iref: message.iref, imensaje: message.imensaje, jcontenido: message.jcontenido, indexcita: message.indexcita, bactivo: message.bactivo, iusuario: message.iusuario }), { ...ctx, include: {} });
+      return row(p) as Message;
     },
-    async actualizar(llave: LlaveMensaje, cambios: Partial<Mensaje>): Promise<Mensaje> {
-      const p = await c.put(c.pojo({ tdespacio: llave.tdespacio, iref: llave.iref, imensaje: llave.imensaje, ...cambios }), { ...ctx, include: {} });
+    async actualizar(llave: LlaveMessage, changes: Partial<Message>): Promise<Message> {
+      const p = await c.put(c.pojo({ tdespacio: llave.tdespacio, iref: llave.iref, imensaje: llave.imensaje, ...changes }), { ...ctx, include: {} });
       if (!p) throw new NotFoundError("El mensaje no existe");
-      return fila(p) as Mensaje;
+      return row(p) as Message;
     },
   };
 }
+/** @deprecated Renombrado a `sourceOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const fuenteDe = sourceOf;
+
 
 /** La fila de un adjunto ya subido al almacén del consumidor (R2): el plugin no mueve bytes. */
-export function attachmentRow(input: AdjuntoInput, iusuario: string | null): Adjunto {
+export function attachmentRow(input: AttachmentInput, iusuario: string | null): Attachment {
   return {
     iadjunto: crypto.randomUUID(),
     nombre: input.nombre,
@@ -57,4 +60,7 @@ export function attachmentRow(input: AdjuntoInput, iusuario: string | null): Adj
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
    los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
 /** @deprecated Renombrado a `attachmentRow` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
-export const filaDeAdjunto = attachmentRow;
+export const rowOfAttachment = attachmentRow
+/** @deprecated Renombrado a `rowOfAttachment` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const filaDeAdjunto = rowOfAttachment;
+;

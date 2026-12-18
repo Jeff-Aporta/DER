@@ -4,9 +4,9 @@
  */
 import { assertEquals, assert, assertStringIncludes } from "@std/assert";
 import {
-  CategoriaEntity,
+  CategoryEntity,
   CrisisEntity,
-  LineaEntity,
+  LineEntity,
   PedidoEntity,
   ProductoEntity,
 } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
@@ -19,7 +19,7 @@ import { routeSequencePayload, routeSteps, routeVectorPayload } from "@Jeff-Apor
 import type { RichSource } from "@Jeff-Aporta/DER/src/01-objects/diagram-rich.ts";
 import { apiIndexMd, entityContractMd } from "@Jeff-Aporta/DER/src/02-controllers/server/doc.ts";
 
-const entities = [CategoriaEntity, ProductoEntity, PedidoEntity, LineaEntity, CrisisEntity];
+const entities = [CategoryEntity, ProductoEntity, PedidoEntity, LineEntity, CrisisEntity];
 
 Deno.test("diagram: ER cubre todas las entidades y marca PK/FK", () => {
   const { erDiagram } = erDiagramPayload(entities);
@@ -35,17 +35,17 @@ Deno.test("diagram: ER cubre todas las entidades y marca PK/FK", () => {
 
 Deno.test("diagram: cardinalidades one→1 y many→N", () => {
   const { erDiagram } = erDiagramPayload(entities);
-  const aCategoria = erDiagram.relations.find((r) => r.from === "producto" && r.to === "categoria");
-  assert(aCategoria, "falta producto→categoria");
-  assertEquals(aCategoria.fromCard, "many");
-  assertEquals(aCategoria.toCard, "one");
-  assertEquals(aCategoria.identifying, false);
+  const aCategory = erDiagram.relations.find((r) => r.from === "producto" && r.to === "categoria");
+  assert(aCategory, "falta producto→categoria");
+  assertEquals(aCategory.fromCard, "many");
+  assertEquals(aCategory.toCard, "one");
+  assertEquals(aCategory.identifying, false);
 
-  const aLineas = erDiagram.relations.find((r) => r.from === "pedido" && r.to === "pedido/linea");
-  assert(aLineas, "falta pedido→linea");
-  assertEquals(aLineas.fromCard, "one");
-  assertEquals(aLineas.toCard, "many");
-  assertEquals(aLineas.identifying, true);
+  const aLines = erDiagram.relations.find((r) => r.from === "pedido" && r.to === "pedido/linea");
+  assert(aLines, "falta pedido→linea");
+  assertEquals(aLines.fromCard, "one");
+  assertEquals(aLines.toCard, "many");
+  assertEquals(aLines.identifying, true);
 });
 
 Deno.test("diagram: FK nullable usa zeroOrOne / zeroOrMany", () => {
@@ -106,7 +106,7 @@ Deno.test("diagram: la doc de una entidad dibuja también las tablas con las que
   const json = md.slice(md.indexOf("```iswc-er diagram-style=paradigm color=viewer\n") + 47, md.indexOf("\n```", md.indexOf("```iswc-er diagram-style=paradigm color=viewer\n")));
   const ids = (JSON.parse(json) as { erDiagram: { entities: { id: string }[] } }).erDiagram.entities.map((e) => e.id);
   assertEquals(ids[0], ProductoEntity.name);
-  assert(ids.includes(CategoriaEntity.name), `falta la tabla a la que apunta: ${ids}`);
+  assert(ids.includes(CategoryEntity.name), `falta la tabla a la que apunta: ${ids}`);
   assert(ids.length >= 3, `faltan las tablas que la apuntan: ${ids}`);
 });
 
@@ -124,9 +124,9 @@ Deno.test("diagram: la doc de una entidad trae ER por dominios, componentes sin 
   };
   // ER: base → dominio → la entidad en su propio cajón (jerarquía por parent)
   const er = bloques("```iswc-er diagram-style=paradigm color=viewer")[0].erDiagram;
-  const raiz = er.groups.find((g: { parent?: string }) => !g.parent);
-  const dominio = er.groups.find((g: { parent?: string }) => g.parent === raiz.id);
-  const foco = er.groups.find((g: { parent?: string }) => g.parent === dominio.id);
+  const root = er.groups.find((g: { parent?: string }) => !g.parent);
+  const domain = er.groups.find((g: { parent?: string }) => g.parent === root.id);
+  const foco = er.groups.find((g: { parent?: string }) => g.parent === domain.id);
   assertEquals(er.entities.find((e: { id: string }) => e.id === ProductoEntity.name).group, foco.id);
   assert(er.relations.every((r: { label: string }) => /^[1N] a [1N]/.test(r.label)));
   const pares = er.relations.map((r: { from: string; to: string }) => [r.from, r.to].sort().join("|"));
@@ -136,8 +136,8 @@ Deno.test("diagram: la doc de una entidad trae ER por dominios, componentes sin 
   assert(comp.packages.find((p: { id: string }) => p.id === "pkg-db").prohibido);
   for (const l of comp.links) assert(!comp.links.some((m: { from: string; to: string }) => m.from === l.to && m.to === l.from), "enlace O-a-O");
   // rutas: columnas por contexto, paso → puente → tabla, respuesta de vuelta; y su secuencia
-  const rutas = bloques('```iswc-flowchart diagram-style=paradigm animation=flow color=viewer tab="Enriquecido"');
-  const post = rutas.map((r) => r.vectorFlow).find((v) => v.title.startsWith("post "));
+  const routes = bloques('```iswc-flowchart diagram-style=paradigm animation=flow color=viewer tab="Enriquecido"');
+  const post = routes.map((r) => r.vectorFlow).find((v) => v.title.startsWith("post "));
   assertEquals(post.columns.map((c: { tipo: string }) => c.tipo), ["clientes", "componentes", "flujo", "controllers", "tablas"]);
   const puente = post.columns[3].nodes.find((n: { shape?: string }) => n.shape === "bridge");
   assertEquals(puente.op, "C");
@@ -145,7 +145,7 @@ Deno.test("diagram: la doc de una entidad trae ER por dominios, componentes sin 
   assert(post.edges.some((e: any) => e.from === puente.id && e.to === "tabla"));
   assert(post.edges.some((e: any) => e.from === "fin" && e.to === "api" && e.label === "respuesta"));
   assertEquals(post.columns[4].nodes[0].table.name, "productos");
-  assertEquals(bloques('```iswc-sequence diagram-style=paradigm color=viewer tab="Secuencia"').length, rutas.length);
+  assertEquals(bloques('```iswc-sequence diagram-style=paradigm color=viewer tab="Secuencia"').length, routes.length);
 });
 
 Deno.test("diagram: se puede desactivar el diagrama en la doc", () => {
@@ -155,11 +155,11 @@ Deno.test("diagram: se puede desactivar el diagrama en la doc", () => {
 
 Deno.test("diagram: una ruta de plugin sin entidad no inventa el 201 ni la validación, y una ruta SSE se repite por cada evento", () => {
   const src: RichSource = { name: "Plugin", domain: "sistema", entities: [], routes: [] };
-  const tomar = { name: "tomar", method: "POST", path: "/p/tomar" };
-  const pasos = routeSteps(src, tomar);
-  assert(!pasos.some((p) => p.id === "val"), "sin molde declarado no hay paso de validación");
-  assertEquals(pasos.at(-1)!.label, "200 con el JSON");
-  assert(routeSteps(src, { ...tomar, validates: true }).some((p) => p.id === "val"), "con molde declarado sí valida");
+  const take = { name: "tomar", method: "POST", path: "/p/tomar" };
+  const steps = routeSteps(src, take);
+  assert(!steps.some((p) => p.id === "val"), "sin molde declarado no hay paso de validación");
+  assertEquals(steps.at(-1)!.label, "200 con el JSON");
+  assert(routeSteps(src, { ...take, validates: true }).some((p) => p.id === "val"), "con molde declarado sí valida");
   const sse = { name: "eventos", method: "GET", path: "/p/eventos", sse: true };
   const flujo = routeVectorPayload(src, sse) as { vectorFlow: { columns: { nodes: { id: string; label?: string }[] }[] } };
   assert(flujo.vectorFlow.columns[2]!.nodes.some((n) => n.id === "n-sse" && /por cada evento/.test(n.label ?? "")), "el comentario del evento");

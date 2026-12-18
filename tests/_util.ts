@@ -6,10 +6,10 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { Database, Router, ServerController, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import type { IdentityConfig, LoginResult } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
-import type { PermisosConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
+import type { PermissionsConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
 import { permissionsServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
-import { ACCIONES_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/tests/_seed.ts";
+import { ACTIONS_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/tests/_seed.ts";
 
 /** Elemento `i` de un arreglo, o falla el test si no existe (tipado sin `undefined`). */
 export function at<T>(list: readonly T[], i: number): T {
@@ -30,21 +30,21 @@ export function identityCfg(extra: Partial<IdentityConfig> = {}): IdentityConfig
  * API de prueba con los plugins JSON: `identity` (si `cfg.identity`) y `permisos` (si `cfg.permisos`). Las puertas
  * del registro global se limpian antes (son un singleton compartido por todos los tests): `cerrar()` las limpia de nuevo.
  */
-export async function apiConPlugins(db: Database, controllers: ServerController<any>[], cfg: { identity?: IdentityConfig; permisos?: PermisosConfig; env?: Record<string, string> | undefined }, basePath = "/api") {
+export async function apiConPlugins(db: Database, controllers: ServerController<any>[], cfg: { identity?: IdentityConfig; permisos?: PermissionsConfig; env?: Record<string, string> | undefined }, basePath = "/api") {
   registry.secure(null);
   const plugins: ServerPlugin[] = [];
   const auth = cfg.identity ? createServer(identityServer, { db, cfg: cfg.identity, env: cfg.env }) : null;
   // el catalogo y los roles los declara el consumidor: las pruebas siembran su fixture (tests/_seed.ts)
-  const permisos = cfg.permisos ? createServer(permissionsServer, { db, cfg: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA, ...cfg.permisos }, env: cfg.env }) : null;
+  const permissions = cfg.permisos ? createServer(permissionsServer, { db, cfg: { acciones: ACTIONS_SEMILLA, roles: ROLES_SEMILLA, ...cfg.permisos }, env: cfg.env }) : null;
   if (auth) plugins.push(auth);
-  if (permisos) plugins.push(permisos);
+  if (permissions) plugins.push(permissions);
   const router = createRouter(controllers, { basePath, plugins });
   await router.seed();
-  const cerrar = async () => {
+  const close = async () => {
     registry.secure(null);
     await db.destroy();
   };
-  return { db, router, auth: auth as ServerPlugin, permisos: permisos as ServerPlugin, plugins, cerrar };
+  return { db, router, auth: auth as ServerPlugin, permisos: permissions as ServerPlugin, plugins, cerrar: close };
 }
 
 /** Llamada JSON al router (token Bearer opcional, cabeceras extra). */

@@ -9,17 +9,17 @@
  */
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ahora, ctrl, fila, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import type { ActionRow, ActionInput, AsignarRolesInput, CrearRolInput, EditarRolInput, MatrizRol, PonerMatrizInput, RolFila, RolResumen, RolSemilla, UsuarioRolFila } from "../schemas.ts";
-import { aplicarMatrizSemilla, cambiosDeRol, roleData, desconocidasDe, exigirEditable, irolPara, assignmentReason, normalizarAmbito, resumenDe } from "./index.ts";
-import { buscarRol, cfg, catalogo, catalogKeys, requireActions, mapaDeRol, matrizDe, nivelActor, rolesUsuarioDe } from "./queries.ts";
+import { ahora, ctrl, row, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { ActionRow, ActionInput, AssignRolesInput, CreateRoleInput, EditarRoleInput, MatrizRole, PutMatrizInput, RoleRow, RoleSummary, RoleSemilla, UsuarioRoleRow } from "../schemas.ts";
+import { applyMatrizSemilla, changesOfRole, roleData, unknownOf, requireEditable, irolPara, assignmentReason, normalizeScope, summaryOf } from "./index.ts";
+import { searchRole, cfg, catalog, catalogKeys, requireActions, mapOfRole, matrizOf, nivelActor, rolesUsuarioOf } from "./queries.ts";
 
 /** Inserta o cambia una fila por llave. */
-async function guardarFila(p: ServerPlugin, entidad: string, datos: Record<string, unknown>): Promise<void> {
-  const c = ctrl(p, entidad);
-  const pojo = c.pojo(datos);
-  const existe = await porPk<unknown>(p, entidad, datos);
-  if (existe) await c.put(pojo);
+async function saveRow(p: ServerPlugin, entity: string, data: Record<string, unknown>): Promise<void> {
+  const c = ctrl(p, entity);
+  const pojo = c.pojo(data);
+  const exists = await porPk<unknown>(p, entity, data);
+  if (exists) await c.put(pojo);
   else await c.post(pojo);
 }
 
@@ -28,147 +28,147 @@ async function guardarFila(p: ServerPlugin, entidad: string, datos: Record<strin
  * catalogo: una celda con una clave desconocida se guardaria pero no concederia nada (el permiso se resuelve
  * por ACCION del catalogo), asi que se avisa en vez de dejar al rol con menos permisos de los que cree.
  */
-async function escribirMatriz(p: ServerPlugin, irol: string, celdas: { clave: string; permitido: boolean }[]): Promise<void> {
-  if (!celdas.length) return;
-  const desconocidas = desconocidasDe(celdas, await catalogKeys(p));
-  if (desconocidas.length) throw new ValidationError("Acciones que no estan en el catalogo: " + desconocidas.join(", "));
-  for (const celda of celdas) await guardarFila(p, "rolAccion", { irol, clave: celda.clave, permitido: celda.permitido === true });
+async function writeMatriz(p: ServerPlugin, irol: string, cells: { clave: string; permitido: boolean }[]): Promise<void> {
+  if (!cells.length) return;
+  const unknown = unknownOf(cells, await catalogKeys(p));
+  if (unknown.length) throw new ValidationError("Acciones que no estan en el catalogo: " + unknown.join(", "));
+  for (const cell of cells) await saveRow(p, "rolAccion", { irol, clave: cell.clave, permitido: cell.permitido === true });
 }
 
 /** Crea un rol (y su matriz inicial) en el ambito pedido. */
-export async function createRole(p: ServerPlugin, actor: string, empresaCtx: string, input: CrearRolInput): Promise<RolResumen> {
-  const { empresaGlobal } = cfg(p);
-  const actorNivel = await nivelActor(p, actor, empresaCtx);
-  const ambito = normalizarAmbito(input.iempresa ?? empresaCtx, empresaGlobal);
-  if (ambito === empresaGlobal && !actorNivel.comodin && !actorNivel.editaPermisos) throw new HttpError(403, "Solo quien puede editar los permisos crea roles globales");
-  if (ambito !== empresaGlobal && ambito !== empresaCtx) throw new HttpError(403, "No puedes crear roles en otra empresa");
-  const irol = irolPara(ambito, input.clave, empresaGlobal);
-  const existente = await porPk<RolFila>(p, "roles", { irol });
+export async function createRole(p: ServerPlugin, actor: string, companyCtx: string, input: CreateRoleInput): Promise<RoleSummary> {
+  const { empresaGlobal: companyGlobal } = cfg(p);
+  const actorNivel = await nivelActor(p, actor, companyCtx);
+  const scope = normalizeScope(input.iempresa ?? companyCtx, companyGlobal);
+  if (scope === companyGlobal && !actorNivel.comodin && !actorNivel.editaPermisos) throw new HttpError(403, "Solo quien puede editar los permisos crea roles globales");
+  if (scope !== companyGlobal && scope !== companyCtx) throw new HttpError(403, "No puedes crear roles en otra empresa");
+  const irol = irolPara(scope, input.clave, companyGlobal);
+  const existente = await porPk<RoleRow>(p, "roles", { irol });
   if (existente) throw new ValidationError("Ya existe el rol: " + irol);
-  const permisos = input.permisos ?? [];
-  await requireActions(p, permisos);
-  const datos = roleData(irol, ambito, empresaGlobal, input, ahora());
-  await ctrl(p, "roles").post(ctrl(p, "roles").pojo(datos));
-  if (permisos.length) await escribirMatriz(p, irol, permisos.map((clave) => ({ clave, permitido: true })));
-  return resumenDe(datos);
+  const permissions = input.permisos ?? [];
+  await requireActions(p, permissions);
+  const data = roleData(irol, scope, companyGlobal, input, ahora());
+  await ctrl(p, "roles").post(ctrl(p, "roles").pojo(data));
+  if (permissions.length) await writeMatriz(p, irol, permissions.map((key) => ({ clave: key, permitido: true })));
+  return summaryOf(data);
 }
 
 /** Edita los datos de un rol (no su matriz). */
-export async function editarRol(p: ServerPlugin, actor: string, empresaCtx: string, irolOCLave: string, input: EditarRolInput): Promise<RolResumen> {
-  const rol = await buscarRol(p, empresaCtx, irolOCLave);
-  exigirEditable(await nivelActor(p, actor, empresaCtx), empresaCtx, rol, cfg(p).empresaGlobal);
-  const cambios = cambiosDeRol(input);
-  const datos = { ...fila(rol), ...cambios, irol: String(rol.irol) };
-  await ctrl(p, "roles").put(ctrl(p, "roles").pojo(datos));
-  return resumenDe(datos);
+export async function editarRole(p: ServerPlugin, actor: string, companyCtx: string, irolOCLave: string, input: EditarRoleInput): Promise<RoleSummary> {
+  const role = await searchRole(p, companyCtx, irolOCLave);
+  requireEditable(await nivelActor(p, actor, companyCtx), companyCtx, role, cfg(p).empresaGlobal);
+  const changes = changesOfRole(input);
+  const data = { ...row(role), ...changes, irol: String(role.irol) };
+  await ctrl(p, "roles").put(ctrl(p, "roles").pojo(data));
+  return summaryOf(data);
 }
 
 /** Borra un rol de empresa (los de sistema no se borran) y sus asignaciones/matriz. */
-export async function borrarRol(p: ServerPlugin, actor: string, empresaCtx: string, irolOCLave: string): Promise<{ borrado: boolean }> {
-  const rol = await buscarRol(p, empresaCtx, irolOCLave);
-  exigirEditable(await nivelActor(p, actor, empresaCtx), empresaCtx, rol, cfg(p).empresaGlobal);
-  if (rol.sistema === true) throw new ValidationError("Los roles de sistema no se borran: cambiales la matriz");
-  const irol = String(rol.irol);
-  const cRolAccion = ctrl(p, "rolAccion");
-  const celdas = await cRolAccion.query({ where: { irol }, pageSize: 1000 });
-  if (celdas.length) await cRolAccion.deleteList(celdas);
+export async function deleteRole(p: ServerPlugin, actor: string, companyCtx: string, irolOCLave: string): Promise<{ borrado: boolean }> {
+  const role = await searchRole(p, companyCtx, irolOCLave);
+  requireEditable(await nivelActor(p, actor, companyCtx), companyCtx, role, cfg(p).empresaGlobal);
+  if (role.sistema === true) throw new ValidationError("Los roles de sistema no se borran: cambiales la matriz");
+  const irol = String(role.irol);
+  const cRoleAction = ctrl(p, "rolAccion");
+  const cells = await cRoleAction.query({ where: { irol }, pageSize: 1000 });
+  if (cells.length) await cRoleAction.deleteList(cells);
   const cUsu = ctrl(p, "usuariosRoles");
-  const asignaciones = await cUsu.query({ where: { irol }, pageSize: 1000 });
-  if (asignaciones.length) await cUsu.deleteList(asignaciones);
+  const assignments = await cUsu.query({ where: { irol }, pageSize: 1000 });
+  if (assignments.length) await cUsu.deleteList(assignments);
   await ctrl(p, "roles").delete(ctrl(p, "roles").pojo({ irol }));
   return { borrado: true };
 }
 
 /** Cambia celdas de la matriz de un rol. */
-export async function ponerMatriz(p: ServerPlugin, actor: string, empresaCtx: string, irolOCLave: string, input: PonerMatrizInput): Promise<MatrizRol> {
-  const rol = await buscarRol(p, empresaCtx, irolOCLave);
-  exigirEditable(await nivelActor(p, actor, empresaCtx), empresaCtx, rol, cfg(p).empresaGlobal);
-  const claves = input.acciones.map((a) => a.clave);
-  await requireActions(p, claves.filter((c) => c !== "*"));
-  const irol = String(rol.irol);
+export async function putMatriz(p: ServerPlugin, actor: string, companyCtx: string, irolOCLave: string, input: PutMatrizInput): Promise<MatrizRole> {
+  const role = await searchRole(p, companyCtx, irolOCLave);
+  requireEditable(await nivelActor(p, actor, companyCtx), companyCtx, role, cfg(p).empresaGlobal);
+  const keys = input.acciones.map((a) => a.clave);
+  await requireActions(p, keys.filter((c) => c !== "*"));
+  const irol = String(role.irol);
   if (input.reemplazar) {
-    const actuales = await mapaDeRol(p, irol);
-    const pedidas = new Set(claves);
-    const apagar = [...actuales.keys()].filter((c) => !pedidas.has(c)).map((clave) => ({ clave, permitido: false }));
-    await escribirMatriz(p, irol, [...input.acciones, ...apagar]);
+    const actuales = await mapOfRole(p, irol);
+    const pedidas = new Set(keys);
+    const apagar = [...actuales.keys()].filter((c) => !pedidas.has(c)).map((key) => ({ clave: key, permitido: false }));
+    await writeMatriz(p, irol, [...input.acciones, ...apagar]);
   } else {
-    await escribirMatriz(p, irol, input.acciones);
+    await writeMatriz(p, irol, input.acciones);
   }
-  return matrizDe(p, rol);
+  return matrizOf(p, role);
 }
 
 /** Alta/edicion de una accion del catalogo (sin desplegar). */
-export async function createAction(p: ServerPlugin, actor: string, empresaCtx: string, input: ActionInput): Promise<ActionRow> {
-  const actorNivel = await nivelActor(p, actor, empresaCtx);
+export async function createAction(p: ServerPlugin, actor: string, companyCtx: string, input: ActionInput): Promise<ActionRow> {
+  const actorNivel = await nivelActor(p, actor, companyCtx);
   if (!actorNivel.comodin) throw new HttpError(403, "Solo un rol con permiso total edita el catalogo de acciones");
-  const datos: ActionRow = { clave: input.clave, grupo: input.grupo, descripcion: input.descripcion ?? null, orden: input.orden ?? 900, sistema: false };
-  await guardarFila(p, "acciones", datos);
-  return datos;
+  const data: ActionRow = { clave: input.clave, grupo: input.grupo, descripcion: input.descripcion ?? null, orden: input.orden ?? 900, sistema: false };
+  await saveRow(p, "acciones", data);
+  return data;
 }
 
 /** Reemplaza los roles del usuario en la empresa. */
-export async function asignarRoles(p: ServerPlugin, actor: string, empresaCtx: string, iusuario: string, input: AsignarRolesInput): Promise<{ roles: string[] }> {
-  const { empresaGlobal } = cfg(p);
-  const ambito = normalizarAmbito(input.iempresa ?? empresaCtx, empresaGlobal);
-  if (ambito !== empresaCtx && ambito !== empresaGlobal) throw new HttpError(403, "No puedes asignar roles en otra empresa");
-  const actorNivel = await nivelActor(p, actor, empresaCtx);
+export async function assignRoles(p: ServerPlugin, actor: string, companyCtx: string, iusuario: string, input: AssignRolesInput): Promise<{ roles: string[] }> {
+  const { empresaGlobal: companyGlobal } = cfg(p);
+  const scope = normalizeScope(input.iempresa ?? companyCtx, companyGlobal);
+  if (scope !== companyCtx && scope !== companyGlobal) throw new HttpError(403, "No puedes asignar roles en otra empresa");
+  const actorNivel = await nivelActor(p, actor, companyCtx);
   const iroles: string[] = [];
   for (const pedido of input.roles) {
-    const rol = await buscarRol(p, ambito, pedido);
-    const motivo = assignmentReason(rol, ambito, empresaGlobal, actorNivel);
-    if (motivo) throw new HttpError(403, motivo);
-    iroles.push(String(rol.irol));
+    const role = await searchRole(p, scope, pedido);
+    const reason = assignmentReason(role, scope, companyGlobal, actorNivel);
+    if (reason) throw new HttpError(403, reason);
+    iroles.push(String(role.irol));
   }
   const c = ctrl(p, "usuariosRoles");
-  const actuales = await c.query({ where: { iusuario, iempresa: ambito }, pageSize: 1000 });
+  const actuales = await c.query({ where: { iusuario, iempresa: scope }, pageSize: 1000 });
   if (actuales.length) await c.deleteList(actuales);
-  for (const irol of iroles) await c.post(c.pojo({ iusuario, iempresa: ambito, irol, fhcre: ahora(), fhasigno: ahora() }));
+  for (const irol of iroles) await c.post(c.pojo({ iusuario, iempresa: scope, irol, fhcre: ahora(), fhasigno: ahora() }));
   return { roles: iroles };
 }
 
 /** Pone los roles de un usuario SIN comprobar actor (semilla de la app o migracion de datos). */
-export async function ponerRoles(p: ServerPlugin, iusuario: string, empresa: string, claves: string[]): Promise<void> {
-  const { empresaGlobal } = cfg(p);
-  const ambito = normalizarAmbito(empresa, empresaGlobal);
+export async function putRoles(p: ServerPlugin, iusuario: string, company: string, keys: string[]): Promise<void> {
+  const { empresaGlobal: companyGlobal } = cfg(p);
+  const scope = normalizeScope(company, companyGlobal);
   const iroles: string[] = [];
-  for (const clave of claves) {
-    const rol = await buscarRol(p, ambito, clave);
-    iroles.push(String(rol.irol));
+  for (const key of keys) {
+    const role = await searchRole(p, scope, key);
+    iroles.push(String(role.irol));
   }
   const c = ctrl(p, "usuariosRoles");
-  const previos = await c.query({ where: { iusuario, iempresa: ambito }, pageSize: 1000 });
+  const previos = await c.query({ where: { iusuario, iempresa: scope }, pageSize: 1000 });
   if (previos.length) await c.deleteList(previos);
-  for (const irol of iroles) await c.post(c.pojo({ iusuario, iempresa: ambito, irol, fhcre: ahora(), fhasigno: ahora() }));
+  for (const irol of iroles) await c.post(c.pojo({ iusuario, iempresa: scope, irol, fhcre: ahora(), fhasigno: ahora() }));
 }
 
 /** Anade roles a un usuario SIN quitar los que ya tiene (lo usa la semilla: no pisa lo que el dueno haya cambiado). */
-async function agregarRoles(p: ServerPlugin, iusuario: string, empresa: string, claves: string[]): Promise<void> {
-  const { empresaGlobal } = cfg(p);
-  const ambito = normalizarAmbito(empresa, empresaGlobal);
+async function agregarRoles(p: ServerPlugin, iusuario: string, company: string, keys: string[]): Promise<void> {
+  const { empresaGlobal: companyGlobal } = cfg(p);
+  const scope = normalizeScope(company, companyGlobal);
   const c = ctrl(p, "usuariosRoles");
-  const actuales = await c.query({ where: { iusuario, iempresa: ambito }, pageSize: 1000 });
-  const yaEsta = new Set(actuales.map((a) => String((fila(a) as UsuarioRolFila).irol)));
-  for (const clave of claves) {
-    const rol = await buscarRol(p, ambito, clave);
-    const irol = String(rol.irol);
-    if (yaEsta.has(irol)) continue;
-    await c.post(c.pojo({ iusuario, iempresa: ambito, irol, fhcre: ahora(), fhasigno: ahora() }));
-    yaEsta.add(irol);
+  const actuales = await c.query({ where: { iusuario, iempresa: scope }, pageSize: 1000 });
+  const yaThis = new Set(actuales.map((a) => String((row(a) as UsuarioRoleRow).irol)));
+  for (const key of keys) {
+    const role = await searchRole(p, scope, key);
+    const irol = String(role.irol);
+    if (yaThis.has(irol)) continue;
+    await c.post(c.pojo({ iusuario, iempresa: scope, irol, fhcre: ahora(), fhasigno: ahora() }));
+    yaThis.add(irol);
   }
 }
 
 /** Quita un rol concreto de un usuario. */
-export async function quitarRol(p: ServerPlugin, actor: string, empresaCtx: string, iusuario: string, irolOCLave: string): Promise<{ roles: string[] }> {
-  const { empresaGlobal } = cfg(p);
-  const rol = await buscarRol(p, empresaCtx, irolOCLave);
-  const actorNivel = await nivelActor(p, actor, empresaCtx);
-  if (!actorNivel.comodin && Number(rol.nivel ?? 0) >= actorNivel.nivel) throw new HttpError(403, "No puedes quitar un rol de nivel igual o superior al tuyo");
+export async function removeRole(p: ServerPlugin, actor: string, companyCtx: string, iusuario: string, irolOCLave: string): Promise<{ roles: string[] }> {
+  const { empresaGlobal: companyGlobal } = cfg(p);
+  const role = await searchRole(p, companyCtx, irolOCLave);
+  const actorNivel = await nivelActor(p, actor, companyCtx);
+  if (!actorNivel.comodin && Number(role.nivel ?? 0) >= actorNivel.nivel) throw new HttpError(403, "No puedes quitar un rol de nivel igual o superior al tuyo");
   const c = ctrl(p, "usuariosRoles");
-  for (const ambito of [empresaCtx, empresaGlobal]) {
-    const filasP = await c.query({ where: { iusuario, iempresa: ambito, irol: String(rol.irol) }, pageSize: 10 });
-    if (filasP.length) await c.deleteList(filasP);
+  for (const scope of [companyCtx, companyGlobal]) {
+    const rowsP = await c.query({ where: { iusuario, iempresa: scope, irol: String(role.irol) }, pageSize: 10 });
+    if (rowsP.length) await c.deleteList(rowsP);
   }
-  return { roles: (await rolesUsuarioDe(p, iusuario, empresaCtx)).map((r) => String(r.irol)) };
+  return { roles: (await rolesUsuarioOf(p, iusuario, companyCtx)).map((r) => String(r.irol)) };
 }
 
 /**
@@ -178,35 +178,35 @@ export async function quitarRol(p: ServerPlugin, actor: string, empresaCtx: stri
  * reiniciar). DER no trae NINGUN rol ni NINGUNA accion: el catalogo es dato de la app.
  */
 export async function sembrar(p: ServerPlugin): Promise<void> {
-  const { acciones, roles, accionesExtra } = cfg(p);
-  const existentes = await catalogo(p);
+  const { acciones: actions, roles, accionesExtra: actionsExtra } = cfg(p);
+  const existentes = await catalog(p);
   const conocidas = new Set(existentes.map((a) => a.clave));
-  const orden = existentes.reduce((max, a) => Math.max(max, Number(a.orden ?? 0)), 0);
-  let ordenSiguiente = orden + 10;
+  const order = existentes.reduce((max, a) => Math.max(max, Number(a.orden ?? 0)), 0);
+  let orderSiguiente = order + 10;
   const cAcc = ctrl(p, "acciones");
   // las acciones que declaran los plugins montados (`acciones` del PluginDef) se suman a la semilla
-  const declaradas = (p.router?.plugins ?? []).flatMap((x) => x.def.acciones ?? []);
-  const extra = [...accionesExtra, ...declaradas];
-  const semilla = [...acciones.map((a) => ({ ...a, sistema: true })), ...extra.map((a) => ({ clave: a.clave, grupo: a.grupo, descripcion: a.descripcion ?? "", sistema: false }))];
+  const declared = (p.router?.plugins ?? []).flatMap((x) => x.def.acciones ?? []);
+  const extra = [...actionsExtra, ...declared];
+  const semilla = [...actions.map((a) => ({ ...a, sistema: true })), ...extra.map((a) => ({ clave: a.clave, grupo: a.grupo, descripcion: a.descripcion ?? "", sistema: false }))];
   for (const a of semilla) {
     if (conocidas.has(a.clave)) continue;
-    await cAcc.post(cAcc.pojo({ clave: a.clave, grupo: a.grupo, descripcion: a.descripcion || null, orden: ordenSiguiente, sistema: a.sistema }));
+    await cAcc.post(cAcc.pojo({ clave: a.clave, grupo: a.grupo, descripcion: a.descripcion || null, orden: orderSiguiente, sistema: a.sistema }));
     conocidas.add(a.clave);
-    ordenSiguiente += 10;
+    orderSiguiente += 10;
   }
   const cRoles = ctrl(p, "roles");
-  const clavesCatalogoActuales = new Set((await catalogo(p)).map((a) => a.clave));
-  for (const rol of roles as readonly RolSemilla[]) {
-    const existe = await porPk<RolFila>(p, "roles", { irol: rol.clave });
-    if (existe) continue;
-    await cRoles.post(cRoles.pojo({ irol: rol.clave, iempresa: null, clave: rol.clave, nombre: rol.nombre, descripcion: rol.descripcion, etiqueta: rol.etiqueta, nivel: rol.nivel, sistema: true, bactivo: true, fhcre: ahora() }));
-    const celdas = aplicarMatrizSemilla(rol, [...clavesCatalogoActuales]);
-    await escribirMatriz(p, rol.clave, celdas);
+  const keysCatalogActuales = new Set((await catalog(p)).map((a) => a.clave));
+  for (const role of roles as readonly RoleSemilla[]) {
+    const exists = await porPk<RoleRow>(p, "roles", { irol: role.clave });
+    if (exists) continue;
+    await cRoles.post(cRoles.pojo({ irol: role.clave, iempresa: null, clave: role.clave, nombre: role.nombre, descripcion: role.descripcion, etiqueta: role.etiqueta, nivel: role.nivel, sistema: true, bactivo: true, fhcre: ahora() }));
+    const cells = applyMatrizSemilla(role, [...keysCatalogActuales]);
+    await writeMatriz(p, role.clave, cells);
   }
-  const asignaciones = (p.cfg["asignaciones"] ?? []) as { iusuario: string; iempresa?: string | null; roles: string[] }[];
-  for (const a of asignaciones) await agregarRoles(p, a.iusuario, a.iempresa ?? cfg(p).empresaGlobal, a.roles);
-  const rolAdmin = cfg(p).rolAdmin;
-  if (rolAdmin) {
-    for (const admin of cfg(p).admins) await agregarRoles(p, admin, cfg(p).empresaGlobal, [rolAdmin]);
+  const assignments = (p.cfg["asignaciones"] ?? []) as { iusuario: string; iempresa?: string | null; roles: string[] }[];
+  for (const a of assignments) await agregarRoles(p, a.iusuario, a.iempresa ?? cfg(p).empresaGlobal, a.roles);
+  const roleAdmin = cfg(p).rolAdmin;
+  if (roleAdmin) {
+    for (const admin of cfg(p).admins) await agregarRoles(p, admin, cfg(p).empresaGlobal, [roleAdmin]);
   }
 }

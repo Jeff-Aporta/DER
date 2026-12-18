@@ -8,7 +8,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cuturl.md
  */
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ctrl, fila } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { ctrl, row } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import type { ConfigUrl, CuturlController } from "../schemas.ts";
 
 /** Configuración con los defaults aplicados. */
@@ -20,29 +20,29 @@ export function controllerOf(p: ServerPlugin): CuturlController {
   return {
     get: async (pk) => {
       const r = await c.get(c.pojo(pk), { include: {} });
-      return r ? fila(r) : null;
+      return r ? row(r) : null;
     },
-    post: async (datos) => fila(await c.post(c.pojo(datos))),
-    put: async (datos) => fila(await c.put(c.pojo(datos))),
+    post: async (data) => row(await c.post(c.pojo(data))),
+    put: async (data) => row(await c.put(c.pojo(data))),
     delete: async (pk) => { await c.delete(c.pojo(pk)); },
-    query: async (consulta) => {
-      const limite = c.entity.maxPageSize;
-      const q = { ...consulta, pageSize: Math.min(Number(consulta["pageSize"] ?? limite), limite) };
+    query: async (query) => {
+      const limit = c.entity.maxPageSize;
+      const q = { ...query, pageSize: Math.min(Number(query["pageSize"] ?? limit), limit) };
       const rs = await c.query(q, { include: {} });
-      return rs.map((r) => fila(r));
+      return rs.map((r) => row(r));
     },
   };
 }
 
 /** La empresa activa (del servicio `contexto` del consumidor o de la cabecera `x-empresa`). */
 export async function empresaDe(p: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<string | null> {
-  const svc = p.services?.["contexto"] as ((req: Request, sesion: unknown) => Promise<{ iempresa?: string | null }> | { iempresa?: string | null }) | undefined;
+  const svc = p.services?.["contexto"] as ((req: Request, session: unknown) => Promise<{ iempresa?: string | null }> | { iempresa?: string | null }) | undefined;
   if (svc) {
     const r = await svc(i.request, ctx.session);
     if (r?.iempresa) return String(r.iempresa);
   }
-  const cabecera = i.request.headers.get("x-empresa");
-  return cabecera ? String(cabecera).trim().slice(0, 40) : null;
+  const header = i.request.headers.get("x-empresa");
+  return header ? String(header).trim().slice(0, 40) : null;
 }
 
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para

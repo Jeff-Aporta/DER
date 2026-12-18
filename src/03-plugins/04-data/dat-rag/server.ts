@@ -23,9 +23,9 @@ import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ragPlugin } from "./client.ts";
-import { buscar, indexar, listar, olvidar } from "./fns/rag.ts";
+import { search, indexar, listar, olvidar } from "./fns/rag.ts";
 import { cfg, controllerOf, empresaDe, motorDe } from "./fns/server.ts";
-import type { BusquedaRag, DocumentoRag, IndexadoRag } from "./schemas.ts";
+import type { SearchRag, DocumentRag, IndexadoRag } from "./schemas.ts";
 import { ZRagConfig, MCP_RAG } from "./schemas.ts";
 
 export * from "./client.ts";
@@ -46,20 +46,20 @@ export const ragServer: ServerPluginDef = Obj.insert(ragPlugin, {
       },
     },
     buscar: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<BusquedaRag> {
-        return buscar(controllerOf(this), motorDe(this), await empresaDe(this, i, ctx), cfg(this).limite ?? 10, i.body);
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<SearchRag> {
+        return search(controllerOf(this), motorDe(this), await empresaDe(this, i, ctx), cfg(this).limite ?? 10, i.body);
       },
     },
     listar: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<DocumentoRag[]> {
-        const filtros = {
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<DocumentRag[]> {
+        const filters = {
           tipo: i.query.get("tipo") ?? undefined,
           iusuario: i.query.get("iusuario") ?? undefined,
           iempresa: i.query.get("iempresa") ?? undefined,
           iapp: i.query.get("iapp") ?? undefined,
           limite: Number(i.query.get("limite")) || undefined,
         };
-        return listar(controllerOf(this), await empresaDe(this, i, ctx), filtros);
+        return listar(controllerOf(this), await empresaDe(this, i, ctx), filters);
       },
     },
     olvidar: {
@@ -71,8 +71,8 @@ export const ragServer: ServerPluginDef = Obj.insert(ragPlugin, {
   /** Verbos de codigo (lo que usa el servidor sin HTTP). */
   setup(this: ServerPlugin) {
     this["indexarRag"] = (iempresa: string | null, input: unknown) => indexar(controllerOf(this), motorDe(this), iempresa, input);
-    this["buscarRag"] = (iempresa: string | null, input: unknown) => buscar(controllerOf(this), motorDe(this), iempresa, cfg(this).limite ?? 10, input);
-    this["listarRag"] = (iempresa: string | null, filtros: unknown) => listar(controllerOf(this), iempresa, filtros);
+    this["buscarRag"] = (iempresa: string | null, input: unknown) => search(controllerOf(this), motorDe(this), iempresa, cfg(this).limite ?? 10, input);
+    this["listarRag"] = (iempresa: string | null, filters: unknown) => listar(controllerOf(this), iempresa, filters);
     this["olvidarRag"] = (iempresa: string | null, id: string) => olvidar(controllerOf(this), motorDe(this), iempresa, id);
   },
 }) as ServerPluginDef;

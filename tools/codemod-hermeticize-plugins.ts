@@ -18,23 +18,23 @@
  */
 import { relative, sep as SEPARATOR } from "node:path";
 
-const RAIZ = new URL("../", import.meta.url);
-const PREFIJO = "src/03-plugins/";
+const ROOT = new URL("../", import.meta.url);
+const PREFIX = "src/03-plugins/";
 const COMPARTIDA = "00-common";
-const NUCLEO = ["src/00-common/", "src/01-objects/", "src/02-controllers/"];
+const CORE = ["src/00-common/", "src/01-objects/", "src/02-controllers/"];
 
 /** El URL de un fichero del repo. */
-function urlDe(ruta: string): URL { return new URL(ruta, RAIZ); }
+function urlOf(route: string): URL { return new URL(route, ROOT); }
 
 /** Los plugins del disco: `src/03-plugins/<grupo>/<plugin>/`. */
 async function plugins(): Promise<{ grupo: string; plugin: string; dir: string }[]> {
   const out: { grupo: string; plugin: string; dir: string }[] = [];
-  const base = urlDe(PREFIJO);
+  const base = urlOf(PREFIX);
   for await (const g of Deno.readDir(base)) {
     if (!g.isDirectory || g.name === COMPARTIDA) continue;
     for await (const p of Deno.readDir(new URL(`${g.name}/`, base))) {
       if (!p.isDirectory) continue;
-      out.push({ grupo: g.name, plugin: p.name, dir: `${PREFIJO}${g.name}/${p.name}` });
+      out.push({ grupo: g.name, plugin: p.name, dir: `${PREFIX}${g.name}/${p.name}` });
     }
   }
   return out;
@@ -50,9 +50,9 @@ function exportados(txt: string): string[] {
 // ===================================================================================== fase: estructura
 
 /** ¿Existe un fichero? */
-async function existe(ruta: string): Promise<boolean> {
+async function exists(route: string): Promise<boolean> {
   try {
-    await Deno.stat(urlDe(ruta));
+    await Deno.stat(urlOf(route));
     return true;
   } catch {
     return false;
@@ -61,60 +61,60 @@ async function existe(ruta: string): Promise<boolean> {
 
 /** Reexporta en cada módulo el nombre que otro módulo del plugin ya define (una sola implementación). */
 async function deduplicar(dir: string): Promise<string[]> {
-  const cambios: string[] = [];
-  const fns = new URL(`${dir}/fns/`, RAIZ);
-  if (!(await existe(`${dir}/fns`))) return cambios;
+  const changes: string[] = [];
+  const fns = new URL(`${dir}/fns/`, ROOT);
+  if (!(await exists(`${dir}/fns`))) return changes;
   const apariciones = new Map<string, string[]>();
-  const modulos: string[] = [];
+  const modules: string[] = [];
   for await (const f of Deno.readDir(fns)) {
     if (!f.isFile || !f.name.endsWith(".ts")) continue;
-    modulos.push(f.name);
+    modules.push(f.name);
     const txt = await Deno.readTextFile(new URL(f.name, fns));
     for (const n of exportados(txt)) apariciones.set(n, [...(apariciones.get(n) ?? []), f.name]);
   }
-  modulos.sort();
-  for (const [nombre, ficheros] of apariciones) {
+  modules.sort();
+  for (const [name, ficheros] of apariciones) {
     if (ficheros.length < 2) continue;
     const queda = ficheros[0]!;
-    for (const otro of ficheros.slice(1)) {
-      const ruta = new URL(otro, fns);
-      const txt = await Deno.readTextFile(ruta);
-      const patron = new RegExp(`^export (?:async )?function ${nombre}\\([^]*?^\\}\\n`, "m");
-      if (!patron.test(txt)) continue;
-      await Deno.writeTextFile(ruta, txt.replace(patron, `export { ${nombre} } from "./${queda}";\n`));
-      cambios.push(`${dir}/fns/${otro}: ${nombre}`);
+    for (const other of ficheros.slice(1)) {
+      const route = new URL(other, fns);
+      const txt = await Deno.readTextFile(route);
+      const pattern = new RegExp(`^export (?:async )?function ${name}\\([^]*?^\\}\\n`, "m");
+      if (!pattern.test(txt)) continue;
+      await Deno.writeTextFile(route, txt.replace(pattern, `export { ${name} } from "./${queda}";\n`));
+      changes.push(`${dir}/fns/${other}: ${name}`);
     }
   }
-  return cambios;
+  return changes;
 }
 
 /** Crea `fns/index.ts` (el catálogo de funciones) si el plugin no lo tiene. */
-async function catalogoDeFns(dir: string): Promise<string | null> {
-  if (!(await existe(`${dir}/fns`))) return null;
-  if (await existe(`${dir}/fns/index.ts`)) return null;
-  const fns = new URL(`${dir}/fns/`, RAIZ);
-  const modulos: string[] = [];
+async function catalogOfFns(dir: string): Promise<string | null> {
+  if (!(await exists(`${dir}/fns`))) return null;
+  if (await exists(`${dir}/fns/index.ts`)) return null;
+  const fns = new URL(`${dir}/fns/`, ROOT);
+  const modules: string[] = [];
   for await (const f of Deno.readDir(fns)) {
     if (!f.isFile || !f.name.endsWith(".ts") || f.name === "index.ts") continue;
-    modulos.push(f.name);
+    modules.push(f.name);
   }
-  modulos.sort();
-  const cuerpo = modulos.map((m) => `export * from "./${m}";`).join("\n");
+  modules.sort();
+  const body = modules.map((m) => `export * from "./${m}";`).join("\n");
   return `/**
  * Catálogo de funciones del plugin: su entrada (lo que el plugin sabe hacer). Los módulos de aquí son INTERNOS:
  * nadie fuera de la carpeta los importa (sólo el \`index.ts\` del plugin).
  */
-${cuerpo}
+${body}
 `;
 }
 
 /** Fase 1: las entradas públicas de cada plugin. */
 async function estructura(): Promise<void> {
   for (const { plugin, dir } of await plugins()) {
-    const indexUrl = urlDe(`${dir}/index.ts`);
-    const clientUrl = urlDe(`${dir}/client.ts`);
+    const indexUrl = urlOf(`${dir}/index.ts`);
+    const clientUrl = urlOf(`${dir}/client.ts`);
     const txtIndex = await Deno.readTextFile(indexUrl);
-    if (await existe(`${dir}/client.ts`)) {
+    if (await exists(`${dir}/client.ts`)) {
       // el plugin ya tenía `client.ts` (sus aides de cliente): el JSON transversal se le suma
       const txtClient = await Deno.readTextFile(clientUrl);
       await Deno.writeTextFile(clientUrl, `${txtClient}\n${txtIndex}`);
@@ -123,18 +123,18 @@ async function estructura(): Promise<void> {
       await Deno.writeTextFile(clientUrl, txtIndex);
     }
     for (const c of await deduplicar(dir)) console.log(`  dedupe: ${c}`);
-    const catalogo = await catalogoDeFns(dir);
-    if (catalogo) await Deno.writeTextFile(urlDe(`${dir}/fns/index.ts`), catalogo);
-    const fnsArchivo = await existe(`${dir}/fns/index.ts`) ? "./fns/index.ts" : (await existe(`${dir}/fns.ts`) ? "./fns.ts" : null);
-    const lineas = [`export * from "./client.ts";`];
-    if (fnsArchivo) lineas.push(`export * from "${fnsArchivo}";`);
-    lineas.push(`export * from "./server.ts";`);
+    const catalog = await catalogOfFns(dir);
+    if (catalog) await Deno.writeTextFile(urlOf(`${dir}/fns/index.ts`), catalog);
+    const fnsFile = await exists(`${dir}/fns/index.ts`) ? "./fns/index.ts" : (await exists(`${dir}/fns.ts`) ? "./fns.ts" : null);
+    const lines = [`export * from "./client.ts";`];
+    if (fnsFile) lines.push(`export * from "${fnsFile}";`);
+    lines.push(`export * from "./server.ts";`);
     const barra = `/**
  * Entrada PÚBLICA del plugin \`${plugin}\`: el JSON transversal (cliente), los tipos, el catálogo de funciones y el JSON
  * del server. Lo que hay dentro de la carpeta y no es esta entrada (\`fns/\`, \`schemas.ts\`) es INTERNO: nadie fuera
  * de la carpeta lo importa.
  */
-${lineas.join("\n")}
+${lines.join("\n")}
 `;
     await Deno.writeTextFile(indexUrl, barra);
     console.log(`  estructura: ${dir}`);
@@ -146,7 +146,7 @@ ${lineas.join("\n")}
 /** Todos los ficheros con código del repo. */
 async function* ficheros(base: string = ""): AsyncGenerator<string> {
   const saltar = new Set([".git", "node_modules", "docs", ".codebase-memory", "dist"]);
-  for await (const f of Deno.readDir(urlDe(base))) {
+  for await (const f of Deno.readDir(urlOf(base))) {
     if (saltar.has(f.name)) continue;
     const rel = base ? `${base}/${f.name}` : f.name;
     if (f.isDirectory) {
@@ -159,73 +159,73 @@ async function* ficheros(base: string = ""): AsyncGenerator<string> {
 }
 
 /** ¿El fichero está dentro de un plugin? Devuelve `grupo/plugin` o null. */
-function pluginDe(ruta: string): string | null {
-  if (!ruta.startsWith(PREFIJO)) return null;
-  const partes = ruta.slice(PREFIJO.length).split("/");
-  if (partes.length < 3) return null;
-  if (partes[0] === COMPARTIDA) return null;
-  return `${partes[0]}/${partes[1]}`;
+function pluginOf(route: string): string | null {
+  if (!route.startsWith(PREFIX)) return null;
+  const parts = route.slice(PREFIX.length).split("/");
+  if (parts.length < 3) return null;
+  if (parts[0] === COMPARTIDA) return null;
+  return `${parts[0]}/${parts[1]}`;
 }
 
 /** La ruta RELATIVA del import (para que la carpeta se pueda copiar tal cual). */
-function relativa(importer: string, destino: string): string {
+function relativa(importer: string, target: string): string {
   const dir = importer.split("/").slice(0, -1).join("/");
-  const r = relative(dir === "" ? "." : dir, destino).split(SEPARATOR).join("/");
+  const r = relative(dir === "" ? "." : dir, target).split(SEPARATOR).join("/");
   return r.startsWith(".") ? r : `./${r}`;
 }
 
 /** Fase 2: los imports (relativos dentro del plugin; entradas públicas fuera). */
 async function imports(): Promise<void> {
-  const catalogo = new Map<string, string>();
-  for (const { grupo, plugin } of await plugins()) catalogo.set(`${grupo}/${plugin}`, `${PREFIJO}${grupo}/${plugin}`);
-  const avisos: string[] = [];
-  let cambios = 0;
-  for await (const ruta of ficheros()) {
-    const txt = await Deno.readTextFile(urlDe(ruta));
-    if (!txt.includes(PREFIJO)) continue;
-    const mio = pluginDe(ruta);
-    const esCliente = ruta === `${PREFIJO}client.ts`;
-    const esNucleo = NUCLEO.some((n) => ruta.startsWith(n));
+  const catalog = new Map<string, string>();
+  for (const { grupo: group, plugin } of await plugins()) catalog.set(`${group}/${plugin}`, `${PREFIX}${group}/${plugin}`);
+  const notices: string[] = [];
+  let changes = 0;
+  for await (const route of ficheros()) {
+    const txt = await Deno.readTextFile(urlOf(route));
+    if (!txt.includes(PREFIX)) continue;
+    const mio = pluginOf(route);
+    const esClient = route === `${PREFIX}client.ts`;
+    const esCore = CORE.some((n) => route.startsWith(n));
     const nuevo = txt.replace(/(["'])(@Jeff-Aporta\/DER\/src\/03-plugins\/[^"']+)\1/g, (m, q: string, spec: string) => {
-      const resto = spec.slice("@Jeff-Aporta/DER/".length + PREFIJO.length);
-      const partes = resto.split("/");
+      const rest = spec.slice("@Jeff-Aporta/DER/".length + PREFIX.length);
+      const parts = rest.split("/");
       // la librería compartida de plugins (`00-common`): su entrada pública es su `index.ts`
-      if (partes[0] === COMPARTIDA) {
-        if (ruta.startsWith(`${PREFIJO}${COMPARTIDA}/`)) {
-          const destino = `${PREFIJO}${COMPARTIDA}/${partes.slice(1).join("/")}`;
-          return `${q}${relativa(ruta, destino)}${q}`;
+      if (parts[0] === COMPARTIDA) {
+        if (route.startsWith(`${PREFIX}${COMPARTIDA}/`)) {
+          const destino = `${PREFIX}${COMPARTIDA}/${parts.slice(1).join("/")}`;
+          return `${q}${relativa(route, destino)}${q}`;
         }
-        return `${q}@Jeff-Aporta/DER/${PREFIJO}${COMPARTIDA}/index.ts${q}`;
+        return `${q}@Jeff-Aporta/DER/${PREFIX}${COMPARTIDA}/index.ts${q}`;
       }
       // los agregados de la capa de plugins (`client.ts`, `index.ts`): se quedan como están
-      if (partes.length < 3) return m;
-      const clave = `${partes[0]}/${partes[1]}`;
-      const dentro = partes.slice(2).join("/");
+      if (parts.length < 3) return m;
+      const key = `${parts[0]}/${parts[1]}`;
+      const dentro = parts.slice(2).join("/");
       // el NÚCLEO no puede depender de un plugin concreto: se avisa y se deja el import
-      if (esNucleo) {
-        avisos.push(`nucleo -> plugin: ${ruta} importa ${spec}`);
+      if (esCore) {
+        notices.push(`nucleo -> plugin: ${route} importa ${spec}`);
         return m;
       }
       // dentro del plugin: relativo (la carpeta se copia tal cual)
-      if (mio === clave) {
-        const destino = dentro === "index.ts" ? `${catalogo.get(clave)}/client.ts` : `${catalogo.get(clave)}/${dentro}`;
-        return `${q}${relativa(ruta, destino)}${q}`;
+      if (mio === key) {
+        const destino = dentro === "index.ts" ? `${catalog.get(key)}/client.ts` : `${catalog.get(key)}/${dentro}`;
+        return `${q}${relativa(route, destino)}${q}`;
       }
       // fuera del plugin: su entrada pública
-      if (esCliente) return `${q}@Jeff-Aporta/DER/${catalogo.get(clave)}/client.ts${q}`;
-      return `${q}@Jeff-Aporta/DER/${catalogo.get(clave)}/index.ts${q}`;
+      if (esClient) return `${q}@Jeff-Aporta/DER/${catalog.get(key)}/client.ts${q}`;
+      return `${q}@Jeff-Aporta/DER/${catalog.get(key)}/index.ts${q}`;
     });
     if (nuevo === txt) continue;
-    await Deno.writeTextFile(urlDe(ruta), nuevo);
-    cambios++;
-    console.log(`  imports: ${ruta}`);
+    await Deno.writeTextFile(urlOf(route), nuevo);
+    changes++;
+    console.log(`  imports: ${route}`);
   }
-  console.log(`imports: ${cambios} ficheros`);
-  for (const a of avisos) console.log(`AVISO ${a}`);
+  console.log(`imports: ${changes} ficheros`);
+  for (const a of notices) console.log(`AVISO ${a}`);
 }
 
 // ===================================================================================== main
 
-const fase = Deno.args.includes("--fase") ? Deno.args[Deno.args.indexOf("--fase") + 1] : "todo";
-if (fase === "estructura" || fase === "todo") await estructura();
-if (fase === "imports" || fase === "todo") await imports();
+const phase = Deno.args.includes("--fase") ? Deno.args[Deno.args.indexOf("--fase") + 1] : "todo";
+if (phase === "estructura" || phase === "todo") await estructura();
+if (phase === "imports" || phase === "todo") await imports();

@@ -27,7 +27,7 @@ import { HttpError, Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ahora } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { cuturlPlugin } from "./client.ts";
-import { anularUrl, anularVarios, comoUrl, createUrl, urlState, idDe, listUrls, porId, redirigirUrl, publicUrl } from "./fns/cuturl.ts";
+import { revokeUrl, revokeSeveral, likeUrl, createUrl, urlState, idOf, listUrls, porId, redirectUrl, publicUrl } from "./fns/cuturl.ts";
 import { cfg, controllerOf, empresaDe } from "./fns/server.ts";
 import type { UrlAnulada, UrlAnuladas, UrlCreada, UrlCorta } from "./schemas.ts";
 import { ZUrlConfig, MCP_CUTURL } from "./schemas.ts";
@@ -51,40 +51,40 @@ export const cuturlServer: ServerPluginDef = Obj.insert(cuturlPlugin, {
     },
     resolver: {
       async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<UrlCorta> {
-        const id = idDe(String(i.params["id"] ?? ""));
+        const id = idOf(String(i.params["id"] ?? ""));
         if (!id) throw new HttpError(404, "No existe ese enlace");
         const f = await porId(controllerOf(this), id);
         if (!f) throw new HttpError(404, "No existe ese enlace");
-        return { ...comoUrl(f), estado: urlState(f).estado };
+        return { ...likeUrl(f), estado: urlState(f).estado };
       },
     },
     anular: {
       handler(this: ServerPlugin, i: ExtraRouteInput): Promise<UrlAnulada> {
-        return anularUrl(controllerOf(this), String(i.params["id"] ?? "").trim(), ahora);
+        return revokeUrl(controllerOf(this), String(i.params["id"] ?? "").trim(), ahora);
       },
     },
     anularVarios: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<UrlAnuladas> {
-        return anularVarios(controllerOf(this), await empresaDe(this, i, ctx), i.body, ahora);
+        return revokeSeveral(controllerOf(this), await empresaDe(this, i, ctx), i.body, ahora);
       },
     },
     listar: {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<UrlCorta[]> {
-        const filtros = {
+        const filters = {
           origin: i.query.get("origin") ?? undefined,
           idorigin: i.query.get("idorigin") ?? undefined,
           iempresa: i.query.get("iempresa") ?? undefined,
           tipo: i.query.get("tipo") ?? undefined,
           limite: Number(i.query.get("limite")) || undefined,
         };
-        return listUrls(controllerOf(this), await empresaDe(this, i, ctx), filtros);
+        return listUrls(controllerOf(this), await empresaDe(this, i, ctx), filters);
       },
     },
   },
   rootPaths: {
     gateway: {
       async handler(this: ServerPlugin, i: ExtraRouteInput): Promise<Response> {
-        const r = await redirigirUrl(controllerOf(this), String(i.params["id"] ?? ""), ahora);
+        const r = await redirectUrl(controllerOf(this), String(i.params["id"] ?? ""), ahora);
         if (r.ok) return new Response(null, { status: 302, headers: { location: r.destino } });
         if (r.estado === "anulado" || r.estado === "usado" || r.estado === "vencido") {
           return new Response(`El enlace ya no sirve (${r.estado})`, { status: 410, headers: { "content-type": "text/plain; charset=utf-8" } });
@@ -97,14 +97,14 @@ export const cuturlServer: ServerPluginDef = Obj.insert(cuturlPlugin, {
   setup(this: ServerPlugin) {
     this["crearUrl"] = (iempresa: string | null, input: unknown) => createUrl(controllerOf(this), cfg(this).basePublica ?? "", iempresa, input, ahora);
     this["resolverUrl"] = async (id: string): Promise<UrlCorta | null> => {
-      const normal = idDe(id);
+      const normal = idOf(id);
       if (!normal) return null;
       const f = await porId(controllerOf(this), normal);
-      return f ? { ...comoUrl(f), estado: urlState(f).estado } : null;
+      return f ? { ...likeUrl(f), estado: urlState(f).estado } : null;
     };
-    this["anularUrl"] = (id: string) => anularUrl(controllerOf(this), id, ahora);
-    this["anularVariosUrl"] = (iempresa: string | null, input: unknown) => anularVarios(controllerOf(this), iempresa, input, ahora);
-    this["listarUrls"] = (iempresa: string | null, filtros: unknown) => listUrls(controllerOf(this), iempresa, filtros);
+    this["anularUrl"] = (id: string) => revokeUrl(controllerOf(this), id, ahora);
+    this["anularVariosUrl"] = (iempresa: string | null, input: unknown) => revokeSeveral(controllerOf(this), iempresa, input, ahora);
+    this["listarUrls"] = (iempresa: string | null, filters: unknown) => listUrls(controllerOf(this), iempresa, filters);
     this["urlPublica"] = (id: string) => publicUrl(cfg(this).basePublica ?? "", id);
   },
 }) as ServerPluginDef;

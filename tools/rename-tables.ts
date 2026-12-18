@@ -21,68 +21,68 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import { readFileSync } from "node:fs";
-import { aplicarRenombres } from "@Jeff-Aporta/DER/src/02-controllers/server/migrations.ts";
+import { applyRenames } from "@Jeff-Aporta/DER/src/02-controllers/server/migrations.ts";
 import type { TableRename } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { Argumentos } from "./schemas.ts";
-import { RENOMBRES_IDENTITY } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
-import { RENOMBRES_PERMISOS } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
-import { RENOMBRES_APPS } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-apps/index.ts";
-import { RENOMBRES_ERRORES } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
-import { RENOMBRES_VOZ } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-voice/index.ts";
-import { RENOMBRES_TKS } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
-import { RENOMBRES_PENALIZACIONES } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-penalizaciones/index.ts";
-import { RENOMBRES_PAGOS } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
-import { RENOMBRES_MENSAJES } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
-import { RENOMBRES_REACCIONES } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-reactions/index.ts";
-import { RENOMBRES_CALIFICACIONES } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
-import { RENOMBRES_NOTIFICACIONES } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
-import { RENOMBRES_ATENCION } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-attention/index.ts";
-import { RENOMBRES_ARCHIVOS } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/index.ts";
-import { RENOMBRES_EMBEDDINGS } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-embeddings/index.ts";
+import type { Args } from "./schemas.ts";
+import { RENAMES_IDENTITY } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
+import { RENAMES_PERMISSIONS } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-permissions/index.ts";
+import { RENAMES_APPS } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-apps/index.ts";
+import { RENAMES_ERRORS } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-errors/index.ts";
+import { RENAMES_VOICE } from "@Jeff-Aporta/DER/src/03-plugins/01-system/sis-voice/index.ts";
+import { RENAMES_TKS } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-tks/index.ts";
+import { RENAMES_PENALTIES } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/ops-penalizaciones/index.ts";
+import { RENAMES_PAYMENTS } from "@Jeff-Aporta/DER/src/03-plugins/05-operations-and-payments/pag-payments/index.ts";
+import { RENAMES_MESSAGES } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-messages/index.ts";
+import { RENAMES_REACTIONS } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-reactions/index.ts";
+import { RENAMES_RATINGS } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-ratings/index.ts";
+import { RENAMES_NOTIFICATIONS } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
+import { RENAMES_ATTENTION } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-attention/index.ts";
+import { RENAMES_FILES } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-files/index.ts";
+import { RENAMES_EMBEDDINGS } from "@Jeff-Aporta/DER/src/03-plugins/04-data/dat-embeddings/index.ts";
 import { pgDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pg.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 
-function argumentos(argv: string[]): Argumentos {
-  const valor = (prefijo: string): string | undefined => {
-    const hit = argv.find((a) => a.startsWith(prefijo + "="));
-    return hit ? hit.slice(prefijo.length + 1) : undefined;
+function argumentos(argv: string[]): Args {
+  const value = (prefix: string): string | undefined => {
+    const hit = argv.find((a) => a.startsWith(prefix + "="));
+    return hit ? hit.slice(prefix.length + 1) : undefined;
   };
-  const sqlite = valor("--sqlite");
-  const pg = valor("--pg");
-  const mapa = valor("--mapa");
-  return { simular: argv.includes("--simular"), ...(sqlite === undefined ? {} : { sqlite }), ...(pg === undefined ? {} : { pg }), ...(mapa === undefined ? {} : { mapa }) };
+  const sqlite = value("--sqlite");
+  const pg = value("--pg");
+  const map = value("--mapa");
+  return { simular: argv.includes("--simular"), ...(sqlite === undefined ? {} : { sqlite }), ...(pg === undefined ? {} : { pg }), ...(map === undefined ? {} : { mapa: map }) };
 }
 
 /** El mapa por defecto: el que declara cada plugin (el mismo que aplica el seed). */
-function mapaPorDefecto(): TableRename[] {
+function mapPorDefault(): TableRename[] {
   return [
-    ...RENOMBRES_IDENTITY,
-    ...RENOMBRES_PERMISOS,
-    ...RENOMBRES_APPS,
-    ...RENOMBRES_ERRORES,
-    ...RENOMBRES_VOZ,
-    ...RENOMBRES_TKS,
-    ...RENOMBRES_PENALIZACIONES,
-    ...RENOMBRES_PAGOS,
-    ...RENOMBRES_MENSAJES,
-    ...RENOMBRES_REACCIONES,
-    ...RENOMBRES_CALIFICACIONES,
-    ...RENOMBRES_NOTIFICACIONES,
-    ...RENOMBRES_ATENCION,
-    ...RENOMBRES_ARCHIVOS,
-    ...RENOMBRES_EMBEDDINGS,
+    ...RENAMES_IDENTITY,
+    ...RENAMES_PERMISSIONS,
+    ...RENAMES_APPS,
+    ...RENAMES_ERRORS,
+    ...RENAMES_VOICE,
+    ...RENAMES_TKS,
+    ...RENAMES_PENALTIES,
+    ...RENAMES_PAYMENTS,
+    ...RENAMES_MESSAGES,
+    ...RENAMES_REACTIONS,
+    ...RENAMES_RATINGS,
+    ...RENAMES_NOTIFICATIONS,
+    ...RENAMES_ATTENTION,
+    ...RENAMES_FILES,
+    ...RENAMES_EMBEDDINGS,
   ];
 }
 
 /** El mapa que se pide por línea de comandos (o el de por defecto). */
-function mapaDe(ruta: string | undefined): TableRename[] {
-  if (!ruta) return mapaPorDefecto();
-  const crudo = JSON.parse(readFileSync(ruta, "utf-8")) as Record<string, string>;
-  return Object.entries(crudo).map(([de, a]) => ({ de, a }));
+function mapOf(route: string | undefined): TableRename[] {
+  if (!route) return mapPorDefault();
+  const crudo = JSON.parse(readFileSync(route, "utf-8")) as Record<string, string>;
+  return Object.entries(crudo).map(([of, a]) => ({ de: of, a }));
 }
 
 /** Cómo se conecta: por SQLite (un archivo) o por PostgreSQL (una URL). */
-async function conectar(args: Argumentos): Promise<{ kysely: any; cerrar(): Promise<void> }> {
+async function conectar(args: Args): Promise<{ kysely: any; cerrar(): Promise<void> }> {
   if (args.pg) {
     const { Pool } = await import("pg");
     const db = await pgDatabase(() => new Pool({ connectionString: args.pg }));
@@ -96,23 +96,23 @@ async function conectar(args: Argumentos): Promise<{ kysely: any; cerrar(): Prom
 }
 
 /** La herramienta: renombra las tablas de la base y dice qué hizo. */
-export async function renombrar(args: Argumentos): Promise<string[]> {
-  const renombres = mapaDe(args.mapa);
-  if (!renombres.length) throw new Error("El mapa de renombres está vacío");
+export async function renombrar(args: Args): Promise<string[]> {
+  const renames = mapOf(args.mapa);
+  if (!renames.length) throw new Error("El mapa de renombres está vacío");
   const db = await conectar(args);
   try {
     if (args.simular) {
-      const { existeTabla } = await import("@Jeff-Aporta/DER/src/02-controllers/server/migrations.ts");
+      const { existsTable } = await import("@Jeff-Aporta/DER/src/02-controllers/server/migrations.ts");
       const plan: string[] = [];
-      for (const r of renombres) {
+      for (const r of renames) {
         if (r.de === r.a) continue;
-        if (!(await existeTabla(db.kysely, r.de))) continue;
-        if (await existeTabla(db.kysely, r.a)) continue;
+        if (!(await existsTable(db.kysely, r.de))) continue;
+        if (await existsTable(db.kysely, r.a)) continue;
         plan.push(`${r.de} -> ${r.a}`);
       }
       return plan;
     }
-    return await aplicarRenombres(db.kysely, renombres);
+    return await applyRenames(db.kysely, renames);
   } finally {
     await db.cerrar();
   }

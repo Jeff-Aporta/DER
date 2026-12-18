@@ -7,11 +7,11 @@
  *   curl -X PUT localhost:8000/api/productos/cfg -d '{"catalogo":{"porPagina":12}}'
  */
 import { createRouter, sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { buildControllers, CFG_TABLA } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
+import { buildControllers, CFG_TABLE } from "@Jeff-Aporta/DER/labs/examples/backend.ts";
 import { exposeErrors } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 
 // con la tabla de configuración, las entidades que definen `cfg` exponen `plural/cfg`
-const db = sqliteDatabase(Deno.env.get("DB") ?? ":memory:", { cfg: CFG_TABLA });
+const db = sqliteDatabase(Deno.env.get("DB") ?? ":memory:", { cfg: CFG_TABLE });
 const ctrls = buildControllers(db);
 await db.seed();
 if (!(await ctrls.categorias.list()).length) {

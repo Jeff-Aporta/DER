@@ -109,10 +109,10 @@ export function toDateTime(v: unknown): Date | null {
   }
   const m = ISO_DATETIME.exec(String(v).trim());
   if (!m) return null;
-  const [, dia, hm = "00:00", ss = "00", frac = "", zona = "Z"] = m;
+  const [, day, hm = "00:00", ss = "00", frac = "", zona = "Z"] = m;
   const ms = (frac + "000").slice(0, 3);
   const z = zona.length === 5 ? `${zona.slice(0, 3)}:${zona.slice(3)}` : zona.toUpperCase();
-  const d = new Date(`${dia}T${hm}:${ss}.${ms}${z}`);
+  const d = new Date(`${day}T${hm}:${ss}.${ms}${z}`);
   return isNaN(d.getTime()) ? null : d;
 }
 

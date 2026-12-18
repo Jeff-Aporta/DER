@@ -11,12 +11,12 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { contractsClient } from "@Jeff-Aporta/DER/src/02-controllers/contracts/index.ts";
-import { contratosServer } from "@Jeff-Aporta/DER/src/02-controllers/contracts/server.ts";
-import type { ContratoEntidad, Contratos } from "@Jeff-Aporta/DER/src/02-controllers/contracts/schemas.ts";
+import { contractsServer } from "@Jeff-Aporta/DER/src/02-controllers/contracts/server.ts";
+import type { ContractEntity, Contracts } from "@Jeff-Aporta/DER/src/02-controllers/contracts/schemas.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
 /** Las columnas de la entidad de prueba (la que tiene la columna oculta `secreto`). */
-const COLUMNAS: Record<string, ColumnDef> = {
+const COLUMNS: Record<string, ColumnDef> = {
   id: { type: "int", pk, autoincrement },
   nombre: { type: "string", length: 60, nullable: false },
   iapp: { type: "string", length: 40 },
@@ -24,7 +24,7 @@ const COLUMNAS: Record<string, ColumnDef> = {
 };
 
 /** Plugin de prueba: una entidad publicada (con columna oculta), otra que no se publica y una ruta irregular. */
-function pluginDemo(columnas: Record<string, ColumnDef>): PluginDef {
+function pluginDemo(columns: Record<string, ColumnDef>): PluginDef {
   return {
     name: "demo",
     entities: {
@@ -35,7 +35,7 @@ function pluginDemo(columnas: Record<string, ColumnDef>): PluginDef {
         exposed,
         administrable,
         security: false,
-        schema: { columns: columnas },
+        schema: { columns: columns },
       },
       ocultas: {
         name: "demo.oculta",
@@ -54,7 +54,7 @@ function pluginDemo(columnas: Record<string, ColumnDef>): PluginDef {
 }
 
 /** Un segundo plugin (para el filtro `?plugins=`). */
-const otroPlugin: PluginDef = {
+const otherPlugin: PluginDef = {
   name: "otro",
   entities: {
     cosas: {
@@ -70,10 +70,10 @@ const otroPlugin: PluginDef = {
 };
 
 /** API de prueba: los dos plugins de datos y el de contratos, sobre SQLite en memoria. */
-async function montar(columnas: Record<string, ColumnDef> = COLUMNAS, sufijo = "") {
+async function mount(columns: Record<string, ColumnDef> = COLUMNS, sufijo = "") {
   registry.secure(null);
   const db = sqliteDatabase();
-  const base = pluginDemo(columnas);
+  const base = pluginDemo(columns);
   const demo = createServer(Obj.insert({
     ...base,
     entities: {
@@ -84,28 +84,28 @@ async function montar(columnas: Record<string, ColumnDef> = COLUMNAS, sufijo = "
     entities: { cosas: { hidden: ["secreto"] } },
     irregularPaths: { salud: { handler() { return { ok: true }; } } },
   }) as unknown as ServerPluginDef, { db, cfg: {} });
-  const otro = createServer(otroPlugin as unknown as ServerPluginDef, { db, cfg: {} });
-  const contratos = createServer(contratosServer, { db, cfg: {} });
-  const router = createRouter([], { basePath: "/api", plugins: [demo, otro, contratos] });
+  const other = createServer(otherPlugin as unknown as ServerPluginDef, { db, cfg: {} });
+  const contracts = createServer(contractsServer, { db, cfg: {} });
+  const router = createRouter([], { basePath: "/api", plugins: [demo, other, contracts] });
   await router.seed();
-  const cerrar = async () => {
+  const close = async () => {
     registry.secure(null);
     await db.destroy();
   };
-  return { router, cerrar };
+  return { router, cerrar: close };
 }
 
 /** Lo que el servidor responde: el contrato del API. */
-async function contratoDe(router: Parameters<typeof call>[0], filtro = ""): Promise<Contratos> {
-  const res = await call(router, "GET", `contratos${filtro}`);
+async function contractOf(router: Parameters<typeof call>[0], filter = ""): Promise<Contracts> {
+  const res = await call(router, "GET", `contratos${filter}`);
   assertEquals(res.status, 200, JSON.stringify(res.data));
-  return res.data as Contratos;
+  return res.data as Contracts;
 }
 
 Deno.test("contratos: el contrato lista las entidades montadas con su esquema y sus rutas", async () => {
-  const { router, cerrar } = await montar();
-  const contrato = await contratoDe(router);
-  const cosas = contrato.entidades.find((e) => e.nombre === "demo.cosa");
+  const { router, cerrar: close } = await mount();
+  const contract = await contractOf(router);
+  const cosas = contract.entidades.find((e) => e.nombre === "demo.cosa");
   assert(cosas, "la entidad montada está en el contrato");
   assertEquals(cosas.singular, "demo_cosa");
   assertEquals(cosas.plural, "demo_cosas");
@@ -122,47 +122,47 @@ Deno.test("contratos: el contrato lista las entidades montadas con su esquema y 
   const props = Object.keys(cosas.esquema.properties ?? {});
   assertEquals(props.sort(), ["iapp", "id", "nombre"]);
   assert(JSON.stringify(cosas.esquema.properties?.["nombre"]).includes("string"), "el esquema dice el tipo de la columna");
-  await cerrar();
+  await close();
 });
 
 Deno.test("contratos: no expone los campos ocultos ni las entidades que el servidor no publica", async () => {
-  const { router, cerrar } = await montar();
-  const contrato = await contratoDe(router);
-  const cosas = contrato.entidades.find((e) => e.nombre === "demo.cosa");
+  const { router, cerrar: close } = await mount();
+  const contract = await contractOf(router);
+  const cosas = contract.entidades.find((e) => e.nombre === "demo.cosa");
   assert(cosas);
   assertEquals(Object.keys(cosas.esquema.properties ?? {}).includes("secreto"), false, "la columna oculta no sale");
-  assertEquals(contrato.entidades.some((e) => e.nombre === "demo.oculta"), false, "la entidad no publicada no sale");
-  await cerrar();
+  assertEquals(contract.entidades.some((e) => e.nombre === "demo.oculta"), false, "la entidad no publicada no sale");
+  await close();
 });
 
 Deno.test("contratos: la versión cambia si cambia un esquema y no cambia si nada cambia", async () => {
-  const uno = await montar();
-  const contrato = await contratoDe(uno.router);
-  const otra = await contratoDe(uno.router);
-  assertEquals(contrato.version, otra.version, "el mismo servidor da la misma versión");
-  assertEquals(contrato.version.length, 64, "sha256 en hexadecimal");
+  const uno = await mount();
+  const contract = await contractOf(uno.router);
+  const other = await contractOf(uno.router);
+  assertEquals(contract.version, other.version, "el mismo servidor da la misma versión");
+  assertEquals(contract.version.length, 64, "sha256 en hexadecimal");
   await uno.cerrar();
 
-  const dos = await montar({ ...COLUMNAS, extra: { type: "string", length: 10 } }, "2");
-  const otroContrato = await contratoDe(dos.router);
-  assert(otroContrato.version !== contrato.version, "un esquema distinto da otra versión");
+  const dos = await mount({ ...COLUMNS, extra: { type: "string", length: 10 } }, "2");
+  const otherContract = await contractOf(dos.router);
+  assert(otherContract.version !== contract.version, "un esquema distinto da otra versión");
   await dos.cerrar();
 });
 
 Deno.test("contratos: el filtro ?plugins= acota el contrato a los plugins pedidos", async () => {
-  const { router, cerrar } = await montar();
-  const todo = await contratoDe(router);
+  const { router, cerrar: close } = await mount();
+  const todo = await contractOf(router);
   assertEquals(todo.entidades.map((e) => e.nombre).sort(), ["demo.cosa", "otro.cosa"]);
-  const solo = await contratoDe(router, "?plugins=demo");
-  assertEquals(solo.entidades.map((e) => e.nombre), ["demo.cosa"]);
-  await cerrar();
+  const only = await contractOf(router, "?plugins=demo");
+  assertEquals(only.entidades.map((e) => e.nombre), ["demo.cosa"]);
+  await close();
 });
 
 /** Lo que el cliente pide: una petición registrada (con sus cabeceras). */
 type Pedida = { url: string; metodo: string; cabeceras: Record<string, string> };
 
 /** Fetch de mentira: responde por camino y deja registrado lo que se pidió. */
-function fetchDe(respuestas: Record<string, unknown>): { fetch: typeof fetch; pedidas: Pedida[] } {
+function fetchOf(respuestas: Record<string, unknown>): { fetch: typeof fetch; pedidas: Pedida[] } {
   const pedidas: Pedida[] = [];
   const fake = (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const u = String(url);
@@ -170,16 +170,16 @@ function fetchDe(respuestas: Record<string, unknown>): { fetch: typeof fetch; pe
     new Headers(init?.headers).forEach((v, k) => { cabeceras[k] = v; });
     pedidas.push({ url: u, metodo: init?.method ?? "GET", cabeceras });
     const camino = new URL(u).pathname;
-    const cuerpo = respuestas[camino] ?? respuestas[u];
-    if (cuerpo === undefined) return Promise.resolve(Response.json({ error: "sin respuesta para " + camino }, { status: 404 }));
-    return Promise.resolve(Response.json(cuerpo));
+    const body = respuestas[camino] ?? respuestas[u];
+    if (body === undefined) return Promise.resolve(Response.json({ error: "sin respuesta para " + camino }, { status: 404 }));
+    return Promise.resolve(Response.json(body));
   };
   return { fetch: fake as typeof fetch, pedidas };
 }
 
 /** El contrato que el cliente se descarga (a mano: aquí no hay servidor). */
-function contratoFalso(): Contratos {
-  const entidad: ContratoEntidad = {
+function contractFalso(): Contracts {
+  const entity: ContractEntity = {
     nombre: "demo.cosa",
     singular: "demo_cosa",
     plural: "demo_cosas",
@@ -192,15 +192,15 @@ function contratoFalso(): Contratos {
   return {
     version: "v1",
     generado: "2026-12-01T00:00:00.000Z",
-    entidades: [entidad],
+    entidades: [entity],
     rutasExtra: [{ metodo: "GET", path: "demo/salud", publica: true }],
   };
 }
 
 /** El servidor de mentira del cliente (las respuestas por camino). */
-function respuestasDelCliente(extra: Record<string, unknown> = {}): Record<string, unknown> {
+function respuestasOfClient(extra: Record<string, unknown> = {}): Record<string, unknown> {
   return {
-    "/api/contratos": contratoFalso(),
+    "/api/contratos": contractFalso(),
     "/api/demo_cosas": [{ id: 1, nombre: "casa" }],
     "/api/demo_cosa/1": { id: 1, nombre: "casa" },
     ...extra,
@@ -208,7 +208,7 @@ function respuestasDelCliente(extra: Record<string, unknown> = {}): Record<strin
 }
 
 Deno.test("contratos: el cliente valida lo que llega y rechaza una respuesta que no cumple", async () => {
-  const { fetch: fake } = fetchDe(respuestasDelCliente({ "/api/demo_cosas": [{ id: 1, nombre: 42 }] }));
+  const { fetch: fake } = fetchOf(respuestasOfClient({ "/api/demo_cosas": [{ id: 1, nombre: 42 }] }));
   const api = contractsClient({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24", fetch: fake });
   const error = await assertRejects(() => api.listar("demo.cosa"));
   assert(error instanceof Error, "el cliente lanza un error");
@@ -216,7 +216,7 @@ Deno.test("contratos: el cliente valida lo que llega y rechaza una respuesta que
 });
 
 Deno.test("contratos: el cliente manda siempre x-app y cachea el contrato por versión", async () => {
-  const { fetch: fake, pedidas } = fetchDe(respuestasDelCliente());
+  const { fetch: fake, pedidas } = fetchOf(respuestasOfClient());
   const api = contractsClient({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24", fetch: fake });
   await api.listar("demo.cosa");
   await api.ver("demo.cosa", "1");
@@ -228,7 +228,7 @@ Deno.test("contratos: el cliente manda siempre x-app y cachea el contrato por ve
 });
 
 Deno.test("contratos: el cliente hace el CRUD genérico por las rutas del contrato", async () => {
-  const { fetch: fake, pedidas } = fetchDe(respuestasDelCliente({
+  const { fetch: fake, pedidas } = fetchOf(respuestasOfClient({
     "/api/demo_cosa": { id: 2, nombre: "casa" },
   }));
   const api = contractsClient({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24", fetch: fake });
@@ -236,8 +236,8 @@ Deno.test("contratos: el cliente hace el CRUD genérico por las rutas del contra
   assertEquals((creado as { nombre: string }).nombre, "casa");
   await api.editar("demo.cosa", "1", { nombre: "casa nueva" });
   await api.borrar("demo.cosa", "1");
-  const rutas = pedidas.map((p) => `${p.metodo} ${p.url.replace("https://api.ejemplo.com/api", "")}`);
-  assertEquals(rutas, [
+  const routes = pedidas.map((p) => `${p.metodo} ${p.url.replace("https://api.ejemplo.com/api", "")}`);
+  assertEquals(routes, [
     "GET /contratos",
     "POST /demo_cosa",
     "PUT /demo_cosa/1",
@@ -246,7 +246,7 @@ Deno.test("contratos: el cliente hace el CRUD genérico por las rutas del contra
 });
 
 Deno.test("contratos: el cliente llama a una ruta irregular del contrato", async () => {
-  const { fetch: fake, pedidas } = fetchDe(respuestasDelCliente({ "/api/demo/salud": { ok: true } }));
+  const { fetch: fake, pedidas } = fetchOf(respuestasOfClient({ "/api/demo/salud": { ok: true } }));
   const api = contractsClient({ servidor: "https://api.ejemplo.com/api", iapp: "riogo24", fetch: fake });
   const salud = await api.llamar("demo/salud");
   assertEquals(salud, { ok: true });

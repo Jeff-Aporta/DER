@@ -4,14 +4,14 @@
  * cacheada), importa por HTTP el módulo del núcleo y los módulos de plugins que la app necesita, y devuelve los
  * clientes ya armados con `crear({ baseUrl, headers })` (la cabecera `x-usuario` del usuario de la sesión).
  */
-import { RUTA_MANIFIESTO, ZManifiesto } from "../consts/schemas.ts";
-import type { Cargadores, Manifiesto, OpcionesCarga, Cliente, ClientePermisos, ConfigCliente, Modulo, ModuloPermisos, Nucleo } from "../consts/schemas.ts";
+import { ROUTE_MANIFIESTO, ZManifiesto } from "../consts/schemas.ts";
+import type { Cargadores, Manifiesto, OptionsCarga, Client, ClientPermissions, ConfigClient, Module, ModulePermissions, Core } from "../consts/schemas.ts";
 
 /** Clave del manifiesto cacheado en el navegador. */
-const CLAVE_CACHE = "mr:public-controllers";
+const KEY_CACHE = "mr:public-controllers";
 
 /** Módulos que la app consume del manifiesto. */
-const MODULOS = ["dominio", "identity", "permisos"];
+const MODULES = ["dominio", "identity", "permisos"];
 
 /** Lo que se cachea del manifiesto: su versión y su contenido. */
 type Cache = { version: string; manifiesto: Manifiesto };
@@ -23,11 +23,11 @@ function importar<T>(url: string): Promise<T> { return import(url) as Promise<T>
 function base(api: string): string { return api.replace(/\/+$/, ""); }
 
 /** Lee el manifiesto cacheado (o `null`). */
-function leerCache(): Cache | null {
+function readCache(): Cache | null {
   try {
-    const texto = localStorage.getItem(CLAVE_CACHE);
-    if (!texto) return null;
-    const dato = JSON.parse(texto) as Cache;
+    const text = localStorage.getItem(KEY_CACHE);
+    if (!text) return null;
+    const dato = JSON.parse(text) as Cache;
     return typeof dato?.version === "string" ? dato : null;
   } catch {
     return null;
@@ -35,9 +35,9 @@ function leerCache(): Cache | null {
 }
 
 /** Guarda el manifiesto para la próxima carga (y para el `if-none-match`). */
-function guardarCache(cache: Cache): void {
+function saveCache(cache: Cache): void {
   try {
-    localStorage.setItem(CLAVE_CACHE, JSON.stringify(cache));
+    localStorage.setItem(KEY_CACHE, JSON.stringify(cache));
   } catch {
     /* sin almacenamiento: se trabaja sin caché */
   }
@@ -48,15 +48,15 @@ function guardarCache(cache: Cache): void {
  * guardado; si el API no responde se sigue con el cacheado (si lo hay).
  */
 async function pedirManifiesto(api: string): Promise<Manifiesto> {
-  const cache = leerCache();
+  const cache = readCache();
   const cabeceras: Record<string, string> = {};
   if (cache) cabeceras["if-none-match"] = `"${cache.version}"`;
   try {
-    const res = await fetch(`${base(api)}/${RUTA_MANIFIESTO}`, { headers: cabeceras });
+    const res = await fetch(`${base(api)}/${ROUTE_MANIFIESTO}`, { headers: cabeceras });
     if (res.status === 304 && cache) return cache.manifiesto;
     if (!res.ok) throw new Error(`El API respondió ${res.status} al manifiesto de controllers`);
     const manifiesto = ZManifiesto.parse(await res.json());
-    guardarCache({ version: manifiesto.version, manifiesto });
+    saveCache({ version: manifiesto.version, manifiesto });
     return manifiesto;
   } catch (err) {
     if (cache) return cache.manifiesto;
@@ -68,26 +68,26 @@ async function pedirManifiesto(api: string): Promise<Manifiesto> {
  * Carga el núcleo y los módulos de plugins y devuelve los clientes ya armados. `api` es la base del API (el mismo
  * `basePath` que usa el manifiesto); `headers` son las cabeceras de toda petición (el usuario activo).
  */
-export async function cargarControllers(api: string, opciones: OpcionesCarga = {}): Promise<Cargadores> {
+export async function loadControllers(api: string, options: OptionsCarga = {}): Promise<Cargadores> {
   const manifiesto = await pedirManifiesto(api);
-  const config: ConfigCliente = { baseUrl: base(api), headers: opciones.headers };
-  const modulos = opciones.modulos ?? MODULOS;
-  const urlDe = (nombre: string): string => {
-    const modulo = manifiesto.modulos.find((m) => m.nombre === nombre);
-    if (!modulo) throw new Error(`El API no publica el módulo "${nombre}"`);
-    return `${base(api)}/${modulo.url}`;
+  const config: ConfigClient = { baseUrl: base(api), headers: options.headers };
+  const modules = options.modulos ?? MODULES;
+  const urlOf = (nombre: string): string => {
+    const module = manifiesto.modulos.find((m) => m.nombre === nombre);
+    if (!module) throw new Error(`El API no publica el módulo "${nombre}"`);
+    return `${base(api)}/${module.url}`;
   };
-  const nucleo = await importar<Nucleo>(`${base(api)}/${manifiesto.core.url}`);
-  let dominio: Cliente | undefined;
-  let identity: Cliente | undefined;
-  let permisos: ClientePermisos | undefined;
-  for (const nombre of modulos) {
-    if (nombre === "dominio") dominio = (await importar<Modulo>(urlDe(nombre))).crear(config);
-    if (nombre === "identity") identity = (await importar<Modulo>(urlDe(nombre))).crear(config);
-    if (nombre === "permisos") permisos = (await importar<ModuloPermisos>(urlDe(nombre))).crear(config);
+  const core = await importar<Core>(`${base(api)}/${manifiesto.core.url}`);
+  let domain: Client | undefined;
+  let identity: Client | undefined;
+  let permissions: ClientPermissions | undefined;
+  for (const nombre of modules) {
+    if (nombre === "dominio") domain = (await importar<Module>(urlOf(nombre))).crear(config);
+    if (nombre === "identity") identity = (await importar<Module>(urlOf(nombre))).crear(config);
+    if (nombre === "permisos") permissions = (await importar<ModulePermissions>(urlOf(nombre))).crear(config);
   }
-  if (!dominio) throw new Error("El API no publicó el módulo del dominio");
+  if (!domain) throw new Error("El API no publicó el módulo del dominio");
   if (!identity) throw new Error("El API no publicó el módulo de identidad");
-  if (!permisos) throw new Error("El API no publicó el módulo de permisos");
-  return { nucleo, dominio, identity, permisos };
+  if (!permissions) throw new Error("El API no publicó el módulo de permisos");
+  return { nucleo: core, dominio: domain, identity, permisos: permissions };
 }

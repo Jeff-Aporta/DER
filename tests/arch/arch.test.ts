@@ -8,7 +8,7 @@
  *  6. Ninguna carpeta `schemas/`: los tipos y schemas de un módulo viven en un solo `schemas.ts`.
  */
 import { assert, assertEquals } from "@std/assert";
-import { rutaPlugin } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
+import { routePlugin } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
 
 const ROOT = new URL("../../", import.meta.url);
 const DOCS = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md";
@@ -78,13 +78,13 @@ Deno.test("arch: imports internos por alias @Jeff-Aporta/DER/ (relativos sólo d
     const text = await read(f);
     // dentro de la carpeta de un plugin, sus PROPIOS ficheros se importan con ruta RELATIVA (así la carpeta se
     // puede copiar tal cual a otro repo); el núcleo y los demás plugins, por el alias.
-    const carpeta = f.match(/^(src\/03-plugins\/(?:\d\d-[a-z-]+\/)?[a-z0-9-]+)\//)?.[1] ?? null;
+    const folder = f.match(/^(src\/03-plugins\/(?:\d\d-[a-z-]+\/)?[a-z0-9-]+)\//)?.[1] ?? null;
     for (const spec of imports(text).filter(isInternal)) {
-      if (!carpeta) {
+      if (!folder) {
         assert(spec.startsWith(ALIAS), `${f}: "${spec}" es relativo; use ${ALIAS}<ruta>`);
       } else if (spec.startsWith(ALIAS)) {
         const dentro = spec.slice(ALIAS.length);
-        assert(!dentro.startsWith(`${carpeta.slice("src/03-plugins/".length)}/`), `${f}: "${spec}" es de su propia carpeta: dentro de la carpeta el import es relativo`);
+        assert(!dentro.startsWith(`${folder.slice("src/03-plugins/".length)}/`), `${f}: "${spec}" es de su propia carpeta: dentro de la carpeta el import es relativo`);
       } else {
         assert(spec.startsWith("."), `${f}: "${spec}" debería ser relativo (dentro de la carpeta del plugin)`);
       }
@@ -166,16 +166,16 @@ Deno.test("arch: las entradas de cliente no alcanzan nada del servidor (ni kysel
 
 Deno.test("arch: cada plugin es JSON: schemas.ts, client.ts (transversal), index.ts (entrada pública) y server.ts (push de particularidades); common/ con crypto y device", async () => {
   for (const plugin of ["id-identity", "id-permissions", "id-roles", "sis-apps", "sis-mcp", "sis-voice", "sis-views", "pag-payments", "ops-tks", "sis-errors", "sis-triggers", "ops-penalizaciones", "com-messages", "com-reactions", "com-ratings", "com-notifications", "com-attention", "dat-files", "dat-embeddings", "dat-cdn", "dat-cuturl", "dat-rag"]) {
-    for (const f of ["schemas.ts", "client.ts", "index.ts", "server.ts"]) await Deno.stat(new URL(`src/03-plugins/${rutaPlugin(plugin)}/${f}`, ROOT));
-    const index = await read(`src/03-plugins/${rutaPlugin(plugin)}/client.ts`);
+    for (const f of ["schemas.ts", "client.ts", "index.ts", "server.ts"]) await Deno.stat(new URL(`src/03-plugins/${routePlugin(plugin)}/${f}`, ROOT));
+    const index = await read(`src/03-plugins/${routePlugin(plugin)}/client.ts`);
     assert(/export const \w+: PluginDef = \{/.test(index), `${plugin}/client.ts debe exportar el JSON transversal (PluginDef)`);
     assert(!/^\s+(routes|ops): \{/m.test(index.replace(/^\s+ops: \{/gm, "")), `${plugin}/client.ts: las rutas van en irregularPaths o en paths de la entidad (no routes/ops sueltos)`);
     assert(!/\bclass\b/.test(index.replace(/\/\*[\s\S]*?\*\//g, "")), `${plugin}/client.ts no debe definir clases`);
     // la ENTRADA PÚBLICA: el def, los tipos, el catálogo y el server (nadie importa los internos)
-    const entrada = await read(`src/03-plugins/${rutaPlugin(plugin)}/index.ts`);
-    assert(/export \* from "\.\/client\.ts";/.test(entrada), `${plugin}/index.ts (la entrada pública) debe exportar el cliente`);
-    assert(/export \* from "\.\/server\.ts";/.test(entrada), `${plugin}/index.ts (la entrada pública) debe exportar el server`);
-    const server = await read(`src/03-plugins/${rutaPlugin(plugin)}/server.ts`);
+    const input = await read(`src/03-plugins/${routePlugin(plugin)}/index.ts`);
+    assert(/export \* from "\.\/client\.ts";/.test(input), `${plugin}/index.ts (la entrada pública) debe exportar el cliente`);
+    assert(/export \* from "\.\/server\.ts";/.test(input), `${plugin}/index.ts (la entrada pública) debe exportar el server`);
+    const server = await read(`src/03-plugins/${routePlugin(plugin)}/server.ts`);
     assert(/export const \w+Server: ServerPluginDef = Obj\.insert\(/.test(server), `${plugin}/server.ts debe ser el transversal con push (Obj.insert)`);
   }
   for (const f of ["crypto.ts", "device.ts"]) await Deno.stat(new URL(`src/03-plugins/00-common/${f}`, ROOT));
@@ -218,28 +218,28 @@ Deno.test("arch: ningún archivo X.ts convive con una carpeta X/ (el contenido v
 });
 
 Deno.test("arch: no hay carpetas `schemas/` (los tipos y schemas viven en un solo `schemas.ts`)", async () => {
-  const carpetas: string[] = [];
-  const importsViejos: string[] = [];
+  const folders: string[] = [];
+  const importsOld: string[] = [];
   const skip = new Set([".git", "node_modules", "dist", "vendor", "entregables"]);
   const walk = async (dir: URL, rel: string) => {
     for await (const e of Deno.readDir(dir)) {
       if (skip.has(e.name)) continue;
       const hijo = new URL(`${e.name}${e.isDirectory ? "/" : ""}`, dir);
       if (e.isDirectory) {
-        if (e.name === "schemas") carpetas.push(`${rel}${e.name}/`);
+        if (e.name === "schemas") folders.push(`${rel}${e.name}/`);
         await walk(hijo, `${rel}${e.name}/`);
         continue;
       }
       if (!e.name.endsWith(".ts")) continue;
-      const texto = await Deno.readTextFile(hijo);
-      for (const m of texto.matchAll(/from\s+["']([^"']*schemas\/[^"']*\.schemas\.ts)["']/g)) {
-        importsViejos.push(`${rel}${e.name} → ${m[1]}`);
+      const text = await Deno.readTextFile(hijo);
+      for (const m of text.matchAll(/from\s+["']([^"']*schemas\/[^"']*\.schemas\.ts)["']/g)) {
+        importsOld.push(`${rel}${e.name} → ${m[1]}`);
       }
     }
   };
   await walk(ROOT, "");
-  assertEquals(carpetas, [], `carpeta schemas/ prohibida: sus tipos viven en un solo schemas.ts (${carpetas.join(", ")})`);
-  assertEquals(importsViejos, [], `import a un schemas/x.schemas.ts viejo (${importsViejos.join(", ")})`);
+  assertEquals(folders, [], `carpeta schemas/ prohibida: sus tipos viven en un solo schemas.ts (${folders.join(", ")})`);
+  assertEquals(importsOld, [], `import a un schemas/x.schemas.ts viejo (${importsOld.join(", ")})`);
 });
 
 Deno.test("specs: cada spec del mapa de FOUNDATION existe, tiene IDs [W-*] y ningún ID se repite", async () => {
@@ -256,18 +256,18 @@ Deno.test("specs: cada spec del mapa de FOUNDATION existe, tiene IDs [W-*] y nin
     ...[...foundation.matchAll(/\]\((foundation\/[^)]+\.md)\)/g)].map((m) => m[1]!),
     ...[...foundation.matchAll(/\[\[([^|\]]+)(?:\|[^\]]*)?\]\]/g)].map((m) => m[1]!),
   ];
-  const mapa: string[] = [];
+  const map: string[] = [];
   for (const c of candidatos) {
-    const limpio = c.replace(/\.md$/, "");
-    const base = limpio.split("/").pop() ?? limpio;
+    const clean = c.replace(/\.md$/, "");
+    const base = clean.split("/").pop() ?? clean;
     if (base.startsWith("_BRIEF")) continue;
-    if (limpio.startsWith("foundation/")) mapa.push(`${limpio}.md`);
-    else if (enFundacion.has(`${base}.md`)) mapa.push(`foundation/${base}.md`);
+    if (clean.startsWith("foundation/")) map.push(`${clean}.md`);
+    else if (enFundacion.has(`${base}.md`)) map.push(`foundation/${base}.md`);
   }
-  assert(mapa.length >= 6, "el mapa de FOUNDATION.md debe listar las specs");
+  assert(map.length >= 6, "el mapa de FOUNDATION.md debe listar las specs");
   const vistos = new Map<string, string>();
   const dup: string[] = [];
-  for (const rel of ["agents/specs/FOUNDATION.md", ...mapa.map((p) => `agents/specs/${p}`)]) {
+  for (const rel of ["agents/specs/FOUNDATION.md", ...map.map((p) => `agents/specs/${p}`)]) {
     const text = await read(rel);
     const ids = [...text.matchAll(/\[(W|HW|HS)-[A-Z]+-\d+\]/g)].map((m) => m[0]);
     assert(ids.some((id) => id.startsWith("[W-")), `${rel} sin requisitos [W-*]`);
@@ -335,8 +335,8 @@ Deno.test("jsdoc: todo lo exportado y todo método/propiedad público de clase l
       if (/^\}/.test(l)) inClass = false;
       const exportado = /^export (default |async |abstract )?(function|class|const|let)\s/.test(l);
       const publico = inClass && /^ {2}(static |readonly |get |set |async |\*)*[a-zA-Z]\w*(<[^>]*>)?\s*\(/.test(l) && !/^ {2}(if|for|while|switch|return|constructor)\b/.test(l) && !l.includes(";") && !l.trim().startsWith("//");
-      const campo = inClass && /^ {2}(static |readonly )+[a-zA-Z]\w*[?!]?\s*[:=]/.test(l);
-      if ((exportado || publico || campo) && !documented(i)) bad.push(`${f}:${i + 1} ${l.trim().slice(0, 70)}`);
+      const field = inClass && /^ {2}(static |readonly )+[a-zA-Z]\w*[?!]?\s*[:=]/.test(l);
+      if ((exportado || publico || field) && !documented(i)) bad.push(`${f}:${i + 1} ${l.trim().slice(0, 70)}`);
     });
   }
   assertEquals(bad, []);

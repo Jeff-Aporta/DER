@@ -6,7 +6,7 @@ import { assert, assertEquals } from "@std/assert";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import type { Bandeja, Notification } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
+import type { Inbox, Notification } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
 import { createNotifications } from "@Jeff-Aporta/DER/src/03-plugins/03-communication/com-notifications/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
 
@@ -17,7 +17,7 @@ function sessionOf(req: Request): { id: string; claims: Record<string, unknown> 
   return { id: usuario, claims: { roles: [], grupos: [] } };
 }
 
-async function montar() {
+async function mount() {
   registry.secure(null);
   const db = sqliteDatabase();
   const avisadas: Notification[][] = [];
@@ -28,96 +28,96 @@ async function montar() {
   const router = createRouter([], { basePath: "/api", plugins: [notif] });
   registry.secure({ extract: sessionOf });
   await router.seed();
-  const cerrar = async () => {
+  const close = async () => {
     registry.secure(null);
     await db.destroy();
   };
-  return { router, notif, avisadas, cerrar };
+  return { router, notif, avisadas, cerrar: close };
 }
 
-const como = (usuario: string) => ({ "x-usuario": usuario });
+const like = (usuario: string) => ({ "x-usuario": usuario });
 
 Deno.test("notificaciones: notificar crea una por destinatario y avisa al consumidor", async () => {
-  const { router, avisadas, cerrar } = await montar();
+  const { router, avisadas, cerrar: close } = await mount();
   const r = await call(router, "POST", "notificaciones/notificar", {
     body: { destinatarios: ["ana", "beto", "ana"], titulo: "Hola", tipo: "exito" },
-    headers: como("admin"),
+    headers: like("admin"),
   });
   assertEquals(r.status, 200, JSON.stringify(r.data));
   assertEquals((r.data as Notification[]).length, 2, "los repetidos se ignoran");
   assertEquals(avisadas.length, 1);
   assertEquals(avisadas[0]?.map((n) => n.iusuario).sort(), ["ana", "beto"]);
-  await cerrar();
+  await close();
 });
 
 Deno.test("notificaciones: la bandeja es de la sesión y suma las de todos", async () => {
-  const { router, notif, cerrar } = await montar();
+  const { router, notif, cerrar: close } = await mount();
   await notif.notificar({ destinatarios: ["ana"], titulo: "Solo para Ana" });
   await notif.notificar({ destinatarios: ["beto"], titulo: "Solo para Beto" });
   await notif.notificar({ destinatarios: ["*"], titulo: "Para todos", enlace: "noticias:1" });
-  const r = await call(router, "GET", "notificaciones/bandeja", { headers: como("ana") });
-  const b = r.data as Bandeja;
+  const r = await call(router, "GET", "notificaciones/bandeja", { headers: like("ana") });
+  const b = r.data as Inbox;
   assertEquals(b.items.map((n) => n.titulo).sort(), ["Para todos", "Solo para Ana"]);
   assertEquals(b.noLeidas, 2);
-  await cerrar();
+  await close();
 });
 
 Deno.test("notificaciones: leer baja el contador; las de todos se leen por usuario", async () => {
-  const { router, notif, cerrar } = await montar();
+  const { router, notif, cerrar: close } = await mount();
   await notif.notificar({ destinatarios: ["ana"], titulo: "A" });
   const [general] = await notif.notificar({ destinatarios: ["*"], titulo: "G" });
   const r = await call(router, "POST", "notificaciones/leer", {
     body: { ids: [general!.id] },
-    headers: como("ana"),
+    headers: like("ana"),
   });
   assertEquals((r.data as { marcadas: number }).marcadas, 1);
   assertEquals(await notif.noLeidas("ana"), 1, "Ana leyó la general");
   assertEquals(await notif.noLeidas("beto"), 1, "Beto todavía no");
   const todas = await call(router, "POST", "notificaciones/leer", {
     body: { todas: true },
-    headers: como("ana"),
+    headers: like("ana"),
   });
   assertEquals((todas.data as { marcadas: number }).marcadas, 1);
   assertEquals(await notif.noLeidas("ana"), 0);
   const b = await notif.bandeja("ana");
   assert(b.items.every((n) => n.leida), "todas quedan con fecha de lectura");
-  await cerrar();
+  await close();
 });
 
 Deno.test("notificaciones: nadie marca las de otro", async () => {
-  const { router, notif, cerrar } = await montar();
-  const [deBeto] = await notif.notificar({ destinatarios: ["beto"], titulo: "B" });
+  const { router, notif, cerrar: close } = await mount();
+  const [ofBeto] = await notif.notificar({ destinatarios: ["beto"], titulo: "B" });
   const r = await call(router, "POST", "notificaciones/leer", {
-    body: { ids: [deBeto!.id] },
-    headers: como("ana"),
+    body: { ids: [ofBeto!.id] },
+    headers: like("ana"),
   });
   assertEquals((r.data as { marcadas: number }).marcadas, 0);
   assertEquals(await notif.noLeidas("beto"), 1);
-  await cerrar();
+  await close();
 });
 
 Deno.test("notificaciones: sin sesión no hay bandeja; sin router, los verbos y la semilla bastan", async () => {
-  const { router, cerrar } = await montar();
+  const { router, cerrar: close } = await mount();
   const r = await call(router, "GET", "notificaciones/bandeja");
   assert(r.status === 401 || r.status === 403 || r.status === 400, `sin sesión: ${r.status}`);
-  await cerrar();
+  await close();
   const db = sqliteDatabase();
-  const solo = createNotifications({ db });
-  await solo.seed();
-  await solo.notificar({ destinatarios: ["ana"], titulo: "Sin router" });
-  assertEquals(await solo.noLeidas("ana"), 1);
+  const only = createNotifications({ db });
+  await only.seed();
+  await only.notificar({ destinatarios: ["ana"], titulo: "Sin router" });
+  assertEquals(await only.noLeidas("ana"), 1);
   await db.destroy();
 });
 
 Deno.test("notificaciones: el actor no se notifica a sí mismo y la bandeja trae quién lo hizo", async () => {
-  const { notif, cerrar } = await montar();
+  const { notif, cerrar: close } = await mount();
   await notif.notificar({ destinatarios: ["ana", "beto"], titulo: "Ana registró a Luz", iactor: "ana", actor: "Ana" });
   await notif.notificar({ destinatarios: ["*"], titulo: "Ana publicó una noticia", iactor: "ana", actor: "Ana" });
   assertEquals(await notif.noLeidas("ana"), 0, "ni la propia ni la general que ella originó");
   const b = await notif.bandeja("beto");
   assertEquals(b.noLeidas, 2);
   assertEquals(b.items[0]?.actor, "Ana");
-  await cerrar();
+  await close();
 });
 
 Deno.test("notificaciones: suscripciones de push por usuario, sin duplicados, y enviarPush desactiva las caducadas", async () => {

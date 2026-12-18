@@ -9,29 +9,29 @@
  */
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ctrl, filas, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import type { CursorDisparador, Disparador } from "../schemas.ts";
-import { COL_ENTIDAD, COL_ENTREGAS, COL_FHCRE_DISPARADOR, COL_FHCRE_ORIGEN, COL_NOMBRE, COL_ULTIMA_ENTREGA, COL_ULTIMA_FECHA, COL_ULTIMO_ID } from "../schemas.ts";
-import { idColumnOf, ultimoIdDe } from "./origin.ts";
+import { ctrl, rows, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import type { CursorTrigger, Disparador } from "../schemas.ts";
+import { COL_ENTITY, COL_DELIVERIES, COL_FHCRE_TRIGGER, COL_FHCRE_ORIGIN, COL_NAME, COL_ULTIMA_DELIVERY, COL_ULTIMA_DATE, COL_LAST_ID } from "../schemas.ts";
+import { idColumnOf, lastIdOf } from "./origin.ts";
 
 /** La fecha de una fila, en ISO (o `null` si no la hay). */
-function fecha(v: unknown): string | null {
+function date(v: unknown): string | null {
   if (v === null || v === undefined) return null;
   const d = v instanceof Date ? v : new Date(String(v));
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
 /** La fila del estado, como cursor. */
-function deCursor(f: Record<string, unknown>): CursorDisparador {
-  const ultimo = f[COL_ULTIMO_ID];
+function ofCursor(f: Record<string, unknown>): CursorTrigger {
+  const last = f[COL_LAST_ID];
   return {
-    nombre: String(f[COL_NOMBRE] ?? ""),
-    entidad: String(f[COL_ENTIDAD] ?? ""),
-    ultimo_id: ultimo === null || ultimo === undefined ? null : String(ultimo),
-    ultima_fecha: fecha(f[COL_ULTIMA_FECHA]),
-    ultima_entrega: fecha(f[COL_ULTIMA_ENTREGA]),
-    entregas: Number(f[COL_ENTREGAS] ?? 0),
-    fhcre: fecha(f[COL_FHCRE_DISPARADOR]) ?? "",
+    nombre: String(f[COL_NAME] ?? ""),
+    entidad: String(f[COL_ENTITY] ?? ""),
+    ultimo_id: last === null || last === undefined ? null : String(last),
+    ultima_fecha: date(f[COL_ULTIMA_DATE]),
+    ultima_entrega: date(f[COL_ULTIMA_DELIVERY]),
+    entregas: Number(f[COL_DELIVERIES] ?? 0),
+    fhcre: date(f[COL_FHCRE_TRIGGER]) ?? "",
   };
 }
 
@@ -40,43 +40,52 @@ function deCursor(f: Record<string, unknown>): CursorDisparador {
  * cuentan los registros que llegan después. Con `incluirActuales`, el cursor empieza vacío y se entrega también lo
  * que ya había.
  */
-export async function cursorDe(p: ServerPlugin, d: Disparador, c: ServerController<any> | null): Promise<CursorDisparador> {
-  const previo = await porPk<Record<string, unknown>>(p, "disparadores", { [COL_NOMBRE]: d.nombre });
-  if (previo) return deCursor(previo);
+export async function cursorOf(p: ServerPlugin, d: Disparador, c: ServerController<any> | null): Promise<CursorTrigger> {
+  const previo = await porPk<Record<string, unknown>>(p, "disparadores", { [COL_NAME]: d.nombre });
+  if (previo) return ofCursor(previo);
   const col = c ? idColumnOf(c) : "id";
-  const ultimo = d.incluirActuales || !c ? null : await ultimoIdDe(c, col);
+  const last = d.incluirActuales || !c ? null : await lastIdOf(c, col);
   const nuevo = {
-    [COL_NOMBRE]: d.nombre,
-    [COL_ENTIDAD]: d.entidad,
-    [COL_ULTIMO_ID]: ultimo,
-    [COL_ULTIMA_FECHA]: null,
-    [COL_ULTIMA_ENTREGA]: null,
-    [COL_ENTREGAS]: 0,
-    [COL_FHCRE_DISPARADOR]: new Date(),
+    [COL_NAME]: d.nombre,
+    [COL_ENTITY]: d.entidad,
+    [COL_LAST_ID]: last,
+    [COL_ULTIMA_DATE]: null,
+    [COL_ULTIMA_DELIVERY]: null,
+    [COL_DELIVERIES]: 0,
+    [COL_FHCRE_TRIGGER]: new Date(),
   };
-  const tabla = ctrl(p, "disparadores");
-  await tabla.post(tabla.pojo(nuevo));
-  return deCursor(nuevo);
+  const table = ctrl(p, "disparadores");
+  await table.post(table.pojo(nuevo));
+  return ofCursor(nuevo);
 }
+/** @deprecated Renombrado a `cursorOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const cursorDe = cursorOf;
+
 
 /** Avanza el cursor tras una entrega (lo que se entregó ya no vuelve a salir). */
-export async function avanzaCursor(p: ServerPlugin, cursor: CursorDisparador, registros: Record<string, unknown>[], col: string, momento: Date): Promise<void> {
-  const ultimo = registros.length ? registros[registros.length - 1]?.[col] : null;
-  const creado = registros.length ? fecha(registros[registros.length - 1]?.[COL_FHCRE_ORIGEN]) : null;
-  const tabla = ctrl(p, "disparadores");
-  await tabla.put(tabla.pojo({
-    [COL_NOMBRE]: cursor.nombre,
-    [COL_ENTIDAD]: cursor.entidad,
-    [COL_ULTIMO_ID]: ultimo === null || ultimo === undefined ? cursor.ultimo_id : String(ultimo),
-    [COL_ULTIMA_FECHA]: creado ?? cursor.ultima_fecha,
-    [COL_ULTIMA_ENTREGA]: momento,
-    [COL_ENTREGAS]: cursor.entregas + 1,
-    [COL_FHCRE_DISPARADOR]: cursor.fhcre,
+export async function advanceCursor(p: ServerPlugin, cursor: CursorTrigger, records: Record<string, unknown>[], col: string, moment: Date): Promise<void> {
+  const last = records.length ? records[records.length - 1]?.[col] : null;
+  const creado = records.length ? date(records[records.length - 1]?.[COL_FHCRE_ORIGIN]) : null;
+  const table = ctrl(p, "disparadores");
+  await table.put(table.pojo({
+    [COL_NAME]: cursor.nombre,
+    [COL_ENTITY]: cursor.entidad,
+    [COL_LAST_ID]: last === null || last === undefined ? cursor.ultimo_id : String(last),
+    [COL_ULTIMA_DATE]: creado ?? cursor.ultima_fecha,
+    [COL_ULTIMA_DELIVERY]: moment,
+    [COL_DELIVERIES]: cursor.entregas + 1,
+    [COL_FHCRE_TRIGGER]: cursor.fhcre,
   }));
 }
+/** @deprecated Renombrado a `advanceCursor` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const avanzaCursor = advanceCursor;
+
 
 /** Los cursores de todos los disparadores (el estado de la tabla). */
-export async function cursoresDe(p: ServerPlugin): Promise<CursorDisparador[]> {
-  const ls = await filas<Record<string, unknown>>(p, "disparadores", {});
-  return ls.map(deCursor);
+export async function cursoresOf(p: ServerPlugin): Promise<CursorTrigger[]> {
+  const ls = await rows<Record<string, unknown>>(p, "disparadores", {});
+  return ls.map(ofCursor);
 }
+/** @deprecated Renombrado a `cursoresOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const cursoresDe = cursoresOf;
+

@@ -11,23 +11,23 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 
-import type { ControladorServidor, ControladorTabla } from "./schemas.ts";
+import type { ControllerServer, ControllerTable } from "./schemas.ts";
 
 /** El controller de una tabla a partir del del servidor: filas planas (la lógica no ve POJOs). */
-export function controllerOf(c: ControladorServidor): ControladorTabla {
+export function controllerOf(c: ControllerServer): ControllerTable {
   return {
     get: async (pk, ctx) => {
       const f = await c.get(c.pojo(pk), ctx);
       return f ? f.toJSON() : null;
     },
-    post: async (datos, ctx) => (await c.post(c.pojo(datos), ctx)).toJSON(),
-    put: async (datos, ctx) => {
-      const f = await c.put(c.pojo(datos), ctx);
+    post: async (data, ctx) => (await c.post(c.pojo(data), ctx)).toJSON(),
+    put: async (data, ctx) => {
+      const f = await c.put(c.pojo(data), ctx);
       return f ? f.toJSON() : {};
     },
     delete: async (pk, ctx) => { await c.delete(c.pojo(pk), ctx); },
-    deleteList: async (lista, ctx) => { await c.deleteList(lista, ctx); },
-    query: async (consulta, ctx) => (await c.query(consulta, ctx)).map((f) => f.toJSON()),
+    deleteList: async (list, ctx) => { await c.deleteList(list, ctx); },
+    query: async (query, ctx) => (await c.query(query, ctx)).map((f) => f.toJSON()),
   };
 }
 

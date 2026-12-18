@@ -60,19 +60,40 @@ export type SchemaMeta = { schema: Schema; columns: Record<string, ColumnDef>; p
 // ===================================================================================== filas (base)
 
 /** La fila que tiene identificador (`id`). */
-export type FilaId = { id: string };
+export type RowId = { id: string };
+/** @deprecated Renombrado a `RowId` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type FilaId = RowId;
+
 /** La fila con la fecha de creación (`fhcre`). */
-export type FilaCreada = { fhcre: string };
+export type RowCreada = { fhcre: string };
+/** @deprecated Renombrado a `RowCreada` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type FilaCreada = RowCreada;
+
 /** La fila con las fechas de auditoría: cuándo se creó y cuándo se movió por última vez. */
-export type FilaFechas = FilaCreada & { fhact: string | null };
+export type RowDates = RowCreada & { fhact: string | null };
+/** @deprecated Renombrado a `RowDates` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type FilaFechas = RowDates;
+
 /** La fila que pertenece a una empresa. */
-export type FilaEmpresa = { iempresa: string };
+export type RowCompany = { iempresa: string };
+/** @deprecated Renombrado a `RowCompany` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type FilaEmpresa = RowCompany;
+
 /** La fila que tiene autor (quién la hizo). */
-export type FilaAutor = { iusuario: string };
+export type RowAuthor = { iusuario: string };
+/** @deprecated Renombrado a `RowAuthor` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type FilaAutor = RowAuthor;
+
 /** La fila que dice de dónde viene: la entidad y la fila de origen. */
-export type FilaOrigen = { origin: string | null; idorigin: string | null };
+export type RowOrigin = { origin: string | null; idorigin: string | null };
+/** @deprecated Renombrado a `RowOrigin` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type FilaOrigen = RowOrigin;
+
 /** La fila de un evento (el rastro): qué pasó, de qué estado a qué estado, con qué datos y cuándo. */
-export type FilaEvento<S = string> = FilaId & FilaCreada & { clase: string; estadoAnterior: S | null; estado: S | null; datos: unknown };
+export type RowEvent<S = string> = RowId & RowCreada & { clase: string; estadoAnterior: S | null; estado: S | null; datos: unknown };
+/** @deprecated Renombrado a `RowEvent` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type FilaEvento<S = string> = RowEvent<S>;
+
 
 // ===================================================================================== tipos base
 
@@ -82,23 +103,44 @@ export type FilaEvento<S = string> = FilaId & FilaCreada & { clase: string; esta
  */
 
 /** Lo que tiene nombre. */
-export type ConNombre = { nombre: string };
+export type ConName = { nombre: string };
+/** @deprecated Renombrado a `ConName` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ConNombre = ConName;
+
 /** Lo que tiene nombre en inglés (el contrato del protocolo MCP). */
-export type ConNombreEn = { name: string };
+export type ConNameEn = { name: string };
+/** @deprecated Renombrado a `ConNameEn` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ConNombreEn = ConNameEn;
+
 /** Lo que se identifica por una URI. */
 export type ConUri = { uri: string };
 /** Lo que tiene título y descripción (opcionales). */
-export type ConTitulo = { title?: string; description?: string};
+export type ConTitle = { title?: string; description?: string};
+/** @deprecated Renombrado a `ConTitle` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ConTitulo = ConTitle;
+
 /** Lo que tiene título y descripción en español (las declaraciones propias del consumidor). */
-export type ConTituloEs = { titulo?: string; descripcion?: string};
+export type ConTitleEs = { titulo?: string; descripcion?: string};
+/** @deprecated Renombrado a `ConTitleEs` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ConTituloEs = ConTitleEs;
+
 /** Lo que declara su tipo MIME (el nombre del contrato MCP). */
 export type ConMime = { mimeType?: string};
 /** Lo que guarda el tipo MIME de un fichero (los plugins que almacenan adjuntos). */
-export type ConMimeArchivo = { mime: string };
+export type ConMimeFile = { mime: string };
+/** @deprecated Renombrado a `ConMimeFile` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ConMimeArchivo = ConMimeFile;
+
 /** La referencia a una entidad: el espacio (el tipo de contexto) y el id de esa entidad. */
-export type RefDespacio = { tdespacio: string; iref: string };
+export type RefSlow = { tdespacio: string; iref: string };
+/** @deprecated Renombrado a `RefSlow` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type RefDespacio = RefSlow;
+
 /** Zod de la referencia a una entidad (el espacio y su id). */
-export const ZRefDespacio = z.strictObject({ tdespacio: z.string().min(1).max(60), iref: z.string().min(1).max(120) });
+export const ZRefSlow = z.strictObject({ tdespacio: z.string().min(1).max(60), iref: z.string().min(1).max(120) })
+/** @deprecated Renombrado a `ZRefSlow` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZRefDespacio = ZRefSlow;
+;
 /** La configuración que aplica a una app: su id y su configuración. */
 export type AppConfig<T = unknown> = { iapp: string; config: T };
 
@@ -108,17 +150,23 @@ export type AppConfig<T = unknown> = { iapp: string; config: T };
 export const JSON_SCHEMA_DRAFT = "https://json-schema.org/draft/2020-12/schema" as const;
 
 /** La forma de un JSON Schema (draft 2020-12): sus props opcionales, aún sin la laxitud de `undefined`. */
-type EsquemaJsonForma = { type?: string; properties?: Record<string, EsquemaJson> | undefined; required?: string[]; [k: string]: unknown };
+type SchemaJsonShape = { type?: string; properties?: Record<string, SchemaJson> | undefined; required?: string[]; [k: string]: unknown };
 /**
  * Un JSON Schema (draft 2020-12). Las props OPCIONALES admiten `undefined` (así las produce el Zod que lo valida): con
  * `exactOptionalPropertyTypes` la bandera obliga a decirlo, y el tipo sale del Zod (`ZodOf`) para que tipo y Zod no diverjan.
  */
-export type EsquemaJson = ZodOf<EsquemaJsonForma>["_output"];
+export type SchemaJson = ZodOf<SchemaJsonShape>["_output"];
+/** @deprecated Renombrado a `SchemaJson` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type EsquemaJson = SchemaJson;
+
 
 /** Un JSON Schema de objeto: sus propiedades y las requeridas (con el `$schema` del draft de DER). */
-export function esquemaObjeto(properties: Record<string, EsquemaJson> = {}, required: string[] = []): EsquemaJson {
+export function schemaObject(properties: Record<string, SchemaJson> = {}, required: string[] = []): SchemaJson {
   return { $schema: JSON_SCHEMA_DRAFT, type: "object", properties, required };
 }
+/** @deprecated Renombrado a `schemaObject` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const esquemaObjeto = schemaObject;
+
 
 // ===================================================================================== pojo
 
@@ -171,7 +219,7 @@ export type ConfirmInput<P> = { action: "get" | "post" | "put" | "delete"; arg: 
 /** Resultado de un hook `after*` (efecto secundario tras escribir: no corta ni cambia el resultado; si lanza, el error sube al llamador). */
 export type AfterResult = void | Promise<void>;
 /** Verificaciones (`pre*`) y efectos posteriores (`after*`: tras `post`/`put`/`delete` y sus listas, con la fila guardada o borrada; no corren si `put`/`delete` no encontraron la fila). `this` es el controller que las ejecuta (client o server). `preConfirm` corre en todas las acciones antes del pre* específico. */
-export type Hooks<P extends Pojo, Ctl = any, Ctx = any> = { preConfirm?(this: Ctl, input: ConfirmInput<P>, ctx: Ctx): CheckResult; preGet?(this: Ctl, pojo: P, ctx: Ctx): CheckResult; prePost?(this: Ctl, pojo: P, ctx: Ctx): CheckResult; prePut?(this: Ctl, pojo: P, ctx: Ctx): CheckResult; preDelete?(this: Ctl, pojo: P, ctx: Ctx): CheckResult; preList?(this: Ctl, ctx: Ctx): CheckResult; preQuery?(this: Ctl, query: QuerySpec<P>, ctx: Ctx): CheckResult; prePostList?(this: Ctl, list: P[], ctx: Ctx): CheckResult; prePutList?(this: Ctl, list: P[], ctx: Ctx): CheckResult; preDeleteList?(this: Ctl, list: P[], ctx: Ctx): CheckResult; preGetCfg?(this: Ctl, ctx: Ctx): CheckResult; prePutCfg?(this: Ctl, cambios: Record<string, unknown>, ctx: Ctx): CheckResult; afterPost?(this: Ctl, saved: P, ctx: Ctx): AfterResult; afterPut?(this: Ctl, saved: P, ctx: Ctx): AfterResult; afterDelete?(this: Ctl, deleted: P, ctx: Ctx): AfterResult; afterPostList?(this: Ctl, list: P[], ctx: Ctx): AfterResult; afterPutList?(this: Ctl, list: P[], ctx: Ctx): AfterResult; afterDeleteList?(this: Ctl, list: P[], ctx: Ctx): AfterResult };
+export type Hooks<P extends Pojo, Ctl = any, Ctx = any> = { preConfirm?(this: Ctl, input: ConfirmInput<P>, ctx: Ctx): CheckResult; preGet?(this: Ctl, pojo: P, ctx: Ctx): CheckResult; prePost?(this: Ctl, pojo: P, ctx: Ctx): CheckResult; prePut?(this: Ctl, pojo: P, ctx: Ctx): CheckResult; preDelete?(this: Ctl, pojo: P, ctx: Ctx): CheckResult; preList?(this: Ctl, ctx: Ctx): CheckResult; preQuery?(this: Ctl, query: QuerySpec<P>, ctx: Ctx): CheckResult; prePostList?(this: Ctl, list: P[], ctx: Ctx): CheckResult; prePutList?(this: Ctl, list: P[], ctx: Ctx): CheckResult; preDeleteList?(this: Ctl, list: P[], ctx: Ctx): CheckResult; preGetCfg?(this: Ctl, ctx: Ctx): CheckResult; prePutCfg?(this: Ctl, changes: Record<string, unknown>, ctx: Ctx): CheckResult; afterPost?(this: Ctl, saved: P, ctx: Ctx): AfterResult; afterPut?(this: Ctl, saved: P, ctx: Ctx): AfterResult; afterDelete?(this: Ctl, deleted: P, ctx: Ctx): AfterResult; afterPostList?(this: Ctl, list: P[], ctx: Ctx): AfterResult; afterPutList?(this: Ctl, list: P[], ctx: Ctx): AfterResult; afterDeleteList?(this: Ctl, list: P[], ctx: Ctx): AfterResult };
 /** Configuración JSON de la ENTIDAD (`GET/PUT plural/cfg`): `zod` = molde con defaults; el PUT aplica `Obj.update` (sólo llaves del molde). */
 export type CfgDef = { zod: z.ZodType };
 /** Endpoint especial: `one` → singular/pks.../nombre con un pojo; `many` → plural/nombre con pojo[]. `returns` cómo castea el client. */
@@ -222,7 +270,10 @@ export type CanFn = (action: string, entity?: string | null) => Promise<AuthDeci
  * Lo que el MIDDLEWARE GLOBAL de un plugin recibe cuando una ruta falla: la causa, el estado HTTP, la petición, la ruta
  * que se ejecutó, la sesión que la llevaba y la entrada que se recibió.
  */
-export type FalloMiddleware = { error: unknown; status: number; request: Request; ruta: { id: string; method: string; path: string; entity?: string }; sesion: SessionInfo | null; entrada?: unknown };
+export type FailureMiddleware = { error: unknown; status: number; request: Request; ruta: { id: string; method: string; path: string; entity?: string }; sesion: SessionInfo | null; entrada?: unknown };
+/** @deprecated Renombrado a `FailureMiddleware` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type FalloMiddleware = FailureMiddleware;
+
 
 // ===================================================================================== controller
 
@@ -251,7 +302,10 @@ export type ClientConfig<P extends Pojo, Ctl = any> = ControllerOptions<P, Ctl, 
  * `administrable` a `false` y la seguridad activada. Es la misma constante para todos los plugins (no se reescribe
  * en cada `index.ts`).
  */
-export const BASE_OCULTA = { exposed: false, administrable: false, security } as const;
+export const BASE_HIDDEN = { exposed: false, administrable: false, security } as const
+/** @deprecated Renombrado a `BASE_HIDDEN` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const BASE_OCULTA = BASE_HIDDEN;
+;
 
 // ===================================================================================== plugins (JSON transversal)
 
@@ -266,13 +320,25 @@ export type RouteFunction = (this: any, ...args: any[]) => unknown;
  */
 export type RouteAction = { fn: RouteFunction; nombre?: string };
 /** Las variantes de una ruta: otra forma de la MISMA url (mismo path, método y seguridad): se declaran con su nombre. */
-export type VariantesRuta = Record<string, RouteFunction>;
+export type VariantsRoute = Record<string, RouteFunction>;
+/** @deprecated Renombrado a `VariantsRoute` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type VariantesRuta = VariantsRoute;
+
 /** Lo que una variante puede CAMBIAR de la acción principal: el zod de la entrada y el `returns` (lo que no aparece, se hereda). */
-export type CfgVariante = { zod?: z.ZodType; returns?: "pojo" | "list" | "json" | "void" };
+export type CfgVariant = { zod?: z.ZodType; returns?: "pojo" | "list" | "json" | "void" };
+/** @deprecated Renombrado a `CfgVariant` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type CfgVariante = CfgVariant;
+
 /** Los ajustes de las variantes: un vector PARALELO a `variant` (sus claves son las de `variant`; una de más no compila). */
-export type CfgVariantes<V extends VariantesRuta = VariantesRuta> = { [K in keyof V]?: CfgVariante };
+export type CfgVariants<V extends VariantsRoute = VariantsRoute> = { [K in keyof V]?: CfgVariant };
+/** @deprecated Renombrado a `CfgVariants` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type CfgVariantes<V extends VariantesRuta = VariantesRuta> = CfgVariants<V>;
+
 /** La parte TRANSVERSAL de una ruta: su método, su path y lo demás (sin sus operaciones). */
-export type RutaBase = { method: HttpMethod; path: string; alias?: string; prefix?: RoutePrefix; pks?: boolean; security?: SecurityInput; zod?: z.ZodType; returns?: "pojo" | "list" | "json" | "void"; id?: string; description?: string };
+export type RouteBase = { method: HttpMethod; path: string; alias?: string; prefix?: RoutePrefix; pks?: boolean; security?: SecurityInput; zod?: z.ZodType; returns?: "pojo" | "list" | "json" | "void"; id?: string; description?: string };
+/** @deprecated Renombrado a `RouteBase` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type RutaBase = RouteBase;
+
 /**
  * Path irregular (no sigue las reglas REST). A nivel de plugin (`irregularPaths`) no pertenece a ninguna entidad (`prefix` `none`);
  * dentro de una entidad (`paths`) cuelga de su `plural` (default) o `singular`; con `pks` (solo `singular`) lleva las pks de la
@@ -288,16 +354,19 @@ export type RutaBase = { method: HttpMethod; path: string; alias?: string; prefi
  * `@<alias>/…` y el motor lo expande al `path` de la ruta que lo declara (`path: "notificaciones/avisos", alias: "avisos"`
  * → `path: "@avisos/contador"` = `notificaciones/avisos/contador`). Es HERMÉTICO: el alias solo vale dentro de su plugin.
  */
-export type IrregularPath<V extends VariantesRuta = VariantesRuta> = RutaBase & { action?: RouteAction; variant?: V; cfgVariants?: CfgVariantes<V> };
+export type IrregularPath<V extends VariantsRoute = VariantsRoute> = RouteBase & { action?: RouteAction; variant?: V; cfgVariants?: CfgVariants<V> };
 /**
  * Declara una ruta con sus variantes: INFIERE las claves de `variant` y EXIGE que `cfgVariants` hable de esas mismas
  * (un cfg de una acción que no existe NO compila). Las rutas sin variantes se escriben como una ruta normal.
  */
-export function defineRuta<const V extends VariantesRuta, const C extends CfgVariantes<V>>(
-  ruta: RutaBase & { action: RouteAction; variant?: V; cfgVariants?: C },
-): RutaBase & { action: RouteAction; variant?: V; cfgVariants?: C } {
-  return ruta;
+export function defineRoute<const V extends VariantsRoute, const C extends CfgVariants<V>>(
+  route: RouteBase & { action: RouteAction; variant?: V; cfgVariants?: C },
+): RouteBase & { action: RouteAction; variant?: V; cfgVariants?: C } {
+  return route;
 }
+/** @deprecated Renombrado a `defineRoute` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const defineRuta = defineRoute;
+
 /** Entidad de un plugin: la definición compartida con su schema JSON y, EXPLÍCITOS, `exposed` (se publica por API), `administrable` (admite escrituras por CRUD) y `expose` (qué acciones se publican: si no está, todas; sin `get`/`put`/`delete` la pk NO sale en ninguna URL). */
 export type PluginEntity = Omit<EntityDef<any>, "pojo" | "schema" | "exposed" | "administrable"> & { schema: Schema; exposed: boolean; administrable: boolean; expose?: ExposedName[] };
 /**
@@ -316,15 +385,24 @@ export type PluginEntity = Omit<EntityDef<any>, "pojo" | "schema" | "exposed" | 
  * Los atributos de ruta de una entidad que se pueden CITAR con `#…` (`name`, `singular` y `plural`): son los que
  * el motor resuelve cuando se cita `@<clave>#<attr>`.
  */
-export type AliasEntidad = { name?: string; singular?: string; plural?: string };
+export type AliasEntity = { name?: string; singular?: string; plural?: string };
+/** @deprecated Renombrado a `AliasEntity` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type AliasEntidad = AliasEntity;
+
 /** Los tokens RESERVADOS del plugin: no se pueden declarar como alias ni como entidad (`@name`, `@singular`, `@plural`). */
-export const TOKENS_RESERVADOS: readonly string[] = ["name", "singular", "plural"];
+export const TOKENS_RESERVED: readonly string[] = ["name", "singular", "plural"]
+/** @deprecated Renombrado a `TOKENS_RESERVED` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const TOKENS_RESERVADOS = TOKENS_RESERVED;
+;
 /**
  * Los prefijos de ruta de RAÍZ RESERVADOS: cada uno es de un plugin y NADIE MÁS puede pisarlo (el motor avisa al
  * registrar la ruta y nombra a los dos). Hoy: `x` → el acortador de URLs (`dat-cuturl`), que sirve el GATEWAY
  * `GET /x/<id>` (el prefijo comodín de acortamiento: una letra, corto a propósito).
  */
-export const PREFIJOS_RAIZ_RESERVADOS: Readonly<Record<string, string>> = { x: "cuturl" };
+export const PREFIXES_ROOT_RESERVED: Readonly<Record<string, string>> = { x: "cuturl" }
+/** @deprecated Renombrado a `PREFIXES_ROOT_RESERVED` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const PREFIJOS_RAIZ_RESERVADOS = PREFIXES_ROOT_RESERVED;
+;
 /**
  * El tipo de un schema de Zod cuya SALIDA se declara con `T`: la salida de Zod lleva `undefined` en las props
  * OPCIONALES (así la produce `.optional()`), y con `exactOptionalPropertyTypes` la bandera obliga a decirlo.
@@ -333,7 +411,10 @@ export const PREFIJOS_RAIZ_RESERVADOS: Readonly<Record<string, string>> = { x: "
  */
 export type ZodOf<T> = z.ZodType<{ [K in keyof T]: T[K] | undefined }>;
 /** Los atributos de ruta de una entidad que se pueden CITAR con `#…` (`#name`, `#singular`, `#plural`). */
-export const ATRIBUTOS_CITA: readonly string[] = ["name", "singular", "plural"];
+export const ATTRIBUTES_QUOTE: readonly string[] = ["name", "singular", "plural"]
+/** @deprecated Renombrado a `ATTRIBUTES_QUOTE` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ATRIBUTOS_CITA = ATTRIBUTES_QUOTE;
+;
 /**
  * ÁMBITO de resolución de los comodines de UN plugin (hermético: sólo se ven sus entidades, sus paths y sus alias).
  *
@@ -344,7 +425,10 @@ export const ATRIBUTOS_CITA: readonly string[] = ["name", "singular", "plural"];
  *
  * Los valores CRUDOS se resuelven al CITARLOS (así una entidad puede citar a otra sin ciclos de carga).
  */
-export type AmbitoAlias = { name: string; singular: string; plural: string; alias: Record<string, string>; entidades: Record<string, AliasEntidad>; irregulares: Record<string, string> };
+export type ScopeAlias = { name: string; singular: string; plural: string; alias: Record<string, string>; entidades: Record<string, AliasEntity>; irregulares: Record<string, string> };
+/** @deprecated Renombrado a `ScopeAlias` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type AmbitoAlias = ScopeAlias;
+
 /** Grupo documental: una etiqueta que las entidades declaran en `groups`; los diagramas lo dibujan como región con su descripción. */
 export type DocGroup = { name: string; description?: string; palette?: string; parent?: string };
 export type PluginDef = { name: string; singular?: string; plural?: string; alias?: Record<string, string>; entities?: Record<string, PluginEntity>; irregularPaths?: Record<string, IrregularPath>; rootPaths?: Record<string, IrregularPath>; mcp?: McpPluginDef; description?: string; groups?: Record<string, DocGroup> };
@@ -353,25 +437,37 @@ export type PluginDef = { name: string; singular?: string; plural?: string; alia
  * son iguales, el AUTOR lo resuelve en el JSON (`plural: "embeddings/s"`): las rutas de lote cuelgan de `.../embeddings/s`
  * y las de uno de `.../embeddings`. El motor NUNCA lo añade por su cuenta (nunca corrige en silencio).
  */
-export const COMODIN_PLURAL: string = "/s";
+export const WILDCARD_PLURAL: string = "/s"
+/** @deprecated Renombrado a `WILDCARD_PLURAL` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const COMODIN_PLURAL = WILDCARD_PLURAL;
+;
 /** Una ruta de plugin: segmentos separados por "/" (letras, números, "_", ".", "~" y "-"). */
-const RUTA_PLUGIN: RegExp = /^[A-Za-z0-9_.~-]+(\/[A-Za-z0-9_.~-]+)*$/;
+const ROUTE_PLUGIN: RegExp = /^[A-Za-z0-9_.~-]+(\/[A-Za-z0-9_.~-]+)*$/;
 /** El singular de un plugin: su espacio de nombres (las acciones sobre UNO). */
-export const ZSingularPlugin: z.ZodType<string> = z.string().trim().min(1).max(240).regex(RUTA_PLUGIN, "el singular del plugin son segmentos separados por \"/\"");
+export const ZSingularPlugin: z.ZodType<string> = z.string().trim().min(1).max(240).regex(ROUTE_PLUGIN, "el singular del plugin son segmentos separados por \"/\"");
 /** El plural de un plugin: su espacio de nombres (las acciones en LOTE); puede acabar en el comodín "/s" (el único admitido). */
-export const ZPluralPlugin: z.ZodType<string> = z.string().trim().min(1).max(240).regex(RUTA_PLUGIN, "el plural del plugin son segmentos separados por \"/\"");
+export const ZPluralPlugin: z.ZodType<string> = z.string().trim().min(1).max(240).regex(ROUTE_PLUGIN, "el plural del plugin son segmentos separados por \"/\"");
 /** Las rutas raíz de un plugin: su singular y su plural (el plural admite el comodín "/s"). */
-type PluginRutas = { name: string; singular?: string; plural?: string };
+type PluginRoutes = { name: string; singular?: string; plural?: string };
 /** Zod de las rutas raíz de un plugin: valida su singular y su plural (con el comodín "/s"). */
-export const ZPluginRutas: ZodOf<PluginRutas> = z.strictObject({ name: z.string().trim().min(1).max(80), singular: ZSingularPlugin.optional(), plural: ZPluralPlugin.optional() });
+export const ZPluginRoutes: ZodOf<PluginRoutes> = z.strictObject({ name: z.string().trim().min(1).max(80), singular: ZSingularPlugin.optional(), plural: ZPluralPlugin.optional() })
+/** @deprecated Renombrado a `ZPluginRoutes` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZPluginRutas = ZPluginRoutes;
+;
 /** De qué espacio cuelga una ruta: "uno" (acción sobre uno), "lote" (acción en lote) o "neutro" (de ningún espacio). */
-export type EspacioRuta = "uno" | "lote" | "neutro";
+export type SpaceRoute = "uno" | "lote" | "neutro";
+/** @deprecated Renombrado a `SpaceRoute` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type EspacioRuta = SpaceRoute;
+
 /** Una ruta del plugin con su espacio: método, path y de dónde sale. */
-export type RutaEspacio = { metodo: string; ruta: string; espacio: EspacioRuta; entidad: string; origen: string };
+export type RouteSpace = { metodo: string; ruta: string; espacio: SpaceRoute; entidad: string; origen: string };
+/** @deprecated Renombrado a `RouteSpace` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type RutaEspacio = RouteSpace;
+
 /** Config de `createClient`: `baseUrl` del API, `fetch` inyectable, `headers` fijas o función, `token` inicial, `onToken` para persistirlo y `cfg` (la configuración del plugin, en JSON). */
 export type ClientPluginConfig = { baseUrl: string; fetch?: typeof fetch; headers?: HeadersSource; token?: string | null; onToken?: ((token: string | null) => void); onFail?: ((fallo: ClientFail) => void); cfg?: Record<string, unknown> | undefined };
 /** Plugin armado en el cliente: un `ClientController` por entidad (clave del JSON), `call(path, body?, pks?)` para cualquier path irregular (del plugin o de una entidad), token de sesión y las acciones de los paths (su `action` y sus `variant`) como métodos. */
-export type ClientPlugin = { name: string; def: PluginDef; config: ClientPluginConfig; cfg: Record<string, unknown>; controllers: Record<string, ClientController<any>>; state: Record<string, unknown>; token: string | null; setToken(token: string | null): void; headers(): HeadersInit | Promise<HeadersInit>; request(method: string, path: string, body?: unknown, ctx?: ClientCtx): Promise<Response>; call<R = unknown>(path: string, body?: unknown, keys?: Record<string, string> | Pojo, cfg?: CfgVariante): Promise<R> } & Record<string, any>;
+export type ClientPlugin = { name: string; def: PluginDef; config: ClientPluginConfig; cfg: Record<string, unknown>; controllers: Record<string, ClientController<any>>; state: Record<string, unknown>; token: string | null; setToken(token: string | null): void; headers(): HeadersInit | Promise<HeadersInit>; request(method: string, path: string, body?: unknown, ctx?: ClientCtx): Promise<Response>; call<R = unknown>(path: string, body?: unknown, keys?: Record<string, string> | Pojo, cfg?: CfgVariant): Promise<R> } & Record<string, any>;
 
 // ===================================================================================== sse
 
@@ -380,7 +476,7 @@ export type SseEvent = { event: string; data: string };
 // ===================================================================================== zod
 
 /** Zod de la parte transversal de una ruta. */
-const ZRutaBase = z.object({
+const ZRouteBase = z.object({
   method: z.enum(["GET", "POST", "PUT", "DELETE", "PATCH"]),
   path: z.string().min(1),
   alias: z.string().min(1).optional(),
@@ -393,11 +489,11 @@ const ZRutaBase = z.object({
   description: z.string().optional(),
 });
 /** Zod de una función de ruta (la acción principal o una variante). */
-const ZFuncionRuta = z.custom<RouteFunction>((v) => typeof v === "function", "la operación de una ruta debe ser una función");
+const ZFuncionRoute = z.custom<RouteFunction>((v) => typeof v === "function", "la operación de una ruta debe ser una función");
 /** Zod de la acción principal de una ruta. */
-const ZAccionRuta = z.object({ fn: ZFuncionRuta, nombre: z.string().min(1).optional() });
+const ZActionRoute = z.object({ fn: ZFuncionRoute, nombre: z.string().min(1).optional() });
 /** Zod de los ajustes de una variante (lo que cambia de la acción principal). */
-const ZCfgVariante = z.object({
+const ZCfgVariant = z.object({
   zod: z.custom<z.ZodType>((v) => v instanceof z.ZodType, "el zod de la variante debe ser un Zod").optional(),
   returns: z.enum(["pojo", "list", "json", "void"]).optional(),
 });
@@ -405,28 +501,34 @@ const ZCfgVariante = z.object({
  * Zod de una ruta: la acción principal es OBLIGATORIA en cuanto la ruta declara operaciones, `variant` necesita al menos una
  * variante y `cfgVariants` solo puede hablar de las variantes DECLARADAS (sus claves son las de `variant`).
  */
-export const ZRuta = ZRutaBase.extend({
-  action: ZAccionRuta.optional(),
-  variant: z.record(z.string(), ZFuncionRuta).optional(),
-  cfgVariants: z.record(z.string(), ZCfgVariante).optional(),
-}).superRefine((ruta, ctx) => {
-  const declara = ruta.variant !== undefined || ruta.cfgVariants !== undefined;
-  if (declara && ruta.action === undefined) {
+export const ZRoute = ZRouteBase.extend({
+  action: ZActionRoute.optional(),
+  variant: z.record(z.string(), ZFuncionRoute).optional(),
+  cfgVariants: z.record(z.string(), ZCfgVariant).optional(),
+}).superRefine((route, ctx) => {
+  const declara = route.variant !== undefined || route.cfgVariants !== undefined;
+  if (declara && route.action === undefined) {
     ctx.addIssue({ code: "custom", message: "la ruta declara operaciones y necesita su acción principal (`action`)", path: ["action"] });
     return;
   }
-  if (ruta.variant !== undefined && Object.keys(ruta.variant).length === 0) {
+  if (route.variant !== undefined && Object.keys(route.variant).length === 0) {
     ctx.addIssue({ code: "custom", message: "`variant` necesita al menos una variante (con una sola, se usa `action`)", path: ["variant"] });
   }
-  const variantes = Object.keys(ruta.variant ?? {});
-  for (const clave of Object.keys(ruta.cfgVariants ?? {})) {
-    if (!variantes.includes(clave)) {
+  const variants = Object.keys(route.variant ?? {});
+  for (const clave of Object.keys(route.cfgVariants ?? {})) {
+    if (!variants.includes(clave)) {
       ctx.addIssue({ code: "custom", message: `el cfg de «${clave}» no tiene variante: sus claves son las de \`variant\``, path: ["cfgVariants", clave] });
     }
   }
-});
+})
+/** @deprecated Renombrado a `ZRoute` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZRuta = ZRoute;
+;
 /** Una ruta validada por `ZRuta`. */
-export type RutaValidada = z.infer<typeof ZRuta>;
+export type RouteValidada = z.infer<typeof ZRoute>;
+/** @deprecated Renombrado a `RouteValidada` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type RutaValidada = RouteValidada;
+
 
 /** Schemas Zod generados de un schema JSON (ver `zodOf`): `row` lectura (todo opcional), `insert` POST, `update` PUT (pks requeridas), `pk` GET/DELETE, `molde` de `Obj.insert`. */
 export type SchemaZod = { row: z.ZodObject; insert: z.ZodObject; update: z.ZodObject; pk: z.ZodObject; molde: z.ZodObject };
@@ -458,27 +560,39 @@ export type RegisteredEntity = { key: string; entity: Entity<any> };
 /** El contexto que recibe una herramienta propia de un plugin (el del request: la sesión, el estado y la petición). */
 export type McpCtxPlugin = { request?: Request; session?: SessionInfo | null; state?: Record<string, unknown>; [k: string]: unknown };
 /** Zod de las acciones CRUD que un plugin publica como herramientas MCP de sus entidades. */
-const ZAccionesCrud = z.enum(["listar", "ver", "crear", "editar", "borrar"]);
+const ZActionsCrud = z.enum(["listar", "ver", "crear", "editar", "borrar"]);
 /** Las acciones CRUD que un plugin publica como herramientas MCP de sus entidades. */
-export type McpCrudAction = z.infer<typeof ZAccionesCrud>;
+export type McpCrudAction = z.infer<typeof ZActionsCrud>;
 /** Zod del handler de una herramienta propia de un plugin (recibe los argumentos del modelo y el contexto del request). */
 const ZHandlerMcp = z.custom<(args: Record<string, unknown>, ctx: McpCtxPlugin) => unknown>((v) => typeof v === "function", "debe ser una función");
 /** Zod del lector de un recurso propio de un plugin (recibe el contexto del request). */
 const ZLectorMcp = z.custom<(ctx: McpCtxPlugin) => unknown>((v) => typeof v === "function", "debe ser una función");
 /** Zod de una herramienta propia de un plugin. */
-export const ZMcpHerramientaPlugin = z.object({ nombre: z.string().min(1).regex(/^[A-Za-z0-9_-]+$/), descripcion: z.string().optional(), entrada: z.record(z.string(), z.unknown()).optional(), soloLectura: z.boolean().optional(), ruta: z.string().optional(), action: z.string().optional(), handler: ZHandlerMcp });
+export const ZMcpToolPlugin = z.object({ nombre: z.string().min(1).regex(/^[A-Za-z0-9_-]+$/), descripcion: z.string().optional(), entrada: z.record(z.string(), z.unknown()).optional(), soloLectura: z.boolean().optional(), ruta: z.string().optional(), action: z.string().optional(), handler: ZHandlerMcp })
+/** @deprecated Renombrado a `ZMcpToolPlugin` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZMcpHerramientaPlugin = ZMcpToolPlugin;
+;
 /**
  * Una herramienta PROPIA de un plugin (la declara su `server.ts`): su código va en `handler`. Su seguridad es la de su ruta: con
  * `ruta` (nombre de un path irregular del plugin) hereda la de esa ruta; con `action`, sesión + permiso de esa acción;
  * sin ninguna de las dos, sesión (nunca pública por omisión).
  */
-export type McpHerramientaPlugin = z.infer<typeof ZMcpHerramientaPlugin>;
+export type McpToolPlugin = z.infer<typeof ZMcpToolPlugin>;
+/** @deprecated Renombrado a `McpToolPlugin` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type McpHerramientaPlugin = McpToolPlugin;
+
 /** Zod de un recurso propio de un plugin. */
-export const ZMcpRecursoPlugin = z.object({ uri: z.string().min(1), nombre: z.string().min(1), descripcion: z.string().optional(), mimeType: z.string().optional(), leer: ZLectorMcp });
+export const ZMcpResourcePlugin = z.object({ uri: z.string().min(1), nombre: z.string().min(1), descripcion: z.string().optional(), mimeType: z.string().optional(), leer: ZLectorMcp })
+/** @deprecated Renombrado a `ZMcpResourcePlugin` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZMcpRecursoPlugin = ZMcpResourcePlugin;
+;
 /** Un recurso PROPIO de un plugin (lo declara su `server.ts`): su URI y cómo se lee. */
-export type McpRecursoPlugin = z.infer<typeof ZMcpRecursoPlugin>;
+export type McpResourcePlugin = z.infer<typeof ZMcpResourcePlugin>;
+/** @deprecated Renombrado a `McpResourcePlugin` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type McpRecursoPlugin = McpResourcePlugin;
+
 /** Zod de la definición MCP de un plugin (lo valida sis-mcp al arrancar). */
-export const ZMcpPluginDef = z.strictObject({ entidades: z.union([z.literal(true), z.array(z.string())]).optional(), acciones: z.array(ZAccionesCrud).optional(), procedimientos: z.union([z.literal(true), z.array(z.string())]).optional(), herramientas: z.array(ZMcpHerramientaPlugin).optional(), recursos: z.array(ZMcpRecursoPlugin).optional(), descripciones: z.record(z.string(), z.string()).optional() });
+export const ZMcpPluginDef = z.strictObject({ entidades: z.union([z.literal(true), z.array(z.string())]).optional(), acciones: z.array(ZActionsCrud).optional(), procedimientos: z.union([z.literal(true), z.array(z.string())]).optional(), herramientas: z.array(ZMcpToolPlugin).optional(), recursos: z.array(ZMcpResourcePlugin).optional(), descripciones: z.record(z.string(), z.string()).optional() });
 /**
  * Lo que un plugin publica por MCP (lo declara su `server.ts`, en el `ServerPluginDef`). Inferencias: `entidades` y
  * `procedimientos` omitidos = todos los del plugin (`true`); `acciones` omitidas = todo el CRUD que el servidor publica.
@@ -493,31 +607,64 @@ export type McpPluginDef = z.infer<typeof ZMcpPluginDef>;
 // ===================================================================================== capacidades declarativas
 
 /** Zod del catálogo de capacidades que un plugin puede requerir, usar (opcional) u ofrecer. */
-export const ZCapacidad = z.enum(["sesion", "permisos", "contexto", "identidad", "almacen", "notificar", "auditoria"]);
+export const ZCapability = z.enum(["sesion", "permisos", "contexto", "identidad", "almacen", "notificar", "auditoria"])
+/** @deprecated Renombrado a `ZCapability` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const ZCapacidad = ZCapability;
+;
 /** Una capacidad del catálogo (los proveedores son intercambiables: cualquiera que la ofrezca sirve). */
-export type Capacidad = z.infer<typeof ZCapacidad>;
+export type Capability = z.infer<typeof ZCapability>;
+/** @deprecated Renombrado a `Capability` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type Capacidad = Capability;
+
 /** El ámbito de una petición: la app y la empresa en las que se actúa (`null` = sin ámbito). */
-export type Ambito = { app: string | null; empresa: string | null };
+export type Scope = { app: string | null; empresa: string | null };
+/** @deprecated Renombrado a `Scope` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type Ambito = Scope;
+
 /** Lo que el proveedor de `contexto` recibe para resolver el ámbito: la petición, la sesión y el patrón de la ruta. */
-export type EntradaContexto = { request: Request; sesion: SessionInfo | null; patron: string };
+export type InputContext = { request: Request; sesion: SessionInfo | null; patron: string };
+/** @deprecated Renombrado a `InputContext` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type EntradaContexto = InputContext;
+
 /** Lo que el proveedor de `permisos` recibe para decidir: el ámbito, el método y el id de la ruta. */
-export type ContextoPermiso = { ambito: Ambito; metodo: string; ruta: string };
+export type ContextPermission = { ambito: Scope; metodo: string; ruta: string };
+/** @deprecated Renombrado a `ContextPermission` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ContextoPermiso = ContextPermission;
+
 /** Proveedor de `sesion`: la sesión de una petición (`null` = anónima). */
 export type SessionProvider = { sesion(request: Request): Promise<SessionInfo | null> | SessionInfo | null };
 /** Proveedor de `permisos`: decide una acción; `null` = no opina (en un compuesto decide el siguiente). */
-export type ProveedorPermisos = { decidir(sesion: SessionInfo, accion: string, ctx: ContextoPermiso): Promise<AuthDecision | null> | AuthDecision | null };
+export type ProviderPermissions = { decidir(session: SessionInfo, accion: string, ctx: ContextPermission): Promise<AuthDecision | null> | AuthDecision | null };
+/** @deprecated Renombrado a `ProviderPermissions` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ProveedorPermisos = ProviderPermissions;
+
 /** Proveedor de `contexto`: el ámbito (app/empresa) de la petición. */
-export type ProveedorContexto = { ambito(entrada: EntradaContexto): Promise<Ambito> | Ambito };
+export type ProviderContext = { ambito(entrada: InputContext): Promise<Scope> | Scope };
+/** @deprecated Renombrado a `ProviderContext` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ProveedorContexto = ProviderContext;
+
 /** Proveedor de `identidad`: los datos públicos de un usuario. */
 export type IdentityProvider = { usuario(id: string): Promise<{ id: string; nombre: string | null } | null> };
 /** Proveedor de `almacen`: guarda y lee bytes por clave. */
-export type ProveedorAlmacen = { guardar(clave: string, bytes: Uint8Array): Promise<void>; leer(clave: string): Promise<Uint8Array | null> };
+export type ProviderStorage = { guardar(clave: string, bytes: Uint8Array): Promise<void>; leer(clave: string): Promise<Uint8Array | null> };
+/** @deprecated Renombrado a `ProviderStorage` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ProveedorAlmacen = ProviderStorage;
+
 /** Proveedor de `notificar`: envía un mensaje a un destino (usuario, canal…). */
-export type ProveedorNotificar = { notificar(destino: string, mensaje: string): Promise<void> };
+export type ProviderNotificar = { notificar(target: string, message: string): Promise<void> };
+/** @deprecated Renombrado a `ProviderNotificar` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ProveedorNotificar = ProviderNotificar;
+
 /** Proveedor de `auditoria`: registra un evento. */
-export type ProveedorAuditoria = { registrar(evento: { accion: string; actor: string | null; detalle?: Record<string, unknown> | undefined }): Promise<void> };
+export type ProviderAudit = { registrar(event: { accion: string; actor: string | null; detalle?: Record<string, unknown> | undefined }): Promise<void> };
+/** @deprecated Renombrado a `ProviderAudit` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ProveedorAuditoria = ProviderAudit;
+
 /** El proveedor de cada capacidad (tipado por capacidad: sin casts al pedirlo). */
-export type Proveedores = { sesion: SessionProvider; permisos: ProveedorPermisos; contexto: ProveedorContexto; identidad: IdentityProvider; almacen: ProveedorAlmacen; notificar: ProveedorNotificar; auditoria: ProveedorAuditoria };
+export type Providers = { sesion: SessionProvider; permisos: ProviderPermissions; contexto: ProviderContext; identidad: IdentityProvider; almacen: ProviderStorage; notificar: ProviderNotificar; auditoria: ProviderAudit };
+/** @deprecated Renombrado a `Providers` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type Proveedores = Providers;
+
 /** Una acción que un plugin declara (alimenta la semilla del catálogo de id-permissions). */
 export type DeclaredAction = { clave: string; grupo: string; descripcion?: string};
 /** Zod de una acción declarada. */
@@ -536,18 +683,27 @@ export type JwtClaims = z.infer<typeof ZJwtClaims>;
 /** Datos del cliente derivados del request (auditoría y detección): IP real, user-agent, tipo de equipo, SO, navegador y huella estable. */
 export type DeviceInfo = { ip: string; userAgent: string; dispositivo: string; so: string; navegador: string; huella: string };
 /** Un objeto guardado en el almacén de ficheros (el cuerpo y su tipo). */
-export type ObjetoAlmacen = { cuerpo: BodyInit | null; mime?: string; bytes?: number };
+export type ObjectStorage = { cuerpo: BodyInit | null; mime?: string; bytes?: number };
+/** @deprecated Renombrado a `ObjectStorage` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type ObjetoAlmacen = ObjectStorage;
+
 /** El almacén de ficheros que aporta el consumidor (disco, R2, S3…): lo que el plugin de archivos usa. */
-export type AlmacenArchivos = { subir(clave: string, bytes: Uint8Array, meta: ConNombre & ConMimeArchivo): Promise<void>; bajar(clave: string): Promise<ObjetoAlmacen | null>; borrar(clave: string): Promise<void> };
+export type StorageFiles = { subir(clave: string, bytes: Uint8Array, meta: ConName & ConMimeFile): Promise<void>; bajar(clave: string): Promise<ObjectStorage | null>; borrar(clave: string): Promise<void> };
+/** @deprecated Renombrado a `StorageFiles` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type AlmacenArchivos = StorageFiles;
+
 /** Los metadatos de un fichero en disco (nombre, tipo, caducidad y tamaño). */
-export type MetaDisco = ConNombre & ConMimeArchivo & { expira: number; bytes: number };
+export type MetaDisk = ConName & ConMimeFile & { expira: number; bytes: number };
+/** @deprecated Renombrado a `MetaDisk` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type MetaDisco = MetaDisk;
+
 /** Las opciones del almacén en disco (vida por defecto y reloj). */
 export type DiskOptions = { ttlSeg?: number; ahora?: (() => number) };
 
 /** El renombre de una tabla (el nombre viejo y el nuevo): lo declara el plugin que es su dueño. */
 export type TableRename = { de: string; a: string };
 /** La migración de DATOS de una tabla (la vieja, la nueva y el mapeo de columnas): la declara el plugin que es su dueño. */
-export type DataMigration = { de: string; a: string; copiar(fila: Record<string, unknown>): Record<string, unknown> };
+export type DataMigration = { de: string; a: string; copiar(row: Record<string, unknown>): Record<string, unknown> };
 
 // ===================================================================================== diagramas ricos
 
@@ -558,4 +714,7 @@ export type RichRoute = { name: string; method: string; path: string; entity?: s
 /** La fuente de los diagramas: un plugin (o un API) con sus entidades, sus rutas, sus grupos documentales y de quién es cada tabla. */
 export type RichSource = { name: string; domain: string; engine?: string; entities: readonly Entity<any>[]; routes: readonly RichRoute[]; foreign?: readonly Entity<any>[]; domainOf?: (entity: Entity<any>) => string; groups?: Record<string, DocGroup>; description?: string; focus?: string; };
 /** Un paso del flujo de una ruta (el modelo neutral del que salen el vector y la secuencia). */
-export type RichPaso = { id: string; label: string; icon: string; op?: CrudOp; error?: string; sse?: boolean };
+export type RichStep = { id: string; label: string; icon: string; op?: CrudOp; error?: string; sse?: boolean };
+/** @deprecated Renombrado a `RichStep` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export type RichPaso = RichStep;
+

@@ -112,13 +112,13 @@ export abstract class Pojo {
   // ------------------------------------------------------------------ acciones JSON (Obj + Zod)
 
   /** Upsert profundo: lo no mencionado se conserva; `null` → null si la columna lo admite, si no se quita. Valida con el molde. */
-  insert(cambios: Patch<this>): this { return this.#partial("insert", cambios); }
+  insert(changes: Patch<this>): this { return this.#partial("insert", changes); }
 
   /** Agrega solo lo que no está definido (nunca pisa). */
-  insertIgnore(cambios: Patch<this>): this { return this.#partial("insertIgnore", cambios); }
+  insertIgnore(changes: Patch<this>): this { return this.#partial("insertIgnore", changes); }
 
   /** Cambia solo lo que ya está definido (no crea llaves). */
-  update(cambios: Patch<this>): this { return this.#partial("update", cambios); }
+  update(changes: Patch<this>): this { return this.#partial("update", changes); }
 
   /** Quita (deja sin definir) lo que marque la consulta; en json con molde quita dentro del json. */
   delete(query: PojoQuery<this>): this {
@@ -133,18 +133,18 @@ export abstract class Pojo {
   /** Reemplazo directo de todo el contenido (validado con el molde). */
   replace(obj: PojoInit | Pojo): this { return this.#commit(obj instanceof Pojo ? obj.toJSON() : obj); }
 
-  #partial(op: PojoPartialOp, cambios: Record<string, unknown>): this {
+  #partial(op: PojoPartialOp, changes: Record<string, unknown>): this {
     const base = this.toJSON();
     const z = schemaZod(this.$meta.schema);
     let next: Record<string, unknown>;
-    if (op === "insert") next = Obj.insert(base, cambios, z.molde) as Record<string, unknown>;
-    else if (op === "insertIgnore") next = Obj.insertIgnore(base, cambios) as Record<string, unknown>;
-    else next = Obj.update(base, cambios) as Record<string, unknown>;
+    if (op === "insert") next = Obj.insert(base, changes, z.molde) as Record<string, unknown>;
+    else if (op === "insertIgnore") next = Obj.insertIgnore(base, changes) as Record<string, unknown>;
+    else next = Obj.update(base, changes) as Record<string, unknown>;
     // json sin molde → reemplazo directo
     for (const [k, c] of Object.entries(this.$meta.columns)) {
-      if (c.type !== "json" || c.zod || cambios[k] === undefined) continue;
-      const existe = base[k] !== undefined;
-      if (op === "insert" || (op === "insertIgnore" && !existe) || (op === "update" && existe)) next[k] = cambios[k];
+      if (c.type !== "json" || c.zod || changes[k] === undefined) continue;
+      const exists = base[k] !== undefined;
+      if (op === "insert" || (op === "insertIgnore" && !exists) || (op === "update" && exists)) next[k] = changes[k];
     }
     return this.#commit(next);
   }

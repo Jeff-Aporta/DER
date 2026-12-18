@@ -30,30 +30,30 @@ import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ColumnDef, ColumnType, EndpointDef, RouteFunction, IrregularPath, PojoClass, RelationDef, Schema } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
-import * as nucleo from "@Jeff-Aporta/DER/src/02-controllers/client/index.ts";
-import { contratoDelRouter, hashDe } from "@Jeff-Aporta/DER/src/02-controllers/contracts/server.ts";
-import type { Contratos } from "@Jeff-Aporta/DER/src/02-controllers/contracts/schemas.ts";
+import * as rootdshagentesjobworktreesidiomadersrc02controllersclientindex from "@Jeff-Aporta/DER/src/02-controllers/client/index.ts";
+import { contractOfRouter, hashOf } from "@Jeff-Aporta/DER/src/02-controllers/contracts/server.ts";
+import type { Contracts } from "@Jeff-Aporta/DER/src/02-controllers/contracts/schemas.ts";
 import { routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
-import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
+import { scopeOf, resolvesPaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
 import { controllerRouteSpecs, joinPath } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { ModuleAction, ModuleActions, ActionAnalysis, ArchivoServido, ArtefactoControllers, CabeceraNucleo, ConfigPublicControllers, DefEndpoint, DefEntidad, DefModulo, DefPath, EntradaPath, ManifiestoCanonico, ActionFrame, ModuleUnderConstruction, ModuloGenerado, NucleoCargado, Publicado, PublicAction, PublicModulo, PublicNucleo, PublicRuta, ServiciosPublicControllers, ActionToken } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
+import type { ModuleAction, ModuleActions, ActionAnalysis, FileServed, ArtifactControllers, HeaderCore, ConfigPublicControllers, DefEndpoint, DefEntity, DefModule, DefPath, InputPath, ManifiestoCanonical, ActionFrame, ModuleUnderConstruction, ModuleGenerated, CoreLoaded, Published, PublicAction, PublicModule, PublicCore, PublicRoute, ServicesPublicControllers, ActionToken } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
 import { publicControllersPlugin } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/index.ts";
-import { ZArtefactoControllers, ZCrudoArtefacto, ZPublicControllersConfig } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
+import { ZArtifactControllers, ZCrudoArtifact, ZPublicControllersConfig } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
 
 
 /** El prefijo de las rutas del endpoint (relativo al `basePath` del router). */
-const PREFIJO = "public-controllers";
+const PREFIX = "public-controllers";
 /** Un año: los módulos llevan el hash de su contenido en el nombre, así que no cambian nunca. */
 export const TTL_INMUTABLE = "public, max-age=31536000, immutable";
 /** La cabecera con la que `core.js` declara de qué DER y de qué zod salió y qué plugins de cliente trae. */
-const CABECERA_NUCLEO = /^\/\* der=(\S+) zod=(\S+) plugins=(\S*) \*\//;
+const HEADER_CORE = /^\/\* der=(\S+) zod=(\S+) plugins=(\S*) \*\//;
 /** La forma que debe tener el código de una op para poder emitirse (método, función o flecha). */
-const FORMA_DE_OP = /^(?:async\s+)?(?:function\b|\(|(?:\*\s*)?[A-Za-z_$][\w$]*\s*(?:\(|=>))/;
+const SHAPE_OF_OP = /^(?:async\s+)?(?:function\b|\(|(?:\*\s*)?[A-Za-z_$][\w$]*\s*(?:\(|=>))/;
 /** Las palabras que abren un paréntesis de EXPRESIÓN (no una lista de parámetros). */
-const NO_LISTA: ReadonlySet<string> = new Set([
+const NO_LIST: ReadonlySet<string> = new Set([
   "if",
   "for",
   "while",
@@ -75,7 +75,7 @@ const NO_LISTA: ReadonlySet<string> = new Set([
   "throw",
 ]);
 /** Las palabras que abren una expresión regular. */
-const ANTES_DE_REGEX: ReadonlySet<string> = new Set([
+const ANTES_OF_REGEX: ReadonlySet<string> = new Set([
   "return",
   "typeof",
   "case",
@@ -220,8 +220,8 @@ const GLOBALES: ReadonlySet<string> = new Set([
   "WritableStream",
 ]);
 /** Los nombres que exporta el núcleo (`core.js`): el barrel de cliente y `z`; lo que un módulo puede importar. */
-const NOMBRES_NUCLEO: ReadonlySet<string> = new Set(
-  [...Object.keys(nucleo), "z"].filter((n) => /^[A-Za-z_$][\w$]*$/.test(n)),
+const NAMES_CORE: ReadonlySet<string> = new Set(
+  [...Object.keys(rootdshagentesjobworktreesidiomadersrc02controllersclientindex), "z"].filter((n) => /^[A-Za-z_$][\w$]*$/.test(n)),
 );
 
 // ===================================================================================== análisis de las acciones
@@ -229,13 +229,13 @@ const NOMBRES_NUCLEO: ReadonlySet<string> = new Set(
 /** ¿El `/` que sigue abre una expresión regular? (lo que va antes es un operador o una palabra clave, no un valor). */
 function abreRegex(previo: ActionToken | undefined): boolean {
   if (!previo) return true;
-  if (previo.tipo === "id") return ANTES_DE_REGEX.has(previo.valor);
+  if (previo.tipo === "id") return ANTES_OF_REGEX.has(previo.valor);
   if (previo.tipo === "v") return false;
   return ![")", "]", "}"].includes(previo.valor);
 }
 
 /** El final de una cadena (comilla simple o doble) que empieza en `i`. */
-function finDeCadena(src: string, i: number): number {
+function endOfCadena(src: string, i: number): number {
   const comilla = src[i];
   let j = i + 1;
   while (j < src.length) {
@@ -250,7 +250,7 @@ function finDeCadena(src: string, i: number): number {
 }
 
 /** El final de una expresión regular que empieza en `i` (con sus banderas). */
-function finDeRegex(src: string, i: number): number {
+function endOfRegex(src: string, i: number): number {
   let j = i + 1;
   let clase = false;
   while (j < src.length) {
@@ -272,7 +272,7 @@ function finDeRegex(src: string, i: number): number {
 }
 
 /** El final de una plantilla que empieza en `i`; las expresiones `${…}` se tokenizan (sus identificadores cuentan). */
-function plantilla(src: string, inicio: number, out: ActionToken[]): number {
+function template(src: string, inicio: number, out: ActionToken[]): number {
   let i = inicio + 1;
   while (i < src.length) {
     const c = src[i];
@@ -291,11 +291,11 @@ function plantilla(src: string, inicio: number, out: ActionToken[]): number {
 }
 
 /** Tokeniza el código de una op (sin comentarios, cadenas ni regex) hasta `cierre` (la llave que cierra una expresión de plantilla) o hasta el final. */
-function escanear(src: string, i: number, out: ActionToken[], cierre: string | null): number {
+function escanear(src: string, i: number, out: ActionToken[], closing: string | null): number {
   let nivel = 0;
   while (i < src.length) {
     const c = src[i]!;
-    if (cierre !== null && c === cierre && nivel === 0) return i + 1;
+    if (closing !== null && c === closing && nivel === 0) return i + 1;
     if (/\s/.test(c)) {
       i++;
       continue;
@@ -305,21 +305,21 @@ function escanear(src: string, i: number, out: ActionToken[], cierre: string | n
       continue;
     }
     if (c === "/" && src[i + 1] === "*") {
-      const fin = src.indexOf("*/", i + 2);
-      i = fin < 0 ? src.length : fin + 2;
+      const end = src.indexOf("*/", i + 2);
+      i = end < 0 ? src.length : end + 2;
       continue;
     }
     if (c === "'" || c === '"') {
-      i = finDeCadena(src, i);
+      i = endOfCadena(src, i);
       out.push({ tipo: "v", valor: '"' });
       continue;
     }
     if (c === "`") {
-      i = plantilla(src, i, out);
+      i = template(src, i, out);
       continue;
     }
     if (c === "/" && abreRegex(out[out.length - 1])) {
-      i = finDeRegex(src, i);
+      i = endOfRegex(src, i);
       out.push({ tipo: "v", valor: "/" });
       continue;
     }
@@ -358,14 +358,14 @@ function escanear(src: string, i: number, out: ActionToken[], cierre: string | n
 }
 
 /** Los tokens del código de una op. */
-function tokensDe(codigo: string): ActionToken[] {
+function tokensOf(code: string): ActionToken[] {
   const out: ActionToken[] = [];
-  escanear(codigo, 0, out, null);
+  escanear(code, 0, out, null);
   return out;
 }
 
 /** El paréntesis que cierra cada paréntesis abierto (por su posición en los tokens). */
-function paresDe(tokens: ActionToken[]): Map<number, number> {
+function paresOf(tokens: ActionToken[]): Map<number, number> {
   const pares = new Map<number, number>();
   const abiertos: number[] = [];
   tokens.forEach((t, k) => {
@@ -377,36 +377,36 @@ function paresDe(tokens: ActionToken[]): Map<number, number> {
 }
 
 /** ¿Este paréntesis abre una lista de parámetros? (función, método, flecha o `catch`; no una llamada ni una condición). */
-function esListaDeParametros(previo: ActionToken | undefined, cierre: ActionToken | undefined): boolean {
-  if (!cierre) return false;
-  if (cierre.valor === "=>") return true;
+function esListOfParameters(previo: ActionToken | undefined, closing: ActionToken | undefined): boolean {
+  if (!closing) return false;
+  if (closing.valor === "=>") return true;
   if (previo?.tipo !== "id") return false;
   if (previo.valor === "function" || previo.valor === "catch") return true;
-  return cierre.valor === "{" && !NO_LISTA.has(previo.valor);
+  return closing.valor === "{" && !NO_LIST.has(previo.valor);
 }
 
 /**
  * Analiza el código de una op: qué identificadores usa que el módulo no puede resolver (`libres`: auxiliares del propio
  * plugin) y cuáles salen del núcleo (`nucleo`). Una op con `libres` vacíos se puede emitir tal cual en el módulo.
  */
-export function analyzeAction(codigo: string): ActionAnalysis {
-  const fuente = codigo.trim();
-  if (/\[native code\]/.test(fuente) || !FORMA_DE_OP.test(fuente)) {
+export function analyzeAction(code: string): ActionAnalysis {
+  const source = code.trim();
+  if (/\[native code\]/.test(source) || !SHAPE_OF_OP.test(source)) {
     return { libres: ["<sintaxis>"], nucleo: [] };
   }
-  const tokens = tokensDe(fuente);
-  const pares = paresDe(tokens);
+  const tokens = tokensOf(source);
+  const pares = paresOf(tokens);
   const locales = new Set<string>();
   const candidatos: string[] = [];
   const pila: ActionFrame[] = [];
   tokens.forEach((t, k) => {
     const previo = tokens[k - 1];
     const siguiente = tokens[k + 1];
-    const marco = pila[pila.length - 1];
+    const frame = pila[pila.length - 1];
     if (t.tipo === "p") {
       if (t.valor === "(") {
         pila.push({
-          tipo: esListaDeParametros(previo, tokens[(pares.get(k) ?? -1) + 1]) ? "lista" : "paren",
+          tipo: esListOfParameters(previo, tokens[(pares.get(k) ?? -1) + 1]) ? "lista" : "paren",
           igual: false,
           patron: false,
         });
@@ -417,13 +417,13 @@ export function analyzeAction(codigo: string): ActionAnalysis {
         pila.push({
           tipo: t.valor === "{" ? "llave" : "corchete",
           igual: false,
-          patron: !!marco && !marco.igual &&
-            (marco.tipo === "lista" || marco.tipo === "decl" || marco.patron),
+          patron: !!frame && !frame.igual &&
+            (frame.tipo === "lista" || frame.tipo === "decl" || frame.patron),
         });
       } else if (t.valor === "=") {
-        if (marco) marco.igual = true;
+        if (frame) frame.igual = true;
       } else if (t.valor === ",") {
-        if (marco) marco.igual = false;
+        if (frame) frame.igual = false;
       } else if (t.valor === ";") {
         while (pila[pila.length - 1]?.tipo === "decl") pila.pop();
       }
@@ -435,11 +435,11 @@ export function analyzeAction(codigo: string): ActionAnalysis {
       locales.add(t.valor);
       return;
     }
-    if (marco?.tipo === "decl" && (t.valor === "of" || t.valor === "in")) {
+    if (frame?.tipo === "decl" && (t.valor === "of" || t.valor === "in")) {
       pila.pop();
       return;
     }
-    if (siguiente?.valor === ":" && marco?.tipo === "llave") return;
+    if (siguiente?.valor === ":" && frame?.tipo === "llave") return;
     if (t.valor === "const" || t.valor === "let" || t.valor === "var") {
       pila.push({ tipo: "decl", igual: false, patron: true });
       return;
@@ -452,51 +452,51 @@ export function analyzeAction(codigo: string): ActionAnalysis {
       locales.add(t.valor);
       return;
     }
-    if (marco && !marco.igual && (marco.tipo === "lista" || marco.tipo === "decl" || marco.patron)) {
+    if (frame && !frame.igual && (frame.tipo === "lista" || frame.tipo === "decl" || frame.patron)) {
       locales.add(t.valor);
       return;
     }
     candidatos.push(t.valor);
   });
   const propios = (n: string): boolean => !locales.has(n) && !PALABRAS.has(n) && !GLOBALES.has(n);
-  const libres = [...new Set(candidatos)].filter((n) => propios(n) && !NOMBRES_NUCLEO.has(n)).sort();
-  const delNucleo = [...new Set(candidatos)].filter((n) => propios(n) && NOMBRES_NUCLEO.has(n)).sort();
-  return { libres, nucleo: delNucleo };
+  const libres = [...new Set(candidatos)].filter((n) => propios(n) && !NAMES_CORE.has(n)).sort();
+  const ofCore = [...new Set(candidatos)].filter((n) => propios(n) && NAMES_CORE.has(n)).sort();
+  return { libres, nucleo: ofCore };
 }
 
 // ===================================================================================== la definición serializable
 
 /** El nombre de la entidad dueña de una clase POJO (la que está en el registro); `null` si no está registrada. */
-function nombreDePojo(target: () => PojoClass<any>): string | null {
+function nameOfPojo(target: () => PojoClass<any>): string | null {
   const clase = resolvePojo(target);
   return registry.entities().find((r) => r.entity.pojo === clase)?.entity.name ?? null;
 }
 
 /** Las relaciones del schema con su `target` como nombre de entidad (las que apuntan a una clase sin registrar no viajan). */
-function relacionesDe(
+function relationsOf(
   relations: Record<string, RelationDef> | undefined,
 ): Record<string, RelationDef> | undefined {
   if (!relations) return undefined;
   const out: Record<string, RelationDef> = {};
-  for (const [nombre, rel] of Object.entries(relations)) {
-    const target = typeof rel.target === "string" ? rel.target : nombreDePojo(rel.target);
-    if (target) out[nombre] = { kind: rel.kind, target, on: rel.on };
+  for (const [name, rel] of Object.entries(relations)) {
+    const target = typeof rel.target === "string" ? rel.target : nameOfPojo(rel.target);
+    if (target) out[name] = { kind: rel.kind, target, on: rel.on };
   }
   return out;
 }
 
 /** El schema de la entidad tal como viaja: sin columnas ocultas y sin el `zod` de las columnas (reglas de negocio). */
-function esquemaDe(ctrl: ServerController<any>): Schema {
+function schemaOf(ctrl: ServerController<any>): Schema {
   const schema = ctrl.entity.pojo.schema;
   const columns: Record<string, ColumnDef> = {};
-  for (const [nombre, col] of Object.entries(schema.columns)) {
-    if (ctrl.isHidden(nombre)) continue;
+  for (const [name, col] of Object.entries(schema.columns)) {
+    if (ctrl.isHidden(name)) continue;
     const copia: ColumnDef = { ...col };
     delete copia.zod;
-    columns[nombre] = copia;
+    columns[name] = copia;
   }
   const out: Schema = { columns };
-  const relations = relacionesDe(schema.relations);
+  const relations = relationsOf(schema.relations);
   if (relations) out.relations = relations;
   if (schema.primaryKey) out.primaryKey = schema.primaryKey;
   if (schema.put) out.put = schema.put;
@@ -504,22 +504,22 @@ function esquemaDe(ctrl: ServerController<any>): Schema {
 }
 
 /** Los endpoints especiales de la entidad: su contrato, sin el `pre` (es un hook). */
-function endpointsDe(endpoints: Record<string, EndpointDef<any>>): Record<string, DefEndpoint> | undefined {
-  const nombres = Object.keys(endpoints);
-  if (!nombres.length) return undefined;
+function endpointsOf(endpoints: Record<string, EndpointDef<any>>): Record<string, DefEndpoint> | undefined {
+  const names = Object.keys(endpoints);
+  if (!names.length) return undefined;
   const out: Record<string, DefEndpoint> = {};
-  for (const nombre of nombres) {
-    const ep = endpoints[nombre]!;
+  for (const name of names) {
+    const ep = endpoints[name]!;
     const def: DefEndpoint = { method: ep.method, scope: ep.scope };
     if (ep.returns) def.returns = ep.returns;
     if (ep.path) def.path = ep.path;
-    out[nombre] = def;
+    out[name] = def;
   }
   return out;
 }
 
 /** Un path tal como viaja: su parte transversal (sin `zod` ni acciones). */
-function pathDe(p: IrregularPath): DefPath {
+function pathOf(p: IrregularPath): DefPath {
   const out: DefPath = { method: p.method, path: p.path };
   if (p.prefix !== undefined) out.prefix = p.prefix;
   if (p.pks !== undefined) out.pks = p.pks;
@@ -530,17 +530,17 @@ function pathDe(p: IrregularPath): DefPath {
 }
 
 /** Los paths tal como viajan (`undefined` si no hay ninguno). */
-function pathsDe(paths: Record<string, IrregularPath> | undefined): Record<string, DefPath> | undefined {
+function pathsOf(paths: Record<string, IrregularPath> | undefined): Record<string, DefPath> | undefined {
   if (!paths || !Object.keys(paths).length) return undefined;
-  return Object.fromEntries(Object.entries(paths).map(([nombre, p]) => [nombre, pathDe(p)]));
+  return Object.fromEntries(Object.entries(paths).map(([name, p]) => [name, pathOf(p)]));
 }
 
 /** La entidad tal como viaja: su parte transversal (sin hooks, sin columnas ocultas, sin `zod` y sin fuentes de `doc`). */
-function entidadDe(ctrl: ServerController<any>): DefEntidad {
+function entityOf(ctrl: ServerController<any>): DefEntity {
   const e = ctrl.entity;
   const def = e.def;
-  const out: DefEntidad = {
-    schema: esquemaDe(ctrl),
+  const out: DefEntity = {
+    schema: schemaOf(ctrl),
     name: e.name,
     singular: def.singular,
     plural: def.plural,
@@ -556,97 +556,97 @@ function entidadDe(ctrl: ServerController<any>): DefEntidad {
   if (def.security !== undefined) out.security = def.security;
   if (def.itemHooksOnLists !== undefined) out.itemHooksOnLists = def.itemHooksOnLists;
   if (ctrl.hasCfg()) out.cfg = true;
-  const endpoints = endpointsDe(e.endpoints);
+  const endpoints = endpointsOf(e.endpoints);
   if (endpoints) out.endpoints = endpoints;
-  const paths = pathsDe(def.paths);
+  const paths = pathsOf(def.paths);
   if (paths) out.paths = paths;
   return out;
 }
 
 /** De qué plugin es cada controller (los del consumidor no tienen plugin). */
-function dueniosDe(router: Router): Map<ServerController<any>, string> {
+function dueniosOf(router: Router): Map<ServerController<any>, string> {
   const out = new Map<ServerController<any>, string>();
   for (const plugin of router.plugins) for (const ctrl of plugin.list) out.set(ctrl, plugin.name);
   return out;
 }
 
 /** Las rutas del plugin YA RESUELTAS (los tokens `@…` del JSON, incluidos los alias de ruta). */
-function rutasResueltas(plugin: ServerPlugin): { irregulares: Record<string, IrregularPath>; raiz: Record<string, IrregularPath> } {
-  const ambito = ambitoDe(plugin.def);
+function routesResolved(plugin: ServerPlugin): { irregulares: Record<string, IrregularPath>; raiz: Record<string, IrregularPath> } {
+  const scope = scopeOf(plugin.def);
   return {
-    irregulares: resuelvePaths(plugin.def.irregularPaths, ambito, "irregularPaths") ?? {},
-    raiz: resuelvePaths(plugin.def.rootPaths, ambito, "rootPaths") ?? {},
+    irregulares: resolvesPaths(plugin.def.irregularPaths, scope, "irregularPaths") ?? {},
+    raiz: resolvesPaths(plugin.def.rootPaths, scope, "rootPaths") ?? {},
   };
 }
 
 /** Los paths que expone el módulo de un plugin: sus irregulares, sus rutas de raíz y los de cada entidad publicada. */
-function entradasDePlugin(plugin: ServerPlugin): EntradaPath[] {
-  const out: EntradaPath[] = [];
-  const resueltas = rutasResueltas(plugin);
-  for (const [nombre, def] of Object.entries(resueltas.irregulares)) {
+function entradasOfPlugin(plugin: ServerPlugin): InputPath[] {
+  const out: InputPath[] = [];
+  const resolved = routesResolved(plugin);
+  for (const [nombre, def] of Object.entries(resolved.irregulares)) {
     out.push({ ruta: ["irregularPaths", nombre], def });
   }
-  for (const [nombre, def] of Object.entries(resueltas.raiz)) {
+  for (const [nombre, def] of Object.entries(resolved.raiz)) {
     out.push({ ruta: ["rootPaths", nombre], def });
   }
-  for (const [clave, ctrl] of Object.entries(plugin.controllers)) {
+  for (const [key, ctrl] of Object.entries(plugin.controllers)) {
     if (!controllerRouteSpecs(ctrl).length) continue;
     for (const [nombre, def] of Object.entries(ctrl.entity.def.paths ?? {})) {
-      out.push({ ruta: ["entities", clave, "paths", nombre], def, entity: ctrl.entity });
+      out.push({ ruta: ["entities", key, "paths", nombre], def, entity: ctrl.entity });
     }
   }
   return out;
 }
 
 /** El módulo de un plugin montado: sus entidades publicadas, sus paths y sus rutas. */
-function moduloDePlugin(plugin: ServerPlugin): ModuleUnderConstruction {
-  const def: DefModulo = { name: plugin.name };
-  const entidades: Record<string, DefEntidad> = {};
-  const nombres: string[] = [];
-  for (const [clave, ctrl] of Object.entries(plugin.controllers)) {
+function moduleOfPlugin(plugin: ServerPlugin): ModuleUnderConstruction {
+  const def: DefModule = { name: plugin.name };
+  const entities: Record<string, DefEntity> = {};
+  const names: string[] = [];
+  for (const [key, ctrl] of Object.entries(plugin.controllers)) {
     if (!controllerRouteSpecs(ctrl).length) continue;
-    entidades[clave] = entidadDe(ctrl);
-    nombres.push(ctrl.entity.name);
+    entities[key] = entityOf(ctrl);
+    names.push(ctrl.entity.name);
   }
-  if (nombres.length) def.entities = entidades;
-  const resueltas = rutasResueltas(plugin);
-  const irregulares = pathsDe(resueltas.irregulares);
+  if (names.length) def.entities = entities;
+  const resolved = routesResolved(plugin);
+  const irregulares = pathsOf(resolved.irregulares);
   if (irregulares) def.irregularPaths = irregulares;
-  const raiz = pathsDe(resueltas.raiz);
-  if (raiz) def.rootPaths = raiz;
-  return { nombre: plugin.name, def, entradas: entradasDePlugin(plugin), entidades: nombres };
+  const root = pathsOf(resolved.raiz);
+  if (root) def.rootPaths = root;
+  return { nombre: plugin.name, def, entradas: entradasOfPlugin(plugin), entidades: names };
 }
 
 /** El módulo de las entidades del consumidor (las que van al router sin plugin); `null` si no publica ninguna. */
-function moduloDelDominio(nombre: string, ctrls: ServerController<any>[]): ModuleUnderConstruction | null {
-  const entidades: Record<string, DefEntidad> = {};
-  const nombres: string[] = [];
-  const entradas: EntradaPath[] = [];
+function moduleOfDomain(name: string, ctrls: ServerController<any>[]): ModuleUnderConstruction | null {
+  const entities: Record<string, DefEntity> = {};
+  const names: string[] = [];
+  const entradas: InputPath[] = [];
   for (const ctrl of ctrls) {
     if (!controllerRouteSpecs(ctrl).length) continue;
-    const clave = ctrl.entity.name;
-    if (entidades[clave]) continue;
-    entidades[clave] = entidadDe(ctrl);
-    nombres.push(clave);
+    const key = ctrl.entity.name;
+    if (entities[key]) continue;
+    entities[key] = entityOf(ctrl);
+    names.push(key);
     for (const [n, def] of Object.entries(ctrl.entity.def.paths ?? {})) {
-      entradas.push({ ruta: ["entities", clave, "paths", n], def, entity: ctrl.entity });
+      entradas.push({ ruta: ["entities", key, "paths", n], def, entity: ctrl.entity });
     }
   }
-  if (!nombres.length) return null;
-  return { nombre, def: { name: nombre, entities: entidades }, entradas, entidades: nombres };
+  if (!names.length) return null;
+  return { nombre: name, def: { name: name, entities: entities }, entradas, entidades: names };
 }
 
 // ===================================================================================== los módulos
 
 /** El sha256 en hexadecimal de un texto (el ETag de lo que se sirve). */
-async function sha256De(texto: string): Promise<string> {
-  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+async function sha256Of(text: string): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 /** Lo que declara la cabecera de `core.js`; lo que no declare queda como desconocido. */
-function cabeceraDelNucleo(texto: string): CabeceraNucleo {
-  const m = CABECERA_NUCLEO.exec(texto);
+function headerOfCore(text: string): HeaderCore {
+  const m = HEADER_CORE.exec(text);
   return {
     der: m?.[1] ?? "desconocido",
     zod: m?.[2] ?? "desconocido",
@@ -655,8 +655,8 @@ function cabeceraDelNucleo(texto: string): CabeceraNucleo {
 }
 
 /** El texto de `core.js`: el que inyecta el consumidor (`services.nucleo`) o el fichero que acompaña a este plugin. */
-function textoDelNucleo(servicios: ServiciosPublicControllers | undefined): Promise<string> {
-  if (servicios?.nucleo) return Promise.resolve(servicios.nucleo());
+function textOfCore(services: ServicesPublicControllers | undefined): Promise<string> {
+  if (services?.nucleo) return Promise.resolve(services.nucleo());
   if (typeof Deno === "undefined") {
     throw new HttpError(
       500,
@@ -667,107 +667,107 @@ function textoDelNucleo(servicios: ServiciosPublicControllers | undefined): Prom
 }
 
 /** El núcleo listo para servir: sus bytes, su ETag, lo que declara su cabecera y el nombre de su archivo (con hash). */
-async function cargarNucleo(servicios: ServiciosPublicControllers | undefined): Promise<NucleoCargado> {
-  const texto = await textoDelNucleo(servicios);
-  const sha = await sha256De(texto);
-  const cabecera = cabeceraDelNucleo(texto);
+async function loadCore(services: ServicesPublicControllers | undefined): Promise<CoreLoaded> {
+  const text = await textOfCore(services);
+  const sha = await sha256Of(text);
+  const header = headerOfCore(text);
   return {
-    texto,
-    bytes: new TextEncoder().encode(texto),
+    texto: text,
+    bytes: new TextEncoder().encode(text),
     etag: `"${sha}"`,
-    der: cabecera.der,
-    zod: cabecera.zod,
-    plugins: new Set(cabecera.plugins),
+    der: header.der,
+    zod: header.zod,
+    plugins: new Set(header.plugins),
     archivo: `core.${sha.slice(0, 16)}.js`,
   };
 }
 
 /** Las rutas irregulares que el servidor tiene registradas (las del API y las de raíz), sin las variantes SSE. */
-function irregularesDelRouter(
+function irregularesOfRouter(
   router: Router,
 ): { method: string; path: string; security: { protected: boolean } }[] {
   return [...router.routes, ...router.rootRoutes].filter((r) => r.kind === "extra" && !r.sse);
 }
 
 /** El código de una op listo para emitir como valor de una propiedad: un método (`login (a) {}`) pasa a función (`function login (a) {}`). */
-function codigoDeAccion(fuente: string): string {
-  if (!/^(?:async\s+)?(?:\*\s*)?(?!function\b)[A-Za-z_$][\w$]*\s*\(/.test(fuente)) return fuente;
-  return fuente.replace(/^(async\s+)?/, (p) => `${p ?? ""}function `);
+function codeOfAction(source: string): string {
+  if (!/^(?:async\s+)?(?:\*\s*)?(?!function\b)[A-Za-z_$][\w$]*\s*\(/.test(source)) return source;
+  return source.replace(/^(async\s+)?/, (p) => `${p ?? ""}function `);
 }
 
 /**
  * Las acciones y las rutas de un módulo: las rutas que el servidor publica de sus paths, las acciones que se pueden emitir como
  * código (las que se bastan solas) y las que no (con lo que les falta), y los nombres del núcleo que el módulo importa.
  */
-function accionesDeModulo(router: Router, m: ModuleUnderConstruction, nucleo: NucleoCargado): ModuleActions {
-  const acciones: PublicAction[] = [];
-  const rutas: PublicRuta[] = [];
+function actionsOfModule(router: Router, m: ModuleUnderConstruction, core: CoreLoaded): ModuleActions {
+  const actions: PublicAction[] = [];
+  const routes: PublicRoute[] = [];
   const emitidas: ModuleAction[] = [];
   const imports = new Set<string>();
-  const irregulares = irregularesDelRouter(router);
+  const irregulares = irregularesOfRouter(router);
   for (const e of m.entradas) {
-    const registrada = irregulares.find((r) =>
+    const registered = irregulares.find((r) =>
       r.method === e.def.method && r.path === joinPath(routePath(e.def, e.entity))
     );
-    if (!registrada) continue;
-    rutas.push({ metodo: registrada.method, path: registrada.path, publica: !registrada.security.protected });
+    if (!registered) continue;
+    routes.push({ metodo: registered.method, path: registered.path, publica: !registered.security.protected });
     // La acción PRINCIPAL de la ruta y sus VARIANTES: cada una es un método del plugin del módulo.
-    const accionesRuta: [string, RouteFunction, "accion" | "variante"][] = [];
-    if (e.def.action) accionesRuta.push([e.def.action.nombre ?? e.ruta[e.ruta.length - 1] ?? "", e.def.action.fn, "accion"]);
-    for (const [nombre, fn] of Object.entries(e.def.variant ?? {})) accionesRuta.push([nombre, fn, "variante"]);
-    for (const [nombre, fn, clase] of accionesRuta) {
-      const codigo = String(fn);
-      const analisis = analyzeAction(codigo);
+    const actionsRoute: [string, RouteFunction, "accion" | "variante"][] = [];
+    if (e.def.action) actionsRoute.push([e.def.action.nombre ?? e.ruta[e.ruta.length - 1] ?? "", e.def.action.fn, "accion"]);
+    for (const [nombre, fn] of Object.entries(e.def.variant ?? {})) actionsRoute.push([nombre, fn, "variante"]);
+    for (const [nombre, fn, clase] of actionsRoute) {
+      const code = String(fn);
+      const analisis = analyzeAction(code);
       const autocontenida = analisis.libres.length === 0;
       if (autocontenida) {
-        emitidas.push({ ruta: e.ruta, nombre, codigo: codigoDeAccion(codigo), clase });
+        emitidas.push({ ruta: e.ruta, nombre, codigo: codeOfAction(code), clase });
         for (const n of analisis.nucleo) imports.add(n);
       }
-      const accion: PublicAction = {
+      const action: PublicAction = {
         nombre,
-        path: registrada.path,
-        emitido: autocontenida || nucleo.plugins.has(m.nombre),
+        path: registered.path,
+        emitido: autocontenida || core.plugins.has(m.nombre),
       };
-      if (!accion.emitido) accion.falta = analisis.libres;
-      acciones.push(accion);
+      if (!action.emitido) action.falta = analisis.libres;
+      actions.push(action);
     }
   }
-  return { acciones, rutas, emitidas, imports: [...imports].sort() };
+  return { acciones: actions, rutas: routes, emitidas, imports: [...imports].sort() };
 }
 
 /** El nombre del archivo de un módulo: el nombre del plugin saneado y el hash de su contenido. */
-function archivoDe(nombre: string, sha: string): string {
-  const base = nombre.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "modulo";
+function fileOf(name: string, sha: string): string {
+  const base = name.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "modulo";
   return `${base}.${sha.slice(0, 16)}.js`;
 }
 
 /** El código de un módulo: importa el núcleo, monta la definición del estado montado y exporta `crear(config)`. */
-function codigoDeModulo(
+function codeOfModule(
   m: ModuleUnderConstruction,
-  acciones: ModuleAction[],
-  nucleo: NucleoCargado,
+  actions: ModuleAction[],
+  core: CoreLoaded,
   imports: string[],
   conPlugins: boolean,
 ): string {
-  const nombres = [
+  const names = [
     "createClient",
     "mergeDefinition",
     "installActions",
     ...(conPlugins ? ["plugins"] : []),
     ...imports,
   ];
-  const fuente = conPlugins ? `plugins[${JSON.stringify(m.nombre)}] ?? null` : "null";
-  const lista = acciones.map((o) => {
-    const clave = /^[A-Za-z_$][\w$]*$/.test(o.nombre) ? o.nombre : JSON.stringify(o.nombre);
-    if (o.clase === "variante") return `{ ruta: ${JSON.stringify(o.ruta)}, variant: { ${clave}: ${o.codigo} } }`;
+  const source = conPlugins ? `plugins[${JSON.stringify(m.nombre)}] ?? null` : "null";
+  const list = actions.map((o) => {
+    const key = /^[A-Za-z_$][\w$]*$/.test(o.nombre) ? o.nombre : JSON.stringify(o.nombre);
+    if (o.clase === "variante") return `{ ruta: ${JSON.stringify(o.ruta)}, variant: { ${key}: ${o.codigo} } }`;
     return `{ ruta: ${JSON.stringify(o.ruta)}, accion: { fn: ${o.codigo}, nombre: ${JSON.stringify(o.nombre)} } }`;
   }).join(", ");
   return [
     `// DER · public-controllers · módulo "${m.nombre}" · lo genera el servidor: NO EDITAR.`,
-    `import { ${nombres.join(", ")} } from "./${nucleo.archivo}";`,
+    `import { ${names.join(", ")} } from "./${core.archivo}";`,
     `const montado = ${JSON.stringify(m.def)};`,
-    `const ACCIONES = [${lista}];`,
-    `const def = installActions(mergeDefinition(${fuente}, montado), ACCIONES);`,
+    `const ACCIONES = [${list}];`,
+    `const def = installActions(mergeDefinition(${source}, montado), ACCIONES);`,
     `export const nombre = ${JSON.stringify(m.nombre)};`,
     "export const definicion = def;",
     "export function crear(config) { return createClient(def, config); }",
@@ -792,13 +792,11 @@ const TIPO_TS: Record<ColumnType, string> = {
 };
 
 /** Una clave de objeto en TypeScript: tal cual si es un identificador, entre comillas si no. */
-function claveTs(nombre: string): string {
-  return /^[A-Za-z_$][\w$]*$/.test(nombre) ? nombre : JSON.stringify(nombre);
-}
+function keyTs(name: string): string { return /^[A-Za-z_$][\w$]*$/.test(name) ? name : JSON.stringify(name); }
 
 /** El `.d.ts` de un módulo: las filas de sus entidades, sus controllers, sus acciones y `crear(config)` (para `deno check` del front). */
-function tiposDeModulo(m: ModuleUnderConstruction, acciones: PublicAction[]): string {
-  const lineas: string[] = [
+function tiposOfModule(m: ModuleUnderConstruction, actions: PublicAction[]): string {
+  const lines: string[] = [
     `// DER · public-controllers · tipos del módulo "${m.nombre}" · lo genera el servidor: NO EDITAR.`,
     "export interface Controller<F> {",
     "  get(fila: Partial<F>): Promise<F | null>;",
@@ -821,53 +819,53 @@ function tiposDeModulo(m: ModuleUnderConstruction, acciones: PublicAction[]): st
     "}",
   ];
   const controllers: string[] = [];
-  Object.entries(m.def.entities ?? {}).forEach(([clave, e], i) => {
-    const fila = `Fila${i}`;
-    lineas.push(`/** Fila de \`${clave}\`. */`);
-    lineas.push(`export interface ${fila} {`);
+  Object.entries(m.def.entities ?? {}).forEach(([key, e], i) => {
+    const row = `Fila${i}`;
+    lines.push(`/** Fila de \`${key}\`. */`);
+    lines.push(`export interface ${row} {`);
     for (const [col, def] of Object.entries(e.schema.columns)) {
-      lineas.push(`  ${claveTs(col)}?: ${TIPO_TS[def.type] ?? "unknown"} | null;`);
+      lines.push(`  ${keyTs(col)}?: ${TIPO_TS[def.type] ?? "unknown"} | null;`);
     }
-    lineas.push("}");
-    controllers.push(`    ${claveTs(clave)}: Controller<${fila}>;`);
+    lines.push("}");
+    controllers.push(`    ${keyTs(key)}: Controller<${row}>;`);
   });
-  lineas.push("export interface Cliente {");
-  lineas.push("  readonly name: string;");
-  lineas.push("  readonly controllers: {");
-  lineas.push(...controllers);
-  lineas.push("  };");
-  lineas.push("  readonly token: string | null;");
-  lineas.push("  setToken(token: string | null): void;");
-  lineas.push("  call<R = unknown>(path: string, body?: unknown, keys?: Record<string, string>): Promise<R>;");
-  const vistas = new Set<string>();
-  for (const accion of acciones) {
-    if (!accion.emitido || vistas.has(accion.nombre)) continue;
-    vistas.add(accion.nombre);
-    lineas.push(`  ${claveTs(accion.nombre)}(...args: unknown[]): Promise<unknown>;`);
+  lines.push("export interface Cliente {");
+  lines.push("  readonly name: string;");
+  lines.push("  readonly controllers: {");
+  lines.push(...controllers);
+  lines.push("  };");
+  lines.push("  readonly token: string | null;");
+  lines.push("  setToken(token: string | null): void;");
+  lines.push("  call<R = unknown>(path: string, body?: unknown, keys?: Record<string, string>): Promise<R>;");
+  const views = new Set<string>();
+  for (const action of actions) {
+    if (!action.emitido || views.has(action.nombre)) continue;
+    views.add(action.nombre);
+    lines.push(`  ${keyTs(action.nombre)}(...args: unknown[]): Promise<unknown>;`);
   }
-  lineas.push("}");
-  lineas.push(`export declare const nombre: ${JSON.stringify(m.nombre)};`);
-  lineas.push("export declare const definicion: unknown;");
-  lineas.push("export declare function crear(config: ConfigCliente): Cliente;");
-  lineas.push("");
-  return lineas.join("\n");
+  lines.push("}");
+  lines.push(`export declare const nombre: ${JSON.stringify(m.nombre)};`);
+  lines.push("export declare const definicion: unknown;");
+  lines.push("export declare function crear(config: ConfigCliente): Cliente;");
+  lines.push("");
+  return lines.join("\n");
 }
 
 /** Los módulos a generar de un router: uno por plugin montado y el de las entidades del consumidor (si publica alguna). */
-function modulosDe(router: Router, cfg: ConfigPublicControllers): ModuleUnderConstruction[] {
-  const duenios = dueniosDe(router);
-  const modulos = router.plugins.map(moduloDePlugin);
-  const dominio = moduloDelDominio(cfg.dominio, router.controllers.filter((c) => !duenios.has(c)));
-  if (dominio) modulos.push(dominio);
-  return modulos;
+function modulesOf(router: Router, cfg: ConfigPublicControllers): ModuleUnderConstruction[] {
+  const duenios = dueniosOf(router);
+  const modules = router.plugins.map(moduleOfPlugin);
+  const domain = moduleOfDomain(cfg.dominio, router.controllers.filter((c) => !duenios.has(c)));
+  if (domain) modules.push(domain);
+  return modules;
 }
 
 /**
  * La huella de lo montado: el contrato, el núcleo y la definición y el código de las acciones de cada módulo. Si la del router
  * vivo no coincide con la del artefacto construido, el artefacto está viejo y el runtime lo regenera.
  */
-function fingerprintOf(router: Router, modulos: ModuleUnderConstruction[], nucleoEtag: string, contrato: Contratos): Promise<string> {
-  const defs = modulos.map((m) => ({
+function fingerprintOf(router: Router, modules: ModuleUnderConstruction[], coreEtag: string, contract: Contracts): Promise<string> {
+  const defs = modules.map((m) => ({
     nombre: m.nombre,
     def: m.def,
     acciones: m.entradas.map((e) => [
@@ -875,40 +873,40 @@ function fingerprintOf(router: Router, modulos: ModuleUnderConstruction[], nucle
       ...Object.entries(e.def.variant ?? {}).map(([n, fn]) => `${n}:${String(fn)}`),
     ]),
   }));
-  return hashDe({
+  return hashOf({
     formato: 1,
     basePath: router.basePathStr,
-    nucleo: nucleoEtag,
-    entidades: contrato.entidades,
-    rutasExtra: contrato.rutasExtra,
+    nucleo: coreEtag,
+    entidades: contract.entidades,
+    rutasExtra: contract.rutasExtra,
     modulos: defs,
   });
 }
 
 /** El sha256 de integridad de un artefacto: el de todo menos el propio `sha256`. */
-function integridadDe(a: Omit<ArtefactoControllers, "sha256">): Promise<string> {
-  return sha256De(JSON.stringify({ formato: a.formato, version: a.version, contrato: a.contrato, manifiesto: a.manifiesto, archivos: a.archivos }));
+function integridadOf(a: Omit<ArtifactControllers, "sha256">): Promise<string> {
+  return sha256Of(JSON.stringify({ formato: a.formato, version: a.version, contrato: a.contrato, manifiesto: a.manifiesto, archivos: a.archivos }));
 }
 
 /** Un módulo generado: su `.js`, su `.d.ts` y su entrada del manifiesto. */
-async function generarModulo(router: Router, m: ModuleUnderConstruction, nucleo: NucleoCargado): Promise<ModuloGenerado> {
-  const { acciones, rutas, emitidas, imports } = accionesDeModulo(router, m, nucleo);
-  const texto = codigoDeModulo(m, emitidas, nucleo, imports, nucleo.plugins.has(m.nombre));
-  const sha = await sha256De(texto);
-  const archivo = archivoDe(m.nombre, sha);
-  const tipos = archivo.replace(/\.js$/, ".d.ts");
+async function generateModule(router: Router, m: ModuleUnderConstruction, core: CoreLoaded): Promise<ModuleGenerated> {
+  const { acciones: actions, rutas: routes, emitidas, imports } = actionsOfModule(router, m, core);
+  const text = codeOfModule(m, emitidas, core, imports, core.plugins.has(m.nombre));
+  const sha = await sha256Of(text);
+  const file = fileOf(m.nombre, sha);
+  const tipos = file.replace(/\.js$/, ".d.ts");
   return {
     publico: {
       nombre: m.nombre,
-      url: `${PREFIJO}/${archivo}`,
-      tipos: `${PREFIJO}/${tipos}`,
+      url: `${PREFIX}/${file}`,
+      tipos: `${PREFIX}/${tipos}`,
       etag: `"${sha}"`,
-      bytes: new TextEncoder().encode(texto).length,
+      bytes: new TextEncoder().encode(text).length,
       entidades: m.entidades,
-      rutas,
-      acciones,
+      rutas: routes,
+      acciones: actions,
     },
-    archivos: { [archivo]: texto, [tipos]: tiposDeModulo(m, acciones) },
+    archivos: { [file]: text, [tipos]: tiposOfModule(m, actions) },
   };
 }
 
@@ -917,71 +915,77 @@ async function generarModulo(router: Router, m: ModuleUnderConstruction, nucleo:
  * (con su `.d.ts`) por plugin y por las entidades del consumidor. La usan IGUAL el build (`deno task controllers:build`,
  * que escribe el artefacto en la API) y el runtime «si falta»: por eso los dos dan los mismos bytes.
  */
-export async function generarControllersCliente(
+export async function generateControllersClient(
   router: Router,
   cfg: ConfigPublicControllers,
-  servicios?: ServiciosPublicControllers,
-): Promise<ArtefactoControllers> {
-  const contrato = await contratoDelRouter(router);
-  const nucleo = await cargarNucleo(servicios);
-  const modulos = modulosDe(router, cfg);
-  const archivos: Record<string, string> = { [nucleo.archivo]: nucleo.texto };
-  const publicados: PublicModulo[] = [];
+  services?: ServicesPublicControllers,
+): Promise<ArtifactControllers> {
+  const contract = await contractOfRouter(router);
+  const nucleo = await loadCore(services);
+  const modules = modulesOf(router, cfg);
+  const files: Record<string, string> = { [nucleo.archivo]: nucleo.texto };
+  const publicados: PublicModule[] = [];
   const vistos = new Set<string>();
-  for (const m of modulos) {
+  for (const m of modules) {
     if (vistos.has(m.nombre)) {
       throw new HttpError(500, `public-controllers: dos plugins se llaman "${m.nombre}"`);
     }
     vistos.add(m.nombre);
-    const generado = await generarModulo(router, m, nucleo);
-    Object.assign(archivos, generado.archivos);
-    publicados.push(generado.publico);
+    const generated = await generateModule(router, m, nucleo);
+    Object.assign(files, generated.archivos);
+    publicados.push(generated.publico);
   }
-  const core: PublicNucleo = {
-    url: `${PREFIJO}/${nucleo.archivo}`,
+  const core: PublicCore = {
+    url: `${PREFIX}/${nucleo.archivo}`,
     etag: nucleo.etag,
     bytes: nucleo.bytes.length,
     der: nucleo.der,
     zod: nucleo.zod,
   };
-  const contenido = {
+  const content = {
     basePath: router.basePathStr,
     core,
     modulos: publicados,
-    entidades: contrato.entidades,
-    rutasExtra: contrato.rutasExtra,
+    entidades: contract.entidades,
+    rutasExtra: contract.rutasExtra,
   };
-  const version = await hashDe(contenido);
-  const manifiesto: ManifiestoCanonico = { version, ...contenido };
-  const huella = await fingerprintOf(router, modulos, nucleo.etag, contrato);
-  const cuerpo = { formato: 1 as const, version, contrato: huella, manifiesto, archivos };
-  const sha256 = await integridadDe(cuerpo);
-  return { ...cuerpo, sha256 };
+  const version = await hashOf(content);
+  const manifiesto: ManifiestoCanonical = { version, ...content };
+  const huella = await fingerprintOf(router, modules, nucleo.etag, contract);
+  const body = { formato: 1 as const, version, contrato: huella, manifiesto, archivos: files };
+  const sha256 = await integridadOf(body);
+  return { ...body, sha256 };
 }
+/** @deprecated Renombrado a `generateControllersClient` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const generarControllersCliente = generateControllersClient;
+
 
 /** El texto del artefacto (lo que escribe el build y lo que recibe `services.guardar`): JSON en una línea y salto final. */
-function serializarArtefacto(a: ArtefactoControllers): string { return `${JSON.stringify(a)}\n`; }
+function serializarArtifact(a: ArtifactControllers): string { return `${JSON.stringify(a)}\n`; }
 
 /** El artefacto de un texto si es válido y está íntegro (sha256); `null` si no (y entonces el runtime regenera). */
-export async function leerArtefacto(texto: string): Promise<ArtefactoControllers | null> {
+export async function readArtifact(text: string): Promise<ArtifactControllers | null> {
   let crudo: unknown;
   try {
-    crudo = JSON.parse(texto);
+    crudo = JSON.parse(text);
   } catch {
     return null;
   }
-  const r = ZArtefactoControllers.safeParse(crudo);
+  const r = ZArtifactControllers.safeParse(crudo);
   if (!r.success) return null;
   // la integridad se mide sobre el JSON tal como llegó (el Zod reordena las claves al validar)
-  const tal = ZCrudoArtefacto.parse(crudo);
-  const sha = await sha256De(JSON.stringify({ formato: tal.formato, version: tal.version, contrato: tal.contrato, manifiesto: tal.manifiesto, archivos: tal.archivos }));
+  const tal = ZCrudoArtifact.parse(crudo);
+  const sha = await sha256Of(JSON.stringify({ formato: tal.formato, version: tal.version, contrato: tal.contrato, manifiesto: tal.manifiesto, archivos: tal.archivos }));
   return sha === r.data.sha256 ? r.data : null;
 }
+/** @deprecated Renombrado a `readArtifact` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const leerArtefacto = readArtifact;
+
 
 /** El texto del artefacto construido: el que entrega el consumidor (`services.artefacto`) o el de `cfg.artefacto` (Deno). */
-async function textoDelArtefacto(cfg: ConfigPublicControllers, servicios: ServiciosPublicControllers | undefined): Promise<string | null> {
-  if (servicios?.artefacto) {
-    const dado = await servicios.artefacto();
+async function textOfArtifact(cfg: ConfigPublicControllers, services: ServicesPublicControllers | undefined): Promise<string | null> {
+  if (services?.artefacto) {
+    const dado = await services.artefacto();
     return dado;
   }
   if (!cfg.artefacto || typeof Deno === "undefined") return null;
@@ -998,98 +1002,101 @@ async function textoDelArtefacto(cfg: ConfigPublicControllers, servicios: Servic
 async function huellaViva(
   router: Router,
   cfg: ConfigPublicControllers,
-  servicios: ServiciosPublicControllers | undefined,
-  artefacto: ArtefactoControllers,
+  services: ServicesPublicControllers | undefined,
+  artifact: ArtifactControllers,
 ): Promise<string> {
-  const contrato = await contratoDelRouter(router);
-  const puedeLeer = Boolean(servicios?.nucleo) || typeof Deno !== "undefined";
-  const etag = puedeLeer ? (await cargarNucleo(servicios)).etag : artefacto.manifiesto.core.etag;
-  return fingerprintOf(router, modulosDe(router, cfg), etag, contrato);
+  const contract = await contractOfRouter(router);
+  const canRead = Boolean(services?.nucleo) || typeof Deno !== "undefined";
+  const etag = canRead ? (await loadCore(services)).etag : artifact.manifiesto.core.etag;
+  return fingerprintOf(router, modulesOf(router, cfg), etag, contract);
 }
 
 /** Cachea el artefacto regenerado: `services.guardar` si lo hay; si no, lo escribe en `cfg.artefacto` (Deno, si se puede). */
-async function guardarArtefacto(cfg: ConfigPublicControllers, servicios: ServiciosPublicControllers | undefined, a: ArtefactoControllers): Promise<void> {
-  const texto = serializarArtefacto(a);
-  if (servicios?.guardar) {
-    await servicios.guardar(texto, a.version);
+async function saveArtifact(cfg: ConfigPublicControllers, services: ServicesPublicControllers | undefined, a: ArtifactControllers): Promise<void> {
+  const text = serializarArtifact(a);
+  if (services?.guardar) {
+    await services.guardar(text, a.version);
     return;
   }
   if (!cfg.artefacto || typeof Deno === "undefined") return;
   try {
-    await Deno.writeTextFile(cfg.artefacto, texto);
+    await Deno.writeTextFile(cfg.artefacto, text);
   } catch {
     // sin permiso de escritura (Worker, solo lectura): queda la caché en memoria
   }
 }
 
 /** El tipo MIME de un archivo servido por su extensión. */
-function tipoDe(nombre: string): string {
-  return nombre.endsWith(".d.ts") ? "application/typescript" : "text/javascript";
+function tipoOf(name: string): string {
+  return name.endsWith(".d.ts") ? "application/typescript" : "text/javascript";
 }
 
 /** Los archivos listos para servir de un artefacto (bytes, ETag = sha256 del texto, tipo y el `.d.ts` de cada `.js`). */
-async function archivosDe(a: ArtefactoControllers): Promise<Map<string, ArchivoServido>> {
-  const out = new Map<string, ArchivoServido>();
-  for (const [nombre, texto] of Object.entries(a.archivos)) {
-    const tipos = nombre.replace(/\.js$/, ".d.ts");
-    const servido: ArchivoServido = { bytes: new TextEncoder().encode(texto), etag: `"${await sha256De(texto)}"`, tipo: tipoDe(nombre) };
-    if (nombre.endsWith(".js") && a.archivos[tipos] !== undefined) servido.tipos = tipos;
-    out.set(nombre, servido);
+async function filesOf(a: ArtifactControllers): Promise<Map<string, FileServed>> {
+  const out = new Map<string, FileServed>();
+  for (const [name, text] of Object.entries(a.archivos)) {
+    const tipos = name.replace(/\.js$/, ".d.ts");
+    const served: FileServed = { bytes: new TextEncoder().encode(text), etag: `"${await sha256Of(text)}"`, tipo: tipoOf(name) };
+    if (name.endsWith(".js") && a.archivos[tipos] !== undefined) served.tipos = tipos;
+    out.set(name, served);
   }
   return out;
 }
 
 /** Los artefactos ya generados, por versión (dos routers con lo mismo montado comparten el suyo). */
-const POR_VERSION = new Map<string, ArtefactoControllers>();
+const POR_VERSION = new Map<string, ArtifactControllers>();
 
 /**
  * Lo que se sirve según `cfg.runtime`: «si-falta» (defecto) = el artefacto construido si está íntegro y coincide con lo
  * montado, si no se regenera y se cachea; «siempre» = se genera en el runtime sin mirar el artefacto; «nunca» = sólo el
  * artefacto (si falta o está viejo, error 500 que pide correr el build).
  */
-async function resolver(
+async function resolve(
   router: Router,
   cfg: ConfigPublicControllers,
-  servicios: ServiciosPublicControllers | undefined,
-): Promise<Publicado> {
-  const generado = new Date().toISOString();
-  const modo = cfg.runtime ?? "si-falta";
-  if (modo !== "siempre") {
-    const texto = await textoDelArtefacto(cfg, servicios);
-    const construido = texto === null ? null : await leerArtefacto(texto);
-    const vigente = construido !== null && construido.contrato === await huellaViva(router, cfg, servicios, construido);
-    if (construido && vigente) {
-      return { manifiesto: construido.manifiesto, archivos: await archivosDe(construido), origen: "artefacto", generado };
+  services: ServicesPublicControllers | undefined,
+): Promise<Published> {
+  const generated = new Date().toISOString();
+  const mode = cfg.runtime ?? "si-falta";
+  if (mode !== "siempre") {
+    const text = await textOfArtifact(cfg, services);
+    const construido = text === null ? null : await readArtifact(text);
+    const current = construido !== null && construido.contrato === await huellaViva(router, cfg, services, construido);
+    if (construido && current) {
+      return { manifiesto: construido.manifiesto, archivos: await filesOf(construido), origen: "artefacto", generado: generated };
     }
-    if (modo === "nunca") {
-      const motivo = construido ? "no coincide con lo montado (huella distinta)" : "falta o no es íntegro (sha256)";
-      throw new HttpError(500, `public-controllers: el artefacto ${motivo} y cfg.runtime es "nunca": corra deno task controllers:build`);
+    if (mode === "nunca") {
+      const reason = construido ? "no coincide con lo montado (huella distinta)" : "falta o no es íntegro (sha256)";
+      throw new HttpError(500, `public-controllers: el artefacto ${reason} y cfg.runtime es "nunca": corra deno task controllers:build`);
     }
   }
-  const nuevo = await generarControllersCliente(router, cfg, servicios);
+  const nuevo = await generateControllersClient(router, cfg, services);
   const previo = POR_VERSION.get(nuevo.version);
-  const artefacto = previo ?? nuevo;
+  const artifact = previo ?? nuevo;
   if (!previo) {
     POR_VERSION.set(nuevo.version, nuevo);
-    await guardarArtefacto(cfg, servicios, nuevo);
+    await saveArtifact(cfg, services, nuevo);
   }
-  return { manifiesto: artefacto.manifiesto, archivos: await archivosDe(artefacto), origen: "generado", generado };
+  return { manifiesto: artifact.manifiesto, archivos: await filesOf(artifact), origen: "generado", generado: generated };
 }
 
 /**
  * El artefacto de un router listo para escribir (lo que hace `deno task controllers:build`): toma la `cfg` y los servicios
  * del plugin `public-controllers` montado en el router (o la configuración por defecto si no lo monta).
  */
-export async function construirArtefacto(router: Router): Promise<{ texto: string; version: string }> {
+export async function buildArtifact(router: Router): Promise<{ texto: string; version: string }> {
   const plugin = router.plugins.find((p) => p.name === publicControllersPlugin.name);
-  const cfg: ConfigPublicControllers = plugin ? cfgDelPlugin(plugin) : cfgNormalizada(ZPublicControllersConfig.parse({}));
-  const servicios: ServiciosPublicControllers = plugin ? serviciosDelPlugin(plugin) : {};
-  const a = await generarControllersCliente(router, cfg, servicios);
-  return { texto: serializarArtefacto(a), version: a.version };
+  const cfg: ConfigPublicControllers = plugin ? cfgOfPlugin(plugin) : cfgNormalizada(ZPublicControllersConfig.parse({}));
+  const services: ServicesPublicControllers = plugin ? servicesOfPlugin(plugin) : {};
+  const a = await generateControllersClient(router, cfg, services);
+  return { texto: serializarArtifact(a), version: a.version };
 }
+/** @deprecated Renombrado a `buildArtifact` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const construirArtefacto = buildArtifact;
+
 
 /** La configuración del plugin (con sus defaults ya aplicados por su Zod): las props sin valor NO se escriben. */
-export function cfgDelPlugin(p: ServerPlugin): ConfigPublicControllers {
+export function cfgOfPlugin(p: ServerPlugin): ConfigPublicControllers {
   return cfgNormalizada(ZPublicControllersConfig.parse(p.cfg ?? {}));
 }
 
@@ -1099,35 +1106,38 @@ function cfgNormalizada(cfg: z.infer<typeof ZPublicControllersConfig>): ConfigPu
 }
 
 /** Los servicios del consumidor que lleva el plugin. */
-export function serviciosDelPlugin(p: ServerPlugin): ServiciosPublicControllers {
+export function servicesOfPlugin(p: ServerPlugin): ServicesPublicControllers {
   const s = p.services ?? {};
-  const out: ServiciosPublicControllers = {};
-  const nucleo = s["nucleo"];
-  const artefacto = s["artefacto"];
-  const guardar = s["guardar"];
-  if (typeof nucleo === "function") out.nucleo = () => nucleo();
-  if (typeof artefacto === "function") out.artefacto = () => artefacto();
-  if (typeof guardar === "function") out.guardar = (texto: string, version: string) => guardar(texto, version);
+  const out: ServicesPublicControllers = {};
+  const core = s["nucleo"];
+  const artifact = s["artefacto"];
+  const save = s["guardar"];
+  if (typeof core === "function") out.nucleo = () => core();
+  if (typeof artifact === "function") out.artefacto = () => artifact();
+  if (typeof save === "function") out.guardar = (text: string, version: string) => save(text, version);
   return out;
 }
 
-const PUBLICADO = new WeakMap<Router, Promise<Publicado>>();
+const PUBLISHED = new WeakMap<Router, Promise<Published>>();
 
 /**
  * Lo que publica un router: el manifiesto y los archivos. Se resuelve una vez por router (el estado montado no cambia
  * después de construirlo), así que cada petición es un mapa ya calculado.
  */
-export function publicar(
+export function publish(
   router: Router,
   cfg: ConfigPublicControllers,
-  servicios?: ServiciosPublicControllers,
-): Promise<Publicado> {
-  const previo = PUBLICADO.get(router);
+  services?: ServicesPublicControllers,
+): Promise<Published> {
+  const previo = PUBLISHED.get(router);
   if (previo) return previo;
-  const nuevo = resolver(router, cfg, servicios);
-  PUBLICADO.set(router, nuevo);
+  const nuevo = resolve(router, cfg, services);
+  PUBLISHED.set(router, nuevo);
   return nuevo;
 }
+/** @deprecated Renombrado a `publish` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const publicar = publish;
+
 
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
    los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */

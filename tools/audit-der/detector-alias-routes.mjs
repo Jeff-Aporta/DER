@@ -7,7 +7,7 @@
  *
  * Sólo informa (no bloquea): el barrido de todos los plugins lo hace el codemod `tools/codemod-alias-wildcards.mjs`.
  */
-import { buscarEnPlugin } from "./lib.mjs";
+import { searchEnPlugin } from "./lib.mjs";
 
 export const nombre = "alias-rutas";
 export const titulo = "Prefijos de ruta repetidos sin alias";
@@ -19,7 +19,7 @@ export const titulo = "Prefijos de ruta repetidos sin alias";
  * @param {any} def la `PluginDef`
  * @returns {{clave: string, ruta: any, origen: string}[]}
  */
-function rutasDe(def) {
+function routesOf(def) {
   const salida = [];
   for (const [clave, ruta] of Object.entries(def.irregularPaths ?? {})) {
     salida.push({ clave, ruta, origen: `irregularPaths.${clave}` });
@@ -69,7 +69,7 @@ export function detectar(ctx) {
   const hallazgos = [];
   for (const p of ctx.cargados ?? []) {
     if (!p.def) continue;
-    const rutas = rutasDe(p.def);
+    const rutas = routesOf(p.def);
     // Sólo las rutas escritas a mano (sin comodín) pueden tener un prefijo literal redundante.
     const literales = rutas.filter((r) => typeof r.ruta?.path === "string" && !/[@$%]/.test(r.ruta.path));
     const grupos = new Map();
@@ -86,7 +86,7 @@ export function detectar(ctx) {
       if (!comun.length) continue;
       const prefijo = comun.join("/");
       const nombres = miembros.map((m) => m.clave).join(", ");
-      const donde = buscarEnPlugin(ctx.raiz, p, new RegExp(`path\\s*:\\s*"${escapa(prefijo)}`));
+      const donde = searchEnPlugin(ctx.raiz, p, new RegExp(`path\\s*:\\s*"${escapa(prefijo)}`));
       const como = comun.length > 1
         ? `declara un alias de ruta (\`alias: "…"\` detrás de su \`path\`) y escribe el resto como \`@<alias>/…\``
         : `usa el token del espacio de nombres del plugin (\`@plural/…\` o \`@singular/…\`)`;
@@ -103,7 +103,7 @@ export function detectar(ctx) {
     for (const r of declarados) {
       const usados = rutas.some((o) => o !== r && typeof o.ruta?.path === "string" && new RegExp(`[%@]${r.ruta.alias}(?![A-Za-z0-9_])`).test(o.ruta.path));
       if (usados) continue;
-      const donde = buscarEnPlugin(ctx.raiz, p, new RegExp(`alias\\s*:\\s*"${escapa(r.ruta.alias)}"`));
+      const donde = searchEnPlugin(ctx.raiz, p, new RegExp(`alias\\s*:\\s*"${escapa(r.ruta.alias)}"`));
       hallazgos.push({
         regla: nombre,
         fichero: donde.fichero,

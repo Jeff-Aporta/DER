@@ -10,9 +10,9 @@
 import { b64urlDecode, generateEs256KeyPair, hashPassword, importEs256PrivateKey, importEs256PublicKey, randomId, signJwt, signJwtEs256, verifyJwt, verifyJwtEs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { DeviceInfo, FilaIntento, IdentityConfig, IdentityState, JwtClaims } from "../schemas.ts";
-import { ALG_ES256, RESULTADO_OK, TTL_JWKS_MS } from "../schemas.ts";
-import { esDispositivoNuevo, esViajeImposible, fallosDe, marcaDeTiempo, restanteDeBloqueo } from "./index.ts";
+import type { DeviceInfo, RowIntento, IdentityConfig, IdentityState, JwtClaims } from "../schemas.ts";
+import { ALG_ES256, RESULT_OK, TTL_JWKS_MS } from "../schemas.ts";
+import { esDeviceNew, esTripImpossible, failuresOf, brandOfTiempo, restanteOfLock } from "./index.ts";
 
 /** Estado derivado de la configuración (lo arma `setup`). */
 export function state(p: ServerPlugin): IdentityState { return p.state as IdentityState; }
@@ -67,11 +67,11 @@ export async function firmar(p: ServerPlugin, claims: JwtClaims): Promise<string
 }
 
 /** Verifica firma, algoritmo, emisor y vigencia con la llave propia. */
-export async function verificarToken(p: ServerPlugin, token: string): Promise<JwtClaims> {
+export async function verifyToken(p: ServerPlugin, token: string): Promise<JwtClaims> {
   const issuer = cfg(p).issuer;
-  const opciones = issuer === undefined ? {} : { issuer };
-  if (state(p).alg === ALG_ES256) return verifyJwtEs256(token, (await es256Keys(p)).publicKey, opciones);
-  return verifyJwt(token, state(p).secret, opciones);
+  const options = issuer === undefined ? {} : { issuer };
+  if (state(p).alg === ALG_ES256) return verifyJwtEs256(token, (await es256Keys(p)).publicKey, options);
+  return verifyJwt(token, state(p).secret, options);
 }
 
 /** Verifica un token ES256 contra los emisores de confianza. Devuelve la sesión externa o null si ninguno la valida. */
@@ -101,37 +101,37 @@ export async function verifyExternal(p: ServerPlugin, token: string): Promise<Se
 }
 
 /** Un intento de login en la auditoría. */
-export async function registrarIntento(p: ServerPlugin, resultado: string, motivo: string | null, dev: DeviceInfo, usuario: string | null): Promise<void> {
-  await p.controllers["intentos"]!.post({ iusuario: usuario ?? null, ip: dev.ip, user_agent: dev.userAgent, dispositivo: dev.dispositivo, so: dev.so, navegador: dev.navegador, resultado, motivo: motivo ?? null, creado: new Date() });
+export async function registerIntento(p: ServerPlugin, result: string, reason: string | null, dev: DeviceInfo, usuario: string | null): Promise<void> {
+  await p.controllers["intentos"]!.post({ iusuario: usuario ?? null, ip: dev.ip, user_agent: dev.userAgent, dispositivo: dev.dispositivo, so: dev.so, navegador: dev.navegador, resultado: result, motivo: reason ?? null, creado: new Date() });
 }
 
 /** Un evento de seguridad en la auditoría. */
-export async function registrarEvento(p: ServerPlugin, accion: string, dev: DeviceInfo, opts: { iusuario?: string | null; entidad?: string; entidadId?: string; jdata?: unknown } = {}): Promise<void> {
-  await p.controllers["eventos"]!.post({ ievento: randomId(), iusuario: opts.iusuario ?? null, accion, entidad: opts.entidad ?? null, entidad_id: opts.entidadId ?? null, ip: dev.ip, user_agent: dev.userAgent, dispositivo: dev.dispositivo, jdata: opts.jdata ?? null, creado: new Date() });
+export async function registerEvent(p: ServerPlugin, action: string, dev: DeviceInfo, opts: { iusuario?: string | null; entidad?: string; entidadId?: string; jdata?: unknown } = {}): Promise<void> {
+  await p.controllers["eventos"]!.post({ ievento: randomId(), iusuario: opts.iusuario ?? null, accion: action, entidad: opts.entidad ?? null, entidad_id: opts.entidadId ?? null, ip: dev.ip, user_agent: dev.userAgent, dispositivo: dev.dispositivo, jdata: opts.jdata ?? null, creado: new Date() });
 }
 
 /** Bloqueo activo por fuerza bruta: restante en segundos (0 = sin bloqueo). */
-export async function bloqueoRestante(p: ServerPlugin, dev: DeviceInfo, usuario: string | null): Promise<number> {
+export async function lockRestante(p: ServerPlugin, dev: DeviceInfo, usuario: string | null): Promise<number> {
   const st = state(p);
   const desde = Date.now() - st.ventanaMs;
   const recientes = await p.controllers["intentos"]!.select({ fields: ["iintento", "ip", "iusuario", "resultado", "creado"], orderBy: ["-creado"], limit: 500 });
-  const fallos = fallosDe(recientes as FilaIntento[], dev.ip, usuario, desde);
-  return restanteDeBloqueo(fallos, Date.now(), st.maxAttempts, st.lockSeconds);
+  const failures = failuresOf(recientes as RowIntento[], dev.ip, usuario, desde);
+  return restanteOfLock(failures, Date.now(), st.maxAttempts, st.lockSeconds);
 }
 
 /** ¿Es la primera vez que este usuario entra desde este equipo? */
-export async function dispositivoNuevo(p: ServerPlugin, iusuario: string, dev: DeviceInfo): Promise<boolean> {
-  const sesiones = p.controllers["sesiones"]!;
-  const previas = await sesiones.select({ fields: ["jti", "huella"], where: { iusuario }, limit: 1 });
+export async function deviceNew(p: ServerPlugin, iusuario: string, dev: DeviceInfo): Promise<boolean> {
+  const sessions = p.controllers["sesiones"]!;
+  const previas = await sessions.select({ fields: ["jti", "huella"], where: { iusuario }, limit: 1 });
   if (!previas.length) return false;
-  const mismaHuella = await sesiones.select({ fields: ["jti"], where: { iusuario, huella: dev.huella }, limit: 1 });
-  return esDispositivoNuevo(true, mismaHuella.length > 0);
+  const mismaHuella = await sessions.select({ fields: ["jti"], where: { iusuario, huella: dev.huella }, limit: 1 });
+  return esDeviceNew(true, mismaHuella.length > 0);
 }
 
 /** Viaje imposible básico: cambio de IP en menos de `travel.minMinutes` respecto del último login correcto. */
-export async function viajeImposible(p: ServerPlugin, iusuario: string, dev: DeviceInfo, ahora: number): Promise<boolean> {
+export async function tripImpossible(p: ServerPlugin, iusuario: string, dev: DeviceInfo, ahora: number): Promise<boolean> {
   const st = state(p);
-  const [ultimo] = await p.controllers["intentos"]!.select({ fields: ["ip", "creado"], where: { iusuario, resultado: RESULTADO_OK }, orderBy: ["-creado"], limit: 1 });
-  const haceMinutos = ultimo ? (ahora - marcaDeTiempo(ultimo.creado)) / 60_000 : 0;
-  return esViajeImposible(ultimo?.ip ?? null, dev.ip, haceMinutos, st.travelMinMinutes, st.travelEnabled);
+  const [last] = await p.controllers["intentos"]!.select({ fields: ["ip", "creado"], where: { iusuario, resultado: RESULT_OK }, orderBy: ["-creado"], limit: 1 });
+  const haceMinutes = last ? (ahora - brandOfTiempo(last.creado)) / 60_000 : 0;
+  return esTripImpossible(last?.ip ?? null, dev.ip, haceMinutes, st.travelMinMinutes, st.travelEnabled);
 }

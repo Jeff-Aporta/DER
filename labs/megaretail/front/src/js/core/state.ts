@@ -2,17 +2,17 @@
  * state.ts — estado global mínimo de la app (sin DOM): usuario seleccionado, perfil de permisos y vista activa,
  * con suscripción por evento. El usuario se recuerda en localStorage (`mr:usuario`).
  */
-import type { Perfil, Vista } from "../consts/schemas.ts";
+import type { Profile, View } from "../consts/schemas.ts";
 
-const CLAVE_USUARIO = "mr:usuario";
+const KEY_USUARIO = "mr:usuario";
 const bus = new EventTarget();
 
 /** Estado en memoria. */
-export const estado: { usuario: string | null; perfil: Perfil | null; vista: Vista | null } = { usuario: leerUsuario(), perfil: null, vista: null };
+export const state: { usuario: string | null; perfil: Profile | null; vista: View | null } = { usuario: readUsuario(), perfil: null, vista: null };
 
-function leerUsuario(): string | null {
+function readUsuario(): string | null {
   try {
-    return localStorage.getItem(CLAVE_USUARIO);
+    return localStorage.getItem(KEY_USUARIO);
   } catch {
     return null;
   }
@@ -20,10 +20,10 @@ function leerUsuario(): string | null {
 
 /** Cambia el usuario activo (null = anónimo) y avisa. */
 export function setUsuario(usuario: string | null): void {
-  estado.usuario = usuario;
+  state.usuario = usuario;
   try {
-    if (usuario) localStorage.setItem(CLAVE_USUARIO, usuario);
-    else localStorage.removeItem(CLAVE_USUARIO);
+    if (usuario) localStorage.setItem(KEY_USUARIO, usuario);
+    else localStorage.removeItem(KEY_USUARIO);
   } catch {
     /* sin almacenamiento */
   }
@@ -31,29 +31,29 @@ export function setUsuario(usuario: string | null): void {
 }
 
 /** Guarda el perfil de permisos del usuario activo y avisa. */
-export function setPerfil(perfil: Perfil | null): void {
-  estado.perfil = perfil;
-  bus.dispatchEvent(new CustomEvent("perfil", { detail: perfil }));
+export function setProfile(profile: Profile | null): void {
+  state.perfil = profile;
+  bus.dispatchEvent(new CustomEvent("perfil", { detail: profile }));
 }
 
 /** Cambia la vista activa y avisa. */
-export function setVista(vista: Vista): void {
-  estado.vista = vista;
-  bus.dispatchEvent(new CustomEvent("vista", { detail: vista }));
+export function setView(view: View): void {
+  state.vista = view;
+  bus.dispatchEvent(new CustomEvent("vista", { detail: view }));
 }
 
 /** Suscripción a un cambio de estado; devuelve la función para desuscribirse. */
-export function alCambiar(que: "usuario" | "perfil" | "vista", fn: () => void): () => void {
+export function alChange(que: "usuario" | "perfil" | "vista", fn: () => void): () => void {
   bus.addEventListener(que, fn);
   return () => bus.removeEventListener(que, fn);
 }
 
 /** ¿El perfil activo permite la acción? Sin perfil (anónimo) → false; sin valor → true (como decide DER sin `denyByDefault`). */
-export function puede(permiso: string | undefined, _verbo = "POST"): boolean {
-  if (!permiso) return true;
-  const p = estado.perfil;
+export function can(permission: string | undefined, _verb = "POST"): boolean {
+  if (!permission) return true;
+  const p = state.perfil;
   if (!p || !p.usuario) return false;
-  const v = p.permisos[permiso];
+  const v = p.permisos[permission];
   if (v === undefined) return true;
   return v !== false;
 }

@@ -15,16 +15,16 @@ import { publicControllersServer } from "@Jeff-Aporta/DER/src/02-controllers/pub
 import type { PublicControllers } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identity/id-identity/index.ts";
 import { identityCfg } from "@Jeff-Aporta/DER/tests/_util.ts";
-import { montar, pedir } from "@Jeff-Aporta/DER/tests/public-controllers/_api.ts";
+import { mount, pedir } from "@Jeff-Aporta/DER/tests/public-controllers/_api.ts";
 
 /** Un módulo importado del endpoint: `crear(config)` y `nombre`. */
-type ModuloImportado = { crear(config: ClientPluginConfig): ClientPlugin; nombre: string };
+type ModuleImportado = { crear(config: ClientPluginConfig): ClientPlugin; nombre: string };
 
 /** El núcleo importado (otra instancia de DER): su registro global. */
-type NucleoImportado = { registry: { entities(): { key: string }[] } };
+type CoreImportado = { registry: { entities(): { key: string }[] } };
 
 /** El manifiesto que sirve el endpoint. */
-async function manifiestoDe(router: Router): Promise<PublicControllers> {
+async function manifiestoOf(router: Router): Promise<PublicControllers> {
   const res = await pedir(router, "public-controllers");
   assertEquals(res.status, 200);
   return JSON.parse(await res.text()) as PublicControllers;
@@ -34,45 +34,45 @@ async function manifiestoDe(router: Router): Promise<PublicControllers> {
 async function importar(
   router: Router,
   manifiesto: PublicControllers,
-  nombres: string[],
-): Promise<{ modulos: Record<string, ModuloImportado>; nucleo: NucleoImportado; textos: string[] }> {
+  names: string[],
+): Promise<{ modulos: Record<string, ModuleImportado>; nucleo: CoreImportado; textos: string[] }> {
   const dir = await Deno.makeTempDir({ prefix: "public-controllers-" });
-  const archivo = (url: string): string => url.split("/").at(-1) ?? "";
-  const nucleo = archivo(manifiesto.core.url);
+  const file = (url: string): string => url.split("/").at(-1) ?? "";
+  const core = file(manifiesto.core.url);
   const res = await pedir(router, manifiesto.core.url);
   assertEquals(res.status, 200);
-  const textoNucleo = await res.text();
-  await Deno.writeTextFile(join(dir, nucleo), textoNucleo);
-  const modulos: Record<string, ModuloImportado> = {};
-  const textos = [textoNucleo];
-  for (const nombre of nombres) {
-    const modulo = manifiesto.modulos.find((m) => m.nombre === nombre);
-    assert(modulo, `el manifiesto no tiene el módulo ${nombre}`);
-    const respuesta = await pedir(router, modulo.url);
+  const textCore = await res.text();
+  await Deno.writeTextFile(join(dir, core), textCore);
+  const modules: Record<string, ModuleImportado> = {};
+  const textos = [textCore];
+  for (const name of names) {
+    const module = manifiesto.modulos.find((m) => m.nombre === name);
+    assert(module, `el manifiesto no tiene el módulo ${name}`);
+    const respuesta = await pedir(router, module.url);
     assertEquals(respuesta.status, 200);
-    const texto = await respuesta.text();
-    assert(texto.includes(`from "./${nucleo}"`), `el módulo ${nombre} importa el núcleo por su URL con hash`);
-    const ruta = join(dir, archivo(modulo.url));
-    await Deno.writeTextFile(ruta, texto);
-    textos.push(texto);
-    modulos[nombre] = await import(pathToFileURL(ruta).href);
+    const text = await respuesta.text();
+    assert(text.includes(`from "./${core}"`), `el módulo ${name} importa el núcleo por su URL con hash`);
+    const route = join(dir, file(module.url));
+    await Deno.writeTextFile(route, text);
+    textos.push(text);
+    modules[name] = await import(pathToFileURL(route).href);
   }
-  const importado: NucleoImportado = await import(pathToFileURL(join(dir, nucleo)).href);
-  return { modulos, nucleo: importado, textos };
+  const importado: CoreImportado = await import(pathToFileURL(join(dir, core)).href);
+  return { modulos: modules, nucleo: importado, textos };
 }
 
 /** La configuración de un plugin de cliente contra el Router de pruebas. */
-function configDe(router: Router): ClientPluginConfig {
+function configOf(router: Router): ClientPluginConfig {
   return { baseUrl: "http://t/api", fetch: (url, init) => router.fetch(new Request(url, init)) };
 }
 
 Deno.test("public-controllers: un módulo servido se importa y crear() devuelve el plugin de createClient", async () => {
-  const { router, cerrar } = await montar();
-  const manifiesto = await manifiestoDe(router);
-  const { modulos } = await importar(router, manifiesto, ["prueba"]);
-  const importado = modulos["prueba"];
+  const { router, cerrar: close } = await mount();
+  const manifiesto = await manifiestoOf(router);
+  const { modulos: modules } = await importar(router, manifiesto, ["prueba"]);
+  const importado = modules["prueba"];
   assert(importado, "el módulo se importa");
-  const plugin = importado.crear(configDe(router));
+  const plugin = importado.crear(configOf(router));
   assertEquals(importado.nombre, "prueba");
   assertEquals(plugin.name, "prueba");
   assertEquals(plugin.token, null);
@@ -82,31 +82,31 @@ Deno.test("public-controllers: un módulo servido se importa y crear() devuelve 
   assertEquals(plugin["saludarGritando"], undefined, "la op que usa un auxiliar del plugin no se emite");
   const creado = await plugin.controllers["cosas"]!.post({ nombre: "casa" });
   assertEquals(creado.nombre, "casa", "el POST va al Router de pruebas y vuelve como pojo");
-  const lista = await plugin.controllers["cosas"]!.list();
-  assertEquals(lista.length, 1);
-  assertEquals(lista[0]!.nombre, "casa");
+  const list = await plugin.controllers["cosas"]!.list();
+  assertEquals(list.length, 1);
+  assertEquals(list[0]!.nombre, "casa");
   assertEquals(await plugin.call("salud"), { ok: true }, "call() llega a la ruta irregular");
   assertEquals(await plugin["saludar"]("ana"), { ok: true, saludado: true }, "la op llega a su path");
   plugin.setToken("t-123");
   assertEquals(plugin.token, "t-123");
   assertEquals(new Headers(await plugin.headers()).get("authorization"), "Bearer t-123");
-  await cerrar();
+  await close();
 });
 
 Deno.test("public-controllers: el núcleo se sirve una sola vez y los módulos no duplican el registro", async () => {
-  const { router, cerrar } = await montar();
-  const manifiesto = await manifiestoDe(router);
-  const { modulos, nucleo, textos } = await importar(router, manifiesto, ["prueba", "dominio"]);
-  const config = configDe(router);
-  const uno = modulos["prueba"]!.crear(config);
-  const dos = modulos["prueba"]!.crear(config);
+  const { router, cerrar: close } = await mount();
+  const manifiesto = await manifiestoOf(router);
+  const { modulos: modules, nucleo, textos } = await importar(router, manifiesto, ["prueba", "dominio"]);
+  const config = configOf(router);
+  const uno = modules["prueba"]!.crear(config);
+  const dos = modules["prueba"]!.crear(config);
   assertEquals(
     uno.controllers["cosas"]!.entity,
     dos.controllers["cosas"]!.entity,
     "la segunda vez reusa la entidad ya registrada",
   );
-  const propio = modulos["dominio"]!.crear(config);
-  assert(propio.controllers["dominio.propia"], "el módulo del dominio trae su entidad");
+  const own = modules["dominio"]!.crear(config);
+  assert(own.controllers["dominio.propia"], "el módulo del dominio trae su entidad");
   assertEquals(
     nucleo.registry.entities().map((e) => e.key).sort(),
     ["pc_cosas", "pc_propias"],
@@ -123,7 +123,7 @@ Deno.test("public-controllers: el núcleo se sirve una sola vez y los módulos n
     0,
     "el manifiesto declara un único núcleo",
   );
-  await cerrar();
+  await close();
 });
 
 Deno.test("public-controllers: un módulo de un plugin de DER conserva sus ops (login real contra el Router)", async () => {
@@ -133,31 +133,31 @@ Deno.test("public-controllers: un módulo de un plugin de DER conserva sus ops (
   const publico = createServer(publicControllersServer, { db, cfg: {} });
   const router = createRouter([], { basePath: "/api", plugins: [identity, publico] });
   await router.seed();
-  const manifiesto = await manifiestoDe(router);
-  const { modulos } = await importar(router, manifiesto, ["identity"]);
-  const plugin = modulos["identity"]!.crear(configDe(router));
-  const resultado = await plugin["login"]({ usuario: "admin", password: "admin-12345" });
+  const manifiesto = await manifiestoOf(router);
+  const { modulos: modules } = await importar(router, manifiesto, ["identity"]);
+  const plugin = modules["identity"]!.crear(configOf(router));
+  const result = await plugin["login"]({ usuario: "admin", password: "admin-12345" });
   assert(
-    typeof resultado.token === "string" && resultado.token.length > 0,
+    typeof result.token === "string" && result.token.length > 0,
     "el login pasa por el Zod del cliente y llega al servidor",
   );
-  assertEquals(plugin.token, resultado.token, "y la op guarda el token");
+  assertEquals(plugin.token, result.token, "y la op guarda el token");
   assertEquals(
     typeof plugin["logout"],
     "function",
     "la op que usa un auxiliar del plugin (cerrarSesion) la aporta el núcleo",
   );
-  const modulo = manifiesto.modulos.find((m) => m.nombre === "identity");
-  assert(modulo);
-  assertEquals(modulo.acciones.filter((o) => !o.emitido), [], "todas las acciones del plugin quedan como métodos");
-  assert(modulo.entidades.includes("identity.usuarios"), "la entidad publicada del plugin (por su nombre)");
+  const module = manifiesto.modulos.find((m) => m.nombre === "identity");
+  assert(module);
+  assertEquals(module.acciones.filter((o) => !o.emitido), [], "todas las acciones del plugin quedan como métodos");
+  assert(module.entidades.includes("identity.usuarios"), "la entidad publicada del plugin (por su nombre)");
   registry.secure(null);
   await db.destroy();
 });
 
 Deno.test("public-controllers: el núcleo y los módulos se sirven como text/javascript, con ETag, 304 y caché inmutable", async () => {
-  const { router, cerrar } = await montar();
-  const manifiesto = await manifiestoDe(router);
+  const { router, cerrar: close } = await mount();
+  const manifiesto = await manifiestoOf(router);
   for (const url of [manifiesto.core.url, ...manifiesto.modulos.map((m) => m.url)]) {
     const res = await pedir(router, url);
     assertEquals(res.status, 200, url);
@@ -171,29 +171,29 @@ Deno.test("public-controllers: el núcleo y los módulos se sirven como text/jav
     assertEquals(revalidado.status, 304, url);
     assertEquals(await revalidado.text(), "", url);
   }
-  await cerrar();
+  await close();
 });
 
 Deno.test("public-controllers: el núcleo versionado (core.js) exporta lo que los módulos importan y trae los plugins de DER", async () => {
-  const carpeta = new URL("../../src/02-controllers/public-controllers/", import.meta.url);
-  const texto = await Deno.readTextFile(new URL("core.js", carpeta));
-  const cabecera = /^\/\* der=(\S+) zod=(\S+) plugins=(\S*) \*\//.exec(texto);
-  assert(cabecera, "core.js declara de qué DER y zod salió y qué plugins trae");
-  const cliente = await import("@Jeff-Aporta/DER/src/03-plugins/client.ts");
+  const folder = new URL("../../src/02-controllers/public-controllers/", import.meta.url);
+  const text = await Deno.readTextFile(new URL("core.js", folder));
+  const header = /^\/\* der=(\S+) zod=(\S+) plugins=(\S*) \*\//.exec(text);
+  assert(header, "core.js declara de qué DER y zod salió y qué plugins trae");
+  const client = await import("@Jeff-Aporta/DER/src/03-plugins/client.ts");
   const esPlugin = (v: unknown): v is { name: string } =>
     typeof v === "object" && v !== null && "name" in v && typeof v.name === "string" &&
     Object.keys(v).every((k) =>
       k === "name" || k === "singular" || k === "plural" || k === "alias" || k === "entities" || k === "irregularPaths" || k === "rootPaths" || k === "mcp" || k === "description" || k === "groups"
     );
-  const nombres = [...new Set(Object.values(cliente).filter(esPlugin).map((p) => p.name))].sort();
+  const names = [...new Set(Object.values(client).filter(esPlugin).map((p) => p.name))].sort();
   assertEquals(
-    cabecera[3]?.split(",").sort(),
-    nombres,
+    header[3]?.split(",").sort(),
+    names,
     "core.js se construye con `deno task public-controllers:core`",
   );
-  const nucleo: Record<string, unknown> = await import(new URL("core.js", carpeta).href);
+  const core: Record<string, unknown> = await import(new URL("core.js", folder).href);
   for (
-    const nombre of [
+    const name of [
       "createClient",
       "mergeDefinition",
       "instalarAcciones",
@@ -203,6 +203,6 @@ Deno.test("public-controllers: el núcleo versionado (core.js) exporta lo que lo
       "encodeQuery",
     ]
   ) {
-    assert(nucleo[nombre] !== undefined, `core.js no exporta ${nombre}`);
+    assert(core[name] !== undefined, `core.js no exporta ${name}`);
   }
 });

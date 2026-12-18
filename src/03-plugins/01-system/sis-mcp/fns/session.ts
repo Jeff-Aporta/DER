@@ -10,8 +10,8 @@
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { ServerCtx } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { McpClave, McpConfig } from "../schemas.ts";
-import { MCP_CABECERA_AUTOR, MCP_CABECERA_CLAVE, MCP_ESQUEMA_BEARER, MCP_NOMBRE_CLAVE } from "../schemas.ts";
+import type { McpKey, McpConfig } from "../schemas.ts";
+import { MCP_HEADER_AUTHOR, MCP_HEADER_KEY, MCP_SCHEMA_BEARER, MCP_NAME_KEY } from "../schemas.ts";
 
 /** Compara dos cadenas sin filtrar el tiempo (la clave de la credencial). */
 function igual(a: string, b: string): boolean {
@@ -22,31 +22,31 @@ function igual(a: string, b: string): boolean {
 }
 
 /** La clave de maquina que trae la peticion (si es una de las declaradas en `cfg.claves`). */
-function claveDe(req: Request, cfg: McpConfig): McpClave | null {
-  const claves = cfg.claves ?? {};
-  const cabecera = req.headers.get(MCP_CABECERA_AUTOR) ?? "";
-  const bearer = MCP_ESQUEMA_BEARER.exec(cabecera)?.[1] ?? "";
-  const candidata = bearer || (req.headers.get(MCP_CABECERA_CLAVE) ?? "");
+function keyOf(req: Request, cfg: McpConfig): McpKey | null {
+  const keys = cfg.claves ?? {};
+  const header = req.headers.get(MCP_HEADER_AUTHOR) ?? "";
+  const bearer = MCP_SCHEMA_BEARER.exec(header)?.[1] ?? "";
+  const candidata = bearer || (req.headers.get(MCP_HEADER_KEY) ?? "");
   if (!candidata) return null;
-  for (const [clave, datos] of Object.entries(claves)) {
-    if (!igual(clave, candidata)) continue;
+  for (const [key, data] of Object.entries(keys)) {
+    if (!igual(key, candidata)) continue;
     return {
-      nombre: datos.nombre ?? MCP_NOMBRE_CLAVE,
-      ...(datos.rol ? { rol: datos.rol } : {}),
-      ...(datos.iapp ? { iapp: datos.iapp } : {}),
-      ...(datos.acciones ? { acciones: datos.acciones } : {}),
+      nombre: data.nombre ?? MCP_NAME_KEY,
+      ...(data.rol ? { rol: data.rol } : {}),
+      ...(data.iapp ? { iapp: data.iapp } : {}),
+      ...(data.acciones ? { acciones: data.acciones } : {}),
     };
   }
   return null;
 }
 
 /** La sesion que representa una clave de maquina (con su rol y sus acciones). */
-function sesionDeClave(clave: McpClave): SessionInfo {
-  const id = `clave:${clave.nombre ?? MCP_NOMBRE_CLAVE}`;
+function sessionOfKey(key: McpKey): SessionInfo {
+  const id = `clave:${key.nombre ?? MCP_NAME_KEY}`;
   const claims: Record<string, unknown> = { sub: id };
-  if (clave.iapp) claims["iapp"] = clave.iapp;
-  if (clave.acciones) claims["acciones"] = clave.acciones;
-  return { id, claims, ...(clave.rol ? { role: clave.rol } : {}) };
+  if (key.iapp) claims["iapp"] = key.iapp;
+  if (key.acciones) claims["acciones"] = key.acciones;
+  return { id, claims, ...(key.rol ? { role: key.rol } : {}) };
 }
 
 /**
@@ -54,11 +54,11 @@ function sesionDeClave(clave: McpClave): SessionInfo {
  * de autorizacion pero no sesion, el token no vale (el router dejo pasar el error por ser una ruta publica).
  */
 export async function sessionOf(req: Request, ctx: ServerCtx, cfg: McpConfig): Promise<SessionInfo | null> {
-  const clave = claveDe(req, cfg);
-  if (clave) return sesionDeClave(clave);
-  const sesion = ctx.session ?? (ctx.state?.["session"] as SessionInfo | null | undefined) ?? null;
-  if (sesion) return sesion;
-  if (req.headers.get(MCP_CABECERA_AUTOR) && registry.secured) {
+  const key = keyOf(req, cfg);
+  if (key) return sessionOfKey(key);
+  const session = ctx.session ?? (ctx.state?.["session"] as SessionInfo | null | undefined) ?? null;
+  if (session) return session;
+  if (req.headers.get(MCP_HEADER_AUTHOR) && registry.secured) {
     const extract = registry.security.extract;
     if (extract) return await extract(req);
   }

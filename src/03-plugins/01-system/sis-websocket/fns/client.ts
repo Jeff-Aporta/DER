@@ -13,11 +13,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-import { MAX_BYTES, ZAviso } from "../schemas.ts";
-import type { Aviso, ClienteWebSocket, ClientOptions } from "../schemas.ts";
+import { MAX_BYTES, ZNotice } from "../schemas.ts";
+import type { Notice, ClientWebSocket, ClientOptions } from "../schemas.ts";
 
 /** Conecta (y reconecta) al socket del servidor. */
-export function createWebSocketClient(opciones: ClientOptions): ClienteWebSocket {
+export function createWebSocketClient(options: ClientOptions): ClientWebSocket {
   const oyentes = new Map<string, Set<(datos: Record<string, unknown>) => void>>();
   let socket: WebSocket | null = null;
   let cerrado = false;
@@ -34,8 +34,8 @@ export function createWebSocketClient(opciones: ClientOptions): ClienteWebSocket
 
   const conectar = (): void => {
     if (cerrado) return;
-    const url = `${opciones.url}${opciones.url.includes("?") ? "&" : "?"}token=${
-      encodeURIComponent(opciones.token)
+    const url = `${options.url}${options.url.includes("?") ? "&" : "?"}token=${
+      encodeURIComponent(options.token)
     }`;
     try {
       socket = new WebSocket(url);
@@ -45,26 +45,26 @@ export function createWebSocketClient(opciones: ClientOptions): ClienteWebSocket
     }
     socket.onopen = () => {
       intentos = 0;
-      opciones.alAbrir?.();
+      options.alAbrir?.();
     };
     socket.onmessage = (e) => {
-      const texto = String(e.data ?? "");
-      if (texto.length > MAX_BYTES) return;
+      const text = String(e.data ?? "");
+      if (text.length > MAX_BYTES) return;
       let crudo: unknown;
       try {
-        crudo = JSON.parse(texto);
+        crudo = JSON.parse(text);
       } catch {
         return;
       }
-      const aviso = ZAviso.safeParse(crudo);
-      if (!aviso.success) return;
-      const a = aviso.data as Aviso;
+      const notice = ZNotice.safeParse(crudo);
+      if (!notice.success) return;
+      const a = notice.data as Notice;
       avisa(a.tipo, a.datos);
       if (a.tipo === "hola") avisa("*", a.datos);
     };
     socket.onclose = () => {
       socket = null;
-      opciones.alCerrar?.();
+      options.alCerrar?.();
       reintentar();
     };
     socket.onerror = () => {
@@ -78,11 +78,11 @@ export function createWebSocketClient(opciones: ClientOptions): ClienteWebSocket
     if (cerrado || timer) return;
     intentos++;
     // Espera creciente hasta 30 s: si el servidor no esta, no se le martillea.
-    const espera = Math.min(30000, 500 * 2 ** Math.min(intentos, 6));
+    const wait = Math.min(30000, 500 * 2 ** Math.min(intentos, 6));
     timer = setTimeout(() => {
       timer = undefined;
       conectar();
-    }, espera);
+    }, wait);
   };
 
   conectar();
@@ -117,4 +117,7 @@ export function createWebSocketClient(opciones: ClientOptions): ClienteWebSocket
 /* Alias de compatibilidad (migración de idioma, 11-dic-2026): el nombre viejo sigue funcionando para
    los consumidores que aún lo usan. Se retira en la Ola 6 del plan de idioma. */
 /** @deprecated Renombrado a `createWebSocketClient` (migración de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
-export const crearClienteWebSocket = createWebSocketClient;
+export const createClientWebSocket = createWebSocketClient
+/** @deprecated Renombrado a `createClientWebSocket` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const crearClienteWebSocket = createClientWebSocket;
+;

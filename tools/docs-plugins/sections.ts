@@ -5,12 +5,12 @@
  */
 import { componentsPayload, erDomainPayload, routeSequencePayload, routeVectorPayload } from "@Jeff-Aporta/DER/src/01-objects/diagram-rich.ts";
 import type { RichSource } from "@Jeff-Aporta/DER/src/01-objects/diagram-rich.ts";
-import type { Cargado, RutaDoc } from "./source.ts";
-import { clavesCfg } from "./source.ts";
+import type { Loaded, RouteDoc } from "./source.ts";
+import { keysCfg } from "./source.ts";
 import type { Humano } from "./human.ts";
 
 /** Lo que cada sección necesita saber del plugin (se arma una vez por hoja). */
-export type ContextoHoja = { carpeta: string; alias: string; ruta: string; titulo: string; dominio: string; cargado: Cargado; fuente: RichSource; humano: Humano; exporte: string; importPlugin: string; sha: string; skills: string[]; viejos: string[]; archivos: string[]; estatico: boolean; esJson: boolean };
+export type ContextSheet = { carpeta: string; alias: string; ruta: string; titulo: string; dominio: string; cargado: Loaded; fuente: RichSource; humano: Humano; exporte: string; importPlugin: string; sha: string; skills: string[]; viejos: string[]; archivos: string[]; estatico: boolean; esJson: boolean };
 
 /** Las secciones (`## `) de TODA hoja de plugin, en el orden fijo de la plantilla. */
 export const SECCIONES: readonly string[] = [
@@ -32,7 +32,7 @@ export const SECCIONES: readonly string[] = [
 ];
 
 /** Los `### ` fijos de la sección «Rutas»: siempre están, aunque sea para decir que no aplican. */
-export const SUBSECCIONES_RUTAS: readonly string[] = ["CRUD de las entidades", "Rutas del plugin", "Rutas SSE"];
+export const SUBSECCIONES_ROUTES: readonly string[] = ["CRUD de las entidades", "Rutas del plugin", "Rutas SSE"];
 
 /** Los encabezados de los bloques de diagrama (los dibuja el plugin de diagramas del kit; DER sólo emite el JSON). */
 export const FENCE_ER = "```iswc-er diagram-style=paradigm color=viewer";
@@ -50,32 +50,32 @@ const json = (v: unknown): string => JSON.stringify(v, null, 2).replace(/</g, "\
 const oneLine = (d: string | undefined): string => (d ? d.replace(/\s*\n\s*/g, " ").trim() : "—");
 
 /** Escapa las barras de una celda de tabla. */
-const celda = (s: string): string => s.replace(/\|/g, "\\|");
+const cell = (s: string): string => s.replace(/\|/g, "\\|");
 
 /** El texto de una clave humana, o la línea explícita que dice que no hay. */
-const humanoO = (texto: string, vacio: string): string[] => (texto ? [texto] : [vacio]);
+const humanoO = (text: string, empty: string): string[] => (text ? [text] : [empty]);
 
 /** Una ruta como la ve el lector: método y ruta. */
-const rutaTexto = (r: { method: string; path: string }): string => `\`${r.method} ${r.path}\``;
+const routeText = (r: { method: string; path: string }): string => `\`${r.method} ${r.path}\``;
 
 /** Las rutas que no son CRUD de entidad (las del plugin, las de sus entidades, las de raíz). */
-const propiasDe = (c: Cargado): RutaDoc[] => c.rutas.filter((r) => r.origen !== "crud");
+const propiasOf = (c: Loaded): RouteDoc[] => c.rutas.filter((r) => r.origen !== "crud");
 
 /** Las rutas que responden por SSE. */
-const sseDe = (c: Cargado): RutaDoc[] => c.rutas.filter((r) => r.sse);
+const sseOf = (c: Loaded): RouteDoc[] => c.rutas.filter((r) => r.sse);
 
 /** Qué resuelve: el texto humano del plugin (si falta, la prueba lo marca en rojo y aquí se dice sin inventar). */
-export function seccionQueResuelve(x: ContextoHoja): string[] {
+export function seccionQueResolves(x: ContextSheet): string[] {
   return ["## Qué resuelve", "", ...humanoO(x.humano["Qué resuelve"], `Plugin del dominio **${x.dominio}**.`), ""];
 }
 
 /** Cuándo usarlo: el texto humano. */
-export function seccionCuandoUsarlo(x: ContextoHoja): string[] {
+export function seccionCuandoUsarlo(x: ContextSheet): string[] {
   return ["## Cuándo usarlo", "", ...humanoO(x.humano["Cuándo usarlo"], "Sin texto escrito."), ""];
 }
 
 /** Consumo por CDN: el import map con el SHA fijo y los imports del plugin. */
-export function seccionConsumoCdn(x: ContextoHoja): string[] {
+export function seccionConsumoCdn(x: ContextSheet): string[] {
   const l: string[] = ["## Consumo por CDN", "", "El consumidor fija el SHA de DER en su import map (nunca `@main`):", ""];
   l.push("```json", "{", '  "imports": {', `    "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@${x.sha}/"`, "  }", "}", "```", "");
   l.push(`El plugin vive en \`src/03-plugins/${x.ruta}/\`; sus entradas públicas son \`index.ts\` (todo) y \`client.ts\` (lo del navegador).`, "");
@@ -88,7 +88,7 @@ export function seccionConsumoCdn(x: ContextoHoja): string[] {
 }
 
 /** Entidades: una fila por entidad con su tabla, sus rutas y qué publica el CRUD. */
-export function seccionEntidades(x: ContextoHoja): string[] {
+export function seccionEntities(x: ContextSheet): string[] {
   const c = x.cargado;
   const l: string[] = ["## Entidades", ""];
   if (!c.entidades.length) return [...l, "Este plugin no guarda datos: no tiene entidades ni tablas.", ""];
@@ -96,29 +96,29 @@ export function seccionEntidades(x: ContextoHoja): string[] {
   c.entidades.forEach((e, i) => {
     const pe = (c.def.entities ?? {})[c.claves[i]!] as { exposed?: boolean; administrable?: boolean; description?: string };
     const crud = pe.exposed === false ? "no se publica por CRUD" : pe.administrable === false ? "solo lectura" : "completo";
-    l.push(`| \`${e.name}\` | \`${e.table ?? e.plural}\` | \`${e.singularPath.join("/")}\` · \`${e.pluralPath.join("/")}\` | ${crud} | ${celda(oneLine(pe.description))} |`);
+    l.push(`| \`${e.name}\` | \`${e.table ?? e.plural}\` | \`${e.singularPath.join("/")}\` · \`${e.pluralPath.join("/")}\` | ${crud} | ${cell(oneLine(pe.description))} |`);
   });
   l.push("");
   return l;
 }
 
 /** El texto de una columna: tipo SQL, clave, nulo, valor por defecto y valores permitidos. */
-function filaColumna(e: ContextoEntidad, nombre: string): string {
-  const col = e.meta.column(nombre) as { type: string; length?: number; pk?: boolean; b36?: boolean; unique?: boolean; nullable?: boolean; nonNullable?: boolean; requerido?: boolean; default?: unknown; enum?: readonly (string | number)[]; description?: string };
+function rowColumn(e: ContextEntity, name: string): string {
+  const col = e.meta.column(name) as { type: string; length?: number; pk?: boolean; b36?: boolean; unique?: boolean; nullable?: boolean; nonNullable?: boolean; requerido?: boolean; default?: unknown; enum?: readonly (string | number)[]; description?: string };
   const fks = new Set(Object.values(e.meta.relations).flatMap((r) => Object.keys(r.on)));
-  const clave = e.meta.pks.includes(nombre) ? "PK" : fks.has(nombre) ? "FK" : col.unique ? "único" : "";
-  const nulo = e.meta.pks.includes(nombre) || col.nonNullable || col.requerido ? "no" : "sí";
+  const key = e.meta.pks.includes(name) ? "PK" : fks.has(name) ? "FK" : col.unique ? "único" : "";
+  const nulo = e.meta.pks.includes(name) || col.nonNullable || col.requerido ? "no" : "sí";
   const tipo = col.type === "string" && col.length ? `varchar(${col.length})` : col.type;
-  const porDefecto = col.default === undefined ? "—" : typeof col.default === "object" && col.default && "sql" in col.default ? `\`${(col.default as { sql: string }).sql}\`` : `\`${JSON.stringify(col.default)}\``;
-  const valores = col.enum ? col.enum.map((v) => `\`${v}\``).join(" · ") : col.b36 ? "texto base 36 que genera el motor" : "";
-  return `| \`${nombre}\` | ${tipo} | ${clave} | ${nulo} | ${celda(porDefecto)} | ${celda(valores || "—")} | ${celda(oneLine(col.description))} |`;
+  const porDefault = col.default === undefined ? "—" : typeof col.default === "object" && col.default && "sql" in col.default ? `\`${(col.default as { sql: string }).sql}\`` : `\`${JSON.stringify(col.default)}\``;
+  const values = col.enum ? col.enum.map((v) => `\`${v}\``).join(" · ") : col.b36 ? "texto base 36 que genera el motor" : "";
+  return `| \`${name}\` | ${tipo} | ${key} | ${nulo} | ${cell(porDefault)} | ${cell(values || "—")} | ${cell(oneLine(col.description))} |`;
 }
 
 /** La entidad tal como la ve esta sección (sólo lo que usa). */
-type ContextoEntidad = Cargado["entidades"][number];
+type ContextEntity = Loaded["entidades"][number];
 
 /** Columnas por entidad: una tabla por entidad (tipo, clave, nulo, valor por defecto, valores) y sus relaciones. */
-export function seccionColumnas(x: ContextoHoja): string[] {
+export function seccionColumns(x: ContextSheet): string[] {
   const c = x.cargado;
   const l: string[] = ["## Columnas por entidad", ""];
   if (!c.entidades.length) return [...l, "Este plugin no guarda datos: no tiene columnas.", ""];
@@ -126,7 +126,7 @@ export function seccionColumnas(x: ContextoHoja): string[] {
     l.push(`### \`${e.table ?? e.plural}\` (${e.name})`, "");
     if (e.meta.schema.description) l.push(e.meta.schema.description, "");
     l.push("| Columna | Tipo | Clave | Nulo | Por defecto | Valores | Qué guarda |", "| --- | --- | --- | --- | --- | --- | --- |");
-    for (const nombre of e.meta.persisted) l.push(filaColumna(e, nombre));
+    for (const nombre of e.meta.persisted) l.push(rowColumn(e, nombre));
     l.push("");
     const rels = Object.entries(e.meta.relations);
     if (rels.length) {
@@ -142,43 +142,43 @@ export function seccionColumnas(x: ContextoHoja): string[] {
 }
 
 /** Rutas: el CRUD de las entidades, las rutas propias del plugin (con su seguridad) y las SSE; siempre las tres. */
-export function seccionRutas(x: ContextoHoja): string[] {
+export function seccionRoutes(x: ContextSheet): string[] {
   const c = x.cargado;
   const l: string[] = ["## Rutas", ""];
-  l.push(`### ${SUBSECCIONES_RUTAS[0]}`, "");
-  const crud = c.claves.map((clave, i) => ({ clave, e: c.entidades[i]!, rutas: c.rutas.filter((r) => r.origen === "crud" && r.clave === clave) })).filter((f) => f.rutas.length);
+  l.push(`### ${SUBSECCIONES_ROUTES[0]}`, "");
+  const crud = c.claves.map((key, i) => ({ clave: key, e: c.entidades[i]!, rutas: c.rutas.filter((r) => r.origen === "crud" && r.clave === key) })).filter((f) => f.rutas.length);
   if (crud.length) {
     l.push("| Entidad | Colección | Un registro | Acciones | Seguridad |", "| --- | --- | --- | --- | --- |");
     for (const f of crud) {
-      const acciones = f.rutas.map((r) => ({ list: "listar", query: "consultar (`?q=`)", get: "leer", post: "crear", put: "actualizar", delete: "borrar" })[r.name] ?? r.name).join(" · ");
-      l.push(`| \`${f.e.name}\` | \`/${f.e.pluralPath.join("/")}\` | \`/${f.e.singularPath.join("/")}/{${f.e.meta.pks.join("}/{")}}\` | ${acciones} | ${f.rutas[0]!.seguridad} |`);
+      const actions = f.rutas.map((r) => ({ list: "listar", query: "consultar (`?q=`)", get: "leer", post: "crear", put: "actualizar", delete: "borrar" })[r.name] ?? r.name).join(" · ");
+      l.push(`| \`${f.e.name}\` | \`/${f.e.pluralPath.join("/")}\` | \`/${f.e.singularPath.join("/")}/{${f.e.meta.pks.join("}/{")}}\` | ${actions} | ${f.rutas[0]!.seguridad} |`);
     }
   } else l.push("Este plugin no publica CRUD de entidades: sus tablas se tocan sólo por las rutas del plugin.");
-  l.push("", `### ${SUBSECCIONES_RUTAS[1]}`, "");
-  const propias = propiasDe(c);
+  l.push("", `### ${SUBSECCIONES_ROUTES[1]}`, "");
+  const propias = propiasOf(c);
   if (propias.length) {
     l.push("| Método | Ruta | Acción | Seguridad | Qué hace |", "| --- | --- | --- | --- | --- |");
-    for (const r of propias) l.push(`| ${r.method} | \`${r.path}\`${r.origen === "raíz" ? " (raíz del origen)" : ""} | \`${r.name}\` | ${r.seguridad} | ${celda(oneLine(r.description))} |`);
+    for (const r of propias) l.push(`| ${r.method} | \`${r.path}\`${r.origen === "raíz" ? " (raíz del origen)" : ""} | \`${r.name}\` | ${r.seguridad} | ${cell(oneLine(r.description))} |`);
   } else l.push("Este plugin no tiene rutas propias más allá del CRUD.");
   if (x.humano["Rutas"]) l.push("", x.humano["Rutas"]);
-  l.push("", `### ${SUBSECCIONES_RUTAS[2]}`, "");
-  const sse = sseDe(c);
+  l.push("", `### ${SUBSECCIONES_ROUTES[2]}`, "");
+  const sse = sseOf(c);
   if (sse.length) {
     l.push("| Método | Ruta | Acción | Seguridad | Qué hace |", "| --- | --- | --- | --- | --- |");
-    for (const r of sse) l.push(`| ${r.method} | \`${r.path}\` | \`${r.name}\` | ${r.seguridad} | ${celda(oneLine(r.description))} |`);
+    for (const r of sse) l.push(`| ${r.method} | \`${r.path}\` | \`${r.name}\` | ${r.seguridad} | ${cell(oneLine(r.description))} |`);
   } else l.push("Este plugin no expone SSE.");
   l.push("");
   return l;
 }
 
 /** Configuración y banderas: las claves de `cfg`, las banderas de cada entidad y el texto humano. */
-export function seccionConfiguracion(x: ContextoHoja): string[] {
+export function seccionConfiguracion(x: ContextSheet): string[] {
   const c = x.cargado;
   const l: string[] = ["## Configuración y banderas", "", "### Configuración (`cfg`)", ""];
-  const claves = clavesCfg(c.def);
-  if (claves.length) {
+  const keys = keysCfg(c.def);
+  if (keys.length) {
     l.push("| Clave | Tipo | Por defecto |", "| --- | --- | --- |");
-    for (const k of claves) l.push(`| \`${k.clave}\` | ${k.tipo} | ${k.porDefecto} |`);
+    for (const k of keys) l.push(`| \`${k.clave}\` | ${k.tipo} | ${k.porDefecto} |`);
   } else l.push("Este plugin no declara claves de configuración que se lean de su esquema.");
   if (x.humano["Configuración"]) l.push("", x.humano["Configuración"]);
   l.push("", "### Banderas de las entidades", "");
@@ -195,15 +195,15 @@ export function seccionConfiguracion(x: ContextoHoja): string[] {
 }
 
 /** Permisos y seguridad: qué rutas son públicas, de sesión o con permiso, y el texto humano. */
-export function seccionPermisos(x: ContextoHoja): string[] {
+export function seccionPermissions(x: ContextSheet): string[] {
   const c = x.cargado;
   const l: string[] = ["## Permisos y seguridad", ""];
   if (c.rutas.length) {
     l.push("| Nivel | Rutas | Qué exige |", "| --- | --- | --- |");
     const niveles: [string, string][] = [["pública", "ninguna sesión"], ["sesión", "una sesión válida"], ["sesión y permiso", "una sesión y el permiso de la acción (lo resuelve [[id-permissions]])"], ["según la acción", "lo que decida la definición de seguridad de la entidad, acción por acción"]];
-    for (const [nivel, exige] of niveles) {
-      const rutas = c.rutas.filter((r) => r.seguridad === nivel);
-      l.push(`| ${nivel} | ${rutas.length ? `${rutas.length}: ${rutas.slice(0, 6).map(rutaTexto).join(", ")}${rutas.length > 6 ? ", …" : ""}` : "ninguna"} | ${exige} |`);
+    for (const [nivel, requires] of niveles) {
+      const routes = c.rutas.filter((r) => r.seguridad === nivel);
+      l.push(`| ${nivel} | ${routes.length ? `${routes.length}: ${routes.slice(0, 6).map(routeText).join(", ")}${routes.length > 6 ? ", …" : ""}` : "ninguna"} | ${requires} |`);
     }
   } else l.push("Este plugin no tiene rutas HTTP: la seguridad la pone quien lo monta.");
   if (x.humano["Permisos y seguridad"]) l.push("", x.humano["Permisos y seguridad"]);
@@ -212,7 +212,7 @@ export function seccionPermisos(x: ContextoHoja): string[] {
 }
 
 /** Diagrama entidad-relación: el ER por dominios (grupo raíz del plugin, su dominio dentro y los dominios ajenos aparte). */
-export function seccionEr(x: ContextoHoja): string[] {
+export function seccionEr(x: ContextSheet): string[] {
   const l: string[] = ["## Diagrama entidad-relación", ""];
   if (!x.cargado.entidades.length) return [...l, "Este plugin no guarda datos: no tiene diagrama entidad-relación.", ""];
   l.push("Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.", "");
@@ -222,7 +222,7 @@ export function seccionEr(x: ContextoHoja): string[] {
 }
 
 /** Diagrama de componentes: quién consume al plugin, sus rutas por entidad, la base y los dominios ajenos. */
-export function seccionComponentes(x: ContextoHoja): string[] {
+export function seccionComponentes(x: ContextSheet): string[] {
   const l: string[] = ["## Diagrama de componentes", ""];
   if (!x.cargado.rutas.length) return [...l, "Este plugin no tiene rutas HTTP: no hay componentes que dibujar.", ""];
   l.push("Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.", "");
@@ -231,24 +231,24 @@ export function seccionComponentes(x: ContextoHoja): string[] {
 }
 
 /** Las rutas que se ilustran: todas las propias del plugin y, de cada entidad, `list` y `post` (las demás tienen su misma forma). */
-export function ilustradasDe(c: Cargado): RutaDoc[] {
+export function ilustradasOf(c: Loaded): RouteDoc[] {
   return c.rutas.filter((r) => r.origen !== "crud" || ILUSTRADAS_CRUD.includes(r.name));
 }
 
 /** Rutas ilustradas: por ruta, el diagrama enriquecido (carriles por contexto) y su secuencia, entre dos `---` (pestañas). */
-export function seccionIlustradas(x: ContextoHoja): string[] {
+export function seccionIlustradas(x: ContextSheet): string[] {
   const l: string[] = ["## Rutas ilustradas", ""];
-  const rutas = ilustradasDe(x.cargado);
-  if (!rutas.length) return [...l, "Este plugin no tiene rutas HTTP: no hay rutas que ilustrar.", ""];
+  const routes = ilustradasOf(x.cargado);
+  if (!routes.length) return [...l, "Este plugin no tiene rutas HTTP: no hay rutas que ilustrar.", ""];
   l.push("Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente, API, flujo, controllers y base) y, en la pestaña de al lado, la misma ruta como secuencia. De cada entidad se ilustran `list` y `post`; leer, actualizar, borrar y consultar tienen la misma forma.", "");
-  for (const r of rutas) {
+  for (const r of routes) {
     l.push(`### ${r.name} · \`${r.method} ${r.path}\``, "", "---", "", FENCE_FLUJO, json(routeVectorPayload(x.fuente, r)), "```", "", FENCE_SECUENCIA, json(routeSequencePayload(x.fuente, r)), "```", "", "---", "");
   }
   return l;
 }
 
 /** Ejemplos: montarlo en el servidor, consumirlo desde el cliente y los ejemplos humanos del plugin. */
-export function seccionEjemplos(x: ContextoHoja): string[] {
+export function seccionEjemplos(x: ContextSheet): string[] {
   const l: string[] = ["## Ejemplos", ""];
   if (x.esJson) {
     const server = `${x.alias}Server`;
@@ -261,12 +261,12 @@ export function seccionEjemplos(x: ContextoHoja): string[] {
 }
 
 /** Detalle y reglas: el texto humano largo del plugin (sus reglas, su modelo, sus casos). */
-export function seccionDetalle(x: ContextoHoja): string[] {
+export function seccionDetail(x: ContextSheet): string[] {
   return ["## Detalle y reglas", "", ...humanoO(x.humano["Detalle y reglas"], "Este plugin no necesita más detalle: todo está en las secciones de arriba."), ""];
 }
 
 /** Guías y skill relacionada: la skill de los agentes, el mapa de plugins y las hojas hermanas. */
-export function seccionGuias(x: ContextoHoja): string[] {
+export function seccionGuias(x: ContextSheet): string[] {
   const l: string[] = ["## Guías y skill relacionada", ""];
   if (x.skills.length) for (const s of x.skills) l.push(`- Skill del plugin (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/${s}`);
   else l.push("- Este plugin no tiene skill propia: lo cubre la skill general de plugins.");
@@ -279,7 +279,7 @@ export function seccionGuias(x: ContextoHoja): string[] {
 }
 
 /** Código: la carpeta del plugin y sus ficheros. */
-export function seccionCodigo(x: ContextoHoja): string[] {
+export function seccionCode(x: ContextSheet): string[] {
   const l: string[] = ["## Código", "", `La carpeta del plugin es \`src/03-plugins/${x.ruta}/\`:`, ""];
   for (const a of x.archivos) l.push(`- \`${a}\``);
   l.push("");
@@ -287,20 +287,20 @@ export function seccionCodigo(x: ContextoHoja): string[] {
 }
 
 /** Las funciones de sección en el orden de `SECCIONES` (la prueba comprueba que cada una abre su propio `## `). */
-export const FUNCIONES_SECCION: readonly ((x: ContextoHoja) => string[])[] = [
-  seccionQueResuelve,
+export const FUNCIONES_SECCION: readonly ((x: ContextSheet) => string[])[] = [
+  seccionQueResolves,
   seccionCuandoUsarlo,
   seccionConsumoCdn,
-  seccionEntidades,
-  seccionColumnas,
-  seccionRutas,
+  seccionEntities,
+  seccionColumns,
+  seccionRoutes,
   seccionConfiguracion,
-  seccionPermisos,
+  seccionPermissions,
   seccionEr,
   seccionComponentes,
   seccionIlustradas,
   seccionEjemplos,
-  seccionDetalle,
+  seccionDetail,
   seccionGuias,
-  seccionCodigo,
+  seccionCode,
 ];

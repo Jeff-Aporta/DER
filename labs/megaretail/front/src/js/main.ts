@@ -4,7 +4,7 @@
  */
 import { KIT_TAGS } from "./kit-tags.ts";
 
-type Loader = { loadPageStyles(hrefs: string[]): Promise<unknown>; cargarDeclarativos(): Promise<unknown>; load(...ids: string[]): Promise<unknown>; observar(raiz?: ParentNode): Promise<unknown> };
+type Loader = { loadPageStyles(hrefs: string[]): Promise<unknown>; cargarDeclarativos(): Promise<unknown>; load(...ids: string[]): Promise<unknown>; observar(root?: ParentNode): Promise<unknown> };
 
 /** Espera a que el loader del kit exista en `globalThis` (lo pone `loader.min.js`). */
 async function esperarLoader(ms = 8000): Promise<Loader> {
@@ -28,12 +28,12 @@ async function arrancar(): Promise<void> {
   await import("./components/mr/mr-app.ts");
 }
 
-const listo = () => document.documentElement.setAttribute("data-app-ready", "");
+const ready = () => document.documentElement.setAttribute("data-app-ready", "");
 const watchdog = setTimeout(() => {
   console.warn("[mr] el arranque excedió 8 s; se revela la página");
-  listo();
+  ready();
 }, 8000);
 arrancar().catch((e: unknown) => {
   console.error("[mr] arranque", e);
-  listo();
+  ready();
 }).finally(() => clearTimeout(watchdog));

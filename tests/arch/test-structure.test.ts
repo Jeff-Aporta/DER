@@ -11,28 +11,28 @@
  */
 import { assertEquals } from "@std/assert";
 
-const RAIZ = new URL("../../", import.meta.url);
+const ROOT = new URL("../../", import.meta.url);
 
 /** Los ficheros de una carpeta (los que no son directorios). */
-async function ficherosDe(carpeta: URL): Promise<string[]> {
+async function filesOf(folder: URL): Promise<string[]> {
   const out: string[] = [];
-  for await (const e of Deno.readDir(carpeta)) {
+  for await (const e of Deno.readDir(folder)) {
     if (!e.isDirectory) out.push(e.name);
   }
   return out.sort();
 }
 
 Deno.test("pruebas de plugins: ninguna prueba suelta en la raíz de tests/plugins", async () => {
-  const sueltas = (await ficherosDe(new URL("tests/plugins/", RAIZ))).filter((f) => f.endsWith(".test.ts"));
+  const sueltas = (await filesOf(new URL("tests/plugins/", ROOT))).filter((f) => f.endsWith(".test.ts"));
   assertEquals(sueltas, []);
 });
 
 Deno.test("pruebas de plugins: cada carpeta tiene al menos dos ficheros", async () => {
   const cortas: string[] = [];
-  for await (const e of Deno.readDir(new URL("tests/plugins/", RAIZ))) {
+  for await (const e of Deno.readDir(new URL("tests/plugins/", ROOT))) {
     if (!e.isDirectory) continue;
-    const ficheros = await ficherosDe(new URL(`tests/plugins/${e.name}/`, RAIZ));
-    if (ficheros.length < 2) cortas.push(`${e.name} (${ficheros.length})`);
+    const files = await filesOf(new URL(`tests/plugins/${e.name}/`, ROOT));
+    if (files.length < 2) cortas.push(`${e.name} (${files.length})`);
   }
   assertEquals(cortas, []);
 });

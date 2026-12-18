@@ -7,34 +7,34 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md
  */
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ZFilaRolApp, ZFilaRolGlobal } from "../schemas.ts";
+import { ZRowRoleApp, ZRowRoleGlobal } from "../schemas.ts";
 import type { RolesUsuario } from "../schemas.ts";
 import { validateRole } from "./catalog.ts";
 
 /** Los roles de un usuario, leídos de la base (globales y por app). */
-export async function rolesDe(this: ServerPlugin, iusuario: string): Promise<RolesUsuario> {
-  const globales = ZFilaRolGlobal.array().parse(await this.controllers["globales"]!.select({ fields: ["iusuario", "rol"], where: { iusuario } }));
-  const deApps = ZFilaRolApp.array().parse(await this.controllers["apps"]!.select({ fields: ["iusuario", "iapp", "rol"], where: { iusuario } }));
+export async function rolesOf(this: ServerPlugin, iusuario: string): Promise<RolesUsuario> {
+  const globales = ZRowRoleGlobal.array().parse(await this.controllers["globales"]!.select({ fields: ["iusuario", "rol"], where: { iusuario } }));
+  const ofApps = ZRowRoleApp.array().parse(await this.controllers["apps"]!.select({ fields: ["iusuario", "iapp", "rol"], where: { iusuario } }));
   const apps: Record<string, string[]> = {};
-  for (const fila of deApps) {
-    const lista = apps[fila.iapp] ?? [];
-    lista.push(fila.rol);
-    apps[fila.iapp] = lista;
+  for (const row of ofApps) {
+    const list = apps[row.iapp] ?? [];
+    list.push(row.rol);
+    apps[row.iapp] = list;
   }
   return { globales: globales.map((f) => f.rol), apps };
 }
 
 /** Asigna un rol global (idempotente). */
-export async function asignarGlobal(this: ServerPlugin, iusuario: string, rol: string): Promise<void> {
-  const valido = validateRole(this, "globales", rol);
+export async function assignGlobal(this: ServerPlugin, iusuario: string, role: string): Promise<void> {
+  const valido = validateRole(this, "globales", role);
   const ctrl = this.controllers["globales"]!;
   if (await ctrl.get({ iusuario, rol: valido })) return;
   await ctrl.post({ iusuario, rol: valido, fhcre: new Date() });
 }
 
 /** Asigna un rol en una app (idempotente). */
-export async function asignarEnApp(this: ServerPlugin, iusuario: string, iapp: string, rol: string): Promise<void> {
-  const valido = validateRole(this, "app", rol);
+export async function assignEnApp(this: ServerPlugin, iusuario: string, iapp: string, role: string): Promise<void> {
+  const valido = validateRole(this, "app", role);
   const ctrl = this.controllers["apps"]!;
   if (await ctrl.get({ iusuario, iapp, rol: valido })) return;
   await ctrl.post({ iusuario, iapp, rol: valido, fhcre: new Date() });

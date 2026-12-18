@@ -19,11 +19,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/disparadores.md
  */
-import { listar, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
+import { list, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/flags.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { CursorDisparador, ResultadoDisparador } from "./schemas.ts";
-import { PERMISO_EJECUTAR } from "./schemas.ts";
+import { BASE_HIDDEN } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { CursorTrigger, ResultTrigger } from "./schemas.ts";
+import { PERMISSION_EXECUTE } from "./schemas.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/index.ts";
@@ -46,16 +46,16 @@ export const triggersPlugin: PluginDef = {
       table: "sis_disparadores",
       description: "El cursor de un disparador: la entidad que vigila y hasta dónde atendió.",
       groups: ["estado"],
-      ...BASE_OCULTA,
+      ...BASE_HIDDEN,
       schema: {
         description: "Tabla de cursores: una fila por disparador, con lo último atendido, la última entrega y el conteo de entregas.",
         columns: {
-          nombre: { type: "string", pk, length: 120, listar, description: "Nombre único del disparador." },
-          entidad: { type: "string", length: 120, nonNullable, listar, description: "Entidad (su plural) que vigila el disparador." },
+          nombre: { type: "string", pk, length: 120, listar: list, description: "Nombre único del disparador." },
+          entidad: { type: "string", length: 120, nonNullable, listar: list, description: "Entidad (su plural) que vigila el disparador." },
           ultimo_id: { type: "string", length: 120, description: "Id del último registro atendido: lo que llegue después es lo nuevo." },
           ultima_fecha: { type: "datetime", description: "Fecha de creación del último registro atendido." },
           ultima_entrega: { type: "datetime", description: "Cuándo se hizo la última entrega; de aquí se mide la ventana de la siguiente." },
-          entregas: { type: "int", nonNullable, default: 0, listar, description: "Cuántas entregas ha hecho el disparador (empieza en 0)." },
+          entregas: { type: "int", nonNullable, default: 0, listar: list, description: "Cuántas entregas ha hecho el disparador (empieza en 0)." },
           fhcre: { type: "datetime", nonNullable, description: "Fecha y hora en que se armó el disparador; la ventana se mide desde aquí si aún no hay entregas." },
         },
       },
@@ -66,12 +66,12 @@ export const triggersPlugin: PluginDef = {
       method: "POST",
       path: "@disparadores#plural/ejecutar",
       description: "Ejecuta los disparadores: toma lo nuevo de cada entidad, lo agrupa por ventana y lo entrega a la acción. Devuelve el resultado de cada uno.",
-      security: { action: PERMISO_EJECUTAR },
+      security: { action: PERMISSION_EXECUTE },
       returns: "json",
       action: {
         /** `POST disparadores/ejecutar`: ejecuta los disparadores (lo nuevo, agrupado por ventana). */
-        fn: function ejecutarDisparadores(this: ClientPlugin): Promise<{ resultados: ResultadoDisparador[] }> {
-          return this.call<{ resultados: ResultadoDisparador[] }>("ejecutarDisparadores");
+        fn: function ejecutarDisparadores(this: ClientPlugin): Promise<{ resultados: ResultTrigger[] }> {
+          return this.call<{ resultados: ResultTrigger[] }>("ejecutarDisparadores");
         },
       },
     },
@@ -79,12 +79,12 @@ export const triggersPlugin: PluginDef = {
       method: "GET",
       path: "@disparadores#plural/estado",
       description: "Devuelve el cursor de cada disparador: hasta dónde se atendió y cuántas entregas hizo.",
-      security: { action: PERMISO_EJECUTAR },
+      security: { action: PERMISSION_EXECUTE },
       returns: "json",
       action: {
         /** `GET disparadores/estado`: el cursor de cada disparador (hasta dónde se atendió). */
-        fn: function estadoDisparadores(this: ClientPlugin): Promise<CursorDisparador[]> {
-          return this.call<CursorDisparador[]>("estadoDisparadores");
+        fn: function estadoDisparadores(this: ClientPlugin): Promise<CursorTrigger[]> {
+          return this.call<CursorTrigger[]>("estadoDisparadores");
         },
       },
     },

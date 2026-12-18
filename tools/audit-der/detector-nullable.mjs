@@ -2,7 +2,7 @@
  * Detector `nullable`: las columnas son NULAS POR DEFECTO. `nullable: false` (o cualquier `nullable:`) es la forma vieja:
  * la que manda es `nonNullable: true`.
  */
-import { buscarEnPlugin, entidadesDe } from "./lib.mjs";
+import { searchEnPlugin, entitiesOf } from "./lib.mjs";
 
 export const nombre = "nullable";
 export const titulo = "Columnas con `nullable:` (deben usar `nonNullable: true`)";
@@ -14,11 +14,11 @@ export function detectar(ctx) {
   const hallazgos = [];
   for (const p of ctx.cargados ?? []) {
     if (!p.def) continue;
-    for (const ent of entidadesDe(p.def)) {
+    for (const ent of entitiesOf(p.def)) {
       for (const col of ent.columnas) {
         if (!("nullable" in col.col)) continue;
         const valor = col.col.nullable;
-        const donde = buscarEnPlugin(ctx.raiz, p, new RegExp(`\\b${col.nombre}\\s*:\\s*\\{`));
+        const donde = searchEnPlugin(ctx.raiz, p, new RegExp(`\\b${col.nombre}\\s*:\\s*\\{`));
         hallazgos.push({
           regla: nombre,
           fichero: donde.fichero,

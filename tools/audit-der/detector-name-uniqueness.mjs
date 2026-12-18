@@ -1,7 +1,7 @@
 /**
  * Detector `unicidad-nombres`: el singular y el plural son ÚNICOS entre todos los plugins (tablas, rutas y alias no se pisan).
  */
-import { buscarEnPlugin, rutasDe } from "./lib.mjs";
+import { searchEnPlugin, routesOf } from "./lib.mjs";
 
 export const nombre = "unicidad-nombres";
 export const titulo = "Singular/plural repetidos entre plugins";
@@ -14,7 +14,7 @@ export function detectar(ctx) {
   const vistos = new Map();
   for (const p of ctx.cargados ?? []) {
     if (!p.def) continue;
-    for (const r of rutasDe(p.def)) {
+    for (const r of routesOf(p.def)) {
       if (!r.valor) continue;
       const clave = `${r.campo}:${r.valor}`;
       const previos = vistos.get(clave) ?? [];
@@ -27,7 +27,7 @@ export function detectar(ctx) {
     const plugins = new Set(lista.map((x) => x.plugin.rel));
     if (plugins.size < 2) continue;
     const [campo, valor] = clave.split(":");
-    const donde = buscarEnPlugin(ctx.raiz, lista[0].plugin, new RegExp(`\\b${campo}\\s*:`));
+    const donde = searchEnPlugin(ctx.raiz, lista[0].plugin, new RegExp(`\\b${campo}\\s*:`));
     hallazgos.push({
       regla: nombre,
       fichero: donde.fichero,

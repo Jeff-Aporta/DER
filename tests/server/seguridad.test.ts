@@ -11,7 +11,7 @@ import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlit
 import { ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
 
 /** El mensaje del error que lanza `fn` (falla si no lanza). */
-function errorDe(fn: () => unknown): string {
+function errorOf(fn: () => unknown): string {
   try {
     fn();
   } catch (e) {
@@ -46,7 +46,7 @@ Deno.test("seguridad de ruta: cada forma mínima se comporta como dice la tabla 
         return { allowed: action !== "denegada" };
       },
     });
-    const productos = new ServerController(ProductoEntity, {
+    const products = new ServerController(ProductoEntity, {
       db,
       table: "productos",
       routes: [
@@ -56,7 +56,7 @@ Deno.test("seguridad de ruta: cada forma mínima se comporta como dice la tabla 
         { method: "GET", path: "accion", security: { action: "denegada" }, handler: () => ({ ok: true }) },
       ],
     });
-    const router = createRouter([productos], { basePath: "/api" });
+    const router = createRouter([products], { basePath: "/api" });
     const get = (path: string, user?: string) => router.fetch(new Request(`http://t/api/${path}`, { headers: user ? { "x-user": user } : {} }));
     assertEquals((await get("abierta")).status, 200); // pública: sin sesión
     assertEquals((await get("sesion")).status, 401); // sólo sesión
@@ -89,7 +89,7 @@ Deno.test("seguridad: lo contradictorio da error AL REGISTRAR la ruta (el resolu
       // el resolutor (el que usan /contratos y el MCP al pedir la ruta) NUNCA lanza
       assertEquals(typeof routeSecurity(security).protected, "boolean");
       const ctrl = new ServerController(ProductoEntity, { db, table: "productos", routes: [{ method: "GET", path: "ruta-mala", security, handler: () => ({ ok: true }) }] });
-      const msg = errorDe(() => createRouter([ctrl], { basePath: "/api" }));
+      const msg = errorOf(() => createRouter([ctrl], { basePath: "/api" }));
       assertStringIncludes(msg, "GET:/ruta-mala");
       assertStringIncludes(msg, combinacion);
     }
@@ -104,16 +104,16 @@ Deno.test("seguridad: lo contradictorio en la seguridad de la entidad/controller
   registry.secure(null);
   try {
     const publica = new ServerController(ProductoEntity, { db, table: "productos", security: { public: ["list"], actions: { list: "productos.ver" } } });
-    const msgPublica = errorDe(() => createRouter([publica], { basePath: "/api" }));
-    assertStringIncludes(msgPublica, "GET:/productos");
-    assertStringIncludes(msgPublica, "productos.ver");
-    const sinPermisos = new ServerController(ProductoEntity, { db, table: "productos2", security: { permissions: false, actions: { get: "productos.ver" } } });
-    const msgSinPermisos = errorDe(() => createRouter([sinPermisos], { basePath: "/api" }));
-    assertStringIncludes(msgSinPermisos, "GET:/producto/{iproducto}");
+    const msgPublic = errorOf(() => createRouter([publica], { basePath: "/api" }));
+    assertStringIncludes(msgPublic, "GET:/productos");
+    assertStringIncludes(msgPublic, "productos.ver");
+    const withoutPermissions = new ServerController(ProductoEntity, { db, table: "productos2", security: { permissions: false, actions: { get: "productos.ver" } } });
+    const msgWithoutPermissions = errorOf(() => createRouter([withoutPermissions], { basePath: "/api" }));
+    assertStringIncludes(msgWithoutPermissions, "GET:/producto/{iproducto}");
     // lo coherente se registra: `{ permissions: false }` sin acciones = sólo sesión
-    const soloSesion = new ServerController(ProductoEntity, { db, table: "productos3", security: { permissions: false } });
-    const router = createRouter([soloSesion], { basePath: "/api" });
-    assertEquals(controllerSecurity(soloSesion, "list"), { protected: true, permissions: false });
+    const onlySession = new ServerController(ProductoEntity, { db, table: "productos3", security: { permissions: false } });
+    const router = createRouter([onlySession], { basePath: "/api" });
+    assertEquals(controllerSecurity(onlySession, "list"), { protected: true, permissions: false });
     assertEquals(router.routes.find((r) => r.name === "list")?.security, { protected: true, permissions: false });
     assertEquals(router.routes.find((r) => r.name === "doc")?.security, { protected: false, permissions: false });
   } finally {

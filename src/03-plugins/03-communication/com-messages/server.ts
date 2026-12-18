@@ -22,91 +22,91 @@ import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { ahora, fila, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { RENOMBRES_MENSAJES } from "./schemas.ts";
-import { ZAdjuntoInput, ZEditarMensaje, ZPublicarMensaje, MCP_MENSAJES } from "./schemas.ts";
-import type { Adjunto, AdjuntoInput, EditarMensajeInput, LlaveMensaje, Mensaje, MensajeNodo, PageOptions, PaginaMensajes, PublicarMensajeInput } from "./schemas.ts";
-import { editarMensaje, hiloDeMensajes, historialDe, threadMessage, nivelDelHilo, optionsOf, publicarMensaje, referenciaDe, referenciaDePadre, retirarMensaje } from "./fns/messages.ts";
-import { attachmentRow, fuenteDe } from "./fns/source.ts";
-import { respuestasDeMensaje } from "./fns/metrics.ts";
+import { ahora, row, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { RENAMES_MESSAGES } from "./schemas.ts";
+import { ZAttachmentInput, ZEditarMessage, ZPublishMessage, MCP_MESSAGES } from "./schemas.ts";
+import type { Attachment, AttachmentInput, EditarMessageInput, LlaveMessage, Message, MessageNode, PageOptions, PageMessages, PublishMessageInput } from "./schemas.ts";
+import { editarMessage, threadOfMessages, historyOf, threadMessage, nivelOfThread, optionsOf, publishMessage, referenceOf, referenceOfParent, withdrawMessage } from "./fns/messages.ts";
+import { attachmentRow, sourceOf } from "./fns/source.ts";
+import { respuestasOfMessage } from "./fns/metrics.ts";
 import { messagesPlugin } from "./client.ts";
 
 export * from "./client.ts";
 export * from "./fns/messages.ts";
-export { crearMensajes } from "./fns/factory.ts";
+export { createMessages } from "./fns/factory.ts";
 
 /** JSON transversal del server de mensajes: `messagesPlugin` + el hilo, las versiones y los adjuntos. */
 export const messagesServer: ServerPluginDef = Obj.insert(messagesPlugin, {
-  renombres: RENOMBRES_MENSAJES,
-  mcp: MCP_MENSAJES,
+  renombres: RENAMES_MESSAGES,
+  mcp: MCP_MESSAGES,
   entities: {
     mensajes: {
       hooks: {
         /** Un texto suelto se guarda como la primera versión del historial. */
-        prePost(this: ServerController<Pojo>, m: Mensaje) {
-          if (typeof m.jcontenido === "string") m.jcontenido = historialDe(m.jcontenido, ahora());
+        prePost(this: ServerController<Pojo>, m: Message) {
+          if (typeof m.jcontenido === "string") m.jcontenido = historyOf(m.jcontenido, ahora());
           if (!m.jcontenido?.length) return "Falta el contenido del mensaje";
           return null;
         },
         /** Editar por CRUD: si llega un texto, se agrega como versión nueva (lo anterior se conserva). */
-        async prePut(this: ServerController<Pojo>, m: Mensaje, ctx: ServerCtx) {
+        async prePut(this: ServerController<Pojo>, m: Message, ctx: ServerCtx) {
           if (typeof m.jcontenido !== "string") return null;
           const actual = await this.get(this.pojo({ tdespacio: m.tdespacio, iref: m.iref, imensaje: m.imensaje }), { ...ctx, include: {} });
           if (!actual) return null;
-          const previo = (fila(actual) as Mensaje).jcontenido ?? [];
-          m.jcontenido = [...previo, ...historialDe(m.jcontenido, ahora())];
+          const previo = (row(actual) as Message).jcontenido ?? [];
+          m.jcontenido = [...previo, ...historyOf(m.jcontenido, ahora())];
           return null;
         },
       },
       actions: {
         /** La baja es lógica: el mensaje se oculta (`bactivo` false) y la fila se conserva. */
-        async delete(this: ServerController<Pojo>, m: Mensaje, ctx: ServerCtx) {
-          const claves = { tdespacio: m.tdespacio, iref: m.iref, imensaje: m.imensaje };
-          const actual = await this.get(this.pojo(claves), { ...ctx, include: {} });
+        async delete(this: ServerController<Pojo>, m: Message, ctx: ServerCtx) {
+          const keys = { tdespacio: m.tdespacio, iref: m.iref, imensaje: m.imensaje };
+          const actual = await this.get(this.pojo(keys), { ...ctx, include: {} });
           if (!actual) return null;
-          const guardado = await this.put(this.pojo({ ...claves, bactivo: false }), ctx);
-          return guardado as Mensaje | null;
+          const save = await this.put(this.pojo({ ...keys, bactivo: false }), ctx);
+          return save as Message | null;
         },
       },
-      computed: { qtotalrespuestas: respuestasDeMensaje },
+      computed: { qtotalrespuestas: respuestasOfMessage },
       indexes: [{ columns: ["tdespacio", "iref"], name: "ix_com_mensajes_hilo" }],
       paths: {
         publicar: {
           /** Publica un mensaje: el servidor calcula el índice siguiente del hilo. */
-          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Mensaje> {
-            const input = validado<PublicarMensajeInput>(ZPublicarMensaje, i.body);
-            const sesion = ctx.session?.id ? String(ctx.session.id) : null;
-            return publicarMensaje(fuenteDe(this, ctx), input, sesion, ahora());
+          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Message> {
+            const input = validado<PublishMessageInput>(ZPublishMessage, i.body);
+            const session = ctx.session?.id ? String(ctx.session.id) : null;
+            return publishMessage(sourceOf(this, ctx), input, session, ahora());
           },
         },
         editar: {
           /** Agrega una versión al historial del mensaje. */
-          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Mensaje> {
-            const input = validado<EditarMensajeInput>(ZEditarMensaje, i.body);
+          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Message> {
+            const input = validado<EditarMessageInput>(ZEditarMessage, i.body);
             const pks = i.pks ?? [];
-            const llave: LlaveMensaje = { tdespacio: String(pks[0] ?? ""), iref: String(pks[1] ?? ""), imensaje: String(pks[2] ?? "") };
-            return editarMensaje(fuenteDe(this, ctx), llave, input, ahora());
+            const llave: LlaveMessage = { tdespacio: String(pks[0] ?? ""), iref: String(pks[1] ?? ""), imensaje: String(pks[2] ?? "") };
+            return editarMessage(sourceOf(this, ctx), llave, input, ahora());
           },
         },
         raices: {
           /** Primer nivel del hilo, paginado (lo más reciente primero), con cuántas respuestas tiene cada uno. */
-          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PaginaMensajes> {
-            const { tdespacio, iref } = referenciaDe(i.query);
-            return nivelDelHilo(fuenteDe(this, ctx), tdespacio, iref, null, optionsOf(i.query));
+          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PageMessages> {
+            const { tdespacio, iref } = referenceOf(i.query);
+            return nivelOfThread(sourceOf(this, ctx), tdespacio, iref, null, optionsOf(i.query));
           },
         },
         respuestas: {
           /** Respuestas DIRECTAS de un mensaje (`padre`), paginadas: cada nivel se pide aparte, al abrirlo. */
-          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PaginaMensajes> {
-            const { tdespacio, iref, padre } = referenciaDePadre(i.query);
-            return nivelDelHilo(fuenteDe(this, ctx), tdespacio, iref, padre, optionsOf(i.query));
+          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<PageMessages> {
+            const { tdespacio, iref, padre: parent } = referenceOfParent(i.query);
+            return nivelOfThread(sourceOf(this, ctx), tdespacio, iref, parent, optionsOf(i.query));
           },
         },
         hilo: {
           /** El hilo completo en árbol: el primer nivel y las respuestas anidadas. */
-          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<MensajeNodo[]> {
-            const { tdespacio, iref } = referenciaDe(i.query);
-            return hiloDeMensajes(fuenteDe(this, ctx), tdespacio, iref);
+          handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<MessageNode[]> {
+            const { tdespacio, iref } = referenceOf(i.query);
+            return threadOfMessages(sourceOf(this, ctx), tdespacio, iref);
           },
         },
       },
@@ -114,7 +114,7 @@ export const messagesServer: ServerPluginDef = Obj.insert(messagesPlugin, {
     adjuntos: {
       hooks: {
         /** La fecha de alta la pone el servidor. */
-        prePost(this: ServerController<Pojo>, a: Adjunto, ctx: ServerCtx) {
+        prePost(this: ServerController<Pojo>, a: Attachment, ctx: ServerCtx) {
           if (!a.fhcre) a.fhcre = new Date();
           if (!a.iusuario && ctx.session?.id) a.iusuario = String(ctx.session.id);
           return null;
@@ -123,12 +123,12 @@ export const messagesServer: ServerPluginDef = Obj.insert(messagesPlugin, {
       paths: {
         registrarAdjunto: {
           /** Ficha de un adjunto ya subido al almacén del consumidor (R2): el plugin no mueve bytes. */
-          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Adjunto> {
-            const input = validado<AdjuntoInput>(ZAdjuntoInput, i.body);
+          async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Attachment> {
+            const input = validado<AttachmentInput>(ZAttachmentInput, i.body);
             const ctrl = this.controllers["adjuntos"]!;
             const iusuario = ctx.session?.id ? String(ctx.session.id) : null;
-            const guardado = await ctrl.post(ctrl.pojo(attachmentRow(input, iusuario)), ctx);
-            return guardado as Adjunto;
+            const save = await ctrl.post(ctrl.pojo(attachmentRow(input, iusuario)), ctx);
+            return save as Attachment;
           },
         },
       },
@@ -136,11 +136,11 @@ export const messagesServer: ServerPluginDef = Obj.insert(messagesPlugin, {
   },
   /** En el server, los verbos son métodos directos (sin HTTP): el consumidor pone su sesión delante. */
   setup(this: ServerPlugin) {
-    this["publicar"] = (input: PublicarMensajeInput) => publicarMensaje(fuenteDe(this, {}), validado<PublicarMensajeInput>(ZPublicarMensaje, input), null, ahora());
-    this["raices"] = (tdespacio: string, iref: string, opciones?: PageOptions) => nivelDelHilo(fuenteDe(this, {}), tdespacio, iref, null, opciones);
-    this["respuestas"] = (tdespacio: string, iref: string, padre: string, opciones?: PageOptions) => nivelDelHilo(fuenteDe(this, {}), tdespacio, iref, padre, opciones);
-    this["mensaje"] = (tdespacio: string, iref: string, imensaje: string) => threadMessage(fuenteDe(this, {}), tdespacio, iref, imensaje);
-    this["retirar"] = (tdespacio: string, iref: string, imensaje: string) => retirarMensaje(fuenteDe(this, {}), tdespacio, iref, imensaje);
+    this["publicar"] = (input: PublishMessageInput) => publishMessage(sourceOf(this, {}), validado<PublishMessageInput>(ZPublishMessage, input), null, ahora());
+    this["raices"] = (tdespacio: string, iref: string, options?: PageOptions) => nivelOfThread(sourceOf(this, {}), tdespacio, iref, null, options);
+    this["respuestas"] = (tdespacio: string, iref: string, parent: string, options?: PageOptions) => nivelOfThread(sourceOf(this, {}), tdespacio, iref, parent, options);
+    this["mensaje"] = (tdespacio: string, iref: string, imensaje: string) => threadMessage(sourceOf(this, {}), tdespacio, iref, imensaje);
+    this["retirar"] = (tdespacio: string, iref: string, imensaje: string) => withdrawMessage(sourceOf(this, {}), tdespacio, iref, imensaje);
   },
   /** Crea sus tablas y les suma las columnas nuevas (idempotente): sirve también sin router. */
   async seed(this: ServerPlugin) {

@@ -16,85 +16,112 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { FlujoFila, FlujoInput, FuenteTks, PasoFlujo, Tk } from "../schemas.ts";
-import { EMPRESA_GLOBAL_TK, MS_MINUTO_TK } from "../schemas.ts";
+import type { FlujoRow, FlujoInput, SourceTks, StepFlujo, Tk } from "../schemas.ts";
+import { COMPANY_GLOBAL_TK, MS_MINUTE_TK } from "../schemas.ts";
 
 /** El nombre de un flujo normalizado: MAYUSCULAS, sin espacios y con _ (asi "Delivery" y "delivery" son el mismo). */
-export function normalizaFlujo(v: string): string {
+export function normalizeFlujo(v: string): string {
   return v.trim().toUpperCase().replace(/\s+/g, "_").slice(0, 40);
 }
+/** @deprecated Renombrado a `normalizeFlujo` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const normalizaFlujo = normalizeFlujo;
+
 
 /** La clave de un paso normalizada: MAYUSCULAS, sin espacios y con _ ("En camino" = "EN_CAMINO"). */
-export function normalizaPaso(v: string): string {
+export function normalizeStep(v: string): string {
   return v.trim().toUpperCase().replace(/\s+/g, "_").slice(0, 40);
 }
+/** @deprecated Renombrado a `normalizeStep` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const normalizaPaso = normalizeStep;
+
 
 /** Los pasos de un flujo (normalizados y en orden); sin pasos, la lista vacia. */
-export function pasosDe(flujo: FlujoFila | null): PasoFlujo[] {
+export function stepsOf(flujo: FlujoRow | null): StepFlujo[] {
   if (!flujo || !Array.isArray(flujo.pasos)) return [];
   return flujo.pasos;
 }
+/** @deprecated Renombrado a `stepsOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const pasosDe = stepsOf;
+
 
 /** El paso de una clave (o null si el flujo no lo tiene). */
-export function pasoDe(flujo: FlujoFila | null, clave: string): PasoFlujo | null {
-  const k = normalizaPaso(clave);
-  return pasosDe(flujo).find((p) => normalizaPaso(p.clave) === k) ?? null;
+export function stepOf(flujo: FlujoRow | null, key: string): StepFlujo | null {
+  const k = normalizeStep(key);
+  return stepsOf(flujo).find((p) => normalizeStep(p.clave) === k) ?? null;
 }
+/** @deprecated Renombrado a `stepOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const pasoDe = stepOf;
+
 
 /** El primer paso del flujo (el inicio). */
-export function pasoInicialDe(pasos: PasoFlujo[]): PasoFlujo | null {
-  return pasos.length ? pasos[0]! : null;
+export function stepInitialOf(steps: StepFlujo[]): StepFlujo | null {
+  return steps.length ? steps[0]! : null;
 }
+/** @deprecated Renombrado a `stepInitialOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const pasoInicialDe = stepInitialOf;
+
 
 /** El ultimo paso del flujo (el fin). */
-export function pasoFinalDe(pasos: PasoFlujo[]): PasoFlujo | null {
-  return pasos.length ? pasos[pasos.length - 1]! : null;
+export function stepFinalOf(steps: StepFlujo[]): StepFlujo | null {
+  return steps.length ? steps[steps.length - 1]! : null;
 }
+/** @deprecated Renombrado a `stepFinalOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const pasoFinalDe = stepFinalOf;
+
 
 /** ¿Este paso es el fin (no se sale de el)? Lo es el ultimo de la lista o el que lo declara `final`. */
-export function esFinalDe(pasos: PasoFlujo[], clave: string): boolean {
-  const p = pasos.find((x) => normalizaPaso(x.clave) === normalizaPaso(clave));
+export function esFinalOf(steps: StepFlujo[], key: string): boolean {
+  const p = steps.find((x) => normalizeStep(x.clave) === normalizeStep(key));
   if (!p) return false;
   if (p.final === true) return true;
-  const ultimo = pasoFinalDe(pasos);
-  return ultimo ? normalizaPaso(ultimo.clave) === normalizaPaso(clave) : false;
+  const last = stepFinalOf(steps);
+  return last ? normalizeStep(last.clave) === normalizeStep(key) : false;
 }
+/** @deprecated Renombrado a `esFinalOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const esFinalDe = esFinalOf;
+
 
 /** A que pasos se puede pasar desde este: los que declara (`siguientes`) o, si no declara, el siguiente de la lista. */
-export function siguientesDe(pasos: PasoFlujo[], clave: string): string[] {
-  const p = pasos.find((x) => normalizaPaso(x.clave) === normalizaPaso(clave));
+export function siguientesOf(steps: StepFlujo[], key: string): string[] {
+  const p = steps.find((x) => normalizeStep(x.clave) === normalizeStep(key));
   if (!p) return [];
-  if (esFinalDe(pasos, clave)) return [];
-  if (Array.isArray(p.siguientes) && p.siguientes.length) return p.siguientes.map(normalizaPaso);
-  const i = pasos.findIndex((x) => normalizaPaso(x.clave) === normalizaPaso(clave));
-  const siguiente = pasos[i + 1];
-  return siguiente ? [normalizaPaso(siguiente.clave)] : [];
+  if (esFinalOf(steps, key)) return [];
+  if (Array.isArray(p.siguientes) && p.siguientes.length) return p.siguientes.map(normalizeStep);
+  const i = steps.findIndex((x) => normalizeStep(x.clave) === normalizeStep(key));
+  const siguiente = steps[i + 1];
+  return siguiente ? [normalizeStep(siguiente.clave)] : [];
 }
+/** @deprecated Renombrado a `siguientesOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const siguientesDe = siguientesOf;
+
 
 /** Cuando vence el SLA de un paso desde una fecha (null si el paso no tiene SLA). */
-export function venceEnDe(paso: PasoFlujo | null, desde: string): string | null {
-  if (!paso || !paso.slaMin) return null;
+export function venceEnOf(step: StepFlujo | null, desde: string): string | null {
+  if (!step || !step.slaMin) return null;
   const base = Date.parse(desde);
   if (Number.isNaN(base)) return null;
-  return new Date(base + paso.slaMin * MS_MINUTO_TK).toISOString();
+  return new Date(base + step.slaMin * MS_MINUTE_TK).toISOString();
 }
+/** @deprecated Renombrado a `venceEnOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const venceEnDe = venceEnOf;
+
 
 /** Normaliza y valida los pasos de un flujo: claves unicas, al menos dos (inicio y fin) y sin saltos a pasos que no existen. */
-export function validaPasos(pasos: PasoFlujo[]): PasoFlujo[] {
-  if (!Array.isArray(pasos) || pasos.length < 2) throw new ValidationError("Un flujo necesita al menos dos pasos (el inicio y el fin)");
+export function validaSteps(steps: StepFlujo[]): StepFlujo[] {
+  if (!Array.isArray(steps) || steps.length < 2) throw new ValidationError("Un flujo necesita al menos dos pasos (el inicio y el fin)");
   const vistos = new Set<string>();
-  const salida: PasoFlujo[] = [];
-  for (const p of pasos) {
-    const clave = normalizaPaso(p.clave ?? "");
-    if (!clave) throw new ValidationError("Un paso del flujo no tiene clave");
-    if (vistos.has(clave)) throw new ValidationError("El paso «" + clave + "» está repetido en el flujo");
-    vistos.add(clave);
+  const salida: StepFlujo[] = [];
+  for (const p of steps) {
+    const key = normalizeStep(p.clave ?? "");
+    if (!key) throw new ValidationError("Un paso del flujo no tiene clave");
+    if (vistos.has(key)) throw new ValidationError("El paso «" + key + "» está repetido en el flujo");
+    vistos.add(key);
     salida.push({
-      clave,
-      etiqueta: (p.etiqueta ?? clave).trim().slice(0, 120),
+      clave: key,
+      etiqueta: (p.etiqueta ?? key).trim().slice(0, 120),
       ...(p.slaMin ? { slaMin: p.slaMin } : {}),
       ...(p.asignacion ? { asignacion: p.asignacion.trim().slice(0, 120) } : {}),
-      ...(Array.isArray(p.siguientes) && p.siguientes.length ? { siguientes: p.siguientes.map(normalizaPaso) } : {}),
+      ...(Array.isArray(p.siguientes) && p.siguientes.length ? { siguientes: p.siguientes.map(normalizeStep) } : {}),
       ...(p.final === true ? { final: true } : {}),
     });
   }
@@ -103,46 +130,61 @@ export function validaPasos(pasos: PasoFlujo[]): PasoFlujo[] {
   }
   return salida;
 }
+/** @deprecated Renombrado a `validaSteps` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const validaPasos = validaSteps;
+
 
 /** Los flujos de la empresa (los declara la app: `cfg.flujos` o `PUT tks/s/flujos/{flujo}`). */
-export async function flujosDe(fuente: FuenteTks, iempresa: string | null): Promise<FlujoFila[]> {
-  const empresa = iempresa ?? EMPRESA_GLOBAL_TK;
-  const propias = await fuente.consultarFlujos({ where: { iempresa: empresa }, pageSize: 200 });
+export async function flujosOf(source: SourceTks, iempresa: string | null): Promise<FlujoRow[]> {
+  const company = iempresa ?? COMPANY_GLOBAL_TK;
+  const propias = await source.consultarFlujos({ where: { iempresa: company }, pageSize: 200 });
   return propias.filter((f) => f.bactivo !== false).sort((a, b) => a.flujo.localeCompare(b.flujo));
 }
+/** @deprecated Renombrado a `flujosOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const flujosDe = flujosOf;
+
 
 /** El flujo de la empresa (o null si no lo tiene). */
-export async function flujoDe(fuente: FuenteTks, iempresa: string | null, flujo: string): Promise<FlujoFila | null> {
-  const clave = normalizaFlujo(flujo);
-  const empresa = iempresa ?? EMPRESA_GLOBAL_TK;
-  const propias = await fuente.consultarFlujos({ where: { iempresa: empresa, flujo: clave }, pageSize: 1 });
+export async function flujoOf(source: SourceTks, iempresa: string | null, flujo: string): Promise<FlujoRow | null> {
+  const key = normalizeFlujo(flujo);
+  const company = iempresa ?? COMPANY_GLOBAL_TK;
+  const propias = await source.consultarFlujos({ where: { iempresa: company, flujo: key }, pageSize: 1 });
   if (propias.length) return propias[0]!;
-  const globales = await fuente.consultarFlujos({ where: { iempresa: "*", flujo: clave }, pageSize: 1 });
+  const globales = await source.consultarFlujos({ where: { iempresa: "*", flujo: key }, pageSize: 1 });
   return globales.length ? globales[0]! : null;
 }
+/** @deprecated Renombrado a `flujoOf` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const flujoDe = flujoOf;
+
 
 /** Define o cambia un flujo de la empresa (declarativo, sin codigo). */
-export async function definirFlujo(fuente: FuenteTks, iempresa: string | null, flujo: string, input: FlujoInput): Promise<FlujoFila> {
-  const clave = normalizaFlujo(flujo);
-  if (!clave) throw new ValidationError("El flujo no tiene nombre");
-  const empresa = iempresa ?? EMPRESA_GLOBAL_TK;
-  const previo = await fuente.leerFlujo({ iempresa: empresa, flujo: clave });
-  const pasos = validaPasos(input.pasos ?? []);
-  return fuente.guardarFlujo({ iempresa: empresa, flujo: clave }, { nombre: input.nombre, descripcion: input.descripcion ?? previo?.descripcion ?? null, pasos, bactivo: input.bactivo ?? previo?.bactivo ?? true, fhcre: previo?.fhcre ?? fuente.ahora(), fhact: previo ? fuente.ahora() : null });
+export async function defineFlujo(source: SourceTks, iempresa: string | null, flujo: string, input: FlujoInput): Promise<FlujoRow> {
+  const key = normalizeFlujo(flujo);
+  if (!key) throw new ValidationError("El flujo no tiene nombre");
+  const company = iempresa ?? COMPANY_GLOBAL_TK;
+  const previo = await source.leerFlujo({ iempresa: company, flujo: key });
+  const steps = validaSteps(input.pasos ?? []);
+  return source.guardarFlujo({ iempresa: company, flujo: key }, { nombre: input.nombre, descripcion: input.descripcion ?? previo?.descripcion ?? null, pasos: steps, bactivo: input.bactivo ?? previo?.bactivo ?? true, fhcre: previo?.fhcre ?? source.ahora(), fhact: previo ? source.ahora() : null });
 }
+/** @deprecated Renombrado a `defineFlujo` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const definirFlujo = defineFlujo;
+
 
 /** Completa un tiquete con los datos de su flujo (el paso en el que entra y cuando vence su SLA). */
-export async function completaPasoDeFlujo(fuente: FuenteTks, iempresa: string | null, tk: Tk): Promise<Partial<Tk>> {
+export async function completeStepOfFlujo(source: SourceTks, iempresa: string | null, tk: Tk): Promise<Partial<Tk>> {
   if (!tk.flujo) return {};
-  const definicion = await flujoDe(fuente, iempresa, tk.flujo);
-  if (!definicion) throw new ValidationError("La empresa no tiene el flujo «" + tk.flujo + "»");
-  const pasos = pasosDe(definicion);
-  const inicial = pasoInicialDe(pasos);
-  if (!inicial) throw new ValidationError("El flujo «" + definicion.flujo + "» no tiene pasos");
-  const elegido = tk.paso ? pasoDe(definicion, tk.paso) : inicial;
-  if (!elegido) throw new ValidationError("El flujo «" + definicion.flujo + "» no tiene el paso «" + (tk.paso ?? "") + "»");
-  const paso = normalizaPaso(elegido.clave);
-  const cambios: Partial<Tk> = { flujo: normalizaFlujo(tk.flujo ?? ""), paso, estado: paso, fhsla: venceEnDe(elegido, fuente.ahora()) };
-  if (!tk.iusuarioAsignado && elegido.asignacion) cambios.iusuarioAsignado = elegido.asignacion;
-  return cambios;
+  const definition = await flujoOf(source, iempresa, tk.flujo);
+  if (!definition) throw new ValidationError("La empresa no tiene el flujo «" + tk.flujo + "»");
+  const steps = stepsOf(definition);
+  const initial = stepInitialOf(steps);
+  if (!initial) throw new ValidationError("El flujo «" + definition.flujo + "» no tiene pasos");
+  const elegido = tk.paso ? stepOf(definition, tk.paso) : initial;
+  if (!elegido) throw new ValidationError("El flujo «" + definition.flujo + "» no tiene el paso «" + (tk.paso ?? "") + "»");
+  const step = normalizeStep(elegido.clave);
+  const changes: Partial<Tk> = { flujo: normalizeFlujo(tk.flujo ?? ""), paso: step, estado: step, fhsla: venceEnOf(elegido, source.ahora()) };
+  if (!tk.iusuarioAsignado && elegido.asignacion) changes.iusuarioAsignado = elegido.asignacion;
+  return changes;
 }
+/** @deprecated Renombrado a `completeStepOfFlujo` (migracion de idioma, 11-dic-2026). Se retira en la Ola 6 del plan de idioma. */
+export const completaPasoDeFlujo = completeStepOfFlujo;
+
