@@ -68,7 +68,10 @@ antes del reporte, se cierra sin ruido.
   sale en rojo: es un fallo **de entorno**, no del código (se demuestra corriéndolo en el checkout canónico).
 - **El índice de `.md` puede venir desfasado**: se regenera con `node <dsh-agentes>/herramientas/migrar-agents.mjs
   <repo> --aplicar` y se comprueba con `--verificar-indice` («N .md enlazados, 0 huérfanos»). El diff sale con
-  reordenaciones y descripciones nuevas: es lo canónico del generador.
+  reordenaciones y descripciones nuevas: es lo canónico del generador. **Ojo**: el mismo generador intenta reescribir
+  los enlaces relativos `../<carpeta>/…` de una hoja que vive en `agents/<carpeta>/` y los deja ROTOS (los pasa a
+  `../agents/<carpeta>/…`): se revisan a mano y se deshacen (el enlace correcto es `../<carpeta>/…`). El índice sí es
+  del generador; los enlaces de las hojas, no.
 - **`node:sqlite` con `{ readOnly: true }`** bloquea la escritura en un **fichero** (en `:memory:` no).
 - Los **exports muertos**: un `export` que solo se usa en su propio fichero pierde la palabra `export`; si es API
   pública (la reexporta la entrada pública), se declara en `tools/auditar-der/api-publica.json` **con su motivo**.
