@@ -1,6 +1,6 @@
 ---
 title: Los scripts (las herramientas)
-description: "El índice de TODOS los scripts de DER: qué hace cada uno, cómo se corre (deno o node), qué entrada toma y qué salida deja. Agrupados en auditoria, codemods, construccion, datos, diagramas, docs, formato, lint y salud."
+description: "El índice de TODOS los scripts de DER: qué hace cada uno, cómo se corre (deno o node), qué entrada toma y qué salida deja. Agrupados en auditoria, codemods, construccion, datos, diagramas, docs, formato y lint."
 Estado: vigente
 Autor: Jeff Aporta
 tags: [agents, scripts]

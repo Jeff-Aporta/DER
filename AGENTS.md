@@ -106,7 +106,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [inventario](agents/notas/inventario.md) — Inventario de plugins: qué hay, qué se fusió y qué se fue a cada app
 - [pines](agents/notas/pines.md) — Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir
 - [README](agents/salud/README.md) — Esta carpeta es el **semillero de los chequeos de salud** de DER: el contexto `consistencia` del sistema de pruebas
-- [README](agents/scripts/README.md) — El índice de TODOS los scripts de DER: qué hace cada uno, cómo se corre (deno o node), qué entrada toma y qué salida deja. Agrupados en auditoria, codemods, construccion, datos, diagramas, docs, formato, lint y salud.
+- [README](agents/scripts/README.md) — El índice de TODOS los scripts de DER: qué hace cada uno, cómo se corre (deno o node), qué entrada toma y qué salida deja. Agrupados en auditoria, codemods, construccion, datos, diagramas, docs, formato y lint.
 - [com-atencion](agents/scripts/docs/com-atencion.md) — La bandeja de atención al cliente por WhatsApp y Telegram: canales, clientes, chats, un bot que propone o responde y la calificación de cada respuesta.
 - [com-calificaciones](agents/scripts/docs/com-calificaciones.md) — Calificar cualquier registro (un tiquete, un producto, una respuesta) con un número de -10 a 10.
 - [com-mensajes](agents/scripts/docs/com-mensajes.md) — El hilo de conversación que cualquier registro puede tener: comentarios, mensajes privados o reseñas, con respuestas anidadas.
