@@ -6,12 +6,12 @@
  * - Con el estado ROTO sembrado en una base de datos, el detector VE la violación (con su caso y su detalle).
  * - Con el estado SANO, el detector NO ve nada.
  *
- * El inspector es el que se prueba (`agents/scripts/invariantes.ts`): es la puerta que usa la suite de salud
+ * El inspector es el que se prueba (`agents/scripts/auditoria/invariantes.ts`): es la puerta que usa la suite de salud
  * (`agents/salud/der.json`) y la que ejecuta el runner periódico.
  */
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { DatabaseSync } from "node:sqlite";
-import { CASOS, comprobarCaso } from "../../agents/scripts/invariantes.ts";
+import { CASOS, comprobarCaso } from "../../agents/scripts/auditoria/invariantes.ts";
 
 /** El reloj de las pruebas (epoch en milisegundos): el detector lo recibe inyectado. */
 const AHORA = Date.parse("2026-12-17T12:00:00.000Z");

@@ -153,7 +153,7 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 - El core expone la lista calculada como `entity.listFields` (antes `entity.listColumns`): el nombre viejo no queda
   en el código (tampoco en `src/`), sólo en la documentación de esta migración.
 - Pruebas: `tests/objects/listado.test.ts` (orden del listado, bandera, `orden` y un guardián que recorre `src/` y
-  `labs/examples/` y comprueba que no queda ni `listColumns` ni un `true` a mano en las banderas).
+  `agents/labs/examples/` y comprueba que no queda ni `listColumns` ni un `true` a mano en las banderas).
 - **El listado no cambia** en ninguna entidad: se comprobó una por una que la lista calculada (banderas `listar` en
   orden de declaración, con `orden` donde el orden viejo no era el de declaración) es EXACTAMENTE el `listColumns`
   anterior. La única diferencia es `pagos.intentos`, que creció con las columnas nuevas del cambio de pagos
@@ -165,7 +165,7 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
   `asignar`, `catalogo`…) NO son CRUD: son procedimientos de dominio, y se quedan.
 - Consumidores con `listColumns` en sus propias entidades (migran al subir el pin): `api-crm` (varios `src/*.ts` y el
   helper `tabla()` de `apps-datos.ts`), `api-avatar` (`src/domain/entidades.ts`), `estudio-videos/canal`
-  (`src/dominio/entidades.ts`) y el lab `labs/megaretail` (`api/src/domain/domain.ts`).
+  (`src/dominio/entidades.ts`) y el lab `agents/labs/megaretail` (`api/src/domain/domain.ts`).
 - Consumidores SIN `listColumns` en su código (no hay nada que migrar): `whatsapp-bot`, `api-cocontable` y `api-peon`
   (sólo lo menciona en un ejemplo de su `PROMPT-CLAUDE.md`).
 - El import map de `deno.json` resuelve el alias dentro del repo: `"@Jeff-Aporta/DER/"` → `"./"` (subrutas),
@@ -188,7 +188,7 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 >   las columnas del cambio de pagos, y no se ve por API: la entidad es `exposed: false`); (2) banderas importadas
 >   por nombre desde `src/00-common/banderas.ts`
 >   (`pk`, `unique`, `autoincrement`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`)
->   usadas con la propiedad abreviada — no queda un `true` a mano ni un `nullable: true` en `src/`, `labs/examples/` ni en
+>   usadas con la propiedad abreviada — no queda un `true` a mano ni un `nullable: true` en `src/`, `agents/labs/examples/` ni en
 >   las pruebas; (3) tipos con herencia: `FilaId`, `FilaCreada`, `FilaFechas`, `FilaEmpresa`, `FilaAutor`, `FilaOrigen` y
 >   `FilaEvento<S>` en `src/00-common/schemas.ts`, aplicados a los 12 plugins que los repetían a mano;
 >   (4) tabla inferida del plural (31 `table:` redundantes fuera; se conservan los que difieren: `rbac_*`,
@@ -203,7 +203,7 @@ Se revisaron los `schemas.ts` de los plugins (en aquel momento eran 22). Los que
 >   Consumidores: todos tienen el SHA de DER quemado (ninguno usa `@main` ni una rama): `whatsapp-bot`
 >   `445e10dd…`, `api-peon` `5f73804f…`, `api-cocontable` `2b2bae6…`, `api-crm` `2b2bae6…`, `api-avatar` `22eaf81a…`,
 >   `estudio-videos/canal` `63a744d2…`/`0e549c41…`. `listColumns` es breaking para los que definen entidades
->   (`api-crm`, `api-avatar`, `estudio-videos/canal`, `labs/megaretail`): al subir el pin hay que migrar a `listar`.
+>   (`api-crm`, `api-avatar`, `estudio-videos/canal`, `agents/labs/megaretail`): al subir el pin hay que migrar a `listar`.
 >   **Breaking también**: `entity.listColumns` → `entity.listFields` y `POST tks/crear` desaparece (usar `POST tk`).
 >   **SHA a pinear**: el del commit de DER que traiga este cambio (40 hex, **nunca** `@main`); este trabajo está
 >   **sin commitear**, así que su SHA aún no existe: se escribe cuando el orquestador lo commitee
@@ -237,7 +237,7 @@ Y las tablas llevan el MISMO prefijo con `_`: `id_usuarios`, `id_roles`, `id_mat
 2. Después, cada controller **migra los datos** de los plugins que se consolidaron (el esquema nuevo es distinto) y
    borra la tabla vieja.
 
-El mapa de renombres vive en `src/02-controllers/server/migraciones.ts` (y en `tools/renombres.json`). Para una base que
+El mapa de renombres vive en `src/02-controllers/server/migraciones.ts` (y en `src/02-controllers/server/migraciones.ts`). Para una base que
 no se siembra (un script suelto, una copia de seguridad), la herramienta global lo aplica:
 
 ```bash

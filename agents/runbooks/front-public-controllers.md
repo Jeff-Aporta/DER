@@ -12,7 +12,7 @@ aliases: [front-public-controllers, public-controllers]
 > el API monta el plugin `public-controllers` y el front carga **por URL** lo que el API sirve.
 > Hoja de DER: [`docs/030-Controllers/070-Public-controllers.md`](../../docs/030-Controllers/070-Public-controllers.md) ·
 > Skill: [`agents/skills/public-controllers.md`](../skills/public-controllers.md) ·
-> Detector: [`tools/detectar-vendor-controllers.ts`](../../tools/detectar-vendor-controllers.ts).
+> Detector: [`agents/scripts/codemods/detectar-vendor-controllers.ts`](../../agents/scripts/codemods/detectar-vendor-controllers.ts).
 
 ## Las reglas que no se rompen
 
@@ -77,7 +77,7 @@ Verificación: `grep -rn "Jeff-Aporta/DER\|vendor/der" <front>/src <front>/deno.
 
 ```sh
 deno run -A --import-map=scripts/gate/detector-import-map.json \
-  https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<pin40>/tools/detectar-vendor-controllers.ts --front src
+  https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<pin40>/agents/scripts/codemods/detectar-vendor-controllers.ts --front src
 ```
 
 - El `import-map` del detector: `{ "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<pin40>/",

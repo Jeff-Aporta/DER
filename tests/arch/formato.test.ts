@@ -5,14 +5,14 @@
  *   2. un type por línea (el type no se reparte en varias líneas);
  *   3. `type` en vez de `interface`.
  *
- * El detector vive en el repo (`agents/scripts/check-formato.mjs`): la regla se rompe donde
+ * El detector vive en el repo (`agents/scripts/formato/check-formato.mjs`): la regla se rompe donde
  * se escribe el código, así que el detector se queda aquí. Esta prueba barre TODO el repo
  * (src, tools, tests y labs) y falla si hay una sola violación.
  *
  * Fuente de las reglas: `ESTANDARES-FORMATO.md` (repo `dsh-agentes`).
  */
 import { assertEquals } from "@std/assert";
-import { analizarRepo } from "../../agents/scripts/check-formato.mjs";
+import { analizarRepo } from "../../agents/scripts/formato/check-formato.mjs";
 
 /** La raíz del repo (el detector barre el repo entero). */
 const RAIZ = new URL("../../", import.meta.url).pathname;

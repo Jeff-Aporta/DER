@@ -7,12 +7,12 @@
  * Y además: NO hay un fichero suelto junto a su carpeta (`fns.ts` junto a `fns/`): la lógica se consolida
  * dentro de la carpeta y el fichero suelto desaparece (autor, 11-dic-2026).
  *
- * El detector `estructura-plugin` (tools/auditar-der/) es el que informa; esta prueba es la que
+ * El detector `estructura-plugin` (agents/scripts/auditoria/) es el que informa; esta prueba es la que
  * BLOQUEA: si un plugin trae un fichero o una carpeta de más, el gate se pone en rojo.
  */
 import { assertEquals } from "@std/assert";
-import { detectar } from "../../tools/auditar-der/detector-estructura-plugin.mjs";
-import { descubrirPlugins, RAIZ } from "../../tools/auditar-der/lib.mjs";
+import { detectar } from "../../agents/scripts/auditoria/detector-estructura-plugin.ts";
+import { descubrirPlugins, RAIZ } from "../../agents/scripts/auditoria/lib.ts";
 
 Deno.test({
   name: "estructura-plugin: la carpeta de cada plugin sólo tiene los ficheros homologados (bloqueante)",

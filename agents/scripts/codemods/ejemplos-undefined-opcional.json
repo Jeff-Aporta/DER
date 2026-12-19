@@ -1,0 +1,7 @@
+{
+  "conUndefined": "export type A = { a?: string | undefined; b?: number };\n",
+  "unionMedio": "export type A = { a?: string | undefined | null };\n",
+  "unionPrimero": "export type A = { a?: undefined | string };\n",
+  "enGenerico": "export type A = { a?: Array<string | undefined> };\n",
+  "enComentario": "// a?: string | undefined\nexport type A = { a?: string };\n"
+}

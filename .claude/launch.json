@@ -5,7 +5,7 @@
       "name": "megaretail-api",
       "runtimeExecutable": "deno",
       "runtimeArgs": ["run", "-A", "main.ts"],
-      "cwd": "labs/megaretail/api",
+      "cwd": "agents/labs/megaretail/api",
       "port": 8787,
       "env": { "DB": ":memory:" }
     }

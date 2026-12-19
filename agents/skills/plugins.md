@@ -159,7 +159,7 @@ export const embeddings: PluginDef = {
 
 - **Sin colisión, el plural va SIN `/s`** (el motor no lo añade nunca por su cuenta: mínima verbosidad).
 - Si el autor pone `/s` donde no hace falta, el motor lo acepta y el detector del gate (`plural-s-redundante`) lo avisa.
-- Lo vigilan `tests/plugins/nucleo/colisiones.test.ts` y el detector `plural-s-redundante` de `tools/auditar-der/`.
+- Lo vigilan `tests/plugins/nucleo/colisiones.test.ts` y el detector `plural-s-redundante` de `agents/scripts/auditoria/`.
 
 El `PluginDef` declara su **espacio de nombres** (`singular` y `plural` de raíz) y sus **alias** de ruta. Las rutas se
 escriben con COMODINES que se resuelven **dentro del plugin** (herméticos: un plugin nunca ve lo de otro). Cada
@@ -206,7 +206,7 @@ export const ragPlugin: PluginDef = {
 - **Las rutas son palabras**: el singular y el plural NO llevan `_` ni `-` (`permisos/rol`, no `permisos_rol`).
 - **La unicidad es del repo**: el singular y el plural son ÚNICOS entre plugins; al registrar uno que repite el de otro,
   el registro **aborta** (el error nombra a los dos plugins y a la ruta). Lo vigilan los detectores `unicidad-nombres` y
-  `snake-kebab` (tools/auditar-der/) y la prueba `tests/plugins/nucleo/alias.test.ts`.
+  `snake-kebab` (agents/scripts/auditoria/) y la prueba `tests/plugins/nucleo/alias.test.ts`.
 - **TODOS LOS COMODINES SON OPCIONALES**: un path literal y extenso (`permisos/s/roles`) sigue siendo válido y sirve lo
   mismo; los comodines sólo COMPACTAN los mappings de los plugins de DER. El detector del gate, por eso, se limita a
   los plugins de ESTE repo (`src/03-plugins`): nunca rechaza un plugin externo con literales.
@@ -248,8 +248,8 @@ export const permisosPlugin: PluginDef = {
 3. Dos o más paths del mismo plugin con la **MISMA URL resuelta** → todos menos uno usan `$<clave>`.
 4. Un prefijo repetido **sin entidad** → entrada en la tabla de alias y `%…`.
 
-El detector (`tools/auditar-der/detector-alias-comodines.mjs`) BLOQUEA el gate (`tests/arch/alias-comodines.test.ts`)
-y el codemod (`tools/codemod-alias-comodines.mjs`, `--aplicar`) aplica los cambios sin tocar ninguna URL (lo
+El detector (`agents/scripts/auditoria/detector-alias-comodines.mjs`) BLOQUEA el gate (`tests/arch/alias-comodines.test.ts`)
+y el codemod (`agents/scripts/codemods/codemod-alias-comodines.mjs`, `--aplicar`) aplica los cambios sin tocar ninguna URL (lo
 comprueba `tests/plugins/nucleo/urls.test.ts`, con la foto de la línea base en `tests/plugins/nucleo/urls-doradas.json`).
 
 ## Armar
@@ -360,7 +360,7 @@ sistema de permisos). Si un plugin es de una sola app, sale de DER a la app (con
 ## Los prefijos de dominio
 
 Cada plugin vive en la subcarpeta NUMERADA de su dominio (`src/03-plugins/<categoría>/<plugin>/`); el mapa
-prefijo → categoría es `CATEGORIAS_PLUGINS` de `tools/docs-plugins.ts` (lo usan el generador y los guardianes).
+prefijo → categoría es `CATEGORIAS_PLUGINS` de `agents/scripts/docs/docs-plugins.ts` (lo usan el generador y los guardianes).
 `src/03-plugins/00-common/` (lo compartido) y los barrels `index.ts`/`client.ts` quedan en la raíz.
 
 | Prefijo | Dominio | Carpeta | Plugins |

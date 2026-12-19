@@ -8,24 +8,24 @@
  *    sola sentencia se escribe COMPLETA en una línea (firma + cuerpo). Si la línea
  *    resultante no cabe en el ancho máximo del repo, se deja como está (excepción).
  *
- * El plugin (`tools/lint/estilo.ts`) es la fuente única de la verdad: el gate lo corre con
+ * El plugin (`agents/scripts/lint/estilo.ts`) es la fuente única de la verdad: el gate lo corre con
  * `deno lint` (que lo registra en `deno.json`) y este guardian lo corre con
- * `Deno.lint.runPlugin` sobre TODO el repo, incluidos los `labs/` (que `deno lint` no
+ * `Deno.lint.runPlugin` sobre TODO el repo, incluidos los `agents/labs/` (que `deno lint` no
  * cubre). Si aparece un incumplimiento, el gate se pone en rojo.
  *
- * El codemod que lo arregla es `tools/codemod-estilo.mjs` (`--aplicar`).
+ * El codemod que lo arregla es `agents/scripts/codemods/codemod-estilo.mjs` (`--aplicar`).
  */
 import { assertEquals } from "@std/assert";
-import { listarFicheros, relativa, RAIZ } from "../../tools/auditar-der/lib.mjs";
+import { listarFicheros, relativa, RAIZ } from "../../agents/scripts/auditoria/lib.ts";
 import plugin, {
   ANCHO_MAXIMO,
   NOMBRE_PLUGIN,
   REGLA_FUNCIONES,
   REGLA_IMPORTS,
-} from "../../tools/lint/estilo.ts";
+} from "../../agents/scripts/lint/estilo.ts";
 
 /** Las carpetas donde no puede quedar un `type` suelto ni una función partida. */
-const CARPETAS = ["src", "tests", "tools", "labs", "agents"];
+const CARPETAS = ["src", "tests", "agents"];
 
 /** Extensiones que se revisan. */
 const EXTENSIONES = /\.(ts|tsx|mts|js|mjs|jsx)$/;

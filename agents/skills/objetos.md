@@ -27,7 +27,7 @@ const ProductoSchema = defineSchema({
 
 - **Las columnas son NULAS por defecto**: la que tiene que estar siempre se marca con `nonNullable` (la bandera `true`
   de `src/00-common/banderas.ts`); `nullable: false` queda sólo para el motor (nunca se escribe a mano). El detector
-  `nullable` (tools/auditar-der/) avisa si aparece.
+  `nullable` (agents/scripts/auditoria/) avisa si aparece.
 - Banderas: `pk`, `unique`, `autoincrement`, `b36`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`, `nonNullable` (la columna es OBLIGATORIA: las columnas son nulas por defecto), `cors`, `exposeErrors`, `mayus`, `sse`. Las que apagan (constantes `false`, su defecto es `true`): `autoIndexes`, `itemHooksOnLists` (`{ autoIndexes }` = sin índices automáticos).
 - **Lo que vale `false` no se escribe** si el defecto del sistema es `false` (lo que no está, no está). Sólo se escribe
   `false` cuando el defecto es `true`: `autoIndexes` e `itemHooksOnLists` (los apagados). Las columnas son NULAS por

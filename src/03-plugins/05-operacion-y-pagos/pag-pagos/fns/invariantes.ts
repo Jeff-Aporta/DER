@@ -2,7 +2,7 @@
  * invariantes.ts — los CASOS BASE de inconsistencia del plugin de pagos (el catálogo de invariantes de DER).
  *
  * Cada función mira UN caso sobre las filas que le dan y devuelve las VIOLACIONES: el detector NO repara,
- * solo observa y reporta. Las filas las trae el inspector (`agents/scripts/invariantes.ts`), que las lee de la
+ * solo observa y reporta. Las filas las trae el inspector (`agents/scripts/auditoria/invariantes.ts`), que las lee de la
  * base de datos de la app; aquí no hay SQL ni escritura (nunca se toca un saldo, una numeración ni un historial).
  *
  * - `pago-en-mapa`: todo estado de `pag_intentos` es del catálogo Y tiene su par en `MAPA_ESTADO_PAGO` (sin estado huérfano).

@@ -15,7 +15,7 @@ import { erroresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-er
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 import { minutosDe, penalizacionesServer, vectorActivo, veredicto, ZPenalizacionesConfig } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
 import { identityCfg, SECRET } from "@Jeff-Aporta/DER/tests/_util.ts";
-import { fuentesModelo, hojaModelo } from "@Jeff-Aporta/DER/labs/examples/diagramas-plugins.ts";
+import { fuentesModelo, hojaModelo } from "@Jeff-Aporta/DER/agents/labs/examples/diagramas-plugins.ts";
 
 const CODIGO = "codigo-de-prueba";
 const CFG_MULTAS = ZPenalizacionesConfig.parse({});

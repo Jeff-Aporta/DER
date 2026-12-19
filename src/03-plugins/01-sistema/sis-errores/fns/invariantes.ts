@@ -2,7 +2,7 @@
  * invariantes.ts — los CASOS BASE de inconsistencia del plugin de errores (el catálogo de invariantes de DER).
  *
  * Cada función mira UN caso sobre las filas que le dan y devuelve las VIOLACIONES: el detector NO repara,
- * solo observa y reporta. Las filas las trae el inspector (`agents/scripts/invariantes.ts`), que las lee de la
+ * solo observa y reporta. Las filas las trae el inspector (`agents/scripts/auditoria/invariantes.ts`), que las lee de la
  * base de datos de la app; aquí no hay SQL ni escritura (nunca se toca la cola de errores ni su bitácora).
  *
  * - `error-abierto-sin-dueno`: `estado='asignado'` ⇒ `asignado_a`/`fasignado` no nulos; `estado='resuelto'` ⇒

@@ -36,7 +36,7 @@ import { MIGRACION_TKS, MIGRACION_TIPOS, MIGRACION_EVENTOS } from "@Jeff-Aporta/
 import { tksServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
 import { permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
 import { call } from "@Jeff-Aporta/DER/tests/_util.ts";
-import { rutaPlugin } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
+import { rutaPlugin } from "@Jeff-Aporta/DER/agents/scripts/docs/docs-plugins.ts";
 
 /** Los renombres que declara cada plugin (el núcleo no los conoce: los lee de su `def`). */
 const RENOMBRES_TABLA: readonly { de: string; a: string }[] = [

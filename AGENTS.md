@@ -79,6 +79,21 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 
 ## Herramientas y scripts
 
+- [productos-faq](agents/labs/examples/docs/productos-faq.md) — - **¿Por qué `list()` no trae la categoría?** `list()` es aplanado; usa `query({ include: { categoria: true } })`.
+- [productos](agents/labs/examples/docs/productos.md) — Catálogo de productos vendibles. Cada producto pertenece (opcionalmente) a una categoría.
+- [README](agents/labs/megaretail/README.md) — MegaRetail Global S.A. — laboratorio DER
+- [mr-app](agents/labs/megaretail/front/src/js/components/mr/mr-app.md) — Shell de MegaRetail: barra (iswc-app-shell), navegación de ui/app.json, selector de usuario y la vista activa.
+- [mr-entity-grid](agents/labs/megaretail/front/src/js/components/mr/mr-entity-grid.md) — Listado de una entidad con iswc-ag-grid: columnas del schema + JSON, datos por query (?q= base64url) paginados en el server.
+- [mr-entity-view](agents/labs/megaretail/front/src/js/components/mr/mr-entity-view.md) — Catálogo de una entidad: cabecera con acciones, grilla y editor modal con el formulario generado.
+- [mr-flow](agents/labs/megaretail/front/src/js/components/mr/mr-flow.md) — Pantalla de un flujo de negocio de ui/flujos.json: formulario generado del schema del flujo y llamada al path del plugin DER.
+- [mr-form-lista](agents/labs/megaretail/front/src/js/components/mr/mr-form-lista.md) — Campo de lista (carrito): filas con un mr-form compacto generado del schema del campo, agregar y quitar.
+- [mr-form](agents/labs/megaretail/front/src/js/components/mr/mr-form.md) — Formulario generado desde un FormModel (schema DER + JSON de UI): cada campo elige su control del kit.
+- [mr-pager](agents/labs/megaretail/front/src/js/components/mr/mr-pager.md) — Paginador de consultas DER: anterior/siguiente, página y tamaño. Sin total (DER no lo devuelve).
+- [mr-relation-field](agents/labs/megaretail/front/src/js/components/mr/mr-relation-field.md) — Campo de relación: etiqueta de la fila elegida (o varias) y botón que abre el selector modal.
+- [mr-relation-picker](agents/labs/megaretail/front/src/js/components/mr/mr-relation-picker.md) — Data view de una relación: modal con el grid de la otra entidad; one = exactamente una fila, many = varias.
+- [mr-report](agents/labs/megaretail/front/src/js/components/mr/mr-report.md) — Reporte de ui/reportes.json: parámetros (formulario), indicadores (mr-stats) y tabla (iswc-ag-grid) con columnas JSON.
+- [mr-session](agents/labs/megaretail/front/src/js/components/mr/mr-session.md) — Sesión del lab sin contraseña: select de usuarios, rol efectivo y modal con lo que ese rol puede hacer.
+- [mr-stats](agents/labs/megaretail/front/src/js/components/mr/mr-stats.md) — Fila de iswc-stat definidos en JSON: valor por consulta Obj.getValue sobre el resultado y formato.
 - [030-Migracion-definiciones](agents/notas/030-Migracion-definiciones.md) — Definiciones: `listar` y banderas (migración)
 - [040-Propuesta-Plugins-Transversales](agents/notas/040-Propuesta-Plugins-Transversales.md) — Propuesta: que sistemas recurrentes se abstraen en DER
 - [100-Canal](agents/notas/100-Canal.md) — Canal de bots: la entrada (ahora en deno-utils)
@@ -91,7 +106,30 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [inventario](agents/notas/inventario.md) — Inventario de plugins: qué hay, qué se fusió y qué se fue a cada app
 - [pines](agents/notas/pines.md) — Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir
 - [README](agents/salud/README.md) — Esta carpeta es el **semillero de los chequeos de salud** de DER: el contexto `consistencia` del sistema de pruebas
-- [README](agents/scripts/README.md) — Los scripts (las herramientas)
+- [README](agents/scripts/README.md) — El índice de TODOS los scripts de DER: qué hace cada uno, cómo se corre (deno o node), qué entrada toma y qué salida deja. Agrupados en auditoria, codemods, construccion, datos, diagramas, docs, formato, lint y salud.
+- [com-atencion](agents/scripts/docs/com-atencion.md) — La bandeja de atención al cliente por WhatsApp y Telegram: canales, clientes, chats, un bot que propone o responde y la calificación de cada respuesta.
+- [com-calificaciones](agents/scripts/docs/com-calificaciones.md) — Calificar cualquier registro (un tiquete, un producto, una respuesta) con un número de -10 a 10.
+- [com-mensajes](agents/scripts/docs/com-mensajes.md) — El hilo de conversación que cualquier registro puede tener: comentarios, mensajes privados o reseñas, con respuestas anidadas.
+- [com-notificaciones](agents/scripts/docs/com-notificaciones.md) — La campana: avisos a un usuario o a todos, con el contador de lo que no ha leído y las preferencias de cada uno.
+- [com-reacciones](agents/scripts/docs/com-reacciones.md) — Reacciones con emoji sobre cualquier registro (un mensaje, un producto, una publicación).
+- [dat-archivos](agents/scripts/docs/dat-archivos.md) — Guarda archivos y carpetas como un disco, con URLs firmadas para descargar y la posibilidad de colgar un archivo de cualquier registro de la app.
+- [dat-cdn](agents/scripts/docs/dat-cdn.md) — Comparte carpetas por HTTP sin publicar el repositorio: tú decides qué se sirve y desde dónde.
+- [dat-cuturl](agents/scripts/docs/dat-cuturl.md) — Enlaces cortos con un código público, por ejemplo para los links de pago.
+- [dat-embeddings](agents/scripts/docs/dat-embeddings.md) — Busca por significado y no solo por palabras: guarda los embeddings de los textos (sin repetir llamadas al modelo) y los compara.
+- [dat-rag](agents/scripts/docs/dat-rag.md) — El índice donde una app guarda los textos que su asistente debe recordar para contestar mejor.
+- [id-identity](agents/scripts/docs/id-identity.md) — Quién es quién: usuarios, contraseñas, inicio de sesión y sesiones con JWT.
+- [id-permisos](agents/scripts/docs/id-permisos.md) — Qué puede hacer cada quien: roles, el catálogo de acciones y la matriz rol × acción guardada en la base.
+- [id-roles](agents/scripts/docs/id-roles.md) — Los roles de cada usuario, en dos niveles: los que tiene en todo el sistema (por ejemplo `root`) y los que tiene dentro de una app concreta (por ejemplo, admini
+- [ops-penalizaciones](agents/scripts/docs/ops-penalizaciones.md) — Frena los ataques de fuerza bruta: cuenta los intentos fallidos (por IP y en total) y hace esperar cada vez más a quien sigue fallando.
+- [ops-tks](agents/scripts/docs/ops-tks.md) — El tiquete: un trabajo que alguien resuelve, sea una tarea del tablero o una solicitud de un cliente, con sus estados, sus responsables y su historial.
+- [pag-pagos](agents/scripts/docs/pag-pagos.md) — Los intentos de pago de una app: cuánto se debe, cómo se paga (transferencia, tarjeta o efectivo) y en qué estado está.
+- [sis-apps](agents/scripts/docs/sis-apps.md) — Cada negocio como una app aislada: su identificador, su marca, su modo y la limpieza de sus datos.
+- [sis-disparadores](agents/scripts/docs/sis-disparadores.md) — Vigila una tabla y, cada cierto tiempo, agrupa lo nuevo y lanza una acción con ello (por ejemplo, pasarle a un agente los errores de la última tanda).
+- [sis-errores](agents/scripts/docs/sis-errores.md) — Recibe los errores que reporta cualquier app (o cualquier persona) y deja que un agente los tome, informe su avance y los cierre.
+- [sis-mcp](agents/scripts/docs/sis-mcp.md) — Publica el API de DER como un **servidor MCP**: un endpoint JSON-RPC 2.0 en la **raíz del origen** (`POST /mcp`) donde
+- [sis-vistas](agents/scripts/docs/sis-vistas.md) — Páginas protegidas servidas desde plantillas en el CDN, según el rol de quien las pide.
+- [sis-voz](agents/scripts/docs/sis-voz.md) — La voz con la que habla cada app: qué motor, qué voz y con qué tono convierte el texto en audio.
+- [sis-websocket](agents/scripts/docs/sis-websocket.md) — Avisos en vivo del servidor al navegador y consultas de solo lectura, con un contrato único para los dos lados.
 
 ## Subproyectos
 
@@ -136,45 +174,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [sis-voz](docs/050-Plugins/sis-voz.md) — Voz
 - [sis-websocket](docs/050-Plugins/sis-websocket.md) — WebSocket
 - [README](docs/README.md) — DER · Punto de entrada
-- [productos-faq](labs/examples/docs/productos-faq.md) — - **¿Por qué `list()` no trae la categoría?** `list()` es aplanado; usa `query({ include: { categoria: true } })`.
-- [productos](labs/examples/docs/productos.md) — Catálogo de productos vendibles. Cada producto pertenece (opcionalmente) a una categoría.
-- [README](labs/megaretail/README.md) — MegaRetail Global S.A. — laboratorio DER
-- [mr-app](labs/megaretail/front/src/js/components/mr/mr-app.md) — Shell de MegaRetail: barra (iswc-app-shell), navegación de ui/app.json, selector de usuario y la vista activa.
-- [mr-entity-grid](labs/megaretail/front/src/js/components/mr/mr-entity-grid.md) — Listado de una entidad con iswc-ag-grid: columnas del schema + JSON, datos por query (?q= base64url) paginados en el server.
-- [mr-entity-view](labs/megaretail/front/src/js/components/mr/mr-entity-view.md) — Catálogo de una entidad: cabecera con acciones, grilla y editor modal con el formulario generado.
-- [mr-flow](labs/megaretail/front/src/js/components/mr/mr-flow.md) — Pantalla de un flujo de negocio de ui/flujos.json: formulario generado del schema del flujo y llamada al path del plugin DER.
-- [mr-form-lista](labs/megaretail/front/src/js/components/mr/mr-form-lista.md) — Campo de lista (carrito): filas con un mr-form compacto generado del schema del campo, agregar y quitar.
-- [mr-form](labs/megaretail/front/src/js/components/mr/mr-form.md) — Formulario generado desde un FormModel (schema DER + JSON de UI): cada campo elige su control del kit.
-- [mr-pager](labs/megaretail/front/src/js/components/mr/mr-pager.md) — Paginador de consultas DER: anterior/siguiente, página y tamaño. Sin total (DER no lo devuelve).
-- [mr-relation-field](labs/megaretail/front/src/js/components/mr/mr-relation-field.md) — Campo de relación: etiqueta de la fila elegida (o varias) y botón que abre el selector modal.
-- [mr-relation-picker](labs/megaretail/front/src/js/components/mr/mr-relation-picker.md) — Data view de una relación: modal con el grid de la otra entidad; one = exactamente una fila, many = varias.
-- [mr-report](labs/megaretail/front/src/js/components/mr/mr-report.md) — Reporte de ui/reportes.json: parámetros (formulario), indicadores (mr-stats) y tabla (iswc-ag-grid) con columnas JSON.
-- [mr-session](labs/megaretail/front/src/js/components/mr/mr-session.md) — Sesión del lab sin contraseña: select de usuarios, rol efectivo y modal con lo que ese rol puede hacer.
-- [mr-stats](labs/megaretail/front/src/js/components/mr/mr-stats.md) — Fila de iswc-stat definidos en JSON: valor por consulta Obj.getValue sobre el resultado y formato.
 - [README](src/03-plugins/README.md) — Plugins de DER · mapa de la documentación
-- [com-atencion](tools/docs-plugins/humano/com-atencion.md) — La bandeja de atención al cliente por WhatsApp y Telegram: canales, clientes, chats, un bot que propone o responde y la calificación de cada respuesta.
-- [com-calificaciones](tools/docs-plugins/humano/com-calificaciones.md) — Calificar cualquier registro (un tiquete, un producto, una respuesta) con un número de -10 a 10.
-- [com-mensajes](tools/docs-plugins/humano/com-mensajes.md) — El hilo de conversación que cualquier registro puede tener: comentarios, mensajes privados o reseñas, con respuestas anidadas.
-- [com-notificaciones](tools/docs-plugins/humano/com-notificaciones.md) — La campana: avisos a un usuario o a todos, con el contador de lo que no ha leído y las preferencias de cada uno.
-- [com-reacciones](tools/docs-plugins/humano/com-reacciones.md) — Reacciones con emoji sobre cualquier registro (un mensaje, un producto, una publicación).
-- [dat-archivos](tools/docs-plugins/humano/dat-archivos.md) — Guarda archivos y carpetas como un disco, con URLs firmadas para descargar y la posibilidad de colgar un archivo de cualquier registro de la app.
-- [dat-cdn](tools/docs-plugins/humano/dat-cdn.md) — Comparte carpetas por HTTP sin publicar el repositorio: tú decides qué se sirve y desde dónde.
-- [dat-cuturl](tools/docs-plugins/humano/dat-cuturl.md) — Enlaces cortos con un código público, por ejemplo para los links de pago.
-- [dat-embeddings](tools/docs-plugins/humano/dat-embeddings.md) — Busca por significado y no solo por palabras: guarda los embeddings de los textos (sin repetir llamadas al modelo) y los compara.
-- [dat-rag](tools/docs-plugins/humano/dat-rag.md) — El índice donde una app guarda los textos que su asistente debe recordar para contestar mejor.
-- [id-identity](tools/docs-plugins/humano/id-identity.md) — Quién es quién: usuarios, contraseñas, inicio de sesión y sesiones con JWT.
-- [id-permisos](tools/docs-plugins/humano/id-permisos.md) — Qué puede hacer cada quien: roles, el catálogo de acciones y la matriz rol × acción guardada en la base.
-- [id-roles](tools/docs-plugins/humano/id-roles.md) — Los roles de cada usuario, en dos niveles: los que tiene en todo el sistema (por ejemplo `root`) y los que tiene dentro de una app concreta (por ejemplo, admini
-- [ops-penalizaciones](tools/docs-plugins/humano/ops-penalizaciones.md) — Frena los ataques de fuerza bruta: cuenta los intentos fallidos (por IP y en total) y hace esperar cada vez más a quien sigue fallando.
-- [ops-tks](tools/docs-plugins/humano/ops-tks.md) — El tiquete: un trabajo que alguien resuelve, sea una tarea del tablero o una solicitud de un cliente, con sus estados, sus responsables y su historial.
-- [pag-pagos](tools/docs-plugins/humano/pag-pagos.md) — Los intentos de pago de una app: cuánto se debe, cómo se paga (transferencia, tarjeta o efectivo) y en qué estado está.
-- [sis-apps](tools/docs-plugins/humano/sis-apps.md) — Cada negocio como una app aislada: su identificador, su marca, su modo y la limpieza de sus datos.
-- [sis-disparadores](tools/docs-plugins/humano/sis-disparadores.md) — Vigila una tabla y, cada cierto tiempo, agrupa lo nuevo y lanza una acción con ello (por ejemplo, pasarle a un agente los errores de la última tanda).
-- [sis-errores](tools/docs-plugins/humano/sis-errores.md) — Recibe los errores que reporta cualquier app (o cualquier persona) y deja que un agente los tome, informe su avance y los cierre.
-- [sis-mcp](tools/docs-plugins/humano/sis-mcp.md) — Publica el API de DER como un **servidor MCP**: un endpoint JSON-RPC 2.0 en la **raíz del origen** (`POST /mcp`) donde
-- [sis-vistas](tools/docs-plugins/humano/sis-vistas.md) — Páginas protegidas servidas desde plantillas en el CDN, según el rol de quien las pide.
-- [sis-voz](tools/docs-plugins/humano/sis-voz.md) — La voz con la que habla cada app: qué motor, qué voz y con qué tono convierte el texto en audio.
-- [sis-websocket](tools/docs-plugins/humano/sis-websocket.md) — Avisos en vivo del servidor al navegador y consultas de solo lectura, con un contrato único para los dos lados.
 
 ## Documentación
 
@@ -186,14 +186,15 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 
 ```
 DER/
-  agents/       (4 entradas) el material de los agentes: specs (el QUÉ), runbooks (el CÓMO), skills (el temario) y scripts (las herramientas)
+  agents/       (7 entradas) el material de los agentes: specs (el QUÉ), runbooks (el CÓMO), skills (el temario), scripts (las herramientas), labs (los laboratorios), notas y salud
   docs/         (8 entradas) la documentación: README.md (el índice), index.html (el visor) y las secciones numeradas
-  labs/examples/ (5 entradas) los ejemplos que se ejecutan (deno task example)
-  labs/         (1 entrada) los laboratorios: pruebas sueltas de ideas, no código de la librería
   src/          (4 entradas) el código: 00-common, 01-objects, 02-controllers, 03-plugins
   tests/        (11 entradas) las pruebas, por tema (tests/arch vigila la arquitectura)
-  tools/        (5 entradas) los generadores de docs y diagramas (son del producto: se quedan en la raíz)
 ```
+
+> Ni `tools/` ni `labs/` en la raíz: las herramientas viven en `agents/scripts/<grupo>/` y los laboratorios en
+> `agents/labs/` (regla del autor, 16-dic-2026). El índice de las herramientas está en
+> [`agents/scripts/README.md`](agents/scripts/README.md).
 
 ## Reglas y comandos
 
@@ -203,16 +204,16 @@ DER/
 4. **Generar la documentación**: `deno task docs:plugins` (hojas de plugin y índice del visor), `deno task docs:frontmatter` (frontmatter y wikilinks), `deno task er:diagramas` (los SVG del diagrama entidad-relación).
 5. **Commit selectivo**: `git add <rutas>` (nunca `git add -A`), mensaje en español, **sin** trailers `Co-Authored-By`.
 6. **Nada se borra**: lo publicado se archiva; los datos reales y los secretos no se tocan.
-7. **La estructura manda**: `docs/` con índice y visor, `agents/` con `specs/`, `runbooks/`, `skills/` y `scripts/`, y este `AGENTS.md` sin huérfanos. Lo que es de los agentes vive bajo `agents/`; el código y las herramientas del producto se quedan en la raíz.
+7. **La estructura manda:** `docs/` con índice y visor, `agents/` con `specs/`, `runbooks/`, `skills/`, `scripts/`, `agents/labs/`, `notas/` y `salud/`, y este `AGENTS.md` sin huérfanos. Lo que es de los agentes vive bajo `agents/`: las herramientas en `agents/scripts/<grupo>/` (indexadas en [`agents/scripts/README.md`](agents/scripts/README.md)) y los laboratorios en `agents/labs/`. Ni `tools/` ni `labs/` en la raíz (regla del autor, 16-dic-2026).
 8. **Las skills se sirven por CDN** desde `https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/` (con el estándar `agents/`, 3-dic-2026). Los consumidores que enlazaban `DER@main/skills/` tienen que actualizar su enlace; los pines por SHA antiguo siguen sirviendo el path viejo.
 
 ## Reglas del repo (las que mandan)
 
-1. **Tipos y schemas Zod solo en `schemas.ts`**, siempre con `type` (nunca `interface`) y **cada tipo en una línea**. Todo lo común va en `src/00-common/schemas.ts`; lo del server que depende de Kysely en `src/02-controllers/server/schemas.ts`; lo de cada plugin en su `schemas.ts`. **No hay carpetas `schemas/`**: los tipos de un módulo viven en un único `schemas.ts` al lado de los módulos que los usan. Lo vigila `tests/arch/arch.test.ts` y el detector de formato `agents/scripts/check-formato.mjs` (la prueba `tests/arch/formato.test.ts`).
+1. **Tipos y schemas Zod solo en `schemas.ts`**, siempre con `type` (nunca `interface`) y **cada tipo en una línea**. Todo lo común va en `src/00-common/schemas.ts`; lo del server que depende de Kysely en `src/02-controllers/server/schemas.ts`; lo de cada plugin en su `schemas.ts`. **No hay carpetas `schemas/`**: los tipos de un módulo viven en un único `schemas.ts` al lado de los módulos que los usan. Lo vigila `tests/arch/arch.test.ts` y el detector de formato `agents/scripts/formato/check-formato.mjs` (la prueba `tests/arch/formato.test.ts`).
 2. **Capas:** `00-common ← 01-objects ← 02-controllers ← 03-plugins`, y `client ⟂ server`. Solo se importa hacia abajo. La excepción es `import type`, que se borra al compilar.
 3. **Dependencias por dimensión:** el client y el núcleo solo usan `zod`; el server agrega `kysely`; cada motor agrega lo suyo (y los pools/drivers los aporta el consumidor). Una dependencia nueva va en el archivo más específico posible.
 4. **Imports internos por el alias `@Jeff-Aporta/DER/…` (nunca relativos), siempre con `.ts` y UN import por línea**; especificadores desnudos (`"zod"`, `"kysely"`) para las dependencias; lo de iswc por `@Jeff-Aporta/wc-*` (nunca una URL directa). Los barrels se llaman `index.ts`.
-5. **Estilo plano:** una sentencia por línea (lo vigila el detector `agents/scripts/check-formato.mjs`); sin funciones de una línea que solo deleguen; sin carpetas de menos de dos elementos; carpetas en kebab-case (sin espacios: así la URL del CDN es legible). Los miembros privados usan `#` (no `private`/`protected` con nombre; `protected abstract` solo para el contrato base→hijos).
+5. **Estilo plano:** una sentencia por línea (lo vigila el detector `agents/scripts/formato/check-formato.mjs`); sin funciones de una línea que solo deleguen; sin carpetas de menos de dos elementos; carpetas en kebab-case (sin espacios: así la URL del CDN es legible). Los miembros privados usan `#` (no `private`/`protected` con nombre; `protected abstract` solo para el contrato base→hijos).
 6. **Las acciones reciben siempre el POJO** (o `QuerySpec` en `query()`), nunca datos sueltos. Los pojos se instancian de forma indirecta: `controller.pojo(content?)` o `registry.pojo(plural, content?)`.
 7. **`pre*` retorna truthy = mensaje de error** y falsy = OK. Las reglas generales van en `preConfirm`.
 8. **El SQL lo arma el controller** con las primitivas del `Engine`. El SQL escrito a mano se admite solo en columnas calculadas (`computed`), nunca en relaciones.
@@ -224,5 +225,5 @@ DER/
 14. **Documentación modular:** cada hoja `.md` vive en su carpeta numerada, lleva frontmatter con `Titulo` y se lista en `docs/index.html` (la lista la escribe `deno task docs:plugins`). Un párrafo es una sola línea.
 15. **Tests:** `tests/<tema>/<nombre>.test.ts`, en carpetas de dos o más archivos; helpers sin sufijo (`tests/_util.ts`). Un test rojo se arregla, nunca se salta.
 16. **Nomenclatura:** schema JSON `UsuarioSchema`, POJO `Usuario`, entidad REST `UsuarioEntity`, instancia de controller en plural `usuarios`; tablas con el prefijo de su dominio (`id_roles`, `com_mensajes`, `pag_intentos`, `ops_tks`, `dat_archivos`, `sis_apps`) y la carpeta del plugin con el mismo (`id-permisos`, `com-mensajes`…), nombres de entidad `dominio.entidad` (`permisos.rol`). Un plugin no reusa clases de otro: referencia su entidad por nombre y sigue funcionando sin ella.
-17. **Antes de cerrar:** `deno task check:all` (el `deno check` de TODOS los puntos de entrada: `index.ts src tests tools labs/examples` y los subproyectos de `labs/` con su propia config), `deno lint` y `deno task test` en verde (solo Deno: no hay package.json ni node_modules). `deno task test:all` es el gate y ya encadena el `check:all`.
-18. **Auditoría por script:** `deno task auditar` lanza los detectores de `tools/auditar-der/`: exports muertos, HTML quemado, `nullable:` (debe ser `nonNullable: true`), prefijos `der_`, singular/plural con `_` o `-`, singular/plural repetidos entre plugins, plugins sin MCP, constantes fuera de `schemas.ts` y estructura de la carpeta del plugin (informan). El detector `undefined-opcional` (props opcionales con `| undefined`) es **BLOQUEANTE**: lo vigila `tests/arch/undefined-opcional.test.ts` y se arregla con `deno task codemod:undefined -- --aplicar`. La línea base está en [[auditoria-linea-base|Auditoría DER · línea base]] y el cierre del refactor (línea base → cierre, qué se afinó y qué tienen que cambiar los consumidores) en [[auditoria-cierre|Auditoría DER · cierre del refactor]].
+17. **Antes de cerrar:** `deno task check:all` (el `deno check` de TODOS los puntos de entrada: `index.ts src tests agents/scripts agents/labs/examples` y los subproyectos de `agents/labs/` con su propia config), `deno lint` y `deno task test` en verde (solo Deno: no hay package.json ni node_modules). `deno task test:all` es el gate y ya encadena el `check:all`.
+18. **Auditoría por script:** `deno task auditar` lanza los detectores de `agents/scripts/auditoria/`: exports muertos, HTML quemado, `nullable:` (debe ser `nonNullable: true`), prefijos `der_`, singular/plural con `_` o `-`, singular/plural repetidos entre plugins, plugins sin MCP, constantes fuera de `schemas.ts` y estructura de la carpeta del plugin (informan). El detector `undefined-opcional` (props opcionales con `| undefined`) es **BLOQUEANTE**: lo vigila `tests/arch/undefined-opcional.test.ts` y se arregla con `deno task codemod:undefined -- --aplicar`. La línea base está en [[auditoria-linea-base|Auditoría DER · línea base]] y el cierre del refactor (línea base → cierre, qué se afinó y qué tienen que cambiar los consumidores) en [[auditoria-cierre|Auditoría DER · cierre del refactor]].

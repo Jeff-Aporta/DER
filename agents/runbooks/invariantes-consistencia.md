@@ -16,7 +16,7 @@ CÓMO: cómo se añade un caso, cómo se mira el estado real y cómo se enciende
 | Pieza | Dónde | Qué es |
 |---|---|---|
 | Los detectores | `src/03-plugins/<grupo>/<plugin>/fns/invariantes.ts` | funciones **puras**: reciben filas y devuelven `ViolacionInvariante[]`. No escriben nada. |
-| El inspector | `agents/scripts/invariantes.ts` | la CLI que mira una base de datos de **solo lectura** y dice, por caso, `OK` / `roto` / `no evaluable`. |
+| El inspector | `agents/scripts/auditoria/invariantes.ts` | la CLI que mira una base de datos de **solo lectura** y dice, por caso, `OK` / `roto` / `no evaluable`. |
 | La suite | `agents/salud/der.json` | un caso por invariante (cada 30 min, con reconfirmación de 1 + 2 min) y el `admin` de destino. |
 
 El **runner** (el que corre cada 30 min, reconfirma y reporta al sistema de errores de DER) **no es de DER**: es el
@@ -28,7 +28,7 @@ sistema de salud del kit ISWC (contexto `consistencia`). DER solo aporta las tre
    recibe una función pura y devuelve las violaciones. Un tipo por línea, `type` (nunca `interface`), el resultado es
    `ViolacionInvariante[]` (`src/00-common/schemas.ts`).
 2. **Déjala en la suite**: un `checks[]` en `agents/salud/der.json` con `caso`, `descripcion`, `tipo`, `comando`
-   (`deno run -A agents/scripts/invariantes.ts --caso <caso>`), `intervaloMin: 30`, `timeoutMs` y
+   (`deno run -A agents/scripts/auditoria/invariantes.ts --caso <caso>`), `intervaloMin: 30`, `timeoutMs` y
    `reconfirmacion: { cadaMin: 1, holguraMin: 2 }`.
 3. **Prueba las dos caras**: con el estado ROTO sembrado el detector lo ve; con el estado SANO no ve nada
    (`tests/invariantes/casos.test.ts`). La suite y el inspector deben declarar **el mismo catálogo**
@@ -74,4 +74,4 @@ antes del reporte, se cierra sin ruido.
   del generador; los enlaces de las hojas, no.
 - **`node:sqlite` con `{ readOnly: true }`** bloquea la escritura en un **fichero** (en `:memory:` no).
 - Los **exports muertos**: un `export` que solo se usa en su propio fichero pierde la palabra `export`; si es API
-  pública (la reexporta la entrada pública), se declara en `tools/auditar-der/api-publica.json` **con su motivo**.
+  pública (la reexporta la entrada pública), se declara en `agents/scripts/auditoria/api-publica.json` **con su motivo**.

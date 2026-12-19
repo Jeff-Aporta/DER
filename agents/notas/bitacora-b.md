@@ -34,7 +34,7 @@ aliases: [bitacora-b]
 >   4. **Prefijos de dominio** en **carpetas** y en **tablas**: `id-`/`id_`, `com-`/`com_`, `pag-`/`pag_`,
 >      `ops-`/`ops_`, `dat-`/`dat_`, `sis-`/`sis_` (tablas: `id_usuarios`, `id_roles`, `com_mensajes`,
 >      `pag_intentos`, `ops_tks`, `dat_archivos`, `dat_urls`, `sis_apps`…). Herramienta global
->      `tools/renombrar-tablas.ts` + `tools/renombres.json` (idempotente: `ALTER TABLE … RENAME` sólo si la vieja existe
+>      `agents/scripts/datos/renombrar-tablas.ts` + `src/02-controllers/server/migraciones.ts` (idempotente: `ALTER TABLE … RENAME` sólo si la vieja existe
 >      y la nueva no) y **los mismos renombres en el seed** (`router.seed()` los aplica antes de sembrar), para que un
 >      consumidor que suba de SHA no pierda datos.
 >   5. **Contratos cliente/servidor al CORE**: el `GET contratos` vive en `src/02-controllers/contratos/` (ya no es un
@@ -47,8 +47,8 @@ aliases: [bitacora-b]
 >      `docs/999-Adjuntos/er/fuentes/`, pintado con `deno task er:diagramas`). **UN solo visor**:
 >      `docs/index.html` (árbol lateral, búsqueda e índice «En esta hoja») que entiende los wikilinks
 >      (`[[hoja]]`) y los embeds (`![[adjunto]]`). En `src/` solo queda código (y `src/03-plugins/README.md`
->      con el mapa plugin → hoja). Generadores: `tools/docs-plugins.ts` (`deno task docs:plugins`),
->      `tools/er-diagramas.ts` (`deno task er:diagramas`) y `tools/docs-frontmatter.ts`
+>      con el mapa plugin → hoja). Generadores: `agents/scripts/docs/docs-plugins.ts` (`deno task docs:plugins`),
+>      `agents/scripts/diagramas/er-diagramas.ts` (`deno task er:diagramas`) y `agents/scripts/docs/docs-frontmatter.ts`
 >      (`deno task docs:frontmatter`, que normaliza el frontmatter Obsidian de todas las hojas).
 >      **Prueba de la plantilla**: `tests/arch/docs-plugins.test.ts` (falla si un plugin no cumple la
 >      plantilla, si queda documentación en `src/`, si el visor no lista todas las hojas o si le falta su ER).
@@ -56,7 +56,7 @@ aliases: [bitacora-b]
 >      `agents/skills/consumo-cdn.md`.
 >   7. **Tabla de pines** (`docs/050-Plugins/pines.md`): `crm/api-crm` (`2b2bae6e…`), `peon/api-peon` (`5f73804f…`),
 >      `whatsapp-bot` (`445e10dd…`), `cocontable/api-cocontable` (`2b2bae6e…`), `avatar/api-avatar` (`22eaf81a…`),
->      `avatar/frontend-avatar` (`2b2bae6e…`) y el lab `labs/megaretail` (`dd6d4b73…`), con lo que rompe y qué hay que
+>      `avatar/frontend-avatar` (`2b2bae6e…`) y el lab `agents/labs/megaretail` (`dd6d4b73…`), con lo que rompe y qué hay que
 >      tocar para subir. **No se sube ninguno**: el SHA nuevo lo pone el orquestador al commitear.
 >   8. **Sección E — plugin `cdn`** (`src/03-plugins/04-datos/dat-cdn/`): carpetas expuestas por HTTP con **prefijo por
 >      callback** (`services.prefijo`; por defecto, la unión de las dos últimas carpetas), **error al registrar si dos

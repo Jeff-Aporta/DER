@@ -26,7 +26,7 @@ La bandera la pone el motor en el núcleo (la implementa este mismo encargo) y l
 ni para pks que la entidad genere con su propio formato, ni para una pk que ya tenga `sequence`. Sólo encaja en
 **pk numérica autoincrement de una sola columna** que haya que pasar a texto base 36.
 
-`grep -rn "b36" src/03-plugins labs/ tests/` → los usos de la bandera: `dat-rag` (`idrag`), `dat-archivos` (`icarpeta`, `iarchivo`) y `dat-cuturl` (`idurl`, el GATEWAY `/x/<id>`).
+`grep -rn "b36" src/03-plugins agents/labs/ tests/` → los usos de la bandera: `dat-rag` (`idrag`), `dat-archivos` (`icarpeta`, `iarchivo`) y `dat-cuturl` (`idurl`, el GATEWAY `/x/<id>`).
 
 ---
 
@@ -88,7 +88,7 @@ ni para pks que la entidad genere con su propio formato, ni para una pk que ya t
 | 05-operacion-y-pagos/pag-pagos | `intentos` | `pag_intentos` | `ipago` string(40) (`index.ts:52`) | **no**: `pg_` + 12 aleatorios (`fns/operaciones.ts:125`) | **no**: lo que sale en la URL es la **`referencia`** (`GET pagos/intento/{referencia}`, `index.ts:113,125`) | **se queda** (texto) | nada |
 | 05-operacion-y-pagos/pag-pagos | `eventos` | `pag_eventos` | `id` string(40) (`index.ts:85`) | **no**: `idEvento()` (`fns/operaciones.ts:34`) | no (expuesta:false) | **se queda** | nada |
 
-**Totales:** 46 entidades con pk en `src/03-plugins` (de las que 3 plugins — `sis-mcp`, `sis-vistas`, `sis-websocket`, `dat-cdn` — no tienen ninguna) + 16 en `labs/` = **62 entidades analizadas**.
+**Totales:** 46 entidades con pk en `src/03-plugins` (de las que 3 plugins — `sis-mcp`, `sis-vistas`, `sis-websocket`, `dat-cdn` — no tienen ninguna) + 16 en `agents/labs/` = **62 entidades analizadas**.
 
 ---
 
@@ -205,20 +205,20 @@ formato propio que depende del dominio.
 
 ## 5. Labs y ejemplos
 
-### 5.1 `labs/examples` (5 entidades, `labs/examples/domain.ts`)
+### 5.1 `agents/labs/examples` (5 entidades, `agents/labs/examples/domain.ts`)
 
 | entidad | tabla | pk actual | ¿la genera el motor? | ¿aparece en una URL? | decisión | qué hay que cambiar |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Categoria` | `categorias` (`backend.ts:15`) | `icategoria` int autoincrement (`domain.ts:32`) | sí | **sí**: `GET categoria/{icategoria}` (CRUD genérico, entidad expuesta) | **b36** | `domain.ts:32` → `{ type: "string", pk, b36, length: 40 }`; `backend.ts:26` (`categorias.get({ icategoria: p.icategoria })`); `server.ts:18-21` (el seed crea la categoría y la usa como FK) |
-| `Producto` | `productos` (`backend.ts:17`) | `iproducto` int autoincrement (`domain.ts:55`) | sí | **sí**: `GET producto/{iproducto}`, `POST producto/{iproducto}/ajustarStock` (endpoint `scope:"one"`, `domain.ts:97`) | **b36** | `domain.ts:55`; `backend.ts:33-42` (`p.pkOnly()`, `send(\`ajustando ${p.iproducto}\`)`), `:55`; `labs/examples/docs/productos.md` |
+| `Producto` | `productos` (`backend.ts:17`) | `iproducto` int autoincrement (`domain.ts:55`) | sí | **sí**: `GET producto/{iproducto}`, `POST producto/{iproducto}/ajustarStock` (endpoint `scope:"one"`, `domain.ts:97`) | **b36** | `domain.ts:55`; `backend.ts:33-42` (`p.pkOnly()`, `send(\`ajustando ${p.iproducto}\`)`), `:55`; `agents/labs/examples/docs/productos.md` |
 | `Pedido` | `pedidos` (`backend.ts:64`) | `ipedido` int autoincrement (`domain.ts:106`) | sí | **sí**: `GET pedido/{ipedido}` | **b36** | `domain.ts:106`; FK `lineas.ipedido` (`domain.ts:123`) |
 | `Linea` | `pedido_lineas` (`backend.ts:65`) | `ipedido` + `ilinea` int (`domain.ts:123-124`) | **no**: la genera la entidad (compuesta) | **sí**: `GET pedido/linea/{ipedido}/{ilinea}` | **se queda** (compuesta) pero **sus FKs** (`ipedido`) pasan a texto al migrar `Pedido` | `domain.ts:123-124`: `ipedido` → texto |
 | `Crisis` | `crisis` (`backend.ts:66`) | `codigo` string(20) (`domain.ts:154`) | no | sí (`GET crisis/{codigo}`) | **se queda** (texto) | nada |
 
-**Nota:** el seed de `labs/examples/server.ts:17-22` **no fija ids literales** (los crea el motor y luego los usa como FK:
+**Nota:** el seed de `agents/labs/examples/server.ts:17-22` **no fija ids literales** (los crea el motor y luego los usa como FK:
 `beb.icategoria`), así que migrar a `b36` no obliga a cambiar el seed; el `backend.ts:26` sí cambia de tipo.
 
-### 5.2 `labs/megaretail` (11 entidades, `labs/megaretail/api/src/domain/domain.ts`)
+### 5.2 `agents/labs/megaretail` (11 entidades, `agents/labs/megaretail/api/src/domain/domain.ts`)
 
 Todas las entidades son **`exposed`** (`domain.ts:36,52,66,89,126,159,199,228,266,299,333`) y todas las pk son
 **int `autoincrement`**, salvo la venta, que además lleva un `consecutivo` por `sequence` (`domain.ts:40`).
@@ -238,11 +238,11 @@ Todas las entidades son **`exposed`** (`domain.ts:36,52,66,89,126,159,199,228,26
 | `movimiento` | `movimientos` | `id_movimiento` int autoincrement (`:318`) | sí (`GET movimiento/{id_movimiento}`) | **b36** |
 
 **Evidencia de que el id sale en la URL desde el front**: el front usa el controller genérico
-`controller(e.plural).get({ [remoto]: v })` (`labs/megaretail/front/src/js/components/mr/mr-relation-field.ts:19`), y el
+`controller(e.plural).get({ [remoto]: v })` (`agents/labs/megaretail/front/src/js/components/mr/mr-relation-field.ts:19`), y el
 cliente DER construye `GET /api/<plural>/<pk>`; lo mismo en el flujo de negocio con `pks`
-(`labs/megaretail/front/src/js/components/mr/mr-flow.ts:69`).
+(`agents/labs/megaretail/front/src/js/components/mr/mr-flow.ts:69`).
 
-**Seed** (`labs/megaretail/api/src/seed.ts`): **no fija ids literales**; toma los ids generados por el motor y los
+**Seed** (`agents/labs/megaretail/api/src/seed.ts`): **no fija ids literales**; toma los ids generados por el motor y los
 encadena como FK (`cat("Tecnología")` → `id_categoria`, `prov(0)` → `id_proveedor`, `prod("TEC-001")` → `id_producto`,
 líneas 54-95). Al migrar a `b36` los tipos de esas variables pasan de `number` a `string` (el seed ya usa `!` y
 `id_x!`, así que el ajuste es de tipos, no de valores). Los contratos Zod del API y del front (`api/src/domain/schemas.ts:9,13,17,29,35,37,41,45`) llevan `z.number().int().positive()`: **hay que pasarlos a `z.string()`**.
@@ -262,12 +262,12 @@ Lo aplicado en este encargo (motor + plugins + labs):
 | 04-datos/dat-archivos | `archivos` | `dat_archivos` | `iarchivo` int `autoincrement` | `iarchivo` **string `b36`** | sale en `archivo/{iarchivo}/url`, `/mover` y en el CRUD |
 | 04-datos/dat-archivos | `carpetas` | `dat_carpetas` | `icarpeta` int `autoincrement` | `icarpeta` **string `b36`** | sale en `archivos/carpeta/{icarpeta}` y en `?icarpeta=` |
 | 04-datos/dat-rag | `documentos` | `dat_rag_documentos` | `idrag` int `autoincrement` | `idrag` **string `b36`** | sale en `DELETE rag/documento/{id}` |
-| labs/examples | `Categoria` | `categorias` | `icategoria` int `autoincrement` | `icategoria` **string `b36`** | CRUD `categoria/{icategoria}` |
-| labs/examples | `Producto` | `productos` | `iproducto` int `autoincrement` | `iproducto` **string `b36`** | CRUD `producto/{iproducto}` y `producto/{iproducto}/ajustarStock` |
-| labs/examples | `Pedido` | `pedidos` | `ipedido` int `autoincrement` | `ipedido` **string `b36`** | CRUD `pedido/{ipedido}` |
+| agents/labs/examples | `Categoria` | `categorias` | `icategoria` int `autoincrement` | `icategoria` **string `b36`** | CRUD `categoria/{icategoria}` |
+| agents/labs/examples | `Producto` | `productos` | `iproducto` int `autoincrement` | `iproducto` **string `b36`** | CRUD `producto/{iproducto}` y `producto/{iproducto}/ajustarStock` |
+| agents/labs/examples | `Pedido` | `pedidos` | `ipedido` int `autoincrement` | `ipedido` **string `b36`** | CRUD `pedido/{ipedido}` |
 
 Las **FKs** que apuntan a esas pks pasaron de `int` a `string`: `dat_archivos.icarpeta`, `dat_carpetas.ipadre`,
-`labs/examples` `productos.icategoria` y `lineas.ipedido`.
+`agents/labs/examples` `productos.icategoria` y `lineas.ipedido`.
 
 ### Lo que se queda (y por qué)
 
@@ -282,7 +282,7 @@ Las **FKs** que apuntan a esas pks pasaron de `int` a `string`: `dat_archivos.ic
 
 ### Pendiente
 
-- **`labs/megaretail`** (9 entidades con pk simple: `id_sede`, `id_proveedor`, `id_categoria`, `id_producto`,
+- **`agents/labs/megaretail`** (9 entidades con pk simple: `id_sede`, `id_proveedor`, `id_categoria`, `id_producto`,
   `id_vendedor`, `id_cliente`, `id_venta`, `id_detalle`, `id_movimiento`): **NO migrada**. Su API consume DER por CDN
   al SHA `66caa752…`, que aún no tiene la bandera `b36` (este trabajo no lleva commit: lo publica el sistema). Al
   republicar el núcleo hay que repinear el lab y migrar sus pks (y sus FKs `id_*` a texto).
@@ -299,5 +299,5 @@ Las **FKs** que apuntan a esas pks pasaron de `int` a `string`: `dat_archivos.ic
 | Motor | `src/02-controllers/server/controller.ts` (`b36Field`, `b36Value`, `b36Col`, `orderExpr`) | contador por entidad, id = `n.toString(36)`, columna interna `_b36_<campo>` con la secuencia numérica (orden y rango). |
 | Secuencia | `src/02-controllers/server/engines.ts` (`setValue`) | la secuencia sólo avanza (un id explícito no puede repetir al siguiente). |
 | Migración | `src/02-controllers/server/migraciones.ts` (`migrarPkAB36`) | idempotente, por motor: `n` → `n.toString(36)`, FKs, secuencia desde el máximo; la llama el `seed()`. |
-| Detector | `tools/auditar-der/detector-pk-b36.mjs` + `tests/arch/pk-b36.test.ts` | bloquea una pk NUMÉRICA expuesta en una URL. |
+| Detector | `agents/scripts/auditoria/detector-pk-b36.mjs` + `tests/arch/pk-b36.test.ts` | bloquea una pk NUMÉRICA expuesta en una URL. |
 | Pruebas | `tests/server/b36.test.ts` | generación, unicidad bajo concurrencia, orden por la secuencia, ida y vuelta y migración con datos (SQLite y PGlite). |

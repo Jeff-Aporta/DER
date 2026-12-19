@@ -99,7 +99,7 @@ export const ZCrudoArtefacto = z.looseObject({ formato: z.unknown(), version: z.
 /** Zod de la configuración del plugin. */
 export const ZPublicControllersConfig = z.strictObject({ dominio: z.string().trim().min(1).max(60).regex(/^[A-Za-z0-9_-]+$/).default("dominio"), artefacto: z.string().min(1).optional(), runtime: z.enum(["siempre", "si-falta", "nunca"]).default("si-falta") });
 
-/** Un hallazgo de `tools/detectar-vendor-controllers.ts`: qué regla, en qué archivo (relativo al front) y por qué. */
+/** Un hallazgo de `agents/scripts/codemods/detectar-vendor-controllers.ts`: qué regla, en qué archivo (relativo al front) y por qué. */
 export type HallazgoVendor = { tipo: "vendor-der" | "vendor-cliente" | "import-der" | "schemas-duplicados"; archivo: string; detalle: string };
 /** Zod de lo mínimo que el detector lee del manifiesto (o de `GET contratos`): los nombres de las entidades. */
 export const ZContratoMinimo = z.object({ entidades: z.array(z.looseObject({ singular: z.string().optional(), plural: z.string().optional() })) });

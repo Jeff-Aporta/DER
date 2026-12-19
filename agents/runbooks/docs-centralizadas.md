@@ -27,7 +27,7 @@ disparadores:
 | Repo de la app | `<BAUL>/transversales/<repo>` | `/root/work/transversales/<repo>` |
 | Documentación | `<repo>/docs/` | `<repo>/docs/` |
 | Visor único | `<repo>/docs/index.html` | `<repo>/docs/index.html` |
-| Generadores | `<repo>/tools/` | `<repo>/tools/` |
+| Generadores | `<repo>/agents/scripts/` | `<repo>/agents/scripts/` |
 | Adjuntos (SVG) | `<repo>/docs/999-Adjuntos/` | `<repo>/docs/999-Adjuntos/` |
 | Kit de diagramas (iswc) | `<BAUL>/transversales/iswc-full/base/is-webcomponents` + `iswc-diagrams` | `/root/work/transversales/iswc-full/base/is-webcomponents` + `iswc-diagrams` |
 
@@ -40,7 +40,7 @@ disparadores:
 3. **Frontmatter Obsidian** en todas las hojas: `title`, `tags`, `aliases`. Los enlaces internos son wikilinks
    (`[[hoja]]`); los adjuntos van en `docs/999-Adjuntos/`.
 4. **El visor entiende el formato**: traduce `[[...]]` y `![[...]]` al leer (no se reescriben los ficheros).
-5. **Los diagramas los pinta el kit**, nunca a mano: `tools/<x>-diagramas.ts` escribe la fuente JSON y la
+5. **Los diagramas los pinta el kit**, nunca a mano: `agents/scripts/diagramas/<x>-diagramas.ts` escribe la fuente JSON y la
    herramienta de lote del kit (`render-lote.mjs`, fijada a un SHA) pinta el SVG. Estilo `paradigm`
    (el alias `insoft` es el mismo tema).
 6. **El hueco vertical**: los bloques (código, tablas) miden lo que su contenido. Se arregla con
@@ -69,7 +69,7 @@ find src -path "*/doc/*" -name "*.md"   # las hojas que hay que mover
 ```bash
 cd <repo>
 # Un md por módulo en docs/<carpeta-numerada>/<modulo>.md
-deno task docs:plugins        # el generador de las hojas homogéneas (tools/docs-plugins.ts)
+deno task docs:plugins        # el generador de las hojas homogéneas (agents/scripts/docs/docs-plugins.ts)
 ```
 
 **Verificación**: `deno task docs:plugins` sale con «Documentación de plugins generada» y las hojas existen.
@@ -129,13 +129,13 @@ deno task er:diagramas --sin-render   # solo las fuentes (para revisarlas)
 - *no encuentra el módulo* → el `script` del componente: `js/components/iswd/vistas/iswd-er-diagram.min.mjs`
   (el plugin de diagramas) o `diagrams/er-diagram.min.js` (el módulo legacy del kit).
 - *la hoja pierde lo que se escribió a mano* → `deno task docs:plugins` reescribe las hojas: lo que no sale
-  del `PluginDef` va en `EXTRAS` (en `tools/docs-plugins.ts`).
+  del `PluginDef` va en `EXTRAS` (en `agents/scripts/docs/docs-plugins.ts`).
 
 ### 7. Normalizar el frontmatter y los wikilinks
 
 ```bash
 cd <repo>
-deno task docs:frontmatter      # tools/docs-frontmatter.ts (idempotente)
+deno task docs:frontmatter      # agents/scripts/docs/docs-frontmatter.ts (idempotente)
 ```
 
 **Verificación**: todas las hojas tienen `title`, `tags` y `aliases`; los enlaces a hojas hermanas son

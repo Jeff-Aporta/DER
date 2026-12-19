@@ -12,10 +12,10 @@
  * El test mira QUÉ (la estructura del plugin), no el CÓMO.
  */
 import { assertEquals } from "@std/assert";
-import { detectar as cableado } from "../../tools/auditar-der/detector-cableado-plugin.mjs";
-import { detectar as estructura } from "../../tools/auditar-der/detector-estructura-plugin.mjs";
-import { detectar as mcp } from "../../tools/auditar-der/detector-mcp-faltante.mjs";
-import { escanearRepo, RAIZ } from "../../tools/auditar-der/lib.mjs";
+import { detectar as cableado } from "../../agents/scripts/auditoria/detector-cableado-plugin.ts";
+import { detectar as estructura } from "../../agents/scripts/auditoria/detector-estructura-plugin.ts";
+import { detectar as mcp } from "../../agents/scripts/auditoria/detector-mcp-faltante.ts";
+import { escanearRepo, RAIZ } from "../../agents/scripts/auditoria/lib.ts";
 
 /** El área que vigila este guardián. */
 const AREA = "src/03-plugins/03-comunicacion";

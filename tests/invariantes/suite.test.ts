@@ -10,7 +10,7 @@
  * - La suite declara el ADMIN de destino (a quién se avisa cuando un caso se confirma) y el intervalo de la ronda.
  */
 import { assert, assertEquals } from "@std/assert";
-import { CASOS, adminDe } from "../../agents/scripts/invariantes.ts";
+import { CASOS, adminDe } from "../../agents/scripts/auditoria/invariantes.ts";
 
 /** La suite de DER (la que consume el runner de consistencia). */
 const SUITE = JSON.parse(await Deno.readTextFile(new URL("../../agents/salud/der.json", import.meta.url))) as {
@@ -40,7 +40,7 @@ Deno.test("suite de DER: declara un caso por cada caso base del catálogo", () =
 Deno.test("suite de DER: cada caso se comprueba con el inspector y con su reconfirmación de 1 min y 2 min", () => {
   for (const check of SUITE.checks) {
     assertEquals(check.tipo, "comando");
-    assertEquals(check.comando, `deno run -A agents/scripts/invariantes.ts --caso ${check.caso}`);
+    assertEquals(check.comando, `deno run -A agents/scripts/auditoria/invariantes.ts --caso ${check.caso}`);
     assertEquals(check.intervaloMin, 30);
     assertEquals(check.timeoutMs, 60000);
     assertEquals(check.reconfirmacion.cadaMin, 1);

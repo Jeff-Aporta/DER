@@ -6,9 +6,9 @@
  * El detector `alias-comodines` (el mismo que BLOQUEA el gate) se pasa en modo aviso para este dominio: 0 hallazgos.
  */
 import { assertEquals } from "@std/assert";
-import { detectar } from "../../../tools/auditar-der/detector-alias-comodines.mjs";
-import { cargarPlugins, escanearRepo } from "../../../tools/auditar-der/lib.mjs";
-import { DORADO, fotoCon, motorDe, textoDe } from "../../../tools/volcar-urls.ts";
+import { detectar } from "../../../agents/scripts/auditoria/detector-alias-comodines.ts";
+import { cargarPlugins, escanearRepo } from "../../../agents/scripts/auditoria/lib.ts";
+import { DORADO, fotoCon, motorDe, textoDe } from "../../../agents/scripts/datos/volcar-urls.ts";
 
 /** Los plugins del dominio de datos (por nombre de plugin). */
 const DOMINIO = ["archivos", "cdn", "cuturl", "embeddings", "rag"];

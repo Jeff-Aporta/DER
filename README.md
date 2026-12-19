@@ -23,7 +23,7 @@ deno task check:all # check de todo el repo (incluye los labs, p. ej. MegaRetail
 deno task test      # unit + SQLite + PostgreSQL (PGlite) + SQL de MySQL/MSSQL + HTTP + plugins + guardianes de arquitectura
 deno task test:all  # el gate: check:all + lint + test
 deno task auditar   # los detectores de arquitectura (estado actual: 0 hallazgos; ver agents/notas/auditoria-cierre.md)
-deno task example   # servidor de ejemplo (labs/examples/server.ts)
+deno task example   # servidor de ejemplo (agents/labs/examples/server.ts)
 deno task docs:plugins        # regenera las hojas de los plugins (docs/050-Plugins/)
 deno task er:diagramas        # regenera los ER (docs/999-Adjuntos/er/)
 deno task docs:frontmatter    # normaliza el frontmatter Obsidian de todas las hojas
@@ -38,7 +38,8 @@ deno task controllers:build   # genera el artefacto de public-controllers
 | `src/01-objects/` | schema → POJO / Zod, entidades, registro global, query, diagramas |
 | `src/02-controllers/` | controller base, `alias.ts` (alias de ruta), `client/`, `server/` (motores y hosts), `contratos/`, `public-controllers/` |
 | `src/03-plugins/` | los plugins JSON, agrupados por dominio (abajo); `00-common/` trae lo compartido (JWT, cripto, tablas, servicios…) |
-| `docs/` · `agents/` · `tests/` · `labs/` | documentación, skills/specs/runbooks para agentes, pruebas y ejemplos (`labs/examples`, `labs/megaretail`) |
+| `docs/` · `agents/` · `tests/` | documentación, skills/specs/runbooks para agentes y pruebas |
+| `agents/scripts/` · `agents/labs/` | las herramientas de los agentes (por grupo, indexadas en [`agents/scripts/README.md`](agents/scripts/README.md)) y los laboratorios (los experimentos que no son producto: `agents/labs/examples`, `agents/labs/megaretail`) |
 
 Mapa de capas y dependencias: [[transversales/der/docs/README|docs/README.md]] · specs: [[transversales/der/agents/specs/FOUNDATION|FOUNDATION]].
 
@@ -80,7 +81,7 @@ Las rutas de un plugin se escriben con **COMODINES** que se resuelven dentro del
 | `$<clave>` | un PATH IRREGULAR del plugin (su clave en `irregularPaths` o `rootPaths`) | `$roles` | `permisos/s/roles` (su `path` RESUELTO) |
 | `%<clave>` | un ALIAS del plugin (la tabla `alias`, o el `alias:` de una ruta) | `%rol` | `permisos/s/roles/{irol}` |
 
-Ejemplo real (`id-permisos`): `alias: { rol: "@roles#plural/{irol}" }` (`%rol` = `permisos/s/roles/{irol}`), `roles.path: "@roles#plural"`, `crearRol.path: "$roles"` (la misma URL, otro método) y `matriz.path: "%rol/matriz"`. Además, una RUTA puede declarar su propio alias detrás de su `path` (`{ path: "notificaciones/avisos", alias: "avisos" }`): las demás rutas del MISMO plugin escriben su path como `%avisos/…`. Todos los comodines son **OPCIONALES**: un path literal y extenso (`permisos/s/roles`) sigue siendo válido y sirve lo mismo (sólo se compactan los mappings de los plugins de DER). El motor **aborta al cargar** si un comodín no existe, si una entidad se cita sin selector (`@roles` a secas), si una clave se repite en un espacio o si hay un ciclo (`$a` → `$b` → `$a`). La resolución está en `src/02-controllers/fns/alias.ts` y `src/02-controllers/fns/comodines.ts`; lo vigilan los detectores `alias-rutas` y `alias-comodines` (`tools/auditar-der/`) y las pruebas `tests/arch/alias-comodines.test.ts` (bloqueante) y `tests/plugins/nucleo/urls.test.ts` (las URLs no cambian).
+Ejemplo real (`id-permisos`): `alias: { rol: "@roles#plural/{irol}" }` (`%rol` = `permisos/s/roles/{irol}`), `roles.path: "@roles#plural"`, `crearRol.path: "$roles"` (la misma URL, otro método) y `matriz.path: "%rol/matriz"`. Además, una RUTA puede declarar su propio alias detrás de su `path` (`{ path: "notificaciones/avisos", alias: "avisos" }`): las demás rutas del MISMO plugin escriben su path como `%avisos/…`. Todos los comodines son **OPCIONALES**: un path literal y extenso (`permisos/s/roles`) sigue siendo válido y sirve lo mismo (sólo se compactan los mappings de los plugins de DER). El motor **aborta al cargar** si un comodín no existe, si una entidad se cita sin selector (`@roles` a secas), si una clave se repite en un espacio o si hay un ciclo (`$a` → `$b` → `$a`). La resolución está en `src/02-controllers/fns/alias.ts` y `src/02-controllers/fns/comodines.ts`; lo vigilan los detectores `alias-rutas` y `alias-comodines` (`agents/scripts/auditoria/`) y las pruebas `tests/arch/alias-comodines.test.ts` (bloqueante) y `tests/plugins/nucleo/urls.test.ts` (las URLs no cambian).
 
 ### El singular y el plural no pueden ser lo mismo
 
@@ -94,7 +95,7 @@ export const embeddings: PluginDef = {
 };
 ```
 
-Sin colisión el plural va **sin** `/s` (el motor no lo añade nunca por su cuenta); un `/s` de más lo acepta el motor y lo avisa el detector `plural-s-redundante` (`tools/auditar-der/`). Detalle en [[transversales/der/agents/skills/plugins|plugins]] y en la spec `50-plugins.md` (W-PLG-150).
+Sin colisión el plural va **sin** `/s` (el motor no lo añade nunca por su cuenta); un `/s` de más lo acepta el motor y lo avisa el detector `plural-s-redundante` (`agents/scripts/auditoria/`). Detalle en [[transversales/der/agents/skills/plugins|plugins]] y en la spec `50-plugins.md` (W-PLG-150).
 
 ### Front sin vendor de DER
 

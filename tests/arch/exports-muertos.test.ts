@@ -6,11 +6,11 @@
  *  - pero se usa en su propio fichero → le sobra el `export` (lo quita el codemod);
  *  - y no lo usa nadie → es código muerto (lo borra el codemod).
  *
- * El detector `exports-muertos` (tools/auditar-der/) es el que informa; esta prueba es la que
+ * El detector `exports-muertos` (agents/scripts/auditoria/) es el que informa; esta prueba es la que
  * BLOQUEA: si queda un export sin consumidor, el gate se pone en rojo.
  *
  * El que lo arregla es el codemod `deno task codemod:exports -- --aplicar`
- * (`tools/codemod-exports-muertos.mjs`).
+ * (`agents/scripts/codemods/codemod-exports-muertos.mjs`).
  */
 import { assertEquals } from "@std/assert";
 import { dirname } from "node:path";
@@ -18,7 +18,7 @@ import {
   detectar,
   existeDirectorio,
   raizDeConsumidores,
-} from "../../tools/auditar-der/detector-exports-muertos.mjs";
+} from "../../agents/scripts/auditoria/detector-exports-muertos.ts";
 
 const ROOT = new URL("../../", import.meta.url).pathname.replace(/\/$/, "");
 const TRANSVERSALES = dirname(ROOT);
