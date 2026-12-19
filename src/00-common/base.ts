@@ -12,7 +12,7 @@
  *   Obj.aplicar(base, acciones)        las anteriores en orden (`TAccionObj[]`).
  *
  * Doc de Obj: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b/src/vendor-distributions/shared/lib/obj.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 import type { ColumnType } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

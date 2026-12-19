@@ -6,7 +6,7 @@
  * - La escala: los minutos que penaliza el intento fallido número `n` (desde el último de la escala se repite).
  * - Un intento rechazado por estar penalizado no cuenta: el que anota el fallo es el server, no la lógica.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/penalizaciones.md
  */
 import type { ControladorTabla } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";

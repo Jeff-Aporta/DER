@@ -6,7 +6,7 @@ aliases: [mcp]
 
 # Skill: MCP (Model Context Protocol) — el API de DER publicado como herramientas de un modelo
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/sis-mcp.md` · seguridad: [[id-identity]] · permisos: [[id-permisos]]
+[[transversales/der/agents/skills/.md|← temario]] · referencia: `docs/050-Plugins/sis-mcp.md` · seguridad: [[id-identity]] · permisos: [[id-permisos]]
 
 ## Qué es
 

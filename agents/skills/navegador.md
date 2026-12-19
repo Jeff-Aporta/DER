@@ -6,7 +6,7 @@ aliases: [navegador]
 
 # Skill: motor de navegador (los datos en el frente)
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `agents/specs/foundation/25-navegador.md`
+[[transversales/der/agents/skills/.md|← temario]] · referencia: `agents/specs/foundation/25-navegador.md`
 
 El motor de datos del **navegador**: las mismas entidades y schemas que el servidor, pero guardados en el frente
 (IndexedDB, con `localStorage` como respaldo). Un frente puede trabajar con datos sin API.

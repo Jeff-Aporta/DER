@@ -11,7 +11,7 @@
  * const resumen = await resumen(ctrl, "tks", ["42"], "ana");
  * ```
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/calificaciones.md
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";

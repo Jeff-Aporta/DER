@@ -46,7 +46,7 @@ aliases: [bitacora-b]
 >      diagrama entidad-relación en `docs/999-Adjuntos/er/<plugin>.svg` (fuente JSON en
 >      `docs/999-Adjuntos/er/fuentes/`, pintado con `deno task er:diagramas`). **UN solo visor**:
 >      `docs/index.html` (árbol lateral, búsqueda e índice «En esta hoja») que entiende los wikilinks
->      (`[[hoja]]`) y los embeds (`![[adjunto]]`). En `src/` solo queda código (y `src/03-plugins/README.md`
+>      (`[[hoja]]`) y los embeds (`![[adjunto]]`). En `src/` solo queda código (y `src/03-plugins/.md`
 >      con el mapa plugin → hoja). Generadores: `agents/scripts/docs/docs-plugins.ts` (`deno task docs:plugins`),
 >      `agents/scripts/diagramas/er-diagramas.ts` (`deno task er:diagramas`) y `agents/scripts/docs/docs-frontmatter.ts`
 >      (`deno task docs:frontmatter`, que normaliza el frontmatter Obsidian de todas las hojas).
@@ -70,7 +70,7 @@ aliases: [bitacora-b]
 >      `POST url/{codigo}/anular` mata un enlace y `POST urls/anular` mata los de un `origin`+`idorigin` menos el
 >      vigente (evita el pago doble). Pruebas: `tests/plugins/04-datos/cdn-url.test.ts`.
 >   10. **Documentación y skills al día**: nombres de tabla con prefijo en `docs/050-Plugins/*.md`, `agents/skills/*.md`,
->      `docs/README.md`, `README.md` y `agents/specs/foundation/50-plugins.md` (el bloque de permisos reescrito con el modelo
+>      `docs/.md`, `.md` y `agents/specs/foundation/50-plugins.md` (el bloque de permisos reescrito con el modelo
 >      actual y los bloques de WhatsApp y CRM marcados como «salieron de DER»); la frontera transversal/particular, con
 >      ejemplos, en `agents/skills/plugins.md`.
 >   - **Pendiente (no es de esta sección)**: la sección **H** (`rag` + prefijos de tipo y enlaces de un solo uso en

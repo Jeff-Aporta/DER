@@ -27,7 +27,7 @@ const regla = (r: Partial<ReglaPurga>): ReglaPurga => ({ nombre: "r", alcance: {
 const CFG = { modelos: { m: { id: "x/m", dims: 8, proveedor: "p" } } };
 
 Deno.test("README: el JSON completo de ejemplo es una configuración válida", async () => {
-  const readme = await Deno.readTextFile(new URL("../../../README.md", import.meta.url));
+  const readme = await Deno.readTextFile(new URL("../../../.md", import.meta.url));
   const json = /```json\n([\s\S]*?)```/.exec(readme)?.[1] ?? "";
   const r = ZEmbeddingsConfig.safeParse(JSON.parse(json));
   assert(r.success, r.success ? "" : r.error.message);

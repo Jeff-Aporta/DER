@@ -6,7 +6,7 @@
  * paths, seguridad y rutas). Lo que NO viaja: columnas `hidden`, hooks, `zod` de columnas y de paths, `cfg` del plugin,
  * puertas de seguridad y seed. La `action` de los paths (y sus `variant`) sí viajan, pero como CÓDIGO (`AccionModulo`).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md
  */
 import { z } from "zod";

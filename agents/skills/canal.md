@@ -6,7 +6,7 @@ aliases: [canal]
 
 # Skill: canal de bots
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `agents/notas/100-Canal.md`
+[[transversales/der/agents/skills/.md|← temario]] · referencia: `agents/notas/100-Canal.md`
 
 > **El canal ya no está en DER.** Los dos plugins de canal viven en el repo público `Jeff-Aporta/deno-utils`
 > (`plugins/canal/` y `plugins/canal-vps/`) y se consumen **por CDN con el SHA pineado** de ese repo. En DER queda

@@ -207,7 +207,7 @@ Deno.test("docs: docs/index.html es el ÚNICO visor y lista TODAS las hojas de d
   }
   const listadas = JSON.parse(/<script type="application\/json"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "[]") as string[];
   assertEquals([...listadas].sort(), [...await hojasDelLibro()].sort());
-  assertEquals(listadas[0], "README.md");
+  assertEquals(listadas[0], ".md");
 });
 
 Deno.test("docs: el visor entiende los wikilinks y los embeds (los traduce al leer)", async () => {

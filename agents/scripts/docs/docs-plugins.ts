@@ -17,7 +17,7 @@
  * `agents/scripts/docs/humano/<plugin>.md`. Si una hoja no cumple la plantilla, lo dice la prueba
  * `tests/arch/docs-plugins.test.ts`.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
@@ -216,7 +216,7 @@ export function hojaDe(x: ContextoHoja): string {
   return l.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
 }
 
-/** El `src/03-plugins/README.md`: el mapa plugin → hoja (en `src/` solo hay código). */
+/** El `src/03-plugins/.md`: el mapa plugin → hoja (en `src/` solo hay código). */
 export function readmeDeSrc(): string {
   const l: string[] = [];
   l.push("---");
@@ -242,7 +242,7 @@ export function readmeDeSrc(): string {
 }
 
 /**
- * Las hojas del libro (rutas relativas a `docs/`, en orden de lectura): las que hay en el disco, con `README.md` primero.
+ * Las hojas del libro (rutas relativas a `docs/`, en orden de lectura): las que hay en el disco, con `.md` primero.
  * Es la lista que consume el visor (`docs/index.html`).
  */
 export function hojasDelLibro(): string[] {
@@ -260,7 +260,7 @@ export function hojasDelLibro(): string[] {
     if (e.isDirectory) out.push(...carpeta(`${e.name}/`));
     else if (e.name.endsWith(".md")) out.push(e.name);
   }
-  out.sort((a, b) => (a === "README.md" ? -1 : b === "README.md" ? 1 : a.localeCompare(b, "es")));
+  out.sort((a, b) => (a === ".md" ? -1 : b === ".md" ? 1 : a.localeCompare(b, "es")));
   return out;
 }
 
@@ -297,9 +297,9 @@ export async function generar(): Promise<string[]> {
     writeFileSync(new URL(rutaHoja(carpeta), RAIZ), md, "utf-8");
     escritos.push(rutaHoja(carpeta));
   }
-  const readme = new URL("src/03-plugins/README.md", RAIZ);
+  const readme = new URL("src/03-plugins/.md", RAIZ);
   writeFileSync(readme, readmeDeSrc(), "utf-8");
-  escritos.push("src/03-plugins/README.md");
+  escritos.push("src/03-plugins/.md");
   escritos.push(escribirIndice());
   return escritos;
 }

@@ -6,7 +6,7 @@
  * la ventana se ha cumplido, entrega la tanda (a la tool «lanzar-agente» o a la función del consumidor) → avanza el
  * cursor → llama al gancho «alResolver» del consumidor (p. ej. borrar el registro atendido).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/disparadores.md
  */
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";

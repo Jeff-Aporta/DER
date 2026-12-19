@@ -3,7 +3,7 @@
  * del plugin (filas planas y las mismas consultas que el API), el contexto con la configuración y los servicios, y
  * la empresa activa de una petición. Sin reglas de negocio: aquí sólo se cablea.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/notificaciones.md
  */
 import type { QuerySpecShape, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

@@ -2,8 +2,8 @@
  * La EJECUCION de una peticion MCP: que herramienta se pide, que recurso se lee, que prompt se toma y que metodo
  * JSON-RPC se despacha (la tabla de metodos del protocolo).
  *
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

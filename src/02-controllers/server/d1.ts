@@ -9,8 +9,8 @@
  * escrituras o un `db.transaction()` NO es atómico en D1 (cada sentencia se confirma sola). La introspección (que usa
  * `syncSchema()` para agregar columnas a tablas existentes) ignora las tablas internas `_cf_*` de D1, cuyo
  * `pragma_table_info` responde `SQLITE_AUTH`. Lo demás es idéntico a SQLite.
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import type { CompiledQuery, DatabaseConnection, DatabaseIntrospector, DatabaseMetadata, Dialect, Driver, Kysely, QueryResult, SchemaMetadata, TableMetadata } from "kysely";

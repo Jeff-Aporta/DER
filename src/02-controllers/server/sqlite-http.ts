@@ -10,8 +10,8 @@
  * A diferencia de D1, las transacciones son REALES e interactivas: `begin` abre una transacción en el anfitrión y devuelve
  * su id; cada sentencia la nombra; `commit`/`rollback` la cierran. Si el Worker muere a mitad, el anfitrión la revierte al
  * vencer `txTimeoutMs`. Cada petición va firmada: `x-der-ts` (epoch ms) y `x-der-firma` = HMAC-SHA256(`ts.cuerpo`).
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import type { CompiledQuery } from "kysely";

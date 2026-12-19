@@ -5,7 +5,7 @@
  * Los tipos propios del servidor que dependen de Kysely viven en `02-controllers/server/schemas.ts`.
  *
  * Secciones: columnas · tipos base · json schema · pojo · query · entidad · seguridad · controller · client · plugins · sse · zod · diagramas
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 import { z } from "zod";

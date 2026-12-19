@@ -1,6 +1,6 @@
 /**
  * Regenera las ENTRADAS PÚBLICAS de los plugins (`index.ts`) y los catálogos de funciones (`fns/index.ts`) con la
- * cabecera que el repo exige (la skill general y la particular por CDN, y el `docs/README.md` en las entradas).
+ * cabecera que el repo exige (la skill general y la particular por CDN, y el `docs/.md` en las entradas).
  *
  * Uso: `deno run -A agents/scripts/codemods/hermeticizar-entradas.ts`
  */
@@ -51,8 +51,8 @@ function cabecera(que: string, particular: string): string {
   return `/**
  * ${que}
  *
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): ${BASE}README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): ${BASE}.md
  * Skill particular (agentes): ${BASE}${particular}
  */
 `;

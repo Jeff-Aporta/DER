@@ -17,7 +17,7 @@
  * OJO: esto renombra tablas; NO migra los datos de los plugins que se CONSOLIDARON (tiquetes → tks, permissions →
  * permisos). Eso lo hace el seed del servidor (`router.seed()`), que es quien conoce el esquema nuevo.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import { readFileSync } from "node:fs";

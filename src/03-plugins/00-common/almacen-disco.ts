@@ -10,7 +10,7 @@
  * export const purgar = () => purgarDisco("datos/archivos", { ttlSeg: 30 * 86400 });
  * ```
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
  */
 import type { AlmacenArchivos, MetaDisco, ObjetoAlmacen, OpcionesDisco } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

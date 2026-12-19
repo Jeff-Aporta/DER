@@ -6,7 +6,7 @@ aliases: [archivos]
 
 # Skill: gestión de archivos
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/dat-archivos.md` · relacionadas: [[transversales/der/agents/skills/errores|errores.md]], [[transversales/der/agents/skills/plugins|plugins.md]]
+[[transversales/der/agents/skills/.md|← temario]] · referencia: `docs/050-Plugins/dat-archivos.md` · relacionadas: [[transversales/der/agents/skills/errores|errores.md]], [[transversales/der/agents/skills/plugins|plugins.md]]
 
 Carpetas y archivos como en un sistema de ficheros. DER guarda las filas y firma las URLs; **los bytes los mueve el almacén que vincula la API** (cualquier servicio). Nada en el plugin nombra una tecnología.
 

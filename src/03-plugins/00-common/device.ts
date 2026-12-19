@@ -1,7 +1,7 @@
 /**
  * Derivación de IP y dispositivo desde el request, sin dependencias: IP real por `X-Forwarded-For`,
  * user-agent, SO, navegador y una huella estable (hash del user-agent) para detectar equipos nuevos.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import type { DeviceInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

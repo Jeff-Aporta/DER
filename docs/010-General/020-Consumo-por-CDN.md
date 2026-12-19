@@ -87,4 +87,4 @@ deno task test       # unit + SQLite + PGlite + SQL de MySQL/MSSQL + HTTP + plug
 - Los **imports internos** van siempre por el alias `@Jeff-Aporta/DER/`, con extensión `.ts` y uno por línea.
 - Lo de iswc va por `@Jeff-Aporta/wc-*` (nunca una URL directa) y los alias fijan un SHA.
 - Cada archivo importa solo las dependencias permitidas para su dimensión.
-- Cada `index.ts` referencia `docs/README.md` en su cabecera.
+- Cada `index.ts` referencia `docs/.md` en su cabecera.

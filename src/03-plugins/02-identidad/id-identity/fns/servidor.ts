@@ -3,8 +3,8 @@
  * hash de la contraseña, las llaves ES256, la firma y la verificación del token y la auditoría del login (intentos,
  * eventos, bloqueo por fuerza bruta, dispositivo nuevo y viaje imposible). El `server.ts` sólo cablea: llama a aquí.
  *
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/identity.md
  */
 import { b64urlDecode, generateEs256KeyPair, hashPassword, importEs256PrivateKey, importEs256PublicKey, randomId, signJwt, signJwtEs256, verifyJwt, verifyJwtEs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";

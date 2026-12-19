@@ -4,7 +4,7 @@
  *
  * Los 4xx son del usuario (no se reportan). Nunca lanza.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";

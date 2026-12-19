@@ -6,7 +6,7 @@ aliases: [penalizaciones]
 
 # Skill: penalizaciones
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/ops-penalizaciones.md` · la usa: [[transversales/der/agents/skills/errores|errores.md]]
+[[transversales/der/agents/skills/.md|← temario]] · referencia: `docs/050-Plugins/ops-penalizaciones.md` · la usa: [[transversales/der/agents/skills/errores|errores.md]]
 
 Frena la fuerza bruta contra cualquier secreto (hoy, el código de los reportes). Una tabla: `id` + `intentos` (JSON con los últimos fallos).
 

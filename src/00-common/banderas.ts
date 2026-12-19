@@ -24,7 +24,7 @@
  * `{ autoIndexes }` APAGA el comportamiento (lo único que tiene sentido declarar). El detector de
  * `tests/objects/listado.test.ts` vigila el `true` a mano de las primeras y el `false` a mano de éstas.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 

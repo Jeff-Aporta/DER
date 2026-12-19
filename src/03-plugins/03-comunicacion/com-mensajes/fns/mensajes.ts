@@ -10,8 +10,8 @@
  * - El historial: `jcontenido` guarda las versiones; la última es la vigente y lo anterior nunca se pierde.
  * - La paginación: por NIVELES (raíces, luego las respuestas de cada mensaje), nunca el árbol entero.
  *
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md
  */
 import { NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";

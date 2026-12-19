@@ -3,8 +3,8 @@
  * sobre la caché (alias `c`). La caché vive en OTRA base que las entidades, así que el cruce con `donde`/`huerfanos` no es un
  * join: `cruce.ts` resuelve los ids contra la base principal y los materializa en una tabla temporal que este módulo referencia.
  * Los identificadores salen del metadata de los controllers (`sql.ref`, `sql.table`) y los valores van como parámetros.
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
 import { sql } from "kysely";

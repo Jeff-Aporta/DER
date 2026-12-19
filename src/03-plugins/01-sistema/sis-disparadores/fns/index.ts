@@ -11,8 +11,8 @@
  * (Lo que habla con la base y con HTTP vive en `fns/origen.ts`, `fns/estado.ts`, `fns/ejecutar.ts`, `fns/rutas.ts` y
  * `fns/servidor.ts`.)
  *
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/disparadores.md
  */
 import type { AccionLanzarAgente, AdaptadorLanzarAgente, CursorDisparador, LanzarAgentePeticion, LanzarAgenteResultado, LoteDisparador } from "../schemas.ts";

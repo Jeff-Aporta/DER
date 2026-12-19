@@ -11,8 +11,8 @@
  * - `pago-aprobado-sin-pedido`: `aprobado` ⇒ referencia a un tiquete que existe.
  * - `pago-abierto-obsoleto`: intento abierto (`pendiente`/`en_verificacion`) con más de 72 h sin moverse.
  *
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 import type { ViolacionInvariante } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

@@ -16,8 +16,8 @@
  * const fila = await mensajes.publicar({ tdespacio: "tks", iref: "42", contenido: "Voy en camino" });
  * await mensajes.hilo("tks", "42");
  * ```
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md
  */
 import { administrable, exposed, listar, nonNullable, pk, pks, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";

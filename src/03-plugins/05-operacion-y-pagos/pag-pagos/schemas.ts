@@ -14,7 +14,7 @@
  * de su transaccion, la hora del pago y el motivo del rechazo) y `numero_comprobante` es el numero del COMPROBANTE de pago.
  * El mapa canonico de estados es `MAPA_ESTADO_PAGO` (la palabra del proveedor -> el estado interno): no hay un segundo mapa.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 import { z } from "zod";

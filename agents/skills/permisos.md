@@ -6,7 +6,7 @@ aliases: [permisos]
 
 # Skill: permisos (RBAC: roles, acciones y matriz en la base)
 
-[[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/id-permisos.md`
+[[transversales/der/agents/skills/.md|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/id-permisos.md`
 
 ## Que es
 

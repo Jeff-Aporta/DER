@@ -1,8 +1,8 @@
 /**
  * Dimensión PGlite: PostgreSQL real embebido (WASM), sin servidor. Ideal para tests y apps locales.
  * Dependencias: `kysely` + `zod` + `@electric-sql/pglite`. Reusa el motor `postgres`.
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import { PGlite } from "@electric-sql/pglite";

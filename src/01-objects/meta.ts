@@ -1,6 +1,6 @@
 /**
  * Resolución de un schema JSON: pks, columnas persistidas/virtuales, relaciones, secuencias y validaciones de definición.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 import type { ColumnDef, Schema, SchemaMeta } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

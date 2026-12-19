@@ -2,7 +2,7 @@
  * Host Azure Functions (v4, modelo de programación Node): registra CADA ruta de la tabla del Router como una
  * función HTTP propia (`app.http`), igual que `registrarEntidad` de ISS. Sin dependencias: el `app` de
  * `@azure/functions` lo pasa el consumidor.
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
  *
  * ```ts
  * import { app } from "@azure/functions";
@@ -10,7 +10,7 @@
  * const router = createRouter(ctrls, { basePath: "/api", cors: true });   // basePath = routePrefix de host.json
  * registerAzure(app, router);
  * ```
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";

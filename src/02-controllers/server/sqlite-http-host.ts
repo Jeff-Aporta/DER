@@ -11,8 +11,8 @@
  * conexiones: una de lectura y una de escritura. Las escrituras y las transacciones pasan en fila por la de escritura; las
  * lecturas sueltas no esperan. Una transacción que no se cierra en `txTimeoutMs` se revierte sola. Sin firma válida dentro
  * de `ventanaMs` no se ejecuta nada.
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import { DatabaseSync } from "node:sqlite";

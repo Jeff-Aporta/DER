@@ -7,8 +7,8 @@
  * schema: { columns: { ierror: { type: "int", pk, autoincrement }, ...COLUMNAS_AUDITORIA } }
  * const sello = selloAlta(ctx, { apporigin: "mi-app", pagina: "/panel" });
  * ```
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { nonNullable } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";

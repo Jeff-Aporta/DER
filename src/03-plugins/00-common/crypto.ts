@@ -5,7 +5,7 @@
  *   volcado de la tabla no sirva para atacar los hashes. Formato: `pbkdf2-sha256$<iteraciones>$<sal b64url>$<hash b64url>`.
  * - JWT HS384 (simétrico) y ES256 (asimétrico, JWK/JWKS). La verificación SOLO acepta el algoritmo esperado (`alg: none` se
  *   rechaza), compara la firma con `crypto.subtle.verify` (tiempo constante) y distingue vencido de inválido.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";

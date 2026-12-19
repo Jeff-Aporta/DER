@@ -8,7 +8,7 @@
  * - El estado vive en memoria del proceso (un isolate de Workers lo pierde al reciclarse): para una barrera que sobreviva,
  *   combina con `penalizaciones` (tabla) en el consumidor.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import { firmarHmac, timingSafeEqual } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";

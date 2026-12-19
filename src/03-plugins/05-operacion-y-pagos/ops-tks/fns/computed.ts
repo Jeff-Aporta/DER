@@ -5,7 +5,7 @@
  * con el caso del motor (`IdentifierCase`), y el espacio del tiquete es el NOMBRE del plugin (el que declara su def), no un literal.
  * La subconsulta se correlaciona con la fila que se está listando (`h.ref(h.alias, "id")`).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
 import { sql } from "kysely";

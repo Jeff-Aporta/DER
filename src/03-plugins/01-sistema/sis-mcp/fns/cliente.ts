@@ -8,8 +8,8 @@
  *   `mcp-protocol-version` y en `_meta`.
  * - Si el servidor responde con `error`, se lanza el `HttpError` con su mensaje (el cliente de DER lo relanza tal cual).
  *
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";

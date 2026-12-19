@@ -16,7 +16,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 <!-- INICIO ÍNDICE GENERADO POR migrar-agents.mjs -->
 ## Runbooks
 
-- [README](agents/runbooks/README.md) — Los runbooks (el CÓMO)
+- [runbooks](agents/runbooks/.md) — Los runbooks (el CÓMO)
 - [diagramas-svg-png](agents/runbooks/diagramas-svg-png.md) — Pintar los diagramas (ER, clases, flujo) en SVG y PNG con Playwright headless (Edge o Chromium) a partir del JSON de diagram.ts, y dejarlos en docs/999-Adjuntos con el enlace en la hoja.
 - [docs-centralizadas](agents/runbooks/docs-centralizadas.md) — Centralizar la documentación de un repo en docs/ con un único visor HTML, wikilinks, frontmatter Obsidian y diagramas ER por módulo, sin dejar visores ni hojas dentro de src/.
 - [front-public-controllers](agents/runbooks/front-public-controllers.md) — Un front consume los controllers que sirve su API (sin vendor de DER)
@@ -26,8 +26,8 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 
 ## Especificaciones
 
+- [specs](agents/specs/.md) — Las specs (el QUÉ)
 - [FOUNDATION](agents/specs/FOUNDATION.md) — FOUNDATION — Specs fundación de DER
-- [README](agents/specs/README.md) — Las specs (el QUÉ)
 - [VISTAS-TEMPLATE-ROLES-JWT](agents/specs/VISTAS-TEMPLATE-ROLES-JWT.md) — Origen: el modal "Administradores" del panel 4399 es demasiado complejo (lista todos los admins). El autor
 - [W2H](agents/specs/W2H.md) — W2H — Cómo mantener las specs fundación (What → How)
 - [10-objetos](agents/specs/foundation/10-objetos.md) — "10 — Objetos: schemas, POJOs, Zod, registro, entidades, query, diagramas"
@@ -42,7 +42,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 
 ## Skills
 
-- [README](agents/skills/README.md) — Skills de DER — temario para agentes
+- [skills](agents/skills/.md) — Skills de DER — temario para agentes
 - [apps](agents/skills/apps.md) — "Skill: apps (la instancia de negocio)"
 - [archivos](agents/skills/archivos.md) — "Skill: gestión de archivos"
 - [atencion](agents/skills/atencion.md) — "Skill: atencion"
@@ -81,7 +81,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 
 - [productos-faq](agents/labs/examples/docs/productos-faq.md) — - **¿Por qué `list()` no trae la categoría?** `list()` es aplanado; usa `query({ include: { categoria: true } })`.
 - [productos](agents/labs/examples/docs/productos.md) — Catálogo de productos vendibles. Cada producto pertenece (opcionalmente) a una categoría.
-- [README](agents/labs/megaretail/README.md) — MegaRetail Global S.A. — laboratorio DER
+- [megaretail](agents/labs/megaretail/.md) — MegaRetail Global S.A. — laboratorio DER
 - [mr-app](agents/labs/megaretail/front/src/js/components/mr/mr-app.md) — Shell de MegaRetail: barra (iswc-app-shell), navegación de ui/app.json, selector de usuario y la vista activa.
 - [mr-entity-grid](agents/labs/megaretail/front/src/js/components/mr/mr-entity-grid.md) — Listado de una entidad con iswc-ag-grid: columnas del schema + JSON, datos por query (?q= base64url) paginados en el server.
 - [mr-entity-view](agents/labs/megaretail/front/src/js/components/mr/mr-entity-view.md) — Catálogo de una entidad: cabecera con acciones, grilla y editor modal con el formulario generado.
@@ -105,8 +105,8 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [briefs](agents/notas/briefs.md) — Briefs: qué absorbe cada app cuando un plugin sale de DER
 - [inventario](agents/notas/inventario.md) — Inventario de plugins: qué hay, qué se fusió y qué se fue a cada app
 - [pines](agents/notas/pines.md) — Tabla de pines: cada consumidor, su SHA de DER y qué necesitaría para subir
-- [README](agents/salud/README.md) — Esta carpeta es el **semillero de los chequeos de salud** de DER: el contexto `consistencia` del sistema de pruebas
-- [README](agents/scripts/README.md) — El índice de TODOS los scripts de DER: qué hace cada uno, cómo se corre (deno o node), qué entrada toma y qué salida deja. Agrupados en auditoria, codemods, construccion, datos, diagramas, docs, formato y lint.
+- [salud](agents/salud/.md) — Esta carpeta es el **semillero de los chequeos de salud** de DER: el contexto `consistencia` del sistema de pruebas
+- [scripts](agents/scripts/.md) — El índice de TODOS los scripts de DER: qué hace cada uno, cómo se corre (deno o node), qué entrada toma y qué salida deja. Agrupados en auditoria, codemods, construccion, datos, diagramas, docs, formato y lint.
 - [com-atencion](agents/scripts/docs/com-atencion.md) — La bandeja de atención al cliente por WhatsApp y Telegram: canales, clientes, chats, un bot que propone o responde y la calificación de cada respuesta.
 - [com-calificaciones](agents/scripts/docs/com-calificaciones.md) — Calificar cualquier registro (un tiquete, un producto, una respuesta) con un número de -10 a 10.
 - [com-mensajes](agents/scripts/docs/com-mensajes.md) — El hilo de conversación que cualquier registro puede tener: comentarios, mensajes privados o reseñas, con respuestas anidadas.
@@ -133,6 +133,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 
 ## Subproyectos
 
+- [docs](docs/.md) — DER · Punto de entrada
 - [010-Arquitectura](docs/010-General/010-Arquitectura.md) — Arquitectura y decisiones
 - [020-Consumo-por-CDN](docs/010-General/020-Consumo-por-CDN.md) — Consumo por CDN
 - [010-Schemas-y-POJOs](docs/020-Objetos/010-Schemas-y-POJOs.md) — Schemas, POJOs y Zod
@@ -173,12 +174,11 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [sis-vistas](docs/050-Plugins/sis-vistas.md) — Vistas por plantilla
 - [sis-voz](docs/050-Plugins/sis-voz.md) — Voz
 - [sis-websocket](docs/050-Plugins/sis-websocket.md) — WebSocket
-- [README](docs/README.md) — DER · Punto de entrada
-- [README](src/03-plugins/README.md) — Plugins de DER · mapa de la documentación
+- [03-plugins](src/03-plugins/.md) — Plugins de DER · mapa de la documentación
 
 ## Documentación
 
-- [README](README.md) — DER
+- [índice](.md) — DER
 
 <!-- FIN ÍNDICE GENERADO POR migrar-agents.mjs -->
 
@@ -187,14 +187,14 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 ```
 DER/
   agents/       (7 entradas) el material de los agentes: specs (el QUÉ), runbooks (el CÓMO), skills (el temario), scripts (las herramientas), labs (los laboratorios), notas y salud
-  docs/         (8 entradas) la documentación: README.md (el índice), index.html (el visor) y las secciones numeradas
+  docs/         (8 entradas) la documentación: .md (el índice), index.html (el visor) y las secciones numeradas
   src/          (4 entradas) el código: 00-common, 01-objects, 02-controllers, 03-plugins
   tests/        (11 entradas) las pruebas, por tema (tests/arch vigila la arquitectura)
 ```
 
 > Ni `tools/` ni `labs/` en la raíz: las herramientas viven en `agents/scripts/<grupo>/` y los laboratorios en
 > `agents/labs/` (regla del autor, 16-dic-2026). El índice de las herramientas está en
-> [`agents/scripts/README.md`](agents/scripts/README.md).
+> [`agents/scripts/.md`](agents/scripts/.md).
 
 ## Reglas y comandos
 
@@ -204,7 +204,7 @@ DER/
 4. **Generar la documentación**: `deno task docs:plugins` (hojas de plugin y índice del visor), `deno task docs:frontmatter` (frontmatter y wikilinks), `deno task er:diagramas` (los SVG del diagrama entidad-relación).
 5. **Commit selectivo**: `git add <rutas>` (nunca `git add -A`), mensaje en español, **sin** trailers `Co-Authored-By`.
 6. **Nada se borra**: lo publicado se archiva; los datos reales y los secretos no se tocan.
-7. **La estructura manda:** `docs/` con índice y visor, `agents/` con `specs/`, `runbooks/`, `skills/`, `scripts/`, `agents/labs/`, `notas/` y `salud/`, y este `AGENTS.md` sin huérfanos. Lo que es de los agentes vive bajo `agents/`: las herramientas en `agents/scripts/<grupo>/` (indexadas en [`agents/scripts/README.md`](agents/scripts/README.md)) y los laboratorios en `agents/labs/`. Ni `tools/` ni `labs/` en la raíz (regla del autor, 16-dic-2026).
+7. **La estructura manda:** `docs/` con índice y visor, `agents/` con `specs/`, `runbooks/`, `skills/`, `scripts/`, `agents/labs/`, `notas/` y `salud/`, y este `AGENTS.md` sin huérfanos. Lo que es de los agentes vive bajo `agents/`: las herramientas en `agents/scripts/<grupo>/` (indexadas en [`agents/scripts/.md`](agents/scripts/.md)) y los laboratorios en `agents/labs/`. Ni `tools/` ni `labs/` en la raíz (regla del autor, 16-dic-2026).
 8. **Las skills se sirven por CDN** desde `https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/` (con el estándar `agents/`, 3-dic-2026). Los consumidores que enlazaban `DER@main/skills/` tienen que actualizar su enlace; los pines por SHA antiguo siguen sirviendo el path viejo.
 
 ## Reglas del repo (las que mandan)

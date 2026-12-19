@@ -22,7 +22,7 @@
  *
  * Cualquier ruta + `/sse` es su variante Server-Sent Events. `/cfg` y `/doc` existen SÓLO en el plural.
  * Si singular === plural, el plural lleva el sufijo `pluralSuffix` (por defecto "s"): `dato/s`.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";

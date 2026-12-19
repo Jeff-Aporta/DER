@@ -11,8 +11,8 @@
  * await archivos.arbolArchivos();  await archivos.moverArchivo(a.iarchivo, { icarpeta: "2" });
  * await archivos.controllers.archivos.query({ where: { origin: "errores", idorigin: "h" } });
  * ```
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
  */
 import { administrable, b36, exposed, nonNullable, pk, pks, security, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";

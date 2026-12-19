@@ -7,7 +7,7 @@
  * - `plural/doc` → ese markdown compuesto, en texto plano.
  * - `plural/doc?v=1` → HTML con `<docs-book>` (kit is-webcomponents y sus plugins por CDN, pineados por SHA).
  * Mismo patrón de página que `ISS-AyudasCPIA/docs/index.html`.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
@@ -22,7 +22,7 @@ import type { DocSheet, DocViewOptions } from "@Jeff-Aporta/DER/src/02-controlle
 /** Pin del kit iswc (el mismo que usa ISS en su `docs/index.html`). */
 export const ISWC_PIN = "bf4028d1d8f538a32ad7b5b30e16e8fb465c581b";
 /** Punto de entrada de la documentación de esta librería. */
-const LIB_DOCS = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md";
+const LIB_DOCS = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md";
 
 const URL_RE = /^[a-z][a-z0-9+.-]*:\/\//i;
 
@@ -282,7 +282,7 @@ export function vaultHtml(sheets: DocSheet[], title: string, view: DocViewOption
   const cdn = `https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${pin}/dist/cdn`;
   const theme = view.theme ?? "light";
   const palette = view.palette ?? "delfin";
-  const main = sheets[0]?.path ?? "README.md";
+  const main = sheets[0]?.path ?? ".md";
   return [
     "<!DOCTYPE html>",
     `<html lang="es" data-theme="${escapeHtml(theme)}" data-palette="${escapeHtml(palette)}">`,

@@ -6,7 +6,7 @@
  * LANZA un error que dice el plugin, la entidad, las dos rutas en choque y la corrección sugerida
  * (`plural: "<x>/s"`). Nunca corrige en silencio: el comodín "/s" lo pone el AUTOR en el JSON del plugin.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md
  * Skill del plugin JSON: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */

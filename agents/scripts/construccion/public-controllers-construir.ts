@@ -7,7 +7,7 @@
  *
  * `deno task public-controllers:core`
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md
  */
 import { plugins } from "@Jeff-Aporta/DER/agents/scripts/construccion/public-controllers-nucleo.ts";

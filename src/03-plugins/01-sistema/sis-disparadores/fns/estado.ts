@@ -4,7 +4,7 @@
  * El cursor dice hasta dónde se atendió (`ultimo_id`) y cuándo fue la última entrega (`ultima_entrega`, de donde se
  * mide la ventana). Vive en la base: sobrevive a los reinicios y a los despliegues.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/disparadores.md
  */
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";

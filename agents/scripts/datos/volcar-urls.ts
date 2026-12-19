@@ -9,7 +9,7 @@
  * El motor se importa por ruta (argumento): así la misma herramienta sirve para volcar la LÍNEA BASE (el motor
  * anterior, en su worktree) y para comprobar el árbol actual.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  */
 import type { EndpointDef, IrregularPath, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Foto, FotoPlugin, Motor, RutasPlugin } from "../construccion/schemas.ts";

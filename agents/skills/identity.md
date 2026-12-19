@@ -6,7 +6,7 @@ aliases: [identity]
 
 # Skill: entidad `usuarios` (plugin de identidad)
 
-[[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/id-identity.md`
+[[transversales/der/agents/skills/.md|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/id-identity.md`
 
 ## Entidades
 

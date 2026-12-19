@@ -9,7 +9,7 @@
  * const pedido = await motor.insertar("pedidos", { cliente: "Ana" });   // numero: "P-0001"
  * ```
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md
  */
 import { sequenceOf } from "@Jeff-Aporta/DER/src/00-common/secuencias.ts";

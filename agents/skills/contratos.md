@@ -6,7 +6,7 @@ aliases: [contratos]
 
 # Skill: contratos (el contrato homogéneo que sirve el servidor)
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/030-Controllers/060-Contratos.md` · los datos: [[transversales/der/docs/050-Plugins/inventario|inventario]], [[transversales/der/agents/skills/apps|apps.md]]
+[[transversales/der/agents/skills/.md|← temario]] · referencia: `docs/030-Controllers/060-Contratos.md` · los datos: [[transversales/der/docs/050-Plugins/inventario|inventario]], [[transversales/der/agents/skills/apps|apps.md]]
 
 ## Qué es
 

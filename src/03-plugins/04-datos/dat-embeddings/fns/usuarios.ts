@@ -3,8 +3,8 @@
  * usuario pasa 720 días sin interacción (la fila y sus preferencias se conservan). Sirven para saber qué compra, consulta o
  * repite un usuario y a quién se parece: `perfil` guarda el vector del perfil y `similares` devuelve los N más cercanos por
  * coseno. Se escriben con SQL parametrizado sobre el controller de la base principal (la columna `vector` está oculta).
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
 import { sql } from "kysely";

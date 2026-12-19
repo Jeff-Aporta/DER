@@ -1,7 +1,7 @@
 /**
  * Host Cloudflare Workers: el Worker exporta `fetch`, y el Router resuelve la ruta con su tabla (la misma que
  * Azure registra función por función). Sin dependencias.
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
  *
  * ```ts
  * export default defineWorker((env: Env) => {
@@ -10,7 +10,7 @@
  * });
  * ```
  * Requiere `compatibility_flags = ["nodejs_compat"]` sólo si se usan fuentes de doc locales (`node:fs`).
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";

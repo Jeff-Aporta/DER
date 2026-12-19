@@ -17,7 +17,7 @@
  *   queda guardado).
  * - Los controllers se los pasa el server (`ContextoNotificaciones`): aquí no se sabe de base de datos ni de HTTP.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/notificaciones.md
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";

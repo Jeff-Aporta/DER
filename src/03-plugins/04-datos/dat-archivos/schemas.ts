@@ -3,7 +3,7 @@
  * como en un sistema de ficheros; `origin` + `idorigin` relacionan un archivo con una fila de cualquier otra tabla
  * (p. ej. `errores` / `h`). El almacén lo pone el consumidor.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/archivos.md
  */
 import { z } from "zod";

@@ -16,7 +16,7 @@
  *   include: { categoria: true, detalles: { producto: true } },
  * }
  * ```
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 import { resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";

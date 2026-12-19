@@ -12,7 +12,7 @@
  * de la pk `b36` (G3) y `/x/<id>` usa ese id. Los códigos en base 62 que hubieran salido publicados siguen
  * redirigiendo gracias a la tabla de equivalencias `CODIGOS_LEGADOS`.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cuturl.md
  */
 import { z } from "zod";

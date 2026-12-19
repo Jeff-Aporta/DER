@@ -76,7 +76,7 @@ new ServerController(ProductoEntity, {
 });
 // también en la entidad (compartido): defineEntity({ ..., doc: ["https://.../productos.md"] })
 // o calculado: doc() { return [...]; }
-createRouter(ctrls, { basePath: "/api", doc: ["docs/README.md"], docView: { title: "Mi API" } });
+createRouter(ctrls, { basePath: "/api", doc: ["docs/.md"], docView: { title: "Mi API" } });
 ```
 
 - Cada fuente puede ser una ruta local (relativa a `docBase` o al cwd), un `file:` o una URL http(s); es indistinto: el server lee el archivo o hace el fetch.

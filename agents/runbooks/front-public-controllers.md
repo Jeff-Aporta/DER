@@ -89,7 +89,7 @@ deno run -A --import-map=scripts/gate/detector-import-map.json \
 
 ## 5. Documentar y publicar
 
-- El repo del API: `README.md`, `AGENTS.md` y el runbook de publicación (el artefacto, no el vendor).
+- El repo del API: `.md`, `AGENTS.md` y el runbook de publicación (el artefacto, no el vendor).
 - El repo del front: `AGENTS.md` (una regla: «sin vendor de DER; el token lo pone el front») y el paso del detector.
 - Publicar: commit selectivo (nunca `git add -A`), push a `main` de cada repo, y `gh run list` en verde.
 

@@ -4,7 +4,7 @@
  * El modelo es el de una red social (tipo Facebook/Teams): la reacción es un TIPO del catálogo (su código y su emoji),
  * una persona puede dejar una o varias según lo que diga la configuración de la app, y los conteos salen por tipo.
  * La PK es (tdespacio, iref, iusuario, reaccion): una fila por persona y tipo sobre la entidad.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reacciones.md
  */
 import { z } from "zod";

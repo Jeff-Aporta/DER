@@ -9,7 +9,7 @@
  *
  * Aquí viven también los TIPOS de la lógica (`fns/`) y las CONSTANTES que usa el server (el SQL de la columna
  * virtual `qtotalrespuestas`): este fichero no tiene lógica de negocio.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md
  */
 import { z } from "zod";

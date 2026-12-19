@@ -6,7 +6,7 @@ aliases: [errores]
 
 # Skill: errores (el sistema genérico de errores)
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/sis-errores.md` · relacionadas: [[archivos|archivos.md]], [[penalizaciones|penalizaciones.md]], [[transversales/der/agents/skills/plugins|plugins.md]]
+[[transversales/der/agents/skills/.md|← temario]] · referencia: `docs/050-Plugins/sis-errores.md` · relacionadas: [[archivos|archivos.md]], [[penalizaciones|penalizaciones.md]], [[transversales/der/agents/skills/plugins|plugins.md]]
 
 El fallo de **cualquier** ruta (una excepción o un 5xx) entra solo en una tabla; a esa tabla se le suman los reportes del cliente (UI/UX/comportamiento) y los manuales. Cada error tiene su ciclo de vida: `abierto` → `asignado` (a un humano o a un agente) → `resuelto`. DER define los datos, las rutas y los enlaces; **no ejecuta nada externo**: la transcripción, el almacén, el aviso y el lanzamiento del agente los pone la API consumidora.
 

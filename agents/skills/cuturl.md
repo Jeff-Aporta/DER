@@ -6,7 +6,7 @@ aliases: [cuturl, url]
 
 # Skill: cuturl (el acortador de URLs)
 
-[[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/dat-cuturl.md`
+[[transversales/der/agents/skills/.md|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/dat-cuturl.md`
 
 ## Qué es
 

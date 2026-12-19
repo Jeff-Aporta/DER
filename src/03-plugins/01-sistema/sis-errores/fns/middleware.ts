@@ -4,7 +4,7 @@
  *
  * Lo que se guarda de cada fallo: la causa (la cadena de `cause`), el stack, la ruta, el método, la sesión que lo llevaba
  * y la huella que lo deduplica (el mismo fallo se cuenta, no se multiplica).
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  *
  * Este fichero NO sabe nada de PC ni de VPS: sólo del request y de la ruta que falló.

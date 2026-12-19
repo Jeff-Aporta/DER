@@ -6,7 +6,7 @@ aliases: [atencion]
 
 # Skill: atencion
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/com-atencion.md` · relacionadas: [[transversales/der/docs/050-Plugins/inventario|inventario]], [[mensajes|mensajes.md]], [[calificaciones|calificaciones.md]]
+[[transversales/der/agents/skills/.md|← temario]] · referencia: `docs/050-Plugins/com-atencion.md` · relacionadas: [[transversales/der/docs/050-Plugins/inventario|inventario]], [[mensajes|mensajes.md]], [[calificaciones|calificaciones.md]]
 
 ## Cuando usarla
 

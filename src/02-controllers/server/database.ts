@@ -1,7 +1,7 @@
 /**
  * Conexión (Kysely) + motor + registro de controllers (para resolver relaciones entre entidades, por POJO o por plural).
  * Agnóstico: las fábricas concretas viven en `server/sqlite.ts`, `pg.ts`, `pglite.ts`, `mysql.ts` y `mssql.ts`.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import { Kysely } from "kysely";

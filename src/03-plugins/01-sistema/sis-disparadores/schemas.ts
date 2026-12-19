@@ -9,7 +9,7 @@
  * Lo que NO hay aquí: ningún modelo, ningún comando y ninguna máquina. DER define el CONTRATO; lanzar el agente es un
  * adaptador que inyecta el consumidor (`services.agente`), con sus tiempos, sus instrucciones y su modelo.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/disparadores.md
  */
 import { z } from "zod";

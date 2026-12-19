@@ -10,8 +10,8 @@
  *
  * No depende del SDK de MCP: es JSON-RPC sobre el Web API, asi que funciona en Deno, en Workers y por CDN.
  *
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
 import type { IrregularPath, McpHerramientaPlugin, McpPluginDef, McpRecursoPlugin, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

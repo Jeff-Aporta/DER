@@ -123,10 +123,10 @@ Deno.test("arch: types (nunca interface) y Zod sólo en schemas.ts, cada tipo en
   assertEquals(bad, []);
 });
 
-Deno.test("arch: toda entrada index.ts referencia docs/README.md", async () => {
+Deno.test("arch: toda entrada index.ts referencia docs/.md", async () => {
   const entries = ["index.ts", ...SRC.filter((f) => f.endsWith("/index.ts"))];
   for (const f of entries) assert((await read(f)).includes(DOCS), `${f} no referencia ${DOCS}`);
-  await Deno.stat(new URL("docs/README.md", ROOT));
+  await Deno.stat(new URL("docs/.md", ROOT));
 });
 
 // La centralización de la documentación (visor único, frontmatter Obsidian, ER por plugin) la comprueba
@@ -305,13 +305,13 @@ Deno.test("skills: cada archivo de src/ enlaza por CDN la skill general y la par
   const bad: string[] = [];
   for (const f of SRC) {
     const head = (await read(f)).split("\nimport ")[0] ?? "";
-    if (!head.includes(`${BASE}README.md`)) bad.push(`${f}: sin skill general`);
+    if (!head.includes(`${BASE}.md`)) bad.push(`${f}: sin skill general`);
     if (!head.includes(`${BASE}${particular(f)}`)) bad.push(`${f}: sin skill particular ${particular(f)}`);
   }
   assertEquals(bad, []);
-  const index = await read("agents/skills/README.md");
+  const index = await read("agents/skills/.md");
   for (const s of ["consumo-cdn", "objetos", "controllers", "servidor", "navegador", "plugins", "identity", "permisos", "apps", "mcp", "pagos", "contratos", "embeddings", "archivos", "errores", "penalizaciones", "tks", "mensajes", "calificaciones", "reacciones", "notificaciones", "atencion", "canal", "cdn", "cuturl", "rag", "vistas", "roles", "estilo", "disparadores"]) {
-    assert(index.includes(`${BASE}${s}.md`), `agents/skills/README.md no enlaza ${s}.md por CDN`);
+    assert(index.includes(`${BASE}${s}.md`), `agents/skills/.md no enlaza ${s}.md por CDN`);
     await Deno.stat(new URL(`agents/skills/${s}.md`, ROOT));
   }
 });

@@ -13,7 +13,7 @@
  * request saca su sesión (`ctx.session`, `ctx.state.session`); una ruta `protected` exige sesión válida y, si además
  * evalúa `permissions`, consulta `permissions(sesión, acción, entidad)`; el valor efectivo viaja en `ctx.state.permiso`.
  * Los plugins (`createServer`) aportan sus puertas; entran al registro sólo donde el consumidor no definió la suya.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import { encodeEvent, TextChannel } from "@Jeff-Aporta/DER/src/00-common/sse.ts";
@@ -403,7 +403,7 @@ export class Router {
   async docSheets(): Promise<DocSheet[]> {
     const pool = this.#entities();
     const per = await Promise.all(this.#documented().map((c) => c.docSheet(this.basePathStr, pool)));
-    return [{ path: "README.md", content: await this.doc() }, ...per];
+    return [{ path: ".md", content: await this.doc() }, ...per];
   }
 
   /** `{base}/doc?v=1`: HTML del libro completo del API. */

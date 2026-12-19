@@ -3,7 +3,7 @@
  * `resuelto` (y se puede reabrir).
  *
  * Cada cambio deja su línea en la bitácora (`avance`) y los campos que lo sostienen.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import type { CambioEstado, ErrorReporte, EstadoError, LineaAvance, TipoAsignado } from "../schemas.ts";

@@ -2,8 +2,8 @@
  * Core de servidor (agnóstico de motor): ServerController, Database, Router, plugins JSON (`createServer`), SSE.
  * Dependencias: `kysely` + `zod`. Importa una dimensión (`server/sqlite.ts`, `pg.ts`, `pglite.ts`, `mysql.ts`, `mssql.ts`)
  * para obtener la fábrica de conexión; cada una reexporta todo este módulo.
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 export * from "@Jeff-Aporta/DER/src/02-controllers/index.ts";

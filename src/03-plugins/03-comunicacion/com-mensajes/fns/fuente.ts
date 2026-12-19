@@ -3,7 +3,7 @@
  * controller real de la entidad `mensajes`) y la fila de un adjunto. La lógica vive en `fns/mensajes.ts`; el
  * `server.ts` sólo cablea.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md
  */
 import { NotFoundError } from "@Jeff-Aporta/DER/src/00-common/base.ts";

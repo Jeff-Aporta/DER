@@ -4,8 +4,8 @@
  * base de embeddings; el predicado de la regla solo referencia esa tabla. La simulación y la corrida real usan el mismo
  * predicado, así el informe coincide con lo que se borra. Los ids son la pk de la entidad (texto) y los valores de `donde`
  * siguen yendo como parámetros.
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
 import { sql } from "kysely";

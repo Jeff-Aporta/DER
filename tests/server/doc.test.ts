@@ -103,7 +103,7 @@ Deno.test("doc: general {base}/doc (índice autogenerado) y {base}/doc?v=1 (una 
     assertStringIncludes(html, `is-webcomponents@${ISWC_PIN}/dist/cdn/core/loader.min.mjs`);
     const data = await viewData(res);
     assertEquals(data.sheets.map((s) => s.path), [
-      "README.md",
+      ".md",
       "categorias.md",
       "productos.md",
       "pedidos.md",
@@ -150,7 +150,7 @@ Deno.test("doc: sin exposeDoc la doc de la entidad no se publica (ni su ruta ni 
     const index = await (await get(router, "/api/doc")).text();
     assert(!index.includes("/api/categorias/doc"), "el índice no lista lo que no se publica");
     const data = await viewData(await get(router, "/api/doc?v=1"));
-    assertEquals(data.sheets.map((s) => s.path), ["README.md", "productos.md"]);
+    assertEquals(data.sheets.map((s) => s.path), [".md", "productos.md"]);
     // la hoja de productos dibuja a categoria (su vecina) aunque categoria no publique su doc
     assertStringIncludes(data.sheets[1]?.content ?? "", "```iswc-er diagram-style=paradigm color=viewer\n");
     assertStringIncludes(data.sheets[1]?.content ?? "", `"id": "${CategoriaEntity.name}"`);

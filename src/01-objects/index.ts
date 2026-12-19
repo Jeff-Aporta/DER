@@ -2,8 +2,8 @@
  * 01 objects — POJOs (getters/setters casteados + acciones JSON tipadas), schemas JSON → Zod, entidades
  * REST (singular/plural/rutas/hooks), registro global y query spec. Reusable tal cual en front y back.
  * Dependencias: sólo `zod`.
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 export * from "@Jeff-Aporta/DER/src/00-common/index.ts";

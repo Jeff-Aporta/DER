@@ -9,8 +9,8 @@
  * - Lo registrado usa el sistema de DER (registro, entidades y controllers); quien quiera otro sistema, lo monta por su
  *   cuenta con `router.registrar()`.
  *
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
 import type { ColumnDef, EntityDef, PojoOf, RelationDef, Schema } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

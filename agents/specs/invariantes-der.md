@@ -10,7 +10,7 @@ aliases: [invariantes, invariantes-der, catalogo-de-invariantes, casos-base]
 
 > El QUÉ: qué es una invariante de DER, cuáles son las de este framework, cómo se comprueban y a quién se avisa
 > cuando una se rompe. El CÓMO (el inspector, el runner, los comandos) está en
-> [`agents/salud/README.md`](../salud/README.md) y en el propio inspector (`agents/scripts/auditoria/invariantes.ts`).
+> [`agents/salud/.md`](../salud/.md) y en el propio inspector (`agents/scripts/auditoria/invariantes.ts`).
 
 ## Qué es una invariante (de esta API)
 

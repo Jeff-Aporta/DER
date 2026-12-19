@@ -6,7 +6,7 @@ aliases: [roles]
 
 # Skill: roles — roles GLOBALES y POR APP
 
-[[transversales/der/agents/skills/README|← temario]] · código: `src/03-plugins/02-identidad/id-roles/` · relacionadas: [[vistas|vistas.md]], [[identity|identity.md]], [[transversales/der/agents/skills/permisos|permisos.md]]
+[[transversales/der/agents/skills/.md|← temario]] · código: `src/03-plugins/02-identidad/id-roles/` · relacionadas: [[vistas|vistas.md]], [[identity|identity.md]], [[transversales/der/agents/skills/permisos|permisos.md]]
 
 ## Dos sistemas separados
 

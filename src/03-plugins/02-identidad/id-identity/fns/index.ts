@@ -8,8 +8,8 @@
  * - El estado: lo que se deriva de la configuración (`setup` lo arma una vez y lo guarda).
  * - Las vistas: las sesiones del usuario y los eventos de auditoría, ya en el formato del front.
  *
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/identity.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";

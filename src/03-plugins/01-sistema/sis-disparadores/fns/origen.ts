@@ -4,7 +4,7 @@
  * La entidad se busca en el registro global de controllers: vale la de cualquier plugin (y la de otra base). El
  * disparador sólo nombra la entidad (su plural) y su filtro; de lo nuevo se encarga el CURSOR (el `ultimo_id`).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/disparadores.md
  */
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";

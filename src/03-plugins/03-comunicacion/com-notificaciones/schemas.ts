@@ -15,7 +15,7 @@
  * - La campana (`avisos`): una fila por usuario, con su estado de lectura propio, su empresa/app, su origen y sus
  *   datos, y sus preferencias por canal.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/notificaciones.md
  */
 import { z } from "zod";

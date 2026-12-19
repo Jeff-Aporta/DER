@@ -8,7 +8,7 @@
  * - Las puertas clásicas del registro (`registry.secure`) cuentan como proveedores implícitos de `sesion` y `permisos`.
  * - Fakes estándar para pruebas: `permitirTodo()` y `denegarTodo()`.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import type { Ambito, AuthDecision, Capacidad, ContextoPermiso, EntradaContexto, ProveedorContexto, ProveedorPermisos, Proveedores, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

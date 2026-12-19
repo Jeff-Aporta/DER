@@ -11,7 +11,7 @@
  * `dat-embeddings`), la búsqueda es por significado; sin él, la búsqueda es por texto. En los dos casos lo que
  * devuelve la búsqueda es el TEXTO del documento (el contexto), no sólo una referencia.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/rag.md
  */
 import { z } from "zod";

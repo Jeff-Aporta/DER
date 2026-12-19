@@ -8,7 +8,7 @@
  * LA ATENCIÓN DE LOS REPORTES (el admin de la API) NO ESTÁ AQUÍ: la hace el plugin `disparadores`, que agrupa lo nuevo
  * en tandas (ventana de 15 min) y lo entrega al agente. Aquí sólo quedan los ganchos de un evento concreto.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import type { CtxTrigger, ErroresConfig, EventoTrigger } from "../schemas.ts";

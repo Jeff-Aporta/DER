@@ -6,7 +6,7 @@
  * `saneaTexto()` recorta un texto suelto. Lo usa el autorreporte de errores (el contexto que viaja a la API y
  * de ahí al agente que investiga).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 

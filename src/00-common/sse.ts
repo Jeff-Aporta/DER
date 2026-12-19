@@ -3,7 +3,7 @@
  * Cada `send(texto)` es un evento `message` cuyo `data` es TEXTO plano; qué representa
  * (json, xml, tokens de un LLM...) lo decide quien consume.
  * El fin del stream es el cierre de la conexión. Un error se envía como `event: error`.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 

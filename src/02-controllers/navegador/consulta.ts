@@ -2,7 +2,7 @@
  * CONSULTA del motor de navegador: la evaluación en memoria de la consulta de DER (filtros, selección, orden y
  * paginación). Los operadores son los de `query.ts`; aquí no hay SQL: se compara en JavaScript.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md
  */
 import type { NormalizedOrder } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

@@ -33,7 +33,7 @@ disparadores:
 
 ## Reglas que no se rompen
 
-1. **En `src/` solo hay código.** Ni visores HTML ni hojas de plugin. Si hace falta un mapa, es un `README.md`
+1. **En `src/` solo hay código.** Ni visores HTML ni hojas de plugin. Si hace falta un mapa, es un `.md`
    corto que **enlaza** a la hoja de `docs/` (no la copia).
 2. **Un único visor**: `docs/index.html`. Los visores por módulo se **eliminan** (no se redirigen: `docs/index.html`
    ya es el punto de entrada, con su lista de hojas).
@@ -146,7 +146,7 @@ wikilinks; lo que sale de `docs/` (skills, otros repos) sigue siendo un enlace n
 
 ```bash
 cd <repo>
-grep -rn "doc/README.md\|doc/index.html" README.md agents/skills/ agents/specs/ src/ tests/
+grep -rn "doc/README.md\|doc/index.html" .md agents/skills/ agents/specs/ src/ tests/
 ```
 
 **Verificación**: no queda ninguna referencia a las rutas viejas; las specs describen el QUÉ nuevo.

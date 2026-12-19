@@ -7,7 +7,7 @@
  *   (señal de fuerza bruta).
  * - La fila guarda los intentos (milisegundos) en una columna JSON; la escala dice cuántos minutos penaliza cada uno.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/penalizaciones.md
  */
 import { z } from "zod";

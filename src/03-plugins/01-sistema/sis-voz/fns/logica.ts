@@ -2,8 +2,8 @@
  * La LOGICA pura del plugin de voz: cómo se lee la fila de la base y cómo se fusiona un cambio con la voz que ya
  * tenía. Sin base de datos y sin motor: el server cablea, esta función decide.
  *
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md
  */
 import type { CambiosVoz, FilaVoz, VozApp } from "../schemas.ts";

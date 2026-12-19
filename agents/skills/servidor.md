@@ -6,7 +6,7 @@ aliases: [servidor]
 
 # Skill: servidor (motores, seed, propagación, router, hosts)
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/040-Servidor/` y `docs/030-Controllers/020-…`
+[[transversales/der/agents/skills/.md|← temario]] · referencia: `docs/040-Servidor/` y `docs/030-Controllers/020-…`
 
 ## Motores
 

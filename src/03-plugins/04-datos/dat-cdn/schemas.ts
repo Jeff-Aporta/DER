@@ -6,7 +6,7 @@
  * bajo un PREFIJO y servir sus archivos con su tipo MIME, su ETag y su caché. Los bytes los pone el consumidor
  * (`services.almacen`): el plugin no toca el disco.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cdn.md
  */
 import type { ConMimeArchivo, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

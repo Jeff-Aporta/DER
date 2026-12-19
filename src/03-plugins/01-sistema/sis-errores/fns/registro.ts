@@ -6,7 +6,7 @@
  * - Nunca lanza: registrar el fallo no puede causar otro.
  * - Si dos fallos con la misma huella llegan a la vez, el segundo espera al primero y se cuenta como repetición.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import { selloAlta } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";

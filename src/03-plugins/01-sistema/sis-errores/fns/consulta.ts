@@ -2,7 +2,7 @@
  * fns/consulta.ts (plugin `errores`) — la CONSULTA de la cola: qué está abierto, qué está asignado y qué se resolvió.
  *
  * Es lo que mira el vigilante (y los agentes): una consulta con filtros y un resumen con los contadores.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import type { ErrorReporte, FiltrosCola, ResumenErrores } from "../schemas.ts";

@@ -8,7 +8,7 @@
  * - Cada cambio de estado deja su evento en el historial y avisa al consumidor (`alCambiarEstado`).
  * - `moverEstado` NO lanza si la transicion no vale: la deja registrada y devuelve el error (lo usa la conciliacion).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 import type { z } from "zod";

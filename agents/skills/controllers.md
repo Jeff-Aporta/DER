@@ -6,7 +6,7 @@ aliases: [controllers]
 
 # Skill: controllers (client fetch y server SQL)
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/030-Controllers/`
+[[transversales/der/agents/skills/.md|← temario]] · referencia: `docs/030-Controllers/`
 
 ## API común
 

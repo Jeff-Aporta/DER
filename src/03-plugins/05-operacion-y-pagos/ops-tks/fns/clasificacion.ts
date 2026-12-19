@@ -10,8 +10,8 @@
  *   4. Texto con una peticion de negocio o de atencion (quiero, necesito, reservar, comprar, cotizar...): TIQUETE.
  *   5. Sin senales concluyentes: TIQUETE por defecto (el humano decide y, si es del sistema, lo escala).
  *
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
 import type { ContextoClasificacion, VeredictoClasificacion } from "../schemas.ts";

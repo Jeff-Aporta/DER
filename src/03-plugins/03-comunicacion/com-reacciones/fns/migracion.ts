@@ -7,7 +7,7 @@
  * Es idempotente: si la tabla ya tiene la PK nueva no hace nada. Para saberlo inserta dos sondas con la misma
  * (tdespacio, iref, iusuario) y distinto tipo: con la PK vieja la segunda choca, con la nueva caben las dos.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reacciones.md
  */
 import { sql } from "kysely";

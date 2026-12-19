@@ -12,7 +12,7 @@
  *
  * `pojo(content?)` instancia el POJO de la entidad sin tocar su clase; `permissions(action)` consulta la puerta
  * `permissions()` del registro global con la sesión del ctx (o la sesión singleton).
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md
  */
 import type { z } from "zod";

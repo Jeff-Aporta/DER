@@ -6,7 +6,7 @@ aliases: [objetos]
 
 # Skill: objetos (schemas, POJOs, registro, secuencias, query)
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/020-Objetos/`
+[[transversales/der/agents/skills/.md|← temario]] · referencia: `docs/020-Objetos/`
 
 ## Banderas: constantes `true`, no `true` a mano
 

@@ -6,7 +6,7 @@ aliases: [tks]
 
 # Skill: tiquetes (tks) — EL tiquete transversal
 
-[[transversales/der/agents/skills/README|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/ops-tks.md`
+[[transversales/der/agents/skills/.md|← temario]] · general: [[transversales/der/agents/skills/plugins|plugins.md]] · referencia: `docs/050-Plugins/ops-tks.md`
 
 ## Qué es
 

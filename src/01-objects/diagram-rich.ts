@@ -13,7 +13,7 @@
  *
  * DER no dibuja: produce los payloads que pintan `iswd-er-diagram`, `iswd-component-diagram`,
  * `iswd-flowchart` e `iswd-sequence-diagram` del plugin de diagramas.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";

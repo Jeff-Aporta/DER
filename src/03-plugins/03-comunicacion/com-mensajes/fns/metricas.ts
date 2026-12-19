@@ -4,7 +4,7 @@
  * Se arma con KYSELY (no con SQL quemado): la tabla y las columnas van citadas y con el caso del motor, y el
  * sufijo del índice se concatena en el dialecto de este motor.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mensajes.md
  */
 import { sql } from "kysely";

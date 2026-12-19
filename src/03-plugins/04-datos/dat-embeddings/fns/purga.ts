@@ -4,8 +4,8 @@
  * hace 720 días (en la base principal). Las reglas con `donde`/`huerfanos` cruzan con la base principal por tabla temporal
  * (`cruce.ts`). La simulación recorre el mismo plan contando en vez de borrar y excluye de cada paso lo que ya tomaron los
  * anteriores, así informa lo mismo que borraría. `lote` × `maxLotes` acota lo que hace una invocación.
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/embeddings.md
  */
 import { sql } from "kysely";

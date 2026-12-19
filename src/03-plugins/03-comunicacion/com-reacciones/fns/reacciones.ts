@@ -8,7 +8,7 @@
  * - El catálogo es de la app: sus tipos (código + emoji) y cuántas reacciones admite cada persona.
  * - Las puras: el catálogo, el emoji, la validación del tipo, la paginación normalizada y el resumen construido.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/reacciones.md
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";

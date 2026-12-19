@@ -1,7 +1,7 @@
 /**
  * Tipos de lo común de los plugins: auditoría, singleton de servicios, controller de proveedor de LLM y el dominio
  * social (mensajes, calificaciones y reacciones) que comparten los plugins de tiquetes y conversación.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { z } from "zod";

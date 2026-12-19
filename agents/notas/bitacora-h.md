@@ -39,7 +39,7 @@ aliases: [bitacora-h]
 >      `tests/plugins/04-datos/rag.test.ts` (idempotencia, prefijo de familia, el texto que vuelve, el aislamiento por alcance, la
 >      búsqueda por significado y el olvido) y `tests/plugins/04-datos/cdn-url.test.ts` (prefijo de tipo, un solo uso, TTL).
 >   5. **Documentación y skills**: `docs/050-Plugins/250-RAG.md` (nueva), `docs/050-Plugins/240-URL.md`, `agents/skills/rag.md`
->      (nueva), `agents/skills/url.md`, `agents/skills/README.md`, `docs/README.md`, `docs/050-Plugins/inventario.md`,
+>      (nueva), `agents/skills/url.md`, `agents/skills/.md`, `docs/.md`, `docs/050-Plugins/inventario.md`,
 >      `docs/050-Plugins/pines.md` y las hojas generadas de cada plugin (`deno task docs:plugins`).
 >   - **Pendiente (no es de esta sección)**: los **SVG** de los diagramas hay que regenerarlos con
 >     `deno task docs:plugins:svg` (hace falta red); las **apps** de la trilogy (`api-crm`, `muestralo-v2`,

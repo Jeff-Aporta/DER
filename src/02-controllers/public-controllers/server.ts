@@ -8,7 +8,7 @@
  * const router = createRouter(ctrls, { basePath: "/api", cors, plugins: [catalogo, publico] });
  * ```
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md
  */
 import { HttpError, Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";

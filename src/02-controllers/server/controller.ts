@@ -13,7 +13,7 @@
  * });
  * ```
  * Escrituras: `returning` (PG/SQLite), `output inserted/deleted` (MSSQL) o relectura por pk (MySQL), según el motor.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import type { Kysely, SelectQueryBuilder } from "kysely";

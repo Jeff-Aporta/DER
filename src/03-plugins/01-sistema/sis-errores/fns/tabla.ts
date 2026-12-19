@@ -4,7 +4,7 @@
  * Es un contrato propio (no el del servidor): así la lógica no ve POJOs ni relaciones y el mismo cálculo sirve para
  * cualquier motor. El server se lo pasa ya armado.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import { NotFoundError } from "@Jeff-Aporta/DER/src/00-common/base.ts";

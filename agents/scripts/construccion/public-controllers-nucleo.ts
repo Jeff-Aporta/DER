@@ -5,7 +5,7 @@
  * Lo construye `deno task public-controllers:core` y el servidor lo sirve en `GET public-controllers/core.<hash>.js`.
  * Los módulos que sirve el endpoint lo importan por esa URL: como es una sola, el `registry` del navegador es uno solo.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md
  */
 import type { PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

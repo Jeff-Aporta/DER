@@ -1,8 +1,8 @@
 /**
  * 00 common — lo transversal: TODOS los tipos y contratos Zod (`schemas.ts`), `Obj` + errores + casteos (`base.ts`) y SSE.
  * Dependencias: sólo `zod` (y `Obj` de iswc por CDN).
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 export * from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

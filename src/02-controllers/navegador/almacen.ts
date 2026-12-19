@@ -2,7 +2,7 @@
  * ALMACEN con `localStorage`: el RESPALDO del motor cuando el navegador no tiene IndexedDB (o cuando el consumidor lo
  * pide). Todo el estado de la base vive en UNA clave, así que una operación es atómica (un solo `setItem`).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md
  */
 import { crearAlmacenIndexedDb } from "@Jeff-Aporta/DER/src/02-controllers/navegador/almacen-indexeddb.ts";

@@ -1,7 +1,7 @@
 /**
  * schemas.ts (plugin de roles) — tipos (uno por línea) y contratos Zod de los roles GLOBALES (del usuario en todo el
  * sistema) y POR APP (usuario ↔ app ↔ rol). Los NOMBRES de los roles los define cada app; DER no quema ninguno. Sólo `zod`.
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/roles.md
  */
 import { z } from "zod";

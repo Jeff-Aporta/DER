@@ -9,7 +9,7 @@
  * `GET {plural}` (lista), `GET {plural}?q=` (consulta con filtros y página), `GET {singular}/{pk}` (detalle),
  * `POST {singular}` (alta), `PUT {singular}/{pk}` (cambio) y `DELETE {singular}/{pk}` (baja).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/contratos.md
  */
 import type { EsquemaJson } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

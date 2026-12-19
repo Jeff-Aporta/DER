@@ -13,8 +13,8 @@
  * const calificaciones = createClient(calificacionesPlugin, { baseUrl: "/api", headers: auth.headers });
  * await calificaciones.calificar({ tdespacio: "tks", iref: "42", valor: 8 });
  * ```
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/calificaciones.md
  */
 import { administrable, exposed, listar, nonNullable, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";

@@ -4,7 +4,7 @@
  * No usa ninguna librería: es el IndexedDB nativo del navegador. La clave de cada fila la arma el motor (los valores
  * de su pk), así que el store no necesita `keyPath` y las filas se guardan tal cual (el POJO en JSON plano).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md
  */
 import type { Almacen, BaseIdb, CtxAlmacen, FabricaIdb, PeticionIdb, TransaccionIdb } from "@Jeff-Aporta/DER/src/02-controllers/navegador/schemas.ts";

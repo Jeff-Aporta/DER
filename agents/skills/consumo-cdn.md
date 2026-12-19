@@ -6,7 +6,7 @@ aliases: [consumo-cdn]
 
 # Skill: consumir DER por CDN con Deno
 
-[[transversales/der/agents/skills/README|← temario]]
+[[transversales/der/agents/skills/.md|← temario]]
 
 ## Import map del consumidor
 

@@ -5,7 +5,7 @@
  * Lo construye `deno task navegador:bundle` y el navegador lo importa por CDN (con el SHA de DER): es un módulo ESM
  * sin dependencias (el IndexedDB es el nativo).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md
  */
 export * from "@Jeff-Aporta/DER/src/02-controllers/navegador/index.ts";

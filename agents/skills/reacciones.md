@@ -6,7 +6,7 @@ aliases: [reacciones]
 
 # Skill: reacciones
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/com-reacciones.md`
+[[transversales/der/agents/skills/.md|← temario]] · referencia: `docs/050-Plugins/com-reacciones.md`
 
 ## Qué es
 

@@ -13,8 +13,8 @@
  * Si el tipo no declara, se usan los de fábrica (`ESTADOS_TK` y `ESTADOS_CIERRE_TK`): un estado que no está en
  * ninguno de los dos catálogos es un estado huérfano (un typo o un estado que se cambió sin migrar).
  *
- * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
 import type { ViolacionInvariante } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";

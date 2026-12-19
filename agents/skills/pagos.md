@@ -6,7 +6,7 @@ aliases: [pagos]
 
 # Skill: pagos (intentos por app)
 
-[[transversales/der/agents/skills/README|← temario]] · referencia: `docs/050-Plugins/pag-pagos.md`
+[[transversales/der/agents/skills/.md|← temario]] · referencia: `docs/050-Plugins/pag-pagos.md`
 
 ## Que es
 

@@ -6,7 +6,7 @@
  *   son el mismo fallo (se cuentan, no se multiplican).
  * - El contexto: lo MÁXIMO y SANEADO que se guarda (nunca secretos).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/errores.md
  */
 import { sanea } from "@Jeff-Aporta/DER/src/00-common/saneo.ts";

@@ -6,7 +6,7 @@ aliases: [vistas]
 
 # Skill: vistas — plantillas HTML por CDN servidas en `GET /views/<nombre>`
 
-[[transversales/der/agents/skills/README|← temario]] · código: `src/03-plugins/01-sistema/sis-vistas/` · spec: `agents/specs/VISTAS-TEMPLATE-ROLES-JWT.md` · relacionadas: [[roles|roles.md]], [[identity|identity.md]]
+[[transversales/der/agents/skills/.md|← temario]] · código: `src/03-plugins/01-sistema/sis-vistas/` · spec: `agents/specs/VISTAS-TEMPLATE-ROLES-JWT.md` · relacionadas: [[roles|roles.md]], [[identity|identity.md]]
 
 ## La frontera
 

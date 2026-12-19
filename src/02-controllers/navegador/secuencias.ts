@@ -5,7 +5,7 @@
  * `mayus`, mismo `start` e `increment`. Lo que cambia es dónde vive el contador: aquí es una fila del almacén, así
  * que sobrevive a una recarga y no se repite un consecutivo aunque la fila se purgue por caducidad.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md
  */
 import { burnSequence, lastNumberOf } from "@Jeff-Aporta/DER/src/00-common/secuencias.ts";

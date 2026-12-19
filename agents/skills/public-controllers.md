@@ -6,7 +6,7 @@ aliases: [public-controllers]
 
 # Skill: public-controllers
 
-[[README|← temario]] · hoja: [[270-Public-controllers]] · lo prueban `tests/public-controllers/`
+[[.md|← temario]] · hoja: [[270-Public-controllers]] · lo prueban `tests/public-controllers/`
 
 ## Qué es
 

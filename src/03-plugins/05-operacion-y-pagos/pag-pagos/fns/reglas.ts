@@ -8,7 +8,7 @@
  * - Las INSTRUCCIONES: las de la cuenta de la app (transferencia) o el canal acordado (efectivo).
  * - La MAQUINA DE ESTADOS: las transiciones validas son las de `TRANSICIONES_PAGO` (las mismas para todos los metodos).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";

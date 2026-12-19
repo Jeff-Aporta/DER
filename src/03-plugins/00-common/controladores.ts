@@ -7,7 +7,7 @@
  * - `ControladorServidor`: el controller que trae el motor (POJOs y contexto de servidor).
  * - `ControladorTabla`: el mismo controller con filas planas (lo que ve la lógica).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 
