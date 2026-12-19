@@ -6,7 +6,7 @@
  * (con `fetch` a su propia origen). El navegador es el Edge o el Chromium del sistema en modo headless (sin ventanas).
  * Si no hay ninguno instalado, la prueba se omite.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md
  */
 import { assertEquals } from "@std/assert";

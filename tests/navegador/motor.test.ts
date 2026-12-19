@@ -4,7 +4,7 @@
  *
  * Las pruebas usan un IndexedDB falso en memoria (el doble propio) y, para el respaldo, un `localStorage` de mentira.
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/navegador.md
  */
 import { assertEquals, assertRejects } from "@std/assert";

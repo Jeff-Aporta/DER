@@ -6,7 +6,7 @@
  * ejercitar ese mecanismo, asi que llevan su propio fixture. El catalogo real de cada app vive en la app
  * (por ejemplo `muestralo-api`, que siembra el suyo al arrancar).
  *
- * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
+ * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/.md
  */
 import type { AccionSemilla, RolSemilla } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
 

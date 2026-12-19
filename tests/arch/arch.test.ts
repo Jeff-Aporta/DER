@@ -11,7 +11,7 @@ import { assert, assertEquals } from "@std/assert";
 import { rutaPlugin } from "@Jeff-Aporta/DER/agents/scripts/docs/docs-plugins.ts";
 
 const ROOT = new URL("../../", import.meta.url);
-const DOCS = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md";
+const DOCS = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/.md";
 
 async function files(dir: URL, out: string[] = []): Promise<string[]> {
   for await (const e of Deno.readDir(dir)) {
