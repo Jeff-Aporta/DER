@@ -13,7 +13,7 @@ disparadores:
 
 > Procedimiento **repetible**: vale para DER y para cualquier API o front del estudio (el que tenga el
 > modelo en `defineEntity`/`defineSchema` de DER, o vistas que dibujar).
-> La herramienta vive en DER (`tools/diagramas.ts`) y se consume **por CDN con pin SHA**.
+> La herramienta vive en DER (`agents/scripts/diagramas/diagramas.ts`) y se consume **por CDN con pin SHA**.
 
 ## Rutas por equipo
 
@@ -21,7 +21,7 @@ disparadores:
 
 | Cosa | PC | VPS |
 |---|---|---|
-| La herramienta (DER) | `<BAUL>/transversales/der/tools/diagramas.ts` | `/root/work/transversales/der/tools/diagramas.ts` |
+| La herramienta (DER) | `<BAUL>/transversales/der/agents/scripts/diagramas/diagramas.ts` | `/root/work/transversales/der/agents/scripts/diagramas/diagramas.ts` |
 | El checkout del kit | `<BAUL>/transversales/iswc-full/base/is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
 | El checkout del plugin de diagramas (`iswd-*`) | `<BAUL>/transversales/iswc-full/base/iswc-data-kit` | `/root/work/transversales/iswc-full/base/iswc-data-kit` |
 | Los adjuntos | `<repo>/docs/999-Adjuntos/<carpeta>/` | `<repo>/docs/999-Adjuntos/<carpeta>/` |
@@ -47,7 +47,7 @@ El script de la app arma la fuente desde SUS entidades y llama a la herramienta 
 
 ```ts
 import { erDiagramPayload } from "@Jeff-Aporta/DER/src/01-objects/diagram.ts";
-import { escribirFuentes, fuenteDe, renderizar } from "@Jeff-Aporta/DER/tools/diagramas.ts";
+import { escribirFuentes, fuenteDe, renderizar } from "@Jeff-Aporta/DER/agents/scripts/diagramas/diagramas.ts";
 import { EmpresaEntity } from "../src/domain/index.ts";
 
 const payload = erDiagramPayload([EmpresaEntity], { title: "api-avatar · modelo de datos" });

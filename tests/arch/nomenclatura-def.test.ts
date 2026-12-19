@@ -10,7 +10,7 @@
  * `__meta`) y la de las migraciones del servidor (`sis_migracion_estado`).
  */
 import { assert, assertEquals } from "@std/assert";
-import { descubrirPlugins, leer, listarFicheros, relativa, RAIZ } from "../../tools/auditar-der/lib.mjs";
+import { descubrirPlugins, leer, listarFicheros, relativa, RAIZ } from "../../agents/scripts/auditoria/lib.ts";
 import { join } from "node:path";
 
 /** Los plugins del repo (cada carpeta con un `index.ts`). */

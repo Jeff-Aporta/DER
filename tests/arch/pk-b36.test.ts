@@ -7,15 +7,15 @@
  * (tablas puente, logs, contadores que nunca salen) pueden quedarse en autoincrement base 10.
  */
 import { assertEquals } from "@std/assert";
-import { detectar } from "../../tools/auditar-der/detector-pk-b36.mjs";
-import { cargarPlugins, escanearRepo, RAIZ } from "../../tools/auditar-der/lib.mjs";
+import { detectar } from "../../agents/scripts/auditoria/detector-pk-b36.ts";
+import { cargarPlugins, escanearRepo, RAIZ } from "../../agents/scripts/auditoria/lib.ts";
 
 Deno.test({
   name: "pk-b36: ninguna pk numérica sale en una URL (bloqueante)",
   fn: async () => {
     const ctx = escanearRepo(RAIZ);
     const cargados = await cargarPlugins(ctx);
-    const r = detectar({ cargados });
+    const r = detectar({ raiz: RAIZ, cargados });
     const lista = r.hallazgos.map((h) => `${h.fichero} · ${h.mensaje}`);
     assertEquals(
       lista,

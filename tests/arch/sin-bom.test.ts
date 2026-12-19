@@ -17,9 +17,9 @@ async function fuentes(dir: URL): Promise<URL[]> {
   return out;
 }
 
-Deno.test("fuentes: ningún archivo de src/, tools/ ni agents/ empieza con BOM", async () => {
+Deno.test("fuentes: ningún archivo de src/ ni de agents/ empieza con BOM", async () => {
   const conBom: string[] = [];
-  for (const raiz of ["src/", "tools/", "agents/"]) {
+  for (const raiz of ["src/", "agents/"]) {
     for (const u of await fuentes(new URL(raiz, RAIZ))) {
       const bytes = await Deno.readFile(u);
       if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) conBom.push(decodeURIComponent(u.href.slice(RAIZ.href.length)));

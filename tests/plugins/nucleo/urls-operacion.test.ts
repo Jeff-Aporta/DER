@@ -17,7 +17,7 @@ import { ambitoDe, resuelveEntity } from "@Jeff-Aporta/DER/src/02-controllers/fn
 import { penalizacionesPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";
 import { tksPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/index.ts";
 import { pagosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts";
-import { DORADO, fotoCon, motorDe, textoDe } from "../../../tools/volcar-urls.ts";
+import { DORADO, fotoCon, motorDe, textoDe } from "../../../agents/scripts/datos/volcar-urls.ts";
 
 /** Los plugins del dominio 05-operacion-y-pagos. */
 const PLUGINS: PluginDef[] = [pagosPlugin, tksPlugin, penalizacionesPlugin];

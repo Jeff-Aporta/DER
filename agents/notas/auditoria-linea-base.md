@@ -8,7 +8,7 @@ aliases: [auditoria-der, linea-base]
 
 # Auditoría DER · línea base
 
-Generado por `deno task auditar` (detectores en `tools/auditar-der/`). Los detectores **informan**;
+Generado por `deno task auditar` (detectores en `agents/scripts/auditoria/`). Los detectores **informan**;
 `undefined-opcional` y `exports-muertos` son además **BLOQUEANTES** (los vigilan
 `tests/arch/undefined-opcional.test.ts` y `tests/arch/exports-muertos.test.ts`: si el detector encuentra algo, el gate se pone en rojo).
 
@@ -30,7 +30,7 @@ Generado por `deno task auditar` (detectores en `tools/auditar-der/`). Los detec
 
 Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/undefined-opcional.test.ts`, que falla si
 aparece un `?: Tipo | undefined`. El que lo arregla es el codemod
-`deno task codemod:undefined -- --aplicar` (`tools/codemod-undefined-opcional.mjs`).
+`deno task codemod:undefined -- --aplicar` (`agents/scripts/codemods/codemod-undefined-opcional.mjs`).
 
 Sin hallazgos.
 
@@ -45,11 +45,11 @@ las props opcionales) sin reescribir el `T` del repo.
 
 Desde 7-dic-2026 este detector **bloquea**: lo vigila `tests/arch/exports-muertos.test.ts`, que falla si
 queda un export que nadie importa. El que lo arregla es el codemod
-`deno task codemod:exports -- --aplicar` (`tools/codemod-exports-muertos.mjs`).
+`deno task codemod:exports -- --aplicar` (`agents/scripts/codemods/codemod-exports-muertos.mjs`).
 
 La regla: un export está justificado si **alguien lo importa** (dentro de DER o en un repo consumidor del
 árbol de repos). Si nadie lo importa pero se usa en su propio fichero → **pierde el `export`**; si no lo usa
-nadie → **se borra**. Las excepciones son explícitas y auditables: `tools/auditar-der/api-publica.json` (API
+nadie → **se borra**. Las excepciones son explícitas y auditables: `agents/scripts/auditoria/api-publica.json` (API
 documentada) y la regla de arquitectura (el `PluginDef` de cada plugin y su `ServerPluginDef` con `Obj.insert`).
 
 Sin hallazgos.

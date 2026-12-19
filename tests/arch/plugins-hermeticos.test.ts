@@ -11,12 +11,12 @@
  *   `src/03-plugins` ni nombran (en código) las tablas ni las carpetas de un plugin concreto: lo que el núcleo
  *   necesita de un plugin lo lee de su `def` (el registro).
  *
- * El detector `hermeticidad-plugins` (tools/auditar-der/) es el que informa; esta prueba es la que BLOQUEA: si un
+ * El detector `hermeticidad-plugins` (agents/scripts/auditoria/) es el que informa; esta prueba es la que BLOQUEA: si un
  * plugin se acopla a otro, o el núcleo se acopla a un plugin, el gate se pone en rojo.
  */
 import { assertEquals } from "@std/assert";
-import { detectar } from "../../tools/auditar-der/detector-hermeticidad-plugins.mjs";
-import { descubrirPlugins, RAIZ } from "../../tools/auditar-der/lib.mjs";
+import { detectar } from "../../agents/scripts/auditoria/detector-hermeticidad-plugins.ts";
+import { descubrirPlugins, RAIZ } from "../../agents/scripts/auditoria/lib.ts";
 
 Deno.test({
   name: "plugins-hermeticos: cada plugin es autocontenido (el núcleo no conoce plugins y nadie entra en sus internos) (bloqueante)",

@@ -8,7 +8,7 @@ import { DatabaseSync } from "node:sqlite";
 import { ServerController, sql } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import type { D1Like, D1StatementLike } from "@Jeff-Aporta/DER/src/02-controllers/server/d1.ts";
 import { d1Database, d1HttpD1, d1HttpDatabase, d1HttpEndpoint } from "@Jeff-Aporta/DER/src/02-controllers/server/d1.ts";
-import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/agents/labs/examples/domain.ts";
 
 /** D1 de mentira: misma superficie que `D1Database` (lo que usa el driver), ejecutando en `node:sqlite`. */
 function fakeD1(db: DatabaseSync, log: string[]): D1Like {

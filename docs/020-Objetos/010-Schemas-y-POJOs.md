@@ -56,7 +56,7 @@ export const ProductoSchema = defineSchema({
 
 Opciones: `pk`, `autoincrement` (solo pk entera; en SQLite exige pk única), `b36` (pk en base 36: texto que genera el motor), `sequence`, `nullable` (default `true`, salvo las pk), `requerido` (la columna es obligatoria: el schema lo TRADUCE a `nullable: false`; junto a `nullable: true` es error), `length`, `precision`/`scale`, `unique`, `default` (literal o `{ sql }`), `enum`, `virtual`, `zod` (refina el tipo; en `json` es su molde), `listar` (la columna sale en `list()`) y `orden` (su posición en esa lista, contada desde 1).
 
-Las que se activan (`pk`, `unique`, `autoincrement`, `b36`, `virtual`, `sequence`, `listar`, `requerido`) se escriben con la constante `true` de `src/00-common/banderas.ts` y la **propiedad abreviada**: `{ type: "int", pk, autoincrement }`. El detector de `tests/objects/listado.test.ts` falla si en `src/` o `labs/` queda un `true` a mano en una bandera.
+Las que se activan (`pk`, `unique`, `autoincrement`, `b36`, `virtual`, `sequence`, `listar`, `requerido`) se escriben con la constante `true` de `src/00-common/banderas.ts` y la **propiedad abreviada**: `{ type: "int", pk, autoincrement }`. El detector de `tests/objects/listado.test.ts` falla si en `src/` o `agents/labs/` queda un `true` a mano en una bandera.
 
 ### Pk en base 36 (`b36`)
 

@@ -80,29 +80,29 @@
     "@std/assert": "jsr:@std/assert@1"
   },
   "tasks": {
-    "test": "deno test -A && deno task --config labs/megaretail/api/deno.json test && deno task --config labs/megaretail/front/deno.json test",
+    "test": "deno test -A && deno task --config agents/labs/megaretail/api/deno.json test && deno task --config agents/labs/megaretail/front/deno.json test",
     "test:all": "deno task check:all && deno lint && deno task test",
-    "check:all": "deno check index.ts src tests tools labs/examples agents/scripts/invariantes.ts && deno task --config labs/megaretail/front/deno.json check && deno task --config labs/megaretail/api/deno.json check",
-    "check": "deno check index.ts src/02-controllers/client/index.ts src/02-controllers/public-controllers/server.ts src/02-controllers/public-controllers/index.ts src/02-controllers/navegador/index.ts tools/controllers-build.ts tools/detectar-vendor-controllers.ts tools/codemod-undefined-opcional.mjs tools/codemod-exports-muertos.mjs tools/navegador-construir.ts src/02-controllers/server/sqlite.ts src/02-controllers/server/pg.ts src/02-controllers/server/pglite.ts src/02-controllers/server/d1.ts src/02-controllers/server/sqlite-http.ts src/02-controllers/server/sqlite-http-host.ts src/02-controllers/server/hosts/azure.ts src/02-controllers/server/hosts/cloudflare.ts src/03-plugins/index.ts src/03-plugins/client.ts labs/examples/ tests/ tools/auditar-der/auditar.mjs",
-    "auditar": "deno run -A tools/auditar-der/auditar.mjs",
-    "invariantes": "deno run -A agents/scripts/invariantes.ts",
-    "urls:volcar": "deno run -A tools/volcar-urls.ts --escribir",
-    "urls:comprobar": "deno run -A tools/volcar-urls.ts",
-    "alias:codemod": "deno run -A tools/codemod-alias-comodines.mjs --aplicar",
-    "codemod:undefined": "deno run -A tools/codemod-undefined-opcional.mjs",
-    "codemod:exports": "deno run -A tools/codemod-exports-muertos.mjs",
-    "codemod:estilo": "deno run -A tools/codemod-estilo.mjs",
-    "example": "deno run -A labs/examples/server.ts",
-    "diagramas": "deno run -A labs/examples/diagramas-plugins.ts",
+    "check:all": "deno check index.ts src tests agents/scripts agents/labs/examples && deno task --config agents/labs/megaretail/front/deno.json check && deno task --config agents/labs/megaretail/api/deno.json check",
+    "check": "deno check index.ts src/02-controllers/client/index.ts src/02-controllers/public-controllers/server.ts src/02-controllers/public-controllers/index.ts src/02-controllers/navegador/index.ts agents/scripts/construccion/controllers-build.ts agents/scripts/codemods/detectar-vendor-controllers.ts agents/scripts/codemods/codemod-undefined-opcional.ts agents/scripts/codemods/codemod-exports-muertos.ts agents/scripts/construccion/navegador-construir.ts src/02-controllers/server/sqlite.ts src/02-controllers/server/pg.ts src/02-controllers/server/pglite.ts src/02-controllers/server/d1.ts src/02-controllers/server/sqlite-http.ts src/02-controllers/server/sqlite-http-host.ts src/02-controllers/server/hosts/azure.ts src/02-controllers/server/hosts/cloudflare.ts src/03-plugins/index.ts src/03-plugins/client.ts agents/labs/examples/ tests/ agents/scripts/auditoria/auditar.ts",
+    "auditar": "deno run -A agents/scripts/auditoria/auditar.ts",
+    "invariantes": "deno run -A agents/scripts/auditoria/invariantes.ts",
+    "urls:volcar": "deno run -A agents/scripts/datos/volcar-urls.ts --escribir",
+    "urls:comprobar": "deno run -A agents/scripts/datos/volcar-urls.ts",
+    "alias:codemod": "deno run -A agents/scripts/codemods/codemod-alias-comodines.ts --aplicar",
+    "codemod:undefined": "deno run -A agents/scripts/codemods/codemod-undefined-opcional.ts",
+    "codemod:exports": "deno run -A agents/scripts/codemods/codemod-exports-muertos.ts",
+    "codemod:estilo": "deno run -A agents/scripts/codemods/codemod-estilo.ts",
+    "example": "deno run -A agents/labs/examples/server.ts",
+    "diagramas": "deno run -A agents/labs/examples/diagramas-plugins.ts",
     "diagramas:svg": "deno run -A --no-check --sloppy-imports https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/0674814b6b7bc983046a8fb7bea78cde721ca1e9/dist/cdn/vendor-distributions/client/tools/render-lote.mjs --carpeta=docs/999-Adjuntos/010-Diagramas/fuentes --svg=docs/999-Adjuntos/010-Diagramas --sin-png --pin=0674814b6b7bc983046a8fb7bea78cde721ca1e9",
-    "public-controllers:core": "deno run -A tools/public-controllers-construir.ts",
-    "navegador:bundle": "deno run -A tools/navegador-construir.ts",
-    "controllers:build": "deno run -A tools/controllers-build.ts",
-    "tablas:renombrar": "deno run -A tools/renombrar-tablas.ts",
-    "docs:plugins": "deno run -A tools/docs-plugins.ts",
-    "docs:frontmatter": "deno run -A tools/docs-frontmatter.ts",
-    "er:diagramas": "deno run -A tools/er-diagramas.ts",
-    "diagramas:render": "deno run -A tools/diagramas.ts",
+    "public-controllers:core": "deno run -A agents/scripts/construccion/public-controllers-construir.ts",
+    "navegador:bundle": "deno run -A agents/scripts/construccion/navegador-construir.ts",
+    "controllers:build": "deno run -A agents/scripts/construccion/controllers-build.ts",
+    "tablas:renombrar": "deno run -A agents/scripts/datos/renombrar-tablas.ts",
+    "docs:plugins": "deno run -A agents/scripts/docs/docs-plugins.ts",
+    "docs:frontmatter": "deno run -A agents/scripts/docs/docs-frontmatter.ts",
+    "er:diagramas": "deno run -A agents/scripts/diagramas/er-diagramas.ts",
+    "diagramas:render": "deno run -A agents/scripts/diagramas/diagramas.ts",
     "docs:plugins:svg": "deno run -A --no-check --sloppy-imports https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/0674814b6b7bc983046a8fb7bea78cde721ca1e9/dist/cdn/vendor-distributions/client/tools/render-lote.mjs --carpeta=docs/999-Adjuntos/010-Diagramas/fuentes --svg=docs/999-Adjuntos/010-Diagramas --sin-png --pin=0674814b6b7bc983046a8fb7bea78cde721ca1e9"
   },
   "compilerOptions": {
@@ -120,17 +120,17 @@
   },
   "test": {
     "exclude": [
-      "labs/"
+      "agents/labs/"
     ]
   },
   "lint": {
     "exclude": [
-      "labs/",
+      "agents/labs/",
       "src/02-controllers/public-controllers/core.js",
       "src/02-controllers/navegador/navegador.js"
     ],
     "plugins": [
-      "./tools/lint/estilo.ts"
+      "./agents/scripts/lint/estilo.ts"
     ],
     "rules": {
       "exclude": [
@@ -144,8 +144,6 @@
     "exclude": [
       "src/",
       "tests/",
-      "tools/",
-      "labs/",
       "agents/",
       "index.ts"
     ]

@@ -8,7 +8,7 @@
  *  6. Ninguna carpeta `schemas/`: los tipos y schemas de un módulo viven en un solo `schemas.ts`.
  */
 import { assert, assertEquals } from "@std/assert";
-import { rutaPlugin } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
+import { rutaPlugin } from "@Jeff-Aporta/DER/agents/scripts/docs/docs-plugins.ts";
 
 const ROOT = new URL("../../", import.meta.url);
 const DOCS = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md";
@@ -23,6 +23,8 @@ async function files(dir: URL, out: string[] = []): Promise<string[]> {
 }
 
 const SRC = (await files(new URL("src/", ROOT))).map((p) => p.slice(p.indexOf("/src/") + 1));
+/** La ruta de un fichero RELATIVA a la raíz del repo (la raíz puede estar en cualquier sitio: un worktree, un clon). */
+const relativaRaiz = (url: URL): string => decodeURIComponent(url.pathname).slice(decodeURIComponent(ROOT.pathname).length);
 const read = (rel: string) => Deno.readTextFile(new URL(rel, ROOT));
 /** Alias de los imports internos de la librería (lo mapea el import map: el propio y el del consumidor). */
 const ALIAS = "@Jeff-Aporta/DER/";
@@ -144,7 +146,7 @@ async function closure(entry: string): Promise<Map<string, string[]>> {
       // los imports relativos se resuelven contra la carpeta del fichero que los declara
       if (s.startsWith(".")) {
         const dir = rel.split("/").slice(0, -1).join("/");
-        pending.push(new URL(s, new URL(`${dir === "" ? "" : `${dir}/`}`, ROOT)).pathname.replace(/^.*\/der\//, ""));
+        pending.push(relativaRaiz(new URL(s, new URL(`${dir === "" ? "" : `${dir}/`}`, ROOT))));
         continue;
       }
       pending.push(s.slice(ALIAS.length));

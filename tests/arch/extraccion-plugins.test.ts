@@ -16,7 +16,7 @@
 import { fileURLToPath } from "node:url";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "node:path";
-import { rutaPlugin } from "../../tools/docs-plugins.ts";
+import { rutaPlugin } from "../../agents/scripts/docs/docs-plugins.ts";
 
 const RAIZ = fileURLToPath(new URL("../../", import.meta.url)).replace(/\\/g, "/").replace(/\/$/, "");
 const PLUGINS = ["sis-errores", "dat-archivos"];

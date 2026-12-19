@@ -2,7 +2,7 @@
  * invariantes.ts — los CASOS BASE de inconsistencia del plugin de tiquetes (el catálogo de invariantes de DER).
  *
  * Cada función mira UN caso sobre las filas que le dan y devuelve las VIOLACIONES: el detector NO repara,
- * solo observa y reporta. Las filas las trae el inspector (`agents/scripts/invariantes.ts`), que las lee de la
+ * solo observa y reporta. Las filas las trae el inspector (`agents/scripts/auditoria/invariantes.ts`), que las lee de la
  * base de datos de la app; aquí no hay SQL ni escritura (nunca se mueve un tiquete de estado ni se toca un historial).
  *
  * - `tk-estado-valido`: `ops_tks.estado` ∈ los estados que admite su tipo; y si es un estado de cierre, `bfinalizado=1`.

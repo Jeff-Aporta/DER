@@ -9,7 +9,7 @@ del kit ISWC (chequeos periódicos de salud de una API ya en funcionamiento).
 
 El QUÉ (el catálogo de invariantes y el protocolo) está en
 [la spec de las invariantes](../specs/invariantes-der.md); el CÓMO, en el inspector
-(`agents/scripts/invariantes.ts`).
+(`agents/scripts/auditoria/invariantes.ts`).
 
 ## Cómo se corre
 
@@ -33,7 +33,7 @@ lo usan). Se la dice la variable de entorno **`DER_DB`** (o `--sqlite` en el pro
 
 ```bash
 DER_DB=/root/work/transversales/muestralo-api/root/db/app.sqlite \
-  deno run -A agents/scripts/invariantes.ts --todos
+  deno run -A agents/scripts/auditoria/invariantes.ts --todos
 ```
 
 - El inspector abre la base de datos **de solo lectura** (salvo `--marcar`, que solo toca campos derivados).

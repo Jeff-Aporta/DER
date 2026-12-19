@@ -168,6 +168,6 @@ Los consumidores **fijan el SHA** de DER (no hay alias): subir de SHA es una dec
 | `whatsapp-bot` | el gateway de WhatsApp (que salió de DER), identidad, tiquetes | absorber el gateway en su repo y migrar sus rutas a `ops-tks` |
 | `cocontable` | identidad, permisos, pagos, archivos | renombrar imports y las rutas de permisos |
 | `avatar` | identidad, permisos, canal | renombrar imports y las rutas de permisos |
-| `labs/megaretail` (el lab del repo) | identidad, permisos (el plugin viejo `permissions`), el dominio | está pineado a un DER viejo (`dd6d4b73…`): para subir hay que migrarlo al `permisos` actual (matriz booleana, `GET /permisos/s/mios`) y a las carpetas con prefijo |
+| `agents/labs/megaretail` (el lab del repo) | identidad, permisos (el plugin viejo `permissions`), el dominio | está pineado a un DER viejo (`dd6d4b73…`): para subir hay que migrarlo al `permisos` actual (matriz booleana, `GET /permisos/s/mios`) y a las carpetas con prefijo |
 
 El detalle (SHA actual, ficheros que toca y orden) está en `docs/050-Plugins/pines.md`.

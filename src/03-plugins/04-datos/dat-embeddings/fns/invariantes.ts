@@ -2,7 +2,7 @@
  * invariantes.ts — los CASOS BASE de inconsistencia del plugin de embeddings (el catálogo de invariantes de DER).
  *
  * Cada función mira UN caso sobre las filas que le dan y devuelve las VIOLACIONES: el detector NO repara,
- * solo observa y reporta. Las filas las trae el inspector (`agents/scripts/invariantes.ts`), que las lee de la
+ * solo observa y reporta. Las filas las trae el inspector (`agents/scripts/auditoria/invariantes.ts`), que las lee de la
  * base de datos de la app; aquí no hay SQL ni escritura (nunca se purga la caché ni se llama a un modelo).
  *
  * - `embedding-una-fila-por-ref`: por (`modelo`, `dims`, `tipo`, `entidad`, `id`) hay como mucho una fila en la

@@ -5,11 +5,11 @@
  * con el caso del motor, y los valores viajan como parámetros. Un `sql.raw("...")`, un SQL quemado en un texto o
  * una tabla pegada en el SQL rompen con el `IdentifierCase` (pg/msql) y son inyección si el nombre viene de la config.
  *
- * El detector `sql-crudo` (tools/auditar-der/) es el que informa; esta prueba es la que BLOQUEA.
+ * El detector `sql-crudo` (agents/scripts/auditoria/) es el que informa; esta prueba es la que BLOQUEA.
  */
 import { assertEquals } from "@std/assert";
-import { detectar } from "../../tools/auditar-der/detector-sql-crudo.mjs";
-import { escanearRepo } from "../../tools/auditar-der/lib.mjs";
+import { detectar } from "../../agents/scripts/auditoria/detector-sql-crudo.ts";
+import { escanearRepo } from "../../agents/scripts/auditoria/lib.ts";
 
 const ROOT = new URL("../../", import.meta.url).pathname.replace(/\/$/, "");
 

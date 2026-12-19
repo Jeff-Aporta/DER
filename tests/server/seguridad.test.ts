@@ -8,7 +8,7 @@ import type { SecurityInput } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { controllerSecurity, createRouter, routeSecurity, ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { ProductoEntity } from "@Jeff-Aporta/DER/agents/labs/examples/domain.ts";
 
 /** El mensaje del error que lanza `fn` (falla si no lanza). */
 function errorDe(fn: () => unknown): string {

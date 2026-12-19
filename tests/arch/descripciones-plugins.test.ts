@@ -6,7 +6,7 @@
  * Filtrar un plugin: `PLUGIN=com-notificaciones deno test -A tests/arch/descripciones-plugins.test.ts`.
  */
 import { assertEquals } from "@std/assert";
-import { defDe, PLUGINS } from "@Jeff-Aporta/DER/tools/docs-plugins.ts";
+import { defDe, PLUGINS } from "@Jeff-Aporta/DER/agents/scripts/docs/docs-plugins.ts";
 
 /** ¿Tiene una descripción con texto? */
 const hay = (d: unknown): boolean => typeof d === "string" && d.trim().length >= 8;

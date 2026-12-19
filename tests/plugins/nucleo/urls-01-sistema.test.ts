@@ -8,7 +8,7 @@
  * del dominio, y tarda menos.
  */
 import { assert, assertEquals } from "@std/assert";
-import { DORADO, fotoCon, motorDe } from "../../../tools/volcar-urls.ts";
+import { DORADO, fotoCon, motorDe } from "../../../agents/scripts/datos/volcar-urls.ts";
 
 /** Los plugins del dominio 01-sistema (los que declaran un `PluginDef`: el websocket no tiene rutas HTTP). */
 const DOMINIO = ["apps", "errores", "mcp", "vistas", "voz"];

@@ -6,12 +6,12 @@
  * - Cada fuente de `docs/999-Adjuntos/er/fuentes/` tiene su SVG y su PNG en `docs/999-Adjuntos/er/`.
  * - Cada fuente es del plugin de diagramas del kit (`iswd-*`), con el estilo `paradigm` y su `erDiagram`.
  * - La hoja de cada plugin con entidades enlaza el SVG y el PNG del diagrama.
- * - La herramienta (`tools/diagramas.ts`) arma la fuente, la copia con el mapa de importación y la escribe.
+ * - La herramienta (`agents/scripts/diagramas/diagramas.ts`) arma la fuente, la copia con el mapa de importación y la escribe.
  */
 import { assertEquals } from "@std/assert";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { escribirFuentes, fuenteDe, importMapLocal, TAG_ER, SCRIPT_ER, ESTILO } from "@Jeff-Aporta/DER/tools/diagramas.ts";
+import { escribirFuentes, fuenteDe, importMapLocal, TAG_ER, SCRIPT_ER, ESTILO } from "@Jeff-Aporta/DER/agents/scripts/diagramas/diagramas.ts";
 
 const RAIZ = new URL("../../", import.meta.url);
 const CARPETA_ER = "docs/999-Adjuntos/er";

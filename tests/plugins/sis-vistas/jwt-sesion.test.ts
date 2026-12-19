@@ -15,7 +15,7 @@ import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlit
 import type { LoginResult } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 import { identityServer, VIGENCIA_JWT_DEFECTO } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 import { limpiarCacheTemplates, vistasServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/index.ts";
-import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/agents/labs/examples/domain.ts";
 import { ADMIN, call, identityCfg } from "@Jeff-Aporta/DER/tests/_util.ts";
 import type { IdentityConfig } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 

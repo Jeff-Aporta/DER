@@ -1,0 +1,6 @@
+{
+  "conUndefined": "export type A = { a?: string | undefined; b?: number };\n",
+  "sinUndefined": "export type A = { a?: string };\n",
+  "enGenerico": "export type A = { a?: Array<string | undefined>; b?: number };\n",
+  "enComentario": "// la prop opcional `a?: string | undefined` sobra\nexport type A = { a?: string };\n"
+}

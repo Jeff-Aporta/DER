@@ -31,7 +31,7 @@ Los runbooks de DER vivían en `runbooks/` (raíz); con el estándar `agents/` (
 | [diagramas-svg-png.md](diagramas-svg-png.md) | Pintar los diagramas (ER, clases, flujo) en **SVG y PNG** con Playwright headless (Edge o Chromium) desde el JSON de `diagram.ts`, y enlazarlos desde la hoja de `docs/`. |
 | [vista-protegida.md](vista-protegida.md) | Registrar una vista protegida (`GET /views/<nombre>`) con roles globales/por app y JWT de 48 h en una API sobre DER. |
 | [front-public-controllers.md](front-public-controllers.md) | Un front (o una app derivada) consume los controllers de cliente que sirve su API: el API monta `publicControllersServer` (con `services.nucleo` si importa DER por CDN), el front importa los módulos por su URL con hash (sin vendor, sin `zod` en el bundle, el token lo pone el front) y el detector de vendor va en el gate (con su propio import map). |
-| [tipos-derivados-del-zod.md](tipos-derivados-del-zod.md) | Derivar los tipos del Zod (`z.infer`) para que tipo y Zod no diverjan, que cada plugin exponga su `MCP_<PLUGIN>` desde su `schemas.ts` y dejar `deno task check:all` (todos los puntos de entrada, subproyectos de `labs/` incluidos) en el gate. |
+| [tipos-derivados-del-zod.md](tipos-derivados-del-zod.md) | Derivar los tipos del Zod (`z.infer`) para que tipo y Zod no diverjan, que cada plugin exponga su `MCP_<PLUGIN>` desde su `schemas.ts` y dejar `deno task check:all` (todos los puntos de entrada, subproyectos de `agents/labs/` incluidos) en el gate. |
 
 ## Las otras carpetas
 

@@ -10,7 +10,7 @@ aliases: [tipos-derivados-del-zod, check-all]
 
 Que el **tipo** de un contrato salga del **Zod** (`export type X = z.infer<typeof ZX>`), para que tipo y Zod no puedan
 divergir; que cada plugin exponga su MCP desde su `schemas.ts`; y que `deno task check:all` cubra todos los puntos de
-entrada (con los subproyectos de `labs/` por su cuenta) dentro del gate.
+entrada (con los subproyectos de `agents/labs/` por su cuenta) dentro del gate.
 
 Referencia: `agents/skills/estilo.md` (las reglas de forma) y `agents/skills/mcp.md` (el MCP por plugin).
 
@@ -32,11 +32,11 @@ Referencia: `agents/skills/estilo.md` (las reglas de forma) y `agents/skills/mcp
 
 ## 3. La tarea `check:all` (y en el gate)
 
-1. En `deno.json`: `"check:all": "deno check index.ts src tests tools labs/examples && deno task --config labs/megaretail/front/deno.json check && deno task --config labs/megaretail/api/deno.json check"`.
+1. En `deno.json`: `"check:all": "deno check index.ts src tests agents/scripts agents/labs/examples && deno task --config agents/labs/megaretail/front/deno.json check && deno task --config agents/labs/megaretail/api/deno.json check"`.
 2. Y el gate: `"test:all": "deno task check:all && deno lint && deno task test"`.
 3. Verifica: `deno task check:all` en verde.
 4. Notas: `deno check <dir>` es recursivo; `deno check --all` NO vale para el gate (los `.d.ts` de `@electric-sql/pglite`
-   dan errores del paquete externo); los subproyectos de `labs/` se chequean con SU config (`front` necesita la lib DOM).
+   dan errores del paquete externo); los subproyectos de `agents/labs/` se chequean con SU config (`front` necesita la lib DOM).
 
 ## 4. Cerrar
 

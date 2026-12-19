@@ -149,10 +149,10 @@ function malasDe(texto: string, banderas: RegExp): string[] {
  */
 const PENDIENTES: string[] = [];
 
-Deno.test("definiciones: no queda `listColumns` ni un `true` a mano en las banderas (src/ y labs/)", async () => {
+Deno.test("definiciones: no queda `listColumns` ni un `true` a mano en las banderas (src/ y agents/labs/)", async () => {
   const banderas = await regexBanderas();
   const malos: string[] = [];
-  for (const raiz of ["src/", "labs/"]) {
+  for (const raiz of ["src/", "agents/labs/"]) {
     for (const archivo of await fuentes(new URL(raiz, RAIZ))) {
       const donde = decodeURIComponent(archivo.href.slice(RAIZ.href.length));
       for (const mala of malasDe(await Deno.readTextFile(archivo), banderas)) malos.push(`${donde}:${mala}`);

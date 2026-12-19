@@ -4,8 +4,8 @@
  * Cero funciones con lógica y cero `const` de valor: la lógica va en `fns.ts`/`fns/` y las constantes en `schemas.ts`.
  */
 import { assertEquals } from "@std/assert";
-import { detectar } from "../../tools/auditar-der/detector-cableado-plugin.mjs";
-import { escanearRepo, RAIZ } from "../../tools/auditar-der/lib.mjs";
+import { detectar } from "../../agents/scripts/auditoria/detector-cableado-plugin.ts";
+import { escanearRepo, RAIZ } from "../../agents/scripts/auditoria/lib.ts";
 
 Deno.test({
   name: "cableado-plugin: ningún server.ts ni index.ts declara funciones ni constantes de valor (bloqueante)",

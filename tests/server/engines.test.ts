@@ -10,7 +10,7 @@ import { mysqlDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/mysql.
 import { mssqlDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/mssql.ts";
 import type { AsyncSqlite } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
-import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/labs/examples/domain.ts";
+import { CategoriaEntity, ProductoEntity } from "@Jeff-Aporta/DER/agents/labs/examples/domain.ts";
 
 /** Pool mysql2 falso: Kysely sólo lo usa al ejecutar. */
 const fakeMysql = () => mysqlDatabase({ getConnection: () => { throw new Error("sin conexión en el test"); } } as never);

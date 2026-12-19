@@ -10,7 +10,7 @@ aliases: [invariantes, invariantes-der, catalogo-de-invariantes, casos-base]
 
 > El QUÉ: qué es una invariante de DER, cuáles son las de este framework, cómo se comprueban y a quién se avisa
 > cuando una se rompe. El CÓMO (el inspector, el runner, los comandos) está en
-> [`agents/salud/README.md`](../salud/README.md) y en el propio inspector (`agents/scripts/invariantes.ts`).
+> [`agents/salud/README.md`](../salud/README.md) y en el propio inspector (`agents/scripts/auditoria/invariantes.ts`).
 
 ## Qué es una invariante (de esta API)
 
@@ -87,7 +87,7 @@ La declaración de DER vive en `agents/salud/der.json` (una suite por API):
 | `checks[].caso` | El identificador del caso (estable: es la clave del cooldown y del historial). |
 | `checks[].descripcion` | Qué se mira, en una frase. |
 | `checks[].tipo` | `comando` (aquí: el inspector), `endpoint` o `funcion`. |
-| `checks[].comando` | La orden que se ejecuta: `deno run -A agents/scripts/invariantes.ts --caso <caso>`. |
+| `checks[].comando` | La orden que se ejecuta: `deno run -A agents/scripts/auditoria/invariantes.ts --caso <caso>`. |
 | `checks[].criterio` | **Cómo se sabe que está bien** (es lo que se manda en el reporte). |
 | `checks[].intervaloMin` | Cada cuánto se repite ESTE caso (30 min). |
 | `checks[].timeoutMs` | El tiempo máximo del caso (60 s). |

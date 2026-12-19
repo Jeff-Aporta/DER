@@ -44,11 +44,11 @@ El dominio de una entidad lo da `dominioDe(entity)`: el plugin que registró su 
 
 ## La hoja de cada plugin (una sola plantilla)
 
-Las hojas de `docs/050-Plugins/<plugin>.md` no se escriben a mano: las genera `deno task docs:plugins` (`tools/docs-plugins.ts`) desde la definición del plugin, con **las mismas secciones, en el mismo orden y con la misma profundidad**. Una sección que no aplica no se omite: dice en una línea que no aplica («Este plugin no expone SSE.»).
+Las hojas de `docs/050-Plugins/<plugin>.md` no se escriben a mano: las genera `deno task docs:plugins` (`agents/scripts/docs/docs-plugins.ts`) desde la definición del plugin, con **las mismas secciones, en el mismo orden y con la misma profundidad**. Una sección que no aplica no se omite: dice en una línea que no aplica («Este plugin no expone SSE.»).
 
 | # | Sección | De dónde sale |
 | --- | --- | --- |
-| 1 | Qué resuelve | texto humano (`tools/docs-plugins/humano/<plugin>.md`) |
+| 1 | Qué resuelve | texto humano (`agents/scripts/docs/<plugin>.md`) |
 | 2 | Cuándo usarlo | texto humano |
 | 3 | Consumo por CDN | import map con el SHA fijo de DER |
 | 4 | Entidades | las entidades del plugin: tabla, rutas, CRUD y su `description` |
