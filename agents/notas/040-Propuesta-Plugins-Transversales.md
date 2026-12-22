@@ -11,6 +11,9 @@ aliases: [Propuesta-Plugins-Transversales, propuesta-plugins-transversales]
 > **Esto es una PROPUESTA, no una implementacion.** No se ha escrito codigo: lo que se pide al autor es
 > un **si/no por sistema** (y el orden). Cada plugin nuevo se implementa en su propio encargo, con su
 > spec (WHAT) y sus pruebas.
+>
+> **Excepcion (ya implementada)**: el **registro de plugins** (`dat-plugins`, la seccion 5) si lo esta: el
+> autor lo pidio y ya vive en `src/03-plugins/04-datos/dat-plugins/`.
 
 ## 1. Por que esta hoja
 
@@ -50,6 +53,7 @@ Inventario completo de `src/03-plugins/` (una propuesta no puede repetir lo que 
 | `dat-embeddings` | cache de embeddings y perfil de usuario | `agents/skills/embeddings.md` |
 | `dat-cdn` | compartir carpetas por HTTP | `agents/skills/cdn.md` |
 | `dat-cuturl` | acortador de URLs | `agents/skills/cuturl.md` |
+| `dat-plugins` | el registro de los plugins que una app adopta (manifiesto, hash, SHA, token de app y permisos) | `agents/skills/dat-plugins.md` |
 | `dat-rag` | RAG (indices y busqueda) | `agents/skills/rag.md` |
 | `sis-apps` | las apps y sus datos | `agents/skills/apps.md` |
 | `sis-mcp` | el API publicado como herramientas de un modelo (MCP) | `agents/skills/mcp.md` |
@@ -143,7 +147,39 @@ De lo que hay aqui, lo que **no** esta resuelto (y por eso sale en la seccion 3)
 | **envio de web-push** | se propone en 3.5 |
 | **suscripciones de pago** | las "suscripciones" que hay hoy son el push del usuario: no es lo mismo que una suscripcion de pago (se propone en 3.1) |
 
-## 5. Como se implementaria uno (cuando el autor diga que si)
+## 5. Plugins entre apps: el registro de plugins (`dat-plugins`, YA IMPLEMENTADO)
+
+| | |
+|---|---|
+| **El problema** | un plugin que consume mas de una app (por ejemplo el de pagos, `wompi`) llega como un `import` clavado en el codigo: nadie sabe de que commit salio, nadie verifica que el contenido sea el que se espera y "esta app puede usar este plugin" no esta en ningun sitio |
+| **Lo que hay en DER** | antes nada: cada app traia su copia (o su `import` a pelo) |
+| **Lo que se implemento** | el plugin `dat-plugins` (`src/03-plugins/04-datos/dat-plugins/`): el **manifiesto** de un plugin (que es, de donde sale, su SHA, su hash y a que apps se concede), la **verificacion de integridad** (el hash sha-256 del contenido se comprueba ANTES de admitirlo), la **identidad de las apps** (un JWT HS256 con `tipo: "app"`) y los **permisos cerrados por defecto** (`cfg.apps`: lo que no esta concedido, no se carga), con **auditoria** de cada carga |
+| **Lo que NO hace** | no descarga ni ejecuta el plugin (eso es del consumidor), no decide que plugins existen (el manifiesto lo dice quien los publica) y no reemplaza al `import` del codigo propio de cada app |
+| **Coste** | bajo: es un plugin mas (una tabla, tres rutas y un MCP) |
+| **Fuera de alcance** | el contenido del plugin (es del repo que lo publica) y el pin por SHA de DER (lo pone el consumidor) |
+
+### Como lo adopta `muestralo-wompi-api`
+
+`muestralo-wompi-api` publica el plugin `wompi` y su **manifiesto** (el mismo patron que el `scripts/plugins.json`
+del kit: `app`, `repo`, `rama`, `prefijo`, `privado`, `sha`, `tags`, `manifiesto`, `ruta`, `loader`):
+
+```json
+{ "plugins": [{ "app": "muestralo-wompi-api", "repo": "Jeff-Aporta/muestralo-wompi", "rama": "main", "prefijo": "wompi", "privado": true, "sha": "<40 hex>", "tags": ["pagos"], "manifiesto": "plugin.json", "ruta": "dist/plugin.js", "loader": "dist/loader.js" }] }
+```
+
+La app que lo consume (el CRM, por ejemplo) **no lo importa a pelo**: lo carga por el manifiesto.
+
+1. pide el manifiesto a `muestralo-wompi-api` (o lo tiene en su configuracion);
+2. llama a `POST plugins/cargar` con `{ nombre, origen, url | api, sha, hash, … }` y **su token de app** (lo emite
+   `muestralo-wompi-api` con el verbo `emitirTokenApp`, o el mismo consumidor, con su propia puerta);
+3. el servidor verifica el hash del contenido, comprueba los permisos (`cfg.apps`: que app puede cargar que plugin) y
+   registra el plugin en `dat_plugins`;
+4. a partir de ahi, `GET plugins/consultar?nombre=wompi` dice de donde salio, con que hash y quien lo autorizo.
+
+Lo que gana la app: el plugin deja de ser un `import` y pasa a ser una **decision verificable** (hash, SHA y
+permiso), auditable y revocable (basta con quitar el plugin de `cfg.apps`).
+
+## 6. Como se implementaria uno (cuando el autor diga que si)
 
 Un plugin de DER es **un solo sitio** con la logica:
 
@@ -167,7 +203,7 @@ src/03-plugins/<plugin>/
 El guardián que lo comprueba: `tests/plugins/nucleo/contrato-plugin.test.ts` (que cada plugin tenga sus tres
 ficheros, este en los dos barrels y tenga su skill).
 
-## 6. Lo que decide el autor
+## 7. Lo que decide el autor
 
 1. **Cual de los sistemas de la seccion 3 se abstraen** (uno, varios o ninguno).
 2. **En que orden** (por coste: 3.2, 3.5 y 3.6 son los baratos; 3.1 es el caro).

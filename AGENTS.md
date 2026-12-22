@@ -54,6 +54,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [contratos](agents/skills/contratos.md) — "Skill: contratos (el contrato homogéneo que sirve el servidor)"
 - [controllers](agents/skills/controllers.md) — "Skill: controllers (client fetch y server SQL)"
 - [cuturl](agents/skills/cuturl.md) — "Skill: cuturl (el acortador de URLs)"
+- [dat-plugins](agents/skills/dat-plugins.md) — "Skill: dat-plugins (el registro de plugins)"
 - [disparadores](agents/skills/disparadores.md) — "Skill: disparadores (tandas de registros nuevos y tool «lanzar-agente»)"
 - [embeddings](agents/skills/embeddings.md) — "Skill: caché de embeddings (plugin de embeddings)"
 - [errores](agents/skills/errores.md) — "Skill: errores (el sistema genérico de errores)"
@@ -116,6 +117,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [dat-cdn](agents/scripts/docs/dat-cdn.md) — Comparte carpetas por HTTP sin publicar el repositorio: tú decides qué se sirve y desde dónde.
 - [dat-cuturl](agents/scripts/docs/dat-cuturl.md) — Enlaces cortos con un código público, por ejemplo para los links de pago.
 - [dat-embeddings](agents/scripts/docs/dat-embeddings.md) — Busca por significado y no solo por palabras: guarda los embeddings de los textos (sin repetir llamadas al modelo) y los compara.
+- [dat-plugins](agents/scripts/docs/dat-plugins.md) — El registro de los **plugins transversales que una app adopta**: cada plugin entra por su **manifiesto** (qué es, de dónde sale, qué hash tiene su contenido y a
 - [dat-rag](agents/scripts/docs/dat-rag.md) — El índice donde una app guarda los textos que su asistente debe recordar para contestar mejor.
 - [id-identity](agents/scripts/docs/id-identity.md) — Quién es quién: usuarios, contraseñas, inicio de sesión y sesiones con JWT.
 - [id-permisos](agents/scripts/docs/id-permisos.md) — Qué puede hacer cada quien: roles, el catálogo de acciones y la matriz rol × acción guardada en la base.
@@ -159,6 +161,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [dat-cdn](docs/050-Plugins/dat-cdn.md) — CDN
 - [dat-cuturl](docs/050-Plugins/dat-cuturl.md) — Acortador de URLs
 - [dat-embeddings](docs/050-Plugins/dat-embeddings.md) — Embeddings
+- [dat-plugins](docs/050-Plugins/dat-plugins.md) — Registro de plugins
 - [dat-rag](docs/050-Plugins/dat-rag.md) — RAG (índice compartido)
 - [id-identity](docs/050-Plugins/id-identity.md) — Identidad
 - [id-permisos](docs/050-Plugins/id-permisos.md) — Permisos (RBAC)

@@ -84,6 +84,7 @@ export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: strin
   { carpeta: "dat-embeddings", titulo: "Embeddings", dominio: "datos", exportePlugin: "embeddings" },
   { carpeta: "dat-cdn", titulo: "CDN", dominio: "datos" },
   { carpeta: "dat-cuturl", titulo: "Acortador de URLs", dominio: "datos" },
+  { carpeta: "dat-plugins", titulo: "Registro de plugins", dominio: "datos" },
   { carpeta: "dat-rag", titulo: "RAG (índice compartido)", dominio: "datos" },
   { carpeta: "sis-vistas", titulo: "Vistas por plantilla", dominio: "sistema" },
   { carpeta: "sis-apps", titulo: "Apps", dominio: "sistema" },
@@ -179,9 +180,9 @@ function archivosDe(carpeta: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).map((e) => (e.isDirectory() ? `${e.name}/` : e.name)).sort();
 }
 
-/** Las skills de los agentes de un plugin: `agents/skills/<alias>.md` (y los nombres anteriores de su hoja) si existen. */
+/** Las skills de los agentes de un plugin: `agents/skills/<carpeta>.md` o `agents/skills/<alias>.md` (y los nombres anteriores de su hoja) si existen. */
 function skillsDe(carpeta: string): string[] {
-  const candidatos = [aliasDe(carpeta), carpeta.split("-").slice(1).join("-")];
+  const candidatos = [carpeta, aliasDe(carpeta), carpeta.split("-").slice(1).join("-")];
   return [...new Set(candidatos)].map((n) => `${n}.md`).filter((n) => existsSync(new URL(`agents/skills/${n}`, RAIZ)));
 }
 
