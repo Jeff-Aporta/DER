@@ -220,6 +220,10 @@
   },
   "identity": {
     "entidades": {
+      "codigos": {
+        "plural": "codigos",
+        "singular": "codigo"
+      },
       "eventos": {
         "plural": "eventos",
         "singular": "evento"
@@ -243,6 +247,8 @@
       "entities.usuarios.paths.login": "login",
       "entities.usuarios.paths.logout": "logout",
       "entities.usuarios.paths.logoutAll": "logout/all",
+      "entities.usuarios.paths.otpSolicitar": "otp",
+      "entities.usuarios.paths.otpVerificar": "otp/verificar",
       "entities.usuarios.paths.password": "password",
       "entities.usuarios.paths.renovar": "renovar",
       "entities.usuarios.paths.sessions": "sessions",

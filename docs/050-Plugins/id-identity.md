@@ -40,6 +40,7 @@ import { identity as identityPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-i
 | `identity.usuarios` | `id_usuarios` | `usuario` · `usuarios` | completo | La persona o cuenta que inicia sesión; guarda su hash de contraseña y se administra por CRUD (la contraseña llega en un campo virtual y nunca se guarda). |
 | `identity.sesiones` | `id_sesiones` | `sesion` · `sesiones` | no se publica por CRUD | Una sesión por token emitido (identificada por su `jti`): permite revocarla y listar los dispositivos con sesión abierta del usuario. |
 | `identity.intentos` | `id_intentos` | `intento` · `intentos` | no se publica por CRUD | Un renglón por cada intento de inicio de sesión (correcto, fallido o bloqueado); de aquí sale el conteo de fallos que dispara el bloqueo. |
+| `identity.codigos` | `id_codigos` | `codigo` · `codigos` | no se publica por CRUD | Un renglón por cada código de un solo uso emitido: a quién se mandó, cuándo vence, cuántos intentos lleva y en qué estado está (la copia del sistema). |
 | `identity.eventos` | `id_eventos` | `evento` · `eventos` | no se publica por CRUD | Bitácora de acciones de seguridad (login, cierre de todas las sesiones, cambio de contraseña, bloqueo, dispositivo nuevo, viaje imposible) filtrable por usuario, acción y fechas. |
 
 ## Columnas por entidad
@@ -53,6 +54,7 @@ Tabla `id_usuarios`: una fila por cuenta, con su hash de contraseña y su estado
 | `iusuario` | varchar(120) | PK | no | — | — | Identificador del usuario (el nombre de usuario con que inicia sesión); es la llave primaria y viaja como `sub` del JWT. |
 | `nombre` | varchar(200) |  | sí | — | — | Nombre para mostrar de la persona. |
 | `email` | varchar(200) |  | sí | — | — | Correo electrónico del usuario. |
+| `telefono` | varchar(20) |  | sí | — | — | Número de teléfono en E.164 de la persona; es lo que permite entrar con un código de un solo uso por WhatsApp. |
 | `bactivo` | bool |  | sí | `true` | — | Si la cuenta está activa; una cuenta inactiva no puede iniciar sesión ni usar tokens ya emitidos. |
 | `jdata` | json |  | sí | — | — | JSON libre con datos adicionales del usuario definidos por la app. |
 | `creado` | datetime |  | sí | — | — | Fecha y hora en que se creó la cuenta. |
@@ -94,6 +96,23 @@ Tabla `id_intentos`: una fila por intento de inicio de sesión.
 | `motivo` | varchar(60) |  | sí | — | — | Causa del resultado cuando no fue correcto: `credenciales`, `usuario_inexistente`, `usuario_inactivo`, `bloqueo`, `dispositivo_nuevo` o `viaje_imposible`. |
 | `creado` | datetime |  | sí | — | — | Fecha y hora del intento. |
 
+### `id_codigos` (identity.codigos)
+
+Tabla `id_codigos`: una fila por código emitido.
+
+| Columna | Tipo | Clave | Nulo | Por defecto | Valores | Qué guarda |
+| --- | --- | --- | --- | --- | --- | --- |
+| `idotp` | varchar(64) | PK | no | — | — | Identificador único del código emitido. |
+| `telefono` | varchar(20) |  | sí | — | — | Número en E.164 al que se envió el código. |
+| `iusuario` | varchar(120) |  | sí | — | — | Usuario al que pertenece ese número. |
+| `estado` | varchar(20) |  | sí | — | — | Estado del código: `pendiente`, `usado`, `agotado` o `expirado`. |
+| `expira` | datetime |  | sí | — | — | Fecha y hora en que el código deja de servir. |
+| `intentos` | int |  | sí | `0` | — | Intentos fallidos de verificación. |
+| `maxIntentos` | int |  | sí | — | — | Intentos que se permiten antes de anular el código. |
+| `canal` | varchar(40) |  | sí | — | — | Canal por el que salió el código (por defecto, `whatsapp`). |
+| `actor` | varchar(60) |  | sí | — | — | Quién emitió el código (el sistema: `sistema-otp`). |
+| `creado` | datetime |  | sí | — | — | Fecha y hora en que se emitió el código. |
+
 ### `id_eventos` (identity.eventos)
 
 Tabla `id_eventos`: una fila por evento de seguridad.
@@ -130,6 +149,8 @@ Tabla `id_eventos`: una fila por evento de seguridad.
 | GET | `/usuario/sessions` | `sessions` | sesión | Lista las sesiones vigentes del usuario con IP, dispositivo, sistema operativo, navegador, último acceso y cuál es la actual. |
 | PUT | `/usuario/password` | `password` | sesión | Cambia la contraseña del usuario de la sesión (exige la actual y aplica la política de longitud) y revoca las demás sesiones. |
 | GET | `/usuarios/events` | `events` | sesión | Consulta la auditoría de eventos, filtrable por usuario, acción y rango de fechas, con paginación. |
+| POST | `/usuarios/otp` | `otpSolicitar` | pública | Pide un código de un solo uso para el número dado y lo manda por el canal configurado (WhatsApp); devuelve hasta cuándo vive. 404 si no hay ningún usuario con ese número. |
+| POST | `/usuarios/otp/verificar` | `otpVerificar` | pública | Entrega el código recibido: si es correcto abre la sesión (el mismo token que el login con contraseña) y si no, cuenta el intento y avisa cuando se agotan. |
 | GET | `/.well-known/jwks.json` | `jwks` | pública | Publica la llave pública del emisor en formato JWKS (ruta estándar), disponible solo cuando se firma con ES256. |
 
 ### Rutas SSE
@@ -154,6 +175,7 @@ Este plugin no expone SSE.
 | `jwt` | objeto | — |
 | `renovable` | sí/no | — |
 | `cookie` | texto | — |
+| `otp` | objeto | — |
 
 ### Banderas de las entidades
 
@@ -162,13 +184,14 @@ Este plugin no expone SSE.
 | `identity.usuarios` | sí | sí | todas | `prePost` · `prePut` |
 | `identity.sesiones` | no | no | ninguna | — |
 | `identity.intentos` | no | no | ninguna | — |
+| `identity.codigos` | no | no | ninguna | — |
 | `identity.eventos` | no | no | ninguna | — |
 
 ## Permisos y seguridad
 
 | Nivel | Rutas | Qué exige |
 | --- | --- | --- |
-| pública | 2: `POST /usuarios/login`, `GET /.well-known/jwks.json` | ninguna sesión |
+| pública | 4: `POST /usuarios/login`, `POST /usuarios/otp`, `POST /usuarios/otp/verificar`, `GET /.well-known/jwks.json` | ninguna sesión |
 | sesión | 6: `POST /usuario/renovar`, `DELETE /usuario/logout`, `DELETE /usuario/logout/all`, `GET /usuario/sessions`, `PUT /usuario/password`, `GET /usuarios/events` | una sesión válida |
 | sesión y permiso | 6: `GET /usuario/{iusuario}`, `POST /usuario`, `PUT /usuario/{iusuario}`, `DELETE /usuario/{iusuario}`, `GET /usuarios`, `GET /usuarios?q=<QuerySpec>` | una sesión y el permiso de la acción (lo resuelve [[id-permisos]]) |
 | según la acción | ninguna | lo que decida la definición de seguridad de la entidad, acción por acción |
@@ -202,6 +225,11 @@ Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con 
             "name": "email",
             "type": "varchar(200)",
             "description": "Correo electrónico del usuario."
+          },
+          {
+            "name": "telefono",
+            "type": "varchar(20)",
+            "description": "Número de teléfono en E.164 de la persona; es lo que permite entrar con un código de un solo uso por WhatsApp."
           },
           {
             "name": "bactivo",
@@ -353,6 +381,65 @@ Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con 
           }
         ],
         "description": "Tabla `id_intentos`: una fila por intento de inicio de sesión.",
+        "group": "g_identidad_identidad-y-acceso"
+      },
+      {
+        "id": "identity.codigos",
+        "name": "codigo",
+        "attributes": [
+          {
+            "name": "idotp",
+            "type": "varchar(64)",
+            "key": "PK",
+            "description": "Identificador único del código emitido."
+          },
+          {
+            "name": "telefono",
+            "type": "varchar(20)",
+            "description": "Número en E.164 al que se envió el código."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Usuario al que pertenece ese número."
+          },
+          {
+            "name": "estado",
+            "type": "varchar(20)",
+            "description": "Estado del código: `pendiente`, `usado`, `agotado` o `expirado`."
+          },
+          {
+            "name": "expira",
+            "type": "datetime",
+            "description": "Fecha y hora en que el código deja de servir."
+          },
+          {
+            "name": "intentos",
+            "type": "int",
+            "description": "Intentos fallidos de verificación."
+          },
+          {
+            "name": "maxIntentos",
+            "type": "int",
+            "description": "Intentos que se permiten antes de anular el código."
+          },
+          {
+            "name": "canal",
+            "type": "varchar(40)",
+            "description": "Canal por el que salió el código (por defecto, `whatsapp`)."
+          },
+          {
+            "name": "actor",
+            "type": "varchar(60)",
+            "description": "Quién emitió el código (el sistema: `sistema-otp`)."
+          },
+          {
+            "name": "creado",
+            "type": "datetime",
+            "description": "Fecha y hora en que se emitió el código."
+          }
+        ],
+        "description": "Tabla `id_codigos`: una fila por código emitido.",
         "group": "g_identidad_identidad-y-acceso"
       },
       {
@@ -559,6 +646,8 @@ Cada enlace va del consumidor a quien provee: la app consume las rutas, las ruta
           "GET /usuario/sessions",
           "PUT /usuario/password",
           "GET /usuarios/events",
+          "POST /usuarios/otp",
+          "POST /usuarios/otp/verificar",
           "GET /.well-known/jwks.json"
         ],
         "itemDescriptions": {
@@ -569,6 +658,8 @@ Cada enlace va del consumidor a quien provee: la app consume las rutas, las ruta
           "GET /usuario/sessions": "Lista las sesiones vigentes del usuario con IP, dispositivo, sistema operativo, navegador, último acceso y cuál es la actual.",
           "PUT /usuario/password": "Cambia la contraseña del usuario de la sesión (exige la actual y aplica la política de longitud) y revoca las demás sesiones.",
           "GET /usuarios/events": "Consulta la auditoría de eventos, filtrable por usuario, acción y rango de fechas, con paginación.",
+          "POST /usuarios/otp": "Pide un código de un solo uso para el número dado y lo manda por el canal configurado (WhatsApp); devuelve hasta cuándo vive. 404 si no hay ningún usuario con ese número.",
+          "POST /usuarios/otp/verificar": "Entrega el código recibido: si es correcto abre la sesión (el mismo token que el login con contraseña) y si no, cuenta el intento y avisa cuando se agotan.",
           "GET /.well-known/jwks.json": "Publica la llave pública del emisor en formato JWKS (ruta estándar), disponible solo cuando se firma con ES256."
         }
       }
@@ -751,6 +842,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
                   "name": "email",
                   "type": "varchar(200)",
                   "description": "Correo electrónico del usuario."
+                },
+                {
+                  "name": "telefono",
+                  "type": "varchar(20)",
+                  "description": "Número de teléfono en E.164 de la persona; es lo que permite entrar con un código de un solo uso por WhatsApp."
                 },
                 {
                   "name": "bactivo",
@@ -1053,6 +1149,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
                   "name": "email",
                   "type": "varchar(200)",
                   "description": "Correo electrónico del usuario."
+                },
+                {
+                  "name": "telefono",
+                  "type": "varchar(20)",
+                  "description": "Número de teléfono en E.164 de la persona; es lo que permite entrar con un código de un solo uso por WhatsApp."
                 },
                 {
                   "name": "bactivo",
@@ -2568,6 +2669,400 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
         "from": "S",
         "to": "S",
         "label": "Ejecuta events()",
+        "kind": "self"
+      },
+      {
+        "id": "m4",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}
+```
+
+---
+
+### otpSolicitar · `POST /usuarios/otp`
+
+---
+
+```iswc-flowchart diagram-style=paradigm animation=flow color=viewer tab="Enriquecido"
+{
+  "vectorFlow": {
+    "title": "otpSolicitar (POST /usuarios/otp)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "otpSolicitar()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Identidad)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Identidad",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Identidad",
+              "stereotype": "DER · identidad y acceso",
+              "items": [
+                "POST /usuarios/otp"
+              ]
+            },
+            "description": "Pide un código de un solo uso para el número dado y lo manda por el canal configurado (WhatsApp); devuelve hasta cuándo vive. 404 si no hay ningún usuario con ese número."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Identidad",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta otpSolicitar()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Identidad",
+            "kind": "class",
+            "class": {
+              "name": "IdentidadController",
+              "stereotype": "ServerController",
+              "methods": [
+                "otpSolicitar()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /usuarios/otp"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /usuarios/otp"
+      },
+      {
+        "from": "ctl",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}
+```
+
+```iswc-sequence diagram-style=paradigm color=viewer tab="Secuencia"
+{
+  "sequence": {
+    "title": "otpSolicitar (POST /usuarios/otp)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · Identidad",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "POST /usuarios/otp",
+        "kind": "sync",
+        "description": "Pide un código de un solo uso para el número dado y lo manda por el canal configurado (WhatsApp); devuelve hasta cuándo vive. 404 si no hay ningún usuario con ese número."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta otpSolicitar()",
+        "kind": "self"
+      },
+      {
+        "id": "m4",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}
+```
+
+---
+
+### otpVerificar · `POST /usuarios/otp/verificar`
+
+---
+
+```iswc-flowchart diagram-style=paradigm animation=flow color=viewer tab="Enriquecido"
+{
+  "vectorFlow": {
+    "title": "otpVerificar (POST /usuarios/otp/verificar)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "otpVerificar()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Identidad)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Identidad",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Identidad",
+              "stereotype": "DER · identidad y acceso",
+              "items": [
+                "POST /usuarios/otp/verificar"
+              ]
+            },
+            "description": "Entrega el código recibido: si es correcto abre la sesión (el mismo token que el login con contraseña) y si no, cuenta el intento y avisa cuando se agotan."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Identidad",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta otpVerificar()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Identidad",
+            "kind": "class",
+            "class": {
+              "name": "IdentidadController",
+              "stereotype": "ServerController",
+              "methods": [
+                "otpVerificar()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /usuarios/otp/verificar"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /usuarios/otp/verificar"
+      },
+      {
+        "from": "ctl",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}
+```
+
+```iswc-sequence diagram-style=paradigm color=viewer tab="Secuencia"
+{
+  "sequence": {
+    "title": "otpVerificar (POST /usuarios/otp/verificar)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · Identidad",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "POST /usuarios/otp/verificar",
+        "kind": "sync",
+        "description": "Entrega el código recibido: si es correcto abre la sesión (el mismo token que el login con contraseña) y si no, cuenta el intento y avisa cuando se agotan."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta otpVerificar()",
         "kind": "self"
       },
       {
