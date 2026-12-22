@@ -84,6 +84,7 @@ export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: strin
   { carpeta: "dat-embeddings", titulo: "Embeddings", dominio: "datos", exportePlugin: "embeddings" },
   { carpeta: "dat-cdn", titulo: "CDN", dominio: "datos" },
   { carpeta: "dat-cuturl", titulo: "Acortador de URLs", dominio: "datos" },
+  { carpeta: "dat-plugins", titulo: "Registro de plugins", dominio: "datos" },
   { carpeta: "dat-rag", titulo: "RAG (índice compartido)", dominio: "datos" },
   { carpeta: "sis-vistas", titulo: "Vistas por plantilla", dominio: "sistema" },
   { carpeta: "sis-apps", titulo: "Apps", dominio: "sistema" },
@@ -179,9 +180,9 @@ function archivosDe(carpeta: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).map((e) => (e.isDirectory() ? `${e.name}/` : e.name)).sort();
 }
 
-/** Las skills de los agentes de un plugin: `agents/skills/<alias>.md` (y los nombres anteriores de su hoja) si existen. */
+/** Las skills de los agentes de un plugin: `agents/skills/<carpeta>.md` o `agents/skills/<alias>.md` (y los nombres anteriores de su hoja) si existen. */
 function skillsDe(carpeta: string): string[] {
-  const candidatos = [aliasDe(carpeta), carpeta.split("-").slice(1).join("-")];
+  const candidatos = [carpeta, aliasDe(carpeta), carpeta.split("-").slice(1).join("-")];
   return [...new Set(candidatos)].map((n) => `${n}.md`).filter((n) => existsSync(new URL(`agents/skills/${n}`, RAIZ)));
 }
 
@@ -269,9 +270,11 @@ export function escribirIndice(): string {
   const ruta = new URL("docs/index.html", RAIZ);
   const html = Deno.readTextFileSync(ruta);
   const hojas = hojasDelLibro();
-  const bloque = `<script type="application/json" id="lista">\n${JSON.stringify(hojas, null, 2)}\n</script>`;
+  // Indentado como el resto del HTML: la etiqueta va dentro de <docs-book> (4 espacios) y la lista, 2 mas adentro.
+  const lista = JSON.stringify(hojas, null, 2).split("\n").map((l) => `      ${l}`).join("\n");
+  const bloque = `<script type="application/json" id="lista">\n${lista}\n    </script>`;
   // El bloque se busca por su etiqueta; si el texto sale igual (la lista ya estaba al día), no hay error.
-  const patron = /<script type="application\/json"[^>]*>[\s\S]*?<\/script>/;
+  const patron = /<script type="application\/json" id="lista">[\s\S]*?<\/script>/;
   if (!patron.test(html)) throw new Error("docs/index.html: no se encontró el bloque de la lista de hojas");
   writeFileSync(ruta, html.replace(patron, bloque), "utf-8");
   return `docs/index.html (${hojas.length} hojas)`;

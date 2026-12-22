@@ -11,7 +11,7 @@ import { cargarPlugins, escanearRepo } from "../../../agents/scripts/auditoria/l
 import { DORADO, fotoCon, motorDe, textoDe } from "../../../agents/scripts/datos/volcar-urls.ts";
 
 /** Los plugins del dominio de datos (por nombre de plugin). */
-const DOMINIO = ["archivos", "cdn", "cuturl", "embeddings", "rag"];
+const DOMINIO = ["archivos", "cdn", "cuturl", "embeddings", "plugins", "rag"];
 
 /** La foto de las URLs (la que devuelve `fotoCon`). */
 type Foto = Awaited<ReturnType<typeof fotoCon>>;

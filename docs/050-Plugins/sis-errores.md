@@ -4384,7 +4384,7 @@ cliente y no se puede cambiar.
 ### La atención de los reportes (el admin de la API)
 
 Este plugin **no agrupa ni programa**: la cola de lo que hay que atender la lleva el plugin
-[disparadores](sis-disparadores.md), que mira la entidad de errores, agrupa lo nuevo en **tandas** (ventana de 15 min)
+[[sis-disparadores|disparadores]], que mira la entidad de errores, agrupa lo nuevo en **tandas** (ventana de 15 min)
 y lo entrega al agente (la tool «lanzar-agente»). El cursor del disparador es lo que evita repetir: sólo cuenta lo que
 llega después. Quien atiende **toma los errores uno a uno** (`POST error/{id}/tomar`, atómico).
 
@@ -4447,7 +4447,7 @@ type Trigger = {
 - **Un trigger que falla nunca rompe el reporte**: se registra en el log y el reporte sigue su curso.
 - **Nada se lanza solo sin el consumidor**: si no hay `cfg.triggers`, el plugin sólo guarda y cuenta.
 - **El plugin no sabe de máquinas**: no hay rutas locales, ni repos, ni comandos; el trigger lo pone el consumidor.
-- **No agrupan ni programan**: un trigger es un gancho de un evento concreto; el lote y el reloj son de los [disparadores](sis-disparadores.md).
+- **No agrupan ni programan**: un trigger es un gancho de un evento concreto; el lote y el reloj son de los [[sis-disparadores|disparadores]].
 
 ## Guías y skill relacionada
 

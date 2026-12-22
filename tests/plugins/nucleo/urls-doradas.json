@@ -425,6 +425,22 @@
     },
     "singular": "permisos"
   },
+  "plugins": {
+    "entidades": {
+      "plugins": {
+        "name": "plugins.plugin",
+        "plural": "plugins",
+        "singular": "plugin"
+      }
+    },
+    "plural": "plugins",
+    "rutas": {
+      "irregularPaths.cargar": "plugins/cargar",
+      "irregularPaths.consultar": "plugins/consultar",
+      "irregularPaths.listar": "plugins/listar"
+    },
+    "singular": "plugin"
+  },
   "rag": {
     "entidades": {
       "documentos": {

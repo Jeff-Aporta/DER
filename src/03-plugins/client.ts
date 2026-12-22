@@ -32,6 +32,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/client.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/client.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/client.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/client.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-plugins/client.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/client.ts";
 
 /** Alias con el NOMBRE del plugin (sin sufijo `Plugin`): `permisos`, `tks`, `pagos`… el mismo idioma para todos. */
@@ -54,6 +55,7 @@ export { calificacionesPlugin as calificaciones } from "@Jeff-Aporta/DER/src/03-
 export { archivosPlugin as archivos } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/client.ts";
 export { cdnPlugin as cdn } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/client.ts";
 export { cuturlPlugin as cuturl } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/client.ts";
+export { pluginsPlugin as plugins } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-plugins/client.ts";
 export { ragPlugin as rag } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/client.ts";
 
 export { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
