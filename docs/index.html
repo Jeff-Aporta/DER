@@ -36,71 +36,85 @@
          (y el punto de entrada para agentes LLM que referencian todos los index.ts).
          La lista la escribe `deno task docs:plugins` (agents/scripts/docs/docs-plugins.ts): tiene que ser el PRIMER bloque JSON. -->
     <script type="application/json" id="lista">
-[
-  "README.md",
-  "010-General/010-Arquitectura.md",
-  "010-General/020-Consumo-por-CDN.md",
-  "020-Objetos/010-Schemas-y-POJOs.md",
-  "020-Objetos/020-Obj-y-acciones-JSON.md",
-  "020-Objetos/030-Entidades-y-rutas.md",
-  "020-Objetos/040-Query.md",
-  "030-Controllers/010-Controllers.md",
-  "030-Controllers/020-Propagacion-y-multi-db.md",
-  "030-Controllers/030-SSE-y-cfg.md",
-  "030-Controllers/040-Documentacion-servida.md",
-  "030-Controllers/050-Motor-navegador.md",
-  "030-Controllers/060-Contratos.md",
-  "030-Controllers/070-Public-controllers.md",
-  "040-Servidor/010-Motores-seed-y-sync.md",
-  "040-Servidor/020-Hosts.md",
-  "050-Plugins/000-Como-es-un-plugin.md",
-  "050-Plugins/060-Modelo-de-datos.md",
-  "050-Plugins/com-atencion.md",
-  "050-Plugins/com-calificaciones.md",
-  "050-Plugins/com-mensajes.md",
-  "050-Plugins/com-notificaciones.md",
-  "050-Plugins/com-reacciones.md",
-  "050-Plugins/dat-archivos.md",
-  "050-Plugins/dat-cdn.md",
-  "050-Plugins/dat-cuturl.md",
-  "050-Plugins/dat-embeddings.md",
-  "050-Plugins/dat-rag.md",
-  "050-Plugins/id-identity.md",
-  "050-Plugins/id-permisos.md",
-  "050-Plugins/id-roles.md",
-  "050-Plugins/ops-penalizaciones.md",
-  "050-Plugins/ops-tks.md",
-  "050-Plugins/pag-pagos.md",
-  "050-Plugins/sis-apps.md",
-  "050-Plugins/sis-disparadores.md",
-  "050-Plugins/sis-errores.md",
-  "050-Plugins/sis-mcp.md",
-  "050-Plugins/sis-vistas.md",
-  "050-Plugins/sis-voz.md",
-  "050-Plugins/sis-websocket.md"
-]
-</script>
+      [
+        "README.md",
+        "010-General/010-Arquitectura.md",
+        "010-General/020-Consumo-por-CDN.md",
+        "020-Objetos/010-Schemas-y-POJOs.md",
+        "020-Objetos/020-Obj-y-acciones-JSON.md",
+        "020-Objetos/030-Entidades-y-rutas.md",
+        "020-Objetos/040-Query.md",
+        "030-Controllers/010-Controllers.md",
+        "030-Controllers/020-Propagacion-y-multi-db.md",
+        "030-Controllers/030-SSE-y-cfg.md",
+        "030-Controllers/040-Documentacion-servida.md",
+        "030-Controllers/050-Motor-navegador.md",
+        "030-Controllers/060-Contratos.md",
+        "030-Controllers/070-Public-controllers.md",
+        "040-Servidor/010-Motores-seed-y-sync.md",
+        "040-Servidor/020-Hosts.md",
+        "050-Plugins/000-Como-es-un-plugin.md",
+        "050-Plugins/060-Modelo-de-datos.md",
+        "050-Plugins/com-atencion.md",
+        "050-Plugins/com-calificaciones.md",
+        "050-Plugins/com-mensajes.md",
+        "050-Plugins/com-notificaciones.md",
+        "050-Plugins/com-reacciones.md",
+        "050-Plugins/dat-archivos.md",
+        "050-Plugins/dat-cdn.md",
+        "050-Plugins/dat-cuturl.md",
+        "050-Plugins/dat-embeddings.md",
+        "050-Plugins/dat-rag.md",
+        "050-Plugins/id-identity.md",
+        "050-Plugins/id-permisos.md",
+        "050-Plugins/id-roles.md",
+        "050-Plugins/ops-penalizaciones.md",
+        "050-Plugins/ops-tks.md",
+        "050-Plugins/pag-pagos.md",
+        "050-Plugins/sis-apps.md",
+        "050-Plugins/sis-disparadores.md",
+        "050-Plugins/sis-errores.md",
+        "050-Plugins/sis-mcp.md",
+        "050-Plugins/sis-vistas.md",
+        "050-Plugins/sis-voz.md",
+        "050-Plugins/sis-websocket.md"
+      ]
+    </script>
   </docs-book>
 
   <!-- Los plugins del kit que usa el visor (forma declarativa del loader: src/cdn/loader.md § «Forma declarativa»).
-       «tipo»: «componentes» + la lista de tags que el visor usa: el loader precarga SOLO esos y deja el
-       resto del plugin perezoso (lo que no se pide, no se descarga). Con «todo» se bajaba el plugin entero. -->
-<script type="application/json" data-iswc-plugin>
-  [
-    {"usuario":"Jeff-Aporta","repo":"iswc-data-kit","sha":"bec352d600e376a9cb9a2188cc4e6f8c4b215f05","tipo":"componentes","tags":["iswd-class-diagram","iswd-component-diagram","iswd-er-diagram","iswd-flowchart","iswd-sequence-diagram"]},
-    {"usuario":"Jeff-Aporta","repo":"iswc-docs-kit","sha":"f00a2db796f3df913ae8ebdd3e5867450176f7e4","tipo":"componentes","tags":["docs-book","docs-layout"]},
-    {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"2257d8787621ae52d32013181e65a3b1368a90a4","tipo":"componentes","tags":["iswc-button","iswc-code","iswc-copy-button","iswc-drawer","iswc-input","iswc-palette-selector","iswc-prefs-clear","iswc-split-panel","iswc-tab","iswc-tab-group","iswc-tab-panel","iswc-theme-toggle"]}
-  ]
-</script>
-
-  <script type="module">
-    // Arranque mínimo del kit: el loader (trae is-base.min.css y las paletas), los plugins declarados
-    // arriba y el autoloader, que define cada tag del kit o de sus plugins en cuanto aparece en la
-    // página. Sin listas de tags y sin lógica de visor: la lógica vive en <docs-book>.
-    const { iswcLoader: L } = await import('https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b/dist/cdn/core/loader.min.mjs');
-    await Promise.all([L.loadPageStyles(['iswc-palettes-default']), L.cargarDeclarativos()]);
-    await L.observar();
+       Cada entrada, en 7 líneas: usuario, repo y SHA; «tags», los que el visor usa (el loader precarga SOLO esos y
+       deja el resto del plugin perezoso), y «paletas», las que el plugin registra en <iswc-palette-selector> (sus
+       palettes/<nombre>.json). El selector no trae paletas propias: lista solo estas. -->
+  <script type="application/json" data-iswc-plugin>
+    [
+      {
+        "usuario": "Jeff-Aporta",
+        "repo": "iswc-data-kit",
+        "sha": "bec352d600e376a9cb9a2188cc4e6f8c4b215f05",
+        "tags": ["iswd-class-diagram","iswd-component-diagram","iswd-er-diagram","iswd-flowchart","iswd-sequence-diagram"],
+        "paletas": []
+      },
+      {
+        "usuario": "Jeff-Aporta",
+        "repo": "iswc-docs-kit",
+        "sha": "f00a2db796f3df913ae8ebdd3e5867450176f7e4",
+        "tags": ["docs-book","docs-layout"],
+        "paletas": []
+      },
+      {
+        "usuario": "Jeff-Aporta",
+        "repo": "iswc-ui-kit",
+        "sha": "406da6fa54059f0ddbd99898c9b250f31f1046cd",
+        "tags": ["iswc-button","iswc-code","iswc-copy-button","iswc-drawer","iswc-input","iswc-palette-selector","iswc-prefs-clear","iswc-split-panel","iswc-tab","iswc-tab-group","iswc-tab-panel","iswc-theme-toggle"],
+        "paletas": ["delfin","cardenal","iguana","rubi","esmeralda","zafiro","citrino","orquidea","turquesa","marte","granate","neptuno","peridoto","jade","aguamarina","amatista","menta","luna","jupiter","flamenco","lapislazuli","cobre","tanzanita","olivino","ambar"]
+      }
+    ]
   </script>
+
+  <!-- Arranque del kit: el loader trae is-base.min.css, carga los plugins declarados arriba (con la hoja de paletas
+       cuando registran alguna) y enciende el autoloader. Sin JS propio: la lógica del visor vive en <docs-book>. -->
+  <script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@3c06e0d9b2a0901ae1e22750eed6100db5c56f18/dist/cdn/core/loader.min.mjs"></script>
 </body>
 
 </html>

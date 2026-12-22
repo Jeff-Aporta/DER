@@ -269,7 +269,9 @@ export function escribirIndice(): string {
   const ruta = new URL("docs/index.html", RAIZ);
   const html = Deno.readTextFileSync(ruta);
   const hojas = hojasDelLibro();
-  const bloque = `<script type="application/json" id="lista">\n${JSON.stringify(hojas, null, 2)}\n</script>`;
+  // Indentado como el resto del HTML: la etiqueta va dentro de <docs-book> (4 espacios) y la lista, 2 más adentro.
+  const lista = JSON.stringify(hojas, null, 2).split("\n").map((l) => `      ${l}`).join("\n");
+  const bloque = `<script type="application/json" id="lista">\n${lista}\n    </script>`;
   // El bloque se busca por su etiqueta; si el texto sale igual (la lista ya estaba al día), no hay error.
   const patron = /<script type="application\/json"[^>]*>[\s\S]*?<\/script>/;
   if (!patron.test(html)) throw new Error("docs/index.html: no se encontró el bloque de la lista de hojas");
