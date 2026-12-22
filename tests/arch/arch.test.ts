@@ -167,7 +167,7 @@ Deno.test("arch: las entradas de cliente no alcanzan nada del servidor (ni kysel
 });
 
 Deno.test("arch: cada plugin es JSON: schemas.ts, client.ts (transversal), index.ts (entrada pública) y server.ts (push de particularidades); common/ con crypto y device", async () => {
-  for (const plugin of ["id-identity", "id-permisos", "id-roles", "sis-apps", "sis-mcp", "sis-voz", "sis-vistas", "pag-pagos", "ops-tks", "sis-errores", "sis-disparadores", "ops-penalizaciones", "com-mensajes", "com-reacciones", "com-calificaciones", "com-notificaciones", "com-atencion", "dat-archivos", "dat-embeddings", "dat-cdn", "dat-cuturl", "dat-rag"]) {
+  for (const plugin of ["id-identity", "id-permisos", "id-roles", "sis-apps", "sis-mcp", "sis-voz", "sis-vistas", "pag-pagos", "ops-tks", "sis-errores", "sis-disparadores", "ops-penalizaciones", "com-mensajes", "com-reacciones", "com-calificaciones", "com-notificaciones", "com-atencion", "dat-archivos", "dat-embeddings", "dat-cdn", "dat-cuturl", "dat-plugins", "dat-rag"]) {
     for (const f of ["schemas.ts", "client.ts", "index.ts", "server.ts"]) await Deno.stat(new URL(`src/03-plugins/${rutaPlugin(plugin)}/${f}`, ROOT));
     const index = await read(`src/03-plugins/${rutaPlugin(plugin)}/client.ts`);
     assert(/export const \w+: PluginDef = \{/.test(index), `${plugin}/client.ts debe exportar el JSON transversal (PluginDef)`);
@@ -310,7 +310,7 @@ Deno.test("skills: cada archivo de src/ enlaza por CDN la skill general y la par
   }
   assertEquals(bad, []);
   const index = await read("agents/skills/README.md");
-  for (const s of ["consumo-cdn", "objetos", "controllers", "servidor", "navegador", "plugins", "identity", "permisos", "apps", "mcp", "pagos", "contratos", "embeddings", "archivos", "errores", "penalizaciones", "tks", "mensajes", "calificaciones", "reacciones", "notificaciones", "atencion", "canal", "cdn", "cuturl", "rag", "vistas", "roles", "estilo", "disparadores"]) {
+  for (const s of ["consumo-cdn", "objetos", "controllers", "servidor", "navegador", "plugins", "identity", "permisos", "apps", "mcp", "pagos", "contratos", "embeddings", "archivos", "errores", "penalizaciones", "tks", "mensajes", "calificaciones", "reacciones", "notificaciones", "atencion", "canal", "cdn", "cuturl", "dat-plugins", "rag", "vistas", "roles", "estilo", "disparadores"]) {
     assert(index.includes(`${BASE}${s}.md`), `agents/skills/README.md no enlaza ${s}.md por CDN`);
     await Deno.stat(new URL(`agents/skills/${s}.md`, ROOT));
   }
