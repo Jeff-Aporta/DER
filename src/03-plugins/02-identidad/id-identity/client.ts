@@ -20,8 +20,8 @@ import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import type { AuditEventInfo, AuditQuery, LoginInput, LoginResult, SessionInfoView } from "./schemas.ts";
-import { ZAuditQuery, ZLoginInput, ZPasswordChangeInput } from "./schemas.ts";
+import type { AuditEventInfo, AuditQuery, LoginInput, LoginResult, OtpSolicitarInput, OtpSolicitarResult, OtpVerificarInput, SessionInfoView } from "./schemas.ts";
+import { ZAuditQuery, ZLoginInput, ZOtpSolicitarInput, ZOtpVerificarInput, ZPasswordChangeInput } from "./schemas.ts";
 import { cerrarSesion } from "./fns/cliente.ts";
 
 export * from "./schemas.ts";
@@ -55,6 +55,7 @@ export const identity: PluginDef = {
           iusuario: { type: "string", pk, length: 120, listar, description: "Identificador del usuario (el nombre de usuario con que inicia sesión); es la llave primaria y viaja como `sub` del JWT." },
           nombre: { type: "string", length: 200, listar, description: "Nombre para mostrar de la persona." },
           email: { type: "string", length: 200, listar, description: "Correo electrónico del usuario." },
+          telefono: { type: "string", length: 20, listar, description: "Número de teléfono en E.164 de la persona; es lo que permite entrar con un código de un solo uso por WhatsApp." },
           bactivo: { type: "bool", default: true, listar, description: "Si la cuenta está activa; una cuenta inactiva no puede iniciar sesión ni usar tokens ya emitidos." },
           jdata: { type: "json", description: "JSON libre con datos adicionales del usuario definidos por la app." },
           creado: { type: "datetime", description: "Fecha y hora en que se creó la cuenta." },
@@ -183,6 +184,35 @@ export const identity: PluginDef = {
             },
           },
         },
+        otpSolicitar: {
+          description: "Pide un código de un solo uso para el número dado y lo manda por el canal configurado (WhatsApp); devuelve hasta cuándo vive. 404 si no hay ningún usuario con ese número.",
+          method: "POST",
+          path: "otp",
+          prefix: "plural",
+          zod: ZOtpSolicitarInput,
+          action: {
+            /** `POST usuarios/otp`: manda el código por el canal (WhatsApp) y devuelve su vigencia. */
+            fn: function otpSolicitar(this: ClientPlugin, input: OtpSolicitarInput): Promise<OtpSolicitarResult> {
+              return this.call<OtpSolicitarResult>("otpSolicitar", input);
+            },
+          },
+        },
+        otpVerificar: {
+          description: "Entrega el código recibido: si es correcto abre la sesión (el mismo token que el login con contraseña) y si no, cuenta el intento y avisa cuando se agotan.",
+          method: "POST",
+          path: "otp/verificar",
+          prefix: "plural",
+          zod: ZOtpVerificarInput,
+          action: {
+            /** `POST usuarios/otp/verificar`: con el código correcto abre la sesión y guarda el token. */
+            fn: async function otpVerificar(this: ClientPlugin, input: OtpVerificarInput): Promise<LoginResult> {
+              const result = await this.call<LoginResult>("otpVerificar", input);
+              this.setToken(result.token);
+              registry.session = { id: result.usuario.iusuario, nombre: result.usuario.nombre, expira: result.expira };
+              return result;
+            },
+          },
+        },
       },
     },
     sesiones: {
@@ -233,6 +263,31 @@ export const identity: PluginDef = {
           resultado: { type: "string", length: 20, nonNullable, description: "Resultado del intento: `ok`, `fallo` o `bloqueado`." },
           motivo: { type: "string", length: 60, description: "Causa del resultado cuando no fue correcto: `credenciales`, `usuario_inexistente`, `usuario_inactivo`, `bloqueo`, `dispositivo_nuevo` o `viaje_imposible`." },
           creado: { type: "datetime", description: "Fecha y hora del intento." },
+        },
+      },
+      security,
+    },
+    codigos: {
+      singular: "codigo",
+      plural: "codigos",
+      table: "id_codigos",
+      description: "Un renglón por cada código de un solo uso emitido: a quién se mandó, cuándo vence, cuántos intentos lleva y en qué estado está (la copia del sistema).",
+      groups: ["auditoria"],
+      exposed: false,
+      administrable: false,
+      schema: {
+        description: "Tabla `id_codigos`: una fila por código emitido.",
+        columns: {
+          idotp: { type: "string", pk, length: 64, description: "Identificador único del código emitido." },
+          telefono: { type: "string", length: 20, description: "Número en E.164 al que se envió el código." },
+          iusuario: { type: "string", length: 120, description: "Usuario al que pertenece ese número." },
+          estado: { type: "string", length: 20, description: "Estado del código: `pendiente`, `usado`, `agotado` o `expirado`." },
+          expira: { type: "datetime", description: "Fecha y hora en que el código deja de servir." },
+          intentos: { type: "int", default: 0, description: "Intentos fallidos de verificación." },
+          maxIntentos: { type: "int", description: "Intentos que se permiten antes de anular el código." },
+          canal: { type: "string", length: 40, description: "Canal por el que salió el código (por defecto, `whatsapp`)." },
+          actor: { type: "string", length: 60, description: "Quién emitió el código (el sistema: `sistema-otp`)." },
+          creado: { type: "datetime", description: "Fecha y hora en que se emitió el código." },
         },
       },
       security,

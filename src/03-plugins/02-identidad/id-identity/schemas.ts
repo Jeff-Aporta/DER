@@ -26,12 +26,22 @@ export type IdentityJwtConfig = { alg?: "HS384" | "ES256"; kid?: string; private
 /** Emisor de confianza: tokens ES256 firmados por las llaves de su JWKS se aceptan. */
 export type TrustedIssuer = { name: string; jwksUrl: string; issuer?: string};
 /**
+ * Configuración del OTP (código de un solo uso por WhatsApp): `canal` es el servicio HTTP que emite y valida el
+ * código (`POST <canal>/otp` y `POST <canal>/otp/verificar`, con la cabecera `x-admin-token`), `adminToken` es su
+ * token de administración (admite `"env:NOMBRE"`), `phoneId` el número del que sale el mensaje, `ttl` la vida del
+ * código en segundos (default 600), `maxIntentos` los intentos antes de anularlo (default 5), `proposito` el motivo
+ * que ve el canal (default `otp`), `pais` el prefijo telefónico en E.164 (default `57`), `campo` la columna del
+ * usuario donde vive el teléfono (default `telefono`) y `actor` quien emite el código en la auditoría (default
+ * `sistema-otp`).
+ */
+export type IdentityOtpConfig = { canal: string; adminToken?: string; phoneId?: string; ttl?: number; maxIntentos?: number; proposito?: string; pais?: string; campo?: string; actor?: string; canalNombre?: string };
+/**
  * Configuración del plugin de identidad (`createServer(identityServer, { db, cfg })`): `secret` firma el JWT HS384 (mín. 32,
  * admite `"env:NOMBRE"`); `pepper` del hash (si falta, `secret`); `expiresIn` segundos (default 172800 = 48 h, `VIGENCIA_JWT_DEFECTO`); `renovable` (default `true`) habilita `POST usuario/renovar`; `cookie` nombre de la cookie HttpOnly de sesión (login la deja, `extract` la lee si no hay `Authorization`; sin él no hay cookie); `issuer` claim `iss`;
  * `iterations` PBKDF2 (default 100000); `admin` usuario que crea `seed()`; `security` endurecimiento; `jwt` modo de firma;
  * `trustProxy` saltos de confianza para la IP real; `trustedIssuers` emisores externos.
  */
-export type IdentityConfig = { secret: string; pepper?: string; expiresIn?: number; issuer?: string; iterations?: number; admin?: { usuario: string; password: string; nombre?: string}; security?: IdentitySecurityConfig; jwt?: IdentityJwtConfig; trustProxy?: number; trustedIssuers?: TrustedIssuer[]; renovable?: boolean; cookie?: string};
+export type IdentityConfig = { secret: string; pepper?: string; expiresIn?: number; issuer?: string; iterations?: number; admin?: { usuario: string; password: string; nombre?: string}; security?: IdentitySecurityConfig; jwt?: IdentityJwtConfig; trustProxy?: number; trustedIssuers?: TrustedIssuer[]; renovable?: boolean; cookie?: string; otp?: IdentityOtpConfig};
 /**
  * Zod estricto de `IdentitySecurityConfig` (rangos de intentos, ventanas, politica).
  *
@@ -40,12 +50,18 @@ export type IdentityConfig = { secret: string; pepper?: string; expiresIn?: numb
  */
 export const ZIdentitySecurityConfig = z.object({ maxAttempts: z.number().int().min(1).max(100).optional(), windowSeconds: z.number().int().min(1).max(86_400).optional(), lockSeconds: z.number().int().min(1).max(86_400).optional(), blockNewDevice: z.boolean().optional(), travel: z.object({ enabled: z.boolean().optional(), minMinutes: z.number().int().min(0).max(1440).optional(), block: z.boolean().optional() }).strict().optional(), password: z.object({ minLength: z.number().int().min(8).max(256).optional() }).strict().optional() }).strict();
 /**
+ * Zod estricto de `IdentityOtpConfig` (el canal, la vida del código y el límite de intentos).
+ *
+ * Sin anotacion `ZodOf<IdentityOtpConfig>`: el tipo sale del Zod, que ya lo declara.
+ */
+export const ZIdentityOtpConfig = z.object({ canal: z.string().min(1, "canal es obligatorio"), adminToken: z.string().optional(), phoneId: z.string().optional(), ttl: z.number().int().min(30).max(3600).optional(), maxIntentos: z.number().int().min(1).max(10).optional(), proposito: z.string().min(1).max(40).optional(), pais: z.string().regex(/^\d{1,4}$/, "pais: el prefijo telefonico en digitos").optional(), campo: z.string().min(1).max(40).optional(), actor: z.string().min(1).max(60).optional(), canalNombre: z.string().min(1).max(40).optional() }).strict();
+/**
  * Zod estricto de `IdentityConfig` (claves desconocidas se rechazan).
  *
  * Sin anotacion `ZodOf<IdentityConfig>`: esa config anida schemas (`admin`, `security`, `jwt`, `trustedIssuers`) y
  * `ZodOf` solo ensancha el primer nivel; el tipo sale del Zod, que ya lo declara.
  */
-export const ZIdentityConfig = z.object({ secret: z.string().min(1, "secret es obligatorio"), pepper: z.string().min(32, "pepper debe tener al menos 32 caracteres").optional(), expiresIn: z.number().int().positive().optional(), issuer: z.string().optional(), iterations: z.number().int().min(10000).max(100000).optional(), admin: z.object({ usuario: z.string().min(1), password: z.string().min(8), nombre: z.string().optional() }).strict().optional(), security: ZIdentitySecurityConfig.optional(), trustProxy: z.number().int().min(0).max(10).optional(), trustedIssuers: z.array(z.object({ name: z.string().min(1), jwksUrl: z.string().url(), issuer: z.string().optional() }).strict()).optional(), jwt: z.object({ alg: z.enum([ALG_HS384, ALG_ES256]).optional(), kid: z.string().min(1).optional(), privateJwk: z.record(z.string(), z.unknown()).optional(), publicJwk: z.record(z.string(), z.unknown()).optional() }).strict().optional(), renovable: z.boolean().optional(), cookie: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, "cookie: nombre de cookie (A-Z, 0-9, _ y -)").optional() }).strict();
+export const ZIdentityConfig = z.object({ secret: z.string().min(1, "secret es obligatorio"), pepper: z.string().min(32, "pepper debe tener al menos 32 caracteres").optional(), expiresIn: z.number().int().positive().optional(), issuer: z.string().optional(), iterations: z.number().int().min(10000).max(100000).optional(), admin: z.object({ usuario: z.string().min(1), password: z.string().min(8), nombre: z.string().optional() }).strict().optional(), security: ZIdentitySecurityConfig.optional(), trustProxy: z.number().int().min(0).max(10).optional(), trustedIssuers: z.array(z.object({ name: z.string().min(1), jwksUrl: z.string().url(), issuer: z.string().optional() }).strict()).optional(), jwt: z.object({ alg: z.enum([ALG_HS384, ALG_ES256]).optional(), kid: z.string().min(1).optional(), privateJwk: z.record(z.string(), z.unknown()).optional(), publicJwk: z.record(z.string(), z.unknown()).optional() }).strict().optional(), renovable: z.boolean().optional(), cookie: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, "cookie: nombre de cookie (A-Z, 0-9, _ y -)").optional(), otp: ZIdentityOtpConfig.optional() }).strict();
 /** Vigencia por defecto del JWT de sesión: 48 h (en segundos). Durante ese tiempo no se vuelve a pedir login; `renovar` la extiende. */
 export const VIGENCIA_JWT_DEFECTO = 172_800;
 /** El mensaje de credenciales inválidas: el mismo para usuario inexistente, contraseña que no cuadra y usuario inactivo (no se filtra cuál fue). */
@@ -94,14 +110,44 @@ export type FilaSesion = { jti: string; iusuario: string | null; emitido: Date |
 export type FilaEvento = { ievento: string; iusuario: string | null; accion: string; entidad: string | null; entidad_id: string | null; ip: string | null; user_agent: string | null; dispositivo: string | null; jdata: unknown; creado: Date | string | number | null };
 /** Fila de la tabla de intentos (los fallos de login). */
 export type FilaIntento = { iintento: number; iusuario: string | null; ip: string | null; user_agent: string | null; dispositivo: string | null; so: string | null; navegador: string | null; resultado: string; motivo: string | null; creado: Date | string | number | null };
+/** Body de `POST usuarios/otp` (pedir un código de un solo uso). */
+export type OtpSolicitarInput = { telefono: string };
+/** Zod del body de pedir código (mismo en client y server). */
+export const ZOtpSolicitarInput: z.ZodType<OtpSolicitarInput> = z.object({ telefono: z.string().min(4, "Falta el número de teléfono").max(40, "El número es demasiado largo") }).strict();
+/** Body de `POST usuarios/otp/verificar` (entregar el código recibido). */
+export type OtpVerificarInput = { telefono: string; codigo: string };
+/** Zod del body de verificar el código. */
+export const ZOtpVerificarInput: z.ZodType<OtpVerificarInput> = z.object({ telefono: z.string().min(4, "Falta el número de teléfono").max(40, "El número es demasiado largo"), codigo: z.string().min(4, "Falta el código").max(10, "El código es demasiado largo") }).strict();
+/** Respuesta de `POST usuarios/otp`: se envió el código y hasta cuándo vive. */
+export type OtpSolicitarResult = { ok: boolean; enviado: boolean; telefono: string; expira_en: string | null };
+/** El código está vivo y se puede verificar. */
+export const OTP_PENDIENTE = "pendiente";
+/** El código se verificó bien (ya no sirve). */
+export const OTP_USADO = "usado";
+/** El código se anuló porque se agotaron los intentos. */
+export const OTP_AGOTADO = "agotado";
+/** El código venció antes de que se verificara. */
+export const OTP_EXPIRADO = "expirado";
+/** Quien emite el código en la auditoría (no es una persona: es el sistema). */
+export const ACTOR_OTP = "sistema-otp";
+/** Vida del código por defecto, en segundos (10 minutos). */
+export const TTL_OTP_DEFECTO = 600;
+/** Intentos por defecto antes de anular el código. */
+export const MAX_INTENTOS_OTP_DEFECTO = 5;
+/** El prefijo telefónico por defecto (Colombia). */
+export const PAIS_OTP_DEFECTO = "57";
+/** La columna del usuario donde vive el teléfono (por defecto `telefono`). */
+export const CAMPO_TELEFONO_DEFECTO = "telefono";
+/** El propósito que ve el canal por defecto. */
+export const PROPOSITO_OTP_DEFECTO = "otp";
 /** Estado derivado de la configuración que el server de identidad guarda en `plugin.state` (lo arma `setup`). */
-export type IdentityState = { secret: string; pepper: string; alg: "HS384" | "ES256"; iterations: number; expiresIn: number; trustProxy: number; trustedIssuers: TrustedIssuer[]; renovable: boolean; cookie: string | null; maxAttempts: number; windowSeconds: number; lockSeconds: number; blockNewDevice: boolean; travelEnabled: boolean; travelMinMinutes: number; travelBlock: boolean; minLength: number; ventanaMs: number; jwksCache: Map<string, JwksCacheEntry>; es256Keys?: Promise<CryptoKeyPair>};
+export type IdentityState = { secret: string; pepper: string; alg: "HS384" | "ES256"; iterations: number; expiresIn: number; trustProxy: number; trustedIssuers: TrustedIssuer[]; renovable: boolean; cookie: string | null; maxAttempts: number; windowSeconds: number; lockSeconds: number; blockNewDevice: boolean; travelEnabled: boolean; travelMinMinutes: number; travelBlock: boolean; minLength: number; ventanaMs: number; jwksCache: Map<string, JwksCacheEntry>; es256Keys?: Promise<CryptoKeyPair>; otp: IdentityOtpConfig | null};
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_IDENTIDAD: McpPluginDef = {
   entidades: ["usuarios"],
   acciones: ["listar", "ver"],
-  procedimientos: ["login", "renovar", "logout", "logoutAll", "sessions", "password", "events"],
+  procedimientos: ["login", "renovar", "logout", "logoutAll", "sessions", "password", "events", "otpSolicitar", "otpVerificar"],
   descripciones: {
     login: "Inicia sesion con usuario y contrasena y devuelve el token.",
     renovar: "Emite otro token de la misma sesion, con la vigencia completa.",
@@ -110,6 +156,8 @@ export const MCP_IDENTIDAD: McpPluginDef = {
     sessions: "Las sesiones vigentes del usuario (con IP, dispositivo y ultimo acceso).",
     password: "Cambia la contrasena del usuario de la sesion.",
     events: "La auditoria de identidad, filtrable por usuario, accion y rango de fechas.",
+    otpSolicitar: "Pide un codigo de un solo uso y lo manda por WhatsApp al numero dado.",
+    otpVerificar: "Verifica el codigo recibido y abre la sesion si es correcto.",
   },
 };
 

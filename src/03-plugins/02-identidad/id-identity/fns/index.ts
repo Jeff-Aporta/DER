@@ -17,6 +17,21 @@ import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaUsuario, FilaEvento, FilaIntento, FilaSesion, IdentityConfig, IdentityState, JwtClaims, LoginReason, LoginResult, SessionInfoView } from "../schemas.ts";
 import { ALG_HS384, DISPOSITIVO_DESCONOCIDO, PATRON_BEARER, ULTIMO_ACCESO_MS, VIGENCIA_JWT_DEFECTO, ZJwtClaims } from "../schemas.ts";
 
+/**
+ * Normaliza un teléfono a E.164 del país dado: «310 725 7814» → «573107257814» (pais `57`). `null` si no es un número
+ * de celular válido de ese país (10 dígitos, con o sin el prefijo `0` delante).
+ */
+export function phoneE164(entrada: string, pais: string): string | null {
+  const d0 = entrada.trim().replace(/[\s\-().]/g, "").replace(/^\+/, "");
+  if (!/^\d+$/.test(d0)) return null;
+  let d = d0;
+  if (!d.startsWith(pais)) {
+    if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+    if (d.length === 10) d = `${pais}${d}`;
+  }
+  return d.length === pais.length + 10 ? d : null;
+}
+
 /** El token de la cookie de sesión (si la hay configurada y el request la trae). */
 export function tokenDeCookie(req: Request, nombre: string | null): string | null {
   if (!nombre) return null;
@@ -99,7 +114,7 @@ export function stateDe(cfg: IdentityConfig): IdentityState {
   const sec = cfg.security ?? {};
   const windowSeconds = sec.windowSeconds ?? 900;
   const lockSeconds = sec.lockSeconds ?? 900;
-  return { secret: cfg.secret, pepper: cfg.pepper ?? cfg.secret, alg: cfg.jwt?.alg ?? ALG_HS384, iterations: cfg.iterations ?? 100_000, expiresIn: cfg.expiresIn ?? VIGENCIA_JWT_DEFECTO, trustProxy: cfg.trustProxy ?? 0, trustedIssuers: cfg.trustedIssuers ?? [], renovable: cfg.renovable ?? true, cookie: cfg.cookie ?? null, maxAttempts: sec.maxAttempts ?? 5, windowSeconds, lockSeconds, blockNewDevice: sec.blockNewDevice ?? false, travelEnabled: sec.travel?.enabled ?? false, travelMinMinutes: sec.travel?.minMinutes ?? 5, travelBlock: sec.travel?.block ?? false, minLength: Math.max(8, sec.password?.minLength ?? 8), ventanaMs: Math.max(windowSeconds, lockSeconds) * 1000, jwksCache: new Map() };
+  return { secret: cfg.secret, pepper: cfg.pepper ?? cfg.secret, alg: cfg.jwt?.alg ?? ALG_HS384, iterations: cfg.iterations ?? 100_000, expiresIn: cfg.expiresIn ?? VIGENCIA_JWT_DEFECTO, trustProxy: cfg.trustProxy ?? 0, trustedIssuers: cfg.trustedIssuers ?? [], renovable: cfg.renovable ?? true, cookie: cfg.cookie ?? null, maxAttempts: sec.maxAttempts ?? 5, windowSeconds, lockSeconds, blockNewDevice: sec.blockNewDevice ?? false, travelEnabled: sec.travel?.enabled ?? false, travelMinMinutes: sec.travel?.minMinutes ?? 5, travelBlock: sec.travel?.block ?? false, minLength: Math.max(8, sec.password?.minLength ?? 8), ventanaMs: Math.max(windowSeconds, lockSeconds) * 1000, jwksCache: new Map(), otp: cfg.otp ?? null };
 }
 
 /** Los claims del token de sesión: identidad y vigencia (nunca permisos: el rol se lee en cada request). */

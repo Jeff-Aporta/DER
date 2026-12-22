@@ -8,17 +8,106 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/identity.md
  */
 import { b64urlDecode, generateEs256KeyPair, hashPassword, importEs256PrivateKey, importEs256PublicKey, randomId, signJwt, signJwtEs256, verifyJwt, verifyJwtEs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { DeviceInfo, FilaIntento, IdentityConfig, IdentityState, JwtClaims } from "../schemas.ts";
+import type { DeviceInfo, FilaIntento, FilaUsuario, IdentityConfig, IdentityState, JwtClaims, LoginResult } from "../schemas.ts";
 import { ALG_ES256, RESULTADO_OK, TTL_JWKS_MS } from "../schemas.ts";
-import { esDispositivoNuevo, esViajeImposible, fallosDe, marcaDeTiempo, restanteDeBloqueo } from "./index.ts";
+import { claimsDe, esDispositivoNuevo, esViajeImposible, fallosDe, marcaDeTiempo, restanteDeBloqueo } from "./index.ts";
 
 /** Estado derivado de la configuración (lo arma `setup`). */
 export function state(p: ServerPlugin): IdentityState { return p.state as IdentityState; }
 
 /** Configuración validada del plugin. */
 export function cfg(p: ServerPlugin): IdentityConfig { return p.cfg as IdentityConfig; }
+
+/**
+ * Abre una sesión: la fila en `id_sesiones` y el JWT con el MISMO algoritmo, emisor y vida que el login normal
+ * (la usa también el OTP: entrar por WhatsApp o con contraseña da exactamente la misma sesión).
+ */
+export async function abrirSesion(p: ServerPlugin, iusuario: string, dev: DeviceInfo, via: string, extra?: Record<string, unknown>): Promise<LoginResult> {
+  const st = state(p);
+  const [u] = await p.controllers["usuarios"]!.select({ fields: ["iusuario", "nombre"], where: { iusuario } });
+  const nombre = typeof u?.nombre === "string" ? u.nombre : null;
+  const now = Math.floor(Date.now() / 1000);
+  const exp = now + st.expiresIn;
+  const jti = randomId();
+  await p.controllers["sesiones"]!.post({ jti, iusuario, emitido: new Date(now * 1000), expira: new Date(exp * 1000), ip: dev.ip, user_agent: dev.userAgent, dispositivo: dev.dispositivo, so: dev.so, navegador: dev.navegador, huella: dev.huella, ultimo_acceso: new Date() });
+  const issuer = cfg(p).issuer;
+  const token = await firmar(p, claimsDe(iusuario, jti, now, exp, issuer ?? null, nombre));
+  await registrarEvento(p, "login", dev, { iusuario, jdata: { jti, via, ...(extra ?? {}) } });
+  return { token, tipo: "Bearer", expira: new Date(exp * 1000).toISOString(), usuario: { iusuario, nombre } };
+}
+
+/** El usuario activo cuyo teléfono (E.164) es el dado (`null` si no hay ninguno). */
+export async function usuarioPorTelefono(p: ServerPlugin, telefono: string, campo: string): Promise<FilaUsuario | null> {
+  const [u] = await p.controllers["usuarios"]!.select({ fields: ["iusuario", "nombre", "bactivo"], where: { [campo]: telefono } });
+  if (!u) return null;
+  if (u.bactivo === false) return null;
+  return u as FilaUsuario;
+}
+
+/** El cuerpo JSON de la respuesta del canal (si no es JSON, un objeto vacío). */
+async function bodyCanal(res: Response): Promise<Record<string, unknown>> {
+  try {
+    const texto = await res.text();
+    return texto ? (JSON.parse(texto) as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** El motivo que da el canal (o el texto propio cuando no lo da). */
+function motivoCanal(datos: Record<string, unknown>, porDefecto: string): string {
+  for (const clave of ["motivo", "error"]) {
+    const v = datos[clave];
+    if (typeof v === "string" && v.trim()) return v.trim();
+  }
+  return porDefecto;
+}
+
+/**
+ * Pide al CANAL que emita y mande el código (el canal es el emisor: `POST <canal>/otp` con `para`, `proposito` y
+ * `phoneId`). Devuelve hasta cuándo vive. Si NO se envió (402/409/429 o lo que sea), lanza con el motivo: nunca se
+ * promete un código que no salió.
+ */
+export async function pedirCodigo(p: ServerPlugin, telefono: string, proposito: string): Promise<{ expira_en: string | null }> {
+  const otp = cfg(p).otp;
+  if (!otp) throw new HttpError(404, "El acceso por código no está configurado");
+  const url = `${otp.canal.replace(/\/+$/, "")}/otp`;
+  const body: Record<string, unknown> = { para: telefono, proposito };
+  if (otp.phoneId) body["phoneId"] = otp.phoneId;
+  let res: Response;
+  try {
+    res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "x-admin-token": otp.adminToken ?? "" }, body: JSON.stringify(body) });
+  } catch {
+    throw new HttpError(502, "No se pudo hablar con el canal del código: no se envió ningún código.");
+  }
+  const datos = await bodyCanal(res);
+  if (res.status === 200 && datos["ok"] === true) return { expira_en: typeof datos["expira_en"] === "string" ? datos["expira_en"] : null };
+  if (res.status === 402) throw new HttpError(402, `No se envió el código: ${motivoCanal(datos, "el envío por WhatsApp tendría costo y no está autorizado.")}`);
+  if (res.status === 409) throw new HttpError(409, `No se envió el código: ${motivoCanal(datos, "no hay ventana de 24 horas con el bot.")}`);
+  if (res.status === 429) throw new HttpError(429, `No se envió el código: ${motivoCanal(datos, "se han pedido demasiados códigos.")}`);
+  throw new HttpError(502, `El canal del código no pudo enviarlo: ${motivoCanal(datos, "no se envió nada.")}`);
+}
+
+/** Verifica el código con el CANAL (el que lo generó es el que lo conoce): `{ ok, motivo }`. */
+export async function verificarCodigo(p: ServerPlugin, telefono: string, codigo: string, proposito: string): Promise<{ ok: boolean; motivo: string }> {
+  const otp = cfg(p).otp;
+  if (!otp) throw new HttpError(404, "El acceso por código no está configurado");
+  const url = `${otp.canal.replace(/\/+$/, "")}/otp/verificar`;
+  let res: Response;
+  try {
+    res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "x-admin-token": otp.adminToken ?? "" }, body: JSON.stringify({ para: telefono, codigo, proposito }) });
+  } catch {
+    throw new HttpError(502, "No se pudo hablar con el canal del código para verificarlo.");
+  }
+  const datos = await bodyCanal(res);
+  if (res.status === 200 && datos["ok"] === true) return { ok: true, motivo: "" };
+  if (res.status === 200) return { ok: false, motivo: motivoCanal(datos, "el código no es correcto, ya se usó o expiró.") };
+  if (res.status === 429) throw new HttpError(429, `No se pudo verificar el código: ${motivoCanal(datos, "demasiados intentos.")}`);
+  throw new HttpError(502, `El canal del código no pudo verificarlo: ${motivoCanal(datos, "no se pudo verificar.")}`);
+}
 
 /** Reemplaza `password` (virtual) por su hash antes de guardar. */
 export async function withHash(p: ServerPlugin, u: Record<string, unknown>): Promise<void> {
