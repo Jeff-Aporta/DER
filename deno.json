@@ -65,6 +65,8 @@
     "./plugins/dat-cdn/client": "./src/03-plugins/04-datos/dat-cdn/index.ts",
     "./plugins/dat-cuturl": "./src/03-plugins/04-datos/dat-cuturl/server.ts",
     "./plugins/dat-cuturl/client": "./src/03-plugins/04-datos/dat-cuturl/index.ts",
+    "./plugins/dat-plugins": "./src/03-plugins/04-datos/dat-plugins/server.ts",
+    "./plugins/dat-plugins/client": "./src/03-plugins/04-datos/dat-plugins/index.ts",
     "./plugins/dat-rag": "./src/03-plugins/04-datos/dat-rag/server.ts",
     "./plugins/dat-rag/client": "./src/03-plugins/04-datos/dat-rag/index.ts",
     "./plugins/common": "./src/03-plugins/00-common/index.ts"

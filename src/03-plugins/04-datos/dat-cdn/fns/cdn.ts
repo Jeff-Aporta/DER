@@ -4,7 +4,8 @@
  *
  * - El prefijo: el que declara la carpeta, o el que dice la regla del consumidor; por defecto, la unión de las DOS
  *   ÚLTIMAS carpetas de la ruta (`a/b/iswc` → `b-iswc`).
- * - La ruta: se valida ANTES de leer (no puede ser absoluta, ni llevar `..`, ni salir de la carpeta).
+ * - La ruta: se valida ANTES de leer (no puede ser absoluta, ni llevar `..`, ni salir de la carpeta). La regla es la
+ *   del NÚCLEO (`src/00-common/rutas.ts`: `rutaSegura`), la misma que usa el registro de plugins.
  * - El ETag: el hash del contenido (sha-256), que es lo que permite el 304 con `If-None-Match`.
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
@@ -13,6 +14,8 @@
  */
 import type { CarpetaCdn } from "../schemas.ts";
 import { TIPOS_MIME } from "../schemas.ts";
+
+export { rutaSegura } from "@Jeff-Aporta/DER/src/00-common/rutas.ts";
 
 /**
  * El prefijo por defecto: la unión de las DOS ÚLTIMAS carpetas (`a/b/iswc` → `b-iswc`). El consumidor puede cambiar la
@@ -29,20 +32,6 @@ export function prefijoDe(carpeta: CarpetaCdn, regla?: (carpeta: CarpetaCdn) => 
   if (carpeta.prefijo) return carpeta.prefijo;
   const propio = regla ? regla(carpeta) : "";
   return (propio || prefijoPorDefecto(carpeta)).toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
-}
-
-/**
- * La ruta relativa SEGURA dentro de la carpeta: `null` si tries a salir (absoluta, `..`, vacía). Devuelve la ruta ya
- * normalizada (sin `./` ni `//`).
- */
-export function rutaSegura(relativa: string): string | null {
-  if (!relativa) return null;
-  if (relativa.includes("\0")) return null;
-  if (relativa.startsWith("/")) return null;
-  const partes = relativa.split("/").filter((p) => p !== "" && p !== ".");
-  if (!partes.length) return null;
-  if (partes.some((p) => p === "..")) return null;
-  return partes.join("/");
 }
 
 /** El tipo MIME de una ruta (por extensión), o el genérico si no se conoce. */

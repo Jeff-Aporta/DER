@@ -172,6 +172,7 @@ const CON_MCP: [string, string][] = [
   ["03-comunicacion/com-notificaciones", "notificacionesPlugin"],
   ["03-comunicacion/com-atencion", "atencionPlugin"],
   ["04-datos/dat-rag", "ragPlugin"],
+  ["04-datos/dat-plugins", "pluginsPlugin"],
   ["04-datos/dat-archivos", "archivosPlugin"],
 ];
 

@@ -12,7 +12,7 @@
  * | `com-` | comunicación | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
  * | `pag-` | pagos | `pag-pagos` |
  * | `ops-` | operación y soporte | `ops-tks` (tiquetes y máquina de estados), `ops-penalizaciones` |
- * | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag` |
+ * | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag`, `dat-plugins` |
  * | `sis-` | sistema | `sis-apps`, `sis-errores`, `sis-disparadores`, `sis-voz`, `sis-vistas`, `sis-mcp`, `sis-websocket` |
  *
  * Este catálogo importa SÓLO las ENTRADAS PÚBLICAS de cada plugin (su `index.ts`): lo que hay dentro de una carpeta de
@@ -52,6 +52,7 @@ export { archivosPlugin, archivosServer } from "@Jeff-Aporta/DER/src/03-plugins/
 export { cdnPlugin, cdnServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cdn/index.ts";
 export { cuturlPlugin, cuturlServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-cuturl/index.ts";
 export { embeddings, embeddingsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/index.ts";
+export { pluginsPlugin, pluginsServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-plugins/index.ts";
 export { ragPlugin, ragServer } from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-rag/index.ts";
 export { pagosPlugin, pagosServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts";
 export { penalizacionesPlugin, penalizacionesServer } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/index.ts";

@@ -50,6 +50,7 @@ aliases: [README, readme]
 | CDN (compartir carpetas por HTTP) | [cdn.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cdn.md) | sirves carpetas del server con prefijo, MIME, ETag y caché, para que otra app las importe por URL |
 | Acortador de URLs | [cuturl.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cuturl.md) | enlaces cortos con id en base 36 y GATEWAY `GET /x/<id>` (302 al destino), consulta en JSON, anulación, un solo uso y expiración |
 | RAG (índice compartido de recuperación) | [rag.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/rag.md) | documentos tipados (preferencias, interacciones) que un asistente recupera por significado |
+| Registro de plugins (los plugins que una app adopta) | [dat-plugins.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/dat-plugins.md) | manifiesto, hash y SHA de cada plugin, token de app para lo privado y permisos cerrados por defecto |
 | Estilo y reglas para modificar DER | [estilo.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/estilo.md) | vas a editar `src/`, `tests/`, `docs/` o `agents/specs/` |
 
 ## Las otras carpetas de `agents/`
@@ -93,6 +94,7 @@ aliases: [README, readme]
 | `03-plugins/04-datos/dat-embeddings/` | embeddings.md |
 | `03-plugins/04-datos/dat-cdn/` | cdn.md |
 | `03-plugins/04-datos/dat-cuturl/` | cuturl.md |
+| `03-plugins/04-datos/dat-plugins/` | dat-plugins.md |
 | `03-plugins/04-datos/dat-rag/` | rag.md |
 
 ## Tres reglas que siempre aplican
