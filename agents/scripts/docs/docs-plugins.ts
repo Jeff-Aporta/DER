@@ -308,7 +308,7 @@ export async function generar(): Promise<string[]> {
 }
 
 /** El commit de iswc-docs-kit cuyo script `prerender-diagramas` convierte los bloques vivos en figuras estáticas. */
-export const SHA_PRERENDER = "97e1300d235522034aa71a1bd59f57c18b6affeb";
+export const SHA_PRERENDER = "393a39b70d252223db2094af06d205f61ea2a893";
 
 /** Convierte los diagramas vivos de `docs/` en figuras estáticas (json + svg + png + bloque iswc-figura); idempotente. */
 export async function prerenderDiagramas(): Promise<void> {
