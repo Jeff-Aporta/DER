@@ -20,7 +20,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { pluginEntity } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
@@ -307,7 +307,23 @@ export async function generar(): Promise<string[]> {
   return escritos;
 }
 
+/** El commit de iswc-docs-kit cuyo script `prerender-diagramas` convierte los bloques vivos en figuras estáticas. */
+export const SHA_PRERENDER = "97e1300d235522034aa71a1bd59f57c18b6affeb";
+
+/** Convierte los diagramas vivos de `docs/` en figuras estáticas (json + svg + png + bloque iswc-figura); idempotente. */
+export async function prerenderDiagramas(): Promise<void> {
+  const indice = readFileSync(new URL("docs/index.html", RAIZ), "utf-8");
+  const kit = indice.match(/https:\/\/cdn\.jsdelivr\.net\/gh\/Jeff-Aporta\/is-webcomponents@[0-9a-f]{40}\/dist\/cdn/)?.[0];
+  if (!kit) throw new Error("docs/index.html no trae el loader del kit (is-webcomponents@<sha40>)");
+  const script = `https://raw.githubusercontent.com/Jeff-Aporta/iswc-docs-kit/${SHA_PRERENDER}/agents/scripts/prerender-diagramas.ts`;
+  const carpeta = decodeURIComponent(new URL("docs/", RAIZ).pathname).replace(/^\/([A-Za-z]:)/, "$1");
+  const { code } = await new Deno.Command(Deno.execPath(), { args: ["run", "-A", "--no-check", script, "--carpeta", carpeta, `--kit=${kit}`], stdout: "inherit", stderr: "inherit" }).output();
+  if (code !== 0) throw new Error(`prerender-diagramas terminó con código ${code}`);
+}
+
 if (import.meta.main) {
   const escritos = await generar();
   console.log(`Documentación de plugins generada (${escritos.length} ficheros).`);
+  await prerenderDiagramas();
+  console.log("Diagramas de docs/ convertidos a figuras estáticas (docs/**/adjuntos/diagramas/).");
 }

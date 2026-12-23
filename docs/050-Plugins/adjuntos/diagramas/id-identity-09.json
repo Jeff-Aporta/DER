@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "renovar (POST /usuario/renovar)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "renovar()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Identidad)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Identidad",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Identidad",
+              "stereotype": "DER · identidad y acceso",
+              "items": [
+                "POST /usuario/renovar"
+              ]
+            },
+            "description": "Con un token vigente emite otro de la misma sesión con la vigencia completa; falla si el token venció, fue revocado o la sesión no es renovable."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Identidad",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta renovar()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Identidad",
+            "kind": "class",
+            "class": {
+              "name": "IdentidadController",
+              "stereotype": "ServerController",
+              "methods": [
+                "renovar()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /usuario/renovar"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /usuario/renovar"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

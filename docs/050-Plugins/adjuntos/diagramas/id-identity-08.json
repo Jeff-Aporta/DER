@@ -1,0 +1,51 @@
+{
+  "sequence": {
+    "title": "login (POST /usuarios/login)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · Identidad",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "POST /usuarios/login",
+        "kind": "sync",
+        "description": "Inicia sesión con usuario y contraseña; valida los datos, responde con el token JWT, su vigencia y el usuario (401 si son inválidos, 429 si hay bloqueo por intentos)."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta login()",
+        "kind": "self"
+      },
+      {
+        "id": "m4",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}

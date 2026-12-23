@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "subirComprobante (POST /pagos/s/comprobante)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "subirComprobante()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Pagos)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Pagos",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Pagos",
+              "stereotype": "DER · pagos",
+              "items": [
+                "POST /pagos/s/comprobante"
+              ]
+            },
+            "description": "`POST pagos/s/comprobante`: el cliente sube el comprobante de su transferencia y el pago pasa a `en_verificacion`."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Pagos",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta subirComprobante()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Pagos",
+            "kind": "class",
+            "class": {
+              "name": "PagosController",
+              "stereotype": "ServerController",
+              "methods": [
+                "subirComprobante()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /pagos/s/comprobante"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /pagos/s/comprobante"
+      },
+      {
+        "from": "ctl",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

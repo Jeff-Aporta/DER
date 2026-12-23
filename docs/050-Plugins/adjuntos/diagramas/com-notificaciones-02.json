@@ -1,0 +1,130 @@
+{
+  "componentDiagram": {
+    "title": "Notificaciones · Componentes",
+    "layout": {
+      "mode": "pack",
+      "minGap": 72,
+      "rowGap": 160,
+      "colGutter": 120,
+      "pkgCorridor": 360,
+      "lanePitch": 32,
+      "allowDiagonal": false
+    },
+    "packages": [
+      {
+        "id": "pkg-apps",
+        "name": "Aplicaciones",
+        "stereotype": "consumidores",
+        "x": 40,
+        "y": 80,
+        "w": 240,
+        "h": 200,
+        "icon": "mdi:monitor-cellphone"
+      },
+      {
+        "id": "pkg-api",
+        "name": "Notificaciones",
+        "stereotype": "DER · comunicación",
+        "x": 360,
+        "y": 80,
+        "w": 460,
+        "h": 230,
+        "icon": "mdi:api"
+      },
+      {
+        "id": "pkg-db",
+        "name": "Base de datos",
+        "stereotype": "SQL",
+        "x": 900,
+        "y": 80,
+        "w": 240,
+        "h": 160,
+        "prohibido": true,
+        "icon": "mdi:database"
+      }
+    ],
+    "components": [
+      {
+        "id": "app",
+        "name": "App consumidora",
+        "stereotype": "createClient",
+        "package": "pkg-apps",
+        "x": 60,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "db",
+        "name": "SQL",
+        "stereotype": "tablas",
+        "package": "pkg-db",
+        "x": 920,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "grp-sin",
+        "name": "rutas del plugin",
+        "stereotype": "paths",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 120,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /notificaciones/bandeja",
+          "POST /notificaciones/leer",
+          "POST /notificaciones/notificar",
+          "POST /notificaciones/suscribir",
+          "POST /notificaciones/desuscribir",
+          "GET /notificaciones/avisos",
+          "GET /notificaciones/avisos/contador",
+          "GET /notificaciones/avisos/resumen",
+          "GET /notificaciones/avisos/digest",
+          "POST /notificaciones/avisos/leer",
+          "POST /notificaciones/avisos/leer-todas",
+          "POST /notificaciones/avisos/estado",
+          "POST /notificaciones/avisos",
+          "POST /notificaciones/purgar",
+          "GET /notificaciones/preferencias",
+          "PUT /notificaciones/preferencias/{canal}",
+          "DELETE /notificaciones/preferencias/{canal}",
+          "GET /notificaciones/silencios",
+          "POST /notificaciones/silenciar",
+          "POST /notificaciones/silenciar/quitar"
+        ],
+        "itemDescriptions": {
+          "GET /notificaciones/bandeja": "Devuelve las últimas notificaciones de la sesión (propias y para todos) y cuántas no ha leído.",
+          "POST /notificaciones/leer": "Marca como leídas unas notificaciones por sus `ids` o todas con `todas: true`.",
+          "POST /notificaciones/notificar": "Crea una notificación por destinatario (`*` para todos); quién puede hacerlo lo decide la puerta `permissions` del consumidor.",
+          "POST /notificaciones/suscribir": "Guarda la suscripción de envío push de este navegador o dispositivo, sin duplicar el `endpoint`.",
+          "POST /notificaciones/desuscribir": "Da de baja la suscripción push identificada por su `endpoint`.",
+          "GET /notificaciones/avisos": "Lista la campana de la sesión por cursor, lo más reciente primero, con filtros de no leídas, origen y tipo.",
+          "GET /notificaciones/avisos/contador": "Devuelve cuántos avisos sin leer tiene la sesión.",
+          "GET /notificaciones/avisos/resumen": "Devuelve el conteo de no leídos y los avisos perdidos, para quien se acaba de conectar.",
+          "GET /notificaciones/avisos/digest": "Devuelve lo acumulado en un periodo, agrupado por tipo y origen, para mandarlo en vez de avisos sueltos.",
+          "POST /notificaciones/avisos/leer": "Marca como leídos los avisos indicados en `ids`; solo los de la propia sesión.",
+          "POST /notificaciones/avisos/leer-todas": "Marca como leídos todos los avisos de la sesión.",
+          "POST /notificaciones/avisos/estado": "Marca unos avisos como vistos, leídos o archivados.",
+          "POST /notificaciones/avisos": "Crea un aviso para un usuario; lo usan los servicios internos y se guarda aunque el usuario no esté conectado.",
+          "POST /notificaciones/purgar": "Borra las notificaciones y avisos que ya caducaron por su fecha de expiración.",
+          "GET /notificaciones/preferencias": "Devuelve las preferencias de aviso de la sesión por canal; lo guardado manda sobre lo configurado por la app.",
+          "PUT /notificaciones/preferencias/{canal}": "Guarda la preferencia de un canal con sus orígenes y tipos permitidos.",
+          "DELETE /notificaciones/preferencias/{canal}": "Borra la preferencia de un canal para volver a lo configurado por la app.",
+          "GET /notificaciones/silencios": "Lista los objetos que la sesión ha silenciado.",
+          "POST /notificaciones/silenciar": "Silencia un objeto: de él ya no llegan avisos visibles ni en vivo.",
+          "POST /notificaciones/silenciar/quitar": "Quita el silencio de un objeto para volver a recibir sus avisos."
+        }
+      }
+    ],
+    "links": [
+      {
+        "from": "app",
+        "to": "grp-sin",
+        "label": "HTTP"
+      }
+    ]
+  }
+}

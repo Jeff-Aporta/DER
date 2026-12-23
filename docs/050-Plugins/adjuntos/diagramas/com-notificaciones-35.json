@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "borrarPreferencia (DELETE /notificaciones/preferencias/{canal})",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "borrarPreferencia()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Notificaciones)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Notificaciones",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Notificaciones",
+              "stereotype": "DER · comunicación",
+              "items": [
+                "DELETE /notificaciones/preferencias/{canal}"
+              ]
+            },
+            "description": "Borra la preferencia de un canal para volver a lo configurado por la app."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Notificaciones",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta borrarPreferencia()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Notificaciones",
+            "kind": "class",
+            "class": {
+              "name": "NotificacionesController",
+              "stereotype": "ServerController",
+              "methods": [
+                "borrarPreferencia()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP DELETE /notificaciones/preferencias/{canal}"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "DELETE /notificaciones/preferencias/{canal}"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

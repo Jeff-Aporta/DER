@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "calificar (POST /atencion/s/calificar)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "calificar()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Atención omnicanal)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Atención omnicanal",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Atención omnicanal",
+              "stereotype": "DER · comunicación",
+              "items": [
+                "POST /atencion/s/calificar"
+              ]
+            },
+            "description": "Ruta pública: el cliente califica un mensaje (1 a 5, con motivos) dentro del plazo; una calificación por mensaje, la nueva reemplaza a la previa."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Atención omnicanal",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta calificar()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Atención omnicanal",
+            "kind": "class",
+            "class": {
+              "name": "AtencionOmnicanalController",
+              "stereotype": "ServerController",
+              "methods": [
+                "calificar()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /atencion/s/calificar"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /atencion/s/calificar"
+      },
+      {
+        "from": "ctl",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

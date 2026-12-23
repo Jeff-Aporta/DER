@@ -1,0 +1,44 @@
+{
+  "sequence": {
+    "title": "oauth (GET /.well-known/oauth-protected-resource)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · MCP (Model Context Protocol)",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "GET /.well-known/oauth-protected-resource",
+        "kind": "sync",
+        "description": "Metadatos del recurso protegido OAuth (RFC 9728): indica dónde está el servidor de autorización. Responde 404 si no se declaró uno."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta oauth()",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}

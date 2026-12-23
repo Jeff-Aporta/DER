@@ -1,0 +1,57 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "reacciones.reaccion",
+        "name": "reaccion",
+        "attributes": [
+          {
+            "name": "tdespacio",
+            "type": "varchar(60)",
+            "key": "PK",
+            "description": "Tipo de contexto de la entidad referenciada (por ejemplo `tks`); relación abierta, sin FK."
+          },
+          {
+            "name": "iref",
+            "type": "varchar(120)",
+            "key": "PK",
+            "description": "Identificador de la entidad referenciada dentro de su tipo de contexto."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "key": "PK",
+            "description": "Usuario que reaccionó; es el de la sesión."
+          },
+          {
+            "name": "reaccion",
+            "type": "varchar(64)",
+            "key": "PK",
+            "description": "Tipo de reacción: el código del catálogo de la app o el propio emoji."
+          }
+        ],
+        "description": "Una fila por usuario, entidad y tipo de reacción (PK espacio, referencia, usuario y reacción); de ahí salen los conteos y los votantes.",
+        "group": "g_reacciones_comunicacion"
+      }
+    ],
+    "relations": [],
+    "title": "Reacciones · DER",
+    "groups": [
+      {
+        "id": "g_reacciones",
+        "name": "Reacciones · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_reacciones_comunicacion",
+        "name": "comunicación",
+        "hue": 190,
+        "parent": "g_reacciones",
+        "palette": "#7ACFF4"
+      }
+    ]
+  }
+}

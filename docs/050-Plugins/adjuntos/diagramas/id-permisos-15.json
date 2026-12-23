@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "matriz (GET /permisos/s/roles/{irol}/matriz)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "matriz()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Permisos (RBAC))"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Permisos (RBAC)",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Permisos (RBAC)",
+              "stereotype": "DER · identidad y acceso",
+              "items": [
+                "GET /permisos/s/roles/{irol}/matriz"
+              ]
+            },
+            "description": "Devuelve la matriz de un rol contra todo el catálogo de acciones."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Permisos (RBAC)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta matriz()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Permisos (RBAC)",
+            "kind": "class",
+            "class": {
+              "name": "PermisosRbacController",
+              "stereotype": "ServerController",
+              "methods": [
+                "matriz()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /permisos/s/roles/{irol}/matriz"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /permisos/s/roles/{irol}/matriz"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

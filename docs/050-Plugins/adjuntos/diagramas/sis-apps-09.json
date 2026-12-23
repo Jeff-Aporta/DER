@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "cambiarApp (PUT /apps/{iapp})",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "cambiarApp()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Apps)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Apps",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Apps",
+              "stereotype": "DER · sistema",
+              "items": [
+                "PUT /apps/{iapp}"
+              ]
+            },
+            "description": "Cambia lo editable de la app `iapp` (el `iapp` no cambia). Requiere el permiso `apps.administrar`."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Apps",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta cambiarApp()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Apps",
+            "kind": "class",
+            "class": {
+              "name": "AppsController",
+              "stereotype": "ServerController",
+              "methods": [
+                "cambiarApp()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP PUT /apps/{iapp}"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "PUT /apps/{iapp}"
+      },
+      {
+        "from": "ctl",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

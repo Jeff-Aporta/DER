@@ -1,0 +1,310 @@
+{
+  "vectorFlow": {
+    "title": "post (POST /tk)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "ClientController(tks/s)",
+            "kind": "class",
+            "class": {
+              "name": "TksSClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "post()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Tiquetes)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Tiquetes",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "tks/s",
+              "stereotype": "DER · operación y soporte",
+              "items": [
+                "POST /tk"
+              ]
+            }
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · ServerController(tks/s)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de tk (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "h-prepost",
+            "label": "Verificación prePost (texto = 400)",
+            "icon": "mdi:filter-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Inserta en ops_tks",
+            "icon": "mdi:database-outline"
+          },
+          {
+            "id": "ok",
+            "label": "201 con el registro creado",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "ServerController(tks/s)",
+            "kind": "class",
+            "class": {
+              "name": "TksSController",
+              "stereotype": "ServerController",
+              "methods": [
+                "post()"
+              ]
+            }
+          },
+          {
+            "id": "ctl-C",
+            "label": "post()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "C"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "tiquetes-operacion-y-soporte",
+            "label": "Tiquetes · operación y soporte"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "ops_tks",
+            "kind": "tableder",
+            "group": "tiquetes-operacion-y-soporte",
+            "table": {
+              "name": "ops_tks",
+              "attributes": [
+                {
+                  "name": "id",
+                  "type": "varchar(40)",
+                  "key": "PK",
+                  "description": "Llave del tiquete y su número legible: secuencia base 36 en MAYÚSCULAS con relleno a 6 dígitos (000001, 00000A)."
+                },
+                {
+                  "name": "iempresa",
+                  "type": "varchar(40)",
+                  "description": "Empresa dueña del tiquete cuando el consumidor aísla por empresa; limita qué filas ve la sesión."
+                },
+                {
+                  "name": "tipo",
+                  "type": "varchar(40)",
+                  "description": "Tipo del catálogo de la empresa, en MAYÚSCULAS; `GENERAL` por defecto."
+                },
+                {
+                  "name": "estado",
+                  "type": "varchar(40)",
+                  "description": "Columna del tablero donde está el tiquete (MAYÚSCULAS con guion bajo); `POR_HACER` por defecto."
+                },
+                {
+                  "name": "flujo",
+                  "type": "varchar(40)",
+                  "description": "Clave del flujo (máquina de estados) que gobierna el tiquete, si tiene uno."
+                },
+                {
+                  "name": "paso",
+                  "type": "varchar(40)",
+                  "description": "Paso del flujo en el que está ahora el tiquete."
+                },
+                {
+                  "name": "fhsla",
+                  "type": "datetime",
+                  "description": "Fecha y hora en que vence el SLA del paso actual."
+                },
+                {
+                  "name": "titulo",
+                  "type": "varchar(300)",
+                  "description": "Asunto del tiquete."
+                },
+                {
+                  "name": "contenido",
+                  "type": "text",
+                  "description": "Cuerpo del tiquete en texto (html o md)."
+                },
+                {
+                  "name": "jtodo",
+                  "type": "json",
+                  "description": "Lista JSON de pendientes del tiquete: cada uno con `hecho`, `contenido` y `jedit`."
+                },
+                {
+                  "name": "datos",
+                  "type": "json",
+                  "description": "Campos propios del tipo en JSON; se validan contra los campos que declara el catálogo."
+                },
+                {
+                  "name": "prioridad",
+                  "type": "varchar(40)",
+                  "description": "Prioridad: BAJA, MEDIA, ALTA o URGENTE; `MEDIA` por defecto."
+                },
+                {
+                  "name": "fcha",
+                  "type": "datetime",
+                  "description": "Fecha de negocio del tiquete (cuándo ocurre o empieza)."
+                },
+                {
+                  "name": "fchaFin",
+                  "type": "datetime",
+                  "description": "Fecha de negocio de fin (hasta cuándo)."
+                },
+                {
+                  "name": "bfinalizado",
+                  "type": "bool",
+                  "description": "Indica si el tiquete está cerrado; si la configuración declara estados de cierre, lo decide el estado."
+                },
+                {
+                  "name": "fhcre",
+                  "type": "datetime",
+                  "description": "Fecha y hora de creación del tiquete."
+                },
+                {
+                  "name": "fhact",
+                  "type": "datetime",
+                  "description": "Fecha y hora del último cambio del tiquete."
+                },
+                {
+                  "name": "bactivo",
+                  "type": "bool",
+                  "description": "Baja lógica: false cuando está archivado; la fila nunca se borra."
+                },
+                {
+                  "name": "iusuario",
+                  "type": "varchar(120)",
+                  "description": "Usuario de la sesión que creó el tiquete."
+                },
+                {
+                  "name": "iusuarioAsignado",
+                  "type": "varchar(120)",
+                  "description": "Usuario responsable del tiquete."
+                },
+                {
+                  "name": "jasignados",
+                  "type": "json",
+                  "description": "JSON con a quién se asigna: `usuarios`, `roles` y `grupos` (`*` en grupos significa todos); decide quién lo ve."
+                },
+                {
+                  "name": "ichat",
+                  "type": "varchar(40)",
+                  "description": "Conversación del bot a la que pertenece el tiquete."
+                },
+                {
+                  "name": "iexterno",
+                  "type": "varchar(200)",
+                  "description": "Id externo que hace idempotente el alta (el bot puede repetirla sin duplicar)."
+                }
+              ]
+            },
+            "description": "Tabla de tiquetes; el `id` es el número legible (secuencia en base 36, MAYÚSCULAS, 6 dígitos)."
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /tk"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /tk"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "h-prepost"
+      },
+      {
+        "from": "h-prepost",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      },
+      {
+        "from": "ctl-C",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-C",
+        "kind": "dashed",
+        "label": "INSERT"
+      }
+    ]
+  }
+}

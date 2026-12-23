@@ -1,0 +1,98 @@
+{
+  "componentDiagram": {
+    "title": "RAG (índice compartido) · Componentes",
+    "layout": {
+      "mode": "pack",
+      "minGap": 72,
+      "rowGap": 160,
+      "colGutter": 120,
+      "pkgCorridor": 360,
+      "lanePitch": 32,
+      "allowDiagonal": false
+    },
+    "packages": [
+      {
+        "id": "pkg-apps",
+        "name": "Aplicaciones",
+        "stereotype": "consumidores",
+        "x": 40,
+        "y": 80,
+        "w": 240,
+        "h": 200,
+        "icon": "mdi:monitor-cellphone"
+      },
+      {
+        "id": "pkg-api",
+        "name": "RAG (índice compartido)",
+        "stereotype": "DER · datos",
+        "x": 360,
+        "y": 80,
+        "w": 460,
+        "h": 230,
+        "icon": "mdi:api"
+      },
+      {
+        "id": "pkg-db",
+        "name": "Base de datos",
+        "stereotype": "SQL",
+        "x": 900,
+        "y": 80,
+        "w": 240,
+        "h": 160,
+        "prohibido": true,
+        "icon": "mdi:database"
+      }
+    ],
+    "components": [
+      {
+        "id": "app",
+        "name": "App consumidora",
+        "stereotype": "createClient",
+        "package": "pkg-apps",
+        "x": 60,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "db",
+        "name": "SQL",
+        "stereotype": "tablas",
+        "package": "pkg-db",
+        "x": 920,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "grp-sin",
+        "name": "rutas del plugin",
+        "stereotype": "paths",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 120,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "POST /rag/documento",
+          "POST /rag/s/buscar",
+          "GET /rag/s/documentos",
+          "DELETE /rag/documento/{id}"
+        ],
+        "itemDescriptions": {
+          "POST /rag/documento": "`POST rag/documento`: indexa un documento o lo actualiza si ya hay uno con el mismo tipo y clave.",
+          "POST /rag/s/buscar": "`POST rag/s/buscar`: los documentos que responden a la pregunta, con su texto, por texto y por significado si hay motor de embeddings.",
+          "GET /rag/s/documentos": "`GET rag/s/documentos`: los documentos del consumidor, filtrables por tipo y alcance.",
+          "DELETE /rag/documento/{id}": "`DELETE rag/documento/{id}`: olvida un documento para que ya no se recupere."
+        }
+      }
+    ],
+    "links": [
+      {
+        "from": "app",
+        "to": "grp-sin",
+        "label": "HTTP"
+      }
+    ]
+  }
+}

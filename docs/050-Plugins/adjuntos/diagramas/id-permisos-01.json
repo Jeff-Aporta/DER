@@ -1,0 +1,241 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "permisos.rol",
+        "name": "permisos/rol",
+        "attributes": [
+          {
+            "name": "irol",
+            "type": "varchar(160)",
+            "key": "PK",
+            "description": "Identificador del rol: la clave si es global (`root`) o `empresa:clave` si es de una empresa (`acme:supervisor`)."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa dueña del rol; nulo significa rol global, que aplica en cualquier empresa."
+          },
+          {
+            "name": "grupo",
+            "type": "varchar(60)",
+            "description": "Grupo con que se agrupa el rol para mostrarlo."
+          },
+          {
+            "name": "clave",
+            "type": "varchar(60)",
+            "description": "Clave corta del rol dentro de su ámbito (por ejemplo `admin`)."
+          },
+          {
+            "name": "nombre",
+            "type": "varchar(120)",
+            "description": "Nombre legible del rol."
+          },
+          {
+            "name": "descripcion",
+            "type": "text",
+            "description": "Texto que explica para qué sirve el rol."
+          },
+          {
+            "name": "etiqueta",
+            "type": "varchar(30)",
+            "description": "Rótulo corto del rol para el badge de la interfaz."
+          },
+          {
+            "name": "nivel",
+            "type": "int",
+            "description": "Número que ordena los roles y desempata el rol principal; nadie edita ni asigna un rol de nivel igual o superior al suyo. No concede permisos."
+          },
+          {
+            "name": "sistema",
+            "type": "bool",
+            "description": "Si el rol es de fábrica: no se borra, pero su matriz sí se edita."
+          },
+          {
+            "name": "bactivo",
+            "type": "bool",
+            "description": "Si el rol está activo; un rol dado de baja deja de contar."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora en que se creó el rol."
+          }
+        ],
+        "description": "Tabla `id_roles`: un rol por fila, global o de una empresa.",
+        "group": "g_permisos-rbac_identidad-y-acceso"
+      },
+      {
+        "id": "permisos.accion",
+        "name": "permisos/accion",
+        "attributes": [
+          {
+            "name": "clave",
+            "type": "varchar(120)",
+            "key": "PK",
+            "description": "Clave de la acción, con forma `modulo.accion` (por ejemplo `tiquetes.ver`); es la llave primaria."
+          },
+          {
+            "name": "grupo",
+            "type": "varchar(60)",
+            "description": "Grupo (módulo) al que pertenece la acción."
+          },
+          {
+            "name": "descripcion",
+            "type": "varchar(300)",
+            "description": "Texto que explica qué permite la acción."
+          },
+          {
+            "name": "orden",
+            "type": "int",
+            "description": "Posición con que se ordena la acción dentro de su grupo."
+          },
+          {
+            "name": "sistema",
+            "type": "bool",
+            "description": "Si la acción es de fábrica: no se borra."
+          }
+        ],
+        "description": "Tabla `id_acciones`: el catálogo de acciones comprobables.",
+        "group": "g_permisos-rbac_identidad-y-acceso"
+      },
+      {
+        "id": "permisos.rolaccion",
+        "name": "permisos/celda",
+        "attributes": [
+          {
+            "name": "irol",
+            "type": "varchar(160)",
+            "key": "PK",
+            "description": "Rol al que pertenece la celda."
+          },
+          {
+            "name": "clave",
+            "type": "varchar(120)",
+            "key": "PK",
+            "description": "Acción del catálogo a la que se refiere la celda."
+          },
+          {
+            "name": "permitido",
+            "type": "bool",
+            "description": "Si el rol tiene concedida la acción; la celda explícita gana sobre el comodín `*` del mismo rol."
+          }
+        ],
+        "description": "Tabla `id_matriz`: una fila por par rol y acción, con si está permitido.",
+        "group": "g_permisos-rbac_identidad-y-acceso"
+      },
+      {
+        "id": "permisos.usuariorol",
+        "name": "permisos/asignacion",
+        "attributes": [
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "key": "PK",
+            "description": "Usuario al que se le asigna el rol."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Empresa en la que vale la asignación (la global se escribe `*`)."
+          },
+          {
+            "name": "irol",
+            "type": "varchar(160)",
+            "key": "PK",
+            "description": "Rol asignado."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora en que se creó la asignación."
+          },
+          {
+            "name": "fhasigno",
+            "type": "datetime",
+            "description": "Fecha y hora en que se asignó el rol al usuario."
+          },
+          {
+            "name": "finicial",
+            "type": "datetime",
+            "description": "Inicio de la vigencia de la asignación."
+          },
+          {
+            "name": "ffinal",
+            "type": "datetime",
+            "description": "Fin de la vigencia de la asignación."
+          },
+          {
+            "name": "bprincipal",
+            "type": "bool",
+            "description": "Si es el rol principal del usuario en esa empresa."
+          }
+        ],
+        "description": "Tabla `id_asignaciones`: una fila por usuario, empresa y rol asignado.",
+        "group": "g_permisos-rbac_identidad-y-acceso"
+      }
+    ],
+    "relations": [
+      {
+        "id": "permisos.rol.permisos",
+        "from": "permisos.rol",
+        "to": "permisos.rolaccion",
+        "fromCard": "one",
+        "toCard": "many",
+        "label": "1 a N · permisos",
+        "identifying": true
+      },
+      {
+        "id": "permisos.rolaccion.accion",
+        "from": "permisos.rolaccion",
+        "to": "permisos.accion",
+        "fromCard": "many",
+        "toCard": "one",
+        "label": "N a 1 · accion",
+        "identifying": false
+      },
+      {
+        "id": "permisos.usuariorol.rol",
+        "from": "permisos.usuariorol",
+        "to": "permisos.rol",
+        "fromCard": "many",
+        "toCard": "one",
+        "label": "N a 1 · rol",
+        "identifying": false
+      }
+    ],
+    "title": "Permisos (RBAC) · DER",
+    "groups": [
+      {
+        "id": "g_permisos-rbac",
+        "name": "Permisos (RBAC) · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_permisos-rbac_identidad-y-acceso",
+        "name": "identidad y acceso",
+        "hue": 190,
+        "parent": "g_permisos-rbac",
+        "palette": "#7ACFF4"
+      },
+      {
+        "id": "g_permisos-rbac_identidad-y-acceso_catalogo",
+        "name": "Catálogo",
+        "hue": 190,
+        "parent": "g_permisos-rbac_identidad-y-acceso",
+        "description": "Los roles y las acciones que existen en la app (los declara el consumidor y se editan sin desplegar)."
+      },
+      {
+        "id": "g_permisos-rbac_identidad-y-acceso_asignacion",
+        "name": "Matriz y asignaciones",
+        "hue": 190,
+        "parent": "g_permisos-rbac_identidad-y-acceso",
+        "description": "Lo que concede cada rol (matriz rol por acción) y a quién se le asignó cada rol en cada empresa."
+      }
+    ]
+  }
+}

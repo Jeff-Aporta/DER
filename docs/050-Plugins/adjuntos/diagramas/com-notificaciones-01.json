@@ -1,0 +1,436 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "notificaciones.notificacion",
+        "name": "notificacion",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador único de la notificación."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Destinatario de la notificación; `*` significa que es para todos los usuarios (una sola fila)."
+          },
+          {
+            "name": "iactor",
+            "type": "varchar(120)",
+            "description": "Identificador de quien provocó la notificación (el actor principal)."
+          },
+          {
+            "name": "actor",
+            "type": "varchar(120)",
+            "description": "Nombre visible del actor principal, para mostrarlo sin consultar otra tabla."
+          },
+          {
+            "name": "actores",
+            "type": "json",
+            "description": "Actores agrupados (hasta 5, con su avatar) para armar resúmenes como «Ana y 3 más»."
+          },
+          {
+            "name": "titulo",
+            "type": "varchar(160)",
+            "description": "Título corto de la notificación que se muestra en la bandeja."
+          },
+          {
+            "name": "texto",
+            "type": "text",
+            "description": "Texto largo opcional con el detalle de la notificación."
+          },
+          {
+            "name": "tipo",
+            "type": "varchar(40)",
+            "description": "Tipo de notificación, texto libre; `info` por defecto."
+          },
+          {
+            "name": "verbo",
+            "type": "varchar(40)",
+            "description": "Lo que hizo el actor sobre el objeto (comentó, reaccionó, publicó, respondió, mencionó, asignó, cambió, solicitó, invitó o añadió)."
+          },
+          {
+            "name": "enlace",
+            "type": "varchar(300)",
+            "description": "Enlace profundo hacia el objeto; lo interpreta el front."
+          },
+          {
+            "name": "tdespacio",
+            "type": "varchar(60)",
+            "description": "Tipo de contexto del objeto al que se refiere la notificación (relación abierta, sin FK)."
+          },
+          {
+            "name": "iref",
+            "type": "varchar(120)",
+            "description": "Identificador del objeto al que se refiere la notificación dentro de su tipo de contexto."
+          },
+          {
+            "name": "leida",
+            "type": "datetime",
+            "description": "Fecha y hora en que se leyó; sirve de estado de lectura para las notificaciones dirigidas a un usuario."
+          },
+          {
+            "name": "vista_en",
+            "type": "datetime",
+            "description": "Fecha y hora en que el usuario vio la notificación en la bandeja, sin necesariamente abrirla."
+          },
+          {
+            "name": "archivada_en",
+            "type": "datetime",
+            "description": "Fecha y hora en que el usuario la archivó; lo archivado no cuenta como pendiente."
+          },
+          {
+            "name": "expira_en",
+            "type": "datetime",
+            "description": "Fecha y hora a partir de la cual la notificación caduca y puede purgarse."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora de creación de la notificación."
+          }
+        ],
+        "description": "Notificaciones dirigidas a un usuario o a todos, con el modelo de una red social (actores, verbo, objeto y estados).",
+        "group": "g_notificaciones_comunicacion"
+      },
+      {
+        "id": "notificaciones.lectura",
+        "name": "lectura",
+        "attributes": [
+          {
+            "name": "inotificacion",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Notificación para todos (`*`) cuyo estado se registra."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "key": "PK",
+            "description": "Usuario que tiene su propio estado ante esa notificación."
+          },
+          {
+            "name": "vista_en",
+            "type": "datetime",
+            "description": "Fecha y hora en que ese usuario vio la notificación."
+          },
+          {
+            "name": "leida_en",
+            "type": "datetime",
+            "description": "Fecha y hora en que ese usuario la leyó."
+          },
+          {
+            "name": "archivada_en",
+            "type": "datetime",
+            "description": "Fecha y hora en que ese usuario la archivó."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora en que se creó el registro de lectura."
+          }
+        ],
+        "description": "Una fila por usuario y notificación para todos, con su vista, lectura y archivado propios.",
+        "group": "g_notificaciones_comunicacion"
+      },
+      {
+        "id": "notificaciones.suscripcion",
+        "name": "suscripcion",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(64)",
+            "key": "PK",
+            "description": "Identificador de la suscripción de este dispositivo."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Usuario dueño del dispositivo suscrito."
+          },
+          {
+            "name": "canal",
+            "type": "varchar",
+            "description": "Canal de envío push: `webpush` (navegador con VAPID) o `fcm` (móvil con Capacitor)."
+          },
+          {
+            "name": "endpoint",
+            "type": "varchar(1000)",
+            "description": "Dirección del servicio push del dispositivo; identifica la suscripción y evita duplicados."
+          },
+          {
+            "name": "claves",
+            "type": "json",
+            "description": "Claves de cifrado de la suscripción push, tal como las entrega el navegador."
+          },
+          {
+            "name": "agente",
+            "type": "varchar(200)",
+            "description": "Descripción del navegador o dispositivo que se suscribió (user agent)."
+          },
+          {
+            "name": "activa",
+            "type": "bool",
+            "description": "Si la suscripción sigue vigente; se desactiva cuando el servicio push responde que caducó."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora en que se registró la suscripción."
+          }
+        ],
+        "description": "Suscripciones push por usuario y dispositivo; una respuesta de caducada las desactiva.",
+        "group": "g_notificaciones_comunicacion"
+      },
+      {
+        "id": "notificaciones.aviso",
+        "name": "aviso",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador único del aviso."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Usuario al que pertenece el aviso; solo él lo ve en su campana."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(120)",
+            "description": "Empresa (inquilino) en cuyo contexto se generó el aviso."
+          },
+          {
+            "name": "iapp",
+            "type": "varchar(120)",
+            "description": "Aplicación en cuyo contexto se generó el aviso."
+          },
+          {
+            "name": "tipo",
+            "type": "varchar(40)",
+            "description": "Tipo del aviso, texto libre usado por las preferencias; `info` por defecto."
+          },
+          {
+            "name": "verbo",
+            "type": "varchar(40)",
+            "description": "Lo que hizo el actor sobre el objeto (comentó, reaccionó, publicó, respondió, mencionó, asignó, cambió, solicitó, invitó o añadió)."
+          },
+          {
+            "name": "titulo",
+            "type": "varchar(160)",
+            "description": "Título corto del aviso que se muestra en la campana."
+          },
+          {
+            "name": "cuerpo",
+            "type": "text",
+            "description": "Texto largo opcional con el detalle del aviso."
+          },
+          {
+            "name": "enlace",
+            "type": "varchar(500)",
+            "description": "Enlace profundo hacia el objeto; si no viene, se arma con el objeto (`/<espacio>/<ref>`)."
+          },
+          {
+            "name": "icono",
+            "type": "varchar(120)",
+            "description": "Nombre del icono con que el front pinta el aviso."
+          },
+          {
+            "name": "actores",
+            "type": "json",
+            "description": "Actores agrupados (hasta 5, con su avatar) para armar resúmenes como «Ana y 3 más»."
+          },
+          {
+            "name": "tdespacio",
+            "type": "varchar(60)",
+            "description": "Tipo de contexto del objeto al que se refiere el aviso (relación abierta, sin FK)."
+          },
+          {
+            "name": "iref",
+            "type": "varchar(120)",
+            "description": "Identificador del objeto al que se refiere el aviso dentro de su tipo de contexto."
+          },
+          {
+            "name": "prioridad",
+            "type": "varchar",
+            "description": "Prioridad del aviso: `baja`, `normal` (por defecto) o `alta`."
+          },
+          {
+            "name": "leida_en",
+            "type": "datetime",
+            "description": "Fecha y hora en que el usuario leyó el aviso; vacío significa que está sin leer."
+          },
+          {
+            "name": "vista_en",
+            "type": "datetime",
+            "description": "Fecha y hora en que el usuario vio el aviso en la campana."
+          },
+          {
+            "name": "archivada_en",
+            "type": "datetime",
+            "description": "Fecha y hora en que el usuario archivó el aviso; lo archivado no sale ni cuenta."
+          },
+          {
+            "name": "creada_en",
+            "type": "datetime",
+            "description": "Fecha y hora de creación del aviso; ordena la campana (lo más reciente primero)."
+          },
+          {
+            "name": "origen",
+            "type": "varchar",
+            "description": "Módulo que generó el aviso: `tiquete`, `pago`, `error`, `mensaje` o `sistema` (por defecto)."
+          },
+          {
+            "name": "datos",
+            "type": "json",
+            "description": "Datos libres en JSON que el origen adjunta al aviso."
+          },
+          {
+            "name": "silenciada",
+            "type": "bool",
+            "description": "Si el aviso se guardó marcado como silenciado porque el usuario silenció su objeto; no se ve, no cuenta ni se avisa en vivo."
+          },
+          {
+            "name": "expira_en",
+            "type": "datetime",
+            "description": "Fecha y hora a partir de la cual el aviso caduca y se purga."
+          }
+        ],
+        "description": "Avisos de la campana, una fila por usuario y aviso, con estados de vista, lectura y archivado.",
+        "group": "g_notificaciones_comunicacion"
+      },
+      {
+        "id": "notificaciones.preferencia",
+        "name": "preferencia",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador de la preferencia."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Usuario al que pertenece la preferencia."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(120)",
+            "description": "Empresa (inquilino) a la que aplica la preferencia."
+          },
+          {
+            "name": "canal",
+            "type": "varchar(40)",
+            "description": "Canal de entrega al que aplica la preferencia (por ejemplo el de la campana o un push)."
+          },
+          {
+            "name": "origenes",
+            "type": "json",
+            "description": "Lista JSON de los orígenes de aviso que el usuario quiere recibir por este canal."
+          },
+          {
+            "name": "tipos",
+            "type": "json",
+            "description": "Lista JSON de los tipos de aviso que el usuario quiere recibir por este canal."
+          },
+          {
+            "name": "bactivo",
+            "type": "bool",
+            "description": "Si el canal está activo para el usuario; verdadero por defecto."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora de creación de la preferencia."
+          },
+          {
+            "name": "fhmod",
+            "type": "datetime",
+            "description": "Fecha y hora de la última modificación de la preferencia."
+          }
+        ],
+        "description": "Configuración de la campana por usuario y canal, con los orígenes y tipos permitidos.",
+        "group": "g_notificaciones_comunicacion"
+      },
+      {
+        "id": "notificaciones.silencio",
+        "name": "silencio",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador del silencio."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Usuario que silenció el objeto."
+          },
+          {
+            "name": "tdespacio",
+            "type": "varchar(60)",
+            "description": "Tipo de contexto del objeto silenciado."
+          },
+          {
+            "name": "iref",
+            "type": "varchar(120)",
+            "description": "Identificador del objeto silenciado dentro de su tipo de contexto."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora en que se silenció el objeto."
+          }
+        ],
+        "description": "Objetos silenciados por cada usuario, identificados por su tipo de contexto y referencia.",
+        "group": "g_notificaciones_comunicacion"
+      }
+    ],
+    "relations": [],
+    "title": "Notificaciones · DER",
+    "groups": [
+      {
+        "id": "g_notificaciones",
+        "name": "Notificaciones · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_notificaciones_comunicacion",
+        "name": "comunicación",
+        "hue": 190,
+        "parent": "g_notificaciones",
+        "palette": "#7ACFF4"
+      },
+      {
+        "id": "g_notificaciones_comunicacion_difusion",
+        "name": "Difusión",
+        "hue": 190,
+        "parent": "g_notificaciones_comunicacion",
+        "description": "Notificaciones para uno o para todos los usuarios y el estado de lectura de cada quien."
+      },
+      {
+        "id": "g_notificaciones_comunicacion_campana",
+        "name": "Campana",
+        "hue": 190,
+        "parent": "g_notificaciones_comunicacion",
+        "description": "Avisos por usuario que alimentan la campana, con contador y estados."
+      },
+      {
+        "id": "g_notificaciones_comunicacion_preferencias",
+        "name": "Preferencias y entrega",
+        "hue": 190,
+        "parent": "g_notificaciones_comunicacion",
+        "description": "Lo que cada usuario decide recibir (preferencias, silencios) y los dispositivos push donde se entrega."
+      }
+    ]
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "vectorFlow": {
+    "title": "list (GET /voz/s/apps)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "ClientController(voz/s/apps)",
+            "kind": "class",
+            "class": {
+              "name": "VozSAppsClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "list()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Voz)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Voz",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "voz/s/apps",
+              "stereotype": "DER · sistema",
+              "items": [
+                "GET /voz/s/apps"
+              ]
+            }
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · ServerController(voz/s/apps)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Lee en sis_voz_app",
+            "icon": "mdi:database-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "ServerController(voz/s/apps)",
+            "kind": "class",
+            "class": {
+              "name": "VozSAppsController",
+              "stereotype": "ServerController",
+              "methods": [
+                "list()"
+              ]
+            }
+          },
+          {
+            "id": "ctl-R",
+            "label": "list()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "R"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "voz-sistema",
+            "label": "Voz · sistema"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "sis_voz_app",
+            "kind": "tableder",
+            "group": "voz-sistema",
+            "table": {
+              "name": "sis_voz_app",
+              "attributes": [
+                {
+                  "name": "iapp",
+                  "type": "varchar(60)",
+                  "key": "PK",
+                  "description": "App a la que pertenece esta voz."
+                },
+                {
+                  "name": "motor",
+                  "type": "varchar(20)",
+                  "description": "Motor que sintetiza la voz; lo implementa el consumidor."
+                },
+                {
+                  "name": "voz",
+                  "type": "varchar(60)",
+                  "description": "Clave de la voz dentro del catálogo del motor."
+                },
+                {
+                  "name": "perfil",
+                  "type": "varchar(20)",
+                  "description": "Perfil de generación: `rapido` (respuestas en vivo, sin tono) o `video` (texto con tono)."
+                },
+                {
+                  "name": "idioma",
+                  "type": "varchar(10)",
+                  "description": "Idioma de referencia (por ejemplo `es`) que el motor puede usar para elegir voz."
+                },
+                {
+                  "name": "tono",
+                  "type": "varchar(40)",
+                  "description": "Dirección actoral opcional, como suave, alegre o serio."
+                },
+                {
+                  "name": "activa",
+                  "type": "bool",
+                  "description": "Si la voz está activa; en false la app responde solo por texto."
+                }
+              ]
+            },
+            "description": "Tabla de voces por app: una fila por app con su configuración de síntesis."
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /voz/s/apps"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /voz/s/apps"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      },
+      {
+        "from": "ctl-R",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-R",
+        "kind": "dashed",
+        "label": "SELECT"
+      }
+    ]
+  }
+}

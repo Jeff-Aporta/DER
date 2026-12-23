@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "registrarAdjunto (POST /adjuntos/registrar)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "registrarAdjunto()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Mensajes)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Mensajes",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Mensajes",
+              "stereotype": "DER · comunicación",
+              "items": [
+                "POST /adjuntos/registrar"
+              ]
+            },
+            "description": "Registra la ficha de un adjunto ya subido al almacén (R2) y devuelve su identificador."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Mensajes",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta registrarAdjunto()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Mensajes",
+            "kind": "class",
+            "class": {
+              "name": "MensajesController",
+              "stereotype": "ServerController",
+              "methods": [
+                "registrarAdjunto()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /adjuntos/registrar"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /adjuntos/registrar"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

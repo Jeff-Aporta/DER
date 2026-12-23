@@ -1,0 +1,192 @@
+{
+  "vectorFlow": {
+    "title": "list (GET /penalizaciones)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "ClientController(penalizaciones)",
+            "kind": "class",
+            "class": {
+              "name": "PenalizacionesClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "list()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Penalizaciones)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Penalizaciones",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "penalizaciones",
+              "stereotype": "DER · operación y soporte",
+              "items": [
+                "GET /penalizaciones"
+              ]
+            }
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · ServerController(penalizaciones)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Lee en ops_penalizaciones",
+            "icon": "mdi:database-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "ServerController(penalizaciones)",
+            "kind": "class",
+            "class": {
+              "name": "PenalizacionesController",
+              "stereotype": "ServerController",
+              "methods": [
+                "list()"
+              ]
+            }
+          },
+          {
+            "id": "ctl-R",
+            "label": "list()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "R"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "penalizaciones-operacion-y-soporte",
+            "label": "Penalizaciones · operación y soporte"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "ops_penalizaciones",
+            "kind": "tableder",
+            "group": "penalizaciones-operacion-y-soporte",
+            "table": {
+              "name": "ops_penalizaciones",
+              "attributes": [
+                {
+                  "name": "id",
+                  "type": "varchar(200)",
+                  "key": "PK",
+                  "description": "Id del vector: `<ambito>:ip:<ip>` para una dirección o `<ambito>:global` para todas las IP del ámbito."
+                },
+                {
+                  "name": "intentos",
+                  "type": "json",
+                  "description": "Lista JSON de los instantes (en milisegundos) de los últimos intentos fallidos; la escala de minutos decide cuánto penaliza cada uno."
+                },
+                {
+                  "name": "fhmod",
+                  "type": "datetime",
+                  "description": "Fecha y hora de la última modificación del vector, o sea del último intento registrado."
+                }
+              ]
+            },
+            "description": "Una fila por vector, con los últimos intentos fallidos guardados como lista JSON de marcas de tiempo."
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /penalizaciones"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /penalizaciones"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      },
+      {
+        "from": "ctl-R",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-R",
+        "kind": "dashed",
+        "label": "SELECT"
+      }
+    ]
+  }
+}

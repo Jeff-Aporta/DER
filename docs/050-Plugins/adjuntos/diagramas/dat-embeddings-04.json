@@ -1,0 +1,56 @@
+{
+  "sequence": {
+    "title": "list (GET /embeddings/s/entradas)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "ClientController(embeddings/s/entradas)",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · ServerController(embeddings/s/entradas)",
+        "icon": "mdi:server",
+        "kind": "participant"
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "icon": "mdi:database",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "GET /embeddings/s/entradas",
+        "kind": "sync"
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "P",
+        "label": "SELECT · Lee en dat_embeddings_cache",
+        "kind": "sync"
+      },
+      {
+        "id": "m4",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "sequence": {
+    "title": "list (GET /archivos/s)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "ClientController(archivos/s)",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · ServerController(archivos/s)",
+        "icon": "mdi:server",
+        "kind": "participant"
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "icon": "mdi:database",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "GET /archivos/s",
+        "kind": "sync"
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "P",
+        "label": "SELECT · Lee en dat_archivos",
+        "kind": "sync"
+      },
+      {
+        "id": "m4",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}

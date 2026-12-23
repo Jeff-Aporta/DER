@@ -1,0 +1,183 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "pagos.intento",
+        "name": "pagos/intento",
+        "attributes": [
+          {
+            "name": "ipago",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Id interno del intento de pago (`pg_...`)."
+          },
+          {
+            "name": "iapp",
+            "type": "varchar(40)",
+            "description": "App (instancia de negocio) dueña del intento; una app nunca ve los pagos de otra."
+          },
+          {
+            "name": "itiquete",
+            "type": "varchar(40)",
+            "description": "Id del tiquete al que se asocia el pago, si lo hay."
+          },
+          {
+            "name": "monto",
+            "type": "int",
+            "description": "Monto a pagar, en entero, en la moneda del intento."
+          },
+          {
+            "name": "moneda",
+            "type": "varchar(8)",
+            "description": "Código de la moneda del pago; `COP` por defecto."
+          },
+          {
+            "name": "metodo",
+            "type": "varchar",
+            "description": "Método de pago: `transferencia`, `tarjeta` o `efectivo`."
+          },
+          {
+            "name": "banco",
+            "type": "varchar(60)",
+            "description": "Banco o medio de la transferencia (texto libre que declara la app, como `nequi`)."
+          },
+          {
+            "name": "proveedor",
+            "type": "varchar",
+            "description": "Quién procesa el pago: `simulado`, `wompi`, `stripe`, `mercadopago` o `manual` (transferencia y efectivo, sin pasarela)."
+          },
+          {
+            "name": "estado",
+            "type": "varchar",
+            "description": "Estado del pago: creado, pendiente, en_verificacion, aprobado, rechazado, anulado, error o expirado."
+          },
+          {
+            "name": "referencia",
+            "type": "varchar(64)",
+            "description": "Token público e irrepetible del intento: con él el cliente consulta su pago y sube su comprobante."
+          },
+          {
+            "name": "url_pago",
+            "type": "varchar(500)",
+            "description": "Dirección del checkout del proveedor donde el cliente paga con tarjeta."
+          },
+          {
+            "name": "comprobante",
+            "type": "varchar(200)",
+            "description": "Id del archivo del comprobante de transferencia subido por el cliente."
+          },
+          {
+            "name": "jdatos",
+            "type": "json",
+            "description": "JSON con lo propio del método (instrucciones, cuenta, canal, descripción) y de la factura (items, empresa, cliente y dinero)."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora de creación del intento."
+          },
+          {
+            "name": "fhact",
+            "type": "datetime",
+            "description": "Fecha y hora del último cambio del intento."
+          },
+          {
+            "name": "medio_pago",
+            "type": "varchar(40)",
+            "description": "Medio real con que se pagó, según el proveedor (CARD, PSE, NEQUI, DAVIPLATA, BANCOLOMBIA_QR)."
+          },
+          {
+            "name": "txn_id",
+            "type": "varchar(80)",
+            "description": "Id de la transacción en el proveedor."
+          },
+          {
+            "name": "fh_pago",
+            "type": "datetime",
+            "description": "Fecha y hora en que el proveedor registró el pago."
+          },
+          {
+            "name": "motivo",
+            "type": "varchar(500)",
+            "description": "Motivo del rechazo o del error del pago, cuando el proveedor lo informa."
+          },
+          {
+            "name": "numero_comprobante",
+            "type": "varchar(64)",
+            "description": "Número del comprobante de pago con el formato `COM-{fecha}-{secuencia}`; la secuencia es por app y por día."
+          }
+        ],
+        "description": "Intentos de pago por app, con el método, el proveedor, el estado y los datos de la transacción.",
+        "group": "g_pagos_pagos"
+      },
+      {
+        "id": "pagos.evento",
+        "name": "pagos/evento",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Id del evento."
+          },
+          {
+            "name": "iapp",
+            "type": "varchar(40)",
+            "description": "App dueña del evento."
+          },
+          {
+            "name": "ipago",
+            "type": "varchar(40)",
+            "description": "Id del intento de pago al que pertenece el evento."
+          },
+          {
+            "name": "clase",
+            "type": "varchar(40)",
+            "description": "Clase del evento (alta, comprobante, estado, webhook, verificación o transición)."
+          },
+          {
+            "name": "estadoAnterior",
+            "type": "varchar(40)",
+            "description": "Estado del pago antes del evento; vacío en el alta."
+          },
+          {
+            "name": "estado",
+            "type": "varchar(40)",
+            "description": "Estado del pago después del evento."
+          },
+          {
+            "name": "datos",
+            "type": "json",
+            "description": "Datos adicionales del evento en JSON."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora del evento."
+          }
+        ],
+        "description": "Bitácora de eventos de los intentos de pago, aislada por app.",
+        "group": "g_pagos_pagos"
+      }
+    ],
+    "relations": [],
+    "title": "Pagos · DER",
+    "groups": [
+      {
+        "id": "g_pagos",
+        "name": "Pagos · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_pagos_pagos",
+        "name": "pagos",
+        "hue": 190,
+        "parent": "g_pagos",
+        "palette": "#7ACFF4"
+      }
+    ]
+  }
+}

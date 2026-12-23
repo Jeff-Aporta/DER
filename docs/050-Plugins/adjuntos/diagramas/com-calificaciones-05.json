@@ -1,0 +1,199 @@
+{
+  "vectorFlow": {
+    "title": "list (GET /calificaciones)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "ClientController(calificaciones)",
+            "kind": "class",
+            "class": {
+              "name": "CalificacionesClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "list()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Calificaciones)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Calificaciones",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "calificaciones",
+              "stereotype": "DER · comunicación",
+              "items": [
+                "GET /calificaciones"
+              ]
+            }
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · ServerController(calificaciones)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Lee en com_calificaciones",
+            "icon": "mdi:database-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "ServerController(calificaciones)",
+            "kind": "class",
+            "class": {
+              "name": "CalificacionesController",
+              "stereotype": "ServerController",
+              "methods": [
+                "list()"
+              ]
+            }
+          },
+          {
+            "id": "ctl-R",
+            "label": "list()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "R"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "calificaciones-comunicacion",
+            "label": "Calificaciones · comunicación"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "com_calificaciones",
+            "kind": "tableder",
+            "group": "calificaciones-comunicacion",
+            "table": {
+              "name": "com_calificaciones",
+              "attributes": [
+                {
+                  "name": "tdespacio",
+                  "type": "varchar(60)",
+                  "key": "PK",
+                  "description": "Tipo de contexto de la entidad referenciada (por ejemplo `tks`); relación abierta, sin FK."
+                },
+                {
+                  "name": "iref",
+                  "type": "varchar(120)",
+                  "key": "PK",
+                  "description": "Identificador de la entidad referenciada dentro de su tipo de contexto."
+                },
+                {
+                  "name": "iusuario",
+                  "type": "varchar(120)",
+                  "key": "PK",
+                  "description": "Usuario que emite el voto; es el de la sesión."
+                },
+                {
+                  "name": "valor",
+                  "type": "int",
+                  "description": "Calificación entera de -10 (lo peor) a 10 (lo mejor); 0 es neutro y equivale a no calificado."
+                }
+              ]
+            },
+            "description": "Una fila por usuario y entidad calificada (PK espacio, referencia y usuario); no admite borrado."
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /calificaciones"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /calificaciones"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      },
+      {
+        "from": "ctl-R",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-R",
+        "kind": "dashed",
+        "label": "SELECT"
+      }
+    ]
+  }
+}

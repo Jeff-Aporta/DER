@@ -1,0 +1,131 @@
+{
+  "componentDiagram": {
+    "title": "Reacciones · Componentes",
+    "layout": {
+      "mode": "pack",
+      "minGap": 72,
+      "rowGap": 160,
+      "colGutter": 120,
+      "pkgCorridor": 360,
+      "lanePitch": 32,
+      "allowDiagonal": false
+    },
+    "packages": [
+      {
+        "id": "pkg-apps",
+        "name": "Aplicaciones",
+        "stereotype": "consumidores",
+        "x": 40,
+        "y": 80,
+        "w": 240,
+        "h": 200,
+        "icon": "mdi:monitor-cellphone"
+      },
+      {
+        "id": "pkg-api",
+        "name": "Reacciones",
+        "stereotype": "DER · comunicación",
+        "x": 360,
+        "y": 80,
+        "w": 460,
+        "h": 340,
+        "icon": "mdi:api"
+      },
+      {
+        "id": "pkg-db",
+        "name": "Base de datos",
+        "stereotype": "SQL",
+        "x": 900,
+        "y": 80,
+        "w": 240,
+        "h": 160,
+        "prohibido": true,
+        "icon": "mdi:database"
+      }
+    ],
+    "components": [
+      {
+        "id": "app",
+        "name": "App consumidora",
+        "stereotype": "createClient",
+        "package": "pkg-apps",
+        "x": 60,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "db",
+        "name": "SQL",
+        "stereotype": "tablas",
+        "package": "pkg-db",
+        "x": 920,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "grp-reacciones-reaccion",
+        "name": "reacciones",
+        "stereotype": "com_reacciones",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 120,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /reaccion/{tdespacio}/{iref}/{iusuario}/{reaccion}",
+          "POST /reaccion",
+          "PUT /reaccion/{tdespacio}/{iref}/{iusuario}/{reaccion}",
+          "DELETE /reaccion/{tdespacio}/{iref}/{iusuario}/{reaccion}",
+          "GET /reacciones",
+          "GET /reacciones?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-sin",
+        "name": "rutas del plugin",
+        "stereotype": "paths",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 230,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "POST /reacciones/reaccionar",
+          "POST /reacciones/cambiar",
+          "POST /reacciones/quitar",
+          "GET /reacciones/resumen",
+          "GET /reacciones/votantes",
+          "GET /reacciones/catalogo"
+        ],
+        "itemDescriptions": {
+          "POST /reacciones/reaccionar": "Conmuta la reacción de la sesión sobre la entidad: si ya la tenía la quita, si no la pone (y con una sola permitida reemplaza la anterior).",
+          "POST /reacciones/cambiar": "Deja la reacción de la sesión sobre la entidad exactamente en el tipo que se pide, sin conmutar.",
+          "POST /reacciones/quitar": "Retira la reacción de la sesión sobre la entidad: la de un tipo concreto o todas si no se indica.",
+          "GET /reacciones/resumen": "Devuelve el resumen de reacciones de varias entidades de un mismo espacio, con las de la sesión en `mias`.",
+          "GET /reacciones/votantes": "Lista paginada de quién reaccionó a una entidad, opcionalmente filtrada por tipo de reacción.",
+          "GET /reacciones/catalogo": "Devuelve los tipos de reacción de la app y cuántas reacciones admite cada persona."
+        }
+      }
+    ],
+    "links": [
+      {
+        "from": "app",
+        "to": "grp-reacciones-reaccion",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-reacciones-reaccion",
+        "to": "db",
+        "label": "SQL"
+      },
+      {
+        "from": "app",
+        "to": "grp-sin",
+        "label": "HTTP"
+      }
+    ]
+  }
+}

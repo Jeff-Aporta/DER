@@ -1,0 +1,212 @@
+{
+  "vectorFlow": {
+    "title": "list (GET /embeddings/s/usuarios)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "ClientController(embeddings/s/usuarios)",
+            "kind": "class",
+            "class": {
+              "name": "EmbeddingsSUsuariosClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "list()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Embeddings)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Embeddings",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "embeddings/s/usuarios",
+              "stereotype": "DER · datos",
+              "items": [
+                "GET /embeddings/s/usuarios"
+              ]
+            }
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · ServerController(embeddings/s/usuarios)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Lee en dat_embeddings_usuarios",
+            "icon": "mdi:database-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "ServerController(embeddings/s/usuarios)",
+            "kind": "class",
+            "class": {
+              "name": "EmbeddingsSUsuariosController",
+              "stereotype": "ServerController",
+              "methods": [
+                "list()"
+              ]
+            }
+          },
+          {
+            "id": "ctl-R",
+            "label": "list()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "R"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "embeddings-datos",
+            "label": "Embeddings · datos"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "dat_embeddings_usuarios",
+            "kind": "tableder",
+            "group": "embeddings-datos",
+            "table": {
+              "name": "dat_embeddings_usuarios",
+              "attributes": [
+                {
+                  "name": "iusuario",
+                  "type": "varchar(120)",
+                  "key": "PK",
+                  "description": "Usuario dueño del perfil (el mismo id de la entidad de usuarios); es la llave primaria."
+                },
+                {
+                  "name": "vector",
+                  "type": "text",
+                  "description": "Vector del perfil codificado en base64url, ya proyectado; es nulo si el perfil perdió el vector por inactividad."
+                },
+                {
+                  "name": "dims",
+                  "type": "int",
+                  "description": "Dimensiones del vector del perfil; 0 cuando el perfil no tiene vector."
+                },
+                {
+                  "name": "modelo",
+                  "type": "varchar(120)",
+                  "description": "Modelo de embeddings con que se calculó el vector del perfil."
+                },
+                {
+                  "name": "preferencias",
+                  "type": "json",
+                  "description": "JSON libre con las preferencias del usuario (categorías, productos, etc.) que acompañan al perfil."
+                },
+                {
+                  "name": "fhactualizado",
+                  "type": "datetime",
+                  "description": "Fecha y hora de la última escritura del perfil."
+                },
+                {
+                  "name": "fhinteraccion",
+                  "type": "datetime",
+                  "description": "Fecha y hora de la última interacción del usuario; con ella se decide cuándo pierde el vector por inactividad."
+                }
+              ]
+            },
+            "description": "Tabla `dat_embeddings_usuarios`: una fila por usuario con su perfil embebido; vive en la base principal y no caduca por antigüedad."
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /embeddings/s/usuarios"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /embeddings/s/usuarios"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      },
+      {
+        "from": "ctl-R",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-R",
+        "kind": "dashed",
+        "label": "SELECT"
+      }
+    ]
+  }
+}

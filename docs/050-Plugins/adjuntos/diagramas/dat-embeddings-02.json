@@ -1,0 +1,235 @@
+{
+  "componentDiagram": {
+    "title": "Embeddings · Componentes",
+    "layout": {
+      "mode": "pack",
+      "minGap": 72,
+      "rowGap": 160,
+      "colGutter": 120,
+      "pkgCorridor": 360,
+      "lanePitch": 32,
+      "allowDiagonal": false
+    },
+    "packages": [
+      {
+        "id": "pkg-apps",
+        "name": "Aplicaciones",
+        "stereotype": "consumidores",
+        "x": 40,
+        "y": 80,
+        "w": 240,
+        "h": 200,
+        "icon": "mdi:monitor-cellphone"
+      },
+      {
+        "id": "pkg-api",
+        "name": "Embeddings",
+        "stereotype": "DER · datos",
+        "x": 360,
+        "y": 80,
+        "w": 460,
+        "h": 780,
+        "icon": "mdi:api"
+      },
+      {
+        "id": "pkg-db",
+        "name": "Base de datos",
+        "stereotype": "SQL",
+        "x": 900,
+        "y": 80,
+        "w": 240,
+        "h": 160,
+        "prohibido": true,
+        "icon": "mdi:database"
+      }
+    ],
+    "components": [
+      {
+        "id": "app",
+        "name": "App consumidora",
+        "stereotype": "createClient",
+        "package": "pkg-apps",
+        "x": 60,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "db",
+        "name": "SQL",
+        "stereotype": "tablas",
+        "package": "pkg-db",
+        "x": 920,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "grp-embeddings-cache",
+        "name": "embeddings/s/entradas",
+        "stereotype": "dat_embeddings_cache",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 120,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /embeddings/s/entradas",
+          "GET /embeddings/s/entradas?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-embeddings-proyeccion",
+        "name": "embeddings/s/proyecciones",
+        "stereotype": "dat_embeddings_proyecciones",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 230,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /embeddings/proyeccion/{iproyeccion}",
+          "GET /embeddings/s/proyecciones",
+          "GET /embeddings/s/proyecciones?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-embeddings-contador",
+        "name": "embeddings/s/contadores",
+        "stereotype": "dat_embeddings_contadores",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 340,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /embeddings/contador/{modelo}/{dims}/{tipo}/{entidad}",
+          "GET /embeddings/s/contadores",
+          "GET /embeddings/s/contadores?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-embeddings-cursor",
+        "name": "embeddings/s/cursores",
+        "stereotype": "dat_embeddings_cursores",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 450,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /embeddings/cursor/{entidad}",
+          "GET /embeddings/s/cursores",
+          "GET /embeddings/s/cursores?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-embeddings-usuario",
+        "name": "embeddings/s/usuarios",
+        "stereotype": "dat_embeddings_usuarios",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 560,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /embeddings/usuario/{iusuario}",
+          "GET /embeddings/s/usuarios",
+          "GET /embeddings/s/usuarios?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-sin",
+        "name": "rutas del plugin",
+        "stereotype": "paths",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 670,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "POST /embeddings/s/embeber",
+          "POST /embeddings/s/buscar",
+          "GET /embeddings/s/estadisticas",
+          "POST /embeddings/s/purgar",
+          "GET /embeddings/s/reglas",
+          "POST /embeddings/s/alimentar",
+          "POST /embeddings/s/usuarios/perfil",
+          "POST /embeddings/s/usuarios/similares"
+        ],
+        "itemDescriptions": {
+          "POST /embeddings/s/embeber": "Calcula los vectores reducidos de una lista de textos reutilizando la caché por huella y llamando al modelo solo por los que faltan.",
+          "POST /embeddings/s/buscar": "Busca por una consulta: primero coincidencias exactas o por contenido, luego por similitud de embeddings, y devuelve entidad, id, puntaje y origen.",
+          "GET /embeddings/s/estadisticas": "Devuelve aciertos, fallos, tasa, filas, bytes y purgadas, en total, por modelo y por referencia.",
+          "POST /embeddings/s/purgar": "Ejecuta la purga de la caché bajo demanda; con `simular` informa lo que borraría sin borrar.",
+          "GET /embeddings/s/reglas": "Explica las reglas de purga vigentes: el orden efectivo, sus errores contra las entidades y las proyecciones.",
+          "POST /embeddings/s/alimentar": "Procesa una tanda de registros por entidad desde su cursor para llenar la caché.",
+          "POST /embeddings/s/usuarios/perfil": "Crea o actualiza el perfil embebido de un usuario (a partir de textos o de un vector) y sus preferencias.",
+          "POST /embeddings/s/usuarios/similares": "Devuelve los usuarios más parecidos a uno dado por coseno, con sus preferencias."
+        }
+      }
+    ],
+    "links": [
+      {
+        "from": "app",
+        "to": "grp-embeddings-cache",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-embeddings-cache",
+        "to": "db",
+        "label": "SQL"
+      },
+      {
+        "from": "app",
+        "to": "grp-embeddings-proyeccion",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-embeddings-proyeccion",
+        "to": "db",
+        "label": "SQL"
+      },
+      {
+        "from": "app",
+        "to": "grp-embeddings-contador",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-embeddings-contador",
+        "to": "db",
+        "label": "SQL"
+      },
+      {
+        "from": "app",
+        "to": "grp-embeddings-cursor",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-embeddings-cursor",
+        "to": "db",
+        "label": "SQL"
+      },
+      {
+        "from": "app",
+        "to": "grp-embeddings-usuario",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-embeddings-usuario",
+        "to": "db",
+        "label": "SQL"
+      },
+      {
+        "from": "app",
+        "to": "grp-sin",
+        "label": "HTTP"
+      }
+    ]
+  }
+}

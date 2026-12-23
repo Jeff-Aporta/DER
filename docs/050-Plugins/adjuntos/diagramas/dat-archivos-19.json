@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "arbolArchivos (GET /archivos/s/arbol)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "arbolArchivos()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Archivos)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Archivos",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Archivos",
+              "stereotype": "DER · datos",
+              "items": [
+                "GET /archivos/s/arbol"
+              ]
+            },
+            "description": "Devuelve el contenido de una carpeta (o de la raíz): la carpeta, sus subcarpetas y sus archivos, filtrado por lo que la sesión puede ver."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Archivos",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta arbolArchivos()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Archivos",
+            "kind": "class",
+            "class": {
+              "name": "ArchivosController",
+              "stereotype": "ServerController",
+              "methods": [
+                "arbolArchivos()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /archivos/s/arbol"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /archivos/s/arbol"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

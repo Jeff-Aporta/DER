@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "preferencias (GET /notificaciones/preferencias)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "preferencias()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Notificaciones)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Notificaciones",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Notificaciones",
+              "stereotype": "DER · comunicación",
+              "items": [
+                "GET /notificaciones/preferencias"
+              ]
+            },
+            "description": "Devuelve las preferencias de aviso de la sesión por canal; lo guardado manda sobre lo configurado por la app."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Notificaciones",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta preferencias()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Notificaciones",
+            "kind": "class",
+            "class": {
+              "name": "NotificacionesController",
+              "stereotype": "ServerController",
+              "methods": [
+                "preferencias()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /notificaciones/preferencias"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /notificaciones/preferencias"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

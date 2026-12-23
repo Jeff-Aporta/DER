@@ -1,0 +1,230 @@
+{
+  "vectorFlow": {
+    "title": "post (POST /usuario)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "ClientController(usuarios)",
+            "kind": "class",
+            "class": {
+              "name": "UsuariosClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "post()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Identidad)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Identidad",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "usuarios",
+              "stereotype": "DER · identidad y acceso",
+              "items": [
+                "POST /usuario"
+              ]
+            }
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · ServerController(usuarios)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de usuario (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "h-prepost",
+            "label": "Verificación prePost (texto = 400)",
+            "icon": "mdi:filter-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Inserta en id_usuarios",
+            "icon": "mdi:database-outline"
+          },
+          {
+            "id": "ok",
+            "label": "201 con el registro creado",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "ServerController(usuarios)",
+            "kind": "class",
+            "class": {
+              "name": "UsuariosController",
+              "stereotype": "ServerController",
+              "methods": [
+                "post()"
+              ]
+            }
+          },
+          {
+            "id": "ctl-C",
+            "label": "post()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "C"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "identidad-identidad-y-acceso",
+            "label": "Identidad · identidad y acceso"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "id_usuarios",
+            "kind": "tableder",
+            "group": "identidad-identidad-y-acceso",
+            "table": {
+              "name": "id_usuarios",
+              "attributes": [
+                {
+                  "name": "iusuario",
+                  "type": "varchar(120)",
+                  "key": "PK",
+                  "description": "Identificador del usuario (el nombre de usuario con que inicia sesión); es la llave primaria y viaja como `sub` del JWT."
+                },
+                {
+                  "name": "nombre",
+                  "type": "varchar(200)",
+                  "description": "Nombre para mostrar de la persona."
+                },
+                {
+                  "name": "email",
+                  "type": "varchar(200)",
+                  "description": "Correo electrónico del usuario."
+                },
+                {
+                  "name": "bactivo",
+                  "type": "bool",
+                  "description": "Si la cuenta está activa; una cuenta inactiva no puede iniciar sesión ni usar tokens ya emitidos."
+                },
+                {
+                  "name": "jdata",
+                  "type": "json",
+                  "description": "JSON libre con datos adicionales del usuario definidos por la app."
+                },
+                {
+                  "name": "creado",
+                  "type": "datetime",
+                  "description": "Fecha y hora en que se creó la cuenta."
+                },
+                {
+                  "name": "hash",
+                  "type": "varchar(300)",
+                  "description": "Hash PBKDF2-SHA256 de la contraseña (formato `pbkdf2-sha256$iteraciones$sal$hash`); columna oculta que nunca se devuelve ni se consulta."
+                }
+              ]
+            },
+            "description": "Tabla `id_usuarios`: una fila por cuenta, con su hash de contraseña y su estado."
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /usuario"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /usuario"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "h-prepost"
+      },
+      {
+        "from": "h-prepost",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      },
+      {
+        "from": "ctl-C",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-C",
+        "kind": "dashed",
+        "label": "INSERT"
+      }
+    ]
+  }
+}

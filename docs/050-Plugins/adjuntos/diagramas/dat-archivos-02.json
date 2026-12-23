@@ -1,0 +1,158 @@
+{
+  "componentDiagram": {
+    "title": "Archivos · Componentes",
+    "layout": {
+      "mode": "pack",
+      "minGap": 72,
+      "rowGap": 160,
+      "colGutter": 120,
+      "pkgCorridor": 360,
+      "lanePitch": 32,
+      "allowDiagonal": false
+    },
+    "packages": [
+      {
+        "id": "pkg-apps",
+        "name": "Aplicaciones",
+        "stereotype": "consumidores",
+        "x": 40,
+        "y": 80,
+        "w": 240,
+        "h": 200,
+        "icon": "mdi:monitor-cellphone"
+      },
+      {
+        "id": "pkg-api",
+        "name": "Archivos",
+        "stereotype": "DER · datos",
+        "x": 360,
+        "y": 80,
+        "w": 460,
+        "h": 450,
+        "icon": "mdi:api"
+      },
+      {
+        "id": "pkg-db",
+        "name": "Base de datos",
+        "stereotype": "SQL",
+        "x": 900,
+        "y": 80,
+        "w": 240,
+        "h": 160,
+        "prohibido": true,
+        "icon": "mdi:database"
+      }
+    ],
+    "components": [
+      {
+        "id": "app",
+        "name": "App consumidora",
+        "stereotype": "createClient",
+        "package": "pkg-apps",
+        "x": 60,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "db",
+        "name": "SQL",
+        "stereotype": "tablas",
+        "package": "pkg-db",
+        "x": 920,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "grp-archivos-carpeta",
+        "name": "archivos/s/carpetas",
+        "stereotype": "dat_carpetas",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 120,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /archivos/carpeta/{icarpeta}",
+          "POST /archivos/carpeta",
+          "PUT /archivos/carpeta/{icarpeta}",
+          "DELETE /archivos/carpeta/{icarpeta}",
+          "GET /archivos/s/carpetas",
+          "GET /archivos/s/carpetas?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-archivos-archivo",
+        "name": "archivos/s",
+        "stereotype": "dat_archivos",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 230,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /archivo/{iarchivo}",
+          "POST /archivo",
+          "PUT /archivo/{iarchivo}",
+          "DELETE /archivo/{iarchivo}",
+          "GET /archivos/s",
+          "GET /archivos/s?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-sin",
+        "name": "rutas del plugin",
+        "stereotype": "paths",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 340,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "POST /archivos/s/subir",
+          "GET /archivo/{iarchivo}/url",
+          "GET /archivos/s/descarga",
+          "POST /archivo/{iarchivo}/mover",
+          "GET /archivos/s/arbol"
+        ],
+        "itemDescriptions": {
+          "POST /archivos/s/subir": "Sube un archivo con cuerpo binario (el mime va en `x-archivo-mime`) y devuelve el archivo con su URL firmada.",
+          "GET /archivo/{iarchivo}/url": "Devuelve el archivo con una URL firmada de corta vida, que sirve en etiquetas `img` o `audio`.",
+          "GET /archivos/s/descarga": "Descarga el contenido con una URL firmada (`clave`, `exp` y `sig`); es pública para que funcione en `img` y `audio`, que no mandan Authorization.",
+          "POST /archivo/{iarchivo}/mover": "Cambia el archivo de carpeta; `null` lo lleva a la raíz.",
+          "GET /archivos/s/arbol": "Devuelve el contenido de una carpeta (o de la raíz): la carpeta, sus subcarpetas y sus archivos, filtrado por lo que la sesión puede ver."
+        }
+      }
+    ],
+    "links": [
+      {
+        "from": "app",
+        "to": "grp-archivos-carpeta",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-archivos-carpeta",
+        "to": "db",
+        "label": "SQL"
+      },
+      {
+        "from": "app",
+        "to": "grp-archivos-archivo",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-archivos-archivo",
+        "to": "db",
+        "label": "SQL"
+      },
+      {
+        "from": "app",
+        "to": "grp-sin",
+        "label": "HTTP"
+      }
+    ]
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "vectorFlow": {
+    "title": "post (POST /adjunto)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "ClientController(adjuntos)",
+            "kind": "class",
+            "class": {
+              "name": "AdjuntosClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "post()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Mensajes)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Mensajes",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "adjuntos",
+              "stereotype": "DER · comunicación",
+              "items": [
+                "POST /adjunto"
+              ]
+            }
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · ServerController(adjuntos)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de adjunto (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "h-prepost",
+            "label": "Verificación prePost (texto = 400)",
+            "icon": "mdi:filter-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Inserta en com_adjuntos",
+            "icon": "mdi:database-outline"
+          },
+          {
+            "id": "ok",
+            "label": "201 con el registro creado",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "ServerController(adjuntos)",
+            "kind": "class",
+            "class": {
+              "name": "AdjuntosController",
+              "stereotype": "ServerController",
+              "methods": [
+                "post()"
+              ]
+            }
+          },
+          {
+            "id": "ctl-C",
+            "label": "post()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "C"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "mensajes-comunicacion",
+            "label": "Mensajes · comunicación"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "com_adjuntos",
+            "kind": "tableder",
+            "group": "mensajes-comunicacion",
+            "table": {
+              "name": "com_adjuntos",
+              "attributes": [
+                {
+                  "name": "iadjunto",
+                  "type": "varchar(64)",
+                  "key": "PK",
+                  "description": "Identificador único del adjunto."
+                },
+                {
+                  "name": "nombre",
+                  "type": "varchar(300)",
+                  "description": "Nombre del archivo adjunto."
+                },
+                {
+                  "name": "mime",
+                  "type": "varchar(120)",
+                  "description": "Tipo MIME del archivo adjunto."
+                },
+                {
+                  "name": "bytes",
+                  "type": "int",
+                  "description": "Tamaño del archivo adjunto en bytes."
+                },
+                {
+                  "name": "clave",
+                  "type": "varchar(400)",
+                  "description": "Clave del objeto en el almacén (R2) donde está el archivo."
+                },
+                {
+                  "name": "url",
+                  "type": "varchar(1000)",
+                  "description": "Dirección desde la que se puede descargar el archivo."
+                },
+                {
+                  "name": "fhcre",
+                  "type": "datetime",
+                  "description": "Fecha y hora en que se registró la ficha del adjunto."
+                },
+                {
+                  "name": "iusuario",
+                  "type": "varchar(120)",
+                  "description": "Usuario que registró el adjunto."
+                },
+                {
+                  "name": "jmeta",
+                  "type": "json",
+                  "description": "Metadatos libres del adjunto en JSON."
+                }
+              ]
+            },
+            "description": "Fichas de adjuntos: los datos del archivo guardado, no el archivo en sí."
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /adjunto"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /adjunto"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "h-prepost"
+      },
+      {
+        "from": "h-prepost",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      },
+      {
+        "from": "ctl-C",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-C",
+        "kind": "dashed",
+        "label": "INSERT"
+      }
+    ]
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "moverArchivo (POST /archivo/{iarchivo}/mover)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "moverArchivo()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Archivos)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Archivos",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Archivos",
+              "stereotype": "DER · datos",
+              "items": [
+                "POST /archivo/{iarchivo}/mover"
+              ]
+            },
+            "description": "Cambia el archivo de carpeta; `null` lo lleva a la raíz."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Archivos",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta moverArchivo()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Archivos",
+            "kind": "class",
+            "class": {
+              "name": "ArchivosController",
+              "stereotype": "ServerController",
+              "methods": [
+                "moverArchivo()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /archivo/{iarchivo}/mover"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /archivo/{iarchivo}/mover"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

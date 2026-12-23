@@ -78,6 +78,7 @@
     "@Jeff-Aporta/wc-diagrams/": "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/de72fa6916b42d91ee3e8bfecfbcbeb67c97114d/src/components/diagrams/schemas/",
     "zod": "npm:zod@4.6.7",
     "kysely": "npm:kysely@0.28.17",
+    "playwright": "npm:playwright@1.64.1",
     "@electric-sql/pglite": "npm:@electric-sql/pglite@0.3.16",
     "@std/assert": "jsr:@std/assert@1"
   },

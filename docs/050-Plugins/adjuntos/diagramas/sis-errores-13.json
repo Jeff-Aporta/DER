@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "seguimientoError (GET /error/{ierror}/seguimiento)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "seguimientoError()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Errores)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Errores",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Errores",
+              "stereotype": "DER · sistema",
+              "items": [
+                "GET /error/{ierror}/seguimiento"
+              ]
+            },
+            "description": "Devuelve el estado y la bitácora del reporte para quien lo creó; exige el token del reporte."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Errores",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta seguimientoError()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Errores",
+            "kind": "class",
+            "class": {
+              "name": "ErroresController",
+              "stereotype": "ServerController",
+              "methods": [
+                "seguimientoError()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /error/{ierror}/seguimiento"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /error/{ierror}/seguimiento"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

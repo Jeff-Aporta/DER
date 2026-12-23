@@ -1,0 +1,84 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "apps.app",
+        "name": "app",
+        "attributes": [
+          {
+            "name": "iapp",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador de la app: el que viaja en la cabecera `X-App`; se deduce del nombre si no se da."
+          },
+          {
+            "name": "nombre",
+            "type": "varchar(160)",
+            "description": "Nombre visible de la app."
+          },
+          {
+            "name": "modo",
+            "type": "varchar",
+            "description": "Modo de la app: decide la plantilla, los textos y el flujo; el catálogo de modos lo declara cada app."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa del CRM que administra la app (la del claim `iempresa` de la sesión); vacío si no tiene."
+          },
+          {
+            "name": "bdemo",
+            "type": "bool",
+            "description": "Si la app es de demostración (por defecto no): permite purgar sus datos."
+          },
+          {
+            "name": "servidor",
+            "type": "varchar(300)",
+            "description": "Dirección del servidor de la app, que el front recibe en su vista pública."
+          },
+          {
+            "name": "marca",
+            "type": "json",
+            "description": "Marca de la app (JSON): lo que pinta el front, como logo y colores."
+          },
+          {
+            "name": "soporte_wa",
+            "type": "bool",
+            "description": "Si la app ofrece soporte por WhatsApp (por defecto no)."
+          },
+          {
+            "name": "contacto_wa",
+            "type": "varchar(60)",
+            "description": "Número de contacto de WhatsApp de la app; se muestra en su vista pública."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora en que se creó la app."
+          }
+        ],
+        "description": "Tabla de las apps: una fila por instancia de negocio, con la marca que pinta el front y la marca de demo para poder purgar sus datos.",
+        "group": "g_apps_sistema"
+      }
+    ],
+    "relations": [],
+    "title": "Apps · DER",
+    "groups": [
+      {
+        "id": "g_apps",
+        "name": "Apps · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_apps_sistema",
+        "name": "sistema",
+        "hue": 190,
+        "parent": "g_apps",
+        "palette": "#7ACFF4"
+      }
+    ]
+  }
+}
