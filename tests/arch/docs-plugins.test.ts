@@ -206,6 +206,8 @@ Deno.test("docs: docs/index.html es el ÚNICO visor y lista TODAS las hojas de d
   for (const marca of ["loader.min.mjs", "data-iswc-plugin", "<docs-book", "iswc-docs-kit"]) {
     assert(html.includes(marca), `docs/index.html no trae ${marca}`);
   }
+  // Arranque declarativo: sin JS propio (el núcleo del loader observa la página).
+  assert(!/<script type="module">/.test(html), "docs/index.html no lleva JS propio: basta el loader y el bloque data-iswc-plugin");
   const listadas = JSON.parse(/<script type="application\/json"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "[]") as string[];
   assertEquals([...listadas].sort(), [...await hojasDelLibro()].sort());
   assertEquals(listadas[0], "README.md");
