@@ -30,6 +30,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [README](agents/specs/README.md) — Las specs (el QUÉ)
 - [VISTAS-TEMPLATE-ROLES-JWT](agents/specs/VISTAS-TEMPLATE-ROLES-JWT.md) — Origen: el modal "Administradores" del panel 4399 es demasiado complejo (lista todos los admins). El autor
 - [W2H](agents/specs/W2H.md) — W2H — Cómo mantener las specs fundación (What → How)
+- [carrito](agents/specs/carrito.md) — "Spec: el carrito de venta (plugin `car-carritos`)"
 - [10-objetos](agents/specs/foundation/10-objetos.md) — "10 — Objetos: schemas, POJOs, Zod, registro, entidades, query, diagramas"
 - [20-controllers](agents/specs/foundation/20-controllers.md) — "20 — Controllers: base común y client fetch"
 - [25-navegador](agents/specs/foundation/25-navegador.md) — "25 — Motor de navegador: datos en el navegador (IndexedDB)"

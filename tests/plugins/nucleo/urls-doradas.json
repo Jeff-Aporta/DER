@@ -107,6 +107,32 @@
     },
     "singular": "calificacion"
   },
+  "carritos": {
+    "entidades": {
+      "carritos": {
+        "name": "carritos.carrito",
+        "plural": "carrito/s",
+        "singular": "carrito"
+      },
+      "lineas": {
+        "name": "carritos.linea",
+        "plural": "carrito/s/lineas",
+        "singular": "carrito/linea"
+      }
+    },
+    "plural": "carrito/s",
+    "rutas": {
+      "irregularPaths.addLine": "carrito/s/agregar",
+      "irregularPaths.chargeCart": "carrito/s/cobrar",
+      "irregularPaths.confirmCart": "carrito/s/confirmar",
+      "irregularPaths.getCart": "carrito",
+      "irregularPaths.listCarts": "carrito/s",
+      "irregularPaths.removeLine": "carrito/s/quitar",
+      "irregularPaths.searchProducts": "carrito/s/productos",
+      "irregularPaths.updateLine": "carrito/s/modificar"
+    },
+    "singular": "carrito"
+  },
   "cdn": {
     "entidades": {},
     "plural": "cdn",

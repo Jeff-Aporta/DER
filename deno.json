@@ -33,6 +33,8 @@
     "./plugins/sis-vistas/client": "./src/03-plugins/01-sistema/sis-vistas/index.ts",
     "./plugins/sis-websocket": "./src/03-plugins/01-sistema/sis-websocket/server.ts",
     "./plugins/sis-websocket/client": "./src/03-plugins/01-sistema/sis-websocket/index.ts",
+    "./plugins/car-carritos": "./src/03-plugins/05-operacion-y-pagos/car-carritos/server.ts",
+    "./plugins/car-carritos/client": "./src/03-plugins/05-operacion-y-pagos/car-carritos/index.ts",
     "./plugins/pag-pagos": "./src/03-plugins/05-operacion-y-pagos/pag-pagos/server.ts",
     "./plugins/pag-pagos/client": "./src/03-plugins/05-operacion-y-pagos/pag-pagos/index.ts",
     "./plugins/ops-tks": "./src/03-plugins/05-operacion-y-pagos/ops-tks/server.ts",

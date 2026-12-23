@@ -3,7 +3,7 @@
  * de dominio en las carpetas y en las tablas.
  *
  * - Prefijo de carpeta: cada plugin de `src/03-plugins/` empieza por el prefijo de su dominio (`id-`, `com-`, `pag-`,
- *   `ops-`, `dat-`, `sis-`).
+ *   `ops-`, `dat-`, `sis-`, `car-`).
  * - Prefijo de tabla: cada tabla que declara el plugin empieza por el prefijo de su dominio con `_` (`id_usuarios`,
  *   `com_mensajes`, `pag_intentos`…). Al ordenar la base, cada dominio cae junto.
  * - La migración de los nombres de tabla es IDEMPOTENTE: `ALTER TABLE … RENAME` sólo si la vieja existe y la nueva no.
@@ -75,6 +75,7 @@ const DOMINIOS: Record<string, string> = {
   ops: "operación y soporte",
   dat: "datos",
   sis: "sistema",
+  car: "venta",
 };
 
 /** Los plugins del disco: `src/03-plugins/<categoría numerada>/<plugin>/` (sin `common/`). */
