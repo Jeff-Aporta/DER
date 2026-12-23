@@ -198,7 +198,7 @@ async function recalculate(ctx: CartContext, cart: Cart): Promise<Cart> {
     discount += l.descuento;
   }
   const amount = subtotal - discount;
-  const saved = cartOf(await save(ctx, "carritos", { id: cart.id }, { subtotal, descuento, total: amount, fhmod: nowIso() }));
+  const saved = cartOf(await save(ctx, "carritos", { id: cart.id }, { subtotal, descuento: discount, total: amount, fhmod: nowIso() }));
   return saved;
 }
 
@@ -257,7 +257,7 @@ export async function updateLine(ctx: CartContext, iapp: string, entry: UpdateLi
   const unitPrice = d.precio ?? line.precio;
   const gross = unitPrice * qty;
   const discount = d.descuento ?? line.descuento;
-  await ctx.lineas.put({ ...row, cantidad: qty, precio: unitPrice, descuento, total: gross - discount, notas: d.notas ?? line.notas, fhmod: nowIso() });
+  await ctx.lineas.put({ ...row, cantidad: qty, precio: unitPrice, descuento: discount, total: gross - discount, notas: d.notas ?? line.notas, fhmod: nowIso() });
   const saved = await recalculate(ctx, cart);
   const detail = await detailOf(ctx, saved);
   await publishEvent(ctx, "modificada", detail);
