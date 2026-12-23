@@ -122,14 +122,14 @@
     },
     "plural": "carrito/s",
     "rutas": {
-      "irregularPaths.agregarLinea": "carrito/s/agregar",
-      "irregularPaths.buscarProductos": "carrito/s/productos",
-      "irregularPaths.cobrarCarrito": "carrito/s/cobrar",
-      "irregularPaths.confirmarCarrito": "carrito/s/confirmar",
-      "irregularPaths.consultaCarrito": "carrito",
-      "irregularPaths.listarCarritos": "carrito/s",
-      "irregularPaths.modificarLinea": "carrito/s/modificar",
-      "irregularPaths.quitarLinea": "carrito/s/quitar"
+      "irregularPaths.addLine": "carrito/s/agregar",
+      "irregularPaths.chargeCart": "carrito/s/cobrar",
+      "irregularPaths.confirmCart": "carrito/s/confirmar",
+      "irregularPaths.getCart": "carrito",
+      "irregularPaths.listCarts": "carrito/s",
+      "irregularPaths.removeLine": "carrito/s/quitar",
+      "irregularPaths.searchProducts": "carrito/s/productos",
+      "irregularPaths.updateLine": "carrito/s/modificar"
     },
     "singular": "carrito"
   },
