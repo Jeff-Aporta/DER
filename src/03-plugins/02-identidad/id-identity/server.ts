@@ -27,10 +27,10 @@ import { hashPassword, randomId, verifyPassword } from "@Jeff-Aporta/DER/src/03-
 import { deviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { identity } from "./client.ts";
 import { claimsDe, conCookie, setCookie, dispositivoDe, marcaDeTiempo, motivoDeLogin, eventosDe, jtiDe, phoneE164, resultadoDe, sesionRequerida, stateDe, tokenDeCabecera, tokenDeCookie, tocaRefrescar, vistasDeSesion, whereDeEventos } from "./fns/index.ts";
-import { abrirSesion as abrirSesionDe, bloqueoRestante, cfg, dispositivoNuevo, es256Keys, firmar, pedirCodigo, registrarEvento, registrarIntento, state, usuarioPorTelefono, verificarCodigo, verificarToken, verifyExternal, viajeImposible, withHash } from "./fns/servidor.ts";
+import { openSession, bloqueoRestante, cfg, dispositivoNuevo, es256Keys, firmar, pedirCodigo, registrarEvento, registrarIntento, state, userByPhone, verificarCodigo, verificarToken, verifyExternal, viajeImposible, withHash } from "./fns/servidor.ts";
 import { RENOMBRES_IDENTITY } from "./schemas.ts";
 import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaEvento, FilaSesion, FilaUsuario, LoginResult, OtpSolicitarResult, SessionInfoView } from "./schemas.ts";
-import { ACTOR_OTP, CAMPO_TELEFONO_DEFECTO, CREDENCIALES_INVALIDAS, MAX_INTENTOS_OTP_DEFECTO, OTP_AGOTADO, OTP_EXPIRADO, OTP_PENDIENTE, OTP_USADO, PAIS_OTP_DEFECTO, PROPOSITO_OTP_DEFECTO, TTL_OTP_DEFECTO, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZOtpSolicitarInput, ZOtpVerificarInput, ZPasswordChangeInput, MCP_IDENTIDAD } from "./schemas.ts";
+import { ACTOR_OTP, DEFAULT_PHONE_FIELD, CREDENCIALES_INVALIDAS, MAX_INTENTOS_OTP_DEFECTO, OTP_AGOTADO, OTP_EXPIRADO, OTP_PENDIENTE, OTP_USADO, PAIS_OTP_DEFECTO, PROPOSITO_OTP_DEFECTO, TTL_OTP_DEFECTO, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZOtpSolicitarInput, ZOtpVerificarInput, ZPasswordChangeInput, MCP_IDENTIDAD } from "./schemas.ts";
 
 export * from "./client.ts";
 
@@ -104,7 +104,7 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
                 }
               }
               await registrarIntento(this, "ok", null, dev, usuario);
-              return abrirSesionDe(this, iusuario, dev, "password", { dispositivoNuevo: nuevo });
+              return openSession(this, iusuario, dev, "password", { dispositivoNuevo: nuevo });
             },
           },
         },
@@ -242,15 +242,15 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
               if (!otp) throw new HttpError(404, "El acceso por código no está configurado");
               const telefono = phoneE164(parsed.data.telefono, otp.pais ?? PAIS_OTP_DEFECTO);
               if (!telefono) throw new HttpError(400, "Escribe un número de celular válido.");
-              const usuario = await usuarioPorTelefono(this, telefono, otp.campo ?? CAMPO_TELEFONO_DEFECTO);
-              if (!usuario) throw new HttpError(404, "No hay ningún usuario con ese número.");
+              const user = await userByPhone(this, telefono, otp.campo ?? DEFAULT_PHONE_FIELD);
+              if (!user) throw new HttpError(404, "No hay ningún usuario con ese número.");
               const ttl = otp.ttl ?? TTL_OTP_DEFECTO;
               const maxIntentos = otp.maxIntentos ?? MAX_INTENTOS_OTP_DEFECTO;
               const enviado = await pedirCodigo(this, telefono, otp.proposito ?? PROPOSITO_OTP_DEFECTO);
               const idotp = randomId();
-              await this.controllers["codigos"]!.post({ idotp, telefono, iusuario: usuario.iusuario, estado: OTP_PENDIENTE, expira: new Date(Date.now() + ttl * 1000), intentos: 0, maxIntentos, canal: otp.canalNombre ?? "whatsapp", actor: otp.actor ?? ACTOR_OTP, creado: new Date() });
+              await this.controllers["codigos"]!.post({ idotp, telefono, iusuario: user.iusuario, estado: OTP_PENDIENTE, expira: new Date(Date.now() + ttl * 1000), intentos: 0, maxIntentos, canal: otp.canalNombre ?? "whatsapp", actor: otp.actor ?? ACTOR_OTP, creado: new Date() });
               const dev = req ? await deviceInfo(req, state(this).trustProxy) : dispositivoDe();
-              await registrarEvento(this, "otp_enviado", dev, { iusuario: usuario.iusuario, entidad: "otp", entidadId: idotp, jdata: { telefono, expira_en: enviado.expira_en } });
+              await registrarEvento(this, "otp_enviado", dev, { iusuario: user.iusuario, entidad: "otp", entidadId: idotp, jdata: { telefono, expira_en: enviado.expira_en } });
               return { ok: true, enviado: true, telefono, expira_en: enviado.expira_en };
             },
           },
@@ -301,7 +301,7 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
               if (!iusuario) throw new HttpError(401, "Ese código no pertenece a ningún usuario.");
               await otps.put({ idotp: fila.idotp, intentos: intentos + 1, estado: OTP_USADO });
               await registrarEvento(this, "otp_verificado", dev, { iusuario, entidad: "otp", entidadId: fila.idotp });
-              return abrirSesionDe(this, iusuario, dev, "otp");
+              return openSession(this, iusuario, dev, "otp");
             },
           },
         },
@@ -362,7 +362,7 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
      */
     async abrirSesion(this: ServerPlugin, iusuario: string, req?: Request, via = "enlace"): Promise<LoginResult> {
       const dev = req ? await deviceInfo(req, state(this).trustProxy) : dispositivoDe();
-      return abrirSesionDe(this, iusuario, dev, via);
+      return openSession(this, iusuario, dev, via);
     },
     /** Verifica un token (firma, vigencia, sesión no revocada, usuario activo) y devuelve la sesión. Es lo que usa la puerta `extract`. */
     async verify(this: ServerPlugin, token: string): Promise<SessionInfo> {

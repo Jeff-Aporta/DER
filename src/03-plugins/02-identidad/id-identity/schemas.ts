@@ -137,7 +137,7 @@ export const MAX_INTENTOS_OTP_DEFECTO = 5;
 /** El prefijo telefónico por defecto (Colombia). */
 export const PAIS_OTP_DEFECTO = "57";
 /** La columna del usuario donde vive el teléfono (por defecto `telefono`). */
-export const CAMPO_TELEFONO_DEFECTO = "telefono";
+export const DEFAULT_PHONE_FIELD = "telefono";
 /** El propósito que ve el canal por defecto. */
 export const PROPOSITO_OTP_DEFECTO = "otp";
 /** Estado derivado de la configuración que el server de identidad guarda en `plugin.state` (lo arma `setup`). */

@@ -23,7 +23,7 @@ async function setup(maxIntentos?: number) {
 }
 
 /** El usuario de prueba con su número en E.164. */
-async function usuarioConTelefono(router: Parameters<typeof call>[0], telefono = "573107257814"): Promise<void> {
+async function userWithPhone(router: Parameters<typeof call>[0], telefono = "573107257814"): Promise<void> {
   const admin = await login(router, ADMIN.usuario, ADMIN.password);
   const alta = await call(router, "POST", "usuario", { token: admin, body: { iusuario: "ana", nombre: "Ana", password: "ana-secreta-1", telefono } });
   assertEquals(alta.status, 201, JSON.stringify(alta.data));
@@ -32,7 +32,7 @@ async function usuarioConTelefono(router: Parameters<typeof call>[0], telefono =
 Deno.test("OTP-01 el código lo manda el canal y el plugin guarda la copia con su actor", async () => {
   const { router, canal, db, cerrar } = await setup();
   try {
-    await usuarioConTelefono(router);
+    await userWithPhone(router);
     const pedir = await call(router, "POST", "usuarios/otp", { body: { telefono: "310 725 7814" } });
     assertEquals([pedir.status, pedir.data.enviado, pedir.data.telefono], [200, true, "573107257814"]);
     assertEquals(canal.peticiones[0]?.ruta, "/otp");
@@ -51,7 +51,7 @@ Deno.test("OTP-01 el código lo manda el canal y el plugin guarda la copia con s
 Deno.test("OTP-02 el código correcto abre la misma sesión que el login con contraseña", async () => {
   const { router, db, cerrar } = await setup();
   try {
-    await usuarioConTelefono(router);
+    await userWithPhone(router);
     await call(router, "POST", "usuarios/otp", { body: { telefono: "573107257814" } });
     const verificar = await call(router, "POST", "usuarios/otp/verificar", { body: { telefono: "573107257814", codigo: "123456" } });
     assertEquals(verificar.status, 200, JSON.stringify(verificar.data));
@@ -73,10 +73,10 @@ Deno.test("OTP-02 el código correcto abre la misma sesión que el login con con
 Deno.test("OTP-03 el código incorrecto cuenta el intento y al agotarlo se anula (429)", async () => {
   const { router, db, cerrar } = await setup(2);
   try {
-    await usuarioConTelefono(router);
+    await userWithPhone(router);
     await call(router, "POST", "usuarios/otp", { body: { telefono: "573107257814" } });
-    const primero = await call(router, "POST", "usuarios/otp/verificar", { body: { telefono: "573107257814", codigo: "000000" } });
-    assertEquals(primero.status, 401);
+    const first = await call(router, "POST", "usuarios/otp/verificar", { body: { telefono: "573107257814", codigo: "000000" } });
+    assertEquals(first.status, 401);
     const segundo = await call(router, "POST", "usuarios/otp/verificar", { body: { telefono: "573107257814", codigo: "000000" } });
     assertEquals(segundo.status, 429);
     assertEquals(segundo.data.error, "Se agotaron los intentos de este código.");
@@ -92,18 +92,18 @@ Deno.test("OTP-03 el código incorrecto cuenta el intento y al agotarlo se anula
 Deno.test("OTP-04 el código caducado no abre sesión y un número sin usuario no recibe código", async () => {
   const { router, canal, cerrar } = await setup();
   try {
-    await usuarioConTelefono(router);
+    await userWithPhone(router);
     await call(router, "POST", "usuarios/otp", { body: { telefono: "573107257814" } });
     canal.expirar("573107257814");
     const caducado = await call(router, "POST", "usuarios/otp/verificar", { body: { telefono: "573107257814", codigo: "123456" } });
     assertEquals(caducado.status, 401);
     assertEquals(caducado.data.error, "el codigo expiro");
-    const sinUsuario = await call(router, "POST", "usuarios/otp", { body: { telefono: "573109999999" } });
-    assertEquals([sinUsuario.status, sinUsuario.data.error], [404, "No hay ningún usuario con ese número."]);
+    const noUser = await call(router, "POST", "usuarios/otp", { body: { telefono: "573109999999" } });
+    assertEquals([noUser.status, noUser.data.error], [404, "No hay ningún usuario con ese número."]);
     const invalido = await call(router, "POST", "usuarios/otp", { body: { telefono: "12" } });
     assertEquals(invalido.status, 400);
-    const sinCodigo = await call(router, "POST", "usuarios/otp/verificar", { body: { telefono: "573107257814" } });
-    assertEquals(sinCodigo.status, 400);
+    const noCode = await call(router, "POST", "usuarios/otp/verificar", { body: { telefono: "573107257814" } });
+    assertEquals(noCode.status, 400);
   } finally {
     await cerrar();
   }
@@ -112,13 +112,13 @@ Deno.test("OTP-04 el código caducado no abre sesión y un número sin usuario n
 Deno.test("SES-01 el token revocado y el vencido no sirven (401)", async () => {
   const { router, cerrar } = await setup();
   try {
-    await usuarioConTelefono(router);
+    await userWithPhone(router);
     const token = await login(router, "ana", "ana-secreta-1");
     assertEquals((await call(router, "GET", "usuario/ana", { token })).status, 200);
     assertEquals((await call(router, "DELETE", "usuario/logout", { token })).status, 204);
     assertEquals((await call(router, "GET", "usuario/ana", { token })).status, 401);
-    const ahora = Math.floor(Date.now() / 1000);
-    const vencido = await signJwt({ sub: "ana", jti: "inventado", iat: ahora - 600, exp: ahora - 10 }, "una-secret-key-de-pruebas-con-mas-de-32-caracteres");
+    const now = Math.floor(Date.now() / 1000);
+    const vencido = await signJwt({ sub: "ana", jti: "inventado", iat: now - 600, exp: now - 10 }, "una-secret-key-de-pruebas-con-mas-de-32-caracteres");
     assertEquals((await call(router, "GET", "usuario/ana", { token: vencido })).status, 401);
   } finally {
     await cerrar();

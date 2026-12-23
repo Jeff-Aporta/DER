@@ -25,22 +25,22 @@ export function cfg(p: ServerPlugin): IdentityConfig { return p.cfg as IdentityC
  * Abre una sesión: la fila en `id_sesiones` y el JWT con el MISMO algoritmo, emisor y vida que el login normal
  * (la usa también el OTP: entrar por WhatsApp o con contraseña da exactamente la misma sesión).
  */
-export async function abrirSesion(p: ServerPlugin, iusuario: string, dev: DeviceInfo, via: string, extra?: Record<string, unknown>): Promise<LoginResult> {
+export async function openSession(p: ServerPlugin, iusuario: string, dev: DeviceInfo, via: string, extra?: Record<string, unknown>): Promise<LoginResult> {
   const st = state(p);
   const [u] = await p.controllers["usuarios"]!.select({ fields: ["iusuario", "nombre"], where: { iusuario } });
-  const nombre = typeof u?.nombre === "string" ? u.nombre : null;
+  const name = typeof u?.nombre === "string" ? u.nombre : null;
   const now = Math.floor(Date.now() / 1000);
   const exp = now + st.expiresIn;
   const jti = randomId();
   await p.controllers["sesiones"]!.post({ jti, iusuario, emitido: new Date(now * 1000), expira: new Date(exp * 1000), ip: dev.ip, user_agent: dev.userAgent, dispositivo: dev.dispositivo, so: dev.so, navegador: dev.navegador, huella: dev.huella, ultimo_acceso: new Date() });
   const issuer = cfg(p).issuer;
-  const token = await firmar(p, claimsDe(iusuario, jti, now, exp, issuer ?? null, nombre));
+  const token = await firmar(p, claimsDe(iusuario, jti, now, exp, issuer ?? null, name));
   await registrarEvento(p, "login", dev, { iusuario, jdata: { jti, via, ...(extra ?? {}) } });
-  return { token, tipo: "Bearer", expira: new Date(exp * 1000).toISOString(), usuario: { iusuario, nombre } };
+  return { token, tipo: "Bearer", expira: new Date(exp * 1000).toISOString(), usuario: { iusuario, nombre: name } };
 }
 
 /** El usuario activo cuyo teléfono (E.164) es el dado (`null` si no hay ninguno). */
-export async function usuarioPorTelefono(p: ServerPlugin, telefono: string, campo: string): Promise<FilaUsuario | null> {
+export async function userByPhone(p: ServerPlugin, telefono: string, campo: string): Promise<FilaUsuario | null> {
   const [u] = await p.controllers["usuarios"]!.select({ fields: ["iusuario", "nombre", "bactivo"], where: { [campo]: telefono } });
   if (!u) return null;
   if (u.bactivo === false) return null;
@@ -50,17 +50,17 @@ export async function usuarioPorTelefono(p: ServerPlugin, telefono: string, camp
 /** El cuerpo JSON de la respuesta del canal (si no es JSON, un objeto vacío). */
 async function bodyCanal(res: Response): Promise<Record<string, unknown>> {
   try {
-    const texto = await res.text();
-    return texto ? (JSON.parse(texto) as Record<string, unknown>) : {};
+    const text = await res.text();
+    return text ? (JSON.parse(text) as Record<string, unknown>) : {};
   } catch {
     return {};
   }
 }
 
 /** El motivo que da el canal (o el texto propio cuando no lo da). */
-function motivoCanal(datos: Record<string, unknown>, porDefecto: string): string {
-  for (const clave of ["motivo", "error"]) {
-    const v = datos[clave];
+function motivoCanal(data: Record<string, unknown>, porDefecto: string): string {
+  for (const key of ["motivo", "error"]) {
+    const v = data[key];
     if (typeof v === "string" && v.trim()) return v.trim();
   }
   return porDefecto;
@@ -83,12 +83,12 @@ export async function pedirCodigo(p: ServerPlugin, telefono: string, proposito: 
   } catch {
     throw new HttpError(502, "No se pudo hablar con el canal del código: no se envió ningún código.");
   }
-  const datos = await bodyCanal(res);
-  if (res.status === 200 && datos["ok"] === true) return { expira_en: typeof datos["expira_en"] === "string" ? datos["expira_en"] : null };
-  if (res.status === 402) throw new HttpError(402, `No se envió el código: ${motivoCanal(datos, "el envío por WhatsApp tendría costo y no está autorizado.")}`);
-  if (res.status === 409) throw new HttpError(409, `No se envió el código: ${motivoCanal(datos, "no hay ventana de 24 horas con el bot.")}`);
-  if (res.status === 429) throw new HttpError(429, `No se envió el código: ${motivoCanal(datos, "se han pedido demasiados códigos.")}`);
-  throw new HttpError(502, `El canal del código no pudo enviarlo: ${motivoCanal(datos, "no se envió nada.")}`);
+  const data = await bodyCanal(res);
+  if (res.status === 200 && data["ok"] === true) return { expira_en: typeof data["expira_en"] === "string" ? data["expira_en"] : null };
+  if (res.status === 402) throw new HttpError(402, `No se envió el código: ${motivoCanal(data, "el envío por WhatsApp tendría costo y no está autorizado.")}`);
+  if (res.status === 409) throw new HttpError(409, `No se envió el código: ${motivoCanal(data, "no hay ventana de 24 horas con el bot.")}`);
+  if (res.status === 429) throw new HttpError(429, `No se envió el código: ${motivoCanal(data, "se han pedido demasiados códigos.")}`);
+  throw new HttpError(502, `El canal del código no pudo enviarlo: ${motivoCanal(data, "no se envió nada.")}`);
 }
 
 /** Verifica el código con el CANAL (el que lo generó es el que lo conoce): `{ ok, motivo }`. */
@@ -102,11 +102,11 @@ export async function verificarCodigo(p: ServerPlugin, telefono: string, codigo:
   } catch {
     throw new HttpError(502, "No se pudo hablar con el canal del código para verificarlo.");
   }
-  const datos = await bodyCanal(res);
-  if (res.status === 200 && datos["ok"] === true) return { ok: true, motivo: "" };
-  if (res.status === 200) return { ok: false, motivo: motivoCanal(datos, "el código no es correcto, ya se usó o expiró.") };
-  if (res.status === 429) throw new HttpError(429, `No se pudo verificar el código: ${motivoCanal(datos, "demasiados intentos.")}`);
-  throw new HttpError(502, `El canal del código no pudo verificarlo: ${motivoCanal(datos, "no se pudo verificar.")}`);
+  const data = await bodyCanal(res);
+  if (res.status === 200 && data["ok"] === true) return { ok: true, motivo: "" };
+  if (res.status === 200) return { ok: false, motivo: motivoCanal(data, "el código no es correcto, ya se usó o expiró.") };
+  if (res.status === 429) throw new HttpError(429, `No se pudo verificar el código: ${motivoCanal(data, "demasiados intentos.")}`);
+  throw new HttpError(502, `El canal del código no pudo verificarlo: ${motivoCanal(data, "no se pudo verificar.")}`);
 }
 
 /** Reemplaza `password` (virtual) por su hash antes de guardar. */

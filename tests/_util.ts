@@ -98,26 +98,26 @@ export async function serviceOtp(codigo = "123456"): Promise<{ url: string; peti
   let notificar: (puerto: number) => void = () => {};
   const listo = new Promise<number>((resuelve) => (notificar = resuelve));
   const server = Deno.serve({ hostname: "127.0.0.1", port: 0, onListen: ({ port }) => notificar(port) }, async (req) => {
-    const ruta = new URL(req.url).pathname;
-    const texto = await req.text();
+    const path = new URL(req.url).pathname;
+    const text = await req.text();
     let cuerpo: Record<string, unknown> = {};
     try {
-      cuerpo = texto ? (JSON.parse(texto) as Record<string, unknown>) : {};
+      cuerpo = text ? (JSON.parse(text) as Record<string, unknown>) : {};
     } catch {
       cuerpo = {};
     }
-    peticiones.push({ ruta, cuerpo });
-    if (ruta === "/otp") {
+    peticiones.push({ ruta: path, cuerpo });
+    if (path === "/otp") {
       vivos.set(String(cuerpo["para"] ?? ""), codigo);
       return Response.json({ ok: true, expira_en: "10 minutos" });
     }
-    if (ruta === "/otp/verificar") {
-      const para = String(cuerpo["para"] ?? "");
+    if (path === "/otp/verificar") {
+      const to = String(cuerpo["para"] ?? "");
       const dado = String(cuerpo["codigo"] ?? "");
-      const vivo = vivos.get(para);
+      const vivo = vivos.get(to);
       if (!vivo) return Response.json({ ok: false, motivo: "el codigo expiro" });
       if (vivo !== dado) return Response.json({ ok: false, motivo: "el codigo no es correcto" });
-      vivos.delete(para);
+      vivos.delete(to);
       return Response.json({ ok: true });
     }
     return Response.json({ error: "ruta desconocida" }, { status: 404 });
