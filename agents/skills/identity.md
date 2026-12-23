@@ -14,8 +14,9 @@ aliases: [identity]
 |---|---|---|---|---|
 | `usuarios` | `usuario` / `usuarios` | `id_usuarios` | sí | sí (CRUD con sesión + permisos) |
 | `sesiones`, `intentos`, `eventos` | — | `id_*` | no | no (solo por los paths de abajo) |
+| `codigos` | — | `id_codigos` | no | no (la copia del código emitido: la usa el OTP) |
 
-`usuarios`: `iusuario` (pk texto), `nombre`, `email`, `bactivo`, `jdata`, `creado`, `hash` (oculto), `password` (virtual: llega, nunca se guarda ni devuelve; mínimo 8).
+`usuarios`: `iusuario` (pk texto), `nombre`, `email`, `telefono` (E.164: es lo que permite entrar por WhatsApp), `bactivo`, `jdata`, `creado`, `hash` (oculto), `password` (virtual: llega, nunca se guarda ni devuelve; mínimo 8).
 
 ## Paths de la entidad `usuarios`
 
@@ -28,9 +29,11 @@ aliases: [identity]
 | `sessions()` | `GET usuario/sessions` | singular | sí | vigentes con ip/dispositivo/último acceso, `actual` |
 | `changePassword(actual, nueva)` | `PUT usuario/password` | singular | sí | exige la actual, política, revoca las demás |
 | `events(query)` | `GET usuarios/events` | plural | sí | auditoría (`iusuario`, `accion`, `desde`, `hasta`, `limit`, `offset`) |
+| `otpSolicitar({ telefono })` | `POST usuarios/otp` | plural | no | manda el código de un solo uso por el canal (WhatsApp) y guarda la copia (`id_codigos`, actor `sistema-otp`); 400 si el número no es válido, 404 si no hay usuario con él |
+| `otpVerificar({ telefono, codigo })` | `POST usuarios/otp/verificar` | plural | no | con el código correcto abre la MISMA sesión que el login (y guarda el token); si no, cuenta el intento (401 con el motivo) y, agotados, 429 |
 | — | `GET /.well-known/jwks.json` | irregular | no | llave pública (ES256) |
 
-Las acciones del usuario de la sesión cuelgan del singular SIN pks (`usuario/...`): el usuario es el del token. Server en proceso: `auth.login(input, req?)`, `auth.verify(token)`, `auth.renovar(info)`, `auth.logout(info)`, `auth.logoutAll(info)`, `auth.sessions(info)`, `auth.changePassword(info, input)`, `auth.events(query)`.
+Las acciones del usuario de la sesión cuelgan del singular SIN pks (`usuario/...`): el usuario es el del token. Server en proceso: `auth.login(input, req?)`, `auth.verify(token)`, `auth.otpSolicitar(input, req?)`, `auth.otpVerificar(input, req?)`, `auth.abrirSesion(iusuario, req?, via?)` (abre una sesión SIN contraseña: la usan el OTP, el login por enlace y el weak login de desarrollo), `auth.renovar(info)`, `auth.logout(info)`, `auth.logoutAll(info)`, `auth.sessions(info)`, `auth.changePassword(info, input)`, `auth.events(query)`.
 
 ## Configuración (`createServer(identityServer, { db, cfg })`)
 
@@ -43,7 +46,10 @@ Las acciones del usuario de la sesión cuelgan del singular SIN pks (`usuario/..
   issuer: "api", iterations: 100000,
   admin: { usuario: "admin", password: "env:ADMIN_PASSWORD" },
   security: { maxAttempts: 5, windowSeconds: 900, lockSeconds: 900, blockNewDevice: false, travel: { enabled: true, minMinutes: 5, block: false }, password: { minLength: 12 } },
-  jwt: { alg: "ES256", kid: "usrs", privateJwk, publicJwk }, trustProxy: 1, trustedIssuers: [{ name: "usrs", jwksUrl, issuer }] }
+  jwt: { alg: "ES256", kid: "usrs", privateJwk, publicJwk }, trustProxy: 1, trustedIssuers: [{ name: "usrs", jwksUrl, issuer }], 
+  otp: { canal: "env:WA_SERVICIO_URL",   // el servicio que emite y valida el código (POST /otp, POST /otp/verificar)
+         adminToken: "env:WA_ADMIN_TOKEN", phoneId: "env:WA_PHONE_ID", ttl: 600, maxIntentos: 5,
+         proposito: "crm", pais: "57", campo: "telefono", actor: "sistema-otp", canalNombre: "whatsapp" } }
 ```
 
 ## Cliente

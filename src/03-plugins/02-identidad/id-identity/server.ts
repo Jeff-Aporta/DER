@@ -26,11 +26,11 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "
 import { hashPassword, randomId, verifyPassword } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { deviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { identity } from "./client.ts";
-import { claimsDe, conCookie, setCookie, dispositivoDe, motivoDeLogin, eventosDe, jtiDe, resultadoDe, sesionRequerida, stateDe, tokenDeCabecera, tokenDeCookie, tocaRefrescar, vistasDeSesion, whereDeEventos } from "./fns/index.ts";
-import { bloqueoRestante, cfg, dispositivoNuevo, es256Keys, firmar, registrarEvento, registrarIntento, state, verificarToken, verifyExternal, viajeImposible, withHash } from "./fns/servidor.ts";
+import { claimsDe, conCookie, setCookie, dispositivoDe, marcaDeTiempo, motivoDeLogin, eventosDe, jtiDe, phoneE164, resultadoDe, sesionRequerida, stateDe, tokenDeCabecera, tokenDeCookie, tocaRefrescar, vistasDeSesion, whereDeEventos } from "./fns/index.ts";
+import { abrirSesion as abrirSesionDe, bloqueoRestante, cfg, dispositivoNuevo, es256Keys, firmar, pedirCodigo, registrarEvento, registrarIntento, state, usuarioPorTelefono, verificarCodigo, verificarToken, verifyExternal, viajeImposible, withHash } from "./fns/servidor.ts";
 import { RENOMBRES_IDENTITY } from "./schemas.ts";
-import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaEvento, FilaSesion, FilaUsuario, LoginResult, SessionInfoView } from "./schemas.ts";
-import { CREDENCIALES_INVALIDAS, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZPasswordChangeInput, MCP_IDENTIDAD } from "./schemas.ts";
+import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaEvento, FilaSesion, FilaUsuario, LoginResult, OtpSolicitarResult, SessionInfoView } from "./schemas.ts";
+import { ACTOR_OTP, CAMPO_TELEFONO_DEFECTO, CREDENCIALES_INVALIDAS, MAX_INTENTOS_OTP_DEFECTO, OTP_AGOTADO, OTP_EXPIRADO, OTP_PENDIENTE, OTP_USADO, PAIS_OTP_DEFECTO, PROPOSITO_OTP_DEFECTO, TTL_OTP_DEFECTO, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZOtpSolicitarInput, ZOtpVerificarInput, ZPasswordChangeInput, MCP_IDENTIDAD } from "./schemas.ts";
 
 export * from "./client.ts";
 
@@ -103,15 +103,8 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
                   throw new HttpError(403, "Inicio de sesión desde una ubicación inesperada");
                 }
               }
-              const now = Math.floor(ahora / 1000);
-              const jti = randomId();
-              const exp = now + st.expiresIn;
-              await this.controllers["sesiones"]!.post({ jti, iusuario, emitido: new Date(now * 1000), expira: new Date(exp * 1000), ip: dev.ip, user_agent: dev.userAgent, dispositivo: dev.dispositivo, so: dev.so, navegador: dev.navegador, huella: dev.huella, ultimo_acceso: new Date(ahora) });
-              const issuer = cfg(this).issuer;
-              const token = await firmar(this, claimsDe(iusuario, jti, now, exp, issuer ?? null, u.nombre ?? null));
               await registrarIntento(this, "ok", null, dev, usuario);
-              await registrarEvento(this, "login", dev, { iusuario, jdata: { jti, dispositivoNuevo: nuevo } });
-              return resultadoDe(token, iusuario, u.nombre ?? null, exp);
+              return abrirSesionDe(this, iusuario, dev, "password", { dispositivoNuevo: nuevo });
             },
           },
         },
@@ -233,6 +226,85 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
             },
           },
         },
+        otpSolicitar: {
+          handler(this: ServerPlugin, { body, request }: ExtraRouteInput): Promise<OtpSolicitarResult> {
+            return this["otpSolicitar"](body, request);
+          },
+          action: {
+            /**
+             * Pide un código de un solo uso: lo manda el CANAL (WhatsApp) al número en E.164 y guarda la copia del
+             * sistema (`id_codigos`) con su urgencia, su límite de intentos y el actor que lo emite (`sistema-otp`).
+             */
+            fn: async function otpSolicitar(this: ServerPlugin, input: unknown, req?: Request): Promise<OtpSolicitarResult> {
+              const parsed = ZOtpSolicitarInput.safeParse(input);
+              if (!parsed.success) throw new ValidationError(parsed.error.issues[0]?.message ?? "Datos inválidos");
+              const otp = state(this).otp;
+              if (!otp) throw new HttpError(404, "El acceso por código no está configurado");
+              const telefono = phoneE164(parsed.data.telefono, otp.pais ?? PAIS_OTP_DEFECTO);
+              if (!telefono) throw new HttpError(400, "Escribe un número de celular válido.");
+              const usuario = await usuarioPorTelefono(this, telefono, otp.campo ?? CAMPO_TELEFONO_DEFECTO);
+              if (!usuario) throw new HttpError(404, "No hay ningún usuario con ese número.");
+              const ttl = otp.ttl ?? TTL_OTP_DEFECTO;
+              const maxIntentos = otp.maxIntentos ?? MAX_INTENTOS_OTP_DEFECTO;
+              const enviado = await pedirCodigo(this, telefono, otp.proposito ?? PROPOSITO_OTP_DEFECTO);
+              const idotp = randomId();
+              await this.controllers["codigos"]!.post({ idotp, telefono, iusuario: usuario.iusuario, estado: OTP_PENDIENTE, expira: new Date(Date.now() + ttl * 1000), intentos: 0, maxIntentos, canal: otp.canalNombre ?? "whatsapp", actor: otp.actor ?? ACTOR_OTP, creado: new Date() });
+              const dev = req ? await deviceInfo(req, state(this).trustProxy) : dispositivoDe();
+              await registrarEvento(this, "otp_enviado", dev, { iusuario: usuario.iusuario, entidad: "otp", entidadId: idotp, jdata: { telefono, expira_en: enviado.expira_en } });
+              return { ok: true, enviado: true, telefono, expira_en: enviado.expira_en };
+            },
+          },
+        },
+        otpVerificar: {
+          async handler(this: ServerPlugin, { body, request }: ExtraRouteInput): Promise<LoginResult | Response> {
+            const result: LoginResult = await this["otpVerificar"](body, request);
+            return conCookie(state(this).cookie, result, request);
+          },
+          action: {
+            /**
+             * Verifica el código: si el CANAL lo acepta, abre la sesión (el mismo token que el login con contraseña) y
+             * el código queda usado; si no, cuenta el intento y, al agotarlos, anula el código (429).
+             */
+            fn: async function otpVerificar(this: ServerPlugin, input: unknown, req?: Request): Promise<LoginResult> {
+              const parsed = ZOtpVerificarInput.safeParse(input);
+              if (!parsed.success) throw new ValidationError(parsed.error.issues[0]?.message ?? "Datos inválidos");
+              const otp = state(this).otp;
+              if (!otp) throw new HttpError(404, "El acceso por código no está configurado");
+              const telefono = phoneE164(parsed.data.telefono, otp.pais ?? PAIS_OTP_DEFECTO);
+              if (!telefono) throw new HttpError(400, "Escribe un número de celular válido.");
+              const otps = this.controllers["codigos"]!;
+              const [fila] = await otps.select({ fields: ["idotp", "telefono", "iusuario", "estado", "expira", "intentos", "maxIntentos"], where: { telefono }, orderBy: ["-creado"], limit: 1 });
+              if (!fila) throw new HttpError(401, "No hay ningún código vivo para ese número.");
+              if (fila.estado === OTP_USADO) throw new HttpError(401, "Ese código ya se usó.");
+              if (fila.estado === OTP_AGOTADO) throw new HttpError(429, "Se agotaron los intentos de este código.");
+              const expira = marcaDeTiempo(fila.expira);
+              if (expira > 0 && expira < Date.now()) {
+                await otps.put({ idotp: fila.idotp, estado: OTP_EXPIRADO });
+                throw new HttpError(401, "El código expiró.");
+              }
+              const intentos = Number(fila.intentos ?? 0);
+              const maxIntentos = Number(fila.maxIntentos ?? MAX_INTENTOS_OTP_DEFECTO);
+              if (intentos >= maxIntentos) {
+                await otps.put({ idotp: fila.idotp, estado: OTP_AGOTADO });
+                throw new HttpError(429, "Se agotaron los intentos de este código.");
+              }
+              const dev = req ? await deviceInfo(req, state(this).trustProxy) : dispositivoDe();
+              const r = await verificarCodigo(this, telefono, parsed.data.codigo, otp.proposito ?? PROPOSITO_OTP_DEFECTO);
+              const iusuario = fila.iusuario ?? "";
+              if (!r.ok) {
+                const nuevos = intentos + 1;
+                const agotado = nuevos >= maxIntentos;
+                await otps.put({ idotp: fila.idotp, intentos: nuevos, estado: agotado ? OTP_AGOTADO : OTP_PENDIENTE });
+                await registrarEvento(this, "otp_fallido", dev, { iusuario, entidad: "otp", entidadId: fila.idotp, jdata: { motivo: r.motivo, intentos: nuevos } });
+                throw new HttpError(agotado ? 429 : 401, agotado ? "Se agotaron los intentos de este código." : r.motivo);
+              }
+              if (!iusuario) throw new HttpError(401, "Ese código no pertenece a ningún usuario.");
+              await otps.put({ idotp: fila.idotp, intentos: intentos + 1, estado: OTP_USADO });
+              await registrarEvento(this, "otp_verificado", dev, { iusuario, entidad: "otp", entidadId: fila.idotp });
+              return abrirSesionDe(this, iusuario, dev, "otp");
+            },
+          },
+        },
       },
     },
   },
@@ -283,6 +355,15 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
   },
   /** Las operaciones EN PROCESO del plugin (las que NO cuelgan de una url): quedan como métodos del plugin. */
   enProceso: {
+    /**
+     * Abre una sesión para un usuario SIN contraseña (la usan el acceso por código y el login por enlace del
+     * consumidor): es la MISMA sesión del login con contraseña (misma tabla, mismo JWT, mismos permisos). Vive en
+     * proceso: no hay ningún camino HTTP que la abra.
+     */
+    async abrirSesion(this: ServerPlugin, iusuario: string, req?: Request, via = "enlace"): Promise<LoginResult> {
+      const dev = req ? await deviceInfo(req, state(this).trustProxy) : dispositivoDe();
+      return abrirSesionDe(this, iusuario, dev, via);
+    },
     /** Verifica un token (firma, vigencia, sesión no revocada, usuario activo) y devuelve la sesión. Es lo que usa la puerta `extract`. */
     async verify(this: ServerPlugin, token: string): Promise<SessionInfo> {
       const claims = await verificarToken(this, token);

@@ -100,7 +100,7 @@ Deno.test("identidad: usuarios con hash PBKDF2+pepper, nunca expuesto ni consult
     const corta = await call(router, "POST", "usuario", { token: admin, body: { iusuario: "x", password: "123" } });
     assertEquals([corta.status, corta.data.error], [400, "La contraseña debe tener al menos 8 caracteres"]);
     const got = await call(router, "GET", "usuario/ana", { token: admin });
-    assertEquals(Object.keys(got.data).sort(), ["bactivo", "creado", "email", "iusuario", "jdata", "nombre"]);
+    assertEquals(Object.keys(got.data).sort(), ["bactivo", "creado", "email", "iusuario", "jdata", "nombre", "telefono"]);
     assertEquals((await call(router, "GET", `usuarios?q=${encodeQuery({ select: ["hash"] })}`, { token: admin })).status, 400);
     assertEquals((await call(router, "GET", `usuarios?q=${encodeQuery({ where: { hash: "x" } })}`, { token: admin })).status, 400);
     const { rows } = await sql<{ hash: string }>`select hash from id_usuarios where iusuario = 'ana'`.execute(db.kysely);
@@ -227,7 +227,7 @@ Deno.test("config: JSON inválido, env ausente, secret corto, env del runtime y 
     assertEquals(resolveEnv("env:MI_VAR", { MI_VAR: "valor" }), "valor");
     assertEquals(resolveEnv("literal"), "literal");
     const ok = createServer(identityServer, { db, cfg: { secret: "env:S", security: { maxAttempts: 3, travel: { enabled: true, minMinutes: 10 } } }, env: { S: SECRET } });
-    assertEquals([ok.cfg["secret"], ok.state["maxAttempts"], ok.list.length], [SECRET, 3, 4]);
+    assertEquals([ok.cfg["secret"], ok.state["maxAttempts"], ok.list.length], [SECRET, 3, 5]);
   } finally {
     db.destroy();
     registry.secure(null);
