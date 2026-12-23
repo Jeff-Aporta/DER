@@ -1,0 +1,110 @@
+{
+  "componentDiagram": {
+    "title": "Atención omnicanal · Componentes",
+    "layout": {
+      "mode": "pack",
+      "minGap": 72,
+      "rowGap": 160,
+      "colGutter": 120,
+      "pkgCorridor": 360,
+      "lanePitch": 32,
+      "allowDiagonal": false
+    },
+    "packages": [
+      {
+        "id": "pkg-apps",
+        "name": "Aplicaciones",
+        "stereotype": "consumidores",
+        "x": 40,
+        "y": 80,
+        "w": 240,
+        "h": 200,
+        "icon": "mdi:monitor-cellphone"
+      },
+      {
+        "id": "pkg-api",
+        "name": "Atención omnicanal",
+        "stereotype": "DER · comunicación",
+        "x": 360,
+        "y": 80,
+        "w": 460,
+        "h": 230,
+        "icon": "mdi:api"
+      },
+      {
+        "id": "pkg-db",
+        "name": "Base de datos",
+        "stereotype": "SQL",
+        "x": 900,
+        "y": 80,
+        "w": 240,
+        "h": 160,
+        "prohibido": true,
+        "icon": "mdi:database"
+      }
+    ],
+    "components": [
+      {
+        "id": "app",
+        "name": "App consumidora",
+        "stereotype": "createClient",
+        "package": "pkg-apps",
+        "x": 60,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "db",
+        "name": "SQL",
+        "stereotype": "tablas",
+        "package": "pkg-db",
+        "x": 920,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "grp-sin",
+        "name": "rutas del plugin",
+        "stereotype": "paths",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 120,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /atencion/s/capacidades",
+          "GET /atencion/s/chats",
+          "GET /atencion/s/mensajes",
+          "POST /atencion/s/enviar",
+          "GET /atencion/s/borradores",
+          "POST /atencion/s/borradores/resolver",
+          "POST /atencion/s/modo",
+          "GET /atencion/s/entrenamientos",
+          "GET /atencion/calificacion",
+          "POST /atencion/s/calificar"
+        ],
+        "itemDescriptions": {
+          "GET /atencion/s/capacidades": "Devuelve la matriz canal por tipo de mensaje: qué tipos admite cada canal.",
+          "GET /atencion/s/chats": "Lista los chats de la empresa activa, el más reciente primero (`limite` opcional).",
+          "GET /atencion/s/mensajes": "Lista la conversación de un chat (`ichat`) en orden cronológico, con `limite` y `antes` para paginar.",
+          "POST /atencion/s/enviar": "Un humano envía un mensaje de cualquier tipo que el canal permita; en WhatsApp, con la ventana de 24 h cerrada solo se admite una plantilla.",
+          "GET /atencion/s/borradores": "Lista los borradores que el bot propuso y esperan decisión (modo entrenamiento), de todos los chats o de uno (`ichat`).",
+          "POST /atencion/s/borradores/resolver": "Resuelve un borrador: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`.",
+          "POST /atencion/s/modo": "Cambia el modo `auto` o `entrenamiento` de un chat o de un canal; en un chat, `null` hereda el del canal. Devuelve cuántos registros actualizó.",
+          "GET /atencion/s/entrenamientos": "Lista las correcciones y errores reportados, para mejorar el contrato del bot (`limite` opcional).",
+          "GET /atencion/calificacion": "Ruta pública para el cliente final: dado el `ichat` y el `codigo`, devuelve los mensajes calificables y el plazo para calificar.",
+          "POST /atencion/s/calificar": "Ruta pública: el cliente califica un mensaje (1 a 5, con motivos) dentro del plazo; una calificación por mensaje, la nueva reemplaza a la previa."
+        }
+      }
+    ],
+    "links": [
+      {
+        "from": "app",
+        "to": "grp-sin",
+        "label": "HTTP"
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "sequence": {
+    "title": "subirComprobante (POST /pagos/s/comprobante)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · Pagos",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "POST /pagos/s/comprobante",
+        "kind": "sync",
+        "description": "`POST pagos/s/comprobante`: el cliente sube el comprobante de su transferencia y el pago pasa a `en_verificacion`."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta subirComprobante()",
+        "kind": "self"
+      },
+      {
+        "id": "m4",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "sequence": {
+    "title": "guardarPreferencia (PUT /notificaciones/preferencias/{canal})",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · Notificaciones",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "PUT /notificaciones/preferencias/{canal}",
+        "kind": "sync",
+        "description": "Guarda la preferencia de un canal con sus orígenes y tipos permitidos."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "S",
+        "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+        "kind": "self"
+      },
+      {
+        "id": "m4",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta guardarPreferencia()",
+        "kind": "self"
+      },
+      {
+        "id": "m5",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}

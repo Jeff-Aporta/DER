@@ -1,0 +1,69 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "voz.app",
+        "name": "voz/app",
+        "attributes": [
+          {
+            "name": "iapp",
+            "type": "varchar(60)",
+            "key": "PK",
+            "description": "App a la que pertenece esta voz."
+          },
+          {
+            "name": "motor",
+            "type": "varchar(20)",
+            "description": "Motor que sintetiza la voz; lo implementa el consumidor."
+          },
+          {
+            "name": "voz",
+            "type": "varchar(60)",
+            "description": "Clave de la voz dentro del catálogo del motor."
+          },
+          {
+            "name": "perfil",
+            "type": "varchar(20)",
+            "description": "Perfil de generación: `rapido` (respuestas en vivo, sin tono) o `video` (texto con tono)."
+          },
+          {
+            "name": "idioma",
+            "type": "varchar(10)",
+            "description": "Idioma de referencia (por ejemplo `es`) que el motor puede usar para elegir voz."
+          },
+          {
+            "name": "tono",
+            "type": "varchar(40)",
+            "description": "Dirección actoral opcional, como suave, alegre o serio."
+          },
+          {
+            "name": "activa",
+            "type": "bool",
+            "description": "Si la voz está activa; en false la app responde solo por texto."
+          }
+        ],
+        "description": "Tabla de voces por app: una fila por app con su configuración de síntesis.",
+        "group": "g_voz_sistema"
+      }
+    ],
+    "relations": [],
+    "title": "Voz · DER",
+    "groups": [
+      {
+        "id": "g_voz",
+        "name": "Voz · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_voz_sistema",
+        "name": "sistema",
+        "hue": 190,
+        "parent": "g_voz",
+        "palette": "#7ACFF4"
+      }
+    ]
+  }
+}

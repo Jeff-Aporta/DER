@@ -1,0 +1,44 @@
+{
+  "sequence": {
+    "title": "mcp (POST /mcp)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · MCP (Model Context Protocol)",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "POST /mcp",
+        "kind": "sync",
+        "description": "Endpoint JSON-RPC del servidor MCP: inicializar, listar y llamar herramientas, y listar recursos. Con `/mcp/<plugin>` limita el catálogo a un plugin."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta mcp()",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}

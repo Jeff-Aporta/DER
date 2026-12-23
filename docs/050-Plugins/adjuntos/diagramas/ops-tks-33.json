@@ -1,0 +1,143 @@
+{
+  "vectorFlow": {
+    "title": "clasificar (POST /tks/s/clasificar)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "clasificar()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Tiquetes)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Tiquetes",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Tiquetes",
+              "stereotype": "DER · operación y soporte",
+              "items": [
+                "POST /tks/s/clasificar"
+              ]
+            },
+            "description": "`POST tks/s/clasificar`: decide si el texto es un TIQUETE o un ERROR del sistema y crea lo que corresponda (lo llama el bot)."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Tiquetes",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta clasificar()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Tiquetes",
+            "kind": "class",
+            "class": {
+              "name": "TiquetesController",
+              "stereotype": "ServerController",
+              "methods": [
+                "clasificar()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /tks/s/clasificar"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /tks/s/clasificar"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

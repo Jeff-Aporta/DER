@@ -1,0 +1,51 @@
+{
+  "sequence": {
+    "title": "logoutAll (DELETE /usuario/logout/all)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · Identidad",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "DELETE /usuario/logout/all",
+        "kind": "sync",
+        "description": "Cierra la cuenta en todos los dispositivos: revoca todas las sesiones del usuario y devuelve cuántas fueron."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta logoutAll()",
+        "kind": "self"
+      },
+      {
+        "id": "m4",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}

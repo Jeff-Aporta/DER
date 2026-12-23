@@ -1,0 +1,51 @@
+{
+  "sequence": {
+    "title": "urlArchivo (GET /archivo/{iarchivo}/url)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · Archivos",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "GET /archivo/{iarchivo}/url",
+        "kind": "sync",
+        "description": "Devuelve el archivo con una URL firmada de corta vida, que sirve en etiquetas `img` o `audio`."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta urlArchivo()",
+        "kind": "self"
+      },
+      {
+        "id": "m4",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}

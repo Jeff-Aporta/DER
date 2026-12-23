@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "consultar (GET /plugins/consultar)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "consultar()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Registro de plugins)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Registro de plugins",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Registro de plugins",
+              "stereotype": "DER · datos",
+              "items": [
+                "GET /plugins/consultar"
+              ]
+            },
+            "description": "`GET plugins/consultar?nombre=`: el manifiesto del plugin registrado con ese nombre."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Registro de plugins",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta consultar()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Registro de plugins",
+            "kind": "class",
+            "class": {
+              "name": "RegistroDePluginsController",
+              "stereotype": "ServerController",
+              "methods": [
+                "consultar()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /plugins/consultar"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /plugins/consultar"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

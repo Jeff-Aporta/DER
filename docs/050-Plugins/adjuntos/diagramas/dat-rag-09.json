@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "olvidar (DELETE /rag/documento/{id})",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "olvidar()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (RAG (índice compartido))"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "RAG (índice compartido)",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "RAG (índice compartido)",
+              "stereotype": "DER · datos",
+              "items": [
+                "DELETE /rag/documento/{id}"
+              ]
+            },
+            "description": "`DELETE rag/documento/{id}`: olvida un documento para que ya no se recupere."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · RAG (índice compartido)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta olvidar()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "RAG (índice compartido)",
+            "kind": "class",
+            "class": {
+              "name": "RagIndiceCompartidoController",
+              "stereotype": "ServerController",
+              "methods": [
+                "olvidar()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP DELETE /rag/documento/{id}"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "DELETE /rag/documento/{id}"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

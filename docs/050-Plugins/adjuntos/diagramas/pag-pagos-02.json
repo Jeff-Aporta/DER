@@ -1,0 +1,108 @@
+{
+  "componentDiagram": {
+    "title": "Pagos · Componentes",
+    "layout": {
+      "mode": "pack",
+      "minGap": 72,
+      "rowGap": 160,
+      "colGutter": 120,
+      "pkgCorridor": 360,
+      "lanePitch": 32,
+      "allowDiagonal": false
+    },
+    "packages": [
+      {
+        "id": "pkg-apps",
+        "name": "Aplicaciones",
+        "stereotype": "consumidores",
+        "x": 40,
+        "y": 80,
+        "w": 240,
+        "h": 200,
+        "icon": "mdi:monitor-cellphone"
+      },
+      {
+        "id": "pkg-api",
+        "name": "Pagos",
+        "stereotype": "DER · pagos",
+        "x": 360,
+        "y": 80,
+        "w": 460,
+        "h": 230,
+        "icon": "mdi:api"
+      },
+      {
+        "id": "pkg-db",
+        "name": "Base de datos",
+        "stereotype": "SQL",
+        "x": 900,
+        "y": 80,
+        "w": 240,
+        "h": 160,
+        "prohibido": true,
+        "icon": "mdi:database"
+      }
+    ],
+    "components": [
+      {
+        "id": "app",
+        "name": "App consumidora",
+        "stereotype": "createClient",
+        "package": "pkg-apps",
+        "x": 60,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "db",
+        "name": "SQL",
+        "stereotype": "tablas",
+        "package": "pkg-db",
+        "x": 920,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "grp-sin",
+        "name": "rutas del plugin",
+        "stereotype": "paths",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 120,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "POST /pagos/intento",
+          "GET /pagos/intento/{referencia}",
+          "GET /pagos/intento/{referencia}/historial",
+          "GET /pagos/intento/{referencia}/comprobante",
+          "POST /pagos/s/comprobante",
+          "POST /pagos/s/verificar",
+          "POST /pagos/s/webhook/{proveedor}",
+          "GET /pagos/s",
+          "POST /pagos/s/simular/{ipago}"
+        ],
+        "itemDescriptions": {
+          "POST /pagos/intento": "`POST pagos/intento`: crea el intento de pago de la app (la app sale de la cabecera `x-app` o de la sesión) y devuelve su `referencia`.",
+          "GET /pagos/intento/{referencia}": "`GET pagos/intento/{referencia}`: el pago del cliente con su token, con su estado, instrucciones e historial.",
+          "GET /pagos/intento/{referencia}/historial": "`GET pagos/intento/{referencia}/historial`: la bitácora de estados del pago.",
+          "GET /pagos/intento/{referencia}/comprobante": "`GET pagos/intento/{referencia}/comprobante`: el comprobante de pago (número, fecha, empresa, cliente, conceptos, subtotal, comisión, total, estado y texto para WhatsApp).",
+          "POST /pagos/s/comprobante": "`POST pagos/s/comprobante`: el cliente sube el comprobante de su transferencia y el pago pasa a `en_verificacion`.",
+          "POST /pagos/s/verificar": "`POST pagos/s/verificar`: un admin con el permiso `pagos.verificar` aprueba o rechaza el comprobante recibido.",
+          "POST /pagos/s/webhook/{proveedor}": "`POST pagos/s/webhook/{proveedor}`: el aviso del proveedor, aceptado solo con la firma válida de su llave; mueve el estado del pago.",
+          "GET /pagos/s": "`GET pagos`: la página de pagos de la app, filtrable por estado, método, proveedor y tiquete; exige el permiso `pagos.ver`.",
+          "POST /pagos/s/simular/{ipago}": "`POST pagos/s/simular/{ipago}`: endpoint de pruebas que fuerza el resultado del proveedor simulado."
+        }
+      }
+    ],
+    "links": [
+      {
+        "from": "app",
+        "to": "grp-sin",
+        "label": "HTTP"
+      }
+    ]
+  }
+}

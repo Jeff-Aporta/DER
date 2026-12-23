@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "calificacion (GET /atencion/calificacion)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "calificacion()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Atención omnicanal)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Atención omnicanal",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Atención omnicanal",
+              "stereotype": "DER · comunicación",
+              "items": [
+                "GET /atencion/calificacion"
+              ]
+            },
+            "description": "Ruta pública para el cliente final: dado el `ichat` y el `codigo`, devuelve los mensajes calificables y el plazo para calificar."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Atención omnicanal",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta calificacion()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Atención omnicanal",
+            "kind": "class",
+            "class": {
+              "name": "AtencionOmnicanalController",
+              "stereotype": "ServerController",
+              "methods": [
+                "calificacion()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /atencion/calificacion"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /atencion/calificacion"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

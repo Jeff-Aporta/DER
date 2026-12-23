@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "verificarPago (POST /pagos/s/verificar)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "verificarPago()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Pagos)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Pagos",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Pagos",
+              "stereotype": "DER · pagos",
+              "items": [
+                "POST /pagos/s/verificar"
+              ]
+            },
+            "description": "`POST pagos/s/verificar`: un admin con el permiso `pagos.verificar` aprueba o rechaza el comprobante recibido."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Pagos",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta verificarPago()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Pagos",
+            "kind": "class",
+            "class": {
+              "name": "PagosController",
+              "stereotype": "ServerController",
+              "methods": [
+                "verificarPago()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /pagos/s/verificar"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /pagos/s/verificar"
+      },
+      {
+        "from": "ctl",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

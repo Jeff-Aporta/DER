@@ -1,0 +1,200 @@
+{
+  "vectorFlow": {
+    "title": "list (GET /reacciones)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "ClientController(reacciones)",
+            "kind": "class",
+            "class": {
+              "name": "ReaccionesClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "list()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Reacciones)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Reacciones",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "reacciones",
+              "stereotype": "DER · comunicación",
+              "items": [
+                "GET /reacciones"
+              ]
+            }
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · ServerController(reacciones)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Lee en com_reacciones",
+            "icon": "mdi:database-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "ServerController(reacciones)",
+            "kind": "class",
+            "class": {
+              "name": "ReaccionesController",
+              "stereotype": "ServerController",
+              "methods": [
+                "list()"
+              ]
+            }
+          },
+          {
+            "id": "ctl-R",
+            "label": "list()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "R"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "reacciones-comunicacion",
+            "label": "Reacciones · comunicación"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "com_reacciones",
+            "kind": "tableder",
+            "group": "reacciones-comunicacion",
+            "table": {
+              "name": "com_reacciones",
+              "attributes": [
+                {
+                  "name": "tdespacio",
+                  "type": "varchar(60)",
+                  "key": "PK",
+                  "description": "Tipo de contexto de la entidad referenciada (por ejemplo `tks`); relación abierta, sin FK."
+                },
+                {
+                  "name": "iref",
+                  "type": "varchar(120)",
+                  "key": "PK",
+                  "description": "Identificador de la entidad referenciada dentro de su tipo de contexto."
+                },
+                {
+                  "name": "iusuario",
+                  "type": "varchar(120)",
+                  "key": "PK",
+                  "description": "Usuario que reaccionó; es el de la sesión."
+                },
+                {
+                  "name": "reaccion",
+                  "type": "varchar(64)",
+                  "key": "PK",
+                  "description": "Tipo de reacción: el código del catálogo de la app o el propio emoji."
+                }
+              ]
+            },
+            "description": "Una fila por usuario, entidad y tipo de reacción (PK espacio, referencia, usuario y reacción); de ahí salen los conteos y los votantes."
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /reacciones"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /reacciones"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      },
+      {
+        "from": "ctl-R",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-R",
+        "kind": "dashed",
+        "label": "SELECT"
+      }
+    ]
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "adjuntarError (POST /error/{ierror}/adjuntos)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "adjuntarError()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Errores)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Errores",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Errores",
+              "stereotype": "DER · sistema",
+              "items": [
+                "POST /error/{ierror}/adjuntos"
+              ]
+            },
+            "description": "Sube un archivo al reporte (captura, nota de voz); lo que se haga con él lo decide el proveedor de LLM del consumidor. Exige el token del reporte."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Errores",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta adjuntarError()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Errores",
+            "kind": "class",
+            "class": {
+              "name": "ErroresController",
+              "stereotype": "ServerController",
+              "methods": [
+                "adjuntarError()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /error/{ierror}/adjuntos"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /error/{ierror}/adjuntos"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

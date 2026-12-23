@@ -68,15 +68,31 @@ function cuerpoDe(hoja: string, seccion: string): string {
   return hoja.slice(ini, fin < 0 ? undefined : fin);
 }
 
-/** Los bloques de código con su encabezado (````iswc-er …`) y su JSON, en orden. */
-function bloques(hoja: string, lenguaje: string): { cabecera: string; json: any; antes: string; despues: string }[] {
+/**
+ * Los diagramas de una hoja con su encabezado (````iswc-er …`) y su JSON, en orden. Un diagrama es o un bloque vivo
+ * (```iswc-er …) o una figura estática (```iswc-figura) cuyo JSON vive en `adjuntos/diagramas/`: de la figura se
+ * reconstruye el encabezado equivalente (tipo, atributos y `tab`) para que las reglas valgan igual.
+ */
+function bloques(hoja: string, lenguaje: string, carpetaHoja = "docs/050-Plugins/"): { cabecera: string; json: any; antes: string; despues: string }[] {
   const lineas = hoja.split("\n");
   const out: { cabecera: string; json: any; antes: string; despues: string }[] = [];
   for (let i = 0; i < lineas.length; i++) {
-    if (!lineas[i]!.startsWith("```" + lenguaje)) continue;
+    const viva = lineas[i]!.startsWith("```" + lenguaje);
+    const figura = lineas[i]!.startsWith("```iswc-figura");
+    if (!viva && !figura) continue;
     let j = i + 1;
     while (j < lineas.length && lineas[j] !== "```") j++;
-    out.push({ cabecera: lineas[i]!, json: JSON.parse(lineas.slice(i + 1, j).join("\n")), antes: lineas.slice(0, i).filter((l) => l !== "").at(-1) ?? "", despues: lineas.slice(j + 1).filter((l) => l !== "")[0] ?? "" });
+    let cabecera = lineas[i]!;
+    let json: unknown;
+    if (figura) {
+      const spec = JSON.parse(lineas.slice(i + 1, j).join("\n")) as { tipo: string; src: string; atributos?: string; tab?: string };
+      cabecera = "```" + [spec.tipo, spec.atributos, spec.tab ? `tab="${spec.tab}"` : ""].filter(Boolean).join(" ");
+      if (!cabecera.startsWith("```" + lenguaje)) continue;
+      json = JSON.parse(Deno.readTextFileSync(new URL(carpetaHoja + spec.src, ROOT)));
+    } else {
+      json = JSON.parse(lineas.slice(i + 1, j).join("\n"));
+    }
+    out.push({ cabecera, json, antes: lineas.slice(0, i).filter((l) => l !== "").at(-1) ?? "", despues: lineas.slice(j + 1).filter((l) => l !== "")[0] ?? "" });
   }
   return out;
 }
@@ -259,5 +275,28 @@ Deno.test("docs: la hoja de cada plugin enseña el consumo por Deno con el SHA f
     }
     if (!/Jeff-Aporta\/DER@[0-9a-f]{40}\//.test(hoja)) faltan.push(`${carpeta}: el ejemplo de consumo no fija el SHA de DER`);
   }
+  assertEquals(faltan, []);
+});
+
+Deno.test("docs: ninguna hoja trae diagramas vivos y cada figura tiene su json, svg y png", async () => {
+  const vivos: string[] = [];
+  const faltan: string[] = [];
+  for (const ruta of await hojasDelLibro()) {
+    const texto = Deno.readTextFileSync(new URL(`docs/${ruta}`, ROOT));
+    const dir = ruta.includes("/") ? ruta.slice(0, ruta.lastIndexOf("/") + 1) : "";
+    for (const m of texto.matchAll(/^```(iswc-(?:flowchart|sequence|er|component-diagram|class)\b[^\n]*)$/gm)) vivos.push(`${ruta}: ${m[1]}`);
+    for (const m of texto.matchAll(/^```iswc-figura\r?\n([^\r\n]*)\r?\n```$/gm)) {
+      const spec = JSON.parse(m[1]!) as { src: string };
+      for (const ext of [".json", ".svg", ".png"]) {
+        const f = spec.src.replace(/\.json$/, ext);
+        try {
+          if (Deno.statSync(new URL(`docs/${dir}${f}`, ROOT)).size === 0) faltan.push(`${ruta}: ${f} vacío`);
+        } catch {
+          faltan.push(`${ruta}: falta ${f}`);
+        }
+      }
+    }
+  }
+  assertEquals(vivos, [], "los diagramas vivos se convierten con `deno task docs:plugins` (prerender-diagramas)");
   assertEquals(faltan, []);
 });

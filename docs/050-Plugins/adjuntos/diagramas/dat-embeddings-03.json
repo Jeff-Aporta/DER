@@ -1,0 +1,242 @@
+{
+  "vectorFlow": {
+    "title": "list (GET /embeddings/s/entradas)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "ClientController(embeddings/s/entradas)",
+            "kind": "class",
+            "class": {
+              "name": "EmbeddingsSEntradasClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "list()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Embeddings)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Embeddings",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "embeddings/s/entradas",
+              "stereotype": "DER · datos",
+              "items": [
+                "GET /embeddings/s/entradas"
+              ]
+            }
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · ServerController(embeddings/s/entradas)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Lee en dat_embeddings_cache",
+            "icon": "mdi:database-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "ServerController(embeddings/s/entradas)",
+            "kind": "class",
+            "class": {
+              "name": "EmbeddingsSEntradasController",
+              "stereotype": "ServerController",
+              "methods": [
+                "list()"
+              ]
+            }
+          },
+          {
+            "id": "ctl-R",
+            "label": "list()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "R"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "embeddings-datos",
+            "label": "Embeddings · datos"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "dat_embeddings_cache",
+            "kind": "tableder",
+            "group": "embeddings-datos",
+            "table": {
+              "name": "dat_embeddings_cache",
+              "attributes": [
+                {
+                  "name": "icache",
+                  "type": "int",
+                  "key": "PK",
+                  "description": "Identificador autoincremental de la fila de caché."
+                },
+                {
+                  "name": "huella",
+                  "type": "varchar(64)",
+                  "description": "SHA-256 del texto canónico; si ya existe, se devuelve el vector sin llamar al modelo."
+                },
+                {
+                  "name": "modelo",
+                  "type": "varchar(120)",
+                  "description": "Modelo de embeddings con que se calculó el vector."
+                },
+                {
+                  "name": "dims",
+                  "type": "int",
+                  "description": "Dimensiones del vector guardado (tras la reducción)."
+                },
+                {
+                  "name": "iproyeccion",
+                  "type": "varchar(40)",
+                  "description": "Proyección aplicada al vector, que apunta a la tabla de proyecciones."
+                },
+                {
+                  "name": "tipo",
+                  "type": "varchar(20)",
+                  "description": "Si la fila es un `documento` o una `consulta`."
+                },
+                {
+                  "name": "entidad",
+                  "type": "varchar(120)",
+                  "description": "Entidad (en plural) a la que pertenece la referencia; `*` si es una consulta sin entidad."
+                },
+                {
+                  "name": "id",
+                  "type": "varchar(200)",
+                  "description": "Identificador del registro de la entidad, en texto tal como lo da la entidad de origen; vacío en las consultas."
+                },
+                {
+                  "name": "vector",
+                  "type": "text",
+                  "description": "Vector codificado en texto; columna oculta."
+                },
+                {
+                  "name": "bytes",
+                  "type": "int",
+                  "description": "Tamaño en bytes de la fila de caché."
+                },
+                {
+                  "name": "hits",
+                  "type": "int",
+                  "description": "Veces que la fila se reutilizó sin llamar al modelo."
+                },
+                {
+                  "name": "fultimohit",
+                  "type": "datetime",
+                  "description": "Fecha y hora del último uso de la fila; se usa para purgar lo que no tiene hits."
+                },
+                {
+                  "name": "fcreado",
+                  "type": "datetime",
+                  "description": "Fecha y hora en que se creó la fila."
+                }
+              ]
+            },
+            "description": "Tabla `dat_embeddings_cache`: una fila por referencia y huella, con el vector reducido."
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /embeddings/s/entradas"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /embeddings/s/entradas"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      },
+      {
+        "from": "ctl-R",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-R",
+        "kind": "dashed",
+        "label": "SELECT"
+      }
+    ]
+  }
+}

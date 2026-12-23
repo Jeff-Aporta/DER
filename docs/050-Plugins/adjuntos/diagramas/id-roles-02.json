@@ -1,0 +1,92 @@
+{
+  "componentDiagram": {
+    "title": "Roles globales y por app · Componentes",
+    "layout": {
+      "mode": "pack",
+      "minGap": 72,
+      "rowGap": 160,
+      "colGutter": 120,
+      "pkgCorridor": 360,
+      "lanePitch": 32,
+      "allowDiagonal": false
+    },
+    "packages": [
+      {
+        "id": "pkg-apps",
+        "name": "Aplicaciones",
+        "stereotype": "consumidores",
+        "x": 40,
+        "y": 80,
+        "w": 240,
+        "h": 200,
+        "icon": "mdi:monitor-cellphone"
+      },
+      {
+        "id": "pkg-api",
+        "name": "Roles globales y por app",
+        "stereotype": "DER · identidad y acceso",
+        "x": 360,
+        "y": 80,
+        "w": 460,
+        "h": 230,
+        "icon": "mdi:api"
+      },
+      {
+        "id": "pkg-db",
+        "name": "Base de datos",
+        "stereotype": "SQL",
+        "x": 900,
+        "y": 80,
+        "w": 240,
+        "h": 160,
+        "prohibido": true,
+        "icon": "mdi:database"
+      }
+    ],
+    "components": [
+      {
+        "id": "app",
+        "name": "App consumidora",
+        "stereotype": "createClient",
+        "package": "pkg-apps",
+        "x": 60,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "db",
+        "name": "SQL",
+        "stereotype": "tablas",
+        "package": "pkg-db",
+        "x": 920,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "grp-sin",
+        "name": "rutas del plugin",
+        "stereotype": "paths",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 120,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /roles/s/mios"
+        ],
+        "itemDescriptions": {
+          "GET /roles/s/mios": "Devuelve los roles globales y por app del usuario de la sesión."
+        }
+      }
+    ],
+    "links": [
+      {
+        "from": "app",
+        "to": "grp-sin",
+        "label": "HTTP"
+      }
+    ]
+  }
+}

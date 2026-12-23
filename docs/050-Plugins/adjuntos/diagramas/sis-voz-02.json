@@ -1,0 +1,127 @@
+{
+  "componentDiagram": {
+    "title": "Voz · Componentes",
+    "layout": {
+      "mode": "pack",
+      "minGap": 72,
+      "rowGap": 160,
+      "colGutter": 120,
+      "pkgCorridor": 360,
+      "lanePitch": 32,
+      "allowDiagonal": false
+    },
+    "packages": [
+      {
+        "id": "pkg-apps",
+        "name": "Aplicaciones",
+        "stereotype": "consumidores",
+        "x": 40,
+        "y": 80,
+        "w": 240,
+        "h": 200,
+        "icon": "mdi:monitor-cellphone"
+      },
+      {
+        "id": "pkg-api",
+        "name": "Voz",
+        "stereotype": "DER · sistema",
+        "x": 360,
+        "y": 80,
+        "w": 460,
+        "h": 340,
+        "icon": "mdi:api"
+      },
+      {
+        "id": "pkg-db",
+        "name": "Base de datos",
+        "stereotype": "SQL",
+        "x": 900,
+        "y": 80,
+        "w": 240,
+        "h": 160,
+        "prohibido": true,
+        "icon": "mdi:database"
+      }
+    ],
+    "components": [
+      {
+        "id": "app",
+        "name": "App consumidora",
+        "stereotype": "createClient",
+        "package": "pkg-apps",
+        "x": 60,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "db",
+        "name": "SQL",
+        "stereotype": "tablas",
+        "package": "pkg-db",
+        "x": 920,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "grp-voz-app",
+        "name": "voz/s/apps",
+        "stereotype": "sis_voz_app",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 120,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /voz/app/{iapp}",
+          "POST /voz/app",
+          "PUT /voz/app/{iapp}",
+          "DELETE /voz/app/{iapp}",
+          "GET /voz/s/apps",
+          "GET /voz/s/apps?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-sin",
+        "name": "rutas del plugin",
+        "stereotype": "paths",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 230,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /voz/s/config",
+          "POST /voz/s/config",
+          "POST /voz/s/sintetizar",
+          "GET /voz/s/voces"
+        ],
+        "itemDescriptions": {
+          "GET /voz/s/config": "Devuelve la voz de la app indicada en `iapp`, o la de por defecto si no tiene la suya.",
+          "POST /voz/s/config": "Cambia la voz de una app (motor, voz, perfil, idioma, tono y si está activa).",
+          "POST /voz/s/sintetizar": "Sintetiza el texto con la voz de la app y devuelve el audio binario (OGG/Opus).",
+          "GET /voz/s/voces": "Lista las voces que tiene el motor, para el selector del panel de administración."
+        }
+      }
+    ],
+    "links": [
+      {
+        "from": "app",
+        "to": "grp-voz-app",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-voz-app",
+        "to": "db",
+        "label": "SQL"
+      },
+      {
+        "from": "app",
+        "to": "grp-sin",
+        "label": "HTTP"
+      }
+    ]
+  }
+}

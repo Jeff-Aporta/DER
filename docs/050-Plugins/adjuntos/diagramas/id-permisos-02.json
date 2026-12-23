@@ -1,0 +1,114 @@
+{
+  "componentDiagram": {
+    "title": "Permisos (RBAC) · Componentes",
+    "layout": {
+      "mode": "pack",
+      "minGap": 72,
+      "rowGap": 160,
+      "colGutter": 120,
+      "pkgCorridor": 360,
+      "lanePitch": 32,
+      "allowDiagonal": false
+    },
+    "packages": [
+      {
+        "id": "pkg-apps",
+        "name": "Aplicaciones",
+        "stereotype": "consumidores",
+        "x": 40,
+        "y": 80,
+        "w": 240,
+        "h": 200,
+        "icon": "mdi:monitor-cellphone"
+      },
+      {
+        "id": "pkg-api",
+        "name": "Permisos (RBAC)",
+        "stereotype": "DER · identidad y acceso",
+        "x": 360,
+        "y": 80,
+        "w": 460,
+        "h": 230,
+        "icon": "mdi:api"
+      },
+      {
+        "id": "pkg-db",
+        "name": "Base de datos",
+        "stereotype": "SQL",
+        "x": 900,
+        "y": 80,
+        "w": 240,
+        "h": 160,
+        "prohibido": true,
+        "icon": "mdi:database"
+      }
+    ],
+    "components": [
+      {
+        "id": "app",
+        "name": "App consumidora",
+        "stereotype": "createClient",
+        "package": "pkg-apps",
+        "x": 60,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "db",
+        "name": "SQL",
+        "stereotype": "tablas",
+        "package": "pkg-db",
+        "x": 920,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "grp-sin",
+        "name": "rutas del plugin",
+        "stereotype": "paths",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 120,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /permisos/s/mios",
+          "GET /permisos/s/puede",
+          "GET /permisos/s/roles",
+          "POST /permisos/s/roles",
+          "PUT /permisos/s/roles/{irol}",
+          "DELETE /permisos/s/roles/{irol}",
+          "GET /permisos/s/roles/{irol}/matriz",
+          "PUT /permisos/s/roles/{irol}/matriz",
+          "GET /permisos/s/acciones",
+          "PUT /permisos/s/acciones",
+          "GET /permisos/s/usuarios/{iusuario}/roles",
+          "PUT /permisos/s/usuarios/{iusuario}/roles"
+        ],
+        "itemDescriptions": {
+          "GET /permisos/s/mios": "Devuelve el rol de la sesión y el mapa completo acción a permitido, que es lo que pinta el front.",
+          "GET /permisos/s/puede": "Responde si la sesión tiene permitida la acción indicada en `clave` en la empresa activa.",
+          "GET /permisos/s/roles": "Lista el catálogo de roles visibles: los globales y los de la empresa activa.",
+          "POST /permisos/s/roles": "Crea un rol nuevo, de la empresa activa o global, y opcionalmente su matriz de acciones.",
+          "PUT /permisos/s/roles/{irol}": "Cambia el nombre, la descripción, la etiqueta, el nivel o la baja de un rol.",
+          "DELETE /permisos/s/roles/{irol}": "Borra un rol de empresa; los roles de sistema no se pueden borrar.",
+          "GET /permisos/s/roles/{irol}/matriz": "Devuelve la matriz de un rol contra todo el catálogo de acciones.",
+          "PUT /permisos/s/roles/{irol}/matriz": "Cambia celdas de la matriz de un rol y devuelve la matriz resultante.",
+          "GET /permisos/s/acciones": "Lista el catálogo completo de acciones del sistema.",
+          "PUT /permisos/s/acciones": "Da de alta o edita una acción del catálogo sin necesidad de desplegar.",
+          "GET /permisos/s/usuarios/{iusuario}/roles": "Lista los roles asignados a un usuario en la empresa activa.",
+          "PUT /permisos/s/usuarios/{iusuario}/roles": "Reemplaza los roles de un usuario en la empresa activa por los indicados."
+        }
+      }
+    ],
+    "links": [
+      {
+        "from": "app",
+        "to": "grp-sin",
+        "label": "HTTP"
+      }
+    ]
+  }
+}

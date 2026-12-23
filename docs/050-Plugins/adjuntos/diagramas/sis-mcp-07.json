@@ -1,0 +1,44 @@
+{
+  "sequence": {
+    "title": "catalogo (GET /mcp/catalogo)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · MCP (Model Context Protocol)",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "GET /mcp/catalogo",
+        "kind": "sync",
+        "description": "Devuelve el modo del MCP, los plugins registrados y cada herramienta con su seguridad. Exige sesión salvo que `requiereSesion` sea false."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta catalogo()",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}

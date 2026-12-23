@@ -1,0 +1,81 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "roles.global",
+        "name": "roles/global",
+        "attributes": [
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "key": "PK",
+            "description": "Usuario que tiene el rol."
+          },
+          {
+            "name": "rol",
+            "type": "varchar(80)",
+            "key": "PK",
+            "description": "Nombre del rol global (por ejemplo `root`); cada app decide sus nombres."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora en que se asignó el rol."
+          }
+        ],
+        "description": "Tabla `id_roles_globales`: un renglón por usuario y rol global.",
+        "group": "g_roles-globales-y-por-app_identidad-y-acceso"
+      },
+      {
+        "id": "roles.app",
+        "name": "roles/app",
+        "attributes": [
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "key": "PK",
+            "description": "Usuario que tiene el rol."
+          },
+          {
+            "name": "iapp",
+            "type": "varchar(120)",
+            "key": "PK",
+            "description": "Identificador de la app en la que vale el rol."
+          },
+          {
+            "name": "rol",
+            "type": "varchar(80)",
+            "key": "PK",
+            "description": "Nombre del rol dentro de esa app (por ejemplo `admn_main`)."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora en que se asignó el rol."
+          }
+        ],
+        "description": "Tabla `id_roles_app`: un renglón por usuario, app y rol.",
+        "group": "g_roles-globales-y-por-app_identidad-y-acceso"
+      }
+    ],
+    "relations": [],
+    "title": "Roles globales y por app · DER",
+    "groups": [
+      {
+        "id": "g_roles-globales-y-por-app",
+        "name": "Roles globales y por app · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_roles-globales-y-por-app_identidad-y-acceso",
+        "name": "identidad y acceso",
+        "hue": 190,
+        "parent": "g_roles-globales-y-por-app",
+        "palette": "#7ACFF4"
+      }
+    ]
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "vectorFlow": {
+    "title": "post (POST /mensaje)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "ClientController(mensajes)",
+            "kind": "class",
+            "class": {
+              "name": "MensajesClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "post()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Mensajes)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Mensajes",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "mensajes",
+              "stereotype": "DER · comunicación",
+              "items": [
+                "POST /mensaje"
+              ]
+            }
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · ServerController(mensajes)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de mensaje (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "h-prepost",
+            "label": "Verificación prePost (texto = 400)",
+            "icon": "mdi:filter-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Inserta en com_mensajes",
+            "icon": "mdi:database-outline"
+          },
+          {
+            "id": "ok",
+            "label": "201 con el registro creado",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "ServerController(mensajes)",
+            "kind": "class",
+            "class": {
+              "name": "MensajesController",
+              "stereotype": "ServerController",
+              "methods": [
+                "post()"
+              ]
+            }
+          },
+          {
+            "id": "ctl-C",
+            "label": "post()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "C"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "mensajes-comunicacion",
+            "label": "Mensajes · comunicación"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "com_mensajes",
+            "kind": "tableder",
+            "group": "mensajes-comunicacion",
+            "table": {
+              "name": "com_mensajes",
+              "attributes": [
+                {
+                  "name": "tdespacio",
+                  "type": "varchar(60)",
+                  "key": "PK",
+                  "description": "Tipo de contexto de la entidad referenciada (por ejemplo `tks`); relación abierta, sin FK."
+                },
+                {
+                  "name": "iref",
+                  "type": "varchar(120)",
+                  "key": "PK",
+                  "description": "Identificador de la entidad referenciada dentro de su tipo de contexto."
+                },
+                {
+                  "name": "imensaje",
+                  "type": "varchar(300)",
+                  "key": "PK",
+                  "description": "Índice del mensaje en el hilo (`0`, `1`, `10.0`, `10.0.1`…); el padre de `10.0` es `10`."
+                },
+                {
+                  "name": "jcontenido",
+                  "type": "json",
+                  "description": "Historial de versiones del contenido del mensaje; la última es la vigente."
+                },
+                {
+                  "name": "indexcita",
+                  "type": "varchar(300)",
+                  "description": "Índice del mensaje que este cita, si responde citando otro del mismo hilo."
+                },
+                {
+                  "name": "bactivo",
+                  "type": "bool",
+                  "description": "Si el mensaje está activo (visible); verdadero por defecto."
+                },
+                {
+                  "name": "iusuario",
+                  "type": "varchar(120)",
+                  "description": "Autor del mensaje; por defecto el de la sesión, aunque quien publica puede fijarlo."
+                }
+              ]
+            },
+            "description": "Una fila por mensaje (PK espacio, referencia e índice del hilo), sin FK: el sistema mantiene la coherencia."
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /mensaje"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /mensaje"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "h-prepost"
+      },
+      {
+        "from": "h-prepost",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      },
+      {
+        "from": "ctl-C",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-C",
+        "kind": "dashed",
+        "label": "INSERT"
+      }
+    ]
+  }
+}

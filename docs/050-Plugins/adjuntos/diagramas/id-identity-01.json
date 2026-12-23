@@ -1,0 +1,270 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "identity.usuarios",
+        "name": "usuario",
+        "attributes": [
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "key": "PK",
+            "description": "Identificador del usuario (el nombre de usuario con que inicia sesión); es la llave primaria y viaja como `sub` del JWT."
+          },
+          {
+            "name": "nombre",
+            "type": "varchar(200)",
+            "description": "Nombre para mostrar de la persona."
+          },
+          {
+            "name": "email",
+            "type": "varchar(200)",
+            "description": "Correo electrónico del usuario."
+          },
+          {
+            "name": "bactivo",
+            "type": "bool",
+            "description": "Si la cuenta está activa; una cuenta inactiva no puede iniciar sesión ni usar tokens ya emitidos."
+          },
+          {
+            "name": "jdata",
+            "type": "json",
+            "description": "JSON libre con datos adicionales del usuario definidos por la app."
+          },
+          {
+            "name": "creado",
+            "type": "datetime",
+            "description": "Fecha y hora en que se creó la cuenta."
+          },
+          {
+            "name": "hash",
+            "type": "varchar(300)",
+            "description": "Hash PBKDF2-SHA256 de la contraseña (formato `pbkdf2-sha256$iteraciones$sal$hash`); columna oculta que nunca se devuelve ni se consulta."
+          }
+        ],
+        "description": "Tabla `id_usuarios`: una fila por cuenta, con su hash de contraseña y su estado.",
+        "group": "g_identidad_identidad-y-acceso"
+      },
+      {
+        "id": "identity.sesiones",
+        "name": "sesion",
+        "attributes": [
+          {
+            "name": "jti",
+            "type": "varchar(64)",
+            "key": "PK",
+            "description": "Identificador único de la sesión; es el `jti` del token y la llave primaria."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Usuario dueño de la sesión."
+          },
+          {
+            "name": "emitido",
+            "type": "datetime",
+            "description": "Fecha y hora en que se emitió el token de la sesión."
+          },
+          {
+            "name": "expira",
+            "type": "datetime",
+            "description": "Fecha y hora en que vence la sesión."
+          },
+          {
+            "name": "brevocado",
+            "type": "bool",
+            "description": "Si la sesión fue revocada (logout, logout de todas, cambio de contraseña); una sesión revocada no valida su token."
+          },
+          {
+            "name": "ip",
+            "type": "varchar(64)",
+            "description": "Dirección IP desde la que se abrió la sesión."
+          },
+          {
+            "name": "user_agent",
+            "type": "varchar(400)",
+            "description": "Cabecera user-agent completa del navegador o cliente que inició sesión."
+          },
+          {
+            "name": "dispositivo",
+            "type": "varchar(40)",
+            "description": "Tipo de dispositivo derivado del user-agent."
+          },
+          {
+            "name": "so",
+            "type": "varchar(60)",
+            "description": "Sistema operativo derivado del user-agent."
+          },
+          {
+            "name": "navegador",
+            "type": "varchar(60)",
+            "description": "Navegador derivado del user-agent."
+          },
+          {
+            "name": "huella",
+            "type": "varchar(40)",
+            "description": "Huella del dispositivo: SHA-256 del user-agent, usada para detectar un equipo no visto antes."
+          },
+          {
+            "name": "ultimo_acceso",
+            "type": "datetime",
+            "description": "Fecha y hora del último uso del token de la sesión (se actualiza como máximo una vez por minuto)."
+          }
+        ],
+        "description": "Tabla `id_sesiones`: una fila por token emitido, con el dispositivo y la vigencia.",
+        "group": "g_identidad_identidad-y-acceso"
+      },
+      {
+        "id": "identity.intentos",
+        "name": "intento",
+        "attributes": [
+          {
+            "name": "iintento",
+            "type": "int",
+            "key": "PK",
+            "description": "Identificador autoincremental del intento."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Usuario con el que se intentó iniciar sesión (puede no existir)."
+          },
+          {
+            "name": "ip",
+            "type": "varchar(64)",
+            "description": "Dirección IP desde la que se hizo el intento."
+          },
+          {
+            "name": "user_agent",
+            "type": "varchar(400)",
+            "description": "Cabecera user-agent completa del intento."
+          },
+          {
+            "name": "dispositivo",
+            "type": "varchar(40)",
+            "description": "Tipo de dispositivo derivado del user-agent."
+          },
+          {
+            "name": "so",
+            "type": "varchar(60)",
+            "description": "Sistema operativo derivado del user-agent."
+          },
+          {
+            "name": "navegador",
+            "type": "varchar(60)",
+            "description": "Navegador derivado del user-agent."
+          },
+          {
+            "name": "resultado",
+            "type": "varchar(20)",
+            "description": "Resultado del intento: `ok`, `fallo` o `bloqueado`."
+          },
+          {
+            "name": "motivo",
+            "type": "varchar(60)",
+            "description": "Causa del resultado cuando no fue correcto: `credenciales`, `usuario_inexistente`, `usuario_inactivo`, `bloqueo`, `dispositivo_nuevo` o `viaje_imposible`."
+          },
+          {
+            "name": "creado",
+            "type": "datetime",
+            "description": "Fecha y hora del intento."
+          }
+        ],
+        "description": "Tabla `id_intentos`: una fila por intento de inicio de sesión.",
+        "group": "g_identidad_identidad-y-acceso"
+      },
+      {
+        "id": "identity.eventos",
+        "name": "evento",
+        "attributes": [
+          {
+            "name": "ievento",
+            "type": "varchar(64)",
+            "key": "PK",
+            "description": "Identificador único del evento."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Usuario al que se refiere el evento."
+          },
+          {
+            "name": "accion",
+            "type": "varchar(80)",
+            "description": "Acción registrada: `login`, `logout_all`, `password`, `bloqueo`, `dispositivo_nuevo` o `viaje_imposible`."
+          },
+          {
+            "name": "entidad",
+            "type": "varchar(80)",
+            "description": "Entidad sobre la que recayó la acción, cuando aplica."
+          },
+          {
+            "name": "entidad_id",
+            "type": "varchar(120)",
+            "description": "Identificador del registro de esa entidad, cuando aplica."
+          },
+          {
+            "name": "ip",
+            "type": "varchar(64)",
+            "description": "Dirección IP desde la que se originó el evento."
+          },
+          {
+            "name": "user_agent",
+            "type": "varchar(400)",
+            "description": "Cabecera user-agent completa del cliente que originó el evento."
+          },
+          {
+            "name": "dispositivo",
+            "type": "varchar(40)",
+            "description": "Tipo de dispositivo derivado del user-agent."
+          },
+          {
+            "name": "jdata",
+            "type": "json",
+            "description": "JSON libre con el detalle adicional del evento."
+          },
+          {
+            "name": "creado",
+            "type": "datetime",
+            "description": "Fecha y hora del evento."
+          }
+        ],
+        "description": "Tabla `id_eventos`: una fila por evento de seguridad.",
+        "group": "g_identidad_identidad-y-acceso"
+      }
+    ],
+    "relations": [],
+    "title": "Identidad · DER",
+    "groups": [
+      {
+        "id": "g_identidad",
+        "name": "Identidad · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_identidad_identidad-y-acceso",
+        "name": "identidad y acceso",
+        "hue": 190,
+        "parent": "g_identidad",
+        "palette": "#7ACFF4"
+      },
+      {
+        "id": "g_identidad_identidad-y-acceso_cuentas",
+        "name": "Cuentas",
+        "hue": 190,
+        "parent": "g_identidad_identidad-y-acceso",
+        "description": "El usuario y sus credenciales: lo único que se administra por CRUD."
+      },
+      {
+        "id": "g_identidad_identidad-y-acceso_auditoria",
+        "name": "Sesiones y auditoría",
+        "hue": 190,
+        "parent": "g_identidad_identidad-y-acceso",
+        "description": "Las sesiones vigentes, los intentos de login y los eventos de seguridad; solo se leen por los paths de sesión."
+      }
+    ]
+  }
+}

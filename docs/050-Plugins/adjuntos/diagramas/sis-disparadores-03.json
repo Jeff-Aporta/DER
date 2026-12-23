@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "ejecutarDisparadores (POST /disparadores/ejecutar)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "ejecutarDisparadores()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Disparadores)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Disparadores",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Disparadores",
+              "stereotype": "DER · sistema",
+              "items": [
+                "POST /disparadores/ejecutar"
+              ]
+            },
+            "description": "Ejecuta los disparadores: toma lo nuevo de cada entidad, lo agrupa por ventana y lo entrega a la acción. Devuelve el resultado de cada uno."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Disparadores",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta ejecutarDisparadores()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Disparadores",
+            "kind": "class",
+            "class": {
+              "name": "DisparadoresController",
+              "stereotype": "ServerController",
+              "methods": [
+                "ejecutarDisparadores()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /disparadores/ejecutar"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /disparadores/ejecutar"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

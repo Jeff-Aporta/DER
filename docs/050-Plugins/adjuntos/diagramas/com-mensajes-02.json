@@ -1,0 +1,160 @@
+{
+  "componentDiagram": {
+    "title": "Mensajes · Componentes",
+    "layout": {
+      "mode": "pack",
+      "minGap": 72,
+      "rowGap": 160,
+      "colGutter": 120,
+      "pkgCorridor": 360,
+      "lanePitch": 32,
+      "allowDiagonal": false
+    },
+    "packages": [
+      {
+        "id": "pkg-apps",
+        "name": "Aplicaciones",
+        "stereotype": "consumidores",
+        "x": 40,
+        "y": 80,
+        "w": 240,
+        "h": 200,
+        "icon": "mdi:monitor-cellphone"
+      },
+      {
+        "id": "pkg-api",
+        "name": "Mensajes",
+        "stereotype": "DER · comunicación",
+        "x": 360,
+        "y": 80,
+        "w": 460,
+        "h": 450,
+        "icon": "mdi:api"
+      },
+      {
+        "id": "pkg-db",
+        "name": "Base de datos",
+        "stereotype": "SQL",
+        "x": 900,
+        "y": 80,
+        "w": 240,
+        "h": 160,
+        "prohibido": true,
+        "icon": "mdi:database"
+      }
+    ],
+    "components": [
+      {
+        "id": "app",
+        "name": "App consumidora",
+        "stereotype": "createClient",
+        "package": "pkg-apps",
+        "x": 60,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "db",
+        "name": "SQL",
+        "stereotype": "tablas",
+        "package": "pkg-db",
+        "x": 920,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "grp-mensajes-mensaje",
+        "name": "mensajes",
+        "stereotype": "com_mensajes",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 120,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /mensaje/{tdespacio}/{iref}/{imensaje}",
+          "POST /mensaje",
+          "PUT /mensaje/{tdespacio}/{iref}/{imensaje}",
+          "DELETE /mensaje/{tdespacio}/{iref}/{imensaje}",
+          "GET /mensajes",
+          "GET /mensajes?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-sin",
+        "name": "rutas del plugin",
+        "stereotype": "paths",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 230,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "POST /mensajes/publicar",
+          "PUT /mensaje/{tdespacio}/{iref}/{imensaje}/editar",
+          "GET /mensajes/raices",
+          "GET /mensajes/respuestas",
+          "GET /mensajes/hilo",
+          "POST /adjuntos/registrar"
+        ],
+        "itemDescriptions": {
+          "POST /mensajes/publicar": "Publica un mensaje y calcula el índice siguiente del hilo; `iusuario` y `fhcre` son opcionales y, si faltan, el autor es la sesión y la fecha es la de ahora.",
+          "PUT /mensaje/{tdespacio}/{iref}/{imensaje}/editar": "Agrega una versión nueva al mensaje conservando las anteriores; `fhcre` fija la fecha de esa versión.",
+          "GET /mensajes/raices": "Lista paginada del primer nivel del hilo de una entidad, con el conteo de respuestas de cada mensaje.",
+          "GET /mensajes/respuestas": "Lista paginada de las respuestas directas de un mensaje padre.",
+          "GET /mensajes/hilo": "Devuelve el hilo completo de una entidad en árbol, con el primer nivel y sus respuestas.",
+          "POST /adjuntos/registrar": "Registra la ficha de un adjunto ya subido al almacén (R2) y devuelve su identificador."
+        }
+      },
+      {
+        "id": "grp-mensajes-adjunto",
+        "name": "adjuntos",
+        "stereotype": "com_adjuntos",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 340,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /adjunto/{iadjunto}",
+          "POST /adjunto",
+          "PUT /adjunto/{iadjunto}",
+          "DELETE /adjunto/{iadjunto}",
+          "GET /adjuntos",
+          "GET /adjuntos?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      }
+    ],
+    "links": [
+      {
+        "from": "app",
+        "to": "grp-mensajes-mensaje",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-mensajes-mensaje",
+        "to": "db",
+        "label": "SQL"
+      },
+      {
+        "from": "app",
+        "to": "grp-sin",
+        "label": "HTTP"
+      },
+      {
+        "from": "app",
+        "to": "grp-mensajes-adjunto",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-mensajes-adjunto",
+        "to": "db",
+        "label": "SQL"
+      }
+    ]
+  }
+}

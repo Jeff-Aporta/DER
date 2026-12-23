@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "subirArchivo (POST /archivos/s/subir)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "subirArchivo()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Archivos)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Archivos",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Archivos",
+              "stereotype": "DER · datos",
+              "items": [
+                "POST /archivos/s/subir"
+              ]
+            },
+            "description": "Sube un archivo con cuerpo binario (el mime va en `x-archivo-mime`) y devuelve el archivo con su URL firmada."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Archivos",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta subirArchivo()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Archivos",
+            "kind": "class",
+            "class": {
+              "name": "ArchivosController",
+              "stereotype": "ServerController",
+              "methods": [
+                "subirArchivo()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /archivos/s/subir"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /archivos/s/subir"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

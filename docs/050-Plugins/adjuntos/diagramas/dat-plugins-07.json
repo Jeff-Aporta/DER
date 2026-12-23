@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "listar (GET /plugins/listar)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "listar()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Registro de plugins)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Registro de plugins",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Registro de plugins",
+              "stereotype": "DER · datos",
+              "items": [
+                "GET /plugins/listar"
+              ]
+            },
+            "description": "`GET plugins/listar`: los plugins que esta app ha adoptado (los registrados)."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Registro de plugins",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta listar()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Registro de plugins",
+            "kind": "class",
+            "class": {
+              "name": "RegistroDePluginsController",
+              "stereotype": "ServerController",
+              "methods": [
+                "listar()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /plugins/listar"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /plugins/listar"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

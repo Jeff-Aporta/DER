@@ -1,0 +1,143 @@
+{
+  "vectorFlow": {
+    "title": "ponerMatriz (PUT /permisos/s/roles/{irol}/matriz)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "ponerMatriz()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Permisos (RBAC))"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Permisos (RBAC)",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Permisos (RBAC)",
+              "stereotype": "DER · identidad y acceso",
+              "items": [
+                "PUT /permisos/s/roles/{irol}/matriz"
+              ]
+            },
+            "description": "Cambia celdas de la matriz de un rol y devuelve la matriz resultante."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Permisos (RBAC)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta ponerMatriz()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Permisos (RBAC)",
+            "kind": "class",
+            "class": {
+              "name": "PermisosRbacController",
+              "stereotype": "ServerController",
+              "methods": [
+                "ponerMatriz()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP PUT /permisos/s/roles/{irol}/matriz"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "PUT /permisos/s/roles/{irol}/matriz"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

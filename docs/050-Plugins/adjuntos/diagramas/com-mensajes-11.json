@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "raices (GET /mensajes/raices)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "raices()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Mensajes)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Mensajes",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Mensajes",
+              "stereotype": "DER · comunicación",
+              "items": [
+                "GET /mensajes/raices"
+              ]
+            },
+            "description": "Lista paginada del primer nivel del hilo de una entidad, con el conteo de respuestas de cada mensaje."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Mensajes",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta raices()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Mensajes",
+            "kind": "class",
+            "class": {
+              "name": "MensajesController",
+              "stereotype": "ServerController",
+              "methods": [
+                "raices()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /mensajes/raices"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /mensajes/raices"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

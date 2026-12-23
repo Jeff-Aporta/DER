@@ -1,0 +1,70 @@
+{
+  "sequence": {
+    "title": "post (POST /calificacion)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "ClientController(calificaciones)",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · ServerController(calificaciones)",
+        "icon": "mdi:server",
+        "kind": "participant"
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "icon": "mdi:database",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "POST /calificacion",
+        "kind": "sync"
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "S",
+        "label": "Valida el cuerpo con el molde Zod de calificacion (400)",
+        "kind": "self"
+      },
+      {
+        "id": "m4",
+        "from": "S",
+        "to": "S",
+        "label": "Verificación prePost (texto = 400)",
+        "kind": "self"
+      },
+      {
+        "id": "m5",
+        "from": "S",
+        "to": "P",
+        "label": "INSERT · Inserta en com_calificaciones",
+        "kind": "sync"
+      },
+      {
+        "id": "m6",
+        "from": "S",
+        "to": "C",
+        "label": "201 con el registro creado",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}

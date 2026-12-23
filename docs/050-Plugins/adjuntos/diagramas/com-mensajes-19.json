@@ -1,0 +1,222 @@
+{
+  "vectorFlow": {
+    "title": "list (GET /adjuntos)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "ClientController(adjuntos)",
+            "kind": "class",
+            "class": {
+              "name": "AdjuntosClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "list()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Mensajes)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Mensajes",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "adjuntos",
+              "stereotype": "DER · comunicación",
+              "items": [
+                "GET /adjuntos"
+              ]
+            }
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · ServerController(adjuntos)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Lee en com_adjuntos",
+            "icon": "mdi:database-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "ServerController(adjuntos)",
+            "kind": "class",
+            "class": {
+              "name": "AdjuntosController",
+              "stereotype": "ServerController",
+              "methods": [
+                "list()"
+              ]
+            }
+          },
+          {
+            "id": "ctl-R",
+            "label": "list()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "R"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "mensajes-comunicacion",
+            "label": "Mensajes · comunicación"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "com_adjuntos",
+            "kind": "tableder",
+            "group": "mensajes-comunicacion",
+            "table": {
+              "name": "com_adjuntos",
+              "attributes": [
+                {
+                  "name": "iadjunto",
+                  "type": "varchar(64)",
+                  "key": "PK",
+                  "description": "Identificador único del adjunto."
+                },
+                {
+                  "name": "nombre",
+                  "type": "varchar(300)",
+                  "description": "Nombre del archivo adjunto."
+                },
+                {
+                  "name": "mime",
+                  "type": "varchar(120)",
+                  "description": "Tipo MIME del archivo adjunto."
+                },
+                {
+                  "name": "bytes",
+                  "type": "int",
+                  "description": "Tamaño del archivo adjunto en bytes."
+                },
+                {
+                  "name": "clave",
+                  "type": "varchar(400)",
+                  "description": "Clave del objeto en el almacén (R2) donde está el archivo."
+                },
+                {
+                  "name": "url",
+                  "type": "varchar(1000)",
+                  "description": "Dirección desde la que se puede descargar el archivo."
+                },
+                {
+                  "name": "fhcre",
+                  "type": "datetime",
+                  "description": "Fecha y hora en que se registró la ficha del adjunto."
+                },
+                {
+                  "name": "iusuario",
+                  "type": "varchar(120)",
+                  "description": "Usuario que registró el adjunto."
+                },
+                {
+                  "name": "jmeta",
+                  "type": "json",
+                  "description": "Metadatos libres del adjunto en JSON."
+                }
+              ]
+            },
+            "description": "Fichas de adjuntos: los datos del archivo guardado, no el archivo en sí."
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /adjuntos"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /adjuntos"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      },
+      {
+        "from": "ctl-R",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-R",
+        "kind": "dashed",
+        "label": "SELECT"
+      }
+    ]
+  }
+}

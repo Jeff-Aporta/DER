@@ -1,0 +1,484 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "atencion.canal",
+        "name": "atencion/canal",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador del canal."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa dueña del canal (aislamiento por inquilino)."
+          },
+          {
+            "name": "canal",
+            "type": "varchar",
+            "description": "Tipo de canal: `whatsapp` o `telegram`."
+          },
+          {
+            "name": "icuenta",
+            "type": "varchar(120)",
+            "description": "Identificador de la cuenta en el proveedor del canal; con `canal` es único."
+          },
+          {
+            "name": "nombre",
+            "type": "varchar(160)",
+            "description": "Nombre visible del canal."
+          },
+          {
+            "name": "cuenta",
+            "type": "varchar(160)",
+            "description": "Número o usuario legible de la cuenta (opcional)."
+          },
+          {
+            "name": "modo",
+            "type": "varchar",
+            "description": "Modo por defecto de los chats del canal: `auto` o `entrenamiento` (por defecto `entrenamiento`)."
+          },
+          {
+            "name": "bactivo",
+            "type": "bool",
+            "description": "Si el canal está activo (por defecto sí)."
+          },
+          {
+            "name": "jdata",
+            "type": "json",
+            "description": "Datos propios del canal en JSON."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora en que se registró el canal."
+          }
+        ],
+        "description": "Tabla de canales: una fila por cuenta del negocio; (`canal`, `icuenta`) es único, de modo que una cuenta pertenece a una sola empresa.",
+        "group": "g_atencion-omnicanal_comunicacion"
+      },
+      {
+        "id": "atencion.cliente",
+        "name": "atencion/cliente",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador del cliente."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa dueña del cliente."
+          },
+          {
+            "name": "icanal",
+            "type": "varchar(40)",
+            "description": "Canal por el que escribe el cliente."
+          },
+          {
+            "name": "iexterno",
+            "type": "varchar(120)",
+            "description": "Identificador del cliente en el canal (número de WhatsApp o id de Telegram)."
+          },
+          {
+            "name": "nombre",
+            "type": "varchar(160)",
+            "description": "Nombre del cliente, si el canal lo informa."
+          },
+          {
+            "name": "username",
+            "type": "varchar(120)",
+            "description": "Nombre de usuario del cliente, si el canal lo tiene."
+          },
+          {
+            "name": "idioma",
+            "type": "varchar(20)",
+            "description": "Idioma del cliente, si el canal lo informa."
+          },
+          {
+            "name": "jetiquetas",
+            "type": "json",
+            "description": "Lista JSON de etiquetas asignadas al cliente."
+          },
+          {
+            "name": "icontacto",
+            "type": "varchar(40)",
+            "description": "Contacto del CRM al que se vinculó el cliente."
+          },
+          {
+            "name": "jdata",
+            "type": "json",
+            "description": "Datos propios del cliente en JSON."
+          },
+          {
+            "name": "fhprimero",
+            "type": "datetime",
+            "description": "Fecha y hora del primer mensaje del cliente."
+          },
+          {
+            "name": "fhultimo",
+            "type": "datetime",
+            "description": "Fecha y hora del último mensaje del cliente."
+          }
+        ],
+        "description": "Tabla de clientes finales: una fila por cliente y canal, con su primer y último contacto.",
+        "group": "g_atencion-omnicanal_comunicacion"
+      },
+      {
+        "id": "atencion.chat",
+        "name": "atencion/chat",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador del chat."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa dueña del chat."
+          },
+          {
+            "name": "icanal",
+            "type": "varchar(40)",
+            "description": "Canal en el que ocurre el chat."
+          },
+          {
+            "name": "icliente",
+            "type": "varchar(40)",
+            "description": "Cliente que conversa."
+          },
+          {
+            "name": "modo",
+            "type": "varchar",
+            "description": "Modo del chat: `auto` o `entrenamiento`; vacío hereda el del canal."
+          },
+          {
+            "name": "codigo",
+            "type": "varchar(4)",
+            "description": "Código de 4 dígitos que, con el id del chat, permite al cliente final calificar sin sesión."
+          },
+          {
+            "name": "estado",
+            "type": "varchar",
+            "description": "Estado del chat: `abierto` (por defecto) o `cerrado`."
+          },
+          {
+            "name": "fhventana",
+            "type": "datetime",
+            "description": "Hasta cuándo está abierta la ventana de servicio de WhatsApp (24 h por defecto, tras el último mensaje del cliente); fuera de ella solo se envían plantillas."
+          },
+          {
+            "name": "fhultimo",
+            "type": "datetime",
+            "description": "Fecha y hora del último mensaje del chat."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora en que se abrió el chat."
+          }
+        ],
+        "description": "Tabla de chats: una fila por cliente y canal, con el estado, el modo y la ventana de servicio de WhatsApp.",
+        "group": "g_atencion-omnicanal_comunicacion"
+      },
+      {
+        "id": "atencion.mensaje",
+        "name": "atencion/mensaje",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador del mensaje."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa dueña del mensaje."
+          },
+          {
+            "name": "ichat",
+            "type": "varchar(40)",
+            "description": "Chat al que pertenece el mensaje."
+          },
+          {
+            "name": "direccion",
+            "type": "varchar",
+            "description": "Sentido del mensaje: `entrante` (del cliente) o `saliente`."
+          },
+          {
+            "name": "origen",
+            "type": "varchar",
+            "description": "Quién lo originó: `cliente`, `usuario` (humano) o `bot`."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Usuario humano que lo envió, si el origen es `usuario`."
+          },
+          {
+            "name": "tipo",
+            "type": "varchar",
+            "description": "Tipo de mensaje (texto, imagen, audio, plantilla, botones y otros que admite el canal); por defecto texto."
+          },
+          {
+            "name": "texto",
+            "type": "text",
+            "description": "Texto del mensaje."
+          },
+          {
+            "name": "jcontenido",
+            "type": "json",
+            "description": "Contenido propio del tipo en JSON (media, botones, ubicación y similares)."
+          },
+          {
+            "name": "ireply",
+            "type": "varchar(40)",
+            "description": "Mensaje al que responde, si cita otro."
+          },
+          {
+            "name": "iexterno",
+            "type": "varchar(200)",
+            "description": "Identificador del mensaje en el canal (wamid o message_id); da idempotencia a los entrantes."
+          },
+          {
+            "name": "estado",
+            "type": "varchar(20)",
+            "description": "Estado de entrega del mensaje (por defecto `recibido`)."
+          },
+          {
+            "name": "error",
+            "type": "text",
+            "description": "Detalle del error si la entrega falló."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora del mensaje."
+          }
+        ],
+        "description": "Tabla de mensajes: la conversación completa, con su dirección, origen, tipo y contenido.",
+        "group": "g_atencion-omnicanal_comunicacion"
+      },
+      {
+        "id": "atencion.borrador",
+        "name": "atencion/borrador",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador del borrador."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa dueña del borrador."
+          },
+          {
+            "name": "ichat",
+            "type": "varchar(40)",
+            "description": "Chat al que iría la respuesta."
+          },
+          {
+            "name": "tipo",
+            "type": "varchar",
+            "description": "Tipo de mensaje propuesto; por defecto texto."
+          },
+          {
+            "name": "texto",
+            "type": "text",
+            "description": "Texto propuesto por el bot."
+          },
+          {
+            "name": "jcontenido",
+            "type": "json",
+            "description": "Contenido propio del tipo en JSON."
+          },
+          {
+            "name": "estado",
+            "type": "varchar",
+            "description": "Estado: `pendiente` (por defecto), `enviado`, `corregido`, `reportado` o `descartado`."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Usuario que resolvió el borrador."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora en que el bot propuso el borrador."
+          },
+          {
+            "name": "fhresuelto",
+            "type": "datetime",
+            "description": "Fecha y hora en que se resolvió."
+          }
+        ],
+        "description": "Tabla de borradores: lo que el bot propuso y cómo se resolvió (enviado, corregido, reportado o descartado).",
+        "group": "g_atencion-omnicanal_comunicacion"
+      },
+      {
+        "id": "atencion.entrenamiento",
+        "name": "atencion/entrenamiento",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador del entrenamiento."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa dueña del ejemplo."
+          },
+          {
+            "name": "ichat",
+            "type": "varchar(40)",
+            "description": "Chat del que salió el ejemplo."
+          },
+          {
+            "name": "iborrador",
+            "type": "varchar(40)",
+            "description": "Borrador que originó el ejemplo."
+          },
+          {
+            "name": "clase",
+            "type": "varchar",
+            "description": "Clase: `correccion` (se envió el texto corregido) o `error_redaccion` (se reportó el error)."
+          },
+          {
+            "name": "propuesto",
+            "type": "text",
+            "description": "Texto que había propuesto el bot."
+          },
+          {
+            "name": "corregido",
+            "type": "text",
+            "description": "Texto corregido por el humano (en las correcciones)."
+          },
+          {
+            "name": "motivo",
+            "type": "text",
+            "description": "Motivo de la corrección o del error reportado."
+          },
+          {
+            "name": "jcontexto",
+            "type": "json",
+            "description": "Contexto de la conversación en JSON al momento de resolver."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Usuario que corrigió o reportó."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora del ejemplo."
+          }
+        ],
+        "description": "Tabla de entrenamientos: ejemplos guardados al resolver borradores, para mejorar el contrato del bot.",
+        "group": "g_atencion-omnicanal_comunicacion"
+      },
+      {
+        "id": "atencion.calificacion",
+        "name": "atencion/calificacion",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador de la calificación."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa dueña de la calificación."
+          },
+          {
+            "name": "ichat",
+            "type": "varchar(40)",
+            "description": "Chat del mensaje calificado."
+          },
+          {
+            "name": "imensaje",
+            "type": "varchar(40)",
+            "description": "Mensaje calificado."
+          },
+          {
+            "name": "valor",
+            "type": "int",
+            "description": "Nota de 1 a 5."
+          },
+          {
+            "name": "jmotivos",
+            "type": "json",
+            "description": "Lista JSON de motivos de la nota."
+          },
+          {
+            "name": "comentario",
+            "type": "text",
+            "description": "Comentario libre del cliente."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora de la calificación."
+          }
+        ],
+        "description": "Tabla de calificaciones: una fila por mensaje calificado (la nueva reemplaza a la previa).",
+        "group": "g_atencion-omnicanal_comunicacion"
+      }
+    ],
+    "relations": [],
+    "title": "Atención omnicanal · DER",
+    "groups": [
+      {
+        "id": "g_atencion-omnicanal",
+        "name": "Atención omnicanal · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_atencion-omnicanal_comunicacion",
+        "name": "comunicación",
+        "hue": 190,
+        "parent": "g_atencion-omnicanal",
+        "palette": "#7ACFF4"
+      },
+      {
+        "id": "g_atencion-omnicanal_comunicacion_conversacion",
+        "name": "Conversación",
+        "hue": 190,
+        "parent": "g_atencion-omnicanal_comunicacion",
+        "description": "Canales, clientes, chats y mensajes que componen la atención."
+      },
+      {
+        "id": "g_atencion-omnicanal_comunicacion_entrenamiento",
+        "name": "Entrenamiento",
+        "hue": 190,
+        "parent": "g_atencion-omnicanal_comunicacion",
+        "description": "Borradores del bot y ejemplos de corrección con los que se mejora su contrato."
+      },
+      {
+        "id": "g_atencion-omnicanal_comunicacion_calificacion",
+        "name": "Calificación",
+        "hue": 190,
+        "parent": "g_atencion-omnicanal_comunicacion",
+        "description": "Calificación del servicio que da el cliente final a cada mensaje."
+      }
+    ]
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "vista (GET /views/{nombre})",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "vista()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Vistas por plantilla)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Vistas por plantilla",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Vistas por plantilla",
+              "stereotype": "DER · sistema",
+              "items": [
+                "GET /views/{nombre}"
+              ]
+            },
+            "description": "Devuelve el HTML de la vista `nombre`, con sus variables resueltas (`app` opcional en la query). Responde 401, 403 o 404 según la política de la vista."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Vistas por plantilla",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta vista()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Vistas por plantilla",
+            "kind": "class",
+            "class": {
+              "name": "VistasPorPlantillaController",
+              "stereotype": "ServerController",
+              "methods": [
+                "vista()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /views/{nombre}"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /views/{nombre}"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}
