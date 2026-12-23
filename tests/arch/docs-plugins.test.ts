@@ -216,9 +216,8 @@ Deno.test("docs: docs/index.html es el ÚNICO visor y lista TODAS las hojas de d
   const html = await Deno.readTextFileSync(new URL("docs/index.html", ROOT));
   const pin = /is-webcomponents@([0-9a-f]{40})\//.exec(html)?.[1] ?? "";
   assert(pin, "docs/index.html debe fijar el SHA del kit");
-  // Arranque DECLARATIVO del kit (loader + plugins declarados) y el visor es <docs-book> del plugin
-  // iswc-docs-kit: la página no trae lógica de visor (índice, render, navegación viven en el componente) ni
-  // llamadas al núcleo (`cargarDeclarativos`/`observar` las hace el propio loader al arrancar).
+  // Arranque mínimo del kit (loader + plugins declarados + autoloader) y el visor es <docs-book> del plugin
+  // iswc-docs-kit: la página no trae lógica de visor (índice, render, navegación viven en el componente).
   for (const marca of ["loader.min.mjs", "data-iswc-plugin", "<docs-book", "iswc-docs-kit"]) {
     assert(html.includes(marca), `docs/index.html no trae ${marca}`);
   }
