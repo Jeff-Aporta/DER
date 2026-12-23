@@ -40,6 +40,7 @@ import { identity as identityPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-i
 | `identity.usuarios` | `id_usuarios` | `usuario` · `usuarios` | completo | La persona o cuenta que inicia sesión; guarda su hash de contraseña y se administra por CRUD (la contraseña llega en un campo virtual y nunca se guarda). |
 | `identity.sesiones` | `id_sesiones` | `sesion` · `sesiones` | no se publica por CRUD | Una sesión por token emitido (identificada por su `jti`): permite revocarla y listar los dispositivos con sesión abierta del usuario. |
 | `identity.intentos` | `id_intentos` | `intento` · `intentos` | no se publica por CRUD | Un renglón por cada intento de inicio de sesión (correcto, fallido o bloqueado); de aquí sale el conteo de fallos que dispara el bloqueo. |
+| `identity.codigos` | `id_codigos` | `codigo` · `codigos` | no se publica por CRUD | Un renglón por cada código de un solo uso emitido: a quién se mandó, cuándo vence, cuántos intentos lleva y en qué estado está (la copia del sistema). |
 | `identity.eventos` | `id_eventos` | `evento` · `eventos` | no se publica por CRUD | Bitácora de acciones de seguridad (login, cierre de todas las sesiones, cambio de contraseña, bloqueo, dispositivo nuevo, viaje imposible) filtrable por usuario, acción y fechas. |
 
 ## Columnas por entidad
@@ -53,6 +54,7 @@ Tabla `id_usuarios`: una fila por cuenta, con su hash de contraseña y su estado
 | `iusuario` | varchar(120) | PK | no | — | — | Identificador del usuario (el nombre de usuario con que inicia sesión); es la llave primaria y viaja como `sub` del JWT. |
 | `nombre` | varchar(200) |  | sí | — | — | Nombre para mostrar de la persona. |
 | `email` | varchar(200) |  | sí | — | — | Correo electrónico del usuario. |
+| `telefono` | varchar(20) |  | sí | — | — | Número de teléfono en E.164 de la persona; es lo que permite entrar con un código de un solo uso por WhatsApp. |
 | `bactivo` | bool |  | sí | `true` | — | Si la cuenta está activa; una cuenta inactiva no puede iniciar sesión ni usar tokens ya emitidos. |
 | `jdata` | json |  | sí | — | — | JSON libre con datos adicionales del usuario definidos por la app. |
 | `creado` | datetime |  | sí | — | — | Fecha y hora en que se creó la cuenta. |
@@ -94,6 +96,23 @@ Tabla `id_intentos`: una fila por intento de inicio de sesión.
 | `motivo` | varchar(60) |  | sí | — | — | Causa del resultado cuando no fue correcto: `credenciales`, `usuario_inexistente`, `usuario_inactivo`, `bloqueo`, `dispositivo_nuevo` o `viaje_imposible`. |
 | `creado` | datetime |  | sí | — | — | Fecha y hora del intento. |
 
+### `id_codigos` (identity.codigos)
+
+Tabla `id_codigos`: una fila por código emitido.
+
+| Columna | Tipo | Clave | Nulo | Por defecto | Valores | Qué guarda |
+| --- | --- | --- | --- | --- | --- | --- |
+| `idotp` | varchar(64) | PK | no | — | — | Identificador único del código emitido. |
+| `telefono` | varchar(20) |  | sí | — | — | Número en E.164 al que se envió el código. |
+| `iusuario` | varchar(120) |  | sí | — | — | Usuario al que pertenece ese número. |
+| `estado` | varchar(20) |  | sí | — | — | Estado del código: `pendiente`, `usado`, `agotado` o `expirado`. |
+| `expira` | datetime |  | sí | — | — | Fecha y hora en que el código deja de servir. |
+| `intentos` | int |  | sí | `0` | — | Intentos fallidos de verificación. |
+| `maxIntentos` | int |  | sí | — | — | Intentos que se permiten antes de anular el código. |
+| `canal` | varchar(40) |  | sí | — | — | Canal por el que salió el código (por defecto, `whatsapp`). |
+| `actor` | varchar(60) |  | sí | — | — | Quién emitió el código (el sistema: `sistema-otp`). |
+| `creado` | datetime |  | sí | — | — | Fecha y hora en que se emitió el código. |
+
 ### `id_eventos` (identity.eventos)
 
 Tabla `id_eventos`: una fila por evento de seguridad.
@@ -130,6 +149,8 @@ Tabla `id_eventos`: una fila por evento de seguridad.
 | GET | `/usuario/sessions` | `sessions` | sesión | Lista las sesiones vigentes del usuario con IP, dispositivo, sistema operativo, navegador, último acceso y cuál es la actual. |
 | PUT | `/usuario/password` | `password` | sesión | Cambia la contraseña del usuario de la sesión (exige la actual y aplica la política de longitud) y revoca las demás sesiones. |
 | GET | `/usuarios/events` | `events` | sesión | Consulta la auditoría de eventos, filtrable por usuario, acción y rango de fechas, con paginación. |
+| POST | `/usuarios/otp` | `otpSolicitar` | pública | Pide un código de un solo uso para el número dado y lo manda por el canal configurado (WhatsApp); devuelve hasta cuándo vive. 404 si no hay ningún usuario con ese número. |
+| POST | `/usuarios/otp/verificar` | `otpVerificar` | pública | Entrega el código recibido: si es correcto abre la sesión (el mismo token que el login con contraseña) y si no, cuenta el intento y avisa cuando se agotan. |
 | GET | `/.well-known/jwks.json` | `jwks` | pública | Publica la llave pública del emisor en formato JWKS (ruta estándar), disponible solo cuando se firma con ES256. |
 
 ### Rutas SSE
@@ -154,6 +175,7 @@ Este plugin no expone SSE.
 | `jwt` | objeto | — |
 | `renovable` | sí/no | — |
 | `cookie` | texto | — |
+| `otp` | objeto | — |
 
 ### Banderas de las entidades
 
@@ -162,13 +184,14 @@ Este plugin no expone SSE.
 | `identity.usuarios` | sí | sí | todas | `prePost` · `prePut` |
 | `identity.sesiones` | no | no | ninguna | — |
 | `identity.intentos` | no | no | ninguna | — |
+| `identity.codigos` | no | no | ninguna | — |
 | `identity.eventos` | no | no | ninguna | — |
 
 ## Permisos y seguridad
 
 | Nivel | Rutas | Qué exige |
 | --- | --- | --- |
-| pública | 2: `POST /usuarios/login`, `GET /.well-known/jwks.json` | ninguna sesión |
+| pública | 4: `POST /usuarios/login`, `POST /usuarios/otp`, `POST /usuarios/otp/verificar`, `GET /.well-known/jwks.json` | ninguna sesión |
 | sesión | 6: `POST /usuario/renovar`, `DELETE /usuario/logout`, `DELETE /usuario/logout/all`, `GET /usuario/sessions`, `PUT /usuario/password`, `GET /usuarios/events` | una sesión válida |
 | sesión y permiso | 6: `GET /usuario/{iusuario}`, `POST /usuario`, `PUT /usuario/{iusuario}`, `DELETE /usuario/{iusuario}`, `GET /usuarios`, `GET /usuarios?q=<QuerySpec>` | una sesión y el permiso de la acción (lo resuelve [[id-permisos]]) |
 | según la acción | ninguna | lo que decida la definición de seguridad de la entidad, acción por acción |
@@ -178,7 +201,7 @@ Este plugin no expone SSE.
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/id-identity-01.json","alt":"Diagrama er 1 de id-identity","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":879}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/id-identity-01.json","alt":"Diagrama er 1 de id-identity","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":680}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/id-identity.svg) · [PNG](../999-Adjuntos/er/id-identity.png).
@@ -188,7 +211,7 @@ Versión estática: [SVG](../999-Adjuntos/er/id-identity.svg) · [PNG](../999-Ad
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/id-identity-02.json","alt":"Diagrama component-diagram 2 de id-identity","atributos":"diagram-style=paradigm","ancho":934,"alto":296}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/id-identity-02.json","alt":"Diagrama component-diagram 2 de id-identity","atributos":"diagram-style=paradigm","ancho":934,"alto":320}
 ```
 
 ## Rutas ilustradas
@@ -200,7 +223,7 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-03.json","alt":"Diagrama flowchart 3 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":648}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-03.json","alt":"Diagrama flowchart 3 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":651}
 ```
 
 ```iswc-figura
@@ -321,16 +344,44 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ---
 
+### otpSolicitar · `POST /usuarios/otp`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-21.json","alt":"Diagrama flowchart 21 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":555}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-22.json","alt":"Diagrama sequence 22 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+```
+
+---
+
+### otpVerificar · `POST /usuarios/otp/verificar`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-23.json","alt":"Diagrama flowchart 23 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":653}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-24.json","alt":"Diagrama sequence 24 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+```
+
+---
+
 ### jwks · `GET /.well-known/jwks.json`
 
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-21.json","alt":"Diagrama flowchart 21 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":463}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-25.json","alt":"Diagrama flowchart 25 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":463}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-22.json","alt":"Diagrama sequence 22 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":904}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-26.json","alt":"Diagrama sequence 26 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":904}
 ```
 
 ---
