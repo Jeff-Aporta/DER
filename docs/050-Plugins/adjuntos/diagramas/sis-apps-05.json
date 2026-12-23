@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "listarApps (GET /apps)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "listarApps()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Apps)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Apps",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Apps",
+              "stereotype": "DER · sistema",
+              "items": [
+                "GET /apps"
+              ]
+            },
+            "description": "Lista las apps del ámbito (la del `X-App` si viene; si no, las de la empresa), filtrables por modo, empresa y texto `q`. Requiere el permiso `apps.administrar`."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Apps",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta listarApps()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Apps",
+            "kind": "class",
+            "class": {
+              "name": "AppsController",
+              "stereotype": "ServerController",
+              "methods": [
+                "listarApps()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /apps"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /apps"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

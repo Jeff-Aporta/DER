@@ -1,0 +1,56 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "calificaciones.calificacion",
+        "name": "calificacion",
+        "attributes": [
+          {
+            "name": "tdespacio",
+            "type": "varchar(60)",
+            "key": "PK",
+            "description": "Tipo de contexto de la entidad referenciada (por ejemplo `tks`); relación abierta, sin FK."
+          },
+          {
+            "name": "iref",
+            "type": "varchar(120)",
+            "key": "PK",
+            "description": "Identificador de la entidad referenciada dentro de su tipo de contexto."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "key": "PK",
+            "description": "Usuario que emite el voto; es el de la sesión."
+          },
+          {
+            "name": "valor",
+            "type": "int",
+            "description": "Calificación entera de -10 (lo peor) a 10 (lo mejor); 0 es neutro y equivale a no calificado."
+          }
+        ],
+        "description": "Una fila por usuario y entidad calificada (PK espacio, referencia y usuario); no admite borrado.",
+        "group": "g_calificaciones_comunicacion"
+      }
+    ],
+    "relations": [],
+    "title": "Calificaciones · DER",
+    "groups": [
+      {
+        "id": "g_calificaciones",
+        "name": "Calificaciones · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_calificaciones_comunicacion",
+        "name": "comunicación",
+        "hue": 190,
+        "parent": "g_calificaciones",
+        "palette": "#7ACFF4"
+      }
+    ]
+  }
+}

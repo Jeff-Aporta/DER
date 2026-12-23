@@ -1,0 +1,246 @@
+{
+  "vectorFlow": {
+    "title": "post (POST /archivos/carpeta)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "ClientController(archivos/s/carpetas)",
+            "kind": "class",
+            "class": {
+              "name": "ArchivosSCarpetasClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "post()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Archivos)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Archivos",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "archivos/s/carpetas",
+              "stereotype": "DER · datos",
+              "items": [
+                "POST /archivos/carpeta"
+              ]
+            }
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · ServerController(archivos/s/carpetas)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de archivos/carpeta (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "h-prepost",
+            "label": "Verificación prePost (texto = 400)",
+            "icon": "mdi:filter-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Inserta en dat_carpetas",
+            "icon": "mdi:database-outline"
+          },
+          {
+            "id": "ok",
+            "label": "201 con el registro creado",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "ServerController(archivos/s/carpetas)",
+            "kind": "class",
+            "class": {
+              "name": "ArchivosSCarpetasController",
+              "stereotype": "ServerController",
+              "methods": [
+                "post()"
+              ]
+            }
+          },
+          {
+            "id": "ctl-C",
+            "label": "post()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "C"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "archivos-datos",
+            "label": "Archivos · datos"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "dat_carpetas",
+            "kind": "tableder",
+            "group": "archivos-datos",
+            "table": {
+              "name": "dat_carpetas",
+              "attributes": [
+                {
+                  "name": "icarpeta",
+                  "type": "varchar(40)",
+                  "key": "PK",
+                  "description": "Identificador de la carpeta: texto en base 36 que genera el motor y es la llave primaria."
+                },
+                {
+                  "name": "ipadre",
+                  "type": "string",
+                  "key": "FK",
+                  "description": "Carpeta que contiene a esta; nulo significa que cuelga de la raíz."
+                },
+                {
+                  "name": "nombre",
+                  "type": "varchar(200)",
+                  "description": "Nombre de la carpeta."
+                },
+                {
+                  "name": "ruta",
+                  "type": "varchar(1000)",
+                  "description": "Ruta completa de la carpeta desde la raíz."
+                },
+                {
+                  "name": "propietario_tipo",
+                  "type": "varchar(20)",
+                  "description": "Qué es el dueño del registro: `usuario`, `pagina` (con su ruta) o `ninguno`."
+                },
+                {
+                  "name": "propietario",
+                  "type": "varchar(400)",
+                  "description": "Quién es el dueño: el id del usuario o la ruta de la página, según `propietario_tipo`."
+                },
+                {
+                  "name": "apporigin",
+                  "type": "varchar(120)",
+                  "description": "De qué app vino el alta del registro."
+                },
+                {
+                  "name": "iporigin",
+                  "type": "varchar(64)",
+                  "description": "Desde qué IP se hizo el alta del registro."
+                },
+                {
+                  "name": "fhcre",
+                  "type": "datetime",
+                  "description": "Cuándo se creó el registro."
+                },
+                {
+                  "name": "fhmod",
+                  "type": "datetime",
+                  "description": "Cuándo se modificó por última vez el registro."
+                }
+              ]
+            },
+            "description": "Tabla `dat_carpetas`: una fila por carpeta del árbol."
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /archivos/carpeta"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /archivos/carpeta"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "h-prepost"
+      },
+      {
+        "from": "h-prepost",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      },
+      {
+        "from": "ctl-C",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-C",
+        "kind": "dashed",
+        "label": "INSERT"
+      }
+    ]
+  }
+}

@@ -1,0 +1,337 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "tks.tk",
+        "name": "tk",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Llave del tiquete y su número legible: secuencia base 36 en MAYÚSCULAS con relleno a 6 dígitos (000001, 00000A)."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa dueña del tiquete cuando el consumidor aísla por empresa; limita qué filas ve la sesión."
+          },
+          {
+            "name": "tipo",
+            "type": "varchar(40)",
+            "description": "Tipo del catálogo de la empresa, en MAYÚSCULAS; `GENERAL` por defecto."
+          },
+          {
+            "name": "estado",
+            "type": "varchar(40)",
+            "description": "Columna del tablero donde está el tiquete (MAYÚSCULAS con guion bajo); `POR_HACER` por defecto."
+          },
+          {
+            "name": "flujo",
+            "type": "varchar(40)",
+            "description": "Clave del flujo (máquina de estados) que gobierna el tiquete, si tiene uno."
+          },
+          {
+            "name": "paso",
+            "type": "varchar(40)",
+            "description": "Paso del flujo en el que está ahora el tiquete."
+          },
+          {
+            "name": "fhsla",
+            "type": "datetime",
+            "description": "Fecha y hora en que vence el SLA del paso actual."
+          },
+          {
+            "name": "titulo",
+            "type": "varchar(300)",
+            "description": "Asunto del tiquete."
+          },
+          {
+            "name": "contenido",
+            "type": "text",
+            "description": "Cuerpo del tiquete en texto (html o md)."
+          },
+          {
+            "name": "jtodo",
+            "type": "json",
+            "description": "Lista JSON de pendientes del tiquete: cada uno con `hecho`, `contenido` y `jedit`."
+          },
+          {
+            "name": "datos",
+            "type": "json",
+            "description": "Campos propios del tipo en JSON; se validan contra los campos que declara el catálogo."
+          },
+          {
+            "name": "prioridad",
+            "type": "varchar(40)",
+            "description": "Prioridad: BAJA, MEDIA, ALTA o URGENTE; `MEDIA` por defecto."
+          },
+          {
+            "name": "fcha",
+            "type": "datetime",
+            "description": "Fecha de negocio del tiquete (cuándo ocurre o empieza)."
+          },
+          {
+            "name": "fchaFin",
+            "type": "datetime",
+            "description": "Fecha de negocio de fin (hasta cuándo)."
+          },
+          {
+            "name": "bfinalizado",
+            "type": "bool",
+            "description": "Indica si el tiquete está cerrado; si la configuración declara estados de cierre, lo decide el estado."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora de creación del tiquete."
+          },
+          {
+            "name": "fhact",
+            "type": "datetime",
+            "description": "Fecha y hora del último cambio del tiquete."
+          },
+          {
+            "name": "bactivo",
+            "type": "bool",
+            "description": "Baja lógica: false cuando está archivado; la fila nunca se borra."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Usuario de la sesión que creó el tiquete."
+          },
+          {
+            "name": "iusuarioAsignado",
+            "type": "varchar(120)",
+            "description": "Usuario responsable del tiquete."
+          },
+          {
+            "name": "jasignados",
+            "type": "json",
+            "description": "JSON con a quién se asigna: `usuarios`, `roles` y `grupos` (`*` en grupos significa todos); decide quién lo ve."
+          },
+          {
+            "name": "ichat",
+            "type": "varchar(40)",
+            "description": "Conversación del bot a la que pertenece el tiquete."
+          },
+          {
+            "name": "iexterno",
+            "type": "varchar(200)",
+            "description": "Id externo que hace idempotente el alta (el bot puede repetirla sin duplicar)."
+          }
+        ],
+        "description": "Tabla de tiquetes; el `id` es el número legible (secuencia en base 36, MAYÚSCULAS, 6 dígitos).",
+        "group": "g_tiquetes_operacion-y-soporte"
+      },
+      {
+        "id": "tks.flujo",
+        "name": "tks/flujo",
+        "attributes": [
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Empresa dueña del flujo."
+          },
+          {
+            "name": "flujo",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Clave del flujo dentro de la empresa."
+          },
+          {
+            "name": "nombre",
+            "type": "varchar(160)",
+            "description": "Nombre legible del flujo."
+          },
+          {
+            "name": "descripcion",
+            "type": "text",
+            "description": "Texto que explica para qué sirve el flujo."
+          },
+          {
+            "name": "pasos",
+            "type": "json",
+            "description": "Lista JSON de pasos en orden: `clave`, `etiqueta`, `slaMin`, `asignacion`, `siguientes` y `final`; el primero es el inicio y el último el fin."
+          },
+          {
+            "name": "bactivo",
+            "type": "bool",
+            "description": "Indica si el flujo está activo."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora de creación del flujo."
+          },
+          {
+            "name": "fhact",
+            "type": "datetime",
+            "description": "Fecha y hora del último cambio del flujo."
+          }
+        ],
+        "description": "Flujos por empresa; cada paso lleva clave, etiqueta, SLA en minutos, asignación y siguientes permitidos.",
+        "group": "g_tiquetes_operacion-y-soporte"
+      },
+      {
+        "id": "tks.tipo",
+        "name": "tks/tipo",
+        "attributes": [
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Empresa dueña del tipo."
+          },
+          {
+            "name": "tipo",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Clave del tipo dentro de la empresa (la que usa `tks.tipo`)."
+          },
+          {
+            "name": "nombre",
+            "type": "varchar(160)",
+            "description": "Nombre legible del tipo."
+          },
+          {
+            "name": "descripcion",
+            "type": "text",
+            "description": "Texto que explica para qué sirve el tipo."
+          },
+          {
+            "name": "estados",
+            "type": "json",
+            "description": "Lista JSON de los estados que admite el tipo."
+          },
+          {
+            "name": "cierran",
+            "type": "json",
+            "description": "Lista JSON de los estados del tipo que cierran el tiquete."
+          },
+          {
+            "name": "campos",
+            "type": "json",
+            "description": "Lista JSON de los campos propios del tipo (clave, etiqueta, tipo, requerido, opciones) que validan `datos`."
+          },
+          {
+            "name": "bactivo",
+            "type": "bool",
+            "description": "Indica si el tipo está activo."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora de creación del tipo."
+          },
+          {
+            "name": "fhact",
+            "type": "datetime",
+            "description": "Fecha y hora del último cambio del tipo."
+          }
+        ],
+        "description": "Catálogo de tipos por empresa; un tipo nuevo se declara sin tocar código.",
+        "group": "g_tiquetes_operacion-y-soporte"
+      },
+      {
+        "id": "tks.evento",
+        "name": "tks/evento",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Id del evento."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa del tiquete al que pertenece el evento."
+          },
+          {
+            "name": "itk",
+            "type": "varchar(40)",
+            "description": "Id del tiquete al que pertenece el evento."
+          },
+          {
+            "name": "clase",
+            "type": "varchar(40)",
+            "description": "Clase del evento: creado, asignado, adoptado, estado, comentario, actualizado o archivado."
+          },
+          {
+            "name": "estadoAnterior",
+            "type": "varchar(40)",
+            "description": "Estado del tiquete antes del evento, cuando el evento lo cambia."
+          },
+          {
+            "name": "estado",
+            "type": "varchar(40)",
+            "description": "Estado del tiquete después del evento."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Usuario que provocó el evento."
+          },
+          {
+            "name": "texto",
+            "type": "text",
+            "description": "Nota o comentario del evento."
+          },
+          {
+            "name": "datos",
+            "type": "json",
+            "description": "Datos adicionales del evento en JSON."
+          },
+          {
+            "name": "adjuntos",
+            "type": "json",
+            "description": "Lista JSON de adjuntos (ids) del evento."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora del evento."
+          }
+        ],
+        "description": "Historial de eventos de los tiquetes, con actor, fecha, nota y adjuntos.",
+        "group": "g_tiquetes_operacion-y-soporte"
+      }
+    ],
+    "relations": [],
+    "title": "Tiquetes · DER",
+    "groups": [
+      {
+        "id": "g_tiquetes",
+        "name": "Tiquetes · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_tiquetes_operacion-y-soporte",
+        "name": "operación y soporte",
+        "hue": 190,
+        "parent": "g_tiquetes",
+        "palette": "#7ACFF4"
+      },
+      {
+        "id": "g_tiquetes_operacion-y-soporte_tablero",
+        "name": "Tablero",
+        "hue": 190,
+        "parent": "g_tiquetes_operacion-y-soporte",
+        "description": "Los tiquetes y el historial de eventos de cada uno."
+      },
+      {
+        "id": "g_tiquetes_operacion-y-soporte_catalogo",
+        "name": "Catálogo",
+        "hue": 190,
+        "parent": "g_tiquetes_operacion-y-soporte",
+        "description": "Lo declarativo por empresa: los tipos de tiquete y los flujos (máquina de estados)."
+      }
+    ]
+  }
+}

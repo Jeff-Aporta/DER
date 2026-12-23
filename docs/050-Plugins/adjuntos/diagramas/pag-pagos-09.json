@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "comprobanteIntento (GET /pagos/intento/{referencia}/comprobante)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "comprobanteIntento()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Pagos)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Pagos",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Pagos",
+              "stereotype": "DER · pagos",
+              "items": [
+                "GET /pagos/intento/{referencia}/comprobante"
+              ]
+            },
+            "description": "`GET pagos/intento/{referencia}/comprobante`: el comprobante de pago (número, fecha, empresa, cliente, conceptos, subtotal, comisión, total, estado y texto para WhatsApp)."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Pagos",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta comprobanteIntento()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Pagos",
+            "kind": "class",
+            "class": {
+              "name": "PagosController",
+              "stereotype": "ServerController",
+              "methods": [
+                "comprobanteIntento()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /pagos/intento/{referencia}/comprobante"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /pagos/intento/{referencia}/comprobante"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

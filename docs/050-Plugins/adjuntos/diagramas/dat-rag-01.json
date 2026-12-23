@@ -1,0 +1,79 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "rag.documento",
+        "name": "rag/documento",
+        "attributes": [
+          {
+            "name": "idrag",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Id del documento: lo genera el motor como número en base 36; viaja por la URL y lo usa el motor de embeddings."
+          },
+          {
+            "name": "tipo",
+            "type": "varchar(60)",
+            "description": "Tipo del documento con prefijo de familia (`familia.clase`); sirve para filtrar por tipo exacto o por familia."
+          },
+          {
+            "name": "clave",
+            "type": "varchar(200)",
+            "description": "Clave del documento dentro de su tipo; junto con el tipo identifica el documento al reindexarlo."
+          },
+          {
+            "name": "titulo",
+            "type": "varchar(200)",
+            "description": "Título opcional del documento; también se busca por texto."
+          },
+          {
+            "name": "texto",
+            "type": "text",
+            "description": "Texto del documento: el contexto que se devuelve al buscar."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Usuario al que pertenece el documento, si el alcance es de usuario."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa a la que pertenece el documento, si el alcance es de empresa."
+          },
+          {
+            "name": "iapp",
+            "type": "varchar(40)",
+            "description": "App a la que pertenece el documento, si el alcance es de app."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora en que se indexó el documento."
+          }
+        ],
+        "description": "Documentos indexados, uno por fila, con su texto, su tipo y su alcance por usuario, empresa y app.",
+        "group": "g_rag-indice-compartido_datos"
+      }
+    ],
+    "relations": [],
+    "title": "RAG (índice compartido) · DER",
+    "groups": [
+      {
+        "id": "g_rag-indice-compartido",
+        "name": "RAG (índice compartido) · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_rag-indice-compartido_datos",
+        "name": "datos",
+        "hue": 190,
+        "parent": "g_rag-indice-compartido",
+        "palette": "#7ACFF4"
+      }
+    ]
+  }
+}

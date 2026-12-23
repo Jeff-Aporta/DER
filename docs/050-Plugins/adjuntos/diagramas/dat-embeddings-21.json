@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "reglas (GET /embeddings/s/reglas)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "reglas()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Embeddings)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Embeddings",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Embeddings",
+              "stereotype": "DER · datos",
+              "items": [
+                "GET /embeddings/s/reglas"
+              ]
+            },
+            "description": "Explica las reglas de purga vigentes: el orden efectivo, sus errores contra las entidades y las proyecciones."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Embeddings",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta reglas()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Embeddings",
+            "kind": "class",
+            "class": {
+              "name": "EmbeddingsController",
+              "stereotype": "ServerController",
+              "methods": [
+                "reglas()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /embeddings/s/reglas"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /embeddings/s/reglas"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

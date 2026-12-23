@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "gateway (GET /x/{id})",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "gateway()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Acortador de URLs)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Acortador de URLs",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Acortador de URLs",
+              "stereotype": "DER · datos",
+              "items": [
+                "GET /x/{id}"
+              ]
+            },
+            "description": "`GET x/{id}`: el gateway público; responde 302 al destino si el enlace está activo y 410 si ya no sirve."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Acortador de URLs",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta gateway()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Acortador de URLs",
+            "kind": "class",
+            "class": {
+              "name": "AcortadorDeUrlsController",
+              "stereotype": "ServerController",
+              "methods": [
+                "gateway()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /x/{id}"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /x/{id}"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

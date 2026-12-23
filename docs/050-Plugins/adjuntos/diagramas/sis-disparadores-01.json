@@ -1,0 +1,83 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "disparadores.disparador",
+        "name": "disparador",
+        "attributes": [
+          {
+            "name": "nombre",
+            "type": "varchar(120)",
+            "key": "PK",
+            "description": "Nombre único del disparador."
+          },
+          {
+            "name": "entidad",
+            "type": "varchar(120)",
+            "description": "Entidad (su plural) que vigila el disparador."
+          },
+          {
+            "name": "ultimo_id",
+            "type": "varchar(120)",
+            "description": "Id del último registro atendido: lo que llegue después es lo nuevo."
+          },
+          {
+            "name": "ultima_fecha",
+            "type": "datetime",
+            "description": "Fecha de creación del último registro atendido."
+          },
+          {
+            "name": "ultima_entrega",
+            "type": "datetime",
+            "description": "Cuándo se hizo la última entrega; de aquí se mide la ventana de la siguiente."
+          },
+          {
+            "name": "entregas",
+            "type": "int",
+            "description": "Cuántas entregas ha hecho el disparador (empieza en 0)."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora en que se armó el disparador; la ventana se mide desde aquí si aún no hay entregas."
+          }
+        ],
+        "description": "Tabla de cursores: una fila por disparador, con lo último atendido, la última entrega y el conteo de entregas.",
+        "group": "g_disparadores_sistema"
+      }
+    ],
+    "relations": [],
+    "title": "Disparadores · DER",
+    "groups": [
+      {
+        "id": "g_disparadores",
+        "name": "Disparadores · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_disparadores_sistema",
+        "name": "sistema",
+        "hue": 190,
+        "parent": "g_disparadores",
+        "palette": "#7ACFF4"
+      },
+      {
+        "id": "g_disparadores_sistema_estado",
+        "name": "Estado",
+        "hue": 190,
+        "parent": "g_disparadores_sistema",
+        "description": "El cursor de cada disparador: hasta dónde se atendió y cuántas entregas hizo."
+      },
+      {
+        "id": "g_disparadores_sistema_ejecucion",
+        "name": "Ejecución",
+        "hue": 190,
+        "parent": "g_disparadores_sistema",
+        "description": "Rutas que ejecutan los disparadores y consultan su estado."
+      }
+    ]
+  }
+}

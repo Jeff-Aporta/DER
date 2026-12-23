@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "votantes (GET /reacciones/votantes)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "votantes()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Reacciones)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Reacciones",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Reacciones",
+              "stereotype": "DER · comunicación",
+              "items": [
+                "GET /reacciones/votantes"
+              ]
+            },
+            "description": "Lista paginada de quién reaccionó a una entidad, opcionalmente filtrada por tipo de reacción."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Reacciones",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta votantes()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Reacciones",
+            "kind": "class",
+            "class": {
+              "name": "ReaccionesController",
+              "stereotype": "ServerController",
+              "methods": [
+                "votantes()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /reacciones/votantes"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /reacciones/votantes"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

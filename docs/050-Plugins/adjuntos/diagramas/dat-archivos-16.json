@@ -1,0 +1,44 @@
+{
+  "sequence": {
+    "title": "descargarArchivo (GET /archivos/s/descarga)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · Archivos",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "GET /archivos/s/descarga",
+        "kind": "sync",
+        "description": "Descarga el contenido con una URL firmada (`clave`, `exp` y `sig`); es pública para que funcione en `img` y `audio`, que no mandan Authorization."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta descargarArchivo()",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}

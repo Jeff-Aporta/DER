@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "calificar (POST /calificaciones/calificar)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "calificar()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Calificaciones)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Calificaciones",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Calificaciones",
+              "stereotype": "DER · comunicación",
+              "items": [
+                "POST /calificaciones/calificar"
+              ]
+            },
+            "description": "Califica o recalifica la entidad indicada con la sesión como autora; fuera de rango responde 400."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Calificaciones",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta calificar()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Calificaciones",
+            "kind": "class",
+            "class": {
+              "name": "CalificacionesController",
+              "stereotype": "ServerController",
+              "methods": [
+                "calificar()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /calificaciones/calificar"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /calificaciones/calificar"
+      },
+      {
+        "from": "ctl",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

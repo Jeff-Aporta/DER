@@ -1,0 +1,220 @@
+{
+  "vectorFlow": {
+    "title": "list (GET /embeddings/s/contadores)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "ClientController(embeddings/s/contadores)",
+            "kind": "class",
+            "class": {
+              "name": "EmbeddingsSContadoresClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "list()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Embeddings)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Embeddings",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "embeddings/s/contadores",
+              "stereotype": "DER · datos",
+              "items": [
+                "GET /embeddings/s/contadores"
+              ]
+            }
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · ServerController(embeddings/s/contadores)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Lee en dat_embeddings_contadores",
+            "icon": "mdi:database-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "ServerController(embeddings/s/contadores)",
+            "kind": "class",
+            "class": {
+              "name": "EmbeddingsSContadoresController",
+              "stereotype": "ServerController",
+              "methods": [
+                "list()"
+              ]
+            }
+          },
+          {
+            "id": "ctl-R",
+            "label": "list()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "R"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "embeddings-datos",
+            "label": "Embeddings · datos"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "dat_embeddings_contadores",
+            "kind": "tableder",
+            "group": "embeddings-datos",
+            "table": {
+              "name": "dat_embeddings_contadores",
+              "attributes": [
+                {
+                  "name": "modelo",
+                  "type": "varchar(120)",
+                  "key": "PK",
+                  "description": "Modelo de embeddings al que se refiere el contador."
+                },
+                {
+                  "name": "dims",
+                  "type": "int",
+                  "key": "PK",
+                  "description": "Dimensiones del vector del contador."
+                },
+                {
+                  "name": "tipo",
+                  "type": "varchar(20)",
+                  "key": "PK",
+                  "description": "Si el contador es de `documento` o de `consulta`."
+                },
+                {
+                  "name": "entidad",
+                  "type": "varchar(120)",
+                  "key": "PK",
+                  "description": "Entidad (en plural) a la que se refiere el contador."
+                },
+                {
+                  "name": "hits",
+                  "type": "int",
+                  "description": "Veces acumuladas que se reutilizó un vector de la caché."
+                },
+                {
+                  "name": "misses",
+                  "type": "int",
+                  "description": "Veces acumuladas que hubo que llamar al modelo por no estar en la caché."
+                },
+                {
+                  "name": "purgadas",
+                  "type": "int",
+                  "description": "Filas acumuladas que la purga eliminó."
+                },
+                {
+                  "name": "factualizado",
+                  "type": "datetime",
+                  "description": "Fecha y hora de la última actualización del contador."
+                }
+              ]
+            },
+            "description": "Tabla `dat_embeddings_contadores`: contadores acumulados por modelo, dimensiones, tipo y entidad."
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /embeddings/s/contadores"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /embeddings/s/contadores"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      },
+      {
+        "from": "ctl-R",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-R",
+        "kind": "dashed",
+        "label": "SELECT"
+      }
+    ]
+  }
+}

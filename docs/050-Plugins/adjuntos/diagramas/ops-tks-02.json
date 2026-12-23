@@ -1,0 +1,147 @@
+{
+  "componentDiagram": {
+    "title": "Tiquetes · Componentes",
+    "layout": {
+      "mode": "pack",
+      "minGap": 72,
+      "rowGap": 160,
+      "colGutter": 120,
+      "pkgCorridor": 360,
+      "lanePitch": 32,
+      "allowDiagonal": false
+    },
+    "packages": [
+      {
+        "id": "pkg-apps",
+        "name": "Aplicaciones",
+        "stereotype": "consumidores",
+        "x": 40,
+        "y": 80,
+        "w": 240,
+        "h": 200,
+        "icon": "mdi:monitor-cellphone"
+      },
+      {
+        "id": "pkg-api",
+        "name": "Tiquetes",
+        "stereotype": "DER · operación y soporte",
+        "x": 360,
+        "y": 80,
+        "w": 460,
+        "h": 340,
+        "icon": "mdi:api"
+      },
+      {
+        "id": "pkg-db",
+        "name": "Base de datos",
+        "stereotype": "SQL",
+        "x": 900,
+        "y": 80,
+        "w": 240,
+        "h": 160,
+        "prohibido": true,
+        "icon": "mdi:database"
+      }
+    ],
+    "components": [
+      {
+        "id": "app",
+        "name": "App consumidora",
+        "stereotype": "createClient",
+        "package": "pkg-apps",
+        "x": 60,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "db",
+        "name": "SQL",
+        "stereotype": "tablas",
+        "package": "pkg-db",
+        "x": 920,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "grp-tks-tk",
+        "name": "tks/s",
+        "stereotype": "ops_tks",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 120,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /tk/{id}",
+          "POST /tk",
+          "PUT /tk/{id}",
+          "DELETE /tk/{id}",
+          "GET /tks/s",
+          "GET /tks/s?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-sin",
+        "name": "rutas del plugin",
+        "stereotype": "paths",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 230,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /tks/s/mis",
+          "GET /tks/s/catalogo",
+          "PUT /tks/s/catalogo/{tipo}",
+          "GET /tks/s/flujos",
+          "PUT /tks/s/flujos/{flujo}",
+          "POST /tk/{id}/transicion",
+          "GET /tks/s/vencidos",
+          "GET /tk/{id}/historial",
+          "POST /tk/{id}/asignacion",
+          "POST /tk/{id}/adopcion",
+          "POST /tk/{id}/estado",
+          "POST /tk/{id}/comentario",
+          "GET /tks/s/chat",
+          "POST /tks/s/clasificar"
+        ],
+        "itemDescriptions": {
+          "GET /tks/s/mis": "`GET tks/s/mis`: los tiquetes que la sesión puede ver (los que creó o los asignados a ella por usuario, rol o grupo).",
+          "GET /tks/s/catalogo": "`GET tks/s/catalogo`: los tipos de la empresa con sus estados y sus campos.",
+          "PUT /tks/s/catalogo/{tipo}": "`PUT tks/s/catalogo/{tipo}`: define o cambia un tipo de la empresa sin tocar código.",
+          "GET /tks/s/flujos": "`GET tks/s/flujos`: los flujos de la empresa con sus pasos.",
+          "PUT /tks/s/flujos/{flujo}": "`PUT tks/s/flujos/{flujo}`: define o cambia un flujo con sus pasos en orden.",
+          "POST /tk/{id}/transicion": "`POST tks/{id}/transicion`: avanza el tiquete a un paso que su flujo permite; renueva el SLA y anota el evento.",
+          "GET /tks/s/vencidos": "`GET tks/s/vencidos`: los tiquetes que pasaron el SLA de su paso.",
+          "GET /tk/{id}/historial": "`GET tks/{id}/historial`: el tiquete con sus eventos en orden de llegada.",
+          "POST /tk/{id}/asignacion": "`POST tks/{id}/asignacion`: le pone responsable y lo pasa a `ASIGNADO` si estaba en `POR_HACER`.",
+          "POST /tk/{id}/adopcion": "`POST tks/{id}/adopcion`: el usuario de la sesión toma el tiquete (sin responsable o ya suyo).",
+          "POST /tk/{id}/estado": "`POST tks/{id}/estado`: mueve el tiquete por la máquina de estados y deja el comentario en el historial.",
+          "POST /tk/{id}/comentario": "`POST tks/{id}/comentario`: agrega un comentario al historial del tiquete.",
+          "GET /tks/s/chat": "`GET tks/s/chat?ichat=`: los tiquetes de esa conversación, el más reciente primero.",
+          "POST /tks/s/clasificar": "`POST tks/s/clasificar`: decide si el texto es un TIQUETE o un ERROR del sistema y crea lo que corresponda (lo llama el bot)."
+        }
+      }
+    ],
+    "links": [
+      {
+        "from": "app",
+        "to": "grp-tks-tk",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-tks-tk",
+        "to": "db",
+        "label": "SQL"
+      },
+      {
+        "from": "app",
+        "to": "grp-sin",
+        "label": "HTTP"
+      }
+    ]
+  }
+}

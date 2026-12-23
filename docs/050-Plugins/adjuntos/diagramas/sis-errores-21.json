@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "llaveReportes (GET /errores/llave)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "llaveReportes()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Errores)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Errores",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Errores",
+              "stereotype": "DER · sistema",
+              "items": [
+                "GET /errores/llave"
+              ]
+            },
+            "description": "Devuelve la llave pública del día que exigen los reportes anónimos; rota a medianoche UTC."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Errores",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta llaveReportes()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Errores",
+            "kind": "class",
+            "class": {
+              "name": "ErroresController",
+              "stereotype": "ServerController",
+              "methods": [
+                "llaveReportes()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /errores/llave"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /errores/llave"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

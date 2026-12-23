@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "borrarRol (DELETE /permisos/s/roles/{irol})",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "borrarRol()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Permisos (RBAC))"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Permisos (RBAC)",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Permisos (RBAC)",
+              "stereotype": "DER · identidad y acceso",
+              "items": [
+                "DELETE /permisos/s/roles/{irol}"
+              ]
+            },
+            "description": "Borra un rol de empresa; los roles de sistema no se pueden borrar."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Permisos (RBAC)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta borrarRol()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Permisos (RBAC)",
+            "kind": "class",
+            "class": {
+              "name": "PermisosRbacController",
+              "stereotype": "ServerController",
+              "methods": [
+                "borrarRol()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP DELETE /permisos/s/roles/{irol}"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "DELETE /permisos/s/roles/{irol}"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

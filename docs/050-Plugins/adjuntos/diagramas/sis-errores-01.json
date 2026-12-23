@@ -1,0 +1,174 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "errores.error",
+        "name": "error",
+        "attributes": [
+          {
+            "name": "ierror",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador del error: texto en base 36 que genera el motor y es la llave primaria."
+          },
+          {
+            "name": "titulo",
+            "type": "varchar(200)",
+            "description": "Título corto del error."
+          },
+          {
+            "name": "descripcion",
+            "type": "text",
+            "description": "Texto que describe lo ocurrido, tal como lo escribió quien reportó o lo capturó el middleware."
+          },
+          {
+            "name": "transcripcion",
+            "type": "text",
+            "description": "Texto obtenido de un adjunto de audio o imagen por el proveedor de LLM del consumidor."
+          },
+          {
+            "name": "tipo",
+            "type": "varchar(12)",
+            "description": "Origen del error: `sistema` (middleware), `cliente` (UI o comportamiento en el navegador), `manual` (una persona) o `test`."
+          },
+          {
+            "name": "categoria",
+            "type": "varchar(20)",
+            "description": "Clasificación de un error de cliente: `ui`, `ux` o `comportamiento`."
+          },
+          {
+            "name": "severidad",
+            "type": "varchar(10)",
+            "description": "Gravedad del error."
+          },
+          {
+            "name": "estado",
+            "type": "varchar(12)",
+            "description": "Etapa del ciclo de vida: `abierto`, `asignado` o `resuelto`."
+          },
+          {
+            "name": "ruta",
+            "type": "varchar(1000)",
+            "description": "Ruta de la app (o de la API) donde ocurrió el error."
+          },
+          {
+            "name": "url",
+            "type": "varchar(2000)",
+            "description": "URL completa donde ocurrió el error."
+          },
+          {
+            "name": "html",
+            "type": "text",
+            "description": "HTML de la pantalla en el momento del error, recortado a un máximo configurable."
+          },
+          {
+            "name": "contexto",
+            "type": "json",
+            "description": "JSON con el contexto técnico: causa, stack, método, sesión, controller, entrada saneada, versión y nodo."
+          },
+          {
+            "name": "huella",
+            "type": "varchar(64)",
+            "description": "Hash de controller, método, ruta, mensaje y primera línea propia del stack; sirve para agrupar el mismo fallo."
+          },
+          {
+            "name": "repeticiones",
+            "type": "int",
+            "description": "Veces que el mismo fallo se repitió sin crear una fila nueva."
+          },
+          {
+            "name": "asignado_a",
+            "type": "varchar(120)",
+            "description": "Persona o agente a quien está asignado el error."
+          },
+          {
+            "name": "asignado_tipo",
+            "type": "varchar(10)",
+            "description": "Si quien atiende es un `humano` o un `agente`."
+          },
+          {
+            "name": "fasignado",
+            "type": "datetime",
+            "description": "Fecha y hora de la asignación; si no hay avance en el tiempo configurado, la asignación vence."
+          },
+          {
+            "name": "resuelto_por",
+            "type": "varchar(120)",
+            "description": "Quien resolvió el error."
+          },
+          {
+            "name": "fhresuelto",
+            "type": "datetime",
+            "description": "Fecha y hora en que se resolvió el error."
+          },
+          {
+            "name": "avance",
+            "type": "json",
+            "description": "Bitácora JSON con una línea por cada cambio y por cada avance informado."
+          },
+          {
+            "name": "solicitud",
+            "type": "datetime",
+            "description": "Fecha y hora en que un auditor solicitó que se solucione el error."
+          },
+          {
+            "name": "solicitado_por",
+            "type": "varchar(120)",
+            "description": "Auditor que solicitó la solución."
+          },
+          {
+            "name": "propietario_tipo",
+            "type": "varchar(20)",
+            "description": "Qué es el dueño del registro: `usuario`, `pagina` (con su ruta) o `ninguno`."
+          },
+          {
+            "name": "propietario",
+            "type": "varchar(400)",
+            "description": "Quién es el dueño: el id del usuario o la ruta de la página, según `propietario_tipo`."
+          },
+          {
+            "name": "apporigin",
+            "type": "varchar(120)",
+            "description": "De qué app vino el alta del registro."
+          },
+          {
+            "name": "iporigin",
+            "type": "varchar(64)",
+            "description": "Desde qué IP se hizo el alta del registro."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Cuándo se creó el registro."
+          },
+          {
+            "name": "fhmod",
+            "type": "datetime",
+            "description": "Cuándo se modificó por última vez el registro."
+          }
+        ],
+        "description": "Tabla `sis_errores`: una fila por error o reporte, con su estado, su asignación y su bitácora.",
+        "group": "g_errores_sistema"
+      }
+    ],
+    "relations": [],
+    "title": "Errores · DER",
+    "groups": [
+      {
+        "id": "g_errores",
+        "name": "Errores · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_errores_sistema",
+        "name": "sistema",
+        "hue": 190,
+        "parent": "g_errores",
+        "palette": "#7ACFF4"
+      }
+    ]
+  }
+}

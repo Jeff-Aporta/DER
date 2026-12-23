@@ -1,0 +1,135 @@
+{
+  "componentDiagram": {
+    "title": "Identidad · Componentes",
+    "layout": {
+      "mode": "pack",
+      "minGap": 72,
+      "rowGap": 160,
+      "colGutter": 120,
+      "pkgCorridor": 360,
+      "lanePitch": 32,
+      "allowDiagonal": false
+    },
+    "packages": [
+      {
+        "id": "pkg-apps",
+        "name": "Aplicaciones",
+        "stereotype": "consumidores",
+        "x": 40,
+        "y": 80,
+        "w": 240,
+        "h": 200,
+        "icon": "mdi:monitor-cellphone"
+      },
+      {
+        "id": "pkg-api",
+        "name": "Identidad",
+        "stereotype": "DER · identidad y acceso",
+        "x": 360,
+        "y": 80,
+        "w": 460,
+        "h": 340,
+        "icon": "mdi:api"
+      },
+      {
+        "id": "pkg-db",
+        "name": "Base de datos",
+        "stereotype": "SQL",
+        "x": 900,
+        "y": 80,
+        "w": 240,
+        "h": 160,
+        "prohibido": true,
+        "icon": "mdi:database"
+      }
+    ],
+    "components": [
+      {
+        "id": "app",
+        "name": "App consumidora",
+        "stereotype": "createClient",
+        "package": "pkg-apps",
+        "x": 60,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "db",
+        "name": "SQL",
+        "stereotype": "tablas",
+        "package": "pkg-db",
+        "x": 920,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "grp-identity-usuarios",
+        "name": "usuarios",
+        "stereotype": "id_usuarios",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 120,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /usuario/{iusuario}",
+          "POST /usuario",
+          "PUT /usuario/{iusuario}",
+          "DELETE /usuario/{iusuario}",
+          "GET /usuarios",
+          "GET /usuarios?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-sin",
+        "name": "rutas del plugin",
+        "stereotype": "paths",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 230,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "POST /usuarios/login",
+          "POST /usuario/renovar",
+          "DELETE /usuario/logout",
+          "DELETE /usuario/logout/all",
+          "GET /usuario/sessions",
+          "PUT /usuario/password",
+          "GET /usuarios/events",
+          "GET /.well-known/jwks.json"
+        ],
+        "itemDescriptions": {
+          "POST /usuarios/login": "Inicia sesión con usuario y contraseña; valida los datos, responde con el token JWT, su vigencia y el usuario (401 si son inválidos, 429 si hay bloqueo por intentos).",
+          "POST /usuario/renovar": "Con un token vigente emite otro de la misma sesión con la vigencia completa; falla si el token venció, fue revocado o la sesión no es renovable.",
+          "DELETE /usuario/logout": "Cierra la sesión del token actual: la revoca en el servidor y el cliente olvida el token.",
+          "DELETE /usuario/logout/all": "Cierra la cuenta en todos los dispositivos: revoca todas las sesiones del usuario y devuelve cuántas fueron.",
+          "GET /usuario/sessions": "Lista las sesiones vigentes del usuario con IP, dispositivo, sistema operativo, navegador, último acceso y cuál es la actual.",
+          "PUT /usuario/password": "Cambia la contraseña del usuario de la sesión (exige la actual y aplica la política de longitud) y revoca las demás sesiones.",
+          "GET /usuarios/events": "Consulta la auditoría de eventos, filtrable por usuario, acción y rango de fechas, con paginación.",
+          "GET /.well-known/jwks.json": "Publica la llave pública del emisor en formato JWKS (ruta estándar), disponible solo cuando se firma con ES256."
+        }
+      }
+    ],
+    "links": [
+      {
+        "from": "app",
+        "to": "grp-identity-usuarios",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-identity-usuarios",
+        "to": "db",
+        "label": "SQL"
+      },
+      {
+        "from": "app",
+        "to": "grp-sin",
+        "label": "HTTP"
+      }
+    ]
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "urlArchivo (GET /archivo/{iarchivo}/url)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "urlArchivo()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Archivos)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Archivos",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Archivos",
+              "stereotype": "DER · datos",
+              "items": [
+                "GET /archivo/{iarchivo}/url"
+              ]
+            },
+            "description": "Devuelve el archivo con una URL firmada de corta vida, que sirve en etiquetas `img` o `audio`."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Archivos",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta urlArchivo()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Archivos",
+            "kind": "class",
+            "class": {
+              "name": "ArchivosController",
+              "stereotype": "ServerController",
+              "methods": [
+                "urlArchivo()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /archivo/{iarchivo}/url"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /archivo/{iarchivo}/url"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "mios (GET /roles/s/mios)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "mios()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Roles globales y por app)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Roles globales y por app",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Roles globales y por app",
+              "stereotype": "DER · identidad y acceso",
+              "items": [
+                "GET /roles/s/mios"
+              ]
+            },
+            "description": "Devuelve los roles globales y por app del usuario de la sesión."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Roles globales y por app",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta mios()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Roles globales y por app",
+            "kind": "class",
+            "class": {
+              "name": "RolesGlobalesYPorAppController",
+              "stereotype": "ServerController",
+              "methods": [
+                "mios()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /roles/s/mios"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /roles/s/mios"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

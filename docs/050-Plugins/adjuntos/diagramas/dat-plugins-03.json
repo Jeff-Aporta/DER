@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "cargar (POST /plugins/cargar)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "cargar()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Registro de plugins)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Registro de plugins",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Registro de plugins",
+              "stereotype": "DER · datos",
+              "items": [
+                "POST /plugins/cargar"
+              ]
+            },
+            "description": "`POST plugins/cargar`: carga un plugin por su manifiesto; verifica el hash de su contenido y los permisos de la app que lo pide."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Registro de plugins",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta cargar()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Registro de plugins",
+            "kind": "class",
+            "class": {
+              "name": "RegistroDePluginsController",
+              "stereotype": "ServerController",
+              "methods": [
+                "cargar()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /plugins/cargar"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /plugins/cargar"
+      },
+      {
+        "from": "ctl",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

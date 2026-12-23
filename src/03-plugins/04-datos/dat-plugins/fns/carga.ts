@@ -31,7 +31,7 @@ function filaDe(m: ManifiestoPlugin, ahora: string): FilaPlugin {
 }
 
 /** La fila del plugin registrado, como el plugin la ve (las apps vuelven a ser una lista). */
-export function comoPlugin(f: FilaPlugin): PluginRegistrado {
+function comoPlugin(f: FilaPlugin): PluginRegistrado {
   let apps: string[] = [];
   try {
     const crudo = JSON.parse(String(f["apps"] ?? "[]")) as unknown;

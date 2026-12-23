@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "publica (GET /apps/{iapp}/publica)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "publica()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Apps)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Apps",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Apps",
+              "stereotype": "DER · sistema",
+              "items": [
+                "GET /apps/{iapp}/publica"
+              ]
+            },
+            "description": "Devuelve la app tal como la ve el front (nombre, modo, marca, servidor y contacto de WhatsApp), sin sesión y sin datos internos."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Apps",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta publica()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Apps",
+            "kind": "class",
+            "class": {
+              "name": "AppsController",
+              "stereotype": "ServerController",
+              "methods": [
+                "publica()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /apps/{iapp}/publica"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /apps/{iapp}/publica"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

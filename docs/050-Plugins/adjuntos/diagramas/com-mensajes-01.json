@@ -1,0 +1,139 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "mensajes.mensaje",
+        "name": "mensaje",
+        "attributes": [
+          {
+            "name": "tdespacio",
+            "type": "varchar(60)",
+            "key": "PK",
+            "description": "Tipo de contexto de la entidad referenciada (por ejemplo `tks`); relación abierta, sin FK."
+          },
+          {
+            "name": "iref",
+            "type": "varchar(120)",
+            "key": "PK",
+            "description": "Identificador de la entidad referenciada dentro de su tipo de contexto."
+          },
+          {
+            "name": "imensaje",
+            "type": "varchar(300)",
+            "key": "PK",
+            "description": "Índice del mensaje en el hilo (`0`, `1`, `10.0`, `10.0.1`…); el padre de `10.0` es `10`."
+          },
+          {
+            "name": "jcontenido",
+            "type": "json",
+            "description": "Historial de versiones del contenido del mensaje; la última es la vigente."
+          },
+          {
+            "name": "indexcita",
+            "type": "varchar(300)",
+            "description": "Índice del mensaje que este cita, si responde citando otro del mismo hilo."
+          },
+          {
+            "name": "bactivo",
+            "type": "bool",
+            "description": "Si el mensaje está activo (visible); verdadero por defecto."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Autor del mensaje; por defecto el de la sesión, aunque quien publica puede fijarlo."
+          }
+        ],
+        "description": "Una fila por mensaje (PK espacio, referencia e índice del hilo), sin FK: el sistema mantiene la coherencia.",
+        "group": "g_mensajes_comunicacion"
+      },
+      {
+        "id": "mensajes.adjunto",
+        "name": "adjunto",
+        "attributes": [
+          {
+            "name": "iadjunto",
+            "type": "varchar(64)",
+            "key": "PK",
+            "description": "Identificador único del adjunto."
+          },
+          {
+            "name": "nombre",
+            "type": "varchar(300)",
+            "description": "Nombre del archivo adjunto."
+          },
+          {
+            "name": "mime",
+            "type": "varchar(120)",
+            "description": "Tipo MIME del archivo adjunto."
+          },
+          {
+            "name": "bytes",
+            "type": "int",
+            "description": "Tamaño del archivo adjunto en bytes."
+          },
+          {
+            "name": "clave",
+            "type": "varchar(400)",
+            "description": "Clave del objeto en el almacén (R2) donde está el archivo."
+          },
+          {
+            "name": "url",
+            "type": "varchar(1000)",
+            "description": "Dirección desde la que se puede descargar el archivo."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora en que se registró la ficha del adjunto."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Usuario que registró el adjunto."
+          },
+          {
+            "name": "jmeta",
+            "type": "json",
+            "description": "Metadatos libres del adjunto en JSON."
+          }
+        ],
+        "description": "Fichas de adjuntos: los datos del archivo guardado, no el archivo en sí.",
+        "group": "g_mensajes_comunicacion"
+      }
+    ],
+    "relations": [],
+    "title": "Mensajes · DER",
+    "groups": [
+      {
+        "id": "g_mensajes",
+        "name": "Mensajes · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_mensajes_comunicacion",
+        "name": "comunicación",
+        "hue": 190,
+        "parent": "g_mensajes",
+        "palette": "#7ACFF4"
+      },
+      {
+        "id": "g_mensajes_comunicacion_hilo",
+        "name": "Hilo de mensajes",
+        "hue": 190,
+        "parent": "g_mensajes_comunicacion",
+        "description": "Los mensajes de una entidad organizados en árbol, con su historial de versiones."
+      },
+      {
+        "id": "g_mensajes_comunicacion_adjuntos",
+        "name": "Adjuntos",
+        "hue": 190,
+        "parent": "g_mensajes_comunicacion",
+        "description": "Fichas de los archivos que acompañan a los mensajes."
+      }
+    ]
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "vectorFlow": {
+    "title": "list (GET /embeddings/s/cursores)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "ClientController(embeddings/s/cursores)",
+            "kind": "class",
+            "class": {
+              "name": "EmbeddingsSCursoresClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "list()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Embeddings)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Embeddings",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "embeddings/s/cursores",
+              "stereotype": "DER · datos",
+              "items": [
+                "GET /embeddings/s/cursores"
+              ]
+            }
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · ServerController(embeddings/s/cursores)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Lee en dat_embeddings_cursores",
+            "icon": "mdi:database-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "ServerController(embeddings/s/cursores)",
+            "kind": "class",
+            "class": {
+              "name": "EmbeddingsSCursoresController",
+              "stereotype": "ServerController",
+              "methods": [
+                "list()"
+              ]
+            }
+          },
+          {
+            "id": "ctl-R",
+            "label": "list()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "R"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "embeddings-datos",
+            "label": "Embeddings · datos"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "dat_embeddings_cursores",
+            "kind": "tableder",
+            "group": "embeddings-datos",
+            "table": {
+              "name": "dat_embeddings_cursores",
+              "attributes": [
+                {
+                  "name": "entidad",
+                  "type": "varchar(120)",
+                  "key": "PK",
+                  "description": "Entidad (plural) que se está alimentando; es la llave primaria."
+                },
+                {
+                  "name": "cursor",
+                  "type": "varchar(200)",
+                  "description": "Posición hasta donde la alimentación periódica ya procesó la entidad; la siguiente tanda sigue desde aquí."
+                },
+                {
+                  "name": "factualizado",
+                  "type": "datetime",
+                  "description": "Fecha y hora en que se movió el cursor por última vez."
+                }
+              ]
+            },
+            "description": "Tabla `dat_embeddings_cursores`: una fila por entidad con el avance de la alimentación."
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /embeddings/s/cursores"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /embeddings/s/cursores"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      },
+      {
+        "from": "ctl-R",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-R",
+        "kind": "dashed",
+        "label": "SELECT"
+      }
+    ]
+  }
+}

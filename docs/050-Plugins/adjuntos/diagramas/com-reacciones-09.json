@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "cambiar (POST /reacciones/cambiar)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "cambiar()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Reacciones)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Reacciones",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Reacciones",
+              "stereotype": "DER · comunicación",
+              "items": [
+                "POST /reacciones/cambiar"
+              ]
+            },
+            "description": "Deja la reacción de la sesión sobre la entidad exactamente en el tipo que se pide, sin conmutar."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Reacciones",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta cambiar()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Reacciones",
+            "kind": "class",
+            "class": {
+              "name": "ReaccionesController",
+              "stereotype": "ServerController",
+              "methods": [
+                "cambiar()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /reacciones/cambiar"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /reacciones/cambiar"
+      },
+      {
+        "from": "ctl",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

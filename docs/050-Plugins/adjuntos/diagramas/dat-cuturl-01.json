@@ -1,0 +1,94 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "cuturl.urlcorta",
+        "name": "cuturl",
+        "attributes": [
+          {
+            "name": "idurl",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Id del enlace en base 36, que pone el motor; es el que va en `/x/<id>`."
+          },
+          {
+            "name": "destino",
+            "type": "text",
+            "description": "URL a la que redirige el enlace corto."
+          },
+          {
+            "name": "tipo",
+            "type": "varchar(40)",
+            "description": "Clase de enlace (por ejemplo `pago`); `pago` por defecto."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa dueña del enlace, para aislar por empresa."
+          },
+          {
+            "name": "origin",
+            "type": "varchar(80)",
+            "description": "Origen que generó el enlace (por ejemplo `pago`); junto con `idorigin` permite anular los enlaces anteriores."
+          },
+          {
+            "name": "idorigin",
+            "type": "varchar(120)",
+            "description": "Id del objeto del origen al que pertenece el enlace."
+          },
+          {
+            "name": "estado",
+            "type": "varchar(20)",
+            "description": "Estado del enlace: `activo` por defecto; pasa a `usado` o `anulado` y 410 cuando ya no sirve."
+          },
+          {
+            "name": "expira",
+            "type": "datetime",
+            "description": "Fecha y hora en que caduca el enlace; vacío si no caduca."
+          },
+          {
+            "name": "visitas",
+            "type": "int",
+            "description": "Cuántas veces se ha abierto el enlace."
+          },
+          {
+            "name": "unSoloUso",
+            "type": "bool",
+            "description": "Si es true, el enlace se consume al abrirlo y la segunda vez responde 410."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora de creación del enlace."
+          },
+          {
+            "name": "fhmod",
+            "type": "datetime",
+            "description": "Fecha y hora del último cambio del enlace (visita, uso o anulación)."
+          }
+        ],
+        "description": "Enlaces cortos con su destino, su estado, sus visitas y su origen.",
+        "group": "g_acortador-de-urls_datos"
+      }
+    ],
+    "relations": [],
+    "title": "Acortador de URLs · DER",
+    "groups": [
+      {
+        "id": "g_acortador-de-urls",
+        "name": "Acortador de URLs · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_acortador-de-urls_datos",
+        "name": "datos",
+        "hue": 190,
+        "parent": "g_acortador-de-urls",
+        "palette": "#7ACFF4"
+      }
+    ]
+  }
+}

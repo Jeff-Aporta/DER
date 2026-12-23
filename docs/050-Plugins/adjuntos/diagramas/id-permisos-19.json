@@ -1,0 +1,134 @@
+{
+  "vectorFlow": {
+    "title": "acciones (GET /permisos/s/acciones)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "acciones()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Permisos (RBAC))"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Permisos (RBAC)",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Permisos (RBAC)",
+              "stereotype": "DER · identidad y acceso",
+              "items": [
+                "GET /permisos/s/acciones"
+              ]
+            },
+            "description": "Lista el catálogo completo de acciones del sistema."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Permisos (RBAC)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta acciones()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Permisos (RBAC)",
+            "kind": "class",
+            "class": {
+              "name": "PermisosRbacController",
+              "stereotype": "ServerController",
+              "methods": [
+                "acciones()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /permisos/s/acciones"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /permisos/s/acciones"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

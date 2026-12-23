@@ -1,0 +1,149 @@
+{
+  "componentDiagram": {
+    "title": "Errores · Componentes",
+    "layout": {
+      "mode": "pack",
+      "minGap": 72,
+      "rowGap": 160,
+      "colGutter": 120,
+      "pkgCorridor": 360,
+      "lanePitch": 32,
+      "allowDiagonal": false
+    },
+    "packages": [
+      {
+        "id": "pkg-apps",
+        "name": "Aplicaciones",
+        "stereotype": "consumidores",
+        "x": 40,
+        "y": 80,
+        "w": 240,
+        "h": 200,
+        "icon": "mdi:monitor-cellphone"
+      },
+      {
+        "id": "pkg-api",
+        "name": "Errores",
+        "stereotype": "DER · sistema",
+        "x": 360,
+        "y": 80,
+        "w": 460,
+        "h": 340,
+        "icon": "mdi:api"
+      },
+      {
+        "id": "pkg-db",
+        "name": "Base de datos",
+        "stereotype": "SQL",
+        "x": 900,
+        "y": 80,
+        "w": 240,
+        "h": 160,
+        "prohibido": true,
+        "icon": "mdi:database"
+      }
+    ],
+    "components": [
+      {
+        "id": "app",
+        "name": "App consumidora",
+        "stereotype": "createClient",
+        "package": "pkg-apps",
+        "x": 60,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "db",
+        "name": "SQL",
+        "stereotype": "tablas",
+        "package": "pkg-db",
+        "x": 920,
+        "y": 120,
+        "w": 200,
+        "h": 64
+      },
+      {
+        "id": "grp-errores-error",
+        "name": "errores",
+        "stereotype": "sis_errores",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 120,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /error/{ierror}",
+          "POST /error",
+          "PUT /error/{ierror}",
+          "DELETE /error/{ierror}",
+          "GET /errores",
+          "GET /errores?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-sin",
+        "name": "rutas del plugin",
+        "stereotype": "paths",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 230,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "POST /errores/reportar",
+          "POST /error/{ierror}/adjuntos",
+          "POST /error/{ierror}/listo",
+          "GET /error/{ierror}/seguimiento",
+          "GET /errores/cola",
+          "GET /errores/vigilante",
+          "GET /error/{ierror}/detalle",
+          "GET /errores/llave",
+          "POST /error/{ierror}/solicitar",
+          "POST /error/{ierror}/asignar",
+          "POST /error/{ierror}/tomar",
+          "POST /error/{ierror}/avance",
+          "POST /error/{ierror}/soltar",
+          "POST /error/{ierror}/resolver",
+          "POST /error/{ierror}/abrir"
+        ],
+        "itemDescriptions": {
+          "POST /errores/reportar": "Crea un reporte de error y devuelve su id y un token de corta vida; con sesión confiable pasa directo y sin ella exige el código o la llave del día.",
+          "POST /error/{ierror}/adjuntos": "Sube un archivo al reporte (captura, nota de voz); lo que se haga con él lo decide el proveedor de LLM del consumidor. Exige el token del reporte.",
+          "POST /error/{ierror}/listo": "Marca que el reporte ya subió todos sus adjuntos y lo deja en la cola; dispara el evento `listo`.",
+          "GET /error/{ierror}/seguimiento": "Devuelve el estado y la bitácora del reporte para quien lo creó; exige el token del reporte.",
+          "GET /errores/cola": "Lista lo que se puede atender ahora, filtrable por estado, tipo, categoría, severidad y asignado.",
+          "GET /errores/vigilante": "Devuelve el resumen con los contadores y la lista de lo que hay que atender.",
+          "GET /error/{ierror}/detalle": "Devuelve la fila completa del error (con su HTML) y sus archivos con URL.",
+          "GET /errores/llave": "Devuelve la llave pública del día que exigen los reportes anónimos; rota a medianoche UTC.",
+          "POST /error/{ierror}/solicitar": "Pide que se solucione el error (solo el rol auditor) y avisa al consumidor para que lance su agente; nunca lo resuelve solo.",
+          "POST /error/{ierror}/asignar": "Asigna el error a un humano o a un agente y lo pasa a `asignado`.",
+          "POST /error/{ierror}/tomar": "Un agente toma el error de forma atómica y lo deja `asignado`; si otro ya lo tiene responde 409.",
+          "POST /error/{ierror}/avance": "Agrega una línea a la bitácora y renueva la asignación (el latido del agente).",
+          "POST /error/{ierror}/soltar": "El agente deja el error porque no pudo resolverlo; vuelve a `abierto` con la nota en la bitácora.",
+          "POST /error/{ierror}/resolver": "Resuelve el error (pasa a `resuelto`) y deja la nota en la bitácora.",
+          "POST /error/{ierror}/abrir": "Reabre el error (vuelve a `abierto`) con la nota en la bitácora."
+        }
+      }
+    ],
+    "links": [
+      {
+        "from": "app",
+        "to": "grp-errores-error",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-errores-error",
+        "to": "db",
+        "label": "SQL"
+      },
+      {
+        "from": "app",
+        "to": "grp-sin",
+        "label": "HTTP"
+      }
+    ]
+  }
+}

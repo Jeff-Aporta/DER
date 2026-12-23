@@ -1,0 +1,222 @@
+{
+  "vectorFlow": {
+    "title": "list (GET /embeddings/s/proyecciones)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "ClientController(embeddings/s/proyecciones)",
+            "kind": "class",
+            "class": {
+              "name": "EmbeddingsSProyeccionesClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "list()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Embeddings)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Embeddings",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "embeddings/s/proyecciones",
+              "stereotype": "DER · datos",
+              "items": [
+                "GET /embeddings/s/proyecciones"
+              ]
+            }
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · ServerController(embeddings/s/proyecciones)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Lee en dat_embeddings_proyecciones",
+            "icon": "mdi:database-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "ServerController(embeddings/s/proyecciones)",
+            "kind": "class",
+            "class": {
+              "name": "EmbeddingsSProyeccionesController",
+              "stereotype": "ServerController",
+              "methods": [
+                "list()"
+              ]
+            }
+          },
+          {
+            "id": "ctl-R",
+            "label": "list()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "R"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "embeddings-datos",
+            "label": "Embeddings · datos"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "dat_embeddings_proyecciones",
+            "kind": "tableder",
+            "group": "embeddings-datos",
+            "table": {
+              "name": "dat_embeddings_proyecciones",
+              "attributes": [
+                {
+                  "name": "iproyeccion",
+                  "type": "varchar(40)",
+                  "key": "PK",
+                  "description": "Identificador derivado de los parámetros de la proyección; es la llave primaria."
+                },
+                {
+                  "name": "modelo",
+                  "type": "varchar(120)",
+                  "description": "Modelo de embeddings al que se aplica la proyección."
+                },
+                {
+                  "name": "dimsorigen",
+                  "type": "int",
+                  "description": "Dimensiones originales del modelo."
+                },
+                {
+                  "name": "dims",
+                  "type": "int",
+                  "description": "Dimensiones resultantes tras la reducción."
+                },
+                {
+                  "name": "decimales",
+                  "type": "int",
+                  "description": "Decimales a los que se redondea cada componente; nulo si se guarda en float32."
+                },
+                {
+                  "name": "metodo",
+                  "type": "varchar(20)",
+                  "description": "Método de reducción: `aleatoria`, `truncar` o `ninguna`."
+                },
+                {
+                  "name": "semilla",
+                  "type": "bigint",
+                  "description": "Semilla que define la matriz de la proyección aleatoria (0 en los demás métodos)."
+                },
+                {
+                  "name": "version",
+                  "type": "int",
+                  "description": "Versión del algoritmo de proyección; cambia si el algoritmo cambia."
+                },
+                {
+                  "name": "fcreado",
+                  "type": "datetime",
+                  "description": "Fecha y hora en que se registró la proyección."
+                }
+              ]
+            },
+            "description": "Tabla `dat_embeddings_proyecciones`: una fila por reducción aplicada."
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /embeddings/s/proyecciones"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /embeddings/s/proyecciones"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      },
+      {
+        "from": "ctl-R",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-R",
+        "kind": "dashed",
+        "label": "SELECT"
+      }
+    ]
+  }
+}
