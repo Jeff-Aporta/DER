@@ -8,13 +8,13 @@
  */
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { controladorDe, ctrl } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import type { CarritoConfig, CarritoServicios, ContextoCarrito, EstadoCarrito, FiltrosCarrito } from "../schemas.ts";
-import { CABECERA_APP_CARRITO, ESTADOS_CARRITO } from "../schemas.ts";
+import type { CartConfig, CartFilters, CartServices, CartState, CartContext } from "../schemas.ts";
+import { APP_HEADER_NAME, CART_STATES } from "../schemas.ts";
 
 /** El contexto del plugin: lo que la logica necesita para trabajar (las dos tablas, la config y los servicios). */
-export function contextoCarrito(p: ServerPlugin): ContextoCarrito {
-  const cfg = (p.cfg ?? {}) as CarritoConfig;
-  const servicios = (p.services ?? {}) as CarritoServicios;
+export function cartContext(p: ServerPlugin): CartContext {
+  const cfg = (p.cfg ?? {}) as CartConfig;
+  const servicios = (p.services ?? {}) as CartServices;
   return {
     carritos: controladorDe(ctrl(p, "carritos")),
     lineas: controladorDe(ctrl(p, "lineas")),
@@ -24,35 +24,35 @@ export function contextoCarrito(p: ServerPlugin): ContextoCarrito {
 }
 
 /** La app en la que se actua (la cabecera `x-app` o, si no, la de la sesion). */
-export function appDe(i: ExtraRouteInput, ctx: ServerCtx): string {
-  const cabecera = (i.request?.headers.get(CABECERA_APP_CARRITO) ?? "").trim();
-  if (cabecera) return cabecera;
+export function appOf(i: ExtraRouteInput, ctx: ServerCtx): string {
+  const header = (i.request?.headers.get(APP_HEADER_NAME) ?? "").trim();
+  if (header) return header;
   const claims = (ctx.session?.claims ?? {}) as Record<string, unknown>;
-  const deSesion = claims["iapp"];
-  return typeof deSesion === "string" ? deSesion.trim() : "";
+  const fromSession = claims["iapp"];
+  return typeof fromSession === "string" ? fromSession.trim() : "";
 }
 
 /** El actor de la peticion (el asesor): lo dice la sesion (y el consumidor lo pone en el cuerpo si hace falta). */
-export function actorDe(ctx: ServerCtx): string {
+export function actorOf(ctx: ServerCtx): string {
   const claims = (ctx.session?.claims ?? {}) as Record<string, unknown>;
-  for (const clave of ["sub", "iuusuario", "usuario"]) {
-    const v = claims[clave];
+  for (const key of ["sub", "iuusuario", "usuario"]) {
+    const v = claims[key];
     if (typeof v === "string" && v.trim()) return v.trim();
   }
   return "";
 }
 
 /** Los filtros de la URL (cliente, conversacion y estado), sin las claves vacias. */
-export function filtrosDe(i: ExtraRouteInput): FiltrosCarrito {
-  const filtros: FiltrosCarrito = {};
+export function filtersOf(i: ExtraRouteInput): CartFilters {
+  const filters: CartFilters = {};
   const ichat = i.query.get("ichat");
-  if (ichat) filtros.ichat = ichat;
+  if (ichat) filters.ichat = ichat;
   const icliente = i.query.get("icliente");
-  if (icliente) filtros.icliente = icliente;
-  const estado = i.query.get("estado");
-  if (estado) {
-    const encontrado = ESTADOS_CARRITO.find((e) => e === estado);
-    if (encontrado) filtros.estado = encontrado as EstadoCarrito;
+  if (icliente) filters.icliente = icliente;
+  const state = i.query.get("estado");
+  if (state) {
+    const found = CART_STATES.find((s) => s === state);
+    if (found) filters.estado = found as CartState;
   }
-  return filtros;
+  return filters;
 }

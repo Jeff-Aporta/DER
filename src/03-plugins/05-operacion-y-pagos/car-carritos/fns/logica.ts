@@ -16,12 +16,12 @@
 import type { z } from "zod";
 import { NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { AgregarLinea, Carrito, ContextoCarrito, DetalleCarrito, EstadoCarrito, EventoCarrito, FiltrosCarrito, FiltrosProductos, LineaCarrito, ModificarLinea, ProductoCarrito, PromocionCarrito, QuitarLinea, TransicionCarrito } from "../schemas.ts";
-import { ESTADOS_CARRITO, ESTADO_CARRITO_ABIERTO, LIMITE_CARRITO, LIMITE_CONSULTA_CARRITO, MAX_LINEAS_CARRITO, MONEDA_DEFECTO_CARRITO, TIPO_AVISO_CARRITO, ZAgregarLinea, ZModificarLinea, ZQuitarLinea, ZTransicionCarrito } from "../schemas.ts";
-import { ahora, descuentoDePromocion, transicionValida } from "./reglas.ts";
+import type { AddLineInput, Cart, CartContext, CartDetail, CartEvent, CartFilters, CartLine, CartState, CartTransitionInput, CatalogProduct, CatalogPromotion, ProductFilters, RemoveLineInput, UpdateLineInput } from "../schemas.ts";
+import { CART_LIVE_EVENT, CART_LIST_LIMIT, CART_STATE_OPEN, CART_STATES, DEFAULT_CURRENCY, MAX_CART_LINES, QUERY_ROW_LIMIT, ZAddLineInput, ZCartTransitionInput, ZRemoveLineInput, ZUpdateLineInput } from "../schemas.ts";
+import { discountOfPromotions, nowIso, validTransition } from "./reglas.ts";
 
 /** El mensaje de un error de Zod (el primer problema, con su camino). */
-function mensajeDe(e: z.ZodError): string {
+function messageOf(e: z.ZodError): string {
   const i = e.issues[0];
   if (!i) return "Datos inválidos";
   const path = i.path.length > 1 ? `${i.path.join(".")}: ` : "";
@@ -29,294 +29,294 @@ function mensajeDe(e: z.ZodError): string {
 }
 
 /** Valida con un Zod y lanza 400 con el detalle. */
-function validado<T>(zod: ZodOf<T>, v: unknown): T {
+function validated<T>(zod: ZodOf<T>, v: unknown): T {
   const r = zod.safeParse(v);
-  if (!r.success) throw new ValidationError(mensajeDe(r.error));
+  if (!r.success) throw new ValidationError(messageOf(r.error));
   return r.data as T;
 }
 
 /** Un texto de una celda que puede venir vacio. */
-function texto(fila: Record<string, unknown>, clave: string): string | null {
-  const v = fila[clave];
+function textOrNull(row: Record<string, unknown>, key: string): string | null {
+  const v = row[key];
   if (v === null || v === undefined || v === "") return null;
   return String(v);
 }
 
 /** El estado de una fila del carrito (si no se reconoce, el carrito esta abierto). */
-function estadoDe(fila: Record<string, unknown>): EstadoCarrito {
-  const v = String(fila["estado"] ?? ESTADO_CARRITO_ABIERTO);
-  const encontrado = ESTADOS_CARRITO.find((e) => e === v);
-  return encontrado ?? ESTADO_CARRITO_ABIERTO;
+function stateOf(row: Record<string, unknown>): CartState {
+  const v = String(row["estado"] ?? CART_STATE_OPEN);
+  const found = CART_STATES.find((s) => s === v);
+  return found ?? CART_STATE_OPEN;
 }
 
 /** La fila del carrito, con sus tipos. */
-function carritoDe(fila: Record<string, unknown>): Carrito {
+function cartOf(row: Record<string, unknown>): Cart {
   return {
-    id: String(fila["id"] ?? ""),
-    iapp: String(fila["iapp"] ?? ""),
-    icliente: texto(fila, "icliente"),
-    ichat: texto(fila, "ichat"),
-    estado: estadoDe(fila),
-    moneda: String(fila["moneda"] ?? MONEDA_DEFECTO_CARRITO),
-    subtotal: Number(fila["subtotal"] ?? 0),
-    descuento: Number(fila["descuento"] ?? 0),
-    total: Number(fila["total"] ?? 0),
-    iusuario: texto(fila, "iusuario"),
-    notas: texto(fila, "notas"),
-    fhcre: String(fila["fhcre"] ?? ""),
-    fhmod: texto(fila, "fhmod"),
+    id: String(row["id"] ?? ""),
+    iapp: String(row["iapp"] ?? ""),
+    icliente: textOrNull(row, "icliente"),
+    ichat: textOrNull(row, "ichat"),
+    estado: stateOf(row),
+    moneda: String(row["moneda"] ?? DEFAULT_CURRENCY),
+    subtotal: Number(row["subtotal"] ?? 0),
+    descuento: Number(row["descuento"] ?? 0),
+    total: Number(row["total"] ?? 0),
+    iusuario: textOrNull(row, "iusuario"),
+    notas: textOrNull(row, "notas"),
+    fhcre: String(row["fhcre"] ?? ""),
+    fhmod: textOrNull(row, "fhmod"),
   };
 }
 
 /** La fila de la linea, con sus tipos. */
-function lineaDe(fila: Record<string, unknown>): LineaCarrito {
+function lineOf(row: Record<string, unknown>): CartLine {
   return {
-    id: String(fila["id"] ?? ""),
-    iapp: String(fila["iapp"] ?? ""),
-    icarrito: String(fila["icarrito"] ?? ""),
-    iproducto: String(fila["iproducto"] ?? ""),
-    nombre: String(fila["nombre"] ?? ""),
-    cantidad: Number(fila["cantidad"] ?? 0),
-    precio: Number(fila["precio"] ?? 0),
-    descuento: Number(fila["descuento"] ?? 0),
-    total: Number(fila["total"] ?? 0),
-    notas: texto(fila, "notas"),
-    posicion: Number(fila["posicion"] ?? 0),
-    fhcre: String(fila["fhcre"] ?? ""),
-    fhmod: texto(fila, "fhmod"),
+    id: String(row["id"] ?? ""),
+    iapp: String(row["iapp"] ?? ""),
+    icarrito: String(row["icarrito"] ?? ""),
+    iproducto: String(row["iproducto"] ?? ""),
+    nombre: String(row["nombre"] ?? ""),
+    cantidad: Number(row["cantidad"] ?? 0),
+    precio: Number(row["precio"] ?? 0),
+    descuento: Number(row["descuento"] ?? 0),
+    total: Number(row["total"] ?? 0),
+    notas: textOrNull(row, "notas"),
+    posicion: Number(row["posicion"] ?? 0),
+    fhcre: String(row["fhcre"] ?? ""),
+    fhmod: textOrNull(row, "fhmod"),
   };
 }
 
 /** El carrito por su id (si no es de la app, no existe). */
-async function carritoPorId(ctx: ContextoCarrito, iapp: string, id: string): Promise<Carrito | null> {
-  const fila = await ctx.carritos.get({ id });
-  if (!fila) return null;
-  const carrito = carritoDe(fila);
-  if (carrito.iapp !== iapp) return null;
-  return carrito;
+async function cartById(ctx: CartContext, iapp: string, id: string): Promise<Cart | null> {
+  const row = await ctx.carritos.get({ id });
+  if (!row) return null;
+  const cart = cartOf(row);
+  if (cart.iapp !== iapp) return null;
+  return cart;
 }
 
 /** Las lineas del carrito, en el orden en que se agregaron. */
-async function lineasDe(ctx: ContextoCarrito, icarrito: string): Promise<LineaCarrito[]> {
-  const filas = await ctx.lineas.query({ where: { icarrito }, orderBy: ["posicion", "fhcre"], pageSize: LIMITE_CONSULTA_CARRITO });
-  return filas.map((f) => lineaDe(f));
+async function linesOf(ctx: CartContext, icarrito: string): Promise<CartLine[]> {
+  const rows = await ctx.lineas.query({ where: { icarrito }, orderBy: ["posicion", "fhcre"], pageSize: QUERY_ROW_LIMIT });
+  return rows.map((r) => lineOf(r));
 }
 
 /** El carrito con sus lineas. */
-async function detalleDe(ctx: ContextoCarrito, carrito: Carrito): Promise<DetalleCarrito> {
-  return { carrito, lineas: await lineasDe(ctx, carrito.id) };
+async function detailOf(ctx: CartContext, cart: Cart): Promise<CartDetail> {
+  return { carrito: cart, lineas: await linesOf(ctx, cart.id) };
 }
 
 /** Los carritos de la app que casan con los filtros (el mas reciente primero). */
-export async function listarCarritos(ctx: ContextoCarrito, iapp: string, filtros: FiltrosCarrito = {}, limite = LIMITE_CARRITO): Promise<Carrito[]> {
+export async function listCarts(ctx: CartContext, iapp: string, filters: CartFilters = {}, limit = CART_LIST_LIMIT): Promise<Cart[]> {
   const where: Record<string, unknown> = { iapp };
-  if (filtros.ichat) where["ichat"] = filtros.ichat;
-  if (filtros.icliente) where["icliente"] = filtros.icliente;
-  if (filtros.estado) where["estado"] = filtros.estado;
-  const filas = await ctx.carritos.query({ where, orderBy: ["-fhcre"], pageSize: Math.max(1, Math.min(LIMITE_CARRITO, limite)) });
-  return filas.map((f) => carritoDe(f));
+  if (filters.ichat) where["ichat"] = filters.ichat;
+  if (filters.icliente) where["icliente"] = filters.icliente;
+  if (filters.estado) where["estado"] = filters.estado;
+  const rows = await ctx.carritos.query({ where, orderBy: ["-fhcre"], pageSize: Math.max(1, Math.min(CART_LIST_LIMIT, limit)) });
+  return rows.map((r) => cartOf(r));
 }
 
 /** El carrito de un cliente o de una conversacion (el mas reciente; el abierto tiene prioridad). */
-export async function consultaCarrito(ctx: ContextoCarrito, iapp: string, filtros: FiltrosCarrito): Promise<DetalleCarrito | null> {
+export async function getCart(ctx: CartContext, iapp: string, filters: CartFilters): Promise<CartDetail | null> {
   const where: Record<string, unknown> = { iapp };
-  if (filtros.ichat) where["ichat"] = filtros.ichat;
-  if (filtros.icliente) where["icliente"] = filtros.icliente;
-  if (!filtros.ichat && !filtros.icliente) return null;
-  const filas = await ctx.carritos.query({ where, orderBy: ["-fhcre"], pageSize: LIMITE_CARRITO });
-  const carritos = filas.map((f) => carritoDe(f));
-  const abierto = carritos.find((c) => c.estado === ESTADO_CARRITO_ABIERTO);
-  const elegido = abierto ?? carritos[0];
-  if (!elegido) return null;
-  return await detalleDe(ctx, elegido);
+  if (filters.ichat) where["ichat"] = filters.ichat;
+  if (filters.icliente) where["icliente"] = filters.icliente;
+  if (!filters.ichat && !filters.icliente) return null;
+  const rows = await ctx.carritos.query({ where, orderBy: ["-fhcre"], pageSize: CART_LIST_LIMIT });
+  const carts = rows.map((r) => cartOf(r));
+  const open = carts.find((c) => c.estado === CART_STATE_OPEN);
+  const chosen = open ?? carts[0];
+  if (!chosen) return null;
+  return await detailOf(ctx, chosen);
 }
 
 /** El carrito abierto de un cliente o de una conversacion (o null si no hay). */
-async function carritoAbierto(ctx: ContextoCarrito, iapp: string, ichat: string | null, icliente: string | null): Promise<Carrito | null> {
-  const where: Record<string, unknown> = { iapp, estado: ESTADO_CARRITO_ABIERTO };
+async function openCartOf(ctx: CartContext, iapp: string, ichat: string | null, icliente: string | null): Promise<Cart | null> {
+  const where: Record<string, unknown> = { iapp, estado: CART_STATE_OPEN };
   if (ichat) where["ichat"] = ichat;
   if (icliente) where["icliente"] = icliente;
-  const filas = await ctx.carritos.query({ where, orderBy: ["-fhcre"], pageSize: 1 });
-  const fila = filas[0];
-  if (!fila) return null;
-  return carritoDe(fila);
+  const rows = await ctx.carritos.query({ where, orderBy: ["-fhcre"], pageSize: 1 });
+  const row = rows[0];
+  if (!row) return null;
+  return cartOf(row);
 }
 
 /** Abre un carrito nuevo para el cliente o la conversacion. */
-async function abreCarrito(ctx: ContextoCarrito, iapp: string, ichat: string | null, icliente: string | null, iusuario: string | null): Promise<Carrito> {
-  const creado = await ctx.carritos.post({
+async function openCart(ctx: CartContext, iapp: string, ichat: string | null, icliente: string | null, iusuario: string | null): Promise<Cart> {
+  const created = await ctx.carritos.post({
     iapp,
     icliente,
     ichat,
-    estado: ESTADO_CARRITO_ABIERTO,
-    moneda: ctx.cfg.moneda ?? MONEDA_DEFECTO_CARRITO,
+    estado: CART_STATE_OPEN,
+    moneda: ctx.cfg.moneda ?? DEFAULT_CURRENCY,
     subtotal: 0,
     descuento: 0,
     total: 0,
     iusuario,
     notas: null,
-    fhcre: ahora(),
+    fhcre: nowIso(),
     fhmod: null,
   });
-  return carritoDe(creado);
+  return cartOf(created);
 }
 
 /** Guarda los cambios de una fila (la mezcla con lo que habia) y devuelve la fila final. */
-async function guarda(ctx: ContextoCarrito, tabla: "carritos" | "lineas", pk: Record<string, unknown>, datos: Record<string, unknown>): Promise<Record<string, unknown>> {
-  const previa = await ctx[tabla].get(pk);
-  const final = { ...(previa ?? {}), ...datos, ...pk };
-  if (previa) await ctx[tabla].put(final);
-  else await ctx[tabla].post(final);
+async function save(ctx: CartContext, table: "carritos" | "lineas", pk: Record<string, unknown>, data: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const previous = await ctx[table].get(pk);
+  const final = { ...(previous ?? {}), ...data, ...pk };
+  if (previous) await ctx[table].put(final);
+  else await ctx[table].post(final);
   return final;
 }
 
 /** El precio y el nombre de un producto (del catalogo del consumidor, o los que trae la llamada). */
-async function productoDe(ctx: ContextoCarrito, iapp: string, iproducto: string, nombre: string | undefined, precio: number | undefined): Promise<{ nombre: string; precio: number }> {
-  const servicio = ctx.servicios.producto;
-  if (servicio) {
-    const producto = await servicio(iapp, iproducto);
-    if (producto) return { nombre: producto.nombre, precio: producto.precio };
+async function productOf(ctx: CartContext, iapp: string, iproducto: string, name: string | undefined, price: number | undefined): Promise<{ nombre: string; precio: number }> {
+  const service = ctx.servicios.producto;
+  if (service) {
+    const product = await service(iapp, iproducto);
+    if (product) return { nombre: product.nombre, precio: product.precio };
   }
-  if (precio === undefined) throw new ValidationError("Falta el precio del producto: el consumidor no da catalogo");
-  return { nombre: nombre ?? iproducto, precio };
+  if (price === undefined) throw new ValidationError("Falta el precio del producto: el consumidor no da catalogo");
+  return { nombre: name ?? iproducto, precio: price };
 }
 
 /** Las promociones que apliquen a un producto (las da el consumidor; si no, ninguna). */
-async function promocionesDe(ctx: ContextoCarrito, iapp: string, iproducto: string): Promise<PromocionCarrito[]> {
-  const servicio = ctx.servicios.promociones;
-  if (!servicio) return [];
-  return await servicio(iapp, iproducto);
+async function promotionsOf(ctx: CartContext, iapp: string, iproducto: string): Promise<CatalogPromotion[]> {
+  const service = ctx.servicios.promociones;
+  if (!service) return [];
+  return await service(iapp, iproducto);
 }
 
 /** Recalcula los totales del carrito con sus lineas y los guarda. */
-async function recalcula(ctx: ContextoCarrito, carrito: Carrito): Promise<Carrito> {
-  const lineas = await lineasDe(ctx, carrito.id);
+async function recalculate(ctx: CartContext, cart: Cart): Promise<Cart> {
+  const lines = await linesOf(ctx, cart.id);
   let subtotal = 0;
-  let descuento = 0;
-  for (const l of lineas) {
+  let discount = 0;
+  for (const l of lines) {
     subtotal += l.precio * l.cantidad;
-    descuento += l.descuento;
+    discount += l.descuento;
   }
-  const total = subtotal - descuento;
-  const guardado = carritoDe(await guarda(ctx, "carritos", { id: carrito.id }, { subtotal, descuento, total, fhmod: ahora() }));
-  return guardado;
+  const amount = subtotal - discount;
+  const saved = cartOf(await save(ctx, "carritos", { id: cart.id }, { subtotal, descuento, total: amount, fhmod: nowIso() }));
+  return saved;
 }
 
 /** Avisa del cambio: al consumidor (`alCambio`) y a los que estan conectados (el WebSocket de DER). */
-async function publicaEvento(ctx: ContextoCarrito, tipo: EventoCarrito["tipo"], detalle: DetalleCarrito): Promise<void> {
-  const evento: EventoCarrito = { tipo, id: detalle.carrito.id, ichat: detalle.carrito.ichat, icliente: detalle.carrito.icliente, estado: detalle.carrito.estado, total: detalle.carrito.total };
-  await ctx.servicios.alCambio?.(evento, detalle);
-  ctx.servicios.sala?.publicar({ tipo: TIPO_AVISO_CARRITO, para: "todos", datos: { evento } });
+async function publishEvent(ctx: CartContext, type: CartEvent["tipo"], detail: CartDetail): Promise<void> {
+  const event: CartEvent = { tipo: type, id: detail.carrito.id, ichat: detail.carrito.ichat, icliente: detail.carrito.icliente, estado: detail.carrito.estado, total: detail.carrito.total };
+  await ctx.servicios.alCambio?.(event, detail);
+  ctx.servicios.sala?.publicar({ tipo: CART_LIVE_EVENT, para: "todos", datos: { evento: event } });
 }
 
 /** Agrega una linea al carrito del cliente o de la conversacion (y lo abre si no habia). */
-export async function agregarLinea(ctx: ContextoCarrito, iapp: string, entrada: AgregarLinea, iusuario?: string): Promise<DetalleCarrito> {
-  const d = validado<AgregarLinea>(ZAgregarLinea, entrada);
+export async function addLine(ctx: CartContext, iapp: string, entry: AddLineInput, iusuario?: string): Promise<CartDetail> {
+  const d = validated<AddLineInput>(ZAddLineInput, entry);
   const ichat = d.ichat ?? null;
   const icliente = d.icliente ?? null;
   if (!ichat && !icliente) throw new ValidationError("El carrito necesita el cliente o la conversacion");
-  let carrito = await carritoAbierto(ctx, iapp, ichat, icliente);
-  if (!carrito) carrito = await abreCarrito(ctx, iapp, ichat, icliente, iusuario ?? null);
-  const lineas = await lineasDe(ctx, carrito.id);
-  if (lineas.length >= MAX_LINEAS_CARRITO) throw new ValidationError(`El carrito no admite mas de ${MAX_LINEAS_CARRITO} lineas`);
-  const producto = await productoDe(ctx, iapp, d.iproducto, d.nombre, d.precio);
-  const bruto = producto.precio * d.cantidad;
-  const promociones = await promocionesDe(ctx, iapp, d.iproducto);
-  const descuento = descuentoDePromocion(promociones, bruto);
+  let cart = await openCartOf(ctx, iapp, ichat, icliente);
+  if (!cart) cart = await openCart(ctx, iapp, ichat, icliente, iusuario ?? null);
+  const lines = await linesOf(ctx, cart.id);
+  if (lines.length >= MAX_CART_LINES) throw new ValidationError(`El carrito no admite mas de ${MAX_CART_LINES} lineas`);
+  const product = await productOf(ctx, iapp, d.iproducto, d.nombre, d.precio);
+  const gross = product.precio * d.cantidad;
+  const promotions = await promotionsOf(ctx, iapp, d.iproducto);
+  const discount = discountOfPromotions(promotions, gross);
   await ctx.lineas.post({
     iapp,
-    icarrito: carrito.id,
+    icarrito: cart.id,
     iproducto: d.iproducto,
-    nombre: producto.nombre,
+    nombre: product.nombre,
     cantidad: d.cantidad,
-    precio: producto.precio,
-    descuento,
-    total: bruto - descuento,
+    precio: product.precio,
+    descuento: discount,
+    total: gross - discount,
     notas: d.notas ?? null,
-    posicion: lineas.length + 1,
-    fhcre: ahora(),
+    posicion: lines.length + 1,
+    fhcre: nowIso(),
     fhmod: null,
   });
-  const guardado = await recalcula(ctx, carrito);
-  const detalle = await detalleDe(ctx, guardado);
-  await publicaEvento(ctx, "agregada", detalle);
-  return detalle;
+  const saved = await recalculate(ctx, cart);
+  const detail = await detailOf(ctx, saved);
+  await publishEvent(ctx, "agregada", detail);
+  return detail;
 }
 
 /** Modifica una linea del carrito (solo mientras esta abierto). */
-export async function modificarLinea(ctx: ContextoCarrito, iapp: string, entrada: ModificarLinea): Promise<DetalleCarrito> {
-  const d = validado<ModificarLinea>(ZModificarLinea, entrada);
-  const fila = await ctx.lineas.get({ id: d.id });
-  if (!fila) throw new NotFoundError("Esa linea no existe");
-  const linea = lineaDe(fila);
-  if (linea.iapp !== iapp) throw new NotFoundError("Esa linea no existe");
-  const carrito = await carritoPorId(ctx, iapp, linea.icarrito);
-  if (!carrito) throw new NotFoundError("Ese carrito no existe");
-  if (carrito.estado !== ESTADO_CARRITO_ABIERTO) throw new ValidationError("El carrito ya no se puede editar");
-  const cantidad = d.cantidad ?? linea.cantidad;
-  const precio = d.precio ?? linea.precio;
-  const bruto = precio * cantidad;
-  const descuento = d.descuento ?? linea.descuento;
-  await ctx.lineas.put({ ...fila, cantidad, precio, descuento, total: bruto - descuento, notas: d.notas ?? linea.notas, fhmod: ahora() });
-  const guardado = await recalcula(ctx, carrito);
-  const detalle = await detalleDe(ctx, guardado);
-  await publicaEvento(ctx, "modificada", detalle);
-  return detalle;
+export async function updateLine(ctx: CartContext, iapp: string, entry: UpdateLineInput): Promise<CartDetail> {
+  const d = validated<UpdateLineInput>(ZUpdateLineInput, entry);
+  const row = await ctx.lineas.get({ id: d.id });
+  if (!row) throw new NotFoundError("Esa linea no existe");
+  const line = lineOf(row);
+  if (line.iapp !== iapp) throw new NotFoundError("Esa linea no existe");
+  const cart = await cartById(ctx, iapp, line.icarrito);
+  if (!cart) throw new NotFoundError("Ese carrito no existe");
+  if (cart.estado !== CART_STATE_OPEN) throw new ValidationError("El carrito ya no se puede editar");
+  const qty = d.cantidad ?? line.cantidad;
+  const unitPrice = d.precio ?? line.precio;
+  const gross = unitPrice * qty;
+  const discount = d.descuento ?? line.descuento;
+  await ctx.lineas.put({ ...row, cantidad: qty, precio: unitPrice, descuento, total: gross - discount, notas: d.notas ?? line.notas, fhmod: nowIso() });
+  const saved = await recalculate(ctx, cart);
+  const detail = await detailOf(ctx, saved);
+  await publishEvent(ctx, "modificada", detail);
+  return detail;
 }
 
 /** Quita una linea del carrito (solo mientras esta abierto). */
-export async function quitarLinea(ctx: ContextoCarrito, iapp: string, entrada: QuitarLinea): Promise<DetalleCarrito> {
-  const d = validado<QuitarLinea>(ZQuitarLinea, entrada);
-  const fila = await ctx.lineas.get({ id: d.id });
-  if (!fila) throw new NotFoundError("Esa linea no existe");
-  const linea = lineaDe(fila);
-  if (linea.iapp !== iapp) throw new NotFoundError("Esa linea no existe");
-  const carrito = await carritoPorId(ctx, iapp, linea.icarrito);
-  if (!carrito) throw new NotFoundError("Ese carrito no existe");
-  if (carrito.estado !== ESTADO_CARRITO_ABIERTO) throw new ValidationError("El carrito ya no se puede editar");
-  await ctx.lineas.delete({ id: linea.id });
-  const guardado = await recalcula(ctx, carrito);
-  const detalle = await detalleDe(ctx, guardado);
-  await publicaEvento(ctx, "eliminada", detalle);
-  return detalle;
+export async function removeLine(ctx: CartContext, iapp: string, entry: RemoveLineInput): Promise<CartDetail> {
+  const d = validated<RemoveLineInput>(ZRemoveLineInput, entry);
+  const row = await ctx.lineas.get({ id: d.id });
+  if (!row) throw new NotFoundError("Esa linea no existe");
+  const line = lineOf(row);
+  if (line.iapp !== iapp) throw new NotFoundError("Esa linea no existe");
+  const cart = await cartById(ctx, iapp, line.icarrito);
+  if (!cart) throw new NotFoundError("Ese carrito no existe");
+  if (cart.estado !== CART_STATE_OPEN) throw new ValidationError("El carrito ya no se puede editar");
+  await ctx.lineas.delete({ id: line.id });
+  const saved = await recalculate(ctx, cart);
+  const detail = await detailOf(ctx, saved);
+  await publishEvent(ctx, "eliminada", detail);
+  return detail;
 }
 
 /** Mueve el carrito de estado (confirmar o cobrar) y avisa del cambio. */
-async function transicion(ctx: ContextoCarrito, iapp: string, entrada: TransicionCarrito, hasta: EstadoCarrito): Promise<Carrito> {
-  const d = validado<TransicionCarrito>(ZTransicionCarrito, entrada);
-  const carrito = await carritoPorId(ctx, iapp, d.id);
-  if (!carrito) throw new NotFoundError("Ese carrito no existe");
-  if (!transicionValida(carrito.estado, hasta)) throw new ValidationError(`No se puede pasar de «${carrito.estado}» a «${hasta}»`);
-  if (hasta === "confirmado") {
-    const lineas = await lineasDe(ctx, carrito.id);
-    if (!lineas.length) throw new ValidationError("El carrito no tiene lineas");
+async function transition(ctx: CartContext, iapp: string, entry: CartTransitionInput, to: CartState): Promise<Cart> {
+  const d = validated<CartTransitionInput>(ZCartTransitionInput, entry);
+  const cart = await cartById(ctx, iapp, d.id);
+  if (!cart) throw new NotFoundError("Ese carrito no existe");
+  if (!validTransition(cart.estado, to)) throw new ValidationError(`No se puede pasar de «${cart.estado}» a «${to}»`);
+  if (to === "confirmado") {
+    const lines = await linesOf(ctx, cart.id);
+    if (!lines.length) throw new ValidationError("El carrito no tiene lineas");
   }
-  const guardado = carritoDe(await guarda(ctx, "carritos", { id: carrito.id }, { estado: hasta, iusuario: d.iusuario ?? carrito.iusuario, fhmod: ahora() }));
-  const detalle = await detalleDe(ctx, guardado);
-  await publicaEvento(ctx, hasta === "confirmado" ? "confirmado" : "cobrado", detalle);
-  return guardado;
+  const saved = cartOf(await save(ctx, "carritos", { id: cart.id }, { estado: to, iusuario: d.iusuario ?? cart.iusuario, fhmod: nowIso() }));
+  const detail = await detailOf(ctx, saved);
+  await publishEvent(ctx, to === "confirmado" ? "confirmado" : "cobrado", detail);
+  return saved;
 }
 
 /** Confirma el carrito: deja de ser editable y pasa a ser una venta. */
-export async function confirmarCarrito(ctx: ContextoCarrito, iapp: string, entrada: TransicionCarrito): Promise<Carrito> {
-  return await transicion(ctx, iapp, entrada, "confirmado");
+export async function confirmCart(ctx: CartContext, iapp: string, entry: CartTransitionInput): Promise<Cart> {
+  return await transition(ctx, iapp, entry, "confirmado");
 }
 
 /** Cobra el carrito: el dinero entro. */
-export async function cobrarCarrito(ctx: ContextoCarrito, iapp: string, entrada: TransicionCarrito): Promise<Carrito> {
-  return await transicion(ctx, iapp, entrada, "cobrado");
+export async function chargeCart(ctx: CartContext, iapp: string, entry: CartTransitionInput): Promise<Cart> {
+  return await transition(ctx, iapp, entry, "cobrado");
 }
 
 /** Los productos del catalogo con su precio y sus promociones (los consulta el consumidor). */
-export async function buscarProductos(ctx: ContextoCarrito, iapp: string, filtros: FiltrosProductos): Promise<ProductoCarrito[]> {
-  const busqueda = ctx.servicios.busqueda;
-  if (!busqueda) return [];
-  const limite = Math.max(1, Math.min(100, filtros.limite ?? 50));
-  const productos = await busqueda(iapp, filtros.q ?? "", limite);
-  const salida: ProductoCarrito[] = [];
-  for (const p of productos) {
-    const promociones = await promocionesDe(ctx, iapp, p.id);
-    salida.push({ ...p, promociones });
+export async function searchProducts(ctx: CartContext, iapp: string, filters: ProductFilters): Promise<CatalogProduct[]> {
+  const search = ctx.servicios.busqueda;
+  if (!search) return [];
+  const limit = Math.max(1, Math.min(100, filters.limite ?? 50));
+  const products = await search(iapp, filters.q ?? "", limit);
+  const found: CatalogProduct[] = [];
+  for (const p of products) {
+    const promotions = await promotionsOf(ctx, iapp, p.id);
+    found.push({ ...p, promociones: promotions });
   }
-  return salida;
+  return found;
 }

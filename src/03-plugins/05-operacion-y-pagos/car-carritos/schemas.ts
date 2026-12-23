@@ -26,41 +26,41 @@ import type { ControladorTabla } from "@Jeff-Aporta/DER/src/03-plugins/00-common
 // ===================================================================================== constantes
 
 /** Los estados de un carrito: se abre, se confirma y se cobra (en ese orden y sin volver atras). */
-export const ESTADOS_CARRITO = ["abierto", "confirmado", "cobrado"] as const;
+export const CART_STATES = ["abierto", "confirmado", "cobrado"] as const;
 
 /** El estado de un carrito nuevo. */
-export const ESTADO_CARRITO_ABIERTO = "abierto";
+export const CART_STATE_OPEN = "abierto";
 
 /** Los eventos del carrito que se avisan en vivo (por el WebSocket de DER). */
-export const TIPOS_EVENTO_CARRITO = ["agregada", "modificada", "eliminada", "confirmado", "cobrado"] as const;
+const CART_EVENT_TYPES = ["agregada", "modificada", "eliminada", "confirmado", "cobrado"] as const;
 
 /** El tipo del aviso en vivo que publica este plugin (lo oye el CRM y la app del cliente). */
-export const TIPO_AVISO_CARRITO = "carrito";
+export const CART_LIVE_EVENT = "carrito";
 
 /** La moneda por defecto (la del consumidor si no dice otra). */
-export const MONEDA_DEFECTO_CARRITO = "COP";
+export const DEFAULT_CURRENCY = "COP";
 
 /** La cabecera que dice en que app se actua (la app de la peticion). */
-export const CABECERA_APP_CARRITO = "x-app";
+export const APP_HEADER_NAME = "x-app";
 
 /** El limite de lineas de un carrito (un pedido no es un almacen). */
-export const MAX_LINEAS_CARRITO = 200;
+export const MAX_CART_LINES = 200;
 
 /** El limite de carritos que devuelve el listado. */
-export const LIMITE_CARRITO = 100;
+export const CART_LIST_LIMIT = 100;
 
 /** El limite de filas de una consulta (el maximo del motor). */
-export const LIMITE_CONSULTA_CARRITO = 1000;
+export const QUERY_ROW_LIMIT = 1000;
 
 /** Las transiciones permitidas del estado de un carrito (un carrito cobrado no vuelve a abrirse). */
-export const TRANSICIONES_CARRITO: Record<string, readonly string[]> = {
+export const CART_TRANSITIONS: Record<string, readonly string[]> = {
   abierto: ["confirmado"],
   confirmado: ["cobrado"],
   cobrado: [],
 };
 
 /** Los permisos del plugin: ver los carritos, editarlos, confirmarlos y cobrarlos. */
-export const ACCIONES_CARRITO: { clave: string; grupo: string; descripcion: string }[] = [
+export const CART_ACTIONS: { clave: string; grupo: string; descripcion: string }[] = [
   { clave: "carrito.ver", grupo: "carrito", descripcion: "Ver los carritos" },
   { clave: "carrito.editar", grupo: "carrito", descripcion: "Editar los carritos (agregar, modificar y quitar lineas)" },
   { clave: "carrito.confirmar", grupo: "carrito", descripcion: "Confirmar un carrito" },
@@ -68,108 +68,108 @@ export const ACCIONES_CARRITO: { clave: string; grupo: string; descripcion: stri
 ];
 
 /** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): consulta, edicion y cobro de carritos. */
-export const MCP_CARRITO: McpPluginDef = {
+export const MCP_CART: McpPluginDef = {
   entidades: [],
   acciones: [],
-  procedimientos: ["consultaCarrito", "listarCarritos", "agregarLinea", "modificarLinea", "quitarLinea", "confirmarCarrito", "cobrarCarrito", "buscarProductos"],
+  procedimientos: ["getCart", "listCarts", "addLine", "updateLine", "removeLine", "confirmCart", "chargeCart", "searchProducts"],
   descripciones: {
-    consultaCarrito: "El carrito de un cliente o de una conversacion, con sus lineas y sus totales.",
-    listarCarritos: "Los carritos de la app (por cliente, conversacion o estado).",
-    agregarLinea: "Agrega una linea al carrito (producto, cantidad, notas, precio y promocion).",
-    modificarLinea: "Modifica una linea del carrito (cantidad, precio, notas o descuento).",
-    quitarLinea: "Quita una linea del carrito.",
-    confirmarCarrito: "Confirma el carrito (deja de ser editable y pasa a venta).",
-    cobrarCarrito: "Cobra el carrito (marca el dinero como recibido).",
-    buscarProductos: "Consulta los productos del catalogo con su precio y sus promociones.",
+    getCart: "El carrito de un cliente o de una conversacion, con sus lineas y sus totales.",
+    listCarts: "Los carritos de la app (por cliente, conversacion o estado).",
+    addLine: "Agrega una linea al carrito (producto, cantidad, notas, precio y promocion).",
+    updateLine: "Modifica una linea del carrito (cantidad, precio, notas o descuento).",
+    removeLine: "Quita una linea del carrito.",
+    confirmCart: "Confirma el carrito (deja de ser editable y pasa a venta).",
+    chargeCart: "Cobra el carrito (marca el dinero como recibido).",
+    searchProducts: "Consulta los productos del catalogo con su precio y sus promociones.",
   },
 };
 
 // ===================================================================================== tipos
 
 /** Estado de un carrito. */
-export type EstadoCarrito = (typeof ESTADOS_CARRITO)[number];
+export type CartState = (typeof CART_STATES)[number];
 
 /** Tipo de evento del carrito (lo que se avisa en vivo). */
-export type TipoEventoCarrito = (typeof TIPOS_EVENTO_CARRITO)[number];
+export type CartEventType = (typeof CART_EVENT_TYPES)[number];
 
 /** Un carrito (fila de `car_carritos`). */
-export type Carrito = FilaId & FilaCreada & { iapp: string; icliente: string | null; ichat: string | null; estado: EstadoCarrito; moneda: string; subtotal: number; descuento: number; total: number; iusuario: string | null; notas: string | null; fhmod: string | null };
+export type Cart = FilaId & FilaCreada & { iapp: string; icliente: string | null; ichat: string | null; estado: CartState; moneda: string; subtotal: number; descuento: number; total: number; iusuario: string | null; notas: string | null; fhmod: string | null };
 
 /** Una linea del carrito (fila de `car_lineas`): el producto del catalogo con su precio y su promocion. */
-export type LineaCarrito = FilaId & FilaCreada & { iapp: string; icarrito: string; iproducto: string; nombre: string; cantidad: number; precio: number; descuento: number; total: number; notas: string | null; posicion: number; fhmod: string | null };
+export type CartLine = FilaId & FilaCreada & { iapp: string; icarrito: string; iproducto: string; nombre: string; cantidad: number; precio: number; descuento: number; total: number; notas: string | null; posicion: number; fhmod: string | null };
 
 /** El carrito con sus lineas y sus totales (lo que ve el asesor y el cliente). */
-export type DetalleCarrito = { carrito: Carrito; lineas: LineaCarrito[] };
+export type CartDetail = { carrito: Cart; lineas: CartLine[] };
 
 /** Un producto del catalogo (lo que el consumidor responde a la consulta de productos). */
-export type ProductoCarrito = { id: string; nombre: string; precio: number; moneda?: string; promociones?: PromocionCarrito[] };
+export type CatalogProduct = { id: string; nombre: string; precio: number; moneda?: string; promociones?: CatalogPromotion[] };
 
 /** Una promocion aplicable a un producto (la aplica el consumidor; el plugin la resta de la linea). */
-export type PromocionCarrito = { nombre: string; porcentaje?: number; monto?: number };
+export type CatalogPromotion = { nombre: string; porcentaje?: number; monto?: number };
 
 /** El evento del carrito que se avisa en vivo. */
-export type EventoCarrito = { tipo: TipoEventoCarrito; id: string; ichat: string | null; icliente: string | null; estado: EstadoCarrito; total: number };
+export type CartEvent = { tipo: CartEventType; id: string; ichat: string | null; icliente: string | null; estado: CartState; total: number };
 
 /** La sala de avisos en vivo (el WebSocket de DER): solo la forma que el plugin necesita (`publicar`). */
-export type SalaCarrito = { publicar(d: { tipo: string; para?: string[] | "todos"; datos: Record<string, unknown> }): void };
+export type LiveRoom = { publicar(d: { tipo: string; para?: string[] | "todos"; datos: Record<string, unknown> }): void };
 
 /** El servicio `producto`: el precio y el nombre de un producto del catalogo (lo da el consumidor). */
-export type ServicioProducto = (iapp: string, iproducto: string) => Promise<ProductoCarrito | null> | ProductoCarrito | null;
+export type ProductLookup = (iapp: string, iproducto: string) => Promise<CatalogProduct | null> | CatalogProduct | null;
 
 /** El servicio `busqueda`: los productos del catalogo que casan con una busqueda (lo da el consumidor). */
-export type ServicioBusqueda = (iapp: string, q: string, limite: number) => Promise<ProductoCarrito[]> | ProductoCarrito[];
+export type ProductSearch = (iapp: string, q: string, limite: number) => Promise<CatalogProduct[]> | CatalogProduct[];
 
 /** El servicio `promociones`: las promociones que apliquen a un producto (lo da el consumidor). */
-export type ServicioPromociones = (iapp: string, iproducto: string) => Promise<PromocionCarrito[]> | PromocionCarrito[];
+export type PromotionLookup = (iapp: string, iproducto: string) => Promise<CatalogPromotion[]> | CatalogPromotion[];
 
 /** El servicio `alCambio`: el aviso de cada cambio del carrito (lo que hace el consumidor con el). */
-export type ServicioCambio = (evento: EventoCarrito, detalle: DetalleCarrito) => Promise<void> | void;
+export type ChangeListener = (evento: CartEvent, detalle: CartDetail) => Promise<void> | void;
 
 /** Los servicios del consumidor (los que falten, no se usan). */
-export type CarritoServicios = { producto?: ServicioProducto; busqueda?: ServicioBusqueda; promociones?: ServicioPromociones; sala?: SalaCarrito; alCambio?: ServicioCambio };
+export type CartServices = { producto?: ProductLookup; busqueda?: ProductSearch; promociones?: PromotionLookup; sala?: LiveRoom; alCambio?: ChangeListener };
 
 /** La configuracion del plugin: la moneda por defecto de sus carritos. */
-export type CarritoConfig = { moneda?: string };
+export type CartConfig = { moneda?: string };
 
 /** Lo que la logica necesita: las dos tablas con filas planas, la configuracion y los servicios del consumidor. */
-export type ContextoCarrito = { carritos: ControladorTabla; lineas: ControladorTabla; cfg: CarritoConfig; servicios: CarritoServicios };
+export type CartContext = { carritos: ControladorTabla; lineas: ControladorTabla; cfg: CartConfig; servicios: CartServices };
 
 /** La entrada de una linea nueva (la que agrega el asesor o la app del cliente). */
-export type AgregarLinea = { icliente?: string; ichat?: string; iproducto: string; nombre?: string; cantidad: number; precio?: number; notas?: string };
+export type AddLineInput = { icliente?: string; ichat?: string; iproducto: string; nombre?: string; cantidad: number; precio?: number; notas?: string };
 
 /** La modificacion de una linea (lo que cambia: cantidad, precio, notas o descuento). */
-export type ModificarLinea = { id: string; cantidad?: number; precio?: number; notas?: string; descuento?: number };
+export type UpdateLineInput = { id: string; cantidad?: number; precio?: number; notas?: string; descuento?: number };
 
-/** La Quit: la linea que se quita del carrito. */
-export type QuitarLinea = { id: string };
+/** La entrada de la linea que se quita del carrito. */
+export type RemoveLineInput = { id: string };
 
 /** La transicion de un carrito (confirmar o cobrar). */
-export type TransicionCarrito = { id: string; iusuario?: string };
+export type CartTransitionInput = { id: string; iusuario?: string };
 
 /** Los filtros de la consulta de carritos. */
-export type FiltrosCarrito = { icliente?: string; ichat?: string; estado?: EstadoCarrito };
+export type CartFilters = { icliente?: string; ichat?: string; estado?: CartState };
 
 /** Los filtros de la busqueda de productos del catalogo. */
-export type FiltrosProductos = { q?: string; limite?: number };
+export type ProductFilters = { q?: string; limite?: number };
 
 /** Verbos de server del plugin armado. */
-export type VerbosCarrito = { consultaCarrito(iapp: string, filtros: FiltrosCarrito): Promise<DetalleCarrito | null>; listarCarritos(iapp: string, filtros: FiltrosCarrito, limite?: number): Promise<Carrito[]>; agregarLinea(iapp: string, input: AgregarLinea, iusuario?: string): Promise<DetalleCarrito>; modificarLinea(iapp: string, input: ModificarLinea): Promise<DetalleCarrito>; quitarLinea(iapp: string, input: QuitarLinea): Promise<DetalleCarrito>; confirmarCarrito(iapp: string, input: TransicionCarrito): Promise<Carrito>; cobrarCarrito(iapp: string, input: TransicionCarrito): Promise<Carrito>; buscarProductos(iapp: string, filtros: FiltrosProductos): Promise<ProductoCarrito[]> };
+export type CartVerbs = { getCart(iapp: string, filters: CartFilters): Promise<CartDetail | null>; listCarts(iapp: string, filters: CartFilters, limit?: number): Promise<Cart[]>; addLine(iapp: string, input: AddLineInput, iusuario?: string): Promise<CartDetail>; updateLine(iapp: string, input: UpdateLineInput): Promise<CartDetail>; removeLine(iapp: string, input: RemoveLineInput): Promise<CartDetail>; confirmCart(iapp: string, input: CartTransitionInput): Promise<Cart>; chargeCart(iapp: string, input: CartTransitionInput): Promise<Cart>; searchProducts(iapp: string, filters: ProductFilters): Promise<CatalogProduct[]> };
 
 // ===================================================================================== zod
 
 const id = z.string().min(1).max(40);
 
 /** Zod de la entrada de una linea. */
-export const ZAgregarLinea: ZodOf<AgregarLinea> = z.strictObject({ icliente: z.string().max(40).optional(), ichat: z.string().max(40).optional(), iproducto: id, nombre: z.string().max(160).optional(), cantidad: z.number().int().min(1).max(9999), precio: z.number().int().min(0).optional(), notas: z.string().max(2000).optional() });
+export const ZAddLineInput: ZodOf<AddLineInput> = z.strictObject({ icliente: z.string().max(40).optional(), ichat: z.string().max(40).optional(), iproducto: id, nombre: z.string().max(160).optional(), cantidad: z.number().int().min(1).max(9999), precio: z.number().int().min(0).optional(), notas: z.string().max(2000).optional() });
 
 /** Zod de la modificacion de una linea. */
-export const ZModificarLinea: ZodOf<ModificarLinea> = z.strictObject({ id, cantidad: z.number().int().min(1).max(9999).optional(), precio: z.number().int().min(0).optional(), notas: z.string().max(2000).optional(), descuento: z.number().int().min(0).optional() });
+export const ZUpdateLineInput: ZodOf<UpdateLineInput> = z.strictObject({ id, cantidad: z.number().int().min(1).max(9999).optional(), precio: z.number().int().min(0).optional(), notas: z.string().max(2000).optional(), descuento: z.number().int().min(0).optional() });
 
 /** Zod de la linea que se quita. */
-export const ZQuitarLinea: ZodOf<QuitarLinea> = z.strictObject({ id });
+export const ZRemoveLineInput: ZodOf<RemoveLineInput> = z.strictObject({ id });
 
 /** Zod de la transicion de un carrito (confirmar o cobrar). */
-export const ZTransicionCarrito: ZodOf<TransicionCarrito> = z.strictObject({ id, iusuario: z.string().max(120).optional() });
+export const ZCartTransitionInput: ZodOf<CartTransitionInput> = z.strictObject({ id, iusuario: z.string().max(120).optional() });
 
 /** Zod de los filtros de la busqueda de productos. */
-export const ZFiltrosProductos: ZodOf<FiltrosProductos> = z.strictObject({ q: z.string().max(120).optional(), limite: z.number().int().min(1).max(100).optional() });
+export const ZProductFilters: ZodOf<ProductFilters> = z.strictObject({ q: z.string().max(120).optional(), limite: z.number().int().min(1).max(100).optional() });

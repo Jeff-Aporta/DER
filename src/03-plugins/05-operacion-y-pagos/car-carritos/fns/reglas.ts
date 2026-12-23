@@ -1,18 +1,18 @@
 /**
- * fns/reglas.ts (plugin `carritos`) — las REGLAS puras del plugin: la fecha de ahora, el texto aleatorio de los ids, el
- * precio de una linea, el descuento de una promocion, la transicion valida de un estado y la consulta limpia (sin
- * claves vacias, que romperian el filtro del motor).
+ * fns/reglas.ts (plugin `carritos`) — las REGLAS puras del plugin: la fecha de ahora, el precio de una linea, el
+ * descuento de una promocion, la transicion valida de un estado y la consulta limpia (sin claves vacias, que
+ * romperian el filtro del motor).
  *
  * Aqui no hay SQL ni controllers: solo reglas que se pueden probar solas.
  *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-import type { PromocionCarrito } from "../schemas.ts";
-import { TRANSICIONES_CARRITO } from "../schemas.ts";
+import type { CatalogPromotion } from "../schemas.ts";
+import { CART_TRANSITIONS } from "../schemas.ts";
 
 /** La fecha de ahora en ISO (las columnas `datetime` se guardan asi en todos los motores). */
-export function ahora(): string { return new Date().toISOString(); }
+export function nowIso(): string { return new Date().toISOString(); }
 
 /**
  * El descuento que aplica una promocion al total de una linea.
@@ -22,24 +22,24 @@ export function ahora(): string { return new Date().toISOString(); }
  *
  * El descuento nunca deja la linea en negativo: se corta en el total de la linea.
  */
-export function descuentoDePromocion(promociones: PromocionCarrito[], totalLinea: number): number {
-  let descuento = 0;
-  for (const p of promociones) {
-    if (p.porcentaje !== undefined) descuento += Math.floor((totalLinea * p.porcentaje) / 100);
-    if (p.monto !== undefined) descuento += p.monto;
+export function discountOfPromotions(promotions: CatalogPromotion[], lineTotal: number): number {
+  let discount = 0;
+  for (const p of promotions) {
+    if (p.porcentaje !== undefined) discount += Math.floor((lineTotal * p.porcentaje) / 100);
+    if (p.monto !== undefined) discount += p.monto;
   }
-  if (descuento < 0) descuento = 0;
-  if (descuento > totalLinea) descuento = totalLinea;
-  return descuento;
+  if (discount < 0) discount = 0;
+  if (discount > lineTotal) discount = lineTotal;
+  return discount;
 }
 
 /** Si el carrito puede pasar de un estado a otro (un carrito cobrado no vuelve a abrirse). */
-export function transicionValida(desde: string, hasta: string): boolean {
-  return (TRANSICIONES_CARRITO[desde] ?? []).includes(hasta);
+export function validTransition(from: string, to: string): boolean {
+  return (CART_TRANSITIONS[from] ?? []).includes(to);
 }
 
 /** Quita las claves vacias de una query (`?x=undefined` romperia el filtro) y vuelve texto el resto. */
-export function consultaLimpia(q: Record<string, string | number | undefined> | undefined): Record<string, string> | undefined {
+export function cleanQuery(q: Record<string, string | number | undefined> | undefined): Record<string, string> | undefined {
   if (!q) return undefined;
   const e = Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== "");
   if (!e.length) return undefined;

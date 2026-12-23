@@ -20,9 +20,9 @@
  * cliente, que ven el MISMO carrito.
  *
  * ```ts
- * const cr = createClient(carritosPlugin, { baseUrl: "/api", headers: auth.headers });
- * const carrito = await cr.agregarLinea({ ichat, iproducto: "itm_1", cantidad: 2, notas: "sin cebolla" });
- * await cr.confirmarCarrito({ id: carrito.carrito.id });
+ * const cr = createClient(cartPlugin, { baseUrl: "/api", headers: auth.headers });
+ * const carrito = await cr.addLine({ ichat, iproducto: "itm_1", cantidad: 2, notas: "sin cebolla" });
+ * await cr.confirmCart({ id: carrito.carrito.id });
  * ```
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
@@ -31,14 +31,14 @@
 import { b36, listar, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { consultaLimpia } from "./fns/reglas.ts";
-import type { AgregarLinea, Carrito, DetalleCarrito, ModificarLinea, ProductoCarrito, QuitarLinea, TransicionCarrito } from "./schemas.ts";
-import { ESTADOS_CARRITO, ESTADO_CARRITO_ABIERTO, MONEDA_DEFECTO_CARRITO, ZAgregarLinea, ZModificarLinea, ZQuitarLinea, ZTransicionCarrito } from "./schemas.ts";
+import { cleanQuery } from "./fns/reglas.ts";
+import type { AddLineInput, Cart, CartDetail, CatalogProduct, RemoveLineInput, UpdateLineInput, CartTransitionInput } from "./schemas.ts";
+import { CART_STATE_OPEN, CART_STATES, DEFAULT_CURRENCY, ZAddLineInput, ZCartTransitionInput, ZRemoveLineInput, ZUpdateLineInput } from "./schemas.ts";
 
 export * from "./schemas.ts";
 
 /** JSON transversal de carrito: las dos entidades (no publicadas por CRUD) y los procedimientos del carrito. */
-export const carritosPlugin: PluginDef = {
+export const cartPlugin: PluginDef = {
   name: "carritos",
   description: "El carrito de venta de un cliente o de una conversacion: sus lineas (producto, cantidad, notas, precio y promocion), sus totales y su estado (abierto, confirmado o cobrado). Aislado por `iapp`; el catalogo lo consulta al consumidor.",
   singular: "carrito",
@@ -58,8 +58,8 @@ export const carritosPlugin: PluginDef = {
           iapp: { type: "string", length: 40, nonNullable, listar, description: "App (instancia de negocio) dueña del carrito; una app nunca ve los carritos de otra." },
           icliente: { type: "string", length: 40, listar, description: "Cliente del carrito (el id del cliente en el CRM, si lo hay)." },
           ichat: { type: "string", length: 40, listar, description: "Conversacion del carrito (el id del chat, si lo hay)." },
-          estado: { type: "string", enum: ESTADOS_CARRITO, default: ESTADO_CARRITO_ABIERTO, nonNullable, listar, description: "Estado del carrito: `abierto` (se negocia), `confirmado` (es una venta) o `cobrado` (el dinero entro)." },
-          moneda: { type: "string", length: 8, default: MONEDA_DEFECTO_CARRITO, listar, description: "Moneda del carrito (los importes son enteros en la unidad minima: centavos)." },
+          estado: { type: "string", enum: CART_STATES, default: CART_STATE_OPEN, nonNullable, listar, description: "Estado del carrito: `abierto` (se negocia), `confirmado` (es una venta) o `cobrado` (el dinero entro)." },
+          moneda: { type: "string", length: 8, default: DEFAULT_CURRENCY, listar, description: "Moneda del carrito (los importes son enteros en la unidad minima: centavos)." },
           subtotal: { type: "int", default: 0, listar, description: "Suma de las lineas antes del descuento (el precio por la cantidad)." },
           descuento: { type: "int", default: 0, listar, description: "Suma de los descuentos de las lineas (lo que se resta por las promociones)." },
           total: { type: "int", default: 0, listar, description: "Lo que paga el cliente: el subtotal menos el descuento." },
@@ -98,7 +98,7 @@ export const carritosPlugin: PluginDef = {
     },
   },
   irregularPaths: {
-    consultaCarrito: {
+    getCart: {
       description: "`GET carrito?ichat=&icliente=`: el carrito de un cliente o de una conversacion, con sus lineas y sus totales.",
       method: "GET",
       path: "@singular",
@@ -106,12 +106,12 @@ export const carritosPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET carrito?ichat=&icliente=`: el carrito de un cliente o de una conversacion, con sus lineas y sus totales. */
-        fn: function consultaCarrito(this: ClientPlugin, query: { ichat?: string; icliente?: string }): Promise<DetalleCarrito> {
-          return this.call<DetalleCarrito>("consultaCarrito", undefined, consultaLimpia(query));
+        fn: function getCart(this: ClientPlugin, query: { ichat?: string; icliente?: string }): Promise<CartDetail> {
+          return this.call<CartDetail>("getCart", undefined, cleanQuery(query));
         },
       },
     },
-    listarCarritos: {
+    listCarts: {
       description: "`GET carrito/s?ichat=&icliente=&estado=`: los carritos de la app; exige el permiso `carrito.ver`.",
       method: "GET",
       path: "@plural",
@@ -119,82 +119,82 @@ export const carritosPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET carrito/s?ichat=&icliente=&estado=`: los carritos de la app (exige el permiso `carrito.ver`). */
-        fn: function listarCarritos(this: ClientPlugin, query?: { ichat?: string; icliente?: string; estado?: string }): Promise<Carrito[]> {
-          return this.call<Carrito[]>("listarCarritos", undefined, consultaLimpia(query));
+        fn: function listCarts(this: ClientPlugin, query?: { ichat?: string; icliente?: string; estado?: string }): Promise<Cart[]> {
+          return this.call<Cart[]>("listCarts", undefined, cleanQuery(query));
         },
       },
     },
-    agregarLinea: {
+    addLine: {
       description: "`POST carrito/s/agregar`: agrega una linea al carrito del cliente o de la conversacion (y lo abre si no habia); el precio y la promocion los pone el catalogo del consumidor.",
       method: "POST",
       path: "@plural/agregar",
       security: { action: "carrito.editar" },
-      zod: ZAgregarLinea,
+      zod: ZAddLineInput,
       returns: "json",
       action: {
         /** `POST carrito/s/agregar`: agrega una linea al carrito (producto, cantidad, notas, precio y promocion). */
-        fn: function agregarLinea(this: ClientPlugin, input: AgregarLinea): Promise<DetalleCarrito> {
-          return this.call<DetalleCarrito>("agregarLinea", input);
+        fn: function addLine(this: ClientPlugin, input: AddLineInput): Promise<CartDetail> {
+          return this.call<CartDetail>("addLine", input);
         },
       },
     },
-    modificarLinea: {
+    updateLine: {
       description: "`POST carrito/s/modificar`: modifica una linea del carrito (cantidad, precio, notas o descuento).",
       method: "POST",
       path: "@plural/modificar",
       security: { action: "carrito.editar" },
-      zod: ZModificarLinea,
+      zod: ZUpdateLineInput,
       returns: "json",
       action: {
         /** `POST carrito/s/modificar`: modifica una linea del carrito (cantidad, precio, notas o descuento). */
-        fn: function modificarLinea(this: ClientPlugin, input: ModificarLinea): Promise<DetalleCarrito> {
-          return this.call<DetalleCarrito>("modificarLinea", input);
+        fn: function updateLine(this: ClientPlugin, input: UpdateLineInput): Promise<CartDetail> {
+          return this.call<CartDetail>("updateLine", input);
         },
       },
     },
-    quitarLinea: {
+    removeLine: {
       description: "`POST carrito/s/quitar`: quita una linea del carrito.",
       method: "POST",
       path: "@plural/quitar",
       security: { action: "carrito.editar" },
-      zod: ZQuitarLinea,
+      zod: ZRemoveLineInput,
       returns: "json",
       action: {
         /** `POST carrito/s/quitar`: quita una linea del carrito. */
-        fn: function quitarLinea(this: ClientPlugin, input: QuitarLinea): Promise<DetalleCarrito> {
-          return this.call<DetalleCarrito>("quitarLinea", input);
+        fn: function removeLine(this: ClientPlugin, input: RemoveLineInput): Promise<CartDetail> {
+          return this.call<CartDetail>("removeLine", input);
         },
       },
     },
-    confirmarCarrito: {
+    confirmCart: {
       description: "`POST carrito/s/confirmar`: confirma el carrito (deja de ser editable y pasa a venta); exige el permiso `carrito.confirmar`.",
       method: "POST",
       path: "@plural/confirmar",
       security: { action: "carrito.confirmar" },
-      zod: ZTransicionCarrito,
+      zod: ZCartTransitionInput,
       returns: "json",
       action: {
         /** `POST carrito/s/confirmar`: confirma el carrito (exige el permiso `carrito.confirmar`). */
-        fn: function confirmarCarrito(this: ClientPlugin, input: TransicionCarrito): Promise<Carrito> {
-          return this.call<Carrito>("confirmarCarrito", input);
+        fn: function confirmCart(this: ClientPlugin, input: CartTransitionInput): Promise<Cart> {
+          return this.call<Cart>("confirmCart", input);
         },
       },
     },
-    cobrarCarrito: {
+    chargeCart: {
       description: "`POST carrito/s/cobrar`: cobra el carrito (el dinero entro); exige el permiso `carrito.cobrar`.",
       method: "POST",
       path: "@plural/cobrar",
       security: { action: "carrito.cobrar" },
-      zod: ZTransicionCarrito,
+      zod: ZCartTransitionInput,
       returns: "json",
       action: {
         /** `POST carrito/s/cobrar`: cobra el carrito (exige el permiso `carrito.cobrar`). */
-        fn: function cobrarCarrito(this: ClientPlugin, input: TransicionCarrito): Promise<Carrito> {
-          return this.call<Carrito>("cobrarCarrito", input);
+        fn: function chargeCart(this: ClientPlugin, input: CartTransitionInput): Promise<Cart> {
+          return this.call<Cart>("chargeCart", input);
         },
       },
     },
-    buscarProductos: {
+    searchProducts: {
       description: "`GET carrito/s/productos?q=`: los productos del catalogo con su precio y sus promociones (los consulta el consumidor).",
       method: "GET",
       path: "@plural/productos",
@@ -202,8 +202,8 @@ export const carritosPlugin: PluginDef = {
       returns: "json",
       action: {
         /** `GET carrito/s/productos?q=&limite=`: los productos del catalogo con su precio y sus promociones. */
-        fn: function buscarProductos(this: ClientPlugin, query?: { q?: string; limite?: number }): Promise<ProductoCarrito[]> {
-          return this.call<ProductoCarrito[]>("buscarProductos", undefined, consultaLimpia(query));
+        fn: function searchProducts(this: ClientPlugin, query?: { q?: string; limite?: number }): Promise<CatalogProduct[]> {
+          return this.call<CatalogProduct[]>("searchProducts", undefined, cleanQuery(query));
         },
       },
     },

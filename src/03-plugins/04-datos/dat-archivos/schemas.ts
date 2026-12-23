@@ -82,7 +82,7 @@ export const MCP_ARCHIVOS: McpPluginDef = {
   acciones: ["listar", "ver"],
   procedimientos: ["urlArchivo", "descargarArchivo", "moverArchivo", "arbolArchivos"],
   descripciones: {
-    urlArchivo: "La URL firmada de corta vida de un archivo (sirve en `<img>` o `<audio>`).",
+    urlArchivo: "La URL firmada de corta vida de un archivo (sirve en una etiqueta `img` o en `audio`).",
     descargarArchivo: "Descarga el binario de un archivo.",
     moverArchivo: "Mueve un archivo de carpeta (`null` = la raiz).",
     arbolArchivos: "El contenido de una carpeta (o de la raiz), en arbol.",
