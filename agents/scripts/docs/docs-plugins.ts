@@ -42,6 +42,7 @@ export const CATEGORIAS_PLUGINS: Readonly<Record<string, string>> = {
   "dat-": "04-datos",
   "ops-": "05-operacion-y-pagos",
   "pag-": "05-operacion-y-pagos",
+  "car-": "05-operacion-y-pagos",
 };
 
 /** La ruta de un plugin bajo `src/03-plugins/` (`id-identity` → `02-identidad/id-identity`); falla si el prefijo no tiene categoría. */

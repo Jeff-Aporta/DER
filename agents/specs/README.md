@@ -34,6 +34,7 @@ Las specs de DER vivían en la raíz del repo (carpeta `specs` y su subcarpeta `
 | [foundation/50-plugins.md](foundation/50-plugins.md) | Área `PLG`: un plugin es un JSON transversal; el consumidor arma lo que necesita y nunca recibe clases. |
 | [foundation/60-arquitectura-cdn.md](foundation/60-arquitectura-cdn.md) | Área `ARQ`: lo que hace a DER hermético, consumible por URL y mantenible por agentes. |
 | [foundation/_BRIEF-DESTILACION.md](foundation/_BRIEF-DESTILACION.md) | El brief de destilación: reconstruir `src/` a partir de `agents/specs/foundation/` sin mirar el código anterior. |
+| [carrito.md](carrito.md) | La spec del plugin de carrito: un carrito por cliente y conversación, con sus líneas, sus totales (los calcula el servidor) y su estado (`abierto` → `confirmado` → `cobrado`). |
 | [invariantes-der.md](invariantes-der.md) | El catálogo de invariantes de DER (los casos base de inconsistencia) y el protocolo de consistencia: detectar → reconfirmar 1 min → reconfirmar 2 min → reportar al admin de la API. |
 
 ## Las otras carpetas

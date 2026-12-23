@@ -61,6 +61,7 @@ Inventario completo de `src/03-plugins/` (una propuesta no puede repetir lo que 
 | `sis-vistas` | vistas por plantilla (`GET /views/<nombre>`) | `agents/skills/vistas.md` |
 | `id-roles` | roles globales y por app | `agents/skills/roles.md` |
 | `sis-websocket` | el WebSocket del servidor | `agents/skills/plugins.md` |
+| `car-carritos` | el carrito de venta (un carrito por cliente y conversacion, sus lineas, sus totales y su estado) | `agents/skills/plugins.md` |
 
 > **El canal ya no esta en DER**: los plugins `canal` (referencia) y `canal-vps` (canonico) se mudaron al repo publico
 > `Jeff-Aporta/deno-utils` (`plugins/canal/` y `plugins/canal-vps/`). La entrada: `agents/skills/canal.md`.
