@@ -65,6 +65,29 @@ const crm = crear({ baseUrl: api, token, headers: { "x-empresa": empresa } });
 - Tipado: los pines de `deno.json` son las URLs de los `.d.ts` que publica el API (`@<app>/<módulo>`).
 - Si el API tiene artefacto (Worker sin disco), el artefacto va **dentro del bundle** en base64.
 
+### 2b. El camino por defecto: sólo el JSON del manifiesto
+
+El front puede **no cargar ningún módulo**: con el manifiesto basta.
+
+```ts
+import { crearControllers } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<pin40>/src/02-controllers/public-controllers/cliente.ts";
+const m = await (await fetch(`${api}/public-controllers`)).json();
+const cliente = crearControllers(m, { baseUrl: api, token, headers: { "x-empresa": empresa } });
+```
+
+`crearControllers(manifiesto, config)` arma **el cliente completo** (los controllers de cada entidad, las `ops` tipadas,
+`call`, el token y las cabeceras) con SÓLO el JSON que sirve el API. Las `ops` son cada ruta montada con su entrada y su
+salida (los JSON Schema que salen del Zod del API): `cliente.ops["<módulo>.<entidad>.post"](entrada)`,
+`cliente.ops["extra.subir"].subir(archivo)` (con progreso y cancelación) y `cliente.ops["extra.vivo.evento"].eventos()`
+(el flujo en vivo). Si el front carga varios módulos ES, `fusionarClientes([...])` los junta en el mismo cliente.
+
+- Para que una ruta sea una `op`, su Zod declara la entrada (`zod`) y la salida (`salida`); `clase` dice cómo se consume
+  (`archivo`, `evento`).
+- El `.d.ts` que sirve el API declara la **firma exacta** de cada op: si el front manda una entrada que no cumple el
+  contrato, su `deno check` falla (eso es la prueba: `tests/public-controllers/ops.test.ts`).
+- Una op sin salida **no se publica**: el API que publica una op sin salida o que no se puede emitir tiene el gate en rojo
+  (`verificarManifiesto`).
+
 ## 3. Quitar lo que se duplicaba
 
 Borrar el bundle de navegador (`vendor/*.js`), el `src/vendor.ts` del API, el cliente escrito a mano

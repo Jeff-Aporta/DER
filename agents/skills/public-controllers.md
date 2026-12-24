@@ -42,6 +42,29 @@ y las acciones como métodos. El token lo pone el front; el módulo no lleva ses
 El front los carga con `<script type="module" src="{api}/{modulo.url}">` (cuando ya conoce el hash) o con
 `import()` dinámico (el camino general: la URL sale del manifiesto). Nunca con una copia en el repo.
 
+## Las ops (cada ruta, con su entrada y su salida)
+
+El manifiesto publica además `ops`: **cada ruta montada**, con su `entrada` y su `salida` (los JSON Schema que salen del
+Zod del servidor) y su clase (`crud`, `ruta`, `extra`, `archivo`, `evento`). Una op sin salida **no se publica** (queda en
+`call()`), así que toda op del manifiesto se puede usar: `verificarManifiesto(manifiesto)` devuelve los problemas (una op sin
+salia, una op que no se puede emitir, un nombre repetido) y una op que no se puede emitir **rompe la prueba** del API.
+
+```ts
+import { crearControllers } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/src/02-controllers/public-controllers/cliente.ts";
+const cliente = crearControllers(m, { baseUrl: api, token });       // el cliente COMPLETO con SÓLO el JSON
+await cliente.ops["catalogo.items.post"]({ nombre: "limonada" });   // la entrada y la salida, tipadas
+await cliente.ops["extra.subir"].subir(archivo);                     // la subida, con progreso y cancelación
+for await (const e of cliente.ops["extra.vivo.evento"].eventos()) { /* el evento en vivo */ }
+```
+
+`crearControllers(manifiesto, config)` es el camino por defecto (el front sólo necesita la URL del API): arma los
+controllers de cada entidad, las ops tipadas, `call`, el token y las cabeceras. El módulo ES hace lo mismo (`crear(config)`
+devuelve el mismo cliente) y `fusionarClientes` junta varios módulos en uno.
+
+Para que una ruta se publique como op, su Zod declara la entrada (`zod`) y la salida (`salida`); `clase` dice cómo se
+consume (`archivo` = una subida, `evento` = un flujo en vivo). El `.d.ts` que sirve el endpoint declara la **firma exacta**
+de cada op: si el front manda una entrada que no cumple el contrato, su `deno check` falla.
+
 ## Qué NO sale
 
 Columnas `hidden`, hooks, `zod` de columnas y de paths, `cfg` del plugin (con `env:`), puertas, seed, entidades sin
