@@ -24,6 +24,8 @@ function pathDef(p: IrregularPath): IrregularPath {
   if (p.pks !== undefined) out.pks = p.pks;
   if (p.security !== undefined) out.security = p.security;
   if (p.zod !== undefined) out.zod = p.zod;
+  if (p.salida !== undefined) out.salida = p.salida;
+  if (p.clase !== undefined) out.clase = p.clase;
   if (p.returns !== undefined) out.returns = p.returns;
   if (p.id !== undefined) out.id = p.id;
   if (p.action !== undefined) out.action = p.action;

@@ -12,7 +12,8 @@
 import { z } from "zod";
 import type { AccionRuta, HttpMethod, Include, IrregularPath, RoutePrefix, Schema, SecurityDef, SecurityInput, VariantesRuta } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
-import { ZContratos } from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
+import type { JsonSchema } from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
+import { ZContratos, ZJsonSchema } from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
 
 /** Un endpoint especial de una entidad tal como viaja a un módulo: su contrato, sin el `pre` (es un hook: no se emite). */
 export type DefEndpoint = { method: HttpMethod; scope: "one" | "many"; returns?: "pojo" | "list" | "json"; path?: string};
@@ -49,7 +50,15 @@ export type PublicRuta = { metodo: string; path: string; publica: boolean };
 /** Una acción de un módulo: su nombre, el path que envuelve, si quedó como método del plugin y qué le faltó para poder emitirse. */
 export type PublicAccion = { nombre: string; path: string; emitido: boolean; falta?: string[]};
 /** Un módulo ESM servido: su nombre, su URL con hash, su ETag, sus bytes, sus entidades, sus rutas irregulares y sus acciones. */
-export type PublicModulo = { nombre: string; url: string; tipos: string; etag: string; bytes: number; entidades: string[]; rutas: PublicRuta[]; acciones: PublicAccion[] };
+export type PublicModulo = { nombre: string; url: string; tipos: string; etag: string; bytes: number; entidades: string[]; rutas: PublicRuta[]; acciones: PublicAccion[]; def: DefModulo };
+/**
+ * Una op PUBLICADA: una ruta del API con su entrada y su salida tipadas (los JSON Schema que salen del Zod del servidor).
+ * `emitido` dice si el cliente puede ofrecerla con su firma exacta: una op que no se puede emitir NO se publica (queda en
+ * `call()`), así que todas las ops del manifiesto se pueden usar.
+ */
+export type PublicOp = z.infer<typeof ZPublicOp>;
+/** Una ruta candidata a op: su nombre, su clase, su definición y el path final que se sirve. */
+export type CandidatoOp = { nombre: string; clase: "ruta" | "extra"; def: IrregularPath; path: string; entidad: string | null; modulo: string | null };
 /**
  * El manifiesto de `GET public-controllers`: el contrato del servidor (como `GET contratos`) más el núcleo y los módulos de cliente.
  * El tipo SALE del Zod (`z.infer`): las props opcionales admiten `undefined` (como las produce el Zod que lo valida).
@@ -70,6 +79,20 @@ type OrigenControllers = "artefacto" | "generado";
 type ModoRuntime = "siempre" | "si-falta" | "nunca";
 /** Configuración del plugin: el módulo de las entidades propias del consumidor, la ruta (Deno) del artefacto construido y el modo del runtime. */
 export type ConfigPublicControllers = { dominio: string; artefacto?: string; runtime?: ModoRuntime};
+/** Una op que se puede revisar (sin salida o sin emitir): lo que el API tiene que corregir. */
+export type OpRevisable = { nombre: string; salida?: JsonSchema; emitido?: boolean };
+/** Las opciones de una subida (la op de clase `archivo`): el campo del formulario, los datos extra, la cancelación y el progreso. */
+export type OpcionesSubida = { campo?: string; datos?: Record<string, string>; signal?: AbortSignal; onProgreso?: (porcentaje: number) => void };
+/** Las opciones de un evento en vivo (la op de clase `evento`): la cancelación del flujo. */
+export type OpcionesEventos = { signal?: AbortSignal };
+/**
+ * Una op DEL CLIENTE: se llama como una función (la entrada y las llaves de la ruta) y lleva los datos de la op (su método,
+ * su path, su entrada y su salida). Las ops de clase `archivo` traen `subir` (con progreso y cancelación) y las de clase
+ * `evento` traen `eventos` (el flujo en vivo).
+ */
+export type OpCliente = { (entrada?: unknown, params?: Record<string, string>): Promise<unknown>; metodo: string; path: string; clase: string; entrada?: JsonSchema; salida: JsonSchema; subir?: (archivo: Blob, opciones?: OpcionesSubida) => Promise<unknown>; eventos?: (opciones?: OpcionesEventos) => AsyncIterable<unknown> };
+/** El cliente que arma `crearControllers`: los controllers por entidad, las ops tipadas, `call`, el token y las cabeceras. */
+export type ClienteControllers = { name: string; controllers: Record<string, unknown>; ops: Record<string, OpCliente>; call: (path: string, body?: unknown, keys?: Record<string, string>) => Promise<unknown>; token: string | null; setToken: (token: string | null) => void; headers: () => Promise<HeadersInit>; request: (method: string, path: string, body?: unknown) => Promise<Response> };
 /**
  * Servicios del consumidor: `nucleo` devuelve el texto de `core.js` (para quien no puede leerlo del disco, como un Worker);
  * `artefacto` el texto del artefacto construido (`null` si no hay) y `guardar` recibe el artefacto regenerado para cachearlo.
@@ -89,9 +112,11 @@ const ZPublicRuta = z.object({ metodo: z.string(), path: z.string(), publica: z.
 /** Zod de una acción de un módulo. */
 const ZPublicAccion = z.object({ nombre: z.string(), path: z.string(), emitido: z.boolean(), falta: z.array(z.string()).optional() });
 /** Zod de un módulo servido. */
-const ZPublicModulo = z.object({ nombre: z.string(), url: z.string(), tipos: z.string(), etag: z.string(), bytes: z.number().int().nonnegative(), entidades: z.array(z.string()), rutas: z.array(ZPublicRuta), acciones: z.array(ZPublicAccion) });
+const ZPublicModulo = z.object({ nombre: z.string(), url: z.string(), tipos: z.string(), etag: z.string(), bytes: z.number().int().nonnegative(), entidades: z.array(z.string()), rutas: z.array(ZPublicRuta), acciones: z.array(ZPublicAccion), def: z.custom<DefModulo>((v) => typeof v === "object" && v !== null && "name" in v) });
+/** Zod de una op publicada (su salida es OBLIGATORIA: una op sin salida no se publica). */
+const ZPublicOp = z.object({ nombre: z.string().min(1), metodo: z.string().min(1), path: z.string().min(1), clase: z.enum(["crud", "ruta", "extra", "archivo", "evento"]), entidad: z.string().optional(), publica: z.boolean(), entrada: ZJsonSchema.optional(), salida: ZJsonSchema, emitido: z.boolean(), modulo: z.string().optional() });
 /** Zod del manifiesto completo (lo que valida quien lo descarga). */
-export const ZPublicControllers = ZContratos.extend({ basePath: z.string(), core: ZPublicNucleo, modulos: z.array(ZPublicModulo) });
+export const ZPublicControllers = ZContratos.extend({ basePath: z.string(), core: ZPublicNucleo, modulos: z.array(ZPublicModulo), ops: z.array(ZPublicOp) });
 /** Zod del artefacto construido (lo que valida el runtime antes de servirlo). */
 export const ZArtefactoControllers = z.object({ formato: z.literal(1), version: z.string(), contrato: z.string(), manifiesto: ZPublicControllers.omit({ generado: true }), archivos: z.record(z.string(), z.string()), sha256: z.string() });
 /** Zod del artefacto sin validar su forma interna (deja las claves en el orden en que llegaron, para medir su integridad). */
