@@ -158,8 +158,9 @@ async function ddlDeTabla(exec: Kysely<any>, tabla: string): Promise<string | nu
 
 /** Cambia en el DDL el tipo declarado de una columna (`iproducto integer` → `iproducto text`). */
 function tiparColumna(ddl: string, col: string, tipo: string): string {
-  const re = new RegExp(`(\\b${col}\\s+)([A-Za-z]+)`, "i");
-  return ddl.replace(re, `$1${tipo}`);
+  // el nombre puede venir entre comillas (`"iproducto" integer`): asi lo escribe el DDL que genera el propio DER
+  const re = new RegExp("((?:^|[(,\\s])[\"`\\[]?" + col + "[\"`\\]]?\\s+)([A-Za-z]+)", "i");
+  return ddl.replace(re, (_todo, antes: string) => antes + tipo);
 }
 
 /** Quita el `autoincrement` de un DDL de SQLite: sólo es válido en una `integer primary key`. */
@@ -203,8 +204,10 @@ async function convertirColumnaAB36(
   const tabla = ctrl.table;
   const col = ctrl.dbCol(campo);
   const motor = ctrl.engine.name;
+  // la tabla de una referencia puede no existir todavia: nacera ya con la columna en texto
+  if (!(await existeTabla(exec, tabla))) return 0;
   const { rows } = await sql<Record<string, unknown>>`select * from ${sql.table(tabla)}`.execute(exec);
-  if (!rows.length) return 0;
+  // sin filas tambien se cambia el TIPO: si la columna se quedara en entero, el decimo id (`a`) no cabria
   if (motor === "sqlite") return recrearTablaSqlite(ctrl, campo, mapa, exec);
   if (motor === "mysql") await sql.raw(`alter table ${tabla} modify column ${col} text`).execute(exec);
   else if (motor === "mssql") await sql.raw(`alter table ${tabla} alter column ${col} nvarchar(400)`).execute(exec);
@@ -247,8 +250,9 @@ async function recrearTablaSqlite(
   const cols = await columnasDe(exec, tabla);
   const { rows } = await sql<Record<string, unknown>>`select * from ${sql.table(tabla)}`.execute(exec);
   for (const fila of rows) {
-    const viejo = String(fila[col] ?? "");
-    const valor = mapa.get(viejo) ?? viejo;
+    // una referencia vacia sigue vacia (`null`, no un texto en blanco)
+    const viejo = fila[col] === null || fila[col] === undefined ? null : String(fila[col]);
+    const valor = viejo === null ? null : mapa.get(viejo) ?? viejo;
     const columnas = sql.join(cols.map((c) => sql.id(c)));
     const valores = sql.join(cols.map((c) => (c === col ? sql`${valor}` : sql`${fila[c] ?? null}`)));
     await sql`insert into ${sql.table(tmp)} (${columnas}) values (${valores})`.execute(exec);
@@ -283,11 +287,15 @@ function fksDePk(ctrl: ServerController<any>, campo: string): { tabla: string; c
       } catch {
         continue;
       }
-      if (!destino || destino.table !== ctrl.table) continue;
-      // `on` va del padre al hijo: la llave es la columna del padre (la pk) y el valor la del hijo (la FK)
-      const apunta = Object.entries(def.on).find(([padre]) => padre === campo);
-      if (!apunta) continue;
-      out.push({ tabla: otro.table, campo: apunta[1] });
+      if (!destino) continue;
+      // `on` va de la columna PROPIA a la del destino: en una relacion `one` la referencia es la propia; en una `many`
+      // la pk es la propia y la referencia esta en el detalle
+      const pares = Object.entries(def.on);
+      const fk = def.kind === "one"
+        ? (destino.table === ctrl.table ? { tabla: otro.table, campo: pares.find(([, pk]) => pk === campo)?.[0] } : null)
+        : (otro.table === ctrl.table ? { tabla: destino.table, campo: pares.find(([pk]) => pk === campo)?.[1] } : null);
+      if (!fk?.campo || out.some((o) => o.tabla === fk.tabla && o.campo === fk.campo)) continue;
+      out.push({ tabla: fk.tabla, campo: fk.campo });
     }
   }
   return out;
