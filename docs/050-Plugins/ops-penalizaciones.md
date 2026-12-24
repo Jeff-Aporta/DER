@@ -101,7 +101,7 @@ Este plugin no expone SSE.
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/ops-penalizaciones-01.json","alt":"Diagrama er 1 de ops-penalizaciones","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/ops-penalizaciones-01.json","alt":"Diagrama er 1 de ops-penalizaciones","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":1067}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/ops-penalizaciones.svg) · [PNG](../999-Adjuntos/er/ops-penalizaciones.png).
@@ -111,7 +111,7 @@ Versión estática: [SVG](../999-Adjuntos/er/ops-penalizaciones.svg) · [PNG](..
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/ops-penalizaciones-02.json","alt":"Diagrama component-diagram 2 de ops-penalizaciones","atributos":"diagram-style=paradigm"}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/ops-penalizaciones-02.json","alt":"Diagrama component-diagram 2 de ops-penalizaciones","atributos":"diagram-style=paradigm","ancho":934,"alto":192}
 ```
 
 ## Rutas ilustradas
@@ -123,11 +123,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-penalizaciones-03.json","alt":"Diagrama flowchart 3 de ops-penalizaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-penalizaciones-03.json","alt":"Diagrama flowchart 3 de ops-penalizaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":447}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-penalizaciones-04.json","alt":"Diagrama sequence 4 de ops-penalizaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-penalizaciones-04.json","alt":"Diagrama sequence 4 de ops-penalizaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":468}
 ```
 
 ---

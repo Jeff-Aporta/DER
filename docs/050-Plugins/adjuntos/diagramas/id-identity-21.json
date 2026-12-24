@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "otpSolicitar (POST /usuarios/otp)",
+    "title": "jwks (GET /.well-known/jwks.json)",
     "steps": "auto",
     "columns": [
       {
@@ -17,7 +17,7 @@
               "name": "createClient",
               "stereotype": "ClientController",
               "methods": [
-                "otpSolicitar()"
+                "jwks()"
               ]
             }
           }
@@ -43,10 +43,10 @@
               "name": "Identidad",
               "stereotype": "DER · identidad y acceso",
               "items": [
-                "POST /usuarios/otp"
+                "GET /.well-known/jwks.json"
               ]
             },
-            "description": "Pide un código de un solo uso para el número dado y lo manda por el canal configurado (WhatsApp); devuelve hasta cuándo vive. 404 si no hay ningún usuario con ese número."
+            "description": "Publica la llave pública del emisor en formato JWKS (ruta estándar), disponible solo cuando se firma con ES256."
           },
           {
             "id": "fin",
@@ -61,13 +61,8 @@
         "tipo": "flujo",
         "nodes": [
           {
-            "id": "val",
-            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
-            "icon": "mdi:check-decagram-outline"
-          },
-          {
             "id": "acc",
-            "label": "Ejecuta otpSolicitar()",
+            "label": "Ejecuta jwks()",
             "icon": "mdi:cog-outline"
           },
           {
@@ -90,7 +85,7 @@
               "name": "IdentidadController",
               "stereotype": "ServerController",
               "methods": [
-                "otpSolicitar()"
+                "jwks()"
               ]
             }
           }
@@ -101,19 +96,15 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP POST /usuarios/otp"
+        "label": "HTTP GET /.well-known/jwks.json"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "POST /usuarios/otp"
+        "label": "GET /.well-known/jwks.json"
       },
       {
         "from": "ctl",
-        "to": "val"
-      },
-      {
-        "from": "val",
         "to": "acc"
       },
       {

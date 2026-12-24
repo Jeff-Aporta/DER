@@ -148,11 +148,6 @@
                   "description": "Correo electrónico del usuario."
                 },
                 {
-                  "name": "telefono",
-                  "type": "varchar(20)",
-                  "description": "Número de teléfono en E.164 de la persona; es lo que permite entrar con un código de un solo uso por WhatsApp."
-                },
-                {
                   "name": "bactivo",
                   "type": "bool",
                   "description": "Si la cuenta está activa; una cuenta inactiva no puede iniciar sesión ni usar tokens ya emitidos."

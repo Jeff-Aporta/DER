@@ -103,7 +103,7 @@ Este plugin no expone SSE.
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/sis-disparadores-01.json","alt":"Diagrama er 1 de sis-disparadores","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/sis-disparadores-01.json","alt":"Diagrama er 1 de sis-disparadores","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":1176}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/sis-disparadores.svg) · [PNG](../999-Adjuntos/er/sis-disparadores.png).
@@ -113,7 +113,7 @@ Versión estática: [SVG](../999-Adjuntos/er/sis-disparadores.svg) · [PNG](../9
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/sis-disparadores-02.json","alt":"Diagrama component-diagram 2 de sis-disparadores","atributos":"diagram-style=paradigm"}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/sis-disparadores-02.json","alt":"Diagrama component-diagram 2 de sis-disparadores","atributos":"diagram-style=paradigm","ancho":934,"alto":192}
 ```
 
 ## Rutas ilustradas
@@ -125,11 +125,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-disparadores-03.json","alt":"Diagrama flowchart 3 de sis-disparadores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-disparadores-03.json","alt":"Diagrama flowchart 3 de sis-disparadores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":429}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-disparadores-04.json","alt":"Diagrama sequence 4 de sis-disparadores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-disparadores-04.json","alt":"Diagrama sequence 4 de sis-disparadores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":726}
 ```
 
 ---
@@ -139,11 +139,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-disparadores-05.json","alt":"Diagrama flowchart 5 de sis-disparadores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-disparadores-05.json","alt":"Diagrama flowchart 5 de sis-disparadores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":446}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-disparadores-06.json","alt":"Diagrama sequence 6 de sis-disparadores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-disparadores-06.json","alt":"Diagrama sequence 6 de sis-disparadores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":738}
 ```
 
 ---

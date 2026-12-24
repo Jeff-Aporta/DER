@@ -201,7 +201,7 @@ Este plugin no expone SSE.
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/id-identity-01.json","alt":"Diagrama er 1 de id-identity","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/id-identity-01.json","alt":"Diagrama er 1 de id-identity","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":680}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/id-identity.svg) · [PNG](../999-Adjuntos/er/id-identity.png).
@@ -211,7 +211,7 @@ Versión estática: [SVG](../999-Adjuntos/er/id-identity.svg) · [PNG](../999-Ad
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/id-identity-02.json","alt":"Diagrama component-diagram 2 de id-identity","atributos":"diagram-style=paradigm"}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/id-identity-02.json","alt":"Diagrama component-diagram 2 de id-identity","atributos":"diagram-style=paradigm","ancho":934,"alto":320}
 ```
 
 ## Rutas ilustradas
@@ -223,11 +223,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-03.json","alt":"Diagrama flowchart 3 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-03.json","alt":"Diagrama flowchart 3 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":651}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-04.json","alt":"Diagrama sequence 4 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-04.json","alt":"Diagrama sequence 4 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":574}
 ```
 
 ---
@@ -237,11 +237,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-05.json","alt":"Diagrama flowchart 5 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-05.json","alt":"Diagrama flowchart 5 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":470}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-06.json","alt":"Diagrama sequence 6 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-06.json","alt":"Diagrama sequence 6 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":483}
 ```
 
 ---
@@ -251,11 +251,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-07.json","alt":"Diagrama flowchart 7 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-07.json","alt":"Diagrama flowchart 7 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":551}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-08.json","alt":"Diagrama sequence 8 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-08.json","alt":"Diagrama sequence 8 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
 ```
 
 ---
@@ -265,11 +265,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-09.json","alt":"Diagrama flowchart 9 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-09.json","alt":"Diagrama flowchart 9 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":548}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-10.json","alt":"Diagrama sequence 10 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-10.json","alt":"Diagrama sequence 10 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
 ```
 
 ---
@@ -279,11 +279,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-11.json","alt":"Diagrama flowchart 11 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-11.json","alt":"Diagrama flowchart 11 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":548}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-12.json","alt":"Diagrama sequence 12 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-12.json","alt":"Diagrama sequence 12 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
 ```
 
 ---
@@ -293,11 +293,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-13.json","alt":"Diagrama flowchart 13 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-13.json","alt":"Diagrama flowchart 13 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":621}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-14.json","alt":"Diagrama sequence 14 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-14.json","alt":"Diagrama sequence 14 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
 ```
 
 ---
@@ -307,11 +307,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-15.json","alt":"Diagrama flowchart 15 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-15.json","alt":"Diagrama flowchart 15 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":548}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-16.json","alt":"Diagrama sequence 16 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-16.json","alt":"Diagrama sequence 16 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
 ```
 
 ---
@@ -321,11 +321,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-17.json","alt":"Diagrama flowchart 17 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-17.json","alt":"Diagrama flowchart 17 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":651}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-18.json","alt":"Diagrama sequence 18 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-18.json","alt":"Diagrama sequence 18 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":779}
 ```
 
 ---
@@ -335,11 +335,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-19.json","alt":"Diagrama flowchart 19 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-19.json","alt":"Diagrama flowchart 19 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":551}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-20.json","alt":"Diagrama sequence 20 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-20.json","alt":"Diagrama sequence 20 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
 ```
 
 ---
@@ -349,11 +349,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-21.json","alt":"Diagrama flowchart 21 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-21.json","alt":"Diagrama flowchart 21 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":555}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-22.json","alt":"Diagrama sequence 22 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-22.json","alt":"Diagrama sequence 22 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
 ```
 
 ---
@@ -363,11 +363,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-23.json","alt":"Diagrama flowchart 23 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-23.json","alt":"Diagrama flowchart 23 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":653}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-24.json","alt":"Diagrama sequence 24 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-24.json","alt":"Diagrama sequence 24 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
 ```
 
 ---
@@ -377,11 +377,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-25.json","alt":"Diagrama flowchart 25 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-25.json","alt":"Diagrama flowchart 25 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":463}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-26.json","alt":"Diagrama sequence 26 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-26.json","alt":"Diagrama sequence 26 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":904}
 ```
 
 ---

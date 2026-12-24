@@ -128,7 +128,7 @@ Los servicios opcionales (los que le pasa el consumidor al montar el plugin):
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/dat-plugins-01.json","alt":"Diagrama er 1 de dat-plugins","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/dat-plugins-01.json","alt":"Diagrama er 1 de dat-plugins","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":1567}
 ```
 
 ## Diagrama de componentes
@@ -136,7 +136,7 @@ Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con 
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/dat-plugins-02.json","alt":"Diagrama component-diagram 2 de dat-plugins","atributos":"diagram-style=paradigm"}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/dat-plugins-02.json","alt":"Diagrama component-diagram 2 de dat-plugins","atributos":"diagram-style=paradigm","ancho":934,"alto":192}
 ```
 
 ## Rutas ilustradas
@@ -148,11 +148,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-plugins-03.json","alt":"Diagrama flowchart 3 de dat-plugins","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-plugins-03.json","alt":"Diagrama flowchart 3 de dat-plugins","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":604}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-plugins-04.json","alt":"Diagrama sequence 4 de dat-plugins","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-plugins-04.json","alt":"Diagrama sequence 4 de dat-plugins","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":674}
 ```
 
 ---
@@ -162,11 +162,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-plugins-05.json","alt":"Diagrama flowchart 5 de dat-plugins","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-plugins-05.json","alt":"Diagrama flowchart 5 de dat-plugins","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":454}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-plugins-06.json","alt":"Diagrama sequence 6 de dat-plugins","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-plugins-06.json","alt":"Diagrama sequence 6 de dat-plugins","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":795}
 ```
 
 ---
@@ -176,11 +176,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-plugins-07.json","alt":"Diagrama flowchart 7 de dat-plugins","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-plugins-07.json","alt":"Diagrama flowchart 7 de dat-plugins","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":460}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-plugins-08.json","alt":"Diagrama sequence 8 de dat-plugins","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-plugins-08.json","alt":"Diagrama sequence 8 de dat-plugins","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":809}
 ```
 
 ---

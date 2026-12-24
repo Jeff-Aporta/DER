@@ -105,7 +105,7 @@ Este plugin no expone SSE.
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/sis-voz-01.json","alt":"Diagrama er 1 de sis-voz","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/sis-voz-01.json","alt":"Diagrama er 1 de sis-voz","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":1272}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/sis-voz.svg) · [PNG](../999-Adjuntos/er/sis-voz.png).
@@ -115,7 +115,7 @@ Versión estática: [SVG](../999-Adjuntos/er/sis-voz.svg) · [PNG](../999-Adjunt
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/sis-voz-02.json","alt":"Diagrama component-diagram 2 de sis-voz","atributos":"diagram-style=paradigm"}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/sis-voz-02.json","alt":"Diagrama component-diagram 2 de sis-voz","atributos":"diagram-style=paradigm","ancho":934,"alto":238}
 ```
 
 ## Rutas ilustradas
@@ -127,11 +127,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-voz-03.json","alt":"Diagrama flowchart 3 de sis-voz","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-voz-03.json","alt":"Diagrama flowchart 3 de sis-voz","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":594}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-voz-04.json","alt":"Diagrama sequence 4 de sis-voz","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-voz-04.json","alt":"Diagrama sequence 4 de sis-voz","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":522}
 ```
 
 ---
@@ -141,11 +141,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-voz-05.json","alt":"Diagrama flowchart 5 de sis-voz","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-voz-05.json","alt":"Diagrama flowchart 5 de sis-voz","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":531}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-voz-06.json","alt":"Diagrama sequence 6 de sis-voz","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-voz-06.json","alt":"Diagrama sequence 6 de sis-voz","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":470}
 ```
 
 ---
@@ -155,11 +155,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-voz-07.json","alt":"Diagrama flowchart 7 de sis-voz","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-voz-07.json","alt":"Diagrama flowchart 7 de sis-voz","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":588}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-voz-08.json","alt":"Diagrama sequence 8 de sis-voz","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-voz-08.json","alt":"Diagrama sequence 8 de sis-voz","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":731}
 ```
 
 ---
@@ -169,11 +169,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-voz-09.json","alt":"Diagrama flowchart 9 de sis-voz","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-voz-09.json","alt":"Diagrama flowchart 9 de sis-voz","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":699}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-voz-10.json","alt":"Diagrama sequence 10 de sis-voz","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-voz-10.json","alt":"Diagrama sequence 10 de sis-voz","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":790}
 ```
 
 ---
@@ -183,11 +183,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-voz-11.json","alt":"Diagrama flowchart 11 de sis-voz","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-voz-11.json","alt":"Diagrama flowchart 11 de sis-voz","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":672}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-voz-12.json","alt":"Diagrama sequence 12 de sis-voz","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-voz-12.json","alt":"Diagrama sequence 12 de sis-voz","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":790}
 ```
 
 ---
@@ -197,11 +197,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-voz-13.json","alt":"Diagrama flowchart 13 de sis-voz","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-voz-13.json","alt":"Diagrama flowchart 13 de sis-voz","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":592}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-voz-14.json","alt":"Diagrama sequence 14 de sis-voz","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-voz-14.json","alt":"Diagrama sequence 14 de sis-voz","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":731}
 ```
 
 ---

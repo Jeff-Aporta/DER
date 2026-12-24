@@ -24,11 +24,6 @@
             "description": "Correo electrónico del usuario."
           },
           {
-            "name": "telefono",
-            "type": "varchar(20)",
-            "description": "Número de teléfono en E.164 de la persona; es lo que permite entrar con un código de un solo uso por WhatsApp."
-          },
-          {
             "name": "bactivo",
             "type": "bool",
             "description": "Si la cuenta está activa; una cuenta inactiva no puede iniciar sesión ni usar tokens ya emitidos."
@@ -178,65 +173,6 @@
           }
         ],
         "description": "Tabla `id_intentos`: una fila por intento de inicio de sesión.",
-        "group": "g_identidad_identidad-y-acceso"
-      },
-      {
-        "id": "identity.codigos",
-        "name": "codigo",
-        "attributes": [
-          {
-            "name": "idotp",
-            "type": "varchar(64)",
-            "key": "PK",
-            "description": "Identificador único del código emitido."
-          },
-          {
-            "name": "telefono",
-            "type": "varchar(20)",
-            "description": "Número en E.164 al que se envió el código."
-          },
-          {
-            "name": "iusuario",
-            "type": "varchar(120)",
-            "description": "Usuario al que pertenece ese número."
-          },
-          {
-            "name": "estado",
-            "type": "varchar(20)",
-            "description": "Estado del código: `pendiente`, `usado`, `agotado` o `expirado`."
-          },
-          {
-            "name": "expira",
-            "type": "datetime",
-            "description": "Fecha y hora en que el código deja de servir."
-          },
-          {
-            "name": "intentos",
-            "type": "int",
-            "description": "Intentos fallidos de verificación."
-          },
-          {
-            "name": "maxIntentos",
-            "type": "int",
-            "description": "Intentos que se permiten antes de anular el código."
-          },
-          {
-            "name": "canal",
-            "type": "varchar(40)",
-            "description": "Canal por el que salió el código (por defecto, `whatsapp`)."
-          },
-          {
-            "name": "actor",
-            "type": "varchar(60)",
-            "description": "Quién emitió el código (el sistema: `sistema-otp`)."
-          },
-          {
-            "name": "creado",
-            "type": "datetime",
-            "description": "Fecha y hora en que se emitió el código."
-          }
-        ],
-        "description": "Tabla `id_codigos`: una fila por código emitido.",
         "group": "g_identidad_identidad-y-acceso"
       },
       {

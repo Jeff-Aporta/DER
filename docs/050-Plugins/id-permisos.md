@@ -200,7 +200,7 @@ createServer(permisosServer, {
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/id-permisos-01.json","alt":"Diagrama er 1 de id-permisos","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/id-permisos-01.json","alt":"Diagrama er 1 de id-permisos","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":351}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/id-permisos.svg) · [PNG](../999-Adjuntos/er/id-permisos.png).
@@ -210,7 +210,7 @@ Versión estática: [SVG](../999-Adjuntos/er/id-permisos.svg) · [PNG](../999-Ad
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/id-permisos-02.json","alt":"Diagrama component-diagram 2 de id-permisos","atributos":"diagram-style=paradigm"}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/id-permisos-02.json","alt":"Diagrama component-diagram 2 de id-permisos","atributos":"diagram-style=paradigm","ancho":934,"alto":192}
 ```
 
 ## Rutas ilustradas
@@ -222,11 +222,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-03.json","alt":"Diagrama flowchart 3 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-03.json","alt":"Diagrama flowchart 3 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":534}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-04.json","alt":"Diagrama sequence 4 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-04.json","alt":"Diagrama sequence 4 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":696}
 ```
 
 ---
@@ -236,11 +236,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-05.json","alt":"Diagrama flowchart 5 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-05.json","alt":"Diagrama flowchart 5 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":531}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-06.json","alt":"Diagrama sequence 6 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-06.json","alt":"Diagrama sequence 6 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":696}
 ```
 
 ---
@@ -250,11 +250,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-07.json","alt":"Diagrama flowchart 7 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-07.json","alt":"Diagrama flowchart 7 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":534}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-08.json","alt":"Diagrama sequence 8 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-08.json","alt":"Diagrama sequence 8 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":696}
 ```
 
 ---
@@ -264,11 +264,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-09.json","alt":"Diagrama flowchart 9 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-09.json","alt":"Diagrama flowchart 9 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":636}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-10.json","alt":"Diagrama sequence 10 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-10.json","alt":"Diagrama sequence 10 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":763}
 ```
 
 ---
@@ -278,11 +278,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-11.json","alt":"Diagrama flowchart 11 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-11.json","alt":"Diagrama flowchart 11 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":610}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-12.json","alt":"Diagrama sequence 12 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-12.json","alt":"Diagrama sequence 12 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":763}
 ```
 
 ---
@@ -292,11 +292,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-13.json","alt":"Diagrama flowchart 13 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-13.json","alt":"Diagrama flowchart 13 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":588}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-14.json","alt":"Diagrama sequence 14 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-14.json","alt":"Diagrama sequence 14 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":696}
 ```
 
 ---
@@ -306,11 +306,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-15.json","alt":"Diagrama flowchart 15 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-15.json","alt":"Diagrama flowchart 15 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":498}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-16.json","alt":"Diagrama sequence 16 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-16.json","alt":"Diagrama sequence 16 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":696}
 ```
 
 ---
@@ -320,11 +320,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-17.json","alt":"Diagrama flowchart 17 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-17.json","alt":"Diagrama flowchart 17 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":685}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-18.json","alt":"Diagrama sequence 18 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-18.json","alt":"Diagrama sequence 18 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":763}
 ```
 
 ---
@@ -334,11 +334,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-19.json","alt":"Diagrama flowchart 19 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-19.json","alt":"Diagrama flowchart 19 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":604}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-20.json","alt":"Diagrama sequence 20 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-20.json","alt":"Diagrama sequence 20 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":696}
 ```
 
 ---
@@ -348,11 +348,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-21.json","alt":"Diagrama flowchart 21 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-21.json","alt":"Diagrama flowchart 21 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":723}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-22.json","alt":"Diagrama sequence 22 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-22.json","alt":"Diagrama sequence 22 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":763}
 ```
 
 ---
@@ -362,11 +362,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-23.json","alt":"Diagrama flowchart 23 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-23.json","alt":"Diagrama flowchart 23 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":469}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-24.json","alt":"Diagrama sequence 24 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-24.json","alt":"Diagrama sequence 24 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":696}
 ```
 
 ---
@@ -376,11 +376,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-25.json","alt":"Diagrama flowchart 25 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-permisos-25.json","alt":"Diagrama flowchart 25 de id-permisos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":660}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-26.json","alt":"Diagrama sequence 26 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-permisos-26.json","alt":"Diagrama sequence 26 de id-permisos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":763}
 ```
 
 ---

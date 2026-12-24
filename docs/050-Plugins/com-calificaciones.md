@@ -96,7 +96,7 @@ Este plugin no declara claves de configuración que se lean de su esquema.
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/com-calificaciones-01.json","alt":"Diagrama er 1 de com-calificaciones","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/com-calificaciones-01.json","alt":"Diagrama er 1 de com-calificaciones","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":984}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/com-calificaciones.svg) · [PNG](../999-Adjuntos/er/com-calificaciones.png).
@@ -106,7 +106,7 @@ Versión estática: [SVG](../999-Adjuntos/er/com-calificaciones.svg) · [PNG](..
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/com-calificaciones-02.json","alt":"Diagrama component-diagram 2 de com-calificaciones","atributos":"diagram-style=paradigm"}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/com-calificaciones-02.json","alt":"Diagrama component-diagram 2 de com-calificaciones","atributos":"diagram-style=paradigm","ancho":934,"alto":214}
 ```
 
 ## Rutas ilustradas
@@ -118,11 +118,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-calificaciones-03.json","alt":"Diagrama flowchart 3 de com-calificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-calificaciones-03.json","alt":"Diagrama flowchart 3 de com-calificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":614}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-calificaciones-04.json","alt":"Diagrama sequence 4 de com-calificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-calificaciones-04.json","alt":"Diagrama sequence 4 de com-calificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":556}
 ```
 
 ---
@@ -132,11 +132,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-calificaciones-05.json","alt":"Diagrama flowchart 5 de com-calificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-calificaciones-05.json","alt":"Diagrama flowchart 5 de com-calificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":443}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-calificaciones-06.json","alt":"Diagrama sequence 6 de com-calificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-calificaciones-06.json","alt":"Diagrama sequence 6 de com-calificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":468}
 ```
 
 ---
@@ -146,11 +146,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-calificaciones-07.json","alt":"Diagrama flowchart 7 de com-calificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-calificaciones-07.json","alt":"Diagrama flowchart 7 de com-calificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":580}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-calificaciones-08.json","alt":"Diagrama sequence 8 de com-calificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-calificaciones-08.json","alt":"Diagrama sequence 8 de com-calificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":692}
 ```
 
 ---

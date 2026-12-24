@@ -104,7 +104,7 @@ Este plugin no guarda datos: no tiene diagrama entidad-relación.
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/dat-cdn-01.json","alt":"Diagrama component-diagram 1 de dat-cdn","atributos":"diagram-style=paradigm"}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/dat-cdn-01.json","alt":"Diagrama component-diagram 1 de dat-cdn","atributos":"diagram-style=paradigm","ancho":934,"alto":192}
 ```
 
 ## Rutas ilustradas
@@ -116,11 +116,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-cdn-02.json","alt":"Diagrama flowchart 2 de dat-cdn","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-cdn-02.json","alt":"Diagrama flowchart 2 de dat-cdn","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":469}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-cdn-03.json","alt":"Diagrama sequence 3 de dat-cdn","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-cdn-03.json","alt":"Diagrama sequence 3 de dat-cdn","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":904}
 ```
 
 ---

@@ -108,7 +108,7 @@ Este plugin no expone SSE.
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/com-reacciones-01.json","alt":"Diagrama er 1 de com-reacciones","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/com-reacciones-01.json","alt":"Diagrama er 1 de com-reacciones","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":984}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/com-reacciones.svg) · [PNG](../999-Adjuntos/er/com-reacciones.png).
@@ -118,7 +118,7 @@ Versión estática: [SVG](../999-Adjuntos/er/com-reacciones.svg) · [PNG](../999
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/com-reacciones-02.json","alt":"Diagrama component-diagram 2 de com-reacciones","atributos":"diagram-style=paradigm"}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/com-reacciones-02.json","alt":"Diagrama component-diagram 2 de com-reacciones","atributos":"diagram-style=paradigm","ancho":934,"alto":273}
 ```
 
 ## Rutas ilustradas
@@ -130,11 +130,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-reacciones-03.json","alt":"Diagrama flowchart 3 de com-reacciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-reacciones-03.json","alt":"Diagrama flowchart 3 de com-reacciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":564}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-reacciones-04.json","alt":"Diagrama sequence 4 de com-reacciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-reacciones-04.json","alt":"Diagrama sequence 4 de com-reacciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":522}
 ```
 
 ---
@@ -144,11 +144,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-reacciones-05.json","alt":"Diagrama flowchart 5 de com-reacciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-reacciones-05.json","alt":"Diagrama flowchart 5 de com-reacciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":470}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-reacciones-06.json","alt":"Diagrama sequence 6 de com-reacciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-reacciones-06.json","alt":"Diagrama sequence 6 de com-reacciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":470}
 ```
 
 ---
@@ -158,11 +158,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-reacciones-07.json","alt":"Diagrama flowchart 7 de com-reacciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-reacciones-07.json","alt":"Diagrama flowchart 7 de com-reacciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":604}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-reacciones-08.json","alt":"Diagrama sequence 8 de com-reacciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-reacciones-08.json","alt":"Diagrama sequence 8 de com-reacciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":706}
 ```
 
 ---
@@ -172,11 +172,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-reacciones-09.json","alt":"Diagrama flowchart 9 de com-reacciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-reacciones-09.json","alt":"Diagrama flowchart 9 de com-reacciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":613}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-reacciones-10.json","alt":"Diagrama sequence 10 de com-reacciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-reacciones-10.json","alt":"Diagrama sequence 10 de com-reacciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":706}
 ```
 
 ---
@@ -186,11 +186,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-reacciones-11.json","alt":"Diagrama flowchart 11 de com-reacciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-reacciones-11.json","alt":"Diagrama flowchart 11 de com-reacciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":621}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-reacciones-12.json","alt":"Diagrama sequence 12 de com-reacciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-reacciones-12.json","alt":"Diagrama sequence 12 de com-reacciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":706}
 ```
 
 ---
@@ -200,11 +200,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-reacciones-13.json","alt":"Diagrama flowchart 13 de com-reacciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-reacciones-13.json","alt":"Diagrama flowchart 13 de com-reacciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":460}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-reacciones-14.json","alt":"Diagrama sequence 14 de com-reacciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-reacciones-14.json","alt":"Diagrama sequence 14 de com-reacciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":846}
 ```
 
 ---
@@ -214,11 +214,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-reacciones-15.json","alt":"Diagrama flowchart 15 de com-reacciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-reacciones-15.json","alt":"Diagrama flowchart 15 de com-reacciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":460}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-reacciones-16.json","alt":"Diagrama sequence 16 de com-reacciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-reacciones-16.json","alt":"Diagrama sequence 16 de com-reacciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":846}
 ```
 
 ---
@@ -228,11 +228,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-reacciones-17.json","alt":"Diagrama flowchart 17 de com-reacciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-reacciones-17.json","alt":"Diagrama flowchart 17 de com-reacciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":457}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-reacciones-18.json","alt":"Diagrama sequence 18 de com-reacciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-reacciones-18.json","alt":"Diagrama sequence 18 de com-reacciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":846}
 ```
 
 ---
