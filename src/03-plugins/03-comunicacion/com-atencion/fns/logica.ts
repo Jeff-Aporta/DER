@@ -101,6 +101,7 @@ export function servicios(p: AlmacenAtencion): AtencionServicios {
 
 /** Un envío que no salió, con su motivo: lo lanza `services.entregar` para que el equipo sepa qué pasó y si puede reintentar. */
 export class ErrorEntrega extends Error {
+  /** Por qué no salió (decide si queda `fallido` o `sin_confirmar`). */
   readonly motivo: MotivoFallo;
   constructor(motivo: MotivoFallo, mensaje: string) {
     super(mensaje);

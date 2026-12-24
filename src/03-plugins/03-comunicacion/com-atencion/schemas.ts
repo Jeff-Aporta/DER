@@ -10,7 +10,7 @@
  */
 import { z } from "zod";
 
-import type { TareaProgramada } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
+import type { TareaProgramada } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import type { FilaAutor, FilaCreada, FilaEmpresa, FilaId, McpPluginDef, QuerySpecShape, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Canales soportados. */
