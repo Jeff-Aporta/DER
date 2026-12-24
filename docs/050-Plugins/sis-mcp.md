@@ -155,7 +155,7 @@ Este plugin no guarda datos: no tiene diagrama entidad-relación.
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/sis-mcp-01.json","alt":"Diagrama component-diagram 1 de sis-mcp","atributos":"diagram-style=paradigm","ancho":934,"alto":192}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/sis-mcp-01.json","alt":"Diagrama component-diagram 1 de sis-mcp","atributos":"diagram-style=paradigm"}
 ```
 
 ## Rutas ilustradas
@@ -167,11 +167,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-02.json","alt":"Diagrama flowchart 2 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":426}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-02.json","alt":"Diagrama flowchart 2 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-03.json","alt":"Diagrama sequence 3 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":756}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-03.json","alt":"Diagrama sequence 3 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -181,11 +181,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-04.json","alt":"Diagrama flowchart 4 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":409}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-04.json","alt":"Diagrama flowchart 4 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-05.json","alt":"Diagrama sequence 5 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":744}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-05.json","alt":"Diagrama sequence 5 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -195,11 +195,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-06.json","alt":"Diagrama flowchart 6 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":411}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-06.json","alt":"Diagrama flowchart 6 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-07.json","alt":"Diagrama sequence 7 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":756}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-07.json","alt":"Diagrama sequence 7 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -209,11 +209,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-08.json","alt":"Diagrama flowchart 8 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":353}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-08.json","alt":"Diagrama flowchart 8 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-09.json","alt":"Diagrama sequence 9 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":678}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-09.json","alt":"Diagrama sequence 9 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---

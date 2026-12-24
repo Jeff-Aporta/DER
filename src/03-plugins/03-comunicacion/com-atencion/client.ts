@@ -7,7 +7,7 @@
  *   com_atencion_canales          (id, iempresa, canal, icuenta, nombre, cuenta, modo, bactivo, jdata, fhcre)  ← (canal, icuenta) único: una cuenta, una empresa
  *   com_atencion_clientes         (id, iempresa, icanal, iexterno, nombre, username, idioma, jetiquetas, icontacto, jdata, fhprimero, fhultimo)
  *   com_atencion_chats            (id, iempresa, icanal, icliente, modo, codigo, estado, fhventana, fhultimo, fhcre)
- *   com_atencion_mensajes         (id, iempresa, ichat, direccion, origen, iusuario, tipo, texto, jcontenido, ireply, iexterno, estado, error, fhcre)
+ *   com_atencion_mensajes         (id, iempresa, ichat, direccion, origen, iusuario, tipo, texto, jcontenido, ireply, iexterno, estado, error, motivo_fallo, intentos, fhintento, fhcre)
  *   com_atencion_borradores       (id, iempresa, ichat, tipo, texto, jcontenido, estado, iusuario, fhcre, fhresuelto)
  *   com_atencion_entrenamientos   (id, iempresa, ichat, iborrador, clase, propuesto, corregido, motivo, jcontexto, iusuario, fhcre)
  *   com_atencion_calificaciones   (id, iempresa, ichat, imensaje, valor, jmotivos, comentario, fhcre)
@@ -32,8 +32,8 @@ import { nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { limpioAtencion } from "./fns/logica.ts";
-import type { Borrador, CAPACIDADES, CalificacionAtencion, CalificarAtencionInput, ChatAtencion, Entrenamiento, EnviarAtencionInput, MensajeAtencion, ModoInput, ResolverBorradorInput, VistaCalificacion } from "./schemas.ts";
-import { CANALES_ATENCION, CLASES_ENTRENAMIENTO, DIRECCIONES, ESTADO_BORRADOR_PENDIENTE, ESTADO_CHAT_ABIERTO, ESTADO_MENSAJE_RECIBIDO, ESTADOS_BORRADOR, ESTADOS_CHAT, MODOS, MODO_POR_DEFECTO, ORIGENES, TIPO_MENSAJE_POR_DEFECTO, TIPOS_MENSAJE, ZCalificarAtencion, ZEnviarAtencion, ZModo, ZResolverBorrador } from "./schemas.ts";
+import type { Borrador, CAPACIDADES, CalificacionAtencion, CalificarAtencionInput, ChatAtencion, Entrenamiento, EnviarAtencionInput, MensajeAtencion, ModoInput, ReintentarInput, ReintentoResultado, ResolverBorradorInput, VentanaChat, VistaCalificacion } from "./schemas.ts";
+import { CANALES_ATENCION, CLASES_ENTRENAMIENTO, DIRECCIONES, ESTADO_BORRADOR_PENDIENTE, ESTADO_CHAT_ABIERTO, ESTADO_MENSAJE_RECIBIDO, ESTADOS_BORRADOR, ESTADOS_CHAT, MODOS, MODO_POR_DEFECTO, MOTIVOS_FALLO, ORIGENES, TIPO_MENSAJE_POR_DEFECTO, TIPOS_MENSAJE, ZCalificarAtencion, ZEnviarAtencion, ZModo, ZReintentar, ZResolverBorrador } from "./schemas.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/logica.ts";
@@ -146,8 +146,11 @@ export const atencionPlugin: PluginDef = {
           jcontenido: { type: "json", description: "Contenido propio del tipo en JSON (media, botones, ubicación y similares)." },
           ireply: { type: "string", length: 40, description: "Mensaje al que responde, si cita otro." },
           iexterno: { type: "string", length: 200, description: "Identificador del mensaje en el canal (wamid o message_id); da idempotencia a los entrantes." },
-          estado: { type: "string", length: 20, default: ESTADO_MENSAJE_RECIBIDO, description: "Estado de entrega del mensaje (por defecto `recibido`)." },
+          estado: { type: "string", length: 20, default: ESTADO_MENSAJE_RECIBIDO, description: "Estado del mensaje: `recibido` (entrante) o, si sale, `pendiente`, `enviado`, `entregado`, `leido`, `sin_confirmar` (se cortó la conexión y pudo haber llegado) o `fallido` (no salió)." },
           error: { type: "text", description: "Detalle del error si la entrega falló." },
+          motivo_fallo: { type: "string", length: 30, enum: MOTIVOS_FALLO, description: "Por qué no salió: `rechazado`, `ventana_cerrada`, `destinatario_invalido`, `conexion` o `interrumpido`." },
+          intentos: { type: "int", description: "Cuántas veces se ha intentado enviar (vacío en los entrantes)." },
+          fhintento: { type: "datetime", description: "Fecha y hora del último intento de envío." },
           fhcre: { type: "datetime", nonNullable, description: "Fecha y hora del mensaje." },
         },
       },
@@ -275,6 +278,33 @@ export const atencionPlugin: PluginDef = {
         /** `POST atencion/s/enviar`: un humano envía cualquier tipo que el canal permita (en WhatsApp, fuera de las 24 h, solo plantilla). */
         fn: function enviar(this: ClientPlugin, input: EnviarAtencionInput): Promise<MensajeAtencion> {
           return this.call<MensajeAtencion>("enviar", input);
+        },
+      },
+    },
+    ventanas: {
+      method: "GET",
+      path: "@chats#plural/ventanas",
+      description: "Hasta cuándo se le puede contestar a cada chat (`ichats` separados por comas): `fhcliente`, `fhvence` y `vencida`. La ventana son 24 h desde lo último que escribió el cliente.",
+      security: "protected",
+      returns: "json",
+      action: {
+        /** `GET atencion/s/chats/ventanas?ichats=a,b`: cuándo escribió cada cliente y cuándo vence su ventana. */
+        fn: function ventanas(this: ClientPlugin, query: { ichats: string }): Promise<VentanaChat[]> {
+          return this.call<VentanaChat[]>("ventanas", limpioAtencion(query));
+        },
+      },
+    },
+    reintentar: {
+      method: "POST",
+      path: "@mensajes#plural/reintentar",
+      description: "Vuelve a mandar un mensaje `fallido` o `sin_confirmar` sin crear otro: suma `intentos` y actualiza `fhintento`. Dos reintentos a la vez producen un solo envío; si no puede salir, responde el motivo.",
+      security: "protected",
+      zod: ZReintentar,
+      returns: "json",
+      action: {
+        /** `POST atencion/s/mensajes/reintentar`: vuelve a mandar el mismo mensaje (`reintentado: false` si ya no hacía falta). */
+        fn: function reintentar(this: ClientPlugin, input: ReintentarInput): Promise<ReintentoResultado> {
+          return this.call<ReintentoResultado>("reintentar", input);
         },
       },
     },

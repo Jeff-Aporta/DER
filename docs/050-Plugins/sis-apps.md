@@ -121,7 +121,7 @@ listo.
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/sis-apps-01.json","alt":"Diagrama er 1 de sis-apps","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":1320}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/sis-apps-01.json","alt":"Diagrama er 1 de sis-apps","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/sis-apps.svg) · [PNG](../999-Adjuntos/er/sis-apps.png).
@@ -131,7 +131,7 @@ Versión estática: [SVG](../999-Adjuntos/er/sis-apps.svg) · [PNG](../999-Adjun
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/sis-apps-02.json","alt":"Diagrama component-diagram 2 de sis-apps","atributos":"diagram-style=paradigm","ancho":934,"alto":192}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/sis-apps-02.json","alt":"Diagrama component-diagram 2 de sis-apps","atributos":"diagram-style=paradigm"}
 ```
 
 ## Rutas ilustradas
@@ -143,11 +143,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-apps-03.json","alt":"Diagrama flowchart 3 de sis-apps","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":469}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-apps-03.json","alt":"Diagrama flowchart 3 de sis-apps","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-apps-04.json","alt":"Diagrama sequence 4 de sis-apps","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":904}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-apps-04.json","alt":"Diagrama sequence 4 de sis-apps","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -157,11 +157,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-apps-05.json","alt":"Diagrama flowchart 5 de sis-apps","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":588}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-apps-05.json","alt":"Diagrama flowchart 5 de sis-apps","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-apps-06.json","alt":"Diagrama sequence 6 de sis-apps","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":870}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-apps-06.json","alt":"Diagrama sequence 6 de sis-apps","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -171,11 +171,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-apps-07.json","alt":"Diagrama flowchart 7 de sis-apps","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":695}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-apps-07.json","alt":"Diagrama flowchart 7 de sis-apps","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-apps-08.json","alt":"Diagrama sequence 8 de sis-apps","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":711}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-apps-08.json","alt":"Diagrama sequence 8 de sis-apps","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -185,11 +185,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-apps-09.json","alt":"Diagrama flowchart 9 de sis-apps","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":588}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-apps-09.json","alt":"Diagrama flowchart 9 de sis-apps","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-apps-10.json","alt":"Diagrama sequence 10 de sis-apps","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":711}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-apps-10.json","alt":"Diagrama sequence 10 de sis-apps","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -199,11 +199,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-apps-11.json","alt":"Diagrama flowchart 11 de sis-apps","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":695}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-apps-11.json","alt":"Diagrama flowchart 11 de sis-apps","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-apps-12.json","alt":"Diagrama sequence 12 de sis-apps","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":711}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-apps-12.json","alt":"Diagrama sequence 12 de sis-apps","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---

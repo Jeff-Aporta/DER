@@ -1,6 +1,6 @@
 {
   "sequence": {
-    "title": "modo (POST /atencion/s/modo)",
+    "title": "borradores (GET /atencion/s/borradores)",
     "actors": [
       {
         "id": "C",
@@ -20,9 +20,9 @@
         "id": "m1",
         "from": "C",
         "to": "S",
-        "label": "POST /atencion/s/modo",
+        "label": "GET /atencion/s/borradores",
         "kind": "sync",
-        "description": "Cambia el modo `auto` o `entrenamiento` de un chat o de un canal; en un chat, `null` hereda el del canal. Devuelve cuántos registros actualizó."
+        "description": "Lista los borradores que el bot propuso y esperan decisión (modo entrenamiento), de todos los chats o de uno (`ichat`)."
       },
       {
         "id": "m2",
@@ -35,18 +35,11 @@
         "id": "m3",
         "from": "S",
         "to": "S",
-        "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+        "label": "Ejecuta borradores()",
         "kind": "self"
       },
       {
         "id": "m4",
-        "from": "S",
-        "to": "S",
-        "label": "Ejecuta modo()",
-        "kind": "self"
-      },
-      {
-        "id": "m5",
         "from": "S",
         "to": "C",
         "label": "200 con el JSON",

@@ -10,6 +10,7 @@
  */
 import { z } from "zod";
 
+import type { TareaProgramada } from "@Jeff-Aporta/DER/src/03-plugins/00-common/schemas.ts";
 import type { FilaAutor, FilaCreada, FilaEmpresa, FilaId, McpPluginDef, QuerySpecShape, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Canales soportados. */
@@ -63,6 +64,27 @@ export const TIPO_MENSAJE_POR_DEFECTO = "texto";
 /** Estado por defecto de un mensaje recién registrado. */
 export const ESTADO_MENSAJE_RECIBIDO = "recibido";
 
+/** Estados desde los que se puede volver a intentar un envío (`sin_confirmar` = se cortó la conexión y pudo haber llegado). */
+export const ESTADOS_REINTENTABLES: readonly string[] = ["fallido", "sin_confirmar"];
+
+/** Estados que prueban que el mensaje salió. */
+export const ESTADOS_SALIDA: readonly string[] = ["enviado", "entregado", "leido"];
+
+/** Por qué no salió un mensaje. `conexion` e `interrumpido` dejan el mensaje `sin_confirmar`; el resto, `fallido`. */
+export const MOTIVOS_FALLO = ["rechazado", "ventana_cerrada", "destinatario_invalido", "conexion", "interrumpido"] as const;
+
+/** Motivos con los que el mensaje pudo haber llegado. */
+export const MOTIVOS_SIN_CONFIRMAR: readonly string[] = ["conexion", "interrumpido"];
+
+/** Lo que se le dice al equipo de un envío que se cortó a medias. */
+export const MOTIVO_INTERRUMPIDO = "El envío se interrumpió. Revisa si le llegó antes de reintentar.";
+
+/** Minutos que un mensaje puede estar en camino antes de darlo por interrumpido. */
+export const MINUTOS_EN_COLA = 5;
+
+/** Mensajes que revisa la limpieza en cada lote. */
+export const LOTE_LIMPIEZA = 200;
+
 /** Límite de filas por defecto en las rutas de listado del plugin. */
 export const LIMITE_ATENCION_POR_DEFECTO = 50;
 
@@ -112,7 +134,37 @@ export type ClienteAtencion = FilaId & FilaEmpresa & { icanal: string; iexterno:
 export type ChatAtencion = FilaId & FilaCreada & FilaEmpresa & { icanal: string; icliente: string; modo: ModoAtencion | null; codigo: string; estado: (typeof ESTADOS_CHAT)[number]; fhventana: string | null; fhultimo: string };
 
 /** Mensaje. `iexterno` = id del canal (wamid, message_id): idempotencia. `ireply` cita otro mensaje. `jcontenido` = lo propio del tipo (media, botones, ubicación…). */
-export type MensajeAtencion = FilaId & FilaCreada & FilaEmpresa & { ichat: string; direccion: (typeof DIRECCIONES)[number]; origen: OrigenMensaje; iusuario: string | null; tipo: TipoMensaje; texto: string | null; jcontenido: unknown; ireply: string | null; iexterno: string | null; estado: string; error: string | null };
+export type MensajeAtencion = FilaId & FilaCreada & FilaEmpresa & { ichat: string; direccion: (typeof DIRECCIONES)[number]; origen: OrigenMensaje; iusuario: string | null; tipo: TipoMensaje; texto: string | null; jcontenido: unknown; ireply: string | null; iexterno: string | null; estado: string; error: string | null; motivo_fallo: MotivoFallo | null; intentos: number | null; fhintento: string | null };
+
+/** Por qué no salió un mensaje. */
+export type MotivoFallo = (typeof MOTIVOS_FALLO)[number];
+
+/** Hasta cuándo se le puede contestar a un cliente: `fhvence` son 24 h (`ventanaHoras`) desde lo último que escribió. */
+export type VentanaChat = { ichat: string; fhcliente: string | null; fhvence: string | null; vencida: boolean };
+
+/** Qué mensaje se vuelve a intentar. */
+export type ReintentarInput = FilaId;
+
+/** Cómo quedó el reintento; `reintentado: false` = ya no estaba por reintentar y `mensaje` dice cómo está. */
+export type ReintentoResultado = { reintentado: boolean; mensaje: MensajeAtencion };
+
+/** Detalle de un cambio de estado que avisa el canal (solo se guarda en un `fallido`). */
+export type AvanceEstado = { error?: string | null; motivo?: MotivoFallo };
+
+/** Lo que dice el registro real del canal sobre un envío. */
+export type EvidenciaEnvio = { que: "salio"; iexterno: string; estado: "enviado" | "entregado" | "leido"; fh: string } | { que: "no_salio" } | { que: "sin_prueba" };
+
+/** Un mensaje que tocó la limpieza. */
+export type FilaDepurada = FilaId & FilaEmpresa & { ichat: string };
+
+/** Lo que hizo una corrida de la limpieza. */
+export type DepuradosAtencion = { revisados: number; borrados: FilaDepurada[]; recuperados: FilaDepurada[]; sinPrueba: number };
+
+/** Lo que se quedó en camino y pasó a `sin_confirmar`. */
+export type InterrumpidosAtencion = { revisados: number; marcados: FilaDepurada[] };
+
+/** Opciones de la limpieza: el reloj y el tamaño del lote. */
+export type OpcionesLimpieza = { ahoraMs?: number; lote?: number };
 
 /**
  * Un mensaje SALIENTE que el canal ya envió (el bot respondió, o el CRM lo mandó): se registra con su
@@ -168,10 +220,14 @@ export type ServicioContextoAtencion = (req: Request, sesion: { id?: string } | 
 export type ServicioEntregarAtencion = (canal: Canal, cliente: ClienteAtencion, mensaje: MensajeAtencion) => Promise<{ iexterno?: string } | void> | { iexterno?: string } | void;
 /** El servicio `alMensaje`: aviso de cada mensaje (la app hace lo que quiera con él). */
 export type ServicioMensajeAtencion = (mensaje: MensajeAtencion, chat: ChatAtencion) => Promise<void> | void;
+/** El servicio `evidencia`: qué dice el registro real del canal de un envío. `ligados` filtra los ids externos que ya son de otro mensaje. */
+export type ServicioEvidenciaAtencion = (mensaje: MensajeAtencion, ligados: (iexternos: string[]) => Promise<Set<string>>) => Promise<EvidenciaEnvio> | EvidenciaEnvio;
+/** El servicio `alDepurar`: aviso de lo que la limpieza borró y recuperó (la app lo difunde y limpia sus archivos). */
+export type ServicioDepuradosAtencion = (resultado: DepuradosAtencion) => Promise<void> | void;
 /** Servicios del consumidor: `contexto` resuelve la sesión HTTP; `entregar` manda al canal real (devuelve el id externo). */
-export type AtencionServicios = { contexto?: ServicioContextoAtencion; entregar?: ServicioEntregarAtencion; alMensaje?: ServicioMensajeAtencion };
+export type AtencionServicios = { contexto?: ServicioContextoAtencion; entregar?: ServicioEntregarAtencion; alMensaje?: ServicioMensajeAtencion; evidencia?: ServicioEvidenciaAtencion; alDepurar?: ServicioDepuradosAtencion };
 /** Zod de los servicios del consumidor (los que falten, no se usan). */
-export const ZAtencionServicios = z.object({ contexto: z.custom<ServicioContextoAtencion>((v) => typeof v === "function").optional(), entregar: z.custom<ServicioEntregarAtencion>((v) => typeof v === "function").optional(), alMensaje: z.custom<ServicioMensajeAtencion>((v) => typeof v === "function").optional() });
+export const ZAtencionServicios = z.object({ contexto: z.custom<ServicioContextoAtencion>((v) => typeof v === "function").optional(), entregar: z.custom<ServicioEntregarAtencion>((v) => typeof v === "function").optional(), alMensaje: z.custom<ServicioMensajeAtencion>((v) => typeof v === "function").optional(), evidencia: z.custom<ServicioEvidenciaAtencion>((v) => typeof v === "function").optional(), alDepurar: z.custom<ServicioDepuradosAtencion>((v) => typeof v === "function").optional() });
 
 /** Intentos fallidos de calificar un chat (bloqueo por fuerza bruta). */
 export type IntentosCodigo = { n: number; hasta: number };
@@ -188,7 +244,7 @@ export type ControladorAtencion = { get(clave: Record<string, unknown>): Promise
 export type AlmacenAtencion = { controllers: Record<string, ControladorAtencion>; state: Record<string, unknown>; cfg: unknown; services: AtencionServicios | undefined };
 
 /** Verbos de servidor del plugin armado. */
-export type VerbosAtencion = { registrarCanal(input: CanalInput): Promise<Canal>; canalDe(canal: CanalAtencion, icuenta: string): Promise<Canal | null>; registrarEntrante(input: EntranteInput): Promise<EntranteResultado>; registrarSaliente(input: SalienteInput): Promise<{ nuevo: boolean; mensaje: MensajeAtencion | null }>; enviar(iempresa: string, input: EnviarAtencionInput): Promise<MensajeAtencion>; proponer(iempresa: string, input: ProponerInput): Promise<{ enviado: boolean; mensaje: MensajeAtencion | null; borrador: Borrador | null }>; resolverBorrador(iempresa: string, iusuario: string, input: ResolverBorradorInput): Promise<{ borrador: Borrador; mensaje: MensajeAtencion | null; entrenamiento: Entrenamiento | null }>; setModo(iempresa: string, input: ModoInput): Promise<{ actualizados: number }>; chats(iempresa: string, limite?: number): Promise<ChatAtencion[]>; mensajes(iempresa: string, ichat: string, limite?: number, antes?: string): Promise<MensajeAtencion[]>; borradores(iempresa: string, ichat?: string): Promise<Borrador[]>; entrenamientos(iempresa: string, limite?: number): Promise<Entrenamiento[]>; vistaCalificacion(ichat: string, codigo: string): Promise<VistaCalificacion>; calificar(input: CalificarAtencionInput): Promise<CalificacionAtencion> };
+export type VerbosAtencion = { registrarCanal(input: CanalInput): Promise<Canal>; canalDe(canal: CanalAtencion, icuenta: string): Promise<Canal | null>; registrarEntrante(input: EntranteInput): Promise<EntranteResultado>; registrarSaliente(input: SalienteInput): Promise<{ nuevo: boolean; mensaje: MensajeAtencion | null }>; enviar(iempresa: string, input: EnviarAtencionInput): Promise<MensajeAtencion>; proponer(iempresa: string, input: ProponerInput): Promise<{ enviado: boolean; mensaje: MensajeAtencion | null; borrador: Borrador | null }>; resolverBorrador(iempresa: string, iusuario: string, input: ResolverBorradorInput): Promise<{ borrador: Borrador; mensaje: MensajeAtencion | null; entrenamiento: Entrenamiento | null }>; setModo(iempresa: string, input: ModoInput): Promise<{ actualizados: number }>; chats(iempresa: string, limite?: number): Promise<ChatAtencion[]>; mensajes(iempresa: string, ichat: string, limite?: number, antes?: string): Promise<MensajeAtencion[]>; borradores(iempresa: string, ichat?: string): Promise<Borrador[]>; entrenamientos(iempresa: string, limite?: number): Promise<Entrenamiento[]>; vistaCalificacion(ichat: string, codigo: string): Promise<VistaCalificacion>; calificar(input: CalificarAtencionInput): Promise<CalificacionAtencion>; reintentar(iempresa: string, iusuario: string, input: ReintentarInput, ahoraMs?: number): Promise<ReintentoResultado>; ventanas(iempresa: string, ichats: readonly string[], ahoraMs?: number): Promise<VentanaChat[]>; avanzarEstado(id: string, estado: string, extra?: AvanceEstado): Promise<boolean>; fijarHora(id: string, fh: string): Promise<boolean>; marcarInterrumpidos(opciones?: { minutos?: number; ahoraMs?: number }): Promise<InterrumpidosAtencion>; depurarFallidos(opciones?: OpcionesLimpieza): Promise<DepuradosAtencion>; tareas(): TareaProgramada[] };
 
 const id = z.string().min(1).max(40);
 
@@ -206,6 +262,9 @@ export const ZSaliente = z.strictObject({ canal: z.enum(CANALES_ATENCION), icuen
 
 /** Zod del envío. */
 export const ZEnviarAtencion = z.strictObject({ ichat: id, tipo: z.enum(TIPOS_MENSAJE).optional(), texto: z.string().max(8000).nullish(), contenido: z.unknown().optional(), ireply: z.string().max(40).nullish(), origen: z.enum(ORIGENES_ENVIO).optional(), iusuario: z.string().max(120).nullish() });
+
+/** Zod del reintento. */
+export const ZReintentar = z.strictObject({ id });
 
 /** Zod de la propuesta del bot. */
 export const ZProponer = z.strictObject({ ichat: id, tipo: z.enum(TIPOS_MENSAJE).optional(), texto: z.string().max(8000).nullish(), contenido: z.unknown().optional() });
@@ -226,12 +285,14 @@ export const SIN_INCLUDE_ATENCION = { include: {} };
 export const MCP_ATENCION: McpPluginDef = {
   entidades: [],
   acciones: [],
-  procedimientos: ["capacidades", "chats", "mensajes", "enviar", "borradores", "resolver", "modo", "entrenamientos", "calificacion", "calificar"],
+  procedimientos: ["capacidades", "chats", "mensajes", "ventanas", "enviar", "reintentar", "borradores", "resolver", "modo", "entrenamientos", "calificacion", "calificar"],
   descripciones: {
     capacidades: "La matriz canal x tipo de mensaje que permite cada canal.",
     chats: "Los chats de la empresa (con su canal, su cliente y su estado).",
     mensajes: "Los mensajes de los chats (entrantes y salientes).",
     enviar: "Envia un mensaje por un canal, con el tipo que ese canal permita.",
+    ventanas: "Hasta cuando se le puede contestar a cada chat (24 h desde lo ultimo que escribio el cliente).",
+    reintentar: "Vuelve a mandar un mensaje que no salio, sin crear otro.",
     borradores: "Los borradores de respuesta (lo que se puede corregir antes de enviar).",
     resolver: "Resuelve un borrador: enviar, corregir, reportar o descartar.",
     modo: "El modo de atencion de la empresa (entrenamiento o produccion).",

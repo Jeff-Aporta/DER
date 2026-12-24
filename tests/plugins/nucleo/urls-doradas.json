@@ -89,7 +89,9 @@
       "irregularPaths.enviar": "atencion/s/enviar",
       "irregularPaths.mensajes": "atencion/s/mensajes",
       "irregularPaths.modo": "atencion/s/modo",
-      "irregularPaths.resolver": "atencion/s/borradores/resolver"
+      "irregularPaths.reintentar": "atencion/s/mensajes/reintentar",
+      "irregularPaths.resolver": "atencion/s/borradores/resolver",
+      "irregularPaths.ventanas": "atencion/s/chats/ventanas"
     },
     "singular": "atencion"
   },

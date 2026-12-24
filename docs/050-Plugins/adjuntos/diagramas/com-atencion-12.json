@@ -1,6 +1,6 @@
 {
   "sequence": {
-    "title": "borradores (GET /atencion/s/borradores)",
+    "title": "ventanas (GET /atencion/s/chats/ventanas)",
     "actors": [
       {
         "id": "C",
@@ -20,9 +20,9 @@
         "id": "m1",
         "from": "C",
         "to": "S",
-        "label": "GET /atencion/s/borradores",
+        "label": "GET /atencion/s/chats/ventanas",
         "kind": "sync",
-        "description": "Lista los borradores que el bot propuso y esperan decisión (modo entrenamiento), de todos los chats o de uno (`ichat`)."
+        "description": "Hasta cuándo se le puede contestar a cada chat (`ichats` separados por comas): `fhcliente`, `fhvence` y `vencida`. La ventana son 24 h desde lo último que escribió el cliente."
       },
       {
         "id": "m2",
@@ -35,7 +35,7 @@
         "id": "m3",
         "from": "S",
         "to": "S",
-        "label": "Ejecuta borradores()",
+        "label": "Ejecuta ventanas()",
         "kind": "self"
       },
       {

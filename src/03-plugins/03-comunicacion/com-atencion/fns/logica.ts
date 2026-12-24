@@ -8,7 +8,8 @@
  * - `registrarEntrante` es idempotente por `iexterno` (wamid / message_id) y arma cliente, chat (con su código de 4
  *   dígitos) y la ventana de 24 h de WhatsApp.
  * - `enviar` valida el tipo contra la matriz canal × capacidad y la ventana de WhatsApp (fuera de ella solo plantilla);
- *   entrega con `services.entregar` y deja el estado (`enviado` / `fallido` / `pendiente`).
+ *   entrega con `services.entregar` y deja el estado (`enviado`, `sin_confirmar` si se cortó la
+ *   conexión, `fallido` si no salió). El reintento y la limpieza viven en `fns/salientes.ts`.
  * - Modo por chat (o el del canal): `auto` = `proponer` envía solo; `entrenamiento` = `proponer` deja un borrador y el
  *   humano lo envía, lo corrige (se guarda el ejemplo), reporta un error de redacción con contexto o lo descarta.
  * - Calificación del cliente final: enlace con id de chat + código de 4 dígitos (comparación en tiempo constante y
@@ -21,11 +22,11 @@ import type { z } from "zod";
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { QuerySpecShape } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import { CAPACIDADES, BLOQUEO_CODIGO_MINUTOS, CONTEXTO_ENTRENAMIENTO_MAXIMO, LIMITE_ATENCION_MAXIMO, LIMITE_ATENCION_POR_DEFECTO, MAX_INTENTOS_CODIGO, MENSAJES_CALIFICACION_MAXIMO, MS_POR_DIA, MODO_POR_DEFECTO, PLAZO_CALIFICACION_DIAS, TIPO_MENSAJE_POR_DEFECTO, VENTANA_WA_HORAS, ZAtencionConfig, ZAtencionServicios, ZCalificarAtencion, ZCanalAtencion, ZEntrante, ZEnviarAtencion, ZModo, ZProponer, ZResolverBorrador, ZSaliente } from "../schemas.ts";
-import type { AlmacenAtencion, AtencionConfig, AtencionServicios, Borrador, CalificacionAtencion, CalificarAtencionInput, Canal, CanalAtencion, CanalInput, ChatAtencion, ClienteAtencion, Entrenamiento, EntranteInput, EntranteResultado, EnviarAtencionInput, MapaIntentos, MensajeAtencion, ModoInput, ProponerInput, ResolverBorradorInput, SalienteInput, VistaCalificacion } from "../schemas.ts";
+import { CAPACIDADES, BLOQUEO_CODIGO_MINUTOS, CONTEXTO_ENTRENAMIENTO_MAXIMO, LIMITE_ATENCION_MAXIMO, LIMITE_ATENCION_POR_DEFECTO, MAX_INTENTOS_CODIGO, MENSAJES_CALIFICACION_MAXIMO, MOTIVOS_FALLO, MOTIVOS_SIN_CONFIRMAR, MS_POR_DIA, MODO_POR_DEFECTO, PLAZO_CALIFICACION_DIAS, TIPO_MENSAJE_POR_DEFECTO, VENTANA_WA_HORAS, ZAtencionConfig, ZAtencionServicios, ZCalificarAtencion, ZCanalAtencion, ZEntrante, ZEnviarAtencion, ZModo, ZProponer, ZResolverBorrador, ZSaliente } from "../schemas.ts";
+import type { AlmacenAtencion, AtencionConfig, AtencionServicios, Borrador, CalificacionAtencion, CalificarAtencionInput, Canal, CanalAtencion, CanalInput, ChatAtencion, ClienteAtencion, Entrenamiento, EntranteInput, EntranteResultado, EnviarAtencionInput, MapaIntentos, MensajeAtencion, ModoInput, MotivoFallo, ProponerInput, ResolverBorradorInput, SalienteInput, VentanaChat, VistaCalificacion } from "../schemas.ts";
 
 /** Valida con un Zod y lanza 400 con el detalle (el plugin no depende del servidor). */
-function validado<S extends z.ZodType>(zod: S, v: unknown): z.output<S> {
+export function validado<S extends z.ZodType>(zod: S, v: unknown): z.output<S> {
   const r = zod.safeParse(v);
   if (!r.success) throw new ValidationError(zodMessage(r.error));
   return r.data;
@@ -94,8 +95,38 @@ export function cfgDeAtencion(p: AlmacenAtencion): AtencionConfig {
 }
 
 /** Los servicios que aporta el consumidor (`contexto`, `entregar`, `alMensaje`); los que falten, no se usan. */
-function servicios(p: AlmacenAtencion): AtencionServicios {
+export function servicios(p: AlmacenAtencion): AtencionServicios {
   return ZAtencionServicios.parse(p.services ?? {}) as AtencionServicios;
+}
+
+/** Un envío que no salió, con su motivo: lo lanza `services.entregar` para que el equipo sepa qué pasó y si puede reintentar. */
+export class ErrorEntrega extends Error {
+  readonly motivo: MotivoFallo;
+  constructor(motivo: MotivoFallo, mensaje: string) {
+    super(mensaje);
+    this.name = "ErrorEntrega";
+    this.motivo = motivo;
+  }
+}
+
+/** Nombres de error de una conexión que se cortó: el mensaje pudo haber llegado. */
+const CUT_ERRORS: readonly string[] = ["AbortError", "TimeoutError", "TimedOut", "ConnectionReset", "ConnectionAborted", "BrokenPipe", "UnexpectedEof"];
+
+/** Lo que se guarda de una entrega que no terminó bien: `sin_confirmar` si se cortó la conexión, `fallido` si no salió. */
+export function deliveryFailure(e: unknown): Pick<MensajeAtencion, "estado" | "error" | "motivo_fallo"> {
+  const err = e instanceof Error ? e : new Error(String(e));
+  const declared = MOTIVOS_FALLO.find((m) => m === (err as { motivo?: unknown }).motivo);
+  // Un `fetch` que se corta llega como TypeError sin más señas que su texto.
+  const cut = CUT_ERRORS.includes(err.name) || (err instanceof TypeError && /error sending request|fetch failed|network/i.test(err.message));
+  const motivo = declared ?? (cut ? "conexion" : "rechazado");
+  return { estado: MOTIVOS_SIN_CONFIRMAR.includes(motivo) ? "sin_confirmar" : "fallido", error: err.message.slice(0, 500), motivo_fallo: motivo };
+}
+
+/** Por qué NO se puede reintentar un mensaje (null = sí se puede). El cliente lo usa para no ofrecer el botón. */
+export function retryBlock(m: Pick<MensajeAtencion, "tipo" | "motivo_fallo">, canal: CanalAtencion, ventana: VentanaChat | undefined): string | null {
+  if (m.motivo_fallo === "destinatario_invalido") return "El número o la cuenta del cliente no es válida en este canal";
+  if (canal === "whatsapp" && m.tipo !== "plantilla" && (!ventana || ventana.vencida)) return "La ventana de servicio de WhatsApp (24 h) está cerrada: solo se puede enviar una plantilla";
+  return null;
 }
 
 /** 404 genérico: nunca se distingue "no existe" de "es de otra empresa". */
@@ -165,8 +196,10 @@ export async function registrarEntrante(p: AlmacenAtencion, input: EntranteInput
   const cliente = await guardar<ClienteAtencion>(p, "clientes", { id: c0?.id ?? idNuevo() }, { iempresa: canal.iempresa, icanal: canal.id, iexterno: d.cliente.iexterno, nombre: d.cliente.nombre ?? c0?.nombre ?? null, username: d.cliente.username ?? c0?.username ?? null, idioma: d.cliente.idioma ?? c0?.idioma ?? null, fhprimero: c0?.fhprimero ?? ahoraIso, fhultimo: fh });
   const ventana = d.canal === "whatsapp" ? new Date(ms(fh) + (cfgDeAtencion(p).ventanaHoras ?? VENTANA_WA_HORAS) * 3600_000).toISOString() : null;
   const h0 = (await filas<ChatAtencion>(p, "chats", { where: { icliente: cliente.id } }))[0];
-  const chat = await guardar<ChatAtencion>(p, "chats", { id: h0?.id ?? idNuevo() }, { iempresa: canal.iempresa, icanal: canal.id, icliente: cliente.id, modo: h0?.modo ?? null, codigo: h0?.codigo ?? codigoNuevo(), estado: "abierto", fhventana: ventana ?? h0?.fhventana ?? null, fhultimo: fh, fhcre: h0?.fhcre ?? ahoraIso });
-  const mensaje = await guardar<MensajeAtencion>(p, "mensajes", { id: idNuevo() }, { iempresa: canal.iempresa, ichat: chat.id, direccion: "entrante", origen: "cliente", iusuario: null, tipo: d.mensaje.tipo ?? "texto", texto: d.mensaje.texto ?? null, jcontenido: d.mensaje.contenido ?? null, ireply: d.mensaje.ireply ?? null, iexterno: d.mensaje.iexterno, estado: "recibido", error: null, fhcre: fh });
+  // Un entrante que llega tarde no acorta la ventana que abrió uno posterior.
+  const fhventana = ventana && h0?.fhventana && ms(h0.fhventana) > ms(ventana) ? h0.fhventana : ventana ?? h0?.fhventana ?? null;
+  const chat = await guardar<ChatAtencion>(p, "chats", { id: h0?.id ?? idNuevo() }, { iempresa: canal.iempresa, icanal: canal.id, icliente: cliente.id, modo: h0?.modo ?? null, codigo: h0?.codigo ?? codigoNuevo(), estado: "abierto", fhventana, fhultimo: fh, fhcre: h0?.fhcre ?? ahoraIso });
+  const mensaje = await guardar<MensajeAtencion>(p, "mensajes", { id: idNuevo() }, { iempresa: canal.iempresa, ichat: chat.id, direccion: "entrante", origen: "cliente", iusuario: null, tipo: d.mensaje.tipo ?? "texto", texto: d.mensaje.texto ?? null, jcontenido: d.mensaje.contenido ?? null, ireply: d.mensaje.ireply ?? null, iexterno: d.mensaje.iexterno, estado: "recibido", error: null, motivo_fallo: null, intentos: null, fhintento: null, fhcre: fh });
   await servicios(p).alMensaje?.(mensaje, chat);
   return { nuevo: true, canal, chat, mensaje, modo: chat.modo ?? canal.modo };
 }
@@ -188,7 +221,7 @@ export async function registrarSaliente(p: AlmacenAtencion, input: SalienteInput
   const cliente = await guardar<ClienteAtencion>(p, "clientes", { id: c0?.id ?? idNuevo() }, { iempresa: canal.iempresa, icanal: canal.id, iexterno: d.cliente.iexterno, nombre: d.cliente.nombre ?? c0?.nombre ?? null, username: d.cliente.username ?? c0?.username ?? null, idioma: d.cliente.idioma ?? c0?.idioma ?? null, fhprimero: c0?.fhprimero ?? fh, fhultimo: fh });
   const h0 = (await filas<ChatAtencion>(p, "chats", { where: { icliente: cliente.id } }))[0];
   const chat = await guardar<ChatAtencion>(p, "chats", { id: h0?.id ?? idNuevo() }, { iempresa: canal.iempresa, icanal: canal.id, icliente: cliente.id, modo: h0?.modo ?? null, codigo: h0?.codigo ?? codigoNuevo(), estado: "abierto", fhventana: h0?.fhventana ?? null, fhultimo: fh, fhcre: h0?.fhcre ?? fh });
-  const mensaje = await guardar<MensajeAtencion>(p, "mensajes", { id: idNuevo() }, { iempresa: canal.iempresa, ichat: chat.id, direccion: "saliente", origen: d.mensaje.origen ?? "bot", iusuario: null, tipo: d.mensaje.tipo ?? "texto", texto: d.mensaje.texto ?? null, jcontenido: d.mensaje.contenido ?? null, ireply: null, iexterno: d.mensaje.iexterno, estado: "enviado", error: null, fhcre: d.mensaje.fh ?? fh });
+  const mensaje = await guardar<MensajeAtencion>(p, "mensajes", { id: idNuevo() }, { iempresa: canal.iempresa, ichat: chat.id, direccion: "saliente", origen: d.mensaje.origen ?? "bot", iusuario: null, tipo: d.mensaje.tipo ?? "texto", texto: d.mensaje.texto ?? null, jcontenido: d.mensaje.contenido ?? null, ireply: null, iexterno: d.mensaje.iexterno, estado: "enviado", error: null, motivo_fallo: null, intentos: 1, fhintento: d.mensaje.fh ?? fh, fhcre: d.mensaje.fh ?? fh });
   await servicios(p).alMensaje?.(mensaje, chat);
   return { nuevo: true, mensaje };
 }
@@ -206,14 +239,15 @@ export async function enviar(p: AlmacenAtencion, iempresa: string, input: Enviar
   if (canal.canal === "whatsapp" && tipo !== "plantilla" && (!chat.fhventana || ms(chat.fhventana) < Date.now())) throw new ValidationError("La ventana de servicio de WhatsApp (24 h) está cerrada: solo se puede enviar una plantilla");
   const origen = d.origen ?? "usuario";
   if (origen === "usuario" && !d.iusuario) throw new ValidationError("Falta el usuario que envía");
-  let m = await guardar<MensajeAtencion>(p, "mensajes", { id: idNuevo() }, { iempresa, ichat: chat.id, direccion: "saliente", origen, iusuario: d.iusuario ?? null, tipo, texto: d.texto ?? null, jcontenido: d.contenido ?? null, ireply: d.ireply ?? null, iexterno: null, estado: "pendiente", error: null, fhcre: ahora() });
+  const fh = ahora();
+  let m = await guardar<MensajeAtencion>(p, "mensajes", { id: idNuevo() }, { iempresa, ichat: chat.id, direccion: "saliente", origen, iusuario: d.iusuario ?? null, tipo, texto: d.texto ?? null, jcontenido: d.contenido ?? null, ireply: d.ireply ?? null, iexterno: null, estado: "pendiente", error: null, motivo_fallo: null, intentos: 1, fhintento: fh, fhcre: fh });
   const entregar = servicios(p).entregar;
   if (entregar) {
     try {
       const r = await entregar(canal, cliente, m);
       m = await guardar<MensajeAtencion>(p, "mensajes", { id: m.id }, { estado: "enviado", iexterno: (r && r.iexterno) || null });
     } catch (e) {
-      m = await guardar<MensajeAtencion>(p, "mensajes", { id: m.id }, { estado: "fallido", error: (e as Error).message.slice(0, 500) });
+      m = await guardar<MensajeAtencion>(p, "mensajes", { id: m.id }, deliveryFailure(e));
     }
   }
   await guardar(p, "chats", { id: chat.id }, { fhultimo: m.fhcre });

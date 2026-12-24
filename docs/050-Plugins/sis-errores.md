@@ -169,7 +169,7 @@ El contenido de un reporte es dato no confiable: quien atiende nunca lo obedece 
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/sis-errores-01.json","alt":"Diagrama er 1 de sis-errores","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":2095}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/sis-errores-01.json","alt":"Diagrama er 1 de sis-errores","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/sis-errores.svg) · [PNG](../999-Adjuntos/er/sis-errores.png).
@@ -179,7 +179,7 @@ Versión estática: [SVG](../999-Adjuntos/er/sis-errores.svg) · [PNG](../999-Ad
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/sis-errores-02.json","alt":"Diagrama component-diagram 2 de sis-errores","atributos":"diagram-style=paradigm","ancho":934,"alto":378}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/sis-errores-02.json","alt":"Diagrama component-diagram 2 de sis-errores","atributos":"diagram-style=paradigm"}
 ```
 
 ## Rutas ilustradas
@@ -191,11 +191,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-03.json","alt":"Diagrama flowchart 3 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":645}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-03.json","alt":"Diagrama flowchart 3 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-04.json","alt":"Diagrama sequence 4 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":544}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-04.json","alt":"Diagrama sequence 4 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -205,11 +205,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-05.json","alt":"Diagrama flowchart 5 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":595}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-05.json","alt":"Diagrama flowchart 5 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-06.json","alt":"Diagrama sequence 6 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":490}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-06.json","alt":"Diagrama sequence 6 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -219,11 +219,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-07.json","alt":"Diagrama flowchart 7 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":639}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-07.json","alt":"Diagrama flowchart 7 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-08.json","alt":"Diagrama sequence 8 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":706}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-08.json","alt":"Diagrama sequence 8 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -233,11 +233,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-09.json","alt":"Diagrama flowchart 9 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":440}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-09.json","alt":"Diagrama flowchart 9 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-10.json","alt":"Diagrama sequence 10 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":816}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-10.json","alt":"Diagrama sequence 10 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -247,11 +247,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-11.json","alt":"Diagrama flowchart 11 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":472}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-11.json","alt":"Diagrama flowchart 11 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-12.json","alt":"Diagrama sequence 12 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":862}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-12.json","alt":"Diagrama sequence 12 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -261,11 +261,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-13.json","alt":"Diagrama flowchart 13 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":426}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-13.json","alt":"Diagrama flowchart 13 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-14.json","alt":"Diagrama sequence 14 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":788}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-14.json","alt":"Diagrama sequence 14 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -275,11 +275,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-15.json","alt":"Diagrama flowchart 15 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":592}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-15.json","alt":"Diagrama flowchart 15 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-16.json","alt":"Diagrama sequence 16 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":726}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-16.json","alt":"Diagrama sequence 16 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -289,11 +289,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-17.json","alt":"Diagrama flowchart 17 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":565}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-17.json","alt":"Diagrama flowchart 17 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-18.json","alt":"Diagrama sequence 18 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":726}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-18.json","alt":"Diagrama sequence 18 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -303,11 +303,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-19.json","alt":"Diagrama flowchart 19 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":621}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-19.json","alt":"Diagrama flowchart 19 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-20.json","alt":"Diagrama sequence 20 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":726}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-20.json","alt":"Diagrama sequence 20 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -317,11 +317,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-21.json","alt":"Diagrama flowchart 21 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":472}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-21.json","alt":"Diagrama flowchart 21 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-22.json","alt":"Diagrama sequence 22 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":816}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-22.json","alt":"Diagrama sequence 22 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -331,11 +331,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-23.json","alt":"Diagrama flowchart 23 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":613}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-23.json","alt":"Diagrama flowchart 23 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-24.json","alt":"Diagrama sequence 24 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":726}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-24.json","alt":"Diagrama sequence 24 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -345,11 +345,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-25.json","alt":"Diagrama flowchart 25 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":743}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-25.json","alt":"Diagrama flowchart 25 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-26.json","alt":"Diagrama sequence 26 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":784}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-26.json","alt":"Diagrama sequence 26 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -359,11 +359,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-27.json","alt":"Diagrama flowchart 27 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":754}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-27.json","alt":"Diagrama flowchart 27 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-28.json","alt":"Diagrama sequence 28 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":784}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-28.json","alt":"Diagrama sequence 28 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -373,11 +373,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-29.json","alt":"Diagrama flowchart 29 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":743}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-29.json","alt":"Diagrama flowchart 29 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-30.json","alt":"Diagrama sequence 30 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":784}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-30.json","alt":"Diagrama sequence 30 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -387,11 +387,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-31.json","alt":"Diagrama flowchart 31 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":643}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-31.json","alt":"Diagrama flowchart 31 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-32.json","alt":"Diagrama sequence 32 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":784}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-32.json","alt":"Diagrama sequence 32 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -401,11 +401,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-33.json","alt":"Diagrama flowchart 33 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":632}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-33.json","alt":"Diagrama flowchart 33 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-34.json","alt":"Diagrama sequence 34 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":784}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-34.json","alt":"Diagrama sequence 34 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -415,11 +415,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-35.json","alt":"Diagrama flowchart 35 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":655}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-errores-35.json","alt":"Diagrama flowchart 35 de sis-errores","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-36.json","alt":"Diagrama sequence 36 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":784}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-errores-36.json","alt":"Diagrama sequence 36 de sis-errores","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -528,7 +528,7 @@ cliente y no se puede cambiar.
 ### La atención de los reportes (el admin de la API)
 
 Este plugin **no agrupa ni programa**: la cola de lo que hay que atender la lleva el plugin
-[[sis-disparadores|disparadores]], que mira la entidad de errores, agrupa lo nuevo en **tandas** (ventana de 15 min)
+[disparadores](sis-disparadores.md), que mira la entidad de errores, agrupa lo nuevo en **tandas** (ventana de 15 min)
 y lo entrega al agente (la tool «lanzar-agente»). El cursor del disparador es lo que evita repetir: sólo cuenta lo que
 llega después. Quien atiende **toma los errores uno a uno** (`POST error/{id}/tomar`, atómico).
 
@@ -591,7 +591,7 @@ type Trigger = {
 - **Un trigger que falla nunca rompe el reporte**: se registra en el log y el reporte sigue su curso.
 - **Nada se lanza solo sin el consumidor**: si no hay `cfg.triggers`, el plugin sólo guarda y cuenta.
 - **El plugin no sabe de máquinas**: no hay rutas locales, ni repos, ni comandos; el trigger lo pone el consumidor.
-- **No agrupan ni programan**: un trigger es un gancho de un evento concreto; el lote y el reloj son de los [[sis-disparadores|disparadores]].
+- **No agrupan ni programan**: un trigger es un gancho de un evento concreto; el lote y el reloj son de los [disparadores](sis-disparadores.md).
 
 ## Guías y skill relacionada
 

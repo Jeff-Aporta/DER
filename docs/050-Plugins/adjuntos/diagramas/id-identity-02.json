@@ -100,6 +100,8 @@
           "GET /usuario/sessions",
           "PUT /usuario/password",
           "GET /usuarios/events",
+          "POST /usuarios/otp",
+          "POST /usuarios/otp/verificar",
           "GET /.well-known/jwks.json"
         ],
         "itemDescriptions": {
@@ -110,6 +112,8 @@
           "GET /usuario/sessions": "Lista las sesiones vigentes del usuario con IP, dispositivo, sistema operativo, navegador, último acceso y cuál es la actual.",
           "PUT /usuario/password": "Cambia la contraseña del usuario de la sesión (exige la actual y aplica la política de longitud) y revoca las demás sesiones.",
           "GET /usuarios/events": "Consulta la auditoría de eventos, filtrable por usuario, acción y rango de fechas, con paginación.",
+          "POST /usuarios/otp": "Pide un código de un solo uso para el número dado y lo manda por el canal configurado (WhatsApp); devuelve hasta cuándo vive. 404 si no hay ningún usuario con ese número.",
+          "POST /usuarios/otp/verificar": "Entrega el código recibido: si es correcto abre la sesión (el mismo token que el login con contraseña) y si no, cuenta el intento y avisa cuando se agotan.",
           "GET /.well-known/jwks.json": "Publica la llave pública del emisor en formato JWKS (ruta estándar), disponible solo cuando se firma con ES256."
         }
       }

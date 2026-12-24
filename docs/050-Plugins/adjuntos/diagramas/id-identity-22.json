@@ -1,6 +1,6 @@
 {
   "sequence": {
-    "title": "jwks (GET /.well-known/jwks.json)",
+    "title": "otpSolicitar (POST /usuarios/otp)",
     "actors": [
       {
         "id": "C",
@@ -20,19 +20,26 @@
         "id": "m1",
         "from": "C",
         "to": "S",
-        "label": "GET /.well-known/jwks.json",
+        "label": "POST /usuarios/otp",
         "kind": "sync",
-        "description": "Publica la llave pública del emisor en formato JWKS (ruta estándar), disponible solo cuando se firma con ES256."
+        "description": "Pide un código de un solo uso para el número dado y lo manda por el canal configurado (WhatsApp); devuelve hasta cuándo vive. 404 si no hay ningún usuario con ese número."
       },
       {
         "id": "m2",
         "from": "S",
         "to": "S",
-        "label": "Ejecuta jwks()",
+        "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
         "kind": "self"
       },
       {
         "id": "m3",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta otpSolicitar()",
+        "kind": "self"
+      },
+      {
+        "id": "m4",
         "from": "S",
         "to": "C",
         "label": "200 con el JSON",
