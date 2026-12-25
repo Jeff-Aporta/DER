@@ -17,6 +17,11 @@
  * `agents/scripts/docs/humano/<plugin>.md`. Si una hoja no cumple la plantilla, lo dice la prueba
  * `tests/arch/docs-plugins.test.ts`.
  *
+ * El visor (`docs/index.html`) es DECLARATIVO: `<docs-book>` (del plugin `iswc-docs-kit`) trae el armazón, el índice de
+ * hojas con buscador, la hoja, el índice de la hoja, el pager y el estado de navegación; la página solo declara la
+ * lista de hojas (el bloque `application/json` con `id="lista"`, el PRIMERO del `body`) y los plugins del kit (el
+ * bloque `data-iswc-plugin`). El `body` va entero, sin comentarios: lo que se explica aquí, en el script.
+ *
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
@@ -266,19 +271,43 @@ export function hojasDelLibro(): string[] {
   return out;
 }
 
+/**
+ * Las hojas del libro agrupadas por carpeta: la raíz (`README.md`) abre la lista y detrás cada carpeta,
+ * en el orden de lectura. Cada grupo va en una línea de la lista del visor (así la lista queda compacta).
+ */
+export function sheetsByFolder(sheets: string[]): string[][] {
+  const groups: string[][] = [];
+  let folder: string | null = null;
+  for (const sheet of sheets) {
+    const slash = sheet.indexOf("/");
+    const current = slash < 0 ? "" : sheet.slice(0, slash);
+    if (current !== folder) {
+      groups.push([]);
+      folder = current;
+    }
+    groups.at(-1)!.push(sheet);
+  }
+  return groups;
+}
+
+/** El bloque `application/json` de la lista de hojas del visor: una línea por carpeta y sin comentarios. */
+export function listBlock(sheets: string[]): string {
+  const lines = sheetsByFolder(sheets).map((group) => `        ${group.map((sheet) => JSON.stringify(sheet)).join(", ")}`);
+  return `<script type="application/json" id="lista">\n      [\n${lines.join(",\n")}\n      ]\n    </script>`;
+}
+
 /** Escribe la lista de hojas del visor en `docs/index.html` (el bloque `application/json`). */
 export function escribirIndice(): string {
   const ruta = new URL("docs/index.html", RAIZ);
   const html = Deno.readTextFileSync(ruta);
-  const hojas = hojasDelLibro();
-  // Indentado como el resto del HTML: la etiqueta va dentro de <docs-book> (4 espacios) y la lista, 2 mas adentro.
-  const lista = JSON.stringify(hojas, null, 2).split("\n").map((l) => `      ${l}`).join("\n");
-  const bloque = `<script type="application/json" id="lista">\n${lista}\n    </script>`;
+  const sheets = hojasDelLibro();
+  const block = listBlock(sheets);
   // El bloque se busca por su etiqueta; si el texto sale igual (la lista ya estaba al día), no hay error.
   const patron = /<script type="application\/json" id="lista">[\s\S]*?<\/script>/;
   if (!patron.test(html)) throw new Error("docs/index.html: no se encontró el bloque de la lista de hojas");
-  writeFileSync(ruta, html.replace(patron, bloque), "utf-8");
-  return `docs/index.html (${hojas.length} hojas)`;
+  // El reemplazo va por función: el texto del bloque nunca se lee como patrón (`$` y demás).
+  writeFileSync(ruta, html.replace(patron, () => block), "utf-8");
+  return `docs/index.html (${sheets.length} hojas)`;
 }
 
 /** Carga todos los plugins del repo (cada uno con sus entidades y rutas), para poder dibujar las relaciones entre ellos. */

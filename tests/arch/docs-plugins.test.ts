@@ -16,7 +16,7 @@
  * `deno task er:diagramas` (el script es `agents/scripts/diagramas/er-diagramas.ts`).
  */
 import { assert, assertEquals } from "@std/assert";
-import { PLUGINS, rutaPlugin, SECCIONES } from "@Jeff-Aporta/DER/agents/scripts/docs/docs-plugins.ts";
+import { hojasDelLibro as hojasDelGenerador, listBlock, PLUGINS, rutaPlugin, SECCIONES } from "@Jeff-Aporta/DER/agents/scripts/docs/docs-plugins.ts";
 import { faltasHumano, humanoDe } from "@Jeff-Aporta/DER/agents/scripts/docs/humano.ts";
 import { SUBSECCIONES_RUTAS } from "@Jeff-Aporta/DER/agents/scripts/docs/secciones.ts";
 
@@ -236,6 +236,32 @@ Deno.test("docs: el visor entiende los wikilinks y los embeds (los traduce al le
   // La traducción ocurre al servir la hoja: no se reescriben los ficheros del repo.
   const hoja = await Deno.readTextFileSync(new URL("docs/050-Plugins/id-permisos.md", ROOT));
   assert(hoja.includes("[["), "las hojas de docs/ usan wikilinks");
+});
+
+Deno.test("docs: docs/index.html va sin comentarios (ni de HTML, ni de CSS, ni de JS)", async () => {
+  const html = await Deno.readTextFileSync(new URL("docs/index.html", ROOT));
+  const comentarios = html.match(/<!--|\/\*/g) ?? [];
+  assertEquals(comentarios, [], "docs/index.html no lleva comentarios: lo que se explica, en el script");
+});
+
+Deno.test("docs: la lista de hojas va por carpetas (una línea por carpeta) y la escribe el script", async () => {
+  const html = await Deno.readTextFileSync(new URL("docs/index.html", ROOT));
+  const bloque = /<script type="application\/json" id="lista">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "";
+  const lineas = bloque.split("\n").map((l) => l.trim()).filter((l) => l !== "" && l !== "[" && l !== "]");
+  assert(lineas.length > 0 && lineas.length <= 7, `la lista debe ocupar de 1 a 7 líneas de entradas y ocupa ${lineas.length}`);
+  // Cada línea es una carpeta: todas sus hojas están en esa línea y ninguna en otra.
+  const grupos = lineas.map((linea) => {
+    const hojas = JSON.parse(`[${linea.replace(/,\s*$/, "")}]`) as string[];
+    const folders = new Set(hojas.map((h) => (h.includes("/") ? h.slice(0, h.indexOf("/")) : "")));
+    assertEquals([...folders].length, 1, `una línea de la lista no puede mezclar carpetas: ${linea}`);
+    return hojas;
+  });
+  assertEquals(grupos[0], ["README.md"], "la lista abre con la hoja principal (README.md)");
+  // El bloque entero lo reproduce el script: el archivo no se edita a mano.
+  const entero = /<script type="application\/json" id="lista">[\s\S]*?<\/script>/.exec(html)?.[0] ?? "";
+  assertEquals(entero, listBlock(hojasDelGenerador()), "la lista del visor la escribe `deno task docs:plugins`");
+  // La lista tiene que ser el PRIMER bloque JSON del body (el visor lo busca así).
+  assertEquals(html.indexOf('<script type="application/json" id="lista">'), html.indexOf('<script type="application/json"'));
 });
 
 Deno.test("docs: cada plugin con entidades tiene su diagrama ER en docs/999-Adjuntos/er/", () => {
