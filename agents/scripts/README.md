@@ -134,6 +134,7 @@ deno test -A agents/scripts/auditoria/
 
 | Script | Qué hace | Cómo se corre | Entradas | Salidas |
 |---|---|---|---|---|
+| [`medir-salida.ts`](datos/medir-salida.ts) | Mide el **coste de validar la salida**: 1000 filas con tres relaciones, con la validación puesta y quitada. | `deno task medir:salida` | nada (SQLite en memoria) | los tiempos por consola |
 | [`renombrar-tablas.ts`](datos/renombrar-tablas.ts) | Aplica los **renombres de tabla** de DER (por prefijo de dominio) sobre una base que ya existe. Idempotente. | `deno task tablas:renombrar` | la base (SQLite o Postgres) | la base con las tablas renombradas |
 | [`volcar-urls.ts`](datos/volcar-urls.ts) | Vuelca las **URLs resueltas** de todos los plugins (la foto de sus rutas): la prueba de que un refactor de comodines no cambia ninguna URL. | `deno task urls:volcar` (escribe) · `deno task urls:comprobar` (compara) | los plugins del repo | `tests/plugins/nucleo/urls-doradas.json` |
 

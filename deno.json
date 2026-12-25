@@ -90,6 +90,7 @@
     "check:all": "deno check index.ts src tests agents/scripts agents/labs/examples && deno task --config agents/labs/megaretail/front/deno.json check && deno task --config agents/labs/megaretail/api/deno.json check",
     "check": "deno check index.ts src/02-controllers/client/index.ts src/02-controllers/public-controllers/server.ts src/02-controllers/public-controllers/index.ts src/02-controllers/navegador/index.ts agents/scripts/construccion/controllers-build.ts agents/scripts/codemods/detectar-vendor-controllers.ts agents/scripts/codemods/codemod-undefined-opcional.ts agents/scripts/codemods/codemod-exports-muertos.ts agents/scripts/construccion/navegador-construir.ts src/02-controllers/server/sqlite.ts src/02-controllers/server/pg.ts src/02-controllers/server/pglite.ts src/02-controllers/server/d1.ts src/02-controllers/server/sqlite-http.ts src/02-controllers/server/sqlite-http-host.ts src/02-controllers/server/hosts/azure.ts src/02-controllers/server/hosts/cloudflare.ts src/03-plugins/index.ts src/03-plugins/client.ts agents/labs/examples/ tests/ agents/scripts/auditoria/auditar.ts",
     "auditar": "deno run -A agents/scripts/auditoria/auditar.ts",
+    "medir:salida": "deno run -A agents/scripts/datos/medir-salida.ts",
     "invariantes": "deno run -A agents/scripts/auditoria/invariantes.ts",
     "urls:volcar": "deno run -A agents/scripts/datos/volcar-urls.ts --escribir",
     "urls:comprobar": "deno run -A agents/scripts/datos/volcar-urls.ts",
