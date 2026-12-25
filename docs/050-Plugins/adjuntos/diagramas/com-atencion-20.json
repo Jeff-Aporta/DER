@@ -1,6 +1,6 @@
 {
   "sequence": {
-    "title": "calificacion (GET /atencion/calificacion)",
+    "title": "modo (POST /atencion/s/modo)",
     "actors": [
       {
         "id": "C",
@@ -20,19 +20,33 @@
         "id": "m1",
         "from": "C",
         "to": "S",
-        "label": "GET /atencion/calificacion",
+        "label": "POST /atencion/s/modo",
         "kind": "sync",
-        "description": "Ruta pública para el cliente final: dado el `ichat` y el `codigo`, devuelve los mensajes calificables y el plazo para calificar."
+        "description": "Cambia el modo `auto` o `entrenamiento` de un chat o de un canal; en un chat, `null` hereda el del canal. Devuelve cuántos registros actualizó."
       },
       {
         "id": "m2",
         "from": "S",
         "to": "S",
-        "label": "Ejecuta calificacion()",
+        "label": "Puerta: sesión y permiso de la acción (401 / 403)",
         "kind": "self"
       },
       {
         "id": "m3",
+        "from": "S",
+        "to": "S",
+        "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+        "kind": "self"
+      },
+      {
+        "id": "m4",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta modo()",
+        "kind": "self"
+      },
+      {
+        "id": "m5",
         "from": "S",
         "to": "C",
         "label": "200 con el JSON",

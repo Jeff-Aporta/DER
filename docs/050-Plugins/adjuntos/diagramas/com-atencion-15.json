@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "modo (POST /atencion/s/modo)",
+    "title": "borradores (GET /atencion/s/borradores)",
     "steps": "auto",
     "columns": [
       {
@@ -17,7 +17,7 @@
               "name": "createClient",
               "stereotype": "ClientController",
               "methods": [
-                "modo()"
+                "borradores()"
               ]
             }
           }
@@ -43,10 +43,10 @@
               "name": "Atención omnicanal",
               "stereotype": "DER · comunicación",
               "items": [
-                "POST /atencion/s/modo"
+                "GET /atencion/s/borradores"
               ]
             },
-            "description": "Cambia el modo `auto` o `entrenamiento` de un chat o de un canal; en un chat, `null` hereda el del canal. Devuelve cuántos registros actualizó."
+            "description": "Lista los borradores que el bot propuso y esperan decisión (modo entrenamiento), de todos los chats o de uno (`ichat`)."
           },
           {
             "id": "fin",
@@ -66,13 +66,8 @@
             "icon": "mdi:shield-check-outline"
           },
           {
-            "id": "val",
-            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
-            "icon": "mdi:check-decagram-outline"
-          },
-          {
             "id": "acc",
-            "label": "Ejecuta modo()",
+            "label": "Ejecuta borradores()",
             "icon": "mdi:cog-outline"
           },
           {
@@ -95,7 +90,7 @@
               "name": "AtencionOmnicanalController",
               "stereotype": "ServerController",
               "methods": [
-                "modo()"
+                "borradores()"
               ]
             }
           }
@@ -106,12 +101,12 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP POST /atencion/s/modo"
+        "label": "HTTP GET /atencion/s/borradores"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "POST /atencion/s/modo"
+        "label": "GET /atencion/s/borradores"
       },
       {
         "from": "ctl",
@@ -119,10 +114,6 @@
       },
       {
         "from": "seg",
-        "to": "val"
-      },
-      {
-        "from": "val",
         "to": "acc"
       },
       {

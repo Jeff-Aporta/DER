@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "borradores (GET /atencion/s/borradores)",
+    "title": "ventanas (GET /atencion/s/chats/ventanas)",
     "steps": "auto",
     "columns": [
       {
@@ -17,7 +17,7 @@
               "name": "createClient",
               "stereotype": "ClientController",
               "methods": [
-                "borradores()"
+                "ventanas()"
               ]
             }
           }
@@ -43,10 +43,10 @@
               "name": "Atención omnicanal",
               "stereotype": "DER · comunicación",
               "items": [
-                "GET /atencion/s/borradores"
+                "GET /atencion/s/chats/ventanas"
               ]
             },
-            "description": "Lista los borradores que el bot propuso y esperan decisión (modo entrenamiento), de todos los chats o de uno (`ichat`)."
+            "description": "Hasta cuándo se le puede contestar a cada chat (`ichats` separados por comas): `fhcliente`, `fhvence` y `vencida`. La ventana son 24 h desde lo último que escribió el cliente."
           },
           {
             "id": "fin",
@@ -67,7 +67,7 @@
           },
           {
             "id": "acc",
-            "label": "Ejecuta borradores()",
+            "label": "Ejecuta ventanas()",
             "icon": "mdi:cog-outline"
           },
           {
@@ -90,7 +90,7 @@
               "name": "AtencionOmnicanalController",
               "stereotype": "ServerController",
               "methods": [
-                "borradores()"
+                "ventanas()"
               ]
             }
           }
@@ -101,12 +101,12 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP GET /atencion/s/borradores"
+        "label": "HTTP GET /atencion/s/chats/ventanas"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "GET /atencion/s/borradores"
+        "label": "GET /atencion/s/chats/ventanas"
       },
       {
         "from": "ctl",

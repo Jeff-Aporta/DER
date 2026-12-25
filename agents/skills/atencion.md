@@ -32,7 +32,7 @@ Bandeja de **atención conversacional omnicanal** (WhatsApp y Telegram) REUTILIZ
 | `com_atencion_canales` | número/bot del negocio: `canal`, `icuenta` (phone_number_id / bot), `nombre`, `cuenta`, `modo`; (`canal`,`icuenta`) ÚNICO: una cuenta pertenece a una sola empresa |
 | `com_atencion_clientes` | cliente final: `iexterno` (wa_id/BSUID, user_id TG), `nombre`, `username`, `idioma`, `jetiquetas`, `icontacto`, primer/último contacto |
 | `com_atencion_chats` | un cliente en un canal: `codigo` (4 dígitos), `modo` (null hereda del canal), `fhventana` (24 h WA), `estado` |
-| `com_atencion_mensajes` | `direccion`, `origen` (cliente\|usuario\|bot), `iusuario`, `tipo`, `texto`, `jcontenido`, `ireply` (cita), `iexterno` (wamid: idempotencia), `estado` |
+| `com_atencion_mensajes` | `direccion`, `origen` (cliente\|usuario\|bot), `iusuario`, `tipo`, `texto`, `jcontenido`, `ireply` (cita), `iexterno` (wamid: idempotencia), `estado`, `motivo_fallo`, `intentos`, `fhintento` |
 | `com_atencion_borradores` | lo que el bot propone en entrenamiento |
 | `com_atencion_entrenamientos` | ejemplos: `correccion` (propuesto vs corregido) o `error_redaccion` (motivo) con `jcontexto` (últimos 10 mensajes) |
 | `com_atencion_calificaciones` | nota 1–5 por mensaje con `jmotivos` y comentario |
@@ -65,13 +65,36 @@ await router.seed();   // tablas en cualquier motor + canales de cfg (idempotent
 3. El humano: `POST atencion/s/borradores/resolver { id, accion }`: `enviar` tal cual, `corregir` (+`texto`: se envía corregido y se guarda el ejemplo), `reportar` (+`motivo`: error de redacción con contexto, no se envía) o `descartar`.
 4. `POST atencion/s/enviar` (humano, cualquier tipo permitido), `POST atencion/s/modo { ichat | icanal, modo }`, `GET atencion/s/chats|mensajes|borradores|entrenamientos`.
 
+## Mensajes que no salieron
+
+| `estado` | Qué significa | Reintentar |
+|---|---|---|
+| `pendiente` | en camino | no |
+| `enviado`, `entregado`, `leido` | el canal lo tiene, le llegó, lo vio | no |
+| `sin_confirmar` | se cortó la conexión: pudo haber llegado | sí, avisando que podría repetirse |
+| `fallido` | el canal lo rechazó o nunca salió (`motivo_fallo` y `error` dicen por qué) | sí, mientras la ventana del chat siga abierta |
+
+- `services.entregar` lanza `new ErrorEntrega(motivo, texto)` para decir el motivo (`rechazado`, `ventana_cerrada`,
+  `destinatario_invalido`, `conexion`). Un error cualquiera es `rechazado`; un corte de red o un tiempo agotado, `conexion`.
+- **Reintentar** (`at.reintentar(iempresa, iusuario, { id })`, `POST atencion/s/mensajes/reintentar`) manda el MISMO mensaje:
+  suma `intentos` y mueve `fhintento`. Dos a la vez = una entrega; la otra devuelve `reintentado: false`. Si no puede salir
+  responde 400 con el motivo; `retryBlock(mensaje, canal, ventana)` se lo dice al cliente para no pintar el botón.
+- **Ventana** (`at.ventanas(iempresa, ichats)`, `GET atencion/s/chats/ventanas?ichats=a,b`): `fhcliente`, `fhvence` y
+  `vencida`. Son `ventanaHoras` (24) desde lo último que escribió el cliente, y es el único criterio de la limpieza.
+- **Limpieza** (`at.depurarFallidos({ ahoraMs?, lote? })`): vencida la ventana pregunta a `services.evidencia(mensaje, ligados)`.
+  `salio` corrige estado, id externo y hora; `no_salio` borra; `sin_prueba` (o sin el servicio) lo deja. Nunca toca un
+  entrante, un enviado ni un `sin_confirmar`. `services.alDepurar` recibe lo borrado y lo recuperado para difundirlo.
+- `at.marcarInterrumpidos()` pasa a `sin_confirmar` lo que lleva más de 5 minutos en camino. `at.avanzarEstado(id, estado)`
+  y `at.fijarHora(id, fh)` aplican los avisos del canal: un estado solo avanza.
+- `declararTareas("deno", at.tareas())` corre las dos cosas cada 10 minutos y deja una línea con las cuentas, sin contenido.
+
 ## Calificación del cliente final (rutas públicas)
 
 Enlace = id del chat + código de 4 dígitos. `GET atencion/calificacion?ichat=&codigo=` lista los mensajes enviados con su plazo (`vigente`); `POST atencion/s/calificar { ichat, codigo, imensaje, valor 1..5, motivos[], comentario }`. Plazo `cfg.plazoCalificacionDias` (10 por defecto); recalificar reemplaza; tras `maxIntentosCodigo` códigos malos el chat se bloquea 15 min (429). Código y chat inválidos dan el mismo 404.
 
 ## Verbos de servidor
 
-`registrarCanal`, `canalDe`, `registrarEntrante`, `enviar`, `proponer`, `resolverBorrador`, `setModo`, `chats`, `mensajes`, `borradores`, `entrenamientos`, `vistaCalificacion`, `calificar`.
+`registrarCanal`, `canalDe`, `registrarEntrante`, `enviar`, `proponer`, `resolverBorrador`, `setModo`, `chats`, `mensajes`, `borradores`, `entrenamientos`, `vistaCalificacion`, `calificar`, `reintentar`, `ventanas`, `avanzarEstado`, `fijarHora`, `marcarInterrumpidos`, `depurarFallidos`, `tareas`.
 
 ## Errores comunes
 
@@ -97,6 +120,6 @@ Enlace = id del chat + código de 4 dígitos. `GET atencion/calificacion?ichat=&
 ## Estructura y MCP
 
 `index.ts` (el JSON transversal y su `mcp`) · `schemas.ts` (los tipos, el Zod y las constantes) · `fns/` (el catálogo de
-funciones, SIN barrel: `fns/logica.ts` con las reglas, `fns/contexto.ts` con el puente con el server y `fns/servidor.ts`
-con la fábrica) · `server.ts` (sólo cableado). El plugin **expone MCP**: los procedimientos `capacidades`, `chats`, `mensajes`, `enviar`, `borradores`, `resolver`, `modo`, `entrenamientos`, `calificacion` y `calificar` (sus entidades no se publican por CRUD). La seguridad de cada herramienta es la de su ruta.
+funciones, SIN barrel: `fns/logica.ts` con las reglas, `fns/salientes.ts` con el reintento y la limpieza, `fns/contexto.ts` con el puente con el server y `fns/servidor.ts`
+con la fábrica) · `server.ts` (sólo cableado). El plugin **expone MCP**: los procedimientos `capacidades`, `chats`, `mensajes`, `ventanas`, `enviar`, `reintentar`, `borradores`, `resolver`, `modo`, `entrenamientos`, `calificacion` y `calificar` (sus entidades no se publican por CRUD). La seguridad de cada herramienta es la de su ruta.
 El consumidor lo apaga con `cfg.plugins: { "com-atencion": false }`.

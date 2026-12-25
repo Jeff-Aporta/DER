@@ -66,7 +66,10 @@ await router.seed();
     }
   ],
   "entidades": [/* las de GET contratos: nombre, singular, plural, pk, iapp, publica, esquema y rutas */],
-  "rutasExtra": [/* las de GET contratos */]
+  "rutasExtra": [/* las de GET contratos */],
+  "ops": [
+    { "nombre": "catalogo.items.post", "metodo": "POST", "path": "catalogo/item", "clase": "crud", "entidad": "items", "publica": false, "entrada": { "type": "object" }, "salida": { "type": "object" }, "emitido": true, "modulo": "catalogo" }
+  ]
 }
 ```
 
@@ -78,6 +81,31 @@ await router.seed();
 | `modulos[].entidades` | los nombres de las entidades del módulo (sólo las que el servidor publica) |
 | `modulos[].rutas` | las rutas irregulares del módulo (las que expone `call()`), con su método y si son públicas |
 | `modulos[].acciones` | las acciones del módulo (`{ nombre, path, emitido, falta? }`): `emitido` = quedó como método del plugin; `falta` = los auxiliares que le impidieron emitirse |
+| `ops` | **cada ruta montada**, con su `entrada` y su `salida` (los JSON Schema que salen del Zod del servidor) y su clase (`crud`, `ruta`, `extra`, `archivo`, `evento`) |
+
+## Las ops (cada ruta, con su entrada y su salida)
+
+Una **op** es una ruta del API con su entrada y su salida tipadas: el CRUD de cada entidad publicada, las rutas de cada
+módulo (las irregulares y las de sus entidades) y **las rutas extra del consumidor** (las `ExtraRoute` suyas). El manifiesto
+publica su JSON Schema y el `.d.ts` del módulo declara su **firma exacta**.
+
+- Para que una ruta se publique como op, su Zod declara la entrada (`zod`) y la salida (`salida`); `clase` dice cómo se
+  consume (`archivo` = una subida, `evento` = un flujo en vivo). Una ruta cuya salida no se sabe **no se publica como op**:
+  queda en `call()`.
+- Una op que **no se puede emitir** no se publica: `verificarManifiesto(manifiesto)` devuelve los problemas (una op sin
+  salida, una op que no se puede emitir, un nombre repetido) y el API que publica una de ellas tiene el gate en rojo.
+
+```ts
+// el cliente COMPLETO con SÓLO el JSON del manifiesto (el camino por defecto)
+import { crearControllers } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/src/02-controllers/public-controllers/cliente.ts";
+const cliente = crearControllers(manifiesto, { baseUrl: api, token });
+await cliente.ops["catalogo.items.post"]({ nombre: "limonada" });    // la entrada y la salida, tipadas
+await cliente.ops["extra.subir"].subir(archivo);                      // la subida (con progreso y cancelación)
+for await (const e of cliente.ops["extra.vivo.evento"].eventos()) { /* el evento en vivo */ }
+```
+
+El módulo ES hace lo mismo (`crear(config)` devuelve el mismo cliente, con sus ops embebidas) y `fusionarClientes` junta
+varios módulos en uno.
 
 ## Consumirlo (front)
 

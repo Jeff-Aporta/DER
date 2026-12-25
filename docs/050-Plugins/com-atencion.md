@@ -120,8 +120,11 @@ Tabla de mensajes: la conversación completa, con su dirección, origen, tipo y 
 | `jcontenido` | json |  | sí | — | — | Contenido propio del tipo en JSON (media, botones, ubicación y similares). |
 | `ireply` | varchar(40) |  | sí | — | — | Mensaje al que responde, si cita otro. |
 | `iexterno` | varchar(200) |  | sí | — | — | Identificador del mensaje en el canal (wamid o message_id); da idempotencia a los entrantes. |
-| `estado` | varchar(20) |  | sí | `"recibido"` | — | Estado de entrega del mensaje (por defecto `recibido`). |
+| `estado` | varchar(20) |  | sí | `"recibido"` | — | Estado del mensaje: `recibido` (entrante) o, si sale, `pendiente`, `enviado`, `entregado`, `leido`, `sin_confirmar` (se cortó la conexión y pudo haber llegado) o `fallido` (no salió). |
 | `error` | text |  | sí | — | — | Detalle del error si la entrega falló. |
+| `motivo_fallo` | varchar(30) |  | sí | — | `rechazado` · `ventana_cerrada` · `destinatario_invalido` · `conexion` · `interrumpido` | Por qué no salió: `rechazado`, `ventana_cerrada`, `destinatario_invalido`, `conexion` o `interrumpido`. |
+| `intentos` | int |  | sí | — | — | Cuántas veces se ha intentado enviar (vacío en los entrantes). |
+| `fhintento` | datetime |  | sí | — | — | Fecha y hora del último intento de envío. |
 | `fhcre` | datetime |  | no | — | — | Fecha y hora del mensaje. |
 
 ### `com_atencion_borradores` (atencion.borrador)
@@ -188,6 +191,8 @@ Este plugin no publica CRUD de entidades: sus tablas se tocan sólo por las ruta
 | GET | `/atencion/s/chats` | `chats` | sesión | Lista los chats de la empresa activa, el más reciente primero (`limite` opcional). |
 | GET | `/atencion/s/mensajes` | `mensajes` | sesión | Lista la conversación de un chat (`ichat`) en orden cronológico, con `limite` y `antes` para paginar. |
 | POST | `/atencion/s/enviar` | `enviar` | sesión | Un humano envía un mensaje de cualquier tipo que el canal permita; en WhatsApp, con la ventana de 24 h cerrada solo se admite una plantilla. |
+| GET | `/atencion/s/chats/ventanas` | `ventanas` | sesión | Hasta cuándo se le puede contestar a cada chat (`ichats` separados por comas): `fhcliente`, `fhvence` y `vencida`. La ventana son 24 h desde lo último que escribió el cliente. |
+| POST | `/atencion/s/mensajes/reintentar` | `reintentar` | sesión | Vuelve a mandar un mensaje `fallido` o `sin_confirmar` sin crear otro: suma `intentos` y actualiza `fhintento`. Dos reintentos a la vez producen un solo envío; si no puede salir, responde el motivo. |
 | GET | `/atencion/s/borradores` | `borradores` | sesión | Lista los borradores que el bot propuso y esperan decisión (modo entrenamiento), de todos los chats o de uno (`ichat`). |
 | POST | `/atencion/s/borradores/resolver` | `resolver` | sesión | Resuelve un borrador: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`. |
 | POST | `/atencion/s/modo` | `modo` | sesión | Cambia el modo `auto` o `entrenamiento` de un chat o de un canal; en un chat, `null` hereda el del canal. Devuelve cuántos registros actualizó. |
@@ -227,7 +232,7 @@ Este plugin no expone SSE.
 | Nivel | Rutas | Qué exige |
 | --- | --- | --- |
 | pública | 2: `GET /atencion/calificacion`, `POST /atencion/s/calificar` | ninguna sesión |
-| sesión | 8: `GET /atencion/s/capacidades`, `GET /atencion/s/chats`, `GET /atencion/s/mensajes`, `POST /atencion/s/enviar`, `GET /atencion/s/borradores`, `POST /atencion/s/borradores/resolver`, … | una sesión válida |
+| sesión | 10: `GET /atencion/s/capacidades`, `GET /atencion/s/chats`, `GET /atencion/s/mensajes`, `POST /atencion/s/enviar`, `GET /atencion/s/chats/ventanas`, `POST /atencion/s/mensajes/reintentar`, … | una sesión válida |
 | sesión y permiso | ninguna | una sesión y el permiso de la acción (lo resuelve [[id-permisos]]) |
 | según la acción | ninguna | lo que decida la definición de seguridad de la entidad, acción por acción |
 
@@ -236,7 +241,7 @@ Este plugin no expone SSE.
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/com-atencion-01.json","alt":"Diagrama er 1 de com-atencion","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":780}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/com-atencion-01.json","alt":"Diagrama er 1 de com-atencion","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":662}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/com-atencion.svg) · [PNG](../999-Adjuntos/er/com-atencion.png).
@@ -246,7 +251,7 @@ Versión estática: [SVG](../999-Adjuntos/er/com-atencion.svg) · [PNG](../999-A
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/com-atencion-02.json","alt":"Diagrama component-diagram 2 de com-atencion","atributos":"diagram-style=paradigm","ancho":934,"alto":210}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/com-atencion-02.json","alt":"Diagrama component-diagram 2 de com-atencion","atributos":"diagram-style=paradigm","ancho":960,"alto":259}
 ```
 
 ## Rutas ilustradas
@@ -309,12 +314,12 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ---
 
-### borradores · `GET /atencion/s/borradores`
+### ventanas · `GET /atencion/s/chats/ventanas`
 
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-11.json","alt":"Diagrama flowchart 11 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":580}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-11.json","alt":"Diagrama flowchart 11 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":573}
 ```
 
 ```iswc-figura
@@ -323,7 +328,7 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ---
 
-### resolver · `POST /atencion/s/borradores/resolver`
+### reintentar · `POST /atencion/s/mensajes/reintentar`
 
 ---
 
@@ -337,16 +342,44 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 
 ---
 
+### borradores · `GET /atencion/s/borradores`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-15.json","alt":"Diagrama flowchart 15 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":580}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-16.json","alt":"Diagrama sequence 16 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":683}
+```
+
+---
+
+### resolver · `POST /atencion/s/borradores/resolver`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-17.json","alt":"Diagrama flowchart 17 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":668}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-18.json","alt":"Diagrama sequence 18 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":749}
+```
+
+---
+
 ### modo · `POST /atencion/s/modo`
 
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-15.json","alt":"Diagrama flowchart 15 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":723}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-19.json","alt":"Diagrama flowchart 19 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":723}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-16.json","alt":"Diagrama sequence 16 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":749}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-20.json","alt":"Diagrama sequence 20 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":749}
 ```
 
 ---
@@ -356,11 +389,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-17.json","alt":"Diagrama flowchart 17 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":504}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-21.json","alt":"Diagrama flowchart 21 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":504}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-18.json","alt":"Diagrama sequence 18 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":683}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-22.json","alt":"Diagrama sequence 22 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":683}
 ```
 
 ---
@@ -370,11 +403,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-19.json","alt":"Diagrama flowchart 19 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":429}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-23.json","alt":"Diagrama flowchart 23 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":429}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-20.json","alt":"Diagrama sequence 20 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":782}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-24.json","alt":"Diagrama sequence 24 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":782}
 ```
 
 ---
@@ -384,11 +417,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-21.json","alt":"Diagrama flowchart 21 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":588}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-25.json","alt":"Diagrama flowchart 25 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":588}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-22.json","alt":"Diagrama sequence 22 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":674}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-26.json","alt":"Diagrama sequence 26 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":674}
 ```
 
 ---
@@ -434,6 +467,10 @@ con origen cliente/usuario/bot, cita y estado), `com_atencion_borradores`, `com_
 - **Calificación**: enlace con id de chat + código de 4 dígitos (tiempo constante, bloqueo por intentos), por mensaje
   saliente, 1 a 5 con motivos, dentro de `plazoCalificacionDias` (10).
 - Entrantes idempotentes por id externo (wamid, message_id).
+- **Mensajes que no salieron**: un rechazo queda `fallido` y un corte de conexión, `sin_confirmar` (pudo haber llegado).
+  Reintentar reusa el mismo mensaje, y dos personas a la vez producen un solo envío.
+- **Limpieza**: un `fallido` se queda mientras se pueda reintentar. A las 24 h de lo último que escribió el cliente se borra,
+  solo si el registro real del canal confirma que no salió; si salió se corrige y, sin prueba, se queda.
 
 ### Servidor y seed
 

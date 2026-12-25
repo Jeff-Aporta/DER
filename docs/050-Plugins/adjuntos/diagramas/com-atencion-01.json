@@ -253,12 +253,27 @@
           {
             "name": "estado",
             "type": "varchar(20)",
-            "description": "Estado de entrega del mensaje (por defecto `recibido`)."
+            "description": "Estado del mensaje: `recibido` (entrante) o, si sale, `pendiente`, `enviado`, `entregado`, `leido`, `sin_confirmar` (se cortó la conexión y pudo haber llegado) o `fallido` (no salió)."
           },
           {
             "name": "error",
             "type": "text",
             "description": "Detalle del error si la entrega falló."
+          },
+          {
+            "name": "motivo_fallo",
+            "type": "varchar(30)",
+            "description": "Por qué no salió: `rechazado`, `ventana_cerrada`, `destinatario_invalido`, `conexion` o `interrumpido`."
+          },
+          {
+            "name": "intentos",
+            "type": "int",
+            "description": "Cuántas veces se ha intentado enviar (vacío en los entrantes)."
+          },
+          {
+            "name": "fhintento",
+            "type": "datetime",
+            "description": "Fecha y hora del último intento de envío."
           },
           {
             "name": "fhcre",

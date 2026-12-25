@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "resolver (POST /atencion/s/borradores/resolver)",
+    "title": "reintentar (POST /atencion/s/mensajes/reintentar)",
     "steps": "auto",
     "columns": [
       {
@@ -17,7 +17,7 @@
               "name": "createClient",
               "stereotype": "ClientController",
               "methods": [
-                "resolver()"
+                "reintentar()"
               ]
             }
           }
@@ -43,10 +43,10 @@
               "name": "Atención omnicanal",
               "stereotype": "DER · comunicación",
               "items": [
-                "POST /atencion/s/borradores/resolver"
+                "POST /atencion/s/mensajes/reintentar"
               ]
             },
-            "description": "Resuelve un borrador: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`."
+            "description": "Vuelve a mandar un mensaje `fallido` o `sin_confirmar` sin crear otro: suma `intentos` y actualiza `fhintento`. Dos reintentos a la vez producen un solo envío; si no puede salir, responde el motivo."
           },
           {
             "id": "fin",
@@ -72,7 +72,7 @@
           },
           {
             "id": "acc",
-            "label": "Ejecuta resolver()",
+            "label": "Ejecuta reintentar()",
             "icon": "mdi:cog-outline"
           },
           {
@@ -95,7 +95,7 @@
               "name": "AtencionOmnicanalController",
               "stereotype": "ServerController",
               "methods": [
-                "resolver()"
+                "reintentar()"
               ]
             }
           }
@@ -106,12 +106,12 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP POST /atencion/s/borradores/resolver"
+        "label": "HTTP POST /atencion/s/mensajes/reintentar"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "POST /atencion/s/borradores/resolver"
+        "label": "POST /atencion/s/mensajes/reintentar"
       },
       {
         "from": "ctl",

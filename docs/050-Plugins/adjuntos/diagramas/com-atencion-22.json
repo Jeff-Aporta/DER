@@ -1,6 +1,6 @@
 {
   "sequence": {
-    "title": "calificar (POST /atencion/s/calificar)",
+    "title": "entrenamientos (GET /atencion/s/entrenamientos)",
     "actors": [
       {
         "id": "C",
@@ -20,22 +20,22 @@
         "id": "m1",
         "from": "C",
         "to": "S",
-        "label": "POST /atencion/s/calificar",
+        "label": "GET /atencion/s/entrenamientos",
         "kind": "sync",
-        "description": "Ruta pública: el cliente califica un mensaje (1 a 5, con motivos) dentro del plazo; una calificación por mensaje, la nueva reemplaza a la previa."
+        "description": "Lista las correcciones y errores reportados, para mejorar el contrato del bot (`limite` opcional)."
       },
       {
         "id": "m2",
         "from": "S",
         "to": "S",
-        "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+        "label": "Puerta: sesión y permiso de la acción (401 / 403)",
         "kind": "self"
       },
       {
         "id": "m3",
         "from": "S",
         "to": "S",
-        "label": "Ejecuta calificar()",
+        "label": "Ejecuta entrenamientos()",
         "kind": "self"
       },
       {

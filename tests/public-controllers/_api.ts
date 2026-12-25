@@ -21,6 +21,19 @@ const ZSaludo = z.object({ nombre: z.string().min(2) }).refine(
   "REGLA-DE-NEGOCIO-NO-SALE",
 );
 
+/** La SALIDA del path de saludo (lo que el servidor devuelve): el JSON Schema que sale en el manifiesto. */
+const ZSaludoOutput = z.object({ ok: z.boolean(), saludado: z.boolean() });
+
+/** La salida de una subida de archivo. */
+export const ZSubida = z.object({ id: z.string(), nombre: z.string() });
+
+/** La salida de un evento en vivo (lo que llega en cada mensaje). */
+export const ZEvento = z.object({ texto: z.string() });
+
+/** La entrada y la salida de la ruta extra del consumidor. */
+export const ZExtra = z.object({ dato: z.string() });
+export const ZExtraOutput = z.object({ eco: z.string() });
+
 /** Auxiliar del módulo del plugin: lo que una op NO puede usar si quiere emitirse como código. */
 function auxiliarMayusculas(s: string): string { return s.toUpperCase(); }
 
@@ -69,6 +82,7 @@ export function pluginDemo(sufijo = "", columnas: Record<string, ColumnDef> = CO
             prefix: "plural",
             security: "public",
             zod: ZSaludo,
+            salida: ZSaludoOutput,
             returns: "json",
             action: {
               fn: function saludar(this: ClientPlugin, nombre: string): Promise<unknown> {
@@ -160,6 +174,87 @@ export async function montar(
     await db.destroy();
   };
   return { router, cerrar };
+}
+
+/**
+ * El API de prueba de las OPS: el plugin de prueba (con su CRUD y su ruta irregular) y las rutas extra del CONSUMIDOR
+ * (una subida, una ruta extra y un evento en vivo). Cada ruta declara su entrada y su salida.
+ */
+export async function montarOps(sufijo = "ops"): Promise<{ router: Router; cerrar: () => Promise<void> }> {
+  registry.secure(null);
+  const db = sqliteDatabase();
+  const def = Obj.insert(pluginDemo(sufijo), {
+    entities: {
+      cosas: {
+        hidden: ["secreto"],
+        paths: {
+          saludar: {
+            handler() { return { ok: true, saludado: true }; },
+          },
+        },
+      },
+    },
+    irregularPaths: {
+      salud: {
+        handler() { return { ok: true }; },
+      },
+    },
+  }) as ServerPluginDef;
+  const demo = createServer(def, { db, cfg: {}, env: {} });
+  const publico = createServer(publicControllersServer, { db, cfg: {} });
+  const plural = `pc${sufijo}_propias`;
+  const propia = registry.has(plural) ? registry.entity(plural) : defineEntity({
+    schema: { columns: { id: { type: "int", pk, autoincrement }, titulo: { type: "string", length: 80 } } },
+    singular: `pc${sufijo}_propia`,
+    plural,
+    name: `dominio${sufijo}.propia`,
+    security: false,
+  });
+  const router = createRouter([new ServerController(propia, { db })], {
+    basePath: "/api",
+    plugins: [demo, publico],
+    routes: [
+      {
+        method: "POST",
+        path: "ops/subir",
+        id: "subir",
+        security: "public",
+        clase: "archivo",
+        salida: ZSubida,
+        async handler(input) {
+          const form = await input.request.formData();
+          const file = form.get("archivo");
+          return { id: "1", nombre: file instanceof File ? file.name : "archivo" };
+        },
+      },
+      {
+        method: "POST",
+        path: "ops/extra",
+        id: "extra",
+        security: "public",
+        zod: ZExtra,
+        salida: ZExtraOutput,
+        handler(input) {
+          const cuerpo = input.body as { dato?: string } | undefined;
+          return { eco: cuerpo?.dato ?? "" };
+        },
+      },
+      {
+        method: "GET",
+        path: "ops/vivo",
+        id: "vivo",
+        security: "public",
+        salida: ZEvento,
+        sse(_input, send) { send(JSON.stringify({ texto: "hola" })); },
+      },
+    ],
+  });
+  await router.seed();
+  const dispose = async () => {
+    registry.secure(null);
+    await db.destroy();
+  };
+  return { router, cerrar: dispose };
 }
 
 /** Lo que el endpoint responde en una ruta (el texto y la respuesta). */
