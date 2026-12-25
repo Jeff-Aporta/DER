@@ -104,6 +104,34 @@ export function schemaZod(schema: Schema): SchemaZod {
 /** Los Zod del schema de una clase POJO. */
 export function zodOf(pojo: PojoClass<any>): SchemaZod { return schemaZod(pojo.schema); }
 
+const cacheSalida = new WeakMap<Schema, z.ZodObject>();
+
+/**
+ * Zod ESTRICTO de la SALIDA de una fila: una clave por columna y una por relación (1:1 → objeto, 1:n → lista).
+ *
+ * - Lo que no está en el schema es un fallo (`strictObject`): una columna o una relación que no existe.
+ * - Una columna que no admite nulos no puede llegar nula; las que sí, pueden.
+ * - Las relaciones se derivan del schema de su destino (mismo árbol), así que el Zod baja solo por ellas.
+ */
+export function zodSalida(schema: Schema): z.ZodObject {
+  const cached = cacheSalida.get(schema);
+  if (cached) return cached;
+  const meta = schemaMeta(schema);
+  const shape: Record<string, z.ZodType> = {};
+  for (const [k, c] of Object.entries(meta.columns)) {
+    const base = columnZod(k, c);
+    const notNull = meta.pks.includes(k) || c.nullable === false;
+    shape[k] = notNull ? base.optional() : base.nullable().optional();
+  }
+  for (const [k, rel] of Object.entries(meta.relations)) {
+    const destino = z.lazy(() => zodSalida(resolvePojo(rel.target).schema));
+    shape[k] = rel.kind === "many" ? z.array(destino).optional() : destino.nullable().optional();
+  }
+  const out = z.strictObject(shape);
+  cacheSalida.set(schema, out);
+  return out;
+}
+
 /** Valores de columnas definidos (sin `undefined`) tal como los dejaron los setters. */
 export function pojoValues(p: Pojo): Record<string, unknown> {
   const out: Record<string, unknown> = {};

@@ -134,6 +134,7 @@ deno test -A agents/scripts/auditoria/
 
 | Script | Qué hace | Cómo se corre | Entradas | Salidas |
 |---|---|---|---|---|
+| [`medir-salida.ts`](datos/medir-salida.ts) | Mide el **coste de validar la salida**: 1000 filas con tres relaciones, con la validación puesta y quitada. | `deno task medir:salida` | nada (SQLite en memoria) | los tiempos por consola |
 | [`renombrar-tablas.ts`](datos/renombrar-tablas.ts) | Aplica los **renombres de tabla** de DER (por prefijo de dominio) sobre una base que ya existe. Idempotente. | `deno task tablas:renombrar` | la base (SQLite o Postgres) | la base con las tablas renombradas |
 | [`volcar-urls.ts`](datos/volcar-urls.ts) | Vuelca las **URLs resueltas** de todos los plugins (la foto de sus rutas): la prueba de que un refactor de comodines no cambia ninguna URL. | `deno task urls:volcar` (escribe) · `deno task urls:comprobar` (compara) | los plugins del repo | `tests/plugins/nucleo/urls-doradas.json` |
 
@@ -148,7 +149,7 @@ deno test -A agents/scripts/auditoria/
 
 | Script | Qué hace | Cómo se corre | Entradas | Salidas |
 |---|---|---|---|---|
-| [`docs-plugins.ts`](docs/docs-plugins.ts) | Genera la hoja de **cada plugin** en `docs/050-Plugins/`, las fuentes JSON de los diagramas ER y el índice del visor. | `deno task docs:plugins` | los plugins del repo | las hojas, las fuentes y `docs/index.html` |
+| [`docs-plugins.ts`](docs/docs-plugins.ts) | Genera la hoja de **cada plugin** en `docs/050-Plugins/`, las fuentes JSON de los diagramas ER y el índice del visor (la lista de hojas agrupada por carpeta, una línea por carpeta). | `deno task docs:plugins` | los plugins del repo | las hojas, las fuentes y `docs/index.html` |
 | [`docs-frontmatter.ts`](docs/docs-frontmatter.ts) | Normaliza **todas** las hojas de `docs/` al formato Obsidian (frontmatter y wikilinks). | `deno task docs:frontmatter` | las hojas de `docs/` | las hojas normalizadas |
 | [`fuente.ts`](docs/fuente.ts) | La **fuente** de la hoja de un plugin: todo lo que la plantilla necesita, inferido de su definición. | módulo (lo llama `docs-plugins.ts`) | la definición del plugin | el contexto de la hoja |
 | [`humano.ts`](docs/humano.ts) | El **texto humano** de cada plugin (lo que resuelve, cuándo usarlo): lo escribe una persona, nunca se genera. | módulo (lo llama `docs-plugins.ts`) | `agents/scripts/docs/<plugin>.md` | el texto por clave |

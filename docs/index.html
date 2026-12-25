@@ -11,7 +11,6 @@
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ctext y=%2226%22 font-size=%2226%22%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E">
   <style>
-    /* El visor ocupa la ventana entera: el scroll es del panel central, no de la página. */
     html,
     body {
       margin: 0;
@@ -22,9 +21,6 @@
 </head>
 
 <body>
-  <!-- El visor: <docs-book> es del plugin iswc-docs-kit. Trae el armazón (docs-layout), el índice de
-       hojas con buscador, la hoja (iswc-md-render del kit), el índice de la hoja con scroll-spy, el
-       pager y el estado de navegación (?s=). Aquí no hay lógica de visor: solo la lista de hojas. -->
   <docs-book brand="DER" icon="mdi:database-cog" main="README.md" adjuntos="er:999-Adjuntos">
     <iswc-theme-toggle slot="cabecera" scope="root" dark="true"
       aria-label="Cambiar entre claro y oscuro"></iswc-theme-toggle>
@@ -32,59 +28,18 @@
     <iswc-prefs-clear slot="cabecera" scope="cache" color="brand" title="Borrar la caché de esta app y recargar"
       aria-label="Borrar caché"></iswc-prefs-clear>
 
-    <!-- Las hojas del libro: rutas relativas a esta carpeta, en orden de lectura. README.md es la vista principal
-         (y el punto de entrada para agentes LLM que referencian todos los index.ts).
-         La lista la escribe `deno task docs:plugins` (agents/scripts/docs/docs-plugins.ts): tiene que ser el PRIMER bloque JSON. -->
     <script type="application/json" id="lista">
       [
         "README.md",
-        "010-General/010-Arquitectura.md",
-        "010-General/020-Consumo-por-CDN.md",
-        "020-Objetos/010-Schemas-y-POJOs.md",
-        "020-Objetos/020-Obj-y-acciones-JSON.md",
-        "020-Objetos/030-Entidades-y-rutas.md",
-        "020-Objetos/040-Query.md",
-        "030-Controllers/010-Controllers.md",
-        "030-Controllers/020-Propagacion-y-multi-db.md",
-        "030-Controllers/030-SSE-y-cfg.md",
-        "030-Controllers/040-Documentacion-servida.md",
-        "030-Controllers/050-Motor-navegador.md",
-        "030-Controllers/060-Contratos.md",
-        "030-Controllers/070-Public-controllers.md",
-        "040-Servidor/010-Motores-seed-y-sync.md",
-        "040-Servidor/020-Hosts.md",
-        "050-Plugins/000-Como-es-un-plugin.md",
-        "050-Plugins/060-Modelo-de-datos.md",
-        "050-Plugins/com-atencion.md",
-        "050-Plugins/com-calificaciones.md",
-        "050-Plugins/com-mensajes.md",
-        "050-Plugins/com-notificaciones.md",
-        "050-Plugins/com-reacciones.md",
-        "050-Plugins/dat-archivos.md",
-        "050-Plugins/dat-cdn.md",
-        "050-Plugins/dat-cuturl.md",
-        "050-Plugins/dat-embeddings.md",
-        "050-Plugins/dat-plugins.md",
-        "050-Plugins/dat-rag.md",
-        "050-Plugins/id-identity.md",
-        "050-Plugins/id-permisos.md",
-        "050-Plugins/id-roles.md",
-        "050-Plugins/ops-penalizaciones.md",
-        "050-Plugins/ops-tks.md",
-        "050-Plugins/pag-pagos.md",
-        "050-Plugins/sis-apps.md",
-        "050-Plugins/sis-disparadores.md",
-        "050-Plugins/sis-errores.md",
-        "050-Plugins/sis-mcp.md",
-        "050-Plugins/sis-vistas.md",
-        "050-Plugins/sis-voz.md",
-        "050-Plugins/sis-websocket.md"
+        "010-General/010-Arquitectura.md", "010-General/020-Consumo-por-CDN.md",
+        "020-Objetos/010-Schemas-y-POJOs.md", "020-Objetos/020-Obj-y-acciones-JSON.md", "020-Objetos/030-Entidades-y-rutas.md", "020-Objetos/040-Query.md",
+        "030-Controllers/010-Controllers.md", "030-Controllers/020-Propagacion-y-multi-db.md", "030-Controllers/030-SSE-y-cfg.md", "030-Controllers/040-Documentacion-servida.md", "030-Controllers/050-Motor-navegador.md", "030-Controllers/060-Contratos.md", "030-Controllers/070-Public-controllers.md",
+        "040-Servidor/010-Motores-seed-y-sync.md", "040-Servidor/020-Hosts.md",
+        "050-Plugins/000-Como-es-un-plugin.md", "050-Plugins/060-Modelo-de-datos.md", "050-Plugins/com-atencion.md", "050-Plugins/com-calificaciones.md", "050-Plugins/com-mensajes.md", "050-Plugins/com-notificaciones.md", "050-Plugins/com-reacciones.md", "050-Plugins/dat-archivos.md", "050-Plugins/dat-cdn.md", "050-Plugins/dat-cuturl.md", "050-Plugins/dat-embeddings.md", "050-Plugins/dat-plugins.md", "050-Plugins/dat-rag.md", "050-Plugins/id-identity.md", "050-Plugins/id-permisos.md", "050-Plugins/id-roles.md", "050-Plugins/ops-penalizaciones.md", "050-Plugins/ops-tks.md", "050-Plugins/pag-pagos.md", "050-Plugins/sis-apps.md", "050-Plugins/sis-disparadores.md", "050-Plugins/sis-errores.md", "050-Plugins/sis-mcp.md", "050-Plugins/sis-vistas.md", "050-Plugins/sis-voz.md", "050-Plugins/sis-websocket.md"
       ]
     </script>
   </docs-book>
 
-  <!-- Plugins del kit que usa el visor (loader.md, forma declarativa). "paletas" omitido = ninguna;
-       ["*"] = todas las del plugin (modo dev). El selector lista solo las que registran los plugins. -->
   <script type="application/json" data-iswc-plugin>
     [
       {

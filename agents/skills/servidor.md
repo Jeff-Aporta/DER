@@ -82,6 +82,16 @@ await pedidos.post({ cliente: "Ana", lineas: [{ ilinea: 1, iproducto: 1, cantida
 
 Las relaciones de la misma base van en el mismo SQL; las de otra base (otro motor incluso) se resuelven por POJOs en lote. Filtros por relación cross-db también funcionan.
 
+## La salida se valida
+
+La fila que armó el SQL se contrasta con el Zod derivado de sus columnas y sus relaciones (`zodSalida`): 1:1 → objeto, 1:n → lista, y lo que no está en el schema es un fallo. Los tipos salen correctos desde SQL (booleanos, números, fechas ISO y las listas vacías como `[]`).
+
+- `validarSalida: "estricto" | "aviso" | "off"` en el controller. Por defecto: `aviso` en producción (`DENO_ENV=production`), `estricto` en pruebas y desarrollo.
+- `estricto` falla con `SalidaInvalidaError` (HTTP 500) nombrando el campo; `aviso` registra el campo y la fila (sin su contenido) y sigue; `off` no valida.
++- `onSalidaInvalida: (aviso) => …` recibe el aviso (`entidad`, `campo`, `ruta`, `mensaje`, `fila`).
+- Una consulta con relaciones hace UNA lectura SQL (subconsultas correlacionadas): nunca una por fila.
+- `deno task medir:salida` mide el coste (1000 filas y tres relaciones).
+
 ## Router
 
 ```ts
