@@ -58,9 +58,10 @@ export type WritePropagation = { [relation: string]: true | WritePropagation };
  * Config del ServerController. `table` default: la de la entidad (plural). `doc` fuentes `.md`; `columnNames` nombres en BD;
  * `computed` SQL de las columnas virtuales; `sse` handlers por acción; `endpoints` implementación de los especiales; `cfg`
  * tabla de `/cfg` (o `false`); `expose` qué rutas se registran; `routes` irregulares; `security` (default: la de la
- * entidad); `hidden` columnas que nunca salen; `getPropagation`/`setPropagation` detalles que se leen/escriben con el padre.
+ * entidad); `hidden` columnas que nunca salen; `getPropagation`/`setPropagation` detalles que se leen/escriben con el padre;
+ * `validarSalida` cómo se valida la salida (el Zod derivado de las columnas y las relaciones) y `onSalidaInvalida` el aviso.
  */
-export type ServerControllerConfig<P extends Pojo> = ControllerOptions<P, ServerController<P>, ServerCtx> & { db: Database; migraciones?: readonly MigracionDatos[]; plugin?: ServerPlugin; table?: string; doc?: DocSources<ServerController<P>>; exposeDoc?: boolean; docBase?: string | URL; identifierCase?: IdentifierCase; columnNames?: Record<string, string>; computed?: Record<string, ComputedSql>; relations?: Record<string, { controller?: () => ServerController<any> }>; sse?: Partial<Record<Action, SseHandler<ServerController<P>>>>; endpoints?: Record<string, ServerEndpoint<P>>; paths?: Record<string, PathImpl<any>>; cfg?: CfgTableDef | false; expose?: ExposedName[]; routes?: ExtraRoute<ServerController<P>>[]; security?: boolean | SecurityDef; hidden?: string[]; indexes?: IndexDef[]; autoIndexes?: boolean; getPropagation?(this: ServerController<P>): Include; setPropagation?(this: ServerController<P>): WritePropagation; defaultOrder?: OrderBy; register?: boolean };
+export type ServerControllerConfig<P extends Pojo> = ControllerOptions<P, ServerController<P>, ServerCtx> & { db: Database; migraciones?: readonly MigracionDatos[]; plugin?: ServerPlugin; table?: string; doc?: DocSources<ServerController<P>>; exposeDoc?: boolean; docBase?: string | URL; identifierCase?: IdentifierCase; columnNames?: Record<string, string>; computed?: Record<string, ComputedSql>; relations?: Record<string, { controller?: () => ServerController<any> }>; sse?: Partial<Record<Action, SseHandler<ServerController<P>>>>; endpoints?: Record<string, ServerEndpoint<P>>; paths?: Record<string, PathImpl<any>>; cfg?: CfgTableDef | false; expose?: ExposedName[]; routes?: ExtraRoute<ServerController<P>>[]; security?: boolean | SecurityDef; hidden?: string[]; indexes?: IndexDef[]; autoIndexes?: boolean; getPropagation?(this: ServerController<P>): Include; setPropagation?(this: ServerController<P>): WritePropagation; defaultOrder?: OrderBy; register?: boolean; validarSalida?: ModoSalida; onSalidaInvalida?: (aviso: AvisoSalida) => void };
 /** Implementación en el server de un `path` declarado en la entidad (`this` = el controller, o el plugin si viene de uno). */
 export type PathImpl<Ctl> = { handler?(this: Ctl, input: ExtraRouteInput, ctx: ServerCtx): unknown; sse?(this: Ctl, input: ExtraRouteInput, send: (text: string) => void, ctx: ServerCtx): Promise<void> | void };
 export type SelectOptions = { alias?: string; fields?: string[]; where?: Where; orderBy?: OrderBy; limit?: number; offset?: number; include?: Include; extra?: Raw[]};
@@ -71,6 +72,15 @@ export type SyncSchemaResult = { table: string; created: boolean; added: string[
 export type DeferredInclude = { path: string[]; rel: string; owner: ServerController<any>; include: Include | undefined };
 /** SELECT armado: SQL, campos de salida y relaciones diferidas (cross-db). */
 export type BuiltSelect = { query: Raw; fields: OutField[]; deferred: DeferredInclude[] };
+/**
+ * Cómo se comporta la validación de la SALIDA (el Zod derivado de las columnas y las relaciones):
+ * `estricto` falla (pruebas y desarrollo), `aviso` registra el campo y la fila (producción) y `off` no valida.
+ */
+export type ModoSalida = "estricto" | "aviso" | "off";
+/** Un problema de la salida: el campo que falla, la ruta exacta (`lineas[2].precio`) y el motivo. */
+export type ProblemaSalida = { campo: string; ruta: string; mensaje: string };
+/** Un aviso de salida inválida: la entidad, el campo, la ruta, el motivo y la identidad de la fila (sin su contenido). */
+export type AvisoSalida = ProblemaSalida & { entidad: string; fila: string };
 
 // ===================================================================================== database / router
 

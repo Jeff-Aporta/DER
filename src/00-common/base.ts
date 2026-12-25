@@ -45,6 +45,17 @@ export class NotFoundError extends HttpError {
   }
 }
 
+/**
+ * La salida del servidor no cumple el Zod derivado de sus columnas y sus relaciones (HTTP 500: es un fallo del
+ * servidor, no de la petición). El mensaje nombra el campo y la ruta exacta (`lineas[2].precio`).
+ */
+export class SalidaInvalidaError extends HttpError {
+  constructor(message: string) {
+    super(500, message);
+    this.name = "SalidaInvalidaError";
+  }
+}
+
 // ===================================================================================== casteos
 // Todos reciben `unknown` y devuelven el tipo destino o `null`. `undefined` nunca llega: el setter lo conserva.
 
