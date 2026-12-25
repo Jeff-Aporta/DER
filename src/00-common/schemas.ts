@@ -273,8 +273,15 @@ export type VariantesRuta = Record<string, FuncionRuta>;
 export type CfgVariante = { zod?: z.ZodType; returns?: "pojo" | "list" | "json" | "void" };
 /** Los ajustes de las variantes: un vector PARALELO a `variant` (sus claves son las de `variant`; una de más no compila). */
 export type CfgVariantes<V extends VariantesRuta = VariantesRuta> = { [K in keyof V]?: CfgVariante };
-/** La parte TRANSVERSAL de una ruta: su método, su path y lo demás (sin sus operaciones). */
-export type RutaBase = { method: HttpMethod; path: string; alias?: string; prefix?: RoutePrefix; pks?: boolean; security?: SecurityInput; zod?: z.ZodType; returns?: "pojo" | "list" | "json" | "void"; id?: string; description?: string };
+/**
+ * La parte TRANSVERSAL de una ruta: su método, su path y lo demás (sin sus operaciones).
+ *
+ * `zod` es la ENTRADA (el cuerpo que se valida) y `salida` es la SALIDA (lo que el servidor devuelve): con los dos, la ruta
+ * se publica como una op TIPADA (el manifiesto lleva su JSON Schema y el `.d.ts` su firma exacta). `clase` dice cómo se
+ * consume: `json` (una petición y una respuesta), `archivo` (una subida, con progreso y cancelación) o `evento` (un flujo
+ * en vivo). Sin `salida`, la ruta no se publica como op: se llama con `call()`.
+ */
+export type RutaBase = { method: HttpMethod; path: string; alias?: string; prefix?: RoutePrefix; pks?: boolean; security?: SecurityInput; zod?: z.ZodType; salida?: z.ZodType; clase?: "json" | "archivo" | "evento"; returns?: "pojo" | "list" | "json" | "void"; id?: string; description?: string };
 /**
  * Path irregular (no sigue las reglas REST). A nivel de plugin (`irregularPaths`) no pertenece a ninguna entidad (`prefix` `none`);
  * dentro de una entidad (`paths`) cuelga de su `plural` (default) o `singular`; con `pks` (solo `singular`) lleva las pks de la
@@ -390,6 +397,8 @@ const ZRutaBase = z.object({
   pks: z.boolean().optional(),
   security: z.unknown().optional(),
   zod: z.custom<z.ZodType>((v) => v instanceof z.ZodType, "el zod de la ruta debe ser un Zod").optional(),
+  salida: z.custom<z.ZodType>((v) => v instanceof z.ZodType, "la salida de la ruta debe ser un Zod").optional(),
+  clase: z.enum(["json", "archivo", "evento"]).optional(),
   returns: z.enum(["pojo", "list", "json", "void"]).optional(),
   id: z.string().optional(),
   description: z.string().optional(),
