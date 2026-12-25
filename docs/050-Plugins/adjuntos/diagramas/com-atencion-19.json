@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "calificacion (GET /atencion/calificacion)",
+    "title": "modo (POST /atencion/s/modo)",
     "steps": "auto",
     "columns": [
       {
@@ -17,7 +17,7 @@
               "name": "createClient",
               "stereotype": "ClientController",
               "methods": [
-                "calificacion()"
+                "modo()"
               ]
             }
           }
@@ -43,10 +43,10 @@
               "name": "Atención omnicanal",
               "stereotype": "DER · comunicación",
               "items": [
-                "GET /atencion/calificacion"
+                "POST /atencion/s/modo"
               ]
             },
-            "description": "Ruta pública para el cliente final: dado el `ichat` y el `codigo`, devuelve los mensajes calificables y el plazo para calificar."
+            "description": "Cambia el modo `auto` o `entrenamiento` de un chat o de un canal; en un chat, `null` hereda el del canal. Devuelve cuántos registros actualizó."
           },
           {
             "id": "fin",
@@ -61,8 +61,18 @@
         "tipo": "flujo",
         "nodes": [
           {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
             "id": "acc",
-            "label": "Ejecuta calificacion()",
+            "label": "Ejecuta modo()",
             "icon": "mdi:cog-outline"
           },
           {
@@ -85,7 +95,7 @@
               "name": "AtencionOmnicanalController",
               "stereotype": "ServerController",
               "methods": [
-                "calificacion()"
+                "modo()"
               ]
             }
           }
@@ -96,15 +106,23 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP GET /atencion/calificacion"
+        "label": "HTTP POST /atencion/s/modo"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "GET /atencion/calificacion"
+        "label": "POST /atencion/s/modo"
       },
       {
         "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "val"
+      },
+      {
+        "from": "val",
         "to": "acc"
       },
       {

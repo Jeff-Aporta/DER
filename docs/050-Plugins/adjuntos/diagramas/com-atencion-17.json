@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "entrenamientos (GET /atencion/s/entrenamientos)",
+    "title": "resolver (POST /atencion/s/borradores/resolver)",
     "steps": "auto",
     "columns": [
       {
@@ -17,7 +17,7 @@
               "name": "createClient",
               "stereotype": "ClientController",
               "methods": [
-                "entrenamientos()"
+                "resolver()"
               ]
             }
           }
@@ -43,10 +43,10 @@
               "name": "Atención omnicanal",
               "stereotype": "DER · comunicación",
               "items": [
-                "GET /atencion/s/entrenamientos"
+                "POST /atencion/s/borradores/resolver"
               ]
             },
-            "description": "Lista las correcciones y errores reportados, para mejorar el contrato del bot (`limite` opcional)."
+            "description": "Resuelve un borrador: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`."
           },
           {
             "id": "fin",
@@ -66,8 +66,13 @@
             "icon": "mdi:shield-check-outline"
           },
           {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
             "id": "acc",
-            "label": "Ejecuta entrenamientos()",
+            "label": "Ejecuta resolver()",
             "icon": "mdi:cog-outline"
           },
           {
@@ -90,7 +95,7 @@
               "name": "AtencionOmnicanalController",
               "stereotype": "ServerController",
               "methods": [
-                "entrenamientos()"
+                "resolver()"
               ]
             }
           }
@@ -101,12 +106,12 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP GET /atencion/s/entrenamientos"
+        "label": "HTTP POST /atencion/s/borradores/resolver"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "GET /atencion/s/entrenamientos"
+        "label": "POST /atencion/s/borradores/resolver"
       },
       {
         "from": "ctl",
@@ -114,6 +119,10 @@
       },
       {
         "from": "seg",
+        "to": "val"
+      },
+      {
+        "from": "val",
         "to": "acc"
       },
       {

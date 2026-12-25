@@ -1,6 +1,6 @@
 {
   "sequence": {
-    "title": "entrenamientos (GET /atencion/s/entrenamientos)",
+    "title": "resolver (POST /atencion/s/borradores/resolver)",
     "actors": [
       {
         "id": "C",
@@ -20,9 +20,9 @@
         "id": "m1",
         "from": "C",
         "to": "S",
-        "label": "GET /atencion/s/entrenamientos",
+        "label": "POST /atencion/s/borradores/resolver",
         "kind": "sync",
-        "description": "Lista las correcciones y errores reportados, para mejorar el contrato del bot (`limite` opcional)."
+        "description": "Resuelve un borrador: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`."
       },
       {
         "id": "m2",
@@ -35,11 +35,18 @@
         "id": "m3",
         "from": "S",
         "to": "S",
-        "label": "Ejecuta entrenamientos()",
+        "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
         "kind": "self"
       },
       {
         "id": "m4",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta resolver()",
+        "kind": "self"
+      },
+      {
+        "id": "m5",
         "from": "S",
         "to": "C",
         "label": "200 con el JSON",

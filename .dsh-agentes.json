@@ -1,0 +1,7 @@
+{
+  "gate": ["deno task test:all"],
+  "idiomaCodigo": {
+    "migracionPendiente": true,
+    "motivo": "el codigo de DER esta en espanol (crear, fusionarDefinicion, instalarAcciones...): la migracion al ingles es del ecosistema y sigue pendiente"
+  }
+}

@@ -112,6 +112,27 @@ new ServerController(ProductoEntity, {
 - **Escrituras según el motor:** `returning` (PG, SQLite), `output inserted/deleted` (MSSQL) o insertar/actualizar y releer por pk (MySQL). El resultado es idéntico.
 - **Utilidades públicas** para acciones a medida: `buildSelect`, `buildWhere`, `pkWhere`, `col`, `dbCol`, `fieldExpr`, `toDb`, `rows`, `select`, `selectOne`, `insertOne`, `updateOne`, `deleteOne`, `insertDeep`, `updateDeep`, `deleteDeep`, `inTransaction`, `loadCfg`, `saveCfg`, `cfgTable`, `hasCfg`, `hasStream`, `seed`, `seedTable`, `syncSchema`, `nextSequence`. Lo demás es `#` privado.
 
+## La salida se valida
+
+El controller contrasta la fila que armó el SQL con el Zod derivado de SUS columnas y SUS relaciones (`zodSalida`): una clave por columna y una por relación (1:1 → objeto, 1:n → lista). Lo que no está en el schema es un fallo y una columna que no admite nulos no puede llegar nula.
+
+- **Los tipos salen correctos desde SQL**: booleanos (`0`/`1` → `false`/`true`), números, fechas ISO (`2026-01-02T03:04:05.000Z`) y las listas vacías como `[]` (nunca `null`).
+- **El modo decide qué pasa**: `estricto` (pruebas y desarrollo) falla con `SalidaInvalidaError` (HTTP 500) nombrando el campo (`lineas[2].precio`); `aviso` (producción) registra el campo y la fila —sin su contenido— y la respuesta sigue; `off` no valida.
+- **Por defecto**: `aviso` si `DENO_ENV` (o `NODE_ENV`) es `production`, `estricto` en cualquier otro caso. `DER_VALIDAR_SALIDA=estricto|aviso|off` lo fija a mano.
+- **Se declara por controller**: `validarSalida` (el modo) y `onSalidaInvalida` (el aviso: `entidad`, `campo`, `ruta`, `mensaje` y `fila`, nunca el contenido de la fila).
+
+```ts
+new ServerController(ProductoEntity, {
+  db,
+  validarSalida: "aviso",
+  onSalidaInvalida: (aviso) => colaDeErrores.reportar(aviso),
+});
+```
+
+**Una consulta con relaciones hace UNA lectura SQL**: las relaciones 1:1 y 1:n se arman con subconsultas correlacionadas (`jsonOne`/`jsonMany`), así que no hay una consulta por fila. Las relaciones de OTRA base se anexan después, en un `IN` en lote (una consulta por relación, no por fila).
+
+**El coste**: 1000 filas con tres relaciones (1:1 + 1:n + 1:n) en SQLite en memoria → 67 ms con la validación y 26 ms sin ella (el Zod, ~0,04 ms por fila). Se mide con `deno task medir:salida`.
+
 ## Router
 
 Los detalles anidados en lectura y escritura se declaran con `getPropagation` / `setPropagation`, y la seguridad por endpoint con `security`, sobre las puertas del registro y los plugins JSON.

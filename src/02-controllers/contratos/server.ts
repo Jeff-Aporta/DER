@@ -34,7 +34,7 @@ import type { ContratoEntidad, ContratoRutaExtra, Contratos, JsonSchema } from "
 export * from "@Jeff-Aporta/DER/src/02-controllers/contratos/index.ts";
 
 /** El JSON Schema de un Zod (o `{}` si el tipo no se puede representar en JSON Schema). */
-function jsonDeZod(molde: z.ZodType): JsonSchema {
+export function jsonDeZod(molde: z.ZodType): JsonSchema {
   try {
     return z.toJSONSchema(molde, { unrepresentable: "any" }) as unknown as JsonSchema;
   } catch {

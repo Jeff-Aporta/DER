@@ -26,7 +26,7 @@ const DetalleSchema = defineSchema({
     idpadre: { type: "string", length: 40 },
     texto: { type: "string", length: 60 },
   },
-  relations: { documento: { kind: "one", target: "b36.documento", on: { iddoc: "idpadre" } } },
+  relations: { documento: { kind: "one", target: "b36.documento", on: { idpadre: "iddoc" } } },
 });
 class Detalle extends pojoOf(DetalleSchema) {}
 const DetalleEntity = defineEntity({ pojo: Detalle, name: "b36.detalle", singular: "b36/detalle", plural: "b36/detalles" });
@@ -117,6 +117,38 @@ for (const [name, make] of ENGINES) {
       const { rows: filas } = await sql<{ iddoc: string }>`select iddoc from b36_documentos order by _b36_iddoc`.execute(db.kysely);
       assertEquals(filas.map((x) => x.iddoc), ["1", "2", "a", "b"]);
       assert(detalles);
+    } finally {
+      await db.destroy();
+    }
+  });
+}
+
+for (const filas of [0, 12]) {
+  Deno.test(`[sqlite] b36: una tabla creada con los nombres entre comillas migra con ${filas} filas y vuelve a arrancar`, async () => {
+    const db = sqliteDatabase();
+    try {
+      await sql.raw(`create table "b36_documentos" ("iddoc" integer not null primary key autoincrement, "nombre" text not null)`).execute(db.kysely);
+      await sql.raw(`create table "b36_detalles" ("iddetalle" integer not null primary key autoincrement, "idpadre" integer, "texto" text)`).execute(db.kysely);
+      for (let i = 1; i <= filas; i++) {
+        await sql.raw(`insert into "b36_documentos" ("nombre") values ('doc ${i}')`).execute(db.kysely);
+        await sql.raw(`insert into "b36_detalles" ("idpadre", "texto") values (${i}, 'detalle ${i}')`).execute(db.kysely);
+      }
+      await sql.raw(`insert into "b36_detalles" ("texto") values ('suelto')`).execute(db.kysely);
+      const documentos = new ServerController(DocumentoEntity, { db, table: "b36_documentos" });
+      const detalles = new ServerController(DetalleEntity, { db, table: "b36_detalles" });
+      // tres arranques seguidos: el primero migra y los demas no tocan nada
+      for (let i = 0; i < 3; i++) await db.seed();
+      assertEquals((await migrarPkAB36(documentos)).cambiada, false);
+      assertEquals((await migrarPkAB36(detalles)).cambiada, false);
+      const { rows } = await sql<{ iddoc: string; nombre: string; texto: string }>`select d.iddoc, d.nombre, t.texto from b36_documentos d join b36_detalles t on t.idpadre = d.iddoc`.execute(db.kysely);
+      assertEquals(rows.length, filas, "cada detalle sigue unido a su documento");
+      for (const r of rows) assertEquals([r.nombre, r.texto], [`doc ${parseInt(r.iddoc, 36)}`, `detalle ${parseInt(r.iddoc, 36)}`]);
+      // un detalle sin documento sigue sin documento (null, no un texto vacio)
+      const sueltos = await sql<{ n: number }>`select count(*) as n from b36_detalles where idpadre is null`.execute(db.kysely);
+      assertEquals(Number(sueltos.rows[0]?.n), 1);
+      // los ids siguen donde iban y los que llevan letra caben
+      const nuevos = await documentos.postList(Array.from({ length: 12 }, (_, i) => ({ nombre: `nuevo ${i}` })));
+      assertEquals(nuevos.map((d) => d?.iddoc), Array.from({ length: 12 }, (_, i) => (filas + i + 1).toString(36)));
     } finally {
       await db.destroy();
     }

@@ -18,7 +18,7 @@
  */
 import type { Kysely, SelectQueryBuilder } from "kysely";
 import { sql } from "kysely";
-import { CASTS, HttpError, NotFoundError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import { CASTS, HttpError, NotFoundError, Obj, SalidaInvalidaError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { BaseController } from "@Jeff-Aporta/DER/src/02-controllers/controller.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { b36Of } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
@@ -34,8 +34,9 @@ import { registeredControllers } from "@Jeff-Aporta/DER/src/02-controllers/serve
 import { composeFromSources, entityContractMd, entitySheetPath, vaultHtml } from "@Jeff-Aporta/DER/src/02-controllers/server/doc.ts";
 import { applyCase } from "@Jeff-Aporta/DER/src/02-controllers/server/engines.ts";
 import { avanzarSecuencias, migrarPkAB36, migrarDatos, tablasViejasDe } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
+import { identidadDeFila, modoSalidaPorDefecto, problemasDeSalida } from "@Jeff-Aporta/DER/src/02-controllers/server/salida.ts";
 import type { z } from "zod";
-import type { BuiltSelect, CfgTableDef, ComputedSql, DeferredInclude, DocSheet, DocViewOptions, Engine, IdentifierCase, OutField, Raw, ResolvedIndex, SelectOptions, ServerControllerConfig, ServerCtx, SyncSchemaOptions, SyncSchemaResult, WritePropagation } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { AvisoSalida, BuiltSelect, CfgTableDef, ComputedSql, DeferredInclude, DocSheet, DocViewOptions, Engine, IdentifierCase, OutField, Raw, ResolvedIndex, SelectOptions, ServerControllerConfig, ServerCtx, SyncSchemaOptions, SyncSchemaResult, WritePropagation } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /** Generador de alias únicos por consulta. */
 class Aliases {
@@ -402,14 +403,46 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
 
   /** Filas crudas → POJOs (parsea json y relaciones según el motor). */
   toPojos(rows: Record<string, unknown>[]): P[] {
+    return rows.map((r) => this.entity.toPojo(this.#leeCruda(r)));
+  }
+
+  /** La fila cruda con las columnas `json` y las relaciones ya parseadas (según el motor). */
+  #leeCruda(r: Record<string, unknown>): Record<string, unknown> {
     const meta = this.entity.meta;
     const jsonCols = Object.keys(meta.columns).filter((k) => meta.column(k).type === "json");
     const rels = Object.keys(meta.relations);
-    return rows.map((r) => {
-      for (const k of jsonCols) if (k in r) r[k] = this.engine.readJson(r[k]);
-      for (const k of rels) if (k in r) r[k] = this.engine.readJson(r[k]);
-      return this.entity.toPojo(r);
-    });
+    for (const k of jsonCols) if (k in r) r[k] = this.engine.readJson(r[k]);
+    for (const k of rels) if (k in r) r[k] = this.engine.readJson(r[k]);
+    return r;
+  }
+
+  /**
+   * Valida la SALIDA de una lectura: el Zod derivado de sus columnas y sus relaciones.
+   *
+   * - `estricto` (pruebas y desarrollo): lanza `SalidaInvalidaError` con el nombre del campo.
+   * - `aviso` (producción): registra el campo y la fila (sin su contenido) y sigue.
+   * - `off`: no valida.
+   */
+  #validaSalida(filas: Record<string, unknown>[]): void {
+    const modo = this.config.validarSalida ?? modoSalidaPorDefecto();
+    if (modo === "off" || !filas.length) return;
+    const meta = this.entity.meta;
+    for (const fila of filas) {
+      const problemas = problemasDeSalida(meta, fila);
+      const primero = problemas[0];
+      if (!primero) continue;
+      const aviso: AvisoSalida = { ...primero, entidad: this.entity.name, fila: identidadDeFila(meta, fila) };
+      if (modo === "estricto") {
+        throw new SalidaInvalidaError(`La salida de "${this.entity.name}" no cumple el Zod: ${aviso.ruta}: ${aviso.mensaje}`);
+      }
+      this.#registraSalida(aviso);
+    }
+  }
+
+  /** Registra el aviso de salida inválida (el campo y la fila; nunca su contenido). */
+  #registraSalida(aviso: AvisoSalida): void {
+    this.config.onSalidaInvalida?.(aviso);
+    console.error(`[der] salida inválida en "${aviso.entidad}": ${aviso.ruta}: ${aviso.mensaje} (fila ${aviso.fila})`);
   }
 
   /** Un registro por pks con el `include` dado (relaciones cross-db resueltas). */
@@ -417,7 +450,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     const aliases = new Aliases();
     const A = aliases.next();
     const built = this.buildSelect({ alias: A, extra: [this.pkWhere(A, pojo)], limit: 1, ...(include === undefined ? {} : { include }) }, aliases);
-    const rows = await this.rows(built.query, exec);
+    const rows = await this.#lee(built.query, exec);
     await this.resolveDeferred(rows, built.deferred);
     return rows[0] ?? null;
   }
@@ -426,9 +459,17 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
   async select(opts: SelectOptions, exec?: Kysely<any>): Promise<P[]> {
     const where = await this.resolveWhere(opts.where);
     const built = this.buildSelect({ ...opts, ...(where === undefined ? {} : { where }) });
-    const rows = await this.rows(built.query, exec);
+    const rows = await this.#lee(built.query, exec);
     await this.resolveDeferred(rows, built.deferred);
     return rows;
+  }
+
+  /** Ejecuta el SELECT, valida la salida contra el Zod de la entidad y devuelve los POJOs. */
+  async #lee(q: Raw, exec: Kysely<any> = this.db.kysely): Promise<P[]> {
+    const { rows } = await q.execute(exec);
+    const crudas = (rows as Record<string, unknown>[]).map((r) => this.#leeCruda(r));
+    this.#validaSalida(crudas);
+    return crudas.map((r) => this.entity.toPojo(r));
   }
 
   // ================================================================ cross-db (join de aplicación por POJOs)

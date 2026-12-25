@@ -37,6 +37,10 @@ con origen cliente/usuario/bot, cita y estado), `com_atencion_borradores`, `com_
 - **Calificación**: enlace con id de chat + código de 4 dígitos (tiempo constante, bloqueo por intentos), por mensaje
   saliente, 1 a 5 con motivos, dentro de `plazoCalificacionDias` (10).
 - Entrantes idempotentes por id externo (wamid, message_id).
+- **Mensajes que no salieron**: un rechazo queda `fallido` y un corte de conexión, `sin_confirmar` (pudo haber llegado).
+  Reintentar reusa el mismo mensaje, y dos personas a la vez producen un solo envío.
+- **Limpieza**: un `fallido` se queda mientras se pueda reintentar. A las 24 h de lo último que escribió el cliente se borra,
+  solo si el registro real del canal confirma que no salió; si salió se corrige y, sin prueba, se queda.
 
 ### Servidor y seed
 

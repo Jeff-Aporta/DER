@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "calificar (POST /atencion/s/calificar)",
+    "title": "entrenamientos (GET /atencion/s/entrenamientos)",
     "steps": "auto",
     "columns": [
       {
@@ -17,7 +17,7 @@
               "name": "createClient",
               "stereotype": "ClientController",
               "methods": [
-                "calificar()"
+                "entrenamientos()"
               ]
             }
           }
@@ -43,10 +43,10 @@
               "name": "Atención omnicanal",
               "stereotype": "DER · comunicación",
               "items": [
-                "POST /atencion/s/calificar"
+                "GET /atencion/s/entrenamientos"
               ]
             },
-            "description": "Ruta pública: el cliente califica un mensaje (1 a 5, con motivos) dentro del plazo; una calificación por mensaje, la nueva reemplaza a la previa."
+            "description": "Lista las correcciones y errores reportados, para mejorar el contrato del bot (`limite` opcional)."
           },
           {
             "id": "fin",
@@ -61,13 +61,13 @@
         "tipo": "flujo",
         "nodes": [
           {
-            "id": "val",
-            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
-            "icon": "mdi:check-decagram-outline"
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
           },
           {
             "id": "acc",
-            "label": "Ejecuta calificar()",
+            "label": "Ejecuta entrenamientos()",
             "icon": "mdi:cog-outline"
           },
           {
@@ -90,7 +90,7 @@
               "name": "AtencionOmnicanalController",
               "stereotype": "ServerController",
               "methods": [
-                "calificar()"
+                "entrenamientos()"
               ]
             }
           }
@@ -101,19 +101,19 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP POST /atencion/s/calificar"
+        "label": "HTTP GET /atencion/s/entrenamientos"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "POST /atencion/s/calificar"
+        "label": "GET /atencion/s/entrenamientos"
       },
       {
         "from": "ctl",
-        "to": "val"
+        "to": "seg"
       },
       {
-        "from": "val",
+        "from": "seg",
         "to": "acc"
       },
       {
