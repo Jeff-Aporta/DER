@@ -22,7 +22,7 @@ const ZSaludo = z.object({ nombre: z.string().min(2) }).refine(
 );
 
 /** La SALIDA del path de saludo (lo que el servidor devuelve): el JSON Schema que sale en el manifiesto. */
-const ZSaludoSalida = z.object({ ok: z.boolean(), saludado: z.boolean() });
+const ZSaludoOutput = z.object({ ok: z.boolean(), saludado: z.boolean() });
 
 /** La salida de una subida de archivo. */
 export const ZSubida = z.object({ id: z.string(), nombre: z.string() });
@@ -32,7 +32,7 @@ export const ZEvento = z.object({ texto: z.string() });
 
 /** La entrada y la salida de la ruta extra del consumidor. */
 export const ZExtra = z.object({ dato: z.string() });
-export const ZExtraSalida = z.object({ eco: z.string() });
+export const ZExtraOutput = z.object({ eco: z.string() });
 
 /** Auxiliar del módulo del plugin: lo que una op NO puede usar si quiere emitirse como código. */
 function auxiliarMayusculas(s: string): string { return s.toUpperCase(); }
@@ -82,7 +82,7 @@ export function pluginDemo(sufijo = "", columnas: Record<string, ColumnDef> = CO
             prefix: "plural",
             security: "public",
             zod: ZSaludo,
-            salida: ZSaludoSalida,
+            salida: ZSaludoOutput,
             returns: "json",
             action: {
               fn: function saludar(this: ClientPlugin, nombre: string): Promise<unknown> {
@@ -200,7 +200,7 @@ export async function montarOps(sufijo = "ops"): Promise<{ router: Router; cerra
       },
     },
   }) as ServerPluginDef;
-  const prueba = createServer(def, { db, cfg: {}, env: {} });
+  const demo = createServer(def, { db, cfg: {}, env: {} });
   const publico = createServer(publicControllersServer, { db, cfg: {} });
   const plural = `pc${sufijo}_propias`;
   const propia = registry.has(plural) ? registry.entity(plural) : defineEntity({
@@ -212,7 +212,7 @@ export async function montarOps(sufijo = "ops"): Promise<{ router: Router; cerra
   });
   const router = createRouter([new ServerController(propia, { db })], {
     basePath: "/api",
-    plugins: [prueba, publico],
+    plugins: [demo, publico],
     routes: [
       {
         method: "POST",
@@ -223,8 +223,8 @@ export async function montarOps(sufijo = "ops"): Promise<{ router: Router; cerra
         salida: ZSubida,
         async handler(input) {
           const form = await input.request.formData();
-          const archivo = form.get("archivo");
-          return { id: "1", nombre: archivo instanceof File ? archivo.name : "archivo" };
+          const file = form.get("archivo");
+          return { id: "1", nombre: file instanceof File ? file.name : "archivo" };
         },
       },
       {
@@ -233,7 +233,7 @@ export async function montarOps(sufijo = "ops"): Promise<{ router: Router; cerra
         id: "extra",
         security: "public",
         zod: ZExtra,
-        salida: ZExtraSalida,
+        salida: ZExtraOutput,
         handler(input) {
           const cuerpo = input.body as { dato?: string } | undefined;
           return { eco: cuerpo?.dato ?? "" };
@@ -250,11 +250,11 @@ export async function montarOps(sufijo = "ops"): Promise<{ router: Router; cerra
     ],
   });
   await router.seed();
-  const cerrar = async () => {
+  const dispose = async () => {
     registry.secure(null);
     await db.destroy();
   };
-  return { router, cerrar };
+  return { router, cerrar: dispose };
 }
 
 /** Lo que el endpoint responde en una ruta (el texto y la respuesta). */

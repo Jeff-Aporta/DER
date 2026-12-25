@@ -768,7 +768,7 @@ function seguridadDe(router: Router): Map<string, boolean> {
 }
 
 /** La salida de una ruta: la del Zod declarado, la del POJO de su entidad o la de su lista; `null` si no se sabe. */
-function salidaDeRuta(
+function outputOfRoute(
   def: IrregularPath,
   entidad: string | null,
   esquemas: Map<string, JsonSchema>,
@@ -783,7 +783,7 @@ function salidaDeRuta(
 }
 
 /** El nombre de una op de ruta: el del módulo y el de la ruta (la de una entidad, con su clave). */
-function nombreDeOp(modulo: string, ruta: string[]): string {
+function nameOfOp(modulo: string, ruta: string[]): string {
   if (ruta[0] === "extra") return `extra.${ruta[1]}`;
   if (ruta[0] === "entities") return `${modulo}.${ruta[1]}.${ruta[3]}`;
   if (ruta[0] === "rootPaths") return `${modulo}.raiz.${ruta[1]}`;
@@ -819,8 +819,8 @@ function opsDe(router: Router, modulos: ModuloEnConstruccion[], contrato: Contra
       ];
       for (const [accion, metodo, path] of cruds) {
         if (!path) continue;
-        const salida: JsonSchema = accion === "list" ? { type: "array", items: c.esquema } : c.esquema;
-        const entrada = accion === "post" || accion === "put" ? c.esquema : undefined;
+        const output: JsonSchema = accion === "list" ? { type: "array", items: c.esquema } : c.esquema;
+        const input = accion === "post" || accion === "put" ? c.esquema : undefined;
         meter({
           nombre: `${m.nombre}.${clave}.${accion}`,
           metodo,
@@ -828,8 +828,8 @@ function opsDe(router: Router, modulos: ModuloEnConstruccion[], contrato: Contra
           clase: "crud",
           entidad: clave,
           publica: publica(metodo, path),
-          ...(entrada ? { entrada } : {}),
-          salida,
+          ...(input ? { entrada: input } : {}),
+          salida: output,
           emitido: true,
           modulo: m.nombre,
         });
@@ -842,7 +842,7 @@ function opsDe(router: Router, modulos: ModuloEnConstruccion[], contrato: Contra
       if (e.ruta[0] === "rootPaths") continue;
       const esExtra = e.ruta[0] === "extra";
       candidatos.push({
-        nombre: esExtra ? `extra.${e.def.id}` : nombreDeOp(m.nombre, e.ruta),
+        nombre: esExtra ? `extra.${e.def.id}` : nameOfOp(m.nombre, e.ruta),
         clase: esExtra ? "extra" : "ruta",
         def: e.def,
         path: joinPath(routePath(e.def, e.entity)),
@@ -852,10 +852,10 @@ function opsDe(router: Router, modulos: ModuloEnConstruccion[], contrato: Contra
     }
   }
   for (const c of candidatos) {
-    const ruta = router.routes.find((r) => r.method === c.def.method && r.path === c.path && !r.sse);
+    const route = router.routes.find((r) => r.method === c.def.method && r.path === c.path && !r.sse);
     const sse = router.routes.find((r) => r.method === c.def.method && r.path === `${c.path}/sse`);
-    const salida = salidaDeRuta(c.def, c.entidad, esquemas);
-    if (ruta && salida) {
+    const output = outputOfRoute(c.def, c.entidad, esquemas);
+    if (route && output) {
       meter({
         nombre: c.nombre,
         metodo: c.def.method,
@@ -863,7 +863,7 @@ function opsDe(router: Router, modulos: ModuloEnConstruccion[], contrato: Contra
         clase: c.def.clase === "archivo" ? "archivo" : c.clase,
         publica: publica(c.def.method, c.path),
         ...(c.def.zod ? { entrada: jsonDeZod(c.def.zod) } : {}),
-        salida,
+        salida: output,
         emitido: true,
         ...(c.modulo ? { modulo: c.modulo } : {}),
       });
@@ -894,7 +894,7 @@ function codigoDeModulo(
   ops: PublicOp[],
 ): string {
   const nombres = [
-    "crearCliente",
+    "buildClient",
     "fusionarDefinicion",
     "instalarAcciones",
     ...(conPlugins ? ["plugins"] : []),
@@ -915,7 +915,7 @@ function codigoDeModulo(
     `const def = instalarAcciones(fusionarDefinicion(${fuente}, montado), ACCIONES);`,
     `export const nombre = ${JSON.stringify(m.nombre)};`,
     "export const definicion = def;",
-    "export function crear(config) { return crearCliente([def], OPS, config); }",
+    "export function crear(config) { return buildClient([def], OPS, config); }",
     "",
   ].join("\n");
 }
@@ -968,9 +968,7 @@ function tsDeJsonSchema(esquema: JsonSchema): string {
 }
 
 /** Las llaves de la ruta de una op (las que van entre llaves en su path). */
-function llavesDe(op: PublicOp): string[] {
-  return [...op.path.matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? "");
-}
+function keysOf(op: PublicOp): string[] { return [...op.path.matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? ""); }
 
 /**
  * El `.d.ts` de un módulo: las filas de sus entidades, sus controllers, sus ops (con la firma EXACTA: la entrada y la salida
@@ -1000,17 +998,17 @@ function tiposDeModulo(m: ModuloEnConstruccion, acciones: PublicAccion[], ops: P
     "}",
   ];
   const controllers: string[] = [];
-  const filas = new Map<string, string>();
+  const rows = new Map<string, string>();
   Object.entries(m.def.entities ?? {}).forEach(([clave, e], i) => {
-    const fila = `Fila${i}`;
-    filas.set(clave, fila);
+    const row = `Fila${i}`;
+    rows.set(clave, row);
     lineas.push(`/** Fila de \`${clave}\`. */`);
-    lineas.push(`export interface ${fila} {`);
+    lineas.push(`export interface ${row} {`);
     for (const [col, def] of Object.entries(e.schema.columns)) {
       lineas.push(`  ${claveTs(col)}?: ${TIPO_TS[def.type] ?? "unknown"} | null;`);
     }
     lineas.push("}");
-    controllers.push(`    ${claveTs(clave)}: Controller<${fila}>;`);
+    controllers.push(`    ${claveTs(clave)}: Controller<${row}>;`);
   });
   lineas.push("export interface Cliente {");
   lineas.push("  readonly name: string;");
@@ -1019,14 +1017,14 @@ function tiposDeModulo(m: ModuloEnConstruccion, acciones: PublicAccion[], ops: P
   lineas.push("  };");
   lineas.push("  readonly ops: {");
   for (const op of ops) {
-    const fila = op.entidad ? filas.get(op.entidad) : undefined;
-    const entrada = op.entrada ? (fila ?? tsDeJsonSchema(op.entrada)) : undefined;
-    const salida = op.clase === "crud" && fila ? (op.nombre.endsWith(".list") ? `${fila}[]` : fila) : tsDeJsonSchema(op.salida);
+    const row = op.entidad ? rows.get(op.entidad) : undefined;
+    const input = op.entrada ? (row ?? tsDeJsonSchema(op.entrada)) : undefined;
+    const output = op.clase === "crud" && row ? (op.nombre.endsWith(".list") ? `${row}[]` : row) : tsDeJsonSchema(op.salida);
     const params: string[] = [];
-    if (entrada) params.push(`entrada: ${entrada}`);
-    const llaves = llavesDe(op);
-    if (llaves.length) params.push(`llaves: { ${llaves.map((k) => `${claveTs(k)}: string`).join("; ")} }`);
-    lineas.push(`    ${JSON.stringify(op.nombre)}(${params.join(", ")}): Promise<${salida}>;`);
+    if (input) params.push(`entrada: ${input}`);
+    const keys = keysOf(op);
+    if (keys.length) params.push(`llaves: { ${keys.map((k) => `${claveTs(k)}: string`).join("; ")} }`);
+    lineas.push(`    ${JSON.stringify(op.nombre)}(${params.join(", ")}): Promise<${output}>;`);
   }
   lineas.push("  };");
   lineas.push("  readonly token: string | null;");
@@ -1099,8 +1097,8 @@ async function generarModulo(
   ops: PublicOp[],
 ): Promise<ModuloGenerado> {
   const { acciones, rutas, emitidas, imports } = accionesDeModulo(router, m, nucleo);
-  const texto = codigoDeModulo(m, emitidas, nucleo, imports, nucleo.plugins.has(m.nombre), ops);
-  const sha = await sha256De(texto);
+  const text = codigoDeModulo(m, emitidas, nucleo, imports, nucleo.plugins.has(m.nombre), ops);
+  const sha = await sha256De(text);
   const archivo = archivoDe(m.nombre, sha);
   const tipos = archivo.replace(/\.js$/, ".d.ts");
   return {
@@ -1109,13 +1107,13 @@ async function generarModulo(
       url: `${PREFIJO}/${archivo}`,
       tipos: `${PREFIJO}/${tipos}`,
       etag: `"${sha}"`,
-      bytes: new TextEncoder().encode(texto).length,
+      bytes: new TextEncoder().encode(text).length,
       entidades: m.entidades,
       rutas,
       acciones,
       def: m.def,
     },
-    archivos: { [archivo]: texto, [tipos]: tiposDeModulo(m, acciones, ops) },
+    archivos: { [archivo]: text, [tipos]: tiposDeModulo(m, acciones, ops) },
   };
 }
 
