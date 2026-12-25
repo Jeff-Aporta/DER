@@ -9,7 +9,7 @@ import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
-import type { Borrador, MensajeAtencion, VistaCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
+import type { Capacidades, MensajeAtencion, VistaCalificacion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
 import { crearAtencion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
 import { call, identityCfg } from "@Jeff-Aporta/DER/tests/_util.ts";
@@ -80,25 +80,25 @@ for (const [motor, fabrica] of MOTORES) {
       const wa = await at.registrarEntrante(entrante("wa-1", "whatsapp", "w1", "Hola"));
       const tg = await at.registrarEntrante(entrante("tg-1", "telegram", "t1", "Hola", "9"));
       const m = await at.enviar("acme", { ichat: wa.chat!.id, texto: "Te ayudo", iusuario: "ana", ireply: wa.mensaje!.id });
-      assertEquals([m.estado, m.iexterno, m.origen, m.ireply], ["enviado", "ext-1", "usuario", wa.mensaje!.id]);
+      assertEquals([m.estado, m.entregas[0]?.iexterno, m.origen, m.ireply], ["enviado", "ext-1", "usuario", wa.mensaje!.id]);
       assertEquals(entregados.length, 1);
-      await assertRejects(() => at.enviar("acme", { ichat: wa.chat!.id, tipo: "encuesta", contenido: { p: "?" }, iusuario: "ana" }), Error, "no permite");
-      await assertRejects(() => at.enviar("acme", { ichat: tg.chat!.id, tipo: "plantilla", contenido: { n: "x" }, iusuario: "ana" }), Error, "no permite");
-      assertEquals((await at.enviar("acme", { ichat: tg.chat!.id, tipo: "encuesta", contenido: { p: "¿Cómo te fue?", o: ["bien", "mal"] }, iusuario: "ana" })).tipo, "encuesta");
-      assertEquals((await at.enviar("acme", { ichat: wa.chat!.id, tipo: "ubicacion", contenido: { lat: 4.5, lng: -75.6 }, iusuario: "ana" })).tipo, "ubicacion");
+      const once = Array.from({ length: 11 }, (_, i) => ({ titulo: `Opción ${i + 1}` }));
+      await assertRejects(() => at.enviar("acme", { ichat: wa.chat!.id, texto: "Elige", opciones: once, iusuario: "ana" }), Error, "opciones: Hay 11 opciones y whatsapp admite 10");
+      assertEquals((await at.enviar("acme", { ichat: tg.chat!.id, texto: "Elige", opciones: once, iusuario: "ana" })).tipo, "opciones");
+      assertEquals((await at.enviar("acme", { ichat: wa.chat!.id, ubicacion: { lat: 4.5, lng: -75.6 }, iusuario: "ana" })).tipo, "ubicacion");
       await assertRejects(() => at.enviar("zeta", { ichat: wa.chat!.id, texto: "x", iusuario: "caro" }), Error, "No existe");
       await assertRejects(() => at.enviar("acme", { ichat: wa.chat!.id, texto: "  ", iusuario: "ana" }), Error, "texto");
-      // Ventana vencida: solo plantilla.
+      // Ventana vencida: ya no se le puede escribir.
       await at.registrarEntrante({ ...entrante("wa-1", "whatsapp", "w-viejo", "viejo", "58"), mensaje: { iexterno: "w-viejo", texto: "viejo", fh: new Date(Date.now() - 30 * 3600_000).toISOString() } });
       const viejo = (await at.chats("acme")).find((c) => c.codigo && c.id !== wa.chat!.id && c.icanal === wa.chat!.icanal)!;
       await assertRejects(() => at.enviar("acme", { ichat: viejo.id, texto: "tarde", iusuario: "ana" }), Error, "ventana");
-      assertEquals((await at.enviar("acme", { ichat: viejo.id, tipo: "plantilla", contenido: { nombre: "recordatorio" }, iusuario: "ana" })).estado, "enviado");
+      assertEquals(entregados.length, 3, "lo que no cabe o llega tarde no toca el canal");
     } finally {
       await cerrar();
     }
   });
 
-  Deno.test(`atencion (${motor}): modo auto responde solo; entrenamiento deja borrador que el humano envía, corrige, reporta o descarta`, async () => {
+  Deno.test(`atencion (${motor}): modo auto responde solo; entrenamiento deja una propuesta que el humano envía, corrige, reporta o descarta`, async () => {
     const { at, cerrar } = await montar(fabrica);
     try {
       const tg = await at.registrarEntrante(entrante("tg-1", "telegram", "t1", "Hola", "9"));
@@ -106,23 +106,23 @@ for (const [motor, fabrica] of MOTORES) {
       assertEquals([auto.enviado, auto.mensaje?.origen], [true, "bot"]);
       const wa = await at.registrarEntrante(entrante("wa-1", "whatsapp", "w1", "Precio?"));
       const p1 = await at.proponer("acme", { ichat: wa.chat!.id, texto: "Cuesta 10" });
-      assertEquals([p1.enviado, p1.borrador?.estado], [false, "pendiente"]);
-      assertEquals((await at.borradores("acme")).length, 1);
-      assertEquals((await at.borradores("zeta")).length, 0);
-      const enviado = await at.resolverBorrador("acme", "ana", { id: p1.borrador!.id, accion: "enviar" });
-      assertEquals([enviado.mensaje?.origen, enviado.mensaje?.iusuario, enviado.borrador.estado], ["bot", "ana", "enviado"]);
-      await assertRejects(() => at.resolverBorrador("acme", "ana", { id: p1.borrador!.id, accion: "enviar" }), Error, "ya se resolvió");
+      assertEquals([p1.enviado, p1.propuesta?.propuesta?.desenlace], [false, "pendiente"]);
+      assertEquals((await at.propuestas("acme")).length, 1);
+      assertEquals((await at.propuestas("zeta")).length, 0);
+      const enviado = await at.resolverPropuesta("acme", "ana", { id: p1.propuesta!.id, accion: "enviar" });
+      assertEquals([enviado.mensaje?.origen, enviado.mensaje?.iusuario, enviado.propuesta.propuesta?.desenlace], ["bot", "ana", "enviado"]);
+      await assertRejects(() => at.resolverPropuesta("acme", "ana", { id: p1.propuesta!.id, accion: "enviar" }), Error, "ya se resolvió");
       const p2 = await at.proponer("acme", { ichat: wa.chat!.id, texto: "Cuesta 10 pesos" });
-      const corregido = await at.resolverBorrador("acme", "ana", { id: p2.borrador!.id, accion: "corregir", texto: "Cuesta 10.000 COP", motivo: "falta la moneda" });
+      const corregido = await at.resolverPropuesta("acme", "ana", { id: p2.propuesta!.id, accion: "corregir", texto: "Cuesta 10.000 COP", motivo: "falta la moneda" });
       assertEquals([corregido.mensaje?.origen, corregido.mensaje?.texto, corregido.entrenamiento?.clase, corregido.entrenamiento?.propuesto], ["usuario", "Cuesta 10.000 COP", "correccion", "Cuesta 10 pesos"]);
       const p3 = await at.proponer("acme", { ichat: wa.chat!.id, texto: "Saludos cordiales, estimado" });
-      await assertRejects(() => at.resolverBorrador("acme", "ana", { id: p3.borrador!.id, accion: "reportar" }), Error, "motivo");
-      await assertRejects(() => at.resolverBorrador("zeta", "caro", { id: p3.borrador!.id, accion: "descartar" }), Error, "No existe");
-      const rep = await at.resolverBorrador("acme", "ana", { id: p3.borrador!.id, accion: "reportar", motivo: "demasiado formal" });
-      assertEquals([rep.borrador.estado, rep.mensaje, rep.entrenamiento?.clase], ["reportado", null, "error_redaccion"]);
+      await assertRejects(() => at.resolverPropuesta("acme", "ana", { id: p3.propuesta!.id, accion: "reportar" }), Error, "motivo");
+      await assertRejects(() => at.resolverPropuesta("zeta", "caro", { id: p3.propuesta!.id, accion: "descartar" }), Error, "No existe");
+      const rep = await at.resolverPropuesta("acme", "ana", { id: p3.propuesta!.id, accion: "reportar", motivo: "demasiado formal" });
+      assertEquals([rep.propuesta.propuesta?.desenlace, rep.mensaje, rep.entrenamiento?.clase], ["reportado", null, "error_redaccion"]);
       assert((rep.entrenamiento?.jcontexto as unknown[]).length >= 3, "el reporte guarda el contexto de la conversación");
       const p4 = await at.proponer("acme", { ichat: wa.chat!.id, texto: "x" });
-      assertEquals((await at.resolverBorrador("acme", "ana", { id: p4.borrador!.id, accion: "descartar" })).borrador.estado, "descartado");
+      assertEquals((await at.resolverPropuesta("acme", "ana", { id: p4.propuesta!.id, accion: "descartar" })).propuesta.propuesta?.desenlace, "descartado");
       assertEquals((await at.entrenamientos("acme")).length, 2);
       assertEquals((await at.entrenamientos("zeta")).length, 0);
       // Cambiar el modo: el chat a auto, y luego hereda del canal.
@@ -155,7 +155,7 @@ for (const [motor, fabrica] of MOTORES) {
       assertEquals((await call(router, "POST", "atencion/s/calificar", { body: { ichat: chat.id, codigo: chat.codigo, imensaje: m.id, valor: 9 } })).status, 400);
       // Plazo vencido: el mensaje se envejece 11 días directamente en la base.
       const viejo = new Date(Date.now() - 11 * 86_400_000).toISOString();
-      await at.controllers["mensajes"]!.put(at.controllers["mensajes"]!.pojo({ id: m.id, fhcre: viejo }));
+      await at.controllers["mensajes"]!.put(at.controllers["mensajes"]!.pojo({ id: m.id, fhenvio: viejo }));
       const vencido = await call(router, "POST", "atencion/s/calificar", { body: { ichat: chat.id, codigo: chat.codigo, imensaje: m.id, valor: 1 } });
       assertEquals(vencido.status, 400);
       assert(JSON.stringify(vencido.data).includes("venció"));
@@ -186,12 +186,12 @@ for (const [motor, fabrica] of MOTORES) {
       assertEquals((env.data as MensajeAtencion).iusuario, "ana", "el usuario sale de la sesión, no del cuerpo");
       assertEquals((await call(router, "POST", "atencion/s/enviar", { token: caro, body: { ichat: r.chat!.id, texto: "intruso" } })).status, 404);
       const p = await at.proponer("acme", { ichat: r.chat!.id, texto: "borrador" });
-      const lista = (await call(router, "GET", "atencion/s/borradores", { token: ana })).data as Borrador[];
+      const lista = (await call(router, "GET", "atencion/s/propuestas", { token: ana })).data as MensajeAtencion[];
       assertEquals(lista.length, 1);
-      const res = await call(router, "POST", "atencion/s/borradores/resolver", { token: ana, body: { id: p.borrador!.id, accion: "descartar" } });
+      const res = await call(router, "POST", "atencion/s/propuestas/resolver", { token: ana, body: { id: p.propuesta!.id, accion: "descartar" } });
       assertEquals(res.status, 200, JSON.stringify(res.data));
-      const caps = (await call(router, "GET", "atencion/s/capacidades", { token: ana })).data as Record<string, string[]>;
-      assert(caps["whatsapp"]!.includes("plantilla") && !caps["telegram"]!.includes("plantilla"));
+      const caps = (await call(router, "GET", "atencion/s/capacidades", { token: ana })).data as Record<string, Capacidades>;
+      assertEquals([caps["whatsapp"]?.opciones.maximo, caps["telegram"]?.opciones.maximo], [10, 100]);
     } finally {
       await cerrar();
     }

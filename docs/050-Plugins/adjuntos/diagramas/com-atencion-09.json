@@ -46,7 +46,7 @@
                 "POST /atencion/s/enviar"
               ]
             },
-            "description": "Un humano envía un mensaje de cualquier tipo que el canal permita; en WhatsApp, con la ventana de 24 h cerrada solo se admite una plantilla."
+            "description": "Un humano envía un mensaje: texto, archivos, opciones, cobro, ubicación, contactos o reacción, si caben en el canal y la ventana de 24 h de WhatsApp está abierta."
           },
           {
             "id": "fin",

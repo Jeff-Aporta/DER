@@ -33,7 +33,7 @@ verbos, quién lo consume y qué se consolidó o se fue a una app.
 | `com-` | `com-reacciones` | el voto con emoji sobre cualquier entidad | `reacciones` (`com_reacciones`) | todos |
 | `com-` | `com-calificaciones` | la calificación (−10..10) de cualquier entidad | `calificaciones` (`com_calificaciones`) | todos |
 | `com-` | `com-notificaciones` | la campana: avisos, bandeja, no leídas, preferencias | `notificaciones` (`com_notificaciones`), `lecturas` (`com_lecturas`), `suscripciones` (`com_suscripciones`), `avisos` (`com_avisos`), `preferencias` (`com_preferencias`) | todos |
-| `com-` | `com-atencion` | atención omnicanal (WhatsApp/Telegram): canales, clientes, chats, borradores, calificación | 7 (`com_atencion_*`) | las apps con atención |
+| `com-` | `com-atencion` | atención omnicanal (WhatsApp/Telegram): canales, clientes, chats, el contrato del mensaje, propuestas, calificación | 16 (`com_atencion_*`) | las apps con atención |
 | `pag-` | `pag-pagos` | los intentos de pago (transferencia, tarjeta, efectivo) y sus eventos | `intentos` (`pag_intentos`), `eventos` (`pag_eventos`) | las apps que cobran |
 | `ops-` | `ops-tks` | **EL** tiquete: tablero + tiquete de negocio, catálogo por empresa e historial | `tks` (`ops_tks`), `tipos` (`ops_tks_tipos`), `eventos` (`ops_tks_eventos`) | todos |
 | `sis-` | `sis-errores` | el sistema de errores: el middleware global, los reportes y su ciclo de vida | `errores` (`sis_errores`) | todos |

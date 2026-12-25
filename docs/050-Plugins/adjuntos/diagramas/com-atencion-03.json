@@ -46,7 +46,7 @@
                 "GET /atencion/s/capacidades"
               ]
             },
-            "description": "Devuelve la matriz canal por tipo de mensaje: qué tipos admite cada canal."
+            "description": "Devuelve lo que admite cada canal y sus topes: largo del texto, archivos por clase, opciones y lo demás."
           },
           {
             "id": "fin",

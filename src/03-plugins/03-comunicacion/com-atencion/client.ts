@@ -1,6 +1,6 @@
 /**
  * Plugin de atención conversacional omnicanal: el JSON TRANSVERSAL. WhatsApp y Telegram con canales del negocio,
- * clientes finales, chats (id + código de 4 dígitos), mensajes de todos los tipos, modo auto/entrenamiento con
+ * clientes finales, chats (id + código de 4 dígitos), mensajes con archivos, opciones, cobro y ubicación, modo auto/entrenamiento con
  * borradores y ejemplos de entrenamiento, y calificación del cliente final por mensaje. Reutilizable: aislamiento por
  * `iempresa` (cualquier inquilino); la sesión la aporta el consumidor con `services.contexto`.
  *
@@ -32,19 +32,22 @@ import { nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { limpioAtencion } from "./fns/logica.ts";
-import type { Borrador, CAPACIDADES, CalificacionAtencion, CalificarAtencionInput, ChatAtencion, Entrenamiento, EnviarAtencionInput, MensajeAtencion, ModoInput, ReintentarInput, ReintentoResultado, ResolverBorradorInput, VentanaChat, VistaCalificacion } from "./schemas.ts";
-import { CANALES_ATENCION, CLASES_ENTRENAMIENTO, DIRECCIONES, ESTADO_BORRADOR_PENDIENTE, ESTADO_CHAT_ABIERTO, ESTADO_MENSAJE_RECIBIDO, ESTADOS_BORRADOR, ESTADOS_CHAT, MODOS, MODO_POR_DEFECTO, MOTIVOS_FALLO, ORIGENES, TIPO_MENSAJE_POR_DEFECTO, TIPOS_MENSAJE, ZCalificarAtencion, ZEnviarAtencion, ZModo, ZReintentar, ZResolverBorrador } from "./schemas.ts";
+import { CANALES_ATENCION, COLUMNAS_ARCHIVO, COLUMNAS_COBRO, COLUMNAS_CONTACTO, COLUMNAS_ENTREGA, COLUMNAS_FUENTE, COLUMNAS_MENSAJE_ATENCION, COLUMNAS_OPCION, COLUMNAS_PROPUESTA, COLUMNAS_REACCION_ATENCION, COLUMNAS_TEXTO, COLUMNAS_UBICACION } from "./contrato/index.ts";
+import type { CAPACIDADES, MensajeAtencion } from "./contrato/index.ts";
+import type { CalificacionAtencion, CalificarAtencionInput, ChatAtencion, Entrenamiento, EnviarAtencionInput, ModoInput, ReintentarInput, ReintentoResultado, ResolverPropuestaInput, ResolverResultado, VentanaChat, VistaCalificacion } from "./schemas.ts";
+import { CLASES_ENTRENAMIENTO, ESTADO_CHAT_ABIERTO, ESTADOS_CHAT, MODOS, MODO_POR_DEFECTO, ZCalificarAtencion, ZEnviarAtencion, ZModo, ZReintentar, ZResolverPropuesta } from "./schemas.ts";
 
+export * from "./contrato/index.ts";
 export * from "./schemas.ts";
 export * from "./fns/logica.ts";
 
-/** JSON transversal de atención: siete entidades (no publicadas por CRUD) y sus rutas. */
+/** JSON transversal de atención: sus entidades (no publicadas por CRUD) y sus rutas. */
 export const atencionPlugin: PluginDef = {
   name: "atencion",
-  description: "Atención conversacional omnicanal (WhatsApp y Telegram): canales del negocio, clientes finales, chats con código de 4 dígitos, mensajes de todos los tipos, modo auto o entrenamiento con borradores, y calificación del cliente por mensaje. Aísla por empresa (`iempresa`).",
+  description: "Atención conversacional omnicanal (WhatsApp y Telegram): canales del negocio, clientes finales, chats con código de 4 dígitos, mensajes con archivos, opciones, cobro y ubicación, modo auto o entrenamiento con propuestas, y calificación del cliente por mensaje. Aísla por empresa (`iempresa`).",
   groups: {
     conversacion: { name: "Conversación", description: "Canales, clientes, chats y mensajes que componen la atención." },
-    entrenamiento: { name: "Entrenamiento", description: "Borradores del bot y ejemplos de corrección con los que se mejora su contrato." },
+    entrenamiento: { name: "Entrenamiento", description: "Propuestas del bot y ejemplos de corrección con los que se mejora su contrato." },
     calificacion: { name: "Calificación", description: "Calificación del servicio que da el cliente final a cada mensaje." },
   },
   singular: "atencion",
@@ -118,7 +121,7 @@ export const atencionPlugin: PluginDef = {
           modo: { type: "string", enum: MODOS, description: "Modo del chat: `auto` o `entrenamiento`; vacío hereda el del canal." },
           codigo: { type: "string", length: 4, nonNullable, description: "Código de 4 dígitos que, con el id del chat, permite al cliente final calificar sin sesión." },
           estado: { type: "string", enum: ESTADOS_CHAT, default: ESTADO_CHAT_ABIERTO, description: "Estado del chat: `abierto` (por defecto) o `cerrado`." },
-          fhventana: { type: "datetime", description: "Hasta cuándo está abierta la ventana de servicio de WhatsApp (24 h por defecto, tras el último mensaje del cliente); fuera de ella solo se envían plantillas." },
+          fhventana: { type: "datetime", description: "Hasta cuándo está abierta la ventana de servicio de WhatsApp (24 h por defecto, tras el último mensaje del cliente); fuera de ella no se puede escribir." },
           fhultimo: { type: "datetime", nonNullable, description: "Fecha y hora del último mensaje del chat." },
           fhcre: { type: "datetime", nonNullable, description: "Fecha y hora en que se abrió el chat." },
         },
@@ -130,54 +133,124 @@ export const atencionPlugin: PluginDef = {
       singular: "@singular/mensaje",
       plural: "@plural/mensajes",
       table: "com_atencion_mensajes",
-      description: "Un mensaje del chat, entrante o saliente, de cualquiera de los tipos que admite el canal.",
+      description: "Un mensaje del chat, entrante o saliente, o una propuesta del bot (estado `propuesta`). Lo que lleva está en sus tablas de detalle.",
       groups: ["conversacion"],
       schema: {
-        description: "Tabla de mensajes: la conversación completa, con su dirección, origen, tipo y contenido.",
-        columns: {
-          id: { type: "string", pk, length: 40, description: "Identificador del mensaje." },
-          iempresa: { type: "string", length: 40, nonNullable, description: "Empresa dueña del mensaje." },
-          ichat: { type: "string", length: 40, nonNullable, description: "Chat al que pertenece el mensaje." },
-          direccion: { type: "string", enum: DIRECCIONES, nonNullable, description: "Sentido del mensaje: `entrante` (del cliente) o `saliente`." },
-          origen: { type: "string", enum: ORIGENES, nonNullable, description: "Quién lo originó: `cliente`, `usuario` (humano) o `bot`." },
-          iusuario: { type: "string", length: 120, description: "Usuario humano que lo envió, si el origen es `usuario`." },
-          tipo: { type: "string", enum: TIPOS_MENSAJE, default: TIPO_MENSAJE_POR_DEFECTO, description: "Tipo de mensaje (texto, imagen, audio, plantilla, botones y otros que admite el canal); por defecto texto." },
-          texto: { type: "text", description: "Texto del mensaje." },
-          jcontenido: { type: "json", description: "Contenido propio del tipo en JSON (media, botones, ubicación y similares)." },
-          ireply: { type: "string", length: 40, description: "Mensaje al que responde, si cita otro." },
-          iexterno: { type: "string", length: 200, description: "Identificador del mensaje en el canal (wamid o message_id); da idempotencia a los entrantes." },
-          estado: { type: "string", length: 20, default: ESTADO_MENSAJE_RECIBIDO, description: "Estado del mensaje: `recibido` (entrante) o, si sale, `pendiente`, `enviado`, `entregado`, `leido`, `sin_confirmar` (se cortó la conexión y pudo haber llegado) o `fallido` (no salió)." },
-          error: { type: "text", description: "Detalle del error si la entrega falló." },
-          motivo_fallo: { type: "string", length: 30, enum: MOTIVOS_FALLO, description: "Por qué no salió: `rechazado`, `ventana_cerrada`, `destinatario_invalido`, `conexion` o `interrumpido`." },
-          intentos: { type: "int", description: "Cuántas veces se ha intentado enviar (vacío en los entrantes)." },
-          fhintento: { type: "datetime", description: "Fecha y hora del último intento de envío." },
-          fhcre: { type: "datetime", nonNullable, description: "Fecha y hora del mensaje." },
+        description: "Cabecera de los mensajes: chat, dirección, origen, texto, estado y horas. Todo lo demás cuelga de ella y se borra con ella.",
+        columns: COLUMNAS_MENSAJE_ATENCION,
+        relations: {
+          archivos: { kind: "many", target: "atencion.mensajearchivo", on: { id: "imensaje" }, description: "Los archivos que lleva." },
+          opciones: { kind: "many", target: "atencion.mensajeopcion", on: { id: "imensaje" }, description: "Las opciones entre las que elige el cliente." },
+          cobro: { kind: "one", target: "atencion.mensajecobro", on: { id: "imensaje" }, description: "El cobro que lleva." },
+          ubicacion: { kind: "one", target: "atencion.mensajeubicacion", on: { id: "imensaje" }, description: "La ubicación que comparte." },
+          contactos: { kind: "many", target: "atencion.mensajecontacto", on: { id: "imensaje" }, description: "Los contactos que comparte." },
+          reaccion: { kind: "one", target: "atencion.mensajereaccion", on: { id: "imensaje" }, description: "La reacción que es." },
+          entregas: { kind: "many", target: "atencion.mensajeentrega", on: { id: "imensaje" }, description: "Sus envíos al canal." },
+          propuesta: { kind: "one", target: "atencion.mensajepropuesta", on: { id: "imensaje" }, description: "De dónde salió, si lo propuso el bot." },
+          textos: { kind: "many", target: "atencion.mensajetexto", on: { id: "imensaje" }, description: "Los textos sacados de él." },
+          fuentes: { kind: "many", target: "atencion.mensajefuente", on: { id: "imensaje" }, description: "De dónde salen sus datos." },
         },
       },
     },
-    borradores: {
+    archivos: {
       ...BASE_OCULTA,
-      name: "@name.borrador",
-      singular: "@singular/borrador",
-      plural: "@plural/borradores",
-      table: "com_atencion_borradores",
-      description: "Una respuesta propuesta por el bot que espera decisión humana (modo entrenamiento).",
+      name: "@name.mensajearchivo",
+      singular: "@singular/mensajearchivo",
+      plural: "@plural/mensajearchivos",
+      table: "com_atencion_mensaje_archivos",
+      description: "Un archivo que lleva un mensaje, por su identificador en el almacén.",
+      groups: ["conversacion"],
+      schema: { description: "Tabla de archivos de un mensaje, en su orden.", columns: COLUMNAS_ARCHIVO },
+    },
+    opciones: {
+      ...BASE_OCULTA,
+      name: "@name.mensajeopcion",
+      singular: "@singular/mensajeopcion",
+      plural: "@plural/mensajeopciones",
+      table: "com_atencion_mensaje_opciones",
+      description: "Una opción entre las que elige el cliente.",
+      groups: ["conversacion"],
+      schema: { description: "Tabla de opciones de un mensaje, con la que eligió el cliente.", columns: COLUMNAS_OPCION },
+    },
+    cobros: {
+      ...BASE_OCULTA,
+      name: "@name.mensajecobro",
+      singular: "@singular/mensajecobro",
+      plural: "@plural/mensajecobros",
+      table: "com_atencion_mensaje_cobro",
+      description: "El cobro que lleva un mensaje; hay uno como mucho.",
+      groups: ["conversacion"],
+      schema: { description: "Tabla de cobros: pedido, valor, quién asume la comisión y su estado.", columns: COLUMNAS_COBRO },
+    },
+    ubicaciones: {
+      ...BASE_OCULTA,
+      name: "@name.mensajeubicacion",
+      singular: "@singular/mensajeubicacion",
+      plural: "@plural/mensajeubicaciones",
+      table: "com_atencion_mensaje_ubicacion",
+      description: "La ubicación que comparte un mensaje; hay una como mucho.",
+      groups: ["conversacion"],
+      schema: { description: "Tabla de ubicaciones compartidas.", columns: COLUMNAS_UBICACION },
+    },
+    contactos: {
+      ...BASE_OCULTA,
+      name: "@name.mensajecontacto",
+      singular: "@singular/mensajecontacto",
+      plural: "@plural/mensajecontactos",
+      table: "com_atencion_mensaje_contactos",
+      description: "Un contacto que comparte un mensaje.",
+      groups: ["conversacion"],
+      schema: { description: "Tabla de contactos compartidos, en su orden.", columns: COLUMNAS_CONTACTO },
+    },
+    reacciones: {
+      ...BASE_OCULTA,
+      name: "@name.mensajereaccion",
+      singular: "@singular/mensajereaccion",
+      plural: "@plural/mensajereacciones",
+      table: "com_atencion_mensaje_reaccion",
+      description: "La reacción que es un mensaje: a cuál y con qué emoji.",
+      groups: ["conversacion"],
+      schema: { description: "Tabla de reacciones: una fila por mensaje que reacciona a otro.", columns: COLUMNAS_REACCION_ATENCION },
+    },
+    entregas: {
+      ...BASE_OCULTA,
+      name: "@name.mensajeentrega",
+      singular: "@singular/mensajeentrega",
+      plural: "@plural/mensajeentregas",
+      table: "com_atencion_mensaje_entregas",
+      description: "Un envío al canal: qué parte, en qué intento, con qué identificador y cómo va.",
+      groups: ["conversacion"],
+      schema: { description: "Tabla de entregas: una fila por envío; el estado del mensaje es el del menos avanzado.", columns: COLUMNAS_ENTREGA },
+    },
+    propuestas: {
+      ...BASE_OCULTA,
+      name: "@name.mensajepropuesta",
+      singular: "@singular/mensajepropuesta",
+      plural: "@plural/mensajepropuestas",
+      table: "com_atencion_mensaje_propuesta",
+      description: "De dónde salió una respuesta del bot y qué se decidió con ella.",
       groups: ["entrenamiento"],
-      schema: {
-        description: "Tabla de borradores: lo que el bot propuso y cómo se resolvió (enviado, corregido, reportado o descartado).",
-        columns: {
-          id: { type: "string", pk, length: 40, description: "Identificador del borrador." },
-          iempresa: { type: "string", length: 40, nonNullable, description: "Empresa dueña del borrador." },
-          ichat: { type: "string", length: 40, nonNullable, description: "Chat al que iría la respuesta." },
-          tipo: { type: "string", enum: TIPOS_MENSAJE, default: TIPO_MENSAJE_POR_DEFECTO, description: "Tipo de mensaje propuesto; por defecto texto." },
-          texto: { type: "text", description: "Texto propuesto por el bot." },
-          jcontenido: { type: "json", description: "Contenido propio del tipo en JSON." },
-          estado: { type: "string", enum: ESTADOS_BORRADOR, default: ESTADO_BORRADOR_PENDIENTE, description: "Estado: `pendiente` (por defecto), `enviado`, `corregido`, `reportado` o `descartado`." },
-          iusuario: { type: "string", length: 120, description: "Usuario que resolvió el borrador." },
-          fhcre: { type: "datetime", nonNullable, description: "Fecha y hora en que el bot propuso el borrador." },
-          fhresuelto: { type: "datetime", description: "Fecha y hora en que se resolvió." },
-        },
-      },
+      schema: { description: "Tabla de propuestas: motivo, modelo, tiempo y desenlace.", columns: COLUMNAS_PROPUESTA },
+    },
+    textos: {
+      ...BASE_OCULTA,
+      name: "@name.mensajetexto",
+      singular: "@singular/mensajetexto",
+      plural: "@plural/mensajetextos",
+      table: "com_atencion_mensaje_textos",
+      description: "Un texto sacado de un mensaje: su transcripción o una traducción.",
+      groups: ["conversacion"],
+      schema: { description: "Tabla de textos derivados; cada fila es también su sitio en la cola de trabajo.", columns: COLUMNAS_TEXTO },
+    },
+    fuentes: {
+      ...BASE_OCULTA,
+      name: "@name.mensajefuente",
+      singular: "@singular/mensajefuente",
+      plural: "@plural/mensajefuentes",
+      table: "com_atencion_mensaje_fuentes",
+      description: "De dónde sale un dato de una propuesta: tabla y fila, o documento.",
+      groups: ["entrenamiento"],
+      schema: { description: "Tabla de fuentes de una propuesta, en su orden.", columns: COLUMNAS_FUENTE },
     },
     entrenamientos: {
       ...BASE_OCULTA,
@@ -188,12 +261,12 @@ export const atencionPlugin: PluginDef = {
       description: "Un ejemplo de entrenamiento: una corrección o un error de redacción del bot, con su contexto.",
       groups: ["entrenamiento"],
       schema: {
-        description: "Tabla de entrenamientos: ejemplos guardados al resolver borradores, para mejorar el contrato del bot.",
+        description: "Tabla de entrenamientos: ejemplos guardados al resolver propuestas, para mejorar el contrato del bot.",
         columns: {
           id: { type: "string", pk, length: 40, description: "Identificador del entrenamiento." },
           iempresa: { type: "string", length: 40, nonNullable, description: "Empresa dueña del ejemplo." },
           ichat: { type: "string", length: 40, nonNullable, description: "Chat del que salió el ejemplo." },
-          iborrador: { type: "string", length: 40, nonNullable, description: "Borrador que originó el ejemplo." },
+          iborrador: { type: "string", length: 40, nonNullable, description: "Propuesta (mensaje) que originó el ejemplo." },
           clase: { type: "string", enum: CLASES_ENTRENAMIENTO, nonNullable, description: "Clase: `correccion` (se envió el texto corregido) o `error_redaccion` (se reportó el error)." },
           propuesto: { type: "text", description: "Texto que había propuesto el bot." },
           corregido: { type: "text", description: "Texto corregido por el humano (en las correcciones)." },
@@ -231,11 +304,11 @@ export const atencionPlugin: PluginDef = {
     capacidades: {
       method: "GET",
       path: "@plural/capacidades",
-      description: "Devuelve la matriz canal por tipo de mensaje: qué tipos admite cada canal.",
+      description: "Devuelve lo que admite cada canal y sus topes: largo del texto, archivos por clase, opciones y lo demás.",
       security: "protected",
       returns: "json",
       action: {
-        /** `GET atencion/s/capacidades`: la matriz canal × tipo de mensaje que permite cada canal. */
+        /** `GET atencion/s/capacidades`: lo que admite cada canal y sus topes. */
         fn: function capacidades(this: ClientPlugin): Promise<typeof CAPACIDADES> {
           return this.call<typeof CAPACIDADES>("capacidades");
         },
@@ -257,7 +330,7 @@ export const atencionPlugin: PluginDef = {
     mensajes: {
       method: "GET",
       path: "@mensajes#plural",
-      description: "Lista la conversación de un chat (`ichat`) en orden cronológico, con `limite` y `antes` para paginar.",
+      description: "Lista la conversación de un chat (`ichat`) en orden cronológico (la hora del canal y, a igualdad, el id), con `limite` y `antes` (id de un mensaje) para paginar. No trae propuestas.",
       security: "protected",
       returns: "json",
       action: {
@@ -270,12 +343,12 @@ export const atencionPlugin: PluginDef = {
     enviar: {
       method: "POST",
       path: "@plural/enviar",
-      description: "Un humano envía un mensaje de cualquier tipo que el canal permita; en WhatsApp, con la ventana de 24 h cerrada solo se admite una plantilla.",
+      description: "Un humano envía un mensaje: texto, archivos, opciones, cobro, ubicación, contactos o reacción, si caben en el canal y la ventana de 24 h de WhatsApp está abierta.",
       security: "protected",
       zod: ZEnviarAtencion,
       returns: "json",
       action: {
-        /** `POST atencion/s/enviar`: un humano envía cualquier tipo que el canal permita (en WhatsApp, fuera de las 24 h, solo plantilla). */
+        /** `POST atencion/s/enviar`: un humano envía lo que cabe en el canal, con la ventana de WhatsApp abierta. */
         fn: function enviar(this: ClientPlugin, input: EnviarAtencionInput): Promise<MensajeAtencion> {
           return this.call<MensajeAtencion>("enviar", input);
         },
@@ -308,30 +381,30 @@ export const atencionPlugin: PluginDef = {
         },
       },
     },
-    borradores: {
+    propuestas: {
       method: "GET",
-      path: "@borradores#plural",
-      description: "Lista los borradores que el bot propuso y esperan decisión (modo entrenamiento), de todos los chats o de uno (`ichat`).",
+      path: "@plural/propuestas",
+      description: "Lista las propuestas del bot que esperan decisión (modo entrenamiento), de todos los chats o de uno (`ichat`). Cada una es un mensaje con estado `propuesta`.",
       security: "protected",
       returns: "json",
       action: {
-        /** `GET atencion/s/borradores?ichat=`: lo que el bot propuso y espera decisión (modo entrenamiento). */
-        fn: function borradores(this: ClientPlugin, query?: { ichat?: string }): Promise<Borrador[]> {
-          return this.call<Borrador[]>("borradores", limpioAtencion(query));
+        /** `GET atencion/s/propuestas?ichat=`: lo que el bot propuso y espera decisión (modo entrenamiento). */
+        fn: function propuestas(this: ClientPlugin, query?: { ichat?: string }): Promise<MensajeAtencion[]> {
+          return this.call<MensajeAtencion[]>("propuestas", limpioAtencion(query));
         },
       },
     },
     resolver: {
       method: "POST",
-      path: "@borradores#plural/resolver",
-      description: "Resuelve un borrador: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`.",
+      path: "@plural/propuestas/resolver",
+      description: "Resuelve una propuesta: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`.",
       security: "protected",
-      zod: ZResolverBorrador,
+      zod: ZResolverPropuesta,
       returns: "json",
       action: {
-        /** `POST atencion/s/borradores/resolver`: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`. */
-        fn: function resolver(this: ClientPlugin, input: ResolverBorradorInput): Promise<{ borrador: Borrador; mensaje: MensajeAtencion | null; entrenamiento: Entrenamiento | null }> {
-          return this.call("resolver", input);
+        /** `POST atencion/s/propuestas/resolver`: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`. */
+        fn: function resolver(this: ClientPlugin, input: ResolverPropuestaInput): Promise<ResolverResultado> {
+          return this.call<ResolverResultado>("resolver", input);
         },
       },
     },

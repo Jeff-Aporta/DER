@@ -22,7 +22,7 @@
         "to": "S",
         "label": "GET /atencion/s/mensajes",
         "kind": "sync",
-        "description": "Lista la conversación de un chat (`ichat`) en orden cronológico, con `limite` y `antes` para paginar."
+        "description": "Lista la conversación de un chat (`ichat`) en orden cronológico (la hora del canal y, a igualdad, el id), con `limite` y `antes` (id de un mensaje) para paginar. No trae propuestas."
       },
       {
         "id": "m2",

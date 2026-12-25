@@ -42,10 +42,10 @@
   },
   "atencion": {
     "entidades": {
-      "borradores": {
-        "name": "atencion.borrador",
-        "plural": "atencion/s/borradores",
-        "singular": "atencion/borrador"
+      "archivos": {
+        "name": "atencion.mensajearchivo",
+        "plural": "atencion/s/mensajearchivos",
+        "singular": "atencion/mensajearchivo"
       },
       "calificaciones": {
         "name": "atencion.calificacion",
@@ -67,20 +67,64 @@
         "plural": "atencion/s/clientes",
         "singular": "atencion/cliente"
       },
+      "cobros": {
+        "name": "atencion.mensajecobro",
+        "plural": "atencion/s/mensajecobros",
+        "singular": "atencion/mensajecobro"
+      },
+      "contactos": {
+        "name": "atencion.mensajecontacto",
+        "plural": "atencion/s/mensajecontactos",
+        "singular": "atencion/mensajecontacto"
+      },
+      "entregas": {
+        "name": "atencion.mensajeentrega",
+        "plural": "atencion/s/mensajeentregas",
+        "singular": "atencion/mensajeentrega"
+      },
       "entrenamientos": {
         "name": "atencion.entrenamiento",
         "plural": "atencion/s/entrenamientos",
         "singular": "atencion/entrenamiento"
       },
+      "fuentes": {
+        "name": "atencion.mensajefuente",
+        "plural": "atencion/s/mensajefuentes",
+        "singular": "atencion/mensajefuente"
+      },
       "mensajes": {
         "name": "atencion.mensaje",
         "plural": "atencion/s/mensajes",
         "singular": "atencion/mensaje"
+      },
+      "opciones": {
+        "name": "atencion.mensajeopcion",
+        "plural": "atencion/s/mensajeopciones",
+        "singular": "atencion/mensajeopcion"
+      },
+      "propuestas": {
+        "name": "atencion.mensajepropuesta",
+        "plural": "atencion/s/mensajepropuestas",
+        "singular": "atencion/mensajepropuesta"
+      },
+      "reacciones": {
+        "name": "atencion.mensajereaccion",
+        "plural": "atencion/s/mensajereacciones",
+        "singular": "atencion/mensajereaccion"
+      },
+      "textos": {
+        "name": "atencion.mensajetexto",
+        "plural": "atencion/s/mensajetextos",
+        "singular": "atencion/mensajetexto"
+      },
+      "ubicaciones": {
+        "name": "atencion.mensajeubicacion",
+        "plural": "atencion/s/mensajeubicaciones",
+        "singular": "atencion/mensajeubicacion"
       }
     },
     "plural": "atencion/s",
     "rutas": {
-      "irregularPaths.borradores": "atencion/s/borradores",
       "irregularPaths.calificacion": "atencion/calificacion",
       "irregularPaths.calificar": "atencion/s/calificar",
       "irregularPaths.capacidades": "atencion/s/capacidades",
@@ -89,8 +133,9 @@
       "irregularPaths.enviar": "atencion/s/enviar",
       "irregularPaths.mensajes": "atencion/s/mensajes",
       "irregularPaths.modo": "atencion/s/modo",
+      "irregularPaths.propuestas": "atencion/s/propuestas",
       "irregularPaths.reintentar": "atencion/s/mensajes/reintentar",
-      "irregularPaths.resolver": "atencion/s/borradores/resolver",
+      "irregularPaths.resolver": "atencion/s/propuestas/resolver",
       "irregularPaths.ventanas": "atencion/s/chats/ventanas"
     },
     "singular": "atencion"

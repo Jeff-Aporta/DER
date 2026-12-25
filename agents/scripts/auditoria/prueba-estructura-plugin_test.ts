@@ -80,3 +80,17 @@ Deno.test("estructura-plugin: una subcarpeta dentro de 'fns/' es un hallazgo", a
   assertEquals(r.hallazgos[0]!.detalle, "sub");
   await limpiar(raiz);
 });
+
+Deno.test("estructura-plugin: 'contrato/' vale con su 'index.ts'; sin él, o con otro nombre, es un hallazgo", async () => {
+  const raiz = await Deno.makeTempDir();
+  const dir = `${raiz}/src/03-plugins/01-sistema/x`;
+  const plugin = { nombre: "x", dir, rel: "src/03-plugins/01-sistema/x", ficheros: [] };
+  const found = () => detectar({ raiz, plugins: [plugin] }).hallazgos.map((h) => h.detalle);
+  await Deno.mkdir(`${dir}/contrato`, { recursive: true });
+  assertEquals(found(), ["contrato"]);
+  await Deno.writeTextFile(`${dir}/contrato/index.ts`, "export const X = 1;\n");
+  assertEquals(found(), []);
+  await Deno.mkdir(`${dir}/tipos`);
+  assertEquals(found(), ["tipos"]);
+  await limpiar(raiz);
+});

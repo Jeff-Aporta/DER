@@ -23,15 +23,22 @@ Es reutilizable: no depende de ningún CRM ni de ninguna app concreta.
 ### Modelo
 
 `com_atencion_canales` (cuenta del negocio, única por canal+cuenta → una empresa), `com_atencion_clientes` (todo lo mapeable del
-cliente final), `com_atencion_chats` (id + código de 4 dígitos, modo, ventana de 24 h), `com_atencion_mensajes` (todos los tipos,
-con origen cliente/usuario/bot, cita y estado), `com_atencion_borradores`, `com_atencion_entrenamientos` y
+cliente final), `com_atencion_chats` (id + código de 4 dígitos, modo, ventana de 24 h), `com_atencion_mensajes` (la
+cabecera: origen cliente/usuario/bot, texto, cita, estado y hora) con una tabla `com_atencion_mensaje_*` por cada cosa que puede
+llevar (archivos, opciones, cobro, ubicación, contactos, reacción, envíos, propuesta, textos y fuentes), `com_atencion_entrenamientos` y
 `com_atencion_calificaciones`. Referencias abiertas, sin FK; ids de texto ordenables por llegada.
 
 ### Reglas
 
 - **Aislamiento**: toda fila lleva `iempresa` y todo verbo la recibe; lo de otra empresa es 404. En HTTP la empresa y el
   usuario salen de `services.contexto` (el consumidor, p. ej. el CRM).
-- **Matriz canal × capacidad**: cada canal solo admite sus tipos; WhatsApp exige plantilla fuera de la ventana de 24 h.
+- **Un solo contrato**: `ZMensaje` y sus partes definen el mensaje para el front, el API y el agente; un campo desconocido es un
+  fallo. Lo que no cabe en el canal se dice antes de enviar, con su ruta y su motivo. WhatsApp no deja escribir fuera de las 24 h.
+- **Propuesta = mensaje**: lo que propone el bot es un mensaje con estado `propuesta`; no aparece en la conversación, en la
+  calificación ni en la limpieza, y al aprobarlo se envía exactamente lo que se vio.
+- **Varios envíos**: un mensaje puede salir en varias partes; su estado es el de la menos avanzada, y reintentar manda solo las que faltan.
+- **Orden**: por la hora del canal y, a igualdad, por id.
+- **Borrado**: el mensaje se va con todo lo que cuelga de él, también si lo borra un SQL directo.
 - **Modo**: `auto` (el bot responde solo) o `entrenamiento` (el bot propone; el humano envía, corrige, reporta error de
   redacción con contexto o descarta). Las correcciones y reportes quedan como ejemplos de entrenamiento.
 - **Calificación**: enlace con id de chat + código de 4 dígitos (tiempo constante, bloqueo por intentos), por mensaje

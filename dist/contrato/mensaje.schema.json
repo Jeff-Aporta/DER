@@ -1,0 +1,3487 @@
+{
+  "Contenido": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "texto": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 8000
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "archivos": {
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "iarchivo": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "clase": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "imagen"
+                },
+                {
+                  "type": "string",
+                  "const": "audio"
+                },
+                {
+                  "type": "string",
+                  "const": "video"
+                },
+                {
+                  "type": "string",
+                  "const": "documento"
+                },
+                {
+                  "type": "string",
+                  "const": "sticker"
+                }
+              ]
+            },
+            "pie": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "segundos": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "nombre": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mime": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bytes": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "iarchivo",
+            "clase"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "opciones": {
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "titulo": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "descripcion": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "seccion": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "titulo"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cobro": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ipedido": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "valor": {
+                "type": "number"
+              },
+              "moneda": {
+                "type": "string",
+                "maxLength": 3
+              },
+              "asume": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "empresa"
+                  },
+                  {
+                    "type": "string",
+                    "const": "cliente"
+                  }
+                ]
+              },
+              "enlace": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "ipedido",
+              "valor",
+              "moneda",
+              "asume"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ubicacion": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "lat": {
+                "type": "number"
+              },
+              "lng": {
+                "type": "number"
+              },
+              "nombre": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "direccion": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "lat",
+              "lng"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "contactos": {
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "nombre": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "telefono": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "nombre",
+            "telefono"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "reaccion": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "idestino": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "emoji": {
+                "type": "string",
+                "maxLength": 40
+              }
+            },
+            "required": [
+              "idestino",
+              "emoji"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ireply": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "MensajeNuevo": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "ichat": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "texto": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 8000
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "archivos": {
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "iarchivo": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "clase": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "imagen"
+                },
+                {
+                  "type": "string",
+                  "const": "audio"
+                },
+                {
+                  "type": "string",
+                  "const": "video"
+                },
+                {
+                  "type": "string",
+                  "const": "documento"
+                },
+                {
+                  "type": "string",
+                  "const": "sticker"
+                }
+              ]
+            },
+            "pie": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "segundos": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "nombre": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mime": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bytes": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "iarchivo",
+            "clase"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "opciones": {
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "titulo": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "descripcion": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "seccion": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "titulo"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cobro": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ipedido": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "valor": {
+                "type": "number"
+              },
+              "moneda": {
+                "type": "string",
+                "maxLength": 3
+              },
+              "asume": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "empresa"
+                  },
+                  {
+                    "type": "string",
+                    "const": "cliente"
+                  }
+                ]
+              },
+              "enlace": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "ipedido",
+              "valor",
+              "moneda",
+              "asume"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ubicacion": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "lat": {
+                "type": "number"
+              },
+              "lng": {
+                "type": "number"
+              },
+              "nombre": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "direccion": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "lat",
+              "lng"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "contactos": {
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "nombre": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "telefono": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "nombre",
+            "telefono"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "reaccion": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "idestino": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "emoji": {
+                "type": "string",
+                "maxLength": 40
+              }
+            },
+            "required": [
+              "idestino",
+              "emoji"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ireply": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "ichat"
+    ],
+    "additionalProperties": false
+  },
+  "Propuesta": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "texto": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 8000
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "archivos": {
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "iarchivo": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "clase": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "imagen"
+                },
+                {
+                  "type": "string",
+                  "const": "audio"
+                },
+                {
+                  "type": "string",
+                  "const": "video"
+                },
+                {
+                  "type": "string",
+                  "const": "documento"
+                },
+                {
+                  "type": "string",
+                  "const": "sticker"
+                }
+              ]
+            },
+            "pie": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "segundos": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "nombre": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mime": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bytes": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "iarchivo",
+            "clase"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "opciones": {
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "titulo": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "descripcion": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "seccion": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "titulo"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cobro": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ipedido": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "valor": {
+                "type": "number"
+              },
+              "moneda": {
+                "type": "string",
+                "maxLength": 3
+              },
+              "asume": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "empresa"
+                  },
+                  {
+                    "type": "string",
+                    "const": "cliente"
+                  }
+                ]
+              },
+              "enlace": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "ipedido",
+              "valor",
+              "moneda",
+              "asume"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ubicacion": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "lat": {
+                "type": "number"
+              },
+              "lng": {
+                "type": "number"
+              },
+              "nombre": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "direccion": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "lat",
+              "lng"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "contactos": {
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "nombre": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "telefono": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "nombre",
+            "telefono"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "reaccion": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "idestino": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "emoji": {
+                "type": "string",
+                "maxLength": 40
+              }
+            },
+            "required": [
+              "idestino",
+              "emoji"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ireply": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "motivo": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 2000
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "fuentes": {
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "dato": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "origen": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "iorigen": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "dato",
+            "origen"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "Entrega": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "orden": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      },
+      "intento": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      },
+      "iexterno": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 200
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "estado": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "propuesta"
+          },
+          {
+            "type": "string",
+            "const": "recibido"
+          },
+          {
+            "type": "string",
+            "const": "fallido"
+          },
+          {
+            "type": "string",
+            "const": "sin_confirmar"
+          },
+          {
+            "type": "string",
+            "const": "pendiente"
+          },
+          {
+            "type": "string",
+            "const": "enviado"
+          },
+          {
+            "type": "string",
+            "const": "entregado"
+          },
+          {
+            "type": "string",
+            "const": "leido"
+          }
+        ]
+      },
+      "motivo": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "rechazado"
+              },
+              {
+                "type": "string",
+                "const": "ventana_cerrada"
+              },
+              {
+                "type": "string",
+                "const": "destinatario_invalido"
+              },
+              {
+                "type": "string",
+                "const": "conexion"
+              },
+              {
+                "type": "string",
+                "const": "interrumpido"
+              }
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "fhenviado": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "fhentregado": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "fhleido": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "orden",
+      "intento",
+      "iexterno",
+      "estado",
+      "motivo",
+      "error",
+      "fhenviado",
+      "fhentregado",
+      "fhleido"
+    ],
+    "additionalProperties": false
+  },
+  "MensajeAtencion": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 40
+      },
+      "iempresa": {
+        "type": "string",
+        "maxLength": 40
+      },
+      "ichat": {
+        "type": "string",
+        "maxLength": 40
+      },
+      "direccion": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "entrante"
+          },
+          {
+            "type": "string",
+            "const": "saliente"
+          }
+        ]
+      },
+      "origen": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "cliente"
+          },
+          {
+            "type": "string",
+            "const": "usuario"
+          },
+          {
+            "type": "string",
+            "const": "bot"
+          }
+        ]
+      },
+      "iusuario": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 120
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "tipo": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "texto"
+          },
+          {
+            "type": "string",
+            "const": "imagen"
+          },
+          {
+            "type": "string",
+            "const": "audio"
+          },
+          {
+            "type": "string",
+            "const": "video"
+          },
+          {
+            "type": "string",
+            "const": "documento"
+          },
+          {
+            "type": "string",
+            "const": "sticker"
+          },
+          {
+            "type": "string",
+            "const": "opciones"
+          },
+          {
+            "type": "string",
+            "const": "eleccion"
+          },
+          {
+            "type": "string",
+            "const": "cobro"
+          },
+          {
+            "type": "string",
+            "const": "ubicacion"
+          },
+          {
+            "type": "string",
+            "const": "contacto"
+          },
+          {
+            "type": "string",
+            "const": "reaccion"
+          }
+        ]
+      },
+      "texto": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "ireply": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 40
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "estado": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "propuesta"
+          },
+          {
+            "type": "string",
+            "const": "recibido"
+          },
+          {
+            "type": "string",
+            "const": "fallido"
+          },
+          {
+            "type": "string",
+            "const": "sin_confirmar"
+          },
+          {
+            "type": "string",
+            "const": "pendiente"
+          },
+          {
+            "type": "string",
+            "const": "enviado"
+          },
+          {
+            "type": "string",
+            "const": "entregado"
+          },
+          {
+            "type": "string",
+            "const": "leido"
+          }
+        ]
+      },
+      "intentos": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "fhintento": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "fhenvio": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "fhcre": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      "hora": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "v": {
+        "type": "number",
+        "const": 1
+      },
+      "archivos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "orden": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "iarchivo": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "clase": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "imagen"
+                },
+                {
+                  "type": "string",
+                  "const": "audio"
+                },
+                {
+                  "type": "string",
+                  "const": "video"
+                },
+                {
+                  "type": "string",
+                  "const": "documento"
+                },
+                {
+                  "type": "string",
+                  "const": "sticker"
+                }
+              ]
+            },
+            "pie": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "segundos": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "nombre": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 255
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mime": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bytes": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "orden",
+            "iarchivo",
+            "clase",
+            "pie",
+            "segundos",
+            "nombre",
+            "mime",
+            "bytes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "opciones": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "orden": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "titulo": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "descripcion": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "seccion": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "elegida": {
+              "type": "boolean"
+            },
+            "irespuesta": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "via": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fheleccion": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "orden",
+            "titulo",
+            "descripcion",
+            "seccion",
+            "elegida",
+            "irespuesta",
+            "via",
+            "fheleccion"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "cobro": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ipedido": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "valor": {
+                "type": "number"
+              },
+              "moneda": {
+                "type": "string",
+                "maxLength": 3
+              },
+              "asume": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "empresa"
+                  },
+                  {
+                    "type": "string",
+                    "const": "cliente"
+                  }
+                ]
+              },
+              "estado": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "pendiente"
+                  },
+                  {
+                    "type": "string",
+                    "const": "pagado"
+                  },
+                  {
+                    "type": "string",
+                    "const": "rechazado"
+                  },
+                  {
+                    "type": "string",
+                    "const": "vencido"
+                  },
+                  {
+                    "type": "string",
+                    "const": "anulado"
+                  }
+                ]
+              },
+              "enlace": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "ipedido",
+              "valor",
+              "moneda",
+              "asume",
+              "estado",
+              "enlace"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ubicacion": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "lat": {
+                "type": "number"
+              },
+              "lng": {
+                "type": "number"
+              },
+              "nombre": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "direccion": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "lat",
+              "lng",
+              "nombre",
+              "direccion"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "contactos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "orden": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "nombre": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "telefono": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "orden",
+            "nombre",
+            "telefono"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "reaccion": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "idestino": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "emoji": {
+                "type": "string",
+                "maxLength": 40
+              }
+            },
+            "required": [
+              "idestino",
+              "emoji"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "entregas": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "orden": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "intento": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "iexterno": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "estado": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "propuesta"
+                },
+                {
+                  "type": "string",
+                  "const": "recibido"
+                },
+                {
+                  "type": "string",
+                  "const": "fallido"
+                },
+                {
+                  "type": "string",
+                  "const": "sin_confirmar"
+                },
+                {
+                  "type": "string",
+                  "const": "pendiente"
+                },
+                {
+                  "type": "string",
+                  "const": "enviado"
+                },
+                {
+                  "type": "string",
+                  "const": "entregado"
+                },
+                {
+                  "type": "string",
+                  "const": "leido"
+                }
+              ]
+            },
+            "motivo": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "rechazado"
+                    },
+                    {
+                      "type": "string",
+                      "const": "ventana_cerrada"
+                    },
+                    {
+                      "type": "string",
+                      "const": "destinatario_invalido"
+                    },
+                    {
+                      "type": "string",
+                      "const": "conexion"
+                    },
+                    {
+                      "type": "string",
+                      "const": "interrumpido"
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fhenviado": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fhentregado": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fhleido": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "orden",
+            "intento",
+            "iexterno",
+            "estado",
+            "motivo",
+            "error",
+            "fhenviado",
+            "fhentregado",
+            "fhleido"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "propuesta": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "motivo": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "modelo": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ms": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "desenlace": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "pendiente"
+                  },
+                  {
+                    "type": "string",
+                    "const": "enviado"
+                  },
+                  {
+                    "type": "string",
+                    "const": "corregido"
+                  },
+                  {
+                    "type": "string",
+                    "const": "reportado"
+                  },
+                  {
+                    "type": "string",
+                    "const": "descartado"
+                  }
+                ]
+              },
+              "iusuario": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ienviado": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fhresuelto": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "motivo",
+              "modelo",
+              "ms",
+              "desenlace",
+              "iusuario",
+              "ienviado",
+              "fhresuelto"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "textos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "clase": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "transcripcion"
+                },
+                {
+                  "type": "string",
+                  "const": "traduccion"
+                }
+              ]
+            },
+            "idioma": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "texto": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "motor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "estado": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ms": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "clase",
+            "idioma",
+            "texto",
+            "motor",
+            "estado",
+            "error",
+            "ms"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "fuentes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "orden": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "dato": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "origen": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "iorigen": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "orden",
+            "dato",
+            "origen",
+            "iorigen"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "id",
+      "iempresa",
+      "ichat",
+      "direccion",
+      "origen",
+      "iusuario",
+      "tipo",
+      "texto",
+      "ireply",
+      "estado",
+      "intentos",
+      "fhintento",
+      "fhenvio",
+      "fhcre",
+      "hora",
+      "v",
+      "archivos",
+      "opciones",
+      "cobro",
+      "ubicacion",
+      "contactos",
+      "reaccion",
+      "entregas",
+      "propuesta",
+      "textos",
+      "fuentes"
+    ],
+    "additionalProperties": false
+  },
+  "EventoMensaje": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "evento": {
+            "type": "string",
+            "const": "nuevo"
+          },
+          "mensaje": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "iempresa": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "ichat": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "direccion": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "entrante"
+                  },
+                  {
+                    "type": "string",
+                    "const": "saliente"
+                  }
+                ]
+              },
+              "origen": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "cliente"
+                  },
+                  {
+                    "type": "string",
+                    "const": "usuario"
+                  },
+                  {
+                    "type": "string",
+                    "const": "bot"
+                  }
+                ]
+              },
+              "iusuario": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "tipo": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "texto"
+                  },
+                  {
+                    "type": "string",
+                    "const": "imagen"
+                  },
+                  {
+                    "type": "string",
+                    "const": "audio"
+                  },
+                  {
+                    "type": "string",
+                    "const": "video"
+                  },
+                  {
+                    "type": "string",
+                    "const": "documento"
+                  },
+                  {
+                    "type": "string",
+                    "const": "sticker"
+                  },
+                  {
+                    "type": "string",
+                    "const": "opciones"
+                  },
+                  {
+                    "type": "string",
+                    "const": "eleccion"
+                  },
+                  {
+                    "type": "string",
+                    "const": "cobro"
+                  },
+                  {
+                    "type": "string",
+                    "const": "ubicacion"
+                  },
+                  {
+                    "type": "string",
+                    "const": "contacto"
+                  },
+                  {
+                    "type": "string",
+                    "const": "reaccion"
+                  }
+                ]
+              },
+              "texto": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ireply": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "estado": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "propuesta"
+                  },
+                  {
+                    "type": "string",
+                    "const": "recibido"
+                  },
+                  {
+                    "type": "string",
+                    "const": "fallido"
+                  },
+                  {
+                    "type": "string",
+                    "const": "sin_confirmar"
+                  },
+                  {
+                    "type": "string",
+                    "const": "pendiente"
+                  },
+                  {
+                    "type": "string",
+                    "const": "enviado"
+                  },
+                  {
+                    "type": "string",
+                    "const": "entregado"
+                  },
+                  {
+                    "type": "string",
+                    "const": "leido"
+                  }
+                ]
+              },
+              "intentos": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fhintento": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fhenvio": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fhcre": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "hora": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "v": {
+                "type": "number",
+                "const": 1
+              },
+              "archivos": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "orden": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "iarchivo": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "clase": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "imagen"
+                        },
+                        {
+                          "type": "string",
+                          "const": "audio"
+                        },
+                        {
+                          "type": "string",
+                          "const": "video"
+                        },
+                        {
+                          "type": "string",
+                          "const": "documento"
+                        },
+                        {
+                          "type": "string",
+                          "const": "sticker"
+                        }
+                      ]
+                    },
+                    "pie": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "segundos": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "nombre": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 255
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "mime": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "bytes": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "orden",
+                    "iarchivo",
+                    "clase",
+                    "pie",
+                    "segundos",
+                    "nombre",
+                    "mime",
+                    "bytes"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "opciones": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "orden": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "titulo": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "descripcion": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "seccion": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 80
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "elegida": {
+                      "type": "boolean"
+                    },
+                    "irespuesta": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "via": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "fheleccion": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "orden",
+                    "titulo",
+                    "descripcion",
+                    "seccion",
+                    "elegida",
+                    "irespuesta",
+                    "via",
+                    "fheleccion"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "cobro": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "ipedido": {
+                        "type": "string",
+                        "maxLength": 60
+                      },
+                      "valor": {
+                        "type": "number"
+                      },
+                      "moneda": {
+                        "type": "string",
+                        "maxLength": 3
+                      },
+                      "asume": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "empresa"
+                          },
+                          {
+                            "type": "string",
+                            "const": "cliente"
+                          }
+                        ]
+                      },
+                      "estado": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "pendiente"
+                          },
+                          {
+                            "type": "string",
+                            "const": "pagado"
+                          },
+                          {
+                            "type": "string",
+                            "const": "rechazado"
+                          },
+                          {
+                            "type": "string",
+                            "const": "vencido"
+                          },
+                          {
+                            "type": "string",
+                            "const": "anulado"
+                          }
+                        ]
+                      },
+                      "enlace": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "ipedido",
+                      "valor",
+                      "moneda",
+                      "asume",
+                      "estado",
+                      "enlace"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ubicacion": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "lat": {
+                        "type": "number"
+                      },
+                      "lng": {
+                        "type": "number"
+                      },
+                      "nombre": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "direccion": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 300
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "lat",
+                      "lng",
+                      "nombre",
+                      "direccion"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "contactos": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "orden": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "nombre": {
+                      "type": "string",
+                      "maxLength": 160
+                    },
+                    "telefono": {
+                      "type": "string",
+                      "maxLength": 40
+                    }
+                  },
+                  "required": [
+                    "orden",
+                    "nombre",
+                    "telefono"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "reaccion": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "idestino": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "emoji": {
+                        "type": "string",
+                        "maxLength": 40
+                      }
+                    },
+                    "required": [
+                      "idestino",
+                      "emoji"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "entregas": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "orden": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "intento": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "iexterno": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "estado": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "propuesta"
+                        },
+                        {
+                          "type": "string",
+                          "const": "recibido"
+                        },
+                        {
+                          "type": "string",
+                          "const": "fallido"
+                        },
+                        {
+                          "type": "string",
+                          "const": "sin_confirmar"
+                        },
+                        {
+                          "type": "string",
+                          "const": "pendiente"
+                        },
+                        {
+                          "type": "string",
+                          "const": "enviado"
+                        },
+                        {
+                          "type": "string",
+                          "const": "entregado"
+                        },
+                        {
+                          "type": "string",
+                          "const": "leido"
+                        }
+                      ]
+                    },
+                    "motivo": {
+                      "anyOf": [
+                        {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "rechazado"
+                            },
+                            {
+                              "type": "string",
+                              "const": "ventana_cerrada"
+                            },
+                            {
+                              "type": "string",
+                              "const": "destinatario_invalido"
+                            },
+                            {
+                              "type": "string",
+                              "const": "conexion"
+                            },
+                            {
+                              "type": "string",
+                              "const": "interrumpido"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "error": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "fhenviado": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "fhentregado": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "fhleido": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "orden",
+                    "intento",
+                    "iexterno",
+                    "estado",
+                    "motivo",
+                    "error",
+                    "fhenviado",
+                    "fhentregado",
+                    "fhleido"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "propuesta": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "motivo": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "modelo": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "ms": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "desenlace": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "pendiente"
+                          },
+                          {
+                            "type": "string",
+                            "const": "enviado"
+                          },
+                          {
+                            "type": "string",
+                            "const": "corregido"
+                          },
+                          {
+                            "type": "string",
+                            "const": "reportado"
+                          },
+                          {
+                            "type": "string",
+                            "const": "descartado"
+                          }
+                        ]
+                      },
+                      "iusuario": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "ienviado": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 40
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "fhresuelto": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "motivo",
+                      "modelo",
+                      "ms",
+                      "desenlace",
+                      "iusuario",
+                      "ienviado",
+                      "fhresuelto"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "textos": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "clase": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "transcripcion"
+                        },
+                        {
+                          "type": "string",
+                          "const": "traduccion"
+                        }
+                      ]
+                    },
+                    "idioma": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "texto": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "motor": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 160
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "estado": {
+                      "type": "string",
+                      "maxLength": 20
+                    },
+                    "error": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "ms": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "clase",
+                    "idioma",
+                    "texto",
+                    "motor",
+                    "estado",
+                    "error",
+                    "ms"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "fuentes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "orden": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "dato": {
+                      "type": "string",
+                      "maxLength": 300
+                    },
+                    "origen": {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "iorigen": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "orden",
+                    "dato",
+                    "origen",
+                    "iorigen"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "iempresa",
+              "ichat",
+              "direccion",
+              "origen",
+              "iusuario",
+              "tipo",
+              "texto",
+              "ireply",
+              "estado",
+              "intentos",
+              "fhintento",
+              "fhenvio",
+              "fhcre",
+              "hora",
+              "v",
+              "archivos",
+              "opciones",
+              "cobro",
+              "ubicacion",
+              "contactos",
+              "reaccion",
+              "entregas",
+              "propuesta",
+              "textos",
+              "fuentes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "evento",
+          "mensaje"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "evento": {
+            "type": "string",
+            "const": "estado"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "ichat": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "estado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "propuesta"
+              },
+              {
+                "type": "string",
+                "const": "recibido"
+              },
+              {
+                "type": "string",
+                "const": "fallido"
+              },
+              {
+                "type": "string",
+                "const": "sin_confirmar"
+              },
+              {
+                "type": "string",
+                "const": "pendiente"
+              },
+              {
+                "type": "string",
+                "const": "enviado"
+              },
+              {
+                "type": "string",
+                "const": "entregado"
+              },
+              {
+                "type": "string",
+                "const": "leido"
+              }
+            ]
+          },
+          "entregas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orden": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "intento": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "iexterno": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "estado": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "propuesta"
+                    },
+                    {
+                      "type": "string",
+                      "const": "recibido"
+                    },
+                    {
+                      "type": "string",
+                      "const": "fallido"
+                    },
+                    {
+                      "type": "string",
+                      "const": "sin_confirmar"
+                    },
+                    {
+                      "type": "string",
+                      "const": "pendiente"
+                    },
+                    {
+                      "type": "string",
+                      "const": "enviado"
+                    },
+                    {
+                      "type": "string",
+                      "const": "entregado"
+                    },
+                    {
+                      "type": "string",
+                      "const": "leido"
+                    }
+                  ]
+                },
+                "motivo": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "rechazado"
+                        },
+                        {
+                          "type": "string",
+                          "const": "ventana_cerrada"
+                        },
+                        {
+                          "type": "string",
+                          "const": "destinatario_invalido"
+                        },
+                        {
+                          "type": "string",
+                          "const": "conexion"
+                        },
+                        {
+                          "type": "string",
+                          "const": "interrumpido"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "error": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "fhenviado": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fhentregado": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fhleido": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "orden",
+                "intento",
+                "iexterno",
+                "estado",
+                "motivo",
+                "error",
+                "fhenviado",
+                "fhentregado",
+                "fhleido"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "evento",
+          "id",
+          "ichat",
+          "estado",
+          "entregas"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "evento": {
+            "type": "string",
+            "const": "borrado"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "ichat": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "evento",
+          "id",
+          "ichat"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "Capacidades": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "canal": {
+        "type": "string",
+        "enum": [
+          "whatsapp",
+          "telegram"
+        ]
+      },
+      "texto": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      },
+      "pie": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      },
+      "archivos": {
+        "type": "object",
+        "properties": {
+          "imagen": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "audio": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "video": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "documento": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "sticker": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "imagen",
+          "audio",
+          "video",
+          "documento",
+          "sticker"
+        ],
+        "additionalProperties": false
+      },
+      "opciones": {
+        "type": "object",
+        "properties": {
+          "maximo": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "titulo": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "descripcion": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "maximo",
+          "titulo",
+          "descripcion"
+        ],
+        "additionalProperties": false
+      },
+      "cobro": {
+        "type": "boolean"
+      },
+      "ubicacion": {
+        "type": "boolean"
+      },
+      "contactos": {
+        "type": "boolean"
+      },
+      "reaccion": {
+        "type": "boolean"
+      },
+      "cita": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "canal",
+      "texto",
+      "pie",
+      "archivos",
+      "opciones",
+      "cobro",
+      "ubicacion",
+      "contactos",
+      "reaccion",
+      "cita"
+    ],
+    "additionalProperties": false
+  }
+}

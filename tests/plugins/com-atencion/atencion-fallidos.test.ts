@@ -7,14 +7,21 @@ import { sql } from "kysely";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { pgliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/pglite.ts";
 import type { DepuradosAtencion, EvidenciaEnvio, MensajeAtencion } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
-import { crearAtencion, ErrorEntrega, retryBlock } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
+import { crearAtencion, ErrorEntrega, falloDeEntregas, retryBlock } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/com-atencion/index.ts";
 
 const MOTORES = [["sqlite", () => sqliteDatabase()], ["pglite", () => pgliteDatabase()]] as const;
 const MIN = 60_000;
 const DIA = 24 * 60 * MIN;
 const TABLA = "com_atencion_mensajes";
+const ENTREGAS = "com_atencion_mensaje_entregas";
 
 type Entrega = (m: MensajeAtencion) => Promise<{ iexterno: string }> | { iexterno: string };
+
+/** Por qué no salió un mensaje, según su último envío. */
+const motivo = (m: MensajeAtencion | undefined) => (m && falloDeEntregas(m.entregas)?.motivo) ?? null;
+const error = (m: MensajeAtencion | undefined) => (m && falloDeEntregas(m.entregas)?.error) ?? null;
+/** El identificador que el canal le dio a su último envío. */
+const externo = (m: MensajeAtencion | undefined) => m?.entregas.at(-1)?.iexterno ?? null;
 
 /** Un plugin con un chat abierto ahora mismo; `estado` guarda los dobles que cada prueba cambia. */
 async function montar(fabrica: () => ReturnType<typeof sqliteDatabase>) {
@@ -69,15 +76,15 @@ for (const [motor, fabrica] of MOTORES) {
 
   prueba("un rechazo es `fallido`; una conexión cortada es `sin_confirmar`; el canal puede decir el motivo", async ({ doble, enviar, fallido }) => {
     const m = await fallido();
-    assertEquals([m.estado, m.motivo_fallo, m.error, m.intentos], ["fallido", "rechazado", "Rechazado por el canal", 1]);
+    assertEquals([m.estado, motivo(m), error(m), m.intentos], ["fallido", "rechazado", "Rechazado por el canal", 1]);
     assert(m.fhintento);
     doble.entregar = () => { throw new DOMException("tardó demasiado", "TimeoutError"); };
-    assertEquals([(await enviar()).estado, (await enviar()).motivo_fallo], ["sin_confirmar", "conexion"]);
+    assertEquals([(await enviar()).estado, motivo(await enviar())], ["sin_confirmar", "conexion"]);
     doble.entregar = () => { throw new TypeError("error sending request for url (https://canal)"); };
     assertEquals((await enviar()).estado, "sin_confirmar");
     doble.entregar = () => { throw new ErrorEntrega("destinatario_invalido", "Ese número no existe"); };
     const invalido = await enviar();
-    assertEquals([invalido.estado, invalido.motivo_fallo], ["fallido", "destinatario_invalido"]);
+    assertEquals([invalido.estado, motivo(invalido)], ["fallido", "destinatario_invalido"]);
   });
 
   prueba("reintentar reusa el mismo mensaje, suma el intento y avisa mientras va en camino", async ({ at, doble, chat, fallido, uno }) => {
@@ -86,7 +93,7 @@ for (const [motor, fabrica] of MOTORES) {
     doble.vistos.length = 0;
     const r = await at.reintentar("acme", "caro", { id: m.id });
     assertEquals([r.reintentado, r.mensaje.id, r.mensaje.estado, r.mensaje.intentos, r.mensaje.iusuario], [true, m.id, "enviado", 2, "caro"]);
-    assertEquals([r.mensaje.iexterno, r.mensaje.error, r.mensaje.motivo_fallo], [`ok-${m.id}`, null, null]);
+    assertEquals([externo(r.mensaje), error(r.mensaje), motivo(r.mensaje)], [`ok-${m.id}`, null, null]);
     assertEquals((await at.mensajes("acme", chat.id)).length, cuantos, "no aparece otra burbuja");
     assertEquals(doble.vistos, ["pendiente", "enviado"]);
     assertEquals((await at.reintentar("acme", "caro", { id: m.id })).reintentado, false, "un enviado no se reintenta");
@@ -112,9 +119,9 @@ for (const [motor, fabrica] of MOTORES) {
     await assertRejects(() => at.reintentar("acme", "ana", { id: invalido.id }), Error, "no es válida");
     assertEquals(doble.entregas, 0);
     const abierta = { ichat: "c", fhcliente: null, fhvence: null, vencida: false };
-    assertEquals(retryBlock({ tipo: "texto", motivo_fallo: "rechazado" }, "whatsapp", abierta), null);
-    assert(retryBlock({ tipo: "texto", motivo_fallo: "rechazado" }, "whatsapp", { ...abierta, vencida: true }));
-    assertEquals(retryBlock({ tipo: "plantilla", motivo_fallo: "rechazado" }, "whatsapp", { ...abierta, vencida: true }), null);
+    assertEquals(retryBlock(m, "whatsapp", abierta), null);
+    assert(retryBlock(m, "whatsapp", { ...abierta, vencida: true }));
+    assertEquals(retryBlock(m, "telegram", { ...abierta, vencida: true }), null, "Telegram no tiene ventana");
   });
 
   prueba("a las 23 h 59 min sigue; a las 24 h se borra, se avisa y la bandeja recalcula su último mensaje", async ({ at, doble, t0, chat, fallido, uno }) => {
@@ -167,7 +174,7 @@ for (const [motor, fabrica] of MOTORES) {
     const r = await at.depurarFallidos({ ahoraMs: t0 + DIA });
     assertEquals([r.revisados, r.borrados.length, r.recuperados.map((x) => x.id), r.sinPrueba], [3, 0, [salio.id], 2]);
     const m = await uno(salio.id);
-    assertEquals([m?.estado, m?.iexterno, m?.error, m?.motivo_fallo, new Date(m!.fhcre).toISOString()], ["entregado", "wamid.real", null, null, fh]);
+    assertEquals([m?.estado, externo(m), error(m), motivo(m), m?.fhenvio], ["entregado", "wamid.real", null, null, fh]);
     assertEquals([(await uno(duda.id))?.estado, (await uno(rota.id))?.estado], ["fallido", "fallido"]);
   });
 
@@ -210,17 +217,18 @@ for (const [motor, fabrica] of MOTORES) {
   prueba("lo que se quedó en camino pasa a `sin_confirmar`; un reintento reciente no cuenta como interrumpido", async ({ db, at, t0, enviar, fallido, uno }) => {
     const m = await enviar();
     const reciente = await fallido();
-    await sql`update ${sql.table(TABLA)} set ${sql.ref("estado")} = 'pendiente', ${sql.ref("iexterno")} = null where ${sql.ref("id")} = ${m.id}`.execute(db.kysely);
+    await sql`update ${sql.table(TABLA)} set ${sql.ref("estado")} = 'pendiente' where ${sql.ref("id")} = ${m.id}`.execute(db.kysely);
+    await sql`update ${sql.table(ENTREGAS)} set ${sql.ref("estado")} = 'pendiente', ${sql.ref("iexterno")} = null where ${sql.ref("imensaje")} in (${m.id}, ${reciente.id})`.execute(db.kysely);
     await sql`update ${sql.table(TABLA)} set ${sql.ref("estado")} = 'pendiente', ${sql.ref("fhintento")} = ${new Date(t0 + 9 * MIN).toISOString()} where ${sql.ref("id")} = ${reciente.id}`.execute(db.kysely);
     assertEquals((await at.marcarInterrumpidos({ ahoraMs: t0 + 4 * MIN })).marcados, []);
     assertEquals((await at.marcarInterrumpidos({ ahoraMs: t0 + 10 * MIN })).marcados.map((x) => x.id), [m.id]);
-    assertEquals([(await uno(m.id))?.estado, (await uno(m.id))?.motivo_fallo, (await uno(reciente.id))?.estado], ["sin_confirmar", "interrumpido", "pendiente"]);
+    assertEquals([(await uno(m.id))?.estado, motivo(await uno(m.id)), (await uno(reciente.id))?.estado], ["sin_confirmar", "interrumpido", "pendiente"]);
   });
 
   prueba("el estado solo avanza; «entregado» corrige un fallido y la hora real recoloca el chat", async ({ at, t0, fallido, uno }) => {
     const m = await fallido();
     assertEquals(await at.avanzarEstado(m.id, "entregado"), true);
-    assertEquals([(await uno(m.id))?.estado, (await uno(m.id))?.motivo_fallo], ["entregado", null]);
+    assertEquals([(await uno(m.id))?.estado, motivo(await uno(m.id))], ["entregado", null]);
     for (const atras of ["enviado", "fallido", "entregado", "inventado"]) assertEquals(await at.avanzarEstado(m.id, atras), false, atras);
     assertEquals(await at.avanzarEstado(m.id, "leido"), true);
     const fh = new Date(t0 + 3 * MIN).toISOString();
@@ -228,17 +236,22 @@ for (const [motor, fabrica] of MOTORES) {
     assertEquals(new Date((await at.chats("acme"))[0]!.fhultimo).toISOString(), fh);
   });
 
-  prueba("la migración corre sobre una base con datos y no pierde filas", async ({ db, at, chat, enviar, fallido }) => {
+  prueba("la migración corre sobre una base con datos, de antes de los reintentos, y no pierde filas", async ({ db, at, chat, enviar, fallido }) => {
     await enviar("uno");
     await fallido("dos");
     const antes = await at.mensajes("acme", chat.id);
+    // La tabla como era: sin intentos ni horas de envío, con el contenido y el identificador del canal en la cabecera.
     await sql`drop index if exists ${sql.id("ix_com_atencion_mensajes_estado")}`.execute(db.kysely);
-    for (const col of ["motivo_fallo", "intentos", "fhintento"]) await sql`alter table ${sql.table(TABLA)} drop column ${sql.id(col)}`.execute(db.kysely);
+    for (const col of ["v", "fhenvio", "jcrudo", "intentos", "fhintento"]) await sql`alter table ${sql.table(TABLA)} drop column ${sql.id(col)}`.execute(db.kysely);
+    for (const col of ["jcontenido", "iexterno", "error"]) await sql`alter table ${sql.table(TABLA)} add column ${sql.id(col)} text`.execute(db.kysely);
+    for (const m of antes) await sql`update ${sql.table(TABLA)} set ${sql.ref("iexterno")} = ${externo(m)}, ${sql.ref("error")} = ${error(m)} where ${sql.ref("id")} = ${m.id}`.execute(db.kysely);
+    await sql`drop table ${sql.table(ENTREGAS)}`.execute(db.kysely);
     const nuevo = crearAtencion({ db, cfg: {}, services: {} });
     await nuevo.seed();
     await nuevo.seed();
     const despues = await nuevo.mensajes("acme", chat.id);
-    assertEquals(despues.map((m) => [m.id, m.texto, m.estado]), antes.map((m) => [m.id, m.texto, m.estado]));
+    const claves = (m: MensajeAtencion) => [m.id, m.texto, m.estado, externo(m), error(m)];
+    assertEquals(despues.map(claves), antes.map(claves));
     assertEquals(despues.map((m) => m.intentos ?? null), [null, 1, 1], "los salientes cuentan un intento; los entrantes, ninguno");
     assertEquals(new Date(despues[1]!.fhintento!).getTime(), new Date(despues[1]!.fhcre).getTime());
   });

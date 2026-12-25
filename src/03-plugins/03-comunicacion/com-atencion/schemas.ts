@@ -10,25 +10,24 @@
  */
 import { z } from "zod";
 
+import { CAMPOS_CONTENIDO, CANALES_ATENCION, ESTADO_PROPUESTA, ORIGENES, reglasContenido, tieneContenido, TIPOS_MENSAJE, ZFuenteMensaje } from "./contrato/index.ts";
+import type { CanalAtencion, DESENLACES, Contenido, Entrega, MensajeAtencion, MOTIVOS_FALLO, Propuesta } from "./contrato/index.ts";
 import type { FilaAutor, FilaCreada, FilaEmpresa, FilaId, McpPluginDef, QuerySpecShape, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
-/** Canales soportados. */
-export const CANALES_ATENCION = ["whatsapp", "telegram"] as const;
+/** Las relaciones de un mensaje: con ellas sale armado en una sola lectura. */
+export const INCLUYE_MENSAJE = { archivos: true, opciones: true, cobro: true, ubicacion: true, contactos: true, reaccion: true, entregas: true, propuesta: true, textos: true, fuentes: true } as const;
 
-/** Tipos de mensaje (el catálogo de herramientas). */
-export const TIPOS_MENSAJE = ["texto", "imagen", "audio", "video", "documento", "reaccion", "botones", "opciones", "lista", "encuesta", "ubicacion", "contacto", "plantilla", "sticker"] as const;
+/** Las entidades que cuelgan de un mensaje y se borran con él. */
+export const ENTIDADES_DETALLE = ["archivos", "opciones", "cobros", "ubicaciones", "contactos", "reacciones", "entregas", "propuestas", "textos", "fuentes"] as const;
 
-/** Quién originó un mensaje. */
-export const ORIGENES = ["cliente", "usuario", "bot"] as const;
+/** Del mensaje más nuevo al más viejo, por la hora del canal y, a igualdad, por id. */
+export const MENSAJES_RECIENTES = ["-hora", "-id"];
+
+/** Condición de toda lectura de la conversación: una propuesta no se le ha enviado a nadie. */
+export const SIN_PROPUESTAS = { estado: { ne: ESTADO_PROPUESTA } } as const;
 
 /** Modo de atención: `auto` (el bot responde solo) o `entrenamiento` (el bot propone, el humano decide). */
 export const MODOS = ["auto", "entrenamiento"] as const;
-
-/** Matriz canal × capacidad: qué tipos permite cada canal (Telegram no tiene plantillas ni listas; WhatsApp no tiene encuestas nativas). */
-export const CAPACIDADES: Record<(typeof CANALES_ATENCION)[number], readonly (typeof TIPOS_MENSAJE)[number][]> = {
-  whatsapp: ["texto", "imagen", "audio", "video", "documento", "reaccion", "botones", "opciones", "lista", "ubicacion", "contacto", "plantilla", "sticker"],
-  telegram: ["texto", "imagen", "audio", "video", "documento", "reaccion", "botones", "opciones", "encuesta", "ubicacion", "contacto", "sticker"],
-};
 
 /** Estado de un chat: abierto (en curso) o cerrado. */
 export const ESTADOS_CHAT = ["abierto", "cerrado"] as const;
@@ -36,20 +35,11 @@ export const ESTADOS_CHAT = ["abierto", "cerrado"] as const;
 /** Estado por defecto de un chat nuevo. */
 export const ESTADO_CHAT_ABIERTO = "abierto";
 
-/** Dirección de un mensaje: entra del canal o sale hacia él. */
-export const DIRECCIONES = ["entrante", "saliente"] as const;
-
-/** Estados de un borrador: lo que pasó con la propuesta del bot. */
-export const ESTADOS_BORRADOR = ["pendiente", "enviado", "corregido", "reportado", "descartado"] as const;
-
-/** Estado por defecto de un borrador. */
-export const ESTADO_BORRADOR_PENDIENTE = "pendiente";
-
 /** Clases de un ejemplo de entrenamiento: la corrección o el error de redacción. */
 export const CLASES_ENTRENAMIENTO = ["correccion", "error_redaccion"] as const;
 
-/** Qué se puede hacer con un borrador. */
-export const ACCIONES_BORRADOR = ["enviar", "corregir", "reportar", "descartar"] as const;
+/** Qué se puede hacer con una propuesta. */
+export const ACCIONES_PROPUESTA = ["enviar", "corregir", "reportar", "descartar"] as const;
 
 /** Quién origina un envío: el usuario interno o el bot. */
 export const ORIGENES_ENVIO = ["usuario", "bot"] as const;
@@ -57,20 +47,11 @@ export const ORIGENES_ENVIO = ["usuario", "bot"] as const;
 /** Modo por defecto de un canal nuevo. */
 export const MODO_POR_DEFECTO = "entrenamiento";
 
-/** Tipo de mensaje por defecto. */
-export const TIPO_MENSAJE_POR_DEFECTO = "texto";
-
-/** Estado por defecto de un mensaje recién registrado. */
-export const ESTADO_MENSAJE_RECIBIDO = "recibido";
-
 /** Estados desde los que se puede volver a intentar un envío (`sin_confirmar` = se cortó la conexión y pudo haber llegado). */
 export const ESTADOS_REINTENTABLES: readonly string[] = ["fallido", "sin_confirmar"];
 
 /** Estados que prueban que el mensaje salió. */
 export const ESTADOS_SALIDA: readonly string[] = ["enviado", "entregado", "leido"];
-
-/** Por qué no salió un mensaje. `conexion` e `interrumpido` dejan el mensaje `sin_confirmar`; el resto, `fallido`. */
-export const MOTIVOS_FALLO = ["rechazado", "ventana_cerrada", "destinatario_invalido", "conexion", "interrumpido"] as const;
 
 /** Motivos con los que el mensaje pudo haber llegado. */
 export const MOTIVOS_SIN_CONFIRMAR: readonly string[] = ["conexion", "interrumpido"];
@@ -111,15 +92,6 @@ export const PLAZO_CALIFICACION_DIAS = 10;
 /** Horas de la ventana de servicio de WhatsApp (fuera de ella solo plantillas). */
 export const VENTANA_WA_HORAS = 24;
 
-/** Canal. */
-export type CanalAtencion = (typeof CANALES_ATENCION)[number];
-
-/** Tipo de mensaje. */
-export type TipoMensaje = (typeof TIPOS_MENSAJE)[number];
-
-/** Origen de un mensaje. */
-export type OrigenMensaje = (typeof ORIGENES)[number];
-
 /** Modo de atención. */
 export type ModoAtencion = (typeof MODOS)[number];
 
@@ -132,11 +104,23 @@ export type ClienteAtencion = FilaId & FilaEmpresa & { icanal: string; iexterno:
 /** Chat = un cliente en un canal; `codigo` (4 dígitos) con el id da acceso al enlace de calificación. `modo` null hereda el del canal. */
 export type ChatAtencion = FilaId & FilaCreada & FilaEmpresa & { icanal: string; icliente: string; modo: ModoAtencion | null; codigo: string; estado: (typeof ESTADOS_CHAT)[number]; fhventana: string | null; fhultimo: string };
 
-/** Mensaje. `iexterno` = id del canal (wamid, message_id): idempotencia. `ireply` cita otro mensaje. `jcontenido` = lo propio del tipo (media, botones, ubicación…). */
-export type MensajeAtencion = FilaId & FilaCreada & FilaEmpresa & { ichat: string; direccion: (typeof DIRECCIONES)[number]; origen: OrigenMensaje; iusuario: string | null; tipo: TipoMensaje; texto: string | null; jcontenido: unknown; ireply: string | null; iexterno: string | null; estado: string; error: string | null; motivo_fallo: MotivoFallo | null; intentos: number | null; fhintento: string | null };
-
 /** Por qué no salió un mensaje. */
 export type MotivoFallo = (typeof MOTIVOS_FALLO)[number];
+
+/** Qué pasó con una propuesta. */
+export type DesenlacePropuesta = (typeof DESENLACES)[number];
+
+/** Lo que queda escrito de un envío que no terminó bien. */
+export type FalloEntrega = { estado: "fallido" | "sin_confirmar"; error: string; motivo: MotivoFallo };
+
+/** Cómo quedó un envío: su parte (`orden`), el id que le dio el canal y la hora, o por qué no salió. */
+export type ResultadoEntrega = { orden?: number; iexterno?: string | null; fh?: string; error?: string; motivo?: MotivoFallo };
+
+/** La cabecera con la que se guarda un mensaje. */
+export type CabeceraMensaje = FilaId & FilaEmpresa & Pick<MensajeAtencion, "ichat" | "direccion" | "origen" | "iusuario" | "estado" | "intentos" | "fhintento" | "fhenvio" | "fhcre"> & { tipo?: MensajeAtencion["tipo"]; jcrudo?: unknown };
+
+/** Lo que acompaña a un mensaje y no es su contenido: sus envíos y de dónde salió. */
+export type ExtrasMensaje = { entregas?: (Pick<Entrega, "orden" | "intento" | "estado"> & Partial<Entrega>)[]; propuesta?: Partial<NonNullable<MensajeAtencion["propuesta"]>>; fuentes?: Propuesta["fuentes"] };
 
 /** Hasta cuándo se le puede contestar a un cliente: `fhvence` son 24 h (`ventanaHoras`) desde lo último que escribió. */
 export type VentanaChat = { ichat: string; fhcliente: string | null; fhvence: string | null; vencida: boolean };
@@ -147,8 +131,8 @@ export type ReintentarInput = FilaId;
 /** Cómo quedó el reintento; `reintentado: false` = ya no estaba por reintentar y `mensaje` dice cómo está. */
 export type ReintentoResultado = { reintentado: boolean; mensaje: MensajeAtencion };
 
-/** Detalle de un cambio de estado que avisa el canal (solo se guarda en un `fallido`). */
-export type AvanceEstado = { error?: string | null; motivo?: MotivoFallo };
+/** Detalle de un cambio de estado que avisa el canal: de qué envío habla, a qué hora fue y, en un `fallido`, por qué. */
+export type AvanceEstado = { iexterno?: string; fh?: string; error?: string | null; motivo?: MotivoFallo };
 
 /** Lo que dice el registro real del canal sobre un envío. */
 export type EvidenciaEnvio = { que: "salio"; iexterno: string; estado: "enviado" | "entregado" | "leido"; fh: string } | { que: "no_salio" } | { que: "sin_prueba" };
@@ -169,10 +153,7 @@ export type OpcionesLimpieza = { ahoraMs?: number; lote?: number };
  * Un mensaje SALIENTE que el canal ya envió (el bot respondió, o el CRM lo mandó): se registra con su
  * identificador externo (el wamid) para que después su estado (entregado, visto) se pegue a él.
  */
-export type SalienteInput = { canal: CanalAtencion; icuenta: string; cliente: { iexterno: string; nombre?: string | null; username?: string | null; idioma?: string | null}; mensaje: { iexterno: string; tipo?: TipoMensaje; texto?: string | null; contenido?: unknown; origen?: OrigenMensaje; fh?: string} };
-
-/** Propuesta del bot en modo entrenamiento. */
-export type Borrador = FilaId & FilaCreada & FilaEmpresa & { ichat: string; tipo: TipoMensaje; texto: string | null; jcontenido: unknown; estado: (typeof ESTADOS_BORRADOR)[number]; iusuario: string | null; fhresuelto: string | null };
+export type SalienteInput = z.infer<typeof ZSaliente>;
 
 /** Ejemplo de entrenamiento: lo propuesto, lo corregido o el error reportado, con el contexto de la conversación. */
 export type Entrenamiento = FilaId & FilaCreada & FilaEmpresa & FilaAutor & { ichat: string; iborrador: string; clase: (typeof CLASES_ENTRENAMIENTO)[number]; propuesto: string | null; corregido: string | null; motivo: string | null; jcontexto: unknown };
@@ -186,26 +167,32 @@ export type AtencionConfig = { plazoCalificacionDias?: number; ventanaHoras?: nu
 /** Alta de un canal del negocio. */
 export type CanalInput = FilaEmpresa & { canal: CanalAtencion; icuenta: string; nombre: string; cuenta?: string | null; modo?: ModoAtencion};
 
-/** Un mensaje que llega del canal (lo entrega el gateway tras verificar la firma). */
-export type EntranteInput = { canal: CanalAtencion; icuenta: string; cliente: { iexterno: string; nombre?: string | null; username?: string | null; idioma?: string | null}; mensaje: { iexterno: string; tipo?: TipoMensaje; texto?: string | null; contenido?: unknown; ireply?: string | null; fh?: string} };
+/** Un mensaje que llega del canal (lo entrega el gateway tras verificar la firma). `elige` = la opción que tocó; `crudo` = lo que mandó el canal y no tiene columna. */
+export type EntranteInput = z.infer<typeof ZEntrante>;
 
 /** Resultado de registrar un entrante: `canal` null si la cuenta no está vinculada (nada se guarda). */
 export type EntranteResultado = { nuevo: boolean; canal: Canal | null; chat: ChatAtencion | null; mensaje: MensajeAtencion | null; modo: ModoAtencion | null };
 
-/** Envío de un mensaje a un chat. `origen` `bot` solo en modo auto o al aprobar un borrador. */
-export type EnviarAtencionInput = { ichat: string; tipo?: TipoMensaje; texto?: string | null; contenido?: unknown; ireply?: string | null; origen?: (typeof ORIGENES_ENVIO)[number]; iusuario?: string | null};
+/** Envío de un mensaje a un chat. `origen` `bot` solo en modo auto o al aprobar una propuesta. */
+export type EnviarAtencionInput = z.infer<typeof ZEnviarAtencion>;
 
-/** Propuesta del bot: en `auto` se envía sola; en `entrenamiento` queda como borrador. */
-export type ProponerInput = { ichat: string; tipo?: TipoMensaje; texto?: string | null; contenido?: unknown };
+/** Propuesta del bot: en `auto` se envía sola; en `entrenamiento` espera la decisión del humano. */
+export type ProponerInput = z.infer<typeof ZProponer>;
 
-/** Cómo resuelve el humano un borrador. */
-export type ResolverBorradorInput = FilaId & { accion: (typeof ACCIONES_BORRADOR)[number]; texto?: string | null; motivo?: string | null};
+/** Qué se hizo con lo que propuso el bot: se envió (`mensaje`) o quedó esperando (`propuesta`). */
+export type PropuestaResultado = { enviado: boolean; mensaje: MensajeAtencion | null; propuesta: MensajeAtencion | null };
+
+/** Cómo resuelve el humano una propuesta. */
+export type ResolverPropuestaInput = FilaId & { accion: (typeof ACCIONES_PROPUESTA)[number]; texto?: string | null; motivo?: string | null};
+
+/** Cómo quedó: la propuesta resuelta, lo que se envió y el ejemplo guardado. */
+export type ResolverResultado = { propuesta: MensajeAtencion; mensaje: MensajeAtencion | null; entrenamiento: Entrenamiento | null };
 
 /** Cambio de modo por chat o por canal. */
 export type ModoInput = { ichat?: string; icanal?: string; modo: ModoAtencion | null };
 
 /** Lo que ve el cliente final en el enlace de calificación. */
-export type VistaCalificacion = { ichat: string; plazoDias: number; mensajes: { id: string; texto: string | null; tipo: TipoMensaje; origen: OrigenMensaje; fhcre: string; calificacion: number | null; vigente: boolean }[] };
+export type VistaCalificacion = { ichat: string; plazoDias: number; mensajes: { id: string; texto: string | null; tipo: MensajeAtencion["tipo"]; origen: MensajeAtencion["origen"]; fhcre: string; calificacion: number | null; vigente: boolean }[] };
 
 /** Calificación enviada por el cliente final. */
 export type CalificarAtencionInput = { ichat: string; codigo: string; imensaje: string; valor: number; motivos?: string[]; comentario?: string | null};
@@ -215,8 +202,8 @@ export type ContextoAtencion = FilaEmpresa & FilaAutor & { rol?: string};
 
 /** El servicio `contexto`: resuelve la sesión HTTP (quién es y en qué empresa actúa). */
 export type ServicioContextoAtencion = (req: Request, sesion: { id?: string } | null | undefined) => Promise<ContextoAtencion> | ContextoAtencion;
-/** El servicio `entregar`: manda el mensaje al canal real y devuelve su identificador externo. */
-export type ServicioEntregarAtencion = (canal: Canal, cliente: ClienteAtencion, mensaje: MensajeAtencion) => Promise<{ iexterno?: string } | void> | { iexterno?: string } | void;
+/** El servicio `entregar`: manda al canal real las partes `pendiente` de `mensaje.entregas` y devuelve cómo quedó cada envío. */
+export type ServicioEntregarAtencion = (canal: Canal, cliente: ClienteAtencion, mensaje: MensajeAtencion) => Promise<ResultadoEntrega | ResultadoEntrega[] | void> | ResultadoEntrega | ResultadoEntrega[] | void;
 /** El servicio `alMensaje`: aviso de cada mensaje (la app hace lo que quiera con él). */
 export type ServicioMensajeAtencion = (mensaje: MensajeAtencion, chat: ChatAtencion) => Promise<void> | void;
 /** El servicio `evidencia`: qué dice el registro real del canal de un envío. `ligados` filtra los ids externos que ya son de otro mensaje. */
@@ -237,13 +224,13 @@ export type MapaIntentos = Map<string, IntentosCodigo>;
  * Controlador de una entidad del plugin: el CONTRATO que usa la lógica (el server lo arma sobre su controller real).
  * Así `fns/logica.ts` no depende del servidor y la misma lógica sirve para cualquier motor.
  */
-export type ControladorAtencion = { get(clave: Record<string, unknown>): Promise<Record<string, unknown> | null>; post(fila: Record<string, unknown>): Promise<Record<string, unknown>>; put(fila: Record<string, unknown>): Promise<Record<string, unknown> | null>; delete(clave: Record<string, unknown>): Promise<Record<string, unknown> | null>; query(consulta: QuerySpecShape): Promise<Record<string, unknown>[]> };
+export type ControladorAtencion = { get(clave: Record<string, unknown>): Promise<Record<string, unknown> | null>; post(fila: Record<string, unknown>): Promise<Record<string, unknown>>; put(fila: Record<string, unknown>): Promise<Record<string, unknown> | null>; delete(clave: Record<string, unknown>): Promise<Record<string, unknown> | null>; query(consulta: QuerySpecShape): Promise<Record<string, unknown>[]>; /** Cambia `sets` en las filas que cumplen `where` (una lista = cualquiera de ellos) y dice cuántas: la comparación y la escritura van juntas. */ change(where: Record<string, unknown>, sets: Record<string, unknown>): Promise<number> };
 
 /** Lo que la lógica necesita del servidor: los controllers de las entidades, el estado, la config y los servicios del consumidor. */
 export type AlmacenAtencion = { controllers: Record<string, ControladorAtencion>; state: Record<string, unknown>; cfg: unknown; services: AtencionServicios | undefined };
 
 /** Verbos de servidor del plugin armado. */
-export type VerbosAtencion = { registrarCanal(input: CanalInput): Promise<Canal>; canalDe(canal: CanalAtencion, icuenta: string): Promise<Canal | null>; registrarEntrante(input: EntranteInput): Promise<EntranteResultado>; registrarSaliente(input: SalienteInput): Promise<{ nuevo: boolean; mensaje: MensajeAtencion | null }>; enviar(iempresa: string, input: EnviarAtencionInput): Promise<MensajeAtencion>; proponer(iempresa: string, input: ProponerInput): Promise<{ enviado: boolean; mensaje: MensajeAtencion | null; borrador: Borrador | null }>; resolverBorrador(iempresa: string, iusuario: string, input: ResolverBorradorInput): Promise<{ borrador: Borrador; mensaje: MensajeAtencion | null; entrenamiento: Entrenamiento | null }>; setModo(iempresa: string, input: ModoInput): Promise<{ actualizados: number }>; chats(iempresa: string, limite?: number): Promise<ChatAtencion[]>; mensajes(iempresa: string, ichat: string, limite?: number, antes?: string): Promise<MensajeAtencion[]>; borradores(iempresa: string, ichat?: string): Promise<Borrador[]>; entrenamientos(iempresa: string, limite?: number): Promise<Entrenamiento[]>; vistaCalificacion(ichat: string, codigo: string): Promise<VistaCalificacion>; calificar(input: CalificarAtencionInput): Promise<CalificacionAtencion>; reintentar(iempresa: string, iusuario: string, input: ReintentarInput, ahoraMs?: number): Promise<ReintentoResultado>; ventanas(iempresa: string, ichats: readonly string[], ahoraMs?: number): Promise<VentanaChat[]>; avanzarEstado(id: string, estado: string, extra?: AvanceEstado): Promise<boolean>; fijarHora(id: string, fh: string): Promise<boolean>; marcarInterrumpidos(opciones?: { minutos?: number; ahoraMs?: number }): Promise<InterrumpidosAtencion>; depurarFallidos(opciones?: OpcionesLimpieza): Promise<DepuradosAtencion>; tareas(): { nombre: string; cron: string; handler: () => unknown }[] };
+export type VerbosAtencion = { registrarCanal(input: CanalInput): Promise<Canal>; canalDe(canal: CanalAtencion, icuenta: string): Promise<Canal | null>; registrarEntrante(input: EntranteInput): Promise<EntranteResultado>; registrarSaliente(input: SalienteInput): Promise<{ nuevo: boolean; mensaje: MensajeAtencion | null }>; enviar(iempresa: string, input: EnviarAtencionInput): Promise<MensajeAtencion>; proponer(iempresa: string, input: ProponerInput): Promise<PropuestaResultado>; resolverPropuesta(iempresa: string, iusuario: string, input: ResolverPropuestaInput): Promise<ResolverResultado>; setModo(iempresa: string, input: ModoInput): Promise<{ actualizados: number }>; chats(iempresa: string, limite?: number): Promise<ChatAtencion[]>; mensajes(iempresa: string, ichat: string, limite?: number, antes?: string): Promise<MensajeAtencion[]>; propuestas(iempresa: string, ichat?: string): Promise<MensajeAtencion[]>; entrenamientos(iempresa: string, limite?: number): Promise<Entrenamiento[]>; vistaCalificacion(ichat: string, codigo: string): Promise<VistaCalificacion>; calificar(input: CalificarAtencionInput): Promise<CalificacionAtencion>; reintentar(iempresa: string, iusuario: string, input: ReintentarInput, ahoraMs?: number): Promise<ReintentoResultado>; ventanas(iempresa: string, ichats: readonly string[], ahoraMs?: number): Promise<VentanaChat[]>; avanzarEstado(id: string, estado: string, extra?: AvanceEstado): Promise<boolean>; fijarHora(id: string, fh: string): Promise<boolean>; marcarInterrumpidos(opciones?: { minutos?: number; ahoraMs?: number }): Promise<InterrumpidosAtencion>; depurarFallidos(opciones?: OpcionesLimpieza): Promise<DepuradosAtencion>; tareas(): { nombre: string; cron: string; handler: () => unknown }[] };
 
 const id = z.string().min(1).max(40);
 
@@ -253,23 +240,30 @@ export const ZCanalAtencion = z.strictObject({ iempresa: z.string().min(1).max(4
 /** Zod de la configuración. */
 export const ZAtencionConfig = z.strictObject({ plazoCalificacionDias: z.number().int().min(1).max(365).optional(), ventanaHoras: z.number().int().min(1).max(168).optional(), maxIntentosCodigo: z.number().int().min(1).max(20).optional(), canales: z.array(ZCanalAtencion).optional() });
 
+const ZClienteCanal = z.strictObject({ iexterno: z.string().min(1).max(120), nombre: z.string().max(160).nullish(), username: z.string().max(120).nullish(), idioma: z.string().max(20).nullish() });
+const ZFechaCanal = z.iso.datetime({ offset: true });
+
+/** Lo que llega del canal se guarda aunque no se entienda, pero algo tiene que traer. */
+const bringsSomething = (m: Partial<Contenido> & { tipo?: unknown; crudo?: unknown; elige?: unknown }): boolean => tieneContenido(m) || m.tipo != null || m.crudo != null || m.elige != null;
+const EMPTY_MESSAGE = "El mensaje llegó sin contenido: manda lo que trae o, si no se entiende, el `crudo`";
+
 /** Zod del entrante. */
-export const ZEntrante = z.strictObject({ canal: z.enum(CANALES_ATENCION), icuenta: z.string().min(1).max(120), cliente: z.strictObject({ iexterno: z.string().min(1).max(120), nombre: z.string().max(160).nullish(), username: z.string().max(120).nullish(), idioma: z.string().max(20).nullish() }), mensaje: z.strictObject({ iexterno: z.string().min(1).max(200), tipo: z.enum(TIPOS_MENSAJE).optional(), texto: z.string().max(8000).nullish(), contenido: z.unknown().optional(), ireply: z.string().max(40).nullish(), fh: z.string().max(40).optional() }) });
+export const ZEntrante = z.strictObject({ canal: z.enum(CANALES_ATENCION), icuenta: z.string().min(1).max(120), cliente: ZClienteCanal, mensaje: z.strictObject({ ...CAMPOS_CONTENIDO, iexterno: z.string().min(1).max(200), tipo: z.enum(TIPOS_MENSAJE).optional(), fh: ZFechaCanal.optional(), crudo: z.unknown().optional(), elige: z.strictObject({ imensaje: id, orden: z.number().int().min(1), via: z.string().max(20).nullish() }).optional() }).refine(bringsSomething, EMPTY_MESSAGE) });
 
 /** Zod del saliente (un mensaje que el canal ya envió). */
-export const ZSaliente = z.strictObject({ canal: z.enum(CANALES_ATENCION), icuenta: z.string().min(1).max(120), cliente: z.strictObject({ iexterno: z.string().min(1).max(120), nombre: z.string().max(160).nullish(), username: z.string().max(120).nullish(), idioma: z.string().max(20).nullish() }), mensaje: z.strictObject({ iexterno: z.string().min(1).max(200), tipo: z.enum(TIPOS_MENSAJE).optional(), texto: z.string().max(8000).nullish(), contenido: z.unknown().optional(), origen: z.enum(ORIGENES).optional(), fh: z.string().max(40).optional() }) });
+export const ZSaliente = z.strictObject({ canal: z.enum(CANALES_ATENCION), icuenta: z.string().min(1).max(120), cliente: ZClienteCanal, mensaje: z.strictObject({ ...CAMPOS_CONTENIDO, iexterno: z.string().min(1).max(200), origen: z.enum(ORIGENES).optional(), fh: ZFechaCanal.optional(), crudo: z.unknown().optional() }).refine(bringsSomething, EMPTY_MESSAGE) });
 
-/** Zod del envío. */
-export const ZEnviarAtencion = z.strictObject({ ichat: id, tipo: z.enum(TIPOS_MENSAJE).optional(), texto: z.string().max(8000).nullish(), contenido: z.unknown().optional(), ireply: z.string().max(40).nullish(), origen: z.enum(ORIGENES_ENVIO).optional(), iusuario: z.string().max(120).nullish() });
+/** Zod del envío: el contenido del contrato, a qué chat y quién lo manda. */
+export const ZEnviarAtencion = z.strictObject({ ichat: id, ...CAMPOS_CONTENIDO, origen: z.enum(ORIGENES_ENVIO).optional(), iusuario: z.string().max(120).nullish() }).superRefine(reglasContenido);
 
 /** Zod del reintento. */
 export const ZReintentar = z.strictObject({ id });
 
-/** Zod de la propuesta del bot. */
-export const ZProponer = z.strictObject({ ichat: id, tipo: z.enum(TIPOS_MENSAJE).optional(), texto: z.string().max(8000).nullish(), contenido: z.unknown().optional() });
+/** Zod de la propuesta del bot: la del contrato, a qué chat va, qué modelo la hizo y cuánto tardó. */
+export const ZProponer = z.strictObject({ ichat: id, ...CAMPOS_CONTENIDO, motivo: z.string().max(2000).nullish(), fuentes: z.array(ZFuenteMensaje).max(100).optional(), modelo: z.string().max(120).nullish(), ms: z.number().int().min(0).nullish() }).superRefine(reglasContenido);
 
-/** Zod de resolver un borrador. */
-export const ZResolverBorrador = z.strictObject({ id, accion: z.enum(ACCIONES_BORRADOR), texto: z.string().max(8000).nullish(), motivo: z.string().max(2000).nullish() });
+/** Zod de resolver una propuesta. */
+export const ZResolverPropuesta = z.strictObject({ id, accion: z.enum(ACCIONES_PROPUESTA), texto: z.string().max(8000).nullish(), motivo: z.string().max(2000).nullish() });
 
 /** Zod del cambio de modo. */
 export const ZModo = z.strictObject({ ichat: id.optional(), icanal: id.optional(), modo: z.enum(MODOS).nullable() });
@@ -284,16 +278,16 @@ export const SIN_INCLUDE_ATENCION = { include: {} };
 export const MCP_ATENCION: McpPluginDef = {
   entidades: [],
   acciones: [],
-  procedimientos: ["capacidades", "chats", "mensajes", "ventanas", "enviar", "reintentar", "borradores", "resolver", "modo", "entrenamientos", "calificacion", "calificar"],
+  procedimientos: ["capacidades", "chats", "mensajes", "ventanas", "enviar", "reintentar", "propuestas", "resolver", "modo", "entrenamientos", "calificacion", "calificar"],
   descripciones: {
-    capacidades: "La matriz canal x tipo de mensaje que permite cada canal.",
+    capacidades: "Lo que admite cada canal y sus topes (largo del texto, archivos, opciones).",
     chats: "Los chats de la empresa (con su canal, su cliente y su estado).",
     mensajes: "Los mensajes de los chats (entrantes y salientes).",
     enviar: "Envia un mensaje por un canal, con el tipo que ese canal permita.",
     ventanas: "Hasta cuando se le puede contestar a cada chat (24 h desde lo ultimo que escribio el cliente).",
     reintentar: "Vuelve a mandar un mensaje que no salio, sin crear otro.",
-    borradores: "Los borradores de respuesta (lo que se puede corregir antes de enviar).",
-    resolver: "Resuelve un borrador: enviar, corregir, reportar o descartar.",
+    propuestas: "Las respuestas que propuso el bot y esperan decision (se pueden corregir antes de enviar).",
+    resolver: "Resuelve una propuesta: enviar, corregir, reportar o descartar.",
     modo: "El modo de atencion de la empresa (entrenamiento o produccion).",
     entrenamientos: "Los ejemplos de entrenamiento (las respuestas buenas y las corregidas).",
     calificacion: "La calificacion de una conversacion (la nota y su comentario).",
@@ -310,4 +304,14 @@ export const RENOMBRES_ATENCION: readonly RenombreTabla[] = [
   { de: "atencion_borradores", a: "com_atencion_borradores" },
   { de: "atencion_entrenamientos", a: "com_atencion_entrenamientos" },
   { de: "atencion_calificaciones", a: "com_atencion_calificaciones" },
+  { de: "mensaje_textos", a: "com_atencion_mensaje_textos" },
 ];
+
+/** Lo que hizo la migración del contenido: cuánto pasó a sus tablas y qué mensajes conservan algo en `jcrudo`. */
+export type MigracionMensajes = { mensajes: number; propuestas: number; archivos: number; opciones: number; ubicaciones: number; contactos: number; textos: number; crudos: { id: string; claves: string[] }[] };
+
+/** Una fila tal como estaba en la base vieja. */
+export type FilaMigrada = Record<string, unknown>;
+
+/** Lo que sale de un contenido viejo: sus filas por entidad, el tipo nuevo y lo que no tiene columna. */
+export type ContenidoRepartido = { tipo: string; rows: Record<string, FilaMigrada[]>; crudo: FilaMigrada };

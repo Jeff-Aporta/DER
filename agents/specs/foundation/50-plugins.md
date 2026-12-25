@@ -183,12 +183,12 @@ aliases: [plugins]
 
 ### Atención omnicanal
 
-- **[W-PLG-103]** Entidades `canales`, `clientes`, `chats`, `mensajes`, `borradores`, `entrenamientos` y `calificaciones` (tablas `com_atencion_*`), ninguna publicada por CRUD. Una cuenta de canal (`canal` + `icuenta`) pertenece a una sola empresa y decide a cuál cae cada entrante.
+- **[W-PLG-103]** Entidades `canales`, `clientes`, `chats`, `mensajes` (cabecera) y sus diez detalles (`com_atencion_mensaje_*`), `entrenamientos` y `calificaciones` (tablas `com_atencion_*`), ninguna publicada por CRUD. Una cuenta de canal (`canal` + `icuenta`) pertenece a una sola empresa y decide a cuál cae cada entrante.
 - **[W-PLG-104]** El entrante es idempotente por id externo y arma cliente, chat (con código de 4 dígitos) y la ventana de 24 h de WhatsApp; una cuenta sin vincular no guarda nada.
-- **[W-PLG-105]** Cada canal solo admite los tipos de su matriz de capacidades; en WhatsApp, fuera de la ventana de 24 h solo se envía plantilla. Cada mensaje guarda su origen (cliente, usuario interno o bot) y su cita.
-- **[W-PLG-106]** Modo `auto` envía lo que propone el bot; `entrenamiento` lo deja como borrador que el humano envía, corrige (queda el ejemplo), reporta como error de redacción con el contexto o descarta. El modo del chat hereda el del canal si es null.
+- **[W-PLG-105]** El mensaje tiene UN contrato (`contrato/`), derivado de sus columnas, estricto y publicado en `dist/contrato/`: lo usan el front, el API y el agente. `ajustarA` dice qué no cabe en un canal antes de enviar; en WhatsApp, fuera de la ventana de 24 h no se envía nada. Cada mensaje guarda su origen (cliente, usuario interno o bot) y su cita; su estado es el de su envío menos avanzado; se ordena por la hora del canal y, a igualdad, por id; y borrarlo borra sus detalles. Una base con `jcontenido` se migra comparando mensaje por mensaje: si uno no cuadra, no cambia nada.
+- **[W-PLG-106]** Modo `auto` envía lo que propone el bot; `entrenamiento` lo deja como mensaje con estado `propuesta`, fuera de la conversación, que el humano envía, corrige (queda el ejemplo), reporta como error de redacción con el contexto o descarta. El modo del chat hereda el del canal si es null.
 - **[W-PLG-107]** Calificación del cliente final por id de chat + código de 4 dígitos (comparación en tiempo constante, bloqueo tras los intentos configurados), 1 a 5 con motivos, dentro del plazo configurable (10 días por defecto); recalificar reemplaza.
-- **[W-PLG-108]** Aislamiento por empresa en todo verbo y ruta: chats, mensajes, borradores y ejemplos de otra empresa responden 404; la sesión la resuelve el consumidor con `services.contexto`.
+- **[W-PLG-108]** Aislamiento por empresa en todo verbo y ruta: chats, mensajes, propuestas y ejemplos de otra empresa responden 404; la sesión la resuelve el consumidor con `services.contexto`.
 
 ### Reportes (observaciones y auditoría)
 

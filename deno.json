@@ -103,6 +103,7 @@
     "diagramas:svg": "deno run -A --no-check --sloppy-imports https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/0674814b6b7bc983046a8fb7bea78cde721ca1e9/dist/cdn/vendor-distributions/client/tools/render-lote.mjs --carpeta=docs/999-Adjuntos/010-Diagramas/fuentes --svg=docs/999-Adjuntos/010-Diagramas --sin-png --pin=0674814b6b7bc983046a8fb7bea78cde721ca1e9",
     "public-controllers:core": "deno run -A agents/scripts/construccion/public-controllers-construir.ts",
     "navegador:bundle": "deno run -A agents/scripts/construccion/navegador-construir.ts",
+    "contrato:build": "deno run -A agents/scripts/construccion/contrato-construir.ts",
     "controllers:build": "deno run -A agents/scripts/construccion/controllers-build.ts",
     "tablas:renombrar": "deno run -A agents/scripts/datos/renombrar-tablas.ts",
     "docs:plugins": "deno run -A agents/scripts/docs/docs-plugins.ts",
@@ -132,6 +133,7 @@
   "lint": {
     "exclude": [
       "agents/labs/",
+      "dist/",
       "src/02-controllers/public-controllers/core.js",
       "src/02-controllers/navegador/navegador.js"
     ],

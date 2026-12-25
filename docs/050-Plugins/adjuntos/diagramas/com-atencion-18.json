@@ -1,6 +1,6 @@
 {
   "sequence": {
-    "title": "resolver (POST /atencion/s/borradores/resolver)",
+    "title": "resolver (POST /atencion/s/propuestas/resolver)",
     "actors": [
       {
         "id": "C",
@@ -20,9 +20,9 @@
         "id": "m1",
         "from": "C",
         "to": "S",
-        "label": "POST /atencion/s/borradores/resolver",
+        "label": "POST /atencion/s/propuestas/resolver",
         "kind": "sync",
-        "description": "Resuelve un borrador: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`."
+        "description": "Resuelve una propuesta: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`."
       },
       {
         "id": "m2",

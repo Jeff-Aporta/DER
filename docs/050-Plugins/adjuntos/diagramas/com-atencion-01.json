@@ -174,7 +174,7 @@
           {
             "name": "fhventana",
             "type": "datetime",
-            "description": "Hasta cuándo está abierta la ventana de servicio de WhatsApp (24 h por defecto, tras el último mensaje del cliente); fuera de ella solo se envían plantillas."
+            "description": "Hasta cuándo está abierta la ventana de servicio de WhatsApp (24 h por defecto, tras el último mensaje del cliente); fuera de ella no se puede escribir."
           },
           {
             "name": "fhultimo",
@@ -203,12 +203,17 @@
           {
             "name": "iempresa",
             "type": "varchar(40)",
-            "description": "Empresa dueña del mensaje."
+            "description": "Empresa dueña (aislamiento por inquilino)."
           },
           {
             "name": "ichat",
             "type": "varchar(40)",
             "description": "Chat al que pertenece el mensaje."
+          },
+          {
+            "name": "v",
+            "type": "int",
+            "description": "Versión de la forma del mensaje."
           },
           {
             "name": "direccion",
@@ -228,7 +233,7 @@
           {
             "name": "tipo",
             "type": "varchar",
-            "description": "Tipo de mensaje (texto, imagen, audio, plantilla, botones y otros que admite el canal); por defecto texto."
+            "description": "Qué es el mensaje, según su contenido (texto, imagen, opciones, cobro…)."
           },
           {
             "name": "texto",
@@ -236,34 +241,14 @@
             "description": "Texto del mensaje."
           },
           {
-            "name": "jcontenido",
-            "type": "json",
-            "description": "Contenido propio del tipo en JSON (media, botones, ubicación y similares)."
-          },
-          {
             "name": "ireply",
             "type": "varchar(40)",
             "description": "Mensaje al que responde, si cita otro."
           },
           {
-            "name": "iexterno",
-            "type": "varchar(200)",
-            "description": "Identificador del mensaje en el canal (wamid o message_id); da idempotencia a los entrantes."
-          },
-          {
             "name": "estado",
-            "type": "varchar(20)",
-            "description": "Estado del mensaje: `recibido` (entrante) o, si sale, `pendiente`, `enviado`, `entregado`, `leido`, `sin_confirmar` (se cortó la conexión y pudo haber llegado) o `fallido` (no salió)."
-          },
-          {
-            "name": "error",
-            "type": "text",
-            "description": "Detalle del error si la entrega falló."
-          },
-          {
-            "name": "motivo_fallo",
-            "type": "varchar(30)",
-            "description": "Por qué no salió: `rechazado`, `ventana_cerrada`, `destinatario_invalido`, `conexion` o `interrumpido`."
+            "type": "varchar",
+            "description": "Estado: `propuesta`, `recibido` (entrante) o el menos avanzado de sus entregas (`fallido`, `sin_confirmar`, `pendiente`, `enviado`, `entregado`, `leido`)."
           },
           {
             "name": "intentos",
@@ -276,71 +261,498 @@
             "description": "Fecha y hora del último intento de envío."
           },
           {
+            "name": "fhenvio",
+            "type": "datetime",
+            "description": "Hora en que el canal registró el mensaje; vacía si no llegó a salir."
+          },
+          {
             "name": "fhcre",
             "type": "datetime",
-            "description": "Fecha y hora del mensaje."
+            "description": "Hora en que se creó aquí."
+          },
+          {
+            "name": "jcrudo",
+            "type": "json",
+            "description": "Lo que mandó el canal y no tiene columna: se conserva tal cual y nadie lo consulta."
           }
         ],
-        "description": "Tabla de mensajes: la conversación completa, con su dirección, origen, tipo y contenido.",
+        "description": "Cabecera de los mensajes: chat, dirección, origen, texto, estado y horas. Todo lo demás cuelga de ella y se borra con ella.",
         "group": "g_atencion-omnicanal_comunicacion"
       },
       {
-        "id": "atencion.borrador",
-        "name": "atencion/borrador",
+        "id": "atencion.mensajearchivo",
+        "name": "atencion/mensajearchivo",
         "attributes": [
           {
-            "name": "id",
+            "name": "imensaje",
             "type": "varchar(40)",
             "key": "PK",
-            "description": "Identificador del borrador."
+            "description": "Mensaje al que pertenece; se borra con él."
           },
           {
-            "name": "iempresa",
+            "name": "orden",
+            "type": "int",
+            "key": "PK",
+            "description": "Posición en la lista, desde 1."
+          },
+          {
+            "name": "iarchivo",
             "type": "varchar(40)",
-            "description": "Empresa dueña del borrador."
+            "description": "Identificador del archivo en el almacén; nunca una URL."
           },
           {
-            "name": "ichat",
-            "type": "varchar(40)",
-            "description": "Chat al que iría la respuesta."
-          },
-          {
-            "name": "tipo",
+            "name": "clase",
             "type": "varchar",
-            "description": "Tipo de mensaje propuesto; por defecto texto."
+            "description": "Clase: `imagen`, `audio`, `video`, `documento` o `sticker`."
           },
           {
-            "name": "texto",
+            "name": "pie",
             "type": "text",
-            "description": "Texto propuesto por el bot."
+            "description": "Texto que acompaña al archivo."
           },
           {
-            "name": "jcontenido",
-            "type": "json",
-            "description": "Contenido propio del tipo en JSON."
+            "name": "segundos",
+            "type": "int",
+            "description": "Duración en segundos (audio y video)."
+          },
+          {
+            "name": "nombre",
+            "type": "varchar(255)",
+            "description": "Nombre con el que se envió."
+          },
+          {
+            "name": "mime",
+            "type": "varchar(120)",
+            "description": "Tipo MIME."
+          },
+          {
+            "name": "bytes",
+            "type": "bigint",
+            "description": "Tamaño en bytes."
+          }
+        ],
+        "description": "Tabla de archivos de un mensaje, en su orden.",
+        "group": "g_atencion-omnicanal_comunicacion"
+      },
+      {
+        "id": "atencion.mensajeopcion",
+        "name": "atencion/mensajeopcion",
+        "attributes": [
+          {
+            "name": "imensaje",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Mensaje al que pertenece; se borra con él."
+          },
+          {
+            "name": "orden",
+            "type": "int",
+            "key": "PK",
+            "description": "Posición en la lista, desde 1."
+          },
+          {
+            "name": "titulo",
+            "type": "varchar(200)",
+            "description": "Lo que se lee en la opción."
+          },
+          {
+            "name": "descripcion",
+            "type": "varchar(200)",
+            "description": "Detalle bajo el título."
+          },
+          {
+            "name": "seccion",
+            "type": "varchar(80)",
+            "description": "Grupo al que pertenece dentro de una lista."
+          },
+          {
+            "name": "elegida",
+            "type": "bool",
+            "description": "Si es la que eligió el cliente."
+          },
+          {
+            "name": "irespuesta",
+            "type": "varchar(40)",
+            "description": "Mensaje del cliente que la eligió."
+          },
+          {
+            "name": "via",
+            "type": "varchar(20)",
+            "description": "Cómo la eligió (botón, texto…)."
+          },
+          {
+            "name": "fheleccion",
+            "type": "datetime",
+            "description": "Cuándo la eligió."
+          }
+        ],
+        "description": "Tabla de opciones de un mensaje, con la que eligió el cliente.",
+        "group": "g_atencion-omnicanal_comunicacion"
+      },
+      {
+        "id": "atencion.mensajecobro",
+        "name": "atencion/mensajecobro",
+        "attributes": [
+          {
+            "name": "imensaje",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Mensaje al que pertenece; se borra con él."
+          },
+          {
+            "name": "ipedido",
+            "type": "varchar(60)",
+            "description": "Pedido que se cobra."
+          },
+          {
+            "name": "valor",
+            "type": "decimal",
+            "description": "Valor que paga el cliente."
+          },
+          {
+            "name": "moneda",
+            "type": "varchar(3)",
+            "description": "Moneda (ISO 4217)."
+          },
+          {
+            "name": "asume",
+            "type": "varchar",
+            "description": "Quién asume la comisión: `empresa` o `cliente`."
           },
           {
             "name": "estado",
             "type": "varchar",
-            "description": "Estado: `pendiente` (por defecto), `enviado`, `corregido`, `reportado` o `descartado`."
+            "description": "Estado del cobro."
+          },
+          {
+            "name": "enlace",
+            "type": "varchar(500)",
+            "description": "Enlace de pago, cuando ya se creó."
+          }
+        ],
+        "description": "Tabla de cobros: pedido, valor, quién asume la comisión y su estado.",
+        "group": "g_atencion-omnicanal_comunicacion"
+      },
+      {
+        "id": "atencion.mensajeubicacion",
+        "name": "atencion/mensajeubicacion",
+        "attributes": [
+          {
+            "name": "imensaje",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Mensaje al que pertenece; se borra con él."
+          },
+          {
+            "name": "lat",
+            "type": "float",
+            "description": "Latitud."
+          },
+          {
+            "name": "lng",
+            "type": "float",
+            "description": "Longitud."
+          },
+          {
+            "name": "nombre",
+            "type": "varchar(200)",
+            "description": "Nombre del lugar."
+          },
+          {
+            "name": "direccion",
+            "type": "varchar(300)",
+            "description": "Dirección del lugar."
+          }
+        ],
+        "description": "Tabla de ubicaciones compartidas.",
+        "group": "g_atencion-omnicanal_comunicacion"
+      },
+      {
+        "id": "atencion.mensajecontacto",
+        "name": "atencion/mensajecontacto",
+        "attributes": [
+          {
+            "name": "imensaje",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Mensaje al que pertenece; se borra con él."
+          },
+          {
+            "name": "orden",
+            "type": "int",
+            "key": "PK",
+            "description": "Posición en la lista, desde 1."
+          },
+          {
+            "name": "nombre",
+            "type": "varchar(160)",
+            "description": "Nombre del contacto."
+          },
+          {
+            "name": "telefono",
+            "type": "varchar(40)",
+            "description": "Teléfono del contacto."
+          }
+        ],
+        "description": "Tabla de contactos compartidos, en su orden.",
+        "group": "g_atencion-omnicanal_comunicacion"
+      },
+      {
+        "id": "atencion.mensajereaccion",
+        "name": "atencion/mensajereaccion",
+        "attributes": [
+          {
+            "name": "imensaje",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Mensaje al que pertenece; se borra con él."
+          },
+          {
+            "name": "idestino",
+            "type": "varchar(40)",
+            "description": "Mensaje al que se reacciona."
+          },
+          {
+            "name": "emoji",
+            "type": "varchar(40)",
+            "description": "Emoji de la reacción."
+          }
+        ],
+        "description": "Tabla de reacciones: una fila por mensaje que reacciona a otro.",
+        "group": "g_atencion-omnicanal_comunicacion"
+      },
+      {
+        "id": "atencion.mensajeentrega",
+        "name": "atencion/mensajeentrega",
+        "attributes": [
+          {
+            "name": "imensaje",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Mensaje al que pertenece; se borra con él."
+          },
+          {
+            "name": "orden",
+            "type": "int",
+            "key": "PK",
+            "description": "Qué parte del mensaje es, desde 1 (un mensaje puede salir en varios envíos)."
+          },
+          {
+            "name": "intento",
+            "type": "int",
+            "key": "PK",
+            "description": "En qué intento se mandó, desde 1."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa dueña (aislamiento por inquilino)."
+          },
+          {
+            "name": "iexterno",
+            "type": "varchar(200)",
+            "description": "Identificador en el canal (wamid o message_id)."
+          },
+          {
+            "name": "estado",
+            "type": "varchar",
+            "description": "Estado de este envío."
+          },
+          {
+            "name": "motivo",
+            "type": "varchar(30)",
+            "description": "Por qué no salió."
+          },
+          {
+            "name": "error",
+            "type": "text",
+            "description": "Detalle del error."
+          },
+          {
+            "name": "fhenviado",
+            "type": "datetime",
+            "description": "Hora del canal en que salió."
+          },
+          {
+            "name": "fhentregado",
+            "type": "datetime",
+            "description": "Hora del canal en que llegó."
+          },
+          {
+            "name": "fhleido",
+            "type": "datetime",
+            "description": "Hora del canal en que se leyó."
+          }
+        ],
+        "description": "Tabla de entregas: una fila por envío; el estado del mensaje es el del menos avanzado.",
+        "group": "g_atencion-omnicanal_comunicacion"
+      },
+      {
+        "id": "atencion.mensajepropuesta",
+        "name": "atencion/mensajepropuesta",
+        "attributes": [
+          {
+            "name": "imensaje",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Mensaje al que pertenece; se borra con él."
+          },
+          {
+            "name": "motivo",
+            "type": "text",
+            "description": "Por qué se propone."
+          },
+          {
+            "name": "modelo",
+            "type": "varchar(120)",
+            "description": "Modelo que la redactó."
+          },
+          {
+            "name": "ms",
+            "type": "int",
+            "description": "Cuánto tardó, en milisegundos."
+          },
+          {
+            "name": "desenlace",
+            "type": "varchar",
+            "description": "Qué pasó con ella: `pendiente`, `enviado`, `corregido`, `reportado` o `descartado`."
           },
           {
             "name": "iusuario",
             "type": "varchar(120)",
-            "description": "Usuario que resolvió el borrador."
+            "description": "Quién la usó o la descartó."
           },
           {
-            "name": "fhcre",
-            "type": "datetime",
-            "description": "Fecha y hora en que el bot propuso el borrador."
+            "name": "ienviado",
+            "type": "varchar(40)",
+            "description": "Mensaje que se envió a partir de ella."
           },
           {
             "name": "fhresuelto",
             "type": "datetime",
-            "description": "Fecha y hora en que se resolvió."
+            "description": "Cuándo se resolvió."
           }
         ],
-        "description": "Tabla de borradores: lo que el bot propuso y cómo se resolvió (enviado, corregido, reportado o descartado).",
+        "description": "Tabla de propuestas: motivo, modelo, tiempo y desenlace.",
+        "group": "g_atencion-omnicanal_comunicacion"
+      },
+      {
+        "id": "atencion.mensajetexto",
+        "name": "atencion/mensajetexto",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(100)",
+            "key": "PK",
+            "description": "Identificador: el mensaje y la clase."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa dueña (aislamiento por inquilino)."
+          },
+          {
+            "name": "ichat",
+            "type": "varchar(60)",
+            "description": "Chat del mensaje."
+          },
+          {
+            "name": "imensaje",
+            "type": "varchar(60)",
+            "description": "Mensaje al que pertenece; se borra con él."
+          },
+          {
+            "name": "clase",
+            "type": "varchar(20)",
+            "description": "Clase: `transcripcion` o `traduccion`."
+          },
+          {
+            "name": "idioma",
+            "type": "varchar(40)",
+            "description": "Idioma del texto."
+          },
+          {
+            "name": "texto",
+            "type": "text",
+            "description": "El texto."
+          },
+          {
+            "name": "motor",
+            "type": "varchar(160)",
+            "description": "Quién lo sacó."
+          },
+          {
+            "name": "estado",
+            "type": "varchar(20)",
+            "description": "Estado del trabajo que lo produce."
+          },
+          {
+            "name": "error",
+            "type": "text",
+            "description": "Detalle del último fallo."
+          },
+          {
+            "name": "ms",
+            "type": "int",
+            "description": "Cuánto tardó, en milisegundos."
+          },
+          {
+            "name": "intentos",
+            "type": "int",
+            "description": "Cuántas veces se ha intentado."
+          },
+          {
+            "name": "proximo",
+            "type": "datetime",
+            "description": "Cuándo se vuelve a intentar; vacío si ya no toca."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Cuándo se creó."
+          },
+          {
+            "name": "fhact",
+            "type": "datetime",
+            "description": "Último cambio."
+          }
+        ],
+        "description": "Tabla de textos derivados; cada fila es también su sitio en la cola de trabajo.",
+        "group": "g_atencion-omnicanal_comunicacion"
+      },
+      {
+        "id": "atencion.mensajefuente",
+        "name": "atencion/mensajefuente",
+        "attributes": [
+          {
+            "name": "imensaje",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Mensaje al que pertenece; se borra con él."
+          },
+          {
+            "name": "orden",
+            "type": "int",
+            "key": "PK",
+            "description": "Posición en la lista, desde 1."
+          },
+          {
+            "name": "dato",
+            "type": "varchar(300)",
+            "description": "Dato que respalda."
+          },
+          {
+            "name": "origen",
+            "type": "varchar(80)",
+            "description": "Tabla o documento del que sale."
+          },
+          {
+            "name": "iorigen",
+            "type": "varchar(200)",
+            "description": "Fila o parte del documento."
+          }
+        ],
+        "description": "Tabla de fuentes de una propuesta, en su orden.",
         "group": "g_atencion-omnicanal_comunicacion"
       },
       {
@@ -366,7 +778,7 @@
           {
             "name": "iborrador",
             "type": "varchar(40)",
-            "description": "Borrador que originó el ejemplo."
+            "description": "Propuesta (mensaje) que originó el ejemplo."
           },
           {
             "name": "clase",
@@ -404,7 +816,7 @@
             "description": "Fecha y hora del ejemplo."
           }
         ],
-        "description": "Tabla de entrenamientos: ejemplos guardados al resolver borradores, para mejorar el contrato del bot.",
+        "description": "Tabla de entrenamientos: ejemplos guardados al resolver propuestas, para mejorar el contrato del bot.",
         "group": "g_atencion-omnicanal_comunicacion"
       },
       {
@@ -457,7 +869,98 @@
         "group": "g_atencion-omnicanal_comunicacion"
       }
     ],
-    "relations": [],
+    "relations": [
+      {
+        "id": "atencion.mensaje.archivos",
+        "from": "atencion.mensaje",
+        "to": "atencion.mensajearchivo",
+        "fromCard": "one",
+        "toCard": "many",
+        "label": "1 a N · archivos",
+        "identifying": true
+      },
+      {
+        "id": "atencion.mensaje.opciones",
+        "from": "atencion.mensaje",
+        "to": "atencion.mensajeopcion",
+        "fromCard": "one",
+        "toCard": "many",
+        "label": "1 a N · opciones",
+        "identifying": true
+      },
+      {
+        "id": "atencion.mensaje.cobro",
+        "from": "atencion.mensaje",
+        "to": "atencion.mensajecobro",
+        "fromCard": "many",
+        "toCard": "one",
+        "label": "N a 1 · cobro",
+        "identifying": false
+      },
+      {
+        "id": "atencion.mensaje.ubicacion",
+        "from": "atencion.mensaje",
+        "to": "atencion.mensajeubicacion",
+        "fromCard": "many",
+        "toCard": "one",
+        "label": "N a 1 · ubicacion",
+        "identifying": false
+      },
+      {
+        "id": "atencion.mensaje.contactos",
+        "from": "atencion.mensaje",
+        "to": "atencion.mensajecontacto",
+        "fromCard": "one",
+        "toCard": "many",
+        "label": "1 a N · contactos",
+        "identifying": true
+      },
+      {
+        "id": "atencion.mensaje.reaccion",
+        "from": "atencion.mensaje",
+        "to": "atencion.mensajereaccion",
+        "fromCard": "many",
+        "toCard": "one",
+        "label": "N a 1 · reaccion",
+        "identifying": false
+      },
+      {
+        "id": "atencion.mensaje.entregas",
+        "from": "atencion.mensaje",
+        "to": "atencion.mensajeentrega",
+        "fromCard": "one",
+        "toCard": "many",
+        "label": "1 a N · entregas",
+        "identifying": true
+      },
+      {
+        "id": "atencion.mensaje.propuesta",
+        "from": "atencion.mensaje",
+        "to": "atencion.mensajepropuesta",
+        "fromCard": "many",
+        "toCard": "one",
+        "label": "N a 1 · propuesta",
+        "identifying": false
+      },
+      {
+        "id": "atencion.mensaje.textos",
+        "from": "atencion.mensaje",
+        "to": "atencion.mensajetexto",
+        "fromCard": "one",
+        "toCard": "many",
+        "label": "1 a N · textos",
+        "identifying": true
+      },
+      {
+        "id": "atencion.mensaje.fuentes",
+        "from": "atencion.mensaje",
+        "to": "atencion.mensajefuente",
+        "fromCard": "one",
+        "toCard": "many",
+        "label": "1 a N · fuentes",
+        "identifying": true
+      }
+    ],
     "title": "Atención omnicanal · DER",
     "groups": [
       {
@@ -485,7 +988,7 @@
         "name": "Entrenamiento",
         "hue": 190,
         "parent": "g_atencion-omnicanal_comunicacion",
-        "description": "Borradores del bot y ejemplos de corrección con los que se mejora su contrato."
+        "description": "Propuestas del bot y ejemplos de corrección con los que se mejora su contrato."
       },
       {
         "id": "g_atencion-omnicanal_comunicacion_calificacion",

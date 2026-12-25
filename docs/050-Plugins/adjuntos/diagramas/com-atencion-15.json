@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "borradores (GET /atencion/s/borradores)",
+    "title": "propuestas (GET /atencion/s/propuestas)",
     "steps": "auto",
     "columns": [
       {
@@ -17,7 +17,7 @@
               "name": "createClient",
               "stereotype": "ClientController",
               "methods": [
-                "borradores()"
+                "propuestas()"
               ]
             }
           }
@@ -43,10 +43,10 @@
               "name": "Atención omnicanal",
               "stereotype": "DER · comunicación",
               "items": [
-                "GET /atencion/s/borradores"
+                "GET /atencion/s/propuestas"
               ]
             },
-            "description": "Lista los borradores que el bot propuso y esperan decisión (modo entrenamiento), de todos los chats o de uno (`ichat`)."
+            "description": "Lista las propuestas del bot que esperan decisión (modo entrenamiento), de todos los chats o de uno (`ichat`). Cada una es un mensaje con estado `propuesta`."
           },
           {
             "id": "fin",
@@ -67,7 +67,7 @@
           },
           {
             "id": "acc",
-            "label": "Ejecuta borradores()",
+            "label": "Ejecuta propuestas()",
             "icon": "mdi:cog-outline"
           },
           {
@@ -90,7 +90,7 @@
               "name": "AtencionOmnicanalController",
               "stereotype": "ServerController",
               "methods": [
-                "borradores()"
+                "propuestas()"
               ]
             }
           }
@@ -101,12 +101,12 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP GET /atencion/s/borradores"
+        "label": "HTTP GET /atencion/s/propuestas"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "GET /atencion/s/borradores"
+        "label": "GET /atencion/s/propuestas"
       },
       {
         "from": "ctl",

@@ -1,6 +1,6 @@
 {
   "sequence": {
-    "title": "borradores (GET /atencion/s/borradores)",
+    "title": "propuestas (GET /atencion/s/propuestas)",
     "actors": [
       {
         "id": "C",
@@ -20,9 +20,9 @@
         "id": "m1",
         "from": "C",
         "to": "S",
-        "label": "GET /atencion/s/borradores",
+        "label": "GET /atencion/s/propuestas",
         "kind": "sync",
-        "description": "Lista los borradores que el bot propuso y esperan decisión (modo entrenamiento), de todos los chats o de uno (`ichat`)."
+        "description": "Lista las propuestas del bot que esperan decisión (modo entrenamiento), de todos los chats o de uno (`ichat`). Cada una es un mensaje con estado `propuesta`."
       },
       {
         "id": "m2",
@@ -35,7 +35,7 @@
         "id": "m3",
         "from": "S",
         "to": "S",
-        "label": "Ejecuta borradores()",
+        "label": "Ejecuta propuestas()",
         "kind": "self"
       },
       {

@@ -19,10 +19,13 @@ import { RENOMBRES_ATENCION } from "./schemas.ts";
 import type { VerbosAtencion } from "./schemas.ts";
 import { atencionPlugin } from "./client.ts";
 import { almacenDeAtencion, contextoDeAtencion, limiteDeAtencion } from "./fns/contexto.ts";
-import { borradores, calificarAtencion, canalDe, cfgDeAtencion, chats, enviar, mensajes, proponer, registrarCanal, registrarEntrante, registrarSaliente, resolverBorrador, setModo, vistaCalificacion, entrenamientos } from "./fns/logica.ts";
-import { advanceStatus, backfillAttempts, chatWindows, cleanupTasks, markInterrupted, purgeFailed, retryOutgoing, setSentTime } from "./fns/salientes.ts";
-import type { Borrador, CalificacionAtencion, CalificarAtencionInput, ChatAtencion, Entrenamiento, EnviarAtencionInput, MensajeAtencion, ModoInput, ReintentarInput, ReintentoResultado, ResolverBorradorInput, VentanaChat, VistaCalificacion } from "./schemas.ts";
-import { CAPACIDADES, LIMITE_ATENCION_MAXIMO, MCP_ATENCION, ZAtencionConfig } from "./schemas.ts";
+import { calificarAtencion, canalDe, cfgDeAtencion, chats, enviar, mensajes, proponer, propuestas, registrarCanal, registrarEntrante, registrarSaliente, resolverPropuesta, setModo, vistaCalificacion, entrenamientos } from "./fns/logica.ts";
+import { advanceStatus, chatWindows, cleanupTasks, markInterrupted, purgeFailed, retryOutgoing, setSentTime } from "./fns/salientes.ts";
+import type { MensajeAtencion } from "./contrato/index.ts";
+import { CAPACIDADES } from "./contrato/index.ts";
+import { ensureCascade, migrateMessages } from "./fns/migracion.ts";
+import type { CalificacionAtencion, CalificarAtencionInput, ChatAtencion, Entrenamiento, EnviarAtencionInput, ModoInput, ReintentarInput, ReintentoResultado, ResolverPropuestaInput, ResolverResultado, VentanaChat, VistaCalificacion } from "./schemas.ts";
+import { INCLUYE_MENSAJE, LIMITE_ATENCION_MAXIMO, MCP_ATENCION, ZAtencionConfig } from "./schemas.ts";
 
 export * from "./client.ts";
 export * from "./fns/logica.ts";
@@ -37,8 +40,18 @@ export const atencionServer: ServerPluginDef = Obj.insert(atencionPlugin, {
     canales: { indexes: [{ columns: ["canal", "icuenta"], unique, name: "ux_com_atencion_canales_cuenta" }] },
     clientes: { indexes: [{ columns: ["icanal", "iexterno"], name: "ix_com_atencion_clientes_externo" }] },
     chats: { indexes: [{ columns: ["iempresa", "fhultimo"], name: "ix_com_atencion_chats_empresa" }, { columns: ["icliente"], name: "ix_com_atencion_chats_cliente" }] },
-    mensajes: { indexes: [{ columns: ["ichat", "id"], name: "ix_com_atencion_mensajes_chat" }, { columns: ["iempresa", "iexterno"], name: "ix_com_atencion_mensajes_externo" }, { columns: ["direccion", "estado", "id"], name: "ix_com_atencion_mensajes_estado" }] },
-    borradores: { indexes: [{ columns: ["iempresa", "ichat", "estado"], name: "ix_com_atencion_borradores_chat" }] },
+    mensajes: {
+      indexes: [{ columns: ["ichat", "id"], name: "ix_com_atencion_mensajes_chat" }, { columns: ["direccion", "estado", "id"], name: "ix_com_atencion_mensajes_estado" }],
+      computed: { hora: "coalesce({fhenvio}, {fhcre})" },
+      /** El mensaje y lo que lleva se escriben y se borran juntos. */
+      setPropagation: () => INCLUYE_MENSAJE,
+    },
+    opciones: { indexes: [{ columns: ["irespuesta"], name: "ix_com_atencion_mensaje_opciones_respuesta" }] },
+    cobros: { indexes: [{ columns: ["ipedido"], name: "ix_com_atencion_mensaje_cobro_pedido" }] },
+    archivos: { indexes: [{ columns: ["iarchivo"], name: "ix_com_atencion_mensaje_archivos_archivo" }] },
+    reacciones: { indexes: [{ columns: ["idestino"], name: "ix_com_atencion_mensaje_reaccion_destino" }] },
+    entregas: { indexes: [{ columns: ["iempresa", "iexterno"], name: "ix_com_atencion_mensaje_entregas_externo" }] },
+    textos: { indexes: [{ columns: ["imensaje", "clase"], name: "ix_com_atencion_mensaje_textos_mensaje" }, { columns: ["proximo"], name: "ix_com_atencion_mensaje_textos_proximo" }] },
     calificaciones: { indexes: [{ columns: ["imensaje"], name: "ix_com_atencion_calificaciones_mensaje" }] },
   },
   irregularPaths: {
@@ -75,15 +88,15 @@ export const atencionServer: ServerPluginDef = Obj.insert(atencionPlugin, {
         return retryOutgoing(this, c.iempresa, c.iusuario, i.body as ReintentarInput);
       },
     },
-    borradores: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Borrador[]> {
-        return borradores(almacenDeAtencion(this), (await contextoDeAtencion(this, i, ctx)).iempresa, i.query.get("ichat") ?? undefined);
+    propuestas: {
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<MensajeAtencion[]> {
+        return propuestas(almacenDeAtencion(this), (await contextoDeAtencion(this, i, ctx)).iempresa, i.query.get("ichat") ?? undefined);
       },
     },
     resolver: {
-      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx) {
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<ResolverResultado> {
         const c = await contextoDeAtencion(this, i, ctx);
-        return resolverBorrador(almacenDeAtencion(this), c.iempresa, c.iusuario, i.body as ResolverBorradorInput);
+        return resolverPropuesta(almacenDeAtencion(this), c.iempresa, c.iusuario, i.body as ResolverPropuestaInput);
       },
     },
     modo: {
@@ -116,11 +129,11 @@ export const atencionServer: ServerPluginDef = Obj.insert(atencionPlugin, {
       registrarSaliente: (input) => registrarSaliente(almacenDeAtencion(this), input),
       enviar: (iempresa, input) => enviar(almacenDeAtencion(this), iempresa, input),
       proponer: (iempresa, input) => proponer(almacenDeAtencion(this), iempresa, input),
-      resolverBorrador: (iempresa, iusuario, input) => resolverBorrador(almacenDeAtencion(this), iempresa, iusuario, input),
+      resolverPropuesta: (iempresa, iusuario, input) => resolverPropuesta(almacenDeAtencion(this), iempresa, iusuario, input),
       setModo: (iempresa, input) => setModo(almacenDeAtencion(this), iempresa, input),
       chats: (iempresa, limite) => chats(almacenDeAtencion(this), iempresa, limite),
       mensajes: (iempresa, ichat, limite, antes) => mensajes(almacenDeAtencion(this), iempresa, ichat, limite, antes),
-      borradores: (iempresa, ichat) => borradores(almacenDeAtencion(this), iempresa, ichat),
+      propuestas: (iempresa, ichat) => propuestas(almacenDeAtencion(this), iempresa, ichat),
       entrenamientos: (iempresa, limite) => entrenamientos(almacenDeAtencion(this), iempresa, limite),
       vistaCalificacion: (ichat, codigo) => vistaCalificacion(almacenDeAtencion(this), ichat, codigo),
       calificar: (input) => calificarAtencion(almacenDeAtencion(this), input),
@@ -140,7 +153,8 @@ export const atencionServer: ServerPluginDef = Obj.insert(atencionPlugin, {
       await c.seed();
       await c.syncSchema();
     }
-    await backfillAttempts(this);
+    await migrateMessages(this);
+    await ensureCascade(this);
     for (const c of cfgDeAtencion(almacenDeAtencion(this)).canales ?? []) await registrarCanal(almacenDeAtencion(this), c);
   },
 }) as ServerPluginDef;

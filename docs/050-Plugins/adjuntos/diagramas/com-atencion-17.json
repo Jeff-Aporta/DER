@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "resolver (POST /atencion/s/borradores/resolver)",
+    "title": "resolver (POST /atencion/s/propuestas/resolver)",
     "steps": "auto",
     "columns": [
       {
@@ -43,10 +43,10 @@
               "name": "Atención omnicanal",
               "stereotype": "DER · comunicación",
               "items": [
-                "POST /atencion/s/borradores/resolver"
+                "POST /atencion/s/propuestas/resolver"
               ]
             },
-            "description": "Resuelve un borrador: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`."
+            "description": "Resuelve una propuesta: `enviar` tal cual, `corregir` (envía el texto corregido y guarda el ejemplo), `reportar` (error de redacción con contexto) o `descartar`."
           },
           {
             "id": "fin",
@@ -106,12 +106,12 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP POST /atencion/s/borradores/resolver"
+        "label": "HTTP POST /atencion/s/propuestas/resolver"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "POST /atencion/s/borradores/resolver"
+        "label": "POST /atencion/s/propuestas/resolver"
       },
       {
         "from": "ctl",
