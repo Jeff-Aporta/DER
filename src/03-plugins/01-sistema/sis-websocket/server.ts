@@ -7,12 +7,12 @@
  *
  * ```ts
  * // servidor (Deno)
- * const sala = crearSalaWebSocket({ secreto: env.JWT_SECRET, emisor: "peon" });
- * // en el manejador: Deno.upgradeWebSocket(req) -> sala.entrar(adaptarWebSocket(ws), token)
+ * const sala = crearSalaWebSocket({ secreto: env.JWT_SECRET, emisor: "peon", pases: new AlmacenPases(), soloPase: true });
+ * // en el manejador: Deno.upgradeWebSocket(req) -> sala.entrar(adaptarWebSocket(ws), pase)
  * ```
  *
  * Docs (punto de entrada para agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/docs/README.md
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-export { SalaWebSocket, adaptarWebSocket, crearSalaWebSocket } from "./fns/index.ts";
+export { AlmacenPases, SalaWebSocket, adaptarWebSocket, crearSalaWebSocket } from "./fns/index.ts";

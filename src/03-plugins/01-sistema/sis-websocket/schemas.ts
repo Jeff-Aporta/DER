@@ -43,6 +43,18 @@ export const PARA_TODOS = "todos" as const;
 /** Ventana (en ms) del contador anti-abuso: al pasar, el contador se reinicia. */
 export const VENTANA_LIMITE_MS = 60_000;
 
+/** Cuanto vive un pase (ms): vale una vez y poco. */
+export const TTL_PASE_MS = 30_000;
+
+/** Tope de pases vivos a la vez (el tope frena el abuse sin que la memoria crezca). */
+export const TOPE_PASES = 5_000;
+
+/** El nombre del parametro de la direccion que lleva el pase. */
+export const PARAM_PASE = "pase";
+
+/** El nombre del parametro de la direccion que llevaba el token (OBSOLETO: usa el pase). */
+export const PARAM_TOKEN = "token";
+
 /** Los tipos de aviso que el servidor puede mandar (LISTA CERRADA: el autor la fija). */
 export const TIPOS_AVISO = [
   "hola",
@@ -86,13 +98,25 @@ export type AdjuntoSocket = { id: string; identidad: Identidad; filtro: Filtro; 
 export type Difusion = { tipo: string; para?: string[] | typeof PARA_TODOS; datos: Record<string, unknown> };
 
 /** Lo que el cliente necesita para conectar. */
-export type OpcionesCliente = { url: string; token: string; alAbrir?: (() => void); alCerrar?: (() => void)};
+export type OpcionesCliente = { url: string; token?: string; pase?: (() => Promise<string>); alAbrir?: (() => void); alCerrar?: (() => void)};
+
+/** Los claims de la sesion que transporta el pase (los del JWT). */
+export type ClaimsPase = Record<string, unknown>;
+
+/** El pase que el servidor entrega al cliente (lo que el consumidor responde por HTTP). */
+export type Pase = { pase: string; segundos: number };
+
+/** Como se crea el almacen de pases (tope, vida y reloj: el reloj se cambia en las pruebas). */
+export type OpcionesAlmacenPases = { tope?: number; ttlMs?: number; ahora?: (() => number) };
+
+/** El almacen de pases que usa la sala (lo que la sala necesita de el: gastar un pase). */
+export type AlmacenDePases = { crear: (claims: ClaimsPase) => Pase | null; gastar: (pase: string) => ClaimsPase | null };
 
 /** El cliente: los sockets que oyen un tipo de aviso. */
 export type ClienteWebSocket = { alRecibir(tipo: string, fn: (datos: Record<string, unknown>) => void): () => void; pedir(datos: Record<string, unknown>): void; cerrar(): void; readonly conectado: boolean };
 
 /** Lo que el consumidor le da al servidor. */
-export type ConfigServidor = { secreto: string; emisor?: string; sesionValida?: ((claims: Record<string, unknown>) => boolean | Promise<boolean>); identidad?: ((claims: Record<string, unknown>) => Identidad); consultar?: ((p: Peticion, identidad: Identidad) => Promise<Record<string, unknown>>)};
+export type ConfigServidor = { secreto: string; emisor?: string; sesionValida?: ((claims: Record<string, unknown>) => boolean | Promise<boolean>); identidad?: ((claims: Record<string, unknown>) => Identidad); consultar?: ((p: Peticion, identidad: Identidad) => Promise<Record<string, unknown>>); pases?: AlmacenDePases; soloPase?: boolean };
 
 /**
  * La peticion del cliente. Estricta (`strictObject`): un campo de mas se rechaza, no se ignora en silencio.
