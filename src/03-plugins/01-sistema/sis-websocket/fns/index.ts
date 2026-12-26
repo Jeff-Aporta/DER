@@ -1,10 +1,12 @@
 /**
  * fns.ts — la LOGICA del WebSocket de DER: la sala, las reglas del contrato y los limites anti-abuso.
  *
- * Aqui vive todo lo que decide: quien entra (el token manda), que se acepta (el Zod manda), cuanto se puede
+ * Aqui vive todo lo que decide: quien entra (el pase manda), que se acepta (el Zod manda), cuanto se puede
  * mandar (los limites), a quien le llega cada aviso (el filtro) y el latido que sostiene la conexion.
  *
- * - El socket se autentica con el mismo token de sesion que la API (JWT HS256). Sin token valido, no entra.
+ * - El socket se abre con un **pase** de un solo uso (o, si el consumidor lo pide, con el token de sesion: OBSOLETO).
+ *   El pase lo pide el cliente por HTTP (con la sesion en la cabecera) y viaja en la direccion: la credencial de la
+ *   sesion NO viaja en ella. Sin pase valido, no entra; y al entrar se vuelve a comprobar la sesion.
  * - Lo que llega se valida con Zod: lo que no encaja en el contrato se rechaza.
  * - El socket solo recibe **avisos** y hace **consultas de solo lectura**. Nada que mute datos pasa por aqui:
  *   eso va por HTTP, con su token y su proteccion.
@@ -19,7 +21,7 @@
  */
 import { verifyJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { FILTRO_TODOS, INTERVALO_LATIDO_MS, MAX_BYTES, MAX_POR_MINUTO, PARA_TODOS, TIMEOUT_SILENCIO_MS, VENTANA_LIMITE_MS, VERSION_PROTOCOLO, ZAviso, ZPeticion } from "../schemas.ts";
-import type { AdjuntoSocket, ConfigServidor, Difusion, Socket, WebSocketLike } from "../schemas.ts";
+import type { AdjuntoSocket, ClaimsPase, ConfigServidor, Difusion, Socket, WebSocketLike } from "../schemas.ts";
 
 /** Monta la sala para el consumidor, con su configuracion (secreto, emisor, sesion y consultas). */
 export function crearSalaWebSocket(cfg: ConfigServidor): SalaWebSocket { return new SalaWebSocket(cfg); }
@@ -54,18 +56,26 @@ export class SalaWebSocket {
   get cantidad(): number { return this.#sockets.size; }
 
   /**
-   * Entra un socket. El token se verifica **antes**: si no vale, se cierra con 4401 y no entra en la sala.
-   * Devuelve el socket si entro, o `null` si se rechazo.
+   * Entra un socket. La credencial se verifica **antes**: si no vale, se cierra con 4401 y no entra en la sala.
+   *
+   * La credencial es, en este orden: un **pase** del almacen (`cfg.pases`), o el token de sesion (OBSOLETO: solo si
+   * el consumidor no declaro `soloPase`). Devuelve el socket si entro, o `null` si se rechazo.
    */
-  async entrar(socket: Socket, token: string | null): Promise<AdjuntoSocket | null> {
-    if (!token) {
-      socket.cerrar(4401, "falta el token");
+  async entrar(socket: Socket, credencial: string | null): Promise<AdjuntoSocket | null> {
+    if (!credencial) {
+      socket.cerrar(4401, "falta la credencial");
+      return null;
+    }
+    const delPase = this.#cfg.pases?.gastar(credencial);
+    if (delPase) return this.#entraConClaims(socket, delPase);
+    if (this.#cfg.soloPase) {
+      socket.cerrar(4401, "el canal se abre con un pase");
       return null;
     }
     let claims: Record<string, unknown>;
     try {
       claims = await verifyJwtHs256(
-        token,
+        credencial,
         this.#cfg.secreto,
         this.#cfg.emisor ? { issuer: this.#cfg.emisor } : {},
       );
@@ -73,6 +83,14 @@ export class SalaWebSocket {
       socket.cerrar(4401, "token invalido");
       return null;
     }
+    return this.#entraConClaims(socket, claims);
+  }
+
+  /**
+   * Entra con los claims (los del pase o los del token): se vuelve a comprobar la sesion (si se cerro entre la
+   * peticion del pase y la conexion, no entra) y se deduce la identidad del servidor, nunca de lo que dice el cliente.
+   */
+  async #entraConClaims(socket: Socket, claims: ClaimsPase): Promise<AdjuntoSocket | null> {
     if (this.#cfg.sesionValida && !(await this.#cfg.sesionValida(claims))) {
       socket.cerrar(4403, "sesion no valida");
       return null;
@@ -262,3 +280,6 @@ export class SalaWebSocket {
 
 /** El cliente del WebSocket (el que usa el navegador): con el mismo contrato que el servidor. */
 export * from "./cliente.ts";
+
+/** El almacen de pases: el pase de un solo uso con el que se abre el canal. */
+export * from "./pases.ts";

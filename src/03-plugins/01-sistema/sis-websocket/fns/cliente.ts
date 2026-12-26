@@ -5,7 +5,7 @@
  * al instante y no se rompe en silencio.
  *
  * ```ts
- * const ws = crearClienteWebSocket({ url: "wss://api.peon.app/api/ws", token: sesion.token });
+ * const ws = crearClienteWebSocket({ url: "wss://api.peon.app/api/ws", pase: () => pedirPase() });
  * ws.alRecibir("cambio", (datos) => refrescar());
  * ```
  *
@@ -13,7 +13,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-import { MAX_BYTES, ZAviso } from "../schemas.ts";
+import { MAX_BYTES, PARAM_PASE, PARAM_TOKEN, ZAviso } from "../schemas.ts";
 import type { Aviso, ClienteWebSocket, OpcionesCliente } from "../schemas.ts";
 
 /** Conecta (y reconecta) al socket del servidor. */
@@ -22,6 +22,7 @@ export function crearClienteWebSocket(opciones: OpcionesCliente): ClienteWebSock
   let socket: WebSocket | null = null;
   let cerrado = false;
   let intentos = 0;
+  let conectando = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const avisa = (tipo: string, datos: Record<string, unknown>): void => {
@@ -32,11 +33,41 @@ export function crearClienteWebSocket(opciones: OpcionesCliente): ClienteWebSock
     }
   };
 
+  /**
+   * La credencial de esta conexion: un pase nuevo (una llamada por conexion y por reconexion) o, si el consumidor
+   * todavia usa la via vieja, el token (OBSOLETO). `null` = no se pudo pedir el pase: se reintenta.
+   */
+  const credencial = async (): Promise<string | null> => {
+    if (opciones.pase) {
+      try {
+        const pase = await opciones.pase();
+        return pase ? pase : null;
+      } catch {
+        return null;
+      }
+    }
+    return opciones.token ?? "";
+  };
+
   const conectar = (): void => {
-    if (cerrado) return;
-    const url = `${opciones.url}${opciones.url.includes("?") ? "&" : "?"}token=${
-      encodeURIComponent(opciones.token)
-    }`;
+    if (cerrado || conectando) return;
+    conectando = true;
+    void credencial().then((valor) => {
+      conectando = false;
+      if (cerrado) return;
+      if (valor === null) {
+        reintentar();
+        return;
+      }
+      const param = opciones.pase ? PARAM_PASE : (valor ? PARAM_TOKEN : "");
+      const sufijo = param ? `${param}=${encodeURIComponent(valor)}` : "";
+      const url = sufijo ? `${opciones.url}${opciones.url.includes("?") ? "&" : "?"}${sufijo}` : opciones.url;
+      abrir(url);
+    });
+  };
+
+  /** Abre el socket en la direccion dada (la que ya lleva el pase). */
+  const abrir = (url: string): void => {
     try {
       socket = new WebSocket(url);
     } catch {
