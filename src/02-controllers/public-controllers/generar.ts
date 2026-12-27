@@ -941,29 +941,57 @@ function claveTs(nombre: string): string {
   return /^[A-Za-z_$][\w$]*$/.test(nombre) ? nombre : JSON.stringify(nombre);
 }
 
-/** El tipo TypeScript de un JSON Schema (el que sale del Zod del servidor): lo que declara el `.d.ts` de una op. */
-function tsDeJsonSchema(esquema: JsonSchema): string {
-  const tipo = esquema.type;
-  if (Array.isArray(tipo)) {
-    return tipo.map((t) => tsDeJsonSchema({ ...esquema, type: t })).join(" | ");
+/** Los esquemas de una lista del JSON Schema (`anyOf`, `prefixItems`…); vacía si no la hay. */
+const schemasOf = (v: unknown): JsonSchema[] => Array.isArray(v) ? v.filter((x) => typeof x === "object" && x !== null) as JsonSchema[] : [];
+
+/** Una unión de tipos sin repetidos. */
+const unionTs = (tipos: string[]): string => [...new Set(tipos)].join(" | ");
+
+/** Un tipo listo para llevar algo detrás (`[]`) o al lado (`&`): una unión o una intersección va entre paréntesis. */
+function groupTs(tipo: string): string {
+  let depth = 0;
+  for (const [i, c] of [...tipo.replace(/"(?:[^"\]|\.)*"/g, (t) => "_".repeat([...t].length))].entries()) {
+    if ("{([<".includes(c)) depth++;
+    else if ("})]>".includes(c)) depth--;
+    else if (depth === 0 && i > 0 && (c === "|" || c === "&")) return `(${tipo})`;
   }
+  return tipo;
+}
+
+/** Los campos de un objeto y, si admite más claves, su diccionario. */
+function objectTs(esquema: JsonSchema): string {
+  const requeridos = new Set(esquema.required ?? []);
+  const partes = Object.entries(esquema.properties ?? {}).map(([nombre, p]) =>
+    `${claveTs(nombre)}${requeridos.has(nombre) ? "" : "?"}: ${tsDeJsonSchema(p)}`
+  );
+  const mas = esquema["additionalProperties"];
+  const dict = mas && typeof mas === "object" ? `Record<string, ${tsDeJsonSchema(mas as JsonSchema)}>` : null;
+  if (!partes.length) return dict ?? "Record<string, unknown>";
+  const objeto = `{ ${partes.join("; ")} }`;
+  return mas === true || dict ? `${objeto} & ${mas === true ? "Record<string, unknown>" : dict}` : objeto;
+}
+
+/** El tipo TypeScript de un JSON Schema (el que sale del Zod del servidor): lo que declara el `.d.ts` de una op. */
+export function tsDeJsonSchema(esquema: JsonSchema): string {
+  if (Array.isArray(esquema["enum"])) return unionTs(esquema["enum"].map((v) => JSON.stringify(v)));
+  if ("const" in esquema) return JSON.stringify(esquema["const"]);
+  const opciones = [...schemasOf(esquema["anyOf"]), ...schemasOf(esquema["oneOf"])];
+  if (opciones.length) return unionTs(opciones.map((o) => tsDeJsonSchema(o)));
+  const todas = schemasOf(esquema["allOf"]);
+  if (todas.length) return todas.map((t) => groupTs(tsDeJsonSchema(t))).join(" & ");
+  const tipo: unknown = esquema.type;
+  if (Array.isArray(tipo)) return unionTs(tipo.map((t) => tsDeJsonSchema({ ...esquema, type: t })));
   if (tipo === "array") {
+    const tupla = schemasOf(esquema["prefixItems"]);
+    if (tupla.length) return `[${tupla.map((t) => tsDeJsonSchema(t)).join(", ")}]`;
     const items = esquema["items"];
-    return items && typeof items === "object" ? `${tsDeJsonSchema(items as JsonSchema)}[]` : "unknown[]";
+    return items && typeof items === "object" ? `${groupTs(tsDeJsonSchema(items as JsonSchema))}[]` : "unknown[]";
   }
   if (tipo === "string") return "string";
   if (tipo === "number" || tipo === "integer") return "number";
   if (tipo === "boolean") return "boolean";
   if (tipo === "null") return "null";
-  if (tipo === "object" || esquema.properties) {
-    const requeridos = new Set(esquema.required ?? []);
-    const partes: string[] = [];
-    for (const [nombre, p] of Object.entries(esquema.properties ?? {})) {
-      const tipoProp = tsDeJsonSchema(p);
-      partes.push(requeridos.has(nombre) ? `${claveTs(nombre)}: ${tipoProp}` : `${claveTs(nombre)}?: ${tipoProp}`);
-    }
-    return partes.length ? `{ ${partes.join("; ")} }` : "Record<string, unknown>";
-  }
+  if (tipo === "object" || esquema.properties) return objectTs(esquema);
   return "unknown";
 }
 
@@ -1010,6 +1038,7 @@ function tiposDeModulo(m: ModuloEnConstruccion, acciones: PublicAccion[], ops: P
     lineas.push("}");
     controllers.push(`    ${claveTs(clave)}: Controller<${row}>;`);
   });
+  lineas.push("export type OpcionesOp = { signal?: AbortSignal; headers?: HeadersInit };");
   lineas.push("export interface Cliente {");
   lineas.push("  readonly name: string;");
   lineas.push("  readonly controllers: {");
@@ -1020,11 +1049,21 @@ function tiposDeModulo(m: ModuloEnConstruccion, acciones: PublicAccion[], ops: P
     const row = op.entidad ? rows.get(op.entidad) : undefined;
     const input = op.entrada ? (row ?? tsDeJsonSchema(op.entrada)) : undefined;
     const output = op.clase === "crud" && row ? (op.nombre.endsWith(".list") ? `${row}[]` : row) : tsDeJsonSchema(op.salida);
-    const params: string[] = [];
-    if (input) params.push(`entrada: ${input}`);
     const keys = keysOf(op);
-    if (keys.length) params.push(`llaves: { ${keys.map((k) => `${claveTs(k)}: string`).join("; ")} }`);
-    lineas.push(`    ${JSON.stringify(op.nombre)}(${params.join(", ")}): Promise<${output}>;`);
+    const params = `{ ${keys.map((k) => `${claveTs(k)}: string`).join("; ")} }`;
+    const query = op.metodo === "GET" && !keys.length ? "?" : "";
+    // La entrada va SIEMPRE primero (una op sin entrada recibe `undefined`): es el orden con el que se llama de verdad.
+    const args = [
+      input ? `entrada${query}: ${input}` : keys.length ? "entrada: undefined" : "entrada?: undefined",
+      keys.length ? `llaves: ${params}` : "llaves?: Record<string, never>",
+      "opciones?: OpcionesOp",
+    ].join(", ");
+    const extra: string[] = [];
+    const conLlaves = keys.length ? `params: ${params}` : "params?: Record<string, never>";
+    if (op.clase === "archivo" && op.metodo === "GET") extra.push(`bajar(${args}): Promise<Blob>`);
+    if (op.clase === "archivo" && op.metodo !== "GET") extra.push(`subir(archivo: Blob, opciones${keys.length ? "" : "?"}: OpcionesOp & { ${conLlaves}; campo?: string; datos?: Record<string, string>; onProgreso?: (porcentaje: number) => void }): Promise<${output}>`);
+    if (op.clase === "evento") extra.push(`eventos(opciones${keys.length ? "" : "?"}: { ${conLlaves}; signal?: AbortSignal }): AsyncIterable<${output}>`);
+    lineas.push(`    ${JSON.stringify(op.nombre)}: { ${[`(${args}): Promise<${output}>`, ...extra].join("; ")} };`);
   }
   lineas.push("  };");
   lineas.push("  readonly token: string | null;");

@@ -100,8 +100,11 @@ publica su JSON Schema y el `.d.ts` del módulo declara su **firma exacta**.
 import { crearControllers } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/src/02-controllers/public-controllers/cliente.ts";
 const cliente = crearControllers(manifiesto, { baseUrl: api, token });
 await cliente.ops["catalogo.items.post"]({ nombre: "limonada" });    // la entrada y la salida, tipadas
-await cliente.ops["extra.subir"].subir(archivo);                      // la subida (con progreso y cancelación)
+await cliente.ops["catalogo.items.get"](undefined, { id: "7" });      // sin entrada, las llaves de la ruta van en segundo lugar
+await cliente.ops["extra.subir"].subir(archivo, { params: { id: "7" } });                      // la subida (con progreso y cancelación)
 for await (const e of cliente.ops["extra.vivo.evento"].eventos()) { /* el evento en vivo */ }
+await cliente.ops["extra.bytes"].bajar(undefined, { id: "7" });       // una op de clase archivo con GET baja los bytes (Blob)
+await cliente.ops["extra.extra"](datos, {}, { signal, headers });    // cancelación y cabeceras solo de esa petición
 ```
 
 El módulo ES hace lo mismo (`crear(config)` devuelve el mismo cliente, con sus ops embebidas) y `fusionarClientes` junta

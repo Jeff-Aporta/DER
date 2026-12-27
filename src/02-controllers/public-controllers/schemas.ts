@@ -81,16 +81,18 @@ type ModoRuntime = "siempre" | "si-falta" | "nunca";
 export type ConfigPublicControllers = { dominio: string; artefacto?: string; runtime?: ModoRuntime};
 /** Una op que se puede revisar (sin salida o sin emitir): lo que el API tiene que corregir. */
 export type OpRevisable = { nombre: string; salida?: JsonSchema; emitido?: boolean };
-/** Las opciones de una subida (la op de clase `archivo`): el campo del formulario, los datos extra, la cancelación y el progreso. */
-export type OpcionesSubida = { campo?: string; datos?: Record<string, string>; signal?: AbortSignal; onProgreso?: (porcentaje: number) => void };
-/** Las opciones de un evento en vivo (la op de clase `evento`): la cancelación del flujo. */
-export type OpcionesEventos = { signal?: AbortSignal };
+/** Las opciones de una llamada: la cancelación y las cabeceras propias de esa petición. */
+export type OpcionesOp = { signal?: AbortSignal; headers?: HeadersInit };
+/** Las opciones de una subida (la op de clase `archivo`): las llaves de la ruta, el campo del formulario, los datos extra, las cabeceras, la cancelación y el progreso. */
+export type OpcionesSubida = OpcionesOp & { params?: Record<string, string>; campo?: string; datos?: Record<string, string>; onProgreso?: (porcentaje: number) => void };
+/** Las opciones de un evento en vivo (la op de clase `evento`): las llaves de la ruta y la cancelación del flujo. */
+export type OpcionesEventos = { params?: Record<string, string>; signal?: AbortSignal };
 /**
  * Una op DEL CLIENTE: se llama como una función (la entrada y las llaves de la ruta) y lleva los datos de la op (su método,
- * su path, su entrada y su salida). Las ops de clase `archivo` traen `subir` (con progreso y cancelación) y las de clase
+ * su path, su entrada y su salida). Las ops de clase `archivo` traen `subir` (con progreso y cancelación) o, si son un GET, `bajar` (los bytes); las de clase
  * `evento` traen `eventos` (el flujo en vivo).
  */
-export type OpCliente = { (entrada?: unknown, params?: Record<string, string>): Promise<unknown>; metodo: string; path: string; clase: string; entrada?: JsonSchema; salida: JsonSchema; subir?: (archivo: Blob, opciones?: OpcionesSubida) => Promise<unknown>; eventos?: (opciones?: OpcionesEventos) => AsyncIterable<unknown> };
+export type OpCliente = { (entrada?: unknown, params?: Record<string, string>, opciones?: OpcionesOp): Promise<unknown>; metodo: string; path: string; clase: string; entrada?: JsonSchema; salida: JsonSchema; subir?: (archivo: Blob, opciones?: OpcionesSubida) => Promise<unknown>; bajar?: (entrada?: unknown, params?: Record<string, string>, opciones?: OpcionesOp) => Promise<Blob>; eventos?: (opciones?: OpcionesEventos) => AsyncIterable<unknown> };
 /** El cliente que arma `crearControllers`: los controllers por entidad, las ops tipadas, `call`, el token y las cabeceras. */
 export type ClienteControllers = { name: string; controllers: Record<string, unknown>; ops: Record<string, OpCliente>; call: (path: string, body?: unknown, keys?: Record<string, string>) => Promise<unknown>; token: string | null; setToken: (token: string | null) => void; headers: () => Promise<HeadersInit>; request: (method: string, path: string, body?: unknown) => Promise<Response> };
 /**

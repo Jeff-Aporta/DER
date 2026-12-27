@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 import { administrable, autoincrement, exposed, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
-import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import { HttpError, Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ClientPlugin, ColumnDef, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { defineEntity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
@@ -26,6 +26,12 @@ const ZSaludoOutput = z.object({ ok: z.boolean(), saludado: z.boolean() });
 
 /** La salida de una subida de archivo. */
 export const ZSubida = z.object({ id: z.string(), nombre: z.string() });
+
+/** La salida de una foto: la llave de la ruta, el dato del formulario y la cabecera de esa petición. */
+export const ZFoto = z.object({ id: z.string(), alt: z.string(), app: z.string() });
+
+/** La salida de una búsqueda: la llave de la ruta y la query tal como llegó. */
+export const ZBusca = z.object({ lista: z.string(), query: z.string() });
 
 /** La salida de un evento en vivo (lo que llega en cada mensaje). */
 export const ZEvento = z.object({ texto: z.string() });
@@ -225,6 +231,42 @@ export async function montarOps(sufijo = "ops"): Promise<{ router: Router; cerra
           const form = await input.request.formData();
           const file = form.get("archivo");
           return { id: "1", nombre: file instanceof File ? file.name : "archivo" };
+        },
+      },
+      {
+        method: "POST",
+        path: "ops/cosas/{id}/foto",
+        id: "foto",
+        security: "public",
+        clase: "archivo",
+        salida: ZFoto,
+        async handler(input) {
+          const form = await input.request.formData();
+          return { id: String(input.params["id"]), alt: String(form.get("alt")), app: input.request.headers.get("x-app") ?? "" };
+        },
+      },
+      {
+        method: "GET",
+        path: "ops/cosas/{id}/bytes",
+        id: "bytes",
+        security: "public",
+        clase: "archivo",
+        salida: z.string(),
+        handler(input) {
+          if (input.params["id"] === "no") throw new HttpError(404, "Ese archivo no existe");
+          return Promise.resolve(new Response(`bytes de ${input.params["id"]}`));
+        },
+      },
+      {
+        method: "GET",
+        path: "ops/busca/{lista}",
+        id: "busca",
+        security: "public",
+        zod: z.object({ q: z.string().optional(), pagina: z.string().optional() }),
+        salida: ZBusca,
+        handler(input) {
+          if (input.params["lista"] === "no") throw new HttpError(404, "Esa lista no existe");
+          return Promise.resolve({ lista: String(input.params["lista"]), query: input.query.toString() });
         },
       },
       {
