@@ -106,6 +106,7 @@
     "contrato:build": "deno run -A agents/scripts/construccion/contrato-construir.ts",
     "controllers:build": "deno run -A agents/scripts/construccion/controllers-build.ts",
     "tablas:renombrar": "deno run -A agents/scripts/datos/renombrar-tablas.ts",
+    "docs:png": "deno run -A agents/scripts/docs/comprimir-png.ts",
     "docs:plugins": "deno run -A agents/scripts/docs/docs-plugins.ts",
     "docs:frontmatter": "deno run -A agents/scripts/docs/docs-frontmatter.ts",
     "er:diagramas": "deno run -A agents/scripts/diagramas/er-diagramas.ts",
