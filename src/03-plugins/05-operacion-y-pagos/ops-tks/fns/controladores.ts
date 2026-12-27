@@ -1,6 +1,6 @@
 /**
  * fns/controladores.ts (plugin `tks`) — el REGISTRO DE CONTROLLERS: las PIEZAS REPETIBLES que la app pone en cualquier
- * columna de cualquier negocio. La misma pieza sirve en el tablero de un restaurante y en el de un hotel.
+ * columna de cualquier negocio. La misma pieza sirve en el tablero de un negocio y en el de otro.
  *
  * DER trae las suyas (las que no saben nada del negocio): `tiquete.mover`, `tiquete.regresar`, `tiquete.asignar`,
  * `tiquete.item`, `tiquete.comentar` y `tiquete.cancelar`. La app AÑADE las suyas con su Zod (las registra en

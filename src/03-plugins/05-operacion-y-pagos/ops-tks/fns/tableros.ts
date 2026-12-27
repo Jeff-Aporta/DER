@@ -21,7 +21,7 @@ import { EMPRESA_GLOBAL_TK } from "../schemas.ts";
 import { flujoDe, normalizaFlujo, normalizaPaso, pasosDe } from "./flujos.ts";
 import { visibleEnTablero } from "./normas.ts";
 
-/** La clave de un tablero normalizada: MAYUSCULAS, sin espacios y con _ (asi "Cocina" y "cocina" son el mismo). */
+/** La clave de un tablero normalizada: MAYUSCULAS, sin espacios y con _ (asi "Ventas" y "ventas" son el mismo). */
 function normalizaTablero(v: string): string {
   return v.trim().toUpperCase().replace(/\s+/g, "_").slice(0, 40);
 }
