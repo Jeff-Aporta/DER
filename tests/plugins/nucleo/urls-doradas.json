@@ -581,6 +581,11 @@
         "plural": "tks/s/flujos",
         "singular": "tks/flujo"
       },
+      "tableros": {
+        "name": "tks.tablero",
+        "plural": "tks/s/tableros",
+        "singular": "tks/tablero"
+      },
       "tipos": {
         "name": "tks.tipo",
         "plural": "tks/s/tipos",
@@ -594,17 +599,21 @@
     },
     "plural": "tks/s",
     "rutas": {
+      "irregularPaths.accion": "tk/{id}/accion",
       "irregularPaths.adopcion": "tk/{id}/adopcion",
       "irregularPaths.asignacion": "tk/{id}/asignacion",
       "irregularPaths.catalogo": "tks/s/catalogo",
       "irregularPaths.chat": "tks/s/chat",
       "irregularPaths.clasificar": "tks/s/clasificar",
       "irregularPaths.comentario": "tk/{id}/comentario",
+      "irregularPaths.definirTablero": "tks/s/tableros/{tablero}",
       "irregularPaths.estado": "tk/{id}/estado",
       "irregularPaths.flujo": "tks/s/flujos/{flujo}",
       "irregularPaths.flujos": "tks/s/flujos",
       "irregularPaths.historial": "tk/{id}/historial",
       "irregularPaths.mis": "tks/s/mis",
+      "irregularPaths.tablero": "tks/s/tablero/{tablero}",
+      "irregularPaths.tableros": "tks/s/tableros",
       "irregularPaths.tipo": "tks/s/catalogo/{tipo}",
       "irregularPaths.transicion": "tk/{id}/transicion",
       "irregularPaths.vencidos": "tks/s/vencidos"

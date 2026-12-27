@@ -646,6 +646,35 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
   }
 
   /**
+   * Actualiza la fila SOLO si la fila guardada cumple `extra` (por ejemplo, su `nrevision`): la comparación y la
+   * escritura son una sola sentencia, así que de dos que compiten por la MISMA fila solo una gana y la otra recibe
+   * `null` (nadie sobrescribe a nadie). Devuelve la fila actualizada o `null` si ya no cumplía la condición.
+   */
+  async updateOneWhere(pojo: P, extra: Record<string, unknown>, exec: Kysely<any> = this.db.kysely): Promise<P | null> {
+    const meta = this.entity.meta;
+    const editables = meta.persisted.filter((k) => !meta.pks.includes(k));
+    const sent = pojo as unknown as Record<string, unknown>;
+    const fields = editables.filter((k) => sent[k] !== undefined);
+    if (!fields.length) return this.selectOne(pojo, undefined, exec);
+    const actual = await this.selectOne(pojo, {}, exec);
+    if (!actual) return null;
+    const sets = sql.join(fields.map((k) => sql`${sql.id(this.dbCol(k))} = ${this.toDb(k, sent[k] ?? null)}`));
+    const condiciones = Object.entries(extra).map(([k, v]) => sql`${this.col(null, k)} = ${this.toDb(k, v)}`);
+    const donde = sql.join([this.pkWhere(null, pojo), ...condiciones], sql` and `);
+    const tbl = sql.table(this.table);
+    const mode = this.engine.returning;
+    if (mode === "returning") return (await this.rows(sql`update ${tbl} set ${sets} where ${donde} returning ${this.#returning()}`, exec))[0] ?? null;
+    if (mode === "output") return (await this.rows(sql`update ${tbl} set ${sets} output ${this.#returning("inserted")} where ${donde}`, exec))[0] ?? null;
+    await sql`update ${tbl} set ${sets} where ${donde}`.execute(exec);
+    const guardada = await this.selectOne(pojo, {}, exec);
+    if (!guardada) return null;
+    // sin RETURNING: si la fila ya no cumple la condición, otro la cambió antes (el que gana es el otro).
+    const actual_ = guardada as unknown as Record<string, unknown>;
+    for (const [k, v] of Object.entries(extra)) if (!mismoValor(actual_[k], v)) return null;
+    return guardada;
+  }
+
+  /**
    * Ejecuta en la transacción del ctx o abre una nueva. Si el ctx trae un ejecutor externo (otra base servida por este
    * mismo controller, p. ej. una base por inquilino), la transacción se abre sobre ESE ejecutor; el ejecutor por defecto
    * de otra base registrada (el que pone el router) se ignora y se usa la base propia.
@@ -1235,6 +1264,16 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
       await sql`ALTER TABLE ${sql.table(this.table)} COMMENT = ${lit(tabla)}`.execute(exec);
     }
   }
+}
+
+/** Dos valores de una fila son el mismo (los motores devuelven los números como texto: se comparan como número). */
+function mismoValor(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (a === null || a === undefined || b === null || b === undefined) return false;
+  const na = Number(a);
+  const nb = Number(b);
+  if (Number.isFinite(na) && Number.isFinite(nb)) return na === nb;
+  return String(a) === String(b);
 }
 
 /** md o html → texto plano de una línea (lo que cabe en un comentario del motor). */

@@ -17,19 +17,12 @@
  */
 import { HttpError, NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { PerfilAsignado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import type { AsignarInput, Clasificacion, ClasificarInput, ComentarInput, DetalleTk, EstadoChatInput, EstadoInput, EventoTk, FuenteTks, ListaFiltros, PaginaTks, Tk, TkCambio, TkInput, TransicionInput, TksConfig, TipoTkFila, TipoTkInput, VencidoTk } from "../schemas.ts";
+import type { AsignarInput, Clasificacion, ClasificarInput, ComentarInput, ContextoAcciones, DetalleTk, EstadoChatInput, EstadoInput, EventoTk, FuenteTks, ListaFiltros, PaginaTks, Tk, TkCambio, TkInput, TksConfig, TipoTkFila, TipoTkInput, VencidoTk } from "../schemas.ts";
 import { EMPRESA_GLOBAL_TK, ESTADOS_CIERRE_TK, ESTADOS_TK, TRANSICIONES_TK, TIPO_TK_POR_DEFECTO } from "../schemas.ts";
 import { clasificarReporte } from "./clasificacion.ts";
-import { esFinalDe, flujoDe, normalizaFlujo, normalizaPaso, pasoDe, pasoInicialDe, pasosDe, siguientesDe, venceEnDe } from "./flujos.ts";
+import { flujoDe, normalizaFlujo, normalizaPaso, pasoDe, pasoInicialDe, pasosDe, venceEnDe } from "./flujos.ts";
+import { aplicarPaso, leerTique } from "./transicion.ts";
 import { estadosAdmmitidos, estadosQueCierran, exigirAbiertoTk, fechaDeTk, normalizaEstado, normalizaTipo, tituloDeReporte, validarDatosDelTipo, visibleEnTablero } from "./normas.ts";
-
-/** El tiquete de ESTA empresa (404 si no existe o es de otra: nunca se distingue). */
-async function leerTique(fuente: FuenteTks, iempresa: string | null, id: string): Promise<Tk> {
-  const t = await fuente.leerTque({ id });
-  if (!t) throw new NotFoundError("Ese tiquete no existe");
-  if (iempresa && t.iempresa && t.iempresa !== iempresa) throw new NotFoundError("Ese tiquete no existe");
-  return t;
-}
 
 /** Catalogo vivo de la empresa: los tipos que hay en la base (los declara la app: `cfg.tipos` o `PUT tks/s/catalogo/{tipo}`). */
 export async function catalogoDeTipos(fuente: FuenteTks, iempresa: string | null): Promise<TipoTkFila[]> {
@@ -86,7 +79,7 @@ export async function crearTique(fuente: FuenteTks, cfg: TksConfig, iempresa: st
   const fchaFin = fechaDeTk(input.fchaFin, "fchaFin");
   if (fchaFin && Date.parse(fchaFin) < Date.parse(fcha)) throw new ValidationError("fchaFin no puede ser anterior a fcha");
   const prioridad = (input.prioridad ?? cfg.prioridadPorDefecto ?? "MEDIA").toUpperCase();
-  const t = await fuente.crearTque({ iempresa, tipo, estado, flujo, paso, fhsla, titulo: input.titulo ?? null, contenido: input.contenido ?? null, jtodo: input.jtodo ?? null, datos, prioridad, fcha, fchaFin, bfinalizado: false, iusuario: iusuario || null, iusuarioAsignado: asignado, jasignados: input.jasignados ?? null, ichat: input.ichat ?? null, iexterno: input.iexterno ?? null, fhcre: fuente.ahora(), fhact: null, bactivo: true });
+  const t = await fuente.crearTque({ iempresa, tipo, estado, flujo, paso, fhsla, titulo: input.titulo ?? null, contenido: input.contenido ?? null, jtodo: input.jtodo ?? null, datos, prioridad, fcha, fchaFin, bfinalizado: false, nrevision: 1, iusuario: iusuario || null, iusuarioAsignado: asignado, jasignados: input.jasignados ?? null, ichat: input.ichat ?? null, iexterno: input.iexterno ?? null, fhcre: fuente.ahora(), fhact: null, bactivo: true });
   await fuente.crearEvento({ iempresa, itk: t.id, clase: "creado", estado: t.estado, iusuario, texto: "Alta del tiquete", datos: { tipo: t.tipo, flujo, paso } });
   if (t.iusuarioAsignado) await fuente.crearEvento({ iempresa, itk: t.id, clase: "asignado", estadoAnterior: t.estado, estado: t.estado, iusuario, texto: "Asignado a " + t.iusuarioAsignado, datos: { iusuarioAsignado: t.iusuarioAsignado } });
   return t;
@@ -194,12 +187,12 @@ export async function adoptarTique(fuente: FuenteTks, cfg: TksConfig, iempresa: 
 }
 
 /** Mueve el tiquete por la maquina de estados; el comentario (si viene) queda en el historial. */
-export async function cambiarEstadoTique(fuente: FuenteTks, cfg: TksConfig, iempresa: string | null, iusuario: string, id: string, input: EstadoInput, ichat?: string | null): Promise<Tk> {
+export async function cambiarEstadoTique(fuente: FuenteTks, cfg: TksConfig, iempresa: string | null, iusuario: string, id: string, input: EstadoInput, opciones: ContextoAcciones, ichat?: string | null): Promise<Tk> {
   const t = await leerTique(fuente, iempresa, id);
   if (ichat && t.ichat !== ichat) throw new NotFoundError("Ese tiquete no pertenece a la conversacion");
   const estado = normalizaEstado(input.estado);
   if (normalizaEstado(String(t.estado ?? "")) === estado) return t;
-  if (t.flujo) return await aplicarPaso(fuente, iempresa, iusuario, id, { paso: estado, comentario: input.comentario ?? null });
+  if (t.flujo) return await aplicarPaso(fuente, iempresa, iusuario, id, { paso: estado, comentario: input.comentario ?? null }, opciones);
   const def = await tipoDe(fuente, iempresa, t.tipo, cfg);
   if (!estadosAdmmitidos(def, cfg).includes(estado)) throw new ValidationError("El estado «" + estado + "» no pertenece al tipo «" + t.tipo + "»");
   const maquina = Object.keys(cfg.transiciones ?? {}).length ? (cfg.transiciones ?? {}) : TRANSICIONES_TK;
@@ -208,30 +201,6 @@ export async function cambiarEstadoTique(fuente: FuenteTks, cfg: TksConfig, iemp
   const guardado = await fuente.actualizarTque({ id: t.id }, { estado, fhact: fuente.ahora() });
   const cierra = estadosQueCierran(def, cfg).includes(estado);
   await fuente.crearEvento({ iempresa, itk: t.id, clase: "estado", estadoAnterior: t.estado, estado, iusuario, texto: input.comentario ?? (cierra ? "Cierre del tiquete" : "Cambio de estado"), datos: { cierra } });
-  return guardado;
-}
-
-/** Transicion por el FLUJO: valida el paso destino contra los pasos del flujo, renueva el SLA y deja el evento (con la nota y los adjuntos). */
-export async function aplicarPaso(fuente: FuenteTks, iempresa: string | null, iusuario: string, id: string, input: TransicionInput): Promise<Tk> {
-  const t = await leerTique(fuente, iempresa, id);
-  if (!t.flujo) throw new ValidationError("Ese tiquete no tiene flujo: su estado lo manda el tablero, no un flujo");
-  const definicion = await flujoDe(fuente, iempresa, t.flujo);
-  if (!definicion) throw new ValidationError("El tiquete pertenece a un flujo que ya no existe: «" + t.flujo + "»");
-  const pasos = pasosDe(definicion);
-  const actual = normalizaPaso(t.paso ?? "");
-  if (!actual) throw new ValidationError("El tiquete no tiene paso: no se puede transicionar");
-  const destino = normalizaPaso(input.paso);
-  if (actual === destino) return t;
-  const permitidos = siguientesDe(pasos, actual);
-  if (!permitidos.includes(destino)) throw new ValidationError("No se puede pasar de «" + actual + "» a «" + destino + "»");
-  const paso = pasoDe(definicion, destino);
-  if (!paso) throw new ValidationError("El flujo «" + definicion.flujo + "» no tiene el paso «" + destino + "»");
-  const ahora = fuente.ahora();
-  const cambios: Partial<Tk> = { paso: destino, estado: destino, fhsla: venceEnDe(paso, ahora), fhact: ahora };
-  if (paso.asignacion) cambios.iusuarioAsignado = paso.asignacion;
-  if (esFinalDe(pasos, destino)) cambios.bfinalizado = true;
-  const guardado = await fuente.actualizarTque({ id: t.id }, cambios);
-  await fuente.crearEvento({ iempresa, itk: t.id, clase: "estado", estadoAnterior: actual, estado: destino, iusuario, texto: input.comentario ?? "Cambio de paso", datos: { flujo: definicion.flujo, paso: destino }, adjuntos: input.adjuntos ?? null });
   return guardado;
 }
 
@@ -289,8 +258,8 @@ export async function clasificarTique(fuente: FuenteTks, cfg: TksConfig, iempres
 }
 
 /** Cambio de estado pedido desde la conversacion: el tiquete tiene que ser de ese ichat. */
-export async function estadoDesdeChat(fuente: FuenteTks, cfg: TksConfig, iempresa: string | null, iusuario: string, input: EstadoChatInput): Promise<Tk> {
+export async function estadoDesdeChat(fuente: FuenteTks, cfg: TksConfig, iempresa: string | null, iusuario: string, input: EstadoChatInput, opciones: ContextoAcciones): Promise<Tk> {
   const t = await leerTique(fuente, iempresa, input.id);
   if (t.ichat !== input.ichat) throw new NotFoundError("Ese tiquete no pertenece a la conversacion");
-  return cambiarEstadoTique(fuente, cfg, iempresa, iusuario, t.id, { estado: input.estado, comentario: input.comentario ?? null });
+  return cambiarEstadoTique(fuente, cfg, iempresa, iusuario, t.id, { estado: input.estado, comentario: input.comentario ?? null }, opciones);
 }

@@ -8,9 +8,12 @@
  */
 export * from "./clasificacion.ts";
 export * from "./computed.ts";
+export * from "./controladores.ts";
 export * from "./flujos.ts";
 export * from "./invariantes.ts";
 export * from "./migracion.ts";
 export * from "./normas.ts";
 export * from "./servidor.ts";
 export * from "./tablero.ts";
+export * from "./tableros.ts";
+export * from "./transicion.ts";

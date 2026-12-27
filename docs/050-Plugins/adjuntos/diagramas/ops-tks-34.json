@@ -1,6 +1,6 @@
 {
   "sequence": {
-    "title": "clasificar (POST /tks/s/clasificar)",
+    "title": "accion (POST /tk/{id}/accion)",
     "actors": [
       {
         "id": "C",
@@ -20,9 +20,9 @@
         "id": "m1",
         "from": "C",
         "to": "S",
-        "label": "POST /tks/s/clasificar",
+        "label": "POST /tk/{id}/accion",
         "kind": "sync",
-        "description": "`POST tks/s/clasificar`: decide si el texto es un TIQUETE o un ERROR del sistema y crea lo que corresponda (lo llama el bot)."
+        "description": "`POST tks/{id}/accion`: corre la acción de botón que se pulsa en la tarjeta (la pieza repetible del paso)."
       },
       {
         "id": "m2",
@@ -42,7 +42,7 @@
         "id": "m4",
         "from": "S",
         "to": "S",
-        "label": "Ejecuta clasificar()",
+        "label": "Ejecuta accion()",
         "kind": "self"
       },
       {

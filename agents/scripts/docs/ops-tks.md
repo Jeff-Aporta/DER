@@ -12,11 +12,18 @@ solicitudes con catálogo por empresa).
   (`datos`), declarados por empresa SIN tocar código.
 - La **máquina de estados**: los **flujos** que declara la app (los pasos, en orden: inicio → n intermedios → fin), el
   paso en el que está cada tiquete, el **SLA** de cada paso y a quién se asigna al entrar en él.
+- El **tablero por negocio**: una vista que junta uno o varios flujos. Las columnas con la misma clave se **unen** y
+  cada una trae su icono, su tono, su SLA, los roles que la ven (`ven`), los que la mueven (`mueven`), las condiciones
+  para salir (`requiere`) y sus **acciones**.
+- Las **piezas repetibles**: las acciones de un paso son *controllers* del registro (las de DER: `tiquete.mover`,
+  `tiquete.regresar`, `tiquete.asignar`, `tiquete.item`, `tiquete.comentar`, `tiquete.cancelar`; las de la app, con su
+  Zod). La misma pieza sirve en la columna de un restaurante y en la de un hotel.
 
 ## Cuándo usarlo
 
 - Necesitas tiquetes: tareas de un tablero o solicitudes de un cliente, con estados, responsables e historial.
 - Quieres declarar flujos y tiempos de respuesta (SLA) por empresa sin tocar código.
+- Quieres un tablero por negocio (columnas, roles, condiciones y acciones) declarado en JSON, sin una línea de código.
 
 ## Configuración
 
@@ -54,12 +61,21 @@ solicitudes con catálogo por empresa).
 | `iusuarioAsignado` | string 120 | el responsable |
 | `jasignados` | json | `{ usuarios, roles, grupos }` (a quién se asigna; `*` en grupos = todos) |
 | `ichat` / `iexterno` | string | la conversación del bot y el id externo (idempotencia) |
+| `nrevision` | int | la revisión de la fila (sube en cada cambio: sirve para saber si otra persona movió el tiquete) |
 | `qtotalmensajes` / `qcalificacion` | virtual | las métricas (se encienden si están los plugins de mensajes y de calificaciones) |
 
 #### `flujos` (tabla `ops_tks_flujos`)
 
 `iempresa` + `flujo` (pk), `nombre`, `descripcion`, `pasos` (json), `bactivo`, `fhcre`, `fhact`. Cada paso es
-`{ clave, etiqueta, slaMin?, asignacion?, siguientes?, final? }`: el primero es el inicio y el último el fin.
+`{ clave, etiqueta, icono?, tono?, slaMin?, asignacion?, siguientes?, final?, mueven?, ven?, requiere?, acciones? }`: el
+primero es el inicio y el último el fin. Todo lo nuevo es **opcional**: un flujo guardado hoy sigue valiendo (no hay que
+migrarlo).
+
+#### `tableros` (tabla `ops_tks_tableros`)
+
+`iempresa` + `tablero` (pk), `nombre`, `icono`, `flujos` (json), `tarjeta` (json), `filtros` (json), `bactivo`, `fhcre`,
+`fhact`. El **tablero** es dato: qué flujos lo forman (de sus pasos salen sus columnas) y qué se ve en la tarjeta
+(`titulo`, `subtitulo`, `datos`, `items`, `pago`, `reloj`).
 
 #### `tipos` (tabla `ops_tks_tipos`)
 
@@ -93,6 +109,28 @@ propios lleva `datos`.
   la lista). Un tiquete con `flujo` entra en el primer paso y solo puede pasar a los que el flujo permite:
   `POST tk/{id}/transicion` valida la transición, renueva el SLA (`fhsla`), deja el evento en el historial (con la nota y
   los adjuntos) y, al llegar al paso final, cierra el tiquete. `GET tks/s/vencidos` lista los que han pasado su SLA.
+- **Un paso es una columna**: `icono` y `tono` (`neutral`, `brand`, `info`, `success`, `warning`, `danger`) lo pinta la
+  interfaz; `mueven` son los roles que lo pueden sacar de ahí (vacío = quien tenga el permiso `tiquete.mover`) y `ven`
+  son los roles que lo ven (vacío = todos los que ven el tablero).
+- **El SLA estimado**: `slaMin: "estimado"` usa el estimado del tiquete (`datos.estimado_min`, el que calculó la app).
+- **Las condiciones para salir** (`requiere`): `items`, `pago`, `asignado`, `nota` o `adjunto`. Las que son del tiquete las
+  comprueba el servidor; las que no (como `pago`) las responde el gancho de la app (`services.condiciones`). Si falta
+  una, el paso no cambia y el error dice qué falta.
+- **Las acciones son piezas repetibles**: cada paso puede declarar `{ clave, etiqueta, icono?, cuando, controller,
+  datos?, roles?, tono? }`, con `cuando` = `entrar`, `salir` o `boton`. Las de `entrar` y `salir` corren **una vez por
+  transición**; si una falla, el paso **no cambia** y el error dice cuál fue. Las de `boton` se pulsan en la tarjeta
+  (`POST tk/{id}/accion`).
+- **El registro de controllers**: DER trae `tiquete.mover`, `tiquete.regresar`, `tiquete.asignar`, `tiquete.item`,
+  `tiquete.comentar` y `tiquete.cancelar`; la app **añade los suyos con su Zod** (en `services.controladores`, y su clave
+  en `cfg.controladores`). Un controller que **no existe se rechaza al guardar el flujo**: no queda un flujo que no se
+  pueda ejecutar.
+- **El tablero** es dato: `cfg.tableros` y `PUT tks/s/tableros/{tablero}` lo declaran. `GET tks/s/tablero/{tablero}`
+  devuelve las **columnas unidas** (las de sus flujos), los **tiquetes que ve la sesión** (los que creó, los que tiene
+  asignados y los de su rol o grupo, y solo de las columnas que su rol puede ver) y, **por tarjeta**, lo que puede hacer
+  con ella (la interfaz solo lo refleja: el permiso se comprueba en la ruta y en el controller).
+- **El conflicto**: dos personas mueven el mismo tiquete a la vez. La fila se **reclama** (comparación y escritura
+  atómicas sobre `nrevision`): gana una y las otras reciben **409 con el estado de ahora** (`estado`, `paso` y
+  `revision`). Quien mueve con la revisión vieja recibe el mismo 409.
 - **El catálogo es declarativo**: `cfg.tipos` y `PUT tks/s/catalogo/{tipo}`; `datos` se valida contra los campos del tipo
   (los requeridos existen y cada valor respeta su tipo y sus opciones). Un tipo nuevo no toca código.
 - **La asignación decide quién ve qué**: `jasignados` con usuarios, roles y grupos; `*` en grupos significa "todos".
@@ -110,7 +148,11 @@ propios lleva `datos`.
 | `GET tks/s/mis` | sesión | los tiquetes que la sesión ve (creador o asignado por usuario, rol o grupo) |
 | `GET tks/s/flujos` | sesión | los flujos de la empresa con sus pasos |
 | `PUT tks/s/flujos/{flujo}` | sesión | define o cambia un flujo (los pasos, en orden) |
-| `POST tk/{id}/transicion` | sesión | avanza el tiquete al paso que su flujo permite (renueva el SLA y anota el evento) |
+| `POST tk/{id}/transicion` | sesión | avanza el tiquete al paso que su flujo permite (comprueba las condiciones, corre las acciones y renueva el SLA) |
+| `POST tk/{id}/accion` | sesión | corre la acción de botón que se pulsa en la tarjeta (la pieza repetible del paso) |
+| `GET tks/s/tableros` | sesión | los tableros de la empresa |
+| `PUT tks/s/tableros/{tablero}` | sesión | define o cambia un tablero (sus flujos y su tarjeta) |
+| `GET tks/s/tablero/{tablero}` | sesión | el tablero con sus columnas unidas, los tiquetes que ve la sesión y lo que puede hacer con cada uno |
 | `GET tks/s/vencidos` | sesión | los tiquetes que han pasado el SLA de su paso |
 | `GET tks/s/catalogo` | sesión | los tipos de la empresa con sus estados y sus campos |
 | `PUT tks/s/catalogo/{tipo}` | sesión | define o cambia un tipo (declarativo, sin código) |
@@ -166,8 +208,17 @@ actor, nota y adjuntos.
 
 `tests/plugins/ops-tks/tks-migracion.test.ts`: los reportes del plugin eliminado se copian a tiquetes y su tabla se borra.
 
+`tests/plugins/ops-tks/tks-tableros.test.ts`: el mismo código mueve un flujo de cocina y otro de limpieza (los dos
+definidos solo como JSON), el tablero junta las columnas y dice qué puede hacer la sesión, un controller que no existe
+se rechaza al guardar el flujo, las acciones de entrar y de salir corren una vez (y si una falla el paso no cambia), las
+condiciones se comprueban (las de la app las responde su gancho), cincuenta movimientos a la vez dan una transición y
+cuarenta y nueve rechazos limpios, y un flujo guardado sin las columnas nuevas sigue valiendo.
+
 ### Frontera con la app
 
-El **catálogo por empresa** (los tipos, sus estados y sus campos) y los **flujos** (los pasos, su SLA y su asignación)
-son lo que hace que el plugin sirva para un hotel y para una pizzería sin cambiar una línea. Lo que es de tu app: el tipo de tiquete que necesitas, sus estados y sus
-campos (se declaran en JSON, en `cfg.tipos` o por API), y las reglas de tu negocio (el precio, el cobro, el despacho).
+El **catálogo por empresa** (los tipos, sus estados y sus campos), los **flujos** (los pasos, su SLA, sus roles y sus
+condiciones) y los **tableros** (las columnas que juntan) son lo que hace que el plugin sirva para un hotel y para una
+pizzería sin cambiar una línea. Lo que es de tu app: el tipo de tiquete que necesitas, sus estados y sus campos (se
+declaran en JSON, en `cfg.tipos` o por API), las **piezas propias** (tus controllers, con tu Zod, en
+`services.controladores`) y las **condiciones que no son del tiquete** (tu gancho `services.condiciones`, para el
+`pago`), y las reglas de tu negocio (el precio, el cobro, el despacho).

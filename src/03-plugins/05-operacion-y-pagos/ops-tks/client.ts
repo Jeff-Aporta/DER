@@ -23,8 +23,8 @@
  */
 import { administrable, exposed, listar, mayus, nonNullable, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { ChatTks, Clasificacion, ClasificarInput, ComentarInput, EstadoInput, EventoTk, FlujoFila, FlujoInput, ListaFiltros, PaginaTks, Tk, TransicionInput, TipoTkFila, TipoTkInput, VencidoTk } from "./schemas.ts";
-import { ZAsignar, ZClasificar, ZComentar, ZEstado, ZFlujoCatalogoTk, ZTransicion, ZTipoCatalogoTk } from "./schemas.ts";
+import type { PulsarAccion, ChatTks, Clasificacion, ClasificarInput, ComentarInput, EstadoInput, EventoTk, FilaTablero, FlujoFila, FlujoInput, ListaFiltros, PaginaTks, TableroInput, Tk, TransicionInput, TipoTkFila, TipoTkInput, VencidoTk, VistaTablero } from "./schemas.ts";
+import { ZPulsarAccion, ZAsignar, ZClasificar, ZComentar, ZEstado, ZFlujoCatalogoTk, ZTableroInput, ZTransicion, ZTipoCatalogoTk } from "./schemas.ts";
 import { limpiarFiltros } from "./fns/normas.ts";
 
 export * from "./schemas.ts";
@@ -80,6 +80,7 @@ export const tksPlugin: PluginDef = {
           jasignados: { type: "json", description: "JSON con a quién se asigna: `usuarios`, `roles` y `grupos` (`*` en grupos significa todos); decide quién lo ve." },
           ichat: { type: "string", length: 40, listar, description: "Conversación del bot a la que pertenece el tiquete." },
           iexterno: { type: "string", length: 200, listar, description: "Id externo que hace idempotente el alta (el bot puede repetirla sin duplicar)." },
+          nrevision: { type: "int", default: 1, listar, description: "Revisión de la fila: sube en cada cambio y sirve para saber si otra persona movió el tiquete (el conflicto responde 409)." },
           qtotalmensajes: { type: "int", virtual, description: "Total de mensajes del tiquete; virtual, se calcula si está el plugin de mensajes." },
           qcalificacion: { type: "float", virtual, description: "Calificación del tiquete; virtual, se calcula si está el plugin de calificaciones." },
         },
@@ -132,6 +133,32 @@ export const tksPlugin: PluginDef = {
           bactivo: { type: "bool", default: true, listar, description: "Indica si el tipo está activo." },
           fhcre: { type: "datetime", listar, description: "Fecha y hora de creación del tipo." },
           fhact: { type: "datetime", description: "Fecha y hora del último cambio del tipo." },
+        },
+      },
+    },
+    tableros: {
+      name: "@name.tablero",
+      description: "Un tablero: la vista que junta uno o varios flujos (las columnas con la misma clave se unen), con lo que se ve en la tarjeta y sus filtros.",
+      groups: ["tablero"],
+      singular: "@singular/tablero",
+      plural: "@plural/tableros",
+      table: "ops_tks_tableros",
+      exposed: false,
+      administrable: false,
+      security,
+      schema: {
+        description: "Tableros por empresa; cada uno junta sus flujos (de ahí salen sus columnas).",
+        columns: {
+          iempresa: { type: "string", pk, length: 40, listar, description: "Empresa dueña del tablero." },
+          tablero: { type: "string", pk, length: 40, listar, description: "Clave del tablero dentro de la empresa." },
+          nombre: { type: "string", length: 160, nonNullable, listar, description: "Nombre legible del tablero." },
+          icono: { type: "string", length: 80, listar, description: "Icono del tablero (el del kit: `mdi:...`)." },
+          flujos: { type: "json", description: "Lista JSON de los flujos que forman el tablero (de sus pasos salen las columnas)." },
+          tarjeta: { type: "json", description: "JSON de la tarjeta: qué se ve del tiquete (titulo, subtitulo, datos, items, pago y reloj)." },
+          filtros: { type: "json", description: "Lista JSON de los filtros del tablero." },
+          bactivo: { type: "bool", default: true, listar, description: "Indica si el tablero está activo." },
+          fhcre: { type: "datetime", listar, description: "Fecha y hora de creación del tablero." },
+          fhact: { type: "datetime", description: "Fecha y hora del último cambio del tablero." },
         },
       },
     },
@@ -336,6 +363,60 @@ export const tksPlugin: PluginDef = {
         /** `GET tks/s/chat?ichat=`: los tks de esa conversacion, el mas reciente primero. */
         fn: function chat(this: ClientPlugin, ichat: string): Promise<ChatTks> {
           return this.call<ChatTks>("chat", { ichat });
+        },
+      },
+    },
+    accion: {
+      description: "`POST tks/{id}/accion`: corre la acción de botón que se pulsa en la tarjeta (la pieza repetible del paso).",
+      method: "POST",
+      path: "%tk/accion",
+      security: "protected",
+      zod: ZPulsarAccion,
+      returns: "json",
+      action: {
+        /** `POST tks/{id}/accion`: corre la acción de boton del paso en el que esta el tiquete. */
+        fn: function accion(this: ClientPlugin, id: string, input: PulsarAccion): Promise<Tk> {
+          return this.call<Tk>("accion", input, { id });
+        },
+      },
+    },
+    tableros: {
+      description: "`GET tks/s/tableros`: los tableros de la empresa (los que junta sus flujos).",
+      method: "GET",
+      path: "@plural/tableros",
+      security: "protected",
+      returns: "json",
+      action: {
+        /** `GET tks/s/tableros`: los tableros de la empresa con sus flujos y su tarjeta. */
+        fn: function tableros(this: ClientPlugin): Promise<FilaTablero[]> {
+          return this.call<FilaTablero[]>("tableros");
+        },
+      },
+    },
+    tablero: {
+      description: "`GET tks/s/tablero/{tablero}`: el tablero con sus columnas unidas, los tiquetes que ve la sesión y lo que puede hacer con cada uno.",
+      method: "GET",
+      path: "@plural/tablero/{tablero}",
+      security: "protected",
+      returns: "json",
+      action: {
+        /** `GET tks/s/tablero/{tablero}`: la vista del tablero (columnas, tiquetes y permisos por tarjeta). */
+        fn: function tablero(this: ClientPlugin, tablero: string): Promise<VistaTablero> {
+          return this.call<VistaTablero>("tablero", undefined, { tablero });
+        },
+      },
+    },
+    definirTablero: {
+      description: "`PUT tks/s/tableros/{tablero}`: define o cambia un tablero (sus flujos y su tarjeta) sin tocar código.",
+      method: "PUT",
+      path: "@plural/tableros/{tablero}",
+      security: "protected",
+      zod: ZTableroInput,
+      returns: "json",
+      action: {
+        /** `PUT tks/s/tableros/{tablero}`: define o cambia un tablero (declarativo: sin codigo). */
+        fn: function definirTablero(this: ClientPlugin, tablero: string, input: TableroInput): Promise<FilaTablero> {
+          return this.call<FilaTablero>("definirTablero", input, { tablero });
         },
       },
     },

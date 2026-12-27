@@ -42,10 +42,11 @@ await tks.mis();
 
 | tabla | columnas |
 |---|---|
-| `ops_tks` | `id` (pk, secuencia base 36 en MAYUSCULAS: `000001`, `00000A`), `iempresa`, `tipo`, `estado`, `flujo`, `paso`, `fhsla`, `titulo`, `contenido`, `jtodo`, `datos`, `prioridad`, `fcha`, `fchaFin`, `bfinalizado`, `fhcre`, `fhact`, `bactivo`, `iusuario`, `iusuarioAsignado`, `jasignados`, `ichat`, `iexterno`, `qtotalmensajes` (virtual), `qcalificacion` (virtual) |
+| `ops_tks` | `id` (pk, secuencia base 36 en MAYUSCULAS: `000001`, `00000A`), `iempresa`, `tipo`, `estado`, `flujo`, `paso`, `fhsla`, `titulo`, `contenido`, `jtodo`, `datos`, `prioridad`, `fcha`, `fchaFin`, `bfinalizado`, `fhcre`, `fhact`, `bactivo`, `iusuario`, `iusuarioAsignado`, `jasignados`, `ichat`, `iexterno`, `nrevision`, `qtotalmensajes` (virtual), `qcalificacion` (virtual) |
 | `ops_tks_flujos` | `iempresa` + `flujo` (pk), `nombre`, `descripcion`, `pasos` (json), `bactivo`, `fhcre`, `fhact` |
 | `ops_tks_tipos` | `iempresa` + `tipo` (pk), `nombre`, `descripcion`, `estados`, `cierran`, `campos`, `bactivo`, `fhcre`, `fhact` |
 | `ops_tks_eventos` | `id` (pk), `iempresa`, `itk`, `clase`, `estadoAnterior`, `estado`, `iusuario`, `texto`, `datos`, `adjuntos`, `fhcre` |
+| `ops_tks_tableros` | `iempresa` + `tablero` (pk), `nombre`, `icono`, `flujos` (json), `tarjeta` (json), `filtros` (json), `bactivo`, `fhcre`, `fhact` |
 
 ## Reglas
 
@@ -65,6 +66,22 @@ await tks.mis();
   solo puede pasar a los que el flujo permite: `POST tk/{id}/transicion` valida la transición, renueva el SLA
   (`fhsla`), deja el evento en el historial (con la nota y los adjuntos) y, al llegar al paso final, cierra el tiquete.
   `GET tks/s/vencidos` lista los que han pasado su SLA.
+- Un PASO es una COLUMNA: `icono` y `tono` (`neutral`, `brand`, `info`, `success`, `warning`, `danger`) los pinta la
+  interfaz; `mueven` son los roles que lo sacan de ahí (vacío = quien tenga `tiquete.mover`) y `ven` los que lo ven
+  (vacío = todos los que ven el tablero). `slaMin: "estimado"` usa el estimado del tiquete (`datos.estimado_min`).
+- Las CONDICIONES para salir (`requiere`): `items`, `pago`, `asignado`, `nota`, `adjunto`. Las que son del tiquete las
+  comprueba el servidor; las que no (como `pago`) las responde el gancho de la app (`services.condiciones`). Si falta una,
+  el paso no cambia y el error dice qué falta.
+- Las ACCIONES son piezas repetibles: `{ clave, etiqueta, icono?, cuando, controller, datos?, roles?, tono? }`, con
+  `cuando` = `entrar`, `salir` o `boton`. Las de `entrar` y `salir` corren una vez por transición; si una falla, el
+  paso NO cambia y el error dice cuál fue. Las de `boton` se pulsan en la tarjeta (`POST tk/{id}/accion`).
+- El REGISTRO de controllers: DER trae `tiquete.mover`, `tiquete.regresar`, `tiquete.asignar`, `tiquete.item`,
+  `tiquete.comentar` y `tiquete.cancelar`; la app añade los suyos con su Zod (`services.controladores`, y su clave en
+  `cfg.controladores`). Un controller que no existe se rechaza al guardar el flujo.
+- Los TABLEROS son dato: `cfg.tableros` y `PUT tks/s/tableros/{tablero}`. `GET tks/s/tablero/{tablero}` devuelve las
+  columnas unidas (las de sus flujos), los tiquetes que ve la sesión y, por tarjeta, lo que puede hacer con ella.
+- El CONFLICTO: dos personas mueven el mismo tiquete a la vez. La fila se reclama (comparación y escritura atómicas sobre
+  `nrevision`): gana una y las otras reciben 409 con el estado de ahora (`estado`, `paso`, `revision`).
 - `cfg.estadosCierran`: los estados que cierran un tiquete; con esa lista, `bfinalizado` lo manda el estado y el valor
   manual no cuenta. Sin lista, el usuario puede marcarlo a mano (`cfg.permitirFinalizadoManual`).
 - El CATÁLOGO por empresa es declarativo: `cfg.tipos` y `PUT tks/s/catalogo/{tipo}` definen qué tipos existen, qué
@@ -90,7 +107,11 @@ await tks.mis();
 | `GET tks/s/mis` | los tiquetes que la sesión ve |
 | `GET tks/s/flujos` | los flujos de la empresa con sus pasos |
 | `PUT tks/s/flujos/{flujo}` | define o cambia un flujo (los pasos, en orden) |
-| `POST tk/{id}/transicion` | avanza el tiquete al paso que su flujo permite (renueva el SLA y anota el evento) |
+| `POST tk/{id}/transicion` | avanza el tiquete al paso que su flujo permite (comprueba las condiciones, corre las acciones y renueva el SLA) |
+| `POST tk/{id}/accion` | corre la acción de botón que se pulsa en la tarjeta |
+| `GET tks/s/tableros` | los tableros de la empresa |
+| `PUT tks/s/tableros/{tablero}` | define o cambia un tablero (sus flujos y su tarjeta) |
+| `GET tks/s/tablero/{tablero}` | el tablero con sus columnas unidas, los tiquetes que ve la sesión y lo que puede hacer con cada uno |
 | `GET tks/s/vencidos` | los tiquetes que han pasado el SLA de su paso |
 | `GET tks/s/catalogo` | los tipos de la empresa con sus estados y sus campos |
 | `PUT tks/s/catalogo/{tipo}` | define o cambia un tipo (declarativo, sin código) |

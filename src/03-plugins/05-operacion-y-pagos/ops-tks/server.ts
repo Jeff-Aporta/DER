@@ -32,12 +32,14 @@ import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { tksPlugin } from "./client.ts";
 import { calificacionDeTk, mensajesDeTk } from "./fns/computed.ts";
 import { RENOMBRES_TKS } from "./schemas.ts";
-import type { AsignarInput, ClasificarInput, ComentarInput, DetalleTk, EstadoChatInput, EstadoInput, EventoTk, FlujoFila, FlujoInput, PaginaTks, Tk, TkCambio, TkInput, TransicionInput, TipoTkFila, TipoTkInput, VerbosTks, VencidoTk } from "./schemas.ts";
-import { MCP_TKS, ZAsignar, ZClasificar, ZComentar, ZEstado, ZEstadoChat, ZFlujoCatalogoTk, ZTksConfig, ZTkCambio, ZTkInput, ZTransicion, ZTipoCatalogoTk } from "./schemas.ts";
-import { adoptarTique, aplicarPaso, archivarTique, asignarTique, cambiarEstadoTique, cambiarTique, catalogoDeTipos, clasificarTique, comentarTique, crearTique, definirTipo, detalleDeTique, estadoDesdeChat, listarTiques, tiquesDeChat, tiquesVisibles, tksVencidos, validarContraTipo } from "./fns/tablero.ts";
+import type { PulsarAccion, AsignarInput, ClasificarInput, ComentarInput, DetalleTk, EstadoChatInput, EstadoInput, EventoTk, FilaTablero, FlujoFila, FlujoInput, PaginaTks, TableroInput, Tk, TkCambio, TkInput, TransicionInput, TipoTkFila, TipoTkInput, VerbosTks, VencidoTk, VistaTablero } from "./schemas.ts";
+import { MCP_TKS, ZPulsarAccion, ZAsignar, ZClasificar, ZComentar, ZEstado, ZEstadoChat, ZFlujoCatalogoTk, ZTksConfig, ZTableroInput, ZTkCambio, ZTkInput, ZTransicion, ZTipoCatalogoTk } from "./schemas.ts";
+import { adoptarTique, archivarTique, asignarTique, cambiarEstadoTique, cambiarTique, catalogoDeTipos, clasificarTique, comentarTique, crearTique, definirTipo, detalleDeTique, estadoDesdeChat, listarTiques, tiquesDeChat, tiquesVisibles, tksVencidos, validarContraTipo } from "./fns/tablero.ts";
 import { completaPasoDeFlujo, definirFlujo, flujosDe } from "./fns/flujos.ts";
+import { definirTablero, tablerosDe, vistaDeTablero } from "./fns/tableros.ts";
+import { aplicarPaso, ejecutarAccion } from "./fns/transicion.ts";
 import { MIGRACION_EVENTOS, MIGRACION_TKS, MIGRACION_TIPOS, migraReportesATks } from "./fns/migracion.ts";
-import { clavesDeTks, contextoTks, empresaDeTks, fuenteTks } from "./fns/servidor.ts";
+import { clavesDeTks, contextoTks, empresaDeTks, fuenteTks, conocidosDe, opcionesDe } from "./fns/servidor.ts";
 import { configDe, filtrosDesdeQuery, normalizaEstado, normalizaTipo, perfilDeTks, reglaDeCierre } from "./fns/normas.ts";
 
 export * from "./client.ts";
@@ -135,6 +137,7 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
       },
     },
     tipos: { migraciones: MIGRACION_TIPOS },
+    tableros: {},
     eventos: { indexes: [{ columns: ["itk", "id"], name: "ix_ops_tks_eventos_tk" }], migraciones: MIGRACION_EVENTOS },
   },
   irregularPaths: {
@@ -170,14 +173,42 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
       /** `PUT tks/s/flujos/{flujo}`: define o cambia un flujo (los pasos, en orden) sin tocar codigo. */
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<FlujoFila> {
         const c = await contextoTks(this, i, ctx);
-        return definirFlujo(fuenteTks(this), c.iempresa, i.params["flujo"] ?? "", validado<FlujoInput>(ZFlujoCatalogoTk, i.body));
+        return definirFlujo(fuenteTks(this), c.iempresa, i.params["flujo"] ?? "", validado<FlujoInput>(ZFlujoCatalogoTk, i.body), conocidosDe(this));
       },
     },
     transicion: {
       /** `POST tks/{id}/transicion`: avanza el tiquete al paso que el flujo permite (y renueva su SLA). */
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Tk> {
         const c = await contextoTks(this, i, ctx);
-        return aplicarPaso(fuenteTks(this), c.iempresa, c.iusuario, i.params["id"] ?? "", validado<TransicionInput>(ZTransicion, i.body));
+        return aplicarPaso(fuenteTks(this), c.iempresa, c.iusuario, i.params["id"] ?? "", validado<TransicionInput>(ZTransicion, i.body), opcionesDe(this));
+      },
+    },
+    accion: {
+      /** `POST tks/{id}/accion`: corre la accion de boton del paso en el que esta el tiquete. */
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Tk> {
+        const c = await contextoTks(this, i, ctx);
+        return ejecutarAccion(fuenteTks(this), c.iempresa, c.iusuario, i.params["id"] ?? "", validado<PulsarAccion>(ZPulsarAccion, i.body), opcionesDe(this));
+      },
+    },
+    tableros: {
+      /** `GET tks/s/tableros`: los tableros de la empresa (los que junta sus flujos). */
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<FilaTablero[]> {
+        const c = await contextoTks(this, i, ctx);
+        return tablerosDe(fuenteTks(this), c.iempresa);
+      },
+    },
+    tablero: {
+      /** `GET tks/s/tablero/{tablero}`: el tablero con sus columnas unidas, los tiquetes que ve la sesion y lo que puede hacer con cada uno. */
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<VistaTablero> {
+        const c = await contextoTks(this, i, ctx);
+        return vistaDeTablero(fuenteTks(this), c.iempresa, i.params["tablero"] ?? "", perfilDeTks(ctx.session));
+      },
+    },
+    definirTablero: {
+      /** `PUT tks/s/tableros/{tablero}`: define o cambia un tablero (sus flujos y su tarjeta) sin tocar codigo. */
+      async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<FilaTablero> {
+        const c = await contextoTks(this, i, ctx);
+        return definirTablero(fuenteTks(this), c.iempresa, i.params["tablero"] ?? "", validado<TableroInput>(ZTableroInput, i.body));
       },
     },
     vencidos: {
@@ -213,7 +244,7 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
       async handler(this: ServerPlugin, i: ExtraRouteInput, ctx: ServerCtx): Promise<Tk> {
         const c = await contextoTks(this, i, ctx);
         const chat = (i.body as { ichat?: string | null } | null)?.ichat ?? null;
-        return cambiarEstadoTique(fuenteTks(this), configDe(this.cfg), c.iempresa, c.iusuario, i.params["id"] ?? "", validado<EstadoInput>(ZEstado, i.body), chat);
+        return cambiarEstadoTique(fuenteTks(this), configDe(this.cfg), c.iempresa, c.iusuario, i.params["id"] ?? "", validado<EstadoInput>(ZEstado, i.body), opcionesDe(this), chat);
       },
     },
     comentario: {
@@ -252,16 +283,19 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
       archivarTk: (iempresa, id) => archivarTique(fuenteTks(this), iempresa, "", id),
       asignarTk: (iempresa, id, input) => asignarTique(fuenteTks(this), configDe(this.cfg), iempresa, "", id, validado<AsignarInput>(ZAsignar, input)),
       adoptarTk: (iempresa, iusuario, id) => adoptarTique(fuenteTks(this), configDe(this.cfg), iempresa, iusuario, id),
-      cambiarEstadoTk: (iempresa, iusuario, id, input) => cambiarEstadoTique(fuenteTks(this), configDe(this.cfg), iempresa, iusuario, id, validado<EstadoInput>(ZEstado, input)),
+      cambiarEstadoTk: (iempresa, iusuario, id, input) => cambiarEstadoTique(fuenteTks(this), configDe(this.cfg), iempresa, iusuario, id, validado<EstadoInput>(ZEstado, input), opcionesDe(this)),
       comentarTk: (iempresa, iusuario, id, input) => comentarTique(fuenteTks(this), iempresa, iusuario, id, validado<ComentarInput>(ZComentar, input)),
       catalogoTk: (iempresa) => catalogoDeTipos(fuenteTks(this), iempresa),
       flujosTk: (iempresa) => flujosDe(fuenteTks(this), iempresa),
-      definirFlujoTk: (iempresa, flujo, input) => definirFlujo(fuenteTks(this), iempresa, flujo, validado<FlujoInput>(ZFlujoCatalogoTk, input)),
-      transicionarTk: (iempresa, iusuario, id, input) => aplicarPaso(fuenteTks(this), iempresa, iusuario, id, validado<TransicionInput>(ZTransicion, input)),
+      definirFlujoTk: (iempresa, flujo, input) => definirFlujo(fuenteTks(this), iempresa, flujo, validado<FlujoInput>(ZFlujoCatalogoTk, input), conocidosDe(this)),
+      transicionarTk: (iempresa, iusuario, id, input) => aplicarPaso(fuenteTks(this), iempresa, iusuario, id, validado<TransicionInput>(ZTransicion, input), opcionesDe(this)),
       vencidosTk: (iempresa) => tksVencidos(fuenteTks(this), iempresa),
       definirTipoTk: (iempresa, tipo, input) => definirTipo(fuenteTks(this), configDe(this.cfg), iempresa, tipo, validado<TipoTkInput>(ZTipoCatalogoTk, input)),
       tksDeChat: (iempresa, ichat) => tiquesDeChat(fuenteTks(this), iempresa, ichat),
-      estadoDesdeChat: (iempresa, iusuario, input) => estadoDesdeChat(fuenteTks(this), configDe(this.cfg), iempresa, iusuario, validado<EstadoChatInput>(ZEstadoChat, input)),
+      estadoDesdeChat: (iempresa, iusuario, input) => estadoDesdeChat(fuenteTks(this), configDe(this.cfg), iempresa, iusuario, validado<EstadoChatInput>(ZEstadoChat, input), opcionesDe(this)),
+      tablerosTk: (iempresa) => tablerosDe(fuenteTks(this), iempresa),
+      definirTableroTk: (iempresa, tablero, input) => definirTablero(fuenteTks(this), iempresa, tablero, validado<TableroInput>(ZTableroInput, input)),
+      vistaTableroTk: (iempresa, tablero, perfil) => vistaDeTablero(fuenteTks(this), iempresa, tablero, perfil),
       clasificarTk: (iempresa, iusuario, input) => clasificarTique(fuenteTks(this), configDe(this.cfg), iempresa, iusuario, validado<ClasificarInput>(ZClasificar, input)),
     };
     Object.assign(this, v);
@@ -287,7 +321,12 @@ export const tksServer: ServerPluginDef = Obj.insert(tksPlugin, {
     for (const f of configDe(this.cfg).flujos ?? []) {
       // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
       const input = { nombre: f.nombre, ...(f.descripcion === undefined ? {} : { descripcion: f.descripcion }), pasos: f.pasos, ...(f.bactivo === undefined ? {} : { bactivo: f.bactivo }) };
-      await definirFlujo(fuenteTks(this), f.iempresa, f.flujo, input);
+      await definirFlujo(fuenteTks(this), f.iempresa, f.flujo, input, conocidosDe(this));
+    }
+    for (const t of configDe(this.cfg).tableros ?? []) {
+      // las props opcionales sin valor NO se escriben (con `exactOptionalPropertyTypes` no admiten `undefined`).
+      const input = { nombre: t.nombre, ...(t.icono === undefined ? {} : { icono: t.icono }), flujos: t.flujos, ...(t.tarjeta === undefined ? {} : { tarjeta: t.tarjeta }), ...(t.filtros === undefined ? {} : { filtros: t.filtros }), ...(t.bactivo === undefined ? {} : { bactivo: t.bactivo }) };
+      await definirTablero(fuenteTks(this), t.iempresa, t.tablero, input);
     }
     // los reportes del plugin eliminado (si los hay) son tiquetes: se copian y su tabla vieja se borra
     await migraReportesATks(this);

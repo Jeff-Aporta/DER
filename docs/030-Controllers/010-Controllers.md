@@ -110,7 +110,7 @@ new ServerController(ProductoEntity, {
 - **Columnas calculadas:** un string con `{campo}` se convierte en la referencia correcta según el motor, el alias y el caso. También aceptan `{ pg, sqlite, mysql, mssql }` por motor o una función `({ col, alias, engine }) => sql`.
 - **Transacciones:** las listas abren una transacción. Para compartir una entre controllers: `db.transaction(async (tx) => { await a.post(x, tx); await b.postList(ys, tx); })`.
 - **Escrituras según el motor:** `returning` (PG, SQLite), `output inserted/deleted` (MSSQL) o insertar/actualizar y releer por pk (MySQL). El resultado es idéntico.
-- **Utilidades públicas** para acciones a medida: `buildSelect`, `buildWhere`, `pkWhere`, `col`, `dbCol`, `fieldExpr`, `toDb`, `rows`, `select`, `selectOne`, `insertOne`, `updateOne`, `deleteOne`, `insertDeep`, `updateDeep`, `deleteDeep`, `inTransaction`, `loadCfg`, `saveCfg`, `cfgTable`, `hasCfg`, `hasStream`, `seed`, `seedTable`, `syncSchema`, `nextSequence`. Lo demás es `#` privado.
+- **Utilidades públicas** para acciones a medida: `buildSelect`, `buildWhere`, `pkWhere`, `col`, `dbCol`, `fieldExpr`, `toDb`, `rows`, `select`, `selectOne`, `insertOne`, `updateOne`, `updateOneWhere`, `deleteOne`, `insertDeep`, `updateDeep`, `deleteDeep`, `inTransaction`, `loadCfg`, `saveCfg`, `cfgTable`, `hasCfg`, `hasStream`, `seed`, `seedTable`, `syncSchema`, `nextSequence`. Lo demás es `#` privado.
 
 ## La salida se valida
 

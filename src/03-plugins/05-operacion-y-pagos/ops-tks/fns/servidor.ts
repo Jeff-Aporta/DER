@@ -14,13 +14,16 @@ import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/serve
 import { existeTabla } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { ahora, ctrl, fila, idNuevo, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import type { EventoTk, FlujoFila, FuenteTks, Tk, TipoTkFila, TksServicios } from "../schemas.ts";
+import { clavesDeControladores, registroDeControladores } from "./controladores.ts";
+import { configDe } from "./normas.ts";
+import type { ContextoAcciones, EventoTk, FilaTablero, FlujoFila, FuenteTks, Tk, TipoTkFila, TksServicios } from "../schemas.ts";
 
 /** La fuente de datos de la lógica: el server la arma con sus controllers (la lógica no sabe de SQL). */
 export function fuenteTks(p: ServerPlugin): FuenteTks {
   const tks = ctrl(p, "tks");
   const tipos = ctrl(p, "tipos");
   const flujos = ctrl(p, "flujos");
+  const tableros = ctrl(p, "tableros");
   const eventos = ctrl(p, "eventos");
   const servicios = (p.services ?? {}) as TksServicios;
   const pagina = (consulta: { pageSize?: number }): Record<string, unknown> => {
@@ -41,8 +44,20 @@ export function fuenteTks(p: ServerPlugin): FuenteTks {
     actualizarTque: async (llave, cambios) => {
       const previa = await porPk<Record<string, unknown>>(p, "tks", llave);
       const final: Record<string, unknown> = { ...(previa ?? {}), ...cambios, ...llave };
+      // cada escritura sube la revision: es lo que permite saber si otro movio el tiquete (el conflicto, 409).
+      final["nrevision"] = Number(final["nrevision"] ?? 0) + 1;
       await tks.put(tks.pojo(final));
       return final as Tk;
+    },
+    actualizarTqueSi: async (llave, cambios, esperado) => {
+      const previa = await porPk<Record<string, unknown>>(p, "tks", llave);
+      if (!previa) return null;
+      const final: Record<string, unknown> = { ...previa, ...cambios, ...llave };
+      // la revision que se escribe es la que pide el que llama (o, si no la pide, la siguiente a la que habia).
+      final["nrevision"] = cambios["nrevision"] === undefined ? Number(previa["nrevision"] ?? 0) + 1 : Number(cambios["nrevision"]);
+      // la comparacion y la escritura son atomicas: si otro ya movio la fila, no se escribe (devuelve null).
+      const guardado = await tks.updateOneWhere(tks.pojo(final), esperado);
+      return guardado ? (fila(guardado) as Tk) : null;
     },
     consultarTipos: async (consulta) => {
       const rs = await tipos.query({ ...consulta, ...pagina(consulta) } as never);
@@ -73,6 +88,21 @@ export function fuenteTks(p: ServerPlugin): FuenteTks {
       if (previa) await flujos.put(flujos.pojo(final));
       else await flujos.post(flujos.pojo(final));
       return final as FlujoFila;
+    },
+    consultarTableros: async (consulta) => {
+      const rs = await tableros.query({ ...consulta, ...pagina(consulta) } as never);
+      return rs.map((r) => fila(r) as FilaTablero);
+    },
+    leerTablero: async (llave) => {
+      const p2 = await tableros.get(tableros.pojo(llave), { include: {} } as never);
+      return p2 ? (fila(p2) as FilaTablero) : null;
+    },
+    guardarTablero: async (llave, datos) => {
+      const previa = await porPk<Record<string, unknown>>(p, "tableros", llave);
+      const final: Record<string, unknown> = { ...(previa ?? {}), ...datos, ...llave };
+      if (previa) await tableros.put(tableros.pojo(final));
+      else await tableros.post(tableros.pojo(final));
+      return final as FilaTablero;
     },
     consultarEventos: async (consulta) => {
       const rs = await eventos.query({ ...consulta, ...pagina(consulta) } as never);
@@ -121,4 +151,17 @@ export function empresaDeTks(ctx: ServerCtx): string | null {
 export function clavesDeTks(ctrl_: ServerController<any>, tk: Tk): Record<string, unknown> {
   const self = tk as Record<string, unknown>;
   return Object.fromEntries(ctrl_.entity.meta.pks.map((k) => [k, self[k]]));
+}
+
+/** El contexto de las transiciones: el registro de controllers (las de DER y las de la app) y el gancho de condiciones. */
+export function opcionesDe(p: ServerPlugin): ContextoAcciones {
+  const servicios = (p.services ?? {}) as TksServicios;
+  return { registro: registroDeControladores(servicios.controladores), ...(servicios.condiciones ? { condiciones: servicios.condiciones } : {}) };
+}
+
+/** Los controllers que el flujo puede usar: las de DER, las que registra la app y las que declara la configuracion. */
+export function conocidosDe(p: ServerPlugin): string[] {
+  const servicios = (p.services ?? {}) as TksServicios;
+  const cfg = configDe(p.cfg);
+  return [...new Set([...clavesDeControladores(servicios.controladores), ...(cfg.controladores ?? [])])];
 }
