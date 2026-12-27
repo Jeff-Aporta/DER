@@ -53,8 +53,11 @@ salia, una op que no se puede emitir, un nombre repetido) y una op que no se pue
 import { crearControllers } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/src/02-controllers/public-controllers/cliente.ts";
 const cliente = crearControllers(m, { baseUrl: api, token });       // el cliente COMPLETO con SÓLO el JSON
 await cliente.ops["catalogo.items.post"]({ nombre: "limonada" });   // la entrada y la salida, tipadas
-await cliente.ops["extra.subir"].subir(archivo);                     // la subida, con progreso y cancelación
+await cliente.ops["catalogo.items.get"](undefined, { id: "7" });     // sin entrada, las llaves de la ruta van en segundo lugar
+await cliente.ops["extra.subir"].subir(archivo, { params: { id: "7" } });                     // la subida, con progreso y cancelación
 for await (const e of cliente.ops["extra.vivo.evento"].eventos()) { /* el evento en vivo */ }
+await cliente.ops["extra.bytes"].bajar(undefined, { id: "7" });       // una op de clase archivo con GET baja los bytes (Blob)
+await cliente.ops["extra.extra"](datos, {}, { signal, headers });    // cancelación y cabeceras solo de esa petición
 ```
 
 `crearControllers(manifiesto, config)` es el camino por defecto (el front sólo necesita la URL del API): arma los

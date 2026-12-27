@@ -16,14 +16,14 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/controllers.md
  */
 import { z } from "zod";
-import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
+import { HttpError, NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ClientPlugin, ClientPluginConfig, EndpointDef, IrregularPath, PluginDef, PluginEntity } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { parseEvents } from "@Jeff-Aporta/DER/src/00-common/sse.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { errorMessage } from "@Jeff-Aporta/DER/src/02-controllers/client/controller.ts";
 import { createClient } from "@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts";
 import type { JsonSchema, JsonSchemaZod } from "@Jeff-Aporta/DER/src/02-controllers/contratos/schemas.ts";
-import type { AccionInstalada, ClienteControllers, DefEndpoint, DefEntidad, DefModulo, DefPath, OpCliente, OpRevisable, OpcionesEventos, OpcionesSubida, PublicControllers, PublicOp } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
+import type { AccionInstalada, ClienteControllers, DefEndpoint, DefEntidad, DefModulo, DefPath, OpCliente, OpRevisable, OpcionesEventos, OpcionesOp, OpcionesSubida, PublicControllers, PublicOp } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
 import { ZPublicControllers } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
 
 /** Un path del módulo con lo que el núcleo aporta (su `zod` y sus operaciones), si el núcleo trae ese path. */
@@ -125,14 +125,20 @@ export function instalarAcciones(def: PluginDef, lista: AccionInstalada[]): Plug
   return def;
 }
 
+/** Los validadores ya armados (uno por esquema del manifiesto): traducirlo en cada llamada cuesta más que la petición. */
+const VALIDATORS = new WeakMap<JsonSchema, { zod: z.ZodType | null }>();
+
 /** El validador de un JSON Schema (el que sale del Zod del servidor); `null` si el esquema no se puede traducir. */
 function validatorOf(esquema: JsonSchema | undefined): z.ZodType | null {
   if (!esquema) return null;
+  const guardado = VALIDATORS.get(esquema);
+  if (guardado) return guardado.zod;
+  let zod: z.ZodType | null = null;
   try {
-    return z.fromJSONSchema(esquema as unknown as JsonSchemaZod);
-  } catch {
-    return null;
-  }
+    zod = z.fromJSONSchema(esquema as unknown as JsonSchemaZod);
+  } catch { /* un esquema que Zod no traduce no se valida */ }
+  VALIDATORS.set(esquema, { zod });
+  return zod;
 }
 
 /** ¿Ese módulo tiene ese path (irregular, de raíz o de una entidad)? */
@@ -180,24 +186,52 @@ const RESERVADAS: ReadonlySet<string> = new Set([
   "call",
 ]);
 
-/** La op del cliente: se llama como una función (la entrada y las llaves de la ruta) y lleva los fields de la op. */
-function opOf(client: ClientPlugin, op: PublicOp): OpCliente {
-  const fn = async (entrada?: unknown, params: Record<string, string> = {}): Promise<unknown> => {
-    const path = urlOfOp(op, params);
-    const cuerpo = op.metodo === "GET" ? undefined : inputOf(op, entrada);
-    const query = op.metodo === "GET" && entrada !== undefined
-      ? `?${new URLSearchParams(entrada as Record<string, string>)}`
-      : "";
-    const res = await client.request(op.metodo, path + query, cuerpo);
-    if (res.status === 404) throw new ValidationError(await errorMessage(res));
-    if (res.status === 204) return undefined;
-    const data = await res.json();
-    const output = validatorOf(op.salida);
-    if (!output) return data;
-    const parsed = output.safeParse(data);
-    if (!parsed.success) throw new ValidationError(zodMessage(parsed.error));
-    return parsed.data;
+/** La query de un GET: los campos con valor (uno sin valor no viaja como el texto «undefined»); una lista repite su clave. */
+function queryOf(entrada: unknown): string {
+  if (typeof entrada !== "object" || entrada === null) return "";
+  const query = new URLSearchParams();
+  for (const [clave, value] of Object.entries(entrada)) {
+    for (const uno of Array.isArray(value) ? value : [value]) {
+      if (uno !== undefined && uno !== null) query.append(clave, String(uno));
+    }
+  }
+  const texto = query.toString();
+  return texto ? `?${texto}` : "";
+}
+
+/** La salida de la op, validada con su esquema (un 404 conserva su código y el mensaje del servidor). */
+async function outputOf(op: PublicOp, res: Response): Promise<unknown> {
+  if (res.status === 404) throw new NotFoundError(await errorMessage(res));
+  if (res.status === 204) return undefined;
+  const data = await res.json();
+  const output = validatorOf(op.salida);
+  if (!output) return data;
+  const parsed = output.safeParse(data);
+  if (!parsed.success) throw new ValidationError(zodMessage(parsed.error));
+  return parsed.data;
+}
+
+/** El contexto de la petición con las cabeceras y la cancelación que pide quien llama. */
+function contextOf(opciones: OpcionesOp | undefined): OpcionesOp | undefined {
+  if (!opciones?.signal && !opciones?.headers) return undefined;
+  return {
+    ...(opciones.signal ? { signal: opciones.signal } : {}),
+    ...(opciones.headers ? { headers: opciones.headers } : {}),
   };
+}
+
+/**
+ * La op del cliente: se llama como una función (la entrada, las llaves de la ruta y, si hace falta, sus cabeceras y su
+ * cancelación) y lleva los fields de la op.
+ */
+function opOf(client: ClientPlugin, op: PublicOp): OpCliente {
+  const send = (entrada: unknown, params: Record<string, string>, opciones: OpcionesOp | undefined): Promise<Response> => {
+    const isGet = op.metodo === "GET";
+    const path = urlOfOp(op, params) + (isGet ? queryOf(entrada) : "");
+    return client.request(op.metodo, path, isGet ? undefined : inputOf(op, entrada), contextOf(opciones));
+  };
+  const fn = async (entrada?: unknown, params: Record<string, string> = {}, opciones?: OpcionesOp): Promise<unknown> =>
+    outputOf(op, await send(entrada, params, opciones));
   const out: OpCliente = Object.assign(fn, {
     metodo: op.metodo,
     path: op.path,
@@ -205,7 +239,16 @@ function opOf(client: ClientPlugin, op: PublicOp): OpCliente {
     salida: op.salida,
     ...(op.entrada === undefined ? {} : { entrada: op.entrada }),
   });
-  if (op.clase === "archivo") out.subir = (archivo: Blob, opciones?: OpcionesSubida) => uploadOp(client, op, archivo, opciones);
+  if (op.clase === "archivo" && op.metodo === "GET") {
+    out.bajar = async (entrada?: unknown, params: Record<string, string> = {}, opciones?: OpcionesOp) => {
+      const res = await send(entrada, params, opciones);
+      if (res.status === 404) throw new NotFoundError(await errorMessage(res));
+      return await res.blob();
+    };
+  }
+  if (op.clase === "archivo" && op.metodo !== "GET") {
+    out.subir = (archivo: Blob, opciones?: OpcionesSubida) => uploadOp(client, op, archivo, opciones);
+  }
   if (op.clase === "evento") out.eventos = (opciones?: OpcionesEventos) => eventsOp(client, op, opciones);
   return out;
 }
@@ -222,17 +265,16 @@ async function uploadOp(
   for (const [clave, value] of Object.entries(opciones?.datos ?? {})) fields.append(clave, value);
   const headers = new Headers(await client.headers());
   headers.delete("content-type");
+  for (const [clave, value] of new Headers(opciones?.headers)) headers.set(clave, value);
   const init: RequestInit = { method: op.metodo, headers, body: fields };
   if (opciones?.signal) init.signal = opciones.signal;
-  const url = `${client.config.baseUrl.replace(/\/+$/, "")}/${op.path}`;
+  const url = `${client.config.baseUrl.replace(/\/+$/, "")}/${urlOfOp(op, opciones?.params ?? {})}`;
   const res = await (client.config.fetch ?? fetch)(url, init);
-  if (!res.ok) throw new ValidationError(await errorMessage(res));
-  const data = await res.json();
-  const output = validatorOf(op.salida);
-  if (!output) return data;
-  const parsed = output.safeParse(data);
-  if (!parsed.success) throw new ValidationError(zodMessage(parsed.error));
-  return parsed.data;
+  if (!res.ok && res.status !== 404) {
+    const message = await errorMessage(res);
+    throw res.status === 400 ? new ValidationError(message) : new HttpError(res.status, message);
+  }
+  return await outputOf(op, res);
 }
 
 /** El flujo en vivo de una op de clase `evento`: los mensajes del servidor, uno a uno. */
@@ -242,8 +284,8 @@ async function* eventsOp(
   opciones: OpcionesEventos | undefined,
 ): AsyncIterable<unknown> {
   const ctx = opciones?.signal ? { signal: opciones.signal } : undefined;
-  const res = await client.request(op.metodo, op.path, undefined, ctx);
-  if (res.status === 404) throw new ValidationError(await errorMessage(res));
+  const res = await client.request(op.metodo, urlOfOp(op, opciones?.params ?? {}), undefined, ctx);
+  if (res.status === 404) throw new NotFoundError(await errorMessage(res));
   if (!res.body) return;
   for await (const evento of parseEvents(res.body)) {
     if (evento.event === "error") throw new ValidationError(evento.data);

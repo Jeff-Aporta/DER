@@ -3,11 +3,14 @@
  * op sin salida (o que no se puede emitir) hace fallar la prueba, y el cliente hecho con SÓLO el JSON del manifiesto consume el
  * API entero (CRUD, ruta irregular, ruta extra, subida y evento en vivo) igual que el módulo ES.
  */
-import { assert, assertEquals, assertNotEquals } from "@std/assert";
+import { assert, assertEquals, assertNotEquals, assertRejects } from "@std/assert";
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import type { ClienteControllers, PublicControllers } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
 import { ZPublicControllers } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/schemas.ts";
 import { checkManifest, checkOps, crearControllers, mergeClients } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/cliente.ts";
+import { tsDeJsonSchema } from "@Jeff-Aporta/DER/src/02-controllers/public-controllers/generar.ts";
+import { jsonDeZod } from "@Jeff-Aporta/DER/src/02-controllers/contratos/server.ts";
+import { z } from "zod";
 import { montarOps, pedir } from "@Jeff-Aporta/DER/tests/public-controllers/_api.ts";
 
 /** El manifiesto que sirve el endpoint. */
@@ -54,6 +57,24 @@ async function modulosDe(
   return clients;
 }
 
+/** Las llaves de la ruta en una subida y en una descarga, la query sin huecos, las cabeceras de una petición y el 404 con su código. */
+async function gamePaths(client: ClienteControllers): Promise<void> {
+  const photo = await client.ops["extra.foto"]?.subir?.(new File(["x"], "a.png"), { params: { id: "7" }, datos: { alt: "una foto" }, headers: { "x-app": "demo" } });
+  assertEquals(photo, { id: "7", alt: "una foto", app: "demo" }, "la subida pone la llave de la ruta, los datos y su cabecera");
+  const bytes = await client.ops["extra.bytes"]?.bajar?.(undefined, { id: "7" });
+  assertEquals(await bytes?.text(), "bytes de 7", "la descarga trae los bytes");
+  assertEquals(client.ops["extra.bytes"]?.subir, undefined, "lo que se baja no ofrece subir");
+  const found = await client.ops["extra.busca"]?.({ q: "té", pagina: undefined }, { lista: "a b" });
+  assertEquals(found, { lista: "a b", query: "q=t%C3%A9" }, "un campo sin valor no viaja en la query");
+  for (const lost of [
+    () => client.ops["extra.busca"]?.({}, { lista: "no" }),
+    () => client.ops["extra.bytes"]?.bajar?.(undefined, { id: "no" }),
+  ]) {
+    const e = await assertRejects(async () => await lost());
+    assertEquals(Reflect.get(e as object, "status"), 404, "un 404 conserva su código");
+  }
+}
+
 /**
  * EL MISMO JUEGO DE PRUEBAS contra un cliente: el API entero se consume con el cliente (el CRUD, la ruta irregular, la ruta
  * extra del consumidor, la subida y el evento en vivo).
@@ -71,6 +92,7 @@ async function juegoCompleto(client: ClienteControllers): Promise<void> {
   assertEquals(eco, { eco: "hola" }, "la ruta extra del consumidor responde");
   const subida = await client.ops["extra.subir"]?.subir?.(new File(["hola"], "nota.txt"));
   assertEquals(subida, { id: "1", nombre: "nota.txt" }, "la subida responde");
+  await gamePaths(client);
   const eventos: unknown[] = [];
   for await (const evento of client.ops["extra.vivo.evento"]?.eventos?.() ?? []) eventos.push(evento);
   assertEquals(eventos, [{ texto: "hola" }], "el evento en vivo llega");
@@ -161,6 +183,12 @@ Deno.test("public-controllers: el cliente TypeScript de ejemplo falla en check s
       }).output();
       return r.success;
     };
+    const llamada = (args: string) => `import { crear } from "${url}";
+const c = crear({ baseUrl: "/api" });
+console.log(await c.ops["prueba.cosas.get"](${args}));
+`;
+    assert(await check(llamada('undefined, { id: "1" }, { headers: { "x-app": "demo" } }'), "llaves"), "las llaves van detrás de la entrada, como se llama de verdad");
+    assertNotEquals(await check(llamada('{ id: "1" }'), "sin-llaves"), true, "deno check falla si las llaves van en el sitio de la entrada");
     assert(await check(bien, "bien"), "deno check pasa con la entrada que cumple el contrato");
     assertNotEquals(await check(mal, "mal"), true, "deno check falla si la entrada no cumple el contrato");
   } finally {
@@ -168,4 +196,19 @@ Deno.test("public-controllers: el cliente TypeScript de ejemplo falla en check s
     await Deno.remove(dir, { recursive: true });
     await cerrar();
   }
+});
+
+Deno.test("public-controllers: el .d.ts conserva enumeraciones, uniones, diccionarios, nulos y listas de uniones", () => {
+  const cases: [z.ZodType, string][] = [
+    [z.enum(["a", "b"]), '"a" | "b"'],
+    [z.string().nullable(), "string | null"],
+    [z.array(z.string().nullable()), "(string | null)[]"],
+    [z.array(z.enum(["a", "b"])), '("a" | "b")[]'],
+    [z.record(z.string(), z.object({ total: z.number() })), "Record<string, { total: number }>"],
+    [z.union([z.object({ activa: z.literal(false) }), z.object({ activa: z.literal(true), id: z.string() })]), "{ activa: false } | { activa: true; id: string }"],
+    [z.array(z.union([z.object({ a: z.string() }), z.object({ b: z.string() })])), "({ a: string } | { b: string })[]"],
+    [z.object({ marca: z.object({ colores: z.array(z.string()).optional() }).nullable() }), "{ marca: { colores?: string[] } | null }"],
+    [z.unknown(), "unknown"],
+  ];
+  for (const [zod, expected] of cases) assertEquals(tsDeJsonSchema(jsonDeZod(zod)), expected);
 });
