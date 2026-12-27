@@ -949,11 +949,13 @@ const unionTs = (tipos: string[]): string => [...new Set(tipos)].join(" | ");
 
 /** Un tipo listo para llevar algo detrás (`[]`) o al lado (`&`): una unión o una intersección va entre paréntesis. */
 function groupTs(tipo: string): string {
+  // Lo que va entre comillas (un valor de una enumeración) no cuenta: puede llevar cualquier signo.
+  const bare = tipo.split('"').filter((_, i) => i % 2 === 0).join("_");
   let depth = 0;
-  for (const [i, c] of [...tipo.replace(/"(?:[^"\]|\.)*"/g, (t) => "_".repeat([...t].length))].entries()) {
+  for (const c of bare) {
     if ("{([<".includes(c)) depth++;
     else if ("})]>".includes(c)) depth--;
-    else if (depth === 0 && i > 0 && (c === "|" || c === "&")) return `(${tipo})`;
+    else if (depth === 0 && (c === "|" || c === "&")) return `(${tipo})`;
   }
   return tipo;
 }
