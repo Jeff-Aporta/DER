@@ -4,7 +4,7 @@
  *
  *   deno task docs:png            encoge los que hagan falta
  */
-import sharp from "npm:sharp@0.34.4";
+import sharp from "sharp";
 
 /** La carpeta de los documentos. */
 const DOCS = new URL("../../../docs/", import.meta.url).pathname;
