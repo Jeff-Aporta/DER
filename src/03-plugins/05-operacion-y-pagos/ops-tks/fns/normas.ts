@@ -83,6 +83,15 @@ export function visibleEnTablero(tk: Tk, perfil: PerfilAsignado): boolean {
   return coincideAsignado(tk.jasignados, perfil);
 }
 
+/** El estimado del tiquete (los minutos que calculo la app: `datos.estimado_min`), o null si no lo tiene. */
+export function estimadoDe(tk: Tk): number | null {
+  const datos = tk.datos;
+  if (typeof datos !== "object" || datos === null) return null;
+  const v = (datos as Record<string, unknown>)["estimado_min"];
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
 /** La regla de cierre: un estado de cierre marca `bfinalizado`; sin estado de cierre, manda lo que ponga el usuario. */
 export function reglaDeCierre(cfg: TksConfig, tk: Tk): void {
   const estados = cfg.estadosCierran ?? [];

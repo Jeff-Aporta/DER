@@ -18,6 +18,7 @@
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { FlujoFila, FlujoInput, FuenteTks, PasoFlujo, Tk } from "../schemas.ts";
 import { EMPRESA_GLOBAL_TK, MS_MINUTO_TK } from "../schemas.ts";
+import { estimadoDe } from "./normas.ts";
 
 /** El nombre de un flujo normalizado: MAYUSCULAS, sin espacios y con _ (asi "Delivery" y "delivery" son el mismo). */
 export function normalizaFlujo(v: string): string {
@@ -71,16 +72,25 @@ export function siguientesDe(pasos: PasoFlujo[], clave: string): string[] {
   return siguiente ? [normalizaPaso(siguiente.clave)] : [];
 }
 
-/** Cuando vence el SLA de un paso desde una fecha (null si el paso no tiene SLA). */
-export function venceEnDe(paso: PasoFlujo | null, desde: string): string | null {
-  if (!paso || !paso.slaMin) return null;
+/**
+ * Cuando vence el SLA de un paso desde una fecha (null si el paso no tiene SLA). Un paso con `slaMin: "estimado"`
+ * usa el estimado del tiquete (los minutos que calculo la app: `datos.estimado_min`).
+ */
+export function venceEnDe(paso: PasoFlujo | null, desde: string, estimado?: number | null): string | null {
+  if (!paso) return null;
+  const minutos = paso.slaMin === "estimado" ? (estimado ?? null) : (paso.slaMin ?? null);
+  if (!minutos) return null;
   const base = Date.parse(desde);
   if (Number.isNaN(base)) return null;
-  return new Date(base + paso.slaMin * MS_MINUTO_TK).toISOString();
+  return new Date(base + minutos * MS_MINUTO_TK).toISOString();
 }
 
-/** Normaliza y valida los pasos de un flujo: claves unicas, al menos dos (inicio y fin) y sin saltos a pasos que no existen. */
-export function validaPasos(pasos: PasoFlujo[]): PasoFlujo[] {
+/**
+ * Normaliza y valida los pasos de un flujo: claves unicas, al menos dos (inicio y fin) y sin saltos a pasos que no
+ * existen. Lo nuevo (icono, tono, SLA estimado, roles, condiciones y acciones) es opcional: un flujo guardado hoy
+ * sigue valiendo. Si se pasan los controllers conocidos, una accion con un controller que no existe se rechaza.
+ */
+export function validaPasos(pasos: PasoFlujo[], conocidos?: string[]): PasoFlujo[] {
   if (!Array.isArray(pasos) || pasos.length < 2) throw new ValidationError("Un flujo necesita al menos dos pasos (el inicio y el fin)");
   const vistos = new Set<string>();
   const salida: PasoFlujo[] = [];
@@ -92,14 +102,23 @@ export function validaPasos(pasos: PasoFlujo[]): PasoFlujo[] {
     salida.push({
       clave,
       etiqueta: (p.etiqueta ?? clave).trim().slice(0, 120),
-      ...(p.slaMin ? { slaMin: p.slaMin } : {}),
+      ...(p.icono ? { icono: p.icono.trim().slice(0, 80) } : {}),
+      ...(p.tono ? { tono: p.tono } : {}),
+      ...(p.slaMin === "estimado" ? { slaMin: "estimado" } : p.slaMin ? { slaMin: p.slaMin } : {}),
       ...(p.asignacion ? { asignacion: p.asignacion.trim().slice(0, 120) } : {}),
       ...(Array.isArray(p.siguientes) && p.siguientes.length ? { siguientes: p.siguientes.map(normalizaPaso) } : {}),
       ...(p.final === true ? { final: true } : {}),
+      ...(Array.isArray(p.mueven) && p.mueven.length ? { mueven: p.mueven.map((r) => r.trim().slice(0, 60)) } : {}),
+      ...(Array.isArray(p.ven) && p.ven.length ? { ven: p.ven.map((r) => r.trim().slice(0, 60)) } : {}),
+      ...(Array.isArray(p.requiere) && p.requiere.length ? { requiere: [...p.requiere] } : {}),
+      ...(Array.isArray(p.acciones) && p.acciones.length ? { acciones: p.acciones.map((a) => ({ ...a, clave: a.clave.trim().slice(0, 40), etiqueta: a.etiqueta.trim().slice(0, 120) })) } : {}),
     });
   }
   for (const p of salida) {
     for (const s of p.siguientes ?? []) if (!vistos.has(s)) throw new ValidationError("El paso «" + p.clave + "» salta a «" + s + "», que no existe en el flujo");
+    for (const a of p.acciones ?? []) {
+      if (conocidos && !conocidos.includes(a.controller)) throw new ValidationError("La acción «" + a.clave + "» del paso «" + p.clave + "» usa el controller «" + a.controller + "», que no existe");
+    }
   }
   return salida;
 }
@@ -121,13 +140,16 @@ export async function flujoDe(fuente: FuenteTks, iempresa: string | null, flujo:
   return globales.length ? globales[0]! : null;
 }
 
-/** Define o cambia un flujo de la empresa (declarativo, sin codigo). */
-export async function definirFlujo(fuente: FuenteTks, iempresa: string | null, flujo: string, input: FlujoInput): Promise<FlujoFila> {
+/**
+ * Define o cambia un flujo de la empresa (declarativo, sin codigo). Si se pasan los controllers conocidos, una accion
+ * que use un controller que no existe se rechaza al guardar (no queda un flujo que no se puede ejecutar).
+ */
+export async function definirFlujo(fuente: FuenteTks, iempresa: string | null, flujo: string, input: FlujoInput, conocidos?: string[]): Promise<FlujoFila> {
   const clave = normalizaFlujo(flujo);
   if (!clave) throw new ValidationError("El flujo no tiene nombre");
   const empresa = iempresa ?? EMPRESA_GLOBAL_TK;
   const previo = await fuente.leerFlujo({ iempresa: empresa, flujo: clave });
-  const pasos = validaPasos(input.pasos ?? []);
+  const pasos = validaPasos(input.pasos ?? [], conocidos);
   return fuente.guardarFlujo({ iempresa: empresa, flujo: clave }, { nombre: input.nombre, descripcion: input.descripcion ?? previo?.descripcion ?? null, pasos, bactivo: input.bactivo ?? previo?.bactivo ?? true, fhcre: previo?.fhcre ?? fuente.ahora(), fhact: previo ? fuente.ahora() : null });
 }
 
@@ -142,7 +164,7 @@ export async function completaPasoDeFlujo(fuente: FuenteTks, iempresa: string | 
   const elegido = tk.paso ? pasoDe(definicion, tk.paso) : inicial;
   if (!elegido) throw new ValidationError("El flujo «" + definicion.flujo + "» no tiene el paso «" + (tk.paso ?? "") + "»");
   const paso = normalizaPaso(elegido.clave);
-  const cambios: Partial<Tk> = { flujo: normalizaFlujo(tk.flujo ?? ""), paso, estado: paso, fhsla: venceEnDe(elegido, fuente.ahora()) };
+  const cambios: Partial<Tk> = { flujo: normalizaFlujo(tk.flujo ?? ""), paso, estado: paso, fhsla: venceEnDe(elegido, fuente.ahora(), estimadoDe(tk)) };
   if (!tk.iusuarioAsignado && elegido.asignacion) cambios.iusuarioAsignado = elegido.asignacion;
   return cambios;
 }
