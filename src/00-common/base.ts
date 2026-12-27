@@ -23,9 +23,12 @@ export { Obj, ObjError } from "@Jeff-Aporta/wc-base/lib/obj.ts";
 
 /** Error con status HTTP: el Router lo responde tal cual (`{ error: message }`) y el client lo relanza. */
 export class HttpError extends Error {
-  constructor(readonly status: number, message: string) {
+  /** Datos que acompañan al error (el Router los pone en el cuerpo de la respuesta: p. ej. el estado actual de un tiquete). */
+  readonly datos?: Record<string, unknown>;
+  constructor(readonly status: number, message: string, datos?: Record<string, unknown>) {
     super(message);
     this.name = "HttpError";
+    if (datos !== undefined) this.datos = datos;
   }
 }
 

@@ -114,6 +114,7 @@ Ahí mismo viven las **puertas de seguridad** (`registry.secure({ extract, prote
 - Segmentos reservados para endpoints: `sse`, `cfg`, `doc`. Un endpoint tampoco puede llamarse como una acción CRUD.
 - **`query` no es una ruta aparte**: es `GET plural?q=`. Comparte el id `GET:/plural` con `list` para permisos, pero su seguridad (`public`/`protected`) se decide por la acción `query`.
 - Respuestas: `post`/`postList` → 201; `null` en get/put/delete → 404; `/cfg` sin tabla de cfg en el server → 404; un `pre*` → 400 `{ error }`; sin sesión en ruta protegida → 401; permiso negado → 403; error interno → 500 (con el mensaje solo si `exposeErrors`).
+- Un error `HttpError` puede llevar **datos** (`new HttpError(409, "…", { estado, paso })`): el Router los pone en el cuerpo de la respuesta, junto al `error` (así el cliente sabe el estado de ahora).
 
 ## Rutas irregulares
 
