@@ -236,6 +236,11 @@
                   "name": "iexterno",
                   "type": "varchar(200)",
                   "description": "Id externo que hace idempotente el alta (el bot puede repetirla sin duplicar)."
+                },
+                {
+                  "name": "nrevision",
+                  "type": "int",
+                  "description": "Revisión de la fila: sube en cada cambio y sirve para saber si otra persona movió el tiquete (el conflicto responde 409)."
                 }
               ]
             },

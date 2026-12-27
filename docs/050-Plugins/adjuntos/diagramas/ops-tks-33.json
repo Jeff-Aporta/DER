@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "clasificar (POST /tks/s/clasificar)",
+    "title": "accion (POST /tk/{id}/accion)",
     "steps": "auto",
     "columns": [
       {
@@ -17,7 +17,7 @@
               "name": "createClient",
               "stereotype": "ClientController",
               "methods": [
-                "clasificar()"
+                "accion()"
               ]
             }
           }
@@ -43,10 +43,10 @@
               "name": "Tiquetes",
               "stereotype": "DER · operación y soporte",
               "items": [
-                "POST /tks/s/clasificar"
+                "POST /tk/{id}/accion"
               ]
             },
-            "description": "`POST tks/s/clasificar`: decide si el texto es un TIQUETE o un ERROR del sistema y crea lo que corresponda (lo llama el bot)."
+            "description": "`POST tks/{id}/accion`: corre la acción de botón que se pulsa en la tarjeta (la pieza repetible del paso)."
           },
           {
             "id": "fin",
@@ -72,7 +72,7 @@
           },
           {
             "id": "acc",
-            "label": "Ejecuta clasificar()",
+            "label": "Ejecuta accion()",
             "icon": "mdi:cog-outline"
           },
           {
@@ -95,7 +95,7 @@
               "name": "TiquetesController",
               "stereotype": "ServerController",
               "methods": [
-                "clasificar()"
+                "accion()"
               ]
             }
           }
@@ -106,12 +106,12 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP POST /tks/s/clasificar"
+        "label": "HTTP POST /tk/{id}/accion"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "POST /tks/s/clasificar"
+        "label": "POST /tk/{id}/accion"
       },
       {
         "from": "ctl",

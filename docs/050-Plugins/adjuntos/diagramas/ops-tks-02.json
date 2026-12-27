@@ -106,6 +106,10 @@
           "POST /tk/{id}/estado",
           "POST /tk/{id}/comentario",
           "GET /tks/s/chat",
+          "POST /tk/{id}/accion",
+          "GET /tks/s/tableros",
+          "GET /tks/s/tablero/{tablero}",
+          "PUT /tks/s/tableros/{tablero}",
           "POST /tks/s/clasificar"
         ],
         "itemDescriptions": {
@@ -122,6 +126,10 @@
           "POST /tk/{id}/estado": "`POST tks/{id}/estado`: mueve el tiquete por la máquina de estados y deja el comentario en el historial.",
           "POST /tk/{id}/comentario": "`POST tks/{id}/comentario`: agrega un comentario al historial del tiquete.",
           "GET /tks/s/chat": "`GET tks/s/chat?ichat=`: los tiquetes de esa conversación, el más reciente primero.",
+          "POST /tk/{id}/accion": "`POST tks/{id}/accion`: corre la acción de botón que se pulsa en la tarjeta (la pieza repetible del paso).",
+          "GET /tks/s/tableros": "`GET tks/s/tableros`: los tableros de la empresa (los que junta sus flujos).",
+          "GET /tks/s/tablero/{tablero}": "`GET tks/s/tablero/{tablero}`: el tablero con sus columnas unidas, los tiquetes que ve la sesión y lo que puede hacer con cada uno.",
+          "PUT /tks/s/tableros/{tablero}": "`PUT tks/s/tableros/{tablero}`: define o cambia un tablero (sus flujos y su tarjeta) sin tocar código.",
           "POST /tks/s/clasificar": "`POST tks/s/clasificar`: decide si el texto es un TIQUETE o un ERROR del sistema y crea lo que corresponda (lo llama el bot)."
         }
       }

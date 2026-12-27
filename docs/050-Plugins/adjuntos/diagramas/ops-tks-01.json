@@ -122,6 +122,11 @@
             "name": "iexterno",
             "type": "varchar(200)",
             "description": "Id externo que hace idempotente el alta (el bot puede repetirla sin duplicar)."
+          },
+          {
+            "name": "nrevision",
+            "type": "int",
+            "description": "Revisión de la fila: sube en cada cambio y sirve para saber si otra persona movió el tiquete (el conflicto responde 409)."
           }
         ],
         "description": "Tabla de tiquetes; el `id` es el número legible (secuencia en base 36, MAYÚSCULAS, 6 dígitos).",
@@ -235,6 +240,66 @@
           }
         ],
         "description": "Catálogo de tipos por empresa; un tipo nuevo se declara sin tocar código.",
+        "group": "g_tiquetes_operacion-y-soporte"
+      },
+      {
+        "id": "tks.tablero",
+        "name": "tks/tablero",
+        "attributes": [
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Empresa dueña del tablero."
+          },
+          {
+            "name": "tablero",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Clave del tablero dentro de la empresa."
+          },
+          {
+            "name": "nombre",
+            "type": "varchar(160)",
+            "description": "Nombre legible del tablero."
+          },
+          {
+            "name": "icono",
+            "type": "varchar(80)",
+            "description": "Icono del tablero (el del kit: `mdi:...`)."
+          },
+          {
+            "name": "flujos",
+            "type": "json",
+            "description": "Lista JSON de los flujos que forman el tablero (de sus pasos salen las columnas)."
+          },
+          {
+            "name": "tarjeta",
+            "type": "json",
+            "description": "JSON de la tarjeta: qué se ve del tiquete (titulo, subtitulo, datos, items, pago y reloj)."
+          },
+          {
+            "name": "filtros",
+            "type": "json",
+            "description": "Lista JSON de los filtros del tablero."
+          },
+          {
+            "name": "bactivo",
+            "type": "bool",
+            "description": "Indica si el tablero está activo."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora de creación del tablero."
+          },
+          {
+            "name": "fhact",
+            "type": "datetime",
+            "description": "Fecha y hora del último cambio del tablero."
+          }
+        ],
+        "description": "Tableros por empresa; cada uno junta sus flujos (de ahí salen sus columnas).",
         "group": "g_tiquetes_operacion-y-soporte"
       },
       {
