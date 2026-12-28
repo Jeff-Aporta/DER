@@ -53,7 +53,7 @@ numérica** (el texto base 36 no ordena: `"10"` va antes que `"9"`). Las FKs sig
 
 ### Flujo de una subida
 
-[![Flujo de una subida](../999-Adjuntos/010-Diagramas/subida-archivo.svg)](../999-Adjuntos/010-Diagramas/subida-archivo.svg)
+[![Flujo de una subida](../../../docs/999-Adjuntos/010-Diagramas/subida-archivo.svg)](../../../docs/999-Adjuntos/010-Diagramas/subida-archivo.svg)
 
 La clave queda `<prefijo>/<año>/<mes>/<uuid>-<nombre seguro>`.
 

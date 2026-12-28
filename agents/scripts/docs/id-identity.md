@@ -19,7 +19,7 @@ Quién es quién: usuarios, contraseñas, inicio de sesión y sesiones con JWT.
 
 ### Las tres puertas (registro global)
 
-[![Las tres puertas](../999-Adjuntos/010-Diagramas/tres-puertas.svg)](../999-Adjuntos/010-Diagramas/tres-puertas.svg)
+[![Las tres puertas](../../../docs/999-Adjuntos/010-Diagramas/tres-puertas.svg)](../../../docs/999-Adjuntos/010-Diagramas/tres-puertas.svg)
 
 La seguridad del Router no depende de ningún plugin: depende de tres puertas de **libre definición** en el registro global (`registry.secure({...})`):
 
@@ -147,7 +147,7 @@ createServer(permisosServer, { db, cfg: { accionesExtra: [{ clave: "auditoria.ve
 
 ### Anatomía de un plugin JSON
 
-[![Anatomía de un plugin](../999-Adjuntos/010-Diagramas/anatomia-plugin.svg)](../999-Adjuntos/010-Diagramas/anatomia-plugin.svg)
+[![Anatomía de un plugin](../../../docs/999-Adjuntos/010-Diagramas/anatomia-plugin.svg)](../../../docs/999-Adjuntos/010-Diagramas/anatomia-plugin.svg)
 
 - **El client y el server hablan el mismo idioma:** el server no es otro JSON, es el transversal con un push encima. Lo que el JSON define de la entidad (`EntityDef`) va a la entidad; lo demás (`hidden`, `actions`, `expose`, `sse`, `handler`/`sse` de endpoints y paths…) a la config del `ServerController`.
 - **`exposed` y `administrable` explícitos por entidad:** `exposed: false` no publica ninguna ruta de la entidad; `administrable: false` publica solo lecturas (list, get, query, doc, getCfg): así el consumidor decide qué entidades del plugin se administran por CRUD (y el DER de permisos puede dar permisos sobre ellas).
