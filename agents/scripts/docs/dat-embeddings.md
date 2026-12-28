@@ -93,7 +93,7 @@ Las reglas de caducidad vienen puestas. Para **reemplazar** una, declara una reg
 
 ### Operaciones
 
-[![Embeber con caché](../999-Adjuntos/010-Diagramas/embeber-cache.svg)](../999-Adjuntos/010-Diagramas/embeber-cache.svg)
+[![Embeber con caché](../../../docs/999-Adjuntos/010-Diagramas/embeber-cache.svg)](../../../docs/999-Adjuntos/010-Diagramas/embeber-cache.svg)
 
 | Op (server y client) | Ruta | Qué hace |
 |---|---|---|

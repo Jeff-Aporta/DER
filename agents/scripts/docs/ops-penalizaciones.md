@@ -21,7 +21,7 @@ Tabla `ops_penalizaciones (id, intentos, fhmod)`: un id de vector y los últimos
 
 ### Reglas
 
-[![Un intento](../999-Adjuntos/010-Diagramas/intento-penalizacion.svg)](../999-Adjuntos/010-Diagramas/intento-penalizacion.svg)
+[![Un intento](../../../docs/999-Adjuntos/010-Diagramas/intento-penalizacion.svg)](../../../docs/999-Adjuntos/010-Diagramas/intento-penalizacion.svg)
 
 | Fallo n.º | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 en adelante |
 |---|---|---|---|---|---|---|---|---|

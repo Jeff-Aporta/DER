@@ -56,7 +56,7 @@ antes que `"9"`).
 
 ### Ciclo de vida
 
-[![Ciclo de vida de un error](../999-Adjuntos/010-Diagramas/ciclo-error.svg)](../999-Adjuntos/010-Diagramas/ciclo-error.svg)
+[![Ciclo de vida de un error](../../../docs/999-Adjuntos/010-Diagramas/ciclo-error.svg)](../../../docs/999-Adjuntos/010-Diagramas/ciclo-error.svg)
 
 ```
 abierto ─(asignar/tomar)─► asignado ─(resolver)─► resuelto ─(abrir)─► abierto
@@ -86,7 +86,7 @@ En el cliente, `onFail: reportarFallosCon(errores, { apporigin })` reporta los �
 
 ### Un reporte de punta a punta
 
-[![Un reporte de punta a punta](../999-Adjuntos/010-Diagramas/reporte-punta-a-punta.svg)](../999-Adjuntos/010-Diagramas/reporte-punta-a-punta.svg)
+[![Un reporte de punta a punta](../../../docs/999-Adjuntos/010-Diagramas/reporte-punta-a-punta.svg)](../../../docs/999-Adjuntos/010-Diagramas/reporte-punta-a-punta.svg)
 
 ### Rutas
 
