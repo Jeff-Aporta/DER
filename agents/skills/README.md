@@ -46,6 +46,7 @@ aliases: [README, readme]
 | Canal de bots | [canal.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/canal.md) | la ENTRADA del canal: sus dos plugins ya viven en el repo `deno-utils` (por CDN con SHA pineado); aquí el punto de partida, las tablas y el MCP |
 | MCP (Model Context Protocol) | [mcp.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md) | el API publicado como herramientas de un modelo (JSON-RPC en `/mcp`, con sesión y claves de máquina) |
 | Voz (notas de voz) | [voz.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/voz.md) | la voz de cada app como parte de su configuracion, y la sintesis de notas de voz |
+| Historial de acciones | [historial.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/historial.md) | quién hizo cada cosa, desde dónde y qué cambió; sin secretos; `GET historial` por páginas |
 | Vistas por plantilla | [vistas.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/vistas.md) | plantillas HTML por CDN (SHA, caché, `{{var}}` escapadas) servidas en `GET /views/<nombre>` con la política de la app |
 | CDN (compartir carpetas por HTTP) | [cdn.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cdn.md) | sirves carpetas del server con prefijo, MIME, ETag y caché, para que otra app las importe por URL |
 | Acortador de URLs | [cuturl.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/cuturl.md) | enlaces cortos con id en base 36 y GATEWAY `GET /x/<id>` (302 al destino), consulta en JSON, anulación, un solo uso y expiración |
@@ -84,6 +85,7 @@ aliases: [README, readme]
 | `03-plugins/05-operacion-y-pagos/ops-tks/` | tks.md |
 | `03-plugins/01-sistema/sis-errores/` | errores.md |
 | `03-plugins/01-sistema/sis-disparadores/` | disparadores.md |
+| `03-plugins/01-sistema/sis-historial/` | historial.md |
 | `03-plugins/05-operacion-y-pagos/ops-penalizaciones/` | penalizaciones.md |
 | `03-plugins/03-comunicacion/com-mensajes/` | mensajes.md |
 | `03-plugins/03-comunicacion/com-reacciones/` | reacciones.md |

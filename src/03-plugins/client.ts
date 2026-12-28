@@ -24,6 +24,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/cl
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/client.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/client.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/client.ts";
+export * from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-historial/client.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/client.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-archivos/client.ts";
 export * from "@Jeff-Aporta/DER/src/03-plugins/04-datos/dat-embeddings/client.ts";
@@ -42,6 +43,7 @@ export { rolesPlugin as roles } from "@Jeff-Aporta/DER/src/03-plugins/02-identid
 export { tksPlugin as tks } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-tks/client.ts";
 export { erroresPlugin as errores } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/client.ts";
 export { disparadoresPlugin as disparadores } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/client.ts";
+export { historialPlugin as historial } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-historial/client.ts";
 export { cartPlugin as cart } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/car-carritos/client.ts";
 export { pagosPlugin as pagos } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/pag-pagos/client.ts";
 export { penalizacionesPlugin as penalizaciones } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pagos/ops-penalizaciones/client.ts";

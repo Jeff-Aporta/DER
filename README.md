@@ -49,7 +49,7 @@ Cada plugin se consume por subpath (`@jeff-aporta/der/plugins/<nombre>` para el 
 
 | Dominio (`src/03-plugins/`) | Plugins |
 |---|---|
-| `01-sistema` | `sis-apps`, `sis-errores`, `sis-mcp`, `sis-vistas`, `sis-voz`, `sis-websocket` |
+| `01-sistema` | `sis-apps`, `sis-errores`, `sis-historial`, `sis-mcp`, `sis-vistas`, `sis-voz`, `sis-websocket` |
 | `02-identidad` | `id-identity`, `id-permisos`, `id-roles` |
 | `03-comunicacion` | `com-atencion`, `com-calificaciones`, `com-mensajes`, `com-notificaciones`, `com-reacciones` |
 | `04-datos` | `dat-archivos`, `dat-cdn`, `dat-cuturl`, `dat-embeddings`, `dat-rag` |

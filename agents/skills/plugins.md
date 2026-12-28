@@ -365,7 +365,7 @@ prefijo → categoría es `CATEGORIAS_PLUGINS` de `agents/scripts/docs/docs-plug
 
 | Prefijo | Dominio | Carpeta | Plugins |
 |---|---|---|---|
-| `sis-` | sistema | `01-sistema/` | `sis-apps`, `sis-mcp`, `sis-voz`, `sis-vistas`, `sis-websocket` |
+| `sis-` | sistema | `01-sistema/` | `sis-apps`, `sis-mcp`, `sis-voz`, `sis-vistas`, `sis-historial`, `sis-websocket` |
 | `id-` | identidad y acceso | `02-identidad/` | `id-identity`, `id-permisos`, `id-roles` |
 | `com-` | comunicación | `03-comunicacion/` | `com-mensajes`, `com-reacciones`, `com-calificaciones`, `com-notificaciones`, `com-atencion` |
 | `dat-` | datos | `04-datos/` | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag` |

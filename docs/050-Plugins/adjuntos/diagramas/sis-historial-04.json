@@ -1,0 +1,44 @@
+{
+  "sequence": {
+    "title": "historial (GET /historial)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · Historial de acciones",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "GET /historial",
+        "kind": "sync",
+        "description": "Una página del historial, de lo más nuevo a lo más viejo. Filtros: `persona`, `empresa`, `app`, `entidad`, `entidadId`, `accion`, `desde`, `hasta`; se avanza con `cursor` y `limite`."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta historial()",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}

@@ -58,6 +58,7 @@ Inventario completo de `src/03-plugins/` (una propuesta no puede repetir lo que 
 | `sis-apps` | las apps y sus datos | `agents/skills/apps.md` |
 | `sis-mcp` | el API publicado como herramientas de un modelo (MCP) | `agents/skills/mcp.md` |
 | `sis-voz` | voz | `agents/skills/voz.md` |
+| `sis-historial` | historial de acciones: quién hizo cada cosa, desde dónde y qué cambió | `agents/skills/historial.md` |
 | `sis-vistas` | vistas por plantilla (`GET /views/<nombre>`) | `agents/skills/vistas.md` |
 | `id-roles` | roles globales y por app | `agents/skills/roles.md` |
 | `sis-websocket` | el WebSocket del servidor | `agents/skills/plugins.md` |

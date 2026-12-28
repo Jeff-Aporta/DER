@@ -62,6 +62,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [embeddings](agents/skills/embeddings.md) — "Skill: caché de embeddings (plugin de embeddings)"
 - [errores](agents/skills/errores.md) — "Skill: errores (el sistema genérico de errores)"
 - [estilo](agents/skills/estilo.md) — "Skill: estilo y reglas para modificar DER"
+- [historial](agents/skills/historial.md) — "Skill: historial"
 - [identity](agents/skills/identity.md) — "Skill: entidad usuarios (plugin de identidad)"
 - [mcp](agents/skills/mcp.md) — "Skill: MCP (Model Context Protocol)"
 - [mensajes](agents/skills/mensajes.md) — "Skill: mensajes"
@@ -131,6 +132,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [sis-apps](agents/scripts/docs/sis-apps.md) — Cada negocio como una app aislada: su identificador, su marca, su modo y la limpieza de sus datos.
 - [sis-disparadores](agents/scripts/docs/sis-disparadores.md) — Vigila una tabla y, cada cierto tiempo, agrupa lo nuevo y lanza una acción con ello (por ejemplo, pasarle a un agente los errores de la última tanda).
 - [sis-errores](agents/scripts/docs/sis-errores.md) — Recibe los errores que reporta cualquier app (o cualquier persona) y deja que un agente los tome, informe su avance y los cierre.
+- [sis-historial](agents/scripts/docs/sis-historial.md) — Saber quién hizo cada cosa, desde dónde y qué cambió, en cualquier API y sin guardar secretos.
 - [sis-mcp](agents/scripts/docs/sis-mcp.md) — Publica el API de DER como un **servidor MCP**: un endpoint JSON-RPC 2.0 en la **raíz del origen** (`POST /mcp`) donde
 - [sis-vistas](agents/scripts/docs/sis-vistas.md) — Páginas protegidas servidas desde plantillas en el CDN, según el rol de quien las pide.
 - [sis-voz](agents/scripts/docs/sis-voz.md) — La voz con la que habla cada app: qué motor, qué voz y con qué tono convierte el texto en audio.
@@ -175,6 +177,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [sis-apps](docs/050-Plugins/sis-apps.md) — Apps
 - [sis-disparadores](docs/050-Plugins/sis-disparadores.md) — Disparadores
 - [sis-errores](docs/050-Plugins/sis-errores.md) — Errores
+- [sis-historial](docs/050-Plugins/sis-historial.md) — Historial de acciones
 - [sis-mcp](docs/050-Plugins/sis-mcp.md) — MCP (Model Context Protocol)
 - [sis-vistas](docs/050-Plugins/sis-vistas.md) — Vistas por plantilla
 - [sis-voz](docs/050-Plugins/sis-voz.md) — Voz

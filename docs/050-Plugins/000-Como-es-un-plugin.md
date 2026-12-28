@@ -19,7 +19,7 @@ Cada plugin pertenece a un dominio, y el prefijo del dominio está en su carpeta
 | `pag-` | pagos | [[pag-pagos]] |
 | `ops-` | operación y soporte | [[ops-tks]], [[ops-penalizaciones]] |
 | `dat-` | datos | [[dat-archivos]], [[dat-embeddings]], [[dat-cdn]], [[dat-cuturl]], [[dat-rag]] |
-| `sis-` | sistema | [[sis-apps]], [[sis-errores]], [[sis-disparadores]], [[sis-voz]], [[sis-vistas]], [[sis-mcp]], [[sis-websocket]] |
+| `sis-` | sistema | [[sis-apps]], [[sis-errores]], [[sis-disparadores]], [[sis-historial]], [[sis-voz]], [[sis-vistas]], [[sis-mcp]], [[sis-websocket]] |
 
 ## Montarlo
 

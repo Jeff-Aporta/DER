@@ -291,6 +291,19 @@
     },
     "singular": "error"
   },
+  "historial": {
+    "entidades": {
+      "historial": {
+        "plural": "historiales",
+        "singular": "historial"
+      }
+    },
+    "plural": "historiales",
+    "rutas": {
+      "irregularPaths.historial": "historial"
+    },
+    "singular": "historial"
+  },
   "identity": {
     "entidades": {
       "codigos": {

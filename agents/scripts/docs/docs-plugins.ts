@@ -85,6 +85,7 @@ export const PLUGINS: readonly { carpeta: string; titulo: string; dominio: strin
   { carpeta: "ops-tks", titulo: "Tiquetes", dominio: "operación y soporte" },
   { carpeta: "sis-errores", titulo: "Errores", dominio: "sistema" },
   { carpeta: "sis-disparadores", titulo: "Disparadores", dominio: "sistema" },
+  { carpeta: "sis-historial", titulo: "Historial de acciones", dominio: "sistema" },
   { carpeta: "ops-penalizaciones", titulo: "Penalizaciones", dominio: "operación y soporte", exportePlugin: "penalizaciones" },
   { carpeta: "dat-archivos", titulo: "Archivos", dominio: "datos" },
   { carpeta: "dat-embeddings", titulo: "Embeddings", dominio: "datos", exportePlugin: "embeddings" },

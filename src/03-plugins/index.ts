@@ -14,7 +14,7 @@
  * | `ops-` | operación y soporte | `ops-tks` (tiquetes y máquina de estados), `ops-penalizaciones` |
  * | `car-` | venta | `car-carritos` (el carrito de un cliente o de una conversación, con sus líneas y sus totales) |
  * | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag`, `dat-plugins` |
- * | `sis-` | sistema | `sis-apps`, `sis-errores`, `sis-disparadores`, `sis-voz`, `sis-vistas`, `sis-mcp`, `sis-websocket` |
+ * | `sis-` | sistema | `sis-apps`, `sis-errores`, `sis-disparadores`, `sis-historial`, `sis-voz`, `sis-vistas`, `sis-mcp`, `sis-websocket` |
  *
  * Este catálogo importa SÓLO las ENTRADAS PÚBLICAS de cada plugin (su `index.ts`): lo que hay dentro de una carpeta de
  * plugin y no es su entrada es interno, y nadie fuera de la carpeta lo importa. Para lo demás (los tipos, el catálogo de
@@ -38,6 +38,7 @@ export * from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 export { appsPlugin, appsServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-apps/index.ts";
 export { disparadoresPlugin, disparadoresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-disparadores/index.ts";
 export { erroresPlugin, erroresServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-errores/index.ts";
+export { historialPlugin, historialServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-historial/index.ts";
 export { mcpPlugin, mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
 export { vistasPlugin, vistasServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-vistas/index.ts";
 export { vozPlugin, vozServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-voz/index.ts";

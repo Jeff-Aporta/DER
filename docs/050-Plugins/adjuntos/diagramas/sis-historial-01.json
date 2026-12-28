@@ -1,0 +1,114 @@
+{
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
+      {
+        "id": "historial.historial",
+        "name": "historial",
+        "attributes": [
+          {
+            "name": "ihistorial",
+            "type": "varchar(64)",
+            "key": "PK",
+            "description": "Identificador de la acción; se ordena por su llegada y sirve de cursor."
+          },
+          {
+            "name": "fecha",
+            "type": "datetime",
+            "description": "Fecha y hora de la acción."
+          },
+          {
+            "name": "accion",
+            "type": "varchar(120)",
+            "description": "Qué se hizo, con la clave de la app (por ejemplo `usuarios.editar`)."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Persona que lo hizo; vacío si fue una tarea automática."
+          },
+          {
+            "name": "actor_nombre",
+            "type": "varchar(200)",
+            "description": "Cómo se llamaba esa persona en ese momento."
+          },
+          {
+            "name": "actor_apodo",
+            "type": "varchar(120)",
+            "description": "Su apodo en ese momento, si entraba con uno."
+          },
+          {
+            "name": "actor_telefono",
+            "type": "varchar(80)",
+            "description": "Su teléfono o referencia de WhatsApp en ese momento."
+          },
+          {
+            "name": "iapp",
+            "type": "varchar(120)",
+            "description": "App en la que ocurrió."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(120)",
+            "description": "Empresa en la que ocurrió."
+          },
+          {
+            "name": "entidad",
+            "type": "varchar(120)",
+            "description": "Qué clase de registro se tocó."
+          },
+          {
+            "name": "entidad_id",
+            "type": "varchar(200)",
+            "description": "Cuál registro se tocó."
+          },
+          {
+            "name": "ip",
+            "type": "varchar(64)",
+            "description": "Dirección de red desde la que se hizo."
+          },
+          {
+            "name": "antes",
+            "type": "json",
+            "description": "Los campos que cambiaron, como estaban."
+          },
+          {
+            "name": "despues",
+            "type": "json",
+            "description": "Los campos que cambiaron, como quedaron."
+          },
+          {
+            "name": "omitidos",
+            "type": "json",
+            "description": "Nombres de los campos que se tocaron y no se guardan por ser secretos."
+          },
+          {
+            "name": "detalle",
+            "type": "json",
+            "description": "Datos de más que la app quiera dejar, también sin secretos."
+          }
+        ],
+        "description": "Tabla `sis_historial`: una fila por acción. Los datos de la persona se copian al guardar: cambiarle el nombre no cambia su historial.",
+        "group": "g_historial-de-acciones_sistema"
+      }
+    ],
+    "relations": [],
+    "title": "Historial de acciones · DER",
+    "groups": [
+      {
+        "id": "g_historial-de-acciones",
+        "name": "Historial de acciones · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_historial-de-acciones_sistema",
+        "name": "sistema",
+        "hue": 190,
+        "parent": "g_historial-de-acciones",
+        "palette": "#7ACFF4"
+      }
+    ]
+  }
+}

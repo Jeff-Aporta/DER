@@ -47,7 +47,7 @@ Los plugins van por DOMINIO, y el prefijo está en la carpeta y en las tablas (`
 | `pag-` | pagos | `pag-pagos` |
 | `ops-` | operación y soporte | `ops-tks`, `ops-penalizaciones` |
 | `dat-` | datos | `dat-archivos`, `dat-embeddings`, `dat-cdn`, `dat-cuturl`, `dat-rag` |
-| `sis-` | sistema | `sis-apps`, `sis-errores`, `sis-disparadores`, `sis-voz`, `sis-websocket` |
+| `sis-` | sistema | `sis-apps`, `sis-errores`, `sis-disparadores`, `sis-historial`, `sis-voz`, `sis-websocket` |
 
 `index.ts` en la raíz equivale a `src/02-controllers/index.ts` (el núcleo compartido, solo `zod`). Cada `index.ts` reexporta todo lo de la capa anterior: con importar **una** entrada basta. Lo de is-webcomponents (`Obj`, sus contratos y los tipos de los diagramas) llega por CDN con los alias `@Jeff-Aporta/wc-base/` y `@Jeff-Aporta/wc-diagrams/` fijados a un SHA en `deno.json`.
 

@@ -28,5 +28,5 @@ createRouter(ctrls, { plugins, capacidades: { sesion, contexto: contextoDesdePet
 - Ámbito automático por columna (`iempresa`/`iapp`) que sustituya el filtrado manual de ~8 servers.
 - Seguridad por defecto de plugin/entidad heredada por sus rutas.
 - `exigir*()` de id-permisos → `action` declarativo en las rutas que aún lo llaman a mano.
-- Proveedores reales de `identidad`/`almacen`/`notificar`/`auditoria` en los plugins (hoy los tipos y la resolución existen; ningún plugin de DER los ofrece aún) y el MCP de identidad por el contrato de usuarios/roles.
+- Proveedores reales de `identidad`/`almacen`/`notificar` en los plugins (`auditoria` ya la ofrece `sis-historial`; las otras tienen tipos y resolución, pero ningún plugin de DER las ofrece aún) y el MCP de identidad por el contrato de usuarios/roles.
 - Mixins de fila como banderas y relaciones inferidas por convención `i<entidad>`.
