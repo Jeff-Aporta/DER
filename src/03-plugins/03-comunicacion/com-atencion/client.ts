@@ -28,10 +28,10 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/atencion.md
  */
+import { cleanQuery } from "@Jeff-Aporta/DER/src/00-common/utiles.ts";
 import { nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { limpioAtencion } from "./fns/logica.ts";
 import { CANALES_ATENCION, COLUMNAS_ARCHIVO, COLUMNAS_COBRO, COLUMNAS_CONTACTO, COLUMNAS_ENTREGA, COLUMNAS_FUENTE, COLUMNAS_MENSAJE_ATENCION, COLUMNAS_OPCION, COLUMNAS_PROPUESTA, COLUMNAS_REACCION_ATENCION, COLUMNAS_TEXTO, COLUMNAS_UBICACION } from "./contrato/index.ts";
 import type { CAPACIDADES, MensajeAtencion } from "./contrato/index.ts";
 import type { CalificacionAtencion, CalificarAtencionInput, ChatAtencion, Entrenamiento, EnviarAtencionInput, ModoInput, ReintentarInput, ReintentoResultado, ResolverPropuestaInput, ResolverResultado, VentanaChat, VistaCalificacion } from "./schemas.ts";
@@ -323,7 +323,7 @@ export const atencionPlugin: PluginDef = {
       action: {
         /** `GET atencion/s/chats?limite=`: los chats de la empresa activa, el más reciente primero. */
         fn: function chats(this: ClientPlugin, query?: { limite?: number }): Promise<ChatAtencion[]> {
-          return this.call<ChatAtencion[]>("chats", limpioAtencion(query));
+          return this.call<ChatAtencion[]>("chats", cleanQuery(query));
         },
       },
     },
@@ -336,7 +336,7 @@ export const atencionPlugin: PluginDef = {
       action: {
         /** `GET atencion/s/mensajes?ichat=&limite=&antes=`: la conversación en orden cronológico. */
         fn: function mensajes(this: ClientPlugin, query: { ichat: string; limite?: number; antes?: string }): Promise<MensajeAtencion[]> {
-          return this.call<MensajeAtencion[]>("mensajes", limpioAtencion(query));
+          return this.call<MensajeAtencion[]>("mensajes", cleanQuery(query));
         },
       },
     },
@@ -363,7 +363,7 @@ export const atencionPlugin: PluginDef = {
       action: {
         /** `GET atencion/s/chats/ventanas?ichats=a,b`: cuándo escribió cada cliente y cuándo vence su ventana. */
         fn: function ventanas(this: ClientPlugin, query: { ichats: string }): Promise<VentanaChat[]> {
-          return this.call<VentanaChat[]>("ventanas", limpioAtencion(query));
+          return this.call<VentanaChat[]>("ventanas", cleanQuery(query));
         },
       },
     },
@@ -390,7 +390,7 @@ export const atencionPlugin: PluginDef = {
       action: {
         /** `GET atencion/s/propuestas?ichat=`: lo que el bot propuso y espera decisión (modo entrenamiento). */
         fn: function propuestas(this: ClientPlugin, query?: { ichat?: string }): Promise<MensajeAtencion[]> {
-          return this.call<MensajeAtencion[]>("propuestas", limpioAtencion(query));
+          return this.call<MensajeAtencion[]>("propuestas", cleanQuery(query));
         },
       },
     },
@@ -431,7 +431,7 @@ export const atencionPlugin: PluginDef = {
       action: {
         /** `GET atencion/s/entrenamientos?limite=`: correcciones y errores reportados (para mejorar el contrato del bot). */
         fn: function entrenamientos(this: ClientPlugin, query?: { limite?: number }): Promise<Entrenamiento[]> {
-          return this.call<Entrenamiento[]>("entrenamientos", limpioAtencion(query));
+          return this.call<Entrenamiento[]>("entrenamientos", cleanQuery(query));
         },
       },
     },
@@ -444,7 +444,7 @@ export const atencionPlugin: PluginDef = {
       action: {
         /** `GET atencion/calificacion?ichat=&codigo=`: PÚBLICA, para el cliente final: mensajes calificables y su plazo. */
         fn: function calificacion(this: ClientPlugin, query: { ichat: string; codigo: string }): Promise<VistaCalificacion> {
-          return this.call<VistaCalificacion>("calificacion", limpioAtencion(query));
+          return this.call<VistaCalificacion>("calificacion", cleanQuery(query));
         },
       },
     },

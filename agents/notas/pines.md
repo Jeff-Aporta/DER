@@ -22,6 +22,10 @@ refactor necesita para subir al SHA nuevo.
 > `sinFicha` de `GET /mcp/catalogo`); una clave de máquina solo lee; una herramienta propia que solo lee debe decir `soloLectura: true`.
 > `router.seed()` crea la tabla `sis_mcp_propuestas`. Quien no monta `mcpServer` no cambia nada.
 
+> **Utilidades comunes**: `limpio`, `limpioAtencion`, `limpiarFiltros`, `consultaLimpia` y el `cleanQuery` de `car-carritos` son ahora
+> `cleanQuery`, y `objetoDe` es `objectOf`, en `src/00-common/utiles.ts` (con `sameSignature` y `cosine`). Quien los importaba de un plugin
+> cambia el import. `coseno` de `dat-embeddings` sigue exportado.
+
 ## La tabla
 
 > **El canal ya no está en DER**: los plugins `canal` (referencia) y `canal-vps` (canónico) se mudaron al repo público

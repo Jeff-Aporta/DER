@@ -19,6 +19,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/atencion.md
  */
+import { sameSignature } from "@Jeff-Aporta/DER/src/00-common/utiles.ts";
 import type { z } from "zod";
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { QuerySpecShape } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
@@ -53,14 +54,6 @@ function isoDe(v: unknown): string { return v == null ? "" : new Date(ms(v)).toI
 function idNuevo(): string {
   const azar = crypto.getRandomValues(new Uint8Array(4));
   return `${Date.now().toString(36).padStart(9, "0")}${azar[0]!.toString(36)}${azar[1]!.toString(36)}${azar[2]!.toString(36)}${azar[3]!.toString(36)}`;
-}
-
-/** Dos textos iguales, comparados en tiempo constante (el código del enlace de calificación). */
-function mismoTexto(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
 }
 
 /** Las filas de una entidad que cumplen la consulta, como filas planas. */
@@ -313,7 +306,7 @@ export async function verificar(p: AlmacenAtencion, ichat: string, codigo: strin
   const mapa = intentosDe(p);
   if ((mapa.get(ichat)?.hasta ?? 0) > Date.now()) throw new HttpError(429, "Demasiados intentos: espera unos minutos");
   const chat = await porPk<ChatAtencion>(p, "chats", { id: ichat });
-  if (!chat || !mismoTexto(codigo, chat.codigo)) return fallo(p, ichat);
+  if (!chat || !sameSignature(codigo, chat.codigo)) return fallo(p, ichat);
   return chat;
 }
 
@@ -365,9 +358,3 @@ export function entrenamientos(p: AlmacenAtencion, iempresa: string, limite = LI
   return filas<Entrenamiento>(p, "entrenamientos", { where: { iempresa }, orderBy: ["-id"], pageSize: bounded(limite) });
 }
 
-/** Quita las claves vacías de una query. */
-export function limpioAtencion(q: object | undefined): Record<string, string> | undefined {
-  if (!q) return undefined;
-  const e = Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== "");
-  return e.length ? Object.fromEntries(e.map(([k, v]) => [k, String(v)])) : undefined;
-}

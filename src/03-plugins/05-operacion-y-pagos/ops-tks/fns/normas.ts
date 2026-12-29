@@ -40,13 +40,6 @@ export function tituloDeReporte(texto: string): string {
   return (primera || "Reporte del cliente").slice(0, 200);
 }
 
-/** Quita las claves vacias (una query `?x=undefined` romperia el filtro) y vuelve texto el resto. */
-export function limpiarFiltros(q: object | undefined): Record<string, string> | undefined {
-  if (!q) return undefined;
-  const e = Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== "");
-  return e.length ? Object.fromEntries(e.map(([k, v]) => [k, String(v)])) : undefined;
-}
-
 /** Filtros de la lista a partir de la query HTTP. */
 export function filtrosDesdeQuery(query: URLSearchParams): ListaFiltros {
   const texto = (k: string): string | undefined => query.get(k) ?? undefined;

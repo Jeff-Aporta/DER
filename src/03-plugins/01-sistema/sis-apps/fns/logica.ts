@@ -17,13 +17,6 @@ import { CABECERA_APP, CABECERA_EMPRESA, CAMPO_IAPP, CAMPO_IEMPRESA, CAMPO_MODO,
  */
 export function normalizaIapp(v: string): string { return v.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9._-]/g, "").slice(0, LONGITUD_IAPP); }
 
-/** Quita las claves vacias (una query `?x=undefined` romperia el filtro) y vuelve texto el resto. */
-export function limpio(q: object | undefined): Record<string, string> | undefined {
-  if (!q) return undefined;
-  const e = Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== "");
-  return e.length ? Object.fromEntries(e.map(([k, v]) => [k, String(v)])) : undefined;
-}
-
 /**
  * El ambito de la app de una peticion (la cabecera `X-App` o, si no, el claim `iapp` de la sesion); `null` si no trae
  * ninguno.

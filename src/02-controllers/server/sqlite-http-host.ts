@@ -15,6 +15,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
+import { sameSignature } from "@Jeff-Aporta/DER/src/00-common/utiles.ts";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -90,14 +91,6 @@ function ejecutar(conn: DatabaseSync, sql: string, params: SqliteHttpValue[] = [
   }
   const r = st.run(...args);
   return { rows: [], changes: Number(r.changes), lastId: Number(r.lastInsertRowid) };
-}
-
-/** Compara dos textos en tiempo constante (firmas). */
-function igualSeguro(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let dif = 0;
-  for (let i = 0; i < a.length; i++) dif |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return dif === 0;
 }
 
 /** El reloj real del anfitrión: `setTimeout` detrás de ids numéricos propios (los de `RelojTx`). */
@@ -219,7 +212,7 @@ export function sqliteHttpHost(opts: SqliteHttpHostOptions): SqliteHttpHost {
         const firma = req.headers.get("x-der-firma") ?? "";
         const edad = Math.abs(Date.now() - Number(ts));
         if (!ts || !firma || !Number.isFinite(edad) || edad > ventanaMs) throw new ErrorProtocolo(401, "firma ausente o vencida");
-        if (!igualSeguro(firma, await sqliteHttpFirma(opts.secreto, ts, cuerpo))) throw new ErrorProtocolo(401, "firma inválida");
+        if (!sameSignature(firma, await sqliteHttpFirma(opts.secreto, ts, cuerpo))) throw new ErrorProtocolo(401, "firma inválida");
         if (opts.autorizar && !(await opts.autorizar(req))) throw new ErrorProtocolo(401, "no autorizado");
         let peticion: SqliteHttpRequest;
         try {

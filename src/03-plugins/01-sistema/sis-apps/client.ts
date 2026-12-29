@@ -17,11 +17,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/apps.md
  */
+import { cleanQuery } from "@Jeff-Aporta/DER/src/00-common/utiles.ts";
 import { listar, nonNullable, pk, security } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { App, AppCambio, AppInput, AppPublica, ListaAppsFiltros } from "./schemas.ts";
 import { PERMISO_ADMINISTRAR, ZAppCambio, ZAppCambioCuerpo, ZAppInput } from "./schemas.ts";
-import { limpio } from "./fns/logica.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/logica.ts";
@@ -82,7 +82,7 @@ export const appsPlugin: PluginDef = {
       action: {
         /** `GET apps?modo=&iempresa=&q=`: las apps del ambito (la del `X-App`, si lo hay; si no, las de la empresa). */
         fn: function listarApps(this: ClientPlugin, filtros?: ListaAppsFiltros): Promise<App[]> {
-          return this.call<App[]>("listarApps", limpio(filtros));
+          return this.call<App[]>("listarApps", cleanQuery(filtros));
         },
       },
     },
