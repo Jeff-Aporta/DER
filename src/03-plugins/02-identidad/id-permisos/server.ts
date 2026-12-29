@@ -15,14 +15,14 @@
 import { HttpError, Obj, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { servicios, validado } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { permisosPlugin } from "./client.ts";
-import { RENOMBRES_PERMISOS } from "./schemas.ts";
+import { NOMBRE_CAPACIDAD_PERMISOS, RENOMBRES_PERMISOS } from "./schemas.ts";
 import { MIGRACION_ASIGNACIONES, MIGRACION_MATRIZ, MIGRACION_ROLES } from "./fns/migracion.ts";
 import { MCP_PERMISOS, ZAccionInput, ZAsignarRoles, ZCrearRol, ZEditarRol, ZPermisosConfig, ZPonerMatriz } from "./schemas.ts";
-import type { AccionFila, AccionInput, AsignarRolesInput, CrearRolInput, EditarRolInput, MatrizRol, MisPermisos, PonerMatrizInput, RolResumen, UsuarioRolFila } from "./schemas.ts";
+import type { AccionFila, AccionInput, AsignarRolesInput, CrearRolInput, EditarRolInput, MatrizRol, MisPermisos, PonerMatrizInput, QuienesPuedenOpts, RolResumen, UsuarioRolFila } from "./schemas.ts";
 import { normalizarAmbito, rolPrincipal } from "./fns/index.ts";
-import { buscarRol, catalogo, cfg, decidir, empresaDe, matrizDe, permisosEfectivosDe, puerta, rolesDeUsuario, rolesUsuarioDe, rolesVisibles, usuarioDe } from "./fns/consultas.ts";
+import { buscarRol, catalogo, cfg, decidir, empresaDe, invalidaPermisos, matrizDe, permisosEfectivosDe, proveedorPermisos, puerta, quienesPueden, rolesDeUsuario, rolesUsuarioDe, rolesVisibles, usuarioDe } from "./fns/consultas.ts";
 import { asignarRoles, borrarRol, crearAccion, crearRol, editarRol, ponerMatriz, ponerRoles, quitarRol, sembrar } from "./fns/operaciones.ts";
 
 export * from "./client.ts";
@@ -37,7 +37,7 @@ export const permisosServer: ServerPluginDef = Obj.insert(permisosPlugin, {
   entities: {
     roles: { indexes: [{ columns: ["iempresa", "clave"], unique }], migraciones: MIGRACION_ROLES },
     rolAccion: { migraciones: MIGRACION_MATRIZ },
-    usuariosRoles: { migraciones: MIGRACION_ASIGNACIONES },
+    usuariosRoles: { indexes: [{ columns: ["irol", "iempresa"] }], migraciones: MIGRACION_ASIGNACIONES },
   },
   irregularPaths: {
     mios: {
@@ -163,6 +163,12 @@ export const permisosServer: ServerPluginDef = Obj.insert(permisosPlugin, {
     this["asignarRoles"] = (actor: string, empresa: string, iusuario: string, input: AsignarRolesInput) => asignarRoles(this, actor, empresa, iusuario, input);
     this["quitarRol"] = (actor: string, empresa: string, iusuario: string, irol: string) => quitarRol(this, actor, empresa, iusuario, irol);
     this["ponerRoles"] = (iusuario: string, empresa: string, claves: string[]) => ponerRoles(this, iusuario, empresa, claves);
+    this["quienesPueden"] = (accion: string, opts?: QuienesPuedenOpts) => quienesPueden(this, accion, opts);
+    this["invalidarPermisos"] = () => invalidaPermisos(this);
+    // la capacidad `permisos.quienes` (en el plugin y en el singleton: otro plugin la pide por el nombre)
+    const proveedor = proveedorPermisos(this);
+    this.services = { ...(this.services ?? {}), [NOMBRE_CAPACIDAD_PERMISOS]: proveedor };
+    servicios.vincular(NOMBRE_CAPACIDAD_PERMISOS, proveedor);
     /**
      * La comprobacion que usan las rutas del consumidor: `await permisos.exigirPermiso(ctx, "usuarios.rol")`.
      * Lanza 403 con el motivo si la sesion no tiene la accion en la empresa activa.

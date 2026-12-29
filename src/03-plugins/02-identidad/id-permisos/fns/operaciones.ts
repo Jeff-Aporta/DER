@@ -13,6 +13,16 @@ import { ahora, ctrl, fila, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-com
 import type { AccionFila, AccionInput, AsignarRolesInput, CrearRolInput, EditarRolInput, MatrizRol, PonerMatrizInput, RolFila, RolResumen, RolSemilla, UsuarioRolFila } from "../schemas.ts";
 import { aplicarMatrizSemilla, cambiosDeRol, datosDeRol, desconocidasDe, exigirEditable, irolPara, motivoDeAsignacion, normalizarAmbito, resumenDe } from "./index.ts";
 import { buscarRol, cfg, catalogo, clavesCatalogo, exigirAcciones, mapaDeRol, matrizDe, nivelActor, rolesUsuarioDe } from "./consultas.ts";
+import { emitirSuceso, invalidaMemoria } from "./memoria.ts";
+
+/**
+ * Un cambio que puede alterar lo que se puede hacer: se INVALIDA la memoria de «quien puede que» y se avisa
+ * (suceso `permisos`), para que quien tenga el canal abierto repida sus permisos sin sondeos.
+ */
+function cambioPermisos(p: ServerPlugin, empresa: string, iusuario: string | null): void {
+  invalidaMemoria(p);
+  emitirSuceso(p, { tipo: "permisos", empresa, iusuario });
+}
 
 /** Inserta o cambia una fila por llave. */
 async function guardarFila(p: ServerPlugin, entidad: string, datos: Record<string, unknown>): Promise<void> {
@@ -50,6 +60,7 @@ export async function crearRol(p: ServerPlugin, actor: string, empresaCtx: strin
   const datos = datosDeRol(irol, ambito, empresaGlobal, input, ahora());
   await ctrl(p, "roles").post(ctrl(p, "roles").pojo(datos));
   if (permisos.length) await escribirMatriz(p, irol, permisos.map((clave) => ({ clave, permitido: true })));
+  cambioPermisos(p, ambito, null);
   return resumenDe(datos);
 }
 
@@ -60,6 +71,7 @@ export async function editarRol(p: ServerPlugin, actor: string, empresaCtx: stri
   const cambios = cambiosDeRol(input);
   const datos = { ...fila(rol), ...cambios, irol: String(rol.irol) };
   await ctrl(p, "roles").put(ctrl(p, "roles").pojo(datos));
+  cambioPermisos(p, empresaCtx, null);
   return resumenDe(datos);
 }
 
@@ -76,6 +88,7 @@ export async function borrarRol(p: ServerPlugin, actor: string, empresaCtx: stri
   const asignaciones = await cUsu.query({ where: { irol }, pageSize: 1000 });
   if (asignaciones.length) await cUsu.deleteList(asignaciones);
   await ctrl(p, "roles").delete(ctrl(p, "roles").pojo({ irol }));
+  cambioPermisos(p, empresaCtx, null);
   return { borrado: true };
 }
 
@@ -94,6 +107,7 @@ export async function ponerMatriz(p: ServerPlugin, actor: string, empresaCtx: st
   } else {
     await escribirMatriz(p, irol, input.acciones);
   }
+  cambioPermisos(p, empresaCtx, null);
   return matrizDe(p, rol);
 }
 
@@ -103,6 +117,7 @@ export async function crearAccion(p: ServerPlugin, actor: string, empresaCtx: st
   if (!actorNivel.comodin) throw new HttpError(403, "Solo un rol con permiso total edita el catalogo de acciones");
   const datos: AccionFila = { clave: input.clave, grupo: input.grupo, descripcion: input.descripcion ?? null, orden: input.orden ?? 900, sistema: false };
   await guardarFila(p, "acciones", datos);
+  cambioPermisos(p, empresaCtx, null);
   return datos;
 }
 
@@ -123,6 +138,7 @@ export async function asignarRoles(p: ServerPlugin, actor: string, empresaCtx: s
   const actuales = await c.query({ where: { iusuario, iempresa: ambito }, pageSize: 1000 });
   if (actuales.length) await c.deleteList(actuales);
   for (const irol of iroles) await c.post(c.pojo({ iusuario, iempresa: ambito, irol, fhcre: ahora(), fhasigno: ahora() }));
+  cambioPermisos(p, ambito, iusuario);
   return { roles: iroles };
 }
 
@@ -139,6 +155,7 @@ export async function ponerRoles(p: ServerPlugin, iusuario: string, empresa: str
   const previos = await c.query({ where: { iusuario, iempresa: ambito }, pageSize: 1000 });
   if (previos.length) await c.deleteList(previos);
   for (const irol of iroles) await c.post(c.pojo({ iusuario, iempresa: ambito, irol, fhcre: ahora(), fhasigno: ahora() }));
+  cambioPermisos(p, ambito, iusuario);
 }
 
 /** Anade roles a un usuario SIN quitar los que ya tiene (lo usa la semilla: no pisa lo que el dueno haya cambiado). */
@@ -155,6 +172,7 @@ async function agregarRoles(p: ServerPlugin, iusuario: string, empresa: string, 
     await c.post(c.pojo({ iusuario, iempresa: ambito, irol, fhcre: ahora(), fhasigno: ahora() }));
     yaEsta.add(irol);
   }
+  cambioPermisos(p, ambito, iusuario);
 }
 
 /** Quita un rol concreto de un usuario. */
@@ -168,6 +186,7 @@ export async function quitarRol(p: ServerPlugin, actor: string, empresaCtx: stri
     const filasP = await c.query({ where: { iusuario, iempresa: ambito, irol: String(rol.irol) }, pageSize: 10 });
     if (filasP.length) await c.deleteList(filasP);
   }
+  cambioPermisos(p, empresaCtx, iusuario);
   return { roles: (await rolesUsuarioDe(p, iusuario, empresaCtx)).map((r) => String(r.irol)) };
 }
 
@@ -209,4 +228,5 @@ export async function sembrar(p: ServerPlugin): Promise<void> {
   if (rolAdmin) {
     for (const admin of cfg(p).admins) await agregarRoles(p, admin, cfg(p).empresaGlobal, [rolAdmin]);
   }
+  cambioPermisos(p, cfg(p).empresaGlobal, null);
 }
