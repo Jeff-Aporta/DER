@@ -227,7 +227,7 @@ Deno.test("config: JSON inválido, env ausente, secret corto, env del runtime y 
     assertEquals(resolveEnv("env:MI_VAR", { MI_VAR: "valor" }), "valor");
     assertEquals(resolveEnv("literal"), "literal");
     const ok = createServer(identityServer, { db, cfg: { secret: "env:S", security: { maxAttempts: 3, travel: { enabled: true, minMinutes: 10 } } }, env: { S: SECRET } });
-    assertEquals([ok.cfg["secret"], ok.state["maxAttempts"], ok.list.length], [SECRET, 3, 5]);
+    assertEquals([ok.cfg["secret"], ok.state["maxAttempts"], ok.list.length], [SECRET, 3, 11]);
   } finally {
     db.destroy();
     registry.secure(null);

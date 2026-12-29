@@ -1,6 +1,6 @@
 {
   "sequence": {
-    "title": "jwks (GET /.well-known/jwks.json)",
+    "title": "loginClave (POST /usuarios/login/clave)",
     "actors": [
       {
         "id": "C",
@@ -20,19 +20,26 @@
         "id": "m1",
         "from": "C",
         "to": "S",
-        "label": "GET /.well-known/jwks.json",
+        "label": "POST /usuarios/login/clave",
         "kind": "sync",
-        "description": "Publica la llave pública del emisor en formato JWKS (ruta estándar), disponible solo cuando se firma con ES256."
+        "description": "Entra con el teléfono (o la referencia) y la clave corta desde un equipo que ya entró con esa cuenta; cada fallo cuenta y a partir del tercero hay que esperar. 404 si la app no usa clave corta."
       },
       {
         "id": "m2",
         "from": "S",
         "to": "S",
-        "label": "Ejecuta jwks()",
+        "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
         "kind": "self"
       },
       {
         "id": "m3",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta loginClave()",
+        "kind": "self"
+      },
+      {
+        "id": "m4",
         "from": "S",
         "to": "C",
         "label": "200 con el JSON",

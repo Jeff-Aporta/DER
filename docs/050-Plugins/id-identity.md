@@ -14,6 +14,7 @@ Quién es quién: usuarios, contraseñas, inicio de sesión y sesiones con JWT.
 
 - Tu app necesita usuarios, contraseñas, inicio de sesión y sesiones con JWT.
 - Quieres endurecer el login (intentos, bloqueos) con una sola configuración.
+- Quieres entrar con teléfono y clave corta, con apodo por app, o enlazar personas por invitación.
 
 ## Consumo por CDN
 
@@ -42,6 +43,12 @@ import { identity as identityPlugin } from "@Jeff-Aporta/DER/src/03-plugins/02-i
 | `identity.intentos` | `id_intentos` | `intento` · `intentos` | no se publica por CRUD | Un renglón por cada intento de inicio de sesión (correcto, fallido o bloqueado); de aquí sale el conteo de fallos que dispara el bloqueo. |
 | `identity.codigos` | `id_codigos` | `codigo` · `codigos` | no se publica por CRUD | Un renglón por cada código de un solo uso emitido: a quién se mandó, cuándo vence, cuántos intentos lleva y en qué estado está (la copia del sistema). |
 | `identity.eventos` | `id_eventos` | `evento` · `eventos` | no se publica por CRUD | Bitácora de acciones de seguridad (login, cierre de todas las sesiones, cambio de contraseña, bloqueo, dispositivo nuevo, viaje imposible) filtrable por usuario, acción y fechas. |
+| `identity.identidades` | `id_identidades` | `identidad` · `identidades` | no se publica por CRUD | Con qué se reconoce a una persona en cada canal: su teléfono o la referencia que da el canal; un canal y un valor son de una sola persona. |
+| `identity.claves` | `id_claves` | `clave` · `claves` | no se publica por CRUD | La clave corta de cada persona, guardada solo como hash. |
+| `identity.frenos` | `id_frenos` | `freno` · `frenos` | no se publica por CRUD | Los contadores de intentos: por cuenta, por dirección de red y por app; se escriben con comparación, así que dos intentos a la vez cuentan dos. |
+| `identity.equipos` | `id_equipos` | `equipo` · `equipos` | no se publica por CRUD | Los equipos desde los que una persona ya entró; sin uno de ellos la clave corta no basta. |
+| `identity.invitaciones` | `id_invitaciones` | `invitacion` · `invitaciones` | no se publica por CRUD | Invitaciones de un solo uso para enlazar el canal de una persona; vencen y se pueden anular. |
+| `identity.locales` | `id_locales` | `local` · `locales` | no se publica por CRUD | Usuarios de una sola app, que entran con apodo y contraseña; el mismo apodo en dos apps son dos personas. |
 
 ## Columnas por entidad
 
@@ -78,6 +85,7 @@ Tabla `id_sesiones`: una fila por token emitido, con el dispositivo y la vigenci
 | `navegador` | varchar(60) |  | sí | — | — | Navegador derivado del user-agent. |
 | `huella` | varchar(40) |  | sí | — | — | Huella del dispositivo: SHA-256 del user-agent, usada para detectar un equipo no visto antes. |
 | `ultimo_acceso` | datetime |  | sí | — | — | Fecha y hora del último uso del token de la sesión (se actualiza como máximo una vez por minuto). |
+| `iapp` | varchar(60) |  | sí | — | — | App a la que está atada la sesión (la de un usuario local); vacía si sirve en todas. |
 
 ### `id_intentos` (identity.intentos)
 
@@ -130,6 +138,81 @@ Tabla `id_eventos`: una fila por evento de seguridad.
 | `jdata` | json |  | sí | — | — | JSON libre con el detalle adicional del evento. |
 | `creado` | datetime |  | sí | — | — | Fecha y hora del evento. |
 
+### `id_identidades` (identity.identidades)
+
+Tabla `id_identidades`: una fila por canal y valor.
+
+| Columna | Tipo | Clave | Nulo | Por defecto | Valores | Qué guarda |
+| --- | --- | --- | --- | --- | --- | --- |
+| `iidentidad` | varchar(250) | PK | no | — | — | El canal y el valor juntos (`canal:valor`): la llave impide que sea de dos personas. |
+| `iusuario` | varchar(120) |  | no | — | — | Persona a la que pertenece. |
+| `canal` | varchar(40) |  | no | — | — | Canal en el que se la reconoce (`whatsapp`, `telegram`…). |
+| `valor` | varchar(200) |  | no | — | — | El teléfono en E.164 o la referencia del canal. |
+| `cuenta` | varchar(120) |  | sí | — | — | Cuenta de negocio con la que se vio la referencia (una referencia solo vale dentro de su cuenta). |
+| `bverificada` | bool |  | sí | `false` | — | Si el canal la confirmó; sin verificar cede ante quien la demuestre. |
+| `creado` | datetime |  | sí | — | — | Fecha y hora en que se enlazó. |
+
+### `id_claves` (identity.claves)
+
+Tabla `id_claves`: una fila por persona con clave corta.
+
+| Columna | Tipo | Clave | Nulo | Por defecto | Valores | Qué guarda |
+| --- | --- | --- | --- | --- | --- | --- |
+| `iusuario` | varchar(120) | PK | no | — | — | Persona dueña de la clave. |
+| `hash` | varchar(300) |  | no | — | — | Hash PBKDF2-SHA256 de la clave, con sal y el secreto del servidor. |
+| `fhmod` | datetime |  | sí | — | — | Fecha y hora del último cambio. |
+
+### `id_frenos` (identity.frenos)
+
+Tabla `id_frenos`: una fila por contador.
+
+| Columna | Tipo | Clave | Nulo | Por defecto | Valores | Qué guarda |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ifreno` | varchar(250) | PK | no | — | — | Qué cuenta: `cuenta:…`, `red:…` o `app:…`. |
+| `cuenta` | int |  | sí | `0` | — | Intentos apuntados. |
+| `desde` | bigint |  | sí | `0` | — | Primer intento de la cuenta actual (milisegundos). |
+| `hasta` | bigint |  | sí | `0` | — | Hasta cuándo hay que esperar (milisegundos). |
+| `version` | int |  | sí | `0` | — | Sube en cada escritura: ordena a los que compiten. |
+
+### `id_equipos` (identity.equipos)
+
+Tabla `id_equipos`: una fila por equipo conocido.
+
+| Columna | Tipo | Clave | Nulo | Por defecto | Valores | Qué guarda |
+| --- | --- | --- | --- | --- | --- | --- |
+| `iequipo` | varchar(64) | PK | no | — | — | Huella del secreto que guarda el navegador (el secreto no se guarda). |
+| `iusuario` | varchar(120) |  | no | — | — | Persona que entró desde ese equipo. |
+| `creado` | datetime |  | sí | — | — | Fecha y hora en que se recordó. |
+
+### `id_invitaciones` (identity.invitaciones)
+
+Tabla `id_invitaciones`: una fila por invitación.
+
+| Columna | Tipo | Clave | Nulo | Por defecto | Valores | Qué guarda |
+| --- | --- | --- | --- | --- | --- | --- |
+| `iinvitacion` | varchar(64) | PK | no | — | — | Identificador de la invitación. |
+| `huella` | varchar(64) |  | no | — | — | Huella del código (el código solo se ve al crearla). |
+| `iusuario` | varchar(120) |  | no | — | — | Persona invitada. |
+| `canal` | varchar(40) |  | no | — | — | Canal por el que se canjea. |
+| `creada_por` | varchar(120) |  | no | — | — | Quién la creó. |
+| `creado` | datetime |  | sí | — | — | Fecha y hora en que se creó. |
+| `expira` | datetime |  | sí | — | — | Fecha y hora en que deja de servir. |
+| `estado` | varchar(20) |  | no | — | — | `viva`, `usada` o `anulada`. |
+| `usada` | datetime |  | sí | — | — | Fecha y hora en que se canjeó. |
+
+### `id_locales` (identity.locales)
+
+Tabla `id_locales`: una fila por apodo de una app.
+
+| Columna | Tipo | Clave | Nulo | Por defecto | Valores | Qué guarda |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ilocal` | varchar(120) | PK | no | — | — | La app y el apodo juntos (`app:apodo`): la llave impide repetirlo. |
+| `iapp` | varchar(60) |  | no | — | — | App a la que pertenece. |
+| `apodo` | varchar(40) |  | no | — | — | Apodo, en minúsculas. |
+| `iusuario` | varchar(120) |  | no | — | — | La cuenta de `id_usuarios`. |
+| `bcambiar` | bool |  | sí | `true` | — | Si debe cambiar la contraseña al entrar. |
+| `creado` | datetime |  | sí | — | — | Fecha y hora en que se creó. |
+
 ## Rutas
 
 ### CRUD de las entidades
@@ -151,6 +234,9 @@ Tabla `id_eventos`: una fila por evento de seguridad.
 | GET | `/usuarios/events` | `events` | sesión | Consulta la auditoría de eventos, filtrable por usuario, acción y rango de fechas, con paginación. |
 | POST | `/usuarios/otp` | `otpSolicitar` | pública | Pide un código de un solo uso para el número dado y lo manda por el canal configurado (WhatsApp); devuelve hasta cuándo vive. 404 si no hay ningún usuario con ese número. |
 | POST | `/usuarios/otp/verificar` | `otpVerificar` | pública | Entrega el código recibido: si es correcto abre la sesión (el mismo token que el login con contraseña) y si no, cuenta el intento y avisa cuando se agotan. |
+| POST | `/usuarios/login/clave` | `loginClave` | pública | Entra con el teléfono (o la referencia) y la clave corta desde un equipo que ya entró con esa cuenta; cada fallo cuenta y a partir del tercero hay que esperar. 404 si la app no usa clave corta. |
+| POST | `/usuarios/login/local` | `loginLocal` | pública | Entra con el apodo y la contraseña de un usuario de la app de la petición; en la primera entrada exige una contraseña nueva. 404 si no se usan usuarios locales. |
+| PUT | `/usuario/clave-corta` | `cambiarClave` | sesión | Pone la clave corta del usuario de la sesión; si ya tiene una exige la actual, y sus fallos cuentan igual que al entrar. |
 | GET | `/.well-known/jwks.json` | `jwks` | pública | Publica la llave pública del emisor en formato JWKS (ruta estándar), disponible solo cuando se firma con ES256. |
 
 ### Rutas SSE
@@ -176,6 +262,8 @@ Este plugin no expone SSE.
 | `renovable` | sí/no | — |
 | `cookie` | texto | — |
 | `otp` | objeto | — |
+| `clave` | objeto | — |
+| `locales` | sí/no | — |
 
 ### Banderas de las entidades
 
@@ -186,13 +274,19 @@ Este plugin no expone SSE.
 | `identity.intentos` | no | no | ninguna | — |
 | `identity.codigos` | no | no | ninguna | — |
 | `identity.eventos` | no | no | ninguna | — |
+| `identity.identidades` | no | no | ninguna | — |
+| `identity.claves` | no | no | ninguna | — |
+| `identity.frenos` | no | no | ninguna | — |
+| `identity.equipos` | no | no | ninguna | — |
+| `identity.invitaciones` | no | no | ninguna | — |
+| `identity.locales` | no | no | ninguna | — |
 
 ## Permisos y seguridad
 
 | Nivel | Rutas | Qué exige |
 | --- | --- | --- |
-| pública | 4: `POST /usuarios/login`, `POST /usuarios/otp`, `POST /usuarios/otp/verificar`, `GET /.well-known/jwks.json` | ninguna sesión |
-| sesión | 6: `POST /usuario/renovar`, `DELETE /usuario/logout`, `DELETE /usuario/logout/all`, `GET /usuario/sessions`, `PUT /usuario/password`, `GET /usuarios/events` | una sesión válida |
+| pública | 6: `POST /usuarios/login`, `POST /usuarios/otp`, `POST /usuarios/otp/verificar`, `POST /usuarios/login/clave`, `POST /usuarios/login/local`, `GET /.well-known/jwks.json` | ninguna sesión |
+| sesión | 7: `POST /usuario/renovar`, `DELETE /usuario/logout`, `DELETE /usuario/logout/all`, `GET /usuario/sessions`, `PUT /usuario/password`, `GET /usuarios/events`, … | una sesión válida |
 | sesión y permiso | 6: `GET /usuario/{iusuario}`, `POST /usuario`, `PUT /usuario/{iusuario}`, `DELETE /usuario/{iusuario}`, `GET /usuarios`, `GET /usuarios?q=<QuerySpec>` | una sesión y el permiso de la acción (lo resuelve [[id-permisos]]) |
 | según la acción | ninguna | lo que decida la definición de seguridad de la entidad, acción por acción |
 
@@ -201,7 +295,7 @@ Este plugin no expone SSE.
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/id-identity-01.json","alt":"Diagrama er 1 de id-identity","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":680}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/id-identity-01.json","alt":"Diagrama er 1 de id-identity","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/id-identity.svg) · [PNG](../999-Adjuntos/er/id-identity.png).
@@ -211,7 +305,7 @@ Versión estática: [SVG](../999-Adjuntos/er/id-identity.svg) · [PNG](../999-Ad
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/id-identity-02.json","alt":"Diagrama component-diagram 2 de id-identity","atributos":"diagram-style=paradigm","ancho":934,"alto":320}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/id-identity-02.json","alt":"Diagrama component-diagram 2 de id-identity","atributos":"diagram-style=paradigm","ancho":934,"alto":355}
 ```
 
 ## Rutas ilustradas
@@ -223,11 +317,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-03.json","alt":"Diagrama flowchart 3 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":651}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-03.json","alt":"Diagrama flowchart 3 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-04.json","alt":"Diagrama sequence 4 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":574}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-04.json","alt":"Diagrama sequence 4 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -237,11 +331,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-05.json","alt":"Diagrama flowchart 5 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":470}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-05.json","alt":"Diagrama flowchart 5 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-06.json","alt":"Diagrama sequence 6 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":483}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-06.json","alt":"Diagrama sequence 6 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -251,11 +345,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-07.json","alt":"Diagrama flowchart 7 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":551}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-07.json","alt":"Diagrama flowchart 7 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-08.json","alt":"Diagrama sequence 8 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-08.json","alt":"Diagrama sequence 8 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -265,11 +359,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-09.json","alt":"Diagrama flowchart 9 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":548}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-09.json","alt":"Diagrama flowchart 9 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-10.json","alt":"Diagrama sequence 10 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-10.json","alt":"Diagrama sequence 10 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -279,11 +373,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-11.json","alt":"Diagrama flowchart 11 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":548}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-11.json","alt":"Diagrama flowchart 11 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-12.json","alt":"Diagrama sequence 12 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-12.json","alt":"Diagrama sequence 12 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -293,11 +387,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-13.json","alt":"Diagrama flowchart 13 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":621}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-13.json","alt":"Diagrama flowchart 13 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-14.json","alt":"Diagrama sequence 14 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-14.json","alt":"Diagrama sequence 14 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -307,11 +401,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-15.json","alt":"Diagrama flowchart 15 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":548}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-15.json","alt":"Diagrama flowchart 15 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-16.json","alt":"Diagrama sequence 16 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-16.json","alt":"Diagrama sequence 16 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -321,11 +415,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-17.json","alt":"Diagrama flowchart 17 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":651}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-17.json","alt":"Diagrama flowchart 17 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-18.json","alt":"Diagrama sequence 18 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":779}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-18.json","alt":"Diagrama sequence 18 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -335,11 +429,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-19.json","alt":"Diagrama flowchart 19 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":551}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-19.json","alt":"Diagrama flowchart 19 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-20.json","alt":"Diagrama sequence 20 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-20.json","alt":"Diagrama sequence 20 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -349,11 +443,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-21.json","alt":"Diagrama flowchart 21 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":555}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-21.json","alt":"Diagrama flowchart 21 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-22.json","alt":"Diagrama sequence 22 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-22.json","alt":"Diagrama sequence 22 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -363,11 +457,53 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-23.json","alt":"Diagrama flowchart 23 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":653}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-23.json","alt":"Diagrama flowchart 23 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-24.json","alt":"Diagrama sequence 24 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-24.json","alt":"Diagrama sequence 24 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+```
+
+---
+
+### loginClave · `POST /usuarios/login/clave`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-25.json","alt":"Diagrama flowchart 25 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-26.json","alt":"Diagrama sequence 26 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+```
+
+---
+
+### loginLocal · `POST /usuarios/login/local`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-27.json","alt":"Diagrama flowchart 27 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-28.json","alt":"Diagrama sequence 28 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+```
+
+---
+
+### cambiarClave · `PUT /usuario/clave-corta`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-29.json","alt":"Diagrama flowchart 29 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":660}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-30.json","alt":"Diagrama sequence 30 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":779}
 ```
 
 ---
@@ -377,11 +513,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-25.json","alt":"Diagrama flowchart 25 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":463}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-31.json","alt":"Diagrama flowchart 31 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-26.json","alt":"Diagrama sequence 26 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":904}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-32.json","alt":"Diagrama sequence 32 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -435,6 +571,10 @@ Los plugins JSON de identidad y permisos **aportan implementaciones** de esas pu
 | `identityServer` + un `permissions` propio | identidad DER con el sistema de permisos del consumidor |
 
 Los dos plugins son **herméticos**: ninguno importa al otro. La relación `usuario` del DER de permisos apunta a la entidad `identity.usuarios` por nombre y solo resuelve si esa entidad está registrada.
+
+### Clave corta, invitaciones y usuarios de una app
+
+Se activan con `cfg.clave` (`{}` = por defecto) y `cfg.locales`. La clave corta son 4 letras o cifras y la protege el servidor: el tercer fallo espera 30 s, el cuarto 2 min y el quinto la cierra hasta entrar por WhatsApp. Los intentos se apuntan en la base antes de comparar, así que los simultáneos cuentan todos. Desde un equipo nuevo la clave no basta. El detalle está en la [skill de identidad](../../agents/skills/identity.md).
 
 ### Integración
 

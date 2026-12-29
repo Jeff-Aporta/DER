@@ -35,13 +35,80 @@ export type TrustedIssuer = { name: string; jwksUrl: string; issuer?: string};
  * `sistema-otp`).
  */
 export type IdentityOtpConfig = { canal: string; adminToken?: string; phoneId?: string; ttl?: number; maxIntentos?: number; proposito?: string; pais?: string; campo?: string; actor?: string; canalNombre?: string };
+// ===================================================================================== clave corta, identidades, invitaciones y usuarios locales
+
+/** Un canal: con qué se reconoce a la persona (`whatsapp`, `telegram`…). Lo nombra la app. */
+const ZCanal = z.string().regex(/^[a-z][a-z0-9_-]{1,39}$/, "El canal va en minúsculas, sin espacios");
+/**
+ * Zod de la clave corta: las esperas (en segundos) tras cada fallo —después del último se cierra—, los topes de fallos por
+ * dirección de red y por app en una ventana, los canales por los que se busca a quien entra y las claves prohibidas de más.
+ */
+export const ZClaveCortaConfig = z.strictObject({ esperas: z.array(z.number().int().nonnegative()).min(1).default([0, 0, 30, 120]), topeRed: z.number().int().positive().default(20), topeApp: z.number().int().positive().default(200), ventana: z.number().int().positive().default(900), canales: z.array(ZCanal).min(1).default(["whatsapp"]), pais: z.string().regex(/^\d{1,4}$/).default("57"), comunes: z.array(z.string()).default([]) });
+/** Configuración de la clave corta ya validada. */
+export type ClaveCortaConfig = z.infer<typeof ZClaveCortaConfig>;
+/** Cuántos caracteres tiene la clave corta. */
+export const LARGO_CLAVE_CORTA = 4;
+
+/** Zod de una identidad por enlazar: el canal, su valor y con qué cuenta de negocio se vio. */
+export const ZIdentidadInput = z.strictObject({ iusuario: z.string().min(1).max(120), canal: ZCanal, valor: z.string().trim().min(1).max(200), cuenta: z.string().max(120).nullish(), verificada: z.boolean().default(false) });
+/** Una identidad por enlazar. */
+export type IdentidadInput = z.input<typeof ZIdentidadInput>;
+/** Una identidad de una persona en un canal. */
+export type Identidad = { iusuario: string; canal: string; valor: string; cuenta: string | null; verificada: boolean };
+
+/** Horas que vive una invitación si no se dice otra cosa. */
+const HORAS_INVITACION = 48;
+/** Zod de una invitación por crear. */
+export const ZInvitacionInput = z.strictObject({ iusuario: z.string().min(1).max(120), canal: ZCanal, creadaPor: z.string().min(1).max(120), horas: z.number().positive().max(720).default(HORAS_INVITACION) });
+/** Una invitación por crear. */
+export type InvitacionInput = z.input<typeof ZInvitacionInput>;
+/** Una invitación recién creada: el código se ve solo aquí (en la base queda su huella). */
+export type InvitacionCreada = { invitacion: string; codigo: string; expira: string };
+/** Zod de una invitación por canjear: el código y la identidad que lo mandó. */
+export const ZCanjeInput = z.strictObject({ codigo: z.string().trim().min(1).max(40), canal: ZCanal, valor: z.string().trim().min(1).max(200), cuenta: z.string().max(120).nullish() });
+/** Una invitación por canjear. */
+export type CanjeInput = z.infer<typeof ZCanjeInput>;
+
+/** Zod de un usuario local por crear. El teléfono es un dato: no sirve para entrar ni recibe códigos. */
+export const ZLocalInput = z.strictObject({ app: z.string().min(1).max(60), apodo: z.string().trim().min(1), password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres").max(200).optional(), nombre: z.string().max(200).nullish(), telefono: z.string().max(40).nullish() });
+/** Un usuario local por crear. */
+export type LocalInput = z.infer<typeof ZLocalInput>;
+/** Un usuario local creado: la contraseña inicial se ve una sola vez. */
+export type LocalCreado = { iusuario: string; apodo: string; password: string };
+/** Un usuario local tal como se lista. */
+export type UsuarioLocal = { iusuario: string; app: string; apodo: string; debeCambiar: boolean };
+
+/** Zod del body de `POST usuarios/login/clave`: el teléfono o la referencia, la clave y el secreto del equipo. */
+export const ZLoginClaveInput = z.strictObject({ identificador: z.string().trim().min(1, "Falta el teléfono").max(200), clave: z.string().min(1, "Falta la clave").max(20), equipo: z.string().max(200).optional() });
+/** Body de `POST usuarios/login/clave`. */
+export type LoginClaveInput = z.infer<typeof ZLoginClaveInput>;
+/** Zod del body de `POST usuarios/login/local`: `nueva` se exige en la primera entrada. */
+export const ZLoginLocalInput = z.strictObject({ apodo: z.string().trim().min(1, "Falta el apodo").max(200), password: z.string().min(1, "Falta la contraseña").max(200), nueva: z.string().min(8, "La contraseña debe tener al menos 8 caracteres").max(200).optional() });
+/** Body de `POST usuarios/login/local`. */
+export type LoginLocalInput = z.infer<typeof ZLoginLocalInput>;
+/** Zod del body de `PUT usuario/clave-corta`: `actual` se exige si ya hay una. */
+export const ZCambiarClaveInput = z.strictObject({ nueva: z.string().min(1, "Falta la clave").max(20), actual: z.string().max(20).optional() });
+/** Body de `PUT usuario/clave-corta`. */
+export type CambiarClaveInput = z.infer<typeof ZCambiarClaveInput>;
+
+/** Por qué no se entró: la clave no cuadra, hay que esperar, se cerró, el equipo es nuevo, la cuenta está inactiva o falta cambiar la contraseña. */
+export type MotivoEntrada = "clave" | "espera" | "cerrada" | "equipo_nuevo" | "inactivo" | "debe_cambiar";
+/** El mensaje de una clave corta que no entra: el mismo exista o no la cuenta. */
+export const CLAVE_INVALIDA = "El teléfono o la clave no son correctos";
+/** Un contador guardado: cuántos van, desde cuándo y hasta cuándo se espera (milisegundos); `version` ordena a los que compiten. */
+export type Freno = { cuenta: number; desde: number; hasta: number; version: number };
+/** El aviso que recibe `services.avisar` cuando una app llega a su tope de fallos. */
+export type AvisoIdentidad = { tipo: "tope_app"; app: string; fallos: number };
+
+// ===================================================================================== configuración
+
 /**
  * Configuración del plugin de identidad (`createServer(identityServer, { db, cfg })`): `secret` firma el JWT HS384 (mín. 32,
  * admite `"env:NOMBRE"`); `pepper` del hash (si falta, `secret`); `expiresIn` segundos (default 172800 = 48 h, `VIGENCIA_JWT_DEFECTO`); `renovable` (default `true`) habilita `POST usuario/renovar`; `cookie` nombre de la cookie HttpOnly de sesión (login la deja, `extract` la lee si no hay `Authorization`; sin él no hay cookie); `issuer` claim `iss`;
  * `iterations` PBKDF2 (default 100000); `admin` usuario que crea `seed()`; `security` endurecimiento; `jwt` modo de firma;
  * `trustProxy` saltos de confianza para la IP real; `trustedIssuers` emisores externos.
  */
-export type IdentityConfig = { secret: string; pepper?: string; expiresIn?: number; issuer?: string; iterations?: number; admin?: { usuario: string; password: string; nombre?: string}; security?: IdentitySecurityConfig; jwt?: IdentityJwtConfig; trustProxy?: number; trustedIssuers?: TrustedIssuer[]; renovable?: boolean; cookie?: string; otp?: IdentityOtpConfig};
+export type IdentityConfig = { secret: string; pepper?: string; expiresIn?: number; issuer?: string; iterations?: number; admin?: { usuario: string; password: string; nombre?: string}; security?: IdentitySecurityConfig; jwt?: IdentityJwtConfig; trustProxy?: number; trustedIssuers?: TrustedIssuer[]; renovable?: boolean; cookie?: string; otp?: IdentityOtpConfig; clave?: z.input<typeof ZClaveCortaConfig>; locales?: boolean};
 /**
  * Zod estricto de `IdentitySecurityConfig` (rangos de intentos, ventanas, politica).
  *
@@ -61,7 +128,7 @@ export const ZIdentityOtpConfig = z.object({ canal: z.string().min(1, "canal es 
  * Sin anotacion `ZodOf<IdentityConfig>`: esa config anida schemas (`admin`, `security`, `jwt`, `trustedIssuers`) y
  * `ZodOf` solo ensancha el primer nivel; el tipo sale del Zod, que ya lo declara.
  */
-export const ZIdentityConfig = z.object({ secret: z.string().min(1, "secret es obligatorio"), pepper: z.string().min(32, "pepper debe tener al menos 32 caracteres").optional(), expiresIn: z.number().int().positive().optional(), issuer: z.string().optional(), iterations: z.number().int().min(10000).max(100000).optional(), admin: z.object({ usuario: z.string().min(1), password: z.string().min(8), nombre: z.string().optional() }).strict().optional(), security: ZIdentitySecurityConfig.optional(), trustProxy: z.number().int().min(0).max(10).optional(), trustedIssuers: z.array(z.object({ name: z.string().min(1), jwksUrl: z.string().url(), issuer: z.string().optional() }).strict()).optional(), jwt: z.object({ alg: z.enum([ALG_HS384, ALG_ES256]).optional(), kid: z.string().min(1).optional(), privateJwk: z.record(z.string(), z.unknown()).optional(), publicJwk: z.record(z.string(), z.unknown()).optional() }).strict().optional(), renovable: z.boolean().optional(), cookie: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, "cookie: nombre de cookie (A-Z, 0-9, _ y -)").optional(), otp: ZIdentityOtpConfig.optional() }).strict();
+export const ZIdentityConfig = z.object({ secret: z.string().min(1, "secret es obligatorio"), pepper: z.string().min(32, "pepper debe tener al menos 32 caracteres").optional(), expiresIn: z.number().int().positive().optional(), issuer: z.string().optional(), iterations: z.number().int().min(10000).max(100000).optional(), admin: z.object({ usuario: z.string().min(1), password: z.string().min(8), nombre: z.string().optional() }).strict().optional(), security: ZIdentitySecurityConfig.optional(), trustProxy: z.number().int().min(0).max(10).optional(), trustedIssuers: z.array(z.object({ name: z.string().min(1), jwksUrl: z.string().url(), issuer: z.string().optional() }).strict()).optional(), jwt: z.object({ alg: z.enum([ALG_HS384, ALG_ES256]).optional(), kid: z.string().min(1).optional(), privateJwk: z.record(z.string(), z.unknown()).optional(), publicJwk: z.record(z.string(), z.unknown()).optional() }).strict().optional(), renovable: z.boolean().optional(), cookie: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, "cookie: nombre de cookie (A-Z, 0-9, _ y -)").optional(), otp: ZIdentityOtpConfig.optional(), clave: ZClaveCortaConfig.optional(), locales: z.boolean().optional() }).strict();
 /** Vigencia por defecto del JWT de sesión: 48 h (en segundos). Durante ese tiempo no se vuelve a pedir login; `renovar` la extiende. */
 export const VIGENCIA_JWT_DEFECTO = 172_800;
 /** El mensaje de credenciales inválidas: el mismo para usuario inexistente, contraseña que no cuadra y usuario inactivo (no se filtra cuál fue). */
@@ -81,7 +148,7 @@ export type LoginInput = { usuario: string; password: string };
 /** Zod del body de login (mismo en client y server). */
 export const ZLoginInput: z.ZodType<LoginInput> = z.object({ usuario: z.string().min(1, "Falta el usuario"), password: z.string().min(1, "Falta la contraseña") }).strict();
 /** Respuesta de `POST /login`. */
-export type LoginResult = { token: string; tipo: "Bearer"; expira: string; usuario: { iusuario: string; nombre: string | null } };
+export type LoginResult = { token: string; tipo: "Bearer"; expira: string; usuario: { iusuario: string; nombre: string | null }; equipo?: string };
 /** Resultado de un intento de login (auditoría). */
 export type LoginOutcome = "ok" | "fallo" | "bloqueado";
 /** Motivo del intento: qué se decidió y por qué. */
@@ -141,13 +208,13 @@ export const DEFAULT_PHONE_FIELD = "telefono";
 /** El propósito que ve el canal por defecto. */
 export const PROPOSITO_OTP_DEFECTO = "otp";
 /** Estado derivado de la configuración que el server de identidad guarda en `plugin.state` (lo arma `setup`). */
-export type IdentityState = { secret: string; pepper: string; alg: "HS384" | "ES256"; iterations: number; expiresIn: number; trustProxy: number; trustedIssuers: TrustedIssuer[]; renovable: boolean; cookie: string | null; maxAttempts: number; windowSeconds: number; lockSeconds: number; blockNewDevice: boolean; travelEnabled: boolean; travelMinMinutes: number; travelBlock: boolean; minLength: number; ventanaMs: number; jwksCache: Map<string, JwksCacheEntry>; es256Keys?: Promise<CryptoKeyPair>; otp: IdentityOtpConfig | null};
+export type IdentityState = { secret: string; pepper: string; alg: "HS384" | "ES256"; iterations: number; expiresIn: number; trustProxy: number; trustedIssuers: TrustedIssuer[]; renovable: boolean; cookie: string | null; maxAttempts: number; windowSeconds: number; lockSeconds: number; blockNewDevice: boolean; travelEnabled: boolean; travelMinMinutes: number; travelBlock: boolean; minLength: number; ventanaMs: number; jwksCache: Map<string, JwksCacheEntry>; es256Keys?: Promise<CryptoKeyPair>; hashDeNadie?: Promise<string>; otp: IdentityOtpConfig | null};
 
 /** Lo que el plugin publica por MCP (lo declara su `server.ts`): lo que el modelo puede listar y llamar. */
 export const MCP_IDENTIDAD: McpPluginDef = {
   entidades: ["usuarios"],
   acciones: ["listar", "ver"],
-  procedimientos: ["login", "renovar", "logout", "logoutAll", "sessions", "password", "events", "otpSolicitar", "otpVerificar"],
+  procedimientos: ["login", "renovar", "logout", "logoutAll", "sessions", "password", "events", "otpSolicitar", "otpVerificar", "loginClave", "loginLocal", "cambiarClave"],
   descripciones: {
     login: "Inicia sesion con usuario y contrasena y devuelve el token.",
     renovar: "Emite otro token de la misma sesion, con la vigencia completa.",
@@ -158,6 +225,9 @@ export const MCP_IDENTIDAD: McpPluginDef = {
     events: "La auditoria de identidad, filtrable por usuario, accion y rango de fechas.",
     otpSolicitar: "Pide un codigo de un solo uso y lo manda por WhatsApp al numero dado.",
     otpVerificar: "Verifica el codigo recibido y abre la sesion si es correcto.",
+    loginClave: "Entra con el telefono y la clave corta desde un equipo conocido.",
+    loginLocal: "Entra con el apodo y la contrasena de un usuario de la app.",
+    cambiarClave: "Pone o cambia la clave corta del usuario de la sesion.",
   },
 };
 

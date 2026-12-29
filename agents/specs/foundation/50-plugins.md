@@ -63,6 +63,11 @@ aliases: [plugins]
 - **[W-OTP-05]** El acceso por código NO es un segundo sistema: la sesión que abre el OTP es la del login (misma tabla `id_sesiones`, mismo `iss`, misma vigencia, mismos permisos por entidad) y se revoca y renueva con los mismos paths (`usuario/logout`, `usuario/logout/all`, `usuario/renovar`). El weak login de desarrollo (solo por loopback y con bandera del consumidor) cuelga de este MISMO sistema: abre la sesión por la acción en proceso del plugin, nunca por un camino HTTP.
 - **[W-OTP-06]** Cliente: `otpSolicitar({ telefono })` y `otpVerificar({ telefono, codigo })` (el segundo guarda el token y deja la sesión singleton del registro, como `login`). Pruebas (WHAT): código correcto (abre sesión y el token sirve), incorrecto (401 y cuenta el intento), agotado (429 y el código queda `agotado`), caducado (401), número sin usuario (404), token revocado (401) y token vencido (401).
 
+- **[W-IDE-01]** Identidades por canal (`id_identidades`, sin CRUD público): un canal y un valor son de una sola persona. Una sin verificar cede ante quien la demuestre; una verificada, 409. Guarda la cuenta de negocio con la que se vio.
+- **[W-IDE-02]** Clave corta (`cfg.clave`, `POST usuarios/login/clave`): fallos 1 y 2 sin espera, 3.º 30 s, 4.º 2 min, 5.º cerrada hasta entrar por WhatsApp. El intento se apunta de forma atómica ANTES de comparar: diez a la vez cuentan diez. Misma respuesta exista o no la cuenta. Desde un equipo desconocido, 403 `equipo_nuevo`. Topes de fallos por red y por app; el de la app llama a `services.avisar`.
+- **[W-IDE-03]** Invitaciones (`id_invitaciones`): un uso, 48 h, anulables; en la base queda la huella del código. Gastarla y enlazar van en una transacción: un choque no la gasta.
+- **[W-IDE-04]** Usuarios de una app (`cfg.locales`, `POST usuarios/login/local`): apodo único por app, contraseña de 8 o más, la inicial se ve una vez y se cambia en la primera entrada. Su sesión solo sirve en su app; desactivarlo la corta en la petición siguiente. Su teléfono es un dato, no una forma de entrar.
+
 ### Permisos (un solo sistema: `id-permisos`)
 
 > Consolidado (sección B del plan): el plugin viejo `permissions` (grupos/roles con vector de acciones por verbo) y el

@@ -464,7 +464,7 @@ export class Router {
   }
 
   #errorResponse(err: unknown, req: Request, info?: RouteInfo, ctx?: Partial<ServerCtx>): Response {
-    if (err instanceof HttpError) return json(err.status, { error: err.message });
+    if (err instanceof HttpError) return json(err.status, { error: err.message, ...(err.datos ?? {}) });
     if (err instanceof TypeError && /arreglo|JSON/.test(err.message)) return json(400, { error: err.message });
     if (this.options.onError) this.options.onError(err, req, info, ctx);
     else console.error(err);

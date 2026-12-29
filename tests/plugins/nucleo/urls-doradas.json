@@ -248,17 +248,41 @@
   },
   "identity": {
     "entidades": {
+      "claves": {
+        "plural": "claves",
+        "singular": "clave"
+      },
       "codigos": {
         "plural": "codigos",
         "singular": "codigo"
+      },
+      "equipos": {
+        "plural": "equipos",
+        "singular": "equipo"
       },
       "eventos": {
         "plural": "eventos",
         "singular": "evento"
       },
+      "frenos": {
+        "plural": "frenos",
+        "singular": "freno"
+      },
+      "identidades": {
+        "plural": "identidades",
+        "singular": "identidad"
+      },
       "intentos": {
         "plural": "intentos",
         "singular": "intento"
+      },
+      "invitaciones": {
+        "plural": "invitaciones",
+        "singular": "invitacion"
+      },
+      "locales": {
+        "plural": "locales",
+        "singular": "local"
       },
       "sesiones": {
         "plural": "sesiones",
@@ -271,8 +295,11 @@
     },
     "plural": "usuarios",
     "rutas": {
+      "entities.usuarios.paths.cambiarClave": "clave-corta",
       "entities.usuarios.paths.events": "events",
       "entities.usuarios.paths.login": "login",
+      "entities.usuarios.paths.loginClave": "login/clave",
+      "entities.usuarios.paths.loginLocal": "login/local",
       "entities.usuarios.paths.logout": "logout",
       "entities.usuarios.paths.logoutAll": "logout/all",
       "entities.usuarios.paths.otpSolicitar": "otp",

@@ -100,6 +100,11 @@
           "GET /usuario/sessions",
           "PUT /usuario/password",
           "GET /usuarios/events",
+          "POST /usuarios/otp",
+          "POST /usuarios/otp/verificar",
+          "POST /usuarios/login/clave",
+          "POST /usuarios/login/local",
+          "PUT /usuario/clave-corta",
           "GET /.well-known/jwks.json"
         ],
         "itemDescriptions": {
@@ -110,6 +115,11 @@
           "GET /usuario/sessions": "Lista las sesiones vigentes del usuario con IP, dispositivo, sistema operativo, navegador, último acceso y cuál es la actual.",
           "PUT /usuario/password": "Cambia la contraseña del usuario de la sesión (exige la actual y aplica la política de longitud) y revoca las demás sesiones.",
           "GET /usuarios/events": "Consulta la auditoría de eventos, filtrable por usuario, acción y rango de fechas, con paginación.",
+          "POST /usuarios/otp": "Pide un código de un solo uso para el número dado y lo manda por el canal configurado (WhatsApp); devuelve hasta cuándo vive. 404 si no hay ningún usuario con ese número.",
+          "POST /usuarios/otp/verificar": "Entrega el código recibido: si es correcto abre la sesión (el mismo token que el login con contraseña) y si no, cuenta el intento y avisa cuando se agotan.",
+          "POST /usuarios/login/clave": "Entra con el teléfono (o la referencia) y la clave corta desde un equipo que ya entró con esa cuenta; cada fallo cuenta y a partir del tercero hay que esperar. 404 si la app no usa clave corta.",
+          "POST /usuarios/login/local": "Entra con el apodo y la contraseña de un usuario de la app de la petición; en la primera entrada exige una contraseña nueva. 404 si no se usan usuarios locales.",
+          "PUT /usuario/clave-corta": "Pone la clave corta del usuario de la sesión; si ya tiene una exige la actual, y sus fallos cuentan igual que al entrar.",
           "GET /.well-known/jwks.json": "Publica la llave pública del emisor en formato JWKS (ruta estándar), disponible solo cuando se firma con ES256."
         }
       }
