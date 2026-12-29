@@ -101,6 +101,39 @@ await permisos["exigirPermiso"](ctx, "tiquetes.cerrar");     // en un handler: l
 const puede = await permisos["tienePermiso"](ctx, "tiquetes.cerrar");
 ```
 
+## Quien puede que (`quienesPueden`)
+
+La pregunta inversa de `puede`: en vez de preguntar persona por persona, se pregunta **quien** puede una accion en una
+empresa. Da el MISMO resultado que `decidir` (se comprueba con las dos), pero en una sola consulta.
+
+```ts
+const personas = await permisos["quienesPueden"]("tiquetes.ver", { empresa: "acme" });   // ["ana", "luis", ...]
+```
+
+- Cuenta los roles **globales** y los de esa empresa, la **vigencia** de la asignacion (la que ya empezo y no ha
+  terminado), el **comodin** `*` y la **celda explicita** (que gana sobre el comodin del mismo rol).
+- Las personas **de baja** no cuentan: la app las declara con el servicio `personasDeBaja`.
+- El resultado se **memoriza** por accion y empresa, y se invalida con cada cambio de rol, de matriz o de
+  asignacion (que ademas emite el suceso `permisos`).
+- Si la app edita los roles en la base por su cuenta, avisa con `permisos["invalidarPermisos"]()`.
+
+### La capacidad `permisos.quienes`
+
+Otro plugin la pide **por el nombre** (sin importar este) y con ella sabe a quien hay que avisar, y se entera cuando
+cambia lo que se puede hacer:
+
+```ts
+import { servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+const permisos = servicioDe<ProveedorPermisos>(otroPlugin, "permisos.quienes");
+const personas = await permisos.quienesPueden("tiquetes.ver", { empresa: "acme" });
+const quitar = permisos.alCambiar((suceso) => { /* suceso.tipo === "permisos": se repiden los permisos */ });
+```
+
+| Servicio (opcional) | Que declara |
+|---|---|
+| `personasDeBaja(empresa)` | los ids de las personas que ya no cuentan (cuentas inactivas) |
+| `personasPorRol(claveRol, empresa)` | las personas de un rol, cuando la app guarda el rol en su propia tabla (y no en `id_asignaciones`) |
+
 ## Reglas
 
 - El permiso se resuelve por **ACCION**: para cada rol vigente del usuario, la celda explicita gana sobre el
@@ -109,6 +142,7 @@ const puede = await permisos["tienePermiso"](ctx, "tiquetes.cerrar");
 - Un rol global solo lo edita quien tenga comodin; nadie asigna ni edita un rol de nivel igual o superior al suyo
   (no hay escalada de privilegios).
 - Los roles de una empresa **no aplican** en otra (salvo los globales).
+- La **vigencia** de la asignacion cuenta: sin `finicial`/`ffinal` vale siempre; si `ffinal` ya paso (o `finicial` todavia no llega), el rol ya no cuenta (ni en `puede` ni en `quienesPueden`).
 - Alias de compatibilidad: si el usuario no tiene filas en `id_asignaciones`, el servidor puede derivar su
   rol del `servicios.rolesDerivados` (en el CRM, `crm_miembros.rol`).
 - La **puerta del registro** usa la MISMA matriz: la acción de la ruta es su id estable (`GET:/permisos/s/roles`) y

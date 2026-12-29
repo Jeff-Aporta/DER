@@ -29,6 +29,42 @@ export const MOTIVO_ROL_DE_OTRA_EMPRESA = "Ese rol es de otra empresa";
 /** Cabecera por defecto con la empresa activa. */
 export const CABECERA_EMPRESA_PERMISOS = "x-empresa";
 
+/**
+ * El nombre de la CAPACIDAD que ofrece este plugin: `permisos.quienes`. Otro plugin la pide por el nombre (sin
+ * importar este) y con ella sabe QUIEN puede una acción y se entera cuando cambia lo que se puede hacer.
+ */
+export const NOMBRE_CAPACIDAD_PERMISOS = "permisos.quienes";
+
+/** Cuánto vive la memoria de «quién puede qué» sin volver a preguntarle a la base (ms). */
+export const TTL_MEMORIA_PERMISOS = 2000;
+
+/** Una entrada de la memoria: las personas que pueden una acción en una empresa, con el momento en que se calculó. */
+export type EntradaMemoria = { personas: string[]; cuando: number };
+
+/** Una asignación con lo mínimo para saber si está vigente (las fechas vacías no acotan nada). */
+export type AsignacionVigencia = { finicial: string | Date | null; ffinal: string | Date | null };
+
+/** Una asignación con su persona y su vigencia (la que lee la consulta de «quién puede qué»). */
+export type AsignacionPersona = AsignacionVigencia & { iusuario: string };
+
+/** Las opciones de `quienesPueden`: la empresa (y el registro, que usa el canal en vivo para filtrar por fila). */
+export type QuienesPuedenOpts = { empresa?: string | null; registro?: string | null };
+
+/** El suceso que se emite cuando cambia lo que se puede hacer (lo consume el canal en vivo: `permisos`). */
+export type SucesoPermisos = { tipo: "permisos"; empresa: string; iusuario: string | null };
+
+/** Quien escucha los sucesos de permisos (para repidir lo que puede hacer, sin sondeos). */
+export type EscuchaPermisos = (suceso: SucesoPermisos) => void;
+
+/** La capacidad `permisos.quienes`: quién puede una acción en una empresa, y el aviso de que algo cambió. */
+export type ProveedorPermisos = { quienesPueden(accion: string, opts?: QuienesPuedenOpts): Promise<string[]>; alCambiar(fn: EscuchaPermisos): () => void };
+
+/** La app DECLARA quien está de baja (opcional): los ids de las personas que ya no cuentan en esa empresa. */
+export type PeticionBajas = (empresa: string) => Promise<readonly string[] | null | undefined>;
+
+/** La app que deriva el rol de su propia tabla DECLARA las personas de cada rol (opcional). */
+export type PeticionPersonasPorRol = (claveRol: string, empresa: string) => Promise<readonly string[] | null | undefined>;
+
 /** Una accion del catalogo: la clave es lo que el codigo comprueba (`usuarios.rol`). */
 export type AccionFila = { clave: string; grupo: string; descripcion: string | null; orden: number; sistema: boolean };
 
@@ -84,7 +120,7 @@ export type PermisosResolved = { cabeceraEmpresa: string; empresaGlobal: string;
 export type AsignacionSemilla = FilaAutor & { iempresa?: string | null; roles: string[] };
 
 /** Verbos del plugin armado (server): lo que usan los consumidores desde codigo y los handlers. */
-export type VerbosPermisos = { puede(usuario: string | null | undefined, empresa: string | null | undefined, clave: string): Promise<boolean>; exigir(usuario: string | null | undefined, empresa: string | null | undefined, clave: string): Promise<void>; permisosDe(usuario: string, empresa: string): Promise<Record<string, boolean>>; rolesDe(usuario: string, empresa: string): Promise<RolResumen[]>; misPermisos(usuario: string, empresa: string): Promise<MisPermisos>; catalogo(): Promise<AccionFila[]>; roles(empresa?: string | null): Promise<RolResumen[]>; matriz(irol: string): Promise<MatrizRol>; crearRol(actor: string, empresa: string, input: CrearRolInput): Promise<RolResumen>; editarRol(actor: string, empresa: string, irol: string, input: EditarRolInput): Promise<RolResumen>; borrarRol(actor: string, empresa: string, irol: string): Promise<{ borrado: boolean }>; ponerMatriz(actor: string, empresa: string, irol: string, input: PonerMatrizInput): Promise<MatrizRol>; crearAccion(actor: string, empresa: string, input: AccionInput): Promise<AccionFila>; rolesUsuario(iusuario: string, empresa: string): Promise<UsuarioRolFila[]>; asignarRoles(actor: string, empresa: string, iusuario: string, input: AsignarRolesInput): Promise<{ roles: string[] }>; quitarRol(actor: string, empresa: string, iusuario: string, irol: string): Promise<{ roles: string[] }>; ponerRoles(iusuario: string, empresa: string, claves: string[]): Promise<void>; exigirPermiso(ctx: unknown, clave: string, empresa?: string | null): Promise<void>; tienePermiso(ctx: unknown, clave: string, empresa?: string | null): Promise<boolean> };
+export type VerbosPermisos = { puede(usuario: string | null | undefined, empresa: string | null | undefined, clave: string): Promise<boolean>; exigir(usuario: string | null | undefined, empresa: string | null | undefined, clave: string): Promise<void>; permisosDe(usuario: string, empresa: string): Promise<Record<string, boolean>>; rolesDe(usuario: string, empresa: string): Promise<RolResumen[]>; misPermisos(usuario: string, empresa: string): Promise<MisPermisos>; catalogo(): Promise<AccionFila[]>; roles(empresa?: string | null): Promise<RolResumen[]>; matriz(irol: string): Promise<MatrizRol>; crearRol(actor: string, empresa: string, input: CrearRolInput): Promise<RolResumen>; editarRol(actor: string, empresa: string, irol: string, input: EditarRolInput): Promise<RolResumen>; borrarRol(actor: string, empresa: string, irol: string): Promise<{ borrado: boolean }>; ponerMatriz(actor: string, empresa: string, irol: string, input: PonerMatrizInput): Promise<MatrizRol>; crearAccion(actor: string, empresa: string, input: AccionInput): Promise<AccionFila>; rolesUsuario(iusuario: string, empresa: string): Promise<UsuarioRolFila[]>; asignarRoles(actor: string, empresa: string, iusuario: string, input: AsignarRolesInput): Promise<{ roles: string[] }>; quitarRol(actor: string, empresa: string, iusuario: string, irol: string): Promise<{ roles: string[] }>; ponerRoles(iusuario: string, empresa: string, claves: string[]): Promise<void>; exigirPermiso(ctx: unknown, clave: string, empresa?: string | null): Promise<void>; tienePermiso(ctx: unknown, clave: string, empresa?: string | null): Promise<boolean>; quienesPueden(accion: string, opts?: QuienesPuedenOpts): Promise<string[]>; invalidarPermisos(): void };
 
 /** Celdas de la matriz de un rol: el mapa accion -> permitido (admite la fila comodin `*`). */
 export type CeldasRol = { irol: string; celdas: ReadonlyMap<string, boolean> };
@@ -118,6 +154,9 @@ export const ZAsignarRoles: ZodOf<AsignarRolesInput> = z.strictObject({ iempresa
 
 /** Zod del alta/edicion de una accion del catalogo. */
 export const ZAccionInput: ZodOf<AccionInput> = z.strictObject({ clave: ZClaveAccion, grupo: z.string().trim().regex(/^[a-z][a-z0-9_-]*$/, "El grupo va en minusculas").max(60), descripcion: z.string().max(300).nullish(), orden: z.number().int().min(0).max(10000).optional() });
+
+/** Zod de las opciones de `quienesPueden` (la empresa y, si hace falta, el registro). */
+export const ZQuienesPuedenOpts: ZodOf<QuienesPuedenOpts> = z.strictObject({ empresa: z.string().trim().max(40).nullish(), registro: z.string().trim().max(160).nullish() });
 
 /** Zod de una accion de la semilla que declara el consumidor. */
 export const ZAccionSemilla: ZodOf<AccionSemilla> = z.strictObject({ clave: ZClaveAccion, grupo: z.string().trim().regex(/^[a-z][a-z0-9_-]*$/, "El grupo va en minusculas").max(60), descripcion: z.string().trim().min(1).max(300) });
