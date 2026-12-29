@@ -1,0 +1,44 @@
+{
+  "sequence": {
+    "title": "jwks (GET /.well-known/jwks.json)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · Identidad",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "GET /.well-known/jwks.json",
+        "kind": "sync",
+        "description": "Publica la llave pública del emisor en formato JWKS (ruta estándar), disponible solo cuando se firma con ES256."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta jwks()",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}

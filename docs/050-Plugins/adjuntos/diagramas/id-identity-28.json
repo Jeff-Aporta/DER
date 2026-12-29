@@ -1,0 +1,51 @@
+{
+  "sequence": {
+    "title": "loginLocal (POST /usuarios/login/local)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · Identidad",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "POST /usuarios/login/local",
+        "kind": "sync",
+        "description": "Entra con el apodo y la contraseña de un usuario de la app de la petición; en la primera entrada exige una contraseña nueva. 404 si no se usan usuarios locales."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta loginLocal()",
+        "kind": "self"
+      },
+      {
+        "id": "m4",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}

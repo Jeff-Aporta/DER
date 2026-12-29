@@ -12,6 +12,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/identity.md
  */
+export * from "./clave.ts";
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaUsuario, FilaEvento, FilaIntento, FilaSesion, IdentityConfig, IdentityState, JwtClaims, LoginReason, LoginResult, SessionInfoView } from "../schemas.ts";

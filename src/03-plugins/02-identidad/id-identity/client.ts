@@ -20,8 +20,8 @@ import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import type { AuditEventInfo, AuditQuery, LoginInput, LoginResult, OtpSolicitarInput, OtpSolicitarResult, OtpVerificarInput, SessionInfoView } from "./schemas.ts";
-import { ZAuditQuery, ZLoginInput, ZOtpSolicitarInput, ZOtpVerificarInput, ZPasswordChangeInput } from "./schemas.ts";
+import type { AuditEventInfo, AuditQuery, CambiarClaveInput, LoginClaveInput, LoginInput, LoginLocalInput, LoginResult, OtpSolicitarInput, OtpSolicitarResult, OtpVerificarInput, SessionInfoView } from "./schemas.ts";
+import { ZAuditQuery, ZCambiarClaveInput, ZLoginClaveInput, ZLoginInput, ZLoginLocalInput, ZOtpSolicitarInput, ZOtpVerificarInput, ZPasswordChangeInput } from "./schemas.ts";
 import { cerrarSesion } from "./fns/cliente.ts";
 
 export * from "./schemas.ts";
@@ -36,6 +36,7 @@ export const identity: PluginDef = {
   description: "Quién es quién: usuarios, contraseñas, inicio de sesión y sesiones con JWT, con auditoría de intentos y eventos y endurecimiento opcional del login (bloqueo por fallos, dispositivo nuevo, cambio de IP).",
   groups: {
     cuentas: { name: "Cuentas", description: "El usuario y sus credenciales: lo único que se administra por CRUD." },
+    acceso: { name: "Formas de entrar", description: "Identidades por canal, clave corta, equipos conocidos, invitaciones y usuarios de una app; solo las usa el plugin." },
     auditoria: { name: "Sesiones y auditoría", description: "Las sesiones vigentes, los intentos de login y los eventos de seguridad; solo se leen por los paths de sesión." },
   },
   singular: "usuario",
@@ -213,6 +214,50 @@ export const identity: PluginDef = {
             },
           },
         },
+        loginClave: {
+          description: "Entra con el teléfono (o la referencia) y la clave corta desde un equipo que ya entró con esa cuenta; cada fallo cuenta y a partir del tercero hay que esperar. 404 si la app no usa clave corta.",
+          method: "POST",
+          path: "login/clave",
+          prefix: "plural",
+          zod: ZLoginClaveInput,
+          action: {
+            /** `POST usuarios/login/clave`: entra con la clave corta y guarda el token. */
+            fn: async function loginClave(this: ClientPlugin, input: LoginClaveInput): Promise<LoginResult> {
+              const result = await this.call<LoginResult>("loginClave", input);
+              this.setToken(result.token);
+              registry.session = { id: result.usuario.iusuario, nombre: result.usuario.nombre, expira: result.expira };
+              return result;
+            },
+          },
+        },
+        loginLocal: {
+          description: "Entra con el apodo y la contraseña de un usuario de la app de la petición; en la primera entrada exige una contraseña nueva. 404 si no se usan usuarios locales.",
+          method: "POST",
+          path: "login/local",
+          prefix: "plural",
+          zod: ZLoginLocalInput,
+          action: {
+            /** `POST usuarios/login/local`: entra con apodo y contraseña y guarda el token. */
+            fn: async function loginLocal(this: ClientPlugin, input: LoginLocalInput): Promise<LoginResult> {
+              const result = await this.call<LoginResult>("loginLocal", input);
+              this.setToken(result.token);
+              registry.session = { id: result.usuario.iusuario, nombre: result.usuario.nombre, expira: result.expira };
+              return result;
+            },
+          },
+        },
+        cambiarClave: {
+          description: "Pone la clave corta del usuario de la sesión; si ya tiene una exige la actual, y sus fallos cuentan igual que al entrar.",
+          method: "PUT",
+          path: "clave-corta",
+          prefix: "singular",
+          security: "protected",
+          zod: ZCambiarClaveInput,
+          action: {
+            /** `PUT usuario/clave-corta`: pone o cambia la clave corta. */
+            fn: function cambiarClave(this: ClientPlugin, input: CambiarClaveInput): Promise<{ ok: true }> { return this.call<{ ok: true }>("cambiarClave", input); },
+          },
+        },
       },
     },
     sesiones: {
@@ -238,6 +283,7 @@ export const identity: PluginDef = {
           navegador: { type: "string", length: 60, description: "Navegador derivado del user-agent." },
           huella: { type: "string", length: 40, description: "Huella del dispositivo: SHA-256 del user-agent, usada para detectar un equipo no visto antes." },
           ultimo_acceso: { type: "datetime", description: "Fecha y hora del último uso del token de la sesión (se actualiza como máximo una vez por minuto)." },
+          iapp: { type: "string", length: 60, description: "App a la que está atada la sesión (la de un usuario local); vacía si sirve en todas." },
         },
       },
       security,
@@ -313,6 +359,129 @@ export const identity: PluginDef = {
           dispositivo: { type: "string", length: 40, description: "Tipo de dispositivo derivado del user-agent." },
           jdata: { type: "json", description: "JSON libre con el detalle adicional del evento." },
           creado: { type: "datetime", description: "Fecha y hora del evento." },
+        },
+      },
+      security,
+    },
+    identidades: {
+      singular: "identidad",
+      plural: "identidades",
+      table: "id_identidades",
+      description: "Con qué se reconoce a una persona en cada canal: su teléfono o la referencia que da el canal; un canal y un valor son de una sola persona.",
+      groups: ["acceso"],
+      exposed: false,
+      administrable: false,
+      schema: {
+        description: "Tabla `id_identidades`: una fila por canal y valor.",
+        columns: {
+          iidentidad: { type: "string", pk, length: 250, description: "El canal y el valor juntos (`canal:valor`): la llave impide que sea de dos personas." },
+          iusuario: { type: "string", length: 120, nonNullable, description: "Persona a la que pertenece." },
+          canal: { type: "string", length: 40, nonNullable, description: "Canal en el que se la reconoce (`whatsapp`, `telegram`…)." },
+          valor: { type: "string", length: 200, nonNullable, description: "El teléfono en E.164 o la referencia del canal." },
+          cuenta: { type: "string", length: 120, description: "Cuenta de negocio con la que se vio la referencia (una referencia solo vale dentro de su cuenta)." },
+          bverificada: { type: "bool", default: false, description: "Si el canal la confirmó; sin verificar cede ante quien la demuestre." },
+          creado: { type: "datetime", description: "Fecha y hora en que se enlazó." },
+        },
+      },
+      security,
+    },
+    claves: {
+      singular: "clave",
+      plural: "claves",
+      table: "id_claves",
+      description: "La clave corta de cada persona, guardada solo como hash.",
+      groups: ["acceso"],
+      exposed: false,
+      administrable: false,
+      schema: {
+        description: "Tabla `id_claves`: una fila por persona con clave corta.",
+        columns: {
+          iusuario: { type: "string", pk, length: 120, description: "Persona dueña de la clave." },
+          hash: { type: "string", length: 300, nonNullable, description: "Hash PBKDF2-SHA256 de la clave, con sal y el secreto del servidor." },
+          fhmod: { type: "datetime", description: "Fecha y hora del último cambio." },
+        },
+      },
+      security,
+    },
+    frenos: {
+      singular: "freno",
+      plural: "frenos",
+      table: "id_frenos",
+      description: "Los contadores de intentos: por cuenta, por dirección de red y por app; se escriben con comparación, así que dos intentos a la vez cuentan dos.",
+      groups: ["acceso"],
+      exposed: false,
+      administrable: false,
+      schema: {
+        description: "Tabla `id_frenos`: una fila por contador.",
+        columns: {
+          ifreno: { type: "string", pk, length: 250, description: "Qué cuenta: `cuenta:…`, `red:…` o `app:…`." },
+          cuenta: { type: "int", default: 0, description: "Intentos apuntados." },
+          desde: { type: "bigint", default: 0, description: "Primer intento de la cuenta actual (milisegundos)." },
+          hasta: { type: "bigint", default: 0, description: "Hasta cuándo hay que esperar (milisegundos)." },
+          version: { type: "int", default: 0, description: "Sube en cada escritura: ordena a los que compiten." },
+        },
+      },
+      security,
+    },
+    equipos: {
+      singular: "equipo",
+      plural: "equipos",
+      table: "id_equipos",
+      description: "Los equipos desde los que una persona ya entró; sin uno de ellos la clave corta no basta.",
+      groups: ["acceso"],
+      exposed: false,
+      administrable: false,
+      schema: {
+        description: "Tabla `id_equipos`: una fila por equipo conocido.",
+        columns: {
+          iequipo: { type: "string", pk, length: 64, description: "Huella del secreto que guarda el navegador (el secreto no se guarda)." },
+          iusuario: { type: "string", length: 120, nonNullable, description: "Persona que entró desde ese equipo." },
+          creado: { type: "datetime", description: "Fecha y hora en que se recordó." },
+        },
+      },
+      security,
+    },
+    invitaciones: {
+      singular: "invitacion",
+      plural: "invitaciones",
+      table: "id_invitaciones",
+      description: "Invitaciones de un solo uso para enlazar el canal de una persona; vencen y se pueden anular.",
+      groups: ["acceso"],
+      exposed: false,
+      administrable: false,
+      schema: {
+        description: "Tabla `id_invitaciones`: una fila por invitación.",
+        columns: {
+          iinvitacion: { type: "string", pk, length: 64, description: "Identificador de la invitación." },
+          huella: { type: "string", length: 64, nonNullable, description: "Huella del código (el código solo se ve al crearla)." },
+          iusuario: { type: "string", length: 120, nonNullable, description: "Persona invitada." },
+          canal: { type: "string", length: 40, nonNullable, description: "Canal por el que se canjea." },
+          creada_por: { type: "string", length: 120, nonNullable, description: "Quién la creó." },
+          creado: { type: "datetime", description: "Fecha y hora en que se creó." },
+          expira: { type: "datetime", description: "Fecha y hora en que deja de servir." },
+          estado: { type: "string", length: 20, nonNullable, description: "`viva`, `usada` o `anulada`." },
+          usada: { type: "datetime", description: "Fecha y hora en que se canjeó." },
+        },
+      },
+      security,
+    },
+    locales: {
+      singular: "local",
+      plural: "locales",
+      table: "id_locales",
+      description: "Usuarios de una sola app, que entran con apodo y contraseña; el mismo apodo en dos apps son dos personas.",
+      groups: ["acceso"],
+      exposed: false,
+      administrable: false,
+      schema: {
+        description: "Tabla `id_locales`: una fila por apodo de una app.",
+        columns: {
+          ilocal: { type: "string", pk, length: 120, description: "La app y el apodo juntos (`app:apodo`): la llave impide repetirlo." },
+          iapp: { type: "string", length: 60, nonNullable, description: "App a la que pertenece." },
+          apodo: { type: "string", length: 40, nonNullable, description: "Apodo, en minúsculas." },
+          iusuario: { type: "string", length: 120, nonNullable, description: "La cuenta de `id_usuarios`." },
+          bcambiar: { type: "bool", default: true, description: "Si debe cambiar la contraseña al entrar." },
+          creado: { type: "datetime", description: "Fecha y hora en que se creó." },
         },
       },
       security,

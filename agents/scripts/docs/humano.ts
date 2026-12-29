@@ -37,7 +37,8 @@ export function humanoDe(carpeta: string): Humano | null {
   if (!existsSync(ruta)) return null;
   const partes = partirPorH2(readFileSync(ruta, "utf-8"));
   const out = {} as Humano;
-  for (const clave of CLAVES_HUMANO) out[clave] = partes.get(clave) ?? "";
+  // el texto enlaza desde su carpeta (`agents/scripts/docs/`); la hoja vive en `docs/050-Plugins/`
+  for (const clave of CLAVES_HUMANO) out[clave] = (partes.get(clave) ?? "").replaceAll("](../../../docs/", "](../").replaceAll("](../../../", "](../../");
   return out;
 }
 

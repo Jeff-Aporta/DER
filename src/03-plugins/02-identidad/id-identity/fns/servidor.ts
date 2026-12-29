@@ -25,14 +25,14 @@ export function cfg(p: ServerPlugin): IdentityConfig { return p.cfg as IdentityC
  * Abre una sesión: la fila en `id_sesiones` y el JWT con el MISMO algoritmo, emisor y vida que el login normal
  * (la usa también el OTP: entrar por WhatsApp o con contraseña da exactamente la misma sesión).
  */
-export async function openSession(p: ServerPlugin, iusuario: string, dev: DeviceInfo, via: string, extra?: Record<string, unknown>): Promise<LoginResult> {
+export async function openSession(p: ServerPlugin, iusuario: string, dev: DeviceInfo, via: string, extra?: Record<string, unknown>, app?: string): Promise<LoginResult> {
   const st = state(p);
   const [u] = await p.controllers["usuarios"]!.select({ fields: ["iusuario", "nombre"], where: { iusuario } });
   const name = typeof u?.nombre === "string" ? u.nombre : null;
   const now = Math.floor(Date.now() / 1000);
   const exp = now + st.expiresIn;
   const jti = randomId();
-  await p.controllers["sesiones"]!.post({ jti, iusuario, emitido: new Date(now * 1000), expira: new Date(exp * 1000), ip: dev.ip, user_agent: dev.userAgent, dispositivo: dev.dispositivo, so: dev.so, navegador: dev.navegador, huella: dev.huella, ultimo_acceso: new Date() });
+  await p.controllers["sesiones"]!.post({ jti, iusuario, emitido: new Date(now * 1000), expira: new Date(exp * 1000), ip: dev.ip, user_agent: dev.userAgent, dispositivo: dev.dispositivo, so: dev.so, navegador: dev.navegador, huella: dev.huella, ultimo_acceso: new Date(), iapp: app ?? null });
   const issuer = cfg(p).issuer;
   const token = await firmar(p, claimsDe(iusuario, jti, now, exp, issuer ?? null, name));
   await registrarEvento(p, "login", dev, { iusuario, jdata: { jti, via, ...(extra ?? {}) } });

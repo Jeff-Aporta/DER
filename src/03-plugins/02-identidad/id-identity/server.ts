@@ -26,11 +26,13 @@ import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "
 import { hashPassword, randomId, verifyPassword } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { deviceInfo } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { identity } from "./client.ts";
-import { claimsDe, conCookie, setCookie, dispositivoDe, marcaDeTiempo, motivoDeLogin, eventosDe, jtiDe, phoneE164, resultadoDe, sesionRequerida, stateDe, tokenDeCabecera, tokenDeCookie, tocaRefrescar, vistasDeSesion, whereDeEventos } from "./fns/index.ts";
-import { openSession, bloqueoRestante, cfg, dispositivoNuevo, es256Keys, firmar, pedirCodigo, registrarEvento, registrarIntento, state, userByPhone, verificarCodigo, verificarToken, verifyExternal, viajeImposible, withHash } from "./fns/servidor.ts";
+import { claimsDe, conCookie, setCookie, dispositivoDe, marcaDeTiempo, eventosDe, jtiDe, phoneE164, resultadoDe, sesionRequerida, stateDe, tokenDeCabecera, tokenDeCookie, tocaRefrescar, vistasDeSesion, whereDeEventos } from "./fns/index.ts";
+import { openSession, cfg, es256Keys, firmar, pedirCodigo, registrarEvento, state, userByPhone, verificarCodigo, verificarToken, verifyExternal, withHash } from "./fns/servidor.ts";
+import { appDePeticion, cambiaClave, creaLocal, entraConClave, entraConPassword, entraLocal, estadoDeClave, listaLocales, olvidaEquipos, poneClave, reabreClave, recuerdaEquipo, reponeLocal, tieneClaveCorta, trasWhatsapp } from "./fns/entradas.ts";
+import { anulaInvitacion, buscaIdentidad, canjeaInvitacion, creaInvitacion, enlazaIdentidad, identidadesDeUsuario, sueltaIdentidad } from "./fns/identidades.ts";
 import { RENOMBRES_IDENTITY } from "./schemas.ts";
-import type { AuditEventInfo, AuditQuery, DeviceInfo, FilaEvento, FilaSesion, FilaUsuario, LoginResult, OtpSolicitarResult, SessionInfoView } from "./schemas.ts";
-import { ACTOR_OTP, DEFAULT_PHONE_FIELD, CREDENCIALES_INVALIDAS, MAX_INTENTOS_OTP_DEFECTO, OTP_AGOTADO, OTP_EXPIRADO, OTP_PENDIENTE, OTP_USADO, PAIS_OTP_DEFECTO, PROPOSITO_OTP_DEFECTO, TTL_OTP_DEFECTO, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZOtpSolicitarInput, ZOtpVerificarInput, ZPasswordChangeInput, MCP_IDENTIDAD } from "./schemas.ts";
+import type { AuditEventInfo, AuditQuery, CanjeInput, DeviceInfo, FilaEvento, FilaSesion, Identidad, IdentidadInput, InvitacionCreada, InvitacionInput, LocalCreado, LocalInput, LoginResult, OtpSolicitarResult, SessionInfoView, UsuarioLocal } from "./schemas.ts";
+import { ACTOR_OTP, DEFAULT_PHONE_FIELD, MAX_INTENTOS_OTP_DEFECTO, OTP_AGOTADO, OTP_EXPIRADO, OTP_PENDIENTE, OTP_USADO, PAIS_OTP_DEFECTO, PROPOSITO_OTP_DEFECTO, TTL_OTP_DEFECTO, ZAuditQuery, ZIdentityConfig, ZLoginInput, ZOtpSolicitarInput, ZOtpVerificarInput, ZPasswordChangeInput, MCP_IDENTIDAD } from "./schemas.ts";
 
 export * from "./client.ts";
 
@@ -72,39 +74,7 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
             fn: async function login(this: ServerPlugin, input: unknown, req?: Request): Promise<LoginResult> {
               const parsed = ZLoginInput.safeParse(input);
               if (!parsed.success) throw new ValidationError(parsed.error.issues[0]?.message ?? "Credenciales inválidas");
-              const { usuario, password } = parsed.data;
-              const st = state(this);
-              const dev = req ? await deviceInfo(req, st.trustProxy) : { ...dispositivoDe(), huella: randomId(8) };
-              const restante = await bloqueoRestante(this, dev, usuario);
-              if (restante > 0) {
-                await registrarIntento(this, "bloqueado", "bloqueo", dev, usuario);
-                await registrarEvento(this, "bloqueo", dev, { iusuario: usuario, jdata: { restante } });
-                throw new HttpError(429, `Demasiados intentos fallidos. Reintenta en ${restante} segundos`);
-              }
-              const [u] = await this.controllers["usuarios"]!.select({ fields: ["iusuario", "nombre", "hash", "bactivo"], where: { iusuario: usuario } });
-              const valido = u?.hash ? await verifyPassword(password, u.hash, st.pepper) : false;
-              const motivo = motivoDeLogin(u as FilaUsuario | undefined, valido);
-              if (motivo) {
-                await registrarIntento(this, "fallo", motivo, dev, usuario);
-                throw new HttpError(401, CREDENCIALES_INVALIDAS);
-              }
-              const iusuario = String(u.iusuario);
-              const ahora = Date.now();
-              const nuevo = await dispositivoNuevo(this, iusuario, dev);
-              if (nuevo) await registrarEvento(this, "dispositivo_nuevo", dev, { iusuario, jdata: { huella: dev.huella, so: dev.so, navegador: dev.navegador } });
-              if (nuevo && st.blockNewDevice) {
-                await registrarIntento(this, "bloqueado", "dispositivo_nuevo", dev, usuario);
-                throw new HttpError(403, "Dispositivo no reconocido. Inicia sesión desde un equipo autorizado");
-              }
-              if (await viajeImposible(this, iusuario, dev, ahora)) {
-                await registrarEvento(this, "viaje_imposible", dev, { iusuario, jdata: { ip: dev.ip } });
-                if (st.travelBlock) {
-                  await registrarIntento(this, "bloqueado", "viaje_imposible", dev, usuario);
-                  throw new HttpError(403, "Inicio de sesión desde una ubicación inesperada");
-                }
-              }
-              await registrarIntento(this, "ok", null, dev, usuario);
-              return openSession(this, iusuario, dev, "password", { dispositivoNuevo: nuevo });
+              return await entraConPassword(this, parsed.data.usuario, parsed.data.password, req);
             },
           },
         },
@@ -301,8 +271,36 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
               if (!iusuario) throw new HttpError(401, "Ese código no pertenece a ningún usuario.");
               await otps.put({ idotp: fila.idotp, intentos: intentos + 1, estado: OTP_USADO });
               await registrarEvento(this, "otp_verificado", dev, { iusuario, entidad: "otp", entidadId: fila.idotp });
-              return openSession(this, iusuario, dev, "otp");
+              const extra = await trasWhatsapp(this, iusuario);
+              return { ...await openSession(this, iusuario, dev, "otp"), ...extra };
             },
+          },
+        },
+        loginClave: {
+          async handler(this: ServerPlugin, { body, request }: ExtraRouteInput): Promise<LoginResult | Response> {
+            const result: LoginResult = await this["loginClave"](body, request);
+            return conCookie(state(this).cookie, result, request);
+          },
+          action: {
+            /** Entra con la clave corta (lo mismo que `POST usuarios/login/clave`). */
+            fn: function loginClave(this: ServerPlugin, input: unknown, req?: Request): Promise<LoginResult> { return entraConClave(this, input, req); },
+          },
+        },
+        loginLocal: {
+          async handler(this: ServerPlugin, { body, request }: ExtraRouteInput): Promise<LoginResult | Response> {
+            const result: LoginResult = await this["loginLocal"](body, request);
+            return conCookie(state(this).cookie, result, request);
+          },
+          action: {
+            /** Entra con el apodo y la contraseña de una app (lo mismo que `POST usuarios/login/local`). */
+            fn: function loginLocal(this: ServerPlugin, input: unknown, req?: Request): Promise<LoginResult> { return entraLocal(this, input, req); },
+          },
+        },
+        cambiarClave: {
+          handler(this: ServerPlugin, { body }: ExtraRouteInput, ctx: ServerCtx): Promise<{ ok: true }> { return this["cambiarClave"](sesionRequerida(ctx.state), body); },
+          action: {
+            /** Pone o cambia la clave corta de la sesión (lo mismo que `PUT usuario/clave-corta`). */
+            fn: function cambiarClave(this: ServerPlugin, info: SessionInfo, input: unknown): Promise<{ ok: true }> { return cambiaClave(this, info, input); },
           },
         },
       },
@@ -327,7 +325,10 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
       const token = header ? tokenDeCabecera(req) : deCookie;
       if (!token) throw new HttpError(401, "Token inválido: se espera `Authorization: Bearer <token>`");
       try {
-        return await this["verify"](token);
+        const sesion: SessionInfo = await this["verify"](token);
+        const atada = sesion.claims?.["app"];
+        if (atada && atada !== await appDePeticion(this, req)) throw new HttpError(401, "Esta sesión es de otra app");
+        return sesion;
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
         // "Sesión cerrada", "Usuario inactivo", "Token vencido": se relanzan tal cual; sólo un token no verificable prueba emisores externos
@@ -364,6 +365,38 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
       const dev = req ? await deviceInfo(req, state(this).trustProxy) : dispositivoDe();
       return openSession(this, iusuario, dev, via);
     },
+    /** Enlaza el teléfono o la referencia de un canal a una persona. */
+    enlazarIdentidad(this: ServerPlugin, input: IdentidadInput): Promise<Identidad> { return enlazaIdentidad(this, input); },
+    /** De quién es un valor de un canal (`null` si de nadie). */
+    buscarIdentidad(this: ServerPlugin, canal: string, valor: string): Promise<Identidad | null> { return buscaIdentidad(this, canal, valor); },
+    /** Las identidades de una persona. */
+    identidadesDe(this: ServerPlugin, iusuario: string): Promise<Identidad[]> { return identidadesDeUsuario(this, iusuario); },
+    /** Suelta una identidad de una persona. */
+    soltarIdentidad(this: ServerPlugin, iusuario: string, canal: string, valor: string): Promise<boolean> { return sueltaIdentidad(this, iusuario, canal, valor); },
+    /** Crea una invitación de un solo uso (48 h si no se dice otra cosa). El código se ve solo aquí. */
+    crearInvitacion(this: ServerPlugin, input: InvitacionInput): Promise<InvitacionCreada> { return creaInvitacion(this, input); },
+    /** Anula una invitación viva. */
+    anularInvitacion(this: ServerPlugin, iinvitacion: string, por: string): Promise<boolean> { return anulaInvitacion(this, iinvitacion, por); },
+    /** Canjea el código que alguien mandó por un canal: lo enlaza a la persona invitada (`null` si no vale). */
+    canjearInvitacion(this: ServerPlugin, input: CanjeInput): Promise<Identidad | null> { return canjeaInvitacion(this, input); },
+    /** Pone la clave corta de una persona sin pedir la actual (tras entrar por WhatsApp). */
+    ponerClave(this: ServerPlugin, iusuario: string, clave: string): Promise<void> { return poneClave(this, iusuario, clave); },
+    /** ¿Esta persona ya tiene clave corta? */
+    tieneClave(this: ServerPlugin, iusuario: string): Promise<boolean> { return tieneClaveCorta(this, iusuario); },
+    /** Los fallos, la espera y si está cerrada la clave de una persona. */
+    estadoDeClave(this: ServerPlugin, iusuario: string): Promise<{ fallos: number; cerrada: boolean; espera: number }> { return estadoDeClave(this, iusuario); },
+    /** Reabre la clave de quien acaba de entrar por WhatsApp. */
+    reabrirClave(this: ServerPlugin, iusuario: string): Promise<void> { return reabreClave(this, iusuario); },
+    /** Recuerda el equipo de quien acaba de entrar por WhatsApp: devuelve el secreto que guarda el navegador. */
+    recordarEquipo(this: ServerPlugin, iusuario: string): Promise<string> { return recuerdaEquipo(this, iusuario); },
+    /** Olvida los equipos de una persona y devuelve cuántos eran. */
+    olvidarEquipos(this: ServerPlugin, iusuario: string): Promise<number> { return olvidaEquipos(this, iusuario); },
+    /** Crea un usuario de una app con apodo. La contraseña inicial se ve solo aquí. */
+    crearLocal(this: ServerPlugin, input: LocalInput): Promise<LocalCreado> { return creaLocal(this, input); },
+    /** Los usuarios con apodo de una app. */
+    listarLocales(this: ServerPlugin, app: string): Promise<UsuarioLocal[]> { return listaLocales(this, app); },
+    /** Pone otra contraseña a un usuario de una app y cierra sus sesiones. */
+    reponerLocal(this: ServerPlugin, iusuario: string, password?: string): Promise<string> { return reponeLocal(this, iusuario, password); },
     /** Verifica un token (firma, vigencia, sesión no revocada, usuario activo) y devuelve la sesión. Es lo que usa la puerta `extract`. */
     async verify(this: ServerPlugin, token: string): Promise<SessionInfo> {
       const claims = await verificarToken(this, token);
@@ -374,7 +407,7 @@ export const identityServer: ServerPluginDef = Obj.insert(identity, {
       if (!u || u.bactivo === false) throw new HttpError(401, "Usuario inactivo");
       // refresco del último acceso con throttle (una escritura por minuto y sesión)
       if (tocaRefrescar(sesion.ultimo_acceso, Date.now())) await sesiones.put({ jti: claims.jti, ultimo_acceso: new Date() });
-      return { id: claims.sub, claims: { ...claims } };
+      return { id: claims.sub, claims: { ...claims, ...(sesion.iapp ? { app: sesion.iapp } : {}) } };
     },
   },
 }) as ServerPluginDef;

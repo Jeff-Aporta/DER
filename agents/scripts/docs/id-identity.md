@@ -6,6 +6,7 @@ Quién es quién: usuarios, contraseñas, inicio de sesión y sesiones con JWT.
 
 - Tu app necesita usuarios, contraseñas, inicio de sesión y sesiones con JWT.
 - Quieres endurecer el login (intentos, bloqueos) con una sola configuración.
+- Quieres entrar con teléfono y clave corta, con apodo por app, o enlazar personas por invitación.
 
 ## Configuración
 
@@ -42,6 +43,10 @@ Los plugins JSON de identidad y permisos **aportan implementaciones** de esas pu
 | `identityServer` + un `permissions` propio | identidad DER con el sistema de permisos del consumidor |
 
 Los dos plugins son **herméticos**: ninguno importa al otro. La relación `usuario` del DER de permisos apunta a la entidad `identity.usuarios` por nombre y solo resuelve si esa entidad está registrada.
+
+### Clave corta, invitaciones y usuarios de una app
+
+Se activan con `cfg.clave` (`{}` = por defecto) y `cfg.locales`. La clave corta son 4 letras o cifras y la protege el servidor: el tercer fallo espera 30 s, el cuarto 2 min y el quinto la cierra hasta entrar por WhatsApp. Los intentos se apuntan en la base antes de comparar, así que los simultáneos cuentan todos. Desde un equipo nuevo la clave no basta. El detalle está en la [skill de identidad](../../../agents/skills/identity.md).
 
 ### Integración
 

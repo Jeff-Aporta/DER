@@ -123,6 +123,11 @@
        "name": "ultimo_acceso",
        "type": "datetime",
        "description": "Fecha y hora del último uso del token de la sesión (se actualiza como máximo una vez por minuto)."
+      },
+      {
+       "name": "iapp",
+       "type": "varchar(60)",
+       "description": "App a la que está atada la sesión (la de un usuario local); vacía si sirve en todas."
       }
      ],
      "description": "Tabla `id_sesiones`: una fila por token emitido, con el dispositivo y la vigencia."
@@ -300,6 +305,219 @@
       }
      ],
      "description": "Tabla `id_eventos`: una fila por evento de seguridad."
+    },
+    {
+     "id": "identity.identidades",
+     "name": "identidad",
+     "attributes": [
+      {
+       "name": "iidentidad",
+       "type": "varchar(250)",
+       "key": "PK",
+       "description": "El canal y el valor juntos (`canal:valor`): la llave impide que sea de dos personas."
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "description": "Persona a la que pertenece."
+      },
+      {
+       "name": "canal",
+       "type": "varchar(40)",
+       "description": "Canal en el que se la reconoce (`whatsapp`, `telegram`…)."
+      },
+      {
+       "name": "valor",
+       "type": "varchar(200)",
+       "description": "El teléfono en E.164 o la referencia del canal."
+      },
+      {
+       "name": "cuenta",
+       "type": "varchar(120)",
+       "description": "Cuenta de negocio con la que se vio la referencia (una referencia solo vale dentro de su cuenta)."
+      },
+      {
+       "name": "bverificada",
+       "type": "bool",
+       "description": "Si el canal la confirmó; sin verificar cede ante quien la demuestre."
+      },
+      {
+       "name": "creado",
+       "type": "datetime",
+       "description": "Fecha y hora en que se enlazó."
+      }
+     ],
+     "description": "Tabla `id_identidades`: una fila por canal y valor."
+    },
+    {
+     "id": "identity.claves",
+     "name": "clave",
+     "attributes": [
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "key": "PK",
+       "description": "Persona dueña de la clave."
+      },
+      {
+       "name": "hash",
+       "type": "varchar(300)",
+       "description": "Hash PBKDF2-SHA256 de la clave, con sal y el secreto del servidor."
+      },
+      {
+       "name": "fhmod",
+       "type": "datetime",
+       "description": "Fecha y hora del último cambio."
+      }
+     ],
+     "description": "Tabla `id_claves`: una fila por persona con clave corta."
+    },
+    {
+     "id": "identity.frenos",
+     "name": "freno",
+     "attributes": [
+      {
+       "name": "ifreno",
+       "type": "varchar(250)",
+       "key": "PK",
+       "description": "Qué cuenta: `cuenta:…`, `red:…` o `app:…`."
+      },
+      {
+       "name": "cuenta",
+       "type": "int",
+       "description": "Intentos apuntados."
+      },
+      {
+       "name": "desde",
+       "type": "bigint",
+       "description": "Primer intento de la cuenta actual (milisegundos)."
+      },
+      {
+       "name": "hasta",
+       "type": "bigint",
+       "description": "Hasta cuándo hay que esperar (milisegundos)."
+      },
+      {
+       "name": "version",
+       "type": "int",
+       "description": "Sube en cada escritura: ordena a los que compiten."
+      }
+     ],
+     "description": "Tabla `id_frenos`: una fila por contador."
+    },
+    {
+     "id": "identity.equipos",
+     "name": "equipo",
+     "attributes": [
+      {
+       "name": "iequipo",
+       "type": "varchar(64)",
+       "key": "PK",
+       "description": "Huella del secreto que guarda el navegador (el secreto no se guarda)."
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "description": "Persona que entró desde ese equipo."
+      },
+      {
+       "name": "creado",
+       "type": "datetime",
+       "description": "Fecha y hora en que se recordó."
+      }
+     ],
+     "description": "Tabla `id_equipos`: una fila por equipo conocido."
+    },
+    {
+     "id": "identity.invitaciones",
+     "name": "invitacion",
+     "attributes": [
+      {
+       "name": "iinvitacion",
+       "type": "varchar(64)",
+       "key": "PK",
+       "description": "Identificador de la invitación."
+      },
+      {
+       "name": "huella",
+       "type": "varchar(64)",
+       "description": "Huella del código (el código solo se ve al crearla)."
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "description": "Persona invitada."
+      },
+      {
+       "name": "canal",
+       "type": "varchar(40)",
+       "description": "Canal por el que se canjea."
+      },
+      {
+       "name": "creada_por",
+       "type": "varchar(120)",
+       "description": "Quién la creó."
+      },
+      {
+       "name": "creado",
+       "type": "datetime",
+       "description": "Fecha y hora en que se creó."
+      },
+      {
+       "name": "expira",
+       "type": "datetime",
+       "description": "Fecha y hora en que deja de servir."
+      },
+      {
+       "name": "estado",
+       "type": "varchar(20)",
+       "description": "`viva`, `usada` o `anulada`."
+      },
+      {
+       "name": "usada",
+       "type": "datetime",
+       "description": "Fecha y hora en que se canjeó."
+      }
+     ],
+     "description": "Tabla `id_invitaciones`: una fila por invitación."
+    },
+    {
+     "id": "identity.locales",
+     "name": "local",
+     "attributes": [
+      {
+       "name": "ilocal",
+       "type": "varchar(120)",
+       "key": "PK",
+       "description": "La app y el apodo juntos (`app:apodo`): la llave impide repetirlo."
+      },
+      {
+       "name": "iapp",
+       "type": "varchar(60)",
+       "description": "App a la que pertenece."
+      },
+      {
+       "name": "apodo",
+       "type": "varchar(40)",
+       "description": "Apodo, en minúsculas."
+      },
+      {
+       "name": "iusuario",
+       "type": "varchar(120)",
+       "description": "La cuenta de `id_usuarios`."
+      },
+      {
+       "name": "bcambiar",
+       "type": "bool",
+       "description": "Si debe cambiar la contraseña al entrar."
+      },
+      {
+       "name": "creado",
+       "type": "datetime",
+       "description": "Fecha y hora en que se creó."
+      }
+     ],
+     "description": "Tabla `id_locales`: una fila por apodo de una app."
     },
     {
      "id": "permisos.rol",
