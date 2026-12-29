@@ -54,7 +54,7 @@ export async function registraAccion(p: ServerPlugin, entrada: AccionHistorial, 
 }
 
 /** Una página del historial. Pide una fila de más para saber si hay otra página, sin contar la tabla. */
-export async function leeHistorial(p: ServerPlugin, f: FiltrosHistorial, alcance: AlcanceHistorial, app: string | null): Promise<PaginaHistorial> {
+async function leeHistorial(p: ServerPlugin, f: FiltrosHistorial, alcance: AlcanceHistorial, app: string | null): Promise<PaginaHistorial> {
   if (alcance.empresas?.length === 0) return { filas: [], siguiente: null };
   const filas = await ctrl(p, ENTIDAD).select({ where: whereDeHistorial(f, alcance, app), orderBy: ["-ihistorial"], limit: f.limite + 1 });
   const pagina = filas.slice(0, f.limite).map((x) => filaPublica(x as unknown as Record<string, unknown>));
