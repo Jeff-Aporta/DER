@@ -65,6 +65,12 @@ export const MCP_CALIFICACIONES: McpPluginDef = {
   descripciones: {
     calificar: "Califica (o recalifica) la entidad de la sesion.",
   },
+  fichas: {
+    calificaciones_crear: { resumen: "Calificar {tdespacio} {iref} con {valor}" },
+    calificaciones_editar: { resumen: "Cambiar a {valor} la calificación de {tdespacio} {iref}" },
+    calificaciones_borrar: { resumen: "Borrar la calificación de {tdespacio} {iref}", delicada: true },
+    calificar: { resumen: "Calificar {tdespacio} {iref} con {valor}" },
+  },
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */

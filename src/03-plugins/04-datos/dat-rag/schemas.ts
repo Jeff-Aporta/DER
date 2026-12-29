@@ -75,4 +75,9 @@ export const MCP_RAG: McpPluginDef = {
     listar: "Los documentos del consumidor (por tipo, usuario, empresa o app).",
     olvidar: "Olvida un documento (ya no se recupera).",
   },
+  fichas: {
+    indexar: { resumen: "Guardar el documento {titulo} para las búsquedas" },
+    buscar: { resumen: "Buscar «{q}» en los documentos", lectura: true },
+    olvidar: { resumen: "Olvidar el documento {id}", delicada: true },
+  },
 };

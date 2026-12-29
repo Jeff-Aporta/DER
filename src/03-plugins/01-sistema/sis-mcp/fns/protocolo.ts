@@ -22,10 +22,11 @@ import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
 import type { Router } from "@Jeff-Aporta/DER/src/02-controllers/server/router.ts";
 import { ambitoDe, resuelvePaths } from "@Jeff-Aporta/DER/src/02-controllers/fns/alias.ts";
+import { resuelveTokens } from "@Jeff-Aporta/DER/src/02-controllers/fns/comodines.ts";
 import { routePath } from "@Jeff-Aporta/DER/src/02-controllers/plugin.ts";
 import { controllerRouteSpecs, controllerSecurity, routeId, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import type { ExtraRouteInput, ServerPath } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import type { McpAnotaciones, McpCatalogo, McpConfig, McpCtx, McpEjecutor, McpEsquema, McpFallo, McpHerramientaInterna, McpModo, McpPeticion, McpPrompt, McpRecurso, McpRespuesta, McpSeguridad, McpServidor } from "../schemas.ts";
+import type { McpAnotaciones, McpCatalogo, McpConfig, McpCtx, McpEjecutor, McpEsquema, McpFallo, McpHerramientaInterna, McpModo, McpMolde, McpPeticion, McpPrompt, McpRecurso, McpRespuesta, McpSeguridad, McpServidor } from "../schemas.ts";
 import { MCP_ACCION_BORRAR, MCP_ACCION_CONSULTAR, MCP_ACCION_CREAR, MCP_ACCION_EDITAR, MCP_ACCION_LISTAR, MCP_ACCION_VER, ACCIONES, MCP_CABECERA_METODO, MCP_CABECERA_NOMBRE, MCP_CABECERA_VERSION, MCP_CLAVE_JSONRPC, MCP_CLAVE_META, MCP_CLAVE_NOMBRE, MCP_CLAVE_URI, CODIGO_AUTOR, CODIGO_PARAMS, CODIGO_REQUEST, MCP_META_VERSION, MCP_MIME_JSON, MCP_MODOS_ESQUEMA, MCP_MODO_PLUGINS, MCP_NOMBRE_SERVIDOR, MCP_PREFIJO_ACCION, MCP_PREFIJO_URI, MCP_SERVICIO_HERRAMIENTAS, MCP_VERSION_JSONRPC, VERSION_MCP, MCP_VERSION_SERVIDOR } from "../schemas.ts";
 import { z } from "zod";
 
@@ -65,6 +66,14 @@ function jsonDe(props: Record<string, z.ZodType>, requeridos: string[]): McpEsqu
   }
 }
 
+/** El molde con que se valida la entrada de una acción del CRUD (el mismo del que sale su JSON Schema). */
+function moldeEntidad(ctrl: ServerController<Pojo>, modo: McpModo): McpMolde {
+  const { props, requeridos } = camposEntidad(ctrl, modo);
+  const parametros = modo === "crear" ? [] : [...ctrl.entity.meta.pks];
+  const cuerpo = Object.fromEntries(Object.entries(props).filter(([k]) => !parametros.includes(k)));
+  return { parametros: parametros.filter((k) => requeridos.includes(k) || modo === "clave"), cuerpo: z.object(cuerpo) };
+}
+
 /** El JSON Schema de la entrada de una herramienta de entidad (lo que el modelo puede mandar). */
 function esquemaEntidad(ctrl: ServerController<Pojo>, modo: McpModo): McpEsquema {
   if (modo === "listar") {
@@ -78,6 +87,12 @@ function esquemaEntidad(ctrl: ServerController<Pojo>, modo: McpModo): McpEsquema
       pageSize: { type: "integer", minimum: 1, description: "Cuantos registros por pagina." },
     });
   }
+  const { props, requeridos } = camposEntidad(ctrl, modo);
+  return jsonDe(props, requeridos);
+}
+
+/** Los campos que admite una acción del CRUD, con su Zod, y cuáles son obligatorios. */
+function camposEntidad(ctrl: ServerController<Pojo>, modo: McpModo): { props: Record<string, z.ZodType>; requeridos: string[] } {
   const props: Record<string, z.ZodType> = {};
   const requeridos: string[] = [];
   const pks = new Set(ctrl.entity.meta.pks);
@@ -98,7 +113,7 @@ function esquemaEntidad(ctrl: ServerController<Pojo>, modo: McpModo): McpEsquema
       requeridos.push(pk);
     }
   }
-  return jsonDe(props, requeridos);
+  return { props, requeridos };
 }
 
 /** Separa los argumentos del modelo en los de la ruta y los del cuerpo. */
@@ -132,6 +147,7 @@ function herramientasEntidad(ctrl: ServerController<Pojo>): McpHerramientaIntern
   const plural = nombreMcp(entidad.pluralPath.join("/"));
   const specs = controllerRouteSpecs(ctrl);
   const out: McpHerramientaInterna[] = [];
+  const specVer = specs.find((s) => ACCIONES[s.name] === MCP_ACCION_VER);
   const anota = (lectura: boolean, titulo: string): McpAnotaciones => ({
     title: titulo,
     readOnlyHint: lectura,
@@ -169,6 +185,9 @@ function herramientasEntidad(ctrl: ServerController<Pojo>): McpHerramientaIntern
       requiereSesion: sec.protected,
       pidePermisos: sec.permissions,
       ejecutar,
+      patron: spec.path,
+      molde: moldeEntidad(ctrl, modo),
+      ...(specVer && (accion === MCP_ACCION_EDITAR || accion === MCP_ACCION_BORRAR) ? { objetivo: specVer.path } : {}),
     });
   }
   const specConsulta = specs.find((s) => ACCIONES[s.name] === MCP_ACCION_LISTAR);
@@ -235,7 +254,7 @@ function herramientasPathEntidad(ctrl: ServerController<Pojo>): McpHerramientaIn
       herramienta: {
         name: nombreMcp(`${plural}_${nombre}`),
         title: nombre,
-        description: `Procedimiento «${nombre}» de «${entidad.pluralPath.join("/")}» (${p.method} ${ruta}).`,
+        description: p.description ?? `Procedimiento «${nombre}» de «${entidad.pluralPath.join("/")}» (${p.method} ${ruta}).`,
         inputSchema: esquemaDePath(p.zod, parametros),
         annotations: { title: nombre, readOnlyHint: p.method === "GET", openWorldHint: false },
       },
@@ -246,6 +265,9 @@ function herramientasPathEntidad(ctrl: ServerController<Pojo>): McpHerramientaIn
       requiereSesion: sec.protected,
       pidePermisos: sec.permissions,
       ejecutar,
+      patron: ruta,
+      molde: { parametros, cuerpo: p.zod },
+      ...(p.pks ? { objetivo: [...entidad.singularPath, ...entidad.meta.pks.map((k) => `{${k}}`)].join("/") } : {}),
     });
   }
   return out;
@@ -292,7 +314,7 @@ function herramientasPathPlugin(plugin: Router["plugins"][number]): McpHerramien
       herramienta: {
         name: nombreMcp(`${plugin.name}_${nombre}`),
         title: nombre,
-        description: `Procedimiento «${nombre}» del plugin «${plugin.name}» (${p.method} ${p.path}).`,
+        description: p.description ?? `Procedimiento «${nombre}» del plugin «${plugin.name}» (${p.method} ${p.path}).`,
         inputSchema: esquemaDePath(p.zod, parametros),
         annotations: { title: nombre, readOnlyHint: p.method === "GET", openWorldHint: false },
       },
@@ -303,6 +325,8 @@ function herramientasPathPlugin(plugin: Router["plugins"][number]): McpHerramien
       requiereSesion: sec.protected,
       pidePermisos: sec.permissions,
       ejecutar,
+      patron: ruta.path,
+      molde: { parametros, cuerpo: p.zod },
     });
   }
   return out;
@@ -401,6 +425,40 @@ export function registroMcp(router: Router, cfg: McpConfig): Map<string, McpPlug
     out.set(plugin.name, def);
   }
   return out;
+}
+
+/** ¿La herramienta solo lee? Su ruta es de lectura, o su ficha dice que ese `POST` no cambia nada. */
+export function esLectura(h: McpHerramientaInterna): boolean { return h.herramienta.annotations?.readOnlyHint === true || h.ficha?.lectura === true; }
+
+/** Le pone a cada acción su ficha: la de la app (`cfg.fichas`) gana sobre la del plugin; por herramienta, o por procedimiento. */
+function conFicha(router: Router, h: McpHerramientaInterna, dePlugin: McpPluginDef | undefined, cfg: McpConfig): McpHerramientaInterna {
+  const { name, title = "" } = h.herramienta;
+  const ficha = cfg.fichas?.[name] ?? dePlugin?.fichas?.[name] ?? dePlugin?.fichas?.[title];
+  if (!ficha) return h;
+  const plugin = router.plugins.find((p) => p.name === h.plugin);
+  const objetivo = ficha.objetivo && plugin ? resuelveTokens(ambitoDe(plugin.def), ficha.objetivo, [], `el objetivo de la ficha "${name}"`) : ficha.objetivo;
+  const lectura = ficha.lectura === true;
+  const annotations: McpAnotaciones = { ...h.herramienta.annotations, readOnlyHint: lectura, destructiveHint: ficha.delicada === true };
+  const herramienta = { ...h.herramienta, annotations, ...(ficha.entrada ? { inputSchema: esquemaDePath(ficha.entrada, h.molde?.parametros ?? []) } : {}) };
+  return {
+    ...h,
+    ficha,
+    herramienta,
+    ...(objetivo ? { objetivo } : {}),
+    ...(ficha.entrada ? { molde: { parametros: h.molde?.parametros ?? [], cuerpo: ficha.entrada } } : {}),
+  };
+}
+
+/** Las acciones de escritura que no son herramientas porque nadie declaró su ficha (sin las que el plugin descarta con motivo). */
+export function accionesSinFicha(router: Router, cfg: McpConfig, servicios: Record<string, unknown>): string[] {
+  const registro = registroMcp(router, cfg);
+  return todasLasHerramientas(router, cfg, servicios, null)
+    .filter((h) => !esLectura(h) && !h.ficha)
+    .filter((h) => {
+      const fuera = registro.get(h.plugin ?? "")?.sinHerramienta ?? {};
+      return !(h.herramienta.name in fuera) && !((h.herramienta.title ?? "") in fuera);
+    })
+    .map((h) => h.herramienta.name);
 }
 
 /** La acción CRUD de una herramienta de entidad (`<plural>_<accion>`). */
@@ -503,20 +561,28 @@ export function catalogoMcp(router: Router, cfg: McpConfig, servicios: Record<st
     accion: h.accion,
     requiereSesion: h.requiereSesion,
     pidePermisos: h.pidePermisos,
+    propone: !esLectura(h),
+    delicada: h.ficha?.delicada === true,
   }));
   const plugins = [...registroMcp(router, cfg).keys()];
-  return { modo: MCP_MODO_PLUGINS, plugins, herramientas };
+  return { modo: MCP_MODO_PLUGINS, plugins, herramientas, sinFicha: accionesSinFicha(router, cfg, servicios) };
+}
+
+/** El catalogo de herramientas del servidor: las de lectura y las de escritura que tienen ficha. */
+export function catalogoHerramientas(router: Router, cfg: McpConfig, servicios: Record<string, unknown>, soloPlugin: string | null = null): McpHerramientaInterna[] {
+  return todasLasHerramientas(router, cfg, servicios, soloPlugin).filter((h) => esLectura(h) || h.ficha !== undefined);
 }
 
 /**
- * El catalogo COMPLETO de herramientas del servidor: el CRUD de cada entidad publicada, sus procedimientos, los de
- * los plugins y las propias de la app. Si dos herramientas se llaman igual, se queda la primera.
+ * TODO lo que podria ser una herramienta: el CRUD de cada entidad publicada, sus procedimientos, los de los plugins y las
+ * propias de la app, cada una con su ficha si la tiene. Si dos se llaman igual, se queda la primera.
  */
-export function catalogoHerramientas(router: Router, cfg: McpConfig, servicios: Record<string, unknown>, soloPlugin: string | null = null): McpHerramientaInterna[] {
+function todasLasHerramientas(router: Router, cfg: McpConfig, servicios: Record<string, unknown>, soloPlugin: string | null): McpHerramientaInterna[] {
+  const registro = registroMcp(router, cfg);
   const todas: McpHerramientaInterna[] = [];
   if (soloPlugin !== null) {
     const plugin = router.plugins.find((p) => p.name === soloPlugin);
-    const def = registroMcp(router, cfg).get(soloPlugin);
+    const def = registro.get(soloPlugin);
     if (!plugin || !def) throw falloMcp(404, CODIGO_PARAMS, `El plugin «${soloPlugin}» no publica MCP.`);
     todas.push(...herramientasDePlugin(plugin, def));
   } else {
@@ -527,7 +593,7 @@ export function catalogoHerramientas(router: Router, cfg: McpConfig, servicios: 
       todas.push(...herramientasEntidad(ctrl));
       todas.push(...herramientasPathEntidad(ctrl));
     }
-    for (const [nombre, def] of registroMcp(router, cfg)) {
+    for (const [nombre, def] of registro) {
       const plugin = router.plugins.find((p) => p.name === nombre);
       if (plugin) todas.push(...herramientasDePlugin(plugin, def));
     }
@@ -539,7 +605,7 @@ export function catalogoHerramientas(router: Router, cfg: McpConfig, servicios: 
   for (const h of todas) {
     if (vistas.has(h.herramienta.name)) continue;
     vistas.add(h.herramienta.name);
-    out.push(h);
+    out.push(conFicha(router, h, registro.get(h.plugin ?? ""), cfg));
   }
   return out;
 }
@@ -647,6 +713,11 @@ export async function exigePermiso(h: McpHerramientaInterna, sesion: SessionInfo
     const decision = await registry.decide(sesion, h.accion ?? "", h.entidad, { method: h.metodo, route: h.ruta });
     if (!decision.allowed) throw falloMcp(403, CODIGO_AUTOR, decision.reason ?? `Sin permiso: ${h.accion}`);
   }
+  exigeAcciones(h, sesion);
+}
+
+/** Una credencial puede venir limitada a unas acciones (`claims.acciones`): lo que no este en la lista, no lo hace. */
+export function exigeAcciones(h: McpHerramientaInterna, sesion: SessionInfo | null): void {
   const acciones = sesion?.claims?.["acciones"];
   if (Array.isArray(acciones) && h.accion && !acciones.includes("*") && !acciones.includes(h.accion)) {
     throw falloMcp(403, CODIGO_AUTOR, `La credencial no puede usar la accion «${h.accion}».`);

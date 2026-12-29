@@ -156,6 +156,12 @@ export const MCP_VOZ: McpPluginDef = {
     sintetizar: "Sintetiza un texto con la voz de la app y devuelve el audio.",
     voces: "Las voces disponibles en el motor de voz.",
   },
+  fichas: {
+    guardarConfig: { resumen: "Cambiar la voz de la app {iapp}" },
+  },
+  sinHerramienta: {
+    sintetizar: "Devuelve un audio binario: lo reproduce la pantalla, no cabe en una conversación.",
+  },
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */

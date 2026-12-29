@@ -293,6 +293,15 @@ export const MCP_ATENCION: McpPluginDef = {
     calificacion: "La calificacion de una conversacion (la nota y su comentario).",
     calificar: "Califica (o recalifica) una conversacion.",
   },
+  fichas: {
+    enviar: { resumen: "Enviar al chat {ichat} el mensaje: {texto}", delicada: true },
+    reintentar: { resumen: "Volver a enviar el mensaje {id}", delicada: true },
+    resolver: { resumen: "Resolver la propuesta de respuesta {id} con «{accion}»: {texto}", delicada: true },
+    modo: { resumen: "Poner en modo {modo} el chat {ichat} o el canal {icanal}" },
+  },
+  sinHerramienta: {
+    calificar: "La califica el cliente desde su enlace: nadie puede calificar en su nombre.",
+  },
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */

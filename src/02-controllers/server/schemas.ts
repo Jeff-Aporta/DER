@@ -121,6 +121,9 @@ export type ServerPluginRuntime = { db: Database; cfg?: Record<string, unknown> 
 /** Plugin armado en el server: `controllers.<clave>`, `list`, `routes` ya resueltas (irregulares y de entidades), `security` enlazada, `seed()`, `state` y las acciones de los paths como métodos. */
 export type ServerPlugin = { name: string; def: ServerPluginDef; db: Database; cfg: Record<string, any>; env: Record<string, string | undefined> | undefined; services: Record<string, unknown> | undefined; controllers: Record<string, ServerController<any>>; list: ServerController<any>[]; routes: ExtraRoute<ServerPlugin>[]; rootRoutes: ExtraRoute<ServerPlugin>[]; security: SecurityHooks; state: Record<string, unknown>; router: Router | null; seed(): Promise<void> } & Record<string, any>;
 
+/** Lo que contesta `router.autoriza`: si la ruta dejaría pasar la petición, con qué código la negaría y el estado que deja (`permiso`, `ambito`). */
+export type Autorizacion = { autorizada: boolean; status: number; motivo: string; state: Record<string, unknown> };
+
 // ===================================================================================== hosts
 
 export type AzureHttpRequest = { method: string; url: string; headers: Iterable<[string, string]>; params: Record<string, string>; arrayBuffer(): Promise<ArrayBuffer> };

@@ -67,7 +67,7 @@ async function herramientas(router: { fetch(req: Request): Promise<Response> }, 
 
 Deno.test("mcp por plugin: por defecto se registran TODOS los plugins que declaran MCP", async () => {
   const a = pluginPrueba("mpa", { acciones: ["listar"], procedimientos: ["resumen"] });
-  const b = pluginPrueba("mpb", {});
+  const b = pluginPrueba("mpb", { fichas: { mpb_notas_crear: { resumen: "Crear la nota {texto}" }, admin: { resumen: "Administrar" } } });
   const c = pluginPrueba("mpc");
   const { router, cerrar } = await montar([a, b, c], {});
   try {
@@ -75,7 +75,8 @@ Deno.test("mcp por plugin: por defecto se registran TODOS los plugins que declar
     assert(todas.includes("mpa_notas_listar") && todas.includes("mpa_notas_consultar"), todas.join(","));
     assert(!todas.includes("mpa_notas_crear"), "acciones filtra el CRUD");
     assert(todas.includes("mpa_resumen") && !todas.includes("mpa_admin"), "procedimientos filtra");
-    assert(todas.includes("mpb_notas_crear") && todas.includes("mpb_admin"), "MCP vacío = todo lo del plugin");
+    assert(todas.includes("mpb_notas_crear") && todas.includes("mpb_admin"), "sin filtros = todo lo del plugin que tiene ficha");
+    assert(!todas.includes("mpb_notas_borrar"), "una escritura sin ficha no se publica");
     assert(!todas.some((n) => n.startsWith("mpc_")), "un plugin sin MCP no se registra (y no es un error)");
     const soloB = await herramientas(router, "mcp/mpb");
     assert(soloB.length > 0 && soloB.every((n) => n.startsWith("mpb_")), soloB.join(","));
@@ -111,12 +112,12 @@ Deno.test("mcp por plugin: herramientas propias con handler heredan la seguridad
     entidades: [],
     procedimientos: [],
     herramientas: [
-      { nombre: "eco", ruta: "admin", handler: (args) => args },
+      { nombre: "eco", ruta: "admin", soloLectura: true, handler: (args) => args },
       { nombre: "ver", action: "mpd.ver", soloLectura: true, handler: () => "visto" },
-      { nombre: "libre", handler: () => 1 },
+      { nombre: "libre", soloLectura: true, handler: () => 1 },
     ],
   });
-  const { router, cerrar } = await montar([def], { plugins: { mpd: true }, extra: [{ nombre: "hora", action: "sistema.hora", handler: () => "ya" }] });
+  const { router, cerrar } = await montar([def], { plugins: { mpd: true }, extra: [{ nombre: "hora", action: "sistema.hora", soloLectura: true, handler: () => "ya" }] });
   try {
     const cat: McpCatalogo = await (await router.fetch(new Request("http://t/mcp/catalogo"))).json();
     const por = new Map(cat.herramientas.map((h) => [h.nombre, h]));

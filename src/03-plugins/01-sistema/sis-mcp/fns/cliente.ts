@@ -14,7 +14,7 @@
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ClientPlugin } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { McpHerramienta, McpPeticion, McpRecurso, McpRespuesta, McpResultado, McpServidor } from "../schemas.ts";
+import type { McpAprobacion, McpHerramienta, McpPeticion, McpPropuesta, McpRecurso, McpRespuesta, McpResultado, McpServidor } from "../schemas.ts";
 import { MCP_ACEPTE, MCP_CABECERA_METODO, MCP_CABECERA_NOMBRE, MCP_CABECERA_VERSION, MCP_CLAVE_ARGUMENTOS, MCP_CLAVE_CFG_RUTA, MCP_CLAVE_JSONRPC, MCP_CLAVE_META, MCP_CLAVE_NOMBRE, MCP_METODOS, MCP_META_VERSION, MCP_NOMBRE_SERVIDOR, MCP_RUTA, MCP_VERSION_JSONRPC, VERSION_MCP_CLIENTE, MCP_VERSION_SERVIDOR } from "../schemas.ts";
 
 /** El contador de peticiones (el `id` del JSON-RPC). */
@@ -87,4 +87,22 @@ export async function llamarMcp(cli: ClientPlugin, nombre: string, argumentos?: 
 export async function recursosMcp(cli: ClientPlugin, plugin?: string): Promise<McpRecurso[]> {
   const r = await peticionMcp(cli, MCP_METODOS.resourcesList, {}, plugin) as { resources?: McpRecurso[] };
   return r?.resources ?? [];
+}
+
+/** `GET {mcp}/propuestas/{id}`: la propuesta, con su estado. */
+export async function propuestaMcp(cli: ClientPlugin, id: string): Promise<McpPropuesta> {
+  const res = await cli.request("GET", `${rutaDe(cli)}/propuestas/${encodeURIComponent(id)}`);
+  return await res.json() as McpPropuesta;
+}
+
+/** `POST {mcp}/propuestas/{id}/aprobar`: ejecuta la propuesta; `confirmar` hace falta si algún paso es delicado. */
+export async function aprobarMcp(cli: ClientPlugin, id: string, confirmar?: boolean): Promise<McpAprobacion> {
+  const res = await cli.request("POST", `${rutaDe(cli)}/propuestas/${encodeURIComponent(id)}/aprobar`, confirmar ? { confirmar } : {});
+  return await res.json() as McpAprobacion;
+}
+
+/** `POST {mcp}/propuestas/{id}/descartar`: la propuesta deja de valer. */
+export async function descartarMcp(cli: ClientPlugin, id: string): Promise<McpAprobacion> {
+  const res = await cli.request("POST", `${rutaDe(cli)}/propuestas/${encodeURIComponent(id)}/descartar`, {});
+  return await res.json() as McpAprobacion;
 }

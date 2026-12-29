@@ -25,9 +25,11 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { herramientasMcp, inicializarMcp, llamarMcp, peticionMcp, recursosMcp } from "./fns/cliente.ts";
-import type { McpHerramienta, McpRecurso, McpResultado, McpServidor } from "./schemas.ts";
-import { MCP_RUTA } from "./schemas.ts";
+import { listar, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { aprobarMcp, descartarMcp, propuestaMcp, herramientasMcp, inicializarMcp, llamarMcp, peticionMcp, recursosMcp } from "./fns/cliente.ts";
+import type { McpAprobacion, McpHerramienta, McpPropuesta, McpRecurso, McpResultado, McpServidor } from "./schemas.ts";
+import { MCP_RUTA, MCP_RUTA_PROPUESTAS } from "./schemas.ts";
 
 export * from "./schemas.ts";
 
@@ -37,6 +39,33 @@ export const mcpPlugin: PluginDef = {
   description: "Expone el API como servidor MCP (Model Context Protocol, JSON-RPC) en la raíz del origen: las herramientas se generan solas de las rutas del API y de las propias que declara el consumidor.",
   singular: "mcp",
   plural: "mcp",
+  groups: { propuestas: { name: "Propuestas", description: "Lo que el modelo propone hacer y la persona aprueba o descarta." } },
+  entities: {
+    propuestas: {
+      name: "McpPropuesta",
+      singular: "mcppropuesta",
+      plural: "mcppropuestas",
+      table: "sis_mcp_propuestas",
+      description: "Un cambio propuesto por el modelo: sus pasos, de quién es, hasta cuándo vale y cómo acabó.",
+      groups: ["propuestas"],
+      ...BASE_OCULTA,
+      schema: {
+        description: "Tabla de propuestas: una fila por propuesta, con sus pasos y el resultado de aprobarla.",
+        columns: {
+          ipropuesta: { type: "uuid", pk, listar, description: "Id de la propuesta." },
+          iusuario: { type: "string", length: 120, nonNullable, listar, description: "Persona que la pidió: solo ella la ve y la aprueba." },
+          alcance: { type: "string", length: 200, nonNullable, description: "App y empresa donde se pidió; desde otra no se puede aprobar." },
+          pasos: { type: "json", nonNullable, description: "Los pasos en orden: acción, datos, resumen, antes y después." },
+          huella: { type: "string", length: 64, nonNullable, description: "Huella de cómo estaban los registros al proponer; si cambia, la propuesta ya no vale." },
+          estado: { type: "string", length: 20, nonNullable, listar, description: "Estado: `pendiente`, `ejecutando`, `hecha`, `a_medias`, `fallida`, `descartada` o `caducada`." },
+          caduca: { type: "datetime", nonNullable, listar, description: "Hasta cuándo se puede aprobar." },
+          fhcre: { type: "datetime", nonNullable, listar, description: "Cuándo se propuso." },
+          fhresuelta: { type: "datetime", description: "Cuándo cambió de estado por última vez." },
+          resultado: { type: "json", description: "Cómo acabó cada paso al ejecutarse." },
+        },
+      },
+    },
+  },
   rootPaths: {
     mcp: {
       method: "POST",
@@ -73,6 +102,51 @@ export const mcpPlugin: PluginDef = {
           const r = await recursosMcp(this, plugin);
           return r;
         },
+      },
+    },
+    verPropuesta: {
+      method: "GET",
+      path: `${MCP_RUTA_PROPUESTAS}/{id}`,
+      description: "Devuelve una propuesta de la persona de la sesión: sus pasos, el antes y el después, y su estado.",
+      security: { protected: true },
+      returns: "json",
+      action: {
+        /** `GET mcp/propuestas/{id}`: la propuesta, con su estado. */
+        fn: async function propuesta(this: ClientPlugin, id: string): Promise<McpPropuesta> {
+          const r = await propuestaMcp(this, id);
+          return r;
+        },
+        nombre: "propuesta",
+      },
+    },
+    aprobarPropuesta: {
+      method: "POST",
+      path: `${MCP_RUTA_PROPUESTAS}/{id}/aprobar`,
+      description: "Ejecuta la propuesta con los permisos de quien aprueba, una sola vez. Contesta 409 si caducó, si el dato ya cambió o si falta confirmar algo delicado (`confirmar: true`).",
+      security: { protected: true },
+      returns: "json",
+      action: {
+        /** `POST mcp/propuestas/{id}/aprobar`: ejecuta la propuesta (con `confirmar` si es delicada). */
+        fn: async function aprobar(this: ClientPlugin, id: string, confirmar?: boolean): Promise<McpAprobacion> {
+          const r = await aprobarMcp(this, id, confirmar);
+          return r;
+        },
+        nombre: "aprobar",
+      },
+    },
+    descartarPropuesta: {
+      method: "POST",
+      path: `${MCP_RUTA_PROPUESTAS}/{id}/descartar`,
+      description: "Descarta la propuesta sin ejecutar nada; ya no se podrá aprobar.",
+      security: { protected: true },
+      returns: "json",
+      action: {
+        /** `POST mcp/propuestas/{id}/descartar`: deja de valer. */
+        fn: async function descartar(this: ClientPlugin, id: string): Promise<McpAprobacion> {
+          const r = await descartarMcp(this, id);
+          return r;
+        },
+        nombre: "descartar",
       },
     },
   },

@@ -9,9 +9,11 @@
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { herramientaRegistrar } from "./entidades.ts";
-import { catalogoHerramientas, catalogoPrompts, catalogoRecursos, esFalloMcp, exigePermiso, falloMcp, recursosDePlugins, servidorMcp, textoResultado } from "./protocolo.ts";
-import type { McpConfig, McpCtx, McpHerramientaInterna, McpPeticion } from "../schemas.ts";
-import { MCP_ALCANCE, MCP_CLAVE_ARGUMENTOS, MCP_CLAVE_META, MCP_CLAVE_NOMBRE, MCP_CLAVE_URI, CODIGO_INTERNO, CODIGO_METODO, CODIGO_PARAMS, CODIGO_RECURSO, MCP_METODOS, MCP_METODOS_PUBLICOS, MCP_META_SERVIDOR, MCP_MIME_JSON, MCP_PREFIJO_URI, MCP_ROL_MENSAJE, MCP_SERVICIO_RECURSOS, MCP_TIPO_RESULTADO, MCP_TIPO_TEXTO, MCP_TTL_DESCUBRIMIENTO, MCP_TTL_HERRAMIENTAS, MCP_TTL_LISTAS } from "../schemas.ts";
+import { proponer } from "./propuestas.ts";
+import { catalogoHerramientas, catalogoPrompts, catalogoRecursos, esFalloMcp, esLectura, exigePermiso, falloMcp, recursosDePlugins, servidorMcp, textoResultado } from "./protocolo.ts";
+import type { McpConfig, McpCtx, McpHerramientaInterna, McpPasoPedido, McpPeticion, McpPropuesta, McpResultado, McpHerramienta, McpEsquema } from "../schemas.ts";
+import { MCP_ALCANCE, MCP_CLAVE_ARGUMENTOS, MCP_CLAVE_META, MCP_CLAVE_NOMBRE, MCP_CLAVE_URI, MCP_HERRAMIENTA_PROPONER, ZMcpProponer, CODIGO_INTERNO, CODIGO_METODO, CODIGO_PARAMS, CODIGO_RECURSO, MCP_METODOS, MCP_METODOS_PUBLICOS, MCP_META_SERVIDOR, MCP_MIME_JSON, MCP_PREFIJO_URI, MCP_ROL_MENSAJE, MCP_SERVICIO_RECURSOS, MCP_TIPO_RESULTADO, MCP_TIPO_TEXTO, MCP_TTL_DESCUBRIMIENTO, MCP_TTL_HERRAMIENTAS, MCP_TTL_LISTAS } from "../schemas.ts";
+import { z } from "zod";
 
 /** El texto del resultado de una herramienta (si el handler devolvio una Response, su cuerpo). */
 async function textoDe(valor: unknown): Promise<string> {
@@ -20,12 +22,28 @@ async function textoDe(valor: unknown): Promise<string> {
 }
 
 /** El catalogo del endpoint: el del servidor, mas la herramienta de registro (solo en `/mcp`, no por plugin). */
-function catalogoDe(plugin: ServerPlugin, cfg: McpConfig, soloPlugin: string | null): McpHerramientaInterna[] {
+export function catalogoDe(plugin: ServerPlugin, cfg: McpConfig, soloPlugin: string | null): McpHerramientaInterna[] {
   const router = plugin.router;
   if (!router) throw falloMcp(500, CODIGO_INTERNO, "El plugin MCP no esta montado en un router.");
   const catalogo = catalogoHerramientas(router, cfg, plugin.services ?? {}, soloPlugin);
   if (soloPlugin === null && cfg.registro !== false) catalogo.push(herramientaRegistrar(plugin));
   return catalogo;
+}
+
+/** La herramienta que propone varios pasos juntos: solo en `/mcp` (no por plugin) y nunca dentro de otra propuesta. */
+function herramientaProponer(): McpHerramienta {
+  return {
+    name: MCP_HERRAMIENTA_PROPONER,
+    title: "proponer varios pasos",
+    description: "Propone varias acciones en orden, en una sola propuesta. No ejecuta nada: la persona la aprueba.",
+    inputSchema: z.toJSONSchema(ZMcpProponer, { unrepresentable: "any" }) as McpEsquema,
+    annotations: { title: "proponer varios pasos", readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  };
+}
+
+/** El resultado de una herramienta que escribe: la propuesta, en texto y en datos. */
+function resultadoPropuesta(propuesta: McpPropuesta): McpResultado {
+  return { resultType: MCP_TIPO_RESULTADO, content: [{ type: MCP_TIPO_TEXTO, text: textoResultado(propuesta) }], structuredContent: propuesta };
 }
 
 /** Llama a la herramienta que pidio el modelo (con la sesion del request). */
@@ -34,9 +52,12 @@ async function llamaHerramienta(plugin: ServerPlugin, peticion: McpPeticion, ctx
   const nombre = String(params[MCP_CLAVE_NOMBRE] ?? "");
   if (!nombre) throw falloMcp(400, CODIGO_PARAMS, "Falta el nombre de la herramienta.");
   const argumentos = (params[MCP_CLAVE_ARGUMENTOS] ?? {}) as Record<string, unknown>;
+  const request = ctx.request as Request;
+  if (nombre === MCP_HERRAMIENTA_PROPONER && soloPlugin === null) return resultadoPropuesta(await proponer(plugin, request, sesion, cfg, argumentos["pasos"] as McpPasoPedido[]));
   const catalogo = catalogoDe(plugin, cfg, soloPlugin);
   const herramienta = catalogo.find((h) => h.herramienta.name === nombre);
   if (!herramienta) throw falloMcp(404, CODIGO_PARAMS, `Herramienta desconocida: ${nombre}`);
+  if (!esLectura(herramienta)) return resultadoPropuesta(await proponer(plugin, request, sesion, cfg, [{ accion: nombre, datos: argumentos }], soloPlugin));
   await exigePermiso(herramienta, sesion);
   try {
     const valor = await herramienta.ejecutar(argumentos, ctx as McpCtx);
@@ -122,7 +143,7 @@ export async function despacha(plugin: ServerPlugin, peticion: McpPeticion, ctx:
   if (peticion.method === MCP_METODOS.toolsList) {
     if (!router) throw falloMcp(500, CODIGO_INTERNO, "El plugin MCP no esta montado en un router.");
     const catalogo = catalogoDe(plugin, cfg, soloPlugin);
-    return { resultType: MCP_TIPO_RESULTADO, tools: catalogo.map((h) => h.herramienta), ttlMs: MCP_TTL_HERRAMIENTAS, cacheScope: MCP_ALCANCE.privado };
+    return { resultType: MCP_TIPO_RESULTADO, tools: [...catalogo.map((h) => h.herramienta), ...(soloPlugin === null ? [herramientaProponer()] : [])], ttlMs: MCP_TTL_HERRAMIENTAS, cacheScope: MCP_ALCANCE.privado };
   }
   if (peticion.method === MCP_METODOS.toolsCall) return await llamaHerramienta(plugin, peticion, ctx, sesion, cfg, soloPlugin);
   if (peticion.method === "resources/list") {

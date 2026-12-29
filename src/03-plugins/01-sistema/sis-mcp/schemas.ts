@@ -18,8 +18,8 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
-import type { ConMime, ConNombre, ConNombreEn, ConTitulo, ConTituloEs, ConUri, EsquemaJson, McpCtxPlugin, McpHerramientaPlugin, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { JSON_SCHEMA_DRAFT, ZMcpHerramientaPlugin, ZMcpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { ConMime, ConNombre, ConNombreEn, ConTitulo, ConTituloEs, ConUri, EsquemaJson, FichaAccion, McpCtxPlugin, McpHerramientaPlugin, McpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { JSON_SCHEMA_DRAFT, ZFichaAccion, ZMcpHerramientaPlugin, ZMcpPluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { z } from "zod";
 
 /**
@@ -341,10 +341,53 @@ export type McpCtx = McpCtxPlugin;
 export type McpEjecutor = (args: Record<string, unknown>, ctx: McpCtx) => Promise<unknown>;
 
 /** Una herramienta del catalogo MCP: su declaracion (lo que ve el modelo) y como se ejecuta. */
-export type McpHerramientaInterna = { herramienta: McpHerramienta; plugin?: string | null; accion: string | null; entidad: string | null; metodo: string; ruta: string; requiereSesion: boolean; pidePermisos: boolean; ejecutar: McpEjecutor };
+export type McpHerramientaInterna = { herramienta: McpHerramienta; plugin?: string | null; accion: string | null; entidad: string | null; metodo: string; ruta: string; requiereSesion: boolean; pidePermisos: boolean; ejecutar: McpEjecutor; patron?: string; objetivo?: string; molde?: McpMolde; ficha?: FichaAccion };
+
+/** Con qué se valida la entrada de una acción antes de proponerla: los parámetros de su ruta y el Zod de su cuerpo. */
+export type McpMolde = { parametros: string[]; cuerpo?: z.ZodType | undefined };
+
+// ===================================================================================== propuestas
+
+/** El prefijo de las rutas de una propuesta (cuelgan de la ruta del MCP). */
+export const MCP_RUTA_PROPUESTAS = "mcp/propuestas";
+/** Cuánto vive una propuesta sin aprobar (en milisegundos). */
+export const MCP_PROPUESTA_MS = 15 * 60_000;
+/** Cuántos pasos caben en una propuesta. */
+export const MCP_PASOS_MAX = 20;
+/** El nombre de la herramienta que propone varios pasos juntos. */
+export const MCP_HERRAMIENTA_PROPONER = "acciones_proponer";
+/** El principio del id de sesión de una clave de máquina (no es una persona: ni propone ni aprueba). */
+export const MCP_PREFIJO_CLAVE = "clave:";
+/** La cabecera que dice desde qué app llega la petición. */
+export const MCP_CABECERA_APP = "x-app";
+/** Las cabeceras del sobre MCP que NO pasan a la petición REST de un paso (las demás dicen quién es y desde dónde). */
+export const MCP_CABECERAS_FUERA = ["content-length", "content-type", "transfer-encoding", "host", "connection", "accept", MCP_CABECERA_VERSION, MCP_CABECERA_METODO, MCP_CABECERA_NOMBRE] as const;
+/** Los estados de una propuesta. */
+export const MCP_ESTADO = { pendiente: "pendiente", ejecutando: "ejecutando", hecha: "hecha", aMedias: "a_medias", fallida: "fallida", descartada: "descartada", caducada: "caducada" } as const;
+/** Los estados de un paso al aprobar. */
+export const MCP_ESTADO_PASO = { hecho: "hecho", fallo: "fallo", sinHacer: "sin_hacer" } as const;
+/** Por qué no se ejecutó una propuesta al aprobarla. */
+export const MCP_MOTIVO = { estado: "estado", caducada: "caducada", cambio: "cambio", confirmar: "confirmar", alcance: "alcance", permiso: "permiso", sinAccion: "sin_accion" } as const;
+
+/** Zod de lo que pide `acciones_proponer`: los pasos, en orden. */
+export const ZMcpProponer = z.strictObject({ pasos: z.array(z.strictObject({ accion: z.string().min(1), datos: z.record(z.string(), z.unknown()).optional() })).min(1).max(MCP_PASOS_MAX) });
+/** Un paso pedido: la acción y sus datos. */
+export type McpPasoPedido = { accion: string; datos?: Record<string, unknown> | undefined };
+/** Un paso ya resuelto: su herramienta del catálogo y los datos con que se va a llamar. */
+export type McpResuelto = { h: McpHerramientaInterna; datos: Record<string, unknown> };
+/** Un paso de una propuesta, como lo ve quien aprueba. Todo lo escribe el código; nada, el modelo. */
+export type McpPaso = { accion: string; datos: Record<string, unknown>; resumen: string; delicada: boolean; antes: unknown; despues: unknown };
+/** Cómo acabó un paso al ejecutarse. */
+export type McpPasoResultado = { accion: string; resumen: string; estado: "hecho" | "fallo" | "sin_hacer"; resultado?: unknown; error?: string };
+/** Una propuesta: lo que se hará si la persona la aprueba. */
+export type McpPropuesta = { id: string; estado: string; pasos: McpPaso[]; caduca: string; alcance: string; resultado?: McpPasoResultado[] | undefined };
+/** La fila guardada de una propuesta. */
+export type McpPropuestaFila = { ipropuesta: string; iusuario: string; alcance: string; pasos: McpPaso[]; huella: string; estado: string; caduca: string; fhcre: string; fhresuelta: string | null; resultado: McpPasoResultado[] | null };
+/** La respuesta a aprobar: cómo quedó, o por qué no se hizo nada. */
+export type McpAprobacion = { id: string; estado: string; pasos?: McpPasoResultado[]; motivo?: string; error?: string; efectos?: string[] };
 
 /** La configuracion del plugin MCP (la declara el consumidor; lo que no digas, toma su valor por defecto). */
-export type McpConfig = { ruta?: string; nombre?: string; version?: string; descripcion?: string; instrucciones?: string; requiereSesion?: boolean; versiones?: string[]; origenes?: string[]; claves?: Record<string, McpClave> | undefined; oauth?: McpOauth; herramientas?: McpHerramientaPropia[]; recursos?: McpRecursoPropio[]; prompts?: McpPromptPropio[]; plugins?: Record<string, true | McpPluginDef | false> | undefined; extra?: McpHerramientaPlugin[]; registro?: boolean};
+export type McpConfig = { ruta?: string; nombre?: string; version?: string; descripcion?: string; instrucciones?: string; requiereSesion?: boolean; versiones?: string[]; origenes?: string[]; claves?: Record<string, McpClave> | undefined; oauth?: McpOauth; herramientas?: McpHerramientaPropia[]; recursos?: McpRecursoPropio[]; prompts?: McpPromptPropio[]; plugins?: Record<string, true | McpPluginDef | false> | undefined; extra?: McpHerramientaPlugin[]; registro?: boolean; fichas?: Record<string, FichaAccion>; propuestaMs?: number};
 
 /** Zod de un JSON Schema (lo que declara el consumidor en sus herramientas propias). */
 export const ZMcpEsquema = z.looseObject({ type: z.string().optional(), properties: z.record(z.string(), z.any()).optional(), required: z.array(z.string()).optional() });
@@ -368,12 +411,12 @@ export const ZMcpRecursoPropio = z.object({ uri: z.string().min(1), nombre: z.st
 export const ZMcpPromptPropio = z.object({ nombre: z.string().min(1), titulo: z.string().optional(), descripcion: z.string().optional(), argumentos: z.array(z.object({ nombre: z.string(), descripcion: z.string().optional(), requerido: z.boolean().optional() })).optional(), texto: z.string() });
 
 /** Zod de la configuracion del plugin MCP. */
-export const ZMcpConfig = z.object({ ruta: z.string().optional(), nombre: z.string().optional(), version: z.string().optional(), descripcion: z.string().optional(), instrucciones: z.string().optional(), requiereSesion: z.boolean().optional(), versiones: z.array(z.string()).optional(), origenes: z.array(z.string()).optional(), claves: z.record(z.string(), ZMcpClave).optional(), oauth: ZMcpOauth.optional(), herramientas: z.array(ZMcpHerramientaPropia).optional(), recursos: z.array(ZMcpRecursoPropio).optional(), prompts: z.array(ZMcpPromptPropio).optional(), plugins: z.record(z.string(), z.union([z.literal(true), z.literal(false), ZMcpPluginDef])).optional(), extra: z.array(ZMcpHerramientaPlugin).optional(), registro: z.boolean().optional() });
+export const ZMcpConfig = z.object({ ruta: z.string().optional(), nombre: z.string().optional(), version: z.string().optional(), descripcion: z.string().optional(), instrucciones: z.string().optional(), requiereSesion: z.boolean().optional(), versiones: z.array(z.string()).optional(), origenes: z.array(z.string()).optional(), claves: z.record(z.string(), ZMcpClave).optional(), oauth: ZMcpOauth.optional(), herramientas: z.array(ZMcpHerramientaPropia).optional(), recursos: z.array(ZMcpRecursoPropio).optional(), prompts: z.array(ZMcpPromptPropio).optional(), plugins: z.record(z.string(), z.union([z.literal(true), z.literal(false), ZMcpPluginDef])).optional(), extra: z.array(ZMcpHerramientaPlugin).optional(), registro: z.boolean().optional(), fichas: z.record(z.string(), ZFichaAccion).optional(), propuestaMs: z.number().int().positive().optional() });
 
 /** Una entrada del catálogo `GET /mcp/catalogo`: la herramienta, su plugin y su seguridad. */
-export type McpEntradaCatalogo = { nombre: string; plugin: string | null; descripcion: string | undefined; accion: string | null; requiereSesion: boolean; pidePermisos: boolean };
-/** El catálogo MCP agregado: el modo (plugins = los plugins que publican MCP) y sus herramientas. */
-export type McpCatalogo = { modo: "heredado" | "plugins"; plugins: string[]; herramientas: McpEntradaCatalogo[] };
+export type McpEntradaCatalogo = { nombre: string; plugin: string | null; descripcion: string | undefined; accion: string | null; requiereSesion: boolean; pidePermisos: boolean; propone: boolean; delicada: boolean };
+/** El catálogo MCP agregado: el modo (plugins = los plugins que publican MCP), sus herramientas y las acciones de escritura que no se publican porque les falta la ficha. */
+export type McpCatalogo = { modo: "heredado" | "plugins"; plugins: string[]; herramientas: McpEntradaCatalogo[]; sinFicha: string[] };
 /** La seguridad efectiva de una herramienta MCP (la de su ruta): sesión, permisos y la acción que se comprueba. */
 export type McpSeguridad = { protected: boolean; permissions: boolean; action: string | null };
 

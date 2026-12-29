@@ -61,6 +61,8 @@ const mcp = createClient(mcpPlugin, { baseUrl: "https://api.miapp.com", headers:
 await mcp.inicializar();                 // initialize: versión, capacidades y serverInfo
 const lista = await mcp.herramientas();  // tools/list
 const r = await mcp.llamar("productos_listar", {});   // tools/call
+const p = await mcp.llamar("productos_crear", { nombre: "mesa" });   // una propuesta: aún no hay registro
+await mcp.aprobar(p.structuredContent.id);   // lo pulsa la persona; `aprobar(id, true)` si es delicada
 const recursos = await mcp.recursos();   // resources/list
 ```
 
@@ -97,6 +99,8 @@ rootPaths: {
 | `plugins` | qué plugins publican su MCP y con qué (`{ nombre: false }` lo apaga; `true` o un `McpPluginDef` lo personalizan) | todos los que declaran MCP |
 | `extra` | herramientas propias sin plugin (`McpHerramientaPlugin[]`) | vacío |
 | `registro` | si se publica `entidades_registrar` | `true` |
+| `fichas` | las fichas de las acciones de la app, por nombre de herramienta (ver «Acciones») | vacío |
+| `propuestaMs` | cuánto vive una propuesta sin aprobar | 15 min |
 
 ## Los métodos (JSON-RPC)
 
@@ -106,7 +110,7 @@ rootPaths: {
 | `server/discover` | las versiones que se soportan y las capacidades | no |
 | `ping` | el latido | no |
 | `tools/list` | el catálogo de herramientas | sí |
-| `tools/call` | ejecuta una herramienta | sí + permiso |
+| `tools/call` | ejecuta la herramienta si lee; si escribe, devuelve una propuesta | sí + permiso |
 | `resources/list` / `resources/read` | los recursos (`der://<entidad>`) | sí |
 | `prompts/list` / `prompts/get` | los prompts | sí |
 
@@ -121,7 +125,7 @@ rootPaths: {
 ## Registrar entidades desde el MCP: `entidades_registrar`
 
 La herramienta `entidades_registrar` (sólo en `/mcp`; `cfg.registro: false` la quita) **define entidades nuevas en
-caliente**: JSON → `defineEntity` + `ServerController` + tabla, y el router reconstruye su tabla de rutas, así que la
+caliente** al aprobar su propuesta (es delicada): JSON → `defineEntity` + `ServerController` + tabla, y el router reconstruye su tabla de rutas, así que la
 entidad nueva sale por REST **y** por MCP.
 
 ```jsonc
@@ -133,11 +137,59 @@ entidad nueva sale por REST **y** por MCP.
 ```
 
 - Exige sesión y el permiso propio **`MCP:/entidades`** (el id de acción que evalúa `registry.decide`).
-- Un plural que ya existe es un error (409), no un 500; si la ruta nueva choca, el router queda como estaba.
+- Un plural que ya existe hace fallar el paso con su motivo, no da un 500; si la ruta nueva choca, el router queda como estaba.
 - Lo registrado usa el sistema de DER (registro, entidades y controllers). Quien quiera otro sistema lo monta por su
   cuenta con `router.registrar(ctrl)`.
 - Las rutas nuevas sólo las ve el matcher genérico (`router.fetch`): los hosts que registran la tabla al arrancar
   (Azure, Workers) no las recogen.
+
+## Acciones: escribir es proponer
+
+Una herramienta que **lee** se ejecuta. Una que **escribe** no toca la base: guarda una **propuesta** y la devuelve en
+`structuredContent`. La persona la aprueba en la pantalla y solo entonces se ejecuta.
+
+**La ficha.** Una acción de escritura es una herramienta si tiene ficha. Lo demás ya está declarado y no se repite: qué hace
+(`description` de su ruta), su entrada (el Zod de la ruta) y su permiso (la seguridad de la ruta).
+
+```ts
+export const MCP_TKS: McpPluginDef = {
+  fichas: {                                   // por nombre de herramienta o de procedimiento
+    estado: { resumen: "Pasar el tiquete {id} a {estado}", objetivo: "%tk" },
+    tks_s_borrar: { resumen: "Borrar el tiquete {id}", delicada: true },
+  },
+  sinHerramienta: { subir: "La sube la pantalla: necesita el archivo." },   // con su motivo
+};
+```
+
+| Campo | Qué es |
+|---|---|
+| `resumen` | la frase que lee quien aprueba, con sus datos (`{campo}`). La arma el código, no el modelo |
+| `delicada` | borra, quita accesos, cobra o llega a otras personas: pide confirmar dos veces |
+| `lectura` | la ruta es `POST` pero solo lee (una búsqueda): se ejecuta sin propuesta |
+| `objetivo` | la ruta `GET` del registro que cambia (admite comodines): da el antes y avisa si ya cambió |
+| `entrada` | el Zod del cuerpo, si la ruta no lo declara o si algún campo no debe pasar por el chat |
+
+La app pone las de sus entidades y herramientas en `cfg.fichas`. Sin ficha, la acción no se publica y sale en `sinFicha` de
+`GET /mcp/catalogo`. En DER, una acción de plugin sin ficha ni motivo hace fallar `tests/plugins/sis-mcp/mcp-por-plugin.test.ts`.
+
+**La propuesta**: `{ id, estado, pasos: [{ accion, datos, resumen, delicada, antes, despues }], caduca, alcance }`.
+`acciones_proponer` (solo en `/mcp`) junta varios pasos: `{ pasos: [{ accion, datos }] }`.
+
+| Ruta (raíz, con la sesión de la persona) | Qué hace |
+|---|---|
+| `GET /mcp/propuestas/{id}` | la propuesta y su estado |
+| `POST /mcp/propuestas/{id}/aprobar` | la ejecuta; `{ "confirmar": true }` si es delicada |
+| `POST /mcp/propuestas/{id}/descartar` | deja de valer |
+
+- Al **proponer** se validan todos los pasos y su permiso; si uno falla, no se guarda nada.
+- Al **aprobar** se vuelve a mirar el permiso y se compara con cómo está hoy. Responde `409` con `motivo`: `caducada` (15 min;
+  `cfg.propuestaMs`), `cambio`, `confirmar` (con `efectos`), `alcance` (otra app o empresa), `estado` (ya se resolvió).
+- **Una sola vez**: dos clics a la vez ejecutan una.
+- **Los pasos van en orden** y se paran en el primero que falla: estado `a_medias`, con lo hecho, lo que falló y lo que faltó.
+- Ejecutar es lanzar la misma petición REST que haría la pantalla: mismas puertas (`router.autoriza`), mismo controller.
+- La propuesta es de quien la pidió; para otra persona no existe. Una clave de máquina lee, pero no propone ni aprueba.
+- Si la acción no tiene `objetivo`, o la persona no puede leer ese registro, `antes` es `null` y no se detecta el cambio.
+- Se guardan en `sis_mcp_propuestas`, que no se publica por REST ni por MCP.
 
 ## La frontera con la app
 
@@ -150,7 +202,7 @@ herramientas, recursos y prompts los declara el consumidor en `cfg` (JSON) y los
 
 ## MCP por plugin (en su `server.ts`) y sis-mcp como registro
 
-- **TODOS los plugins exponen MCP** (activo por defecto): el `ServerPluginDef` de su `server.ts` lleva la propiedad `mcp` (un `McpPluginDef`: tipo y Zod en `src/00-common/schemas.ts`; la constante vive en su `schemas.ts`). Campos: `entidades` (`true` | claves), `acciones` (`listar|ver|crear|editar|borrar`; `consultar` va con `listar`), `procedimientos` (`true` | nombres de paths), `herramientas` (`{ nombre, handler, ruta? | action?, entrada?, soloLectura? }`), `recursos` (`{ uri, nombre, leer }`) y `descripciones` (`{ <procedimiento>: "<texto propio>" }`). **Inferencia**: lo omitido = todo lo del plugin.
+- **TODOS los plugins exponen MCP** (activo por defecto): el `ServerPluginDef` de su `server.ts` lleva la propiedad `mcp` (un `McpPluginDef`: tipo y Zod en `src/00-common/schemas.ts`; la constante vive en su `schemas.ts`). Campos: `entidades` (`true` | claves), `acciones` (`listar|ver|crear|editar|borrar`; `consultar` va con `listar`), `procedimientos` (`true` | nombres de paths), `herramientas` (`{ nombre, handler, ruta? | action?, entrada?, soloLectura? }`), `recursos` (`{ uri, nombre, leer }`) `descripciones` (`{ <procedimiento>: "<texto propio>" }`), `fichas` y `sinHerramienta` (ver «Acciones»). **Inferencia**: lo omitido = todo lo del plugin.
 - **Alias de ruta en el JSON**: las rutas del plugin pueden declarar un `alias:` detrás de su `path` y las demás escribirse `@alias/…` (el motor las expande). El MCP se construye con las rutas **YA resueltas**, así que nada cambia para las herramientas: el nombre sale de la CLAVE del path del JSON y el `ruta` de una herramienta propia sigue siendo esa clave (el alias no renombra nada). El alias es hermético (sólo dentro de su plugin) y el motor falla al cargar si un alias se repite, si un token `@x/` no existe o si hay un ciclo. Ver el piloto en [[notificaciones]].
 - **El tipo lo deriva el Zod** (`McpPluginDef = z.infer<typeof ZMcpPluginDef>`): el tipo y el Zod no pueden divergir. Al añadir un campo al MCP, se añade al Zod, no al tipo.
 - El consumidor lo apaga explícitamente: `cfg.plugins: { "<plugin>": false }`.

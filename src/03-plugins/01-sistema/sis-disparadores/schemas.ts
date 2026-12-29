@@ -113,4 +113,7 @@ export const MCP_DISPARADORES: McpPluginDef = {
     ejecutarDisparadores: "Ejecuta los disparadores: mira las entidades de origen y entrega las tandas nuevas.",
     estadoDisparadores: "El estado de cada disparador (hasta donde se atendio y cuantas entregas hizo).",
   },
+  fichas: {
+    ejecutarDisparadores: { resumen: "Ejecutar ahora los disparadores: pueden mandar avisos a otras personas", delicada: true },
+  },
 };

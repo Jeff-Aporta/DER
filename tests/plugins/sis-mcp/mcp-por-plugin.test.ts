@@ -10,14 +10,15 @@ import { assert, assertEquals } from "@std/assert";
 import { createRouter, createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/index.ts";
-import { mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
+import { accionesSinFicha, catalogoHerramientas, mcpServer } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts";
+import type { ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /** Un plugin de DER: su carpeta, el export de su `server.ts`, su configuracion minima y la herramienta que se llama. */
 type Caso = { dir: string; export: string; cfg?: Record<string, unknown>; herramienta: string; args?: Record<string, unknown>; montar?: boolean; cabeceras?: Record<string, string> };
 
 const CASOS: Caso[] = [
   { dir: "01-sistema/sis-apps", export: "appsServer", herramienta: "apps_listarApps" },
-  { dir: "01-sistema/sis-disparadores", export: "disparadoresServer", herramienta: "disparadores_ejecutarDisparadores" },
+  { dir: "01-sistema/sis-disparadores", export: "disparadoresServer", herramienta: "disparadores_estadoDisparadores" },
   { dir: "01-sistema/sis-errores", export: "erroresServer", cfg: { secret: "secreto-de-prueba" }, herramienta: "errores_listar" },
   { dir: "01-sistema/sis-historial", export: "historialServer", herramienta: "historial_historial" },
   { dir: "01-sistema/sis-vistas", export: "vistasServer", herramienta: "vistas_vista", args: { nombre: "panel" } },
@@ -105,4 +106,48 @@ Deno.test("mcp por plugin: cada plugin lista sus herramientas y ejecuta una", as
   } finally {
     await db.destroy();
   }
+});
+
+/** Los `server.ts` de todos los plugins del repo (salen de la carpeta: uno nuevo entra solo). */
+async function pluginsConMcp(): Promise<{ dir: string; def: ServerPluginDef }[]> {
+  const raiz = new URL("../../../src/03-plugins/", import.meta.url);
+  const out: { dir: string; def: ServerPluginDef }[] = [];
+  for (const grupo of Deno.readDirSync(raiz)) {
+    if (!grupo.isDirectory) continue;
+    for (const p of Deno.readDirSync(new URL(`${grupo.name}/`, raiz))) {
+      const dir = `${grupo.name}/${p.name}`;
+      if (!p.isDirectory || p.name === "sis-mcp") continue;
+      const mod = await import(`@Jeff-Aporta/DER/src/03-plugins/${dir}/server.ts`) as Record<string, unknown>;
+      const def = Object.entries(mod).find(([k, v]) => k.endsWith("Server") && typeof v === "object" && v !== null && "name" in v)?.[1] as ServerPluginDef | undefined;
+      if (def?.mcp) out.push({ dir, def });
+    }
+  }
+  return out;
+}
+
+Deno.test("mcp por plugin: toda acción de escritura tiene su ficha o el motivo de no tenerla", async () => {
+  const db = sqliteDatabase();
+  const fallos: string[] = [];
+  try {
+    const todos = await pluginsConMcp();
+    assert(todos.length >= CASOS.length - 1, `solo se hallaron ${todos.length} plugins`);
+    for (const { dir, def } of todos) {
+      const caso = CASOS.find((c) => c.dir === dir);
+      const cfg = def.name === identityServer.name ? { secret: SECRETO, admin: ADMIN } : caso?.cfg ?? {};
+      const router = createRouter([], { basePath: "/api", plugins: [createServer(def, { db, cfg }), createServer(mcpServer, { db, cfg: { requiereSesion: false } })] });
+      fallos.push(...accionesSinFicha(router, {}, {}).map((n) => `${dir}: «${n}» no tiene ficha`));
+      const usadas = new Set<string>();
+      for (const h of catalogoHerramientas(router, {}, {}, def.name)) {
+        const { name, title = "", inputSchema } = h.herramienta;
+        for (const clave of [name, title]) if (def.mcp?.fichas?.[clave]) usadas.add(clave);
+        const campos = Object.keys(inputSchema.properties ?? {});
+        for (const [, campo = ""] of (h.ficha?.resumen ?? "").matchAll(/\{(\w+)\}/g)) if (!campos.includes(campo)) fallos.push(`${dir}: el resumen de «${name}» cita {${campo}}, que no está en su entrada`);
+        if (h.ficha?.objetivo && !router.routes.some((r) => r.method === "GET" && r.path === h.objetivo)) fallos.push(`${dir}: el objetivo de «${name}» (${h.objetivo}) no es una ruta GET`);
+      }
+      fallos.push(...Object.keys(def.mcp?.fichas ?? {}).filter((k) => !usadas.has(k)).map((k) => `${dir}: la ficha «${k}» no es de ninguna acción`));
+    }
+  } finally {
+    await db.destroy();
+  }
+  assertEquals(fallos, []);
 });

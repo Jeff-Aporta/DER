@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "oauth (GET /.well-known/oauth-protected-resource)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "oauth()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (MCP (Model Context Protocol))"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "MCP (Model Context Protocol)",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "MCP (Model Context Protocol)",
+              "stereotype": "DER · sistema",
+              "items": [
+                "GET /.well-known/oauth-protected-resource"
+              ]
+            },
+            "description": "Metadatos del recurso protegido OAuth (RFC 9728): indica dónde está el servidor de autorización. Responde 404 si no se declaró uno."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · MCP (Model Context Protocol)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta oauth()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "MCP (Model Context Protocol)",
+            "kind": "class",
+            "class": {
+              "name": "McpModelContextProtocolController",
+              "stereotype": "ServerController",
+              "methods": [
+                "oauth()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /.well-known/oauth-protected-resource"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /.well-known/oauth-protected-resource"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

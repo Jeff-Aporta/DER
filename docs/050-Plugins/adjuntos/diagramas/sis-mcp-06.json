@@ -1,125 +1,51 @@
 {
-  "vectorFlow": {
-    "title": "catalogo (GET /mcp/catalogo)",
-    "steps": "auto",
-    "columns": [
-      {
-        "id": "cliente",
-        "label": "Cliente",
-        "tipo": "clientes",
-        "align": "center",
-        "nodes": [
-          {
-            "id": "cliente",
-            "label": "createClient",
-            "kind": "class",
-            "class": {
-              "name": "createClient",
-              "stereotype": "ClientController",
-              "methods": [
-                "catalogo()"
-              ]
-            }
-          }
-        ]
-      },
+  "sequence": {
+    "title": "verPropuesta (GET /mcp/propuestas/{id})",
+    "actors": [
       {
         "id": "C",
-        "label": "App / API",
-        "tipo": "componentes",
-        "groups": [
-          {
-            "id": "propios",
-            "label": "Propios (MCP (Model Context Protocol))"
-          }
-        ],
-        "nodes": [
-          {
-            "id": "api",
-            "label": "MCP (Model Context Protocol)",
-            "kind": "component",
-            "group": "propios",
-            "component": {
-              "name": "MCP (Model Context Protocol)",
-              "stereotype": "DER · sistema",
-              "items": [
-                "GET /mcp/catalogo"
-              ]
-            },
-            "description": "Devuelve el modo del MCP, los plugins registrados y cada herramienta con su seguridad. Exige sesión salvo que `requiereSesion` sea false."
-          },
-          {
-            "id": "fin",
-            "label": "Fin",
-            "shape": "end"
-          }
-        ]
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
       },
       {
-        "id": "F",
+        "id": "S",
         "label": "DER · MCP (Model Context Protocol)",
-        "tipo": "flujo",
-        "nodes": [
-          {
-            "id": "acc",
-            "label": "Ejecuta catalogo()",
-            "icon": "mdi:cog-outline"
-          },
-          {
-            "id": "ok",
-            "label": "200 con el JSON",
-            "icon": "mdi:reply-outline"
-          }
-        ]
-      },
-      {
-        "id": "controllers",
-        "label": "Controllers",
-        "tipo": "controllers",
-        "nodes": [
-          {
-            "id": "ctl",
-            "label": "MCP (Model Context Protocol)",
-            "kind": "class",
-            "class": {
-              "name": "McpModelContextProtocolController",
-              "stereotype": "ServerController",
-              "methods": [
-                "catalogo()"
-              ]
-            }
-          }
-        ]
+        "icon": "mdi:server",
+        "kind": "participant"
       }
     ],
-    "edges": [
+    "messages": [
       {
-        "from": "cliente",
-        "to": "api",
-        "label": "HTTP GET /mcp/catalogo"
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "GET /mcp/propuestas/{id}",
+        "kind": "sync",
+        "description": "Devuelve una propuesta de la persona de la sesión: sus pasos, el antes y el después, y su estado."
       },
       {
-        "from": "api",
-        "to": "ctl",
-        "label": "GET /mcp/catalogo"
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+        "kind": "self"
       },
       {
-        "from": "ctl",
-        "to": "acc"
+        "id": "m3",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta verPropuesta()",
+        "kind": "self"
       },
       {
-        "from": "acc",
-        "to": "ok"
-      },
-      {
-        "from": "ok",
-        "to": "fin"
-      },
-      {
-        "from": "fin",
-        "to": "api",
-        "label": "respuesta"
+        "id": "m4",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
       }
-    ]
+    ],
+    "fragments": []
   }
 }

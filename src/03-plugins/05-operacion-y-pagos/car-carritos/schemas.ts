@@ -82,6 +82,13 @@ export const MCP_CART: McpPluginDef = {
     chargeCart: "Cobra el carrito (marca el dinero como recibido).",
     searchProducts: "Consulta los productos del catalogo con su precio y sus promociones.",
   },
+  fichas: {
+    addLine: { resumen: "Agregar {cantidad} de {nombre} al carrito" },
+    updateLine: { resumen: "Cambiar la línea {id} del carrito" },
+    removeLine: { resumen: "Quitar la línea {id} del carrito" },
+    confirmCart: { resumen: "Confirmar el carrito {id}: ya no se podrá editar", delicada: true },
+    chargeCart: { resumen: "Marcar como cobrado el carrito {id}", delicada: true },
+  },
 };
 
 // ===================================================================================== tipos

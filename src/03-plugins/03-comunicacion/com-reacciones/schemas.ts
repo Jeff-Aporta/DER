@@ -127,6 +127,14 @@ export const MCP_REACCIONES: McpPluginDef = {
     votantes: "Quien reacciono (no anonimo), paginado.",
     catalogo: "Los tipos de reaccion de la app y cuantas admite cada persona.",
   },
+  fichas: {
+    reacciones_crear: { resumen: "Reaccionar con {reaccion} a {tdespacio} {iref}" },
+    reacciones_editar: { resumen: "Cambiar la reacción a {tdespacio} {iref}" },
+    reacciones_borrar: { resumen: "Quitar la reacción {reaccion} de {tdespacio} {iref}", delicada: true },
+    reaccionar: { resumen: "Poner o quitar {reaccion} en {tdespacio} {iref}" },
+    cambiar: { resumen: "Dejar {reaccion} como tu reacción a {tdespacio} {iref}" },
+    quitar: { resumen: "Quitar tu reacción de {tdespacio} {iref}" },
+  },
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */

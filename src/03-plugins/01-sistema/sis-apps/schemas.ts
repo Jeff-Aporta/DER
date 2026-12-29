@@ -129,6 +129,10 @@ export const MCP_APPS: McpPluginDef = {
     crearApp: "Crea una app (su `iapp` lo deduce el servidor del nombre).",
     cambiarApp: "Cambia lo editable de una app (la `iapp` no cambia).",
   },
+  fichas: {
+    crearApp: { resumen: "Crear la app {nombre}" },
+    cambiarApp: { resumen: "Cambiar los datos de la app {iapp}", objetivo: "$publica" },
+  },
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */

@@ -17,6 +17,11 @@ refactor necesita para subir al SHA nuevo.
 
 > **`sis-mcp` y las rutas de raíz son aditivos**: `PluginDef.rootPaths`, `RouterOptions.raiz`, `ClientPluginConfig.cfg` y el plugin `sis-mcp` son opcionales y no cambian nada existente, así que **ningún consumidor necesita refactor** para subir al SHA que los trae. Quien quiera el MCP sube al SHA nuevo y monta `mcpServer` (ver `050-Plugins/sis-mcp.md`).
 
+> **Al subir al SHA con propuestas (`W-PLG-162`), quien monte `mcpServer` cambia de comportamiento**: una herramienta que escribe
+> ya no se ejecuta, devuelve una propuesta que aprueba una persona; las acciones de la app sin `cfg.fichas` dejan de publicarse (salen en
+> `sinFicha` de `GET /mcp/catalogo`); una clave de máquina solo lee; una herramienta propia que solo lee debe decir `soloLectura: true`.
+> `router.seed()` crea la tabla `sis_mcp_propuestas`. Quien no monta `mcpServer` no cambia nada.
+
 ## La tabla
 
 > **El canal ya no está en DER**: los plugins `canal` (referencia) y `canal-vps` (canónico) se mudaron al repo público

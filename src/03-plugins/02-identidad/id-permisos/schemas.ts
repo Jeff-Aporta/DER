@@ -195,6 +195,14 @@ export const MCP_PERMISOS: McpPluginDef = {
     rolesUsuario: "Los roles asignados a un usuario en la empresa activa.",
     asignarRoles: "Reemplaza los roles de un usuario en la empresa activa.",
   },
+  fichas: {
+    crearRol: { resumen: "Crear el rol {nombre}" },
+    editarRol: { resumen: "Cambiar el rol {irol}", delicada: true },
+    borrarRol: { resumen: "Borrar el rol {irol}: quien lo tenga pierde sus permisos", delicada: true, objetivo: "$matriz" },
+    ponerMatriz: { resumen: "Cambiar los permisos del rol {irol}: {acciones}", delicada: true, objetivo: "$matriz" },
+    crearAccion: { resumen: "Dar de alta o cambiar la acción {clave}" },
+    asignarRoles: { resumen: "Dejar al usuario {iusuario} solo con los roles {roles}", delicada: true, objetivo: "$rolesUsuario" },
+  },
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */

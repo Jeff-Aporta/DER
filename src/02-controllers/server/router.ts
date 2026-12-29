@@ -28,7 +28,7 @@ import { apiIndexMd, composeFromSources, vaultHtml } from "@Jeff-Aporta/DER/src/
 import { checkControllerSecurity, checkRouteSecurity, controllerRouteSpecs, controllerSecurity, entityPathRoutes, joinPath, literalCount, matchTemplate, routeId, routeKey, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import { aplicarRenombres } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
 import { resolverCapacidades } from "@Jeff-Aporta/DER/src/02-controllers/server/capacidades.ts";
-import type { CorsOptions, DocSheet, ExtraRoute, ExtraRouteInput, RouteDef, RouteInfo, RouterOptions, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { Autorizacion, CorsOptions, DocSheet, ExtraRoute, ExtraRouteInput, RouteDef, RouteInfo, RouterOptions, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /** `?v=1` (o cualquier valor salvo `0`/`false`) pide la vista HTML del mismo endpoint `/doc`. `?v=` vacío cuenta como truthy. */
 function wantsView(url: URL): boolean {
@@ -46,6 +46,17 @@ function html(text: string): Response {
 
 function json(status: number, body: unknown): Response {
   return body === undefined ? new Response(null, { status: 204 }) : Response.json(body, { status });
+}
+
+/** El motivo de una respuesta de error (su `error`, o su texto). */
+async function textoError(res: Response): Promise<string> {
+  const texto = await res.text();
+  try {
+    const error = (JSON.parse(texto) as { error?: unknown }).error;
+    return typeof error === "string" ? error : texto;
+  } catch {
+    return texto;
+  }
 }
 
 /** Tabla de rutas + ejecución común (contexto, seguridad, guard, CORS, errores) para todo host. */
@@ -262,15 +273,38 @@ export class Router {
 
   // ================================================================ ejecución común
 
+  /** Lo que pasa ANTES de ejecutar una ruta: contexto, seguridad y guard (devuelve la respuesta si el guard la corta). */
+  async #puertas(info: RouteInfo, req: Request, ctx: Partial<ServerCtx>): Promise<Response | null> {
+    Object.assign(ctx, { request: req, ...(info.sse ? { signal: req.signal } : {}), ...(await this.options.context?.(req)) });
+    ctx.state = { ...ctx.state, route: info, basePath: this.basePathStr };
+    await this.#security(info, req, ctx);
+    return (await this.options.guard?.(info, req, ctx)) ?? null;
+  }
+
+  /**
+   * ¿Dejaría pasar el servidor esta petición? Corre las MISMAS puertas que la ruta (sesión, ámbito, permiso y guard) sin
+   * ejecutarla: quien pregunta desde otro sitio (el MCP) no tiene una segunda copia de los permisos.
+   */
+  async autoriza(req: Request): Promise<Autorizacion> {
+    const found = this.match(req.method, new URL(req.url).pathname);
+    if (!found) return { autorizada: false, status: 404, motivo: "Ruta no encontrada", state: {} };
+    const ctx: Partial<ServerCtx> = {};
+    try {
+      const cortada = await this.#puertas(found.route, req, ctx);
+      if (cortada) return { autorizada: false, status: cortada.status, motivo: await textoError(cortada), state: {} };
+      return { autorizada: true, status: 200, motivo: "", state: ctx.state ?? {} };
+    } catch (err) {
+      const res = this.#errorResponse(err, req, found.route, ctx);
+      return { autorizada: false, status: res.status, motivo: await textoError(res), state: {} };
+    }
+  }
+
   /** Contexto, seguridad, guard, CORS y errores: igual para toda ruta y todo host. */
   async #run(info: RouteInfo, req: Request, inner: (ctx: Partial<ServerCtx>) => Promise<Response>): Promise<Response> {
     const ctx: Partial<ServerCtx> = {};
     try {
       // la señal sólo en SSE (detectar desconexión): leer req.signal en cada request dispara un aviso en Deno 2.9+
-      Object.assign(ctx, { request: req, ...(info.sse ? { signal: req.signal } : {}), ...(await this.options.context?.(req)) });
-      ctx.state = { ...ctx.state, route: info, basePath: this.basePathStr };
-      await this.#security(info, req, ctx);
-      const blocked = await this.options.guard?.(info, req, ctx);
+      const blocked = await this.#puertas(info, req, ctx);
       if (blocked) return this.#withCors(blocked);
       const res = await inner(ctx);
       // el middleware global: una respuesta 5xx (sin excepción) también es un fallo de la ruta.
