@@ -344,7 +344,7 @@ export type McpEjecutor = (args: Record<string, unknown>, ctx: McpCtx) => Promis
 export type McpHerramientaInterna = { herramienta: McpHerramienta; plugin?: string | null; accion: string | null; entidad: string | null; metodo: string; ruta: string; requiereSesion: boolean; pidePermisos: boolean; ejecutar: McpEjecutor; patron?: string; objetivo?: string; molde?: McpMolde; ficha?: FichaAccion };
 
 /** Con qué se valida la entrada de una acción antes de proponerla: los parámetros de su ruta y el Zod de su cuerpo. */
-export type McpMolde = { parametros: string[]; cuerpo?: z.ZodType | undefined };
+export type McpMolde = { parametros: string[]; cuerpo?: z.ZodType };
 
 // ===================================================================================== propuestas
 
@@ -380,7 +380,7 @@ export type McpPaso = { accion: string; datos: Record<string, unknown>; resumen:
 /** Cómo acabó un paso al ejecutarse. */
 export type McpPasoResultado = { accion: string; resumen: string; estado: "hecho" | "fallo" | "sin_hacer"; resultado?: unknown; error?: string };
 /** Una propuesta: lo que se hará si la persona la aprueba. */
-export type McpPropuesta = { id: string; estado: string; pasos: McpPaso[]; caduca: string; alcance: string; resultado?: McpPasoResultado[] | undefined };
+export type McpPropuesta = { id: string; estado: string; pasos: McpPaso[]; caduca: string; alcance: string; resultado?: McpPasoResultado[] };
 /** La fila guardada de una propuesta. */
 export type McpPropuestaFila = { ipropuesta: string; iusuario: string; alcance: string; pasos: McpPaso[]; huella: string; estado: string; caduca: string; fhcre: string; fhresuelta: string | null; resultado: McpPasoResultado[] | null };
 /** La respuesta a aprobar: cómo quedó, o por qué no se hizo nada. */
