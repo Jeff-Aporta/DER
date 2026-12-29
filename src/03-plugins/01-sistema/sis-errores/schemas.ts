@@ -308,6 +308,22 @@ export const MCP_ERRORES: McpPluginDef = {
     solicitarSolucion: "Pide que se solucione (solo el rol auditor) y lanza el agente del consumidor.",
     llaveReportes: "La llave publica del dia que exigen los reportes anonimos (rota a medianoche UTC).",
   },
+  fichas: {
+    errores_crear: { resumen: "Crear el error {titulo}" },
+    errores_editar: { resumen: "Cambiar el error {ierror}" },
+    errores_borrar: { resumen: "Borrar el error {ierror}", delicada: true },
+    reportarError: { resumen: "Reportar el error: {descripcion}", entrada: ZReportarInput.omit({ codigo: true, llave: true, adjuntos: true, html: true }) },
+    solicitarSolucion: { resumen: "Pedir que se solucione el error {ierror}" },
+    asignarError: { resumen: "Asignar el error {ierror} a {asignado_a}" },
+    tomarError: { resumen: "Tomar el error {ierror} para {agente}" },
+    avanceError: { resumen: "Anotar un avance en el error {ierror}: {texto}" },
+    soltarError: { resumen: "Soltar el error {ierror}: {texto}" },
+    resolverError: { resumen: "Dar por resuelto el error {ierror}: {texto}" },
+    abrirError: { resumen: "Reabrir el error {ierror}: {texto}" },
+  },
+  sinHerramienta: {
+    errorListo: "Cierra la subida de los adjuntos de un reporte: la llama la pantalla que los sube.",
+  },
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */

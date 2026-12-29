@@ -28,7 +28,7 @@ import { apiIndexMd, composeFromSources, vaultHtml } from "@Jeff-Aporta/DER/src/
 import { checkControllerSecurity, checkRouteSecurity, controllerRouteSpecs, controllerSecurity, entityPathRoutes, joinPath, literalCount, matchTemplate, routeId, routeKey, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import { aplicarRenombres } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
 import { resolverCapacidades } from "@Jeff-Aporta/DER/src/02-controllers/server/capacidades.ts";
-import type { CorsOptions, DocSheet, ExtraRoute, ExtraRouteInput, OpcionesPeticion, RouteDef, RouteInfo, RouterOptions, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { Autorizacion, CorsOptions, DocSheet, ExtraRoute, ExtraRouteInput, OpcionesPeticion, RouteDef, RouteInfo, RouterOptions, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /** `?v=1` (o cualquier valor salvo `0`/`false`) pide la vista HTML del mismo endpoint `/doc`. `?v=` vacío cuenta como truthy. */
 function wantsView(url: URL): boolean {
@@ -46,6 +46,17 @@ function html(text: string): Response {
 
 function json(status: number, body: unknown): Response {
   return body === undefined ? new Response(null, { status: 204 }) : Response.json(body, { status });
+}
+
+/** El motivo de una respuesta de error (su `error`, o su texto). */
+async function textoError(res: Response): Promise<string> {
+  const texto = await res.text();
+  try {
+    const error = (JSON.parse(texto) as { error?: unknown }).error;
+    return typeof error === "string" ? error : texto;
+  } catch {
+    return texto;
+  }
 }
 
 /** Tabla de rutas + ejecución común (contexto, seguridad, guard, CORS, errores) para todo host. */
@@ -246,6 +257,7 @@ export class Router {
     return ["GET", "POST", "PUT", "DELETE", "PATCH"].some((m) => this.match(m, pathname));
   }
 
+  /** Respuesta para el request, o `null` si ninguna ruta lo atiende. */
   /**
    * Respuesta para el request, o `null` si ninguna ruta lo atiende.
    *
@@ -268,15 +280,38 @@ export class Router {
 
   // ================================================================ ejecución común
 
+  /** Lo que pasa ANTES de ejecutar una ruta: contexto, seguridad y guard (devuelve la respuesta si el guard la corta). */
+  async #puertas(info: RouteInfo, req: Request, ctx: Partial<ServerCtx>, opciones?: OpcionesPeticion): Promise<Response | null> {
+    Object.assign(ctx, { request: req, ...(info.sse ? { signal: req.signal } : {}), ...(await this.options.context?.(req)) });
+    ctx.state = { ...ctx.state, route: info, basePath: this.basePathStr };
+    await this.#security(info, req, ctx, opciones);
+    return (await this.options.guard?.(info, req, ctx)) ?? null;
+  }
+
+  /**
+   * ¿Dejaría pasar el servidor esta petición? Corre las MISMAS puertas que la ruta (sesión, ámbito, permiso y guard) sin
+   * ejecutarla: quien pregunta desde otro sitio (el MCP) no tiene una segunda copia de los permisos.
+   */
+  async autoriza(req: Request): Promise<Autorizacion> {
+    const found = this.match(req.method, new URL(req.url).pathname);
+    if (!found) return { autorizada: false, status: 404, motivo: "Ruta no encontrada", state: {} };
+    const ctx: Partial<ServerCtx> = {};
+    try {
+      const cortada = await this.#puertas(found.route, req, ctx);
+      if (cortada) return { autorizada: false, status: cortada.status, motivo: await textoError(cortada), state: {} };
+      return { autorizada: true, status: 200, motivo: "", state: ctx.state ?? {} };
+    } catch (err) {
+      const res = this.#errorResponse(err, req, found.route, ctx);
+      return { autorizada: false, status: res.status, motivo: await textoError(res), state: {} };
+    }
+  }
+
   /** Contexto, seguridad, guard, CORS y errores: igual para toda ruta y todo host. */
   async #run(info: RouteInfo, req: Request, inner: (ctx: Partial<ServerCtx>) => Promise<Response>, opciones?: OpcionesPeticion): Promise<Response> {
     const ctx: Partial<ServerCtx> = {};
     try {
       // la señal sólo en SSE (detectar desconexión): leer req.signal en cada request dispara un aviso en Deno 2.9+
-      Object.assign(ctx, { request: req, ...(info.sse ? { signal: req.signal } : {}), ...(await this.options.context?.(req)) });
-      ctx.state = { ...ctx.state, route: info, basePath: this.basePathStr };
-      await this.#security(info, req, ctx, opciones);
-      const blocked = await this.options.guard?.(info, req, ctx);
+      const blocked = await this.#puertas(info, req, ctx, opciones);
       if (blocked) return this.#withCors(blocked);
       const res = await inner(ctx);
       // el middleware global: una respuesta 5xx (sin excepción) también es un fallo de la ruta.
@@ -332,9 +367,9 @@ export class Router {
     if (!logueado || !session) throw new HttpError(401, `Requiere autenticación: ${info.id}`);
     const contexto = this.#proveedores.contexto ?? null;
     const delContexto: Ambito = contexto ? await contexto.ambito({ request: req, sesion: session, patron: info.path }) : { app: null, empresa: null };
-    const appElegida = opciones?.app === undefined ? delContexto.app : opciones.app;
+    const appElegido = opciones?.app === undefined ? delContexto.app : opciones.app;
     const empresaElegida = opciones?.empresa === undefined ? delContexto.empresa : opciones.empresa;
-    const ambito: Ambito = { app: appElegida, empresa: empresaElegida };
+    const ambito: Ambito = { app: appElegido, empresa: empresaElegida };
     state["ambito"] = ambito;
     if (!info.security.permissions) return;
     const accion = info.security.action ?? info.id;

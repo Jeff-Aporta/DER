@@ -49,6 +49,13 @@ function nombres(r: { data?: { result?: { tools?: { name: string }[] } } }): str
   return (r.data?.result?.tools ?? []).map((t) => t.name);
 }
 
+/** Aprueba (y confirma) la propuesta que devolvio un `tools/call`. */
+async function aprueba(router: { fetch(req: Request): Promise<Response> }, r: { data?: { result?: { structuredContent?: { id: string } } } }) {
+  const id = r.data?.result?.structuredContent?.id ?? "";
+  const res = await router.fetch(new Request(`http://t/mcp/propuestas/${id}/aprobar`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ confirmar: true }) }));
+  return { status: res.status, data: await res.json() as { estado: string; pasos?: { error?: string }[] } };
+}
+
 /** El texto del resultado de un `tools/call`. */
 function textoDe(r: { data?: { result?: { content?: { text: string }[] } } }): string {
   return r.data?.result?.content?.[0]?.text ?? "";
@@ -71,6 +78,9 @@ Deno.test("mcp: entidades_registrar crea la entidad, su tabla y sus rutas (y el 
   });
   assertEquals(r.status, 200);
   assert(textoDe(r).includes("mcpnuevas"), "devuelve la entidad registrada");
+  const sinAprobar = await router.fetch(new Request("http://t/api/mcpnuevas"));
+  assertEquals(sinAprobar.status, 404, "sin aprobar no hay rutas");
+  assertEquals((await aprueba(router, r)).data.estado, "hecha");
   const lista = await router.fetch(new Request("http://t/api/mcpnuevas"));
   assertEquals(lista.status, 200);
   const catalogo = nombres(await rpc(router, "tools/list"));
@@ -79,8 +89,9 @@ Deno.test("mcp: entidades_registrar crea la entidad, su tabla y sus rutas (y el 
     name: "entidades_registrar",
     arguments: { entidades: [{ singular: "mcpnueva", plural: "mcpnuevas", columnas: { imcpnueva: { type: "int", pk: true } } }] },
   });
-  assertEquals(repetida.status, 409);
-  assert((repetida.data?.error?.message ?? "").includes("Ya existe"), "no deja registrar dos veces el mismo plural");
+  const fallida = await aprueba(router, repetida);
+  assertEquals(fallida.data.estado, "fallida");
+  assert((fallida.data.pasos?.[0]?.error ?? "").includes("Ya existe"), "no deja registrar dos veces el mismo plural");
   await cerrar();
 });
 

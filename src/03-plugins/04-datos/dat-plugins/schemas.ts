@@ -91,4 +91,7 @@ export const MCP_PLUGINS: McpPluginDef = {
     consultar: "El manifiesto del plugin registrado con ese nombre.",
     listar: "Los plugins que esta app ha adoptado (los registrados).",
   },
+  fichas: {
+    cargar: { resumen: "Cargar el plugin {nombre} desde {origen}: su código se ejecutará en la app", delicada: true },
+  },
 };

@@ -11,6 +11,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
+import { objectOf } from "@Jeff-Aporta/DER/src/00-common/utiles.ts";
 import { ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ComprobantePago, ConceptoPago, CuentaPago, EstadoPago, EventoPago, EventoPagoCambio, FiltrosPagos, IntentoInput, IntentoPago, MetodoPago, NombreProveedor, PagosConfig, VistaIntento } from "../schemas.ts";
 import { CANAL_EFECTIVO_DEFECTO, ESTADO_PASADELA, MAPA_ESTADO_PAGO, PROVEEDOR_MANUAL, PROVEEDOR_TARJETA_DEFECTO, TRANSICIONES_PAGO } from "../schemas.ts";
@@ -18,11 +19,6 @@ import { CANAL_EFECTIVO_DEFECTO, ESTADO_PASADELA, MAPA_ESTADO_PAGO, PROVEEDOR_MA
 /** El estado interno de un pago segun la palabra del proveedor (null si no se conoce). */
 export function estadoDe(texto: string): EstadoPago | null {
   return MAPA_ESTADO_PAGO[texto.trim().toLowerCase()] ?? null;
-}
-
-/** Un objeto JSON de un valor cualquiera (vacio si no es un objeto). */
-export function objetoDe(v: unknown): Record<string, unknown> {
-  return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 }
 
 /** Texto de un valor JSON (vacio si no es texto). */
@@ -139,7 +135,7 @@ export function eventoPagoDe(fila: Record<string, unknown>): EventoPago {
 
 /** El intento como lo ve el cliente (sin los datos internos) con las instrucciones del metodo. */
 export function vistaDe(intento: IntentoPago): VistaIntento {
-  const instrucciones = textoDe(objetoDe(intento.jdatos)["instrucciones"]);
+  const instrucciones = textoDe(objectOf(intento.jdatos)["instrucciones"]);
   return { ipago: intento.ipago, iapp: intento.iapp, itiquete: intento.itiquete, monto: intento.monto, moneda: intento.moneda, metodo: intento.metodo, banco: intento.banco, proveedor: intento.proveedor, estado: intento.estado, referencia: intento.referencia, url_pago: intento.url_pago, comprobante: intento.comprobante, instrucciones: instrucciones || null, medio_pago: intento.medio_pago, fh_pago: intento.fh_pago, motivo: intento.motivo, fhcre: intento.fhcre, fhact: intento.fhact };
 }
 
@@ -148,7 +144,7 @@ export function diaDe(fecha: string): string { return fecha.slice(0, 10).replace
 
 /** Los conceptos del comprobante: los que dio el consumidor o, si no hay, uno con la descripcion y el monto. */
 export function conceptosDe(intento: IntentoPago): ConceptoPago[] {
-  const datos = objetoDe(intento.jdatos);
+  const datos = objectOf(intento.jdatos);
   const items = datos["items"];
   if (Array.isArray(items) && items.length) return items as ConceptoPago[];
   const descripcion = textoDe(datos["descripcion"]) || `Pago ${intento.referencia}`;
@@ -161,16 +157,16 @@ export function conceptosDe(intento: IntentoPago): ConceptoPago[] {
  * y su texto esta listo para WhatsApp.
  */
 export function comprobanteDe(intento: IntentoPago): ComprobantePago {
-  const datos = objetoDe(intento.jdatos);
+  const datos = objectOf(intento.jdatos);
   const conceptos = conceptosDe(intento);
-  const dinero = objetoDe(datos["dinero"]);
+  const dinero = objectOf(datos["dinero"]);
   const bruto = numeroDe(dinero["bruto"]) ?? intento.monto;
   const comision = numeroDe(dinero["comision"]) ?? 0;
   const neto = numeroDe(dinero["neto"]) ?? bruto - comision;
   const asume = textoDe(dinero["asume_comision"]);
   const asumeComision = asume === "empresa" ? "empresa" : asume === "cliente" ? "cliente" : null;
-  const empresa = { iapp: intento.iapp, nombre: textoDe(objetoDe(datos["empresa"])["nombre"]) || null };
-  const clienteDatos = objetoDe(datos["cliente"]);
+  const empresa = { iapp: intento.iapp, nombre: textoDe(objectOf(datos["empresa"])["nombre"]) || null };
+  const clienteDatos = objectOf(datos["cliente"]);
   const telefono = textoDe(clienteDatos["telefono"]) || null;
   const nombreCliente = textoDe(clienteDatos["nombre"]) || null;
   const cliente = telefono || nombreCliente ? { telefono, nombre: nombreCliente } : null;
@@ -213,7 +209,7 @@ export function comprobanteDe(intento: IntentoPago): ComprobantePago {
 
 /** La descripcion del intento (lo que el consumidor puso al crearlo). */
 export function descripcionDe(intento: IntentoPago): string {
-  const datos = objetoDe(intento.jdatos);
+  const datos = objectOf(intento.jdatos);
   return textoDe(datos["descripcion"]) || `Pago ${intento.referencia}`;
 }
 
@@ -283,9 +279,3 @@ export function whereDePagos(filtros: FiltrosPagos, iapp: string): Record<string
   return where;
 }
 
-/** Quita las claves vacias (una query `?x=undefined` romperia el filtro) y vuelve texto el resto. */
-export function consultaLimpia(q: Record<string, string | number | undefined> | undefined): Record<string, string> | undefined {
-  if (!q) return undefined;
-  const e = Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== "");
-  return e.length ? Object.fromEntries(e.map(([k, v]) => [k, String(v)])) : undefined;
-}

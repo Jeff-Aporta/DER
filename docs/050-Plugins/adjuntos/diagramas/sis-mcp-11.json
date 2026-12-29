@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "mcpDePlugin (POST /mcp/{plugin})",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "mcpDePlugin()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (MCP (Model Context Protocol))"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "MCP (Model Context Protocol)",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "MCP (Model Context Protocol)",
+              "stereotype": "DER · sistema",
+              "items": [
+                "POST /mcp/{plugin}"
+              ]
+            },
+            "description": "Endpoint JSON-RPC del MCP de un solo plugin registrado: expone únicamente las herramientas y recursos de ese plugin."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · MCP (Model Context Protocol)",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta mcpDePlugin()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "MCP (Model Context Protocol)",
+            "kind": "class",
+            "class": {
+              "name": "McpModelContextProtocolController",
+              "stereotype": "ServerController",
+              "methods": [
+                "mcpDePlugin()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /mcp/{plugin}"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /mcp/{plugin}"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}

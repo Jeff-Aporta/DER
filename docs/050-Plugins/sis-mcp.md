@@ -9,8 +9,8 @@ aliases: [sis-mcp, mcp]
 ## Qué resuelve
 
 Publica el API de DER como un **servidor MCP**: un endpoint JSON-RPC 2.0 en la **raíz del origen** (`POST /mcp`) donde
-Claude, el MCP Inspector o cualquier cliente MCP descubren y llaman las rutas del API como **herramientas**. No tiene
-entidades ni tablas: no guarda datos, sólo traduce.
+Claude, el MCP Inspector o cualquier cliente MCP descubren y llaman las rutas del API como **herramientas**. Lo
+que lee se ejecuta; lo que escribe devuelve una **propuesta** que aprueba una persona. Su única tabla guarda esas propuestas.
 
 - El endpoint es una **ruta de raíz** (`rootPaths`): vive fuera del `basePath`, así que el cliente apunta al origen
   (`https://api.miapp.com/mcp`), no a `/api/mcp`. La ruta se cambia con `cfg.ruta`.
@@ -41,11 +41,28 @@ import { mcpPlugin } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/in
 
 ## Entidades
 
-Este plugin no guarda datos: no tiene entidades ni tablas.
+| Entidad | Tabla | Singular · plural | CRUD | Qué es |
+| --- | --- | --- | --- | --- |
+| `McpPropuesta` | `sis_mcp_propuestas` | `mcppropuesta` · `mcppropuestas` | no se publica por CRUD | Un cambio propuesto por el modelo: sus pasos, de quién es, hasta cuándo vale y cómo acabó. |
 
 ## Columnas por entidad
 
-Este plugin no guarda datos: no tiene columnas.
+### `sis_mcp_propuestas` (McpPropuesta)
+
+Tabla de propuestas: una fila por propuesta, con sus pasos y el resultado de aprobarla.
+
+| Columna | Tipo | Clave | Nulo | Por defecto | Valores | Qué guarda |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ipropuesta` | uuid | PK | no | — | — | Id de la propuesta. |
+| `iusuario` | varchar(120) |  | no | — | — | Persona que la pidió: solo ella la ve y la aprueba. |
+| `alcance` | varchar(200) |  | no | — | — | App y empresa donde se pidió; desde otra no se puede aprobar. |
+| `pasos` | json |  | no | — | — | Los pasos en orden: acción, datos, resumen, antes y después. |
+| `huella` | varchar(64) |  | no | — | — | Huella de cómo estaban los registros al proponer; si cambia, la propuesta ya no vale. |
+| `estado` | varchar(20) |  | no | — | — | Estado: `pendiente`, `ejecutando`, `hecha`, `a_medias`, `fallida`, `descartada` o `caducada`. |
+| `caduca` | datetime |  | no | — | — | Hasta cuándo se puede aprobar. |
+| `fhcre` | datetime |  | no | — | — | Cuándo se propuso. |
+| `fhresuelta` | datetime |  | sí | — | — | Cuándo cambió de estado por última vez. |
+| `resultado` | json |  | sí | — | — | Cómo acabó cada paso al ejecutarse. |
 
 ## Rutas
 
@@ -58,6 +75,9 @@ Este plugin no publica CRUD de entidades: sus tablas se tocan sólo por las ruta
 | Método | Ruta | Acción | Seguridad | Qué hace |
 | --- | --- | --- | --- | --- |
 | POST | `/mcp` (raíz del origen) | `mcp` | pública | Endpoint JSON-RPC del servidor MCP: inicializar, listar y llamar herramientas, y listar recursos. Con `/mcp/<plugin>` limita el catálogo a un plugin. |
+| GET | `/mcp/propuestas/{id}` (raíz del origen) | `verPropuesta` | sesión | Devuelve una propuesta de la persona de la sesión: sus pasos, el antes y el después, y su estado. |
+| POST | `/mcp/propuestas/{id}/aprobar` (raíz del origen) | `aprobarPropuesta` | sesión | Ejecuta la propuesta con los permisos de quien aprueba, una sola vez. Contesta 409 si caducó, si el dato ya cambió o si falta confirmar algo delicado (`confirmar: true`). |
+| POST | `/mcp/propuestas/{id}/descartar` (raíz del origen) | `descartarPropuesta` | sesión | Descarta la propuesta sin ejecutar nada; ya no se podrá aprobar. |
 | POST | `/mcp/{plugin}` (raíz del origen) | `mcpDePlugin` | pública | Endpoint JSON-RPC del MCP de un solo plugin registrado: expone únicamente las herramientas y recursos de ese plugin. |
 | GET | `/mcp/catalogo` (raíz del origen) | `catalogo` | pública | Devuelve el modo del MCP, los plugins registrados y cada herramienta con su seguridad. Exige sesión salvo que `requiereSesion` sea false. |
 | GET | `/.well-known/oauth-protected-resource` (raíz del origen) | `oauth` | pública | Metadatos del recurso protegido OAuth (RFC 9728): indica dónde está el servidor de autorización. Responde 404 si no se declaró uno. |
@@ -66,6 +86,9 @@ Este plugin no publica CRUD de entidades: sus tablas se tocan sólo por las ruta
 |---|---|---|
 | POST | `/mcp` (raíz) | el endpoint JSON-RPC (`cfg.ruta` lo cambia) |
 | GET | `/.well-known/oauth-protected-resource/mcp` (raíz) | metadatos del recurso protegido (RFC 9728), desde `cfg.oauth` |
+| GET | `/mcp/propuestas/{id}` (raíz) | la propuesta de la persona, con su estado |
+| POST | `/mcp/propuestas/{id}/aprobar` (raíz) | la ejecuta una sola vez; `{ "confirmar": true }` si es delicada |
+| POST | `/mcp/propuestas/{id}/descartar` (raíz) | deja de valer sin ejecutar nada |
 
 #### Métodos JSON-RPC
 
@@ -73,7 +96,7 @@ Este plugin no publica CRUD de entidades: sus tablas se tocan sólo por las ruta
 |---|---|---|
 | `initialize`, `server/discover`, `ping`, `notifications/initialized` | no (apretón de manos) | versión, capacidades y `serverInfo` |
 | `tools/list` | sí | el catálogo de herramientas |
-| `tools/call` | sí + permiso de la ruta | el resultado (`content`, `isError`) |
+| `tools/call` | sí + permiso de la ruta | el resultado (`content`, `isError`) o, si escribe, la propuesta en `structuredContent` |
 | `resources/list`, `resources/read` | sí | `der://<plural>` y los recursos propios |
 | `prompts/list`, `prompts/get` | sí | los de `cfg.prompts` |
 
@@ -92,6 +115,13 @@ o 403 sin permiso u `Origin` no permitido), `-32002` recurso desconocido, `-3260
 
 El `inputSchema` es el JSON Schema de la entidad. **Cada herramienta hereda la seguridad de su ruta REST**: si la ruta pide
 sesión o un permiso, la herramienta también, y se comprueba antes de ejecutar.
+
+#### Escribir es proponer
+
+Una acción de escritura es una herramienta si tiene **ficha** (`resumen`, `delicada`, `objetivo`…): la del plugin en su `mcp.fichas` o la
+de la app en `cfg.fichas`. Al llamarla se valida, se guarda la propuesta con el antes y el después, y no se toca nada más. Aprobarla
+vuelve a mirar el permiso y si el dato cambió, y ejecuta la misma petición REST que haría la pantalla. Caduca a los 15 minutos. Las
+claves de máquina leen, pero no proponen ni aprueban. Detalle: `agents/skills/mcp.md`, «Acciones».
 
 ### Rutas SSE
 
@@ -119,6 +149,8 @@ Este plugin no expone SSE.
 | `plugins` | mapa | — |
 | `extra` | lista | — |
 | `registro` | sí/no | — |
+| `fichas` | mapa | — |
+| `propuestaMs` | número | — |
 
 Se valida con Zod al crear el server (una clave desconocida falla).
 
@@ -132,30 +164,38 @@ Se valida con Zod al crear el server (una clave desconocida falla).
 | `oauth` | `{ servidor, recursos, scopes, audiencia }` de los metadatos | ninguno |
 | `herramientas`, `recursos`, `prompts` | lo propio de la app | vacío |
 | `plugins` | qué plugins publican su MCP (`{ "<plugin>": false }` lo apaga) | todos los que declaran MCP |
+| `fichas` | fichas de las acciones de escritura de la app: sin ficha no hay herramienta | vacío |
+| `propuestaMs` | cuánto vive una propuesta sin aprobar | 15 min |
 
 ### Banderas de las entidades
 
-Este plugin no guarda datos: no tiene banderas de entidad.
+| Entidad | Se publica por API | Admite escritura por CRUD | Acciones publicadas | Hooks |
+| --- | --- | --- | --- | --- |
+| `McpPropuesta` | no | no | ninguna | — |
 
 ## Permisos y seguridad
 
 | Nivel | Rutas | Qué exige |
 | --- | --- | --- |
 | pública | 4: `POST /mcp`, `POST /mcp/{plugin}`, `GET /mcp/catalogo`, `GET /.well-known/oauth-protected-resource` | ninguna sesión |
-| sesión | ninguna | una sesión válida |
+| sesión | 3: `GET /mcp/propuestas/{id}`, `POST /mcp/propuestas/{id}/aprobar`, `POST /mcp/propuestas/{id}/descartar` | una sesión válida |
 | sesión y permiso | ninguna | una sesión y el permiso de la acción (lo resuelve [[id-permisos]]) |
 | según la acción | ninguna | lo que decida la definición de seguridad de la entidad, acción por acción |
 
 ## Diagrama entidad-relación
 
-Este plugin no guarda datos: no tiene diagrama entidad-relación.
+Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
+
+```iswc-figura
+{"tipo":"iswc-er","src":"adjuntos/diagramas/sis-mcp-01.json","alt":"Diagrama er 1 de sis-mcp","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":1440}
+```
 
 ## Diagrama de componentes
 
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/sis-mcp-01.json","alt":"Diagrama component-diagram 1 de sis-mcp","atributos":"diagram-style=paradigm","ancho":934,"alto":192}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/sis-mcp-02.json","alt":"Diagrama component-diagram 2 de sis-mcp","atributos":"diagram-style=paradigm"}
 ```
 
 ## Rutas ilustradas
@@ -167,11 +207,53 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-02.json","alt":"Diagrama flowchart 2 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":426}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-03.json","alt":"Diagrama flowchart 3 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-03.json","alt":"Diagrama sequence 3 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":756}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-04.json","alt":"Diagrama sequence 4 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+```
+
+---
+
+### verPropuesta · `GET /mcp/propuestas/{id}`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-05.json","alt":"Diagrama flowchart 5 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-06.json","alt":"Diagrama sequence 6 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+```
+
+---
+
+### aprobarPropuesta · `POST /mcp/propuestas/{id}/aprobar`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-07.json","alt":"Diagrama flowchart 7 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-08.json","alt":"Diagrama sequence 8 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+```
+
+---
+
+### descartarPropuesta · `POST /mcp/propuestas/{id}/descartar`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-09.json","alt":"Diagrama flowchart 9 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-10.json","alt":"Diagrama sequence 10 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -181,11 +263,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-04.json","alt":"Diagrama flowchart 4 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":409}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-11.json","alt":"Diagrama flowchart 11 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-05.json","alt":"Diagrama sequence 5 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":744}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-12.json","alt":"Diagrama sequence 12 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -195,11 +277,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-06.json","alt":"Diagrama flowchart 6 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":411}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-13.json","alt":"Diagrama flowchart 13 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-07.json","alt":"Diagrama sequence 7 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":756}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-14.json","alt":"Diagrama sequence 14 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -209,11 +291,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-08.json","alt":"Diagrama flowchart 8 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":353}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/sis-mcp-15.json","alt":"Diagrama flowchart 15 de sis-mcp","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-09.json","alt":"Diagrama sequence 9 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":678}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/sis-mcp-16.json","alt":"Diagrama sequence 16 de sis-mcp","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -245,6 +327,8 @@ const mcp = createClient(mcpPlugin, { baseUrl: "https://api.miapp.com", headers:
 await mcp.inicializar();
 const { tools } = await mcp.herramientas();
 const r = await mcp.llamar("productos_listar", {});
+const p = await mcp.llamar("productos_crear", { nombre: "mesa" });   // propuesta
+await mcp.aprobar(p.structuredContent.id);                          // la persona la aprueba
 ```
 
 ## Detalle y reglas
@@ -269,7 +353,7 @@ rutas de raíz, pero Azure las cuelga del `routePrefix` de `host.json`: pon `"ro
 
 ### Registrar entidades desde el MCP
 
-`entidades_registrar` (sólo en `/mcp`) **define entidades nuevas en caliente**: JSON → `defineEntity` + `ServerController`
+`entidades_registrar` (sólo en `/mcp`) **define entidades nuevas en caliente** al aprobar su propuesta: JSON → `defineEntity` + `ServerController`
 + tabla, y el router reconstruye su tabla de rutas, así que la entidad nueva sale por REST **y** por MCP.
 
 ```jsonc
@@ -281,7 +365,7 @@ rutas de raíz, pero Azure las cuelga del `routePrefix` de `host.json`: pon `"ro
 
 - Exige sesión y el permiso propio **`MCP:/entidades`** (el id de acción que evalúa `registry.decide`); con
   `cfg.registro: false` no se publica.
-- Un plural que ya existe es un error (409), no un 500; si la ruta nueva choca, el router queda como estaba.
+- Un plural que ya existe hace fallar el paso con su motivo, no da un 500; si la ruta nueva choca, el router queda como estaba.
 - Lo registrado usa el sistema de DER (registro, entidades y controllers). Quien quiera otro sistema lo monta por su
   cuenta con `router.registrar(ctrl)`.
 - Las rutas nuevas sólo las ve el matcher genérico (`router.fetch`): los hosts que registran la tabla al arrancar

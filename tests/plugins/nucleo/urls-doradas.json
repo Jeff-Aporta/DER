@@ -370,10 +370,19 @@
     "singular": "usuario"
   },
   "mcp": {
-    "entidades": {},
+    "entidades": {
+      "propuestas": {
+        "name": "McpPropuesta",
+        "plural": "mcppropuestas",
+        "singular": "mcppropuesta"
+      }
+    },
     "plural": "mcp",
     "rutas": {
-      "rootPaths.mcp": "mcp"
+      "rootPaths.aprobarPropuesta": "mcp/propuestas/{id}/aprobar",
+      "rootPaths.descartarPropuesta": "mcp/propuestas/{id}/descartar",
+      "rootPaths.mcp": "mcp",
+      "rootPaths.verPropuesta": "mcp/propuestas/{id}"
     },
     "singular": "mcp"
   },

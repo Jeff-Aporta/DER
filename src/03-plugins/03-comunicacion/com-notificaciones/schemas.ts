@@ -337,6 +337,23 @@ export const MCP_NOTIFICACIONES: McpPluginDef = {
     silenciar: "Silencia un objeto (de el no llegan avisos).",
     quitarSilencio: "Quita el silencio de un objeto.",
   },
+  fichas: {
+    leer: { resumen: "Marcar notificaciones como leídas" },
+    notificar: { resumen: "Notificar a {destinatarios}: {titulo}", delicada: true },
+    leerAvisos: { resumen: "Marcar como leídos los avisos {ids}" },
+    leerTodasAvisos: { resumen: "Marcar como leídos todos tus avisos" },
+    marcarEstado: { resumen: "Marcar los avisos {ids} con «{accion}»" },
+    crearAviso: { resumen: "Avisar a {iusuario}: {titulo}", delicada: true },
+    purgar: { resumen: "Borrar las notificaciones y los avisos caducados", delicada: true },
+    guardarPreferencia: { resumen: "Cambiar tu preferencia de avisos del canal {canal}" },
+    borrarPreferencia: { resumen: "Quitar tu preferencia de avisos del canal {canal}" },
+    silenciar: { resumen: "Silenciar {tdespacio} {iref}" },
+    quitarSilencio: { resumen: "Volver a recibir los avisos de {tdespacio} {iref}" },
+  },
+  sinHerramienta: {
+    suscribir: "Necesita las claves de envío del navegador: solo las tiene la pantalla.",
+    desuscribir: "Necesita la dirección de envío del navegador: solo la tiene la pantalla.",
+  },
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */

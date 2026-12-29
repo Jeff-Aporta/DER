@@ -115,6 +115,7 @@ export function herramientaRegistrar(plugin: ServerPlugin): McpHerramientaIntern
     ruta: ACCION_REGISTRO,
     requiereSesion: true,
     pidePermisos: true,
+    ficha: { resumen: "Registrar entidades nuevas: {entidades}", delicada: true, lectura: false },
     ejecutar: (args) => registrar(plugin, args),
   };
 }

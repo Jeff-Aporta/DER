@@ -264,6 +264,14 @@ export const MCP_EMBEDDINGS: McpPluginDef = {
     perfil: "Guarda el perfil embebido del usuario (textos o vector) y sus preferencias.",
     similares: "Los N usuarios mas parecidos por coseno, con sus preferencias.",
   },
+  fichas: {
+    embeber: { resumen: "Calcular los vectores de una lista de textos" },
+    buscar: { resumen: "Buscar «{q}»", lectura: true },
+    similares: { resumen: "Buscar usuarios parecidos a {iusuario}", lectura: true },
+    purgar: { resumen: "Purgar la caché de vectores", delicada: true },
+    alimentar: { resumen: "Procesar una tanda de {entidad} para la búsqueda" },
+    perfil: { resumen: "Actualizar el perfil de búsqueda del usuario {iusuario}" },
+  },
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */

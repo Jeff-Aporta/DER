@@ -38,10 +38,3 @@ export function validTransition(from: string, to: string): boolean {
   return (CART_TRANSITIONS[from] ?? []).includes(to);
 }
 
-/** Quita las claves vacias de una query (`?x=undefined` romperia el filtro) y vuelve texto el resto. */
-export function cleanQuery(q: Record<string, string | number | undefined> | undefined): Record<string, string> | undefined {
-  if (!q) return undefined;
-  const e = Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== "");
-  if (!e.length) return undefined;
-  return Object.fromEntries(e.map(([k, v]) => [k, String(v)]));
-}

@@ -9,6 +9,7 @@
 export * from "./cliente.ts";
 export * from "./ejecucion.ts";
 export * from "./entidades.ts";
+export * from "./propuestas.ts";
 export * from "./protocolo.ts";
 export * from "./servidor.ts";
 export * from "./sesion.ts";

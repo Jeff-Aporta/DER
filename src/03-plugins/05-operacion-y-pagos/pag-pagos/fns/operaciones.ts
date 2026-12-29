@@ -11,12 +11,13 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
+import { objectOf } from "@Jeff-Aporta/DER/src/00-common/utiles.ts";
 import type { z } from "zod";
 import { HttpError, NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ComprobantePago, ContextoPagos, ControladorPagos, DetalleIntento, EstadoPago, EstadoVerificacion, EventoPago, FiltrosPagos, IntentoInput, IntentoPago, PaginaPagos, RespuestaWebhook, ResultadoMoverEstado } from "../schemas.ts";
 import { LIMITE_CONSULTA, LIMITE_PAGINA, MONEDA_DEFECTO, PREFIJO_COMPROBANTE, ZIntentoInput } from "../schemas.ts";
-import { comprobanteDe, datosDeIntento, diaDe, eventoDe, eventoPagoDe, intentoDe, objetoDe, proveedorDe, transicionValida, vistaDe, whereDePagos } from "./reglas.ts";
+import { comprobanteDe, datosDeIntento, diaDe, eventoDe, eventoPagoDe, intentoDe, proveedorDe, transicionValida, vistaDe, whereDePagos } from "./reglas.ts";
 
 /** La fecha de ahora en ISO (las columnas `datetime` se guardan asi en todos los motores). */
 function ahora(): string { return new Date().toISOString(); }
@@ -255,7 +256,7 @@ export async function moverEstado(ctx: ContextoPagos, ipago: string, nuevo: Esta
   if (intento.estado === nuevo) return { ok: true, intento, anterior: intento.estado, error: null };
   if (!transicionValida(intento.estado, nuevo)) {
     const error = `No se puede pasar de «${intento.estado}» a «${nuevo}»`;
-    await anota(ctx, intento, "transicion", intento.estado, nuevo, { error, ...(objetoDe(datos)) });
+    await anota(ctx, intento, "transicion", intento.estado, nuevo, { error, ...(objectOf(datos)) });
     return { ok: false, intento, anterior: intento.estado, error };
   }
   const guardado = await fijaEstado(ctx, intento, nuevo, clase, intento.estado, datos);

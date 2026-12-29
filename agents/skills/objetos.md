@@ -195,3 +195,18 @@ Operadores: `eq ne gt gte lt lte in nin between like ilike contains startsWith e
 ## Descripciones (`description`, md o html)
 
 Ponle `description` a todo lo que defines: schema (tabla), columnas, relaciones, entidad, endpoints, rutas del plugin y plugin. Los grupos de los diagramas son etiquetas: la entidad declara `groups: ["x"]` y el plugin define `groups: { x: { name, description } }`. El seed las vuelve comentarios del motor si lo admite (PostgreSQL en tabla y columnas, MySQL en la tabla); la doc y los diagramas (tooltip y modal táctil) las muestran siempre. Guía: `docs/020-Objetos/010-Schemas-y-POJOs.md`.
+
+## Utilidades comunes: `src/00-common/utiles.ts`
+
+Se escriben una vez y las usan el núcleo, los plugins y las apps. Una copia dentro de `src/` hace fallar `tests/objects/utiles.test.ts`.
+
+| Función | Qué hace |
+|---|---|
+| `sameSignature(a, b)` | compara firmas, claves o códigos en tiempo constante |
+| `objectOf(v)` | el objeto JSON, o `{}` si no lo es |
+| `cleanQuery(q)` | quita las claves vacías de una query y pasa el resto a texto |
+| `cosine(a, b)` | coseno de dos vectores; 0 si falta uno o no miden lo mismo |
+
+```ts
+import { cleanQuery, sameSignature } from "@Jeff-Aporta/DER/src/00-common/utiles.ts";
+```

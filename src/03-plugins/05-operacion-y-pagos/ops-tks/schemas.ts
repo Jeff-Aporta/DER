@@ -297,6 +297,21 @@ export const MCP_TKS: McpPluginDef = {
     tablero: "El tablero con sus columnas unidas, los tiquetes que ve la sesion y lo que puede hacer con cada uno.",
     definirTablero: "Define o cambia un tablero (sus flujos y su tarjeta) sin tocar codigo.",
   },
+  fichas: {
+    tks_s_crear: { resumen: "Crear el tiquete {titulo}" },
+    tks_s_editar: { resumen: "Cambiar el tiquete {id}" },
+    tks_s_borrar: { resumen: "Borrar el tiquete {id}", delicada: true },
+    tipo: { resumen: "Definir el tipo de tiquete {tipo}" },
+    flujo: { resumen: "Definir el flujo {flujo}" },
+    definirTablero: { resumen: "Definir el tablero {tablero}" },
+    transicion: { resumen: "Pasar el tiquete {id} al paso {paso}", objetivo: "%tk" },
+    asignacion: { resumen: "Asignar el tiquete {id} a {iusuarioAsignado}", objetivo: "%tk" },
+    adopcion: { resumen: "Tomar el tiquete {id}", objetivo: "%tk" },
+    estado: { resumen: "Pasar el tiquete {id} a {estado}", objetivo: "%tk" },
+    comentario: { resumen: "Comentar en el tiquete {id}: {texto}" },
+    accion: { resumen: "Pulsar «{clave}» en el tiquete {id}", delicada: true, objetivo: "%tk" },
+    clasificar: { resumen: "Clasificar y registrar: {texto}" },
+  },
 };
 
 /** Zod de un campo del catalogo. */

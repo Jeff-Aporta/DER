@@ -1,8 +1,8 @@
 ## Qué resuelve
 
 Publica el API de DER como un **servidor MCP**: un endpoint JSON-RPC 2.0 en la **raíz del origen** (`POST /mcp`) donde
-Claude, el MCP Inspector o cualquier cliente MCP descubren y llaman las rutas del API como **herramientas**. No tiene
-entidades ni tablas: no guarda datos, sólo traduce.
+Claude, el MCP Inspector o cualquier cliente MCP descubren y llaman las rutas del API como **herramientas**. Lo
+que lee se ejecuta; lo que escribe devuelve una **propuesta** que aprueba una persona. Su única tabla guarda esas propuestas.
 
 - El endpoint es una **ruta de raíz** (`rootPaths`): vive fuera del `basePath`, así que el cliente apunta al origen
   (`https://api.miapp.com/mcp`), no a `/api/mcp`. La ruta se cambia con `cfg.ruta`.
@@ -27,6 +27,8 @@ Se valida con Zod al crear el server (una clave desconocida falla).
 | `oauth` | `{ servidor, recursos, scopes, audiencia }` de los metadatos | ninguno |
 | `herramientas`, `recursos`, `prompts` | lo propio de la app | vacío |
 | `plugins` | qué plugins publican su MCP (`{ "<plugin>": false }` lo apaga) | todos los que declaran MCP |
+| `fichas` | fichas de las acciones de escritura de la app: sin ficha no hay herramienta | vacío |
+| `propuestaMs` | cuánto vive una propuesta sin aprobar | 15 min |
 
 ## Permisos y seguridad
 
@@ -36,6 +38,9 @@ Se valida con Zod al crear el server (una clave desconocida falla).
 |---|---|---|
 | POST | `/mcp` (raíz) | el endpoint JSON-RPC (`cfg.ruta` lo cambia) |
 | GET | `/.well-known/oauth-protected-resource/mcp` (raíz) | metadatos del recurso protegido (RFC 9728), desde `cfg.oauth` |
+| GET | `/mcp/propuestas/{id}` (raíz) | la propuesta de la persona, con su estado |
+| POST | `/mcp/propuestas/{id}/aprobar` (raíz) | la ejecuta una sola vez; `{ "confirmar": true }` si es delicada |
+| POST | `/mcp/propuestas/{id}/descartar` (raíz) | deja de valer sin ejecutar nada |
 
 #### Métodos JSON-RPC
 
@@ -43,7 +48,7 @@ Se valida con Zod al crear el server (una clave desconocida falla).
 |---|---|---|
 | `initialize`, `server/discover`, `ping`, `notifications/initialized` | no (apretón de manos) | versión, capacidades y `serverInfo` |
 | `tools/list` | sí | el catálogo de herramientas |
-| `tools/call` | sí + permiso de la ruta | el resultado (`content`, `isError`) |
+| `tools/call` | sí + permiso de la ruta | el resultado (`content`, `isError`) o, si escribe, la propuesta en `structuredContent` |
 | `resources/list`, `resources/read` | sí | `der://<plural>` y los recursos propios |
 | `prompts/list`, `prompts/get` | sí | los de `cfg.prompts` |
 
@@ -63,6 +68,13 @@ o 403 sin permiso u `Origin` no permitido), `-32002` recurso desconocido, `-3260
 El `inputSchema` es el JSON Schema de la entidad. **Cada herramienta hereda la seguridad de su ruta REST**: si la ruta pide
 sesión o un permiso, la herramienta también, y se comprueba antes de ejecutar.
 
+#### Escribir es proponer
+
+Una acción de escritura es una herramienta si tiene **ficha** (`resumen`, `delicada`, `objetivo`…): la del plugin en su `mcp.fichas` o la
+de la app en `cfg.fichas`. Al llamarla se valida, se guarda la propuesta con el antes y el después, y no se toca nada más. Aprobarla
+vuelve a mirar el permiso y si el dato cambió, y ejecuta la misma petición REST que haría la pantalla. Caduca a los 15 minutos. Las
+claves de máquina leen, pero no proponen ni aprueban. Detalle: `agents/skills/mcp.md`, «Acciones».
+
 ## Ejemplos
 
 ```ts
@@ -70,6 +82,8 @@ const mcp = createClient(mcpPlugin, { baseUrl: "https://api.miapp.com", headers:
 await mcp.inicializar();
 const { tools } = await mcp.herramientas();
 const r = await mcp.llamar("productos_listar", {});
+const p = await mcp.llamar("productos_crear", { nombre: "mesa" });   // propuesta
+await mcp.aprobar(p.structuredContent.id);                          // la persona la aprueba
 ```
 
 ## Detalle y reglas
@@ -94,7 +108,7 @@ rutas de raíz, pero Azure las cuelga del `routePrefix` de `host.json`: pon `"ro
 
 ### Registrar entidades desde el MCP
 
-`entidades_registrar` (sólo en `/mcp`) **define entidades nuevas en caliente**: JSON → `defineEntity` + `ServerController`
+`entidades_registrar` (sólo en `/mcp`) **define entidades nuevas en caliente** al aprobar su propuesta: JSON → `defineEntity` + `ServerController`
 + tabla, y el router reconstruye su tabla de rutas, así que la entidad nueva sale por REST **y** por MCP.
 
 ```jsonc
@@ -106,7 +120,7 @@ rutas de raíz, pero Azure las cuelga del `routePrefix` de `host.json`: pon `"ro
 
 - Exige sesión y el permiso propio **`MCP:/entidades`** (el id de acción que evalúa `registry.decide`); con
   `cfg.registro: false` no se publica.
-- Un plural que ya existe es un error (409), no un 500; si la ruta nueva choca, el router queda como estaba.
+- Un plural que ya existe hace fallar el paso con su motivo, no da un 500; si la ruta nueva choca, el router queda como estaba.
 - Lo registrado usa el sistema de DER (registro, entidades y controllers). Quien quiera otro sistema lo monta por su
   cuenta con `router.registrar(ctrl)`.
 - Las rutas nuevas sólo las ve el matcher genérico (`router.fetch`): los hosts que registran la tabla al arrancar

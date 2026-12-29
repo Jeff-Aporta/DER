@@ -7,19 +7,12 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/mcp.md
  */
+import { sameSignature } from "@Jeff-Aporta/DER/src/00-common/utiles.ts";
 import type { SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { registry } from "@Jeff-Aporta/DER/src/01-objects/registry.ts";
 import type { ServerCtx } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import type { McpClave, McpConfig } from "../schemas.ts";
 import { MCP_CABECERA_AUTOR, MCP_CABECERA_CLAVE, MCP_ESQUEMA_BEARER, MCP_NOMBRE_CLAVE } from "../schemas.ts";
-
-/** Compara dos cadenas sin filtrar el tiempo (la clave de la credencial). */
-function igual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let dif = 0;
-  for (let i = 0; i < a.length; i++) dif |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return dif === 0;
-}
 
 /** La clave de maquina que trae la peticion (si es una de las declaradas en `cfg.claves`). */
 function claveDe(req: Request, cfg: McpConfig): McpClave | null {
@@ -29,7 +22,7 @@ function claveDe(req: Request, cfg: McpConfig): McpClave | null {
   const candidata = bearer || (req.headers.get(MCP_CABECERA_CLAVE) ?? "");
   if (!candidata) return null;
   for (const [clave, datos] of Object.entries(claves)) {
-    if (!igual(clave, candidata)) continue;
+    if (!sameSignature(clave, candidata)) continue;
     return {
       nombre: datos.nombre ?? MCP_NOMBRE_CLAVE,
       ...(datos.rol ? { rol: datos.rol } : {}),

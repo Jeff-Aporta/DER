@@ -501,14 +501,29 @@ export type McpHerramientaPlugin = z.infer<typeof ZMcpHerramientaPlugin>;
 export const ZMcpRecursoPlugin = z.object({ uri: z.string().min(1), nombre: z.string().min(1), descripcion: z.string().optional(), mimeType: z.string().optional(), leer: ZLectorMcp });
 /** Un recurso PROPIO de un plugin (lo declara su `server.ts`): su URI y cómo se lee. */
 export type McpRecursoPlugin = z.infer<typeof ZMcpRecursoPlugin>;
+/** Zod de la ficha de una acción de escritura (lo que falta por declarar para que sea una herramienta). */
+export const ZFichaAccion = z.strictObject({ resumen: z.string().min(5).max(200), delicada: z.boolean().optional(), lectura: z.boolean().optional(), objetivo: z.string().min(1).optional(), entrada: z.custom<z.ZodType>((v) => v instanceof z.ZodType, "debe ser un esquema Zod").optional() });
+/**
+ * La FICHA de una acción de escritura. Lo demás ya está declarado y no se repite: qué hace (la `description` de su ruta),
+ * su entrada (el Zod de la ruta) y su permiso (la seguridad de la ruta).
+ *
+ * - `resumen`: la frase que lee quien aprueba, con sus datos: `"Borrar el rol {irol}"`. La arma el código, no el modelo.
+ * - `delicada`: borra, quita accesos, cobra o llega a otras personas: pide una segunda confirmación.
+ * - `lectura`: la ruta es `POST` pero solo lee (una búsqueda): se ejecuta sin propuesta.
+ * - `objetivo`: la ruta `GET` del registro que se va a cambiar, con los mismos comodines que las rutas del plugin (`"%tk"`, `"$matriz"`): da el antes y permite saber si ya cambió.
+ * - `entrada`: el Zod del cuerpo, si la ruta no lo declara.
+ */
+export type FichaAccion = z.infer<typeof ZFichaAccion>;
 /** Zod de la definición MCP de un plugin (lo valida sis-mcp al arrancar). */
-export const ZMcpPluginDef = z.strictObject({ entidades: z.union([z.literal(true), z.array(z.string())]).optional(), acciones: z.array(ZAccionesCrud).optional(), procedimientos: z.union([z.literal(true), z.array(z.string())]).optional(), herramientas: z.array(ZMcpHerramientaPlugin).optional(), recursos: z.array(ZMcpRecursoPlugin).optional(), descripciones: z.record(z.string(), z.string()).optional() });
+export const ZMcpPluginDef = z.strictObject({ entidades: z.union([z.literal(true), z.array(z.string())]).optional(), acciones: z.array(ZAccionesCrud).optional(), procedimientos: z.union([z.literal(true), z.array(z.string())]).optional(), herramientas: z.array(ZMcpHerramientaPlugin).optional(), recursos: z.array(ZMcpRecursoPlugin).optional(), descripciones: z.record(z.string(), z.string()).optional(), fichas: z.record(z.string(), ZFichaAccion).optional(), sinHerramienta: z.record(z.string(), z.string().min(10)).optional() });
 /**
  * Lo que un plugin publica por MCP (lo declara su `server.ts`, en el `ServerPluginDef`). Inferencias: `entidades` y
  * `procedimientos` omitidos = todos los del plugin (`true`); `acciones` omitidas = todo el CRUD que el servidor publica.
  * La seguridad de cada herramienta es la de su ruta (el CRUD, la de la entidad; un procedimiento, la de su path).
  * `descripciones` es la personalización del plugin: la descripción propia de cada procedimiento o herramienta (por su
  * nombre), que sustituye a la genérica.
+ * `fichas` (por nombre de herramienta o de procedimiento) hace publicable cada acción de escritura: sin ficha no hay
+ * herramienta. `sinHerramienta` dice, con su motivo, cuáles no lo serán nunca (contraseñas, códigos, sesiones).
  *
  * El tipo lo DERIVA el Zod (`z.infer`): el tipo y el Zod no pueden divergir.
  */

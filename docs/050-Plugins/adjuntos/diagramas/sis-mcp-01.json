@@ -1,97 +1,90 @@
 {
-  "componentDiagram": {
-    "title": "MCP (Model Context Protocol) · Componentes",
-    "layout": {
-      "mode": "pack",
-      "minGap": 72,
-      "rowGap": 160,
-      "colGutter": 120,
-      "pkgCorridor": 360,
-      "lanePitch": 32,
-      "allowDiagonal": false
-    },
-    "packages": [
+  "erDiagram": {
+    "direction": "LR",
+    "ratio": 1.6,
+    "entities": [
       {
-        "id": "pkg-apps",
-        "name": "Aplicaciones",
-        "stereotype": "consumidores",
-        "x": 40,
-        "y": 80,
-        "w": 240,
-        "h": 200,
-        "icon": "mdi:monitor-cellphone"
-      },
-      {
-        "id": "pkg-api",
-        "name": "MCP (Model Context Protocol)",
-        "stereotype": "DER · sistema",
-        "x": 360,
-        "y": 80,
-        "w": 460,
-        "h": 230,
-        "icon": "mdi:api"
-      },
-      {
-        "id": "pkg-db",
-        "name": "Base de datos",
-        "stereotype": "SQL",
-        "x": 900,
-        "y": 80,
-        "w": 240,
-        "h": 160,
-        "prohibido": true,
-        "icon": "mdi:database"
-      }
-    ],
-    "components": [
-      {
-        "id": "app",
-        "name": "App consumidora",
-        "stereotype": "createClient",
-        "package": "pkg-apps",
-        "x": 60,
-        "y": 120,
-        "w": 200,
-        "h": 64
-      },
-      {
-        "id": "db",
-        "name": "SQL",
-        "stereotype": "tablas",
-        "package": "pkg-db",
-        "x": 920,
-        "y": 120,
-        "w": 200,
-        "h": 64
-      },
-      {
-        "id": "grp-sin",
-        "name": "rutas del plugin",
-        "stereotype": "paths",
-        "package": "pkg-api",
-        "x": 380,
-        "y": 120,
-        "w": 420,
-        "h": 90,
-        "items": [
-          "POST /mcp",
-          "POST /mcp/{plugin}",
-          "GET /mcp/catalogo",
-          "GET /.well-known/oauth-protected-resource"
+        "id": "McpPropuesta",
+        "name": "mcppropuesta",
+        "attributes": [
+          {
+            "name": "ipropuesta",
+            "type": "uuid",
+            "key": "PK",
+            "description": "Id de la propuesta."
+          },
+          {
+            "name": "iusuario",
+            "type": "varchar(120)",
+            "description": "Persona que la pidió: solo ella la ve y la aprueba."
+          },
+          {
+            "name": "alcance",
+            "type": "varchar(200)",
+            "description": "App y empresa donde se pidió; desde otra no se puede aprobar."
+          },
+          {
+            "name": "pasos",
+            "type": "json",
+            "description": "Los pasos en orden: acción, datos, resumen, antes y después."
+          },
+          {
+            "name": "huella",
+            "type": "varchar(64)",
+            "description": "Huella de cómo estaban los registros al proponer; si cambia, la propuesta ya no vale."
+          },
+          {
+            "name": "estado",
+            "type": "varchar(20)",
+            "description": "Estado: `pendiente`, `ejecutando`, `hecha`, `a_medias`, `fallida`, `descartada` o `caducada`."
+          },
+          {
+            "name": "caduca",
+            "type": "datetime",
+            "description": "Hasta cuándo se puede aprobar."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Cuándo se propuso."
+          },
+          {
+            "name": "fhresuelta",
+            "type": "datetime",
+            "description": "Cuándo cambió de estado por última vez."
+          },
+          {
+            "name": "resultado",
+            "type": "json",
+            "description": "Cómo acabó cada paso al ejecutarse."
+          }
         ],
-        "itemDescriptions": {
-          "POST /mcp": "Endpoint JSON-RPC del servidor MCP: inicializar, listar y llamar herramientas, y listar recursos. Con `/mcp/<plugin>` limita el catálogo a un plugin.",
-          "POST /mcp/{plugin}": "Endpoint JSON-RPC del MCP de un solo plugin registrado: expone únicamente las herramientas y recursos de ese plugin.",
-          "GET /mcp/catalogo": "Devuelve el modo del MCP, los plugins registrados y cada herramienta con su seguridad. Exige sesión salvo que `requiereSesion` sea false.",
-          "GET /.well-known/oauth-protected-resource": "Metadatos del recurso protegido OAuth (RFC 9728): indica dónde está el servidor de autorización. Responde 404 si no se declaró uno."
-        }
+        "description": "Tabla de propuestas: una fila por propuesta, con sus pasos y el resultado de aprobarla.",
+        "group": "g_mcp-model-context-protocol_sistema"
       }
     ],
-    "links": [
+    "relations": [],
+    "title": "MCP (Model Context Protocol) · DER",
+    "groups": [
       {
-        "from": "app",
-        "to": "grp-sin",
-        "label": "HTTP"
+        "id": "g_mcp-model-context-protocol",
+        "name": "MCP (Model Context Protocol) · SQL",
+        "hue": 190,
+        "palette": "#FFFFBA"
+      },
+      {
+        "id": "g_mcp-model-context-protocol_sistema",
+        "name": "sistema",
+        "hue": 190,
+        "parent": "g_mcp-model-context-protocol",
+        "palette": "#7ACFF4"
+      },
+      {
+        "id": "g_mcp-model-context-protocol_sistema_propuestas",
+        "name": "Propuestas",
+        "hue": 190,
+        "parent": "g_mcp-model-context-protocol_sistema",
+        "description": "Lo que el modelo propone hacer y la persona aprueba o descarta."
       }
     ]
   }

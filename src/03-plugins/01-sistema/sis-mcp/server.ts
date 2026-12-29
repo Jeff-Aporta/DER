@@ -24,7 +24,8 @@
 import { Obj } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { ExtraRouteInput, ServerCtx, ServerPlugin, ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { mcpPlugin } from "./client.ts";
-import { aplicaRuta, atender, catalogoHandler, metadatosOauth, montaRegistro } from "./fns/servidor.ts";
+import { aplicaRuta, atender, catalogoHandler, configDe, metadatosOauth, montaRegistro } from "./fns/servidor.ts";
+import { aprobar, descartar, verPropuesta } from "./fns/propuestas.ts";
 import { MCP_MCP, MCP_PARAMETRO_PLUGIN, MCP_RUTA_CATALOGO, MCP_RUTA, MCP_RUTA_PLUGIN, MCP_RUTA_OAUTH, ZMcpConfig } from "./schemas.ts";
 
 export * from "./client.ts";
@@ -53,6 +54,24 @@ export const mcpServer: ServerPluginDef = Obj.insert(mcpPlugin, {
       /** `POST /mcp/{plugin}`: el MCP de un solo plugin registrado (sólo sus herramientas). */
       handler(this: ServerPlugin, input: ExtraRouteInput, ctx: ServerCtx): Promise<Response> {
         return atender(this, input, ctx, input.params[MCP_PARAMETRO_PLUGIN] ?? "");
+      },
+    },
+    verPropuesta: {
+      /** `GET /mcp/propuestas/{id}`: la propuesta de la persona. */
+      handler(this: ServerPlugin, input: ExtraRouteInput, ctx: ServerCtx): Promise<Response> {
+        return verPropuesta(this, input, ctx);
+      },
+    },
+    aprobarPropuesta: {
+      /** `POST /mcp/propuestas/{id}/aprobar`: la persona aprueba y se ejecuta (nunca es una herramienta del modelo). */
+      handler(this: ServerPlugin, input: ExtraRouteInput, ctx: ServerCtx): Promise<Response> {
+        return aprobar(this, configDe(this), input, ctx);
+      },
+    },
+    descartarPropuesta: {
+      /** `POST /mcp/propuestas/{id}/descartar`: deja de valer. */
+      handler(this: ServerPlugin, input: ExtraRouteInput, ctx: ServerCtx): Promise<Response> {
+        return descartar(this, input, ctx);
       },
     },
     catalogo: {

@@ -23,9 +23,9 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
+import { cleanQuery } from "@Jeff-Aporta/DER/src/00-common/utiles.ts";
 import { listar, nonNullable, pk, security, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { consultaLimpia } from "./fns/reglas.ts";
 import type { ComprobanteInput, ComprobantePago, DetalleIntento, EventoVista, IntentoInput, IntentoPago, PaginaPagos, RespuestaWebhook, SimularInput, VerificarInput } from "./schemas.ts";
 import { ZComprobanteInput, ZIntentoInput, ZSimularInput, ZVerificarInput } from "./schemas.ts";
 
@@ -206,7 +206,7 @@ export const pagosPlugin: PluginDef = {
       action: {
         /** `GET pagos?estado=&metodo=&proveedor=&itiquete=&page=&pageSize=`: la pagina de pagos de la app. */
         fn: function listarPagos(this: ClientPlugin, filtros?: Record<string, string | number | undefined>): Promise<PaginaPagos> {
-          return this.call<PaginaPagos>("listarPagos", consultaLimpia(filtros));
+          return this.call<PaginaPagos>("listarPagos", cleanQuery(filtros));
         },
       },
     },

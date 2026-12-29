@@ -662,6 +662,11 @@ propios lleva `datos`.
   consultas y las filas se limitan a esa empresa; un tiquete de otra empresa es 404.
 - **La baja es lógica**: `DELETE` archiva (`bactivo` false) y la fila nunca se borra.
 - **`iexterno` hace el alta idempotente** (el bot puede repetirla).
+- **La clasificación de reportes es de DER y la usa cualquier app**: `clasificarReporte` (`ops-tks/fns/clasificacion.ts`) decide,
+  sin modelo ni red, si un reporte es un TIQUETE (lo resuelve una persona) o un ERROR del sistema, y devuelve el motivo,
+  las señales y el criterio. Una app que necesite lo mismo importa la función (y `fechaDeTk` para validar fechas) en vez
+  de copiarla: el CRM borró su copia y consume esta. Lo propio de cada empresa se pasa como configuración o como
+  contexto de la petición, nunca dentro de la función.
 
 ### Rutas
 
@@ -737,6 +742,10 @@ definidos solo como JSON), el tablero junta las columnas y dice qué puede hacer
 se rechaza al guardar el flujo, las acciones de entrar y de salir corren una vez (y si una falla el paso no cambia), las
 condiciones se comprueban (las de la app las responde su gancho), cincuenta movimientos a la vez dan una transición y
 cuarenta y nueve rechazos limpios, y un flujo guardado sin las columnas nuevas sigue valiendo.
+
+`tests/plugins/ops-tks/tks-clasificacion.test.ts`: textos variados dan el mismo veredicto, con su motivo y sus señales,
+dos veces seguidas; la telemetría con HTTP 5xx o con traza manda; sin crear no se crea nada; y lo que resuelve una
+persona deja un tiquete mientras que un fallo del sistema no.
 
 ### Frontera con la app
 

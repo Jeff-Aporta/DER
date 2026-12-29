@@ -102,4 +102,9 @@ export const MCP_CUTURL: McpPluginDef = {
     anularVarios: "Anula todos los enlaces de un origen (menos el que se conserva).",
     listar: "Los enlaces del consumidor (por origen, empresa o tipo).",
   },
+  fichas: {
+    crear: { resumen: "Crear un enlace corto a {destino}" },
+    anular: { resumen: "Anular el enlace {id}: dejará de abrir", delicada: true },
+    anularVarios: { resumen: "Anular los enlaces de {origin} {idorigin}: dejarán de abrir", delicada: true },
+  },
 };

@@ -9,6 +9,9 @@
 import { b64urlDecode, b64urlEncode } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import type { Proyeccion } from "../schemas.ts";
 
+/** El coseno de dos vectores: el común de DER, con el nombre que este plugin ya publicaba. */
+export { cosine as coseno } from "@Jeff-Aporta/DER/src/00-common/utiles.ts";
+
 /** Texto canónico de la huella y del modelo: Unicode NFKC, espacios colapsados, recorte y, si se pide, minúsculas. */
 export function normalizarTexto(texto: string, minusculas: boolean): string {
   const limpio = texto.normalize("NFKC").replace(/\s+/g, " ").trim();
@@ -27,19 +30,6 @@ export function normalizarL2(v: ArrayLike<number>): number[] {
   for (let i = 0; i < v.length; i++) suma += v[i]! * v[i]!;
   const norma = Math.sqrt(suma) || 1;
   return Array.from(v, (x) => x / norma);
-}
-
-/** Coseno (tolera vectores no unitarios: el redondeo les quita un poco de norma). */
-export function coseno(a: ArrayLike<number>, b: ArrayLike<number>): number {
-  let punto = 0;
-  let na = 0;
-  let nb = 0;
-  for (let i = 0; i < a.length; i++) {
-    punto += a[i]! * b[i]!;
-    na += a[i]! * a[i]!;
-    nb += b[i]! * b[i]!;
-  }
-  return na && nb ? punto / Math.sqrt(na * nb) : 0;
 }
 
 /** PRNG mulberry32: determinista en todo motor de JS. */

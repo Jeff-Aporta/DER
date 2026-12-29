@@ -229,6 +229,20 @@ export const MCP_IDENTIDAD: McpPluginDef = {
     loginLocal: "Entra con el apodo y la contrasena de un usuario de la app.",
     cambiarClave: "Pone o cambia la clave corta del usuario de la sesion.",
   },
+  fichas: {
+    logoutAll: { resumen: "Cerrar tu sesión en todos los dispositivos", delicada: true },
+  },
+  sinHerramienta: {
+    login: "Pide la contraseña: las contraseñas no pasan por el chat.",
+    renovar: "Devuelve un token de sesión: los tokens no pasan por el chat.",
+    logout: "Cierra la sesión del propio chat: se hace desde la pantalla.",
+    password: "Pide la contraseña: las contraseñas no pasan por el chat.",
+    otpSolicitar: "Es parte de entrar a la cuenta: se hace desde la pantalla de entrada.",
+    otpVerificar: "Pide un código de un solo uso: los códigos no pasan por el chat.",
+    loginClave: "Pide la clave corta: las claves no pasan por el chat.",
+    loginLocal: "Pide la contraseña: las contraseñas no pasan por el chat.",
+    cambiarClave: "Pide la clave corta: las claves no pasan por el chat.",
+  },
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */

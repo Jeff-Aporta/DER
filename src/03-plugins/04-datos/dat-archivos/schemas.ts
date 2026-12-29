@@ -87,6 +87,9 @@ export const MCP_ARCHIVOS: McpPluginDef = {
     moverArchivo: "Mueve un archivo de carpeta (`null` = la raiz).",
     arbolArchivos: "El contenido de una carpeta (o de la raiz), en arbol.",
   },
+  fichas: {
+    moverArchivo: { resumen: "Mover el archivo {iarchivo} a la carpeta {icarpeta}", entrada: ZMoverInput },
+  },
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */

@@ -28,10 +28,10 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
+import { cleanQuery } from "@Jeff-Aporta/DER/src/00-common/utiles.ts";
 import { b36, listar, nonNullable, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import { BASE_OCULTA } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { cleanQuery } from "./fns/reglas.ts";
 import type { AddLineInput, Cart, CartDetail, CatalogProduct, RemoveLineInput, UpdateLineInput, CartTransitionInput } from "./schemas.ts";
 import { CART_STATE_OPEN, CART_STATES, DEFAULT_CURRENCY, ZAddLineInput, ZCartTransitionInput, ZRemoveLineInput, ZUpdateLineInput } from "./schemas.ts";
 

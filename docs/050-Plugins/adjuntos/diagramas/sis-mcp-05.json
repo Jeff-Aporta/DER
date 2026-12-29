@@ -1,44 +1,134 @@
 {
-  "sequence": {
-    "title": "mcpDePlugin (POST /mcp/{plugin})",
-    "actors": [
+  "vectorFlow": {
+    "title": "verPropuesta (GET /mcp/propuestas/{id})",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "verPropuesta()"
+              ]
+            }
+          }
+        ]
+      },
       {
         "id": "C",
-        "label": "createClient",
-        "icon": "mdi:monitor-cellphone",
-        "kind": "participant"
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (MCP (Model Context Protocol))"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "MCP (Model Context Protocol)",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "MCP (Model Context Protocol)",
+              "stereotype": "DER · sistema",
+              "items": [
+                "GET /mcp/propuestas/{id}"
+              ]
+            },
+            "description": "Devuelve una propuesta de la persona de la sesión: sus pasos, el antes y el después, y su estado."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
       },
       {
-        "id": "S",
+        "id": "F",
         "label": "DER · MCP (Model Context Protocol)",
-        "icon": "mdi:server",
-        "kind": "participant"
-      }
-    ],
-    "messages": [
-      {
-        "id": "m1",
-        "from": "C",
-        "to": "S",
-        "label": "POST /mcp/{plugin}",
-        "kind": "sync",
-        "description": "Endpoint JSON-RPC del MCP de un solo plugin registrado: expone únicamente las herramientas y recursos de ese plugin."
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta verPropuesta()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
       },
       {
-        "id": "m2",
-        "from": "S",
-        "to": "S",
-        "label": "Ejecuta mcpDePlugin()",
-        "kind": "self"
-      },
-      {
-        "id": "m3",
-        "from": "S",
-        "to": "C",
-        "label": "200 con el JSON",
-        "kind": "reply"
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "MCP (Model Context Protocol)",
+            "kind": "class",
+            "class": {
+              "name": "McpModelContextProtocolController",
+              "stereotype": "ServerController",
+              "methods": [
+                "verPropuesta()"
+              ]
+            }
+          }
+        ]
       }
     ],
-    "fragments": []
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /mcp/propuestas/{id}"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /mcp/propuestas/{id}"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
   }
 }

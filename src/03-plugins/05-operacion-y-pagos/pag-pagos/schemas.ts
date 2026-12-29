@@ -154,6 +154,9 @@ export const MCP_PAGOS: McpPluginDef = {
     listarPagos: "La pagina de pagos de la app (por estado, metodo, proveedor o tiquete).",
     verificarPago: "Aprueba o rechaza el comprobante recibido (permiso `pagos.verificar`).",
   },
+  fichas: {
+    verificarPago: { resumen: "Dejar el pago {ipago} como {estado}", delicada: true },
+  },
 };
 
 // ===================================================================================== tipos

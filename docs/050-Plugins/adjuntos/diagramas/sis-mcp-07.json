@@ -1,44 +1,134 @@
 {
-  "sequence": {
-    "title": "catalogo (GET /mcp/catalogo)",
-    "actors": [
+  "vectorFlow": {
+    "title": "aprobarPropuesta (POST /mcp/propuestas/{id}/aprobar)",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "aprobarPropuesta()"
+              ]
+            }
+          }
+        ]
+      },
       {
         "id": "C",
-        "label": "createClient",
-        "icon": "mdi:monitor-cellphone",
-        "kind": "participant"
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (MCP (Model Context Protocol))"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "MCP (Model Context Protocol)",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "MCP (Model Context Protocol)",
+              "stereotype": "DER · sistema",
+              "items": [
+                "POST /mcp/propuestas/{id}/aprobar"
+              ]
+            },
+            "description": "Ejecuta la propuesta con los permisos de quien aprueba, una sola vez. Contesta 409 si caducó, si el dato ya cambió o si falta confirmar algo delicado (`confirmar: true`)."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
       },
       {
-        "id": "S",
+        "id": "F",
         "label": "DER · MCP (Model Context Protocol)",
-        "icon": "mdi:server",
-        "kind": "participant"
-      }
-    ],
-    "messages": [
-      {
-        "id": "m1",
-        "from": "C",
-        "to": "S",
-        "label": "GET /mcp/catalogo",
-        "kind": "sync",
-        "description": "Devuelve el modo del MCP, los plugins registrados y cada herramienta con su seguridad. Exige sesión salvo que `requiereSesion` sea false."
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "acc",
+            "label": "Ejecuta aprobarPropuesta()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
       },
       {
-        "id": "m2",
-        "from": "S",
-        "to": "S",
-        "label": "Ejecuta catalogo()",
-        "kind": "self"
-      },
-      {
-        "id": "m3",
-        "from": "S",
-        "to": "C",
-        "label": "200 con el JSON",
-        "kind": "reply"
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "MCP (Model Context Protocol)",
+            "kind": "class",
+            "class": {
+              "name": "McpModelContextProtocolController",
+              "stereotype": "ServerController",
+              "methods": [
+                "aprobarPropuesta()"
+              ]
+            }
+          }
+        ]
       }
     ],
-    "fragments": []
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP POST /mcp/propuestas/{id}/aprobar"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "POST /mcp/propuestas/{id}/aprobar"
+      },
+      {
+        "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
   }
 }

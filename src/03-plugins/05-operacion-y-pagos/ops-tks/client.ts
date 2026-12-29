@@ -21,11 +21,11 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/tks.md
  */
+import { cleanQuery } from "@Jeff-Aporta/DER/src/00-common/utiles.ts";
 import { administrable, exposed, listar, mayus, nonNullable, pk, security, virtual } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { PulsarAccion, ChatTks, Clasificacion, ClasificarInput, ComentarInput, EstadoInput, EventoTk, FilaTablero, FlujoFila, FlujoInput, ListaFiltros, PaginaTks, TableroInput, Tk, TransicionInput, TipoTkFila, TipoTkInput, VencidoTk, VistaTablero } from "./schemas.ts";
 import { ZPulsarAccion, ZAsignar, ZClasificar, ZComentar, ZEstado, ZFlujoCatalogoTk, ZTableroInput, ZTransicion, ZTipoCatalogoTk } from "./schemas.ts";
-import { limpiarFiltros } from "./fns/normas.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/clasificacion.ts";
@@ -200,7 +200,7 @@ export const tksPlugin: PluginDef = {
       action: {
         /** `GET tks/s/mis`: los tks que la sesion puede ver (creador, asignados por usuario, rol o grupo). */
         fn: function mis(this: ClientPlugin, filtros?: ListaFiltros): Promise<PaginaTks> {
-          return this.call<PaginaTks>("mis", limpiarFiltros(filtros));
+          return this.call<PaginaTks>("mis", cleanQuery(filtros));
         },
       },
     },

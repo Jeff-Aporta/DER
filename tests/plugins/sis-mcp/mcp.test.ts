@@ -49,6 +49,14 @@ async function montarMcp(cfg: Record<string, unknown> = {}, extra: { services?: 
   return { db, router, mcp, productos, cerrar };
 }
 
+/** La ficha que hace publicable la accion de crear productos. */
+const FICHAS = { productos_crear: { resumen: "Crear el producto {nombre}" } };
+
+/** Pone la sesion de una persona: proponer un cambio la exige (despues de montar, que la quita). */
+function conPersona(): void {
+  registry.secure({ extract: () => ({ id: "ana", claims: {} }), protected: (info) => info !== null });
+}
+
 /** Una peticion JSON-RPC al endpoint MCP (la RAIZ: sin el basePath del API). */
 async function rpc(router: { fetch(req: Request): Promise<Response> }, method: string, params?: Record<string, unknown>, headers: Record<string, string> = {}, base = "http://t/") {
   const cuerpo = { jsonrpc: "2.0", id: 1, method, ...(params ? { params } : {}) };
@@ -88,7 +96,7 @@ Deno.test("mcp: la ruta se personaliza con cfg.ruta (y por defecto es /mcp)", as
 });
 
 Deno.test("mcp: las herramientas se generan solas de las rutas que publica el API", async () => {
-  const { router, cerrar } = await montarMcp({ requiereSesion: false });
+  const { router, cerrar } = await montarMcp({ requiereSesion: false, fichas: FICHAS });
   try {
     const r = await rpc(router, "tools/list");
     assertEquals(r.status, 200);
@@ -104,14 +112,19 @@ Deno.test("mcp: las herramientas se generan solas de las rutas que publica el AP
   }
 });
 
-Deno.test("mcp: tools/call ejecuta la herramienta (crear y listar)", async () => {
-  const { router, cerrar } = await montarMcp({ requiereSesion: false });
+Deno.test("mcp: tools/call propone crear y, tras aprobar, listar lo enseña", async () => {
+  const { router, cerrar } = await montarMcp({ requiereSesion: false, fichas: FICHAS });
+  conPersona();
   try {
     const creado = await rpc(router, "tools/call", { name: "productos_crear", arguments: { nombre: "tecla", precio: 120 } });
     assertEquals(creado.status, 200);
-    const resultado = (creado.data as { result: { content: { text: string }[]; isError?: boolean } }).result;
+    const resultado = (creado.data as { result: { content: { text: string }[]; isError?: boolean; structuredContent: { id: string } } }).result;
     assertEquals(resultado.isError ?? false, false);
     assert(resultado.content[0]?.text.includes("tecla"), resultado.content[0]?.text);
+    const antes = await rpc(router, "tools/call", { name: "productos_listar", arguments: {} });
+    assert(!JSON.stringify(antes.data).includes("tecla"), "sin aprobar no hay registro");
+    const aprobada = await router.fetch(new Request(`http://t/mcp/propuestas/${resultado.structuredContent.id}/aprobar`, { method: "POST" }));
+    assertEquals([aprobada.status, (await aprobada.json() as { estado: string }).estado], [200, "hecha"]);
     const listado = await rpc(router, "tools/call", { name: "productos_listar", arguments: {} });
     const texto = (listado.data as { result: { content: { text: string }[] } }).result.content[0]?.text ?? "";
     assert(texto.includes("tecla"), texto);
@@ -228,7 +241,8 @@ Deno.test("mcp: los recursos y los prompts del servidor se listan", async () => 
 });
 
 Deno.test("mcp: el cliente del plugin habla JSON-RPC contra el endpoint", async () => {
-  const { router, cerrar } = await montarMcp({ requiereSesion: false });
+  const { router, productos, cerrar } = await montarMcp({ requiereSesion: false, fichas: FICHAS });
+  conPersona();
   try {
     const { createClient } = await import("@Jeff-Aporta/DER/src/02-controllers/client/plugin.ts");
     const { mcpPlugin } = await import("@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-mcp/index.ts");
@@ -247,6 +261,14 @@ Deno.test("mcp: el cliente del plugin habla JSON-RPC contra el endpoint", async 
     assert(herramientas.some((h: { name: string }) => h.name === "productos_listar"), JSON.stringify(herramientas.map((h: { name: string }) => h.name)));
     const creado = await mcp["llamar"]("productos_crear", { nombre: "desde el cliente" });
     assert(creado.content[0]?.text.includes("desde el cliente"), JSON.stringify(creado));
+    const { id } = creado.structuredContent as { id: string };
+    assertEquals((await mcp["propuesta"](id)).estado, "pendiente");
+    assertEquals((await productos.list()).length, 0);
+    assertEquals((await mcp["aprobar"](id)).estado, "hecha");
+    assertEquals((await productos.list()).length, 1);
+    const otra = await mcp["llamar"]("productos_crear", { nombre: "sobra" });
+    assertEquals((await mcp["descartar"]((otra.structuredContent as { id: string }).id)).estado, "descartada");
+    assertEquals((await productos.list()).length, 1);
     const servidor = await mcp["inicializar"]();
     assertEquals(servidor.protocolVersion, VERSION_MCP);
   } finally {
@@ -287,8 +309,8 @@ Deno.test("mcp: las herramientas propias de la app (cfg.herramientas + services[
     {
       requiereSesion: false,
       herramientas: [
-        { nombre: "calcular_iva", descripcion: "IVA", entrada: { type: "object", properties: { monto: { type: "number" } }, required: ["monto"] } },
-        { nombre: "sin_codigo" },
+        { nombre: "calcular_iva", soloLectura: true, descripcion: "IVA", entrada: { type: "object", properties: { monto: { type: "number" } }, required: ["monto"] } },
+        { nombre: "sin_codigo", soloLectura: true },
       ],
     },
     { services: { "mcp.herramientas": herramientas } },

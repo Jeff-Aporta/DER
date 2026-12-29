@@ -86,6 +86,14 @@ export const MCP_MENSAJES: McpPluginDef = {
     hilo: "El hilo completo en arbol (el primer nivel y las respuestas anidadas).",
     registrarAdjunto: "Registra la ficha de un adjunto ya subido al almacen (devuelve su id).",
   },
+  fichas: {
+    mensajes_crear: { resumen: "Publicar en {tdespacio} {iref}: {jcontenido}", delicada: true },
+    publicar: { resumen: "Publicar en {tdespacio} {iref}: {contenido}", delicada: true },
+  },
+  sinHerramienta: {
+    adjuntos_crear: "La ficha de un adjunto la crea la pantalla que sube el archivo.",
+    registrarAdjunto: "La ficha de un adjunto la crea la pantalla que sube el archivo.",
+  },
 };
 
 /** Los renombres de las tablas de este plugin (los nombres viejos): los aplica el router al sembrar (idempotentes). */
