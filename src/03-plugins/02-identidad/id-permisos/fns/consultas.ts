@@ -10,10 +10,12 @@
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { AuthDecision, PermissionContext, SessionInfo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
-import { filas, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
-import { CABECERA_EMPRESA_PERMISOS, COMODIN, EMPRESA_GLOBAL, MOTIVO_SIN_SESION } from "../schemas.ts";
-import type { AccionFila, DecisionPermiso, MatrizRol, NivelActor, PermisosConfig, PermisosResolved, RolFila, RolResumen, UsuarioRolFila } from "../schemas.ts";
-import { aplicaEnEmpresa, celdasDeMatriz, claveDeAccion, decisionFueraDeCatalogo, normalizarAmbito, permisosEfectivos, resumenDe, rolesVigentes } from "./index.ts";
+import { ctrl, filas, porPk, servicioDe } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { sql } from "kysely";
+import { CABECERA_EMPRESA_PERMISOS, COMODIN, EMPRESA_GLOBAL, MOTIVO_SIN_SESION, TTL_MEMORIA_PERMISOS } from "../schemas.ts";
+import type { AccionFila, AsignacionPersona, DecisionPermiso, EscuchaPermisos, MatrizRol, NivelActor, PermisoRolFila, PermisosConfig, PermisosResolved, PeticionBajas, PeticionPersonasPorRol, ProveedorPermisos, QuienesPuedenOpts, RolFila, RolResumen, UsuarioRolFila } from "../schemas.ts";
+import { aplicaEnEmpresa, celdasDeMatriz, claveDeAccion, decisionFueraDeCatalogo, normalizarAmbito, permisosEfectivos, resumenDe, rolesVigentes, vigente } from "./index.ts";
+import { emitirSuceso, invalidaMemoria, memoriaDe, suscribirSucesos } from "./memoria.ts";
 
 /** Configuracion con los defaults aplicados. */
 export function cfg(p: ServerPlugin): PermisosResolved {
@@ -55,7 +57,8 @@ export async function clavesCatalogo(p: ServerPlugin): Promise<string[]> { retur
 export async function rolesDeUsuario(p: ServerPlugin, usuario: string, empresa: string): Promise<RolResumen[]> {
   const { empresaGlobal } = cfg(p);
   if (!usuario) return [];
-  const asignados = await filas<UsuarioRolFila>(p, "usuariosRoles", { where: { iusuario: usuario, iempresa: [empresa, empresaGlobal] }, pageSize: 1000 });
+  const ahoraMs = Date.now();
+  const asignados = (await filas<UsuarioRolFila>(p, "usuariosRoles", { where: { iusuario: usuario, iempresa: [empresa, empresaGlobal] }, pageSize: 1000 })).filter((a) => vigente(a, ahoraMs));
   let iroles = [...new Set(asignados.map((a) => String(a.irol)))];
   if (!iroles.length) {
     // UNICO alias de compatibilidad: el consumidor puede derivar claves de rol de su propia tabla (p.ej. crm_miembros.rol)
@@ -100,9 +103,171 @@ export async function permisosEfectivosDe(p: ServerPlugin, usuario: string, empr
 export async function decidir(p: ServerPlugin, usuario: string | null | undefined, empresa: string | null | undefined, clave: string): Promise<DecisionPermiso> {
   const u = String(usuario ?? "").trim();
   if (!u) return { permitido: false, motivo: MOTIVO_SIN_SESION };
-  const mapa = await permisosEfectivosDe(p, u, normalizarAmbito(empresa, cfg(p).empresaGlobal));
+  const ambito = normalizarAmbito(empresa, cfg(p).empresaGlobal);
+  if ((await personasDeBaja(p, ambito)).has(u)) return { permitido: false, motivo: "La persona esta de baja" };
+  const mapa = await permisosEfectivosDe(p, u, ambito);
   const permitido = mapa[clave] === true;
   return { permitido, motivo: permitido ? "Permitido" : "El rol del usuario no tiene la accion: " + clave };
+}
+
+/** Todas las filas que cumplen el filtro (pagina hasta el final: ninguna se queda fuera). */
+async function filasTodas<T>(p: ServerPlugin, entidad: string, where: Record<string, unknown>): Promise<T[]> {
+  const pageSize = 1000;
+  const salida: T[] = [];
+  for (let page = 1; ; page++) {
+    const lote = await filas<T>(p, entidad, { where, pageSize, page });
+    salida.push(...lote);
+    if (lote.length < pageSize) break;
+  }
+  return salida;
+}
+
+/**
+ * Las personas que la APP declara de baja (opcional): ids que ya no cuentan en esa empresa. Lo declara el
+ * consumidor con el servicio `personasDeBaja` (por ejemplo, las cuentas inactivas de la identidad). Sin ese
+ * servicio no hay bajas: la vigencia de las asignaciones ya aparta a quien dejo de tener el rol.
+ */
+async function personasDeBaja(p: ServerPlugin, empresa: string): Promise<Set<string>> {
+  const peticion = servicioDe<PeticionBajas>(p, "personasDeBaja");
+  if (!peticion) return new Set<string>();
+  const ids = await peticion(empresa);
+  if (!ids || !ids.length) return new Set<string>();
+  return new Set(ids.map((i) => String(i)));
+}
+
+/**
+ * Las personas con una asignación VIGENTE de esos roles en la empresa (o en el ambito global). Se lee DIRECTO de
+ * la tabla (sin POJOs: son muchas filas) y en dos partes: las asignaciones SIN limites de vigencia (casi todas:
+ * solo hace falta la persona) y las que los tienen (pocas: se miran una a una).
+ */
+async function personasAsignadas(p: ServerPlugin, iroles: string[], empresa: string, ahoraMs: number): Promise<Set<string>> {
+  const personas = new Set<string>();
+  if (!iroles.length) return personas;
+  const c = ctrl(p, "usuariosRoles");
+  const ambitos = [...new Set([empresa, cfg(p).empresaGlobal])];
+  const libres = await sql<{ iusuario: string }>`select ${sql.ref("iusuario")} as ${sql.id("iusuario")} from ${sql.table(c.table)} where ${sql.ref("irol")} in (${sql.join(iroles)}) and ${sql.ref("iempresa")} in (${sql.join(ambitos)}) and ${sql.ref("finicial")} is null and ${sql.ref("ffinal")} is null`.execute(c.db.kysely);
+  for (const fila of libres.rows) personas.add(String(fila.iusuario));
+  const limitadas = await sql<AsignacionPersona>`select ${sql.ref("iusuario")} as ${sql.id("iusuario")}, ${sql.ref("finicial")} as ${sql.id("finicial")}, ${sql.ref("ffinal")} as ${sql.id("ffinal")} from ${sql.table(c.table)} where ${sql.ref("irol")} in (${sql.join(iroles)}) and ${sql.ref("iempresa")} in (${sql.join(ambitos)}) and (${sql.ref("finicial")} is not null or ${sql.ref("ffinal")} is not null)`.execute(c.db.kysely);
+  for (const fila of limitadas.rows) {
+    if (vigente(fila, ahoraMs)) personas.add(String(fila.iusuario));
+  }
+  return personas;
+}
+
+/**
+ * Los roles VIVOS que conceden la accion en la empresa: la celda explicita que la concede o el comodin `*` del
+ * rol (la celda explicita que la NIEGA gana sobre el comodin del mismo rol, como en `decidir`).
+ */
+async function rolesQueConceden(p: ServerPlugin, clave: string, empresa: string): Promise<RolFila[]> {
+  const { empresaGlobal } = cfg(p);
+  const celdas = await filasTodas<PermisoRolFila>(p, "rolAccion", { clave: [clave, COMODIN] });
+  const explicitas = new Map<string, boolean>();
+  const conComodin = new Set<string>();
+  for (const celda of celdas) {
+    const irol = String(celda.irol);
+    if (String(celda.clave) === clave) explicitas.set(irol, celda.permitido === true);
+    else if (celda.permitido === true) conComodin.add(irol);
+  }
+  const conceden = new Set<string>();
+  for (const [irol, permitido] of explicitas) if (permitido) conceden.add(irol);
+  for (const irol of conComodin) if (!explicitas.has(irol)) conceden.add(irol);
+  if (!conceden.size) return [];
+  const roles = await filas<RolFila>(p, "roles", { where: { irol: [...conceden], bactivo: true }, pageSize: 1000 });
+  return roles.filter((r) => aplicaEnEmpresa(r, empresa, empresaGlobal));
+}
+
+/**
+ * La CAPACIDAD `permisos.quienes`: quien la pide (por el nombre, sin importar este plugin) sabe QUIEN puede una
+ * accion en una empresa y se entera cuando cambia lo que se puede hacer (el suceso `permisos`).
+ */
+export function proveedorPermisos(p: ServerPlugin): ProveedorPermisos {
+  return {
+    quienesPueden: (accion: string, opts?: QuienesPuedenOpts) => quienesPueden(p, accion, opts),
+    alCambiar: (fn: EscuchaPermisos) => suscribirSucesos(p, fn),
+  };
+}
+
+/**
+ * Avisa de que los permisos han cambiado FUERA de este plugin (la app edita la base directamente): se invalida la
+ * memoria y se emite el suceso `permisos`, para que la siguiente pregunta ya dé el resultado nuevo.
+ */
+export function invalidaPermisos(p: ServerPlugin): void {
+  invalidaMemoria(p);
+  emitirSuceso(p, { tipo: "permisos", empresa: cfg(p).empresaGlobal, iusuario: null });
+}
+
+/**
+ * QUIEN puede la accion en la empresa: la consulta INVERTIDA (de los roles que la conceden a sus personas).
+ * Da el MISMO resultado que preguntar persona por persona (`decidir`), pero en una sola consulta.
+ *
+ * - Los roles GLOBALES cuentan en cualquier empresa; los de otra empresa, no.
+ * - Solo cuentan las asignaciones VIGENTES (las que ya empezó y no han terminado).
+ * - La celda explicita de la matriz gana sobre el comodin `*` del mismo rol.
+ * - Las personas que la app declara de baja no cuentan (servicio `personasDeBaja`).
+ *
+ * El resultado se MEMORIZA por accion y empresa, y se invalida con cada cambio de rol, de matriz o de
+ * asignacion (que ademas emite el suceso `permisos`).
+ */
+export async function quienesPueden(p: ServerPlugin, accion: string, opts?: QuienesPuedenOpts): Promise<string[]> {
+  const { empresaGlobal } = cfg(p);
+  const empresa = normalizarAmbito(opts?.empresa ?? empresaGlobal, empresaGlobal);
+  const clave = String(accion ?? "").trim();
+  if (!clave) return [];
+  const memoria = memoriaDe(p);
+  const ahoraMs = Date.now();
+  const guardada = memoria.get(clave + "|" + empresa);
+  if (guardada && ahoraMs - guardada.cuando < TTL_MEMORIA_PERMISOS) return guardada.personas;
+  const personas = await calculaQuienes(p, clave, empresa, ahoraMs);
+  memoria.set(clave + "|" + empresa, { personas, cuando: ahoraMs });
+  return personas;
+}
+
+/** El calculo de `quienesPueden` (sin memoria): de los roles que conceden la accion a las personas que los tienen. */
+async function calculaQuienes(p: ServerPlugin, clave: string, empresa: string, ahoraMs: number): Promise<string[]> {
+  const acciones = await clavesCatalogo(p);
+  if (!acciones.includes(clave)) return [];
+  const roles = await rolesQueConceden(p, clave, empresa);
+  if (!roles.length) return [];
+  const iroles = roles.map((r) => String(r.irol));
+  const personas = await personasAsignadas(p, iroles, empresa, ahoraMs);
+  const derivadas = await personasDerivadas(p, roles, empresa, ahoraMs);
+  for (const persona of derivadas) personas.add(persona);
+  for (const baja of await personasDeBaja(p, empresa)) personas.delete(baja);
+  return [...personas].sort();
+}
+
+/** Las personas con alguna asignacion vigente en la empresa (o globales): mandan sus asignaciones, no el rol derivado. */
+async function personasConAsignacion(p: ServerPlugin, empresa: string, ahoraMs: number): Promise<Set<string>> {
+  const c = ctrl(p, "usuariosRoles");
+  const ambitos = [...new Set([empresa, cfg(p).empresaGlobal])];
+  const libres = await sql<{ iusuario: string }>`select distinct ${sql.ref("iusuario")} as ${sql.id("iusuario")} from ${sql.table(c.table)} where ${sql.ref("iempresa")} in (${sql.join(ambitos)}) and ${sql.ref("finicial")} is null and ${sql.ref("ffinal")} is null`.execute(c.db.kysely);
+  const personas = new Set(libres.rows.map((f) => String(f.iusuario)));
+  const limitadas = await sql<AsignacionPersona>`select ${sql.ref("iusuario")} as ${sql.id("iusuario")}, ${sql.ref("finicial")} as ${sql.id("finicial")}, ${sql.ref("ffinal")} as ${sql.id("ffinal")} from ${sql.table(c.table)} where ${sql.ref("iempresa")} in (${sql.join(ambitos)}) and (${sql.ref("finicial")} is not null or ${sql.ref("ffinal")} is not null)`.execute(c.db.kysely);
+  for (const fila of limitadas.rows) {
+    if (vigente(fila, ahoraMs)) personas.add(String(fila.iusuario));
+  }
+  return personas;
+}
+
+/**
+ * Las personas que la app DERIVA (las que guardan el rol en su propia tabla, no en las asignaciones). La app las
+ * declara con el servicio `personasPorRol` (clave de rol y empresa). Solo cuentan las que NO tienen ninguna
+ * asignacion vigente: si tienen una, mandan sus asignaciones (como en `decidir`).
+ */
+async function personasDerivadas(p: ServerPlugin, roles: RolFila[], empresa: string, ahoraMs: number): Promise<string[]> {
+  const peticion = servicioDe<PeticionPersonasPorRol>(p, "personasPorRol");
+  if (!peticion) return [];
+  const conAsignacion = await personasConAsignacion(p, empresa, ahoraMs);
+  const personas = new Set<string>();
+  for (const rol of roles) {
+    const ids = await peticion(String(rol.clave), empresa);
+    if (!ids) continue;
+    for (const id of ids) {
+      const persona = String(id);
+      if (!conAsignacion.has(persona)) personas.add(persona);
+    }
+  }
+  return [...personas];
 }
 
 /** Rol por `irol` o por clave (en el ambito de la empresa). */

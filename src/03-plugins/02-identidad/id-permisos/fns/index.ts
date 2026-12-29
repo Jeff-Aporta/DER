@@ -16,7 +16,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/permisos.md
  */
 import { HttpError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
-import type { AccionFila, CeldaMatriz, CeldasRol, CrearRolInput, EditarRolInput, NivelActor, RolFila, RolResumen } from "../schemas.ts";
+import type { AccionFila, AsignacionVigencia, CeldaMatriz, CeldasRol, CrearRolInput, EditarRolInput, NivelActor, RolFila, RolResumen } from "../schemas.ts";
 import { COMODIN, EMPRESA_GLOBAL, MOTIVO_ROL_DE_OTRA_EMPRESA } from "../schemas.ts";
 
 /** Etiqueta legible del rol: la configurada en la base, o la clave en mayusculas. */
@@ -36,6 +36,26 @@ export function normalizarAmbito(v: string | null | undefined, global: string = 
   const t = String(v ?? "").trim().toLowerCase();
   if (!t || t === "todas" || t === "all") return global;
   return t;
+}
+
+/** Una fecha (texto ISO o Date) en milisegundos; `null` si no hay fecha o no se entiende. */
+function marcaDe(v: unknown): number | null {
+  if (v == null) return null;
+  if (v instanceof Date) return v.getTime();
+  const t = Date.parse(String(v));
+  return Number.isNaN(t) ? null : t;
+}
+
+/**
+ * Una asignación VIGENTE: ya empezó (si tiene `finicial`) y no ha terminado (si tiene `ffinal`). Las fechas vacías
+ * no acotan nada, asi que una asignación sin fechas vale siempre.
+ */
+export function vigente(asignacion: AsignacionVigencia, ahoraMs: number): boolean {
+  const inicio = marcaDe(asignacion.finicial);
+  if (inicio !== null && inicio > ahoraMs) return false;
+  const fin = marcaDe(asignacion.ffinal);
+  if (fin !== null && fin <= ahoraMs) return false;
+  return true;
 }
 
 /** Ordena roles del que mas puede al que menos (nivel desc, luego clave). */
