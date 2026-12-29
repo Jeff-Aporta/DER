@@ -471,6 +471,37 @@ El catalogo de la base (`muestralo-api`) son **8 roles** (`root`, `gerente`, `ad
 | `rolesUsuario` / `asignarRoles` / `quitarRol` / `ponerRoles` | asignacion de roles a usuarios |
 | `exigirPermiso(ctx, clave)` / `tienePermiso(ctx, clave)` | en un handler: leen la sesion y la empresa activa |
 
+### Quien puede que (`quienesPueden`)
+
+La pregunta **inversa** de `puede`: no se pregunta persona por persona, se pregunta **quien** puede una accion en una
+empresa. Da el MISMO resultado que `decidir` (se comprueba con las dos), pero en una sola consulta.
+
+| Verbo | Que hace |
+|---|---|
+| `quienesPueden(accion, { empresa })` | los ids de las personas que pueden la accion en esa empresa |
+| `invalidarPermisos()` | avisa de que los permisos cambiaron fuera del plugin (la app edita la base) |
+
+- Cuentan los roles **globales** y los de esa empresa, la **vigencia** de la asignacion, el **comodin** `*` y la
+  **celda explicita** (que gana sobre el comodin del mismo rol).
+- Las personas **de baja** no cuentan: la app las declara con el servicio `personasDeBaja`.
+- El resultado se **memoriza** por accion y empresa, y se invalida con cada cambio de rol, de matriz o de asignacion
+  (que ademas emite el suceso `permisos`, para que el canal en vivo repida los permisos sin sondeos).
+
+### La capacidad `permisos.quienes`
+
+Otro plugin la pide **por el nombre** (sin importar este) y con ella sabe a quien hay que avisar:
+
+```ts
+const permisos = servicioDe<ProveedorPermisos>(otroPlugin, "permisos.quienes");
+const personas = await permisos.quienesPueden("tiquetes.ver", { empresa: "acme" });
+const quitar = permisos.alCambiar((suceso) => { /* suceso.tipo === "permisos" */ });
+```
+
+| Servicio (opcional) | Que declara |
+|---|---|
+| `personasDeBaja(empresa)` | los ids de las personas que ya no cuentan (cuentas inactivas) |
+| `personasPorRol(claveRol, empresa)` | las personas de un rol, cuando la app guarda el rol en su propia tabla |
+
 ### La puerta del registro
 
 Este plugin tambien es la puerta de permisos del router (`security.permissions`):
@@ -497,6 +528,7 @@ tablas `rbac_*` se renombran (idempotente) a `id_*`. Los ids de ruta viejos (`GE
 - La empresa sale de `services.contexto` (el que la resuelve y valida) o, si no hay, de la cabecera `x-empresa`.
 - Un rol global solo lo edita quien tenga comodin; nadie asigna ni edita un rol de nivel igual o superior al suyo.
 - Los roles de una empresa **no aplican** en otra (salvo los globales).
+- La **vigencia** de la asignacion cuenta: sin `finicial`/`ffinal` vale siempre; si `ffinal` ya paso (o `finicial` todavia no llega), el rol ya no cuenta (ni en `puede` ni en `quienesPueden`).
 - Alias de compatibilidad: si el usuario no tiene filas en `id_asignaciones`, el servidor puede derivar su rol
   del servicio `rolesDerivados` (por ejemplo, el rol que la app guarda por empresa).
 

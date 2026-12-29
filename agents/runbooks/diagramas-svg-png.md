@@ -9,23 +9,24 @@ disparadores:
   - renderizar diagramas sin red
 ---
 
-# Runbook: diagramas en SVG y PNG (kit ISWC por CDN, Playwright headless)
+# Runbook: diagramas en SVG y PNG (kit ISWC por CDN, Playwright)
 
 > Procedimiento **repetible**: vale para DER y para cualquier API o front del estudio (el que tenga el
 > modelo en `defineEntity`/`defineSchema` de DER, o vistas que dibujar).
 > La herramienta vive en DER (`agents/scripts/diagramas/diagramas.ts`) y se consume **por CDN con pin SHA**.
 
-## Rutas por equipo
+## Rutas
 
-> `<BAUL>` es la carpeta del baul de trabajo: en el PC, la carpeta `VPS` del disco `D:`; en el VPS, `/root/work`.
+`<BAUL>` es la carpeta de trabajo del PC (la carpeta `VPS` del disco `D:`).
 
-| Cosa | PC | VPS |
-|---|---|---|
-| La herramienta (DER) | `<BAUL>/transversales/der/agents/scripts/diagramas/diagramas.ts` | `/root/work/transversales/der/agents/scripts/diagramas/diagramas.ts` |
-| El checkout del kit | `<BAUL>/transversales/iswc-full/base/is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
-| El checkout del plugin de diagramas (`iswd-*`) | `<BAUL>/transversales/iswc-full/base/iswc-data-kit` | `/root/work/transversales/iswc-full/base/iswc-data-kit` |
-| Los adjuntos | `<repo>/docs/999-Adjuntos/<carpeta>/` | `<repo>/docs/999-Adjuntos/<carpeta>/` |
-| Las fuentes (el JSON que se pinta) | `<repo>/docs/999-Adjuntos/<carpeta>/fuentes/` | `<repo>/docs/999-Adjuntos/<carpeta>/fuentes/` |
+| PC | VPS |
+| --- | --- |
+| `<BAUL>/transversales/der` | `/root/work/transversales/der` |
+| `<BAUL>/transversales/iswc-full/base/is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
+| `<BAUL>/transversales/iswc-full/base/iswc-data-kit` | `/root/work/transversales/iswc-full/base/iswc-data-kit` |
+
+La herramienta es `agents/scripts/diagramas/diagramas.ts`, en DER; las otras dos rutas son el kit y el plugin que pinta los
+diagramas (`iswd-*`). Los pasos se corren desde la carpeta del repo que tiene el modelo.
 
 ## Qué hace la herramienta
 
@@ -39,94 +40,63 @@ disparadores:
 **El diagrama lo pinta el kit, nunca a mano.** El JSON de entrada sale de `src/01-objects/diagram.ts`
 (`erDiagramPayload` / `classDiagramPayload`), que devuelve el `ErSpec` o el `ClassSpec` del kit.
 
-## To-do fijo (los pasos)
+## Pasos
 
-### 1. Escribir el script de la app (una vez)
+1. Ejecuta: escribe las fuentes en `docs/999-Adjuntos/<carpeta>/fuentes/` con el guion de «El guion de la app» (en DER ya están en `docs/999-Adjuntos/er/fuentes/`)
+   - Verifica: hay un `.json` por diagrama en esa carpeta.
+   - Si falla: si el import de DER no resuelve, el SHA del pin está mal; si no existe la entidad, cambió de nombre en el código: el diagrama sale del código, no al revés.
+2. Ejecuta: la orden de «Pintar»; para ensayarla, copia una fuente a `.tmp/` y usa esa carpeta
+   - Verifica: termina con `0 fallidos` y hay un `.svg` y un `.png` por fuente.
+   - Si falla: busca el mensaje en «Síntomas conocidos».
+3. Ejecuta: enlaza los dos formatos desde la hoja: `![[er/<slug>.svg]]` y `[PNG](../999-Adjuntos/er/<slug>.png)`
+   - Verifica: los archivos enlazados existen.
+   - Si falla: la ruta es relativa a la hoja: cambia el número de `..`.
+4. Ejecuta: `deno task test:all` (en el VPS, `turno-pesado deno task test:all`)
+   - Verifica: termina con `0 failed` y sin pruebas saltadas.
+   - Si falla: corrige el código que señale; si la prueba comprueba algo que ya no existe, PARA y repórtalo.
+5. Ejecuta: borra solo la carpeta de ensayo que creaste en `.tmp/` y corre `git status --short`
+   - Verifica: solo salen los archivos del encargo.
+   - Si falla: restaura con `git checkout -- <archivo>` los que tocó la herramienta y no son tuyos.
 
-El script de la app arma la fuente desde SUS entidades y llama a la herramienta de DER por CDN (con pin SHA):
+## Pintar
+
+```bash
+ISWC=<BAUL>/transversales/iswc-full/base   # en el VPS, /root/work/transversales/iswc-full/base
+deno task diagramas:render -- --carpeta=docs/999-Adjuntos/<carpeta>/fuentes --salida=docs/999-Adjuntos/<carpeta> \
+  --kit=$ISWC/is-webcomponents --plugin=$ISWC/iswc-data-kit
+```
+
+En otra app, la tarea llama a la misma herramienta por CDN, con el SHA de DER fijado.
+
+## El guion de la app
 
 ```ts
 import { erDiagramPayload } from "@Jeff-Aporta/DER/src/01-objects/diagram.ts";
 import { escribirFuentes, fuenteDe, renderizar } from "@Jeff-Aporta/DER/agents/scripts/diagramas/diagramas.ts";
-import { EmpresaEntity } from "../src/domain/index.ts";
+import { MiEntidad } from "../src/domain/index.ts";
 
-const payload = erDiagramPayload([EmpresaEntity], { title: "api-avatar · modelo de datos" });
-const fuentes = [fuenteDe("er-api-avatar", payload, { module: "api-avatar" })];
+const payload = erDiagramPayload([MiEntidad], { title: "<app> · modelo de datos" });
+const fuentes = [fuenteDe("er-<app>", payload, { module: "<app>" })];
 escribirFuentes("docs/999-Adjuntos/er/fuentes", fuentes);
 const resultado = await renderizar({ carpeta: "docs/999-Adjuntos/er/fuentes", salida: "docs/999-Adjuntos/er" });
 console.log(`${resultado.renderizados.length} pintados · ${resultado.fallidos.length} fallidos`);
 ```
 
-**Verificación**: el `deno.json` de la app tiene la tarea (`"diagramas": "deno run -A scripts/diagramas.ts"`)
-y el import de DER apunta a un SHA (`"@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha40>/"`).
+## Síntomas conocidos
 
-**Si falla**: si el import de DER no resuelve, el SHA del pin está mal o la app usa otra ruta; si la entidad
-no existe, el `defineEntity` de la app cambió de nombre (el diagrama sale del código, no al revés).
+| Mensaje | Arreglo |
+| --- | --- |
+| `no hay Playwright` | falta el `node_modules` del kit: instálalo allí |
+| `Failed to fetch dynamically imported module` | falta el kit (`core/`, `lib/`, `_chunks/`) o el plugin (`dist/cdn/js/components/iswd/vistas/`): comprueba las dos rutas |
+| sale en negro o vacío | el kit no reconoce el estilo: usa el alias `insoft` |
+| `no encuentra el módulo` | el `script` es `js/components/iswd/vistas/iswd-er-diagram.min.mjs` |
 
-### 2. Pintar (SVG y PNG)
-
-```bash
-cd <repo>
-ISWC_KIT=<BAUL>/transversales/iswc-full/base/is-webcomponents \
-ISWC_PLUGIN=<BAUL>/transversales/iswc-full/base/iswc-data-kit \
-deno task diagramas
-```
-
-**Verificación**: en `docs/999-Adjuntos/<carpeta>/` hay un `<slug>.svg` **y** un `<slug>.png` por fuente; el
-PNG es una imagen real (`file <slug>.png` dice `PNG image data`).
-
-**Si falla**:
-- *`no hay Playwright`* → falta el `node_modules` del checkout del kit (o el del proyecto): se instala en el kit.
-- *`Failed to fetch dynamically imported module`* → a la raíz servida le falta algo: el núcleo del kit (`core/`,
-  `lib/`, `_chunks/`) o el plugin (`js/`, `_chunks/`). Se comprueba que los dos checkouts existen y que el
-  plugin trae `dist/cdn/js/components/iswd/vistas/iswd-*.min.mjs`.
-- *`sale en negro o vacío`* → el estilo no lo reconoce el kit: se usa el alias `insoft` (mismo tema).
-- *`no encuentra el módulo`* → el `script` del componente: `js/components/iswd/vistas/iswd-er-diagram.min.mjs`.
-
-### 3. Enlazar los adjuntos desde la hoja
-
-La hoja del `docs/` lleva el diagrama incrustado y el enlace a los dos formatos:
-
-```md
-![[er/mi-modelo.svg]]
-
-[Diagrama entidad-relación de Mi modelo (SVG)](../999-Adjuntos/er/mi-modelo.svg) · [PNG](../999-Adjuntos/er/mi-modelo.png).
-```
-
-**Verificación**: la hoja enlaza el `.svg` y el `.png`, y los dos archivos existen.
-
-**Si falla**: la ruta del enlace es relativa a la hoja (`../999-Adjuntos/...`); si la hoja está en otra
-sección, cambia el número de `..`.
-
-### 4. El gate en verde
-
-```bash
-cd <repo>
-deno task test:all
-```
-
-**Verificación**: `ok | N passed | 0 failed`.
-
-**Si falla**: `TS6133`/`TS2554` → son errores reales del código nuevo: se corrigen en el código.
-
-### 5. Limpieza
-
-```bash
-cd <repo>
-rm -rf .tmp/
-git status --short
-```
-
-**Verificación**: no quedan temporales ni ficheros de depuración; el diff solo toca lo del encargo.
-
-## Informe (formato fijo)
+## Informe
 
 ```
-INFORME diagramas-svg-png
-- Repo: <repo>
-- Fuentes: <n> (en docs/999-Adjuntos/<carpeta>/fuentes/)
-- Pintados: <n> SVG + <n> PNG (en docs/999-Adjuntos/<carpeta>/)
-- Hojas enlazadas: <ficheros>
-- Gate: deno task test:all → <N> passed, 0 failed
-[[ENCARGO TERMINADO]]
+RUNBOOK: diagramas-svg-png
+NODO: <PC|VPS>
+PASOS: <n ok>/5
+RESULTADO: <OK|FALLO>
+DETALLE: <fuentes> · <SVG> · <PNG> · <hojas enlazadas>
 ```
