@@ -266,7 +266,7 @@ function herramientasPathEntidad(ctrl: ServerController<Pojo>): McpHerramientaIn
       pidePermisos: sec.permissions,
       ejecutar,
       patron: ruta,
-      molde: { parametros, cuerpo: p.zod },
+      molde: { parametros, ...(p.zod ? { cuerpo: p.zod } : {}) },
       ...(p.pks ? { objetivo: [...entidad.singularPath, ...entidad.meta.pks.map((k) => `{${k}}`)].join("/") } : {}),
     });
   }
@@ -326,7 +326,7 @@ function herramientasPathPlugin(plugin: Router["plugins"][number]): McpHerramien
       pidePermisos: sec.permissions,
       ejecutar,
       patron: ruta.path,
-      molde: { parametros, cuerpo: p.zod },
+      molde: { parametros, ...(p.zod ? { cuerpo: p.zod } : {}) },
     });
   }
   return out;
