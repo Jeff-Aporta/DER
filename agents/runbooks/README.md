@@ -33,6 +33,8 @@ Los runbooks de DER vivían en `runbooks/` (raíz); con el estándar `agents/` (
 | [salida-validada.md](salida-validada.md) | Validar la salida de una entidad (el Zod de sus columnas y sus relaciones): en pruebas y desarrollo falla con el nombre del campo; en producción registra el campo y la fila, sin su contenido. |
 | [front-public-controllers.md](front-public-controllers.md) | Un front (o una app derivada) consume los controllers de cliente que sirve su API: el API monta `publicControllersServer` (con `services.nucleo` si importa DER por CDN), el front importa los módulos por su URL con hash (sin vendor, sin `zod` en el bundle, el token lo pone el front) y el detector de vendor va en el gate (con su propio import map). |
 | [tipos-derivados-del-zod.md](tipos-derivados-del-zod.md) | Derivar los tipos del Zod (`z.infer`) para que tipo y Zod no diverjan, que cada plugin exponga su `MCP_<PLUGIN>` desde su `schemas.ts` y dejar `deno task check:all` (todos los puntos de entrada, subproyectos de `agents/labs/` incluidos) en el gate. |
+| [visor-playwright.md](visor-playwright.md) | Verificar en un navegador el visor de `docs/`: pinta las hojas, sin errores de consola ni respuestas de 400 o más. |
+| [invariantes-consistencia.md](invariantes-consistencia.md) | Añadir una invariante y mirar el estado real de una base (detectar, reconfirmar y reportar). |
 
 ## Las otras carpetas
 

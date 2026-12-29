@@ -11,10 +11,8 @@ disparadores:
 
 # Runbook: verificar el visor de `docs/` con Playwright
 
-> Procedimiento **repetible**: vale para DER y para cualquier otro repo del estudio con el mismo visor
-> (el custom element `docs-book` del plugin `iswc-docs-kit`).
-> Vive en el repo de la app (`<repo>/agents/runbooks/`); el perfil que lo usa lo enlaza desde
-> `<BAUL>/transversales/dsh-perfiles/perfiles/<perfil>/runbooks/`.
+Procedimiento repetible: vale para DER y para cualquier repo con el mismo visor (el custom element `docs-book` del plugin
+`iswc-docs-kit`). El guion es [`visor-playwright.mjs`](../scripts/runbooks/visor-playwright.mjs).
 
 ## Qué verifica
 
@@ -23,91 +21,39 @@ disparadores:
 3. **Cero errores de consola** y **cero respuestas `>= 400`** en todo el recorrido (el visor no puede
    pedir una hoja, un adjunto o un script que no exista).
 
-## Rutas por equipo
+## Rutas
 
-> `<BAUL>` es la carpeta del baul de trabajo: en el PC, la carpeta `VPS` del disco `D:`; en el VPS, `/root/work`.
+`<BAUL>` es la carpeta de trabajo del PC (la carpeta `VPS` del disco `D:`).
 
-| Cosa | PC | VPS |
-|---|---|---|
-| Repo de la app | `<BAUL>/transversales/<repo>` | `/root/work/transversales/<repo>` |
-| Hojas y visor | `<repo>/docs/` | `<repo>/docs/` |
-| Playwright (el del kit) | `<BAUL>/transversales/iswc-full/base/is-webcomponents/node_modules/playwright` | `/root/work/transversales/iswc-full/base/is-webcomponents/node_modules/playwright` |
-| Chromium de Playwright | el `chromium_headless_shell` de la caché de Playwright del usuario | el de la caché de Playwright del nodo (`CHROME_BIN` si no casa) |
+| PC | VPS |
+| --- | --- |
+| `<BAUL>/transversales/der` | `/root/work/transversales/der` |
+| `<BAUL>/transversales/iswc-full/base/is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
+
+La segunda ruta es la del kit (`<kit>` en los pasos): de su `node_modules` sale Playwright. Los pasos se corren desde la primera.
+Para otro repo, añade `--repo=<ruta>`.
+
+## Pasos
+
+1. Ejecuta: `ls <kit>/node_modules/playwright/package.json`
+   - Verifica: la ruta existe.
+   - Si falla: faltan las dependencias del kit: instálalas en el kit, no aquí.
+2. Ejecuta: `node agents/scripts/runbooks/visor-playwright.mjs --kit=<kit>`
+   - Verifica: sale con código 0 y dice `RESULTADO: OK`, con 0 errores de consola y 0 respuestas de 400 o más.
+   - Si falla: con código 2 falta el kit o el navegador (pon su ruta en `CHROME_BIN`); con código 1, cada línea con `-` es un fallo: búscalo en «Síntomas conocidos».
+3. Ejecuta: en otro repo, repite con sus textos: `--principal=<encabezado> --boton=<entrada del índice> --hoja=<encabezado>`
+   - Verifica: `RESULTADO: OK`.
+   - Si falla: el texto se busca exacto y como encabezado: cópialo de la hoja.
 
 ## Reglas que no se rompen
 
-1. **El visor se sirve por HTTP, nunca con `file://`**: el visor pide las hojas con `fetch`, y `file://` no lo permite.
-2. **Un puerto libre del tirón**: nunca `8080`, `4200`, `4420` ni `5500` (los usan los servicios del estudio).
-   El puerto se elige en el servidor de la prueba, no se fija en el repo.
-3. **El navegador es headless y determinista**: se espera a `load` y se comprueba con **roles y textos exactos**
-   (`getByRole('heading', { name: '…' })`), no con esperas de milisegundos.
-4. **El texto de la hoja se busca como ENCABEZADO**: el mismo texto aparece también en el índice de la hoja
-   (un enlace oculto). Con `getByText` se agarra el oculto y la comprobación falla sin motivo.
-5. **Nada de secretos ni de datos reales**: el servidor de la prueba sirve solo `docs/`.
+1. El visor se sirve por HTTP, nunca con `file://`: pide las hojas con `fetch`.
+2. El puerto lo elige el sistema (el guion abre el 0): nunca se fija uno.
+3. Se espera por roles y textos exactos, no por milisegundos.
+4. El texto de la hoja se busca como ENCABEZADO: el mismo texto está también, oculto, en el índice.
+5. El servidor solo entrega `docs/`: ni secretos ni datos reales.
 
-## To-do fijo (los pasos)
-
-### 1. Servir `docs/` por HTTP en un puerto libre
-
-```js
-// servidor estatico: solo las hojas y los adjuntos de docs/
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.md': 'text/markdown; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
-const servidor = createServer(async (req, res) => {
-  const ruta = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '');
-  try {
-    const cuerpo = await readFile(join(RAIZ, 'docs', ruta));
-    res.writeHead(200, { 'content-type': TIPOS[extname(ruta)] ?? 'application/octet-stream' });
-    res.end(cuerpo);
-  } catch {
-    res.writeHead(404, { 'content-type': 'text/plain' });
-    res.end('no');
-  }
-});
-await new Promise((r) => servidor.listen(PUERTO, '127.0.0.1', r));
-```
-
-> `RAIZ` es la raíz del repo (se calcula con `join(dirname(fileURLToPath(import.meta.url)), '..')` **fuera** del repo
-> versionado; en la prueba se apunta a la carpeta de trabajo).
-
-### 2. Abrir el visor y recoger los fallos
-
-```js
-const pagina = await navegador.newPage();
-const errores = [];
-const malos = [];
-pagina.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
-pagina.on('pageerror', (e) => errores.push('pageerror: ' + e.message));
-pagina.on('response', (r) => { if (r.status() >= 400) malos.push(r.status() + ' ' + r.url()); });
-await pagina.goto(URL, { waitUntil: 'load' });
-```
-
-### 3. La hoja principal se pinta
-
-```js
-await pagina.getByRole('heading', { name: 'Mapa del paquete' }).first().waitFor({ timeout: 30000 });
-```
-
-### 4. Una hoja de plugin se pinta (desde el índice)
-
-```js
-await pagina.getByRole('button', { name: 'id permisos', exact: true }).click();
-await pagina.getByRole('heading', { name: 'Verbos (server)' }).first().waitFor({ timeout: 30000 });
-```
-
-> Las entradas del índice son **botones** (`<button>`) con el título de la hoja: no son enlaces.
-
-### 5. Exigir la limpieza
-
-```js
-// 0 errores de consola y 0 respuestas >= 400 en todo el recorrido
-if (errores.length || malos.length) throw new Error(errores.join(' | ') + ' || ' + malos.join(' | '));
-```
-
-### 6. Limpiar
-
-Cerrar el navegador y el servidor; borrar el script temporal (va en `.dsh-tmp/`, que está en el `.gitignore`).
-
-## Qué hacer si falla
+## Síntomas conocidos
 
 | Síntoma | Causa | Arreglo |
 |---|---|---|
@@ -120,10 +66,8 @@ Cerrar el navegador y el servidor; borrar el script temporal (va en `.dsh-tmp/`,
 
 ```
 RUNBOOK: visor-playwright
-NODO: <pc|vps>
-PASOS: <n ok>/6
+NODO: <PC|VPS>
+PASOS: <n ok>/3
 RESULTADO: <OK|FALLO>
-HOJAS: <principal> + <plugin>
-CONSOLA: <n errores>
-HTTP: <n respuestas >= 400>
+DETALLE: <hojas> · <errores de consola> · <respuestas de 400 o más>
 ```

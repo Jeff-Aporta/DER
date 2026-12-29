@@ -11,18 +11,39 @@ aliases: [vista-protegida]
 Para servir un panel ISWC (`GET /views/<nombre>`) que sólo ven ciertos usuarios. Referencia:
 `docs/050-Plugins/sis-vistas.md`; skills `agents/skills/vistas.md` y `agents/skills/roles.md`.
 
-## 1. La plantilla (en el repo de vistas, no en DER)
+## Rutas
 
-1. Crea `views/<nombre>.template.html` con componentes ISWC y variables `{{nombre}}` (texto o atributos).
-2. Commit y push; anota el SHA del commit (es el pin).
-3. La URL: `https://cdn.jsdelivr.net/gh/<org>/<repo>@main/views/<nombre>.template.html` + `sha: "<sha40>"`.
+`<BAUL>` es la carpeta de trabajo del PC (la carpeta `VPS` del disco `D:`).
 
-## 2. Pinear DER en la API
+| PC | VPS |
+| --- | --- |
+| `<BAUL>/transversales/der` | `/root/work/transversales/der` |
+| `<BAUL>/transversales/<repo de la API>` | `/root/work/transversales/<repo de la API>` |
 
-Import map de la API con el SHA de DER que trae `sis-vistas`, `id-roles` y la renovación JWT:
-`"@Jeff-Aporta/DER/": "https://raw.githubusercontent.com/Jeff-Aporta/DER/<sha>/"`.
+Los pasos 1 a 5 se corren en la carpeta de la API (la plantilla, en su repo de vistas); el 6, en la de DER.
 
-## 3. Montar los plugins
+## Pasos
+
+1. Ejecuta: crea `views/<nombre>.template.html` en el repo de vistas, con componentes ISWC y variables `{{nombre}}` (texto o atributos), confírmala y súbela
+   - Verifica: `git rev-parse origin/main` da el SHA de 40 caracteres que lleva la plantilla: es el pin.
+   - Si falla: si el push se rechaza, une la rama remota y repite; nunca lo fuerces.
+2. Ejecuta: en el import map de la API pon `"@Jeff-Aporta/DER/": "https://raw.githubusercontent.com/Jeff-Aporta/DER/<sha40>/"`, con un SHA que traiga `sis-vistas` e `id-roles`
+   - Verifica: `deno check` de la entrada de la API sale con código 0.
+   - Si falla: si un import no resuelve, ese SHA no trae el plugin: usa el de `main`.
+3. Ejecuta: monta `identityServer`, `rolesServer` y `vistasServer` como en «El montaje»
+   - Verifica: la API arranca y `GET /views/<nombre>` ya no da 404.
+   - Si falla: comprueba que los tres van en `plugins` de `createRouter`; si da 403 antes de llegar, falta la ruta en la lista blanca de la API.
+4. Ejecuta: asigna el rol desde la lógica de la app: `await roles["asignarEnApp"](iusuario, iapp, "<rol>")`
+   - Verifica: la vista responde 200 con ese usuario en esa app.
+   - Si falla: el rol no está en `catalogo.app`: añádelo a la configuración.
+5. Ejecuta: escribe en la API las cuatro pruebas de acceso: sin sesión, 401 (o 302 si hay `cfg.login`); con el rol, 200; con el rol de otra app, 403; y `POST /api/usuario/renovar` alarga la sesión
+   - Verifica: las cuatro en verde.
+   - Si falla: PARA si una vista protegida responde 200 sin sesión: es un fallo de seguridad, repórtalo.
+6. Ejecuta: en DER, `deno test -A tests/plugins/sis-vistas/vistas.test.ts tests/plugins/02-identidad/roles.test.ts tests/plugins/sis-vistas/jwt-sesion.test.ts`
+   - Verifica: `0 failed`.
+   - Si falla: el fallo es de DER, no de la API: repórtalo con la salida.
+
+## El montaje
 
 ```ts
 import { identityServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-identity/server.ts";
@@ -37,30 +58,23 @@ const roles = createServer(rolesServer, { db, env, cfg: {
 const vistas = createServer(vistasServer, { db, cfg: { loginEndpoint: "/api/usuarios/login" }, services: {
   enriquecer: (s) => roles["conRoles"](s),
   vistas: [{
-    nombre: "admin-agentes",
-    template: { url: "https://cdn.jsdelivr.net/gh/<org>/iswc-views@main/views/admin-agentes.template.html", sha: "<sha40>" },
+    nombre: "<nombre>",
+    template: { url: "https://cdn.jsdelivr.net/gh/<org>/iswc-views@main/views/<nombre>.template.html", sha: "<sha40>" },
     acceso: "protegido",
     politica: politicaPorRoles({ globales: ["root"], app: ["admn_main"] }),
-    vars: ({ app }) => ({ titulo: "Agentes", app_id: app ?? "", app_nombre: nombreDe(app), api_base: "/api" }),
+    vars: ({ app }) => ({ titulo: "<título>", app_id: app ?? "", app_nombre: nombreDe(app), api_base: "/api" }),
   }],
 } });
 const router = createRouter(ctrls, { basePath: "/api", plugins: [auth, roles, vistas] });
 await router.seed();
 ```
 
-## 4. Asignar roles
+## Informe
 
-Desde la lógica de la app (con su propia ruta y su propia política de quién asigna):
-`await roles["asignarEnApp"](iusuario, iapp, "admn_main")`.
-
-## 5. Probar
-
-1. `GET /views/admin-agentes?app=7` sin sesión → 401 con la página de login (o 302 si hay `cfg.login`).
-2. Login (`POST /api/usuarios/login`) → cookie `der_sesion` (48 h) → la vista responde 200 si es root o `admn_main` de la 7.
-3. Un `admn_main` de otra app → 403.
-4. Antes de 48 h, el front llama `POST /api/usuario/renovar` para extender la sesión sin volver a pedir login.
-
-## Verificación
-
-Pruebas de la API para los cuatro casos (401, 403, 200, renovación) y, en DER, `tests/plugins/sis-vistas/vistas.test.ts`,
-`tests/plugins/02-identidad/roles.test.ts` y `tests/plugins/sis-vistas/jwt-sesion.test.ts` en verde.
+```
+RUNBOOK: vista-protegida
+NODO: <PC|VPS>
+PASOS: <n ok>/6
+RESULTADO: <OK|FALLO>
+DETALLE: <vista> · <401|302> · <200> · <403> · <renovación>
+```

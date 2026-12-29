@@ -20,7 +20,7 @@ documentación y sus pruebas). Los laboratorios (los experimentos que no son pro
 ## Cómo se corren
 
 - **Con `deno`**: casi todos. `deno run -A <ruta>` o, si tienen tarea, `deno task <tarea>`.
-- **Con `node`**: los de la carpeta `formato/` (y nada más): son las herramientas de formato que el autor corre
+- **Con `node`**: los de `formato/` y `runbooks/` (y nada más): son las herramientas que el autor corre
   en CUALQUIER repo del ecosistema, incluso sin Deno. Ver «Los que se quedan en su lenguaje» más abajo.
 - Todos llevan `--ayuda` o `--help` (salida legible) y **códigos 0/1/2** (0 correcto, 1 fallo, 2 uso incorrecto).
 - Los que **escriben** en el repo piden confirmación explícita (`--aplicar`); sin ella sólo informan (dry-run).
@@ -36,6 +36,7 @@ documentación y sus pruebas). Los laboratorios (los experimentos que no son pro
 | `agents/scripts/diagramas/` | los diagramas (ER y general) en SVG y PNG |
 | `agents/scripts/docs/` | los generadores de la documentación (hojas de plugin, frontmatter) y el texto humano |
 | `agents/scripts/formato/` | las reglas de formato del autor (detector y codemods) |
+| `agents/scripts/runbooks/` | los guiones que ejecutan un runbook entero |
 | `agents/scripts/lint/` | el plugin de `deno lint` con las reglas de estilo de DER |
 
 ## Los scripts
@@ -171,9 +172,15 @@ deno test -A agents/scripts/auditoria/
 | [`estilo.ts`](lint/estilo.ts) | El **plugin de `deno lint`** con las dos reglas de estilo de DER (los tipos en su propia línea; una función de una sentencia, en una línea). | lo carga `deno lint` (está en `lint.plugins` de `deno.json`) | los ficheros que se lintean | los avisos de `deno lint` |
 | [`schemas.ts`](lint/schemas.ts) | Los tipos del linter. | módulo | — | (es un fichero de tipos) |
 
+### `runbooks/` — los guiones de los runbooks
+
+| Script | Qué hace | Cómo se corre | Entradas | Salidas |
+|---|---|---|---|---|
+| [`visor-playwright.mjs`](runbooks/visor-playwright.mjs) | Comprueba en un navegador el visor de `docs/`: pinta la hoja principal y otra del índice, sin errores de consola ni respuestas de 400 o más. | `node agents/scripts/runbooks/visor-playwright.mjs --kit=<checkout del kit>` | `docs/` del repo (`--repo`) y el Playwright del kit | el informe por consola; 0 bien, 1 fallo, 2 uso |
+
 ## Los que se quedan en su lenguaje
 
-Sólo tres: los de la carpeta `formato/`. **Se quedan en `.mjs` a propósito**, porque son las herramientas de
+Sólo cuatro: los tres de `formato/` y el de `runbooks/`. **Se quedan en `.mjs` a propósito**, porque son las herramientas de
 formato que el autor corre con **node plano** en cualquier repo del ecosistema (muchos no tienen Deno) y su
 invocación por ruta (`node agents/scripts/formato/check-formato.mjs --repo .`) es contrato con esos repos.
 Pasarlos a TypeScript obligaría a un node ≥ 22.18 (con el stripping de tipos) y rompería esas invocaciones.

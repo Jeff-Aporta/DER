@@ -11,7 +11,17 @@ aliases: [invariantes-der, invariantes, consistencia, catalogo-de-invariantes]
 El QUÉ (qué es una invariante, el protocolo y la tabla de casos) está en `agents/specs/invariantes-der.md`. Aquí está el
 CÓMO: cómo se añade un caso, cómo se mira el estado real y cómo se enciende (a mano).
 
-## 1. Las tres piezas
+## Rutas
+
+`<BAUL>` es la carpeta de trabajo del PC (la carpeta `VPS` del disco `D:`).
+
+| PC | VPS |
+| --- | --- |
+| `<BAUL>/transversales/der` | `/root/work/transversales/der` |
+
+Los pasos se corren desde esa carpeta.
+
+## Las tres piezas
 
 | Pieza | Dónde | Qué es |
 |---|---|---|
@@ -22,44 +32,33 @@ CÓMO: cómo se añade un caso, cómo se mira el estado real y cómo se enciende
 El **runner** (el que corre cada 30 min, reconfirma y reporta al sistema de errores de DER) **no es de DER**: es el
 sistema de salud del kit ISWC (contexto `consistencia`). DER solo aporta las tres piezas de arriba.
 
-## 2. Añadir una invariante (en este repo)
+## Pasos
 
-1. **Elige el plugin dueño** de la tabla (el que tiene el catálogo de estados o el contrato): su `fns/invariantes.ts`
-   recibe una función pura y devuelve las violaciones. Un tipo por línea, `type` (nunca `interface`), el resultado es
-   `ViolacionInvariante[]` (`src/00-common/schemas.ts`).
-2. **Déjala en la suite**: un `checks[]` en `agents/salud/der.json` con `caso`, `descripcion`, `tipo`, `comando`
-   (`deno run -A agents/scripts/auditoria/invariantes.ts --caso <caso>`), `intervaloMin: 30`, `timeoutMs` y
-   `reconfirmacion: { cadaMin: 1, holguraMin: 2 }`.
-3. **Prueba las dos caras**: con el estado ROTO sembrado el detector lo ve; con el estado SANO no ve nada
-   (`tests/invariantes/casos.test.ts`). La suite y el inspector deben declarar **el mismo catálogo**
-   (`tests/invariantes/suite.test.ts`): si no, se desincronizan en silencio.
-4. **Márcalo en el contrato**: la fila en `agents/specs/invariantes-der.md` (condición exacta, fuente con
-   `fichero:línea`, coste, admin y acción segura).
+1. Ejecuta: escribe el detector, una función pura que devuelve `ViolacionInvariante[]`, en `src/03-plugins/<grupo>/<plugin>/fns/invariantes.ts` del plugin dueño de la tabla (un tipo por línea, con `type`)
+   - Verifica: `deno task check` sale con código 0.
+   - Si falla: corrige el tipo que señale; el resultado es el `ViolacionInvariante` de `src/00-common/schemas.ts`.
+2. Ejecuta: añade el caso a `checks[]` de `agents/salud/der.json` con `caso`, `descripcion`, `tipo`, `comando` (`deno run -A agents/scripts/auditoria/invariantes.ts --caso <caso>`), `intervaloMin: 30`, `timeoutMs` y `reconfirmacion: { cadaMin: 1, holguraMin: 2 }`, y su fila en `agents/specs/invariantes-der.md`
+   - Verifica: `deno test -A tests/invariantes/suite.test.ts` da `0 failed`: la suite y el inspector declaran el mismo catálogo.
+   - Si falla: el nombre del caso difiere entre el inspector y la suite: iguálalo.
+3. Ejecuta: añade a `tests/invariantes/casos.test.ts` las dos caras del caso, con el estado roto y con el sano, y corre `deno test -A tests/invariantes`
+   - Verifica: `0 failed`; el estado roto se detecta y el sano no da nada.
+   - Si falla: corrige el detector, no la prueba.
+4. Ejecuta: `deno task invariantes --sqlite <ruta de la base> --todos` (sin `--sqlite`, usa la variable `DER_DB`)
+   - Verifica: código 0 (todo sano) o 1 (la lista dice qué caso está roto). «No evaluable» quiere decir que esa tabla no existe, no que esté rota.
+   - Si falla: con código 2 falta la base o el uso está mal: corrige la ruta. No uses `--marcar` sin permiso del autor: escribe en la base.
+5. Ejecuta: `deno task auditar`
+   - Verifica: sale con código 0; `undefined-opcional` y `exports-muertos` están a 0.
+   - Si falla: quita el `export` que solo usa su archivo, o decláralo con su motivo en `agents/scripts/auditoria/api-publica.json`.
+6. Ejecuta: `deno task test:all` (en el VPS, `turno-pesado deno task test:all`)
+   - Verifica: termina con `0 failed` y sin pruebas saltadas.
+   - Si falla: corrige el código que señale; si la prueba comprueba algo que ya no existe, PARA y repórtalo.
 
-## 3. Mirar el estado real (la evaluación en vivo)
+## Encenderlo (a mano, nunca solo)
 
-```bash
-deno task invariantes --sqlite <base real> --todos
-```
+El sistema de salud corre la suite, reconfirma a 1 y a 2 minutos y, si el rojo persiste, lo reporta al sistema de errores
+de DER, que avisa al `admin` declarado. Si el rojo se resuelve antes, se cierra sin ruido.
 
-- Sale **código 0** si todo está sano, **1** si hay un caso roto (lo usa el runner para reconfirmar) y **2** si el uso
-  está mal.
-- La base se abre **de solo lectura** (salvo `--marcar`, que solo toca campos derivados: el `fh_pago` de un pago
-  abierto y el `bfinalizado` de un tiquete en estado de cierre). Nunca un saldo, una numeración ni un historial.
-- Si una tabla no existe, el caso sale **«no evaluable»** (no «roto»): es la diferencia entre «no hay pagos todavía» y
-  «los pagos están mal».
-- En el nodo, las bases con tablas de invariantes son las de Muéstralo (`ops_tks`, `ops_tks_tipos`, `ops_tks_eventos`,
-  `ops_errores`) y las del CRM (`tiquetes_tiquetes`, `errores`, `dat_embeddings_cache`). **Ninguna** tiene
-  `pag_intentos` ni `pag_eventos`: los cinco casos de pago son «no evaluables» hasta que el plugin `pag-pagos` tenga
-  pagos de verdad.
-
-## 4. Encenderlo (a mano, nunca solo)
-
-El detector **no** se enciende solo: el sistema de salud corre la suite, reconfirma (1 min y 2 min) y, si el rojo
-persiste, lo reporta al sistema de errores de DER, que despierta al `admin` declarado. Si el rojo se resuelve solo
-antes del reporte, se cierra sin ruido.
-
-## 5. Las trampas (las que ya se encontraron)
+## Trampas ya encontradas
 
 - **La red del nodo**: el proxy local responde `403 CONNECT tunnel failed` a todo (también a jsDelivr). Para lo que
   necesita CDN (el `git push`, un detector pineado) se reintenta **sin proxy**, quitando las seis variables:
@@ -75,3 +74,13 @@ antes del reporte, se cierra sin ruido.
 - **`node:sqlite` con `{ readOnly: true }`** bloquea la escritura en un **fichero** (en `:memory:` no).
 - Los **exports muertos**: un `export` que solo se usa en su propio fichero pierde la palabra `export`; si es API
   pública (la reexporta la entrada pública), se declara en `agents/scripts/auditoria/api-publica.json` **con su motivo**.
+
+## Informe
+
+```
+RUNBOOK: invariantes-consistencia
+NODO: <PC|VPS>
+PASOS: <n ok>/6
+RESULTADO: <OK|FALLO>
+DETALLE: <casos OK> · <rotos> · <no evaluables>
+```

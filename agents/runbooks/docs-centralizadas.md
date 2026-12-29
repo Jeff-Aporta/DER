@@ -13,23 +13,20 @@ disparadores:
 
 # Runbook: centralizar la documentación en `docs/` con un visor único
 
-> Procedimiento **repetible**: vale para DER y para cualquier otro repo del estudio (otra app, otro repo).
-> Vive en el repo de la app (`<repo>/agents/runbooks/`); el perfil que lo usa lo enlaza desde
-> `<BAUL>/transversales/dsh-perfiles/perfiles/<perfil>/runbooks/`.
+Procedimiento repetible: vale para DER y para cualquier otro repo del estudio.
 
-## Rutas por equipo
+## Rutas
 
-> `<BAUL>` es la carpeta del baul de trabajo: en el PC, la carpeta `VPS` del disco `D:`; en el VPS, `/root/work`.
-> Un proyecto nunca escribe la ruta absoluta de la maquina: se escribe `<BAUL>` (lo vigila `tests/arch/hermeticidad.test.mjs`).
+`<BAUL>` es la carpeta de trabajo del PC (la carpeta `VPS` del disco `D:`).
 
-| Cosa | PC | VPS |
-|---|---|---|
-| Repo de la app | `<BAUL>/transversales/<repo>` | `/root/work/transversales/<repo>` |
-| Documentación | `<repo>/docs/` | `<repo>/docs/` |
-| Visor único | `<repo>/docs/index.html` | `<repo>/docs/index.html` |
-| Generadores | `<repo>/agents/scripts/` | `<repo>/agents/scripts/` |
-| Adjuntos (SVG) | `<repo>/docs/999-Adjuntos/` | `<repo>/docs/999-Adjuntos/` |
-| Kit de diagramas (iswc) | `<BAUL>/transversales/iswc-full/base/is-webcomponents` + `iswc-diagrams` | `/root/work/transversales/iswc-full/base/is-webcomponents` + `iswc-diagrams` |
+| PC | VPS |
+| --- | --- |
+| `<BAUL>/transversales/<repo>` | `/root/work/transversales/<repo>` |
+| `<BAUL>/transversales/iswc-full/base/is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
+| `<BAUL>/transversales/iswc-full/base/iswc-data-kit` | `/root/work/transversales/iswc-full/base/iswc-data-kit` |
+
+Los pasos se corren desde `<repo>`; las otras dos rutas son el kit y el plugin de diagramas. Los generadores están en
+`agents/scripts/docs/` y los adjuntos en `docs/999-Adjuntos/`.
 
 ## Reglas que no se rompen
 
@@ -51,143 +48,45 @@ disparadores:
 8. **Las pruebas son al QUÉ**: si cambia la estructura, se BORRA la prueba obsoleta y se siembra la mínima
    nueva (no se adapta una por una).
 
-## To-do fijo (los pasos)
+## Pasos
 
-### 1. Inventariar y decidir el destino de cada hoja
+1. Ejecuta: `git status --short`, y luego `git ls-files "src/*.html" "src/*/doc/*.md"`
+   - Verifica: el primero sale vacío; el segundo da la lista de visores y hojas por mover (vacía: el repo ya está centralizado, sigue en el paso 4).
+   - Si falla: con cambios sin confirmar, PARA: no son tuyos.
+2. Ejecuta: mueve cada hoja con `git mv <hoja> docs/<carpeta>/<modulo>.md`
+   - Verifica: `git status --short` marca cada una con `R`.
+   - Si falla: si una hoja no encaja, pártela en secciones dentro de la del módulo.
+3. Ejecuta: quita con `git rm <archivo>` cada visor de la lista, uno por uno
+   - Verifica: `git ls-files "src/*.html"` sale vacío.
+   - Si falla: si un `.html` es de la app y no un visor, no lo borres: déjalo y repórtalo.
+4. Ejecuta: `deno task docs:plugins`: escribe las hojas de los módulos y la lista del visor
+   - Verifica: dice «Documentación de plugins generada».
+   - Si falla: la hoja sale del `PluginDef` (`src/03-plugins/<grupo>/<m>/index.ts`): corrige ahí. Lo escrito a mano va en `EXTRAS`, en `agents/scripts/docs/docs-plugins.ts`.
+5. Ejecuta: `deno task docs:frontmatter`
+   - Verifica: repetirlo no cambia nada: `git diff --stat` es igual las dos veces.
+   - Si falla: los alias van sin corchetes dobles: `aliases: [a, b]`.
+6. Ejecuta: pinta los diagramas con el runbook [diagramas-svg-png](diagramas-svg-png.md)
+   - Verifica: cada hoja con datos incrusta su `![[er/<modulo>.svg]]`.
+   - Si falla: lo que diga ese runbook.
+7. Ejecuta: `git grep -n "doc/README.md\|doc/index.html"`
+   - Verifica: no quedan referencias a las rutas viejas.
+   - Si falla: cámbialas por la hoja de `docs/`; si una prueba comprueba la estructura vieja, sustitúyela por la mínima de la nueva.
+8. Ejecuta: el runbook [visor-playwright](visor-playwright.md)
+   - Verifica: `RESULTADO: OK`, y un bloque de código de 2 líneas mide lo que su contenido.
+   - Si falla: el visor busca por nombre de archivo, título o alias: revisa el `aliases`. El hueco vertical se arregla dentro del shadow del kit (regla 6).
+9. Ejecuta: `deno task test:all` (en el VPS, `turno-pesado deno task test:all`)
+   - Verifica: termina con `0 failed` y sin pruebas saltadas.
+   - Si falla: corrige el código que señale; si la prueba comprueba algo que ya no existe, PARA y repórtalo.
+10. Ejecuta: `git status --short`
+   - Verifica: solo salen los archivos del encargo.
+   - Si falla: restaura con `git checkout -- <archivo>` las hojas que reescribió el generador y no son tuyas.
 
-```bash
-cd <repo>
-find src -name "*.html"            # los visores que sobran
-find src -path "*/doc/*" -name "*.md"   # las hojas que hay que mover
-```
-
-**Verificación**: la lista de visores y de hojas está completa (cada una tiene un destino en `docs/`).
-**Si falla**: si hay hojas que no encajan en `docs/`, se parten en secciones dentro de la hoja del módulo.
-
-### 2. Mover las hojas y generar las de cada módulo
-
-```bash
-cd <repo>
-# Un md por módulo en docs/<carpeta-numerada>/<modulo>.md
-deno task docs:plugins        # el generador de las hojas homogéneas (agents/scripts/docs/docs-plugins.ts)
-```
-
-**Verificación**: `deno task docs:plugins` sale con «Documentación de plugins generada» y las hojas existen.
-**Si falla**: si el generador se queja de una entidad que no existe, mira el `PluginDef` del módulo
-(`src/03-plugins/<m>/index.ts`): la hoja se deriva de ahí, no al revés.
-
-### 3. Eliminar los visores del interior del código
-
-```bash
-cd <repo>
-rm -rf src/03-plugins/*/doc/            # los visores y las hojas viejas
-```
-
-**Verificación**: `find src -name "*.html"` → vacío.
-**Si falla**: si algún `.html` de `src/` es parte de la app (no un visor), **no se borra**: se copia a `docs/`.
-
-### 4. El visor único
-
-```bash
-cd <repo>
-# docs/index.html: el vault del kit + la lista de hojas + la traducción de wikilinks y embeds
-deno task docs:plugins        # escribe la lista de hojas en el bloque application/json
-```
-
-**Verificación**: el visor lista **todas** las hojas de `docs/` (la prueba lo compara) y al abrir una hoja
-los `[[...]]` salen como enlaces y los `![[...]]` como imágenes.
-**Si falla**: si el visor no encuentra una hoja, es que el wikilink no resuelve: revisa el `aliases` del
-frontmatter o el nombre del fichero (el visor resuelve por nombre de fichero, por título o por alias).
-
-### 5. El hueco vertical
-
-```bash
-cd <repo>
-# En docs/index.html: --iswc-code-min-height: 0 y una hoja inyectada en el shadow del lector
-# con block-size: auto para iswc-scroller.md-table-wrap y div.md-table-wrap
-```
-
-**Verificación**: en el navegador, un bloque de código de 2 líneas y una tabla de 3 filas ocupan lo que su
-contenido (mide con el inspector: la altura del bloque = la de su contenido).
-**Si falla**: el contenedor estirado está dentro del shadow del kit; se corrige inyectando la hoja en ese
-shadow (no se puede con CSS de fuera).
-
-### 6. Los diagramas entidad-relación
-
-```bash
-cd <repo>
-deno task er:diagramas          # fuentes JSON + SVG + PNG (kit por CDN o checkout local)
-deno task er:diagramas --sin-render   # solo las fuentes (para revisarlas)
-```
-
-**Verificación**: hay un SVG **y** un PNG por módulo con datos y el general; cada hoja lo incrusta con
-`![[er/<modulo>.svg]]` y un enlace markdown normal al SVG y al PNG.
-**Si falla**:
-- *no pinta nada* → falta el navegador del kit (Playwright). Con checkout local: `--kit=<ruta>` (el kit) y
-  `--plugin=<ruta>` (el plugin de diagramas `iswd-*`), y un `node_modules` con Playwright junto al kit.
-- *sale en negro o vacío* → el estilo no lo reconoce el kit: usa el alias `insoft` (mismo tema).
-- *no encuentra el módulo* → el `script` del componente: `js/components/iswd/vistas/iswd-er-diagram.min.mjs`
-  (el plugin de diagramas) o `diagrams/er-diagram.min.js` (el módulo legacy del kit).
-- *la hoja pierde lo que se escribió a mano* → `deno task docs:plugins` reescribe las hojas: lo que no sale
-  del `PluginDef` va en `EXTRAS` (en `agents/scripts/docs/docs-plugins.ts`).
-
-### 7. Normalizar el frontmatter y los wikilinks
-
-```bash
-cd <repo>
-deno task docs:frontmatter      # agents/scripts/docs/docs-frontmatter.ts (idempotente)
-```
-
-**Verificación**: todas las hojas tienen `title`, `tags` y `aliases`; los enlaces a hojas hermanas son
-wikilinks; lo que sale de `docs/` (skills, otros repos) sigue siendo un enlace normal.
-**Si falla**: si una hoja pierde los corchetes de los alias, se quitan a mano (`aliases: [a, b]`, no `[[a, b]]`).
-
-### 8. Actualizar las referencias y las pruebas
-
-```bash
-cd <repo>
-grep -rn "doc/README.md\|doc/index.html" README.md agents/skills/ agents/specs/ src/ tests/
-```
-
-**Verificación**: no queda ninguna referencia a las rutas viejas; las specs describen el QUÉ nuevo.
-**Si falla**: si una prueba comprueba la estructura vieja (rutas, nombres, ficheros), **se borra** y se
-siembra la mínima del QUÉ nuevo (no se adapta una por una).
-
-### 9. El gate en verde
-
-```bash
-cd <repo>
-deno task test:all              # check + lint + test
-```
-
-**Verificación**: `ok | N passed | 0 failed`.
-**Si falla**: `TS6133`/`TS2554` → son errores reales del código nuevo (parámetro sin usar, argumentos de más):
-se corrigen en el código. Fallos de pruebas sobre rutas viejas → pruebas obsoletas: se borran y se siembran
-las mínimas.
-
-### 10. Limpieza
-
-```bash
-cd <repo>
-rm -rf .tmp/            # temporales del render
-git status --short      # solo los ficheros del encargo
-```
-
-**Verificación**: no quedan temporales ni ficheros de depuración; el diff solo toca lo del encargo.
-
-## Informe (formato fijo)
+## Informe
 
 ```
-INFORME docs-centralizadas
-- Repo: <repo>
-- Visores eliminados: <n> (lista)
-- Hojas movidas a docs/: <n> (carpeta)
-- Visor único: docs/index.html (hojas listadas: <n>)
-- Hueco vertical: corregido (código y tablas miden su contenido)
-- ER: <n> SVG en docs/999-Adjuntos/er/ (estilo paradigm) + general
-- Frontmatter: <n> hojas normalizadas (title/tags/aliases)
-- Referencias actualizadas: <ficheros>
-- Pruebas borradas por refactor: <lista> · sembradas: <lista>
-- Gate: deno task test:all → <N> passed, 0 failed
-[[ENCARGO TERMINADO]]
+RUNBOOK: docs-centralizadas
+NODO: <PC|VPS>
+PASOS: <n ok>/10
+RESULTADO: <OK|FALLO>
+DETALLE: <hojas movidas> · <visores quitados> · <diagramas> · <pruebas>
 ```
