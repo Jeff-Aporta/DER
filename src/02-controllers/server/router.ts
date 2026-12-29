@@ -28,7 +28,7 @@ import { apiIndexMd, composeFromSources, vaultHtml } from "@Jeff-Aporta/DER/src/
 import { checkControllerSecurity, checkRouteSecurity, controllerRouteSpecs, controllerSecurity, entityPathRoutes, joinPath, literalCount, matchTemplate, routeId, routeKey, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import { aplicarRenombres } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
 import { resolverCapacidades } from "@Jeff-Aporta/DER/src/02-controllers/server/capacidades.ts";
-import type { CorsOptions, DocSheet, ExtraRoute, ExtraRouteInput, RouteDef, RouteInfo, RouterOptions, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { CorsOptions, DocSheet, ExtraRoute, ExtraRouteInput, OpcionesPeticion, RouteDef, RouteInfo, RouterOptions, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /** `?v=1` (o cualquier valor salvo `0`/`false`) pide la vista HTML del mismo endpoint `/doc`. `?v=` vacío cuenta como truthy. */
 function wantsView(url: URL): boolean {
@@ -106,7 +106,7 @@ export class Router {
       routes.push(def);
     };
     const docInfo: RouteInfo = { id: routeId("GET", "doc"), method: "GET", path: "doc", kind: "doc", name: "doc", sse: false, security: routeSecurity(false) };
-    push({ ...docInfo, handle: (req) => this.#run(docInfo, req, () => this.#docResponse(req)) }, "router");
+    push({ ...docInfo, handle: (req, _params, opciones) => this.#run(docInfo, req, () => this.#docResponse(req), opciones) }, "router");
     for (const ctrl of this.controllers) {
       for (const spec of controllerRouteSpecs(ctrl)) {
         const ruta = routeId(spec.method, spec.path);
@@ -117,12 +117,12 @@ export class Router {
         // `GET plural` es `list`; con `?q=` es `query` (misma ruta, otra acción y su propia seguridad)
         const queryExposed = !ctrl.config.expose || ctrl.config.expose.includes("query");
         const queryInfo: RouteInfo = { ...info, name: "query", security: controllerSecurity(ctrl, "query") };
-        const handle = (req: Request, params: Record<string, string>) => {
+        const handle = (req: Request, params: Record<string, string>, opciones?: OpcionesPeticion) => {
           const esQuery = spec.name === "list" && !spec.sse && new URL(req.url).searchParams.has("q");
           if (esQuery && !queryExposed) return Promise.resolve(this.#withCors(json(404, { error: "Ruta no encontrada" })));
           const m: RouteMatch = { name: esQuery ? "query" : spec.name, pks: spec.pkParams.map((k) => params[k] ?? ""), sse: spec.sse };
           if (spec.endpoint) m.endpoint = spec.endpoint;
-          return this.#run(esQuery ? queryInfo : info, req, (ctx) => this.#dispatch(ctrl, m, req, ctx));
+          return this.#run(esQuery ? queryInfo : info, req, (ctx) => this.#dispatch(ctrl, m, req, ctx), opciones);
         };
         push({ ...info, handle }, ctrl.entity.name);
       }
@@ -209,7 +209,7 @@ export class Router {
       const info: RouteInfo = { id: extra.id ?? routeId(extra.method, p), method: extra.method, path: p, kind: "extra", name: extra.id ?? routeId(extra.method, p), sse, security: routeSecurity(extra.security) };
       checkRouteSecurity(extra.security, info.id);
       if (entity !== "router") info.entity = entity;
-      return { ...info, handle: (req, params) => this.#run(info, req, (ctx) => this.#runExtra(extra, self, sse, req, params, ctx)) };
+      return { ...info, handle: (req, params, opciones) => this.#run(info, req, (ctx) => this.#runExtra(extra, self, sse, req, params, ctx), opciones) };
     };
     if (extra.handler) defs.push(make(false));
     if (extra.sse) defs.push(make(true));
@@ -246,12 +246,18 @@ export class Router {
     return ["GET", "POST", "PUT", "DELETE", "PATCH"].some((m) => this.match(m, pathname));
   }
 
-  /** Respuesta para el request, o `null` si ninguna ruta lo atiende. */
-  async handle(req: Request): Promise<Response | null> {
+  /**
+   * Respuesta para el request, o `null` si ninguna ruta lo atiende.
+   *
+   * `opciones` es para las peticiones INTERNAS (las que no llegan por la red): con `sesion` no se vuelve a extraer la
+   * sesion del `Request` (la lleva ya resuelta) y con `empresa`/`app` se fija el ambito. El camino es el MISMO que por
+   * HTTP: contexto, puerta, permiso, Zod y ganchos.
+   */
+  async handle(req: Request, opciones?: OpcionesPeticion): Promise<Response | null> {
     const url = new URL(req.url);
     if (req.method === "OPTIONS" && this.#cors) return this.#pathExists(url.pathname) ? this.preflight() : null;
     const found = this.match(req.method, url.pathname);
-    return found ? await found.route.handle(req, found.params) : null;
+    return found ? await found.route.handle(req, found.params, opciones) : null;
   }
 
   /** Handler listo para `Deno.serve` / Workers: 404 si no hay ruta. */
@@ -263,13 +269,13 @@ export class Router {
   // ================================================================ ejecución común
 
   /** Contexto, seguridad, guard, CORS y errores: igual para toda ruta y todo host. */
-  async #run(info: RouteInfo, req: Request, inner: (ctx: Partial<ServerCtx>) => Promise<Response>): Promise<Response> {
+  async #run(info: RouteInfo, req: Request, inner: (ctx: Partial<ServerCtx>) => Promise<Response>, opciones?: OpcionesPeticion): Promise<Response> {
     const ctx: Partial<ServerCtx> = {};
     try {
       // la señal sólo en SSE (detectar desconexión): leer req.signal en cada request dispara un aviso en Deno 2.9+
       Object.assign(ctx, { request: req, ...(info.sse ? { signal: req.signal } : {}), ...(await this.options.context?.(req)) });
       ctx.state = { ...ctx.state, route: info, basePath: this.basePathStr };
-      await this.#security(info, req, ctx);
+      await this.#security(info, req, ctx, opciones);
       const blocked = await this.options.guard?.(info, req, ctx);
       if (blocked) return this.#withCors(blocked);
       const res = await inner(ctx);
@@ -300,7 +306,7 @@ export class Router {
   }
 
   /** Puertas del registro: `extract` → sesión; ruta protegida → sesión válida; `permissions` → decisión (valor en `state.permiso`). */
-  async #security(info: RouteInfo, req: Request, ctx: Partial<ServerCtx>): Promise<void> {
+  async #security(info: RouteInfo, req: Request, ctx: Partial<ServerCtx>, opciones?: OpcionesPeticion): Promise<void> {
     const state = ctx.state ?? {};
     ctx.state = state;
     let session: SessionInfo | null = null;
@@ -309,11 +315,15 @@ export class Router {
     ctx.session = null;
     state["session"] = null;
     const porCapacidad = this.#proveedores.sesion ?? null;
-    if (!registry.secured && !porCapacidad) return;
-    try {
-      session = porCapacidad ? await porCapacidad.sesion(req) : await registry.security.extract!(req);
-    } catch (err) {
-      if (info.security.protected) throw err;
+    if (opciones?.sesion !== undefined) {
+      session = opciones.sesion;
+    } else {
+      if (!registry.secured && !porCapacidad) return;
+      try {
+        session = porCapacidad ? await porCapacidad.sesion(req) : await registry.security.extract!(req);
+      } catch (err) {
+        if (info.security.protected) throw err;
+      }
     }
     ctx.session = session;
     state["session"] = session;
@@ -321,7 +331,10 @@ export class Router {
     const logueado = registry.secured ? await registry.isLogged(session) : session !== null;
     if (!logueado || !session) throw new HttpError(401, `Requiere autenticación: ${info.id}`);
     const contexto = this.#proveedores.contexto ?? null;
-    const ambito: Ambito = contexto ? await contexto.ambito({ request: req, sesion: session, patron: info.path }) : { app: null, empresa: null };
+    const delContexto: Ambito = contexto ? await contexto.ambito({ request: req, sesion: session, patron: info.path }) : { app: null, empresa: null };
+    const appElegida = opciones?.app === undefined ? delContexto.app : opciones.app;
+    const empresaElegida = opciones?.empresa === undefined ? delContexto.empresa : opciones.empresa;
+    const ambito: Ambito = { app: appElegida, empresa: empresaElegida };
     state["ambito"] = ambito;
     if (!info.security.permissions) return;
     const accion = info.security.action ?? info.id;

@@ -103,7 +103,12 @@ export type ActionRouteSpec = { name: string; method: HttpMethod; path: string; 
 /** Descripción de una ruta registrada: `id` estable `METHOD:/ruta` (seguridad por ruta), `kind`, `name`, `entity` dueña, `security` efectiva. */
 export type RouteInfo = { id: string; method: HttpMethod; path: string; kind: "action" | "extra" | "doc"; name: string; entity?: string; sse: boolean; security: RouteSecurity };
 /** Ruta registrada con su handler (Web `Request` → `Response`); `params` los del host o los del matcher genérico. */
-export type RouteDef = RouteInfo & { handle(req: Request, params: Record<string, string>): Promise<Response> };
+export type RouteDef = RouteInfo & { handle(req: Request, params: Record<string, string>, opciones?: OpcionesPeticion): Promise<Response> };
+/**
+ * Las opciones de una peticion INTERNA (la que no llega por la red): la sesion ya resuelta (no se vuelve a extraer) y
+ * la empresa activa. La usa el canal en vivo: su peticion entra al MISMO Router que una HTTP (permiso, Zod y ganchos).
+ */
+export type OpcionesPeticion = { sesion?: SessionInfo | null; empresa?: string | null; app?: string | null };
 
 // ===================================================================================== plugins (server)
 

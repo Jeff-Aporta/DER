@@ -8,20 +8,23 @@ aliases: [sis-websocket, websocket]
 
 ## Qué resuelve
 
-Avisos en vivo del servidor al navegador y consultas de solo lectura, con un contrato único para los dos lados.
+Avisos en vivo del servidor al navegador y **lecturas por el mismo canal**, con un contrato único para los dos lados.
 
-No tiene entidades: no toca la base de datos. Es el **contrato en vivo** (avisos y consultas de solo lectura) que
-comparten el servidor y el cliente: los dos lados leen las MISMAS definiciones (`schemas.ts`), así que no puede haber
-una violación del contrato entre ellos.
+No tiene entidades: no toca la base de datos. Es el **contrato en vivo** que comparten el servidor y el cliente: los
+dos lados leen las MISMAS definiciones (`schemas.ts`), así que no puede haber una violación del contrato entre ellos.
 
 El canal se abre con un **pase** de un solo uso: la credencial de la sesión no viaja en la dirección (una dirección
 acaba en los registros del proxy y en el historial del navegador).
 
+El socket es **otro transporte, no otra API**: lo que se pide por el canal entra al **mismo Router** que una HTTP
+(misma sesión, mismo permiso, mismo Zod y mismos ganchos). Lo que muta datos sigue yendo por HTTP.
+
 ## Cuándo usarlo
 
-- Quieres avisar al navegador en vivo y consultar datos de solo lectura por un canal abierto.
+- Quieres avisar al navegador en vivo y leer datos por un canal abierto, con los mismos permisos que por HTTP.
 - Quieres que el servidor y el cliente compartan el mismo contrato de mensajes.
 - Quieres abrir el canal sin que la sesión (ni el token) viaje en la dirección.
+- Quieres que quien esté mirando una pantalla reciba los cambios de lo que mira, sin sondeos.
 
 ## Consumo por CDN
 
@@ -61,8 +64,14 @@ No tiene rutas HTTP: el socket es su propio transporte.
 
 | Mensaje | Dirección | Qué es |
 |---|---|---|
-| `aviso` | servidor → cliente | el estado que se difunde (`hola`, `latido`, `cambio`, `notificacion`, `puesto`, `consulta`, `error`, `cerrado`) |
-| `peticion` | cliente → servidor | `suscribir` o `consultar` (de **solo lectura**) |
+| `pedir` | cliente → servidor | lee: `{ id, accion: "GET", ruta: "casos?q=…" }` (la respuesta es la de HTTP) |
+| `entrar` / `salir` | cliente → servidor | entra o sale de una sala: `{ id, sala: "caso/42" }` |
+| `respuesta` | servidor → cliente | lo que contestaría la HTTP: `{ id, estado, datos }` |
+| `presencia` | servidor → cliente | quien hay en la sala: `{ sala, total, personas }` (una vez por persona) |
+| `permisos` | servidor → cliente | cambió lo que puedes hacer: vuelve a pedir lo que tienes en pantalla |
+| `cambio` / `notificacion` | servidor → cliente | los avisos del servidor (los publica la app) |
+| `hola` / `latido` / `error` / `cerrado` | servidor → cliente | el latido y los errores del canal |
+| `suscribir` / `consultar` | cliente → servidor | la versión 1 del contrato: **sigue entrando** |
 
 Lo que muta datos SIEMPRE va por HTTP (POST con token), nunca por el socket.
 
@@ -83,6 +92,16 @@ La configuración se valida con Zod al crear el server (lo que no declares, toma
 (el JWT que autentica el socket), `emisor` (el nombre de quien publica) y los límites del protocolo
 (`VERSION_PROTOCOLO`, `MAX_BYTES`, `MAX_POR_MINUTO`, `TIMEOUT_SILENCIO_MS`, `INTERVALO_LATIDO_MS`).
 
+Para el canal de la versión 2, la sala además lleva:
+
+| Opción | Qué es |
+|---|---|
+| `enrutador` | el `Router` de DER: por él entran las lecturas del canal (sin él, el canal solo avisa) |
+| `bus` | por donde viajan los avisos (por defecto, uno en memoria; la interfaz es la misma para otro proceso) |
+| `revisionMs` | cada cuánto se revisa en vivo la sesión y los permisos de quien está conectado (por defecto, 1 s) |
+| `cabeceraEmpresa` | la cabecera con la empresa activa (la misma que usa HTTP; por defecto, `x-empresa`) |
+| `origen` | el origen que se pone a las peticiones internas (la URL solo se lee por su camino y su consulta) |
+
 Para abrir el canal con un pase, la sala además lleva `pases` (el `AlmacenPases` con los pases vivos) y `soloPase`
 (cuando es `true`, una credencial en la dirección —un token— no entra: solo entra un pase). El almacén trae su propio
 tope y su propia caducidad (`TOPE_PASES` y `TTL_PASE_MS`).
@@ -97,6 +116,14 @@ Este plugin no tiene rutas HTTP: la seguridad la pone quien lo monta.
 
 La seguridad la pone quien lo monta: la sala vuelve a comprobar la sesión (`sesionValida`) al entrar, y deduce la
 identidad del servidor de los claims del pase (nunca de lo que dice el cliente).
+
+En el canal **no hay ninguna comprobación de permisos escrita a mano**: la lectura se pasa al `Router` y la decide la
+misma puerta que la HTTP. Lo único que decide el canal es *qué* se puede pedir por el socket: las acciones de lectura
+que la entidad declara en `vivo.lee` (`{"lee": ["get", "list", "query"]}`). Una entidad que no lo declara, no se lee
+por el canal (405), aunque por HTTP sí.
+
+Las **salas** (a las que se entra con `entrar`) son la ruta de lo que la sala mira: solo entra quien puede leerlo, y
+el permiso se vuelve a comprobar mientras se está dentro (si a alguien le quitan el rol, se sale y se le avisa).
 
 ## Diagrama entidad-relación
 
@@ -130,7 +157,7 @@ ws.alRecibir("cambio", (datos) => { ... });
 import { AlmacenPases, SalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/server.ts";
 
 const pases = new AlmacenPases();
-const sala = new SalaWebSocket({ secreto: env.JWT_SECRET, emisor: "mi-api", pases, soloPase: true });
+const sala = new SalaWebSocket({ secreto: env.JWT_SECRET, emisor: "mi-api", pases, soloPase: true, enrutador: router });
 
 // la ruta que pide el pase (por HTTP, con la sesion en la cabecera): responde { pase, segundos }
 const { pase, segundos } = pases.crear(claims);
@@ -153,6 +180,39 @@ const { pase, segundos } = pases.crear(claims);
 
 `Deno.upgradeWebSocket` devuelve el socket en estado `CONNECTING`: entra a la sala cuando esté `OPEN` (si no, el
 «hola» se pierde porque el handshake todavía no se ha enviado).
+
+### La versión 2 del contrato
+
+- `VERSION_PROTOCOLO` es `2.0.0`; la **versión 1 sigue entrando** (`suscribir` y `consultar`): el DER no rompe a quien
+  todavía habla el contrato viejo.
+- Cada mensaje lleva su número (`n`) dentro de `datos`: si al navegador le falta uno, vuelve a pedir **una vez** lo que
+  tiene en pantalla.
+- `pedir` solo admite `GET`: escribir por el canal no se puede (405), y tampoco se puede leer una acción que la
+  entidad no declare en `vivo.lee`.
+- La empresa de la lectura es la de la sesión (la que deduce el servidor del token); si el mensaje pide otra, no se
+  concede.
+
+### Las salas
+
+- Una sala se nombra con la **ruta de lo que mira** (`caso/42`): el canal la resuelve en la tabla de rutas del
+  `Router`, así que una sala es siempre algo que existe en el API.
+- Solo entra quien puede leerlo (el permiso se comprueba con la **misma** lectura que por HTTP, con sus filtros de
+  fila). Si no puede, la respuesta es `403` y **no dice si el registro existe**.
+- La presencia se cuenta **por persona**, no por pestaña: la misma persona con tres pestañas es una persona.
+- Al publicar en una sala, el permiso se comprueba **al enviar** (no solo al entrar): quien lo perdió, no lo recibe.
+
+### La revisión en vivo
+
+- Cada `revisionMs` (1 s por defecto) se comprueba la sesión de quien está conectado y el permiso de cada sala.
+- Cuando cambian los permisos (el suceso de la capacidad `permisos.quienes`), la revisión ocurre **en el acto**, sin
+  esperar al reloj: quien pierde el permiso sale de la sala y recibe el aviso `permisos`.
+- Una sesión cerrada (en otra pestaña) cierra el socket; una persona de baja deja de ver lo que no puede ver.
+
+### El bus
+
+- Los avisos viajan por un **bus** (interfaz: `publicar` y `suscribir`). La implementación de hoy es **en memoria**;
+  la interfaz está pensada para que otro proceso (una cola, un Durable Object) la sustituya sin tocar el canal.
+- Por el bus también salen los avisos que publica la app (`publicar` y `publicarEnSala`), con el `tipo` de la app.
 
 ## Guías y skill relacionada
 
