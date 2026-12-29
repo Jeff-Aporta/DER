@@ -21,5 +21,11 @@ jobs:
         run: |
           if [ -z "$KEY" ] || [ -z "$HOST" ]; then echo "sin secretos VPS_SYNC_*: nada que avisar"; exit 0; fi
           umask 077; printf '%s\n' "$KEY" > k
-          ssh -i k -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=20 "$HOST" "${GITHUB_REPOSITORY#*/}"
+          # VPS_SYNC_HOST lleva uno o varios destinos separados por espacios: se avisa a todos y un servidor apagado no
+          # impide avisar a los demas. El trabajo solo falla si no respondio NINGUNO.
+          ok=0
+          for h in $HOST; do
+            if ssh -n -i k -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=20 "$h" "${GITHUB_REPOSITORY#*/}"; then ok=1; else echo "::warning::un servidor no respondio al aviso"; fi
+          done
           rm -f k
+          [ "$ok" = 1 ]
