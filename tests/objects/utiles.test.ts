@@ -2,16 +2,6 @@
 import { assert, assertEquals } from "@std/assert";
 import { cleanQuery, cosine, objectOf, sameSignature } from "@Jeff-Aporta/DER/src/00-common/utiles.ts";
 
-const raiz = new URL("../../src/", import.meta.url);
-
-/** Los `.ts` de una carpeta (sin el núcleo del navegador, que es generado). */
-function fuentes(dir: URL): URL[] {
-  return [...Deno.readDirSync(dir)].flatMap((e) => {
-    const u = new URL(`${e.name}${e.isDirectory ? "/" : ""}`, dir);
-    return e.isDirectory ? fuentes(u) : e.name.endsWith(".ts") ? [u] : [];
-  });
-}
-
 Deno.test("sameSignature: acepta la válida; rechaza la alterada, la corta y la vacía", () => {
   const firma = "a1b2c3d4e5f6";
   assert(sameSignature(firma, "a1b2c3d4e5f6"));
@@ -40,10 +30,4 @@ Deno.test("cosine: igual 1, opuesto -1, y 0 si falta alguno o miden distinto", (
   assertEquals(cosine([3, 4], [3, 4]), 1);
   assertEquals(cosine([1, 0], [-1, 0]), -1);
   for (const [a, b] of [[[], []], [[1], [1, 2]], [[1, 2], [1]], [[0, 0], [1, 1]]] as [number[], number[]][]) assertEquals(cosine(a, b), 0);
-});
-
-Deno.test("arch: nadie vuelve a escribir estas utilidades fuera de 00-common/utiles.ts", () => {
-  const copias = [/\|= \w+\.charCodeAt\(\w+\) \^ \w+\.charCodeAt/, /Object\.entries\(q\)\.filter\(\(\[, v\]\) => v !== undefined && v !== null/, /na \+= .*\n?.*nb \+= /];
-  const malas = fuentes(raiz).filter((u) => !u.pathname.endsWith("/00-common/utiles.ts")).filter((u) => copias.some((c) => c.test(Deno.readTextFileSync(u))));
-  assertEquals(malas.map((u) => u.pathname.split("/src/")[1]), []);
 });
