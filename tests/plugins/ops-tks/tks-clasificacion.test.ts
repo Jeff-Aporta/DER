@@ -84,7 +84,11 @@ Deno.test("ops-tks clasificar: lo que resuelve una persona deja un tiquete y un 
   registry.secure({ extract: sesionDe });
   await router.seed();
   try {
+    // Lo que resuelve una persona nace como «solicitud»: la empresa tiene que tener ese tipo.
+    const tipo = await call(router, "PUT", "tks/s/catalogo/SOLICITUD", { body: { nombre: "Solicitud", campos: [] }, headers: { "x-usuario": "ana" } });
+    assertEquals(tipo.status, 200, JSON.stringify(tipo.data));
     const humano = await call(router, "POST", "tks/s/clasificar", { body: { texto: "Quiero reservar una mesa", ichat: "chat-clasif-1" }, headers: { "x-usuario": "ana" } });
+    assertEquals(humano.status, 200, JSON.stringify(humano.data));
     const h = humano.data as Veredicto & { tk: { tipo: string; titulo: string } | null };
     assertEquals(h.destino, "tiquete");
     assertEquals(h.tk?.titulo, "Quiero reservar una mesa");
