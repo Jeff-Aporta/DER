@@ -31,6 +31,7 @@ Para el canal de la versión 2, la sala además lleva:
 | `enrutador` | el `Router` de DER: por él entran las lecturas del canal (sin él, el canal solo avisa) |
 | `bus` | por donde viajan los avisos (por defecto, uno en memoria; la interfaz es la misma para otro proceso) |
 | `revisionMs` | cada cuánto se revisa en vivo la sesión y los permisos de quien está conectado (por defecto, 1 s) |
+| `sesionValida` | si la sesión de los claims sigue abierta (se mira al entrar y en cada revisión) |
 | `cabeceraEmpresa` | la cabecera con la empresa activa (la misma que usa HTTP; por defecto, `x-empresa`) |
 | `origen` | el origen que se pone a las peticiones internas (la URL solo se lee por su camino y su consulta) |
 
@@ -42,6 +43,11 @@ tope y su propia caducidad (`TOPE_PASES` y `TTL_PASE_MS`).
 
 La seguridad la pone quien lo monta: la sala vuelve a comprobar la sesión (`sesionValida`) al entrar, y deduce la
 identidad del servidor de los claims del pase (nunca de lo que dice el cliente).
+
+Para **leer** por el canal, el pase guarda las cabeceras de la petición HTTP que lo pidió
+(`pases.crear(claims, { authorization })`, o `cookie`): cada lectura las lleva al `Router`, que comprueba la sesión
+(cerrada, vencida, persona inactiva) como en cualquier petición. Se quedan en el servidor. Un pase sin cabeceras abre
+el canal pero no lee nada (401). `sesionValida` es además lo que cierra el socket de quien no está en ninguna sala.
 
 En el canal **no hay ninguna comprobación de permisos escrita a mano**: la lectura se pasa al `Router` y la decide la
 misma puerta que la HTTP. Lo único que decide el canal es *qué* se puede pedir por el socket: las acciones de lectura
@@ -89,10 +95,10 @@ ws.alRecibir("cambio", (datos) => { ... });
 import { AlmacenPases, SalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/server.ts";
 
 const pases = new AlmacenPases();
-const sala = new SalaWebSocket({ secreto: env.JWT_SECRET, emisor: "mi-api", pases, soloPase: true, enrutador: router });
+const sala = new SalaWebSocket({ secreto: env.JWT_SECRET, emisor: "mi-api", pases, soloPase: true, enrutador: router, sesionValida });
 
 // la ruta que pide el pase (por HTTP, con la sesion en la cabecera): responde { pase, segundos }
-const { pase, segundos } = pases.crear(claims);
+const { pase, segundos } = pases.crear(claims, { authorization: req.headers.get("authorization") ?? "" });
 
 // en el manejador: Deno.upgradeWebSocket(req) -> sala.entrar(adaptarWebSocket(ws), pase)
 ```
@@ -121,8 +127,8 @@ const { pase, segundos } = pases.crear(claims);
   tiene en pantalla.
 - `pedir` solo admite `GET`: escribir por el canal no se puede (405), y tampoco se puede leer una acción que la
   entidad no declare en `vivo.lee`.
-- La empresa de la lectura es la de la sesión (la que deduce el servidor del token); si el mensaje pide otra, no se
-  concede.
+- La `empresa` del mensaje (`pedir` y `entrar`) viaja al `Router` en la cabecera de empresa (`cabeceraEmpresa`), igual
+  que en HTTP: la valida el `contexto` del consumidor, no el canal.
 
 ### Las salas
 
@@ -130,8 +136,13 @@ const { pase, segundos } = pases.crear(claims);
   `Router`, así que una sala es siempre algo que existe en el API.
 - Solo entra quien puede leerlo (el permiso se comprueba con la **misma** lectura que por HTTP, con sus filtros de
   fila). Si no puede, la respuesta es `403` y **no dice si el registro existe**.
+- Cada sala es de **una empresa**: la que resuelve el `contexto` del `Router` (o la del token). Una empresa pedida que
+  ninguno de los dos confirma se rechaza. Para publicar: `publicarEnSala(sala, aviso, empresa)`; la presencia,
+  `presencia(sala, empresa)`.
+- Un flujo (`/sse`) no se lee ni se entra por el canal (405).
 - La presencia se cuenta **por persona**, no por pestaña: la misma persona con tres pestañas es una persona.
-- Al publicar en una sala, el permiso se comprueba **al enviar** (no solo al entrar): quien lo perdió, no lo recibe.
+- A una sala solo le llega a quien sigue dentro: la revisión en vivo saca a quien pierde el permiso (en el acto si el
+  cambio lo anuncian los permisos; si no, en `revisionMs`).
 
 ### La revisión en vivo
 
