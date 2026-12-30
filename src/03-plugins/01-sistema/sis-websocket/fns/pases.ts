@@ -16,7 +16,7 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { TOPE_PASES, TTL_PASE_MS } from "../schemas.ts";
-import type { AlmacenDePases, ClaimsPase, OpcionesAlmacenPases, Pase } from "../schemas.ts";
+import type { AlmacenDePases, CanjeDePase, ClaimsPase, Credenciales, OpcionesAlmacenPases, Pase } from "../schemas.ts";
 
 /** Un pase aleatorio de 128 bits o mas (32 bytes en hexadecimal: 64 caracteres, impossible de adivinar). */
 function paseAleatorio(): string {
@@ -27,7 +27,7 @@ function paseAleatorio(): string {
 
 /** El almacen de pases: los que estan vivos, con tope y caducidad. */
 export class AlmacenPases implements AlmacenDePases {
-  readonly #vivos = new Map<string, { claims: ClaimsPase; vence: number }>();
+  readonly #vivos = new Map<string, CanjeDePase & { vence: number }>();
   readonly #tope: number;
   readonly #ttl: number;
   readonly #ahora: () => number;
@@ -44,22 +44,27 @@ export class AlmacenPases implements AlmacenDePases {
   /**
    * Crea un pase para unos claims (los de la sesion que lo pide). Si el tope esta lleno, quita los vencidos y, si
    * aun no cabe, devuelve `null`: el consumidor responde 429 y la memoria no crece.
+   *
+   * `cabeceras` son las de la peticion HTTP que pide el pase (`authorization`, `cookie`…): con ellas lee el canal.
    */
-  crear(claims: ClaimsPase): Pase | null {
+  crear(claims: ClaimsPase, cabeceras: Credenciales = {}): Pase | null {
     this.#limpia();
     if (this.#vivos.size >= this.#tope) return null;
     const pase = paseAleatorio();
-    this.#vivos.set(pase, { claims: { ...claims }, vence: this.#ahora() + this.#ttl });
+    this.#vivos.set(pase, { claims: { ...claims }, cabeceras: { ...cabeceras }, vence: this.#ahora() + this.#ttl });
     return { pase, segundos: Math.round(this.#ttl / 1000) };
   }
 
   /** Gasta un pase: la segunda vez ya no existe (ni vale, ni esta). */
-  gastar(pase: string): ClaimsPase | null {
+  gastar(pase: string): ClaimsPase | null { return this.canjear(pase)?.claims ?? null; }
+
+  /** Gasta un pase y entrega tambien las cabeceras que se guardaron con el. */
+  canjear(pase: string): CanjeDePase | null {
     const vivo = this.#vivos.get(pase);
     if (!vivo) return null;
     this.#vivos.delete(pase);
     if (vivo.vence <= this.#ahora()) return null;
-    return vivo.claims;
+    return { claims: vivo.claims, cabeceras: vivo.cabeceras };
   }
 
   /** Quita los pases vencidos: lo que nadie gasto no se queda ocupando memoria. */

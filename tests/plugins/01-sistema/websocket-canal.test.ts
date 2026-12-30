@@ -124,7 +124,7 @@ async function setup() {
 /** El pase con el que se abre el canal (el servidor verifica la sesion y lo entrega: el token no viaja). */
 async function pidePase(pases: AlmacenPases, auth: ServerPlugin, token: string): Promise<string> {
   const sesion = await auth["verify"](token);
-  const pase = pases.crear(sesion.claims ?? {});
+  const pase = pases.crear(sesion.claims ?? {}, { authorization: `Bearer ${token}` });
   assert(pase, "el pase se crea");
   return pase.pase;
 }

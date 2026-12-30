@@ -119,7 +119,7 @@ export type Socket = { enviar(texto: string): void; cerrar(codigo?: number, moti
 export type WebSocketLike = { send(datos: string): void; close(codigo?: number, motivo?: string): void };
 
 /** Lo que el servidor guarda de cada socket conectado. */
-export type AdjuntoSocket = { id: string; identidad: Identidad; claims: Record<string, unknown>; filtro: Filtro; desde: string; ultimoLatido: number; ventana: number; cuenta: number; n: number; salas: string[]; socket: Socket };
+export type AdjuntoSocket = { id: string; identidad: Identidad; claims: Record<string, unknown>; cabeceras: Credenciales; filtro: Filtro; desde: string; ultimoLatido: number; ventana: number; cuenta: number; n: number; salas: string[]; socket: Socket };
 
 /** Avisos que el servidor difunde (lo pone el consumidor: `publicar`). */
 export type Difusion = { tipo: string; para?: string[] | typeof PARA_TODOS; datos: Record<string, unknown> };
@@ -137,25 +137,31 @@ export type Pase = { pase: string; segundos: number };
 export type OpcionesAlmacenPases = { tope?: number; ttlMs?: number; ahora?: (() => number) };
 
 /** El almacen de pases que usa la sala (lo que la sala necesita de el: gastar un pase). */
-export type AlmacenDePases = { crear: (claims: ClaimsPase) => Pase | null; gastar: (pase: string) => ClaimsPase | null };
+export type AlmacenDePases = { crear: (claims: ClaimsPase, cabeceras?: Credenciales) => Pase | null; gastar: (pase: string) => ClaimsPase | null; canjear?: (pase: string) => CanjeDePase | null };
 
 /** El cliente: los sockets que oyen un tipo de aviso. */
 export type ClienteWebSocket = { alRecibir(tipo: string, fn: (datos: Record<string, unknown>) => void): () => void; pedir(datos: Record<string, unknown>): void; cerrar(): void; readonly conectado: boolean };
 
-/** La sesion que viaja en el pase (la misma forma que la del nucleo: `id` y `claims`). */
-export type SesionViva = { id: string; claims?: Record<string, unknown> };
+/**
+ * Las cabeceras de HTTP que identifican a quien abrio el canal (las de la peticion que pidio el pase: `authorization`,
+ * `cookie`…). El servidor las guarda con el pase y nunca vuelven al navegador.
+ */
+export type Credenciales = Record<string, string>;
 
-/** El contexto de una lectura por el canal (la sesion, la empresa activa y el enrutador). */
-export type ContextoCanal = { enrutador: Enrutador; sesion: SesionViva; empresa: string | null; cabeceraEmpresa: string; origen: string };
+/** Lo que entrega un pase al gastarlo: los claims y, si se guardaron, las cabeceras de la sesion. */
+export type CanjeDePase = { claims: ClaimsPase; cabeceras: Credenciales };
+
+/** El contexto de una lectura por el canal (las credenciales, la empresa pedida y el enrutador). */
+export type ContextoCanal = { enrutador: Enrutador; cabeceras: Credenciales; claims: Record<string, unknown>; empresa: string | null; cabeceraEmpresa: string; origen: string };
 
 /** La ruta que el enrutador devuelve al mirar una peticion (lo que el canal necesita saber de ella). */
-export type RutaViva = { id: string; method: string; path: string; name: string; entity?: string };
+export type RutaViva = { id: string; method: string; path: string; name: string; entity?: string; sse: boolean };
 
 /** Lo que el canal necesita del enrutador (el Router de DER, o cualquiera con el mismo contrato). */
-type Enrutador = { readonly basePathStr: string; match(method: string, pathname: string): { route: RutaViva; params: Record<string, string> } | null; handle(req: Request, opciones?: { sesion?: SesionViva | null; empresa?: string | null; app?: string | null }): Promise<Response | null> };
+type Enrutador = { readonly basePathStr: string; match(method: string, pathname: string): { route: RutaViva; params: Record<string, string> } | null; handle(req: Request): Promise<Response | null>; autoriza(req: Request): Promise<{ autorizada: boolean; status: number; state: Record<string, unknown> }> };
 
 /** Un evento del bus: el mensaje (el sobre que ve el cliente) y a quien va. */
-export type EventoBus = { destino: "todos" | "personas" | "sala"; personas?: string[]; sala?: string; mensaje: { tipo: string; ts: string; version: string; para: string[]; datos: Record<string, unknown> } };
+export type EventoBus = { destino: "todos" | "personas" | "sala"; personas?: string[]; sala?: string; empresa?: string; mensaje: { tipo: string; ts: string; version: string; para: string[]; datos: Record<string, unknown> } };
 
 /** El bus: como viajan los avisos (hoy, en memoria; manana, el que sea: la interfaz es la misma). */
 export type Bus = { publicar(evento: EventoBus): void; suscribir(fn: (evento: EventoBus) => void): () => void };
@@ -225,6 +231,7 @@ const ZPeticionEntrar = z.strictObject({
   id: z.string().min(1).max(64),
   ts: z.string().max(40),
   sala: z.string().min(1).max(200),
+  empresa: z.string().min(1).max(64).optional(),
 });
 
 /** La peticion v2 de salir de una sala. */

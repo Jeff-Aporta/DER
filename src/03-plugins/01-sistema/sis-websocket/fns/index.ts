@@ -24,10 +24,11 @@
  */
 import { servicios, verifyJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { CABECERA_EMPRESA, FILTRO_TODOS, INTERVALO_LATIDO_MS, INTERVALO_REVISION_MS, MAX_BYTES, MAX_POR_MINUTO, NOMBRE_CAPACIDAD_PERMISOS, ORIGEN_CANAL, PARA_TODOS, TIMEOUT_SILENCIO_MS, VENTANA_LIMITE_MS, VERSION_PROTOCOLO, ZAviso, ZEntrada, ZPermisos, ZPresencia, ZRespuesta, ZSobre } from "../schemas.ts";
-import type { AdjuntoSocket, Bus, ClaimsPase, ConfigServidor, ContextoCanal, Difusion, EventoBus, PeticionEntrar, PeticionPedir, PeticionSalir, Presencia, ProveedorPermisosVivo, SesionViva, Socket, WebSocketLike } from "../schemas.ts";
+import type { AdjuntoSocket, Bus, CanjeDePase, ConfigServidor, ContextoCanal, Difusion, EventoBus, PeticionEntrar, PeticionPedir, PeticionSalir, Presencia, ProveedorPermisosVivo, Socket, WebSocketLike } from "../schemas.ts";
 import { crearBusEnMemoria } from "./bus.ts";
-import { puedeEntrarEnSala, leerPorElCanal, empresaDeLaPeticion, empresaDeLaSesion } from "./canal.ts";
+import { puedeEntrarEnSala, leerPorElCanal } from "./canal.ts";
 import { Salas } from "./salas.ts";
+import type { EntradaSala } from "./salas.ts";
 
 /** Monta la sala para el consumidor, con su configuracion (secreto, emisor, sesion y consultas). */
 export function crearSalaWebSocket(cfg: ConfigServidor): SalaWebSocket { return new SalaWebSocket(cfg); }
@@ -54,13 +55,12 @@ export class SalaWebSocket {
   readonly #cfg: ConfigServidor;
   readonly #bus: Bus;
   readonly #salas: Salas;
-  /** La ultima autorizacion de una persona en una sala (la revision en vivo la refresca). */
-  readonly #permisos = new Map<string, { puede: boolean; cuando: number }>();
   #latido: ReturnType<typeof setInterval> | undefined;
   #revision: ReturnType<typeof setInterval> | undefined;
   #soltarBus: (() => void) | undefined;
   #soltarPermisos: (() => void) | undefined;
   #revisando = false;
+  #pendiente = false;
 
   constructor(cfg: ConfigServidor) {
     this.#cfg = cfg;
@@ -84,14 +84,13 @@ export class SalaWebSocket {
       s.socket.cerrar(1001, "el servidor se apaga");
     }
     this.#sockets.clear();
-    this.#permisos.clear();
   }
 
   /** Cuantos sockets hay conectados. */
   get cantidad(): number { return this.#sockets.size; }
 
-  /** Quien esta en una sala (una vez por persona, no por pestana). */
-  presencia(sala: string): Presencia { return this.#salas.presencia(sala); }
+  /** Quien esta en la sala de una empresa (una vez por persona, no por pestana). */
+  presencia(sala: string, empresa = ""): Presencia { return this.#salas.presencia(sala, empresa); }
 
   /** Las salas en las que esta un socket. */
   salasDe(id: string): string[] { return this.#salas.salasDe(id); }
@@ -107,7 +106,7 @@ export class SalaWebSocket {
       socket.cerrar(4401, "falta la credencial");
       return null;
     }
-    const delPase = this.#cfg.pases?.gastar(credencial);
+    const delPase = this.#canjea(credencial);
     if (delPase) return this.#entraConClaims(socket, delPase);
     if (this.#cfg.soloPase) {
       socket.cerrar(4401, "el canal se abre con un pase");
@@ -124,14 +123,22 @@ export class SalaWebSocket {
       socket.cerrar(4401, "token invalido");
       return null;
     }
-    return this.#entraConClaims(socket, claims);
+    return this.#entraConClaims(socket, { claims, cabeceras: { authorization: `Bearer ${credencial}` } });
+  }
+
+  /** Gasta el pase (un almacen sin `canjear` entrega solo los claims: ese canal no puede leer). */
+  #canjea(pase: string): CanjeDePase | null {
+    const pases = this.#cfg.pases;
+    if (pases?.canjear) return pases.canjear(pase);
+    const claims = pases?.gastar(pase);
+    return claims ? { claims, cabeceras: {} } : null;
   }
 
   /**
    * Entra con los claims (los del pase o los del token): se vuelve a comprobar la sesion (si se cerro entre la
    * peticion del pase y la conexion, no entra) y se deduce la identidad del servidor, nunca de lo que dice el cliente.
    */
-  async #entraConClaims(socket: Socket, claims: ClaimsPase): Promise<AdjuntoSocket | null> {
+  async #entraConClaims(socket: Socket, { claims, cabeceras }: CanjeDePase): Promise<AdjuntoSocket | null> {
     if (this.#cfg.sesionValida && !(await this.#cfg.sesionValida(claims))) {
       socket.cerrar(4403, "sesion no valida");
       return null;
@@ -149,6 +156,7 @@ export class SalaWebSocket {
       id: crypto.randomUUID(),
       identidad,
       claims: { ...claims },
+      cabeceras: { ...cabeceras },
       filtro: FILTRO_TODOS,
       desde: new Date().toISOString(),
       ultimoLatido: Date.now(),
@@ -165,10 +173,8 @@ export class SalaWebSocket {
 
   /** Sale un socket (y de todas sus salas). */
   salir(id: string): void {
-    const adjunto = this.#sockets.get(id);
-    if (!adjunto) return;
-    for (const sala of this.#salas.salirDe(id)) this.#avisaPresencia(sala);
-    this.#sockets.delete(id);
+    if (!this.#sockets.delete(id)) return;
+    for (const e of this.#salas.salirDe(id)) this.#avisaPresencia(e.sala, e.empresa);
   }
 
   /**
@@ -180,8 +186,7 @@ export class SalaWebSocket {
     if (!adjunto) return;
     adjunto.ultimoLatido = Date.now();
     if (texto.length > MAX_BYTES) {
-      adjunto.socket.cerrar(1009, "mensaje demasiado grande");
-      this.#sockets.delete(id);
+      this.#cierra(adjunto, 1009, "mensaje demasiado grande");
       return;
     }
     if (!this.#pasaElLimite(adjunto)) {
@@ -250,13 +255,13 @@ export class SalaWebSocket {
   }
 
   /**
-   * Publica en una SALA: solo llega a quien sigue pudiendo mirar lo que la sala mira (el permiso se comprueba al
-   * enviar, no solo al entrar).
+   * Publica en la SALA de una empresa (sin `empresa`, en la de quien entro sin ninguna). Solo llega a quien sigue
+   * dentro: la revision en vivo saca de la sala a quien pierde el permiso.
    */
-  publicarEnSala(sala: string, aviso: { tipo: string; datos: Record<string, unknown> }): void {
+  publicarEnSala(sala: string, aviso: { tipo: string; datos: Record<string, unknown> }, empresa = ""): void {
     const sobre = { tipo: aviso.tipo, ts: new Date().toISOString(), version: VERSION_PROTOCOLO, para: [], datos: aviso.datos };
     if (!ZSobre.safeParse(sobre).success) return;
-    this.#bus.publicar({ destino: "sala", sala, mensaje: sobre });
+    this.#bus.publicar({ destino: "sala", sala, empresa, mensaje: sobre });
   }
 
   // ================================================================ el canal (pedir y salas)
@@ -268,14 +273,7 @@ export class SalaWebSocket {
       this.#responde(adjunto, p.id, 503, { error: "el canal no tiene enrutador" });
       return;
     }
-    const sesion = this.#sesionDe(adjunto);
-    const empresa = empresaDeLaPeticion(sesion, p.empresa);
-    if (empresa.error) {
-      this.#responde(adjunto, p.id, 403, { error: empresa.error });
-      return;
-    }
-    const ctx = this.#contextoDe(adjunto, empresa.valor);
-    const lectura = await leerPorElCanal(ctx, p);
+    const lectura = await leerPorElCanal(this.#contextoDe(adjunto, p.empresa ?? null), p);
     this.#responde(adjunto, p.id, lectura.estado, lectura.datos);
   }
 
@@ -290,33 +288,40 @@ export class SalaWebSocket {
       this.#responde(adjunto, p.id, 400, { error: "sala no valida" });
       return;
     }
-    const sesion = this.#sesionDe(adjunto);
-    const empresa = empresaDeLaSesion(sesion) || null;
-    const puede = await puedeEntrarEnSala(this.#contextoDe(adjunto, empresa), p.sala);
-    if (!puede) {
+    const pedida = p.empresa ?? null;
+    const puede = await puedeEntrarEnSala(this.#contextoDe(adjunto, pedida), p.sala);
+    if (puede.estado !== 200) {
       this.#responde(adjunto, p.id, 403, { error: "no puedes entrar en esa sala" });
       return;
     }
-    this.#salas.entrar(p.sala, adjunto.id);
-    if (!adjunto.salas.includes(p.sala)) adjunto.salas.push(p.sala);
-    this.#permisos.set(`${adjunto.identidad.sub}|${p.sala}`, { puede: true, cuando: Date.now() });
+    // mientras se comprobaba, el socket pudo irse: no se apunta a nadie que ya no esta
+    if (!this.#sockets.has(adjunto.id)) return;
+    this.#salas.entrar(p.sala, adjunto.id, puede.empresa, pedida);
+    adjunto.salas = this.#salas.salasDe(adjunto.id);
     this.#responde(adjunto, p.id, 200, null);
-    this.#avisaPresencia(p.sala);
+    this.#avisaPresencia(p.sala, puede.empresa);
   }
 
   /** La peticion «salir»: se sale de la sala (y se avisa de la presencia). */
   #salirDeSala(adjunto: AdjuntoSocket, p: PeticionSalir): void {
-    this.#salas.salir(p.sala, adjunto.id);
-    adjunto.salas = adjunto.salas.filter((s) => s !== p.sala);
-    this.#permisos.delete(`${adjunto.identidad.sub}|${p.sala}`);
-    this.#avisaPresencia(p.sala);
+    for (const e of this.#salas.entradasDe(adjunto.id)) {
+      if (e.sala === p.sala) this.#saca(adjunto, e);
+    }
   }
 
-  /** El contexto de lectura de un socket (la sesion, su empresa y el enrutador). */
+  /** Saca un socket de una sala y avisa a los que quedan. */
+  #saca(adjunto: AdjuntoSocket, e: EntradaSala): void {
+    this.#salas.salir(e.sala, adjunto.id, e.empresa);
+    adjunto.salas = this.#salas.salasDe(adjunto.id);
+    this.#avisaPresencia(e.sala, e.empresa);
+  }
+
+  /** El contexto de lectura de un socket (sus credenciales, la empresa pedida y el enrutador). */
   #contextoDe(adjunto: AdjuntoSocket, empresa: string | null): ContextoCanal {
     return {
       enrutador: this.#cfg.enrutador!,
-      sesion: this.#sesionDe(adjunto),
+      cabeceras: adjunto.cabeceras,
+      claims: adjunto.claims,
       empresa,
       cabeceraEmpresa: this.#cfg.cabeceraEmpresa ?? CABECERA_EMPRESA,
       origen: this.#cfg.origen ?? ORIGEN_CANAL,
@@ -328,16 +333,11 @@ export class SalaWebSocket {
     this.#manda(adjunto, "permisos", { ...ZPermisos.parse({}) });
   }
 
-  /** La sesion del socket (la del pase: la misma que lleva por HTTP). */
-  #sesionDe(adjunto: AdjuntoSocket): SesionViva {
-    return { id: adjunto.identidad.sub, claims: adjunto.claims };
-  }
-
   /** Avisa a la sala de quien hay dentro (una vez por persona). */
-  #avisaPresencia(sala: string): void {
-    const presencia = this.#salas.presencia(sala);
+  #avisaPresencia(sala: string, empresa: string): void {
+    const presencia = this.#salas.presencia(sala, empresa);
     if (!ZPresencia.safeParse(presencia).success) return;
-    for (const id of this.#salas.miembros(sala)) {
+    for (const id of this.#salas.miembros(sala, empresa)) {
       const adjunto = this.#sockets.get(id);
       if (adjunto) this.#manda(adjunto, "presencia", { ...presencia });
     }
@@ -352,50 +352,54 @@ export class SalaWebSocket {
   #escucharPermisos(): (() => void) | undefined {
     const proveedor = servicios.servicio<ProveedorPermisosVivo>(NOMBRE_CAPACIDAD_PERMISOS);
     if (!proveedor) return undefined;
-    return proveedor.alCambiar(() => void this.#revisar(true));
+    return proveedor.alCambiar(() => void this.#revisar());
   }
 
   /**
    * La revision en vivo: comprueba la sesion de quien esta conectado y vuelve a comprobar el permiso de cada sala.
    * - Una sesion que se cerro (en otra pestana): el socket se cierra.
    * - Un rol que se quito, o una persona que se dio de baja: se sale de la sala y se avisa («permisos»).
+   *
+   * Un cambio que llega con una revision en marcha no se pierde: al terminar, se repite.
    */
-  async #revisar(forzar = false): Promise<void> {
-    if (this.#revisando) return;
+  async #revisar(): Promise<void> {
+    if (this.#revisando) {
+      this.#pendiente = true;
+      return;
+    }
     this.#revisando = true;
     try {
-      const ttl = this.#cfg.revisionMs ?? INTERVALO_REVISION_MS;
-      const ahora = Date.now();
-      for (const adjunto of [...this.#sockets.values()]) {
-        if (this.#cfg.sesionValida && !(await this.#cfg.sesionValida(adjunto.claims))) {
-          this.#cierra(adjunto, 4403, "sesion no valida");
-          continue;
-        }
-        for (const sala of this.#salas.salasDe(adjunto.id)) {
-          const clave = `${adjunto.identidad.sub}|${sala}`;
-          const previa = this.#permisos.get(clave);
-          const vigente = previa !== undefined && ahora - previa.cuando < ttl;
-          if (!forzar && vigente) continue;
-          const puede = await this.#puedeEntrar(adjunto, sala);
-          this.#permisos.set(clave, { puede, cuando: Date.now() });
-          if (puede) continue;
-          this.#salas.salir(sala, adjunto.id);
-          adjunto.salas = adjunto.salas.filter((s) => s !== sala);
-          this.#avisaPermisos(adjunto);
-          this.#avisaPresencia(sala);
-        }
-      }
+      do {
+        this.#pendiente = false;
+        for (const adjunto of [...this.#sockets.values()]) await this.#revisarSocket(adjunto);
+      } while (this.#pendiente);
     } finally {
       this.#revisando = false;
     }
   }
 
-  /** Si el socket puede seguir en la sala (la misma lectura que por HTTP). */
-  async #puedeEntrar(adjunto: AdjuntoSocket, sala: string): Promise<boolean> {
-    const enrutador = this.#cfg.enrutador;
-    if (!enrutador) return false;
-    const empresa = empresaDeLaSesion(this.#sesionDe(adjunto)) || null;
-    return await puedeEntrarEnSala(this.#contextoDe(adjunto, empresa), sala);
+  /** La revision de un socket. Si no se puede comprobar, no se concede. */
+  async #revisarSocket(adjunto: AdjuntoSocket): Promise<void> {
+    try {
+      if (this.#cfg.sesionValida && !(await this.#cfg.sesionValida(adjunto.claims))) {
+        this.#cierra(adjunto, 4403, "sesion no valida");
+        return;
+      }
+    } catch {
+      this.#cierra(adjunto, 4403, "sesion no comprobable");
+      return;
+    }
+    if (!this.#cfg.enrutador) return;
+    for (const e of this.#salas.entradasDe(adjunto.id)) {
+      const puede = await puedeEntrarEnSala(this.#contextoDe(adjunto, e.pedida), e.sala);
+      if (puede.estado === 401) {
+        this.#cierra(adjunto, 4403, "sesion no valida");
+        return;
+      }
+      if (puede.estado === 200 && puede.empresa === e.empresa) continue;
+      this.#saca(adjunto, e);
+      this.#avisaPermisos(adjunto);
+    }
   }
 
   // ================================================================ el bus y los envios
@@ -418,11 +422,9 @@ export class SalaWebSocket {
       return;
     }
     const sala = evento.sala ?? "";
-    for (const id of this.#salas.miembros(sala)) {
+    for (const id of this.#salas.miembros(sala, evento.empresa ?? "")) {
       const s = this.#sockets.get(id);
-      if (!s) continue;
-      if (!this.#permisos.get(`${s.identidad.sub}|${sala}`)?.puede) continue;
-      this.#mandaEvento(s, evento.mensaje);
+      if (s) this.#mandaEvento(s, evento.mensaje);
     }
   }
 
@@ -447,6 +449,7 @@ export class SalaWebSocket {
     try {
       s.socket.enviar(JSON.stringify(sobre));
     } catch {
+      this.#salas.salirDe(s.id);
       this.#sockets.delete(s.id);
     }
   }
@@ -460,8 +463,7 @@ export class SalaWebSocket {
 
   /** Cierra un socket (y lo saca de sus salas). */
   #cierra(s: AdjuntoSocket, codigo: number, motivo: string): void {
-    for (const sala of this.#salas.salirDe(s.id)) this.#avisaPresencia(sala);
-    this.#sockets.delete(s.id);
+    this.salir(s.id);
     try {
       s.socket.cerrar(codigo, motivo);
     } catch {
