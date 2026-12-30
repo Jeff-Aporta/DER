@@ -65,6 +65,12 @@ export async function filas<T>(plugin: ServerPlugin, entidad: string, consulta: 
   return (await ctrl(plugin, entidad).query(consulta as never)).map(fila) as T[];
 }
 
+/** Texto acotado y sin espacios en los bordes (null si queda vacío). */
+export function acotado(v: unknown, max: number): string | null {
+  const t = typeof v === "string" ? v.trim().slice(0, max) : "";
+  return t || null;
+}
+
 /** Copia de `obj` sin las claves `undefined` (para mezclar cambios parciales). */
 export function sinIndefinidos(obj: object): Record<string, unknown> {
   return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
