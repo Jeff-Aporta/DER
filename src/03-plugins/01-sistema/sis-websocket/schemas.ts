@@ -166,6 +166,9 @@ export type EventoBus = { destino: "todos" | "personas" | "sala"; personas?: str
 /** El bus: como viajan los avisos (hoy, en memoria; manana, el que sea: la interfaz es la misma). */
 export type Bus = { publicar(evento: EventoBus): void; suscribir(fn: (evento: EventoBus) => void): () => void };
 
+/** Un socket dentro de una sala: la sala, su empresa y la empresa que pidio (con la que se vuelve a comprobar). */
+export type EntradaSala = { sala: string; empresa: string; pedida: string | null };
+
 /** La presencia de una sala: las personas que estan dentro (una por persona, no por pestana). */
 export type Presencia = { sala: string; total: number; personas: string[] };
 

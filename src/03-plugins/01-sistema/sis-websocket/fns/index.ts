@@ -24,11 +24,10 @@
  */
 import { servicios, verifyJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import { CABECERA_EMPRESA, FILTRO_TODOS, INTERVALO_LATIDO_MS, INTERVALO_REVISION_MS, MAX_BYTES, MAX_POR_MINUTO, NOMBRE_CAPACIDAD_PERMISOS, ORIGEN_CANAL, PARA_TODOS, TIMEOUT_SILENCIO_MS, VENTANA_LIMITE_MS, VERSION_PROTOCOLO, ZAviso, ZEntrada, ZPermisos, ZPresencia, ZRespuesta, ZSobre } from "../schemas.ts";
-import type { AdjuntoSocket, Bus, CanjeDePase, ConfigServidor, ContextoCanal, Difusion, EventoBus, PeticionEntrar, PeticionPedir, PeticionSalir, Presencia, ProveedorPermisosVivo, Socket, WebSocketLike } from "../schemas.ts";
+import type { AdjuntoSocket, Bus, CanjeDePase, ConfigServidor, ContextoCanal, Difusion, EntradaSala, EventoBus, PeticionEntrar, PeticionPedir, PeticionSalir, Presencia, ProveedorPermisosVivo, Socket, WebSocketLike } from "../schemas.ts";
 import { crearBusEnMemoria } from "./bus.ts";
 import { puedeEntrarEnSala, leerPorElCanal } from "./canal.ts";
 import { Salas } from "./salas.ts";
-import type { EntradaSala } from "./salas.ts";
 
 /** Monta la sala para el consumidor, con su configuracion (secreto, emisor, sesion y consultas). */
 export function crearSalaWebSocket(cfg: ConfigServidor): SalaWebSocket { return new SalaWebSocket(cfg); }

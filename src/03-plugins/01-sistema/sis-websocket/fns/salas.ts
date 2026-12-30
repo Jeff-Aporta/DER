@@ -11,10 +11,7 @@
  * Skill general (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/README.md
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
-import type { Presencia } from "../schemas.ts";
-
-/** Un socket dentro de una sala: la sala, su empresa y la empresa que pidio (con la que se vuelve a comprobar). */
-export type EntradaSala = { sala: string; empresa: string; pedida: string | null };
+import type { EntradaSala, Presencia } from "../schemas.ts";
 
 /** La llave de una sala (la empresa y la ruta: la ruta no lleva saltos de linea). */
 function llave(sala: string, empresa: string): string { return `${empresa}\n${sala}`; }
