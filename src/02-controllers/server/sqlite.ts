@@ -97,9 +97,12 @@ function asyncSqliteDialect(db: AsyncSqlite): Dialect {
   return { createDriver: () => new AsyncSqliteDriver(db), createQueryCompiler: () => new SqliteQueryCompiler(), createAdapter: () => new SqliteAdapter(), createIntrospector: (k) => new SqliteIntrospector(k) };
 }
 
+/** Lo que espera una escritura cuando otro proceso esta usando el mismo archivo, en vez de fallar con SQLITE_BUSY. */
+const ESPERA_MS = 15_000;
+
 /** SQLite en archivo o `":memory:"` (node:sqlite), o un driver síncrono (`prepare`) o asíncrono (`all`/`run`) del consumidor. */
 export function sqliteDatabase(source: string | SqliteDatabase | AsyncSqlite = ":memory:", opts: DbFactoryOptions = {}): Database {
-  if (typeof source === "string") return new Database({ engine: sqlite, dialect: new SqliteDialect({ database: nodeSqliteAdapter(new DatabaseSync(source)) }), ...opts });
+  if (typeof source === "string") return new Database({ engine: sqlite, dialect: new SqliteDialect({ database: nodeSqliteAdapter(new DatabaseSync(source, { timeout: ESPERA_MS })) }), ...opts });
   if ("prepare" in source) return new Database({ engine: sqlite, dialect: new SqliteDialect({ database: source }), ...opts });
   return new Database({ engine: sqlite, dialect: asyncSqliteDialect(source), ...opts });
 }

@@ -10,7 +10,7 @@ aliases: [Motores-seed-y-sync, motores-seed-y-sync]
 
 | Archivo | Fábrica | Driver | Dependencias extra |
 |---|---|---|---|
-| `server/sqlite.ts` | `sqliteDatabase(path = ":memory:", opts)` | `node:sqlite` (nativo en Deno 2 y Node 22+) | — |
+| `server/sqlite.ts` | `sqliteDatabase(path = ":memory:", opts)` | `node:sqlite` (nativo en Deno 2 y Node 22+) | — (varios procesos sobre un archivo: la escritura espera hasta 15 s su turno) |
 | `server/sqlite.ts` | `sqliteDatabase(driverSincrono, opts)` | `better-sqlite3` (o cualquier driver con `prepare()`) | el driver |
 | `server/sqlite.ts` | `sqliteDatabase(driverAsincrono, opts)` | `sqlite3` (node-sqlite3: `all`/`run` con callback; `asyncSqliteDialect`) | el driver |
 | `server/pg.ts` | `pgDatabase(pool, opts)` | pool compatible con `pg`, lo aporta el consumidor | tu pool |
