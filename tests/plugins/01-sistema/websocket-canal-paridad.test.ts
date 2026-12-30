@@ -55,7 +55,7 @@ function datosDe(f: Falso, tipo: string): Record<string, unknown>[] {
 async function setup() {
   registry.secure(null);
   const db = sqliteDatabase();
-  const notas = new ServerController(NotaEntity, { db, table: "notas", security: { actions: { list: "tiquetes.ver", get: "tiquetes.ver", query: "tiquetes.ver" } } });
+  const notas = new ServerController(NotaEntity, { db, table: "notas", sse: { list: async function* () { yield "una"; } }, security: { actions: { list: "tiquetes.ver", get: "tiquetes.ver", query: "tiquetes.ver" } } });
   const auth = createServer(identityServer, { db, cfg: identityCfg() });
   const permisos = createServer(permisosServer, { db, cfg: { acciones: ACCIONES_SEMILLA, roles: ROLES_SEMILLA, admins: ["jefa"], rolAdmin: "root" } });
   const router = createRouter([notas], {
