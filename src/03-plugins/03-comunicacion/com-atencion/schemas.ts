@@ -1,5 +1,5 @@
 /**
- * Tipos y Zod del plugin de atención conversacional omnicanal (WhatsApp y Telegram): canales del negocio (número o bot),
+ * Tipos y Zod del plugin de atención conversacional omnicanal (WhatsApp, Telegram, Messenger e Instagram): canales del negocio (número, bot o página),
  * clientes finales con todo lo mapeable, chats con id + código de 4 dígitos, mensajes de todos los tipos (con quién lo
  * envió: cliente, usuario interno o bot), modo auto/entrenamiento con borradores que el humano corrige, envía o reporta,
  * y calificación del servicio por el cliente final (por mensaje, con motivos, dentro de un plazo configurable).

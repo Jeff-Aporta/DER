@@ -56,7 +56,7 @@ export const atencionPlugin: PluginDef = {
       singular: "@singular/canal",
       plural: "@plural/canales",
       table: "com_atencion_canales",
-      description: "Un número o bot del negocio que atiende (WhatsApp o Telegram); la cuenta pertenece a una sola empresa.",
+      description: "Una cuenta del negocio que atiende (WhatsApp, Telegram, Messenger o Instagram); la cuenta pertenece a una sola empresa.",
       groups: ["conversacion"],
       schema: {
         description: "Tabla de canales: una fila por cuenta del negocio; (`canal`, `icuenta`) es único, de modo que una cuenta pertenece a una sola empresa.",
@@ -109,7 +109,7 @@ export const atencionPlugin: PluginDef = {
       description: "Una conversación entre un cliente y un canal, con su código de 4 dígitos y su modo.",
       groups: ["conversacion"],
       schema: {
-        description: "Tabla de chats: una fila por cliente y canal, con el estado, el modo y la ventana de servicio de WhatsApp.",
+        description: "Tabla de chats: una fila por cliente y canal, con el estado, el modo y la ventana de servicio del canal.",
         columns: {
           id: { type: "string", pk, length: 40, description: "Identificador del chat." },
           iempresa: { type: "string", length: 40, nonNullable, description: "Empresa dueña del chat." },
@@ -118,7 +118,7 @@ export const atencionPlugin: PluginDef = {
           modo: { type: "string", enum: MODOS, description: "Modo del chat: `auto` o `entrenamiento`; vacío hereda el del canal." },
           codigo: { type: "string", length: 4, nonNullable, description: "Código de 4 dígitos que, con el id del chat, permite al cliente final calificar sin sesión." },
           estado: { type: "string", enum: ESTADOS_CHAT, default: ESTADO_CHAT_ABIERTO, description: "Estado del chat: `abierto` (por defecto) o `cerrado`." },
-          fhventana: { type: "datetime", description: "Hasta cuándo está abierta la ventana de servicio de WhatsApp (24 h por defecto, tras el último mensaje del cliente); fuera de ella solo se envían plantillas." },
+          fhventana: { type: "datetime", description: "Hasta cuándo está abierta la ventana de servicio del canal (24 h por defecto, tras el último mensaje del cliente); solo importa en los canales con ventana y, fuera de ella, en WhatsApp solo se envían plantillas." },
           fhultimo: { type: "datetime", nonNullable, description: "Fecha y hora del último mensaje del chat." },
           fhcre: { type: "datetime", nonNullable, description: "Fecha y hora en que se abrió el chat." },
         },
