@@ -13,7 +13,7 @@ import { z } from "zod";
 import type { FilaAutor, FilaCreada, FilaEmpresa, FilaId, McpPluginDef, QuerySpecShape, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Canales soportados. */
-export const CANALES_ATENCION = ["whatsapp", "telegram"] as const;
+export const CANALES_ATENCION = ["whatsapp", "telegram", "messenger", "instagram"] as const;
 
 /** Tipos de mensaje (el catálogo de herramientas). */
 export const TIPOS_MENSAJE = ["texto", "imagen", "audio", "video", "documento", "reaccion", "botones", "opciones", "lista", "encuesta", "ubicacion", "contacto", "plantilla", "sticker"] as const;
@@ -28,6 +28,15 @@ export const MODOS = ["auto", "entrenamiento"] as const;
 export const CAPACIDADES: Record<(typeof CANALES_ATENCION)[number], readonly (typeof TIPOS_MENSAJE)[number][]> = {
   whatsapp: ["texto", "imagen", "audio", "video", "documento", "reaccion", "botones", "opciones", "lista", "ubicacion", "contacto", "plantilla", "sticker"],
   telegram: ["texto", "imagen", "audio", "video", "documento", "reaccion", "botones", "opciones", "encuesta", "ubicacion", "contacto", "sticker"],
+  messenger: ["texto", "imagen", "audio", "video", "documento", "reaccion", "botones", "opciones"],
+  instagram: ["texto", "imagen", "audio", "video", "documento", "reaccion", "botones", "opciones"],
+};
+
+/** Canales donde solo se contesta mientras dura la ventana desde lo último que escribió el cliente, y cómo se dice cuando se cierra. */
+export const CANALES_CON_VENTANA: Partial<Record<(typeof CANALES_ATENCION)[number], string>> = {
+  whatsapp: "La ventana de servicio de WhatsApp (24 h) está cerrada: solo se puede enviar una plantilla",
+  messenger: "Pasaron 24 h desde su último mensaje: Messenger solo deja escribirle cuando vuelva a escribir",
+  instagram: "Pasaron 24 h desde su último mensaje: Instagram solo deja escribirle cuando vuelva a escribir",
 };
 
 /** Estado de un chat: abierto (en curso) o cerrado. */

@@ -22,7 +22,7 @@ import type { z } from "zod";
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { QuerySpecShape } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import { CAPACIDADES, BLOQUEO_CODIGO_MINUTOS, CONTEXTO_ENTRENAMIENTO_MAXIMO, LIMITE_ATENCION_MAXIMO, LIMITE_ATENCION_POR_DEFECTO, MAX_INTENTOS_CODIGO, MENSAJES_CALIFICACION_MAXIMO, MOTIVOS_FALLO, MOTIVOS_SIN_CONFIRMAR, MS_POR_DIA, MODO_POR_DEFECTO, PLAZO_CALIFICACION_DIAS, TIPO_MENSAJE_POR_DEFECTO, VENTANA_WA_HORAS, ZAtencionConfig, ZAtencionServicios, ZCalificarAtencion, ZCanalAtencion, ZEntrante, ZEnviarAtencion, ZModo, ZProponer, ZResolverBorrador, ZSaliente } from "../schemas.ts";
+import { CANALES_CON_VENTANA, CAPACIDADES, BLOQUEO_CODIGO_MINUTOS, CONTEXTO_ENTRENAMIENTO_MAXIMO, LIMITE_ATENCION_MAXIMO, LIMITE_ATENCION_POR_DEFECTO, MAX_INTENTOS_CODIGO, MENSAJES_CALIFICACION_MAXIMO, MOTIVOS_FALLO, MOTIVOS_SIN_CONFIRMAR, MS_POR_DIA, MODO_POR_DEFECTO, PLAZO_CALIFICACION_DIAS, TIPO_MENSAJE_POR_DEFECTO, VENTANA_WA_HORAS, ZAtencionConfig, ZAtencionServicios, ZCalificarAtencion, ZCanalAtencion, ZEntrante, ZEnviarAtencion, ZModo, ZProponer, ZResolverBorrador, ZSaliente } from "../schemas.ts";
 import type { AlmacenAtencion, AtencionConfig, AtencionServicios, Borrador, CalificacionAtencion, CalificarAtencionInput, Canal, CanalAtencion, CanalInput, ChatAtencion, ClienteAtencion, Entrenamiento, EntranteInput, EntranteResultado, EnviarAtencionInput, MapaIntentos, MensajeAtencion, ModoInput, MotivoFallo, ProponerInput, ResolverBorradorInput, SalienteInput, VentanaChat, VistaCalificacion } from "../schemas.ts";
 
 /** Valida con un Zod y lanza 400 con el detalle (el plugin no depende del servidor). */
@@ -126,8 +126,7 @@ export function deliveryFailure(e: unknown): Pick<MensajeAtencion, "estado" | "e
 /** Por qué NO se puede reintentar un mensaje (null = sí se puede). El cliente lo usa para no ofrecer el botón. */
 export function retryBlock(m: Pick<MensajeAtencion, "tipo" | "motivo_fallo">, canal: CanalAtencion, ventana: VentanaChat | undefined): string | null {
   if (m.motivo_fallo === "destinatario_invalido") return "El número o la cuenta del cliente no es válida en este canal";
-  if (canal === "whatsapp" && m.tipo !== "plantilla" && (!ventana || ventana.vencida)) return "La ventana de servicio de WhatsApp (24 h) está cerrada: solo se puede enviar una plantilla";
-  return null;
+  return m.tipo !== "plantilla" && (!ventana || ventana.vencida) ? CANALES_CON_VENTANA[canal] ?? null : null;
 }
 
 /** 404 genérico: nunca se distingue "no existe" de "es de otra empresa". */
@@ -195,7 +194,7 @@ export async function registrarEntrante(p: AlmacenAtencion, input: EntranteInput
   const ahoraIso = ahora();
   const c0 = (await filas<ClienteAtencion>(p, "clientes", { where: { icanal: canal.id, iexterno: d.cliente.iexterno } }))[0];
   const cliente = await guardar<ClienteAtencion>(p, "clientes", { id: c0?.id ?? idNuevo() }, { iempresa: canal.iempresa, icanal: canal.id, iexterno: d.cliente.iexterno, nombre: d.cliente.nombre ?? c0?.nombre ?? null, username: d.cliente.username ?? c0?.username ?? null, idioma: d.cliente.idioma ?? c0?.idioma ?? null, fhprimero: c0?.fhprimero ?? ahoraIso, fhultimo: fh });
-  const ventana = d.canal === "whatsapp" ? new Date(ms(fh) + (cfgDeAtencion(p).ventanaHoras ?? VENTANA_WA_HORAS) * 3600_000).toISOString() : null;
+  const ventana = CANALES_CON_VENTANA[d.canal] ? new Date(ms(fh) + (cfgDeAtencion(p).ventanaHoras ?? VENTANA_WA_HORAS) * 3600_000).toISOString() : null;
   const h0 = (await filas<ChatAtencion>(p, "chats", { where: { icliente: cliente.id } }))[0];
   // Un entrante que llega tarde no acorta la ventana que abrió uno posterior.
   const fhventana = ventana && h0?.fhventana && ms(h0.fhventana) > ms(ventana) ? h0.fhventana : ventana ?? h0?.fhventana ?? null;
@@ -237,7 +236,8 @@ export async function enviar(p: AlmacenAtencion, iempresa: string, input: Enviar
   if (!CAPACIDADES[canal.canal].includes(tipo)) throw new ValidationError(`${canal.canal} no permite mensajes de tipo «${tipo}»`);
   if (tipo === "texto" && !d.texto?.trim()) throw new ValidationError("Escribe el texto del mensaje");
   if (tipo !== "texto" && d.contenido == null && !d.texto) throw new ValidationError(`Un mensaje de tipo «${tipo}» necesita su contenido`);
-  if (canal.canal === "whatsapp" && tipo !== "plantilla" && (!chat.fhventana || ms(chat.fhventana) < Date.now())) throw new ValidationError("La ventana de servicio de WhatsApp (24 h) está cerrada: solo se puede enviar una plantilla");
+  const closed = CANALES_CON_VENTANA[canal.canal];
+  if (closed && tipo !== "plantilla" && (!chat.fhventana || ms(chat.fhventana) < Date.now())) throw new ValidationError(closed);
   const origen = d.origen ?? "usuario";
   if (origen === "usuario" && !d.iusuario) throw new ValidationError("Falta el usuario que envía");
   const fh = ahora();

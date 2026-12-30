@@ -63,7 +63,7 @@ export const atencionPlugin: PluginDef = {
         columns: {
           id: { type: "string", pk, length: 40, description: "Identificador del canal." },
           iempresa: { type: "string", length: 40, nonNullable, description: "Empresa dueña del canal (aislamiento por inquilino)." },
-          canal: { type: "string", enum: CANALES_ATENCION, nonNullable, description: "Tipo de canal: `whatsapp` o `telegram`." },
+          canal: { type: "string", enum: CANALES_ATENCION, nonNullable, description: "Tipo de canal: `whatsapp`, `telegram`, `messenger` o `instagram`." },
           icuenta: { type: "string", length: 120, nonNullable, description: "Identificador de la cuenta en el proveedor del canal; con `canal` es único." },
           nombre: { type: "string", length: 160, nonNullable, description: "Nombre visible del canal." },
           cuenta: { type: "string", length: 160, description: "Número o usuario legible de la cuenta (opcional)." },
