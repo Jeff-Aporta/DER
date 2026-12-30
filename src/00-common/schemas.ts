@@ -185,7 +185,20 @@ export type EndpointDef<P extends Pojo = any> = { method: HttpMethod; scope: "on
  *
  * Las columnas que salen en `list()` las marca cada columna con `listar` (ver `ColumnDef`): no hay lista aparte.
  */
-export type EntityDef<P extends Pojo = Pojo> = { pojo?: PojoClass<P>; schema?: Schema; name?: string; singular: string; plural: string; table?: string; singularSuffix?: string; pluralSuffix?: string; getInclude?: Include; pageSize?: number; maxPageSize?: number; hooks?: Hooks<P>; endpoints?: Record<string, EndpointDef<P>>; paths?: Record<string, IrregularPath>; cfg?: CfgDef; doc?: string[]; exposeDoc?: boolean; itemHooksOnLists?: boolean; security?: boolean | SecurityDef; exposed?: boolean; administrable?: boolean; description?: string; groups?: readonly string[] };
+export type EntityDef<P extends Pojo = Pojo> = { pojo?: PojoClass<P>; schema?: Schema; name?: string; singular: string; plural: string; table?: string; singularSuffix?: string; pluralSuffix?: string; getInclude?: Include; pageSize?: number; maxPageSize?: number; hooks?: Hooks<P>; endpoints?: Record<string, EndpointDef<P>>; paths?: Record<string, IrregularPath>; cfg?: CfgDef; doc?: string[]; exposeDoc?: boolean; itemHooksOnLists?: boolean; security?: boolean | SecurityDef; exposed?: boolean; administrable?: boolean; description?: string; groups?: readonly string[]; vivo?: VivoDef };
+/**
+ * Lo que la entidad DECLARA para el canal en vivo (`vivo`). Por defecto, no: una entidad sin `vivo` no se lee por el
+ * socket ni avisa de nada.
+ *
+ * - `lee`: las acciones de lectura que tambien se pueden pedir por el socket (las mismas que por HTTP, con los mismos
+ *   permisos). Lo demas, por HTTP.
+ * - `avisa`: que se avisa al escribir (`post`, `put`, `delete` o un endpoint propio): `lleva` = los campos que viajan
+ *   en el aviso (sin `lleva`, solo la entidad, la accion y el id) y `si` = avisar solo si cambio alguno de esos campos.
+ * - `ve`: la accion que hay que poder hacer para RECIBIR el aviso (por defecto, `get`).
+ * - `sala`: a quien le interesa el aviso (su empresa, quien mira ese registro, o un campo).
+ * - `notifica`: ademas de avisar, se guarda una notificacion (el tipo, la accion que la protege y la empresa).
+ */
+export type VivoDef = { lee?: readonly string[]; avisa?: Record<string, { lleva?: readonly string[]; si?: readonly string[] }>; ve?: string; sala?: readonly string[]; notifica?: readonly { cuando: string; tipo: string; ve?: string }[] };
 export type RouteMatch = { name: Action | string; endpoint?: EndpointDef; pks: string[]; sse: boolean };
 
 // ===================================================================================== seguridad (transversal)

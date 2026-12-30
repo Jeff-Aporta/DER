@@ -4,7 +4,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { adaptarWebSocket, crearSalaWebSocket, SalaWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/index.ts";
-import { FILTROS, MAX_BYTES, MAX_POR_MINUTO, TIPOS_AVISO, TIPOS_PETICION, ZAviso, ZPeticion } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/index.ts";
+import { FILTROS, MAX_BYTES, MAX_POR_MINUTO, TIPOS_AVISO, TIPOS_PETICION, TIPOS_PETICION_V2, ZAviso, ZPeticion } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/index.ts";
 import { signJwtHs256 } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
 import type { Filtro, Socket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/index.ts";
 
@@ -60,7 +60,7 @@ Deno.test("websocket: con token valido entra, y recibe el aviso «hola» con su 
     assertEquals(sala.cantidad, 1);
     const hola = JSON.parse(a.enviados[0] ?? "{}");
     assertEquals(hola.tipo, "hola");
-    assertEquals(hola.version, "1.0.0");
+    assertEquals(hola.version, "2.0.0", "el contrato vivo es el de la version 2");
   } finally {
     sala.cerrar();
   }
@@ -190,8 +190,9 @@ Deno.test("websocket: el cableado monta la sala y adapta el socket del transport
 Deno.test("websocket: el contrato manda: el Zod acepta exactamente las listas cerradas", () => {
   const filtros: Filtro[] = ["todos", "para", "mencion"];
   assertEquals([...FILTROS], filtros, "los filtros son los del contrato");
-  assertEquals(TIPOS_PETICION.length, 2, "las peticiones son las del contrato");
-  assertEquals(TIPOS_AVISO.length, 8, "los avisos son los del contrato");
+  assertEquals(TIPOS_PETICION.length, 2, "las peticiones de la version 1 son las del contrato");
+  assertEquals(TIPOS_PETICION_V2.length, 3, "las peticiones de la version 2 son las del contrato");
+  assertEquals(TIPOS_AVISO.length, 11, "los avisos son los del contrato");
   const peticion = ZPeticion.safeParse({ tipo: "suscribir", id: "1", ts: "2026-01-01", filtro: "para" });
   assert(peticion.success, "una peticion del contrato se acepta");
   const aviso = ZAviso.safeParse({
