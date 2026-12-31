@@ -45,9 +45,7 @@ export const CasoEntity = defineEntity({
     sala: ["empresa"],
   },
   hooks: {
-    preGet(fila) {
-      return fila.visible ? null : "no se ve";
-    },
+    preGet(fila) { return fila.visible ? null : "no se ve"; },
   },
 });
 
@@ -73,9 +71,7 @@ export const NotaEntity = defineEntity({
 /** Los avisos que llegan al canal mientras dura la prueba. */
 function escuchaAvisos(): { avisos: AvisoVivo[]; parar: () => void } {
   const avisos: AvisoVivo[] = [];
-  const parar = subscribeNotices((aviso) => {
-    avisos.push(aviso);
-  });
+  const parar = subscribeNotices((aviso) => { avisos.push(aviso); });
   return { avisos, parar };
 }
 
@@ -152,9 +148,7 @@ Deno.test("vivo: una transaccion que se deshace no avisa; la que se confirma, av
     );
     assertEquals(avisos.length, 0, "lo que se deshace no avisa");
     assertEquals((await casos.list()).length, 0, "y la escritura tampoco quedo");
-    await db.transaction(async (tx) => {
-      await casos.post(casos.pojo({ titulo: "queda" }), tx);
-    });
+    await db.transaction(async (tx) => { await casos.post(casos.pojo({ titulo: "queda" }), tx); });
     assertEquals(avisos.length, 1, "lo que se confirma avisa");
   } finally {
     parar();
@@ -166,12 +160,8 @@ Deno.test("vivo: si avisar falla, la escritura queda y se registra el error", as
   const { db, casos } = await setup();
   const errors: string[] = [];
   const original = console.error;
-  console.error = (...args: unknown[]) => {
-    errors.push(args.map((a) => String(a)).join(" "));
-  };
-  const parar = subscribeNotices(() => {
-    throw new Error("el canal no esta");
-  });
+  console.error = (...args: unknown[]) => { errors.push(args.map((a) => String(a)).join(" ")); };
+  const parar = subscribeNotices(() => { throw new Error("el canal no esta"); });
   try {
     await casos.post(casos.pojo({ titulo: "A" }));
     assertEquals((await casos.list()).length, 1, "la escritura queda");

@@ -22,17 +22,13 @@ import type { AvisoVivo, PublicadorAviso, VivoLeido } from "@Jeff-Aporta/DER/src
 import { ZVivo } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
+import type { NoticeRow, SecurityOf } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 
 /** Las acciones de lectura de una entidad (las unicas que se pueden pedir por el socket). */
 const READ_ACTIONS: readonly string[] = ["get", "list", "query"];
 /** Las acciones que avisan al escribir (una escritura en lote avisa una vez, con todos sus ids). */
 const WRITE_ACTIONS: readonly string[] = ["post", "put", "delete"];
-/** La seguridad EFECTIVA de una accion (la del controller): dice si el aviso lleva permiso o no. */
-export type SecurityOf = (accion: string) => { permissions: boolean };
-/** Una fila escrita y la que habia antes (la que se necesita para el `si`: solo si cambio, avisa). */
-export type NoticeRow = { row: Pojo; before: Pojo | null };
-
 /** Los suscriptores del canal en vivo (los que reparten los avisos). */
 const suscriptores = new Set<PublicadorAviso>();
 /** Los avisos que esperan a que su transaccion se confirme (si se deshace, no avisan). */
@@ -56,9 +52,7 @@ function valuesOf(row: Pojo): Record<string, unknown> {
 }
 
 /** El id de una fila (sus llaves, separadas por `/`). */
-function idOf(row: Pojo): string {
-  return row.pkValues().map((v) => String(v ?? "")).join("/");
-}
+function idOf(row: Pojo): string { return row.pkValues().map((v) => String(v ?? "")).join("/"); }
 
 /** Los campos que viajan en el aviso (`lleva`), tal como quedaron en la fila. */
 function payloadOf(fields: readonly string[], row: Pojo): Record<string, unknown> {
@@ -159,9 +153,7 @@ export function buildNotice(entity: Entity<any>, vivo: VivoLeido, accion: string
 /** Suscribe al canal en vivo (quien reparte los avisos). Devuelve la funcion para dejar de recibir. */
 export function subscribeNotices(fn: PublicadorAviso): () => void {
   suscriptores.add(fn);
-  return () => {
-    suscriptores.delete(fn);
-  };
+  return () => { suscriptores.delete(fn); };
 }
 
 /**
@@ -197,9 +189,7 @@ export async function enqueueNotice(exec: object, aviso: AvisoVivo): Promise<voi
 }
 
 /** La transaccion es de las que DER abre: sus avisos esperan a que se confirme. */
-export function registrarTransaccion(exec: object): void {
-  transacciones.add(exec);
-}
+export function registrarTransaccion(exec: object): void { transacciones.add(exec); }
 
 /** Publica los avisos que esperaban a una transaccion ya confirmada. */
 export async function flushPendingNotices(exec: object | undefined): Promise<void> {

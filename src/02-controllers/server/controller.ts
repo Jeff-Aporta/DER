@@ -36,9 +36,9 @@ import { applyCase } from "@Jeff-Aporta/DER/src/02-controllers/server/engines.ts
 import { avanzarSecuencias, migrarPkAB36, migrarDatos, tablasViejasDe } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
 import { identidadDeFila, modoSalidaPorDefecto, problemasDeSalida } from "@Jeff-Aporta/DER/src/02-controllers/server/salida.ts";
 import type { z } from "zod";
-import type { AvisoSalida, BuiltSelect, CfgTableDef, ComputedSql, DeferredInclude, DocSheet, DocViewOptions, Engine, IdentifierCase, OutField, Raw, ResolvedIndex, SelectOptions, ServerControllerConfig, ServerCtx, SyncSchemaOptions, SyncSchemaResult, WritePropagation } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { AvisoSalida, BuiltSelect, CfgTableDef, ComputedSql, DeferredInclude, DocSheet, DocViewOptions, Engine, IdentifierCase, NoticeRow, OutField, Raw, ResolvedIndex, SelectOptions, ServerControllerConfig, ServerCtx, SyncSchemaOptions, SyncSchemaResult, WritePropagation } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import { buildNotice, enqueueNotice, publishNotices, validateVivo } from "@Jeff-Aporta/DER/src/02-controllers/server/vivo.ts";
-import type { NoticeRow } from "@Jeff-Aporta/DER/src/02-controllers/server/vivo.ts";
+
 
 /** Generador de alias únicos por consulta. */
 class Aliases {

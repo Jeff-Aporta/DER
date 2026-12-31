@@ -48,9 +48,7 @@ function builderWithNotices(base: TransactionBuilder<any>): TransactionBuilder<a
 
 /** El Kysely de la base: sus transacciones avisan al confirmar (los avisos en vivo salen despues del commit). */
 class KyselyWithNotices extends Kysely<any> {
-  override transaction(): TransactionBuilder<any> {
-    return builderWithNotices(super.transaction());
-  }
+  override transaction(): TransactionBuilder<any> { return builderWithNotices(super.transaction()); }
 }
 
 /** Todos los controllers registrados (de todas las bases). */
