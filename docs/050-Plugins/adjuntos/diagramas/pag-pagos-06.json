@@ -1,17 +1,23 @@
 {
   "sequence": {
-    "title": "consultaIntento (GET /pagos/intento/{referencia})",
+    "title": "list (GET /pagos/s/pasarelas)",
     "actors": [
       {
         "id": "C",
-        "label": "createClient",
+        "label": "ClientController(pagos/s/pasarelas)",
         "icon": "mdi:monitor-cellphone",
         "kind": "participant"
       },
       {
         "id": "S",
-        "label": "DER · Pagos",
+        "label": "DER · ServerController(pagos/s/pasarelas)",
         "icon": "mdi:server",
+        "kind": "participant"
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "icon": "mdi:database",
         "kind": "participant"
       }
     ],
@@ -20,19 +26,25 @@
         "id": "m1",
         "from": "C",
         "to": "S",
-        "label": "GET /pagos/intento/{referencia}",
-        "kind": "sync",
-        "description": "`GET pagos/intento/{referencia}`: el pago del cliente con su token, con su estado, instrucciones e historial."
+        "label": "GET /pagos/s/pasarelas",
+        "kind": "sync"
       },
       {
         "id": "m2",
         "from": "S",
         "to": "S",
-        "label": "Ejecuta consultaIntento()",
+        "label": "Puerta: sesión y permiso de la acción (401 / 403)",
         "kind": "self"
       },
       {
         "id": "m3",
+        "from": "S",
+        "to": "P",
+        "label": "SELECT · Lee en pag_pasarelas",
+        "kind": "sync"
+      },
+      {
+        "id": "m4",
         "from": "S",
         "to": "C",
         "label": "200 con el JSON",

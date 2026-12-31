@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "simularPago (POST /pagos/s/simular/{ipago})",
+    "title": "guardarReparto (POST /pagos/s/reparto)",
     "steps": "auto",
     "columns": [
       {
@@ -17,7 +17,7 @@
               "name": "createClient",
               "stereotype": "ClientController",
               "methods": [
-                "simularPago()"
+                "guardarReparto()"
               ]
             }
           }
@@ -43,10 +43,10 @@
               "name": "Pagos",
               "stereotype": "DER · pagos",
               "items": [
-                "POST /pagos/s/simular/{ipago}"
+                "POST /pagos/s/reparto"
               ]
             },
-            "description": "`POST pagos/s/simular/{ipago}`: endpoint de pruebas que fuerza el resultado del proveedor simulado."
+            "description": "`POST pagos/s/reparto`: guarda el reparto ENTERO de una empresa (el peso de cada una de sus pasarelas; dentro de cada metodo los pesos suman 100 %)."
           },
           {
             "id": "fin",
@@ -61,18 +61,13 @@
         "tipo": "flujo",
         "nodes": [
           {
-            "id": "seg",
-            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
-            "icon": "mdi:shield-check-outline"
-          },
-          {
             "id": "val",
             "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
             "icon": "mdi:check-decagram-outline"
           },
           {
             "id": "acc",
-            "label": "Ejecuta simularPago()",
+            "label": "Ejecuta guardarReparto()",
             "icon": "mdi:cog-outline"
           },
           {
@@ -95,7 +90,7 @@
               "name": "PagosController",
               "stereotype": "ServerController",
               "methods": [
-                "simularPago()"
+                "guardarReparto()"
               ]
             }
           }
@@ -106,19 +101,15 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP POST /pagos/s/simular/{ipago}"
+        "label": "HTTP POST /pagos/s/reparto"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "POST /pagos/s/simular/{ipago}"
+        "label": "POST /pagos/s/reparto"
       },
       {
         "from": "ctl",
-        "to": "seg"
-      },
-      {
-        "from": "seg",
         "to": "val"
       },
       {

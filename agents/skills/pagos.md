@@ -44,6 +44,10 @@ const mio = await pg.consultaIntento(intento.referencia);
 |---|---|
 | `pag_intentos` | `ipago` (pk), `iapp`, `itiquete`, `monto`, `moneda`, `metodo`, `banco`, `proveedor`, `estado`, `referencia` (unica), `url_pago`, `comprobante`, `jdatos` (json), `fhcre`, `fhact`, `medio_pago`, `txn_id`, `fh_pago`, `motivo`, `numero_comprobante` |
 | `pag_eventos` | `id`, `iapp`, `ipago`, `clase`, `estadoAnterior`, `estado`, `datos` (json), `fhcre` |
+| `pag_pasarelas` | `ipasarela` (pk), `iapp`, `metodo`, `proveedor`, `nombre`, `llaves` (json, cifradas), `mascara`, `pct_bp`, `fijo`, `iva_bp`, `bactiva`, `fhcre` |
+| `pag_cuentas` | `icuenta` (pk), `iapp`, `ipasarela`, `metodo`, `banco`, `tipo`, `numero`, `titular`, `documento`, `breb_tipo`, `breb_valor`, `bactiva` |
+| `pag_repartos` | `id` (pk), `iapp`, `iempresa`, `ipasarela`, `metodo`, `peso_bp`, `bactiva`, `fhcre` |
+| `pag_valores` | `ivalor` (pk), `proveedor` (unico), `pct_bp`, `iva_bp`, `fijo`, `url_doc`, `fhactual` |
 
 - `ipago`: id interno (`pg_...`). `referencia`: token publico (el que lleva el cliente).
 - `metodo`: `transferencia | tarjeta | efectivo`. `banco`: texto libre (lo declara la app).
@@ -71,6 +75,8 @@ corre: no borra ni cambia nada viejo. Correr el seed al desplegar.
 | `POST pagos/s/webhook/{proveedor}` | el aviso del proveedor (publica, solo con firma valida) |
 | `GET pagos?estado=&metodo=&proveedor=&itiquete=&desde=&hasta=&page=&pageSize=` | la pagina de pagos de la app (permiso `pagos.ver`) |
 | `POST pagos/s/simular/{ipago}` | endpoint de pruebas: fuerza el resultado |
+| `POST pagos/s/reparto` | guarda el reparto ENTERO de una empresa (permiso `pasarelas.administrar`): si los pesos de un metodo no suman el 100 % da 422 y no guarda nada |
+| `GET pagos/s/resumen?iempresa=&desde=&hasta=` | el total cobrado y, por cuenta, lo recibido, los cobros y los porcentajes (permiso `pasarelas.ver`) |
 
 `desde`/`hasta` filtran por la fecha de creacion (un solo dia se toma entero: de 00:00 a 23:59:59).
 
@@ -112,6 +118,22 @@ irregularPaths: {
 - El motor **FALLA al cargar** el plugin si un comodín no existe, si una entidad se cita sin selector, si una clave se
   repite en un espacio o si hay un **ciclo** (`$a` → `$b` → `$a`).
 - La gramática completa está en la skill `plugins.md` y en la spec `50-plugins.md` (W-PLG-148).
+
+## Las pasarelas compartidas y su reparto
+
+Las pasarelas son de la APP (no de una empresa): se registran una vez y las empresas se reparten entre ellas con un peso.
+
+- `metodo` de la pasarela: `linea | transferencia | efectivo`. `pct_bp`, `fijo` e `iva_bp` nulos = los valores de
+  fabrica del proveedor (`pag_valores`).
+- Las **llaves** se cifran (AES-GCM con `cfg.cifrado.secreto`) y **nunca** se devuelven: solo sale la `mascara`.
+- Una **cuenta** (`pag_cuentas`) necesita el numero de la cuenta o la llave Bre-B; su `metodo` lo pone el servidor.
+- El **reparto** (`pag_repartos`) son los pesos (`peso_bp`, puntos basicos: `10000` = 100 %) de una empresa; dentro de
+  cada metodo suman `10000` (el efectivo no lleva peso y una sola pasarela vale el 100 %). Se guarda entero: si no
+  suma, `422` con lo que falta o lo que sobra y no se guarda nada.
+- El **elector de cuenta** (funcion pura en `fns/reparto.ts`): la de mayor `peso x (total + este cobro) - recibido`; en
+  empate, la de menor id. Una cuenta inactiva o sin datos no se elige.
+- El efectivo es de fabrica: **no se borra**; y tampoco una pasarela con enlaces vivos o con repartos activos.
+- Permisos: `pasarelas.ver` (ver) y `pasarelas.administrar` (escribir).
 
 ## Maquina de estados
 

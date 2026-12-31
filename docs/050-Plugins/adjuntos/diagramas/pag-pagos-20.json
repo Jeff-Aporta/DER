@@ -1,6 +1,6 @@
 {
   "sequence": {
-    "title": "simularPago (POST /pagos/s/simular/{ipago})",
+    "title": "guardarReparto (POST /pagos/s/reparto)",
     "actors": [
       {
         "id": "C",
@@ -20,33 +20,26 @@
         "id": "m1",
         "from": "C",
         "to": "S",
-        "label": "POST /pagos/s/simular/{ipago}",
+        "label": "POST /pagos/s/reparto",
         "kind": "sync",
-        "description": "`POST pagos/s/simular/{ipago}`: endpoint de pruebas que fuerza el resultado del proveedor simulado."
+        "description": "`POST pagos/s/reparto`: guarda el reparto ENTERO de una empresa (el peso de cada una de sus pasarelas; dentro de cada metodo los pesos suman 100 %)."
       },
       {
         "id": "m2",
-        "from": "S",
-        "to": "S",
-        "label": "Puerta: sesión y permiso de la acción (401 / 403)",
-        "kind": "self"
-      },
-      {
-        "id": "m3",
         "from": "S",
         "to": "S",
         "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
         "kind": "self"
       },
       {
-        "id": "m4",
+        "id": "m3",
         "from": "S",
         "to": "S",
-        "label": "Ejecuta simularPago()",
+        "label": "Ejecuta guardarReparto()",
         "kind": "self"
       },
       {
-        "id": "m5",
+        "id": "m4",
         "from": "S",
         "to": "C",
         "label": "200 con el JSON",

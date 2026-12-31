@@ -99,6 +99,8 @@ export function intentoDe(fila: Record<string, unknown>): IntentoPago {
     ipago: textoDe(fila["ipago"]),
     iapp: textoDe(fila["iapp"]),
     itiquete: textoDe(fila["itiquete"]) || null,
+    iempresa: textoDe(fila["iempresa"]) || null,
+    ipasarela: textoDe(fila["ipasarela"]) || null,
     monto: numeroDe(fila["monto"]) ?? 0,
     moneda: textoDe(fila["moneda"]),
     metodo: textoDe(fila["metodo"]) as MetodoPago,
@@ -278,4 +280,3 @@ export function whereDePagos(filtros: FiltrosPagos, iapp: string): Record<string
   }
   return where;
 }
-

@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "webhookPago (POST /pagos/s/webhook/{proveedor})",
+    "title": "post (POST /pagos/valor)",
     "steps": "auto",
     "columns": [
       {
@@ -11,13 +11,13 @@
         "nodes": [
           {
             "id": "cliente",
-            "label": "createClient",
+            "label": "ClientController(pagos/s/valores)",
             "kind": "class",
             "class": {
-              "name": "createClient",
+              "name": "PagosSValoresClient",
               "stereotype": "ClientController",
               "methods": [
-                "webhookPago()"
+                "post()"
               ]
             }
           }
@@ -40,13 +40,12 @@
             "kind": "component",
             "group": "propios",
             "component": {
-              "name": "Pagos",
+              "name": "pagos/s/valores",
               "stereotype": "DER · pagos",
               "items": [
-                "POST /pagos/s/webhook/{proveedor}"
+                "POST /pagos/valor"
               ]
-            },
-            "description": "`POST pagos/s/webhook/{proveedor}`: el aviso del proveedor, aceptado solo con la firma válida de su llave; mueve el estado del pago."
+            }
           },
           {
             "id": "fin",
@@ -57,17 +56,32 @@
       },
       {
         "id": "F",
-        "label": "DER · Pagos",
+        "label": "DER · ServerController(pagos/s/valores)",
         "tipo": "flujo",
         "nodes": [
           {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de pagos/valor (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "h-prepost",
+            "label": "Verificación prePost (texto = 400)",
+            "icon": "mdi:filter-check-outline"
+          },
+          {
             "id": "acc",
-            "label": "Ejecuta webhookPago()",
-            "icon": "mdi:cog-outline"
+            "label": "Inserta en pag_valores",
+            "icon": "mdi:database-outline"
           },
           {
             "id": "ok",
-            "label": "200 con el JSON",
+            "label": "201 con el registro creado",
             "icon": "mdi:reply-outline"
           }
         ]
@@ -79,15 +93,83 @@
         "nodes": [
           {
             "id": "ctl",
-            "label": "Pagos",
+            "label": "ServerController(pagos/s/valores)",
             "kind": "class",
             "class": {
-              "name": "PagosController",
+              "name": "PagosSValoresController",
               "stereotype": "ServerController",
               "methods": [
-                "webhookPago()"
+                "post()"
               ]
             }
+          },
+          {
+            "id": "ctl-C",
+            "label": "post()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "C"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "pagos-pagos",
+            "label": "Pagos · pagos"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "pag_valores",
+            "kind": "tableder",
+            "group": "pagos-pagos",
+            "table": {
+              "name": "pag_valores",
+              "attributes": [
+                {
+                  "name": "ivalor",
+                  "type": "varchar(40)",
+                  "key": "PK",
+                  "description": "Identificador del valor: texto en base 36 que genera el motor."
+                },
+                {
+                  "name": "proveedor",
+                  "type": "string",
+                  "description": "Proveedor al que pertenece este valor de fabrica."
+                },
+                {
+                  "name": "pct_bp",
+                  "type": "int",
+                  "description": "Comision de fabrica en puntos basicos (10000 = 100 %)."
+                },
+                {
+                  "name": "iva_bp",
+                  "type": "int",
+                  "description": "IVA de fabrica de la comision, en puntos basicos."
+                },
+                {
+                  "name": "fijo",
+                  "type": "int",
+                  "description": "Comision fija de fabrica (en la unidad menor del dinero)."
+                },
+                {
+                  "name": "url_doc",
+                  "type": "varchar(500)",
+                  "description": "Enlace a la documentacion del proveedor."
+                },
+                {
+                  "name": "fhactual",
+                  "type": "datetime",
+                  "description": "Fecha del valor de fabrica (cuando se actualizo)."
+                }
+              ]
+            },
+            "description": "Tabla `pag_valores`: una fila por proveedor con sus valores de fabrica."
           }
         ]
       }
@@ -96,15 +178,27 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP POST /pagos/s/webhook/{proveedor}"
+        "label": "HTTP POST /pagos/valor"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "POST /pagos/s/webhook/{proveedor}"
+        "label": "POST /pagos/valor"
       },
       {
         "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "h-prepost"
+      },
+      {
+        "from": "h-prepost",
         "to": "acc"
       },
       {
@@ -119,6 +213,17 @@
         "from": "fin",
         "to": "api",
         "label": "respuesta"
+      },
+      {
+        "from": "ctl-C",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-C",
+        "kind": "dashed",
+        "label": "INSERT"
       }
     ]
   }

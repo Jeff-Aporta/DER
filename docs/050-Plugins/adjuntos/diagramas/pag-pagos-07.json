@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "historialIntento (GET /pagos/intento/{referencia}/historial)",
+    "title": "post (POST /pagos/cuenta)",
     "steps": "auto",
     "columns": [
       {
@@ -11,13 +11,13 @@
         "nodes": [
           {
             "id": "cliente",
-            "label": "createClient",
+            "label": "ClientController(pagos/s/cuentas)",
             "kind": "class",
             "class": {
-              "name": "createClient",
+              "name": "PagosSCuentasClient",
               "stereotype": "ClientController",
               "methods": [
-                "historialIntento()"
+                "post()"
               ]
             }
           }
@@ -40,13 +40,12 @@
             "kind": "component",
             "group": "propios",
             "component": {
-              "name": "Pagos",
+              "name": "pagos/s/cuentas",
               "stereotype": "DER · pagos",
               "items": [
-                "GET /pagos/intento/{referencia}/historial"
+                "POST /pagos/cuenta"
               ]
-            },
-            "description": "`GET pagos/intento/{referencia}/historial`: la bitácora de estados del pago."
+            }
           },
           {
             "id": "fin",
@@ -57,17 +56,32 @@
       },
       {
         "id": "F",
-        "label": "DER · Pagos",
+        "label": "DER · ServerController(pagos/s/cuentas)",
         "tipo": "flujo",
         "nodes": [
           {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
+            "id": "val",
+            "label": "Valida el cuerpo con el molde Zod de pagos/cuenta (400)",
+            "icon": "mdi:check-decagram-outline"
+          },
+          {
+            "id": "h-prepost",
+            "label": "Verificación prePost (texto = 400)",
+            "icon": "mdi:filter-check-outline"
+          },
+          {
             "id": "acc",
-            "label": "Ejecuta historialIntento()",
-            "icon": "mdi:cog-outline"
+            "label": "Inserta en pag_cuentas",
+            "icon": "mdi:database-outline"
           },
           {
             "id": "ok",
-            "label": "200 con el JSON",
+            "label": "201 con el registro creado",
             "icon": "mdi:reply-outline"
           }
         ]
@@ -79,15 +93,108 @@
         "nodes": [
           {
             "id": "ctl",
-            "label": "Pagos",
+            "label": "ServerController(pagos/s/cuentas)",
             "kind": "class",
             "class": {
-              "name": "PagosController",
+              "name": "PagosSCuentasController",
               "stereotype": "ServerController",
               "methods": [
-                "historialIntento()"
+                "post()"
               ]
             }
+          },
+          {
+            "id": "ctl-C",
+            "label": "post()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "C"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "pagos-pagos",
+            "label": "Pagos · pagos"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "pag_cuentas",
+            "kind": "tableder",
+            "group": "pagos-pagos",
+            "table": {
+              "name": "pag_cuentas",
+              "attributes": [
+                {
+                  "name": "icuenta",
+                  "type": "varchar(40)",
+                  "key": "PK",
+                  "description": "Identificador de la cuenta: texto en base 36 que genera el motor."
+                },
+                {
+                  "name": "iapp",
+                  "type": "varchar(40)",
+                  "description": "App duena de la cuenta (la pone el servidor)."
+                },
+                {
+                  "name": "ipasarela",
+                  "type": "varchar(40)",
+                  "description": "Pasarela a la que pertenece la cuenta."
+                },
+                {
+                  "name": "metodo",
+                  "type": "string",
+                  "description": "Metodo de la pasarela a la que pertenece la cuenta (lo pone el servidor)."
+                },
+                {
+                  "name": "banco",
+                  "type": "varchar(60)",
+                  "description": "Banco de la cuenta."
+                },
+                {
+                  "name": "tipo",
+                  "type": "varchar(40)",
+                  "description": "Tipo de cuenta (ahorro, corriente…)."
+                },
+                {
+                  "name": "numero",
+                  "type": "varchar(60)",
+                  "description": "Numero de la cuenta."
+                },
+                {
+                  "name": "titular",
+                  "type": "varchar(160)",
+                  "description": "Titular de la cuenta."
+                },
+                {
+                  "name": "documento",
+                  "type": "varchar(40)",
+                  "description": "Documento del titular."
+                },
+                {
+                  "name": "breb_tipo",
+                  "type": "varchar(20)",
+                  "description": "Tipo de la llave Bre-B (si la hay)."
+                },
+                {
+                  "name": "breb_valor",
+                  "type": "varchar(200)",
+                  "description": "La llave Bre-B (si la hay)."
+                },
+                {
+                  "name": "bactiva",
+                  "type": "bool",
+                  "description": "Si la cuenta se puede elegir en un cobro."
+                }
+              ]
+            },
+            "description": "Tabla `pag_cuentas`: una fila por cuenta de cobro (de una pasarela de transferencia o de linea)."
           }
         ]
       }
@@ -96,15 +203,27 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP GET /pagos/intento/{referencia}/historial"
+        "label": "HTTP POST /pagos/cuenta"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "GET /pagos/intento/{referencia}/historial"
+        "label": "POST /pagos/cuenta"
       },
       {
         "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
+        "to": "val"
+      },
+      {
+        "from": "val",
+        "to": "h-prepost"
+      },
+      {
+        "from": "h-prepost",
         "to": "acc"
       },
       {
@@ -119,6 +238,17 @@
         "from": "fin",
         "to": "api",
         "label": "respuesta"
+      },
+      {
+        "from": "ctl-C",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-C",
+        "kind": "dashed",
+        "label": "INSERT"
       }
     ]
   }

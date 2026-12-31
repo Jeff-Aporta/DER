@@ -1,0 +1,125 @@
+{
+  "vectorFlow": {
+    "title": "consultaIntento (GET /pagos/intento/{referencia})",
+    "steps": "auto",
+    "columns": [
+      {
+        "id": "cliente",
+        "label": "Cliente",
+        "tipo": "clientes",
+        "align": "center",
+        "nodes": [
+          {
+            "id": "cliente",
+            "label": "createClient",
+            "kind": "class",
+            "class": {
+              "name": "createClient",
+              "stereotype": "ClientController",
+              "methods": [
+                "consultaIntento()"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "label": "App / API",
+        "tipo": "componentes",
+        "groups": [
+          {
+            "id": "propios",
+            "label": "Propios (Pagos)"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "api",
+            "label": "Pagos",
+            "kind": "component",
+            "group": "propios",
+            "component": {
+              "name": "Pagos",
+              "stereotype": "DER · pagos",
+              "items": [
+                "GET /pagos/intento/{referencia}"
+              ]
+            },
+            "description": "`GET pagos/intento/{referencia}`: el pago del cliente con su token, con su estado, instrucciones e historial."
+          },
+          {
+            "id": "fin",
+            "label": "Fin",
+            "shape": "end"
+          }
+        ]
+      },
+      {
+        "id": "F",
+        "label": "DER · Pagos",
+        "tipo": "flujo",
+        "nodes": [
+          {
+            "id": "acc",
+            "label": "Ejecuta consultaIntento()",
+            "icon": "mdi:cog-outline"
+          },
+          {
+            "id": "ok",
+            "label": "200 con el JSON",
+            "icon": "mdi:reply-outline"
+          }
+        ]
+      },
+      {
+        "id": "controllers",
+        "label": "Controllers",
+        "tipo": "controllers",
+        "nodes": [
+          {
+            "id": "ctl",
+            "label": "Pagos",
+            "kind": "class",
+            "class": {
+              "name": "PagosController",
+              "stereotype": "ServerController",
+              "methods": [
+                "consultaIntento()"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "cliente",
+        "to": "api",
+        "label": "HTTP GET /pagos/intento/{referencia}"
+      },
+      {
+        "from": "api",
+        "to": "ctl",
+        "label": "GET /pagos/intento/{referencia}"
+      },
+      {
+        "from": "ctl",
+        "to": "acc"
+      },
+      {
+        "from": "acc",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "fin"
+      },
+      {
+        "from": "fin",
+        "to": "api",
+        "label": "respuesta"
+      }
+    ]
+  }
+}
