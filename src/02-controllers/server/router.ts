@@ -28,6 +28,7 @@ import { apiIndexMd, composeFromSources, vaultHtml } from "@Jeff-Aporta/DER/src/
 import { checkControllerSecurity, checkRouteSecurity, controllerRouteSpecs, controllerSecurity, entityPathRoutes, joinPath, literalCount, matchTemplate, routeId, routeKey, routeSecurity } from "@Jeff-Aporta/DER/src/02-controllers/server/routes.ts";
 import { aplicarRenombres } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
 import { resolverCapacidades } from "@Jeff-Aporta/DER/src/02-controllers/server/capacidades.ts";
+import { validateVivoPermission } from "@Jeff-Aporta/DER/src/02-controllers/server/vivo.ts";
 import type { Autorizacion, CorsOptions, DocSheet, ExtraRoute, ExtraRouteInput, RouteDef, RouteInfo, RouterOptions, ServerCtx, ServerPlugin } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 
 /** `?v=1` (o cualquier valor salvo `0`/`false`) pide la vista HTML del mismo endpoint `/doc`. `?v=` vacío cuenta como truthy. */
@@ -87,6 +88,8 @@ export class Router {
     }
     this.routes = this.#buildRoutes();
     this.rootRoutes = this.#buildRootRoutes();
+    // el aviso en vivo necesita permiso: si la accion que lo protege es publica, el aviso llegaria a todos
+    for (const ctrl of this.controllers) validateVivoPermission(ctrl.entity, ctrl.vivo, (accion) => controllerSecurity(ctrl, accion));
     // capacidades: proveedores (los del consumidor ganan; permisos se compone) y orden de seed; requisito sin proveedor = error
     const resueltas = resolverCapacidades(this.plugins, options.capacidades ?? {}, registry.secured);
     this.#proveedores = resueltas.proveedores;
