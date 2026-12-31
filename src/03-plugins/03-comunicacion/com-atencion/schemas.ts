@@ -1,5 +1,5 @@
 /**
- * Tipos y Zod del plugin de atención conversacional omnicanal (WhatsApp y Telegram): canales del negocio (número o bot),
+ * Tipos y Zod del plugin de atención conversacional omnicanal (WhatsApp, Telegram, Messenger e Instagram): canales del negocio (número, bot o página),
  * clientes finales con todo lo mapeable, chats con id + código de 4 dígitos, mensajes de todos los tipos (con quién lo
  * envió: cliente, usuario interno o bot), modo auto/entrenamiento con borradores que el humano corrige, envía o reporta,
  * y calificación del servicio por el cliente final (por mensaje, con motivos, dentro de un plazo configurable).
@@ -13,7 +13,7 @@ import { z } from "zod";
 import type { FilaAutor, FilaCreada, FilaEmpresa, FilaId, McpPluginDef, QuerySpecShape, RenombreTabla } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Canales soportados. */
-export const CANALES_ATENCION = ["whatsapp", "telegram"] as const;
+export const CANALES_ATENCION = ["whatsapp", "telegram", "messenger", "instagram"] as const;
 
 /** Tipos de mensaje (el catálogo de herramientas). */
 export const TIPOS_MENSAJE = ["texto", "imagen", "audio", "video", "documento", "reaccion", "botones", "opciones", "lista", "encuesta", "ubicacion", "contacto", "plantilla", "sticker"] as const;
@@ -28,6 +28,15 @@ export const MODOS = ["auto", "entrenamiento"] as const;
 export const CAPACIDADES: Record<(typeof CANALES_ATENCION)[number], readonly (typeof TIPOS_MENSAJE)[number][]> = {
   whatsapp: ["texto", "imagen", "audio", "video", "documento", "reaccion", "botones", "opciones", "lista", "ubicacion", "contacto", "plantilla", "sticker"],
   telegram: ["texto", "imagen", "audio", "video", "documento", "reaccion", "botones", "opciones", "encuesta", "ubicacion", "contacto", "sticker"],
+  messenger: ["texto", "imagen", "audio", "video", "documento", "reaccion", "botones", "opciones"],
+  instagram: ["texto", "imagen", "audio", "video", "documento", "reaccion", "botones", "opciones"],
+};
+
+/** Canales donde solo se contesta mientras dura la ventana desde lo último que escribió el cliente, y cómo se dice cuando se cierra. */
+export const CANALES_CON_VENTANA: Partial<Record<(typeof CANALES_ATENCION)[number], string>> = {
+  whatsapp: "La ventana de servicio de WhatsApp (24 h) está cerrada: solo se puede enviar una plantilla",
+  messenger: "Pasaron 24 h desde su último mensaje: Messenger solo deja escribirle cuando vuelva a escribir",
+  instagram: "Pasaron 24 h desde su último mensaje: Instagram solo deja escribirle cuando vuelva a escribir",
 };
 
 /** Estado de un chat: abierto (en curso) o cerrado. */
