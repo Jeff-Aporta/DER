@@ -146,6 +146,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [020-Obj-y-acciones-JSON](docs/020-Objetos/020-Obj-y-acciones-JSON.md) — Obj y acciones JSON
 - [030-Entidades-y-rutas](docs/020-Objetos/030-Entidades-y-rutas.md) — Entidades y rutas REST
 - [040-Query](docs/020-Objetos/040-Query.md) — Query: filtros, orden, paginación
+- [050-Vivo-y-avisos](docs/020-Objetos/050-Vivo-y-avisos.md) — Vivo: los avisos en vivo de una entidad
 - [010-Controllers](docs/030-Controllers/010-Controllers.md) — Controllers
 - [020-Propagacion-y-multi-db](docs/030-Controllers/020-Propagacion-y-multi-db.md) — Propagación de detalles y multi-db
 - [030-SSE-y-cfg](docs/030-Controllers/030-SSE-y-cfg.md) — SSE y configuración JSON
