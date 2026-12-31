@@ -5,13 +5,51 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/servidor.md
  */
 import { Kysely } from "kysely";
+import type { Transaction, TransactionBuilder } from "kysely";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import type { PojoClass } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { CfgTableDef, DatabaseOptions, Engine, IdentifierCase, ServerCtx } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
 import type { ServerController } from "@Jeff-Aporta/DER/src/02-controllers/server/controller.ts";
+import { flushPendingNotices, registrarTransaccion } from "@Jeff-Aporta/DER/src/02-controllers/server/vivo.ts";
 
 /** Registro GLOBAL (todas las bases): los controllers pueden vivir en bases, motores y credenciales distintos y aun así relacionarse. */
 const globalRegistry = new Map<PojoClass<any>, ServerController<any>>();
+
+/**
+ * El constructor de transacciones que AVISA al confirmar.
+ *
+ * Los avisos en vivo de lo que se escribio dentro de una transaccion salen SOLO si la transaccion se confirma: si se
+ * deshace, no avisa. Por eso el aviso se publica DESPUES del commit, no antes.
+ */
+function builderWithNotices(base: TransactionBuilder<any>): TransactionBuilder<any> {
+  let actual = base;
+  const envuelto = {
+    setAccessMode(modo: Parameters<TransactionBuilder<any>["setAccessMode"]>[0]) {
+      actual = actual.setAccessMode(modo);
+      return envuelto;
+    },
+    setIsolationLevel(nivel: Parameters<TransactionBuilder<any>["setIsolationLevel"]>[0]) {
+      actual = actual.setIsolationLevel(nivel);
+      return envuelto;
+    },
+    async execute<T>(cb: (trx: Transaction<any>) => Promise<T>): Promise<T> {
+      let trx: Transaction<any> | undefined;
+      const result = await actual.execute(async (t) => {
+        trx = t;
+        registrarTransaccion(t);
+        return await cb(t);
+      });
+      await flushPendingNotices(trx);
+      return result;
+    },
+  };
+  return envuelto as unknown as TransactionBuilder<any>;
+}
+
+/** El Kysely de la base: sus transacciones avisan al confirmar (los avisos en vivo salen despues del commit). */
+class KyselyWithNotices extends Kysely<any> {
+  override transaction(): TransactionBuilder<any> { return builderWithNotices(super.transaction()); }
+}
 
 /** Todos los controllers registrados (de todas las bases). */
 export function registeredControllers(): ServerController<any>[] { return [...globalRegistry.values()]; }
@@ -36,7 +74,7 @@ export class Database {
 
   constructor(opts: DatabaseOptions) {
     this.engine = opts.engine;
-    this.kysely = new Kysely<any>({ dialect: opts.dialect });
+    this.kysely = new KyselyWithNotices({ dialect: opts.dialect });
     this.identifierCase = opts.identifierCase ?? "preserve";
     this.cfg = opts.cfg;
   }
@@ -63,9 +101,13 @@ export class Database {
     for (const c of this.#controllers.values()) await c.seed({}, visited);
   }
 
-  /** Transacción que se puede compartir entre controllers: `db.transaction(async (tx) => { await a.post(x, tx); })`. */
+  /**
+   * Transacción que se puede compartir entre controllers: `db.transaction(async (tx) => { await a.post(x, tx); })`.
+   *
+   * Los avisos en vivo de lo que se escribio aqui salen SOLO si la transaccion se confirma: si se deshace, no avisa.
+   */
   transaction<T>(fn: (tx: Partial<ServerCtx>) => Promise<T>): Promise<T> {
-    return this.kysely.transaction().execute((trx) => fn({ exec: trx, inTransaction: true }));
+    return this.kysely.transaction().execute(async (trx) => await fn({ exec: trx, inTransaction: true }));
   }
 
   /** Cierra la conexión. */

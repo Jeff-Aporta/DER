@@ -117,3 +117,24 @@ Tabla de rutas: una por acción, id `METHOD:/ruta` (`GET:/producto/{iproducto}`)
 registerAzure(app, router, { stream: true });        // una función por ruta; OPTIONS si hay CORS
 export default defineWorker((env) => createRouter(buildControllers(pgDatabase(pool(env))), { basePath: "/api" }));
 ```
+
+## El canal en vivo (`vivo`)
+
+Una entidad avisa de sus cambios solo declarándolo en su JSON: en `vivo` dice qué acción avisa, qué lleva el aviso y a quién le interesa. Sin `vivo` la entidad no cambia en nada.
+
+```ts
+vivo: {
+  avisa: {
+    guarda: { lleva: ["nombre"], si: ["estado"], permiso: "productos.ver" },
+  },
+}
+```
+
+- `lleva`: los campos que viaja en el aviso; si alguno no existe en la entidad, el arranque falla con un error claro.
+- `si`: el aviso sale solo si alguno de esos campos cambió (se compara antes y después, sin una lectura de más cuando no hace falta).
+- `permiso`: la acción que el destinatario debe poder hacer; sin permiso el arranque falla.
+- El aviso se publica después de guardar, también en lotes (uno por lote, con sus ids) y dentro de transacciones (si se deshace, no avisa).
+- El filtro de filas de la entidad también filtra el aviso: solo avisa de lo que el destinatario puede ver.
+- La documentación servida de cada entidad enseña qué avisa y a quién.
+
+El reparto por socket es cosa del canal (`sis-websocket`): DER publica el aviso ya filtrado.

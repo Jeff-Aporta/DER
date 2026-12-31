@@ -203,3 +203,8 @@ export type FuenteAmbito = { query: string } | { param: string } | { cabecera: s
 export type FuentesAmbito = { app?: FuenteAmbito; empresa?: FuenteAmbito};
 /** Las capacidades resueltas de un router: el proveedor de cada una y el orden de los plugins (proveedores antes que quien los requiere). */
 export type CapacidadesResueltas = { proveedores: Partial<Proveedores>; orden: ServerPlugin[] };
+
+/** La seguridad EFECTIVA de una accion (la del controller): dice si el aviso lleva permiso o no. */
+export type SecurityOf = (accion: string) => { permissions: boolean };
+/** Una fila escrita y la que habia antes (la que se necesita para el `si`: solo si cambio, avisa). */
+export type NoticeRow = { row: Pojo; before: Pojo | null };

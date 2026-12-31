@@ -232,6 +232,28 @@ export function entityContractMd(
     out.push("", "Se incluyen con `include` (JData): `true`, objeto anidado o `\"*\"` para todas.", "");
   }
 
+  const vivo = entity.def.vivo;
+  if (vivo) {
+    out.push("## Vivo (el canal en vivo)", "");
+    const lee = vivo.lee ?? [];
+    out.push(`- Se lee por el socket: ${lee.length ? lee.map((a) => `\`${a}\``).join(", ") : "nada"}.`);
+    const avisa = Object.entries(vivo.avisa ?? {});
+    if (avisa.length) {
+      const partes = avisa.map(([accion, conf]) => {
+        const lleva = conf.lleva?.length ? ` (lleva: ${conf.lleva.map((c) => `\`${c}\``).join(", ")})` : "";
+        const si = conf.si?.length ? ` (solo si cambia: ${conf.si.map((c) => `\`${c}\``).join(", ")})` : "";
+        return `\`${accion}\`${lleva}${si}`;
+      });
+      out.push(`- Avisa al escribir: ${partes.join(", ")}.`);
+    }
+    out.push(`- Para recibirlo hay que poder hacer \`${vivo.ve ?? "get"}\`.`);
+    if (vivo.sala?.length) out.push(`- Le interesa a: ${vivo.sala.map((s) => `\`${s}\``).join(", ")}.`);
+    for (const notificacion of vivo.notifica ?? []) {
+      out.push(`- Además se notifica: \`${notificacion.cuando}\` → \`${notificacion.tipo}\` (lo protege \`${notificacion.ve ?? vivo.ve ?? "get"}\`).`);
+    }
+    out.push("");
+  }
+
   if (opts.diagram !== false) {
     // La entidad y sus vecinas en los dos sentidos: a las que apunta y las que la apuntan a ella.
     const pool = opts.entities ?? registry.entities().map((r) => r.entity);

@@ -26,7 +26,7 @@ import { burnSequence, lastNumberOf, sequenceOf } from "@Jeff-Aporta/DER/src/00-
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { expandInclude, isOpsObject, normalizeOrder } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
-import type { Action, CfgAction, ColumnDef, EndpointDef, FieldOps, Include, QuerySpec, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { Action, CfgAction, ColumnDef, EndpointDef, FieldOps, Include, QuerySpec, VivoLeido, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { TextChannel } from "@Jeff-Aporta/DER/src/00-common/sse.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import type { Database } from "@Jeff-Aporta/DER/src/02-controllers/server/database.ts";
@@ -36,7 +36,9 @@ import { applyCase } from "@Jeff-Aporta/DER/src/02-controllers/server/engines.ts
 import { avanzarSecuencias, migrarPkAB36, migrarDatos, tablasViejasDe } from "@Jeff-Aporta/DER/src/02-controllers/server/migraciones.ts";
 import { identidadDeFila, modoSalidaPorDefecto, problemasDeSalida } from "@Jeff-Aporta/DER/src/02-controllers/server/salida.ts";
 import type { z } from "zod";
-import type { AvisoSalida, BuiltSelect, CfgTableDef, ComputedSql, DeferredInclude, DocSheet, DocViewOptions, Engine, IdentifierCase, OutField, Raw, ResolvedIndex, SelectOptions, ServerControllerConfig, ServerCtx, SyncSchemaOptions, SyncSchemaResult, WritePropagation } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import type { AvisoSalida, BuiltSelect, CfgTableDef, ComputedSql, DeferredInclude, DocSheet, DocViewOptions, Engine, IdentifierCase, NoticeRow, OutField, Raw, ResolvedIndex, SelectOptions, ServerControllerConfig, ServerCtx, SyncSchemaOptions, SyncSchemaResult, WritePropagation } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import { buildNotice, enqueueNotice, publishNotices, validateVivo } from "@Jeff-Aporta/DER/src/02-controllers/server/vivo.ts";
+
 
 /** Generador de alias únicos por consulta. */
 class Aliases {
@@ -55,6 +57,8 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
   readonly table: string;
   /** Caso de tabla y columnas (config o el de la base). */
   readonly identifierCase: IdentifierCase;
+  /** Lo que la entidad DECLARA para el canal en vivo (`vivo`): `null` si no declara nada (por defecto, no avisa). */
+  readonly vivo: VivoLeido | null;
 
   constructor(entity: Entity<P>, readonly config: ServerControllerConfig<P>) {
     super(entity, config);
@@ -64,6 +68,7 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     const meta = entity.meta;
     for (const k of Object.keys(config.computed ?? {})) if (!meta.columns[k]?.virtual) throw new Error(`computed: "${k}" debe ser una columna virtual del schema`);
     for (const k of Object.keys(config.columnNames ?? {})) if (!meta.isColumn(k)) throw new Error(`columnNames: "${k}" no es una columna`);
+    this.vivo = validateVivo(entity);
     if (config.register !== false) config.db.register(this);
   }
 
@@ -603,18 +608,29 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     return row;
   }
 
-  /** PUT singular: el cuerpo se aplica sobre el registro actual según `schema.put` (`insert` parcial por defecto, `insertIgnore`, `update` o `replace`). */
-  async updateOne(pojo: P, exec: Kysely<any> = this.db.kysely): Promise<P | null> {
+  /**
+   * PUT singular: el cuerpo se aplica sobre el registro actual según `schema.put` (`insert` parcial por defecto,
+   * `insertIgnore`, `update` o `replace`).
+   *
+   * `before` recibe la fila ANTERIOR (la que hay antes del cambio): la que la escritura ya habia leido, sin releerla.
+   * Solo se lee de mas cuando el modo no la habia leido (`replace`) y solo si alguien la pide (el aviso con `si`).
+   */
+  async updateOne(pojo: P, exec: Kysely<any> = this.db.kysely, before?: { row: P | null }): Promise<P | null> {
     const meta = this.entity.meta;
     const modo = this.entity.pojo.schema.put ?? "insert";
     const editables = meta.persisted.filter((k) => !meta.pks.includes(k));
     const sent = pojo as unknown as Record<string, unknown>;
     let self = sent;
     let fields = editables.filter((k) => sent[k] !== undefined);
-    if (modo === "replace") fields = editables;
+    if (modo === "replace") {
+      fields = editables;
+      if (before) before.row = await this.selectOne(pojo, {}, exec);
+    }
     else if (fields.length) {
       const actual = await this.selectOne(pojo, {}, exec);
       if (!actual) return null;
+      // la fila de antes se COPIA: `actual` se muta con el cambio (el `si` compara la de antes con la de despues)
+      if (before) before.row = this.entity.toPojo(actual.toJSON() as Record<string, unknown>);
       const cambios = Object.fromEntries(fields.map((k) => [k, (pojo.toJSON() as Record<string, unknown>)[k]]));
       let next: P;
       if (modo === "update") next = actual.update(cambios as never);
@@ -623,7 +639,11 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
       self = next as unknown as Record<string, unknown>;
       fields = editables.filter((k) => self[k] !== undefined);
     }
-    if (!fields.length) return this.selectOne(pojo, undefined, exec);
+    if (!fields.length) {
+      const igual = await this.selectOne(pojo, undefined, exec);
+      if (before) before.row = igual;
+      return igual;
+    }
     const sets = sql.join(fields.map((f) => sql`${sql.id(this.dbCol(f))} = ${this.toDb(f, self[f] ?? null)}`));
     const tbl = sql.table(this.table);
     const mode = this.engine.returning;
@@ -757,8 +777,8 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
   }
 
   /** `put` con propagación: el padre y, por cada detalle enviado, borra los actuales e inserta los nuevos. */
-  async updateDeep(pojo: P, prop: WritePropagation, exec: Kysely<any>, ctx: ServerCtx): Promise<P | null> {
-    const updated = await this.updateOne(pojo, exec);
+  async updateDeep(pojo: P, prop: WritePropagation, exec: Kysely<any>, ctx: ServerCtx, before?: { row: P | null }): Promise<P | null> {
+    const updated = await this.updateOne(pojo, exec, before);
     if (!updated) return null;
     const sent = pojo as unknown as Record<string, unknown>;
     const touched = Object.fromEntries(Object.entries(prop).filter(([rel]) => sent[rel] !== undefined));
@@ -783,39 +803,100 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
     return this.inTransaction(ctx, (tx) => deep(prop, tx));
   }
 
-  protected execute(action: Action, arg: unknown, ctx: ServerCtx): Promise<unknown> {
+  protected async execute(action: Action, arg: unknown, ctx: ServerCtx): Promise<unknown> {
     const ex = ctx.exec;
-    if (action === "get") return this.selectOne(arg as P, ctx.include ?? this.getPropagation(), ex);
-    if (action === "post") return this.#write(ctx, () => this.insertOne(arg as P, ex), (prop, tx) => this.insertDeep(arg as P, prop, tx, ctx));
-    if (action === "put") return this.#write(ctx, () => this.updateOne(arg as P, ex), (prop, tx) => this.updateDeep(arg as P, prop, tx, ctx));
-    if (action === "delete") return this.#write(ctx, () => this.deleteOne(arg as P, ex), (prop, tx) => this.deleteDeep(arg as P, prop, tx, ctx));
-    if (action === "list") return this.select({ fields: this.entity.listFields.filter((f) => !this.isHidden(f)) }, ex);
+    if (action === "get") return await this.selectOne(arg as P, ctx.include ?? this.getPropagation(), ex);
+    if (action === "post") {
+      const saved = await this.#write(ctx, () => this.insertOne(arg as P, ex), (prop, tx) => this.insertDeep(arg as P, prop, tx, ctx));
+      await this.#notify("post", [{ row: saved, before: null }], ctx);
+      return saved;
+    }
+    if (action === "put") {
+      // la fila de antes solo se pide si el aviso la necesita (`si`): si no, no se relee nada
+      const before = this.#beforeRow("put");
+      const updated = await this.#write(ctx, () => this.updateOne(arg as P, ex, before), (prop, tx) => this.updateDeep(arg as P, prop, tx, ctx, before));
+      if (!updated) return null;
+      await this.#notify("put", [{ row: updated, before: before?.row ?? null }], ctx);
+      return updated;
+    }
+    if (action === "delete") {
+      const deleted = await this.#write(ctx, () => this.deleteOne(arg as P, ex), (prop, tx) => this.deleteDeep(arg as P, prop, tx, ctx));
+      if (!deleted) return null;
+      await this.#notify("delete", [{ row: deleted, before: null }], ctx);
+      return deleted;
+    }
+    if (action === "list") return await this.select({ fields: this.entity.listFields.filter((f) => !this.isHidden(f)) }, ex);
     if (action === "query") {
       const q = arg as QuerySpec<P>;
       const hidden = [...(q.select ?? [])].find((f) => this.isHidden(f));
       if (hidden) throw new ValidationError(`"${hidden}" no es consultable`);
       const size = q.pageSize ?? this.entity.pageSize;
       const fields = q.select as string[] | undefined;
-      return this.select({ limit: size, offset: ((q.page ?? 1) - 1) * size, ...(fields === undefined ? {} : { fields }), ...(q.where === undefined ? {} : { where: q.where }), ...(q.orderBy === undefined ? {} : { orderBy: q.orderBy }), ...(q.include === undefined ? {} : { include: q.include }) }, ex);
+      return await this.select({ limit: size, offset: ((q.page ?? 1) - 1) * size, ...(fields === undefined ? {} : { fields }), ...(q.where === undefined ? {} : { where: q.where }), ...(q.orderBy === undefined ? {} : { orderBy: q.orderBy }), ...(q.include === undefined ? {} : { include: q.include }) }, ex);
     }
     if (action === "postList") {
-      return this.inTransaction(ctx, async (tx) => {
+      const out = await this.inTransaction(ctx, async (tx) => {
         const prop = this.setPropagation();
-        const out: P[] = [];
-        for (const p of arg as P[]) out.push(await this.insertDeep(p, prop, tx, ctx));
-        return out;
+        const rows: P[] = [];
+        for (const p of arg as P[]) rows.push(await this.insertDeep(p, prop, tx, ctx));
+        return rows;
       });
+      await this.#notify("post", out.map((row) => ({ row, before: null })), ctx);
+      return out;
     }
-    return this.inTransaction(ctx, async (tx) => {
+    const boxes: { row: P | null }[] = [];
+    const out = await this.inTransaction(ctx, async (tx) => {
       const prop = this.setPropagation();
       const out: P[] = [];
       for (const [i, item] of (arg as P[]).entries()) {
-        const r = action === "putList" ? await this.updateDeep(item, prop, tx, ctx) : await this.deleteDeep(item, prop, tx, ctx);
+        const box: { row: P | null } = { row: null };
+        boxes[i] = box;
+        const r = action === "putList" ? await this.updateDeep(item, prop, tx, ctx, box) : await this.deleteDeep(item, prop, tx, ctx);
         if (!r) throw new NotFoundError(`[${i}] No encontrado: ${item.pkValues().join("/")}`);
         out.push(r);
       }
       return out;
     });
+    const rows = out.map((row, i) => ({ row, before: action === "putList" ? boxes[i]?.row ?? null : null }));
+    await this.#notify(action === "putList" ? "put" : "delete", rows, ctx);
+    return out;
+  }
+
+  /**
+   * Avisa en vivo de lo que se acaba de escribir (si la entidad lo declara en `vivo`).
+   *
+   * - El aviso sale DESPUES de que la escritura quedo guardada; si la transaccion se deshace, no avisa (queda encolado).
+   * - El filtro de filas de la entidad (el mismo `preGet` que por HTTP) tambien filtra el aviso: lo que no se ve, no se avisa.
+   * - Si avisar falla, la escritura NO se deshace: se registra el error y se sigue.
+   */
+  async #notify(action: string, rows: NoticeRow[], ctx: ServerCtx): Promise<void> {
+    const vivo = this.vivo;
+    if (!vivo?.avisa?.[action]) return;
+    const visible = await this.#visibleRows(rows, ctx);
+    const notice = buildNotice(this.entity, vivo, action, visible);
+    if (!notice) return;
+    if (ctx.inTransaction) {
+      await enqueueNotice(ctx.exec, notice);
+      return;
+    }
+    await publishNotices([notice]);
+  }
+
+  /** La fila de antes que el aviso necesita (`si`): `null` si el aviso no la compara (no se relee nada). */
+  #beforeRow(accion: string): { row: P | null } | undefined {
+    const si = this.vivo?.avisa?.[accion]?.si;
+    if (!si?.length) return undefined;
+    return { row: null };
+  }
+
+  /** Las filas que la entidad deja ver (su filtro de filas: el `preGet` que corre por HTTP). */
+  async #visibleRows(rows: NoticeRow[], ctx: ServerCtx): Promise<NoticeRow[]> {
+    const out: NoticeRow[] = [];
+    for (const item of rows) {
+      const filter = await this.verify("get", item.row, ctx);
+      if (!filter) out.push(item);
+    }
+    return out;
   }
 
   protected executeEndpoint(name: string, _ep: EndpointDef<P>, arg: unknown, ctx: ServerCtx): Promise<unknown> {

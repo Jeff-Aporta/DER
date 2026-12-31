@@ -198,7 +198,30 @@ export type EntityDef<P extends Pojo = Pojo> = { pojo?: PojoClass<P>; schema?: S
  * - `sala`: a quien le interesa el aviso (su empresa, quien mira ese registro, o un campo).
  * - `notifica`: ademas de avisar, se guarda una notificacion (el tipo, la accion que la protege y la empresa).
  */
-export type VivoDef = { lee?: readonly string[]; avisa?: Record<string, { lleva?: readonly string[]; si?: readonly string[] }>; ve?: string; sala?: readonly string[]; notifica?: readonly { cuando: string; tipo: string; ve?: string }[] };
+export type VivoDef = { lee?: readonly string[]; avisa?: Record<string, ZodOf<VivoAccion>["_output"]>; ve?: string; sala?: readonly string[]; notifica?: readonly ZodOf<VivoNotifica>["_output"][] };
+/** La salida del molde de `vivo`: lo que devuelve el Zod (lo que no vino, `undefined`). */
+export type VivoLeido = ZodOf<VivoDef>["_output"];
+/** Lo que declara UNA accion que avisa: los campos que viajan (`lleva`) y los que, si cambian, disparan el aviso (`si`). */
+export type VivoAccion = { lleva?: readonly string[]; si?: readonly string[] };
+/** Una notificacion que ademas se guarda cuando ocurre algo (`notifica`): el momento, el tipo y la accion que la protege. */
+export type VivoNotifica = { cuando: string; tipo: string; ve?: string };
+/** Molde Zod de lo que declara una accion que avisa. */
+export const ZVivoAccion: ZodOf<VivoAccion> = z.strictObject({ lleva: z.array(z.string()).optional(), si: z.array(z.string()).optional() });
+/** Molde Zod de una notificacion (`notifica`). */
+export const ZVivoNotifica: ZodOf<VivoNotifica> = z.strictObject({ cuando: z.string().min(1), tipo: z.string().min(1), ve: z.string().optional() });
+/** Molde Zod de lo que la entidad declara en `vivo` (la forma, no el sentido: el sentido lo comprueba el server). */
+export const ZVivo: ZodOf<VivoDef> = z.strictObject({ lee: z.array(z.string()).optional(), avisa: z.record(z.string(), ZVivoAccion).optional(), ve: z.string().optional(), sala: z.array(z.string()).optional(), notifica: z.array(ZVivoNotifica).optional() });
+/**
+ * Un AVISO en vivo: que cambio, de que entidad y a quien le interesa. Lo publica el server al escribir y lo reparte
+ * el canal (el socket) solo a quien puede ver lo que avisa.
+ *
+ * - `id` = el registro que cambio (una escritura); `ids` = los registros de una escritura en lote (un aviso por lote).
+ * - `lleva` = los campos que la entidad declara (un objeto en una escritura, uno por registro en un lote).
+ * - `ve` = la accion que hay que poder hacer para RECIBIR el aviso; `sala` = a quien le interesa (su empresa, el registro...).
+ */
+export type AvisoVivo = { entidad: string; accion: string; id?: string; ids?: string[]; lleva?: Record<string, unknown> | Record<string, unknown>[]; ve: string; sala?: string[] };
+/** Quien recibe los avisos en vivo y los reparte (el canal): si falla, la escritura ya quedo guardada. */
+export type PublicadorAviso = (aviso: AvisoVivo) => void | Promise<void>;
 export type RouteMatch = { name: Action | string; endpoint?: EndpointDef; pks: string[]; sse: boolean };
 
 // ===================================================================================== seguridad (transversal)
