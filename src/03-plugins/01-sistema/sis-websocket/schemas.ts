@@ -22,6 +22,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import { z } from "zod";
+import type { CanalCliente, PeticionCanal, RespuestaCanal } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 
 /** Version del contrato (cambia cuando cambia la forma de los mensajes). */
 export const VERSION_PROTOCOLO = "2.0.0";
@@ -66,6 +67,65 @@ export const PARAM_TOKEN = "token";
 
 /** El nombre de la capacidad que dice QUIEN puede que (la ofrece `id-permisos`; el canal la pide por el nombre). */
 export const NOMBRE_CAPACIDAD_PERMISOS = "permisos.quienes";
+
+// ===================================================== el canal en vivo del NAVEGADOR (el socket unico)
+
+/** Los estados del canal en vivo (LISTA CERRADA: el autor la fija). */
+export const ESTADOS_CANAL = ["desconectado", "conectando", "conectado", "reintentando"] as const;
+
+/** El estado del canal en vivo (lo que dice el punto de la cabecera). */
+export type EstadoCanal = (typeof ESTADOS_CANAL)[number];
+
+/** El estado de un socket del navegador: `OPEN` (1) y `CONNECTING` (0) (los de la plataforma). */
+export const ESTADO_ABIERTO = 1;
+/** El estado de un socket del navegador que todavia no esta abierto. */
+export const ESTADO_CONECTANDO = 0;
+
+/** La ventana (ms) en la que las peticiones iguales se junnan: 50 cambios en 200 ms son UNA sola peticion. */
+export const VENTANA_RAFTA_MS = 200;
+
+/** La espera minima entre reconexiones (la que crece hasta el maximo). */
+export const ESPERA_MIN_MS = 500;
+
+/** La espera maxima entre reconexiones (no se martillea al servidor). */
+export const ESPERA_MAX_MS = 30_000;
+
+/** Sin oir nada al servidor en este tiempo, el canal esta roto aunque parezca abierto (el servidor late cada 25 s). */
+export const SILENCIO_CANAL_MS = 40_000;
+
+/** El objetivo de un oyente del entorno: la ventana o el documento. */
+export type ObjetivoVivo = "ventana" | "documento";
+
+/** El socket del navegador (lo que el entorno entrega): los mismos avisos que el `WebSocket` de la plataforma. */
+export type SocketVivo = { send(datos: string): void; close(): void; readonly readyState: number; alAbrir(fn: () => void): void; alMensaje(fn: (texto: string) => void): void; alCerrar(fn: () => void): void; alError(fn: () => void): void };
+
+/** El motivo de la puesta al dia: el canal volvio, o falta un numero de mensaje. */
+export type MotivoPuesta = "reconexion" | "numero";
+
+/** El objeto que oye los eventos del entorno (la ventana o el documento). */
+export type EscuchaVivo = { addEventListener(tipo: string, fn: () => void): void; removeEventListener(tipo: string, fn: () => void): void };
+
+/** El entorno del canal (el navegador, o el de las pruebas): el reloj, el socket, si la pestana se ve y los oyentes de la ventana. */
+export type EntornoVivo = { ahora(): number; socket(url: string): SocketVivo; visible(): boolean; alEvento(objetivo: ObjetivoVivo, tipo: string, fn: () => void): () => void };
+
+/** Lo que el canal necesita para abrirse (la direccion, la credencial y el entorno). */
+export type OpcionesVivo = { url: string; token?: string; pase?: (() => Promise<string>); empresa?: string; ventanaRafta?: number; esperaMin?: number; esperaMax?: number; entorno?: EntornoVivo; alAbrir?: (() => void); alCerrar?: (() => void); alEstado?: ((estado: EstadoCanal) => void) };
+
+/** Lo que queda vivo del canal (para comprobar que al cerrar no queda socket, temporizador ni oyente). */
+export type DiagnosticoVivo = { sockets: number; temporizadores: number; oyentes: number; salas: number };
+
+/**
+ * El canal en vivo del navegador: UN socket para todas las entidades.
+ *
+ * - `oir`: oye un tipo de aviso (`cambio`, `presencia`, `permisos`, `puesta`…).
+ * - `entrar` / `salir`: la sala (solo entra quien puede mirar lo que la sala mira).
+ * - `pedir`: la MISMA lectura que por HTTP (el Router la ve igual), con las rafagas juntadas y las respuestas
+ *   iguales compartidas.
+ * - `estado` / `abierto`: en que punto esta la conexion.
+ * - `despertar`: vuelve al instante (la red vuelve o la pestana se ve otra vez).
+ * - `cerrar`: no deja ni socket, ni temporizador, ni oyente.
+ */
+export type Vivo = CanalCliente & { oir(tipo: string, fn: (datos: Record<string, unknown>) => void): () => void; entrar(sala: string): Promise<boolean>; salir(sala: string): Promise<boolean>; pedir(ruta: string, peticion?: PeticionCanal): Promise<RespuestaCanal | null>; enviar(datos: Record<string, unknown>): boolean; readonly estado: EstadoCanal; despertar(): void; diagnostico(): DiagnosticoVivo; cerrar(): void };
 
 /** La cabecera con la empresa activa (la misma que usa HTTP: el consumidor puede cambiarle el nombre). */
 export const CABECERA_EMPRESA = "x-empresa";

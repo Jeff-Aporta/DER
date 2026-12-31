@@ -11,7 +11,7 @@
  */
 import { BaseController } from "@Jeff-Aporta/DER/src/02-controllers/controller.ts";
 import type { Entity } from "@Jeff-Aporta/DER/src/01-objects/entity.ts";
-import type { Action, CfgAction, ClientConfig, ClientFail, ClientCtx, EndpointDef, HeadersSource } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { Action, CfgAction, ClientConfig, ClientFail, ClientCtx, EndpointDef, HeadersSource, RespuestaCanal } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { HttpError, NotFoundError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import { sanea } from "@Jeff-Aporta/DER/src/00-common/saneo.ts";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
@@ -21,6 +21,9 @@ import { parseEvents } from "@Jeff-Aporta/DER/src/00-common/sse.ts";
 
 const SINGULAR: ReadonlySet<string> = new Set(["get", "put", "delete"]);
 
+/** Las acciones de LECTURA (las que pueden ir por el canal en vivo). */
+const LECTURAS: ReadonlySet<string> = new Set(["get", "list", "query"]);
+
 /** Mensaje de error de una respuesta: `{ error }` JSON, el texto plano o `status statusText`. */
 export async function errorMessage(res: Response): Promise<string> {
   const text = await res.text().catch(() => "");
@@ -29,6 +32,28 @@ export async function errorMessage(res: Response): Promise<string> {
     if (j && typeof j.error === "string") return j.error;
   } catch { /* texto plano */ }
   return text || `${res.status} ${res.statusText}`;
+}
+
+/**
+ * Avisa de un fallo (lo que recibe `onFail`): el mismo aviso que por HTTP (el metodo, la ruta, el estado y el
+ * mensaje, con el cuerpo saneado).
+ */
+function avisaFallo(
+  config: { onFail?: ((fallo: ClientFail) => void) },
+  method: string,
+  path: string,
+  body: unknown,
+  status: number,
+  message: string,
+  url: string,
+  stack?: string,
+): void {
+  try {
+    const fallo: ClientFail = { method, path, status, message, controller: path.split("/")[0] ?? "", url };
+    if (body !== undefined) fallo.body = sanea(body);
+    if (stack !== undefined) fallo.stack = stack;
+    config.onFail?.(fallo);
+  } catch { /* el reporte de fallos nunca tumba la peticion */ }
 }
 
 /**
@@ -45,20 +70,15 @@ export async function clientRequest(config: { baseUrl: string; fetch?: typeof fe
   if (ctx?.signal) init.signal = ctx.signal;
   const url = `${config.baseUrl.replace(/\/+$/, "")}/${path}`;
   // El aviso lleva el contexto MÁXIMO y SANEADO (la entrada sin secretos): lo usa el autorreporte de errores.
-  const avisar = (status: number, message: string, extra?: { stack?: string }) => {
-    try {
-      const fallo: ClientFail = { method, path, status, message, controller: path.split("/")[0] ?? "", url };
-      if (body !== undefined) fallo.body = sanea(body);
-      if (extra?.stack !== undefined) fallo.stack = extra.stack;
-      config.onFail?.(fallo);
-    } catch { /* el reporte de fallos nunca tumba la petición */ }
+  const avisar = (status: number, message: string, stack?: string) => {
+    avisaFallo(config, method, path, body, status, message, url, stack);
   };
   let res: Response;
   try {
     res = await (config.fetch ?? fetch)(url, init);
   } catch (e) {
     const stack = e instanceof Error ? e.stack : undefined;
-    avisar(0, (e as Error).message, stack === undefined ? undefined : { stack });
+    avisar(0, (e as Error).message, stack);
     throw e;
   }
   if (res.ok || res.status === 404) return res;
@@ -69,8 +89,45 @@ export async function clientRequest(config: { baseUrl: string; fetch?: typeof fe
 
 /** Controller del lado cliente: las mismas verificaciones que el server, ejecutadas antes de un `fetch` a la API. */
 export class ClientController<P extends Pojo> extends BaseController<P, ClientCtx> {
+  /** La ultima lectura (para la puesta al dia: lo que hay en pantalla). */
+  #ultima: { accion: Action; arg: unknown; ctx: ClientCtx } | null = null;
+  /** Los que oyen el cambio de lo que hay en pantalla. */
+  #cambios = new Set<(datos: unknown) => void>();
+  /** Suelta la oyeza de la puesta al dia (cuando el controller se va). */
+  #soltarPuesta: (() => void) | undefined;
+
   constructor(entity: Entity<P>, readonly config: ClientConfig<P, ClientController<P>>) {
     super(entity, config);
+    // El canal avisa (una vez) de que la app se ponga al dia: el controller vuelve a leer lo que tiene en pantalla.
+    this.#soltarPuesta = config.canal?.alPonerAlDia(() => { void this.#ponerAlDia(); });
+  }
+
+  /** Lo que oye el cambio de lo que hay en pantalla (el canal aviso: se vuelve a leer). */
+  alCambiar(fn: (datos: unknown) => void): () => void {
+    this.#cambios.add(fn);
+    return () => { this.#cambios.delete(fn); };
+  }
+
+  /** Cierra el controller: suelta la oyeza del canal y a quien lo oye (al cerrar la sesion no queda nada). */
+  cerrar(): void {
+    this.#soltarPuesta?.();
+    this.#soltarPuesta = undefined;
+    this.#cambios.clear();
+    this.#ultima = null;
+  }
+
+  /** La puesta al dia: se vuelve a leer lo ultimo que se leyo y se lo pasa a quien oye. */
+  async #ponerAlDia(): Promise<void> {
+    const ultima = this.#ultima;
+    if (!ultima) return;
+    try {
+      const datos = await this.execute(ultima.accion, ultima.arg, ultima.ctx);
+      for (const fn of this.#cambios) {
+        try {
+          fn(datos);
+        } catch { /* un oyente que falla no tumba a los demas */ }
+      }
+    } catch { /* la puesta al dia no tumba la app */ }
   }
 
   /** URL absoluta de una ruta relativa al `baseUrl` (normaliza la barra final). */
@@ -108,7 +165,8 @@ export class ClientController<P extends Pojo> extends BaseController<P, ClientCt
   protected async execute(action: Action, arg: unknown, ctx: ClientCtx): Promise<unknown> {
     const r = this.#routeFor(action, arg);
     const { path, body } = this.#payload(action, r.method, r.path, arg, ctx);
-    const res = await this.request(r.method, path, body, ctx);
+    if (LECTURAS.has(action)) this.#ultima = { accion: action, arg, ctx };
+    const res = await this.#responde(action, r.method, path, body, ctx);
     if (res.status === 404 && SINGULAR.has(action)) {
       await res.body?.cancel();
       return null;
@@ -116,6 +174,42 @@ export class ClientController<P extends Pojo> extends BaseController<P, ClientCt
     if (res.status === 404) throw new NotFoundError(await errorMessage(res));
     const data = await res.json();
     return Array.isArray(data) ? this.entity.toPojos(data) : this.entity.toPojo(data);
+  }
+
+  /**
+   * La respuesta de una peticion: por el canal en vivo si la entidad lo declara (y el canal esta abierto), por HTTP
+   * si no. La VALIDACION es la misma en los dos caminos (400 → `ValidationError`, ≥400 → `HttpError`, 404 lo decide
+   * la accion): quien lo usa no nota la diferencia.
+ */
+  async #responde(accion: Action, metodo: string, path: string, body: unknown, ctx: ClientCtx): Promise<Response> {
+    const canal = this.config.canal;
+    if (canal && metodo === "GET" && this.#leePorElCanal(accion)) {
+      const empresa = ctx["empresa"];
+      const peticion = typeof empresa === "string" ? { metodo: "GET", empresa } : { metodo: "GET" };
+      const respuesta = await canal.pedir(path, peticion);
+      if (respuesta) return await this.#respuestaDelCanal(respuesta, metodo, path, body);
+      // el canal no esta: por HTTP (quien lo usa no nota la diferencia)
+    }
+    return this.request(metodo, path, body, ctx);
+  }
+
+  /** La respuesta del canal, con la misma validacion que por HTTP. */
+  async #respuestaDelCanal(respuesta: RespuestaCanal, metodo: string, path: string, body: unknown): Promise<Response> {
+    const res = new Response(JSON.stringify(respuesta.datos ?? null), {
+      status: respuesta.estado,
+      headers: { "content-type": "application/json" },
+    });
+    if (res.ok || res.status === 404) return res;
+    const msg = await errorMessage(res);
+    avisaFallo(this.config, metodo, path, body, res.status, msg, this.url(path));
+    throw res.status === 400 ? new ValidationError(msg) : new HttpError(res.status, msg);
+  }
+
+  /** Si esta lectura se puede pedir por el canal (la entidad la declara en `vivo.lee`). */
+  #leePorElCanal(accion: Action): boolean {
+    const lee = this.entity.def.vivo?.lee;
+    if (!lee || lee.length === 0) return false;
+    return lee.includes(accion);
   }
 
   protected async executeEndpoint(name: string, ep: EndpointDef<P>, arg: unknown, ctx: ClientCtx): Promise<unknown> {

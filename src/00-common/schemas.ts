@@ -257,7 +257,23 @@ export type HeadersSource = HeadersInit | (() => HeadersInit | Promise<HeadersIn
 /** `baseUrl` incluye el basePath (`http://localhost:8000/api`); `fetch` inyectable; `headers` fijas o función (p.ej. el token). */
 /** Fallo de una petición del cliente (≥ 400 salvo 404, o error de red): lo que recibe `onFail`. */
 export type ClientFail = { method: string; path: string; status: number; message: string; body?: unknown; stack?: string; controller?: string; url?: string };
-export type ClientConfig<P extends Pojo, Ctl = any> = ControllerOptions<P, Ctl, ClientCtx> & { baseUrl: string; fetch?: typeof fetch; headers?: HeadersSource; onFail?: ((fallo: ClientFail) => void)};
+/**
+ * Lo que el canal en vivo devuelve de una lectura: el MISMO estado y los MISMOS datos que por HTTP (lo que contesta
+ * el Router es lo que vuelve).
+ */
+export type RespuestaCanal = { estado: number; datos: unknown };
+/** Lo que se le pide al canal en vivo: el método (`GET`) y la empresa, si la hay. */
+export type PeticionCanal = { metodo?: string; empresa?: string };
+/**
+ * El canal en vivo que el cliente puede usar (lo implementa el plugin `sis-websocket`): UNA lectura por el socket.
+ *
+ * - `abierto`: el canal está vivo (si no, la lectura va por HTTP).
+ * - `pedir`: la MISMA lectura que por HTTP (mismo estado, mismos datos) o `null` si el canal no está (entonces va
+ *   por HTTP: quien lo usa no nota la diferencia).
+ * - `alPonerAlDia`: el canal avisa (una vez) de que la app se ponga al día (volvió el canal o falta un mensaje).
+ */
+export type CanalCliente = { readonly abierto: boolean; pedir(ruta: string, peticion?: PeticionCanal): Promise<RespuestaCanal | null>; alPonerAlDia(fn: (motivo: string) => void): () => void };
+export type ClientConfig<P extends Pojo, Ctl = any> = ControllerOptions<P, Ctl, ClientCtx> & { baseUrl: string; fetch?: typeof fetch; headers?: HeadersSource; onFail?: ((fallo: ClientFail) => void); canal?: CanalCliente};
 
 // ===================================================================================== constantes de banderas
 
@@ -390,8 +406,8 @@ export const ZPluginRutas: ZodOf<PluginRutas> = z.strictObject({ name: z.string(
 export type EspacioRuta = "uno" | "lote" | "neutro";
 /** Una ruta del plugin con su espacio: método, path y de dónde sale. */
 export type RutaEspacio = { metodo: string; ruta: string; espacio: EspacioRuta; entidad: string; origen: string };
-/** Config de `createClient`: `baseUrl` del API, `fetch` inyectable, `headers` fijas o función, `token` inicial, `onToken` para persistirlo y `cfg` (la configuración del plugin, en JSON). */
-export type ClientPluginConfig = { baseUrl: string; fetch?: typeof fetch; headers?: HeadersSource; token?: string | null; onToken?: ((token: string | null) => void); onFail?: ((fallo: ClientFail) => void); cfg?: Record<string, unknown> | undefined };
+/** Config de `createClient`: `baseUrl` del API, `fetch` inyectable, `headers` fijas o función, `token` inicial, `onToken` para persistirlo, `canal` (el canal en vivo: si está, las lecturas que la entidad declare van por el socket) y `cfg` (la configuración del plugin, en JSON). */
+export type ClientPluginConfig = { baseUrl: string; fetch?: typeof fetch; headers?: HeadersSource; token?: string | null; onToken?: ((token: string | null) => void); onFail?: ((fallo: ClientFail) => void); canal?: CanalCliente; cfg?: Record<string, unknown> | undefined };
 /** Plugin armado en el cliente: un `ClientController` por entidad (clave del JSON), `call(path, body?, pks?)` para cualquier path irregular (del plugin o de una entidad), token de sesión y las acciones de los paths (su `action` y sus `variant`) como métodos. */
 export type ClientPlugin = { name: string; def: PluginDef; config: ClientPluginConfig; cfg: Record<string, unknown>; controllers: Record<string, ClientController<any>>; state: Record<string, unknown>; token: string | null; setToken(token: string | null): void; headers(): HeadersInit | Promise<HeadersInit>; request(method: string, path: string, body?: unknown, ctx?: ClientCtx): Promise<Response>; call<R = unknown>(path: string, body?: unknown, keys?: Record<string, string> | Pojo, cfg?: CfgVariante): Promise<R> } & Record<string, any>;
 

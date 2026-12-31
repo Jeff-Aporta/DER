@@ -80,7 +80,7 @@ export function createClient(defDef: PluginDef, config: ClientPluginConfig): Cli
   for (const [key, e] of Object.entries(def.entities ?? {})) {
     const entity = pluginEntity(def, key, e);
     entities.set(key, entity);
-    plugin.controllers[key] = new ClientController(entity, { baseUrl: config.baseUrl, headers, ...(config.fetch ? { fetch: config.fetch } : {}), ...(config.onFail ? { onFail: config.onFail } : {}) });
+    plugin.controllers[key] = new ClientController(entity, { baseUrl: config.baseUrl, headers, ...(config.fetch ? { fetch: config.fetch } : {}), ...(config.onFail ? { onFail: config.onFail } : {}), ...(config.canal ? { canal: config.canal } : {}) });
   }
   // Las rutas se resuelven AL CARGAR: un token que no existe, un alias repetido o un ciclo fallan aquí (no en la primera llamada).
   const ambito = ambitoDe(def);

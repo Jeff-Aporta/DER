@@ -80,14 +80,75 @@ La ruta que **pide el pase** también es HTTP y la monta el consumidor (con la s
 ## Ejemplos
 
 ```ts
-import { crearClienteWebSocket } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/client.ts";
+import { crearVivo } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/client.ts";
 
 // el pase se pide por HTTP (con la sesion en la cabecera) y vale una vez
-const ws = crearClienteWebSocket({ url: "wss://api.miapp.com/api/ws", pase: async () => (await pedirPase()).pase });
-ws.alRecibir("cambio", (datos) => { ... });
+const vivo = crearVivo({ url: "wss://api.miapp.com/api/ws", pase: async () => (await pedirPase()).pase });
+vivo.oir("cambio", (datos) => { ... });
 ```
 
+El canal de siempre (un socket, avisos y reconexión) también sigue: `crearClienteWebSocket` (`alRecibir`, `pedir`,
+`cerrar`, `conectado`).
+
 ## Detalle y reglas
+
+### El canal del navegador (`crearVivo`)
+
+`crearVivo` es el canal completo del navegador: **un solo socket para todas las entidades** (los componentes no abren
+sockets ni temporizadores).
+
+```ts
+const vivo = crearVivo({ url: "wss://api.miapp.com/api/ws", pase: () => pedirPase() });
+
+vivo.oir("cambio", (datos) => { ... });       // los avisos, por tipo
+vivo.oir("puesta", (datos) => { ... });        // "ponte al dia" (una vez): vuelve a pedir lo de la pantalla
+vivo.entrar("casos/42");                      // la sala (solo entra quien puede mirar lo que mira)
+await vivo.salir("casos/42");
+const datos = await vivo.pedir("casos?q=..."); // la MISMA lectura que por HTTP
+vivo.estado;                                  // "desconectado" | "conectando" | "conectado" | "reintentando"
+vivo.abierto;                                 // ¿está vivo ahora mismo?
+vivo.cerrar();                                // no deja socket, temporizador ni oyente
+```
+
+Lo que garantiza:
+
+- **Las ráfagas se juntan**: 50 cambios en 200 ms son **una sola petición** (`VENTANA_RAFTA_MS`), y dos pantallas que
+  piden lo mismo **comparten la respuesta**.
+- **Vuelve solo tras una caída**: espera creciente de 0,5 a 30 s (`ESPERA_MIN_MS` y `ESPERA_MAX_MS`), y **al instante**
+  si la red vuelve o la pestaña se ve otra vez (`online`, `focus`, `pageshow` y `visibilitychange`). Mientras tanto,
+  el canal avisa de que está sin conexión en vivo. No sondea.
+- **La puesta al día es ÚNICA**: si falta un número de mensaje (`n`) o el canal vuelve, avisa **una vez** (`puesta`) para
+  que la app vuelva a pedir lo que tiene en pantalla. Nada más.
+- **Al cerrar no queda nada**: ni socket, ni temporizador, ni oyente (`vivo.diagnostico()` lo dice).
+
+#### El `ClientController` con canal
+
+Si al controller se le da un canal (`canal`), las lecturas que la entidad declare en `vivo.lee` van **por el socket**;
+las demás, por HTTP. La validación de la respuesta es la misma en los dos caminos (400 → `ValidationError`, ≥400 →
+`HttpError`, el 404 lo decide la acción), así que **quien lo usa no nota la diferencia**.
+
+```ts
+const vivo = crearVivo({ url: "wss://api.miapp.com/api/ws", pase: () => pedirPase() });
+const casos = createClient(def, { baseUrl: "https://api.miapp.com/api", canal: vivo });
+
+await casos.controllers["casos"].list();   // por el socket si el canal está abierto; por HTTP si no
+casos.controllers["casos"].alCambiar((datos) => { ... });  // lo que hay en pantalla, al día
+```
+
+El `ClientController` se pone al día solo: cuando el canal avisa (`puesta`), vuelve a leer lo último que leyó y se lo
+pasa a quien oye (`alCambiar`). Una petición por vista, y ninguna de más.
+
+#### Por CDN
+
+El canal del navegador se sirve como un bundle ESM (`vivo.js`), con la cabecera que dice de qué DER salió:
+
+```html
+<script type="module">
+  import { crearVivo } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha40>/src/03-plugins/01-sistema/sis-websocket/vivo.js";
+</script>
+```
+
+Se construye con `deno task vivo:bundle`.
 
 ### Montarlo en el servidor
 
