@@ -470,6 +470,11 @@
   },
   "pagos": {
     "entidades": {
+      "cuentas": {
+        "name": "pagos.cuenta",
+        "plural": "pagos/s/cuentas",
+        "singular": "pagos/cuenta"
+      },
       "eventos": {
         "name": "pagos.evento",
         "plural": "pagos/s/eventos",
@@ -479,6 +484,21 @@
         "name": "pagos.intento",
         "plural": "pagos/s/intentos",
         "singular": "pagos/intento"
+      },
+      "pasarelas": {
+        "name": "pagos.pasarela",
+        "plural": "pagos/s/pasarelas",
+        "singular": "pagos/pasarela"
+      },
+      "repartos": {
+        "name": "pagos.reparto",
+        "plural": "pagos/s/repartos",
+        "singular": "pagos/reparto"
+      },
+      "valores": {
+        "name": "pagos.valor",
+        "plural": "pagos/s/valores",
+        "singular": "pagos/valor"
       }
     },
     "plural": "pagos/s",
@@ -486,8 +506,10 @@
       "irregularPaths.comprobanteIntento": "pagos/intento/{referencia}/comprobante",
       "irregularPaths.consultaIntento": "pagos/intento/{referencia}",
       "irregularPaths.crearIntento": "pagos/intento",
+      "irregularPaths.guardarReparto": "pagos/s/reparto",
       "irregularPaths.historialIntento": "pagos/intento/{referencia}/historial",
       "irregularPaths.listarPagos": "pagos/s",
+      "irregularPaths.resumen": "pagos/s/resumen",
       "irregularPaths.simularPago": "pagos/s/simular/{ipago}",
       "irregularPaths.subirComprobante": "pagos/s/comprobante",
       "irregularPaths.verificarPago": "pagos/s/verificar",

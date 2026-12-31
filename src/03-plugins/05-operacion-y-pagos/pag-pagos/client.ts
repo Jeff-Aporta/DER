@@ -24,10 +24,10 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md · https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/pagos.md
  */
 import { cleanQuery } from "@Jeff-Aporta/DER/src/00-common/utiles.ts";
-import { listar, nonNullable, pk, security, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+import { administrable, b36, exposed, listar, nonNullable, pk, security, unique } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
 import type { ClientPlugin, PluginDef } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import type { ComprobanteInput, ComprobantePago, DetalleIntento, EventoVista, IntentoInput, IntentoPago, PaginaPagos, RespuestaWebhook, SimularInput, VerificarInput } from "./schemas.ts";
-import { ZComprobanteInput, ZIntentoInput, ZSimularInput, ZVerificarInput } from "./schemas.ts";
+import type { ComprobanteInput, ComprobantePago, DetalleIntento, EntradaReparto, EventoVista, IntentoInput, IntentoPago, PaginaPagos, RepartoGuardado, ResumenPagos, RespuestaWebhook, SimularInput, VerificarInput } from "./schemas.ts";
+import { ACCION_ADMINISTRAR_PASARELAS, ACCION_VER_PASARELAS, METODOS_PASARELA, PROVEEDORES_PAGO, SEGURIDAD_PASARELAS, ZComprobanteInput, ZEntradaReparto, ZIntentoInput, ZSimularInput, ZVerificarInput } from "./schemas.ts";
 
 export * from "./schemas.ts";
 export * from "./fns/operaciones.ts";
@@ -58,6 +58,8 @@ export const pagosPlugin: PluginDef = {
           ipago: { type: "string", pk, length: 40, listar, description: "Id interno del intento de pago (`pg_...`)." },
           iapp: { type: "string", length: 40, nonNullable, listar, description: "App (instancia de negocio) dueña del intento; una app nunca ve los pagos de otra." },
           itiquete: { type: "string", length: 40, listar, description: "Id del tiquete al que se asocia el pago, si lo hay." },
+          iempresa: { type: "string", length: 40, listar, description: "Empresa que cobra (la que tiene el reparto de sus cuentas)." },
+          ipasarela: { type: "string", length: 40, listar, description: "Pasarela por la que se cobra (la cuenta que quedo elegida en el reparto)." },
           monto: { type: "int", nonNullable, listar, description: "Monto a pagar, en entero, en la moneda del intento." },
           moneda: { type: "string", length: 8, nonNullable, default: "COP", listar, description: "Código de la moneda del pago; `COP` por defecto." },
           metodo: { type: "string", enum: ["transferencia", "tarjeta", "efectivo"], nonNullable, listar, description: "Método de pago: `transferencia`, `tarjeta` o `efectivo`." },
@@ -101,8 +103,134 @@ export const pagosPlugin: PluginDef = {
         },
       },
     },
+    pasarelas: {
+      name: "@name.pasarela",
+      description: "Una pasarela de cobro de la app: por que metodo cobra, con que proveedor, sus llaves (cifradas) y la comision que aplica. Las empresas se reparten entre las pasarelas con un peso.",
+      singular: "@singular/pasarela",
+      plural: "@plural/pasarelas",
+      table: "pag_pasarelas",
+      exposed,
+      administrable,
+      security: SEGURIDAD_PASARELAS,
+      schema: {
+        description: "Tabla `pag_pasarelas`: una fila por pasarela de cobro de la app (no es de una empresa).",
+        columns: {
+          ipasarela: { type: "string", pk, b36, length: 40, listar, description: "Identificador de la pasarela: texto en base 36 que genera el motor." },
+          iapp: { type: "string", length: 40, listar, description: "App (instancia de negocio) duena de la pasarela (la pone el servidor: la de la peticion)." },
+          metodo: { type: "string", enum: METODOS_PASARELA, nonNullable, listar, description: "Como cobra: `linea` (lo resuelve un proveedor), `transferencia` (a una cuenta) o `efectivo`." },
+          proveedor: { type: "string", enum: PROVEEDORES_PAGO, nonNullable, listar, description: "Quien procesa el cobro: `simulado`, `wompi`, `stripe`, `mercadopago` o `manual`." },
+          nombre: { type: "string", length: 120, nonNullable, listar, description: "Nombre de la pasarela (lo ve la gente)." },
+          llaves: { type: "json", description: "Las llaves del proveedor, CIFRADAS: nunca se devuelven (solo sale la mascara)." },
+          mascara: { type: "string", length: 40, listar, description: "La mascara de las llaves (los ultimos caracteres): es lo unico que se ve." },
+          pct_bp: { type: "int", description: "Comision propia en puntos basicos (10000 = 100 %); nula = la de fabrica del proveedor." },
+          fijo: { type: "int", description: "Comision fija (en la unidad menor del dinero); nula = la de fabrica." },
+          iva_bp: { type: "int", description: "IVA de la comision en puntos basicos; nulo = el de fabrica." },
+          bactiva: { type: "bool", default: true, nonNullable, listar, description: "Si la pasarela se puede usar en el reparto." },
+          fhcre: { type: "datetime", listar, description: "Fecha y hora de alta de la pasarela." },
+        },
+      },
+    },
+    cuentas: {
+      name: "@name.cuenta",
+      description: "Una cuenta de cobro: los datos con los que la empresa recibe (banco, numero, titular y la llave Bre-B). Es la fila que el reparto pesa.",
+      singular: "@singular/cuenta",
+      plural: "@plural/cuentas",
+      table: "pag_cuentas",
+      exposed,
+      administrable,
+      security: SEGURIDAD_PASARELAS,
+      schema: {
+        description: "Tabla `pag_cuentas`: una fila por cuenta de cobro (de una pasarela de transferencia o de linea).",
+        columns: {
+          icuenta: { type: "string", pk, b36, length: 40, listar, description: "Identificador de la cuenta: texto en base 36 que genera el motor." },
+          iapp: { type: "string", length: 40, listar, description: "App duena de la cuenta (la pone el servidor)." },
+          ipasarela: { type: "string", length: 40, nonNullable, listar, description: "Pasarela a la que pertenece la cuenta." },
+          metodo: { type: "string", enum: METODOS_PASARELA, listar, description: "Metodo de la pasarela a la que pertenece la cuenta (lo pone el servidor)." },
+          banco: { type: "string", length: 60, listar, description: "Banco de la cuenta." },
+          tipo: { type: "string", length: 40, listar, description: "Tipo de cuenta (ahorro, corriente…)." },
+          numero: { type: "string", length: 60, listar, description: "Numero de la cuenta." },
+          titular: { type: "string", length: 160, listar, description: "Titular de la cuenta." },
+          documento: { type: "string", length: 40, listar, description: "Documento del titular." },
+          breb_tipo: { type: "string", length: 20, listar, description: "Tipo de la llave Bre-B (si la hay)." },
+          breb_valor: { type: "string", length: 200, listar, description: "La llave Bre-B (si la hay)." },
+          bactiva: { type: "bool", default: true, nonNullable, listar, description: "Si la cuenta se puede elegir en un cobro." },
+        },
+      },
+    },
+    repartos: {
+      name: "@name.reparto",
+      description: "El reparto de una empresa: el peso (en puntos basicos) de cada una de sus pasarelas. Los pesos de un metodo suman 100 %.",
+      singular: "@singular/reparto",
+      plural: "@plural/repartos",
+      table: "pag_repartos",
+      exposed,
+      administrable,
+      security: SEGURIDAD_PASARELAS,
+      schema: {
+        description: "Tabla `pag_repartos`: una fila por pasarela en el reparto de una empresa.",
+        columns: {
+          id: { type: "string", pk, b36, length: 40, listar, description: "Identificador del reparto: texto en base 36 que genera el motor." },
+          iapp: { type: "string", length: 40, listar, description: "App duena del reparto (la pone el servidor)." },
+          iempresa: { type: "string", length: 40, nonNullable, listar, description: "Empresa a la que pertenece el reparto." },
+          ipasarela: { type: "string", length: 40, nonNullable, listar, description: "Pasarela que recibe esta parte." },
+          metodo: { type: "string", enum: METODOS_PASARELA, listar, description: "Metodo de la pasarela (los pesos se suman dentro de cada metodo; lo pone el servidor)." },
+          peso_bp: { type: "int", nonNullable, listar, description: "Peso de la pasarela en puntos basicos (10000 = 100 %)." },
+          bactiva: { type: "bool", default: true, nonNullable, listar, description: "Si la empresa sigue usando esta pasarela." },
+          fhcre: { type: "datetime", listar, description: "Fecha y hora del reparto (desde aqui empieza a contar el reparto)." },
+        },
+      },
+    },
+    valores: {
+      name: "@name.valor",
+      description: "Los valores de FABRICA de un proveedor: su comision, su IVA y el enlace a su documentacion. Los datos, no el codigo.",
+      singular: "@singular/valor",
+      plural: "@plural/valores",
+      table: "pag_valores",
+      exposed,
+      administrable,
+      security: SEGURIDAD_PASARELAS,
+      schema: {
+        description: "Tabla `pag_valores`: una fila por proveedor con sus valores de fabrica.",
+        columns: {
+          ivalor: { type: "string", pk, b36, length: 40, listar, description: "Identificador del valor: texto en base 36 que genera el motor." },
+          proveedor: { type: "string", enum: PROVEEDORES_PAGO, nonNullable, unique, listar, description: "Proveedor al que pertenece este valor de fabrica." },
+          pct_bp: { type: "int", nonNullable, listar, description: "Comision de fabrica en puntos basicos (10000 = 100 %)." },
+          iva_bp: { type: "int", nonNullable, listar, description: "IVA de fabrica de la comision, en puntos basicos." },
+          fijo: { type: "int", nonNullable, listar, description: "Comision fija de fabrica (en la unidad menor del dinero)." },
+          url_doc: { type: "string", length: 500, listar, description: "Enlace a la documentacion del proveedor." },
+          fhactual: { type: "datetime", listar, description: "Fecha del valor de fabrica (cuando se actualizo)." },
+        },
+      },
+    },
   },
   irregularPaths: {
+    guardarReparto: {
+      description: "`POST pagos/s/reparto`: guarda el reparto ENTERO de una empresa (el peso de cada una de sus pasarelas; dentro de cada metodo los pesos suman 100 %).",
+      method: "POST",
+      path: "@plural/reparto",
+      security: { action: ACCION_ADMINISTRAR_PASARELAS },
+      zod: ZEntradaReparto,
+      returns: "json",
+      action: {
+        /** `POST pagos/s/reparto`: guarda el reparto entero de una empresa (los pesos que suman 100 %). */
+        fn: function guardarReparto(this: ClientPlugin, entrada: EntradaReparto): Promise<RepartoGuardado> {
+          return this.call<RepartoGuardado>("guardarReparto", entrada);
+        },
+      },
+    },
+    resumen: {
+      description: "`GET pagos/s/resumen?iempresa=&desde=&hasta=`: el total cobrado y, por cuenta, lo recibido, los cobros y los porcentajes (real y pedido).",
+      method: "GET",
+      path: "@plural/resumen",
+      security: { action: ACCION_VER_PASARELAS },
+      returns: "json",
+      action: {
+        /** `GET pagos/s/resumen?iempresa=&desde=&hasta=`: el total y el detalle por cuenta. */
+        fn: function resumen(this: ClientPlugin, filtros?: Record<string, string | undefined>): Promise<ResumenPagos> {
+          return this.call<ResumenPagos>("resumen", cleanQuery(filtros));
+        },
+      },
+    },
     crearIntento: {
       description: "`POST pagos/intento`: crea el intento de pago de la app (la app sale de la cabecera `x-app` o de la sesión) y devuelve su `referencia`.",
       method: "POST",

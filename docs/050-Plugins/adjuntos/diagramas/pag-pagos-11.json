@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "subirComprobante (POST /pagos/s/comprobante)",
+    "title": "post (POST /pagos/reparto)",
     "steps": "auto",
     "columns": [
       {
@@ -11,13 +11,13 @@
         "nodes": [
           {
             "id": "cliente",
-            "label": "createClient",
+            "label": "ClientController(pagos/s/repartos)",
             "kind": "class",
             "class": {
-              "name": "createClient",
+              "name": "PagosSRepartosClient",
               "stereotype": "ClientController",
               "methods": [
-                "subirComprobante()"
+                "post()"
               ]
             }
           }
@@ -40,13 +40,12 @@
             "kind": "component",
             "group": "propios",
             "component": {
-              "name": "Pagos",
+              "name": "pagos/s/repartos",
               "stereotype": "DER · pagos",
               "items": [
-                "POST /pagos/s/comprobante"
+                "POST /pagos/reparto"
               ]
-            },
-            "description": "`POST pagos/s/comprobante`: el cliente sube el comprobante de su transferencia y el pago pasa a `en_verificacion`."
+            }
           },
           {
             "id": "fin",
@@ -57,22 +56,32 @@
       },
       {
         "id": "F",
-        "label": "DER · Pagos",
+        "label": "DER · ServerController(pagos/s/repartos)",
         "tipo": "flujo",
         "nodes": [
           {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
             "id": "val",
-            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+            "label": "Valida el cuerpo con el molde Zod de pagos/reparto (400)",
             "icon": "mdi:check-decagram-outline"
           },
           {
+            "id": "h-prepost",
+            "label": "Verificación prePost (texto = 400)",
+            "icon": "mdi:filter-check-outline"
+          },
+          {
             "id": "acc",
-            "label": "Ejecuta subirComprobante()",
-            "icon": "mdi:cog-outline"
+            "label": "Inserta en pag_repartos",
+            "icon": "mdi:database-outline"
           },
           {
             "id": "ok",
-            "label": "200 con el JSON",
+            "label": "201 con el registro creado",
             "icon": "mdi:reply-outline"
           }
         ]
@@ -84,15 +93,88 @@
         "nodes": [
           {
             "id": "ctl",
-            "label": "Pagos",
+            "label": "ServerController(pagos/s/repartos)",
             "kind": "class",
             "class": {
-              "name": "PagosController",
+              "name": "PagosSRepartosController",
               "stereotype": "ServerController",
               "methods": [
-                "subirComprobante()"
+                "post()"
               ]
             }
+          },
+          {
+            "id": "ctl-C",
+            "label": "post()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "C"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "pagos-pagos",
+            "label": "Pagos · pagos"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "pag_repartos",
+            "kind": "tableder",
+            "group": "pagos-pagos",
+            "table": {
+              "name": "pag_repartos",
+              "attributes": [
+                {
+                  "name": "id",
+                  "type": "varchar(40)",
+                  "key": "PK",
+                  "description": "Identificador del reparto: texto en base 36 que genera el motor."
+                },
+                {
+                  "name": "iapp",
+                  "type": "varchar(40)",
+                  "description": "App duena del reparto (la pone el servidor)."
+                },
+                {
+                  "name": "iempresa",
+                  "type": "varchar(40)",
+                  "description": "Empresa a la que pertenece el reparto."
+                },
+                {
+                  "name": "ipasarela",
+                  "type": "varchar(40)",
+                  "description": "Pasarela que recibe esta parte."
+                },
+                {
+                  "name": "metodo",
+                  "type": "string",
+                  "description": "Metodo de la pasarela (los pesos se suman dentro de cada metodo; lo pone el servidor)."
+                },
+                {
+                  "name": "peso_bp",
+                  "type": "int",
+                  "description": "Peso de la pasarela en puntos basicos (10000 = 100 %)."
+                },
+                {
+                  "name": "bactiva",
+                  "type": "bool",
+                  "description": "Si la empresa sigue usando esta pasarela."
+                },
+                {
+                  "name": "fhcre",
+                  "type": "datetime",
+                  "description": "Fecha y hora del reparto (desde aqui empieza a contar el reparto)."
+                }
+              ]
+            },
+            "description": "Tabla `pag_repartos`: una fila por pasarela en el reparto de una empresa."
           }
         ]
       }
@@ -101,19 +183,27 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP POST /pagos/s/comprobante"
+        "label": "HTTP POST /pagos/reparto"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "POST /pagos/s/comprobante"
+        "label": "POST /pagos/reparto"
       },
       {
         "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
         "to": "val"
       },
       {
         "from": "val",
+        "to": "h-prepost"
+      },
+      {
+        "from": "h-prepost",
         "to": "acc"
       },
       {
@@ -128,6 +218,17 @@
         "from": "fin",
         "to": "api",
         "label": "respuesta"
+      },
+      {
+        "from": "ctl-C",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-C",
+        "kind": "dashed",
+        "label": "INSERT"
       }
     ]
   }

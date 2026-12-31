@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "verificarPago (POST /pagos/s/verificar)",
+    "title": "list (GET /pagos/s/repartos)",
     "steps": "auto",
     "columns": [
       {
@@ -11,13 +11,13 @@
         "nodes": [
           {
             "id": "cliente",
-            "label": "createClient",
+            "label": "ClientController(pagos/s/repartos)",
             "kind": "class",
             "class": {
-              "name": "createClient",
+              "name": "PagosSRepartosClient",
               "stereotype": "ClientController",
               "methods": [
-                "verificarPago()"
+                "list()"
               ]
             }
           }
@@ -40,13 +40,12 @@
             "kind": "component",
             "group": "propios",
             "component": {
-              "name": "Pagos",
+              "name": "pagos/s/repartos",
               "stereotype": "DER · pagos",
               "items": [
-                "POST /pagos/s/verificar"
+                "GET /pagos/s/repartos"
               ]
-            },
-            "description": "`POST pagos/s/verificar`: un admin con el permiso `pagos.verificar` aprueba o rechaza el comprobante recibido."
+            }
           },
           {
             "id": "fin",
@@ -57,18 +56,18 @@
       },
       {
         "id": "F",
-        "label": "DER · Pagos",
+        "label": "DER · ServerController(pagos/s/repartos)",
         "tipo": "flujo",
         "nodes": [
           {
-            "id": "val",
-            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
-            "icon": "mdi:check-decagram-outline"
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
           },
           {
             "id": "acc",
-            "label": "Ejecuta verificarPago()",
-            "icon": "mdi:cog-outline"
+            "label": "Lee en pag_repartos",
+            "icon": "mdi:database-outline"
           },
           {
             "id": "ok",
@@ -84,15 +83,88 @@
         "nodes": [
           {
             "id": "ctl",
-            "label": "Pagos",
+            "label": "ServerController(pagos/s/repartos)",
             "kind": "class",
             "class": {
-              "name": "PagosController",
+              "name": "PagosSRepartosController",
               "stereotype": "ServerController",
               "methods": [
-                "verificarPago()"
+                "list()"
               ]
             }
+          },
+          {
+            "id": "ctl-R",
+            "label": "list()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "R"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "pagos-pagos",
+            "label": "Pagos · pagos"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "pag_repartos",
+            "kind": "tableder",
+            "group": "pagos-pagos",
+            "table": {
+              "name": "pag_repartos",
+              "attributes": [
+                {
+                  "name": "id",
+                  "type": "varchar(40)",
+                  "key": "PK",
+                  "description": "Identificador del reparto: texto en base 36 que genera el motor."
+                },
+                {
+                  "name": "iapp",
+                  "type": "varchar(40)",
+                  "description": "App duena del reparto (la pone el servidor)."
+                },
+                {
+                  "name": "iempresa",
+                  "type": "varchar(40)",
+                  "description": "Empresa a la que pertenece el reparto."
+                },
+                {
+                  "name": "ipasarela",
+                  "type": "varchar(40)",
+                  "description": "Pasarela que recibe esta parte."
+                },
+                {
+                  "name": "metodo",
+                  "type": "string",
+                  "description": "Metodo de la pasarela (los pesos se suman dentro de cada metodo; lo pone el servidor)."
+                },
+                {
+                  "name": "peso_bp",
+                  "type": "int",
+                  "description": "Peso de la pasarela en puntos basicos (10000 = 100 %)."
+                },
+                {
+                  "name": "bactiva",
+                  "type": "bool",
+                  "description": "Si la empresa sigue usando esta pasarela."
+                },
+                {
+                  "name": "fhcre",
+                  "type": "datetime",
+                  "description": "Fecha y hora del reparto (desde aqui empieza a contar el reparto)."
+                }
+              ]
+            },
+            "description": "Tabla `pag_repartos`: una fila por pasarela en el reparto de una empresa."
           }
         ]
       }
@@ -101,19 +173,19 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP POST /pagos/s/verificar"
+        "label": "HTTP GET /pagos/s/repartos"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "POST /pagos/s/verificar"
+        "label": "GET /pagos/s/repartos"
       },
       {
         "from": "ctl",
-        "to": "val"
+        "to": "seg"
       },
       {
-        "from": "val",
+        "from": "seg",
         "to": "acc"
       },
       {
@@ -128,6 +200,17 @@
         "from": "fin",
         "to": "api",
         "label": "respuesta"
+      },
+      {
+        "from": "ctl-R",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-R",
+        "kind": "dashed",
+        "label": "SELECT"
       }
     ]
   }

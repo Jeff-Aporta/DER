@@ -19,13 +19,43 @@
  */
 import { z } from "zod";
 
-import type { FilaCreada, FilaEvento, FilaFechas, FilaId, McpPluginDef, RenombreTabla, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { FilaCreada, FilaEvento, FilaFechas, FilaId, McpPluginDef, RenombreTabla, SecurityDef, ZodOf } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import type { ControladorTabla } from "@Jeff-Aporta/DER/src/03-plugins/00-common/client.ts";
 
 // ===================================================================================== constantes
 
 /** Metodos de pago que admite un intento. */
 export const METODOS_PAGO = ["transferencia", "tarjeta", "efectivo"] as const;
+
+/** Los metodos de cobro de una pasarela: en linea (lo resuelve un proveedor), por transferencia o en efectivo. */
+export const METODOS_PASARELA = ["linea", "transferencia", "efectivo"] as const;
+
+/** Los pesos del reparto van en puntos basicos: 10000 = 100 %. */
+export const PESO_TOTAL_BP = 10000;
+
+/** El permiso para VER las pasarelas, sus cuentas, su reparto y los valores de fabrica. */
+export const ACCION_VER_PASARELAS = "pasarelas.ver";
+
+/** El permiso para ADMINISTRAR las pasarelas, sus cuentas, su reparto y los valores de fabrica. */
+export const ACCION_ADMINISTRAR_PASARELAS = "pasarelas.administrar";
+
+/** Los estados de un intento en los que el enlace sigue VIVO (todavia se puede pagar). */
+export const ESTADOS_ENLACE_VIVO = ["creado", "pendiente", "en_verificacion"] as const;
+
+/** La seguridad de las pasarelas, sus cuentas, su reparto y sus valores de fabrica: se VER con `pasarelas.ver` y se ADMINISTRA con `pasarelas.administrar`. */
+export const SEGURIDAD_PASARELAS: SecurityDef = {
+  actions: {
+    list: ACCION_VER_PASARELAS,
+    query: ACCION_VER_PASARELAS,
+    get: ACCION_VER_PASARELAS,
+    post: ACCION_ADMINISTRAR_PASARELAS,
+    postList: ACCION_ADMINISTRAR_PASARELAS,
+    put: ACCION_ADMINISTRAR_PASARELAS,
+    putList: ACCION_ADMINISTRAR_PASARELAS,
+    delete: ACCION_ADMINISTRAR_PASARELAS,
+    deleteList: ACCION_ADMINISTRAR_PASARELAS,
+  },
+};
 
 /** Proveedores de pago (adaptadores). `manual` es el interno de la transferencia y del efectivo. */
 export const PROVEEDORES_PAGO = ["simulado", "wompi", "stripe", "mercadopago", "manual"] as const;
@@ -145,21 +175,57 @@ export const HORAS_VIGENCIA_PAGO = 72;
 
 /** Lo que el plugin publica por MCP (sis-mcp lo lee como `def.mcp`): consulta y verificacion de pagos. */
 export const MCP_PAGOS: McpPluginDef = {
-  entidades: ["intentos", "eventos"],
+  entidades: ["intentos", "eventos", "pasarelas", "cuentas", "repartos", "valores"],
   acciones: [],
-  procedimientos: ["consultaIntento", "historialIntento", "listarPagos", "verificarPago"],
+  procedimientos: ["consultaIntento", "historialIntento", "listarPagos", "verificarPago", "guardarReparto", "resumen"],
   descripciones: {
     consultaIntento: "El pago del cliente con su token (estado, instrucciones e historial).",
     historialIntento: "La bitacora de estados del pago (la misma que devuelve el detalle).",
     listarPagos: "La pagina de pagos de la app (por estado, metodo, proveedor o tiquete).",
     verificarPago: "Aprueba o rechaza el comprobante recibido (permiso `pagos.verificar`).",
+    guardarReparto: "Guarda el reparto entero de una empresa (los pesos de sus pasarelas, que suman 100 %).",
+    resumen: "El total cobrado y, por cuenta, lo recibido, los cobros y los porcentajes (real y pedido).",
   },
   fichas: {
     verificarPago: { resumen: "Dejar el pago {ipago} como {estado}", delicada: true },
+    guardarReparto: { resumen: "Guardar el reparto de la empresa {iempresa}", delicada: true },
   },
 };
 
 // ===================================================================================== tipos
+
+/** Metodo de cobro de una pasarela. */
+export type MetodoPasarela = (typeof METODOS_PASARELA)[number];
+
+/** Una pasarela de cobro (fila de `pag_pasarelas`): es de la APP, no de una empresa. */
+export type FilaPasarela = { ipasarela: string; iapp: string; metodo: MetodoPasarela; proveedor: NombreProveedor; nombre: string; mascara: string | null; pct_bp: number | null; fijo: number | null; iva_bp: number | null; bactiva: boolean; fhcre: string | null };
+
+/** Una cuenta de cobro (fila de `pag_cuentas`): la fila de una pasarela de transferencia (o de linea) que recibe el dinero. */
+export type FilaCuenta = { icuenta: string; iapp: string; ipasarela: string; metodo: MetodoPasarela; banco: string | null; tipo: string | null; numero: string | null; titular: string | null; documento: string | null; breb_tipo: string | null; breb_valor: string | null; bactiva: boolean };
+
+/** El reparto de una empresa (fila de `pag_repartos`): el peso (en puntos basicos) de una pasarela en esa empresa. */
+export type FilaReparto = { id: string; iapp: string; iempresa: string; ipasarela: string; metodo: MetodoPasarela; peso_bp: number; bactiva: boolean; fhcre: string | null };
+
+/** Los valores de FABRICA de un proveedor (fila de `pag_valores`): la comision, el IVA y el enlace a su documentacion. */
+export type FilaValorFabrica = { ivalor: string; proveedor: NombreProveedor; pct_bp: number; iva_bp: number; fijo: number; url_doc: string | null; fhactual: string | null };
+
+/** El reparto que se guarda de una empresa: el conjunto ENTERO (sus pasarelas y el peso de cada una). */
+export type EntradaReparto = { iempresa: string; repartos: { ipasarela: string; peso_bp: number }[] };
+
+/** Lo que devuelve `guardarReparto`: el reparto ya guardado (con su id y su metodo). */
+export type RepartoGuardado = { iempresa: string; repartos: FilaReparto[] };
+
+/** La cuenta de un resumen: lo recibido, los cobros y los porcentajes (real y pedido). */
+export type ResumenCuenta = { ipasarela: string; nombre: string; metodo: MetodoPasarela; proveedor: NombreProveedor; iempresa: string | null; recibido: number; cobros: number; pct_real: number; pct_pedido: number };
+
+/** El resumen de los cobros de una empresa (o de la app entera): el total y el detalle por cuenta. */
+export type ResumenPagos = { iempresa: string | null; total: number; cobros: number; cuentas: ResumenCuenta[] };
+
+/** Una cuenta candidata a recibir un cobro (lo que ve el elector: el peso, lo recibido, si esta activa y si tiene datos). */
+export type CandidatoCuenta = { id: string; peso_bp: number; recibido: number; habilitada: boolean; con_datos?: boolean };
+
+/** Por que no se puede elegir una cuenta (lo que dice el fallo del cobro). */
+export type FaltasCuenta = { motivo: "sin_cuentras" | "todas_inactivas" | "sin_llaves"; detalle: string };
 
 /** Metodo de pago. */
 export type MetodoPago = (typeof METODOS_PAGO)[number];
@@ -180,7 +246,7 @@ export type EstadoVerificacion = (typeof ESTADOS_VERIFICACION)[number];
 export type ReglaSimulado = (typeof REGLAS_SIMULADO)[number];
 
 /** Un intento de pago (fila de `pag_intentos`): `ipago` es su id y `referencia` su token publico. */
-export type IntentoPago = FilaFechas & { ipago: string; iapp: string; itiquete: string | null; monto: number; moneda: string; metodo: MetodoPago; banco: BancoPago | null; proveedor: NombreProveedor; estado: EstadoPago; referencia: string; url_pago: string | null; comprobante: string | null; jdatos: unknown; medio_pago: string | null; txn_id: string | null; fh_pago: string | null; motivo: string | null; numero_comprobante: string | null };
+export type IntentoPago = FilaFechas & { ipago: string; iapp: string; itiquete: string | null; iempresa: string | null; ipasarela: string | null; monto: number; moneda: string; metodo: MetodoPago; banco: BancoPago | null; proveedor: NombreProveedor; estado: EstadoPago; referencia: string; url_pago: string | null; comprobante: string | null; jdatos: unknown; medio_pago: string | null; txn_id: string | null; fh_pago: string | null; motivo: string | null; numero_comprobante: string | null };
 
 /** Un evento del historial de un pago. */
 export type EventoPago = FilaEvento<EstadoPago> & { iapp: string; ipago: string };
@@ -238,8 +304,8 @@ export type CuentaPago = { banco?: string; numero?: string; tipo?: string; titul
  */
 export type ConfigProveedor = { llave?: string; publica?: string; url?: string; regla?: ReglaSimulado; montoMaximo?: number; entorno?: "produccion" | "sandbox"; centavos?: boolean; habilitado?: boolean };
 
-/** Configuracion del plugin: moneda, cuentas por app, canal del efectivo y proveedores. */
-export type PagosConfig = { moneda?: string; cuentas?: Record<string, CuentaPago>; cuentaPorDefecto?: CuentaPago; canalEfectivo?: string; proveedores?: Partial<Record<NombreProveedor, ConfigProveedor>>; proveedorTarjeta?: NombreProveedor };
+/** Configuracion del plugin: moneda, cuentas por app, canal del efectivo, proveedores y el secreto de cifrado. */
+export type PagosConfig = { moneda?: string; cuentas?: Record<string, CuentaPago>; cuentaPorDefecto?: CuentaPago; canalEfectivo?: string; proveedores?: Partial<Record<NombreProveedor, ConfigProveedor>>; proveedorTarjeta?: NombreProveedor; cifrado?: { secreto?: string } };
 
 /** El evento de un cambio de estado (lo que el consumidor recibe con el aviso). */
 export type EventoPagoCambio = { clase: string; estadoAnterior: EstadoPago | null; estado: EstadoPago; datos: unknown };
@@ -251,7 +317,7 @@ export type AvisoPagos = (intento: IntentoPago, anterior: EstadoPago | null, eve
 export type PagosServicios = { alCambiarEstado?: ((intento: IntentoPago, anterior: EstadoPago | null, evento?: EventoPagoCambio) => Promise<void> | void) };
 
 /** Alta de un intento de pago. `iapp` no viaja en el cuerpo: sale de la cabecera `x-app` o de la sesion. */
-export type IntentoInput = { itiquete?: string | null; monto: number; moneda?: string; metodo: MetodoPago; banco?: BancoPago | null; proveedor?: NombreProveedor; descripcion?: string; items?: ConceptoPago[]; empresa?: EmpresaPago; cliente?: ClientePago; dinero?: DineroPago };
+export type IntentoInput = { itiquete?: string | null; iempresa?: string | null; ipasarela?: string | null; monto: number; moneda?: string; metodo: MetodoPago; banco?: BancoPago | null; proveedor?: NombreProveedor; descripcion?: string; items?: ConceptoPago[]; empresa?: EmpresaPago; cliente?: ClientePago; dinero?: DineroPago };
 
 /** Subida del comprobante de una transferencia (`comprobante` es el id del archivo). */
 export type ComprobanteInput = { referencia: string; comprobante: string };
@@ -280,11 +346,11 @@ export type ResultadoMoverEstado = { ok: boolean; intento: IntentoPago; anterior
  */
 export type ControladorPagos = ControladorTabla;
 
-/** Lo que la logica del plugin necesita del server: las dos tablas, la configuracion, los adaptadores y el aviso. */
-export type ContextoPagos = { intentos: ControladorPagos; eventos: ControladorPagos; cfg: PagosConfig; adaptadores: AdaptadoresPagos; avisar: AvisoPagos | null };
+/** Lo que la logica del plugin necesita del server: sus tablas, la configuracion, los adaptadores y el aviso. */
+export type ContextoPagos = { intentos: ControladorPagos; eventos: ControladorPagos; pasarelas: ControladorPagos; cuentas: ControladorPagos; repartos: ControladorPagos; valores: ControladorPagos; cfg: PagosConfig; adaptadores: AdaptadoresPagos; avisar: AvisoPagos | null };
 
 /** Verbos de servidor del plugin armado (sin HTTP: las mismas funciones que usan los handlers). */
-export type VerbosPagos = { crearIntento(iapp: string, input: IntentoInput): Promise<IntentoPago>; consultaIntento(referencia: string): Promise<DetalleIntento>; subirComprobante(referencia: string, comprobante: string, iapp?: string | null): Promise<IntentoPago>; verificarPago(ipago: string, estado: EstadoVerificacion, nota?: string | null, iapp?: string | null): Promise<IntentoPago>; listarPagos(iapp: string, filtros?: FiltrosPagos): Promise<PaginaPagos>; webhookPago(proveedor: string, request: Request): Promise<RespuestaWebhook>; simular(ipago: string, resultado: EstadoVerificacion, iapp?: string | null): Promise<IntentoPago>; historial(ipago: string): Promise<EventoPago[]>; historialIntento(referencia: string): Promise<EventoPago[]>; moverEstado(ipago: string, nuevo: EstadoPago, clase?: string, datos?: unknown): Promise<ResultadoMoverEstado>; comprobante(referencia: string): Promise<ComprobantePago> };
+export type VerbosPagos = { crearIntento(iapp: string, input: IntentoInput): Promise<IntentoPago>; consultaIntento(referencia: string): Promise<DetalleIntento>; subirComprobante(referencia: string, comprobante: string, iapp?: string | null): Promise<IntentoPago>; verificarPago(ipago: string, estado: EstadoVerificacion, nota?: string | null, iapp?: string | null): Promise<IntentoPago>; listarPagos(iapp: string, filtros?: FiltrosPagos): Promise<PaginaPagos>; webhookPago(proveedor: string, request: Request): Promise<RespuestaWebhook>; simular(ipago: string, resultado: EstadoVerificacion, iapp?: string | null): Promise<IntentoPago>; historial(ipago: string): Promise<EventoPago[]>; historialIntento(referencia: string): Promise<EventoPago[]>; moverEstado(ipago: string, nuevo: EstadoPago, clase?: string, datos?: unknown): Promise<ResultadoMoverEstado>; comprobante(referencia: string): Promise<ComprobantePago>; guardarReparto(iapp: string, entrada: EntradaReparto): Promise<RepartoGuardado>; resumen(iapp: string, iempresa: string | null, desde?: string | null, hasta?: string | null): Promise<ResumenPagos> };
 
 // ===================================================================================== zod
 
@@ -295,7 +361,7 @@ export const ZCuentaPago = z.strictObject({ banco: z.string().trim().min(1).max(
 export const ZConfigProveedor = z.strictObject({ llave: z.string().trim().min(1).max(400).optional(), publica: z.string().trim().min(1).max(200).optional(), url: z.string().trim().min(1).max(500).optional(), regla: z.enum(REGLAS_SIMULADO).optional(), montoMaximo: z.number().int().min(0).optional(), entorno: z.enum(["produccion", "sandbox"]).optional(), centavos: z.boolean().optional(), habilitado: z.boolean().optional() });
 
 /** Zod de la configuracion del plugin. */
-export const ZPagosConfig = z.strictObject({ moneda: z.string().trim().min(1).max(8).default(MONEDA_DEFECTO), cuentas: z.record(z.string(), ZCuentaPago).default({}), cuentaPorDefecto: ZCuentaPago.optional(), canalEfectivo: z.string().trim().min(1).max(40).default(CANAL_EFECTIVO_DEFECTO), proveedores: z.strictObject({ simulado: ZConfigProveedor.optional(), wompi: ZConfigProveedor.optional(), stripe: ZConfigProveedor.optional(), mercadopago: ZConfigProveedor.optional(), manual: ZConfigProveedor.optional() }).default({}), proveedorTarjeta: z.enum(PROVEEDORES_PAGO).default(PROVEEDOR_TARJETA_DEFECTO) });
+export const ZPagosConfig = z.strictObject({ moneda: z.string().trim().min(1).max(8).default(MONEDA_DEFECTO), cuentas: z.record(z.string(), ZCuentaPago).default({}), cuentaPorDefecto: ZCuentaPago.optional(), canalEfectivo: z.string().trim().min(1).max(40).default(CANAL_EFECTIVO_DEFECTO), proveedores: z.strictObject({ simulado: ZConfigProveedor.optional(), wompi: ZConfigProveedor.optional(), stripe: ZConfigProveedor.optional(), mercadopago: ZConfigProveedor.optional(), manual: ZConfigProveedor.optional() }).default({}), proveedorTarjeta: z.enum(PROVEEDORES_PAGO).default(PROVEEDOR_TARJETA_DEFECTO), cifrado: z.strictObject({ secreto: z.string().trim().min(8).max(400).optional() }).optional() });
 
 /** Zod de un concepto del comprobante. */
 export const ZConceptoPago = z.strictObject({ nombre: z.string().trim().min(1).max(200), cantidad: z.number().int().min(1).max(100000), valor_unitario: z.number().int().min(0).max(1000000000), valor_total: z.number().int().min(0).max(1000000000) });
@@ -310,7 +376,10 @@ export const ZEmpresaPago = z.strictObject({ nombre: z.string().trim().max(160).
 export const ZClientePago = z.strictObject({ telefono: z.string().trim().max(40).nullable().default(null), nombre: z.string().trim().max(160).nullable().default(null) });
 
 /** Zod del alta de un intento de pago. */
-export const ZIntentoInput: ZodOf<IntentoInput> = z.strictObject({ itiquete: z.string().trim().min(1).max(40).nullish(), monto: z.number().int().min(0).max(1000000000), moneda: z.string().trim().min(1).max(8).optional(), metodo: z.enum(METODOS_PAGO), banco: z.string().trim().min(1).max(60).nullish(), proveedor: z.enum(PROVEEDORES_PAGO).optional(), descripcion: z.string().trim().max(500).optional(), items: z.array(ZConceptoPago).max(50).optional(), empresa: ZEmpresaPago.optional(), cliente: ZClientePago.optional(), dinero: ZDineroPago.optional() });
+export const ZIntentoInput: ZodOf<IntentoInput> = z.strictObject({ itiquete: z.string().trim().min(1).max(40).nullish(), iempresa: z.string().trim().min(1).max(40).nullish(), ipasarela: z.string().trim().min(1).max(40).nullish(), monto: z.number().int().min(0).max(1000000000), moneda: z.string().trim().min(1).max(8).optional(), metodo: z.enum(METODOS_PAGO), banco: z.string().trim().min(1).max(60).nullish(), proveedor: z.enum(PROVEEDORES_PAGO).optional(), descripcion: z.string().trim().max(500).optional(), items: z.array(ZConceptoPago).max(50).optional(), empresa: ZEmpresaPago.optional(), cliente: ZClientePago.optional(), dinero: ZDineroPago.optional() });
+
+/** Zod del reparto de una empresa: el conjunto entero de sus pasarelas con el peso de cada una. */
+export const ZEntradaReparto: ZodOf<EntradaReparto> = z.strictObject({ iempresa: z.string().trim().min(1).max(40), repartos: z.array(z.strictObject({ ipasarela: z.string().trim().min(1).max(40), peso_bp: z.number().int().min(0).max(PESO_TOTAL_BP) })).max(50) });
 
 /** Zod de la subida del comprobante. */
 export const ZComprobanteInput = z.strictObject({ referencia: z.string().trim().min(1).max(64), comprobante: z.string().trim().min(1).max(200) });
@@ -329,3 +398,9 @@ export const RENOMBRES_PAGOS: readonly RenombreTabla[] = [
   { de: "pagos_intentos", a: "pag_intentos" },
   { de: "pagos_eventos", a: "pag_eventos" },
 ];
+
+/** Una pasarela con el peso que tiene en el reparto de una empresa (lo que ve la validacion). */
+export type GrupoReparto = { metodo: MetodoPasarela; ipasarela: string; peso_bp: number };
+
+/** El descuadre de un metodo: lo que falta (o sobra) para que los pesos sumen el 100 %. */
+export type DescuadreReparto = { metodo: MetodoPasarela; faltan: number; sobran: number };

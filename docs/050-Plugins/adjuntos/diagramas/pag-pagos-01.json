@@ -24,6 +24,16 @@
             "description": "Id del tiquete al que se asocia el pago, si lo hay."
           },
           {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa que cobra (la que tiene el reparto de sus cuentas)."
+          },
+          {
+            "name": "ipasarela",
+            "type": "varchar(40)",
+            "description": "Pasarela por la que se cobra (la cuenta que quedo elegida en el reparto)."
+          },
+          {
             "name": "monto",
             "type": "int",
             "description": "Monto a pagar, en entero, en la moneda del intento."
@@ -159,6 +169,237 @@
           }
         ],
         "description": "Bitácora de eventos de los intentos de pago, aislada por app.",
+        "group": "g_pagos_pagos"
+      },
+      {
+        "id": "pagos.pasarela",
+        "name": "pagos/pasarela",
+        "attributes": [
+          {
+            "name": "ipasarela",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador de la pasarela: texto en base 36 que genera el motor."
+          },
+          {
+            "name": "iapp",
+            "type": "varchar(40)",
+            "description": "App (instancia de negocio) duena de la pasarela (la pone el servidor: la de la peticion)."
+          },
+          {
+            "name": "metodo",
+            "type": "varchar",
+            "description": "Como cobra: `linea` (lo resuelve un proveedor), `transferencia` (a una cuenta) o `efectivo`."
+          },
+          {
+            "name": "proveedor",
+            "type": "varchar",
+            "description": "Quien procesa el cobro: `simulado`, `wompi`, `stripe`, `mercadopago` o `manual`."
+          },
+          {
+            "name": "nombre",
+            "type": "varchar(120)",
+            "description": "Nombre de la pasarela (lo ve la gente)."
+          },
+          {
+            "name": "llaves",
+            "type": "json",
+            "description": "Las llaves del proveedor, CIFRADAS: nunca se devuelven (solo sale la mascara)."
+          },
+          {
+            "name": "mascara",
+            "type": "varchar(40)",
+            "description": "La mascara de las llaves (los ultimos caracteres): es lo unico que se ve."
+          },
+          {
+            "name": "pct_bp",
+            "type": "int",
+            "description": "Comision propia en puntos basicos (10000 = 100 %); nula = la de fabrica del proveedor."
+          },
+          {
+            "name": "fijo",
+            "type": "int",
+            "description": "Comision fija (en la unidad menor del dinero); nula = la de fabrica."
+          },
+          {
+            "name": "iva_bp",
+            "type": "int",
+            "description": "IVA de la comision en puntos basicos; nulo = el de fabrica."
+          },
+          {
+            "name": "bactiva",
+            "type": "bool",
+            "description": "Si la pasarela se puede usar en el reparto."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora de alta de la pasarela."
+          }
+        ],
+        "description": "Tabla `pag_pasarelas`: una fila por pasarela de cobro de la app (no es de una empresa).",
+        "group": "g_pagos_pagos"
+      },
+      {
+        "id": "pagos.cuenta",
+        "name": "pagos/cuenta",
+        "attributes": [
+          {
+            "name": "icuenta",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador de la cuenta: texto en base 36 que genera el motor."
+          },
+          {
+            "name": "iapp",
+            "type": "varchar(40)",
+            "description": "App duena de la cuenta (la pone el servidor)."
+          },
+          {
+            "name": "ipasarela",
+            "type": "varchar(40)",
+            "description": "Pasarela a la que pertenece la cuenta."
+          },
+          {
+            "name": "metodo",
+            "type": "varchar",
+            "description": "Metodo de la pasarela a la que pertenece la cuenta (lo pone el servidor)."
+          },
+          {
+            "name": "banco",
+            "type": "varchar(60)",
+            "description": "Banco de la cuenta."
+          },
+          {
+            "name": "tipo",
+            "type": "varchar(40)",
+            "description": "Tipo de cuenta (ahorro, corriente…)."
+          },
+          {
+            "name": "numero",
+            "type": "varchar(60)",
+            "description": "Numero de la cuenta."
+          },
+          {
+            "name": "titular",
+            "type": "varchar(160)",
+            "description": "Titular de la cuenta."
+          },
+          {
+            "name": "documento",
+            "type": "varchar(40)",
+            "description": "Documento del titular."
+          },
+          {
+            "name": "breb_tipo",
+            "type": "varchar(20)",
+            "description": "Tipo de la llave Bre-B (si la hay)."
+          },
+          {
+            "name": "breb_valor",
+            "type": "varchar(200)",
+            "description": "La llave Bre-B (si la hay)."
+          },
+          {
+            "name": "bactiva",
+            "type": "bool",
+            "description": "Si la cuenta se puede elegir en un cobro."
+          }
+        ],
+        "description": "Tabla `pag_cuentas`: una fila por cuenta de cobro (de una pasarela de transferencia o de linea).",
+        "group": "g_pagos_pagos"
+      },
+      {
+        "id": "pagos.reparto",
+        "name": "pagos/reparto",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador del reparto: texto en base 36 que genera el motor."
+          },
+          {
+            "name": "iapp",
+            "type": "varchar(40)",
+            "description": "App duena del reparto (la pone el servidor)."
+          },
+          {
+            "name": "iempresa",
+            "type": "varchar(40)",
+            "description": "Empresa a la que pertenece el reparto."
+          },
+          {
+            "name": "ipasarela",
+            "type": "varchar(40)",
+            "description": "Pasarela que recibe esta parte."
+          },
+          {
+            "name": "metodo",
+            "type": "varchar",
+            "description": "Metodo de la pasarela (los pesos se suman dentro de cada metodo; lo pone el servidor)."
+          },
+          {
+            "name": "peso_bp",
+            "type": "int",
+            "description": "Peso de la pasarela en puntos basicos (10000 = 100 %)."
+          },
+          {
+            "name": "bactiva",
+            "type": "bool",
+            "description": "Si la empresa sigue usando esta pasarela."
+          },
+          {
+            "name": "fhcre",
+            "type": "datetime",
+            "description": "Fecha y hora del reparto (desde aqui empieza a contar el reparto)."
+          }
+        ],
+        "description": "Tabla `pag_repartos`: una fila por pasarela en el reparto de una empresa.",
+        "group": "g_pagos_pagos"
+      },
+      {
+        "id": "pagos.valor",
+        "name": "pagos/valor",
+        "attributes": [
+          {
+            "name": "ivalor",
+            "type": "varchar(40)",
+            "key": "PK",
+            "description": "Identificador del valor: texto en base 36 que genera el motor."
+          },
+          {
+            "name": "proveedor",
+            "type": "varchar",
+            "description": "Proveedor al que pertenece este valor de fabrica."
+          },
+          {
+            "name": "pct_bp",
+            "type": "int",
+            "description": "Comision de fabrica en puntos basicos (10000 = 100 %)."
+          },
+          {
+            "name": "iva_bp",
+            "type": "int",
+            "description": "IVA de fabrica de la comision, en puntos basicos."
+          },
+          {
+            "name": "fijo",
+            "type": "int",
+            "description": "Comision fija de fabrica (en la unidad menor del dinero)."
+          },
+          {
+            "name": "url_doc",
+            "type": "varchar(500)",
+            "description": "Enlace a la documentacion del proveedor."
+          },
+          {
+            "name": "fhactual",
+            "type": "datetime",
+            "description": "Fecha del valor de fabrica (cuando se actualizo)."
+          }
+        ],
+        "description": "Tabla `pag_valores`: una fila por proveedor con sus valores de fabrica.",
         "group": "g_pagos_pagos"
       }
     ],

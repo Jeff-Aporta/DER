@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "consultaIntento (GET /pagos/intento/{referencia})",
+    "title": "list (GET /pagos/s/pasarelas)",
     "steps": "auto",
     "columns": [
       {
@@ -11,13 +11,13 @@
         "nodes": [
           {
             "id": "cliente",
-            "label": "createClient",
+            "label": "ClientController(pagos/s/pasarelas)",
             "kind": "class",
             "class": {
-              "name": "createClient",
+              "name": "PagosSPasarelasClient",
               "stereotype": "ClientController",
               "methods": [
-                "consultaIntento()"
+                "list()"
               ]
             }
           }
@@ -40,13 +40,12 @@
             "kind": "component",
             "group": "propios",
             "component": {
-              "name": "Pagos",
+              "name": "pagos/s/pasarelas",
               "stereotype": "DER · pagos",
               "items": [
-                "GET /pagos/intento/{referencia}"
+                "GET /pagos/s/pasarelas"
               ]
-            },
-            "description": "`GET pagos/intento/{referencia}`: el pago del cliente con su token, con su estado, instrucciones e historial."
+            }
           },
           {
             "id": "fin",
@@ -57,13 +56,18 @@
       },
       {
         "id": "F",
-        "label": "DER · Pagos",
+        "label": "DER · ServerController(pagos/s/pasarelas)",
         "tipo": "flujo",
         "nodes": [
           {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
             "id": "acc",
-            "label": "Ejecuta consultaIntento()",
-            "icon": "mdi:cog-outline"
+            "label": "Lee en pag_pasarelas",
+            "icon": "mdi:database-outline"
           },
           {
             "id": "ok",
@@ -79,15 +83,108 @@
         "nodes": [
           {
             "id": "ctl",
-            "label": "Pagos",
+            "label": "ServerController(pagos/s/pasarelas)",
             "kind": "class",
             "class": {
-              "name": "PagosController",
+              "name": "PagosSPasarelasController",
               "stereotype": "ServerController",
               "methods": [
-                "consultaIntento()"
+                "list()"
               ]
             }
+          },
+          {
+            "id": "ctl-R",
+            "label": "list()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "R"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "pagos-pagos",
+            "label": "Pagos · pagos"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "pag_pasarelas",
+            "kind": "tableder",
+            "group": "pagos-pagos",
+            "table": {
+              "name": "pag_pasarelas",
+              "attributes": [
+                {
+                  "name": "ipasarela",
+                  "type": "varchar(40)",
+                  "key": "PK",
+                  "description": "Identificador de la pasarela: texto en base 36 que genera el motor."
+                },
+                {
+                  "name": "iapp",
+                  "type": "varchar(40)",
+                  "description": "App (instancia de negocio) duena de la pasarela (la pone el servidor: la de la peticion)."
+                },
+                {
+                  "name": "metodo",
+                  "type": "string",
+                  "description": "Como cobra: `linea` (lo resuelve un proveedor), `transferencia` (a una cuenta) o `efectivo`."
+                },
+                {
+                  "name": "proveedor",
+                  "type": "string",
+                  "description": "Quien procesa el cobro: `simulado`, `wompi`, `stripe`, `mercadopago` o `manual`."
+                },
+                {
+                  "name": "nombre",
+                  "type": "varchar(120)",
+                  "description": "Nombre de la pasarela (lo ve la gente)."
+                },
+                {
+                  "name": "llaves",
+                  "type": "json",
+                  "description": "Las llaves del proveedor, CIFRADAS: nunca se devuelven (solo sale la mascara)."
+                },
+                {
+                  "name": "mascara",
+                  "type": "varchar(40)",
+                  "description": "La mascara de las llaves (los ultimos caracteres): es lo unico que se ve."
+                },
+                {
+                  "name": "pct_bp",
+                  "type": "int",
+                  "description": "Comision propia en puntos basicos (10000 = 100 %); nula = la de fabrica del proveedor."
+                },
+                {
+                  "name": "fijo",
+                  "type": "int",
+                  "description": "Comision fija (en la unidad menor del dinero); nula = la de fabrica."
+                },
+                {
+                  "name": "iva_bp",
+                  "type": "int",
+                  "description": "IVA de la comision en puntos basicos; nulo = el de fabrica."
+                },
+                {
+                  "name": "bactiva",
+                  "type": "bool",
+                  "description": "Si la pasarela se puede usar en el reparto."
+                },
+                {
+                  "name": "fhcre",
+                  "type": "datetime",
+                  "description": "Fecha y hora de alta de la pasarela."
+                }
+              ]
+            },
+            "description": "Tabla `pag_pasarelas`: una fila por pasarela de cobro de la app (no es de una empresa)."
           }
         ]
       }
@@ -96,15 +193,19 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP GET /pagos/intento/{referencia}"
+        "label": "HTTP GET /pagos/s/pasarelas"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "GET /pagos/intento/{referencia}"
+        "label": "GET /pagos/s/pasarelas"
       },
       {
         "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
         "to": "acc"
       },
       {
@@ -119,6 +220,17 @@
         "from": "fin",
         "to": "api",
         "label": "respuesta"
+      },
+      {
+        "from": "ctl-R",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-R",
+        "kind": "dashed",
+        "label": "SELECT"
       }
     ]
   }

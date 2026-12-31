@@ -2,6 +2,10 @@
 
 Los intentos de pago de una app: cuánto se debe, cómo se paga (transferencia, tarjeta o efectivo) y en qué estado está.
 
+Además, las **pasarelas compartidas**: las cuentas de cobro de la app (con sus llaves cifradas), el **reparto** por
+empresa (el peso de cada pasarela, que dentro de cada método suma el 100 %) y los **valores de fábrica** de cada
+proveedor (su comisión, su IVA y el enlace a su documentación).
+
 Los **intentos de pago** de una app: cuanto se debe, como se paga y en que estado queda. Todo esta **aislado por `iapp`**
 (la instancia de negocio: `riogo24`, un hotel, una tienda): una app nunca ve los pagos de otra.
 
@@ -17,6 +21,9 @@ Tres metodos:
 
 - Tu app cobra y debe registrar el intento de pago, su método (transferencia, tarjeta o efectivo) y su estado.
 - Cada app (por `iapp`) debe ver solo sus pagos.
+- Varias empresas cobran con las **mismas cuentas** y cada una lleva su parte: eso es el reparto (los pesos en puntos
+  básicos, `10000` = 100 %).
+- Los proveedores cambian de comisión: eso son los **valores de fábrica** (datos, no código).
 
 ## Configuración
 
@@ -50,11 +57,45 @@ const pg = crearPagos({
 
 ## Permisos y seguridad
 
+Las pasarelas, sus cuentas, su reparto y los valores de fábrica se administran por CRUD con dos acciones:
+`pasarelas.ver` (leer) y `pasarelas.administrar` (escribir). El reparto entero se guarda por
+`POST pagos/s/reparto` (acción `pasarelas.administrar`) y el resumen se pide por `GET pagos/s/resumen`
+(acción `pasarelas.ver`).
+
 ## Rutas
 
 ## Ejemplos
 
 ## Detalle y reglas
+
+### Las pasarelas compartidas y su reparto
+
+Las **pasarelas** son de la APP (no de una empresa): se registran una vez y las empresas se reparten entre ellas con un
+peso. Los datos:
+
+| Dato | Qué es |
+| --- | --- |
+| `pag_pasarelas` | la pasarela: `metodo` (`linea`, `transferencia`, `efectivo`), `proveedor`, `nombre`, las llaves (cifradas) y su comisión propia (`pct_bp`, `fijo`, `iva_bp`; nulos = los de fábrica) |
+| `pag_cuentas` | la cuenta que recibe el dinero de una pasarela: banco, tipo, número, titular, documento y la llave Bre-B (hace falta cuenta o llave) |
+| `pag_repartos` | el reparto de una empresa: el peso (`peso_bp`, en puntos básicos) de cada una de sus pasarelas |
+| `pag_valores` | los valores de fábrica por proveedor: su comisión, su IVA y el enlace a su documentación (son datos, no código) |
+
+Las reglas:
+
+- Los pesos de una empresa suman **exactamente 10000** (100 %) dentro de cada método; el efectivo no lleva peso y una
+  sola pasarela en el método vale el 100 % sin preguntar. El reparto se guarda **entero** (`POST /pagos/s/reparto`): si no
+  suma, la respuesta es **422** con lo que falta o lo que sobra y **no se guarda nada**.
+- Al cobrar, la cuenta que recibe es la que más lejos está de lo que le toca: la de mayor `peso x (total + este cobro) -
+  recibido`; en empate, la de menor id. Una cuenta inactiva o sin datos no se elige.
+- Las llaves se guardan **cifradas** (AES-GCM, con `cfg.cifrado.secreto`) y **nunca** vuelven en una respuesta: solo sale
+  su máscara.
+- El efectivo es de fábrica: **no se borra**; y tampoco se borra una pasarela con enlaces vivos (pagos sin pagar) o con
+  repartos activos.
+- El resumen (`GET /pagos/s/resumen?iempresa=&desde=&hasta=`) dice el total cobrado y, por cuenta, lo recibido, los
+  cobros y los porcentajes (real y pedido).
+
+El **elector de cuenta** es una función pura (`fns/reparto.ts`): `elegiCuenta(candidatos, total, cobro)` devuelve la
+cuenta que más lejos está de lo que le toca. Se puede probar sin base de datos.
 
 ### Entidades
 
