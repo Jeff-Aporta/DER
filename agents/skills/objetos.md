@@ -28,7 +28,7 @@ const ProductoSchema = defineSchema({
 - **Las columnas son NULAS por defecto**: la que tiene que estar siempre se marca con `nonNullable` (la bandera `true`
   de `src/00-common/banderas.ts`); `nullable: false` queda sólo para el motor (nunca se escribe a mano). El detector
   `nullable` (agents/scripts/auditoria/) avisa si aparece.
-- Banderas: `pk`, `unique`, `autoincrement`, `b36`, `virtual`, `sequence`, `listar`, `exposed`, `administrable`, `security`, `pks`, `nonNullable` (la columna es OBLIGATORIA: las columnas son nulas por defecto), `cors`, `exposeErrors`, `mayus`, `sse`. Las que apagan (constantes `false`, su defecto es `true`): `autoIndexes`, `itemHooksOnLists` (`{ autoIndexes }` = sin índices automáticos).
+- Banderas: `pk`, `unique`, `autoincrement`, `b36`, `virtual`, `sequence`, `listar`, `ordena` (la columna se puede ordenar en los listados), `exposed`, `administrable`, `security`, `pks`, `nonNullable` (la columna es OBLIGATORIA: las columnas son nulas por defecto), `cors`, `exposeErrors`, `mayus`, `sse`. Las que apagan (constantes `false`, su defecto es `true`): `autoIndexes`, `itemHooksOnLists` (`{ autoIndexes }` = sin índices automáticos).
 - **Lo que vale `false` no se escribe** si el defecto del sistema es `false` (lo que no está, no está). Sólo se escribe
   `false` cuando el defecto es `true`: `autoIndexes` e `itemHooksOnLists` (los apagados). Las columnas son NULAS por
   defecto: la obligatoria se marca con `nonNullable` (la bandera `true`); `nullable: false` ya no se escribe.
@@ -152,6 +152,34 @@ columns: {
   fhcre: { type: "datetime", nonNullable, listar, orden: 15 },   // esta va al final de la lista
 }
 ```
+
+## Filtros y orden declarados (el contrato de los listados)
+
+Cada columna declara **si se filtra y con qué control** (`filtra`) y **si se ordena** (`ordena`). Con eso, cualquier
+listado acepta filtros y orden declarados y el servidor los aplica en la consulta (con parámetros):
+
+```ts
+import { nonNullable, ordena, pk } from "@Jeff-Aporta/DER/src/00-common/banderas.ts";
+
+columns: {
+  id: { type: "int", pk },
+  nombre: { type: "string", length: 100, nonNullable, filtra: "texto", ordena },
+  categoria: { type: "string", length: 40, filtra: "select", ordena },
+  precio: { type: "int", filtra: "rango", ordena },
+  fecha: { type: "date", filtra: "fecha" },
+  activo: { type: "bool", filtra: "si-no", ordena },
+}
+```
+
+- Controles: `select` (un valor de una lista), `texto` (búsqueda parcial), `rango` (entre dos números), `fecha` (entre
+  dos fechas) y `si-no` (verdadero o falso). Operadores: `select` → `eq ne in`; `texto` → `eq ne contains startsWith`;
+  `rango`/`fecha` → `eq ne gt gte lt lte between`; `si-no` → `eq ne`.
+- El cliente manda `filtros: [{ columna, operador, valor, activo }]` y `orden: [{ columna, dir }]`; `activo: false` = el
+  filtro no se aplica. El servidor los traduce a la consulta y **rechaza con 400** una columna que no declara `filtra`
+  (o `ordena`) y un operador que su control no admite.
+- La declaración viaja en el **manifiesto** (el `filtra`/`ordena` de cada columna del `schema` de la entidad): la
+  pantalla se arma sola con los controles que declara la definición.
+- Sin filtros ni orden, la consulta es la de siempre.
 
 ## POJOs: siempre indirectos
 

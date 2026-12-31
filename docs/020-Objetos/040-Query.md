@@ -32,6 +32,37 @@ await productos.query({
 - Operadores: `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `in`, `nin`, `between`, `like`, `ilike`, `contains`, `startsWith`, `endsWith` (sin distinguir mayúsculas y con comodines escapados) e `isNull`. Los valores se castean con el tipo de la columna.
 - `in: []` → ningún resultado. `nin: []` → no filtra.
 
+## Filtros y orden declarados (el contrato de los listados)
+
+Además del `where` libre, cualquier listado acepta **filtros y orden declarados**: cada columna dice en su definición si
+se filtra (`filtra`, con qué control) y si se ordena (`ordena`). El cliente manda `filtros` y `orden`; el servidor los
+traduce a la consulta (con parámetros) y rechaza lo que no está declarado.
+
+```ts
+await productos.query({
+  filtros: [
+    { columna: "nombre", operador: "contains", valor: "cafe" },
+    { columna: "categoria", operador: "eq", valor: "Bebidas" },
+    { columna: "precio", operador: "between", valor: [10, 100] },
+    { columna: "activo", operador: "eq", valor: true },
+    { columna: "fecha", operador: "gte", valor: "2024-01-01", activo: false },  // inactivo: no filtra
+  ],
+  orden: [{ columna: "precio", dir: "desc" }],
+});
+```
+
+- **Controles** (`filtra`): `select` (un valor de una lista), `texto` (búsqueda parcial), `rango` (entre dos números),
+  `fecha` (entre dos fechas) y `si-no` (verdadero o falso).
+- **Operadores**: `select` → `eq` `ne` `in`; `texto` → `eq` `ne` `contains` `startsWith`; `rango` y `fecha` → `eq` `ne`
+  `gt` `gte` `lt` `lte` `between`; `si-no` → `eq` `ne`.
+- `activo: false` = el filtro no se aplica (la pantalla lo manda apagado cuando el usuario lo limpia).
+- **Lo que no está declarado se rechaza con 400**: una columna que no declara `filtra` (o `ordena`), un operador que su
+  control no admite o una columna que no existe.
+- El valor viaja como **parámetro** de la consulta: un texto con comillas o con SQL dentro se trata como texto.
+- La **declaración viaja en el manifiesto** (el `filtra`/`ordena` de cada columna del `schema` de la entidad): la pantalla
+  se arma sola con los controles que declara la definición.
+- Sin filtros ni orden, la consulta es la de siempre.
+
 ## Include (JData de relaciones)
 
 Es una consulta al estilo `Obj`: `true` incluye el detalle, un objeto incluye además sus detalles anidados, y `"*": true` incluye todas las relaciones de ese nivel. El SQL lo arma el controller con una sola consulta, usando subconsultas JSON correlacionadas por motor:

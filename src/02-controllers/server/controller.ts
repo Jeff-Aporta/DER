@@ -25,7 +25,7 @@ import { b36Of } from "@Jeff-Aporta/DER/src/01-objects/meta.ts";
 import { burnSequence, lastNumberOf, sequenceOf } from "@Jeff-Aporta/DER/src/00-common/secuencias.ts";
 import type { Pojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
 import { resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
-import { expandInclude, isOpsObject, normalizeOrder } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
+import { aplicaFiltros, expandInclude, isOpsObject, normalizeOrder } from "@Jeff-Aporta/DER/src/01-objects/query.ts";
 import type { Action, CfgAction, ColumnDef, EndpointDef, FieldOps, Include, QuerySpec, VivoLeido, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { TextChannel } from "@Jeff-Aporta/DER/src/00-common/sse.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
@@ -830,9 +830,11 @@ export class ServerController<P extends Pojo> extends BaseController<P, ServerCt
       const q = arg as QuerySpec<P>;
       const hidden = [...(q.select ?? [])].find((f) => this.isHidden(f));
       if (hidden) throw new ValidationError(`"${hidden}" no es consultable`);
+      // los filtros y el orden DECLARADOS (columna que declara `filtra`/`ordena`) se traducen a la consulta
+      const { where, orderBy } = aplicaFiltros(q);
       const size = q.pageSize ?? this.entity.pageSize;
       const fields = q.select as string[] | undefined;
-      return await this.select({ limit: size, offset: ((q.page ?? 1) - 1) * size, ...(fields === undefined ? {} : { fields }), ...(q.where === undefined ? {} : { where: q.where }), ...(q.orderBy === undefined ? {} : { orderBy: q.orderBy }), ...(q.include === undefined ? {} : { include: q.include }) }, ex);
+      return await this.select({ limit: size, offset: ((q.page ?? 1) - 1) * size, ...(fields === undefined ? {} : { fields }), ...(where === undefined ? {} : { where }), ...(orderBy === undefined ? {} : { orderBy }), ...(q.include === undefined ? {} : { include: q.include }) }, ex);
     }
     if (action === "postList") {
       const out = await this.inTransaction(ctx, async (tx) => {

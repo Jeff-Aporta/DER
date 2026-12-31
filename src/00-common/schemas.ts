@@ -38,12 +38,18 @@ export type SequenceDef = { name?: string; start?: number; increment?: number; s
  * defecto y las obligatorias se marcan con `nonNullable: true`); `default` literal o `{ sql }`; `enum` valores permitidos (Zod automático); `virtual` no
  * se persiste (`computed` en el server); `sequence` valor generado al insertar; `zod` refina el valor (en `json` es su
  * molde); `listar` = la columna sale en `list()`; `orden` = su posición en esa lista (1 = la primera; sin `orden` va en
- * el lugar de su declaración).
+ * el lugar de su declaración); `filtra` = la columna se puede filtrar en los listados (con qué control); `ordena` =
+ * la columna se puede ordenar en los listados.
  *
  * Las banderas que se activan (`pk`, `unique`, `autoincrement`, `b36`, `virtual`, `sequence`, `listar`, `requerido`) se escriben
  * con la constante `true` de `src/00-common/banderas.ts` y la propiedad abreviada (`{ type: "string", pk, listar }`).
  */
-export type ColumnDef = { type: ColumnType; pk?: true; autoincrement?: true; b36?: true; nullable?: boolean; requerido?: true; nonNullable?: true; length?: number; precision?: number; scale?: number; unique?: true; default?: JsonPrimitive | { sql: string }; enum?: readonly (string | number)[]; virtual?: true; sequence?: true | SequenceDef; zod?: z.ZodType; listar?: true; orden?: number; description?: string };
+/**
+ * El control con que se filtra una columna en los listados: `select` (un valor de una lista), `texto` (búsqueda
+ * parcial), `rango` (entre dos números), `fecha` (entre dos fechas) o `si-no` (verdadero o falso).
+ */
+export type ControlFiltro = "select" | "texto" | "rango" | "fecha" | "si-no";
+export type ColumnDef = { type: ColumnType; pk?: true; autoincrement?: true; b36?: true; nullable?: boolean; requerido?: true; nonNullable?: true; length?: number; precision?: number; scale?: number; unique?: true; default?: JsonPrimitive | { sql: string }; enum?: readonly (string | number)[]; virtual?: true; sequence?: true | SequenceDef; zod?: z.ZodType; listar?: true; orden?: number; filtra?: ControlFiltro; ordena?: true; description?: string };
 /** `one` → objeto (1:1 / N:1), `many` → lista (1:N). `target` = nombre de la entidad (JSON puro, se resuelve en diferido) o thunk a la clase. `on` = `columnaLocal: columnaDelDetalle`. */
 export type RelationDef = { kind: "one" | "many"; target: string | (() => PojoClass<any>); on: Record<string, string>; description?: string };
 /** Cómo aplica el PUT singular el cuerpo sobre el registro actual (acciones de `Obj`): `insert` (default, parcial), `insertIgnore`, `update` o `replace`. */
@@ -150,8 +156,30 @@ export type Include = { [relation: string]: boolean | Include | undefined };
 /** Un ítem de `orderBy`: texto (`"-campo"`) u objeto `{ field, dir }` (el tipo sale del Zod, declarado más abajo). */
 export type OrderItem = z.infer<typeof ZOrderItem>;
 export type OrderBy = OrderItem | OrderItem[];
-/** `query()`: por GET viaja como `?q=<JSON>`. `orderBy`: `"campo"` asc, `"-campo"` desc, o `{ field, dir }`. `page` 1-based; `pageSize` default el de la entidad (50), tope `maxPageSize` (1000). */
-export type QuerySpec<P = any> = { select?: FieldsOf<P>[] | string[]; where?: Where<P>; orderBy?: OrderBy; page?: number; pageSize?: number; include?: Include };
+/**
+ * El operador con que se filtra una columna en un listado (los que admite cada control: ver `OPERADORES_FILTRO`).
+ */
+export type OperadorFiltro = "eq" | "ne" | "in" | "contains" | "startsWith" | "between" | "gte" | "lte" | "gt" | "lt";
+/** Los operadores que admite cada control de filtro. */
+export const OPERADORES_FILTRO: Readonly<Record<ControlFiltro, readonly OperadorFiltro[]>> = {
+  select: ["eq", "ne", "in"],
+  texto: ["eq", "ne", "contains", "startsWith"],
+  rango: ["eq", "ne", "gt", "gte", "lt", "lte", "between"],
+  fecha: ["eq", "ne", "gt", "gte", "lt", "lte", "between"],
+  "si-no": ["eq", "ne"],
+};
+/** Un filtro DECLARADO de un listado: la columna, el operador, el valor y si está activo (`activo: false` = se ignora). */
+export type FiltroSpec = { columna: string; operador: OperadorFiltro; valor: unknown; activo?: boolean };
+/** Un orden DECLARADO de un listado: la columna y la dirección. */
+export type OrdenSpec = { columna: string; dir: "asc" | "desc" };
+/**
+ * `query()`: por GET viaja como `?q=<JSON>`. `orderBy`: `"campo"` asc, `"-campo"` desc, o `{ field, dir }`. `page` 1-based; `pageSize` default el de la entidad (50), tope `maxPageSize` (1000).
+ *
+ * `filtros` y `orden` son la capa GENÉRICA de los listados: cada filtro apunta a una columna que DECLARA su control
+ * (`filtra`) y cada orden a una que declara `ordena`; el servidor los traduce a la consulta y rechaza lo que no está
+ * declarado (400).
+ */
+export type QuerySpec<P = any> = { select?: FieldsOf<P>[] | string[]; where?: Where<P>; orderBy?: OrderBy; filtros?: FiltroSpec[]; orden?: OrdenSpec[]; page?: number; pageSize?: number; include?: Include };
 export type NormalizedOrder = { field: string; dir: "asc" | "desc" };
 export type PageLimits = { pageSize: number; maxPageSize: number };
 
@@ -481,9 +509,13 @@ export type SchemaZod = { row: z.ZodObject; insert: z.ZodObject; update: z.ZodOb
 export const ZOrderItem = z.union([z.string(), z.object({ field: z.string(), dir: z.enum(["asc", "desc"]).optional() })]);
 /** Zod recursivo del `include` (JData de relaciones). */
 export const ZInclude: z.ZodType<Include> = z.lazy(() => z.record(z.string(), z.union([z.boolean(), z.undefined(), ZInclude])));
-export type QuerySpecShape = { select?: string[]; where?: Record<string, unknown> | undefined; orderBy?: OrderBy; page?: number; pageSize?: number; include?: Include};
+export type QuerySpecShape = { select?: string[]; where?: Record<string, unknown> | undefined; orderBy?: OrderBy; filtros?: FiltroSpec[]; orden?: OrdenSpec[]; page?: number; pageSize?: number; include?: Include};
+/** Zod de un filtro declarado: la columna, el operador, el valor y si está activo (por defecto, activo). */
+export const ZFiltro = z.object({ columna: z.string().min(1), operador: z.enum(["eq", "ne", "in", "contains", "startsWith", "between", "gte", "lte", "gt", "lt"]), valor: z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(z.unknown())]), activo: z.boolean().default(true) });
+/** Zod de un orden declarado: la columna y la dirección. */
+export const ZOrden = z.object({ columna: z.string().min(1), dir: z.enum(["asc", "desc"]) });
 /** Forma de `query()` (la validación semántica de campos/relaciones la hace `validateQuery`). */
-export const ZQuerySpec: ZodOf<QuerySpecShape> = z.object({ select: z.array(z.string()).optional(), where: z.record(z.string(), z.unknown()).optional(), orderBy: z.union([ZOrderItem, z.array(ZOrderItem)]).optional(), page: z.number().int().min(1, "page debe ser un entero >= 1").optional(), pageSize: z.number().int().min(1, "pageSize debe ser un entero >= 1").optional(), include: ZInclude.optional() }).strict();
+export const ZQuerySpec: ZodOf<QuerySpecShape> = z.object({ select: z.array(z.string()).optional(), where: z.record(z.string(), z.unknown()).optional(), orderBy: z.union([ZOrderItem, z.array(ZOrderItem)]).optional(), filtros: z.array(ZFiltro).optional(), orden: z.array(ZOrden).optional(), page: z.number().int().min(1, "page debe ser un entero >= 1").optional(), pageSize: z.number().int().min(1, "pageSize debe ser un entero >= 1").optional(), include: ZInclude.optional() }).strict();
 
 // ===================================================================================== diagramas
 
