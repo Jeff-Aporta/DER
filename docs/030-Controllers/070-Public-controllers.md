@@ -83,6 +83,10 @@ await router.seed();
 | `modulos[].acciones` | las acciones del módulo (`{ nombre, path, emitido, falta? }`): `emitido` = quedó como método del plugin; `falta` = los auxiliares que le impidieron emitirse |
 | `ops` | **cada ruta montada**, con su `entrada` y su `salida` (los JSON Schema que salen del Zod del servidor) y su clase (`crud`, `ruta`, `extra`, `archivo`, `evento`) |
 
+El `def` de cada módulo lleva el `schema` de sus entidades: ahí viaja la **declaración de cada columna** (su `filtra`, el
+control con que se filtra, y su `ordena`), así la pantalla se arma sola con los filtros y el orden que declara la
+definición. Ver [[040-Query|Filtros y orden declarados]].
+
 ## Las ops (cada ruta, con su entrada y su salida)
 
 Una **op** es una ruta del API con su entrada y su salida tipadas: el CRUD de cada entidad publicada, las rutas de cada
