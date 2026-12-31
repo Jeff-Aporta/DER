@@ -100,8 +100,9 @@ function socketFalso() {
 function entornoFalso() {
   const sockets: ReturnType<typeof socketFalso>[] = [];
   const oyentes = new Map<string, Set<() => void>>();
+  let reloj = Date.now();
   const entorno: EntornoVivo = {
-    ahora: () => Date.now(),
+    ahora: () => reloj,
     socket(_url: string) {
       const s = socketFalso();
       sockets.push(s);
@@ -119,6 +120,8 @@ function entornoFalso() {
   return {
     entorno,
     sockets,
+    /** Adelanta el reloj (el equipo se durmio: el canal parece abierto y ya no lleva nada). */
+    avanzar(ms: number) { reloj += ms; },
     /** Dispara un oyente de la ventana (como si el navegador lo hiciese). */
     disparar(tipo: string) { for (const fn of oyentes.get(`ventana:${tipo}`) ?? []) fn(); },
   };
@@ -330,6 +333,26 @@ Deno.test("VIVO-07 (g) vuelve AL INSTANTE al recuperar la red o la pestana (`onl
     m.disparar("focus");
     await tick();
     assertEquals(m.sockets.length, 3, "la ventana vuelve: el canal vuelve al instante");
+  } finally {
+    vivo.cerrar();
+  }
+});
+
+Deno.test("VIVO-07b (g2) el canal que parece abierto y ya no lleva nada se abre otro (el equipo se durmio)", async () => {
+  const m = entornoFalso();
+  const vivo = crearVivo({ url: "wss://api.peon.app/api/ws", token: "sesion", entorno: m.entorno });
+  try {
+    await tick();
+    socketEn(m, 0).abrir();
+    const puestas: unknown[] = [];
+    vivo.oir("puesta", (datos) => { puestas.push(datos["motivo"]); });
+    m.avanzar(41_000);
+    m.disparar("pageshow");
+    await tick();
+    assertEquals(m.sockets.length, 2, "se suelta el canal callado y se abre otro");
+    socketEn(m, 1).abrir();
+    assertEquals(puestas.length, 1, "y se pone al dia una vez");
+    assertEquals(puestas[0], "reconexion", "por la reconexion");
   } finally {
     vivo.cerrar();
   }
