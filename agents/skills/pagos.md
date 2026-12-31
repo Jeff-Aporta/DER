@@ -228,6 +228,9 @@ El CRM usa este plugin por CDN: `"@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/
 | Que | Donde | Como lo ve el CRM |
 |---|---|---|
 | columnas nuevas | `pag_intentos` | `medio_pago`, `txn_id`, `fh_pago`, `motivo`, `numero_comprobante` (el tipo `IntentoPago` crece) |
+| columnas nuevas | `pag_intentos` | `iempresa`, `ipasarela` (el intento recuerda que empresa cobra y por que pasarela) |
+| tablas nuevas | `pag_pasarelas`, `pag_cuentas`, `pag_repartos`, `pag_valores` | las pasarelas compartidas, las cuentas de cada una, el reparto por empresa y los valores de fabrica |
+| rutas | `POST pagos/s/reparto` y `GET pagos/s/resumen` | el CRM guarda el reparto de su empresa y lee cuanto se recibio en cada pasarela |
 | hook | `services.alCambiarEstado` | tercer argumento opcional `evento` (`clase`, `estadoAnterior`, `estado`, `datos`) |
 | rutas | `GET pagos/intento/{referencia}/historial` y `.../comprobante` | el CRM puede leer la bitacora y el comprobante por HTTP |
 | verbos | `moverEstado`, `historialIntento`, `comprobante` | la conciliacion puede mover un pago sin lanzar |
@@ -235,8 +238,8 @@ El CRM usa este plugin por CDN: `"@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/
 | adaptador | Wompi | centavos, host por entorno, checksum con `properties` como objeto, consulta por id de transaccion |
 
 **El SHA:** el del commit de DER que trae este cambio (40 hex, nunca `@main`). El pin de `api-crm/deno.json` esta hoy en
-`2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1`: hay que **subirlo** al SHA nuevo cuando el commit de DER exista (este cambio
-aun no esta commiteado, asi que su SHA todavia no se puede escribir aqui).
+`2b2bae6eebbe6f7962038a9b7b01c86eb2a8cec1`: hay que **subirlo** al SHA nuevo cuando el commit de DER exista. Este cambio
+ya esta commiteado: el SHA es `20382f01ba00512dcd2a4e816efa014a3564255d` (las pasarelas compartidas con su reparto).
 
 ```bash
 # 1. el SHA del commit de DER (el que lleva este cambio), en la raiz del repo
