@@ -29,6 +29,7 @@ documentación y sus pruebas). Los laboratorios (los experimentos que no son pro
 
 | Carpeta | Qué hay |
 |---|---|
+| `agents/scripts/asistente/` | la comprobación del asistente de IA en un equipo |
 | `agents/scripts/auditoria/` | los detectores de la auditoría de DER, su informe y el inspector de invariantes |
 | `agents/scripts/codemods/` | los codemods (reescriben el código) y los detectores de código |
 | `agents/scripts/construccion/` | los que construyen artefactos que se versionan (núcleo, bundle, controllers) |
@@ -145,6 +146,12 @@ deno test -A agents/scripts/auditoria/
 |---|---|---|---|---|
 | [`diagramas.ts`](diagramas/diagramas.ts) | Pinta el diagrama de DER (entidad-relación y de clases) en **SVG y PNG**, con el kit de diagramas. | `deno task diagramas:render` | las fuentes JSON del diagrama | los SVG y los PNG en `docs/999-Adjuntos/010-Diagramas/` |
 | [`er-diagramas.ts`](diagramas/er-diagramas.ts) | Escribe las fuentes y renderiza el **ER de cada plugin** (y el general) con el kit. | `deno task er:diagramas` | los plugins del repo | las fuentes JSON y los SVG |
+
+### `asistente/` — el asistente de IA
+
+| Script | Qué hace | Cómo se corre | Lee | Produce |
+|---|---|---|---|---|
+| [`probar-asistente.ts`](asistente/probar-asistente.ts) | Comprueba en un equipo el asistente de las apps de punta a punta (dsh, OpenRouter, MCP y permisos), con un API en memoria. | `deno run -A agents/scripts/asistente/probar-asistente.ts` | `OPENROUTER_API_KEY` y `OPENROUTER_API_KEY_2` del entorno | una línea JSON; 0 bien, 1 fallo |
 
 ### `docs/` — la documentación
 

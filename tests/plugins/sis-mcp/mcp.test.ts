@@ -408,3 +408,15 @@ Deno.test("mcp: tools/list, resources/list y prompts/list exigen sesion o clave 
     await cerrar();
   }
 });
+
+Deno.test("mcp: el servidor contesta la version que pide el cliente si la acepta, y la suya si no", async () => {
+  const { router, cerrar } = await montarMcp({ requiereSesion: false });
+  try {
+    const pide = async (protocolVersion: string) => ((await rpc(router, "initialize", { protocolVersion })).data as { result: { protocolVersion: string } }).result.protocolVersion;
+    assertEquals(await pide("2025-11-25"), "2025-11-25");
+    assertEquals(await pide(VERSION_MCP), VERSION_MCP);
+    assertEquals(await pide("1999-01-01"), VERSION_MCP);
+  } finally {
+    await cerrar();
+  }
+});

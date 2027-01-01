@@ -13,6 +13,7 @@
     "./server/d1": "./src/02-controllers/server/d1.ts",
     "./server/sqlite-http": "./src/02-controllers/server/sqlite-http.ts",
     "./server/sqlite-http-host": "./src/02-controllers/server/sqlite-http-host.ts",
+    "./asistente": "./src/02-controllers/asistente/index.ts",
     "./hosts/azure": "./src/02-controllers/server/hosts/azure.ts",
     "./hosts/cloudflare": "./src/02-controllers/server/hosts/cloudflare.ts",
     "./plugins": "./src/03-plugins/index.ts",

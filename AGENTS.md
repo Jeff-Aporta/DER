@@ -48,6 +48,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [README](agents/skills/README.md) — Skills de DER — temario para agentes
 - [apps](agents/skills/apps.md) — "Skill: apps (la instancia de negocio)"
 - [archivos](agents/skills/archivos.md) — "Skill: gestión de archivos"
+- [asistente](agents/skills/asistente.md) — "Skill: asistente (el asistente de IA de las apps: dsh + OpenRouter + MCP)"
 - [atencion](agents/skills/atencion.md) — "Skill: atencion"
 - [calificaciones](agents/skills/calificaciones.md) — "Skill: calificaciones"
 - [canal](agents/skills/canal.md) — "Skill: canal de bots"

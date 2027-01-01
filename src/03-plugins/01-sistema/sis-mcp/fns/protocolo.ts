@@ -647,11 +647,14 @@ export function catalogoPrompts(cfg: McpConfig): McpPrompt[] {
   return out;
 }
 
-/** Lo que el servidor MCP dice de si mismo (lo que devuelve `initialize`). */
-export function servidorMcp(cfg: McpConfig, versiones: string[]): McpServidor {
+/**
+ * Lo que el servidor MCP dice de si mismo (lo que devuelve `initialize`). La version se negocia: si el cliente pide una que
+ * se acepta, se contesta ESA (muchos clientes cortan si les llega otra); si no, la primera de la lista.
+ */
+export function servidorMcp(cfg: McpConfig, versiones: string[], pedida?: unknown): McpServidor {
   const capacidades = { tools: { listChanged: false }, resources: { listChanged: false, subscribe: false }, prompts: { listChanged: false } };
   return {
-    protocolVersion: versiones[0] ?? VERSION_MCP,
+    protocolVersion: versiones.find((v) => v === pedida) ?? versiones[0] ?? VERSION_MCP,
     capabilities: capacidades,
     serverInfo: {
       name: cfg.nombre ?? MCP_NOMBRE_SERVIDOR,

@@ -34,6 +34,7 @@ Librería TypeScript (Deno primero, sin build) para definir **una sola vez**, en
 | Host Azure Functions (una función por ruta) | `.../server/hosts/azure.ts` | `.../server/hosts/azure.ts` | — (el `app` lo pasa el consumidor) |
 | Host Cloudflare Workers | `.../server/hosts/cloudflare.ts` | `.../server/hosts/cloudflare.ts` | — |
 | Contratos (el `GET contratos` que sirve el server y consume el front) | `src/02-controllers/contratos/` | `.../contratos/index.ts` | `zod` |
+| Asistente de IA de las apps (dsh + OpenRouter + MCP; solo servidor) | `src/02-controllers/asistente/` | `.../asistente/index.ts` | `zod`, dsh instalado |
 | Plugins (server): todo lo transversal, por dominio (`id-`, `com-`, `pag-`, `ops-`, `dat-`, `sis-`) | `src/03-plugins/` | `src/03-plugins/index.ts` | `zod`, `kysely` |
 | Plugins (client): los JSON transversales | `src/03-plugins/` | `src/03-plugins/client.ts` | `zod` |
 

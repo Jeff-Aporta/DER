@@ -125,7 +125,7 @@ export function esPublico(metodo: string): boolean { return MCP_METODOS_PUBLICOS
 /** Despacha el metodo MCP (la tabla de metodos del protocolo). */
 export async function despacha(plugin: ServerPlugin, peticion: McpPeticion, ctx: ServerCtx, sesion: SessionInfo | null, cfg: McpConfig, soloPlugin: string | null, versiones: string[]): Promise<unknown> {
   const router = plugin.router;
-  if (peticion.method === MCP_METODOS.initialize) return servidorMcp(cfg, versiones);
+  if (peticion.method === MCP_METODOS.initialize) return servidorMcp(cfg, versiones, peticion.params?.["protocolVersion"]);
   if (peticion.method === MCP_METODOS.discover) {
     const srv = servidorMcp(cfg, versiones);
     return {
