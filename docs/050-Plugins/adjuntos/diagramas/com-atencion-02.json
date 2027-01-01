@@ -91,7 +91,7 @@
           "GET /atencion/s/capacidades": "Devuelve lo que admite cada canal y sus topes: largo del texto, archivos por clase, opciones y lo demás.",
           "GET /atencion/s/chats": "Lista los chats de la empresa activa, el más reciente primero (`limite` opcional).",
           "GET /atencion/s/mensajes": "Lista la conversación de un chat (`ichat`) en orden cronológico (la hora del canal y, a igualdad, el id), con `limite` y `antes` (id de un mensaje) para paginar. No trae propuestas.",
-          "POST /atencion/s/enviar": "Un humano envía un mensaje: texto, archivos, opciones, cobro, ubicación, contactos o reacción, si caben en el canal y la ventana de 24 h de WhatsApp está abierta.",
+          "POST /atencion/s/enviar": "Un humano envía un mensaje: texto, archivos, opciones, cobro, ubicación, contactos o reacción, si caben en el canal y la ventana de 24 h del canal está abierta.",
           "GET /atencion/s/chats/ventanas": "Hasta cuándo se le puede contestar a cada chat (`ichats` separados por comas): `fhcliente`, `fhvence` y `vencida`. La ventana son 24 h desde lo último que escribió el cliente.",
           "POST /atencion/s/mensajes/reintentar": "Vuelve a mandar un mensaje `fallido` o `sin_confirmar` sin crear otro: suma `intentos` y actualiza `fhintento`. Dos reintentos a la vez producen un solo envío; si no puede salir, responde el motivo.",
           "GET /atencion/s/propuestas": "Lista las propuestas del bot que esperan decisión (modo entrenamiento), de todos los chats o de uno (`ichat`). Cada una es un mensaje con estado `propuesta`.",

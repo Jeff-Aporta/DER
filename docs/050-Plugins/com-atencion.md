@@ -40,7 +40,7 @@ import { atencionPlugin } from "@Jeff-Aporta/DER/src/03-plugins/03-comunicacion/
 
 | Entidad | Tabla | Singular · plural | CRUD | Qué es |
 | --- | --- | --- | --- | --- |
-| `atencion.canal` | `com_atencion_canales` | `atencion/canal` · `atencion/s/canales` | no se publica por CRUD | Un número o bot del negocio que atiende (WhatsApp o Telegram); la cuenta pertenece a una sola empresa. |
+| `atencion.canal` | `com_atencion_canales` | `atencion/canal` · `atencion/s/canales` | no se publica por CRUD | Una cuenta del negocio que atiende (WhatsApp, Telegram, Messenger o Instagram); la cuenta pertenece a una sola empresa. |
 | `atencion.cliente` | `com_atencion_clientes` | `atencion/cliente` · `atencion/s/clientes` | no se publica por CRUD | Un cliente final que escribe por un canal, identificado por su id externo en ese canal. |
 | `atencion.chat` | `com_atencion_chats` | `atencion/chat` · `atencion/s/chats` | no se publica por CRUD | Una conversación entre un cliente y un canal, con su código de 4 dígitos y su modo. |
 | `atencion.mensaje` | `com_atencion_mensajes` | `atencion/mensaje` · `atencion/s/mensajes` | no se publica por CRUD | Un mensaje del chat, entrante o saliente, o una propuesta del bot (estado `propuesta`). Lo que lleva está en sus tablas de detalle. |
@@ -67,7 +67,7 @@ Tabla de canales: una fila por cuenta del negocio; (`canal`, `icuenta`) es únic
 | --- | --- | --- | --- | --- | --- | --- |
 | `id` | varchar(40) | PK | no | — | — | Identificador del canal. |
 | `iempresa` | varchar(40) |  | no | — | — | Empresa dueña del canal (aislamiento por inquilino). |
-| `canal` | string |  | no | — | `whatsapp` · `telegram` | Tipo de canal: `whatsapp` o `telegram`. |
+| `canal` | string |  | no | — | `whatsapp` · `telegram` · `messenger` · `instagram` | Tipo de canal: `whatsapp`, `telegram`, `messenger` o `instagram`. |
 | `icuenta` | varchar(120) |  | no | — | — | Identificador de la cuenta en el proveedor del canal; con `canal` es único. |
 | `nombre` | varchar(160) |  | no | — | — | Nombre visible del canal. |
 | `cuenta` | varchar(160) |  | sí | — | — | Número o usuario legible de la cuenta (opcional). |
@@ -85,7 +85,7 @@ Tabla de clientes finales: una fila por cliente y canal, con su primer y último
 | `id` | varchar(40) | PK | no | — | — | Identificador del cliente. |
 | `iempresa` | varchar(40) |  | no | — | — | Empresa dueña del cliente. |
 | `icanal` | varchar(40) |  | no | — | — | Canal por el que escribe el cliente. |
-| `iexterno` | varchar(120) |  | no | — | — | Identificador del cliente en el canal (número de WhatsApp o id de Telegram). |
+| `iexterno` | varchar(120) |  | no | — | — | Identificador del cliente en el canal (número de WhatsApp o id en la red). |
 | `nombre` | varchar(160) |  | sí | — | — | Nombre del cliente, si el canal lo informa. |
 | `username` | varchar(120) |  | sí | — | — | Nombre de usuario del cliente, si el canal lo tiene. |
 | `idioma` | varchar(20) |  | sí | — | — | Idioma del cliente, si el canal lo informa. |
@@ -97,7 +97,7 @@ Tabla de clientes finales: una fila por cliente y canal, con su primer y último
 
 ### `com_atencion_chats` (atencion.chat)
 
-Tabla de chats: una fila por cliente y canal, con el estado, el modo y la ventana de servicio de WhatsApp.
+Tabla de chats: una fila por cliente y canal, con el estado, el modo y la ventana de servicio del canal.
 
 | Columna | Tipo | Clave | Nulo | Por defecto | Valores | Qué guarda |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -108,7 +108,7 @@ Tabla de chats: una fila por cliente y canal, con el estado, el modo y la ventan
 | `modo` | string |  | sí | — | `auto` · `entrenamiento` | Modo del chat: `auto` o `entrenamiento`; vacío hereda el del canal. |
 | `codigo` | varchar(4) |  | no | — | — | Código de 4 dígitos que, con el id del chat, permite al cliente final calificar sin sesión. |
 | `estado` | string |  | sí | `"abierto"` | `abierto` · `cerrado` | Estado del chat: `abierto` (por defecto) o `cerrado`. |
-| `fhventana` | datetime |  | sí | — | — | Hasta cuándo está abierta la ventana de servicio de WhatsApp (24 h por defecto, tras el último mensaje del cliente); fuera de ella no se puede escribir. |
+| `fhventana` | datetime |  | sí | — | — | Hasta cuándo está abierta la ventana de servicio del canal (24 h por defecto, tras el último mensaje del cliente); solo importa en los canales con ventana y fuera de ella no se puede escribir. |
 | `fhultimo` | datetime |  | no | — | — | Fecha y hora del último mensaje del chat. |
 | `fhcre` | datetime |  | no | — | — | Fecha y hora en que se abrió el chat. |
 
@@ -340,7 +340,7 @@ Este plugin no publica CRUD de entidades: sus tablas se tocan sólo por las ruta
 | GET | `/atencion/s/capacidades` | `capacidades` | sesión | Devuelve lo que admite cada canal y sus topes: largo del texto, archivos por clase, opciones y lo demás. |
 | GET | `/atencion/s/chats` | `chats` | sesión | Lista los chats de la empresa activa, el más reciente primero (`limite` opcional). |
 | GET | `/atencion/s/mensajes` | `mensajes` | sesión | Lista la conversación de un chat (`ichat`) en orden cronológico (la hora del canal y, a igualdad, el id), con `limite` y `antes` (id de un mensaje) para paginar. No trae propuestas. |
-| POST | `/atencion/s/enviar` | `enviar` | sesión | Un humano envía un mensaje: texto, archivos, opciones, cobro, ubicación, contactos o reacción, si caben en el canal y la ventana de 24 h de WhatsApp está abierta. |
+| POST | `/atencion/s/enviar` | `enviar` | sesión | Un humano envía un mensaje: texto, archivos, opciones, cobro, ubicación, contactos o reacción, si caben en el canal y la ventana de 24 h del canal está abierta. |
 | GET | `/atencion/s/chats/ventanas` | `ventanas` | sesión | Hasta cuándo se le puede contestar a cada chat (`ichats` separados por comas): `fhcliente`, `fhvence` y `vencida`. La ventana son 24 h desde lo último que escribió el cliente. |
 | POST | `/atencion/s/mensajes/reintentar` | `reintentar` | sesión | Vuelve a mandar un mensaje `fallido` o `sin_confirmar` sin crear otro: suma `intentos` y actualiza `fhintento`. Dos reintentos a la vez producen un solo envío; si no puede salir, responde el motivo. |
 | GET | `/atencion/s/propuestas` | `propuestas` | sesión | Lista las propuestas del bot que esperan decisión (modo entrenamiento), de todos los chats o de uno (`ichat`). Cada una es un mensaje con estado `propuesta`. |
@@ -410,7 +410,7 @@ Versión estática: [SVG](../999-Adjuntos/er/com-atencion.svg) · [PNG](../999-A
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/com-atencion-02.json","alt":"Diagrama component-diagram 2 de com-atencion","atributos":"diagram-style=paradigm","ancho":960,"alto":239}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/com-atencion-02.json","alt":"Diagrama component-diagram 2 de com-atencion","atributos":"diagram-style=paradigm","ancho":934,"alto":233}
 ```
 
 ## Rutas ilustradas
@@ -422,11 +422,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-03.json","alt":"Diagrama flowchart 3 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":580}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-03.json","alt":"Diagrama flowchart 3 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-04.json","alt":"Diagrama sequence 4 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":683}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-04.json","alt":"Diagrama sequence 4 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -436,11 +436,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-05.json","alt":"Diagrama flowchart 5 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":531}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-05.json","alt":"Diagrama flowchart 5 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-06.json","alt":"Diagrama sequence 6 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":683}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-06.json","alt":"Diagrama sequence 6 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -450,11 +450,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-07.json","alt":"Diagrama flowchart 7 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":588}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-07.json","alt":"Diagrama flowchart 7 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-08.json","alt":"Diagrama sequence 8 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":683}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-08.json","alt":"Diagrama sequence 8 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -464,11 +464,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-09.json","alt":"Diagrama flowchart 9 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":713}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-09.json","alt":"Diagrama flowchart 9 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":640}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-10.json","alt":"Diagrama sequence 10 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":749}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-10.json","alt":"Diagrama sequence 10 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":739}
 ```
 
 ---
@@ -478,11 +478,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-11.json","alt":"Diagrama flowchart 11 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":573}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-11.json","alt":"Diagrama flowchart 11 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-12.json","alt":"Diagrama sequence 12 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":683}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-12.json","alt":"Diagrama sequence 12 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -492,11 +492,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-13.json","alt":"Diagrama flowchart 13 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":668}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-13.json","alt":"Diagrama flowchart 13 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-14.json","alt":"Diagrama sequence 14 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":749}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-14.json","alt":"Diagrama sequence 14 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -506,11 +506,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-15.json","alt":"Diagrama flowchart 15 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":580}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-15.json","alt":"Diagrama flowchart 15 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-16.json","alt":"Diagrama sequence 16 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":683}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-16.json","alt":"Diagrama sequence 16 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -520,11 +520,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-17.json","alt":"Diagrama flowchart 17 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":668}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-17.json","alt":"Diagrama flowchart 17 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-18.json","alt":"Diagrama sequence 18 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":749}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-18.json","alt":"Diagrama sequence 18 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -534,11 +534,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-19.json","alt":"Diagrama flowchart 19 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":723}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-19.json","alt":"Diagrama flowchart 19 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-20.json","alt":"Diagrama sequence 20 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":749}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-20.json","alt":"Diagrama sequence 20 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -548,11 +548,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-21.json","alt":"Diagrama flowchart 21 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":504}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-21.json","alt":"Diagrama flowchart 21 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-22.json","alt":"Diagrama sequence 22 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":683}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-22.json","alt":"Diagrama sequence 22 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -562,11 +562,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-23.json","alt":"Diagrama flowchart 23 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":429}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-23.json","alt":"Diagrama flowchart 23 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-24.json","alt":"Diagrama sequence 24 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":782}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-24.json","alt":"Diagrama sequence 24 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -576,11 +576,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-25.json","alt":"Diagrama flowchart 25 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":588}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-atencion-25.json","alt":"Diagrama flowchart 25 de com-atencion","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-26.json","alt":"Diagrama sequence 26 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":674}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-atencion-26.json","alt":"Diagrama sequence 26 de com-atencion","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---

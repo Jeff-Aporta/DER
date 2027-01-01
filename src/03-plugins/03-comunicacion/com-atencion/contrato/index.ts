@@ -18,6 +18,15 @@ const MB = 1024 * 1024;
 export const CAPACIDADES: Readonly<Record<CanalAtencion, Capacidades>> = {
   whatsapp: { canal: "whatsapp", texto: 4096, pie: 1024, archivos: { imagen: 5 * MB, audio: 16 * MB, video: 16 * MB, documento: 100 * MB, sticker: 0.5 * MB }, opciones: { maximo: 10, titulo: 24, descripcion: 72 }, cobro: true, ubicacion: true, contactos: true, reaccion: true, cita: true },
   telegram: { canal: "telegram", texto: 4096, pie: 1024, archivos: { imagen: 10 * MB, audio: 50 * MB, video: 50 * MB, documento: 50 * MB, sticker: 0.5 * MB }, opciones: { maximo: 100, titulo: 64, descripcion: 200 }, cobro: true, ubicacion: true, contactos: true, reaccion: true, cita: true },
+  messenger: { canal: "messenger", texto: 2000, pie: 0, archivos: { imagen: 25 * MB, audio: 25 * MB, video: 25 * MB, documento: 25 * MB, sticker: 0 }, opciones: { maximo: 13, titulo: 20, descripcion: 0 }, cobro: true, ubicacion: false, contactos: false, reaccion: true, cita: false },
+  instagram: { canal: "instagram", texto: 1000, pie: 0, archivos: { imagen: 8 * MB, audio: 25 * MB, video: 25 * MB, documento: 25 * MB, sticker: 0 }, opciones: { maximo: 13, titulo: 20, descripcion: 0 }, cobro: true, ubicacion: false, contactos: false, reaccion: true, cita: false },
+};
+
+/** Canales donde solo se contesta mientras dura la ventana desde lo último que escribió el cliente, y cómo se dice cuando se cierra. */
+export const CANALES_CON_VENTANA: Readonly<Partial<Record<CanalAtencion, string>>> = {
+  whatsapp: "La ventana de servicio de WhatsApp (24 h) está cerrada: hay que esperar a que el cliente vuelva a escribir",
+  messenger: "Pasaron 24 h desde su último mensaje: Messenger solo deja escribirle cuando vuelva a escribir",
+  instagram: "Pasaron 24 h desde su último mensaje: Instagram solo deja escribirle cuando vuelva a escribir",
 };
 
 /** El texto que acompaña a unas opciones tiene un tope propio, menor que el de un mensaje de texto. */

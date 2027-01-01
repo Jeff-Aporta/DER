@@ -1,5 +1,5 @@
 /**
- * Tipos y Zod del plugin de atención conversacional omnicanal (WhatsApp y Telegram): canales del negocio (número o bot),
+ * Tipos y Zod del plugin de atención conversacional omnicanal (WhatsApp, Telegram, Messenger e Instagram): canales del negocio (número o bot),
  * clientes finales con todo lo mapeable, chats con id + código de 4 dígitos, mensajes de todos los tipos (con quién lo
  * envió: cliente, usuario interno o bot), modo auto/entrenamiento con borradores que el humano corrige, envía o reporta,
  * y calificación del servicio por el cliente final (por mensaje, con motivos, dentro de un plazo configurable).
@@ -89,7 +89,7 @@ export const MENSAJES_CALIFICACION_MAXIMO = 100;
 /** Días por defecto para calificar un mensaje. */
 export const PLAZO_CALIFICACION_DIAS = 10;
 
-/** Horas de la ventana de servicio de WhatsApp (fuera de ella solo plantillas). */
+/** Horas de la ventana de servicio de los canales que la tienen. */
 export const VENTANA_WA_HORAS = 24;
 
 /** Modo de atención. */

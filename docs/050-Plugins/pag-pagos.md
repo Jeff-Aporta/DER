@@ -278,7 +278,7 @@ Las pasarelas, sus cuentas, su reparto y los valores de fábrica se administran 
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/pag-pagos-01.json","alt":"Diagrama er 1 de pag-pagos","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":757}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/pag-pagos-01.json","alt":"Diagrama er 1 de pag-pagos","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/pag-pagos.svg) · [PNG](../999-Adjuntos/er/pag-pagos.png).
@@ -288,7 +288,7 @@ Versión estática: [SVG](../999-Adjuntos/er/pag-pagos.svg) · [PNG](../999-Adju
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/pag-pagos-02.json","alt":"Diagrama component-diagram 2 de pag-pagos","atributos":"diagram-style=paradigm","ancho":934,"alto":629}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/pag-pagos-02.json","alt":"Diagrama component-diagram 2 de pag-pagos","atributos":"diagram-style=paradigm"}
 ```
 
 ## Rutas ilustradas
@@ -300,11 +300,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-03.json","alt":"Diagrama flowchart 3 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":592}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-03.json","alt":"Diagrama flowchart 3 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-04.json","alt":"Diagrama sequence 4 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":537}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-04.json","alt":"Diagrama sequence 4 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -314,11 +314,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-05.json","alt":"Diagrama flowchart 5 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":494}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-05.json","alt":"Diagrama flowchart 5 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-06.json","alt":"Diagrama sequence 6 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":468}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-06.json","alt":"Diagrama sequence 6 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -328,11 +328,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-07.json","alt":"Diagrama flowchart 7 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":614}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-07.json","alt":"Diagrama flowchart 7 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-08.json","alt":"Diagrama sequence 8 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":547}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-08.json","alt":"Diagrama sequence 8 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -342,11 +342,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-09.json","alt":"Diagrama flowchart 9 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":487}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-09.json","alt":"Diagrama flowchart 9 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-10.json","alt":"Diagrama sequence 10 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":468}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-10.json","alt":"Diagrama sequence 10 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -356,11 +356,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-11.json","alt":"Diagrama flowchart 11 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":635}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-11.json","alt":"Diagrama flowchart 11 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-12.json","alt":"Diagrama sequence 12 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":547}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-12.json","alt":"Diagrama sequence 12 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -370,11 +370,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-13.json","alt":"Diagrama flowchart 13 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":456}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-13.json","alt":"Diagrama flowchart 13 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-14.json","alt":"Diagrama sequence 14 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":468}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-14.json","alt":"Diagrama sequence 14 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -384,11 +384,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-15.json","alt":"Diagrama flowchart 15 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":629}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-15.json","alt":"Diagrama flowchart 15 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-16.json","alt":"Diagrama sequence 16 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":556}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-16.json","alt":"Diagrama sequence 16 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -398,11 +398,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-17.json","alt":"Diagrama flowchart 17 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":452}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-17.json","alt":"Diagrama flowchart 17 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-18.json","alt":"Diagrama sequence 18 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":468}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-18.json","alt":"Diagrama sequence 18 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -412,11 +412,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-19.json","alt":"Diagrama flowchart 19 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":649}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-19.json","alt":"Diagrama flowchart 19 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-20.json","alt":"Diagrama sequence 20 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":716}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-20.json","alt":"Diagrama sequence 20 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -426,11 +426,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-21.json","alt":"Diagrama flowchart 21 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":492}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-21.json","alt":"Diagrama flowchart 21 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-22.json","alt":"Diagrama sequence 22 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":878}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-22.json","alt":"Diagrama sequence 22 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -440,11 +440,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-23.json","alt":"Diagrama flowchart 23 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":685}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-23.json","alt":"Diagrama flowchart 23 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-24.json","alt":"Diagrama sequence 24 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":795}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-24.json","alt":"Diagrama sequence 24 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -454,11 +454,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-25.json","alt":"Diagrama flowchart 25 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":424}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-25.json","alt":"Diagrama flowchart 25 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-26.json","alt":"Diagrama sequence 26 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":816}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-26.json","alt":"Diagrama sequence 26 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -468,11 +468,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-27.json","alt":"Diagrama flowchart 27 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":393}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-27.json","alt":"Diagrama flowchart 27 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-28.json","alt":"Diagrama sequence 28 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":726}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-28.json","alt":"Diagrama sequence 28 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -482,11 +482,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-29.json","alt":"Diagrama flowchart 29 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":316}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-29.json","alt":"Diagrama flowchart 29 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-30.json","alt":"Diagrama sequence 30 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":686}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-30.json","alt":"Diagrama sequence 30 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -496,11 +496,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-31.json","alt":"Diagrama flowchart 31 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":630}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-31.json","alt":"Diagrama flowchart 31 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-32.json","alt":"Diagrama sequence 32 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":716}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-32.json","alt":"Diagrama sequence 32 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -510,11 +510,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-33.json","alt":"Diagrama flowchart 33 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":681}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-33.json","alt":"Diagrama flowchart 33 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-34.json","alt":"Diagrama sequence 34 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":716}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-34.json","alt":"Diagrama sequence 34 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -524,11 +524,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-35.json","alt":"Diagrama flowchart 35 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":419}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-35.json","alt":"Diagrama flowchart 35 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-36.json","alt":"Diagrama sequence 36 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":816}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-36.json","alt":"Diagrama sequence 36 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -538,11 +538,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-37.json","alt":"Diagrama flowchart 37 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":510}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-37.json","alt":"Diagrama flowchart 37 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-38.json","alt":"Diagrama sequence 38 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":862}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-38.json","alt":"Diagrama sequence 38 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -552,11 +552,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-39.json","alt":"Diagrama flowchart 39 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":733}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-39.json","alt":"Diagrama flowchart 39 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-40.json","alt":"Diagrama sequence 40 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":795}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-40.json","alt":"Diagrama sequence 40 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---

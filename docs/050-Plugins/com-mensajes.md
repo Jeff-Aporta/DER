@@ -126,7 +126,7 @@ Este plugin no declara claves de configuración que se lean de su esquema.
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/com-mensajes-01.json","alt":"Diagrama er 1 de com-mensajes","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":688}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/com-mensajes-01.json","alt":"Diagrama er 1 de com-mensajes","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/com-mensajes.svg) · [PNG](../999-Adjuntos/er/com-mensajes.png).
@@ -136,7 +136,7 @@ Versión estática: [SVG](../999-Adjuntos/er/com-mensajes.svg) · [PNG](../999-A
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/com-mensajes-02.json","alt":"Diagrama component-diagram 2 de com-mensajes","atributos":"diagram-style=paradigm","ancho":934,"alto":383}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/com-mensajes-02.json","alt":"Diagrama component-diagram 2 de com-mensajes","atributos":"diagram-style=paradigm"}
 ```
 
 ## Rutas ilustradas
@@ -148,11 +148,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-03.json","alt":"Diagrama flowchart 3 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":708}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-03.json","alt":"Diagrama flowchart 3 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-04.json","alt":"Diagrama sequence 4 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":574}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-04.json","alt":"Diagrama sequence 4 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -162,11 +162,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-05.json","alt":"Diagrama flowchart 5 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":513}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-05.json","alt":"Diagrama flowchart 5 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-06.json","alt":"Diagrama sequence 6 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":483}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-06.json","alt":"Diagrama sequence 6 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -176,11 +176,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-07.json","alt":"Diagrama flowchart 7 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":630}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-07.json","alt":"Diagrama flowchart 7 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-08.json","alt":"Diagrama sequence 8 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-08.json","alt":"Diagrama sequence 8 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -190,11 +190,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-09.json","alt":"Diagrama flowchart 9 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":392}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-09.json","alt":"Diagrama flowchart 9 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-10.json","alt":"Diagrama sequence 10 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-10.json","alt":"Diagrama sequence 10 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -204,11 +204,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-11.json","alt":"Diagrama flowchart 11 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":496}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-11.json","alt":"Diagrama flowchart 11 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-12.json","alt":"Diagrama sequence 12 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":887}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-12.json","alt":"Diagrama sequence 12 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -218,11 +218,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-13.json","alt":"Diagrama flowchart 13 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":457}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-13.json","alt":"Diagrama flowchart 13 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-14.json","alt":"Diagrama sequence 14 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":838}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-14.json","alt":"Diagrama sequence 14 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -232,11 +232,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-15.json","alt":"Diagrama flowchart 15 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":482}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-15.json","alt":"Diagrama flowchart 15 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-16.json","alt":"Diagrama sequence 16 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":922}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-16.json","alt":"Diagrama sequence 16 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -246,11 +246,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-17.json","alt":"Diagrama flowchart 17 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":716}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-17.json","alt":"Diagrama flowchart 17 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-18.json","alt":"Diagrama sequence 18 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":574}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-18.json","alt":"Diagrama sequence 18 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -260,11 +260,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-19.json","alt":"Diagrama flowchart 19 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":534}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-19.json","alt":"Diagrama flowchart 19 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-20.json","alt":"Diagrama sequence 20 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":483}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-20.json","alt":"Diagrama sequence 20 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -274,11 +274,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-21.json","alt":"Diagrama flowchart 21 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":448}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-mensajes-21.json","alt":"Diagrama flowchart 21 de com-mensajes","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-22.json","alt":"Diagrama sequence 22 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":782}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-mensajes-22.json","alt":"Diagrama sequence 22 de com-mensajes","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---

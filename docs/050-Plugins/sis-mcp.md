@@ -187,7 +187,7 @@ Se valida con Zod al crear el server (una clave desconocida falla).
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/sis-mcp-01.json","alt":"Diagrama er 1 de sis-mcp","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":1440}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/sis-mcp-01.json","alt":"Diagrama er 1 de sis-mcp","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ## Diagrama de componentes

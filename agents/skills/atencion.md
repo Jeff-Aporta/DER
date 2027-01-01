@@ -24,7 +24,7 @@ await at.setModo(iempresa, { ichat, modo: "entrenamiento" });                   
 
 ## Qué es
 
-Bandeja de **atención conversacional omnicanal** (WhatsApp y Telegram) REUTILIZABLE: no conoce al CRM. El aislamiento es por `iempresa` (cualquier inquilino); el consumidor aporta la sesión con `services.contexto(req, sesion) → { iusuario, iempresa }` (el CRM lo hace con `crm.contexto`). Extiende lo que hacen `mensajes` (hilo) y `calificaciones` (nota) con dirección, canal, tipos, modo de entrenamiento y calificación del cliente final.
+Bandeja de **atención conversacional omnicanal** (WhatsApp, Telegram, Messenger e Instagram) REUTILIZABLE: no conoce al CRM. El aislamiento es por `iempresa` (cualquier inquilino); el consumidor aporta la sesión con `services.contexto(req, sesion) → { iusuario, iempresa }` (el CRM lo hace con `crm.contexto`). Extiende lo que hacen `mensajes` (hilo) y `calificaciones` (nota) con dirección, canal, tipos, modo de entrenamiento y calificación del cliente final.
 
 ## Tablas (`exposed: false`)
 

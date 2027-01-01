@@ -44,7 +44,7 @@ export * from "./fns/logica.ts";
 /** JSON transversal de atención: sus entidades (no publicadas por CRUD) y sus rutas. */
 export const atencionPlugin: PluginDef = {
   name: "atencion",
-  description: "Atención conversacional omnicanal (WhatsApp y Telegram): canales del negocio, clientes finales, chats con código de 4 dígitos, mensajes con archivos, opciones, cobro y ubicación, modo auto o entrenamiento con propuestas, y calificación del cliente por mensaje. Aísla por empresa (`iempresa`).",
+  description: "Atención conversacional omnicanal (WhatsApp, Telegram, Messenger e Instagram): canales del negocio, clientes finales, chats con código de 4 dígitos, mensajes con archivos, opciones, cobro y ubicación, modo auto o entrenamiento con propuestas, y calificación del cliente por mensaje. Aísla por empresa (`iempresa`).",
   groups: {
     conversacion: { name: "Conversación", description: "Canales, clientes, chats y mensajes que componen la atención." },
     entrenamiento: { name: "Entrenamiento", description: "Propuestas del bot y ejemplos de corrección con los que se mejora su contrato." },
@@ -59,14 +59,14 @@ export const atencionPlugin: PluginDef = {
       singular: "@singular/canal",
       plural: "@plural/canales",
       table: "com_atencion_canales",
-      description: "Un número o bot del negocio que atiende (WhatsApp o Telegram); la cuenta pertenece a una sola empresa.",
+      description: "Una cuenta del negocio que atiende (WhatsApp, Telegram, Messenger o Instagram); la cuenta pertenece a una sola empresa.",
       groups: ["conversacion"],
       schema: {
         description: "Tabla de canales: una fila por cuenta del negocio; (`canal`, `icuenta`) es único, de modo que una cuenta pertenece a una sola empresa.",
         columns: {
           id: { type: "string", pk, length: 40, description: "Identificador del canal." },
           iempresa: { type: "string", length: 40, nonNullable, description: "Empresa dueña del canal (aislamiento por inquilino)." },
-          canal: { type: "string", enum: CANALES_ATENCION, nonNullable, description: "Tipo de canal: `whatsapp` o `telegram`." },
+          canal: { type: "string", enum: CANALES_ATENCION, nonNullable, description: "Tipo de canal: `whatsapp`, `telegram`, `messenger` o `instagram`." },
           icuenta: { type: "string", length: 120, nonNullable, description: "Identificador de la cuenta en el proveedor del canal; con `canal` es único." },
           nombre: { type: "string", length: 160, nonNullable, description: "Nombre visible del canal." },
           cuenta: { type: "string", length: 160, description: "Número o usuario legible de la cuenta (opcional)." },
@@ -91,7 +91,7 @@ export const atencionPlugin: PluginDef = {
           id: { type: "string", pk, length: 40, description: "Identificador del cliente." },
           iempresa: { type: "string", length: 40, nonNullable, description: "Empresa dueña del cliente." },
           icanal: { type: "string", length: 40, nonNullable, description: "Canal por el que escribe el cliente." },
-          iexterno: { type: "string", length: 120, nonNullable, description: "Identificador del cliente en el canal (número de WhatsApp o id de Telegram)." },
+          iexterno: { type: "string", length: 120, nonNullable, description: "Identificador del cliente en el canal (número de WhatsApp o id en la red)." },
           nombre: { type: "string", length: 160, description: "Nombre del cliente, si el canal lo informa." },
           username: { type: "string", length: 120, description: "Nombre de usuario del cliente, si el canal lo tiene." },
           idioma: { type: "string", length: 20, description: "Idioma del cliente, si el canal lo informa." },
@@ -112,7 +112,7 @@ export const atencionPlugin: PluginDef = {
       description: "Una conversación entre un cliente y un canal, con su código de 4 dígitos y su modo.",
       groups: ["conversacion"],
       schema: {
-        description: "Tabla de chats: una fila por cliente y canal, con el estado, el modo y la ventana de servicio de WhatsApp.",
+        description: "Tabla de chats: una fila por cliente y canal, con el estado, el modo y la ventana de servicio del canal.",
         columns: {
           id: { type: "string", pk, length: 40, description: "Identificador del chat." },
           iempresa: { type: "string", length: 40, nonNullable, description: "Empresa dueña del chat." },
@@ -121,7 +121,7 @@ export const atencionPlugin: PluginDef = {
           modo: { type: "string", enum: MODOS, description: "Modo del chat: `auto` o `entrenamiento`; vacío hereda el del canal." },
           codigo: { type: "string", length: 4, nonNullable, description: "Código de 4 dígitos que, con el id del chat, permite al cliente final calificar sin sesión." },
           estado: { type: "string", enum: ESTADOS_CHAT, default: ESTADO_CHAT_ABIERTO, description: "Estado del chat: `abierto` (por defecto) o `cerrado`." },
-          fhventana: { type: "datetime", description: "Hasta cuándo está abierta la ventana de servicio de WhatsApp (24 h por defecto, tras el último mensaje del cliente); fuera de ella no se puede escribir." },
+          fhventana: { type: "datetime", description: "Hasta cuándo está abierta la ventana de servicio del canal (24 h por defecto, tras el último mensaje del cliente); solo importa en los canales con ventana y fuera de ella no se puede escribir." },
           fhultimo: { type: "datetime", nonNullable, description: "Fecha y hora del último mensaje del chat." },
           fhcre: { type: "datetime", nonNullable, description: "Fecha y hora en que se abrió el chat." },
         },
@@ -343,12 +343,12 @@ export const atencionPlugin: PluginDef = {
     enviar: {
       method: "POST",
       path: "@plural/enviar",
-      description: "Un humano envía un mensaje: texto, archivos, opciones, cobro, ubicación, contactos o reacción, si caben en el canal y la ventana de 24 h de WhatsApp está abierta.",
+      description: "Un humano envía un mensaje: texto, archivos, opciones, cobro, ubicación, contactos o reacción, si caben en el canal y la ventana de 24 h del canal está abierta.",
       security: "protected",
       zod: ZEnviarAtencion,
       returns: "json",
       action: {
-        /** `POST atencion/s/enviar`: un humano envía lo que cabe en el canal, con la ventana de WhatsApp abierta. */
+        /** `POST atencion/s/enviar`: un humano envía lo que cabe en el canal, con la ventana del canal abierta. */
         fn: function enviar(this: ClientPlugin, input: EnviarAtencionInput): Promise<MensajeAtencion> {
           return this.call<MensajeAtencion>("enviar", input);
         },
