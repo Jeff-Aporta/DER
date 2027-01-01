@@ -15,7 +15,7 @@
     "start": "deno run -A main.ts",
     "check": "deno check main.ts src/ tests/",
     "controllers:build": "deno run -A --config deno.json https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@ccefc107221667dfe3c3588281cfb81ca9b490cd/tools/controllers-build.ts --app ./src/app.ts --salida ./public-controllers.gen.json",
-    "test": "deno test -A tests/",
+    "test": "deno run -A ../../../scripts/pruebas/probar.ts .",
     "front": "deno task --cwd ../front build"
   },
   "compilerOptions": {

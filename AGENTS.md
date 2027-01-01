@@ -208,7 +208,7 @@ DER/
 
 ## Reglas y comandos
 
-1. **El gate manda**: `deno task test:all` (= `deno task check:all` + `deno lint` + `deno task test`). Nada en rojo; no se salta, desactiva ni pone en cuarentena ninguna prueba.
+1. **El gate manda**: `deno task test:all` (= `deno task check:all` + `deno lint` + `deno task test`). Nada en rojo; no se salta, desactiva ni pone en cuarentena ninguna prueba. **El cooldown se aplica SIEMPRE**: `deno task test` corre `agents/scripts/pruebas/probar.ts` (archivos o carpetas como argumento); nadie lanza `deno test` a mano y no existe opción para saltarlo.
 2. **Las reglas del repo** están abajo, en «Reglas del repo (las que mandan)», y **mandan**.
 3. **Los `.md` de contexto al día**: todo cambio relevante se refleja en la documentación, las specs y los runbooks, en el mismo commit.
 4. **Generar la documentación**: `deno task docs:plugins` (hojas de plugin y índice del visor), `deno task docs:frontmatter` (frontmatter y wikilinks), `deno task er:diagramas` (los SVG del diagrama entidad-relación).
