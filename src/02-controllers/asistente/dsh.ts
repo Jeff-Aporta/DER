@@ -13,6 +13,9 @@ import { homedir } from "node:os";
 import { ZAcpMensaje, ZAcpSesion } from "@Jeff-Aporta/DER/src/02-controllers/asistente/schemas.ts";
 import type { AcpMensaje, AcpModelo, AsistenteCfg, Dsh, DshCfg, DshEncargo, ProveedorIA } from "@Jeff-Aporta/DER/src/02-controllers/asistente/schemas.ts";
 
+/** Un error que contesto dsh: sigue vivo. */
+class Contestado extends Error {}
+
 /** Lo que es igual en todas las apps. */
 const PERSONA = [
   "Eres el asistente de una aplicacion. Solo haces cosas con las herramientas que te da: no inventas datos ni dices que hiciste algo que una herramienta no confirmo.",
@@ -117,7 +120,7 @@ export function creaDsh(cfg: DshCfg): Dsh {
     } else {
       const wait = waiting.get(Number(m.id));
       waiting.delete(Number(m.id));
-      if (m.error) wait?.reject(new Error(m.error.message));
+      if (m.error) wait?.reject(new Contestado(m.error.message));
       else wait?.resolve(m.result ?? {});
     }
   };
@@ -195,8 +198,8 @@ export function creaDsh(cfg: DshCfg): Dsh {
       })]);
       return answer;
     } catch (e) {
-      // Un modelo que falla o tarda no apaga a los demas; un proceso que ni abre la sesion, si.
-      if (!session) await stop();
+      // Lo que dsh contesta con un error no lo apaga: puede estar atendiendo a otros. Un proceso que ni abre la sesion, si.
+      if (!session && !(e instanceof Contestado)) await stop();
       throw e;
     } finally {
       clearTimeout(timer);

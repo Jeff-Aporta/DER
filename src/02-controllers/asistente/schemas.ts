@@ -120,8 +120,8 @@ export const ZMcpRespuesta = z.looseObject({
   }).optional(),
 });
 
-/** Lo que va pasando en una peticion. `escribio`: uso algo que no es solo leer, asi que no se repite con otro modelo. */
-export type PaseAbierto = { token: string; hechas: Set<string>; propuestas: unknown[]; escribio: boolean };
+/** Lo que va pasando en una peticion. `escribio`: uso algo que no es solo leer, asi que no se repite con otro modelo. `rechazado`: el MCP no acepto el permiso. */
+export type PaseAbierto = { rechazado: boolean; token: string; hechas: Set<string>; propuestas: unknown[]; escribio: boolean };
 
 /** La puerta entre dsh y el MCP de la app. */
 export type Puerta = { url: string; abre(p: AsistentePeticion): PaseAbierto; cierra(p: PaseAbierto): void; para(): Promise<void> };

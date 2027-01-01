@@ -111,7 +111,7 @@ export class AsistenteController {
           fallo = (e instanceof Error ? e.message : String(e)) || "falló";
           const lento = Date.now() - desde >= ms;
           if (lento) fuera.add(modelo);
-          for (const t of turnos) if (t.valor === valor || (lento && t.modelo === modelo)) this.#descansan.set(t.valor, Date.now() + DESCANSO_MS);
+          if (!pase.rechazado) for (const t of turnos) if (t.valor === valor || (lento && t.modelo === modelo)) this.#descansan.set(t.valor, Date.now() + DESCANSO_MS);
         } finally {
           puerta.cierra(pase);
         }
@@ -126,6 +126,7 @@ export class AsistenteController {
         if (!fallo) return r;
         fallos.push(`${modelo} (llave ${i + 1}): ${fallo.slice(0, 200)}`);
         if (pase.escribio) break;
+        if (pase.rechazado) throw new Error("El MCP no aceptó el permiso de quien pide");
       }
       throw new Error(`El asistente no pudo. ${fallos.join(" · ")}`);
     } finally {

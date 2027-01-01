@@ -50,11 +50,15 @@ export function abrePuerta(mcp: McpDeApp, deApp?: string[]): Puerta {
     const puede = (nombre: string): boolean => (deApp?.includes(nombre) ?? true) && (p.capacidades?.includes(nombre) ?? true);
     const contesta = (cuerpo: Record<string, unknown>): Response => Response.json({ jsonrpc: "2.0", id: m.id ?? null, ...cuerpo });
     const no = (message: string): Response => contesta({ error: { code: -32601, message } });
-    const sigue = (cuerpo: unknown): Promise<Response> => {
+    const sigue = async (cuerpo: unknown): Promise<Response> => {
       const headers = new Headers({ "content-type": "application/json", accept: "application/json, text/event-stream", ...p.cabeceras, authorization: `Bearer ${p.sesion}` });
       const version = req.headers.get("mcp-protocol-version");
       if (version) headers.set("mcp-protocol-version", version);
-      return manda(new Request(destino, { method: "POST", headers, body: JSON.stringify(cuerpo), redirect: "error" }));
+      const r = await manda(new Request(destino, { method: "POST", headers, body: JSON.stringify(cuerpo), redirect: "error" }));
+      if (r.status !== 401 && r.status !== 403) return r;
+      await r.body?.cancel();
+      abierto.rechazado = true;
+      return no("El MCP no aceptó el permiso de quien pide");
     };
 
     if (m.method === "tools/list") {
@@ -89,7 +93,7 @@ export function abrePuerta(mcp: McpDeApp, deApp?: string[]): Puerta {
   return {
     url: `http://127.0.0.1:${servidor.addr.port}/mcp`,
     abre(p) {
-      const abierto: PaseAbierto = { token: crypto.randomUUID(), hechas: new Set(), propuestas: [], escribio: false };
+      const abierto: PaseAbierto = { token: crypto.randomUUID(), hechas: new Set(), propuestas: [], escribio: false, rechazado: false };
       pases.set(abierto.token, { p, abierto, lecturas: new Set() });
       return abierto;
     },

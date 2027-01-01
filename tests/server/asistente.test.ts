@@ -46,6 +46,11 @@ Deno.test("ASIS-04, 05 y 06 la puerta: permiso de la persona, capacidades, argum
     const leer = { readOnlyHint: true };
     return Response.json({ jsonrpc: "2.0", id: m.id, result: m.method === "tools/list" ? { tools: [{ name: "ver", annotations: leer }, { name: "editar" }, { name: "borrar" }] } : { content: [], structuredContent: { id: "p1" } } });
   };
+  const cerrada = abrePuerta(() => Promise.resolve(Response.json({ error: "no" }, { status: 401 })));
+  const sin = cerrada.abre({ mensaje: "x", sesion: "falsa" });
+  const dice = await (await fetch(cerrada.url, { method: "POST", headers: { authorization: `Bearer ${sin.token}` }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize" }) })).json();
+  await cerrada.para();
+  assert(dice.error && dice.id === 1 && sin.rechazado, "un permiso que el MCP no acepta se dice como error del protocolo");
   const puerta = abrePuerta(mcp, ["ver", "editar"]);
   const entregado: unknown[] = [];
   const pase = puerta.abre({ mensaje: "x", sesion: "jwt-de-ana", fijos: { id: 7 }, entrega: { nombre: "entregar", descripcion: "d", entrada: z.object({ texto: z.string().max(5, "muy largo") }), recibe: (d) => void entregado.push(d) } });
@@ -67,6 +72,7 @@ Deno.test("ASIS-04, 05 y 06 la puerta: permiso de la persona, capacidades, argum
     assertEquals([...pase.hechas], ["ver", "editar"]);
     await con(pase.token, "tools/call", { name: "entregar", arguments: { texto: "bien" } });
     assertEquals(entregado, [{ texto: "bien" }]);
+    assertEquals(pase.rechazado, false);
     puerta.cierra(pase);
     assertEquals((await con(pase.token, "tools/list")).status, 401);
   } finally {
