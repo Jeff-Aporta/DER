@@ -17,6 +17,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 ## Runbooks
 
 - [README](agents/runbooks/README.md) — Los runbooks (el CÓMO)
+- [asistente-en-una-app](agents/runbooks/asistente-en-una-app.md) — Poner el asistente de IA en una app
 - [diagramas-svg-png](agents/runbooks/diagramas-svg-png.md) — Pintar los diagramas (ER, clases, flujo) en SVG y PNG con Playwright headless (Edge o Chromium) a partir del JSON de diagram.ts, y dejarlos en docs/999-Adjuntos con el enlace en la hoja.
 - [docs-centralizadas](agents/runbooks/docs-centralizadas.md) — Centralizar la documentación de un repo en docs/ con un único visor HTML, wikilinks, frontmatter Obsidian y diagramas ER por módulo, sin dejar visores ni hojas dentro de src/.
 - [front-public-controllers](agents/runbooks/front-public-controllers.md) — Un front consume los controllers que sirve su API (sin vendor de DER)

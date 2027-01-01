@@ -65,6 +65,13 @@ await asistente.pide({
 
 El mensaje va **en pasos numerados**, uno por acción y con el nombre exacto de cada herramienta: así los modelos gratis no se desvían.
 
+## El chat
+
+La pantalla también es una sola: la conversación del CRM en modo suelto, `<crm-chat-conversation modo="cliente">`. Se carga por CDN como
+plugin, sin el CRM ni su API: la app le da los mensajes en `mensajes` y recibe lo que escribe la persona en `crm-chat-enviar`. No se hace otro
+chat por app. Su guía es `view/chat/components/contact/crm-chat-conversation.md`, en el repo del CRM. Pasos: runbook
+[asistente-en-una-app](../runbooks/asistente-en-una-app.md).
+
 ## Otro proveedor
 
 Hoy solo OpenRouter. Para sumar otro se declara un `ProveedorIA` (`baseURL`, `modelos`, `permite`, `cupo`) como el de `openrouter.ts` y se pasa en

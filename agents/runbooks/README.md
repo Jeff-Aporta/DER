@@ -29,6 +29,7 @@ Los runbooks de DER vivían en `runbooks/` (raíz); con el estándar `agents/` (
 |---|---|
 | [docs-centralizadas.md](docs-centralizadas.md) | Centralizar la documentación de un repo en `docs/` con un único visor HTML, wikilinks, frontmatter Obsidian y diagramas ER por módulo, sin dejar visores ni hojas dentro de `src/`. |
 | [diagramas-svg-png.md](diagramas-svg-png.md) | Pintar los diagramas (ER, clases, flujo) en **SVG y PNG** con Playwright headless (Edge o Chromium) desde el JSON de `diagram.ts`, y enlazarlos desde la hoja de `docs/`. |
+| [asistente-en-una-app.md](asistente-en-una-app.md) | Poner el asistente de IA estándar en una app (dsh, OpenRouter gratis, su MCP y, si lleva, el chat), en el PC o en el VPS. |
 | [vista-protegida.md](vista-protegida.md) | Registrar una vista protegida (`GET /views/<nombre>`) con roles globales/por app y JWT de 48 h en una API sobre DER. |
 | [salida-validada.md](salida-validada.md) | Validar la salida de una entidad (el Zod de sus columnas y sus relaciones): en pruebas y desarrollo falla con el nombre del campo; en producción registra el campo y la fila, sin su contenido. |
 | [front-public-controllers.md](front-public-controllers.md) | Un front (o una app derivada) consume los controllers de cliente que sirve su API: el API monta `publicControllersServer` (con `services.nucleo` si importa DER por CDN), el front importa los módulos por su URL con hash (sin vendor, sin `zod` en el bundle, el token lo pone el front) y el detector de vendor va en el gate (con su propio import map). |
