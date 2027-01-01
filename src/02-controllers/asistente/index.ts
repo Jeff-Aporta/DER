@@ -7,4 +7,4 @@
  */
 export { AsistenteController } from "@Jeff-Aporta/DER/src/02-controllers/asistente/controller.ts";
 export { openRouter } from "@Jeff-Aporta/DER/src/02-controllers/asistente/openrouter.ts";
-export type { AsistenteCfg, AsistenteEntrega, AsistenteMensaje, AsistentePeticion, AsistenteRespuesta, McpDeApp, ProveedorIA } from "@Jeff-Aporta/DER/src/02-controllers/asistente/schemas.ts";
+export type { AsistenteCfg, AsistenteEntrega, AsistenteIntento, AsistenteMensaje, AsistentePeticion, AsistenteRespuesta, McpDeApp, ProveedorIA } from "@Jeff-Aporta/DER/src/02-controllers/asistente/schemas.ts";

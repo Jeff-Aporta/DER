@@ -63,13 +63,15 @@ export type McpDeApp = string | ((req: Request) => Promise<Response>);
  * - `modelos`: los modelos, en el orden en que se prueban.
  * - `capacidades`: las herramientas del MCP que puede usar. Sin esto, todas las que el permiso de la persona deje.
  * - `ms`: cuanto se le espera a cada modelo (ms).
+ * - `plazo`: cuanto se espera en total, entre todos los modelos (ms).
+ * - `registra`: se llama al terminar cada intento, para dejarlo en el registro de la app.
  * - `maxTokens`: lo mas largo que puede contestar.
  * - `aLaVez`: cuantas peticiones atiende a la vez.
  * - `proveedor`: quien da los modelos.
  * - `carpeta`: donde guarda dsh lo suyo.
  * - `dsh`: la orden con la que se enciende dsh, si no es la de siempre.
  */
-export type AsistenteCfg = { nombre: string; instrucciones: string; mcp: McpDeApp; llaves: string[]; modelos?: string[] | undefined; capacidades?: string[] | undefined; ms?: number | undefined; maxTokens?: number | undefined; aLaVez?: number | undefined; proveedor?: ProveedorIA | undefined; carpeta?: string | undefined; dsh?: string[] | undefined };
+export type AsistenteCfg = { nombre: string; instrucciones: string; mcp: McpDeApp; llaves: string[]; modelos?: string[] | undefined; capacidades?: string[] | undefined; ms?: number | undefined; plazo?: number | undefined; registra?: ((i: AsistenteIntento) => void) | undefined; maxTokens?: number | undefined; aLaVez?: number | undefined; proveedor?: ProveedorIA | undefined; carpeta?: string | undefined; dsh?: string[] | undefined };
 
 /** Un mensaje anterior de la conversacion. */
 export type AsistenteMensaje = { de: "persona" | "asistente"; texto: string };
@@ -83,12 +85,16 @@ export type AsistenteEntrega = { nombre: string; descripcion: string; entrada: z
  * - `sesion`: El JWT de la persona (o la clave de maquina de la app). El MCP lo revisa en cada herramienta: el asistente solo puede lo que pueda ese permiso.
  * - `capacidades`: herramientas de esta peticion, si son menos que las de la app.
  * - `fijos`: argumentos que pone la app y el modelo no puede cambiar.
+ * - `vale`: mira la respuesta antes de darla por buena. Si devuelve un motivo, se descarta y prueba otro modelo.
  * - `cabeceras`: otras cabeceras para el MCP (la empresa, la app).
  */
-export type AsistentePeticion = { mensaje: string; sesion: string; historial?: AsistenteMensaje[] | undefined; capacidades?: string[] | undefined; fijos?: Record<string, unknown> | undefined; entrega?: AsistenteEntrega | undefined; cabeceras?: Record<string, string> | undefined };
+export type AsistentePeticion = { mensaje: string; sesion: string; historial?: AsistenteMensaje[] | undefined; capacidades?: string[] | undefined; fijos?: Record<string, unknown> | undefined; entrega?: AsistenteEntrega | undefined; vale?: ((r: AsistenteRespuesta) => string | void) | undefined; cabeceras?: Record<string, string> | undefined };
 
 /** Lo que contesto: el texto, con que modelo, que herramientas le funcionaron y lo que propuso (lo aprueba la persona). */
 export type AsistenteRespuesta = { texto: string; modelo: string; herramientas: string[]; propuestas: unknown[] };
+
+/** Un intento con un modelo: cual, con que llave (desde 1), cuanto tardo, que herramientas le funcionaron y por que no valio. */
+export type AsistenteIntento = { modelo: string; llave: number; ms: number; herramientas: string[]; fallo: string };
 
 /** Zod de la configuracion: lo que tiene que estar bien antes de encender nada. */
 export const ZAsistenteCfg = z.object({

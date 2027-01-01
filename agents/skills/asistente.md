@@ -36,7 +36,9 @@ const r = await asistente.pide({ mensaje, historial, sesion: jwtDeLaPersona });
 | `llaves` | todas las del proveedor | obligatorio |
 | `modelos` | en el orden en que se prueban | los de `openRouter.modelos` |
 | `capacidades` | las herramientas que puede usar | todas las que el permiso deje |
-| `ms`, `maxTokens`, `aLaVez` | espera por modelo, largo máximo, peticiones a la vez | 120 000, 6000, 3 |
+| `ms`, `plazo` | espera por modelo y espera total | 120 000, sin límite |
+| `maxTokens`, `aLaVez` | largo máximo, peticiones a la vez | 6000, 3 |
+| `registra` | recibe cada intento (modelo, llave, ms, fallo) para el registro de la app | nada |
 | `proveedor` | quién da los modelos | `openRouter` |
 | `carpeta`, `dsh` | dónde guarda dsh lo suyo; otra orden para encenderlo | `~/.cache/asistentes-der/<nombre>`; `dsh` |
 
@@ -48,6 +50,8 @@ const r = await asistente.pide({ mensaje, historial, sesion: jwtDeLaPersona });
 - **Solo modelos gratis**: con un modelo que no termine en `:free` el controller no se crea.
 - **Llaves**: en cada petición empieza por la que tenga más peticiones gratis libres hoy (lo dice OpenRouter); una caducada o agotada no se usa.
 - **Si un modelo falla** sigue el siguiente, y el que falló descansa 90 s. Si ya había escrito algo, no se repite con otro.
+- **Comprobar la respuesta**: `vale` en la petición la mira antes de darla por buena (por ejemplo, que las cifras salgan de una herramienta); si
+  devuelve un motivo, prueba otro modelo.
 - **Sin más herramientas**: ni consola, ni ficheros, ni web. El perfil de dsh lo genera el controller; no se hace uno por app.
 
 ## Tareas sin una persona delante
@@ -76,6 +80,21 @@ chat por app. Su guía es `view/chat/components/contact/crm-chat-conversation.md
 
 Hoy solo OpenRouter. Para sumar otro se declara un `ProveedorIA` (`baseURL`, `modelos`, `permite`, `cupo`) como el de `openrouter.ts` y se pasa en
 `proveedor`. Nada más cambia.
+
+## En un servidor: dsh aislado
+
+En un VPS con datos de verdad, dsh se enciende con `dsh: ["/opt/asistentes/dsh-confinado.sh"]` y `carpeta: "/var/cache/asistentes-der/<nombre>"`. Corre con un usuario
+desechable, sin ver los ficheros, las bases ni los secretos de los servicios. Se instala una vez, desde DER:
+`install -D -m 755 agents/scripts/asistente/dsh-confinado.sh /opt/asistentes/dsh-confinado.sh`.
+
+## Calibrar
+
+El asistente **siempre contesta con OpenRouter gratis**. Claude o MiniMax solo lo calibran: miran dónde falla y mejoran lo que usa, en este orden.
+
+1. **El MCP de la app**, que es la parte más fuerte: descripciones que digan cuándo usar cada herramienta, entradas con pocas opciones cerradas,
+   cuentas hechas por el API y errores que digan cómo corregir.
+2. Las instrucciones y los pasos del mensaje.
+3. El orden de `modelos`, medido con preguntas reales de la app.
 
 ## Comprobar un equipo
 

@@ -5,7 +5,7 @@
  * Monta un API en memoria con su MCP y dos personas: una con permiso y otra con un permiso que no vale. Comprueba que la primera obtiene
  * la respuesta correcta y que proponer un cambio NO lo ejecuta, y que la segunda no consigue nada. No toca ninguna base del equipo.
  *
- *   OPENROUTER_API_KEY=… [OPENROUTER_API_KEY_2=…] deno run -A agents/scripts/asistente/probar-asistente.ts
+ *   OPENROUTER_API_KEY=… [OPENROUTER_API_KEY_2=…] deno run -A agents/scripts/asistente/probar-asistente.ts [--confinado]
  *
  * Salida: una línea JSON. Código 0: funciona · 1: no funciona (con el motivo).
  */
@@ -33,7 +33,10 @@ registry.secure({ extract: (req) => req.headers.get("authorization") === `Bearer
 await router.seed();
 await productos.postList([{ nombre: "Café", precio: 137 }]);
 
-const casa = Deno.makeTempDirSync({ prefix: "asistente-" });
+// `--confinado`: con el dsh aislado de los servidores, como en producción.
+const confinado = Deno.args.includes("--confinado");
+if (confinado) Deno.mkdirSync("/var/cache/asistentes-der", { recursive: true });
+const casa = confinado ? "/var/cache/asistentes-der/prueba" : Deno.makeTempDirSync({ prefix: "asistente-" });
 const asistente = new AsistenteController({
   nombre: "prueba",
   instrucciones: "Ayudas con los productos de una tienda.",
@@ -41,6 +44,7 @@ const asistente = new AsistenteController({
   llaves: [Deno.env.get("OPENROUTER_API_KEY") ?? "", Deno.env.get("OPENROUTER_API_KEY_2") ?? ""],
   capacidades: ["productos_listar", "productos_crear"],
   carpeta: casa,
+  ...(confinado ? { dsh: ["/opt/asistentes/dsh-confinado.sh"] } : {}),
 });
 const salida: Record<string, unknown> = { ok: false, llaves: asistente.cfg.llaves.length };
 try {

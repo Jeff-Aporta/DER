@@ -22,6 +22,8 @@ import type { AsistenteCfg, AsistentePeticion, AsistenteRespuesta, Dsh, Proveedo
 /** Cuanto vale una consulta del cupo, y cuanto descansa un modelo que fallo. */
 const CUPO_MS = 60_000;
 const DESCANSO_MS = 90_000;
+/** Con menos tiempo que este ya no se empieza con otro modelo. */
+const MINIMO_MS = 4000;
 
 /** El asistente de una app. No enciende nada hasta la primera peticion (o `enciende`). */
 export class AsistenteController {
@@ -46,17 +48,27 @@ export class AsistenteController {
     if (prohibido) throw new Error(`${this.#proveedor.nombre}: ese modelo no se puede usar, solo gratis: ${prohibido}`);
   }
 
-  /** Las llaves que sirven, de la que tiene mas peticiones libres a la que menos. Son posiciones de `cfg.llaves`. */
+  /**
+   * Las llaves que sirven, de la que tiene mas peticiones libres a la que menos. Son posiciones de `cfg.llaves`. Pasado un minuto se vuelve
+   * a preguntar sin hacer esperar: mientras tanto vale lo ultimo que se supo.
+   */
   async llaves(pide: typeof fetch = fetch): Promise<number[]> {
-    if (Date.now() - this.#cupos.visto > CUPO_MS) {
-      const cupos = await Promise.all(this.cfg.llaves.map(async (llave, i) => ({ i, n: await this.#proveedor.cupo(llave, pide) })));
-      this.#cupos = { visto: Date.now(), orden: cupos.filter((c) => c.n > 0).sort((a, b) => b.n - a.n).map((c) => c.i) };
-    }
+    if (!this.#cupos.visto || (!this.#cupos.orden.length && Date.now() - this.#cupos.visto > CUPO_MS)) await this.#pregunta(pide);
+    else if (Date.now() - this.#cupos.visto > CUPO_MS) void this.#pregunta(pide);
     return this.#cupos.orden;
   }
 
+  async #pregunta(pide: typeof fetch): Promise<void> {
+    this.#cupos.visto = Date.now();
+    const cupos = await Promise.all(this.cfg.llaves.map(async (llave, i) => ({ i, n: await this.#proveedor.cupo(llave, pide) })));
+    this.#cupos = { visto: Date.now(), orden: cupos.filter((c) => c.n > 0).sort((a, b) => b.n - a.n).map((c) => c.i) };
+  }
+
   /** Lo deja encendido antes de la primera peticion. */
-  enciende(): void { this.#arranca().dsh.enciende(); }
+  enciende(): void {
+    this.#arranca().dsh.enciende();
+    void this.llaves();
+  }
 
   #arranca(): { dsh: Dsh; puerta: Puerta } {
     if (!this.cfg.llaves.length) throw new Error(`El asistente no tiene llaves de ${this.#proveedor.nombre}`);
@@ -71,6 +83,7 @@ export class AsistenteController {
     if (!p.sesion) throw new Error("El asistente necesita el permiso de quien pide (su JWT)");
     if (this.#haciendo >= (this.cfg.aLaVez ?? 3)) throw new Error("El asistente está ocupado: prueba en un momento");
     this.#haciendo++;
+    const empezo = Date.now();
     try {
       const { dsh, puerta } = this.#arranca();
       const llaves = await this.llaves();
@@ -78,21 +91,40 @@ export class AsistenteController {
       const turnos = this.modelos.flatMap((modelo) => llaves.map((i) => ({ modelo, i, valor: valorDe(this.#proveedor, i, modelo) })));
       const listos = turnos.filter((t) => (this.#descansan.get(t.valor) ?? 0) < Date.now());
       const fallos: string[] = [];
+      // Un modelo lento o que contesta mal lo es con cualquier llave.
+      const fuera = new Set<string>();
       for (const { modelo, i, valor } of listos.length ? listos : turnos) {
+        if (fuera.has(modelo)) continue;
+        const queda = this.cfg.plazo ? this.cfg.plazo - (Date.now() - empezo) : Infinity;
+        if (queda < MINIMO_MS) {
+          fallos.push("se acabó el tiempo");
+          break;
+        }
+        const ms = Math.min(this.cfg.ms ?? 120_000, queda);
+        const desde = Date.now();
         const pase = puerta.abre(p);
         let fallo = "";
         let texto = "";
         try {
-          texto = await dsh.pide({ texto: textoDe(p), mcp: { nombre: this.cfg.nombre, url: puerta.url, token: pase.token }, ms: this.cfg.ms ?? 120_000, modelo: valor });
+          texto = await dsh.pide({ texto: textoDe(p), mcp: { nombre: this.cfg.nombre, url: puerta.url, token: pase.token }, ms, modelo: valor });
         } catch (e) {
-          fallo = e instanceof Error ? e.message : String(e);
-          this.#descansan.set(valor, Date.now() + DESCANSO_MS);
+          fallo = (e instanceof Error ? e.message : String(e)) || "falló";
+          const lento = Date.now() - desde >= ms;
+          if (lento) fuera.add(modelo);
+          for (const t of turnos) if (t.valor === valor || (lento && t.modelo === modelo)) this.#descansan.set(t.valor, Date.now() + DESCANSO_MS);
         } finally {
           puerta.cierra(pase);
         }
+        const r: AsistenteRespuesta = { texto, modelo, herramientas: [...pase.hechas], propuestas: pase.propuestas };
         const cumplio = p.entrega ? pase.hechas.has(p.entrega.nombre) : !fallo && texto !== "";
-        if (cumplio) return { texto, modelo, herramientas: [...pase.hechas], propuestas: pase.propuestas };
-        fallos.push(`${modelo} (llave ${i + 1}): ${(fallo || (p.entrega ? "no entregó nada" : "no contestó")).slice(0, 200)}`);
+        if (!cumplio) fallo ||= p.entrega ? "no entregó nada" : "no contestó";
+        else {
+          fallo = p.vale?.(r) ?? "";
+          if (fallo) fuera.add(modelo);
+        }
+        this.cfg.registra?.({ modelo, llave: i + 1, ms: Date.now() - desde, herramientas: r.herramientas, fallo: fallo.slice(0, 300) });
+        if (!fallo) return r;
+        fallos.push(`${modelo} (llave ${i + 1}): ${fallo.slice(0, 200)}`);
         if (pase.escribio) break;
       }
       throw new Error(`El asistente no pudo. ${fallos.join(" · ")}`);

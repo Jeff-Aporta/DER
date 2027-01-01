@@ -9,6 +9,7 @@
  *   ASIS-04 el MCP recibe el JWT de la persona, no el pase; sin pase, o ya cerrado, no se entra
  *   ASIS-05 solo ve y usa las capacidades de la app; los argumentos fijos mandan
  *   ASIS-06 la entrega se valida; una mala vuelve con su motivo
+ *   ASIS-08 si la respuesta no vale, contesta otro modelo; si se acaba el plazo o nadie puede, lanza con los motivos
  *   ASIS-07 las llaves no quedan en el perfil que se escribe
  */
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
@@ -76,4 +77,45 @@ Deno.test("ASIS-04, 05 y 06 la puerta: permiso de la persona, capacidades, argum
 Deno.test("ASIS-07 las llaves no quedan en el perfil", () => {
   const texto = JSON.stringify(perfilDe({ ...base, llaves: ["secreta-1", "secreta-2"] }, openRouter, openRouter.modelos));
   assert(!texto.includes("secreta") && texto.includes("openrouter1") && texto.includes(base.instrucciones));
+});
+
+/** Un dsh de mentira por ACP: el modelo «malo» contesta «no se», «roto» falla y los demas, «bien». */
+const DOBLE = `
+const chosen = {};
+const say = (m) => console.log(JSON.stringify({ jsonrpc: "2.0", ...m }));
+let rest = "";
+for await (const c of Deno.stdin.readable.pipeThrough(new TextDecoderStream())) {
+  const lines = (rest + c).split("\\n"); rest = lines.pop();
+  for (const l of lines.filter(Boolean)) {
+    const { id, method, params } = JSON.parse(l);
+    if (method === "session/new") say({ id, result: { sessionId: crypto.randomUUID(), configOptions: [] } });
+    else if (method === "session/set_config_option") { chosen[params.sessionId] = params.value; say({ id, result: {} }); }
+    else if (method === "session/prompt") {
+      const m = chosen[params.sessionId];
+      if (m.includes("roto")) { say({ id, error: { code: 1, message: "429" } }); continue; }
+      say({ method: "session/update", params: { sessionId: params.sessionId, update: { sessionUpdate: "agent_message_chunk", content: { type: "text", text: m.includes("malo") ? "no se" : "bien" } } } });
+      say({ id, result: {} });
+    } else if (id !== undefined) say({ id, result: {} });
+  }
+}`;
+
+Deno.test("ASIS-08 si la respuesta no vale contesta otro modelo, y si nadie puede lanza con los motivos", async () => {
+  const carpeta = await Deno.makeTempDir();
+  await Deno.writeTextFile(`${carpeta}/doble.js`, DOBLE);
+  const intentos: string[] = [];
+  const proveedor = { ...openRouter, cupo: () => Promise.resolve(5) };
+  const crea = (modelos: string[], plazo?: number) => new AsistenteController({ ...base, llaves: ["a", "b"], modelos, plazo, proveedor, carpeta, dsh: [Deno.execPath(), "run", "-A", `${carpeta}/doble.js`], registra: (i) => void intentos.push(`${i.modelo} ${i.llave} ${i.fallo}`.trim()) });
+  const vale = (r: { texto: string }) => r.texto === "bien" ? "" : "no sirve";
+  const uno = crea(["roto:free", "malo:free", "bueno:free"]);
+  const otro = crea(["malo:free"]);
+  const tarde = crea(["bueno:free"], 10);
+  try {
+    assertEquals((await uno.pide({ mensaje: "x", sesion: "s", vale })).modelo, "bueno:free");
+    assertEquals(intentos, ["roto:free 1 429", "roto:free 2 429", "malo:free 1 no sirve", "bueno:free 1"]);
+    await assertRejects(() => otro.pide({ mensaje: "x", sesion: "s", vale }), Error, "no sirve");
+    await assertRejects(() => tarde.pide({ mensaje: "x", sesion: "s" }), Error, "tiempo");
+  } finally {
+    await Promise.all([uno.apaga(), otro.apaga(), tarde.apaga()]);
+    await Deno.remove(carpeta, { recursive: true }).catch(() => {});
+  }
 });

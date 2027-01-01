@@ -152,6 +152,7 @@ deno test -A agents/scripts/auditoria/
 | Script | Qué hace | Cómo se corre | Lee | Produce |
 |---|---|---|---|---|
 | [`probar-asistente.ts`](asistente/probar-asistente.ts) | Comprueba en un equipo el asistente de las apps de punta a punta (dsh, OpenRouter, MCP y permisos), con un API en memoria. | `deno run -A agents/scripts/asistente/probar-asistente.ts` | `OPENROUTER_API_KEY` y `OPENROUTER_API_KEY_2` del entorno | una línea JSON; 0 bien, 1 fallo |
+| [`dsh-confinado.sh`](asistente/dsh-confinado.sh) | Enciende dsh aislado en un servidor Linux: usuario desechable, sin ver datos ni secretos. | lo lanza `AsistenteController` (`dsh: ["/opt/asistentes/dsh-confinado.sh"]`) | `DSH_HOME` y `ASISTENTE_LLAVE_*` del entorno | el dsh, por stdio |
 
 ### `docs/` — la documentación
 
