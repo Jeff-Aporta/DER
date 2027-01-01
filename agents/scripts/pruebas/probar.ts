@@ -3,7 +3,7 @@
  * probar.ts — las PRUEBAS de DER, con cooldown por archivo. Es la única forma de correr la batería.
  *
  * Lo que pasó en verde con ESTE código y hace poco se pausa (duración × 1440, el factor del kit: 1 min → 24 h). Un rojo, un
- * archivo sin reporte o un código distinto corren siempre. No hay opción, variable ni script que lo apague.
+ * archivo sin reporte, una medida PENDIENTE por la carga del equipo (`tests/_load.ts`) o un código distinto corren siempre. No hay opción, variable ni script que lo apague.
  *
  *   deno task test                 toda la batería
  *   deno task test tests/server    una carpeta o unos archivos
@@ -63,7 +63,7 @@ function read(xml: string, cwd: string): Map<string, Seen> {
     const name = slash(/name="([^"]*)"/.exec(suite)?.[1] ?? "");
     const at = name.startsWith("file:") ? fileURLToPath(name) : resolve(cwd, name);
     const ms = [...suite.matchAll(/<testcase [^>]*\btime="([\d.]+)"/g)].reduce((n, m) => n + Number(m[1]) * 1000, 0);
-    out.set(slash(relative(ROOT, at)), { green: !/<(failure|error)\b/.test(suite), ms });
+    out.set(slash(relative(ROOT, at)), { green: !/<(failure|error)\b/.test(suite), pending: /<testcase name="[^"]*PENDIENTE: /.test(suite), ms });
   }
   return out;
 }
@@ -82,7 +82,7 @@ for (const project of ["", ...PROJECTS]) {
   for (const f of batch) {
     const s = seen.get(f);
     const green = !!s?.green && !(run.code && batch.length === 1);
-    changes[f] = { hash, until: green ? Date.now() + s.ms * FACTOR : 0 };
+    changes[f] = { hash, until: green && !s.pending ? Date.now() + s.ms * FACTOR : 0 };
   }
   await Deno.mkdir(dirname(path), { recursive: true });
   const temp = `${path}.${Deno.pid}-${basename(report)}`;
