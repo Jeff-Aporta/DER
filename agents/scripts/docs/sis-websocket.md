@@ -110,6 +110,14 @@ vivo.abierto;                                 // ¿está vivo ahora mismo?
 vivo.cerrar();                                // no deja socket, temporizador ni oyente
 ```
 
+Los estados del canal son cuatro (`EstadoCanal`): `desconectado`, `conectando`, `conectado` y `reintentando`. Quien
+falsea el entorno (las pruebas) implementa `EntornoVivo`: el reloj, el socket y los oyentes de la ventana o del
+documento (`ObjetivoVivo`).
+
+```ts
+import type { EstadoCanal, ObjetivoVivo } from "@Jeff-Aporta/DER/src/03-plugins/01-sistema/sis-websocket/index.ts";
+```
+
 Lo que garantiza:
 
 - **Las ráfagas se juntan**: 50 cambios en 200 ms son **una sola petición** (`VENTANA_RAFTA_MS`), y dos pantallas que
@@ -144,7 +152,7 @@ El canal del navegador se sirve como un bundle ESM (`vivo.js`), con la cabecera 
 
 ```html
 <script type="module">
-  import { crearVivo } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha40>/src/03-plugins/01-sistema/sis-websocket/vivo.js";
+  import { crearVivo, ESTADOS_CANAL } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha40>/src/03-plugins/01-sistema/sis-websocket/fns/vivo.js";
 </script>
 ```
 

@@ -27,19 +27,7 @@
  * Skill particular (agentes): https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/plugins.md
  */
 import type { PeticionCanal, RespuestaCanal } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import {
-  ESTADO_ABIERTO,
-  ESTADO_CONECTANDO,
-  ESPERA_MAX_MS,
-  ESPERA_MIN_MS,
-  MAX_BYTES,
-  PARAM_PASE,
-  PARAM_TOKEN,
-  SILENCIO_CANAL_MS,
-  VENTANA_RAFTA_MS,
-  ZAviso,
-  ZRespuesta,
-} from "../schemas.ts";
+import { ESTADO_ABIERTO, ESTADO_CONECTANDO, ESPERA_MAX_MS, ESPERA_MIN_MS, MAX_BYTES, PARAM_PASE, PARAM_TOKEN, SILENCIO_CANAL_MS, VENTANA_RAFTA_MS, ZAviso, ZRespuesta } from "../schemas.ts";
 import type { ClienteWebSocket, DiagnosticoVivo, EntornoVivo, EscuchaVivo, EstadoCanal, MotivoPuesta, OpcionesCliente, OpcionesVivo, SocketVivo, Vivo } from "../schemas.ts";
 
 /**

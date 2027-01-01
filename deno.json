@@ -141,7 +141,7 @@
       "dist/",
       "src/02-controllers/public-controllers/core.js",
       "src/02-controllers/navegador/navegador.js",
-      "src/03-plugins/01-sistema/sis-websocket/vivo.js"
+      "src/03-plugins/01-sistema/sis-websocket/fns/vivo.js"
     ],
     "plugins": [
       "./agents/scripts/lint/estilo.ts"

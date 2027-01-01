@@ -1,5 +1,5 @@
 /**
- * Construye `src/03-plugins/01-sistema/sis-websocket/vivo.js`: el BUNDLE ESM del canal en vivo (lo que el navegador
+ * Construye `src/03-plugins/01-sistema/sis-websocket/fns/vivo.js`: el BUNDLE ESM del canal en vivo (lo que el navegador
  * importa por CDN, con pin por SHA). Se versiona en git: es el artefacto que se sirve.
  *
  * La primera línea declara de qué DER y de qué zod salió; el bundle lleva el canal del navegador (un solo socket,
@@ -23,7 +23,7 @@ async function shaDeDer(): Promise<string> {
   const head = await leer(["rev-parse", "HEAD"]);
   if (!head) return "desconocido";
   // el propio bundle (lo que se está construyendo) no cuenta como cambio del árbol
-  const sucio = (await leer(["status", "--porcelain", "--", ".", ":(exclude)src/03-plugins/01-sistema/sis-websocket/vivo.js"])).length > 0;
+  const sucio = (await leer(["status", "--porcelain", "--", ".", ":(exclude)src/03-plugins/01-sistema/sis-websocket/fns/vivo.js"])).length > 0;
   return sucio ? `${head}-sucio` : head;
 }
 
@@ -39,7 +39,7 @@ const config = JSON.parse(await Deno.readTextFile(new URL("deno.json", raiz))) a
 const zod = /@([^@]+)$/.exec(config.imports["zod"] ?? "")?.[1] ?? "desconocido";
 const der = await shaDeDer();
 const entrada = ruta(new URL("agents/scripts/construccion/vivo-entrada.ts", raiz));
-const salida = new URL("src/03-plugins/01-sistema/sis-websocket/vivo.js", raiz);
+const salida = new URL("src/03-plugins/01-sistema/sis-websocket/fns/vivo.js", raiz);
 const temporal = await Deno.makeTempFile({ suffix: ".js" });
 const cmd = new Deno.Command(Deno.execPath(), {
   args: ["bundle", "--platform", "browser", "--format", "esm", "--minify", "-o", temporal, entrada],
