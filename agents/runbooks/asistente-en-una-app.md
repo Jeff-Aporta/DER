@@ -8,7 +8,7 @@ aliases: [asistente-en-una-app]
 
 # Runbook: poner el asistente de IA en una app
 
-Objetivo: que una app sobre DER tenga el asistente estándar (`AsistenteController`: dsh + OpenRouter gratis + su MCP). Qué es y qué se
+Objetivo: que una app sobre DER tenga el asistente estándar (`AsistenteController`: dsh con un modelo gratis + su MCP). Qué es y qué se
 personaliza: [asistente](../skills/asistente.md). Estrenado en la mesa de videos (1-ene-2027), que no tiene personas ni chat: ahí el
 permiso es una clave de máquina. El JWT de una persona lo prueba el paso 1; el paso 5, el chat, está sin estrenar.
 
