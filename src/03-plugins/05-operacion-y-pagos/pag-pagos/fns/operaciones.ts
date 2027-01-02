@@ -129,7 +129,7 @@ export async function crearIntento(ctx: ContextoPagos, iapp: string, input: Inte
   const ipago = `pg_${azar(12)}`;
   const referencia = azar(16);
   const numero = await numeroComprobante(ctx, iapp, diaDe(ahora()));
-  const creado = await ctx.intentos.post({ ipago, iapp, itiquete: d.itiquete ?? null, monto: d.monto, moneda: d.moneda ?? cfg.moneda ?? MONEDA_DEFECTO, metodo, banco: d.banco ?? null, proveedor, estado: "creado", referencia, url_pago: null, comprobante: null, jdatos: datos, fhcre: ahora(), fhact: null, medio_pago: null, txn_id: null, fh_pago: null, motivo: null, numero_comprobante: numero });
+  const creado = await ctx.intentos.post({ ipago, iapp, itiquete: d.itiquete ?? null, iempresa: d.iempresa ?? null, ipasarela: d.ipasarela ?? null, monto: d.monto, moneda: d.moneda ?? cfg.moneda ?? MONEDA_DEFECTO, metodo, banco: d.banco ?? null, proveedor, estado: "creado", referencia, url_pago: null, comprobante: null, jdatos: datos, fhcre: ahora(), fhact: null, medio_pago: null, txn_id: null, fh_pago: null, motivo: null, numero_comprobante: numero });
   let intento = intentoDe(creado);
   let destino: EstadoPago = "pendiente";
   if (adaptador) {

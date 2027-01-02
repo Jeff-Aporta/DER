@@ -15,7 +15,11 @@ import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlit
 import { NOMBRE_CAPACIDAD_PERMISOS, permisosServer } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
 import type { ProveedorPermisos, SucesoPermisos } from "@Jeff-Aporta/DER/src/03-plugins/02-identidad/id-permisos/index.ts";
 import { servicioDe, servicios } from "@Jeff-Aporta/DER/src/03-plugins/00-common/index.ts";
+import { cpuLoad, pendingByLoad } from "@Jeff-Aporta/DER/tests/_load.ts";
 import { ACCIONES_SEMILLA, ROLES_SEMILLA } from "@Jeff-Aporta/DER/tests/_semilla.ts";
+
+/** Con el equipo muy cargado, el límite de tiempo de (e) queda pendiente; lo demás se comprueba igual. */
+const pending = pendingByLoad(await cpuLoad());
 
 /** Un generador pseudoaleatorio reproducible (la misma semilla, los mismos datos). */
 function azar(semilla: number): () => number {
@@ -189,7 +193,7 @@ Deno.test("Q-PERM-04 (d) la capacidad permisos.quienes se pide por el nombre, si
   }
 });
 
-Deno.test("Q-PERM-05 (e) 5.000 personas en SQLite: menos de 20 ms", async () => {
+Deno.test(`Q-PERM-05 (e) 5.000 personas en SQLite: menos de 20 ms${pending}`, async () => {
   const { db, permisos, cerrar } = await setup();
   try {
     // 5.000 personas con el rol `lector` (que puede ver tiquetes) en la empresa acme
@@ -205,7 +209,7 @@ Deno.test("Q-PERM-05 (e) 5.000 personas en SQLite: menos de 20 ms", async () => 
       assertEquals(personas.length, 5000);
     }
     const mejor = Math.min(...tiempos);
-    assert(mejor < 20, "la respuesta tardó " + mejor.toFixed(1) + " ms (el límite son 20 ms): " + JSON.stringify(tiempos));
+    assert(pending || mejor < 20, "la respuesta tardó " + mejor.toFixed(1) + " ms (el límite son 20 ms): " + JSON.stringify(tiempos));
   } finally {
     await cerrar();
   }

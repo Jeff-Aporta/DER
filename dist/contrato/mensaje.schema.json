@@ -3377,7 +3377,9 @@
         "type": "string",
         "enum": [
           "whatsapp",
-          "telegram"
+          "telegram",
+          "messenger",
+          "instagram"
         ]
       },
       "texto": {

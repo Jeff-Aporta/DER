@@ -22,7 +22,7 @@
         "to": "S",
         "label": "POST /atencion/s/enviar",
         "kind": "sync",
-        "description": "Un humano envía un mensaje: texto, archivos, opciones, cobro, ubicación, contactos o reacción, si caben en el canal y la ventana de 24 h de WhatsApp está abierta."
+        "description": "Un humano envía un mensaje: texto, archivos, opciones, cobro, ubicación, contactos o reacción, si caben en el canal y la ventana de 24 h del canal está abierta."
       },
       {
         "id": "m2",

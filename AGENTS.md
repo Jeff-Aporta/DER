@@ -17,6 +17,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 ## Runbooks
 
 - [README](agents/runbooks/README.md) — Los runbooks (el CÓMO)
+- [asistente-en-una-app](agents/runbooks/asistente-en-una-app.md) — Poner el asistente de IA en una app
 - [diagramas-svg-png](agents/runbooks/diagramas-svg-png.md) — Pintar los diagramas (ER, clases, flujo) en SVG y PNG con Playwright headless (Edge o Chromium) a partir del JSON de diagram.ts, y dejarlos en docs/999-Adjuntos con el enlace en la hoja.
 - [docs-centralizadas](agents/runbooks/docs-centralizadas.md) — Centralizar la documentación de un repo en docs/ con un único visor HTML, wikilinks, frontmatter Obsidian y diagramas ER por módulo, sin dejar visores ni hojas dentro de src/.
 - [front-public-controllers](agents/runbooks/front-public-controllers.md) — Un front consume los controllers que sirve su API (sin vendor de DER)
@@ -48,6 +49,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [README](agents/skills/README.md) — Skills de DER — temario para agentes
 - [apps](agents/skills/apps.md) — "Skill: apps (la instancia de negocio)"
 - [archivos](agents/skills/archivos.md) — "Skill: gestión de archivos"
+- [asistente](agents/skills/asistente.md) — "Skill: asistente (el asistente de IA de las apps: dsh + OpenRouter + MCP)"
 - [atencion](agents/skills/atencion.md) — "Skill: atencion"
 - [calificaciones](agents/skills/calificaciones.md) — "Skill: calificaciones"
 - [canal](agents/skills/canal.md) — "Skill: canal de bots"
@@ -146,6 +148,7 @@ DER es la **librería transversal** del estudio (Deno primero, sin build): se de
 - [020-Obj-y-acciones-JSON](docs/020-Objetos/020-Obj-y-acciones-JSON.md) — Obj y acciones JSON
 - [030-Entidades-y-rutas](docs/020-Objetos/030-Entidades-y-rutas.md) — Entidades y rutas REST
 - [040-Query](docs/020-Objetos/040-Query.md) — Query: filtros, orden, paginación
+- [050-Vivo-y-avisos](docs/020-Objetos/050-Vivo-y-avisos.md) — Vivo: los avisos en vivo de una entidad
 - [010-Controllers](docs/030-Controllers/010-Controllers.md) — Controllers
 - [020-Propagacion-y-multi-db](docs/030-Controllers/020-Propagacion-y-multi-db.md) — Propagación de detalles y multi-db
 - [030-SSE-y-cfg](docs/030-Controllers/030-SSE-y-cfg.md) — SSE y configuración JSON
@@ -207,7 +210,7 @@ DER/
 
 ## Reglas y comandos
 
-1. **El gate manda**: `deno task test:all` (= `deno task check:all` + `deno lint` + `deno task test`). Nada en rojo; no se salta, desactiva ni pone en cuarentena ninguna prueba.
+1. **El gate manda**: `deno task test:all` (= `deno task check:all` + `deno lint` + `deno task test`). Nada en rojo; no se salta, desactiva ni pone en cuarentena ninguna prueba. **El cooldown se aplica SIEMPRE**: `deno task test` corre `agents/scripts/pruebas/probar.ts` (archivos o carpetas como argumento); nadie lanza `deno test` a mano y no existe opción para saltarlo.
 2. **Las reglas del repo** están abajo, en «Reglas del repo (las que mandan)», y **mandan**.
 3. **Los `.md` de contexto al día**: todo cambio relevante se refleja en la documentación, las specs y los runbooks, en el mismo commit.
 4. **Generar la documentación**: `deno task docs:plugins` (hojas de plugin y índice del visor), `deno task docs:frontmatter` (frontmatter y wikilinks), `deno task er:diagramas` (los SVG del diagrama entidad-relación).

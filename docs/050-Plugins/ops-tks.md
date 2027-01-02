@@ -238,7 +238,7 @@ Este plugin no expone SSE.
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/ops-tks-01.json","alt":"Diagrama er 1 de ops-tks","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":853}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/ops-tks-01.json","alt":"Diagrama er 1 de ops-tks","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/ops-tks.svg) · [PNG](../999-Adjuntos/er/ops-tks.png).
@@ -248,7 +248,7 @@ Versión estática: [SVG](../999-Adjuntos/er/ops-tks.svg) · [PNG](../999-Adjunt
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/ops-tks-02.json","alt":"Diagrama component-diagram 2 de ops-tks","atributos":"diagram-style=paradigm","ancho":934,"alto":413}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/ops-tks-02.json","alt":"Diagrama component-diagram 2 de ops-tks","atributos":"diagram-style=paradigm"}
 ```
 
 ## Rutas ilustradas
@@ -260,11 +260,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-03.json","alt":"Diagrama flowchart 3 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":671}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-03.json","alt":"Diagrama flowchart 3 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-04.json","alt":"Diagrama sequence 4 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":601}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-04.json","alt":"Diagrama sequence 4 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -274,11 +274,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-05.json","alt":"Diagrama flowchart 5 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":489}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-05.json","alt":"Diagrama flowchart 5 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-06.json","alt":"Diagrama sequence 6 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":492}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-06.json","alt":"Diagrama sequence 6 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -288,11 +288,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-07.json","alt":"Diagrama flowchart 7 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":569}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-07.json","alt":"Diagrama flowchart 7 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-08.json","alt":"Diagrama sequence 8 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-08.json","alt":"Diagrama sequence 8 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -302,11 +302,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-09.json","alt":"Diagrama flowchart 9 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":551}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-09.json","alt":"Diagrama flowchart 9 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-10.json","alt":"Diagrama sequence 10 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-10.json","alt":"Diagrama sequence 10 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -316,11 +316,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-11.json","alt":"Diagrama flowchart 11 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":733}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-11.json","alt":"Diagrama flowchart 11 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-12.json","alt":"Diagrama sequence 12 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":779}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-12.json","alt":"Diagrama sequence 12 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -330,11 +330,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-13.json","alt":"Diagrama flowchart 13 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":621}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-13.json","alt":"Diagrama flowchart 13 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-14.json","alt":"Diagrama sequence 14 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-14.json","alt":"Diagrama sequence 14 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -344,11 +344,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-15.json","alt":"Diagrama flowchart 15 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":651}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-15.json","alt":"Diagrama flowchart 15 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-16.json","alt":"Diagrama sequence 16 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":779}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-16.json","alt":"Diagrama sequence 16 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -358,11 +358,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-17.json","alt":"Diagrama flowchart 17 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":651}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-17.json","alt":"Diagrama flowchart 17 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-18.json","alt":"Diagrama sequence 18 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":779}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-18.json","alt":"Diagrama sequence 18 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -372,11 +372,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-19.json","alt":"Diagrama flowchart 19 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":555}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-19.json","alt":"Diagrama flowchart 19 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-20.json","alt":"Diagrama sequence 20 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-20.json","alt":"Diagrama sequence 20 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -386,11 +386,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-21.json","alt":"Diagrama flowchart 21 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":551}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-21.json","alt":"Diagrama flowchart 21 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-22.json","alt":"Diagrama sequence 22 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-22.json","alt":"Diagrama sequence 22 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -400,11 +400,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-23.json","alt":"Diagrama flowchart 23 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":743}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-23.json","alt":"Diagrama flowchart 23 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-24.json","alt":"Diagrama sequence 24 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":779}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-24.json","alt":"Diagrama sequence 24 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -414,11 +414,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-25.json","alt":"Diagrama flowchart 25 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":621}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-25.json","alt":"Diagrama flowchart 25 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-26.json","alt":"Diagrama sequence 26 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-26.json","alt":"Diagrama sequence 26 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -428,11 +428,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-27.json","alt":"Diagrama flowchart 27 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":660}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-27.json","alt":"Diagrama flowchart 27 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-28.json","alt":"Diagrama sequence 28 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":779}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-28.json","alt":"Diagrama sequence 28 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -442,11 +442,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-29.json","alt":"Diagrama flowchart 29 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":743}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-29.json","alt":"Diagrama flowchart 29 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-30.json","alt":"Diagrama sequence 30 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":779}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-30.json","alt":"Diagrama sequence 30 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -456,11 +456,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-31.json","alt":"Diagrama flowchart 31 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":621}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-31.json","alt":"Diagrama flowchart 31 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-32.json","alt":"Diagrama sequence 32 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-32.json","alt":"Diagrama sequence 32 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -470,11 +470,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-33.json","alt":"Diagrama flowchart 33 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":660}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-33.json","alt":"Diagrama flowchart 33 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-34.json","alt":"Diagrama sequence 34 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":779}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-34.json","alt":"Diagrama sequence 34 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -484,11 +484,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-35.json","alt":"Diagrama flowchart 35 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":555}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-35.json","alt":"Diagrama flowchart 35 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-36.json","alt":"Diagrama sequence 36 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-36.json","alt":"Diagrama sequence 36 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -498,11 +498,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-37.json","alt":"Diagrama flowchart 37 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":604}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-37.json","alt":"Diagrama flowchart 37 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-38.json","alt":"Diagrama sequence 38 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":720}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-38.json","alt":"Diagrama sequence 38 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -512,11 +512,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-39.json","alt":"Diagrama flowchart 39 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":723}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-39.json","alt":"Diagrama flowchart 39 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-40.json","alt":"Diagrama sequence 40 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":779}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-40.json","alt":"Diagrama sequence 40 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -526,11 +526,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-41.json","alt":"Diagrama flowchart 41 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":655}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/ops-tks-41.json","alt":"Diagrama flowchart 41 de ops-tks","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-42.json","alt":"Diagrama sequence 42 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":790}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/ops-tks-42.json","alt":"Diagrama sequence 42 de ops-tks","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---

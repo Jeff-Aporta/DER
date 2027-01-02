@@ -229,7 +229,7 @@ Este plugin no expone SSE.
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/com-notificaciones-01.json","alt":"Diagrama er 1 de com-notificaciones","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":820}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/com-notificaciones-01.json","alt":"Diagrama er 1 de com-notificaciones","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/com-notificaciones.svg) · [PNG](../999-Adjuntos/er/com-notificaciones.png).
@@ -239,7 +239,7 @@ Versión estática: [SVG](../999-Adjuntos/er/com-notificaciones.svg) · [PNG](..
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/com-notificaciones-02.json","alt":"Diagrama component-diagram 2 de com-notificaciones","atributos":"diagram-style=paradigm","ancho":934,"alto":303}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/com-notificaciones-02.json","alt":"Diagrama component-diagram 2 de com-notificaciones","atributos":"diagram-style=paradigm"}
 ```
 
 ## Rutas ilustradas
@@ -251,11 +251,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-03.json","alt":"Diagrama flowchart 3 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":588}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-03.json","alt":"Diagrama flowchart 3 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-04.json","alt":"Diagrama sequence 4 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-04.json","alt":"Diagrama sequence 4 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -265,11 +265,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-05.json","alt":"Diagrama flowchart 5 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":713}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-05.json","alt":"Diagrama flowchart 5 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-06.json","alt":"Diagrama sequence 6 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":768}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-06.json","alt":"Diagrama sequence 6 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -279,11 +279,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-07.json","alt":"Diagrama flowchart 7 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":694}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-07.json","alt":"Diagrama flowchart 7 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-08.json","alt":"Diagrama sequence 8 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":768}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-08.json","alt":"Diagrama sequence 8 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -293,11 +293,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-09.json","alt":"Diagrama flowchart 9 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":694}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-09.json","alt":"Diagrama flowchart 9 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-10.json","alt":"Diagrama sequence 10 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":768}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-10.json","alt":"Diagrama sequence 10 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -307,11 +307,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-11.json","alt":"Diagrama flowchart 11 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":685}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-11.json","alt":"Diagrama flowchart 11 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-12.json","alt":"Diagrama sequence 12 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":768}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-12.json","alt":"Diagrama sequence 12 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -321,11 +321,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-13.json","alt":"Diagrama flowchart 13 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":588}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-13.json","alt":"Diagrama flowchart 13 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-14.json","alt":"Diagrama sequence 14 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-14.json","alt":"Diagrama sequence 14 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -335,11 +335,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-15.json","alt":"Diagrama flowchart 15 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":490}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-15.json","alt":"Diagrama flowchart 15 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-16.json","alt":"Diagrama sequence 16 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-16.json","alt":"Diagrama sequence 16 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -349,11 +349,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-17.json","alt":"Diagrama flowchart 17 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":490}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-17.json","alt":"Diagrama flowchart 17 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-18.json","alt":"Diagrama sequence 18 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-18.json","alt":"Diagrama sequence 18 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -363,11 +363,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-19.json","alt":"Diagrama flowchart 19 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":501}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-19.json","alt":"Diagrama flowchart 19 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-20.json","alt":"Diagrama sequence 20 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-20.json","alt":"Diagrama sequence 20 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -377,11 +377,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-21.json","alt":"Diagrama flowchart 21 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":685}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-21.json","alt":"Diagrama flowchart 21 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-22.json","alt":"Diagrama sequence 22 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":768}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-22.json","alt":"Diagrama sequence 22 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -391,11 +391,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-23.json","alt":"Diagrama flowchart 23 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":479}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-23.json","alt":"Diagrama flowchart 23 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-24.json","alt":"Diagrama sequence 24 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-24.json","alt":"Diagrama sequence 24 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -405,11 +405,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-25.json","alt":"Diagrama flowchart 25 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":685}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-25.json","alt":"Diagrama flowchart 25 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-26.json","alt":"Diagrama sequence 26 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":768}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-26.json","alt":"Diagrama sequence 26 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -419,11 +419,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-27.json","alt":"Diagrama flowchart 27 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":704}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-27.json","alt":"Diagrama flowchart 27 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-28.json","alt":"Diagrama sequence 28 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":768}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-28.json","alt":"Diagrama sequence 28 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -433,11 +433,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-29.json","alt":"Diagrama flowchart 29 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":588}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-29.json","alt":"Diagrama flowchart 29 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-30.json","alt":"Diagrama sequence 30 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-30.json","alt":"Diagrama sequence 30 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -447,11 +447,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-31.json","alt":"Diagrama flowchart 31 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":504}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-31.json","alt":"Diagrama flowchart 31 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-32.json","alt":"Diagrama sequence 32 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-32.json","alt":"Diagrama sequence 32 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -461,11 +461,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-33.json","alt":"Diagrama flowchart 33 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":651}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-33.json","alt":"Diagrama flowchart 33 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-34.json","alt":"Diagrama sequence 34 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":768}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-34.json","alt":"Diagrama sequence 34 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -475,11 +475,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-35.json","alt":"Diagrama flowchart 35 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":466}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-35.json","alt":"Diagrama flowchart 35 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-36.json","alt":"Diagrama sequence 36 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-36.json","alt":"Diagrama sequence 36 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -489,11 +489,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-37.json","alt":"Diagrama flowchart 37 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":580}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-37.json","alt":"Diagrama flowchart 37 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-38.json","alt":"Diagrama sequence 38 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":701}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-38.json","alt":"Diagrama sequence 38 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -503,11 +503,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-39.json","alt":"Diagrama flowchart 39 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":694}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-39.json","alt":"Diagrama flowchart 39 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-40.json","alt":"Diagrama sequence 40 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":768}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-40.json","alt":"Diagrama sequence 40 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -517,11 +517,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-41.json","alt":"Diagrama flowchart 41 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":668}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/com-notificaciones-41.json","alt":"Diagrama flowchart 41 de com-notificaciones","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-42.json","alt":"Diagrama sequence 42 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":768}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/com-notificaciones-42.json","alt":"Diagrama sequence 42 de com-notificaciones","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---

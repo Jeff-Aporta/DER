@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "crearIntento (POST /pagos/intento)",
+    "title": "post (POST /pagos/pasarela)",
     "steps": "auto",
     "columns": [
       {
@@ -11,13 +11,13 @@
         "nodes": [
           {
             "id": "cliente",
-            "label": "createClient",
+            "label": "ClientController(pagos/s/pasarelas)",
             "kind": "class",
             "class": {
-              "name": "createClient",
+              "name": "PagosSPasarelasClient",
               "stereotype": "ClientController",
               "methods": [
-                "crearIntento()"
+                "post()"
               ]
             }
           }
@@ -40,13 +40,12 @@
             "kind": "component",
             "group": "propios",
             "component": {
-              "name": "Pagos",
+              "name": "pagos/s/pasarelas",
               "stereotype": "DER · pagos",
               "items": [
-                "POST /pagos/intento"
+                "POST /pagos/pasarela"
               ]
-            },
-            "description": "`POST pagos/intento`: crea el intento de pago de la app (la app sale de la cabecera `x-app` o de la sesión) y devuelve su `referencia`."
+            }
           },
           {
             "id": "fin",
@@ -57,7 +56,7 @@
       },
       {
         "id": "F",
-        "label": "DER · Pagos",
+        "label": "DER · ServerController(pagos/s/pasarelas)",
         "tipo": "flujo",
         "nodes": [
           {
@@ -67,17 +66,22 @@
           },
           {
             "id": "val",
-            "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+            "label": "Valida el cuerpo con el molde Zod de pagos/pasarela (400)",
             "icon": "mdi:check-decagram-outline"
           },
           {
+            "id": "h-prepost",
+            "label": "Verificación prePost (texto = 400)",
+            "icon": "mdi:filter-check-outline"
+          },
+          {
             "id": "acc",
-            "label": "Ejecuta crearIntento()",
-            "icon": "mdi:cog-outline"
+            "label": "Inserta en pag_pasarelas",
+            "icon": "mdi:database-outline"
           },
           {
             "id": "ok",
-            "label": "200 con el JSON",
+            "label": "201 con el registro creado",
             "icon": "mdi:reply-outline"
           }
         ]
@@ -89,15 +93,108 @@
         "nodes": [
           {
             "id": "ctl",
-            "label": "Pagos",
+            "label": "ServerController(pagos/s/pasarelas)",
             "kind": "class",
             "class": {
-              "name": "PagosController",
+              "name": "PagosSPasarelasController",
               "stereotype": "ServerController",
               "methods": [
-                "crearIntento()"
+                "post()"
               ]
             }
+          },
+          {
+            "id": "ctl-C",
+            "label": "post()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "C"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "pagos-pagos",
+            "label": "Pagos · pagos"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "pag_pasarelas",
+            "kind": "tableder",
+            "group": "pagos-pagos",
+            "table": {
+              "name": "pag_pasarelas",
+              "attributes": [
+                {
+                  "name": "ipasarela",
+                  "type": "varchar(40)",
+                  "key": "PK",
+                  "description": "Identificador de la pasarela: texto en base 36 que genera el motor."
+                },
+                {
+                  "name": "iapp",
+                  "type": "varchar(40)",
+                  "description": "App (instancia de negocio) duena de la pasarela (la pone el servidor: la de la peticion)."
+                },
+                {
+                  "name": "metodo",
+                  "type": "string",
+                  "description": "Como cobra: `linea` (lo resuelve un proveedor), `transferencia` (a una cuenta) o `efectivo`."
+                },
+                {
+                  "name": "proveedor",
+                  "type": "string",
+                  "description": "Quien procesa el cobro: `simulado`, `wompi`, `stripe`, `mercadopago` o `manual`."
+                },
+                {
+                  "name": "nombre",
+                  "type": "varchar(120)",
+                  "description": "Nombre de la pasarela (lo ve la gente)."
+                },
+                {
+                  "name": "llaves",
+                  "type": "json",
+                  "description": "Las llaves del proveedor, CIFRADAS: nunca se devuelven (solo sale la mascara)."
+                },
+                {
+                  "name": "mascara",
+                  "type": "varchar(40)",
+                  "description": "La mascara de las llaves (los ultimos caracteres): es lo unico que se ve."
+                },
+                {
+                  "name": "pct_bp",
+                  "type": "int",
+                  "description": "Comision propia en puntos basicos (10000 = 100 %); nula = la de fabrica del proveedor."
+                },
+                {
+                  "name": "fijo",
+                  "type": "int",
+                  "description": "Comision fija (en la unidad menor del dinero); nula = la de fabrica."
+                },
+                {
+                  "name": "iva_bp",
+                  "type": "int",
+                  "description": "IVA de la comision en puntos basicos; nulo = el de fabrica."
+                },
+                {
+                  "name": "bactiva",
+                  "type": "bool",
+                  "description": "Si la pasarela se puede usar en el reparto."
+                },
+                {
+                  "name": "fhcre",
+                  "type": "datetime",
+                  "description": "Fecha y hora de alta de la pasarela."
+                }
+              ]
+            },
+            "description": "Tabla `pag_pasarelas`: una fila por pasarela de cobro de la app (no es de una empresa)."
           }
         ]
       }
@@ -106,12 +203,12 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP POST /pagos/intento"
+        "label": "HTTP POST /pagos/pasarela"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "POST /pagos/intento"
+        "label": "POST /pagos/pasarela"
       },
       {
         "from": "ctl",
@@ -123,6 +220,10 @@
       },
       {
         "from": "val",
+        "to": "h-prepost"
+      },
+      {
+        "from": "h-prepost",
         "to": "acc"
       },
       {
@@ -137,6 +238,17 @@
         "from": "fin",
         "to": "api",
         "label": "respuesta"
+      },
+      {
+        "from": "ctl-C",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-C",
+        "kind": "dashed",
+        "label": "INSERT"
       }
     ]
   }

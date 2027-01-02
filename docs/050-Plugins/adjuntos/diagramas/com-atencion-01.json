@@ -21,7 +21,7 @@
           {
             "name": "canal",
             "type": "varchar",
-            "description": "Tipo de canal: `whatsapp` o `telegram`."
+            "description": "Tipo de canal: `whatsapp`, `telegram`, `messenger` o `instagram`."
           },
           {
             "name": "icuenta",
@@ -85,7 +85,7 @@
           {
             "name": "iexterno",
             "type": "varchar(120)",
-            "description": "Identificador del cliente en el canal (número de WhatsApp o id de Telegram)."
+            "description": "Identificador del cliente en el canal (número de WhatsApp o id en la red)."
           },
           {
             "name": "nombre",
@@ -174,7 +174,7 @@
           {
             "name": "fhventana",
             "type": "datetime",
-            "description": "Hasta cuándo está abierta la ventana de servicio de WhatsApp (24 h por defecto, tras el último mensaje del cliente); fuera de ella no se puede escribir."
+            "description": "Hasta cuándo está abierta la ventana de servicio del canal (24 h por defecto, tras el último mensaje del cliente); solo importa en los canales con ventana y fuera de ella no se puede escribir."
           },
           {
             "name": "fhultimo",
@@ -187,7 +187,7 @@
             "description": "Fecha y hora en que se abrió el chat."
           }
         ],
-        "description": "Tabla de chats: una fila por cliente y canal, con el estado, el modo y la ventana de servicio de WhatsApp.",
+        "description": "Tabla de chats: una fila por cliente y canal, con el estado, el modo y la ventana de servicio del canal.",
         "group": "g_atencion-omnicanal_comunicacion"
       },
       {

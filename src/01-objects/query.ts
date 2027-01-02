@@ -20,8 +20,8 @@
  * Skill particular: https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@main/agents/skills/objetos.md
  */
 import { resolvePojo } from "@Jeff-Aporta/DER/src/01-objects/pojo.ts";
-import type { FieldOps, Include, NormalizedOrder, OrderBy, PageLimits, QuerySpec, SchemaMeta } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
-import { FIELD_OPS, ZQuerySpec } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import type { ColumnDef, ControlFiltro, FieldOps, FiltroSpec, Include, NormalizedOrder, OrderBy, OrdenSpec, PageLimits, QuerySpec, SchemaMeta, Where } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
+import { FIELD_OPS, OPERADORES_FILTRO, ZQuerySpec } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 
 /** `orderBy` normalizado: `"-campo"` → desc, `"campo"`/`"+campo"` → asc, `{ field, dir }` tal cual. */
@@ -57,7 +57,78 @@ export function validateQuery(meta: SchemaMeta, q: QuerySpec, limits: PageLimits
   if (q.page !== undefined && !(Number.isInteger(q.page) && q.page >= 1)) return "page debe ser un entero >= 1";
   if (q.pageSize !== undefined && !(Number.isInteger(q.pageSize) && q.pageSize >= 1)) return "pageSize debe ser un entero >= 1";
   if (q.pageSize !== undefined && q.pageSize > limits.maxPageSize) return `pageSize no puede superar ${limits.maxPageSize}`;
-  return validateWhere(meta, q.where, "where") ?? validateInclude(meta, q.include, "include");
+  return validateWhere(meta, q.where, "where") ?? validateFiltros(meta, q.filtros, "filtros") ?? validateOrden(meta, q.orden, "orden") ?? validateInclude(meta, q.include, "include");
+}
+
+/**
+ * Lo que una entidad DECLARA para sus listados: el control de filtro de cada columna y las columnas que se pueden
+ * ordenar. Se lee del `columns` de un schema (el que viaja en el manifiesto): la pantalla se arma sola.
+ */
+export function filtrosDeclarados(columns: Record<string, ColumnDef>): { filtros: Record<string, ControlFiltro>; orden: string[] } {
+  const filtros: Record<string, ControlFiltro> = {};
+  for (const [nombre, col] of Object.entries(columns)) {
+    if (col.filtra) filtros[nombre] = col.filtra;
+  }
+  const orden = Object.entries(columns).filter(([, col]) => col.ordena === true).map(([nombre]) => nombre);
+  return { filtros, orden };
+}
+
+/** Valida los filtros declarados (columna, control, operador y valor); mensaje con la ruta (`filtros[0]`) o `null`. */
+export function validateFiltros(meta: SchemaMeta, filtros: FiltroSpec[] | undefined, path: string): string | null {
+  if (filtros === undefined) return null;
+  for (const [i, f] of filtros.entries()) {
+    const col = meta.columns[f.columna];
+    if (!col) return `${path}[${i}]: "${f.columna}" no es una columna`;
+    if (!col.filtra) return `${path}[${i}]: "${f.columna}" no declara filtro`;
+    const operadores = OPERADORES_FILTRO[col.filtra];
+    if (!operadores.includes(f.operador)) return `${path}[${i}]: el operador "${f.operador}" no lo admite el control "${col.filtra}"`;
+    const e = validateValorFiltro(f, col.filtra, path, i);
+    if (e) return e;
+  }
+  return null;
+}
+
+/** El valor de un filtro tiene la forma del control: texto (cadena), rango (número), fecha (cadena) o si-no (booleano). */
+function validateValorFiltro(f: FiltroSpec, control: ControlFiltro, path: string, i: number): string | null {
+  const valores = f.operador === "between" ? (Array.isArray(f.valor) ? f.valor : []) : [f.valor];
+  if (f.operador === "between" && valores.length !== 2) return `${path}[${i}]: "between" espera [desde, hasta]`;
+  if (f.operador === "in" && !Array.isArray(f.valor)) return `${path}[${i}]: "in" espera un arreglo`;
+  for (const v of valores) {
+    if (control === "texto" && typeof v !== "string") return `${path}[${i}]: el control "texto" espera un texto`;
+    if (control === "si-no" && typeof v !== "boolean") return `${path}[${i}]: el control "si-no" espera verdadero o falso`;
+    if (control === "rango" && typeof v !== "number") return `${path}[${i}]: el control "rango" espera un número`;
+    if (control === "fecha" && typeof v !== "string") return `${path}[${i}]: el control "fecha" espera una fecha (texto)`;
+  }
+  return null;
+}
+
+/** Valida el orden declarado (la columna existe y declara `ordena`); mensaje con la ruta (`orden[0]`) o `null`. */
+export function validateOrden(meta: SchemaMeta, orden: OrdenSpec[] | undefined, path: string): string | null {
+  if (orden === undefined) return null;
+  for (const [i, o] of orden.entries()) {
+    if (!meta.isColumn(o.columna)) return `${path}[${i}]: "${o.columna}" no es una columna`;
+    if (meta.column(o.columna).ordena !== true) return `${path}[${i}]: "${o.columna}" no declara orden`;
+  }
+  return null;
+}
+
+/**
+ * Traduce los filtros y el orden DECLARADOS de una consulta a lo que el motor entiende: los `filtros` se vuelven
+ * condiciones del `where` (un filtro por columna, con su operador) y el `orden` se suma al `orderBy`.
+ *
+ * Sin filtros ni orden, la consulta es la de antes (no se toca ni el `where` ni el `orderBy`).
+ */
+export function aplicaFiltros(q: QuerySpec): { where: Where | undefined; orderBy: NormalizedOrder[] | undefined } {
+  const activos = (q.filtros ?? []).filter((f) => f.activo !== false);
+  const piezas: Where[] = activos.map((f) => ({ [f.columna]: { [f.operador]: f.valor } }) as Where);
+  let where: Where | undefined = q.where;
+  if (piezas.length) {
+    const propio = piezas.length === 1 ? piezas[0]! : ({ $and: piezas } as Where);
+    where = where && Object.keys(where).length ? ({ $and: [where, propio] } as Where) : propio;
+  }
+  const declarados = (q.orden ?? []).map((o) => ({ field: o.columna, dir: o.dir }));
+  const orden = [...normalizeOrder(q.orderBy), ...declarados];
+  return { where, orderBy: orden.length ? orden : undefined };
 }
 
 /** Valida un `where` (campos, relaciones, operadores, formas de `in`/`nin`/`between`); mensaje con la ruta (`where.$and[0]`) o `null`. */

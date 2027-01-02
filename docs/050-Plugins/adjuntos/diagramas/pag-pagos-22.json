@@ -1,0 +1,44 @@
+{
+  "sequence": {
+    "title": "resumen (GET /pagos/s/resumen)",
+    "actors": [
+      {
+        "id": "C",
+        "label": "createClient",
+        "icon": "mdi:monitor-cellphone",
+        "kind": "participant"
+      },
+      {
+        "id": "S",
+        "label": "DER · Pagos",
+        "icon": "mdi:server",
+        "kind": "participant"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "from": "C",
+        "to": "S",
+        "label": "GET /pagos/s/resumen",
+        "kind": "sync",
+        "description": "`GET pagos/s/resumen?iempresa=&desde=&hasta=`: el total cobrado y, por cuenta, lo recibido, los cobros y los porcentajes (real y pedido)."
+      },
+      {
+        "id": "m2",
+        "from": "S",
+        "to": "S",
+        "label": "Ejecuta resumen()",
+        "kind": "self"
+      },
+      {
+        "id": "m3",
+        "from": "S",
+        "to": "C",
+        "label": "200 con el JSON",
+        "kind": "reply"
+      }
+    ],
+    "fragments": []
+  }
+}

@@ -1,17 +1,23 @@
 {
   "sequence": {
-    "title": "subirComprobante (POST /pagos/s/comprobante)",
+    "title": "post (POST /pagos/reparto)",
     "actors": [
       {
         "id": "C",
-        "label": "createClient",
+        "label": "ClientController(pagos/s/repartos)",
         "icon": "mdi:monitor-cellphone",
         "kind": "participant"
       },
       {
         "id": "S",
-        "label": "DER · Pagos",
+        "label": "DER · ServerController(pagos/s/repartos)",
         "icon": "mdi:server",
+        "kind": "participant"
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "icon": "mdi:database",
         "kind": "participant"
       }
     ],
@@ -20,29 +26,42 @@
         "id": "m1",
         "from": "C",
         "to": "S",
-        "label": "POST /pagos/s/comprobante",
-        "kind": "sync",
-        "description": "`POST pagos/s/comprobante`: el cliente sube el comprobante de su transferencia y el pago pasa a `en_verificacion`."
+        "label": "POST /pagos/reparto",
+        "kind": "sync"
       },
       {
         "id": "m2",
         "from": "S",
         "to": "S",
-        "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+        "label": "Puerta: sesión y permiso de la acción (401 / 403)",
         "kind": "self"
       },
       {
         "id": "m3",
         "from": "S",
         "to": "S",
-        "label": "Ejecuta subirComprobante()",
+        "label": "Valida el cuerpo con el molde Zod de pagos/reparto (400)",
         "kind": "self"
       },
       {
         "id": "m4",
         "from": "S",
+        "to": "S",
+        "label": "Verificación prePost (texto = 400)",
+        "kind": "self"
+      },
+      {
+        "id": "m5",
+        "from": "S",
+        "to": "P",
+        "label": "INSERT · Inserta en pag_repartos",
+        "kind": "sync"
+      },
+      {
+        "id": "m6",
+        "from": "S",
         "to": "C",
-        "label": "200 con el JSON",
+        "label": "201 con el registro creado",
         "kind": "reply"
       }
     ],

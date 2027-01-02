@@ -47,6 +47,8 @@ export const virtual = true;
 export const sequence = true;
 /** La columna sale en `list()` (el listado se infiere de las que lo marcan). */
 export const listar = true;
+/** La columna se puede ordenar en los listados (además, la columna declara con qué control se filtra: `filtra`). */
+export const ordena = true;
 /** La entidad se publica por API. */
 export const exposed = true;
 /** La entidad admite escrituras por el CRUD. */

@@ -16,7 +16,7 @@ import { columnZod } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
 import { CLASES_ARCHIVO, COLUMNAS_ARCHIVO, COLUMNAS_COBRO, COLUMNAS_CONTACTO, COLUMNAS_ENTREGA, COLUMNAS_FUENTE, COLUMNAS_MENSAJE_ATENCION, COLUMNAS_OPCION, COLUMNAS_PROPUESTA, COLUMNAS_REACCION_ATENCION, COLUMNAS_TEXTO, COLUMNAS_UBICACION, VERSION_MENSAJE } from "./tablas.ts";
 
 /** Canales soportados. */
-export const CANALES_ATENCION = ["whatsapp", "telegram"] as const;
+export const CANALES_ATENCION = ["whatsapp", "telegram", "messenger", "instagram"] as const;
 
 /** Tope del texto que se guarda (cada canal puede admitir menos: `CAPACIDADES`). */
 export const LARGO_TEXTO = 8000;

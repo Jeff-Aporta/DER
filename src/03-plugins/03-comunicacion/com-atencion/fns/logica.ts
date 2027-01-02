@@ -6,8 +6,8 @@
  *   empresa es 404). Una cuenta del canal (`canal` + `icuenta`) pertenece a UNA sola empresa: de ahí sale a qué empresa
  *   cae cada entrante. En HTTP la empresa y el usuario salen de `services.contexto` (la pone el consumidor, p. ej. el CRM).
  * - `registrarEntrante` es idempotente por `iexterno` (wamid / message_id) y arma cliente, chat (con su código de 4
- *   dígitos) y la ventana de 24 h de WhatsApp.
- * - `enviar` comprueba que el contenido cabe en el canal (`ajustarA`) y que la ventana de WhatsApp está abierta; lo entrega
+ *   dígitos) y la ventana de 24 h de WhatsApp, Messenger e Instagram.
+ * - `enviar` comprueba que el contenido cabe en el canal (`ajustarA`) y que la ventana del canal está abierta; lo entrega
  *   `fns/entregas.ts`. El reintento y la limpieza viven en `fns/salientes.ts`.
  * - Modo por chat (o el del canal): `auto` = `proponer` envía solo; `entrenamiento` = `proponer` deja una PROPUESTA: un mensaje
  *   con estado `propuesta` que el humano envía, corrige (se guarda el ejemplo), reporta con contexto o descarta. Una
@@ -24,7 +24,7 @@ import type { z } from "zod";
 import { HttpError, ValidationError } from "@Jeff-Aporta/DER/src/00-common/base.ts";
 import type { QuerySpecShape } from "@Jeff-Aporta/DER/src/00-common/schemas.ts";
 import { zodMessage } from "@Jeff-Aporta/DER/src/01-objects/zod.ts";
-import { ajustarA, CAPACIDADES, contenidoDe, ESTADO_PROPUESTA, falloDeEntregas } from "../contrato/index.ts";
+import { ajustarA, CANALES_CON_VENTANA, CAPACIDADES, contenidoDe, ESTADO_PROPUESTA, falloDeEntregas } from "../contrato/index.ts";
 import type { CanalAtencion, Contenido, MensajeAtencion } from "../contrato/index.ts";
 import { BLOQUEO_CODIGO_MINUTOS, CONTEXTO_ENTRENAMIENTO_MAXIMO, LIMITE_ATENCION_MAXIMO, LIMITE_ATENCION_POR_DEFECTO, MAX_INTENTOS_CODIGO, MENSAJES_CALIFICACION_MAXIMO, MENSAJES_RECIENTES, MODO_POR_DEFECTO, MS_POR_DIA, PLAZO_CALIFICACION_DIAS, SIN_PROPUESTAS, VENTANA_WA_HORAS, ZAtencionConfig, ZAtencionServicios, ZCalificarAtencion, ZCanalAtencion, ZEntrante, ZEnviarAtencion, ZModo, ZProponer, ZResolverPropuesta, ZSaliente } from "../schemas.ts";
 import type { AlmacenAtencion, AtencionConfig, AtencionServicios, CabeceraMensaje, CalificacionAtencion, CalificarAtencionInput, Canal, CanalInput, ChatAtencion, ClienteAtencion, DesenlacePropuesta, Entrenamiento, EntranteInput, EntranteResultado, EnviarAtencionInput, ExtrasMensaje, MapaIntentos, ModoInput, ProponerInput, PropuestaResultado, ResolverPropuestaInput, ResolverResultado, SalienteInput, VentanaChat, VistaCalificacion } from "../schemas.ts";
@@ -97,14 +97,10 @@ export function servicios(p: AlmacenAtencion): AtencionServicios {
   return ZAtencionServicios.parse(p.services ?? {}) as AtencionServicios;
 }
 
-/** Lo que se dice cuando ya no se le puede escribir al cliente. */
-const CLOSED_WINDOW = "La ventana de servicio de WhatsApp (24 h) está cerrada: hay que esperar a que el cliente vuelva a escribir";
-
 /** Por qué NO se puede reintentar un mensaje (null = sí se puede). El cliente lo usa para no ofrecer el botón. */
 export function retryBlock(m: Pick<MensajeAtencion, "entregas">, canal: CanalAtencion, ventana: VentanaChat | undefined): string | null {
   if (falloDeEntregas(m.entregas)?.motivo === "destinatario_invalido") return "El número o la cuenta del cliente no es válida en este canal";
-  if (canal === "whatsapp" && (!ventana || ventana.vencida)) return CLOSED_WINDOW;
-  return null;
+  return !ventana || ventana.vencida ? CANALES_CON_VENTANA[canal] ?? null : null;
 }
 
 /** 404 genérico: nunca se distingue "no existe" de "es de otra empresa". */
@@ -167,7 +163,7 @@ async function contactOf(p: AlmacenAtencion, canal: Canal, who: EntranteInput["c
   const c0 = (await filas<ClienteAtencion>(p, "clientes", { where: { icanal: canal.id, iexterno: who.iexterno } }))[0];
   const cliente = await guardar<ClienteAtencion>(p, "clientes", { id: c0?.id ?? idNuevo() }, { iempresa: canal.iempresa, icanal: canal.id, iexterno: who.iexterno, nombre: who.nombre ?? c0?.nombre ?? null, username: who.username ?? c0?.username ?? null, idioma: who.idioma ?? c0?.idioma ?? null, fhprimero: c0?.fhprimero ?? now, fhultimo: latest(c0?.fhultimo, fh) });
   const h0 = (await filas<ChatAtencion>(p, "chats", { where: { icliente: cliente.id } }))[0];
-  const window = inbound && canal.canal === "whatsapp" ? new Date(ms(fh) + (cfgDeAtencion(p).ventanaHoras ?? VENTANA_WA_HORAS) * 3600_000).toISOString() : null;
+  const window = inbound && CANALES_CON_VENTANA[canal.canal] ? new Date(ms(fh) + (cfgDeAtencion(p).ventanaHoras ?? VENTANA_WA_HORAS) * 3600_000).toISOString() : null;
   // Un entrante que llega tarde no acorta la ventana que abrió uno posterior.
   const fhventana = window ? latest(h0?.fhventana, window) : h0?.fhventana ?? null;
   return guardar<ChatAtencion>(p, "chats", { id: h0?.id ?? idNuevo() }, { iempresa: canal.iempresa, icanal: canal.id, icliente: cliente.id, modo: h0?.modo ?? null, codigo: h0?.codigo ?? codigoNuevo(), estado: "abierto", fhventana, fhultimo: latest(h0?.fhultimo, fh), fhcre: h0?.fhcre ?? now });
@@ -218,7 +214,7 @@ export async function registrarSaliente(p: AlmacenAtencion, input: SalienteInput
   return { nuevo: true, mensaje };
 }
 
-/** Envía un mensaje a un chat de la empresa: comprueba que cabe en el canal y la ventana de WhatsApp; la entrega real es del consumidor. */
+/** Envía un mensaje a un chat de la empresa: comprueba que cabe en el canal y su ventana; la entrega real es del consumidor. */
 export async function enviar(p: AlmacenAtencion, iempresa: string, input: EnviarAtencionInput): Promise<MensajeAtencion> {
   const { ichat, origen, iusuario, ...contenido } = validado(ZEnviarAtencion, input);
   return await send(p, iempresa, { ichat, origen: origen ?? "usuario", iusuario: iusuario ?? null }, contenido);
@@ -231,7 +227,8 @@ async function send(p: AlmacenAtencion, iempresa: string, from: { ichat: string;
   const cliente = (await porPk<ClienteAtencion>(p, "clientes", { id: chat.icliente }))!;
   const [fault] = ajustarA(contenido, CAPACIDADES[canal.canal]);
   if (fault) throw new ValidationError(`${fault.ruta}: ${fault.motivo}`);
-  if (canal.canal === "whatsapp" && (!chat.fhventana || ms(chat.fhventana) < Date.now())) throw new ValidationError(CLOSED_WINDOW);
+  const closed = CANALES_CON_VENTANA[canal.canal];
+  if (closed && (!chat.fhventana || ms(chat.fhventana) < Date.now())) throw new ValidationError(closed);
   if (from.origen === "usuario" && !from.iusuario) throw new ValidationError("Falta el usuario que envía");
   const fh = ahora();
   const head: CabeceraMensaje = { id: idNuevo(), iempresa, ichat: chat.id, direccion: "saliente", origen: from.origen, iusuario: from.iusuario, estado: "pendiente", intentos: 1, fhintento: fh, fhenvio: null, fhcre: fh };

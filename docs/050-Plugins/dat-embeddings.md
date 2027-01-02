@@ -191,7 +191,7 @@ Este plugin no expone SSE.
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/dat-embeddings-01.json","alt":"Diagrama er 1 de dat-embeddings","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":835}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/dat-embeddings-01.json","alt":"Diagrama er 1 de dat-embeddings","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/dat-embeddings.svg) · [PNG](../999-Adjuntos/er/dat-embeddings.png).
@@ -201,7 +201,7 @@ Versión estática: [SVG](../999-Adjuntos/er/dat-embeddings.svg) · [PNG](../999
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/dat-embeddings-02.json","alt":"Diagrama component-diagram 2 de dat-embeddings","atributos":"diagram-style=paradigm","ancho":934,"alto":634}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/dat-embeddings-02.json","alt":"Diagrama component-diagram 2 de dat-embeddings","atributos":"diagram-style=paradigm"}
 ```
 
 ## Rutas ilustradas
@@ -213,11 +213,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-03.json","alt":"Diagrama flowchart 3 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":461}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-03.json","alt":"Diagrama flowchart 3 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-04.json","alt":"Diagrama sequence 4 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":468}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-04.json","alt":"Diagrama sequence 4 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -227,11 +227,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-05.json","alt":"Diagrama flowchart 5 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":416}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-05.json","alt":"Diagrama flowchart 5 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-06.json","alt":"Diagrama sequence 6 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":468}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-06.json","alt":"Diagrama sequence 6 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -241,11 +241,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-07.json","alt":"Diagrama flowchart 7 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":435}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-07.json","alt":"Diagrama flowchart 7 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-08.json","alt":"Diagrama sequence 8 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":468}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-08.json","alt":"Diagrama sequence 8 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -255,11 +255,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-09.json","alt":"Diagrama flowchart 9 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":461}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-09.json","alt":"Diagrama flowchart 9 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-10.json","alt":"Diagrama sequence 10 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":468}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-10.json","alt":"Diagrama sequence 10 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -269,11 +269,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-11.json","alt":"Diagrama flowchart 11 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":461}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-11.json","alt":"Diagrama flowchart 11 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-12.json","alt":"Diagrama sequence 12 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":468}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-12.json","alt":"Diagrama sequence 12 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -283,11 +283,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-13.json","alt":"Diagrama flowchart 13 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":733}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-13.json","alt":"Diagrama flowchart 13 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-14.json","alt":"Diagrama sequence 14 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":784}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-14.json","alt":"Diagrama sequence 14 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -297,11 +297,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-15.json","alt":"Diagrama flowchart 15 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":613}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-15.json","alt":"Diagrama flowchart 15 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-16.json","alt":"Diagrama sequence 16 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":716}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-16.json","alt":"Diagrama sequence 16 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -311,11 +311,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-17.json","alt":"Diagrama flowchart 17 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":522}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-17.json","alt":"Diagrama flowchart 17 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-18.json","alt":"Diagrama sequence 18 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":716}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-18.json","alt":"Diagrama sequence 18 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -325,11 +325,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-19.json","alt":"Diagrama flowchart 19 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":733}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-19.json","alt":"Diagrama flowchart 19 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-20.json","alt":"Diagrama sequence 20 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":784}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-20.json","alt":"Diagrama sequence 20 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -339,11 +339,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-21.json","alt":"Diagrama flowchart 21 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":613}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-21.json","alt":"Diagrama flowchart 21 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-22.json","alt":"Diagrama sequence 22 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":716}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-22.json","alt":"Diagrama sequence 22 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -353,11 +353,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-23.json","alt":"Diagrama flowchart 23 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":723}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-23.json","alt":"Diagrama flowchart 23 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-24.json","alt":"Diagrama sequence 24 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":784}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-24.json","alt":"Diagrama sequence 24 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -367,11 +367,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-25.json","alt":"Diagrama flowchart 25 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":704}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-25.json","alt":"Diagrama flowchart 25 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-26.json","alt":"Diagrama sequence 26 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":784}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-26.json","alt":"Diagrama sequence 26 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -381,11 +381,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-27.json","alt":"Diagrama flowchart 27 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":685}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-embeddings-27.json","alt":"Diagrama flowchart 27 de dat-embeddings","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-28.json","alt":"Diagrama sequence 28 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":784}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-embeddings-28.json","alt":"Diagrama sequence 28 de dat-embeddings","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---

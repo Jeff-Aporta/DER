@@ -10,6 +10,10 @@ aliases: [pag-pagos, pagos, 210-Pagos]
 
 Los intentos de pago de una app: cuánto se debe, cómo se paga (transferencia, tarjeta o efectivo) y en qué estado está.
 
+Además, las **pasarelas compartidas**: las cuentas de cobro de la app (con sus llaves cifradas), el **reparto** por
+empresa (el peso de cada pasarela, que dentro de cada método suma el 100 %) y los **valores de fábrica** de cada
+proveedor (su comisión, su IVA y el enlace a su documentación).
+
 Los **intentos de pago** de una app: cuanto se debe, como se paga y en que estado queda. Todo esta **aislado por `iapp`**
 (la instancia de negocio: `riogo24`, un hotel, una tienda): una app nunca ve los pagos de otra.
 
@@ -25,6 +29,9 @@ Tres metodos:
 
 - Tu app cobra y debe registrar el intento de pago, su método (transferencia, tarjeta o efectivo) y su estado.
 - Cada app (por `iapp`) debe ver solo sus pagos.
+- Varias empresas cobran con las **mismas cuentas** y cada una lleva su parte: eso es el reparto (los pesos en puntos
+  básicos, `10000` = 100 %).
+- Los proveedores cambian de comisión: eso son los **valores de fábrica** (datos, no código).
 
 ## Consumo por CDN
 
@@ -50,6 +57,10 @@ import { pagosPlugin } from "@Jeff-Aporta/DER/src/03-plugins/05-operacion-y-pago
 | --- | --- | --- | --- | --- |
 | `pagos.intento` | `pag_intentos` | `pagos/intento` · `pagos/s/intentos` | no se publica por CRUD | Un intento de pago de una app: cuánto se debe, por qué método y proveedor, y en qué estado va. Su `referencia` es el token público con el que el cliente lo consulta. |
 | `pagos.evento` | `pag_eventos` | `pagos/evento` · `pagos/s/eventos` | no se publica por CRUD | Un evento del historial de un intento de pago: alta, comprobante, cambio de estado, webhook, verificación o transición rechazada. |
+| `pagos.pasarela` | `pag_pasarelas` | `pagos/pasarela` · `pagos/s/pasarelas` | completo | Una pasarela de cobro de la app: por que metodo cobra, con que proveedor, sus llaves (cifradas) y la comision que aplica. Las empresas se reparten entre las pasarelas con un peso. |
+| `pagos.cuenta` | `pag_cuentas` | `pagos/cuenta` · `pagos/s/cuentas` | completo | Una cuenta de cobro: los datos con los que la empresa recibe (banco, numero, titular y la llave Bre-B). Es la fila que el reparto pesa. |
+| `pagos.reparto` | `pag_repartos` | `pagos/reparto` · `pagos/s/repartos` | completo | El reparto de una empresa: el peso (en puntos basicos) de cada una de sus pasarelas. Los pesos de un metodo suman 100 %. |
+| `pagos.valor` | `pag_valores` | `pagos/valor` · `pagos/s/valores` | completo | Los valores de FABRICA de un proveedor: su comision, su IVA y el enlace a su documentacion. Los datos, no el codigo. |
 
 ## Columnas por entidad
 
@@ -62,6 +73,8 @@ Intentos de pago por app, con el método, el proveedor, el estado y los datos de
 | `ipago` | varchar(40) | PK | no | — | — | Id interno del intento de pago (`pg_...`). |
 | `iapp` | varchar(40) |  | no | — | — | App (instancia de negocio) dueña del intento; una app nunca ve los pagos de otra. |
 | `itiquete` | varchar(40) |  | sí | — | — | Id del tiquete al que se asocia el pago, si lo hay. |
+| `iempresa` | varchar(40) |  | sí | — | — | Empresa que cobra (la que tiene el reparto de sus cuentas). |
+| `ipasarela` | varchar(40) |  | sí | — | — | Pasarela por la que se cobra (la cuenta que quedo elegida en el reparto). |
 | `monto` | int |  | no | — | — | Monto a pagar, en entero, en la moneda del intento. |
 | `moneda` | varchar(8) |  | no | `"COP"` | — | Código de la moneda del pago; `COP` por defecto. |
 | `metodo` | string |  | no | — | `transferencia` · `tarjeta` · `efectivo` | Método de pago: `transferencia`, `tarjeta` o `efectivo`. |
@@ -95,16 +108,90 @@ Bitácora de eventos de los intentos de pago, aislada por app.
 | `datos` | json |  | sí | — | — | Datos adicionales del evento en JSON. |
 | `fhcre` | datetime |  | no | — | — | Fecha y hora del evento. |
 
+### `pag_pasarelas` (pagos.pasarela)
+
+Tabla `pag_pasarelas`: una fila por pasarela de cobro de la app (no es de una empresa).
+
+| Columna | Tipo | Clave | Nulo | Por defecto | Valores | Qué guarda |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ipasarela` | varchar(40) | PK | no | — | texto base 36 que genera el motor | Identificador de la pasarela: texto en base 36 que genera el motor. |
+| `iapp` | varchar(40) |  | sí | — | — | App (instancia de negocio) duena de la pasarela (la pone el servidor: la de la peticion). |
+| `metodo` | string |  | no | — | `linea` · `transferencia` · `efectivo` | Como cobra: `linea` (lo resuelve un proveedor), `transferencia` (a una cuenta) o `efectivo`. |
+| `proveedor` | string |  | no | — | `simulado` · `wompi` · `stripe` · `mercadopago` · `manual` | Quien procesa el cobro: `simulado`, `wompi`, `stripe`, `mercadopago` o `manual`. |
+| `nombre` | varchar(120) |  | no | — | — | Nombre de la pasarela (lo ve la gente). |
+| `llaves` | json |  | sí | — | — | Las llaves del proveedor, CIFRADAS: nunca se devuelven (solo sale la mascara). |
+| `mascara` | varchar(40) |  | sí | — | — | La mascara de las llaves (los ultimos caracteres): es lo unico que se ve. |
+| `pct_bp` | int |  | sí | — | — | Comision propia en puntos basicos (10000 = 100 %); nula = la de fabrica del proveedor. |
+| `fijo` | int |  | sí | — | — | Comision fija (en la unidad menor del dinero); nula = la de fabrica. |
+| `iva_bp` | int |  | sí | — | — | IVA de la comision en puntos basicos; nulo = el de fabrica. |
+| `bactiva` | bool |  | no | `true` | — | Si la pasarela se puede usar en el reparto. |
+| `fhcre` | datetime |  | sí | — | — | Fecha y hora de alta de la pasarela. |
+
+### `pag_cuentas` (pagos.cuenta)
+
+Tabla `pag_cuentas`: una fila por cuenta de cobro (de una pasarela de transferencia o de linea).
+
+| Columna | Tipo | Clave | Nulo | Por defecto | Valores | Qué guarda |
+| --- | --- | --- | --- | --- | --- | --- |
+| `icuenta` | varchar(40) | PK | no | — | texto base 36 que genera el motor | Identificador de la cuenta: texto en base 36 que genera el motor. |
+| `iapp` | varchar(40) |  | sí | — | — | App duena de la cuenta (la pone el servidor). |
+| `ipasarela` | varchar(40) |  | no | — | — | Pasarela a la que pertenece la cuenta. |
+| `metodo` | string |  | sí | — | `linea` · `transferencia` · `efectivo` | Metodo de la pasarela a la que pertenece la cuenta (lo pone el servidor). |
+| `banco` | varchar(60) |  | sí | — | — | Banco de la cuenta. |
+| `tipo` | varchar(40) |  | sí | — | — | Tipo de cuenta (ahorro, corriente…). |
+| `numero` | varchar(60) |  | sí | — | — | Numero de la cuenta. |
+| `titular` | varchar(160) |  | sí | — | — | Titular de la cuenta. |
+| `documento` | varchar(40) |  | sí | — | — | Documento del titular. |
+| `breb_tipo` | varchar(20) |  | sí | — | — | Tipo de la llave Bre-B (si la hay). |
+| `breb_valor` | varchar(200) |  | sí | — | — | La llave Bre-B (si la hay). |
+| `bactiva` | bool |  | no | `true` | — | Si la cuenta se puede elegir en un cobro. |
+
+### `pag_repartos` (pagos.reparto)
+
+Tabla `pag_repartos`: una fila por pasarela en el reparto de una empresa.
+
+| Columna | Tipo | Clave | Nulo | Por defecto | Valores | Qué guarda |
+| --- | --- | --- | --- | --- | --- | --- |
+| `id` | varchar(40) | PK | no | — | texto base 36 que genera el motor | Identificador del reparto: texto en base 36 que genera el motor. |
+| `iapp` | varchar(40) |  | sí | — | — | App duena del reparto (la pone el servidor). |
+| `iempresa` | varchar(40) |  | no | — | — | Empresa a la que pertenece el reparto. |
+| `ipasarela` | varchar(40) |  | no | — | — | Pasarela que recibe esta parte. |
+| `metodo` | string |  | sí | — | `linea` · `transferencia` · `efectivo` | Metodo de la pasarela (los pesos se suman dentro de cada metodo; lo pone el servidor). |
+| `peso_bp` | int |  | no | — | — | Peso de la pasarela en puntos basicos (10000 = 100 %). |
+| `bactiva` | bool |  | no | `true` | — | Si la empresa sigue usando esta pasarela. |
+| `fhcre` | datetime |  | sí | — | — | Fecha y hora del reparto (desde aqui empieza a contar el reparto). |
+
+### `pag_valores` (pagos.valor)
+
+Tabla `pag_valores`: una fila por proveedor con sus valores de fabrica.
+
+| Columna | Tipo | Clave | Nulo | Por defecto | Valores | Qué guarda |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ivalor` | varchar(40) | PK | no | — | texto base 36 que genera el motor | Identificador del valor: texto en base 36 que genera el motor. |
+| `proveedor` | string | único | no | — | `simulado` · `wompi` · `stripe` · `mercadopago` · `manual` | Proveedor al que pertenece este valor de fabrica. |
+| `pct_bp` | int |  | no | — | — | Comision de fabrica en puntos basicos (10000 = 100 %). |
+| `iva_bp` | int |  | no | — | — | IVA de fabrica de la comision, en puntos basicos. |
+| `fijo` | int |  | no | — | — | Comision fija de fabrica (en la unidad menor del dinero). |
+| `url_doc` | varchar(500) |  | sí | — | — | Enlace a la documentacion del proveedor. |
+| `fhactual` | datetime |  | sí | — | — | Fecha del valor de fabrica (cuando se actualizo). |
+
 ## Rutas
 
 ### CRUD de las entidades
 
-Este plugin no publica CRUD de entidades: sus tablas se tocan sólo por las rutas del plugin.
+| Entidad | Colección | Un registro | Acciones | Seguridad |
+| --- | --- | --- | --- | --- |
+| `pagos.pasarela` | `/pagos/s/pasarelas` | `/pagos/pasarela/{ipasarela}` | leer · crear · actualizar · borrar · listar · consultar (`?q=`) | según la acción |
+| `pagos.cuenta` | `/pagos/s/cuentas` | `/pagos/cuenta/{icuenta}` | leer · crear · actualizar · borrar · listar · consultar (`?q=`) | según la acción |
+| `pagos.reparto` | `/pagos/s/repartos` | `/pagos/reparto/{id}` | leer · crear · actualizar · borrar · listar · consultar (`?q=`) | según la acción |
+| `pagos.valor` | `/pagos/s/valores` | `/pagos/valor/{ivalor}` | leer · crear · actualizar · borrar · listar · consultar (`?q=`) | según la acción |
 
 ### Rutas del plugin
 
 | Método | Ruta | Acción | Seguridad | Qué hace |
 | --- | --- | --- | --- | --- |
+| POST | `/pagos/s/reparto` | `guardarReparto` | pública | `POST pagos/s/reparto`: guarda el reparto ENTERO de una empresa (el peso de cada una de sus pasarelas; dentro de cada metodo los pesos suman 100 %). |
+| GET | `/pagos/s/resumen` | `resumen` | pública | `GET pagos/s/resumen?iempresa=&desde=&hasta=`: el total cobrado y, por cuenta, lo recibido, los cobros y los porcentajes (real y pedido). |
 | POST | `/pagos/intento` | `crearIntento` | sesión | `POST pagos/intento`: crea el intento de pago de la app (la app sale de la cabecera `x-app` o de la sesión) y devuelve su `referencia`. |
 | GET | `/pagos/intento/{referencia}` | `consultaIntento` | pública | `GET pagos/intento/{referencia}`: el pago del cliente con su token, con su estado, instrucciones e historial. |
 | GET | `/pagos/intento/{referencia}/historial` | `historialIntento` | pública | `GET pagos/intento/{referencia}/historial`: la bitácora de estados del pago. |
@@ -131,6 +218,7 @@ Este plugin no expone SSE.
 | `canalEfectivo` | texto | `"whatsapp"` |
 | `proveedores` | objeto | `{}` |
 | `proveedorTarjeta` | uno de `simulado` · `wompi` · `stripe` · `mercadopago` · `manual` | `"wompi"` |
+| `cifrado` | objeto | — |
 
 ```ts
 const pg = crearPagos({
@@ -166,22 +254,31 @@ const pg = crearPagos({
 | --- | --- | --- | --- | --- |
 | `pagos.intento` | no | no | ninguna | — |
 | `pagos.evento` | no | no | ninguna | — |
+| `pagos.pasarela` | sí | sí | todas | `prePost` · `prePut` |
+| `pagos.cuenta` | sí | sí | todas | `prePost` · `prePut` |
+| `pagos.reparto` | sí | sí | todas | `prePost` · `prePut` |
+| `pagos.valor` | sí | sí | todas | `prePost` · `prePut` |
 
 ## Permisos y seguridad
 
 | Nivel | Rutas | Qué exige |
 | --- | --- | --- |
-| pública | 7: `GET /pagos/intento/{referencia}`, `GET /pagos/intento/{referencia}/historial`, `GET /pagos/intento/{referencia}/comprobante`, `POST /pagos/s/comprobante`, `POST /pagos/s/verificar`, `POST /pagos/s/webhook/{proveedor}`, … | ninguna sesión |
+| pública | 9: `POST /pagos/s/reparto`, `GET /pagos/s/resumen`, `GET /pagos/intento/{referencia}`, `GET /pagos/intento/{referencia}/historial`, `GET /pagos/intento/{referencia}/comprobante`, `POST /pagos/s/comprobante`, … | ninguna sesión |
 | sesión | 2: `POST /pagos/intento`, `POST /pagos/s/simular/{ipago}` | una sesión válida |
 | sesión y permiso | ninguna | una sesión y el permiso de la acción (lo resuelve [[id-permisos]]) |
-| según la acción | ninguna | lo que decida la definición de seguridad de la entidad, acción por acción |
+| según la acción | 24: `GET /pagos/pasarela/{ipasarela}`, `POST /pagos/pasarela`, `PUT /pagos/pasarela/{ipasarela}`, `DELETE /pagos/pasarela/{ipasarela}`, `GET /pagos/s/pasarelas`, `GET /pagos/s/pasarelas?q=<QuerySpec>`, … | lo que decida la definición de seguridad de la entidad, acción por acción |
+
+Las pasarelas, sus cuentas, su reparto y los valores de fábrica se administran por CRUD con dos acciones:
+`pasarelas.ver` (leer) y `pasarelas.administrar` (escribir). El reparto entero se guarda por
+`POST pagos/s/reparto` (acción `pasarelas.administrar`) y el resumen se pide por `GET pagos/s/resumen`
+(acción `pasarelas.ver`).
 
 ## Diagrama entidad-relación
 
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/pag-pagos-01.json","alt":"Diagrama er 1 de pag-pagos","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":936}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/pag-pagos-01.json","alt":"Diagrama er 1 de pag-pagos","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/pag-pagos.svg) · [PNG](../999-Adjuntos/er/pag-pagos.png).
@@ -191,23 +288,163 @@ Versión estática: [SVG](../999-Adjuntos/er/pag-pagos.svg) · [PNG](../999-Adju
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/pag-pagos-02.json","alt":"Diagrama component-diagram 2 de pag-pagos","atributos":"diagram-style=paradigm","ancho":934,"alto":198}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/pag-pagos-02.json","alt":"Diagrama component-diagram 2 de pag-pagos","atributos":"diagram-style=paradigm"}
 ```
 
 ## Rutas ilustradas
 
 Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente, API, flujo, controllers y base) y, en la pestaña de al lado, la misma ruta como secuencia. De cada entidad se ilustran `list` y `post`; leer, actualizar, borrar y consultar tienen la misma forma.
 
+### post · `POST /pagos/pasarela`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-03.json","alt":"Diagrama flowchart 3 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-04.json","alt":"Diagrama sequence 4 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+```
+
+---
+
+### list · `GET /pagos/s/pasarelas`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-05.json","alt":"Diagrama flowchart 5 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-06.json","alt":"Diagrama sequence 6 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+```
+
+---
+
+### post · `POST /pagos/cuenta`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-07.json","alt":"Diagrama flowchart 7 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-08.json","alt":"Diagrama sequence 8 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+```
+
+---
+
+### list · `GET /pagos/s/cuentas`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-09.json","alt":"Diagrama flowchart 9 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-10.json","alt":"Diagrama sequence 10 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+```
+
+---
+
+### post · `POST /pagos/reparto`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-11.json","alt":"Diagrama flowchart 11 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-12.json","alt":"Diagrama sequence 12 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+```
+
+---
+
+### list · `GET /pagos/s/repartos`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-13.json","alt":"Diagrama flowchart 13 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-14.json","alt":"Diagrama sequence 14 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+```
+
+---
+
+### post · `POST /pagos/valor`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-15.json","alt":"Diagrama flowchart 15 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-16.json","alt":"Diagrama sequence 16 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+```
+
+---
+
+### list · `GET /pagos/s/valores`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-17.json","alt":"Diagrama flowchart 17 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-18.json","alt":"Diagrama sequence 18 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+```
+
+---
+
+### guardarReparto · `POST /pagos/s/reparto`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-19.json","alt":"Diagrama flowchart 19 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-20.json","alt":"Diagrama sequence 20 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+```
+
+---
+
+### resumen · `GET /pagos/s/resumen`
+
+---
+
+```iswc-figura
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-21.json","alt":"Diagrama flowchart 21 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
+```
+
+```iswc-figura
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-22.json","alt":"Diagrama sequence 22 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
+```
+
+---
+
 ### crearIntento · `POST /pagos/intento`
 
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-03.json","alt":"Diagrama flowchart 3 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":685}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-23.json","alt":"Diagrama flowchart 23 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-04.json","alt":"Diagrama sequence 4 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":795}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-24.json","alt":"Diagrama sequence 24 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -217,11 +454,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-05.json","alt":"Diagrama flowchart 5 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":424}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-25.json","alt":"Diagrama flowchart 25 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-06.json","alt":"Diagrama sequence 6 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":816}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-26.json","alt":"Diagrama sequence 26 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -231,11 +468,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-07.json","alt":"Diagrama flowchart 7 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":393}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-27.json","alt":"Diagrama flowchart 27 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-08.json","alt":"Diagrama sequence 8 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":726}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-28.json","alt":"Diagrama sequence 28 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -245,11 +482,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-09.json","alt":"Diagrama flowchart 9 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":316}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-29.json","alt":"Diagrama flowchart 29 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-10.json","alt":"Diagrama sequence 10 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":686}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-30.json","alt":"Diagrama sequence 30 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -259,11 +496,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-11.json","alt":"Diagrama flowchart 11 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":630}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-31.json","alt":"Diagrama flowchart 31 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-12.json","alt":"Diagrama sequence 12 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":716}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-32.json","alt":"Diagrama sequence 32 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -273,11 +510,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-13.json","alt":"Diagrama flowchart 13 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":681}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-33.json","alt":"Diagrama flowchart 33 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-14.json","alt":"Diagrama sequence 14 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":716}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-34.json","alt":"Diagrama sequence 34 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -287,11 +524,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-15.json","alt":"Diagrama flowchart 15 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":419}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-35.json","alt":"Diagrama flowchart 35 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-16.json","alt":"Diagrama sequence 16 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":816}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-36.json","alt":"Diagrama sequence 36 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -301,11 +538,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-17.json","alt":"Diagrama flowchart 17 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":510}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-37.json","alt":"Diagrama flowchart 37 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-18.json","alt":"Diagrama sequence 18 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":862}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-38.json","alt":"Diagrama sequence 38 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -315,11 +552,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-19.json","alt":"Diagrama flowchart 19 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":733}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/pag-pagos-39.json","alt":"Diagrama flowchart 39 de pag-pagos","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-20.json","alt":"Diagrama sequence 20 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":795}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/pag-pagos-40.json","alt":"Diagrama sequence 40 de pag-pagos","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -347,6 +584,35 @@ const pagos = createClient(pagosPlugin, { baseUrl: "/api", headers: auth.headers
 ```
 
 ## Detalle y reglas
+
+### Las pasarelas compartidas y su reparto
+
+Las **pasarelas** son de la APP (no de una empresa): se registran una vez y las empresas se reparten entre ellas con un
+peso. Los datos:
+
+| Dato | Qué es |
+| --- | --- |
+| `pag_pasarelas` | la pasarela: `metodo` (`linea`, `transferencia`, `efectivo`), `proveedor`, `nombre`, las llaves (cifradas) y su comisión propia (`pct_bp`, `fijo`, `iva_bp`; nulos = los de fábrica) |
+| `pag_cuentas` | la cuenta que recibe el dinero de una pasarela: banco, tipo, número, titular, documento y la llave Bre-B (hace falta cuenta o llave) |
+| `pag_repartos` | el reparto de una empresa: el peso (`peso_bp`, en puntos básicos) de cada una de sus pasarelas |
+| `pag_valores` | los valores de fábrica por proveedor: su comisión, su IVA y el enlace a su documentación (son datos, no código) |
+
+Las reglas:
+
+- Los pesos de una empresa suman **exactamente 10000** (100 %) dentro de cada método; el efectivo no lleva peso y una
+  sola pasarela en el método vale el 100 % sin preguntar. El reparto se guarda **entero** (`POST /pagos/s/reparto`): si no
+  suma, la respuesta es **422** con lo que falta o lo que sobra y **no se guarda nada**.
+- Al cobrar, la cuenta que recibe es la que más lejos está de lo que le toca: la de mayor `peso x (total + este cobro) -
+  recibido`; en empate, la de menor id. Una cuenta inactiva o sin datos no se elige.
+- Las llaves se guardan **cifradas** (AES-GCM, con `cfg.cifrado.secreto`) y **nunca** vuelven en una respuesta: solo sale
+  su máscara.
+- El efectivo es de fábrica: **no se borra**; y tampoco se borra una pasarela con enlaces vivos (pagos sin pagar) o con
+  repartos activos.
+- El resumen (`GET /pagos/s/resumen?iempresa=&desde=&hasta=`) dice el total cobrado y, por cuenta, lo recibido, los
+  cobros y los porcentajes (real y pedido).
+
+El **elector de cuenta** es una función pura (`fns/reparto.ts`): `elegiCuenta(candidatos, total, cobro)` devuelve la
+cuenta que más lejos está de lo que le toca. Se puede probar sin base de datos.
 
 ### Entidades
 

@@ -305,7 +305,7 @@ Versión estática: [SVG](../999-Adjuntos/er/id-identity.svg) · [PNG](../999-Ad
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/id-identity-02.json","alt":"Diagrama component-diagram 2 de id-identity","atributos":"diagram-style=paradigm","ancho":934,"alto":355}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/id-identity-02.json","alt":"Diagrama component-diagram 2 de id-identity","atributos":"diagram-style=paradigm"}
 ```
 
 ## Rutas ilustradas
@@ -499,11 +499,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-29.json","alt":"Diagrama flowchart 29 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":660}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/id-identity-29.json","alt":"Diagrama flowchart 29 de id-identity","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-30.json","alt":"Diagrama sequence 30 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":779}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/id-identity-30.json","alt":"Diagrama sequence 30 de id-identity","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---

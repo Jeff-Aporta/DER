@@ -1,17 +1,23 @@
 {
   "sequence": {
-    "title": "verificarPago (POST /pagos/s/verificar)",
+    "title": "list (GET /pagos/s/repartos)",
     "actors": [
       {
         "id": "C",
-        "label": "createClient",
+        "label": "ClientController(pagos/s/repartos)",
         "icon": "mdi:monitor-cellphone",
         "kind": "participant"
       },
       {
         "id": "S",
-        "label": "DER · Pagos",
+        "label": "DER · ServerController(pagos/s/repartos)",
         "icon": "mdi:server",
+        "kind": "participant"
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "icon": "mdi:database",
         "kind": "participant"
       }
     ],
@@ -20,23 +26,22 @@
         "id": "m1",
         "from": "C",
         "to": "S",
-        "label": "POST /pagos/s/verificar",
-        "kind": "sync",
-        "description": "`POST pagos/s/verificar`: un admin con el permiso `pagos.verificar` aprueba o rechaza el comprobante recibido."
+        "label": "GET /pagos/s/repartos",
+        "kind": "sync"
       },
       {
         "id": "m2",
         "from": "S",
         "to": "S",
-        "label": "Valida el cuerpo con el molde Zod de la ruta (400)",
+        "label": "Puerta: sesión y permiso de la acción (401 / 403)",
         "kind": "self"
       },
       {
         "id": "m3",
         "from": "S",
-        "to": "S",
-        "label": "Ejecuta verificarPago()",
-        "kind": "self"
+        "to": "P",
+        "label": "SELECT · Lee en pag_repartos",
+        "kind": "sync"
       },
       {
         "id": "m4",

@@ -120,7 +120,7 @@ Este plugin no expone SSE.
 Las tablas del plugin dentro de su dominio y, aparte, las de otros dominios con las que se relacionan. Una relación y su inversa son una sola línea.
 
 ```iswc-figura
-{"tipo":"iswc-er","src":"adjuntos/diagramas/dat-cuturl-01.json","alt":"Diagrama er 1 de dat-cuturl","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":1516}
+{"tipo":"iswc-er","src":"adjuntos/diagramas/dat-cuturl-01.json","alt":"Diagrama er 1 de dat-cuturl","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 Versión estática: [SVG](../999-Adjuntos/er/dat-cuturl.svg) · [PNG](../999-Adjuntos/er/dat-cuturl.png).
@@ -130,7 +130,7 @@ Versión estática: [SVG](../999-Adjuntos/er/dat-cuturl.svg) · [PNG](../999-Adj
 Cada enlace va del consumidor a quien provee: la app consume las rutas, las rutas consumen la base y los dominios ajenos.
 
 ```iswc-figura
-{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/dat-cuturl-02.json","alt":"Diagrama component-diagram 2 de dat-cuturl","atributos":"diagram-style=paradigm","ancho":934,"alto":192}
+{"tipo":"iswc-component-diagram","src":"adjuntos/diagramas/dat-cuturl-02.json","alt":"Diagrama component-diagram 2 de dat-cuturl","atributos":"diagram-style=paradigm"}
 ```
 
 ## Rutas ilustradas
@@ -142,11 +142,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-cuturl-03.json","alt":"Diagrama flowchart 3 de dat-cuturl","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":771}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-cuturl-03.json","alt":"Diagrama flowchart 3 de dat-cuturl","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-cuturl-04.json","alt":"Diagrama sequence 4 de dat-cuturl","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":753}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-cuturl-04.json","alt":"Diagrama sequence 4 de dat-cuturl","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -156,11 +156,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-cuturl-05.json","alt":"Diagrama flowchart 5 de dat-cuturl","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":542}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-cuturl-05.json","alt":"Diagrama flowchart 5 de dat-cuturl","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-cuturl-06.json","alt":"Diagrama sequence 6 de dat-cuturl","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":816}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-cuturl-06.json","alt":"Diagrama sequence 6 de dat-cuturl","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -170,11 +170,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-cuturl-07.json","alt":"Diagrama flowchart 7 de dat-cuturl","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":613}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-cuturl-07.json","alt":"Diagrama flowchart 7 de dat-cuturl","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-cuturl-08.json","alt":"Diagrama sequence 8 de dat-cuturl","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":687}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-cuturl-08.json","alt":"Diagrama sequence 8 de dat-cuturl","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -184,11 +184,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-cuturl-09.json","alt":"Diagrama flowchart 9 de dat-cuturl","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":672}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-cuturl-09.json","alt":"Diagrama flowchart 9 de dat-cuturl","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-cuturl-10.json","alt":"Diagrama sequence 10 de dat-cuturl","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":753}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-cuturl-10.json","alt":"Diagrama sequence 10 de dat-cuturl","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -198,11 +198,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-cuturl-11.json","alt":"Diagrama flowchart 11 de dat-cuturl","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":644}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-cuturl-11.json","alt":"Diagrama flowchart 11 de dat-cuturl","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-cuturl-12.json","alt":"Diagrama sequence 12 de dat-cuturl","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":687}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-cuturl-12.json","alt":"Diagrama sequence 12 de dat-cuturl","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---
@@ -212,11 +212,11 @@ Cada ruta, de quien la llama a la tabla que toca: columnas por contexto (cliente
 ---
 
 ```iswc-figura
-{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-cuturl-13.json","alt":"Diagrama flowchart 13 de dat-cuturl","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer","ancho":960,"alto":542}
+{"tipo":"iswc-flowchart","src":"adjuntos/diagramas/dat-cuturl-13.json","alt":"Diagrama flowchart 13 de dat-cuturl","tab":"Enriquecido","atributos":"diagram-style=paradigm animation=flow color=viewer"}
 ```
 
 ```iswc-figura
-{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-cuturl-14.json","alt":"Diagrama sequence 14 de dat-cuturl","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer","ancho":960,"alto":802}
+{"tipo":"iswc-sequence","src":"adjuntos/diagramas/dat-cuturl-14.json","alt":"Diagrama sequence 14 de dat-cuturl","tab":"Secuencia","atributos":"diagram-style=paradigm color=viewer"}
 ```
 
 ---

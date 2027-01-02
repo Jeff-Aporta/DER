@@ -191,6 +191,10 @@ La app pone las de sus entidades y herramientas en `cfg.fichas`. Sin ficha, la a
 - Si la acción no tiene `objetivo`, o la persona no puede leer ese registro, `antes` es `null` y no se detecta el cambio.
 - Se guardan en `sis_mcp_propuestas`, que no se publica por REST ni por MCP.
 
+## El asistente de IA de la app
+
+Quien usa este MCP desde la app es **un solo controller, igual en todas**: [[asistente]] (`AsistenteController`: dsh + OpenRouter gratis + este MCP con el JWT de la persona).
+
 ## La frontera con la app
 
 Lo **transversal** va aquí (el endpoint, el protocolo, el catálogo, la autenticación). Lo **particular** de tu app no: sus

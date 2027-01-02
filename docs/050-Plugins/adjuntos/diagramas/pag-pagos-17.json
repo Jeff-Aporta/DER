@@ -1,6 +1,6 @@
 {
   "vectorFlow": {
-    "title": "listarPagos (GET /pagos/s)",
+    "title": "list (GET /pagos/s/valores)",
     "steps": "auto",
     "columns": [
       {
@@ -11,13 +11,13 @@
         "nodes": [
           {
             "id": "cliente",
-            "label": "createClient",
+            "label": "ClientController(pagos/s/valores)",
             "kind": "class",
             "class": {
-              "name": "createClient",
+              "name": "PagosSValoresClient",
               "stereotype": "ClientController",
               "methods": [
-                "listarPagos()"
+                "list()"
               ]
             }
           }
@@ -40,13 +40,12 @@
             "kind": "component",
             "group": "propios",
             "component": {
-              "name": "Pagos",
+              "name": "pagos/s/valores",
               "stereotype": "DER · pagos",
               "items": [
-                "GET /pagos/s"
+                "GET /pagos/s/valores"
               ]
-            },
-            "description": "`GET pagos`: la página de pagos de la app, filtrable por estado, método, proveedor y tiquete; exige el permiso `pagos.ver`."
+            }
           },
           {
             "id": "fin",
@@ -57,13 +56,18 @@
       },
       {
         "id": "F",
-        "label": "DER · Pagos",
+        "label": "DER · ServerController(pagos/s/valores)",
         "tipo": "flujo",
         "nodes": [
           {
+            "id": "seg",
+            "label": "Puerta: sesión y permiso de la acción (401 / 403)",
+            "icon": "mdi:shield-check-outline"
+          },
+          {
             "id": "acc",
-            "label": "Ejecuta listarPagos()",
-            "icon": "mdi:cog-outline"
+            "label": "Lee en pag_valores",
+            "icon": "mdi:database-outline"
           },
           {
             "id": "ok",
@@ -79,15 +83,83 @@
         "nodes": [
           {
             "id": "ctl",
-            "label": "Pagos",
+            "label": "ServerController(pagos/s/valores)",
             "kind": "class",
             "class": {
-              "name": "PagosController",
+              "name": "PagosSValoresController",
               "stereotype": "ServerController",
               "methods": [
-                "listarPagos()"
+                "list()"
               ]
             }
+          },
+          {
+            "id": "ctl-R",
+            "label": "list()",
+            "shape": "bridge",
+            "of": "ctl",
+            "op": "R"
+          }
+        ]
+      },
+      {
+        "id": "P",
+        "label": "SQL",
+        "tipo": "tablas",
+        "groups": [
+          {
+            "id": "pagos-pagos",
+            "label": "Pagos · pagos"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tabla",
+            "label": "pag_valores",
+            "kind": "tableder",
+            "group": "pagos-pagos",
+            "table": {
+              "name": "pag_valores",
+              "attributes": [
+                {
+                  "name": "ivalor",
+                  "type": "varchar(40)",
+                  "key": "PK",
+                  "description": "Identificador del valor: texto en base 36 que genera el motor."
+                },
+                {
+                  "name": "proveedor",
+                  "type": "string",
+                  "description": "Proveedor al que pertenece este valor de fabrica."
+                },
+                {
+                  "name": "pct_bp",
+                  "type": "int",
+                  "description": "Comision de fabrica en puntos basicos (10000 = 100 %)."
+                },
+                {
+                  "name": "iva_bp",
+                  "type": "int",
+                  "description": "IVA de fabrica de la comision, en puntos basicos."
+                },
+                {
+                  "name": "fijo",
+                  "type": "int",
+                  "description": "Comision fija de fabrica (en la unidad menor del dinero)."
+                },
+                {
+                  "name": "url_doc",
+                  "type": "varchar(500)",
+                  "description": "Enlace a la documentacion del proveedor."
+                },
+                {
+                  "name": "fhactual",
+                  "type": "datetime",
+                  "description": "Fecha del valor de fabrica (cuando se actualizo)."
+                }
+              ]
+            },
+            "description": "Tabla `pag_valores`: una fila por proveedor con sus valores de fabrica."
           }
         ]
       }
@@ -96,15 +168,19 @@
       {
         "from": "cliente",
         "to": "api",
-        "label": "HTTP GET /pagos/s"
+        "label": "HTTP GET /pagos/s/valores"
       },
       {
         "from": "api",
         "to": "ctl",
-        "label": "GET /pagos/s"
+        "label": "GET /pagos/s/valores"
       },
       {
         "from": "ctl",
+        "to": "seg"
+      },
+      {
+        "from": "seg",
         "to": "acc"
       },
       {
@@ -119,6 +195,17 @@
         "from": "fin",
         "to": "api",
         "label": "respuesta"
+      },
+      {
+        "from": "ctl-R",
+        "to": "tabla",
+        "kind": "dashed"
+      },
+      {
+        "from": "acc",
+        "to": "ctl-R",
+        "kind": "dashed",
+        "label": "SELECT"
       }
     ]
   }

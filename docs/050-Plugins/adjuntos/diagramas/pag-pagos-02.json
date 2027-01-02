@@ -28,7 +28,7 @@
         "x": 360,
         "y": 80,
         "w": 460,
-        "h": 230,
+        "h": 670,
         "icon": "mdi:api"
       },
       {
@@ -65,15 +65,93 @@
         "h": 64
       },
       {
-        "id": "grp-sin",
-        "name": "rutas del plugin",
-        "stereotype": "paths",
+        "id": "grp-pagos-pasarela",
+        "name": "pagos/s/pasarelas",
+        "stereotype": "pag_pasarelas",
         "package": "pkg-api",
         "x": 380,
         "y": 120,
         "w": 420,
         "h": 90,
         "items": [
+          "GET /pagos/pasarela/{ipasarela}",
+          "POST /pagos/pasarela",
+          "PUT /pagos/pasarela/{ipasarela}",
+          "DELETE /pagos/pasarela/{ipasarela}",
+          "GET /pagos/s/pasarelas",
+          "GET /pagos/s/pasarelas?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-pagos-cuenta",
+        "name": "pagos/s/cuentas",
+        "stereotype": "pag_cuentas",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 230,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /pagos/cuenta/{icuenta}",
+          "POST /pagos/cuenta",
+          "PUT /pagos/cuenta/{icuenta}",
+          "DELETE /pagos/cuenta/{icuenta}",
+          "GET /pagos/s/cuentas",
+          "GET /pagos/s/cuentas?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-pagos-reparto",
+        "name": "pagos/s/repartos",
+        "stereotype": "pag_repartos",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 340,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /pagos/reparto/{id}",
+          "POST /pagos/reparto",
+          "PUT /pagos/reparto/{id}",
+          "DELETE /pagos/reparto/{id}",
+          "GET /pagos/s/repartos",
+          "GET /pagos/s/repartos?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-pagos-valor",
+        "name": "pagos/s/valores",
+        "stereotype": "pag_valores",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 450,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "GET /pagos/valor/{ivalor}",
+          "POST /pagos/valor",
+          "PUT /pagos/valor/{ivalor}",
+          "DELETE /pagos/valor/{ivalor}",
+          "GET /pagos/s/valores",
+          "GET /pagos/s/valores?q=<QuerySpec>"
+        ],
+        "itemDescriptions": {}
+      },
+      {
+        "id": "grp-sin",
+        "name": "rutas del plugin",
+        "stereotype": "paths",
+        "package": "pkg-api",
+        "x": 380,
+        "y": 560,
+        "w": 420,
+        "h": 90,
+        "items": [
+          "POST /pagos/s/reparto",
+          "GET /pagos/s/resumen",
           "POST /pagos/intento",
           "GET /pagos/intento/{referencia}",
           "GET /pagos/intento/{referencia}/historial",
@@ -85,6 +163,8 @@
           "POST /pagos/s/simular/{ipago}"
         ],
         "itemDescriptions": {
+          "POST /pagos/s/reparto": "`POST pagos/s/reparto`: guarda el reparto ENTERO de una empresa (el peso de cada una de sus pasarelas; dentro de cada metodo los pesos suman 100 %).",
+          "GET /pagos/s/resumen": "`GET pagos/s/resumen?iempresa=&desde=&hasta=`: el total cobrado y, por cuenta, lo recibido, los cobros y los porcentajes (real y pedido).",
           "POST /pagos/intento": "`POST pagos/intento`: crea el intento de pago de la app (la app sale de la cabecera `x-app` o de la sesión) y devuelve su `referencia`.",
           "GET /pagos/intento/{referencia}": "`GET pagos/intento/{referencia}`: el pago del cliente con su token, con su estado, instrucciones e historial.",
           "GET /pagos/intento/{referencia}/historial": "`GET pagos/intento/{referencia}/historial`: la bitácora de estados del pago.",
@@ -98,6 +178,46 @@
       }
     ],
     "links": [
+      {
+        "from": "app",
+        "to": "grp-pagos-pasarela",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-pagos-pasarela",
+        "to": "db",
+        "label": "SQL"
+      },
+      {
+        "from": "app",
+        "to": "grp-pagos-cuenta",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-pagos-cuenta",
+        "to": "db",
+        "label": "SQL"
+      },
+      {
+        "from": "app",
+        "to": "grp-pagos-reparto",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-pagos-reparto",
+        "to": "db",
+        "label": "SQL"
+      },
+      {
+        "from": "app",
+        "to": "grp-pagos-valor",
+        "label": "HTTP"
+      },
+      {
+        "from": "grp-pagos-valor",
+        "to": "db",
+        "label": "SQL"
+      },
       {
         "from": "app",
         "to": "grp-sin",

@@ -23,10 +23,19 @@ export function contextoPagos(p: ServerPlugin): ContextoPagos {
   return {
     intentos: controladorDe(ctrl(p, "intentos")),
     eventos: controladorDe(ctrl(p, "eventos")),
+    pasarelas: controladorDe(ctrl(p, "pasarelas")),
+    cuentas: controladorDe(ctrl(p, "cuentas")),
+    repartos: controladorDe(ctrl(p, "repartos")),
+    valores: controladorDe(ctrl(p, "valores")),
     cfg,
     adaptadores: adaptadoresDe(cfg),
     avisar: servicios.alCambiarEstado ?? null,
   };
+}
+
+/** El contexto ya armado del plugin (lo que necesitan las funciones que solo tienen el plugin, como los ganchos del CRUD). */
+export function contextoDe(p: ServerPlugin): ContextoPagos {
+  return (p["contexto"] ?? contextoPagos(p)) as ContextoPagos;
 }
 
 /** La petición tal y como la ve el webhook del proveedor (el cuerpo tal cual y la URL de la ruta). */

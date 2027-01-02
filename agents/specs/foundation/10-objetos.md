@@ -59,6 +59,10 @@ aliases: [objetos]
 - **[W-OBJ-24]** De una lista de entidades se generan los payloads `{ erDiagram }` y `{ classDiagram }` del kit is-webcomponents, con exactamente sus tipos (importados del kit por CDN) y ya normalizados: `direction` (ER default `LR`, clases default `TB`), `ratio` (default 1.4), id de relación `entidad.relacion`, `identifying` (true en 1:N), `methods: []`. `kind: "one"` → `fromCard many / toCard one`; `many` → `one / many`; pk → `key: "PK"`; columna local de `on` → `key: "FK"`; relación en `propagations` → `dashStyle: "dashed"` y `kind: "dependency"` con etiqueta «propaga»; `nullableCards` + FK nullable → `zeroOrOne`/`zeroOrMany`.
 - **[W-OBJ-25]** `b36` (la bandera de la pk en base 36): la columna es de TEXTO (`string`/`text`), sólo puede marcar la pk, la pk debe ser de UNA columna, y es incompatible con `autoincrement` y con `sequence` (la pk `b36` ya lleva su secuencia). El motor genera el id (un contador entero por entidad) y guarda `n.toString(36)`; el cliente NO lo manda. La tabla lleva además una columna interna `_b36_<campo>` con la SECUENCIA NUMÉRICA: el orden y los filtros de rango usan ese número (el texto base 36 no ordena: `"10"` va antes que `"9"`).
 
+### Filtros y orden declarados
+
+- **[W-OBJ-26]** Cada columna declara si se filtra y con qué control (`filtra`: `select`, `texto`, `rango`, `fecha`, `si-no`) y si se ordena (`ordena`). El `QuerySpec` acepta `filtros: [{ columna, operador, valor, activo }]` y `orden: [{ columna, dir }]`: el servidor los traduce a la consulta (con parámetros) y rechaza con 400 la columna que no declara `filtra` (o `ordena`) y el operador que su control no admite. `activo: false` = el filtro no se aplica. La declaración viaja en el manifiesto (el `filtra`/`ordena` de cada columna del `schema` de la entidad). Sin filtros ni orden, la consulta es la de siempre.
+
 ## 2. HOW débil
 
 - **[HW-OBJ-01]** La metadata del schema (pks, persistidas, virtuales, relaciones) se calcula una vez por schema y se cachea.
@@ -67,7 +71,7 @@ aliases: [objetos]
 ## 3. HOW fuerte
 
 - **[HS-OBJ-01]** Archivos: `src/00-common/{schemas,base,sse,index}.ts` y `src/01-objects/{meta,zod,pojo,registry,query,entity,diagram,index}.ts`. `base.ts` reúne `Obj`, `HttpError`/`ValidationError`/`NotFoundError` y los casteos `toStr`, `toInt`, `toFloat`, `toBool`, `toDate`, `toDateTime`, `toIso`, `toTime`, `toJson`, `CASTS` e `ISO_DATETIME`.
-- **[HS-OBJ-02]** Exportes: `defineSchema`, `schemaMeta`, `sequenceOf`, `isRequiredOnInsert`, `columnZod`, `schemaZod`, `zodOf`, `pojoValues`, `zodMessage`, `Pojo`, `pojoOf`, `resolvePojo`, `castRelation`, `registry`, `normalizeOrder`, `expandInclude`, `validateQuery`, `validateWhere`, `validateInclude`, `isOpsObject`, `Entity`, `defineEntity`, `erDiagramPayload`, `classDiagramPayload`, `diagramPayloads`.
+- **[HS-OBJ-02]** Exportes: `defineSchema`, `schemaMeta`, `sequenceOf`, `isRequiredOnInsert`, `columnZod`, `schemaZod`, `zodOf`, `pojoValues`, `zodMessage`, `Pojo`, `pojoOf`, `resolvePojo`, `castRelation`, `registry`, `normalizeOrder`, `expandInclude`, `validateQuery`, `validateWhere`, `validateInclude`, `isOpsObject`, `validateFiltros`, `validateOrden`, `aplicaFiltros`, `filtrosDeclarados`, `Entity`, `defineEntity`, `erDiagramPayload`, `classDiagramPayload`, `diagramPayloads`.
 - **[HS-OBJ-03]** Tipos de diagrama: `@Jeff-Aporta/wc-diagrams/diagram-types.schemas.ts` (`ErSpec`, `ClassSpec` y afines); `Obj` y `TConsulta`/`TAccionObj`: `@Jeff-Aporta/wc-base/lib/obj.ts` y `.../schemas.ts`.
 
 ## 6. Pruebas
@@ -76,6 +80,7 @@ aliases: [objetos]
 - Zod por acción (`insert`, `update`, `pk`, `row`) con requeridos y enums.
 - Rutas: singular/plural, pks compuestas y codificación, sufijo `s`, sufijos personalizados, `match` de acciones/endpoints/sse, validaciones de definición (segmento inválido, endpoint que choca con CRUD, segmento reservado).
 - Validación de query: cada mensaje de `W-OBJ-23`.
+- Filtros y orden declarados: en SQLite y PostgreSQL, cada control filtra, el orden ordena, lo no declarado se rechaza y un valor con comillas o SQL se trata como texto.
 - Registro: entidad por plural, pojo indirecto, tabla por defecto con `/` → `_`, `table` explícita, plural y nombre duplicados, plural inexistente.
 - Secuencias: cada combinación válida e inválida de `base`/`as`/tipo (`W-OBJ-06`), incluido el error al construir el POJO.
 - Diagramas: cobertura de entidades, PK/FK, cardinalidades, `nullableCards`, propagación punteada y `dependency`, los dos payloads juntos.

@@ -13,6 +13,7 @@
     "./server/d1": "./src/02-controllers/server/d1.ts",
     "./server/sqlite-http": "./src/02-controllers/server/sqlite-http.ts",
     "./server/sqlite-http-host": "./src/02-controllers/server/sqlite-http-host.ts",
+    "./asistente": "./src/02-controllers/asistente/index.ts",
     "./hosts/azure": "./src/02-controllers/server/hosts/azure.ts",
     "./hosts/cloudflare": "./src/02-controllers/server/hosts/cloudflare.ts",
     "./plugins": "./src/03-plugins/index.ts",
@@ -88,7 +89,7 @@
     "@std/assert": "jsr:@std/assert@1"
   },
   "tasks": {
-    "test": "deno test -A && deno task --config agents/labs/megaretail/api/deno.json test && deno task --config agents/labs/megaretail/front/deno.json test",
+    "test": "deno run -A agents/scripts/pruebas/probar.ts",
     "test:all": "deno task check:all && deno lint && deno task test",
     "check:all": "deno check index.ts src tests agents/scripts agents/labs/examples && deno task --config agents/labs/megaretail/front/deno.json check && deno task --config agents/labs/megaretail/api/deno.json check",
     "check": "deno check index.ts src/02-controllers/client/index.ts src/02-controllers/public-controllers/server.ts src/02-controllers/public-controllers/index.ts src/02-controllers/navegador/index.ts agents/scripts/construccion/controllers-build.ts agents/scripts/codemods/detectar-vendor-controllers.ts agents/scripts/codemods/codemod-undefined-opcional.ts agents/scripts/codemods/codemod-exports-muertos.ts agents/scripts/construccion/navegador-construir.ts src/02-controllers/server/sqlite.ts src/02-controllers/server/pg.ts src/02-controllers/server/pglite.ts src/02-controllers/server/d1.ts src/02-controllers/server/sqlite-http.ts src/02-controllers/server/sqlite-http-host.ts src/02-controllers/server/hosts/azure.ts src/02-controllers/server/hosts/cloudflare.ts src/03-plugins/index.ts src/03-plugins/client.ts agents/labs/examples/ tests/ agents/scripts/auditoria/auditar.ts",
