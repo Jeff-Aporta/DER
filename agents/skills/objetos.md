@@ -89,6 +89,18 @@ export const ProductoEntity = defineEntity({
   (`migrarPkAB36`) pasa `n` a `n.toString(36)` (sin pérdida), migra las FKs y la secuencia continúa desde el máximo.
 - Nunca dos entidades con el mismo plural ni el mismo `name` (error al definir).
 
+### Las relaciones se declaran, no se arman a mano
+
+- Si una tabla guarda la llave de otra, las dos lo dicen: `one` en la que tiene la llave y `many` en la otra.
+- Muchos a muchos: una entidad intermedia con sus dos `one`; cada extremo llega a ella con un `many`.
+- Se lee con la relación en la consulta. Ni cruces en SQL, ni una consulta por fila, ni listas de llaves metidas en un texto.
+
+```ts
+// pedido: { ipedido, icliente }            cliente: { icliente }
+relations: { cliente: { kind: "one",  target: "cliente", on: { icliente: "icliente" } } }   // en pedido
+relations: { pedidos: { kind: "many", target: "pedido",  on: { icliente: "icliente" } } }   // en cliente
+```
+
 ## Tipos base de las filas
 
 Lo que se repite en los tipos de fila se hereda de los tipos base de `src/00-common/schemas.ts` (una línea por tipo):
