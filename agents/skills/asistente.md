@@ -15,6 +15,7 @@ proveedor y todo lo que lee o hace pasa por el MCP de la app **con el JWT de la 
 
 ```ts
 import { AsistenteController } from "@Jeff-Aporta/DER/src/02-controllers/asistente/index.ts";
+import type { AsistenteCfg, AsistenteIntento, AsistenteMensaje } from "@Jeff-Aporta/DER/src/02-controllers/asistente/index.ts";
 
 const asistente = new AsistenteController({
   nombre: "ventas",
@@ -25,6 +26,9 @@ const asistente = new AsistenteController({
 const r = await asistente.pide({ mensaje, historial, sesion: jwtDeLaPersona });
 // r = { texto, modelo, herramientas, propuestas }
 ```
+
+Los tipos del contrato también son públicos: `AsistenteCfg` (lo que personaliza la app), `AsistenteMensaje` (una línea
+del `historial`) y `AsistenteIntento` (lo que recibe `registra` en cada intento).
 
 ## Qué personaliza cada app
 

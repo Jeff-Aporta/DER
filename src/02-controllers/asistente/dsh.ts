@@ -84,7 +84,7 @@ export function dshDe(cfg: AsistenteCfg, p: ProveedorIA, modelos: string[]): Dsh
  * una sesion nueva, casi nada: cada encargo va en la suya, no ve las demas y se cierra al terminar. Si el proceso falla, el
  * siguiente encargo arranca otro. No enciende nada hasta el primer encargo (o `enciende`).
  */
-export function creaDsh(cfg: DshCfg): Dsh {
+function creaDsh(cfg: DshCfg): Dsh {
   let child: Deno.ChildProcess | null = null;
   let writer: WritableStreamDefaultWriter<Uint8Array> | null = null;
   let ready: Promise<unknown> | null = null;

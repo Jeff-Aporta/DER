@@ -110,7 +110,7 @@ Deno.test("ASIS-08 si la respuesta no vale contesta otro modelo, y si nadie pued
   await Deno.writeTextFile(`${carpeta}/doble.js`, DOBLE);
   const intentos: string[] = [];
   const proveedor = { ...openRouter, cupo: () => Promise.resolve(5) };
-  const crea = (modelos: string[], plazo?: number) => new AsistenteController({ ...base, llaves: ["a", "b"], modelos, plazo, proveedor, carpeta, dsh: [Deno.execPath(), "run", "-A", `${carpeta}/doble.js`], registra: (i) => void intentos.push(`${i.modelo} ${i.llave} ${i.fallo}`.trim()) });
+  const crea = (modelos: string[], plazo?: number) => new AsistenteController({ ...base, llaves: ["a", "b"], modelos, ...(plazo === undefined ? {} : { plazo }), proveedor, carpeta, dsh: [Deno.execPath(), "run", "-A", `${carpeta}/doble.js`], registra: (i) => void intentos.push(`${i.modelo} ${i.llave} ${i.fallo}`.trim()) });
   const vale = (r: { texto: string }) => r.texto === "bien" ? "" : "no sirve";
   const uno = crea(["roto:free", "malo:free", "bueno:free"]);
   const otro = crea(["malo:free"]);
