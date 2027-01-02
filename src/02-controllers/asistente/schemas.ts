@@ -71,7 +71,7 @@ export type McpDeApp = string | ((req: Request) => Promise<Response>);
  * - `carpeta`: donde guarda dsh lo suyo.
  * - `dsh`: la orden con la que se enciende dsh, si no es la de siempre.
  */
-export type AsistenteCfg = { nombre: string; instrucciones: string; mcp: McpDeApp; llaves: string[]; modelos?: string[] | undefined; capacidades?: string[] | undefined; ms?: number | undefined; plazo?: number | undefined; registra?: ((i: AsistenteIntento) => void) | undefined; maxTokens?: number | undefined; aLaVez?: number | undefined; proveedor?: ProveedorIA | undefined; carpeta?: string | undefined; dsh?: string[] | undefined };
+export type AsistenteCfg = { nombre: string; instrucciones: string; mcp: McpDeApp; llaves: string[]; modelos?: string[]; capacidades?: string[]; ms?: number; plazo?: number; registra?: (i: AsistenteIntento) => void; maxTokens?: number; aLaVez?: number; proveedor?: ProveedorIA; carpeta?: string; dsh?: string[] };
 
 /** Un mensaje anterior de la conversacion. */
 export type AsistenteMensaje = { de: "persona" | "asistente"; texto: string };
@@ -88,7 +88,7 @@ export type AsistenteEntrega = { nombre: string; descripcion: string; entrada: z
  * - `vale`: mira la respuesta antes de darla por buena. Si devuelve un motivo, se descarta y prueba otro modelo.
  * - `cabeceras`: otras cabeceras para el MCP (la empresa, la app).
  */
-export type AsistentePeticion = { mensaje: string; sesion: string; historial?: AsistenteMensaje[] | undefined; capacidades?: string[] | undefined; fijos?: Record<string, unknown> | undefined; entrega?: AsistenteEntrega | undefined; vale?: ((r: AsistenteRespuesta) => string | void) | undefined; cabeceras?: Record<string, string> | undefined };
+export type AsistentePeticion = { mensaje: string; sesion: string; historial?: AsistenteMensaje[]; capacidades?: string[]; fijos?: Record<string, unknown>; entrega?: AsistenteEntrega; vale?: (r: AsistenteRespuesta) => string | void; cabeceras?: Record<string, string> };
 
 /** Lo que contesto: el texto, con que modelo, que herramientas le funcionaron y lo que propuso (lo aprueba la persona). */
 export type AsistenteRespuesta = { texto: string; modelo: string; herramientas: string[]; propuestas: unknown[] };
